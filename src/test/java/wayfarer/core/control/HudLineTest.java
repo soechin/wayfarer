@@ -10,23 +10,23 @@ class HudLineTest {
 	@Test
 	void offWhenTheServerDidNotStart() {
 		control.togglePause();
-		assertEquals("Wayfarer: off", HudLine.text(false, control, "B"));
+		assertEquals("AI: off", HudLine.text(false, control, "B"));
 	}
 
 	@Test
 	void readyBeforeTheFirstCall() {
-		assertEquals("Wayfarer: ready (B to pause)", HudLine.text(true, control, "B"));
+		assertEquals("AI: ready (B to pause)", HudLine.text(true, control, "B"));
 	}
 
 	@Test
 	void showsTheLastTool() {
 		control.admit("look");
-		assertEquals("Wayfarer: look (B to pause)", HudLine.text(true, control, "B"));
+		assertEquals("AI: look (B to pause)", HudLine.text(true, control, "B"));
 	}
 
 	@Test
 	void pausedNamesTheKeyToResume() {
 		control.togglePause();
-		assertEquals("Wayfarer: paused (K to resume)", HudLine.text(true, control, "K"));
+		assertEquals("AI: paused (K to resume)", HudLine.text(true, control, "K"));
 	}
 }
