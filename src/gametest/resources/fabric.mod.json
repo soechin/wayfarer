@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "wayfarer-gametest",
+	"version": "${version}",
+	"name": "Wayfarer Game Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.wayfarer.gametest.StatusGameTest"
+		]
+	},
+	"depends": {
+		"wayfarer": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

@@ -1,10 +1,43 @@
 package com.wayfarer.client;
 
+import com.wayfarer.Wayfarer;
+import com.wayfarer.client.tools.StatusTool;
+import com.wayfarer.mcp.McpServer;
+import com.wayfarer.mcp.RuntimeFile;
+import com.wayfarer.mcp.ToolRegistry;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class WayfarerClient implements ClientModInitializer {
+	/** The first port tried; the next free one is used if it is taken. */
+	public static final int PREFERRED_PORT = 47800;
+
 	@Override
 	public void onInitializeClient() {
-		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
+		ToolRegistry registry = new ToolRegistry();
+		StatusTool.register(registry);
+
+		String token = McpServer.newToken();
+		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)
+			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+		McpServer server = new McpServer(registry, token, version);
+		Path home = RuntimeFile.defaultHome();
+		try {
+			int port = server.start(PREFERRED_PORT);
+			Path file = RuntimeFile.write(home, port, token);
+			Wayfarer.LOGGER.info("MCP server on 127.0.0.1:{}, connection info in {}", port, file);
+		} catch (IOException e) {
+			Wayfarer.LOGGER.error("Could not start the MCP server", e);
+			server.close();
+			return;
+		}
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+			server.close();
+			RuntimeFile.delete(home, token);
+		});
 	}
 }

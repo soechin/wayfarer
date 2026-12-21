@@ -17,6 +17,32 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		// Dev runs keep runtime.json under build/, so they never replace the one of a game the user is playing.
+		configureEach { run ->
+			run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir('wayfarer-home').get().asFile.absolutePath}"
+		}
+	}
+}
+
+// Game tests use their own home, so they never replace the runtime.json of an open runClient.
+// Loom creates the test run late, copying the client run's arguments; a -D added after them wins.
+afterEvaluate {
+	loom.runs.matching { it.name == 'clientGameTest' }.configureEach { run ->
+		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir('wayfarer-home-test').get().asFile.absolutePath}"
+	}
+}
+
+// ./gradlew runClientGameTest: client game tests in src/gametest, never packaged into the mod jar.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'wayfarer-gametest'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = false
+	}
 }
 
 dependencies {
@@ -33,6 +59,15 @@ dependencies {
 }
 
 processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.named('processGametestResources') {
 	def version = project.version
 	inputs.property "version", version
 
