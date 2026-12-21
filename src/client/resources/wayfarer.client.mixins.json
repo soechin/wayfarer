@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.wayfarer.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"WayfarerClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
