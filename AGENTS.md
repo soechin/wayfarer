@@ -37,6 +37,9 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 - No dead code, commented-out code, or unused parameters. `./gradlew build` fails on any compiler warning, unused import (`./gradlew spotlessApply` removes them), unused local, private member or parameter, or an `AutoCloseable` local that is never closed (PMD, `config/pmd/rules.xml`). A name the language requires but the code does not use is written `_`.
 - Threading: the MCP HTTP thread never reads or writes game state directly; always hand off to the client thread.
 - Rule numbers (distances, times, limits) are named constants with a comment giving the source: vanilla, derived, measured, or design choice.
+  - Vanilla: read with `javap` from the Minecraft jar in `.gradle/loom-cache`, never from memory, and name the class and field. Code that may use Minecraft refers to the vanilla field instead of copying the number.
+  - Derived: show the calculation. Measured: say what was measured, how, and the result. Design choice: say the cost.
+  - An estimate that was not measured says so.
 
 ## Testing and Acceptance
 
