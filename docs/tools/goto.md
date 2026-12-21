@@ -20,7 +20,7 @@ OK pos=15,252,-5
 
 - **Route**: A* over places to stand, choosing the route with the fewest game ticks. A place to stand is a full block with two free blocks above it (the player is 1.8 tall).
 - **Moves**: one block north, east, south or west on the same level; one block up with a jump, which needs a third free block above the start (a jump rises about 1.25 blocks); or down a drop of up to 3 blocks (a 3-block fall does no damage). It does not walk diagonally, dig, place blocks, swim or jump over gaps.
-- **Costs**: measured in a game test: a flat step 4.8 ticks, a step up 12.2, a drop of 3 14.5.
+- **Costs**: calculated from vanilla physics: a flat step 4.6 ticks, a step up 13.6, drops of 1, 2 and 3 blocks 9.6, 11.6 and 13.6. Measured in the game: 4.6, 12.0, 8.6, 11.1 and 13.9.
 - **Blocks**:
   - Free: blocks with nothing to bump into, such as air or grass.
   - Never stood on or walked through: liquids, partial blocks (slabs, stairs, dirt paths, farmland, doors), and fire, soul fire, magma blocks, cobwebs, sweet berry bushes, wither roses, powder snow and portals.
@@ -48,8 +48,8 @@ Known limits: standing on a partial block, such as a dirt path, gives `NO_PATH`.
 Unit tests (`src/test`):
 
 - `CellTest`: full blocks are solid and empty ones open; partial blocks, liquids and waterlogged blocks are avoided; hazards are avoided whatever their shape.
-- `BodyTest`: a jump rises about 1.252 blocks, which climbs 1; the body needs 2 blocks and a jump 3; falls of 3 are safe.
-- `PathFinderTest`: straight walks; standing on the target is an empty route; going around a wall too high to climb; one block up, but not without room to jump; drops of 3 but not 4; no falling into avoided blocks; flat routes preferred over a bump of the same number of steps; unloaded and avoided blocks are not walked on; start and target must be places to stand; the search limit; the distance limit is horizontal.
+- `BodyTest`: a jump rises about 1.252 blocks, which climbs 1; the body needs 2 blocks and a jump 3; falls of 3 are safe; the ticks to walk a block, climb one and fall 1 to 3.
+- `PathFinderTest`: straight walks; standing on the target is an empty route; going around a wall too high to climb; one block up, but not without room to jump; drops of 3 but not 4; no falling into avoided blocks; flat routes preferred over a bump of the same number of steps; deeper drops cost more; unloaded and avoided blocks are not walked on; start and target must be places to stand; the search limit; the distance limit is horizontal.
 - `WalkerTest`: facing the center of the next block; moving on when standing in a step; not reaching a step in the air; an empty route has arrived; jumping only when blocked on the ground before a higher step; keeping the facing right above a step; stuck after 40 ticks on one step; each step gets its own time and the walk ends within `maxTicks`.
 - `ToolRegistryTest`: missing or non-whole-number arguments are `INVALID_ARGUMENT`.
 

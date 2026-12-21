@@ -18,6 +18,16 @@ class BodyTest {
 	}
 
 	@Test
+	void movesTakeTheTimeVanillaPhysicsGives() {
+		assertEquals(4.633, Body.walkTicks(), 1e-3);
+		assertEquals(9, Body.climbTicks());
+		assertEquals(0, Body.fallTicks(0));
+		assertEquals(5, Body.fallTicks(1));
+		assertEquals(7, Body.fallTicks(2));
+		assertEquals(9, Body.fallTicks(3));
+	}
+
+	@Test
 	void fallsOfThreeBlocksAreSafe() {
 		assertEquals(3, Body.MAX_DROP);
 	}

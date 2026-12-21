@@ -74,6 +74,14 @@ class PathFinderTest {
 	}
 
 	@Test
+	void deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep() {
+		assertTrue(PathFinder.ticks(0) < PathFinder.ticks(-1));
+		assertTrue(PathFinder.ticks(-1) < PathFinder.ticks(-2));
+		assertTrue(PathFinder.ticks(-2) < PathFinder.ticks(-3));
+		assertTrue(PathFinder.ticks(0) < PathFinder.ticks(1));
+	}
+
+	@Test
 	void unloadedAndAvoidedBlocksAreNotWalkedOn() {
 		TestGrid g = TestGrid.flat(0, 2, 0);
 		for (int z = 0; z <= 2; z++) g.set(1, 1, z, Cell.AVOID);

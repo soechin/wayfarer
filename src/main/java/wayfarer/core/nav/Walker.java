@@ -8,8 +8,8 @@ import java.util.List;
  */
 public final class Walker {
 	/**
-	 * Design choice: the slowest move measured, a drop of 3, took {@link PathFinder#DROP_TICKS} (14.5) on average;
-	 * almost three times that means the step is blocked. Cost: the player may push against something for 2 seconds
+	 * Design choice: the slowest move, a drop of 3, takes about 14 ticks ({@link PathFinder#ticks}); almost three times
+	 * that means the step is blocked. Cost: the player may push against something for 2 seconds
 	 * before the walk gives up.
 	 */
 	public static final int STEP_TICKS = 40;

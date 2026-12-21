@@ -30,18 +30,6 @@ public final class PathFinder {
 	 * maze gives NO_PATH.
 	 */
 	public static final int MAX_VISITED = 25_000;
-	/**
-	 * Measured: 10 flat steps took 48 ticks from the goto call to its answer (temporary game test, stone platform,
-	 * survival).
-	 */
-	static final double WALK_TICKS = 4.8;
-	/** Measured: 5 steps each one block up took 61 ticks, the same way as {@link #WALK_TICKS}. */
-	static final double CLIMB_TICKS = 12.2;
-	/**
-	 * Measured: 4 steps each down a drop of 3 took 58 ticks, the same way as {@link #WALK_TICKS}. Not measured:
-	 * shorter drops, which are faster, so they cost a little too much.
-	 */
-	static final double DROP_TICKS = 14.5;
 
 	private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
@@ -97,8 +85,7 @@ public final class PathFinder {
 			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null);
 			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH);
 			for (Pos next : moves(grid, n.pos())) {
-				int rise = next.y() - n.pos().y();
-				double cost = n.cost() + (rise == 0 ? WALK_TICKS : rise > 0 ? CLIMB_TICKS : DROP_TICKS);
+				double cost = n.cost() + ticks(next.y() - n.pos().y());
 				Double known = best.get(next);
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);
@@ -109,9 +96,18 @@ public final class PathFinder {
 		return Result.of(Failure.NO_ROUTE);
 	}
 
-	/** Every move covers one block horizontally and costs at least {@link #WALK_TICKS}, so this never overestimates. */
+	/**
+	 * Derived: the ticks of a move that ends {@code rise} blocks higher, one block walked plus the time in the air:
+	 * 4.6 flat, 13.6 up, and 9.6, 11.6 and 13.6 down 1, 2 and 3. Checked in the game, 12 steps minus 4 so that
+	 * starting and answering cancel out: 4.6, 12.0, 8.6, 11.1 and 13.9.
+	 */
+	static double ticks(int rise) {
+		return Body.walkTicks() + (rise > 0 ? Body.climbTicks() : Body.fallTicks(-rise));
+	}
+
+	/** Every move covers one block horizontally and costs at least a flat step, so this never overestimates. */
 	private static double estimate(Pos p, Pos goal) {
-		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * WALK_TICKS;
+		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * ticks(0);
 	}
 
 	/** The standing places one move away from {@code from}, a standing place. */
