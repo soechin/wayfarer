@@ -52,7 +52,7 @@ public class LookGameTest implements FabricClientGameTest {
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(LookTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 2);
 
-			check("OK under=stone light=15 sky=true\n"
+			check("OK under=stone light=15 open_sky=true\n"
 				+ "world time=day weather=clear\n"
 				+ "mobs r=" + LookTool.RADIUS + "\n"
 				+ "- hostile species=husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"

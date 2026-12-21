@@ -5,7 +5,7 @@ What is around the player, in a few short lines.
 ## Reply
 
 ```
-OK under=stone light=15 sky=true
+OK under=stone light=15 open_sky=true
 world time=day weather=clear
 mobs r=16
 - hostile species=husk pos=8,251,-5 dir=w dist=4
@@ -18,7 +18,7 @@ First line:
 |---|---|
 | `under` | The block the player stands on |
 | `light` | Light level at the player's feet, 0 to 15 |
-| `sky` | Whether the sky is open above the player |
+| `open_sky` | Whether nothing blocks the sky above the player |
 
 `world` line, in the overworld only: `time` is `day` or `night`; `weather` is `clear`, `rain` or `thunder`.
 

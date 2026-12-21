@@ -51,7 +51,7 @@ public final class LookTool {
 		sb.append(Kv.of("OK")
 			.put("under", BuiltInRegistries.BLOCK.getKey(level.getBlockState(feet.below()).getBlock()).getPath())
 			.put("light", level.getMaxLocalRawBrightness(feet))
-			.put("sky", level.canSeeSky(feet)));
+			.put("open_sky", level.canSeeSky(feet)));
 		if (level.dimension().equals(Level.OVERWORLD)) {
 			sb.append('\n').append(Kv.of("world")
 				.put("time", level.isBrightOutside() ? "day" : "night")
