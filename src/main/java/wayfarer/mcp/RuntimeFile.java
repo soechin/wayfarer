@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Optional;
 
 /**
  * Writes the MCP port and token to {@code runtime.json} (mode 0600) so the AI side can find the running game.
@@ -25,11 +26,15 @@ public final class RuntimeFile {
 	private RuntimeFile() {
 	}
 
-	/** {@code -Dwayfarer.home} if set, otherwise {@code ~/.wayfarer}. */
-	public static Path defaultHome() {
-		String override = System.getProperty("wayfarer.home");
-		if (override != null && !override.isBlank()) return Path.of(override);
-		return Path.of(System.getProperty("user.home"), ".wayfarer");
+	public static final String HOME_PROPERTY = "wayfarer.home";
+
+	/**
+	 * The folder set by {@code -Dwayfarer.home}, or empty when it is not set.
+	 * There is no default, so nothing is written outside a folder the user chose.
+	 */
+	public static Optional<Path> home() {
+		String home = System.getProperty(HOME_PROPERTY);
+		return home == null || home.isBlank() ? Optional.empty() : Optional.of(Path.of(home));
 	}
 
 	public static synchronized Path write(Path home, int port, String token) throws IOException {

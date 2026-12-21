@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -58,16 +59,18 @@ class RuntimeFileTest {
 	}
 
 	@Test
-	void homeComesFromTheSystemPropertyOrTheUserHome() {
-		String old = System.getProperty("wayfarer.home");
+	void homeComesOnlyFromTheSystemProperty() {
+		String old = System.getProperty(RuntimeFile.HOME_PROPERTY);
 		try {
-			System.setProperty("wayfarer.home", "/tmp/wayfarer-test-home");
-			assertEquals(Path.of("/tmp/wayfarer-test-home"), RuntimeFile.defaultHome());
-			System.setProperty("wayfarer.home", " ");
-			assertEquals(Path.of(System.getProperty("user.home"), ".wayfarer"), RuntimeFile.defaultHome());
+			System.setProperty(RuntimeFile.HOME_PROPERTY, "/tmp/wayfarer-test-home");
+			assertEquals(Optional.of(Path.of("/tmp/wayfarer-test-home")), RuntimeFile.home());
+			System.setProperty(RuntimeFile.HOME_PROPERTY, " ");
+			assertEquals(Optional.empty(), RuntimeFile.home());
+			System.clearProperty(RuntimeFile.HOME_PROPERTY);
+			assertEquals(Optional.empty(), RuntimeFile.home());
 		} finally {
-			if (old == null) System.clearProperty("wayfarer.home");
-			else System.setProperty("wayfarer.home", old);
+			if (old == null) System.clearProperty(RuntimeFile.HOME_PROPERTY);
+			else System.setProperty(RuntimeFile.HOME_PROPERTY, old);
 		}
 	}
 

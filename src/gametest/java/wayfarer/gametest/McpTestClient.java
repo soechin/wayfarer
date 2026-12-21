@@ -32,7 +32,7 @@ public final class McpTestClient {
 	}
 
 	public static McpTestClient connect() throws Exception {
-		JsonObject info = JsonParser.parseString(Files.readString(RuntimeFile.defaultHome().resolve(RuntimeFile.NAME))).getAsJsonObject();
+		JsonObject info = JsonParser.parseString(Files.readString(RuntimeFile.home().orElseThrow().resolve(RuntimeFile.NAME))).getAsJsonObject();
 		McpTestClient c = new McpTestClient(URI.create(info.get("url").getAsString()), info.get("token").getAsString());
 		JsonObject params = new JsonObject();
 		params.addProperty("protocolVersion", "2025-06-18");

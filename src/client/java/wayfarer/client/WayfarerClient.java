@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class WayfarerClient implements ClientModInitializer {
 	/** The first port tried; the next free one is used if it is taken. */
@@ -19,6 +20,14 @@ public class WayfarerClient implements ClientModInitializer {
 	@Override
 	@SuppressWarnings("PMD.CloseResource") // The server lives until CLIENT_STOPPING closes it.
 	public void onInitializeClient() {
+		Optional<Path> configured = RuntimeFile.home();
+		if (configured.isEmpty()) {
+			Wayfarer.LOGGER.error("MCP server not started: set -D{}=<folder> for runtime.json (./gradlew runClient sets build/wayfarer-home)",
+				RuntimeFile.HOME_PROPERTY);
+			return;
+		}
+		Path home = configured.get();
+
 		ToolRegistry registry = new ToolRegistry();
 		StatusTool.register(registry);
 
@@ -26,7 +35,6 @@ public class WayfarerClient implements ClientModInitializer {
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
 		McpServer server = new McpServer(registry, token, version);
-		Path home = RuntimeFile.defaultHome();
 		try {
 			int port = server.start(PREFERRED_PORT);
 			Path file = RuntimeFile.write(home, port, token);

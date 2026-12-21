@@ -8,12 +8,13 @@
 #   bin/wayfarer-claude -- <args...>    pass extra arguments to claude, e.g. -- -p "call status"
 #
 # Environment:
-#   WAYFARER_HOME   where the game writes runtime.json; default ~/.wayfarer, then the dev game's build/wayfarer-home
+#   WAYFARER_HOME   the game's -Dwayfarer.home, where it writes runtime.json; default build/wayfarer-home in this project,
+#                   which ./gradlew runClient uses. Nothing is written outside this folder.
 #   WAYFARER_MODEL  passed to claude --model; default is Claude Code's own
 set -eu
 
 BIN="$(cd "$(dirname "$0")" && pwd)"
-DEV_HOME="$(cd "$BIN/.." && pwd)/build/wayfarer-home"
+DEFAULT_HOME="$(cd "$BIN/.." && pwd)/build/wayfarer-home"
 WAIT_SECONDS=600
 
 die() {
@@ -32,19 +33,7 @@ alive() { # alive <home>
 	kill -0 "$pid" 2>/dev/null
 }
 
-pick_home() {
-	if [ -n "${WAYFARER_HOME:-}" ]; then
-		alive "$WAYFARER_HOME" && GAME_HOME="$WAYFARER_HOME"
-		return
-	fi
-	for h in "$HOME/.wayfarer" "$DEV_HOME"; do
-		if alive "$h"; then
-			GAME_HOME="$h"
-			return 0
-		fi
-	done
-	return 1
-}
+GAME_HOME="${WAYFARER_HOME:-$DEFAULT_HOME}"
 
 DRY=0
 while [ $# -gt 0 ]; do
@@ -59,16 +48,15 @@ done
 command -v claude >/dev/null 2>&1 || die "claude not found; install Claude Code first"
 command -v python3 >/dev/null 2>&1 || die "python3 not found"
 
-if ! pick_home; then
-	printf '%s\n' "wayfarer: waiting for Minecraft with the Wayfarer mod to start..." >&2
+if ! alive "$GAME_HOME"; then
+	printf 'wayfarer: waiting for Minecraft with the Wayfarer mod to start (runtime.json in %s)...\n' "$GAME_HOME" >&2
 	i=0
-	until pick_home; do
+	until alive "$GAME_HOME"; do
 		i=$((i + 1))
-		[ "$i" -gt "$WAIT_SECONDS" ] && die "no running game after ${WAIT_SECONDS}s (looked for runtime.json in ${WAYFARER_HOME:-$HOME/.wayfarer and $DEV_HOME})"
+		[ "$i" -gt "$WAIT_SECONDS" ] && die "no running game after ${WAIT_SECONDS}s (no live runtime.json in $GAME_HOME)"
 		sleep 1
 	done
 fi
-[ "$GAME_HOME" = "$DEV_HOME" ] && printf 'wayfarer: using the dev game in %s\n' "$GAME_HOME" >&2
 
 CONF="$GAME_HOME/claude"
 # Claude runs here rather than in a project, so no CLAUDE.md or project settings are picked up.
