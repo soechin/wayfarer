@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"wayfarer.gametest.StatusGameTest"
+			"wayfarer.gametest.StatusGameTest",
+			"wayfarer.gametest.LookGameTest"
 		]
 	},
 	"depends": {
