@@ -17,9 +17,9 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 ### Roadmap
 
 1. MCP server with a `ping`/`status` tool, to confirm the AI side can connect.
-2. Pause and take-over (the player can stop the AI at any time), HUD status.
-3. Observation summary.
-4. Safety rules (whether the AI may break, place, interact, attack). **Must exist before any tool that changes the world goes live.**
+2. Observation summary.
+3. Pause and take-over (the player can stop the AI at any time), HUD status.
+4. Safety rules (whether the AI may break, place, interact, attack). **Steps 3 and 4 must exist before any tool that changes the world goes live.**
 5. Simple actions: walk somewhere, break one block.
 6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
 
