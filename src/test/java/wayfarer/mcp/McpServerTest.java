@@ -231,34 +231,40 @@ class McpServerTest {
 	@Test
 	void startsOnTheNextFreePortAndOnlyOnce() throws Exception {
 		int used = uri.getPort();
-		McpServer other = new McpServer(registry, token, "test");
-		try {
+		try (McpServer other = new McpServer(registry, token, "test")) {
 			int port = other.start(used);
 			assertNotEquals(used, port);
 			assertThrows(IllegalStateException.class, () -> other.start(used));
-		} finally {
-			other.close();
 		}
 	}
 
 	@Test
 	void failsWhenNoPortIsLeft() {
-		McpServer other = new McpServer(registry, token, "test");
-		assertThrows(IOException.class, () -> other.start(65536));
+		try (McpServer other = new McpServer(registry, token, "test")) {
+			assertThrows(IOException.class, () -> other.start(65536));
+		}
 	}
 
 	@Test
 	void failsWhenEveryPortIsTaken() throws Exception {
-		try (ServerSocket taken = new ServerSocket(65535, 1, InetAddress.getByName("127.0.0.1"))) {
-			McpServer other = new McpServer(registry, token, "test");
+		try (ServerSocket taken = new ServerSocket(65535, 1, InetAddress.getByName("127.0.0.1"));
+			McpServer other = new McpServer(registry, token, "test")) {
 			assertThrows(BindException.class, () -> other.start(taken.getLocalPort()));
 		}
 	}
 
 	@Test
 	void tokensAreLongAndRandom() {
-		assertThrows(IllegalArgumentException.class, () -> new McpServer(registry, "short", "test"));
-		assertThrows(IllegalArgumentException.class, () -> new McpServer(registry, null, "test"));
+		assertThrows(IllegalArgumentException.class, () -> {
+			try (var _ = new McpServer(registry, "short", "test")) {
+				// The constructor throws before there is anything to close.
+			}
+		});
+		assertThrows(IllegalArgumentException.class, () -> {
+			try (var _ = new McpServer(registry, null, "test")) {
+				// The constructor throws before there is anything to close.
+			}
+		});
 		assertEquals(64, McpServer.newToken().length());
 		assertNotEquals(McpServer.newToken(), McpServer.newToken());
 	}

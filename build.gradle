@@ -93,11 +93,11 @@ spotless {
 	}
 }
 
-// Unused locals, private members, private method parameters and redundant imports fail the build.
+// Unused locals, private members, private method parameters, redundant imports and unclosed resources fail the build.
 pmd {
 	toolVersion = project.pmd_version
 	ruleSets = []
-	ruleSetFiles = files('config/pmd/unused.xml')
+	ruleSetFiles = files('config/pmd/rules.xml')
 	consoleOutput = true
 }
 

@@ -17,6 +17,7 @@ public class WayfarerClient implements ClientModInitializer {
 	public static final int PREFERRED_PORT = 47800;
 
 	@Override
+	@SuppressWarnings("PMD.CloseResource") // The server lives until CLIENT_STOPPING closes it.
 	public void onInitializeClient() {
 		ToolRegistry registry = new ToolRegistry();
 		StatusTool.register(registry);

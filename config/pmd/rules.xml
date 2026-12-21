@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Only the "unused" rules; no other PMD style rules (AGENTS.md: no dead code). -->
-<ruleset name="wayfarer-unused"
+<!-- Only these rules; no other PMD style rules (AGENTS.md, Code Limits). -->
+<ruleset name="wayfarer"
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
-    <description>Unused local variables, private fields, private methods, private method parameters, and redundant imports</description>
+    <description>Unused code and redundant imports, and AutoCloseable locals that are never closed</description>
     <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
     <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
     <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
     <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
     <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+    <rule ref="category/java/errorprone.xml/CloseResource">
+        <properties>
+            <!-- Minecraft is AutoCloseable, but it is the running game itself; it is never ours to close. -->
+            <property name="allowedResourceMethodPatterns" value="net.minecraft.client.Minecraft#getInstance()"/>
+        </properties>
+    </rule>
 </ruleset>
