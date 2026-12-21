@@ -22,15 +22,15 @@ While paused, `paused=true` comes first:
 OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
 ```
 
-| Key | Meaning |
-|---|---|
-| `paused` | Present only while paused |
-| `in_world` | Whether the player is in a world; the other keys appear only when it is `true` |
-| `dim` | Dimension id |
-| `pos` | Block position `x,y,z` of the player's feet |
-| `health` | Health points; 20 is full |
-| `food` | Food level; 20 is full |
-| `mode` | `survival`, `creative`, `adventure` or `spectator` |
+| Key | Meaning | Where it comes from |
+|---|---|---|
+| `paused` | `true` while the player has paused the AI; left out otherwise | The pause key (B) |
+| `in_world` | Whether the player is in a world; the keys below appear only when it is `true` | Whether the client has a player and a level |
+| `dim` | Dimension id, e.g. `minecraft:the_nether` | The client level's dimension |
+| `pos` | Block position `x,y,z` of the player's feet | The player's block position |
+| `health` | Current health; 20 is full for a normal player. Can have a fraction, e.g. `19.5` | Vanilla `getHealth()` |
+| `food` | Food level, 0 to 20 | Vanilla food data |
+| `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
 
 ## Errors
 
