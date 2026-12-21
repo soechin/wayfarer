@@ -34,7 +34,7 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 ## Code Limits
 
 - No file over **500 lines**; split it when it grows past that.
-- No dead code, commented-out code, or unused parameters.
+- No dead code, commented-out code, or unused parameters. `./gradlew build` fails on any compiler warning, unused import (`./gradlew spotlessApply` removes them) or unused local, private member or parameter (PMD, `config/pmd/unused.xml`). A name the language requires but the code does not use is written `_`.
 - Threading: the MCP HTTP thread never reads or writes game state directly; always hand off to the client thread.
 
 ## Testing and Acceptance

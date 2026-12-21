@@ -35,7 +35,7 @@ public class WayfarerClient implements ClientModInitializer {
 			server.close();
 			return;
 		}
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+		ClientLifecycleEvents.CLIENT_STOPPING.register(_ -> {
 			server.close();
 			RuntimeFile.delete(home, token);
 		});

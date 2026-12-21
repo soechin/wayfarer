@@ -17,9 +17,9 @@ class ToolRegistryTest {
 
 	@Test
 	void listsToolsInRegistrationOrderWithSchemaAndAnnotations() {
-		registry.register("status", "Where am I", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK"));
+		registry.register("status", "Where am I", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		registry.register("act", "Do something", new ToolRegistry.Hints(false, true, false, false), ToolRegistry.noArgs(),
-			a -> ToolResult.ok("OK"));
+			_ -> ToolResult.ok("OK"));
 		var list = registry.listJson();
 		assertEquals(2, list.size());
 
@@ -41,11 +41,11 @@ class ToolRegistryTest {
 
 	@Test
 	void rejectsBadOrDuplicateNames() {
-		registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK"));
+		registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		assertThrows(IllegalArgumentException.class,
-			() -> registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK")));
+			() -> registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
 		assertThrows(IllegalArgumentException.class,
-			() -> registry.register("Bad-Name", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK")));
+			() -> registry.register("Bad-Name", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
 	}
 
 	@Test
@@ -66,10 +66,10 @@ class ToolRegistryTest {
 
 	@Test
 	void timeoutsBecomeTimeoutErrors() {
-		registry.register("slow", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+		registry.register("slow", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new TimeoutException("game did not respond");
 		});
-		registry.register("silent", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+		registry.register("silent", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new TimeoutException();
 		});
 		assertEquals("ERR TIMEOUT | game did not respond | hint=try again", registry.call("slow", null).text());
@@ -78,10 +78,10 @@ class ToolRegistryTest {
 
 	@Test
 	void otherExceptionsBecomeInternalErrors() {
-		registry.register("boom", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+		registry.register("boom", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new IllegalStateException("kaboom");
 		});
-		registry.register("npe", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+		registry.register("npe", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new NullPointerException();
 		});
 		assertEquals("ERR INTERNAL | internal error: IllegalStateException (kaboom) | hint=try another approach",

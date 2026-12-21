@@ -42,7 +42,7 @@ public final class RuntimeFile {
 		byte[] bytes = new GsonBuilder().setPrettyPrinting().create().toJson(o).getBytes(StandardCharsets.UTF_8);
 
 		Path target = home.resolve(NAME);
-		try (var channel = lockChannel(home); var lock = channel.lock()) {
+		try (var channel = lockChannel(home); var _ = channel.lock()) {
 			boolean posix = home.getFileSystem().supportedFileAttributeViews().contains("posix");
 			Path tmp = posix ? Files.createTempFile(home, "runtime-", ".tmp",
 				PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
@@ -65,7 +65,7 @@ public final class RuntimeFile {
 	public static synchronized void delete(Path home, String token) {
 		Path target = home.resolve(NAME);
 		if (!Files.isRegularFile(target)) return;
-		try (var channel = lockChannel(home); var lock = channel.lock()) {
+		try (var channel = lockChannel(home); var _ = channel.lock()) {
 			var parsed = JsonParser.parseString(Files.readString(target, StandardCharsets.UTF_8));
 			if (!parsed.isJsonObject()) return;
 			var info = parsed.getAsJsonObject();

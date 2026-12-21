@@ -2,6 +2,8 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
 	id 'jacoco'
+	id 'pmd'
+	id 'com.diffplug.spotless' version '8.12.0'
 }
 
 repositories {
@@ -79,6 +81,24 @@ tasks.named('processGametestResources') {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = 'UTF-8'
+	// Any compiler warning fails the build. classfile: annotations missing from library jars, not our code.
+	it.options.compilerArgs += ['-Xlint:all,-classfile', '-Werror']
+}
+
+// Unused imports: ./gradlew spotlessApply removes them; build fails through spotlessCheck.
+spotless {
+	java {
+		target 'src/**/*.java'
+		removeUnusedImports()
+	}
+}
+
+// Unused locals, private members, private method parameters and redundant imports fail the build.
+pmd {
+	toolVersion = project.pmd_version
+	ruleSets = []
+	ruleSetFiles = files('config/pmd/unused.xml')
+	consoleOutput = true
 }
 
 test {

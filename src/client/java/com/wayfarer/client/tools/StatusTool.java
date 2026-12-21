@@ -16,7 +16,7 @@ public final class StatusTool {
 	public static void register(ToolRegistry registry) {
 		registry.register("status",
 			"Whether you are in a world; if so your dimension, block position (x,y,z), health, food and game mode.",
-			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), args -> ClientThread.call(StatusTool::read));
+			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(StatusTool::read));
 	}
 
 	private static ToolResult read() {

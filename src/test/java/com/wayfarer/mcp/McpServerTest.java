@@ -44,8 +44,8 @@ class McpServerTest {
 		registry = new ToolRegistry();
 		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("echo:" + a));
 		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
-			a -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
-		registry.register("block", "Waits until released", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			_ -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
+		registry.register("block", "Waits until released", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			release.await(10, TimeUnit.SECONDS);
 			return ToolResult.ok("done");
 		});
