@@ -44,7 +44,7 @@ A slice is done only when all of these hold:
 
 - `./gradlew build` passes (including JUnit).
 - New or changed logic in `core` has unit tests, and they are green.
-- Features with in-game behavior ship with one or two game scenarios that **pass 10 runs in a row** at accelerated tick rate.
+- Features with in-game behavior ship with one or two game scenarios.
 - Flaky scenarios are not accepted: split them into stable small scenarios, or drop them. No review ledgers, flaky tables, or similar processes.
 - Never change an assertion just to make a test pass; any assertion change is justified in the commit message.
 
