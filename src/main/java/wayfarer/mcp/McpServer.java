@@ -37,8 +37,27 @@ public final class McpServer implements AutoCloseable {
 	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
 	/** Newest first; an unknown requested version falls back to the first. */
 	public static final List<String> SUPPORTED_PROTOCOLS = List.of("2025-11-25", "2025-06-18", "2025-03-26");
+	/**
+	 * Design choice: a tool call is a few hundred bytes of JSON, so 1 MiB only stops a runaway client from filling
+	 * memory. Cost: a request over 1 MiB is refused with 413.
+	 */
 	private static final int MAX_BODY = 1 << 20;
+	/**
+	 * Design choice: room for other games or programs on the ports above the preferred one. Cost: the server does not
+	 * start if this many ports in a row are taken.
+	 */
 	private static final int PORT_ATTEMPTS = 50;
+	/** Derived: 32 random bytes are 256 bits, beyond guessing. */
+	private static final int TOKEN_BYTES = 32;
+	/** Derived: 32 hex characters carry 128 bits, the least a token may have. */
+	private static final int MIN_TOKEN_LENGTH = 32;
+	/**
+	 * Design choice: one client usually sends one request at a time, a few at most. Cost: a ninth request in flight
+	 * waits for a free thread.
+	 */
+	private static final int THREADS = 8;
+	/** The largest TCP port number. */
+	private static final int MAX_PORT = 0xFFFF;
 	private static final Gson GSON = new Gson();
 
 	private final ToolRegistry registry;
@@ -49,7 +68,7 @@ public final class McpServer implements AutoCloseable {
 	private volatile String sessionId;
 
 	public McpServer(ToolRegistry registry, String token, String serverVersion) {
-		if (token == null || token.length() < 32) throw new IllegalArgumentException("token too short");
+		if (token == null || token.length() < MIN_TOKEN_LENGTH) throw new IllegalArgumentException("token too short");
 		this.registry = registry;
 		this.token = token;
 		this.serverVersion = serverVersion;
@@ -57,7 +76,7 @@ public final class McpServer implements AutoCloseable {
 
 	/** A random 256-bit token in hex. */
 	public static String newToken() {
-		byte[] b = new byte[32];
+		byte[] b = new byte[TOKEN_BYTES];
 		new SecureRandom().nextBytes(b);
 		return HexFormat.of().formatHex(b);
 	}
@@ -67,9 +86,9 @@ public final class McpServer implements AutoCloseable {
 		if (http != null) throw new IllegalStateException("already started");
 		InetAddress loopback = InetAddress.getByName("127.0.0.1");
 		IOException last = null;
-		for (int p = preferredPort; p < preferredPort + PORT_ATTEMPTS && p <= 65535; p++) {
+		for (int p = preferredPort; p < preferredPort + PORT_ATTEMPTS && p <= MAX_PORT; p++) {
 			try {
-				http = HttpServer.create(new InetSocketAddress(loopback, p), 16);
+				http = HttpServer.create(new InetSocketAddress(loopback, p), 0);
 				break;
 			} catch (BindException e) {
 				last = e;
@@ -77,7 +96,7 @@ public final class McpServer implements AutoCloseable {
 		}
 		if (http == null) throw last != null ? last : new IOException("no free port");
 		AtomicInteger n = new AtomicInteger();
-		executor = Executors.newFixedThreadPool(8, r -> {
+		executor = Executors.newFixedThreadPool(THREADS, r -> {
 			Thread t = new Thread(r, "wayfarer-mcp-" + n.incrementAndGet());
 			t.setDaemon(true);
 			return t;

@@ -8,6 +8,12 @@ import java.util.Locale;
  * Null values are skipped so callers do not have to check optional fields.
  */
 public final class Kv {
+	/**
+	 * Design choice: whole numbers below this print without a fraction. It is far above any block coordinate (the
+	 * world border is at most 29,999,984) and far below where a double stops holding every integer. Cost: whole
+	 * numbers this large print as {@code 1000000000.0}.
+	 */
+	static final double WHOLE_LIMIT = 1e9;
 	private final StringBuilder sb = new StringBuilder();
 
 	private Kv() {
@@ -41,7 +47,7 @@ public final class Kv {
 	}
 
 	private static String number(double d) {
-		if (d == Math.rint(d) && Math.abs(d) < 1e9) return Long.toString((long) d);
+		if (d == Math.rint(d) && Math.abs(d) < WHOLE_LIMIT) return Long.toString((long) d);
 		return String.format(Locale.ROOT, "%.1f", d);
 	}
 

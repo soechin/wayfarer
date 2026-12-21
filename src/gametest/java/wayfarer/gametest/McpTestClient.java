@@ -3,6 +3,7 @@ package wayfarer.gametest;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import wayfarer.client.ClientThread;
 import wayfarer.mcp.RuntimeFile;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
@@ -18,9 +19,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Stands in for the AI: calls the mod's tools over HTTP, using the connection info the mod wrote. */
 public final class McpTestClient {
 	private static final Gson GSON = new Gson();
+	/**
+	 * Design choice: 30 seconds at 20 ticks per second, far longer than {@link ClientThread#TIMEOUT_MS}, so a stuck
+	 * client thread shows up as the mod's TIMEOUT answer, not as the test giving up. Cost: a hung call takes this long
+	 * to fail the test.
+	 */
 	private static final int CALL_TIMEOUT_TICKS = 20 * 30;
+	/** Design choice: matches {@link #CALL_TIMEOUT_TICKS} in real time, the limit when ticks run at normal speed. */
+	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
+	/** Design choice: connecting to 127.0.0.1 is immediate; a few seconds only covers a busy machine. */
+	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
 
-	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+	private final HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 	private final AtomicInteger ids = new AtomicInteger();
 	private final URI uri;
 	private final String token;
@@ -74,7 +84,7 @@ public final class McpTestClient {
 	}
 
 	private HttpResponse<String> post(JsonObject body) throws Exception {
-		var b = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))
+		var b = HttpRequest.newBuilder(uri).timeout(REQUEST_TIMEOUT)
 			.header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream")
 			.header("Authorization", "Bearer " + token)
 			.POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body)));

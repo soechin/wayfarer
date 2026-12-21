@@ -15,6 +15,8 @@ set -eu
 
 BIN="$(cd "$(dirname "$0")" && pwd)"
 DEFAULT_HOME="$(cd "$BIN/.." && pwd)/build/wayfarer-home"
+# Design choice: long enough to start Minecraft and the launcher by hand after running this script.
+# Cost: a forgotten script keeps waiting this long before it gives up.
 WAIT_SECONDS=600
 
 die() {

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -11,6 +12,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * nothing on the title screen, and the dimension, position, health, food and mode once in a world.
  */
 public class StatusGameTest implements FabricClientGameTest {
+	/** Design choice: any column away from spawn works; the test reads the ground height there. */
 	private static final int X = 12;
 	private static final int Z = -5;
 
@@ -34,7 +36,8 @@ public class StatusGameTest implements FabricClientGameTest {
 			String expected = ctx.computeOnClient(mc -> {
 				BlockPos pos = mc.player.blockPosition();
 				return "OK in_world=true dim=minecraft:overworld pos=" + X + "," + pos.getY() + "," + Z
-					+ " health=20 food=20 mode=" + mc.gameMode.getPlayerMode().getName();
+					+ " health=" + Math.round(mc.player.getMaxHealth()) + " food=" + FoodConstants.MAX_FOOD
+					+ " mode=" + mc.gameMode.getPlayerMode().getName();
 			});
 			check(expected, actual, "in a new world after teleporting");
 		}

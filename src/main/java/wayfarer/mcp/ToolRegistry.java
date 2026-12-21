@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.concurrent.TimeoutException;
 
 /** Every tool's name, description, argument schema, MCP annotations and handler. */
@@ -40,6 +41,13 @@ public final class ToolRegistry {
 	public record Tool(String name, String description, Hints hints, JsonObject inputSchema, Handler handler) {
 	}
 
+	/**
+	 * Derived: the Claude API allows tool names of up to 64 characters, and Claude Code names an MCP tool
+	 * {@code mcp__wayfarer__<name>}, which leaves 49.
+	 */
+	public static final int MAX_NAME_LENGTH = 64 - "mcp__wayfarer__".length();
+	private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0," + (MAX_NAME_LENGTH - 1) + "}");
+
 	private final Map<String, Tool> tools = new LinkedHashMap<>();
 
 	/** The input schema of a tool that takes no arguments. */
@@ -52,7 +60,7 @@ public final class ToolRegistry {
 	}
 
 	public synchronized ToolRegistry register(String name, String description, Hints hints, JsonObject schema, Handler handler) {
-		if (!name.matches("[a-z][a-z0-9_]{0,47}")) throw new IllegalArgumentException("bad tool name: " + name);
+		if (!NAME.matcher(name).matches()) throw new IllegalArgumentException("bad tool name: " + name);
 		if (tools.containsKey(name)) throw new IllegalArgumentException("tool already registered: " + name);
 		tools.put(name, new Tool(name, description, hints, schema, handler));
 		return this;
