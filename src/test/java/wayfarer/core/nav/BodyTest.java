@@ -28,6 +28,16 @@ class BodyTest {
 	}
 
 	@Test
+	void keysPushLessOnIceAndLeastInTheAir() {
+		assertEquals(0.098, Body.push(true, Body.MOVEMENT_SPEED, 0.6), 1e-9, "ordinary ground");
+		assertEquals(0.0225, Body.push(true, Body.MOVEMENT_SPEED, 0.98), 1e-4, "ice: 0.098 * 0.216 / 0.98^3");
+		assertEquals(0.0196, Body.push(false, Body.MOVEMENT_SPEED, 0.98), 1e-9, "air");
+		assertEquals(0.546, Body.keep(true, 0.6), 1e-9);
+		assertEquals(0.8918, Body.keep(true, 0.98), 1e-9);
+		assertEquals(0.91, Body.keep(false, 0.6), 1e-9);
+	}
+
+	@Test
 	void fallsOfThreeBlocksAreSafe() {
 		assertEquals(3, Body.MAX_DROP);
 	}

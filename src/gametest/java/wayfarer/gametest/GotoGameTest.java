@@ -1,13 +1,16 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.player.KeyboardInput;
 import wayfarer.client.PauseControls;
 import wayfarer.core.nav.PathFinder;
+
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.GotoDriver.target;
+import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} on a stone platform high in the air: it walks around a wall and up a one-block step to the target,
@@ -60,7 +63,7 @@ public class GotoGameTest implements FabricClientGameTest {
 				+ " " + (Z + WALL_HALF_LENGTH) + " stone");
 			server.runCommand("setblock " + (X + SIDE) + " " + FEET + " " + Z + " stone");
 
-			teleport(ctx, server, X - SIDE, Z);
+			teleport(ctx, server, X - SIDE, FEET, Z);
 			int stepTop = FEET + 1;
 			check("OK pos=" + (X + SIDE) + "," + stepTop + "," + Z, mcp.call(ctx, "goto", target(X + SIDE, stepTop, Z)),
 				"around the wall and up the step");
@@ -76,38 +79,20 @@ public class GotoGameTest implements FabricClientGameTest {
 				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
 				mcp.call(ctx, "goto", target(far, FEET, Z)), "for a target too far away");
 
-			teleport(ctx, server, ROW_START, FREE_ROW);
+			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
 			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			String paused = mcp.await(ctx, "goto", walk);
 			String prefix = "ERR PAUSED | the player paused the AI; stopped at ";
-			if (!paused.startsWith(prefix)) throw new AssertionError("goto when paused: expected <" + prefix + "...> but was <" + paused + ">");
-			boolean handedBack = ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput
-				&& mc.player.blockPosition().getX() < ROW_END);
-			if (!handedBack) throw new AssertionError("after pausing, the player should be short of the target with keyboard input");
+			checkStart(prefix, paused, "when paused");
+			checkKeyboard(ctx, "after pausing");
+			boolean shortOfTarget = ctx.computeOnClient(mc -> mc.player.blockPosition().getX() < ROW_END);
+			if (!shortOfTarget) throw new AssertionError("after pausing, the player should be short of the target");
 
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)),
 				"after resuming");
 		}
-	}
-
-	private static void teleport(ClientGameTestContext ctx, TestServerContext server, int x, int z) {
-		server.runCommand("tp @a " + (x + 0.5) + " " + FEET + " " + (z + 0.5));
-		ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getX() == x
-			&& mc.player.blockPosition().getY() == FEET && mc.player.blockPosition().getZ() == z);
-	}
-
-	private static JsonObject target(int x, int y, int z) {
-		JsonObject o = new JsonObject();
-		o.addProperty("x", x);
-		o.addProperty("y", y);
-		o.addProperty("z", z);
-		return o;
-	}
-
-	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("goto " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

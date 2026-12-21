@@ -82,10 +82,21 @@ class PathFinderTest {
 	}
 
 	@Test
-	void unloadedAndAvoidedBlocksAreNotWalkedOn() {
-		TestGrid g = TestGrid.flat(0, 2, 0);
-		for (int z = 0; z <= 2; z++) g.set(1, 1, z, Cell.AVOID);
-		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(2, 1, 0)).failure());
+	void avoidedBlocksAreNotWalkedThroughOrOn() {
+		for (int y : new int[] {0, 1, 2}) {
+			TestGrid g = TestGrid.flat(0, 2, 0);
+			for (int z = 0; z <= 2; z++) g.set(1, y, z, Cell.AVOID);
+			assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(2, 1, 0)).failure(), "avoided at y=" + y);
+		}
+	}
+
+	@Test
+	void unloadedBlocksAreNotWalkedThroughOrOn() {
+		for (int y : new int[] {0, 1, 2}) {
+			TestGrid g = TestGrid.flat(0, 2, 0);
+			for (int z = 0; z <= 2; z++) g.set(1, y, z, Cell.UNLOADED);
+			assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(2, 1, 0)).failure(), "unloaded at y=" + y);
+		}
 	}
 
 	@Test

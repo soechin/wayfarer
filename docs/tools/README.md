@@ -23,7 +23,7 @@ ERR CODE | reason | hint=next step
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
 | `PAUSED` | The player paused the AI | wait, and call status to see when you are resumed |
 | `NO_PATH` | goto found no walking route | pick another target, or call surroundings to look around |
-| `STUCK` | goto stopped because a step took too long | call goto again, or pick another target |
+| `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `BUSY` | goto was called while the player was still walking | wait for the current goto to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Unknown tool or bad argument | — |

@@ -98,8 +98,8 @@ public final class PathFinder {
 
 	/**
 	 * Derived: the ticks of a move that ends {@code rise} blocks higher, one block walked plus the time in the air:
-	 * 4.6 flat, 13.6 up, and 9.6, 11.6 and 13.6 down 1, 2 and 3. Checked in the game, 12 steps minus 4 so that
-	 * starting and answering cancel out: 4.6, 12.0, 8.6, 11.1 and 13.9.
+	 * 4.6 flat, 13.6 up, and 9.6, 11.6 and 13.6 down 1, 2 and 3. Checked in the game, 8 steps minus 3 so that
+	 * starting and stopping cancel out: 4.6, 12.0, 10.0, 13.0 and 14.0.
 	 */
 	static double ticks(int rise) {
 		return Body.walkTicks() + (rise > 0 ? Body.climbTicks() : Body.fallTicks(-rise));

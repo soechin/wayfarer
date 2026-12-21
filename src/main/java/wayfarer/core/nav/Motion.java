@@ -1,0 +1,65 @@
+package wayfarer.core.nav;
+
+/**
+ * How the player is moving at the end of a tick, and what the keys can do about it in the next one.
+ *
+ * @param feet     the block the player's feet are in
+ * @param x        the player's exact x
+ * @param z        the player's exact z
+ * @param vx       the x speed carried into the next tick, in blocks per tick
+ * @param vz       the z speed carried into the next tick
+ * @param onGround whether the player stands on something
+ * @param blocked  whether the player ran into something sideways last tick
+ * @param push     the speed one tick of walking keys adds, see {@link Body#push}
+ * @param keep     the part of the horizontal speed kept each tick, see {@link Body#keep}
+ */
+public record Motion(Pos feet, double x, double z, double vx, double vz, boolean onGround, boolean blocked, double push,
+	double keep) {
+	double speed() {
+		return Math.hypot(vx, vz);
+	}
+
+	/** Derived: without keys the speed shrinks by {@link #keep} each tick, which adds up to speed / (1 - keep) blocks. */
+	private double coast(double speed) {
+		return speed / (1 - keep);
+	}
+
+	/** Blocks the player still slides if no key is pressed. */
+	double coast() {
+		return coast(speed());
+	}
+
+	/** Whether the player, sliding on without keys, comes to rest with the middle of the body inside the block's sides. */
+	boolean restsIn(Pos block) {
+		double restX = x + coast(vx) - block.x();
+		double restZ = z + coast(vz) - block.z();
+		return restX >= 0 && restX < 1 && restZ >= 0 && restZ < 1;
+	}
+
+	/**
+	 * How far into the block {@code to} the middle of the body comes to rest without keys, measured from the side it
+	 * shares with the column of {@code from}, a neighbor.
+	 */
+	double restDepth(Pos from, Pos to) {
+		double restX = x + coast(vx) - to.x();
+		double restZ = z + coast(vz) - to.z();
+		if (to.x() != from.x()) return to.x() > from.x() ? restX : 1 - restX;
+		return to.z() > from.z() ? restZ : 1 - restZ;
+	}
+
+	/** The part of the x speed that would carry the body's side past the side of {@code block}, or 0 if it stays in. */
+	double excessX(Pos block) {
+		return excess(x - block.x(), vx);
+	}
+
+	/** Like {@link #excessX}, for z. */
+	double excessZ(Pos block) {
+		return excess(z - block.z(), vz);
+	}
+
+	private double excess(double inBlock, double speed) {
+		double rest = inBlock + coast(speed);
+		boolean over = speed > 0 ? rest > 1 - Body.HALF_WIDTH : rest < Body.HALF_WIDTH;
+		return over ? speed : 0;
+	}
+}

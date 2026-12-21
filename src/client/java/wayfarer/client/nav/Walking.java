@@ -5,8 +5,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.control.Control;
+import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
@@ -39,6 +42,9 @@ public final class Walking {
 		CompletableFuture<ToolResult> done) {
 	}
 
+	/** The hint when only the player can make walking possible. */
+	private static final String ASK_PLAYER = "ask the player, then try again";
+
 	private final Control control;
 	private Active active;
 
@@ -54,18 +60,20 @@ public final class Walking {
 		LocalPlayer player = mc.player;
 		if (player == null || mc.level == null) return Started.answered(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"));
 		if (active != null) return Started.answered(ToolResult.error(ErrorCode.BUSY, "already walking to " + text(active.goal())));
-		BlockPos feet = player.blockPosition();
-		Pos start = new Pos(feet.getX(), feet.getY(), feet.getZ());
+		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
+		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
+		Pos start = feet(player);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, "go part of the way first"));
 		}
-		PathFinder.Result route = PathFinder.find(new LevelGrid(mc.level), start, goal);
+		LevelGrid grid = new LevelGrid(mc.level);
+		PathFinder.Result route = PathFinder.find(grid, start, goal);
 		if (!route.found()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, reason(route.failure(), goal)));
 		if (route.steps().isEmpty()) return Started.answered(arrived(player));
 		WalkInput input = new WalkInput();
-		Walker walker = new Walker(route.steps());
+		Walker walker = new Walker(grid, start, route.steps());
 		active = new Active(player, player.input, input, walker, goal, new CompletableFuture<>());
 		player.input = input;
 		return new Started(null, active.done(), walker.maxTicks());
@@ -85,17 +93,19 @@ public final class Walking {
 			finish(ToolResult.error(ErrorCode.STUCK, "the walk ended because you respawned or changed dimension"));
 		} else if (control.paused()) {
 			finish(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI; stopped at " + here(player)));
-		} else {
-			BlockPos feet = player.blockPosition();
-			Walker.Move move = active.walker().tick(new Pos(feet.getX(), feet.getY(), feet.getZ()), player.getX(),
-				player.getZ(), player.onGround(), player.horizontalCollision);
+		} else if (player.isDeadOrDying()) {
+			finish(ToolResult.error(ErrorCode.STUCK, "you died while walking at " + here(player)));
+		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
+			Walker.Move move = active.walker().tick(motion(player));
 			switch (move.state()) {
 				case ARRIVED -> finish(arrived(player));
 				case STUCK -> finish(ToolResult.error(ErrorCode.STUCK, "stuck at " + here(player) + " on the way to "
 					+ text(active.goal())));
+				case OFF_ROUTE -> finish(ToolResult.error(ErrorCode.STUCK, "something moved you off the route; stopped at " + here(player)));
+				case WAY_CHANGED -> finish(ToolResult.error(ErrorCode.STUCK, "the blocks on the way changed; stopped at " + here(player)));
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
-					active.input().set(true, move.jump());
+					active.input().set(move.keys(), move.jump());
 				}
 			}
 		}
@@ -107,6 +117,18 @@ public final class Walking {
 		active = null;
 		if (ended.player().input == ended.input()) ended.player().input = ended.keyboard();
 		ended.done().complete(result);
+	}
+
+	private static Pos feet(LocalPlayer player) {
+		BlockPos p = player.blockPosition();
+		return new Pos(p.getX(), p.getY(), p.getZ());
+	}
+
+	private static Motion motion(LocalPlayer player) {
+		Vec3 v = player.getDeltaMovement();
+		double friction = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
+		return new Motion(feet(player), player.getX(), player.getZ(), v.x, v.z, player.onGround(), player.horizontalCollision,
+			Body.push(player.onGround(), player.getSpeed(), friction), Body.keep(player.onGround(), friction));
 	}
 
 	private static ToolResult arrived(LocalPlayer player) {

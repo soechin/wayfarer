@@ -9,7 +9,8 @@
 			"wayfarer.gametest.StatusGameTest",
 			"wayfarer.gametest.SurroundingsGameTest",
 			"wayfarer.gametest.PauseGameTest",
-			"wayfarer.gametest.GotoGameTest"
+			"wayfarer.gametest.GotoGameTest",
+			"wayfarer.gametest.GotoSafetyGameTest"
 		]
 	},
 	"depends": {

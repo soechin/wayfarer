@@ -11,7 +11,7 @@ public enum ErrorCode {
 	PAUSED("wait, and call status to see when you are resumed"),
 	/** goto found no walking route. */
 	NO_PATH("pick another target, or call surroundings to look around"),
-	/** goto stopped because a step took too long. */
+	/** goto stopped before the target: a step took too long, or something disturbed the walk. */
 	STUCK("call goto again, or pick another target"),
 	/** goto was called while the player was still walking. */
 	BUSY("wait for the current goto to finish"),

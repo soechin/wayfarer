@@ -6,10 +6,16 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WalkerTest {
 	private static final Pos START = new Pos(0, 1, 0);
+	/** Vanilla: {@code Blocks.ICE} and {@code Blocks.BLUE_ICE}. */
+	private static final double ICE = 0.98;
+	private static final double BLUE_ICE = 0.989;
+
+	private final TestGrid flat = TestGrid.flat(-5, 12, 0);
 
 	@Test
 	void facesTheCenterOfTheNextStep() {
@@ -21,64 +27,167 @@ class WalkerTest {
 
 	@Test
 	void movesOnWhenStandingInTheStep() {
-		Walker w = new Walker(List.of(new Pos(1, 1, 0), new Pos(1, 1, 1)));
-		assertEquals(Walker.State.WALKING, w.tick(START, 0.5, 0.5, true, false).state());
-		Walker.Move m = w.tick(new Pos(1, 1, 0), 1.5, 0.5, true, false);
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0), new Pos(1, 1, 1)));
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
+		Walker.Move m = w.tick(still(new Pos(1, 1, 0), 1.5, 0.5));
 		assertEquals(Walker.State.WALKING, m.state());
+		assertEquals(Walker.Keys.FORWARD, m.keys());
 		assertEquals(0f, m.yaw(), 1e-3, "now heading south to the second step");
-		assertEquals(Walker.State.ARRIVED, w.tick(new Pos(1, 1, 1), 1.5, 1.1, true, false).state());
+		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 1), 1.5, 1.1)).state());
 	}
 
 	@Test
 	void aStepIsNotReachedInTheAir() {
-		Walker w = new Walker(List.of(new Pos(1, 0, 0)));
-		assertEquals(Walker.State.WALKING, w.tick(new Pos(1, 0, 0), 1.5, 0.5, false, false).state());
-		assertEquals(Walker.State.ARRIVED, w.tick(new Pos(1, 0, 0), 1.5, 0.5, true, false).state());
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
+		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));
+		assertEquals(Walker.State.WALKING, w.tick(motion(new Pos(1, 1, 0), 1.5, 0.5, 0, 0, false, false)).state());
+		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 0), 1.5, 0.5)).state());
 	}
 
 	@Test
-	void anEmptyRouteHasArrived() {
-		assertEquals(Walker.State.ARRIVED, new Walker(List.of()).tick(START, 0.5, 0.5, true, false).state());
+	void aRouteNeedsAStep() {
+		assertThrows(IllegalArgumentException.class, () -> new Walker(flat, START, List.of()));
 	}
 
 	@Test
 	void jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep() {
-		Walker up = new Walker(List.of(new Pos(1, 2, 0)));
-		assertFalse(up.tick(START, 0.6, 0.5, true, false).jump(), "not blocked yet");
-		assertTrue(up.tick(START, 0.7, 0.5, true, true).jump());
-		assertFalse(up.tick(START, 0.7, 0.5, false, true).jump(), "already in the air");
-		Walker flat = new Walker(List.of(new Pos(1, 1, 0)));
-		assertFalse(flat.tick(START, 0.7, 0.5, true, true).jump(), "blocked on flat ground is no reason to jump");
+		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 1, 0, Cell.SOLID);
+		Walker up = new Walker(g, START, List.of(new Pos(1, 2, 0)));
+		assertFalse(up.tick(motion(START, 0.6, 0.5, 0, 0, true, false)).jump(), "not blocked yet");
+		assertTrue(up.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump());
+		assertFalse(up.tick(motion(START, 0.7, 0.5, 0, 0, false, true)).jump(), "already in the air");
+		Walker level = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		assertFalse(level.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump(), "blocked on flat ground is no reason to jump");
 	}
 
 	@Test
 	void keepsTheFacingRightAboveTheStep() {
-		Walker w = new Walker(List.of(new Pos(1, 0, 0)));
-		assertTrue(Float.isNaN(w.tick(new Pos(1, 1, 0), 1.5, 0.5, false, false).yaw()));
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
+		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));
+		assertTrue(Float.isNaN(w.tick(motion(new Pos(1, 2, 0), 1.5, 0.5, 0, 0, false, false)).yaw()));
+	}
+
+	@Test
+	void brakesBeforeFallingPastTheLanding() {
+		TestGrid g = TestGrid.flat(0, 2, 0).column(0, 1, 0, 3);
+		Walker w = new Walker(g, new Pos(0, 4, 0), List.of(new Pos(1, 1, 0)));
+		Walker.Move m = w.tick(motion(new Pos(1, 3, 0), 1.35, 0.5, 0.12, 0, false, false));
+		assertEquals(Walker.Keys.BACK, m.keys());
+		assertEquals(-90f, m.yaw(), 1e-3, "facing the way it moves, so back slows it down");
+	}
+
+	@Test
+	void slidesSlowlyOffALedgeBeforeADrop() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
+		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));
+		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.118, 0, true, false)).keys(), "not at the edge yet");
+		assertEquals(Walker.Keys.NONE, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.118, 0, true, false)).keys(), "0.26 blocks of slide are enough");
+		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.2, 0.5)).keys(), "stopped on the ledge");
 	}
 
 	@Test
 	void isStuckWhenAStepTakesTooLong() {
-		Walker w = new Walker(List.of(new Pos(1, 1, 0)));
-		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, w.tick(START, 0.5, 0.5, true, true).state());
-		assertEquals(Walker.State.STUCK, w.tick(START, 0.5, 0.5, true, true).state());
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
+		assertEquals(Walker.State.STUCK, w.tick(still(START, 0.5, 0.5)).state());
 	}
 
 	@Test
 	void eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks() {
-		Walker w = new Walker(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0)));
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0)));
 		int ticks = 0;
-		for (int i = 0; i < Walker.STEP_TICKS; i++, ticks++) w.tick(START, 0.5, 0.5, true, false);
+		for (; ticks < Walker.STEP_TICKS; ticks++) w.tick(still(START, 0.5, 0.5));
 		Walker.State s;
 		do {
-			s = w.tick(new Pos(1, 1, 0), 1.5, 0.5, true, false).state();
+			s = w.tick(motion(new Pos(1, 1, 0), 1.5, 0.5, 1, 0, true, false)).state();
 			ticks++;
 		} while (s == Walker.State.WALKING);
 		assertEquals(Walker.State.STUCK, s);
-		assertEquals(w.maxTicks(), ticks, "the slowest walk that does not arrive ends exactly at maxTicks");
+		assertEquals(w.maxTicks(), ticks, "the slowest walk that never comes to rest ends exactly at maxTicks");
 	}
 
-	private static float yawToward(Pos step) {
-		return new Walker(List.of(step)).tick(START, 0.5, 0.5, true, false).yaw();
+	@Test
+	void endsWhenMovedOffTheRoute() {
+		for (Pos feet : List.of(new Pos(0, 1, 1), new Pos(2, 1, 0), new Pos(0, 0, 0), new Pos(0, 2, 0))) {
+			Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+			assertEquals(Walker.State.OFF_ROUTE, w.tick(still(feet, feet.x() + 0.5, feet.z() + 0.5)).state(), "at " + feet);
+		}
+	}
+
+	@Test
+	void brakesBeforeAnsweringThatItWasMovedOffTheRoute() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		Walker.Move m = w.tick(motion(new Pos(0, 1, 1), 0.5, 1.5, 0, 0.3, true, false));
+		assertEquals(Walker.State.WALKING, m.state());
+		assertEquals(Walker.Keys.BACK, m.keys());
+		assertEquals(0f, m.yaw(), 1e-3, "facing south, the way it slides");
+		assertEquals(Walker.State.OFF_ROUTE, w.tick(still(START, 0.5, 0.5)).state(), "back on the route is too late");
+	}
+
+	@Test
+	void endsWhenTheNextStepCanNoLongerBeMade() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
+		g.set(1, 0, 0, Cell.OPEN);
+		assertEquals(Walker.State.WAY_CHANGED, w.tick(still(START, 0.5, 0.5)).state());
+	}
+
+	@Test
+	void comesToRestInTheGoalOnAnyGround() {
+		List<Pos> east = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(5, 1, 0));
+		for (double friction : new double[] {Body.FRICTION, ICE, BLUE_ICE}) walksAndRests(east, friction);
+	}
+
+	@Test
+	void turnsOnIceWithoutLeavingTheRoute() {
+		List<Pos> corners = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(4, 1, 1),
+			new Pos(4, 1, 2), new Pos(4, 1, 3), new Pos(3, 1, 3), new Pos(3, 1, 4), new Pos(2, 1, 4));
+		for (double friction : new double[] {Body.FRICTION, ICE, BLUE_ICE}) walksAndRests(corners, friction);
+	}
+
+	/** Runs the walk with the vanilla formula for walking on flat ground: add the push, move, then keep a part. */
+	private void walksAndRests(List<Pos> route, double friction) {
+		double push = Body.push(true, Body.MOVEMENT_SPEED, friction);
+		double keep = Body.keep(true, friction);
+		Walker w = new Walker(flat, START, route);
+		double x = 0.5;
+		double z = 0.5;
+		double vx = 0;
+		double vz = 0;
+		float yaw = 0;
+		for (int i = 0; i < w.maxTicks(); i++) {
+			Pos feet = new Pos((int) Math.floor(x), 1, (int) Math.floor(z));
+			Walker.Move m = w.tick(new Motion(feet, x, z, vx, vz, true, false, push, keep));
+			if (m.state() == Walker.State.ARRIVED) {
+				Pos rest = new Pos((int) Math.floor(x + vx / (1 - keep)), 1, (int) Math.floor(z + vz / (1 - keep)));
+				assertEquals(route.getLast(), rest, "friction " + friction);
+				return;
+			}
+			assertEquals(Walker.State.WALKING, m.state(), "friction " + friction + " at " + x + "," + z);
+			if (!Float.isNaN(m.yaw())) yaw = m.yaw();
+			double thrust = m.keys() == Walker.Keys.FORWARD ? push : m.keys() == Walker.Keys.BACK ? -push : 0;
+			vx -= thrust * Math.sin(Math.toRadians(yaw));
+			vz += thrust * Math.cos(Math.toRadians(yaw));
+			x += vx;
+			z += vz;
+			vx *= keep;
+			vz *= keep;
+		}
+		throw new AssertionError("did not arrive with friction " + friction);
+	}
+
+	private float yawToward(Pos step) {
+		return new Walker(flat, START, List.of(step)).tick(still(START, 0.5, 0.5)).yaw();
+	}
+
+	private static Motion still(Pos feet, double x, double z) {
+		return motion(feet, x, z, 0, 0, true, false);
+	}
+
+	/** On ordinary ground, or in the air. */
+	private static Motion motion(Pos feet, double x, double z, double vx, double vz, boolean onGround, boolean blocked) {
+		return new Motion(feet, x, z, vx, vz, onGround, blocked, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION),
+			Body.keep(onGround, Body.FRICTION));
 	}
 }

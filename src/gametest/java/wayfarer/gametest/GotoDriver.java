@@ -1,0 +1,39 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.player.KeyboardInput;
+
+/** What the {@code goto} scenarios share: placing the player, the arguments, and checking the reply. */
+final class GotoDriver {
+	private GotoDriver() {
+	}
+
+	/** Puts the player in the middle of the block and waits until the client has them standing there. */
+	static void teleport(ClientGameTestContext ctx, TestServerContext server, int x, int y, int z) {
+		server.runCommand("tp @a " + (x + 0.5) + " " + y + " " + (z + 0.5));
+		ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getX() == x
+			&& mc.player.blockPosition().getY() == y && mc.player.blockPosition().getZ() == z);
+	}
+
+	static JsonObject target(int x, int y, int z) {
+		JsonObject o = new JsonObject();
+		o.addProperty("x", x);
+		o.addProperty("y", y);
+		o.addProperty("z", z);
+		return o;
+	}
+
+	static void check(String expected, String actual, String when) {
+		if (!expected.equals(actual)) throw new AssertionError("goto " + when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+
+	static void checkStart(String prefix, String actual, String when) {
+		if (!actual.startsWith(prefix)) throw new AssertionError("goto " + when + ": expected <" + prefix + "...> but was <" + actual + ">");
+	}
+
+	static void checkKeyboard(ClientGameTestContext ctx, String when) {
+		if (!ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) throw new AssertionError(when + ": the keyboard should be back");
+	}
+}

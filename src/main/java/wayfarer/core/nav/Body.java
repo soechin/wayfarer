@@ -7,6 +7,8 @@ package wayfarer.core.nav;
 public final class Body {
 	/** Vanilla: {@code Avatar.STANDING_DIMENSIONS} is {@code EntityDimensions.scalable(0.6f, 1.8f)}. */
 	public static final double HEIGHT = 1.8;
+	/** Vanilla: half the width of 0.6 in {@code Avatar.STANDING_DIMENSIONS}. */
+	static final double HALF_WIDTH = 0.6 / 2;
 	/** Vanilla: the default of {@code Attributes.JUMP_STRENGTH} (0.41999998688697815), the upward speed of a jump. */
 	static final double JUMP_STRENGTH = 0.41999998688697815;
 	/** Vanilla: the default of {@code Attributes.GRAVITY}, subtracted from the upward speed each tick. */
@@ -17,12 +19,15 @@ public final class Body {
 	static final double MOVEMENT_SPEED = 0.1;
 	/** Vanilla: {@code LocalPlayer.modifyInput} scales the movement input by 0.98f. */
 	static final double INPUT_SCALE = 0.98;
+	/** Vanilla: the default block friction, {@code BlockBehaviour.Properties.friction} (0.6f). Ice has 0.98f. */
+	static final double FRICTION = 0.6;
 	/**
-	 * Vanilla: the horizontal speed kept each tick on the ground, the default block friction 0.6f
-	 * ({@code BlockBehaviour.Properties.friction}) times 0.91f ({@code LivingEntity.travelInAir}). Slippery blocks such
-	 * as ice are not modeled.
+	 * Vanilla: {@code LivingEntity.travelInAir} multiplies the horizontal speed by 0.91f each tick, and on the ground
+	 * also by the friction of the block below.
 	 */
-	static final double GROUND_DRAG = 0.6 * 0.91;
+	static final double HORIZONTAL_DRAG = 0.91;
+	/** Vanilla: {@code Player.getFlyingSpeed} is 0.02f when neither flying nor sprinting. */
+	static final double AIR_SPEED = 0.02;
 	/** Vanilla: the default of {@code Attributes.SAFE_FALL_DISTANCE}. */
 	static final double SAFE_FALL_DISTANCE = 3.0;
 
@@ -44,12 +49,30 @@ public final class Body {
 	}
 
 	/**
-	 * Ticks to walk one block at full speed. Each tick adds {@code MOVEMENT_SPEED * INPUT_SCALE} (at the default
-	 * friction {@code LivingEntity.getFrictionInfluencedSpeed} multiplies by 0.216 / 0.6^3 = 1) and then keeps
-	 * {@link #GROUND_DRAG}, which settles at 0.098 / (1 - 0.546) = 0.216 blocks per tick, or 4.63 ticks per block.
+	 * The horizontal speed one tick of walking keys adds.
+	 *
+	 * @param speed    the player's {@code MOVEMENT_SPEED}
+	 * @param friction the friction of the block below; ignored in the air
+	 */
+	public static double push(boolean onGround, double speed, double friction) {
+		if (!onGround) return AIR_SPEED * INPUT_SCALE;
+		// Vanilla: LivingEntity.getFrictionInfluencedSpeed, 0.21600002f / friction^3 above the default friction.
+		double grip = friction > FRICTION ? 0.216 / (friction * friction * friction) : 1;
+		return speed * grip * INPUT_SCALE;
+	}
+
+	/** The part of the horizontal speed kept each tick; {@code friction} is ignored in the air. */
+	public static double keep(boolean onGround, double friction) {
+		return onGround ? friction * HORIZONTAL_DRAG : HORIZONTAL_DRAG;
+	}
+
+	/**
+	 * Ticks to walk one block at full speed on ordinary ground. Each tick adds {@link #push} and then keeps
+	 * {@link #keep}, which settles at 0.098 / (1 - 0.546) = 0.216 blocks per tick, or 4.63 ticks per block. Ice is
+	 * hardly slower: 0.208 blocks per tick.
 	 */
 	static double walkTicks() {
-		return (1 - GROUND_DRAG) / (MOVEMENT_SPEED * INPUT_SCALE);
+		return (1 - keep(true, FRICTION)) / push(true, MOVEMENT_SPEED, FRICTION);
 	}
 
 	/** Whole ticks to fall {@code blocks} from rest (5, 7 and 9 for 1, 2 and 3 blocks). */
