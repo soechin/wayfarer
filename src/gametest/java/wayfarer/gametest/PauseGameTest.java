@@ -25,12 +25,12 @@ public class PauseGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
 			expectStart("OK paused=true in_world=true", mcp.call(ctx, "status"), "while paused");
-			expectStart("ERR PAUSED | the player paused the AI", mcp.call(ctx, "look"), "while paused");
+			expectStart("ERR PAUSED | the player paused the AI", mcp.call(ctx, "surroundings"), "while paused");
 
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
 			expectStart("OK in_world=true", mcp.call(ctx, "status"), "after resuming");
-			expectStart("OK under=", mcp.call(ctx, "look"), "after resuming");
+			expectStart("OK under=", mcp.call(ctx, "surroundings"), "after resuming");
 		}
 	}
 

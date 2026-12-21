@@ -1,7 +1,7 @@
 package wayfarer.client;
 
 import wayfarer.Wayfarer;
-import wayfarer.client.tools.LookTool;
+import wayfarer.client.tools.SurroundingsTool;
 import wayfarer.client.tools.StatusTool;
 import wayfarer.core.control.Control;
 import wayfarer.mcp.McpServer;
@@ -40,7 +40,7 @@ public class WayfarerClient implements ClientModInitializer {
 
 		ToolRegistry registry = new ToolRegistry(control);
 		StatusTool.register(registry, control);
-		LookTool.register(registry);
+		SurroundingsTool.register(registry);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)

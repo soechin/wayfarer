@@ -5,18 +5,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import wayfarer.client.tools.LookTool;
+import wayfarer.client.tools.SurroundingsTool;
 
 /**
- * {@code look} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
+ * {@code surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, a pig to the east and a husk (safe in daylight) to the west, both
  * without AI so they stay put.
  */
-public class LookGameTest implements FabricClientGameTest {
+public class SurroundingsGameTest implements FabricClientGameTest {
 	/** Design choice: any column away from spawn works. */
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** Design choice: high above any terrain, so no other block or mob is within {@link LookTool#RADIUS}. */
+	/** Design choice: high above any terrain, so no other block or mob is within {@link SurroundingsTool#RADIUS}. */
 	private static final int Y = 250;
 	/** Design choice: wider than the player and both mobs need. */
 	private static final int PLATFORM_HALF_WIDTH = 6;
@@ -33,7 +33,7 @@ public class LookGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "look"),
+		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "surroundings"),
 			"on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -49,18 +49,18 @@ public class LookGameTest implements FabricClientGameTest {
 			server.runCommand("summon husk " + (X - HUSK_WEST + 0.5) + " " + feet + " " + (Z + 0.5)
 				+ " {NoAI:1b,PersistenceRequired:1b}");
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getY() == feet
-				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(LookTool.RADIUS),
+				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 2);
 
 			check("OK under=stone weather=clear\n"
-				+ "mobs r=" + LookTool.RADIUS + "\n"
+				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
 				+ "- pig pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST,
-				mcp.call(ctx, "look"), "on the platform");
+				mcp.call(ctx, "surroundings"), "on the platform");
 		}
 	}
 
 	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("look " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		if (!expected.equals(actual)) throw new AssertionError("surroundings " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

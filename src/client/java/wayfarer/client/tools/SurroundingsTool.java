@@ -19,23 +19,23 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code look}: what is around the player, as a few short lines. */
-public final class LookTool {
+/** {@code surroundings}: what is around the player, as a few short lines. */
+public final class SurroundingsTool {
 	/**
 	 * Design choice: close enough to matter for the next few moves, far enough to see a mob before it reaches you.
 	 * Cost: mobs farther away are not listed.
 	 */
 	public static final int RADIUS = 16;
 
-	private LookTool() {
+	private SurroundingsTool() {
 	}
 
 	public static void register(ToolRegistry registry) {
-		registry.register("look",
+		registry.register("surroundings",
 			"What is around you: the block you stand on, the weather in the overworld, and mobs within " + RADIUS
 				+ " blocks (other players are not listed), one line per species, nearest first, with the nearest one's "
 				+ "position, compass direction and distance.",
-			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(LookTool::read));
+			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(SurroundingsTool::read));
 	}
 
 	private static ToolResult read() {

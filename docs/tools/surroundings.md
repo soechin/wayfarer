@@ -1,4 +1,4 @@
-# look
+# surroundings
 
 What is around the player, in a few short lines.
 

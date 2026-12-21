@@ -20,16 +20,16 @@ class ToolRegistryTest {
 	@Test
 	void pausedRefusesWithoutRunningTheHandler() {
 		boolean[] ran = {false};
-		registry.register("look", "Look", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
+		registry.register("surroundings", "Surroundings", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			ran[0] = true;
 			return ToolResult.ok("OK");
 		});
 		control.togglePause();
-		assertEquals(ErrorCode.PAUSED, registry.call("look", null).code());
+		assertEquals(ErrorCode.PAUSED, registry.call("surroundings", null).code());
 		assertFalse(ran[0]);
 		assertEquals(ErrorCode.INVALID_ARGUMENT, registry.call("nope", null).code(), "an unknown tool is reported as unknown");
 		control.togglePause();
-		assertTrue(registry.call("look", null).ok());
+		assertTrue(registry.call("surroundings", null).ok());
 		assertTrue(ran[0]);
 	}
 
