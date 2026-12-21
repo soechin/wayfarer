@@ -1,0 +1,142 @@
+#!/bin/sh
+# Starts Claude Code connected to the running game through the Wayfarer MCP server.
+# Claude gets only the mod's MCP tools: no built-in tools, and none of the user's settings, plugins,
+# CLAUDE.md, memory, IDE connection or other MCP servers.
+#
+#   bin/wayfarer-claude                 interactive session
+#   bin/wayfarer-claude --dry-run       print the command and the generated files instead of starting
+#   bin/wayfarer-claude -- <args...>    pass extra arguments to claude, e.g. -- -p "call status"
+#
+# Environment:
+#   WAYFARER_HOME   where the game writes runtime.json; default ~/.wayfarer, then the dev game's build/wayfarer-home
+#   WAYFARER_MODEL  passed to claude --model; default is Claude Code's own
+set -eu
+
+BIN="$(cd "$(dirname "$0")" && pwd)"
+DEV_HOME="$(cd "$BIN/.." && pwd)/build/wayfarer-home"
+WAIT_SECONDS=600
+
+die() {
+	printf 'wayfarer: %s\n' "$*" >&2
+	exit 1
+}
+
+json_get() { # json_get <file> <key>
+	python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$1" "$2"
+}
+
+# runtime.json exists and the game that wrote it is still running; a crashed game leaves the file behind.
+alive() { # alive <home>
+	[ -f "$1/runtime.json" ] || return 1
+	pid="$(json_get "$1/runtime.json" pid 2>/dev/null)" || return 1
+	kill -0 "$pid" 2>/dev/null
+}
+
+pick_home() {
+	if [ -n "${WAYFARER_HOME:-}" ]; then
+		alive "$WAYFARER_HOME" && GAME_HOME="$WAYFARER_HOME"
+		return
+	fi
+	for h in "$HOME/.wayfarer" "$DEV_HOME"; do
+		if alive "$h"; then
+			GAME_HOME="$h"
+			return 0
+		fi
+	done
+	return 1
+}
+
+DRY=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--dry-run) DRY=1 ;;
+		--) shift; break ;;
+		*) die "unknown argument: $1" ;;
+	esac
+	shift
+done
+
+command -v claude >/dev/null 2>&1 || die "claude not found; install Claude Code first"
+command -v python3 >/dev/null 2>&1 || die "python3 not found"
+
+if ! pick_home; then
+	printf '%s\n' "wayfarer: waiting for Minecraft with the Wayfarer mod to start..." >&2
+	i=0
+	until pick_home; do
+		i=$((i + 1))
+		[ "$i" -gt "$WAIT_SECONDS" ] && die "no running game after ${WAIT_SECONDS}s (looked for runtime.json in ${WAYFARER_HOME:-$HOME/.wayfarer and $DEV_HOME})"
+		sleep 1
+	done
+fi
+[ "$GAME_HOME" = "$DEV_HOME" ] && printf 'wayfarer: using the dev game in %s\n' "$GAME_HOME" >&2
+
+CONF="$GAME_HOME/claude"
+# Claude runs here rather than in a project, so no CLAUDE.md or project settings are picked up.
+WORKDIR="$GAME_HOME/workdir"
+umask 077
+mkdir -p "$CONF" "$WORKDIR"
+chmod 700 "$GAME_HOME" "$CONF" "$WORKDIR"
+
+# The token goes into a file only the user can read, not onto the command line where other users could see it.
+python3 -I -c 'import json, sys
+info = json.load(open(sys.argv[1]))
+print(json.dumps({"mcpServers": {"wayfarer": {
+    "type": "http",
+    "url": info["url"],
+    "headers": {"Authorization": "Bearer " + info["token"]},
+    "alwaysLoad": True}}}, indent=2))' "$GAME_HOME/runtime.json" > "$CONF/mcp.json"
+
+# Second line of defence: if --tools "" ever changes meaning, the built-in tools are still denied.
+# viewMode=default keeps each tool result on one line even when ~/.claude.json has "verbose": true,
+# which --setting-sources "" does not ignore.
+python3 -I -c 'import json
+print(json.dumps({
+  "viewMode": "default",
+  "autoMemoryEnabled": False,
+  "permissions": {
+    "allow": ["mcp__wayfarer"],
+    "deny": ["Bash", "Read", "Write", "Edit", "NotebookEdit", "Glob", "Grep",
+             "WebFetch", "WebSearch", "Agent", "Task", "Skill", "TodoWrite"],
+    "defaultMode": "dontAsk"
+  }
+}, indent=2))' > "$CONF/settings.json"
+
+# --tools "" also removes ToolSearch, so load every MCP tool up front (with alwaysLoad above).
+export ENABLE_TOOL_SEARCH=false
+# Auto-memory reads MEMORY.md for the working directory even with --setting-sources ""; 1 turns it off for good.
+export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
+# An IDE connection would add the IDE's MCP tools, which can run code; --strict-mcp-config does not stop it.
+# CLAUDE_CODE_SSE_PORT (set by IDE terminals) would override autoConnectIde=false, so drop it as well.
+export CLAUDE_CODE_AUTO_CONNECT_IDE=false
+unset CLAUDE_CODE_SSE_PORT
+
+EXTRA_COUNT=$#
+set -- "$@" claude \
+	--tools "" \
+	--strict-mcp-config --mcp-config "$CONF/mcp.json" \
+	--setting-sources "" \
+	--settings "$CONF/settings.json" \
+	--allowedTools mcp__wayfarer \
+	--permission-mode dontAsk \
+	--disable-slash-commands \
+	--no-chrome
+[ -n "${WAYFARER_MODEL:-}" ] && set -- "$@" --model "$WAYFARER_MODEL"
+# Move the extra arguments from the front to the end.
+i=0
+while [ "$i" -lt "$EXTRA_COUNT" ]; do
+	set -- "$@" "$1"
+	shift
+	i=$((i + 1))
+done
+
+if [ "$DRY" = 1 ]; then
+	printf 'cd %s\n' "$WORKDIR"
+	printf '%s' "exec"
+	for a in "$@"; do printf " '%s'" "$a"; done
+	printf '\n--- %s\n' "$CONF/settings.json"
+	cat "$CONF/settings.json"
+	exit 0
+fi
+
+cd "$WORKDIR"
+exec "$@"

@@ -20,7 +20,12 @@ classes/
 
 .settings/
 .vscode/
-bin/
+# IDE compile output; bin/ itself holds the launch scripts
+bin/main/
+bin/client/
+bin/test/
+bin/gametest/
+bin/default/
 .classpath
 .project
 
