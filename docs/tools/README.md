@@ -5,7 +5,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | Tool | What it tells the AI |
 |---|---|
 | [status](status.md) | Whether it is paused or in a world; position, health, food, game mode |
-| [look](look.md) | Ground, light, sky, facing, time, weather, nearby mobs |
+| [look](look.md) | The block underfoot, weather, nearby mobs |
 
 ## Replies
 

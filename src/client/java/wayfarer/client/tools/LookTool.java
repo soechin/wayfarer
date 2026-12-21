@@ -12,7 +12,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -33,9 +32,9 @@ public final class LookTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("look",
-			"What is around you: the block you stand on, light level, whether the sky is open above, "
-				+ "time and weather in the overworld, and mobs within " + RADIUS + " blocks (other players are not listed), "
-				+ "one line per species with the nearest one's position, compass direction and distance.",
+			"What is around you: the block you stand on, the weather in the overworld, and mobs within " + RADIUS
+				+ " blocks (other players are not listed), one line per species, nearest first, with the nearest one's "
+				+ "position, compass direction and distance.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(LookTool::read));
 	}
 
@@ -50,21 +49,15 @@ public final class LookTool {
 		StringBuilder sb = new StringBuilder();
 		sb.append(Kv.of("OK")
 			.put("under", BuiltInRegistries.BLOCK.getKey(level.getBlockState(feet.below()).getBlock()).getPath())
-			.put("light", level.getMaxLocalRawBrightness(feet))
-			.put("open_sky", level.canSeeSky(feet)));
-		if (level.dimension().equals(Level.OVERWORLD)) {
-			sb.append('\n').append(Kv.of("world")
-				.put("time", level.isBrightOutside() ? "day" : "night")
-				.put("weather", level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));
-		}
+			.put("weather", !level.dimension().equals(Level.OVERWORLD) ? null
+				: level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));
 
 		Vec3 at = player.position();
 		List<MobList.Mob> mobs = new ArrayList<>();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
 			e -> !(e instanceof Player) && e.isAlive() && e.position().distanceTo(at) <= RADIUS)) {
-			MobList.Kind kind = e.getType().getCategory() == MobCategory.MONSTER ? MobList.Kind.HOSTILE : MobList.Kind.PASSIVE;
 			Vec3 p = e.position();
-			mobs.add(new MobList.Mob(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), kind, p.x, p.y, p.z));
+			mobs.add(new MobList.Mob(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), p.x, p.y, p.z));
 		}
 		List<String> lines = MobList.lines(at.x, at.y, at.z, mobs);
 		sb.append('\n').append(Kv.of("mobs").put("r", RADIUS).put("none", lines.isEmpty() ? true : null));
