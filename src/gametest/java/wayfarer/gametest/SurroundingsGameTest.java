@@ -52,7 +52,7 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 2);
 
-			check("OK under=stone weather=clear\n"
+			check("OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n"
 				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
 				+ "- pig pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST,

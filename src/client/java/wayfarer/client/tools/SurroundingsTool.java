@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
+import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.MobList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -32,7 +33,7 @@ public final class SurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("surroundings",
-			"What is around you: the block you stand on, the weather in the overworld, and mobs within " + RADIUS
+			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and mobs within " + RADIUS
 				+ " blocks (other players are not listed), one line per species, nearest first, with the nearest one's "
 				+ "position, compass direction and distance.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(SurroundingsTool::read));
@@ -48,6 +49,7 @@ public final class SurroundingsTool {
 		BlockPos feet = player.blockPosition();
 		StringBuilder sb = new StringBuilder();
 		sb.append(Kv.of("OK")
+			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("under", BuiltInRegistries.BLOCK.getKey(level.getBlockState(feet.below()).getBlock()).getPath())
 			.put("weather", !level.dimension().equals(Level.OVERWORLD) ? null
 				: level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));

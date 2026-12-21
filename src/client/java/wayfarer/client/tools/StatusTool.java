@@ -2,12 +2,12 @@ package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
 import wayfarer.core.control.Control;
+import wayfarer.core.observe.Coords;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 
 /** {@code status}: whether the player is in a world, and where and how they are. */
 public final class StatusTool {
@@ -26,10 +26,9 @@ public final class StatusTool {
 		LocalPlayer player = mc.player;
 		Kv kv = Kv.of("OK").put("paused", control.paused() ? true : null);
 		if (player == null || mc.level == null) return ToolResult.ok(kv.put("in_world", false));
-		BlockPos pos = player.blockPosition();
 		return ToolResult.ok(kv.put("in_world", true)
 			.put("dim", mc.level.dimension().identifier())
-			.put("pos", pos.getX() + "," + pos.getY() + "," + pos.getZ())
+			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("health", player.getHealth())
 			.put("food", player.getFoodData().getFoodLevel())
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName()));

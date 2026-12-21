@@ -40,7 +40,7 @@ public final class MobList {
 			Mob m = g.getFirst();
 			lines.add(Kv.of(m.species())
 				.put("n", g.size() > 1 ? g.size() : null)
-				.put("pos", (long) Math.floor(m.x()) + "," + (long) Math.floor(m.y()) + "," + (long) Math.floor(m.z()))
+				.put("pos", Coords.block(m.x(), m.y(), m.z()))
 				.put("dir", Compass.toward(m.x() - x, m.z() - z))
 				.put("dist", Math.round(distance(x, y, z, m))).toString());
 		}

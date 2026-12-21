@@ -30,7 +30,7 @@ public class PauseGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
 			expectStart("OK in_world=true", mcp.call(ctx, "status"), "after resuming");
-			expectStart("OK under=", mcp.call(ctx, "surroundings"), "after resuming");
+			expectStart("OK pos=", mcp.call(ctx, "surroundings"), "after resuming");
 		}
 	}
 
