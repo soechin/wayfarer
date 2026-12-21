@@ -25,8 +25,8 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 
 ## Architecture
 
-- `com.wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; fully covered by JUnit.
-- Other `com.wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
+- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; fully covered by JUnit.
+- Other `wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
 - Dependencies point downward only: tools → behavior → actions/navigation → world reading → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
 - Client-only code goes in `src/client`; shared code in `src/main`.
 - Each kind of decision has exactly one source: call it, do not copy and tweak it.

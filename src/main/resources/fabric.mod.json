@@ -12,10 +12,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.wayfarer.Wayfarer"
+			"wayfarer.Wayfarer"
 		],
 		"client": [
-			"com.wayfarer.client.WayfarerClient"
+			"wayfarer.client.WayfarerClient"
 		]
 	},
 	"depends": {
