@@ -1,0 +1,95 @@
+package com.wayfarer.mcp;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.wayfarer.core.result.ErrorCode;
+import com.wayfarer.core.result.ToolResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.TimeoutException;
+
+/** Every tool's name, description, argument schema, MCP annotations and handler. */
+public final class ToolRegistry {
+	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
+
+	@FunctionalInterface
+	public interface Handler {
+		ToolResult call(JsonObject args) throws Exception;
+	}
+
+	/** MCP tool annotations, so clients can tell read-only observation from actions that change the world. */
+	public record Hints(boolean readOnly, boolean destructive, boolean idempotent, boolean openWorld) {
+		/** Only reads state. */
+		public static final Hints READ = new Hints(true, false, true, false);
+
+		JsonObject json() {
+			JsonObject o = new JsonObject();
+			o.addProperty("readOnlyHint", readOnly);
+			if (!readOnly) {
+				o.addProperty("destructiveHint", destructive);
+				o.addProperty("idempotentHint", idempotent);
+			}
+			o.addProperty("openWorldHint", openWorld);
+			return o;
+		}
+	}
+
+	public record Tool(String name, String description, Hints hints, JsonObject inputSchema, Handler handler) {
+	}
+
+	private final Map<String, Tool> tools = new LinkedHashMap<>();
+
+	/** The input schema of a tool that takes no arguments. */
+	public static JsonObject noArgs() {
+		JsonObject o = new JsonObject();
+		o.addProperty("type", "object");
+		o.add("properties", new JsonObject());
+		o.addProperty("additionalProperties", false);
+		return o;
+	}
+
+	public synchronized ToolRegistry register(String name, String description, Hints hints, JsonObject schema, Handler handler) {
+		if (!name.matches("[a-z][a-z0-9_]{0,47}")) throw new IllegalArgumentException("bad tool name: " + name);
+		if (tools.containsKey(name)) throw new IllegalArgumentException("tool already registered: " + name);
+		tools.put(name, new Tool(name, description, hints, schema, handler));
+		return this;
+	}
+
+	public synchronized boolean has(String name) {
+		return tools.containsKey(name);
+	}
+
+	public synchronized JsonArray listJson() {
+		JsonArray arr = new JsonArray();
+		for (Tool t : tools.values()) {
+			JsonObject o = new JsonObject();
+			o.addProperty("name", t.name());
+			o.addProperty("description", t.description());
+			o.add("inputSchema", t.inputSchema().deepCopy());
+			o.add("annotations", t.hints().json());
+			arr.add(o);
+		}
+		return arr;
+	}
+
+	/** Runs a tool. Exceptions from the handler become TIMEOUT or INTERNAL errors; they never escape. */
+	public ToolResult call(String name, JsonObject args) {
+		Tool t;
+		synchronized (this) {
+			t = tools.get(name);
+		}
+		if (t == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "unknown tool: " + name);
+		try {
+			return t.handler().call(args == null ? new JsonObject() : args);
+		} catch (TimeoutException e) {
+			return ToolResult.error(ErrorCode.TIMEOUT, e.getMessage() == null ? "timed out" : e.getMessage());
+		} catch (Exception e) {
+			LOG.error("Tool {} failed", name, e);
+			return ToolResult.error(ErrorCode.INTERNAL, "internal error: " + e.getClass().getSimpleName()
+				+ (e.getMessage() == null ? "" : " (" + e.getMessage() + ")"));
+		}
+	}
+}

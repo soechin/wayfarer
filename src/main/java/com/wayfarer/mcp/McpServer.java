@@ -1,0 +1,331 @@
+package com.wayfarer.mcp;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import com.wayfarer.core.result.ToolResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.BindException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * MCP Streamable HTTP server.
+ * Binds only to 127.0.0.1; every request needs the Bearer token; one MCP session at a time; responses are plain JSON (no SSE).
+ */
+public final class McpServer implements AutoCloseable {
+	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
+	/** Newest first; an unknown requested version falls back to the first. */
+	public static final List<String> SUPPORTED_PROTOCOLS = List.of("2025-11-25", "2025-06-18", "2025-03-26");
+	private static final int MAX_BODY = 1 << 20;
+	private static final int PORT_ATTEMPTS = 50;
+	private static final Gson GSON = new Gson();
+
+	private final ToolRegistry registry;
+	private final String token;
+	private final String serverVersion;
+	private HttpServer http;
+	private ExecutorService executor;
+	private volatile String sessionId;
+
+	public McpServer(ToolRegistry registry, String token, String serverVersion) {
+		if (token == null || token.length() < 32) throw new IllegalArgumentException("token too short");
+		this.registry = registry;
+		this.token = token;
+		this.serverVersion = serverVersion;
+	}
+
+	/** A random 256-bit token in hex. */
+	public static String newToken() {
+		byte[] b = new byte[32];
+		new SecureRandom().nextBytes(b);
+		return HexFormat.of().formatHex(b);
+	}
+
+	/** Tries ports from {@code preferredPort} upward and returns the one in use. */
+	public synchronized int start(int preferredPort) throws IOException {
+		if (http != null) throw new IllegalStateException("already started");
+		InetAddress loopback = InetAddress.getByName("127.0.0.1");
+		IOException last = null;
+		for (int p = preferredPort; p < preferredPort + PORT_ATTEMPTS && p <= 65535; p++) {
+			try {
+				http = HttpServer.create(new InetSocketAddress(loopback, p), 16);
+				break;
+			} catch (BindException e) {
+				last = e;
+			}
+		}
+		if (http == null) throw last != null ? last : new IOException("no free port");
+		AtomicInteger n = new AtomicInteger();
+		executor = Executors.newFixedThreadPool(8, r -> {
+			Thread t = new Thread(r, "wayfarer-mcp-" + n.incrementAndGet());
+			t.setDaemon(true);
+			return t;
+		});
+		http.setExecutor(executor);
+		http.createContext("/mcp", this::handle);
+		http.start();
+		return http.getAddress().getPort();
+	}
+
+	@Override
+	public synchronized void close() {
+		if (http != null) {
+			http.stop(0);
+			http = null;
+		}
+		if (executor != null) {
+			executor.shutdownNow();
+			executor = null;
+		}
+	}
+
+	// ---- HTTP ----
+
+	private void handle(HttpExchange ex) throws IOException {
+		try (ex) {
+			if (!authorized(ex)) return;
+			switch (ex.getRequestMethod()) {
+				case "POST" -> {
+					try {
+						handlePost(ex);
+					} catch (RuntimeException e) {
+						LOG.error("MCP request failed", e);
+						send(ex, 500, rpcError(JsonNull.INSTANCE, -32603, "Internal error: " + e.getClass().getSimpleName()));
+					}
+				}
+				case "DELETE" -> {
+					String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
+					if (sid != null && sid.equals(sessionId)) sessionId = null;
+					send(ex, 200, null);
+				}
+				default -> {
+					// No GET SSE stream.
+					ex.getResponseHeaders().add("Allow", "POST, DELETE");
+					send(ex, 405, null);
+				}
+			}
+		}
+	}
+
+	private boolean authorized(HttpExchange ex) throws IOException {
+		String origin = ex.getRequestHeaders().getFirst("Origin");
+		if (origin != null && !isLocalOrigin(origin)) {
+			drain(ex);
+			send(ex, 403, null);
+			return false;
+		}
+		String auth = ex.getRequestHeaders().getFirst("Authorization");
+		if (auth == null || !auth.startsWith("Bearer ") || !constantTimeEquals(auth.substring(7).trim(), token)) {
+			drain(ex);
+			ex.getResponseHeaders().add("WWW-Authenticate", "Bearer");
+			send(ex, 401, null);
+			return false;
+		}
+		return true;
+	}
+
+	/** Read the body before rejecting; otherwise the connection is cut and the client only sees EOF. */
+	private static void drain(HttpExchange ex) throws IOException {
+		try (InputStream in = ex.getRequestBody()) {
+			in.skip(MAX_BODY);
+		}
+	}
+
+	static boolean isLocalOrigin(String origin) {
+		try {
+			String host = URI.create(origin).getHost();
+			return "127.0.0.1".equals(host) || "localhost".equals(host) || "[::1]".equals(host);
+		} catch (IllegalArgumentException e) {
+			return false;
+		}
+	}
+
+	private static boolean constantTimeEquals(String a, String b) {
+		return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+	}
+
+	// ---- JSON-RPC ----
+
+	private void handlePost(HttpExchange ex) throws IOException {
+		byte[] body;
+		try (InputStream in = ex.getRequestBody()) {
+			body = in.readNBytes(MAX_BODY + 1);
+		}
+		if (body.length > MAX_BODY) {
+			send(ex, 413, null);
+			return;
+		}
+		JsonElement parsed;
+		try {
+			parsed = JsonParser.parseString(new String(body, StandardCharsets.UTF_8));
+		} catch (JsonParseException e) {
+			send(ex, 400, rpcError(JsonNull.INSTANCE, -32700, "Parse error"));
+			return;
+		}
+		if (!parsed.isJsonObject()) {
+			// JSON-RPC batches are not part of MCP since 2025-06-18.
+			send(ex, 400, rpcError(JsonNull.INSTANCE, -32600, "Invalid Request"));
+			return;
+		}
+		JsonObject msg = parsed.getAsJsonObject();
+		JsonElement id = msg.get("id");
+		if (msg.has("method") && !isString(msg.get("method"))) {
+			send(ex, 400, rpcError(JsonNull.INSTANCE, -32600, "Invalid Request: method must be a string"));
+			return;
+		}
+		if (!msg.has("method")) {
+			// A response from the client; this server never sends requests, so just accept it.
+			send(ex, 202, null);
+			return;
+		}
+		String method = msg.get("method").getAsString();
+		JsonObject params = msg.has("params") && msg.get("params").isJsonObject() ? msg.getAsJsonObject("params") : new JsonObject();
+
+		if ("initialize".equals(method)) {
+			handleInitialize(ex, params, id);
+			return;
+		}
+		String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
+		if (sessionId == null || sid == null) {
+			send(ex, 400, rpcError(id, -32600, "initialize first"));
+			return;
+		}
+		if (!sid.equals(sessionId)) {
+			send(ex, 404, rpcError(id, -32001, "session expired; reconnect"));
+			return;
+		}
+		if (id == null || id.isJsonNull()) {
+			// A notification needs no answer.
+			send(ex, 202, null);
+			return;
+		}
+		switch (method) {
+			case "ping" -> send(ex, 200, rpcResult(id, new JsonObject()));
+			case "tools/list" -> {
+				JsonObject r = new JsonObject();
+				r.add("tools", registry.listJson());
+				send(ex, 200, rpcResult(id, r));
+			}
+			case "tools/call" -> handleCall(ex, params, id);
+			default -> send(ex, 200, rpcError(id, -32601, "Method not found: " + method));
+		}
+	}
+
+	private void handleInitialize(HttpExchange ex, JsonObject params, JsonElement id) throws IOException {
+		JsonObject ci = params.has("clientInfo") && params.get("clientInfo").isJsonObject() ? params.getAsJsonObject("clientInfo") : null;
+		boolean badTypes = params.has("protocolVersion") && !isString(params.get("protocolVersion"))
+			|| params.has("clientInfo") && ci == null
+			|| ci != null && (ci.has("name") && !isString(ci.get("name")) || ci.has("version") && !isString(ci.get("version")));
+		if (badTypes) {
+			send(ex, 400, rpcError(id, -32602, "Invalid params: protocolVersion, clientInfo.name and clientInfo.version must be strings"));
+			return;
+		}
+		String requested = params.has("protocolVersion") ? params.get("protocolVersion").getAsString() : null;
+		String version = requested != null && SUPPORTED_PROTOCOLS.contains(requested) ? requested : SUPPORTED_PROTOCOLS.getFirst();
+		String newSid = newToken();
+		sessionId = newSid; // A new initialize replaces the old session.
+
+		JsonObject result = new JsonObject();
+		result.addProperty("protocolVersion", version);
+		JsonObject tools = new JsonObject();
+		tools.addProperty("listChanged", false);
+		JsonObject caps = new JsonObject();
+		caps.add("tools", tools);
+		result.add("capabilities", caps);
+		JsonObject info = new JsonObject();
+		info.addProperty("name", "wayfarer");
+		info.addProperty("version", serverVersion);
+		result.add("serverInfo", info);
+
+		ex.getResponseHeaders().add("Mcp-Session-Id", newSid);
+		send(ex, 200, rpcResult(id, result));
+	}
+
+	private void handleCall(HttpExchange ex, JsonObject params, JsonElement id) throws IOException {
+		if (!isString(params.get("name"))) {
+			send(ex, 200, rpcError(id, -32602, "missing tool name"));
+			return;
+		}
+		String name = params.get("name").getAsString();
+		if (!registry.has(name)) {
+			send(ex, 200, rpcError(id, -32602, "unknown tool: " + name));
+			return;
+		}
+		JsonObject args = params.has("arguments") && params.get("arguments").isJsonObject()
+			? params.getAsJsonObject("arguments") : new JsonObject();
+		send(ex, 200, rpcResult(id, toCallResult(registry.call(name, args))));
+	}
+
+	/**
+	 * Text content only, no structuredContent: when structuredContent is present Claude Code hands only that to the model
+	 * and drops the text. Error codes and hints are part of the text.
+	 */
+	static JsonObject toCallResult(ToolResult tr) {
+		JsonObject text = new JsonObject();
+		text.addProperty("type", "text");
+		text.addProperty("text", tr.text());
+		JsonArray content = new JsonArray();
+		content.add(text);
+		JsonObject r = new JsonObject();
+		r.add("content", content);
+		r.addProperty("isError", !tr.ok());
+		return r;
+	}
+
+	private static boolean isString(JsonElement e) {
+		return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString();
+	}
+
+	private static JsonObject rpcResult(JsonElement id, JsonObject result) {
+		JsonObject o = new JsonObject();
+		o.addProperty("jsonrpc", "2.0");
+		o.add("id", id == null ? JsonNull.INSTANCE : id);
+		o.add("result", result);
+		return o;
+	}
+
+	private static JsonObject rpcError(JsonElement id, int code, String message) {
+		JsonObject e = new JsonObject();
+		e.addProperty("code", code);
+		e.addProperty("message", message);
+		JsonObject o = new JsonObject();
+		o.addProperty("jsonrpc", "2.0");
+		o.add("id", id == null ? JsonNull.INSTANCE : id);
+		o.add("error", e);
+		return o;
+	}
+
+	private static void send(HttpExchange ex, int status, JsonObject body) throws IOException {
+		if (body == null) {
+			ex.sendResponseHeaders(status, -1);
+			return;
+		}
+		byte[] b = GSON.toJson(body).getBytes(StandardCharsets.UTF_8);
+		ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+		ex.sendResponseHeaders(status, b.length);
+		try (OutputStream os = ex.getResponseBody()) {
+			os.write(b);
+		}
+	}
+}

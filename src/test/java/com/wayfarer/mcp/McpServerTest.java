@@ -1,0 +1,271 @@
+package com.wayfarer.mcp;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.wayfarer.core.result.ErrorCode;
+import com.wayfarer.core.result.ToolResult;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.net.BindException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class McpServerTest {
+	private static final String INIT = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\","
+		+ "\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}";
+	private static final String LIST = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}";
+
+	private final HttpClient http = HttpClient.newHttpClient();
+	private final CountDownLatch release = new CountDownLatch(1);
+	private ToolRegistry registry;
+	private McpServer server;
+	private String token;
+	private String auth;
+	private URI uri;
+
+	@BeforeEach
+	void setUp() throws Exception {
+		registry = new ToolRegistry();
+		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("echo:" + a));
+		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
+			a -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
+		registry.register("block", "Waits until released", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			release.await(10, TimeUnit.SECONDS);
+			return ToolResult.ok("done");
+		});
+		token = McpServer.newToken();
+		auth = "Bearer " + token;
+		server = new McpServer(registry, token, "test");
+		uri = URI.create("http://127.0.0.1:" + server.start(47700) + "/mcp");
+	}
+
+	@AfterEach
+	void tearDown() {
+		release.countDown();
+		server.close();
+	}
+
+	private HttpResponse<String> post(String body, String sid, String auth, String origin) throws Exception {
+		var b = HttpRequest.newBuilder(uri).POST(HttpRequest.BodyPublishers.ofString(body))
+			.header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream");
+		if (auth != null) b.header("Authorization", auth);
+		if (sid != null) b.header("Mcp-Session-Id", sid);
+		if (origin != null) b.header("Origin", origin);
+		return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	private HttpResponse<String> post(String body, String sid) throws Exception {
+		return post(body, sid, auth, null);
+	}
+
+	private static JsonObject json(HttpResponse<String> r) {
+		return JsonParser.parseString(r.body()).getAsJsonObject();
+	}
+
+	private String initialize() throws Exception {
+		var r = post(INIT, null);
+		assertEquals(200, r.statusCode());
+		assertEquals("2025-06-18", json(r).getAsJsonObject("result").get("protocolVersion").getAsString());
+		return r.headers().firstValue("Mcp-Session-Id").orElseThrow();
+	}
+
+	private JsonObject call(String sid, String tool) throws Exception {
+		return json(post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\"}}", sid));
+	}
+
+	private static String text(JsonObject result) {
+		return result.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();
+	}
+
+	@Test
+	void rejectsMissingOrWrongToken() throws Exception {
+		assertEquals(401, post(INIT, null, null, null).statusCode());
+		assertEquals(401, post(INIT, null, "Bearer wrong", null).statusCode());
+		assertEquals(401, post(INIT, null, "Basic " + token, null).statusCode());
+	}
+
+	@Test
+	void rejectsForeignOrigins() throws Exception {
+		assertEquals(403, post(INIT, null, auth, "https://evil.example").statusCode());
+		assertEquals(403, post(INIT, null, auth, "not a uri").statusCode());
+		assertEquals(200, post(INIT, null, auth, "http://localhost:3000").statusCode());
+		assertEquals(200, post(INIT, null, auth, "http://127.0.0.1").statusCode());
+	}
+
+	@Test
+	void initializeDescribesTheServer() throws Exception {
+		JsonObject result = json(post(INIT, null)).getAsJsonObject("result");
+		assertEquals("wayfarer", result.getAsJsonObject("serverInfo").get("name").getAsString());
+		assertEquals("test", result.getAsJsonObject("serverInfo").get("version").getAsString());
+		assertFalse(result.getAsJsonObject("capabilities").getAsJsonObject("tools").get("listChanged").getAsBoolean());
+	}
+
+	@Test
+	void unknownOrMissingProtocolFallsBackToTheNewest() throws Exception {
+		for (String params : new String[]{"{\"protocolVersion\":\"1999-01-01\"}", "{}"}) {
+			var r = post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":" + params + "}", null);
+			assertEquals(McpServer.SUPPORTED_PROTOCOLS.getFirst(),
+				json(r).getAsJsonObject("result").get("protocolVersion").getAsString(), params);
+		}
+	}
+
+	@Test
+	void malformedRequestsAreClientErrors() throws Exception {
+		assertEquals(400, post("{not json", null).statusCode());
+		assertEquals(400, post("[{\"jsonrpc\":\"2.0\"}]", null).statusCode(), "no batches");
+		assertEquals(400, post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":7}", null).statusCode());
+		assertEquals(400, post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":{}}}", null).statusCode());
+		assertEquals(400, post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":\"x\"}}", null).statusCode());
+		assertEquals(400, post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":[1]}}}", null).statusCode());
+		assertEquals(400, post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"version\":2}}}", null).statusCode());
+		assertEquals(413, post("\"" + "x".repeat((1 << 20) + 1) + "\"", null).statusCode());
+	}
+
+	@Test
+	void requestsNeedTheCurrentSession() throws Exception {
+		assertEquals(400, post(LIST, null).statusCode());
+		String first = initialize();
+		assertEquals(400, post(LIST, null).statusCode());
+		String second = initialize();
+		assertEquals(404, post(LIST, first).statusCode());
+		assertEquals(200, post(LIST, second).statusCode());
+	}
+
+	@Test
+	void deleteEndsTheSession() throws Exception {
+		String sid = initialize();
+		var delete = HttpRequest.newBuilder(uri).DELETE().header("Authorization", auth);
+		assertEquals(200, http.send(delete.copy().header("Mcp-Session-Id", "other").build(), HttpResponse.BodyHandlers.ofString()).statusCode());
+		assertEquals(200, post(LIST, sid).statusCode(), "deleting another session leaves this one");
+		assertEquals(200, http.send(delete.copy().header("Mcp-Session-Id", sid).build(), HttpResponse.BodyHandlers.ofString()).statusCode());
+		assertEquals(400, post(LIST, sid).statusCode());
+		assertEquals(200, http.send(HttpRequest.newBuilder(uri).DELETE().header("Authorization", auth).build(),
+			HttpResponse.BodyHandlers.ofString()).statusCode());
+	}
+
+	@Test
+	void getIsNotAllowed() throws Exception {
+		var r = http.send(HttpRequest.newBuilder(uri).GET().header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofString());
+		assertEquals(405, r.statusCode());
+		assertEquals("POST, DELETE", r.headers().firstValue("Allow").orElseThrow());
+	}
+
+	@Test
+	void notificationsAndClientResponsesAreAccepted() throws Exception {
+		String sid = initialize();
+		assertEquals(202, post("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}", sid).statusCode());
+		assertEquals(202, post("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/x\",\"id\":null}", sid).statusCode());
+		assertEquals(202, post("{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{}}", null).statusCode());
+	}
+
+	@Test
+	void pingAndUnknownMethods() throws Exception {
+		String sid = initialize();
+		JsonObject ping = json(post("{\"jsonrpc\":\"2.0\",\"id\":\"p\",\"method\":\"ping\"}", sid));
+		assertEquals("p", ping.get("id").getAsString());
+		assertEquals(0, ping.getAsJsonObject("result").size());
+		JsonObject unknown = json(post("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/list\"}", sid));
+		assertEquals(-32601, unknown.getAsJsonObject("error").get("code").getAsInt());
+	}
+
+	@Test
+	void listsAndCallsTools() throws Exception {
+		String sid = initialize();
+		var tools = json(post(LIST, sid)).getAsJsonObject("result").getAsJsonArray("tools");
+		assertEquals(3, tools.size());
+		assertEquals("echo", tools.get(0).getAsJsonObject().get("name").getAsString());
+
+		JsonObject ok = json(post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"echo\",\"arguments\":{\"text\":\"嗨\"}}}",
+			sid)).getAsJsonObject("result");
+		assertFalse(ok.get("isError").getAsBoolean());
+		assertEquals("echo:{\"text\":\"嗨\"}", text(ok));
+		assertFalse(ok.has("structuredContent"));
+
+		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")), "missing arguments mean none");
+
+		JsonObject fail = call(sid, "fail").getAsJsonObject("result");
+		assertTrue(fail.get("isError").getAsBoolean());
+		assertEquals("ERR INVALID_ARGUMENT | nope", text(fail));
+	}
+
+	@Test
+	void badToolCallsAreJsonRpcErrors() throws Exception {
+		String sid = initialize();
+		assertEquals(-32602, call(sid, "nope").getAsJsonObject("error").get("code").getAsInt());
+		JsonObject noName = json(post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":1}}", sid));
+		assertEquals("missing tool name", noName.getAsJsonObject("error").get("message").getAsString());
+	}
+
+	@Test
+	void aLongCallDoesNotBlockOthers() throws Exception {
+		String sid = initialize();
+		CompletableFuture<JsonObject> slow = CompletableFuture.supplyAsync(() -> {
+			try {
+				return call(sid, "block");
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		});
+		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")));
+		assertFalse(slow.isDone());
+		release.countDown();
+		assertEquals("done", text(slow.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void startsOnTheNextFreePortAndOnlyOnce() throws Exception {
+		int used = uri.getPort();
+		McpServer other = new McpServer(registry, token, "test");
+		try {
+			int port = other.start(used);
+			assertNotEquals(used, port);
+			assertThrows(IllegalStateException.class, () -> other.start(used));
+		} finally {
+			other.close();
+		}
+	}
+
+	@Test
+	void failsWhenNoPortIsLeft() {
+		McpServer other = new McpServer(registry, token, "test");
+		assertThrows(IOException.class, () -> other.start(65536));
+	}
+
+	@Test
+	void failsWhenEveryPortIsTaken() throws Exception {
+		try (ServerSocket taken = new ServerSocket(65535, 1, InetAddress.getByName("127.0.0.1"))) {
+			McpServer other = new McpServer(registry, token, "test");
+			assertThrows(BindException.class, () -> other.start(taken.getLocalPort()));
+		}
+	}
+
+	@Test
+	void tokensAreLongAndRandom() {
+		assertThrows(IllegalArgumentException.class, () -> new McpServer(registry, "short", "test"));
+		assertThrows(IllegalArgumentException.class, () -> new McpServer(registry, null, "test"));
+		assertEquals(64, McpServer.newToken().length());
+		assertNotEquals(McpServer.newToken(), McpServer.newToken());
+	}
+
+	@Test
+	void closeIsSafeToRepeat() {
+		server.close();
+		server.close();
+	}
+}

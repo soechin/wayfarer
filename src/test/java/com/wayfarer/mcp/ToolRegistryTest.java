@@ -1,0 +1,92 @@
+package com.wayfarer.mcp;
+
+import com.google.gson.JsonObject;
+import com.wayfarer.core.result.ErrorCode;
+import com.wayfarer.core.result.ToolResult;
+import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.TimeoutException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ToolRegistryTest {
+	private final ToolRegistry registry = new ToolRegistry();
+
+	@Test
+	void listsToolsInRegistrationOrderWithSchemaAndAnnotations() {
+		registry.register("status", "Where am I", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK"));
+		registry.register("act", "Do something", new ToolRegistry.Hints(false, true, false, false), ToolRegistry.noArgs(),
+			a -> ToolResult.ok("OK"));
+		var list = registry.listJson();
+		assertEquals(2, list.size());
+
+		JsonObject status = list.get(0).getAsJsonObject();
+		assertEquals("status", status.get("name").getAsString());
+		assertEquals("Where am I", status.get("description").getAsString());
+		assertEquals("object", status.getAsJsonObject("inputSchema").get("type").getAsString());
+		assertFalse(status.getAsJsonObject("inputSchema").get("additionalProperties").getAsBoolean());
+		JsonObject read = status.getAsJsonObject("annotations");
+		assertTrue(read.get("readOnlyHint").getAsBoolean());
+		assertFalse(read.has("destructiveHint"), "read-only tools need no destructiveHint");
+
+		JsonObject act = list.get(1).getAsJsonObject().getAsJsonObject("annotations");
+		assertFalse(act.get("readOnlyHint").getAsBoolean());
+		assertTrue(act.get("destructiveHint").getAsBoolean());
+		assertFalse(act.get("idempotentHint").getAsBoolean());
+		assertFalse(act.get("openWorldHint").getAsBoolean());
+	}
+
+	@Test
+	void rejectsBadOrDuplicateNames() {
+		registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK"));
+		assertThrows(IllegalArgumentException.class,
+			() -> registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK")));
+		assertThrows(IllegalArgumentException.class,
+			() -> registry.register("Bad-Name", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("OK")));
+	}
+
+	@Test
+	void callPassesArgumentsAndNeverNull() {
+		registry.register("echo", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("args=" + a));
+		assertEquals("args={}", registry.call("echo", null).text());
+		JsonObject args = new JsonObject();
+		args.addProperty("x", 1);
+		assertEquals("args={\"x\":1}", registry.call("echo", args).text());
+	}
+
+	@Test
+	void unknownToolIsAnInvalidArgument() {
+		ToolResult r = registry.call("nope", new JsonObject());
+		assertEquals(ErrorCode.INVALID_ARGUMENT, r.code());
+		assertEquals("ERR INVALID_ARGUMENT | unknown tool: nope", r.text());
+	}
+
+	@Test
+	void timeoutsBecomeTimeoutErrors() {
+		registry.register("slow", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			throw new TimeoutException("game did not respond");
+		});
+		registry.register("silent", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			throw new TimeoutException();
+		});
+		assertEquals("ERR TIMEOUT | game did not respond | hint=try again", registry.call("slow", null).text());
+		assertEquals("ERR TIMEOUT | timed out | hint=try again", registry.call("silent", null).text());
+	}
+
+	@Test
+	void otherExceptionsBecomeInternalErrors() {
+		registry.register("boom", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			throw new IllegalStateException("kaboom");
+		});
+		registry.register("npe", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> {
+			throw new NullPointerException();
+		});
+		assertEquals("ERR INTERNAL | internal error: IllegalStateException (kaboom) | hint=try another approach",
+			registry.call("boom", null).text());
+		assertEquals("ERR INTERNAL | internal error: NullPointerException | hint=try another approach",
+			registry.call("npe", null).text());
+	}
+}
