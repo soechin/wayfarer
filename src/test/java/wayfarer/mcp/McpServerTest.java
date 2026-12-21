@@ -1,5 +1,6 @@
 package wayfarer.mcp;
 
+import wayfarer.core.control.Control;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import wayfarer.core.result.ErrorCode;
@@ -41,7 +42,7 @@ class McpServerTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		registry = new ToolRegistry();
+		registry = new ToolRegistry(new Control());
 		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("echo:" + a));
 		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
 			_ -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));

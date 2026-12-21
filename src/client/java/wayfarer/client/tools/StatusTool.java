@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
+import wayfarer.core.control.Control;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
@@ -13,18 +14,20 @@ public final class StatusTool {
 	private StatusTool() {
 	}
 
-	public static void register(ToolRegistry registry) {
+	public static void register(ToolRegistry registry, Control control) {
 		registry.register("status",
-			"Whether you are in a world; if so your dimension, block position (x,y,z), health, food and game mode.",
-			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(StatusTool::read));
+			"Whether the player paused you (paused=true; only status works then), whether you are in a world, and if so "
+				+ "your dimension, block position (x,y,z), health, food and game mode.",
+			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 
-	private static ToolResult read() {
+	private static ToolResult read(Control control) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player == null || mc.level == null) return ToolResult.ok(Kv.of("OK").put("in_world", false));
+		Kv kv = Kv.of("OK").put("paused", control.paused() ? true : null);
+		if (player == null || mc.level == null) return ToolResult.ok(kv.put("in_world", false));
 		BlockPos pos = player.blockPosition();
-		return ToolResult.ok(Kv.of("OK").put("in_world", true)
+		return ToolResult.ok(kv.put("in_world", true)
 			.put("dim", mc.level.dimension().identifier())
 			.put("pos", pos.getX() + "," + pos.getY() + "," + pos.getZ())
 			.put("health", player.getHealth())

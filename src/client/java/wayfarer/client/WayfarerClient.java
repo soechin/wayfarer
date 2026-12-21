@@ -3,6 +3,7 @@ package wayfarer.client;
 import wayfarer.Wayfarer;
 import wayfarer.client.tools.LookTool;
 import wayfarer.client.tools.StatusTool;
+import wayfarer.core.control.Control;
 import wayfarer.mcp.McpServer;
 import wayfarer.mcp.RuntimeFile;
 import wayfarer.mcp.ToolRegistry;
@@ -21,11 +22,14 @@ public class WayfarerClient implements ClientModInitializer {
 	 */
 	public static final int PREFERRED_PORT = 47800;
 
+	private final Control control = new Control();
 	/** Runs as long as the game; CLIENT_STOPPING closes it. */
 	private McpServer server;
+	private volatile boolean running;
 
 	@Override
 	public void onInitializeClient() {
+		PauseControls.register(control, () -> running);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
 			Wayfarer.LOGGER.error("MCP server not started: set -D{}=<folder> for runtime.json (./gradlew runClient sets build/wayfarer-home)",
@@ -34,8 +38,8 @@ public class WayfarerClient implements ClientModInitializer {
 		}
 		Path home = configured.get();
 
-		ToolRegistry registry = new ToolRegistry();
-		StatusTool.register(registry);
+		ToolRegistry registry = new ToolRegistry(control);
+		StatusTool.register(registry, control);
 		LookTool.register(registry);
 
 		String token = McpServer.newToken();
@@ -46,6 +50,7 @@ public class WayfarerClient implements ClientModInitializer {
 			int port = server.start(PREFERRED_PORT);
 			Path file = RuntimeFile.write(home, port, token);
 			Wayfarer.LOGGER.info("MCP server on 127.0.0.1:{}, connection info in {}", port, file);
+			running = true;
 		} catch (IOException e) {
 			Wayfarer.LOGGER.error("Could not start the MCP server", e);
 			server.close();

@@ -2,6 +2,7 @@ package wayfarer.mcp;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import org.slf4j.Logger;
@@ -49,6 +50,12 @@ public final class ToolRegistry {
 	private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0," + (MAX_NAME_LENGTH - 1) + "}");
 
 	private final Map<String, Tool> tools = new LinkedHashMap<>();
+	private final Control control;
+
+	/** Every call is checked against {@code control} first, so a paused AI cannot run tools. */
+	public ToolRegistry(Control control) {
+		this.control = control;
+	}
 
 	/** The input schema of a tool that takes no arguments. */
 	public static JsonObject noArgs() {
@@ -90,6 +97,8 @@ public final class ToolRegistry {
 			t = tools.get(name);
 		}
 		if (t == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "unknown tool: " + name);
+		ToolResult refused = control.admit(name);
+		if (refused != null) return refused;
 		try {
 			return t.handler().call(args == null ? new JsonObject() : args);
 		} catch (TimeoutException e) {

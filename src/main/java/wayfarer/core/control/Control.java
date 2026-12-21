@@ -1,0 +1,41 @@
+package wayfarer.core.control;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+import java.util.Set;
+
+/**
+ * Whether the player has paused the AI, and which tool it called last. The pause key and the HUD use it on the
+ * client thread; tool calls check it on the MCP threads, so both fields are volatile. A call admitted just before
+ * the player pauses still runs to the end.
+ */
+public final class Control {
+	/** Design choice: the AI can still learn that it is paused and when it is resumed; nothing else runs. */
+	public static final Set<String> ALLOWED_WHILE_PAUSED = Set.of("status");
+
+	private volatile boolean paused;
+	private volatile String lastTool;
+
+	public boolean paused() {
+		return paused;
+	}
+
+	public void togglePause() {
+		paused = !paused;
+	}
+
+	/** The last tool that was allowed to run, or null before the first call. */
+	public String lastTool() {
+		return lastTool;
+	}
+
+	/** Null if the tool may run now, otherwise the error to return instead. */
+	public ToolResult admit(String tool) {
+		if (paused && !ALLOWED_WHILE_PAUSED.contains(tool)) {
+			return ToolResult.error(ErrorCode.PAUSED, "the player paused the AI");
+		}
+		lastTool = tool;
+		return null;
+	}
+}

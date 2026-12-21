@@ -7,6 +7,8 @@ public enum ErrorCode {
 	INVALID_ARGUMENT(null),
 	/** The player is not in a world, e.g. on the title screen. */
 	NOT_IN_WORLD("wait for the player to open a world"),
+	/** The player paused the AI. */
+	PAUSED("wait, and call status to see when you are resumed"),
 	/** The game did not answer in time. */
 	TIMEOUT("try again"),
 	/** A bug in the mod, not a mistake by the AI. */

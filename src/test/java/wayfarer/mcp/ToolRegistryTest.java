@@ -1,5 +1,6 @@
 package wayfarer.mcp;
 
+import wayfarer.core.control.Control;
 import com.google.gson.JsonObject;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -13,7 +14,24 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToolRegistryTest {
-	private final ToolRegistry registry = new ToolRegistry();
+	private final Control control = new Control();
+	private final ToolRegistry registry = new ToolRegistry(control);
+
+	@Test
+	void pausedRefusesWithoutRunningTheHandler() {
+		boolean[] ran = {false};
+		registry.register("look", "Look", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
+			ran[0] = true;
+			return ToolResult.ok("OK");
+		});
+		control.togglePause();
+		assertEquals(ErrorCode.PAUSED, registry.call("look", null).code());
+		assertFalse(ran[0]);
+		assertEquals(ErrorCode.INVALID_ARGUMENT, registry.call("nope", null).code(), "an unknown tool is reported as unknown");
+		control.togglePause();
+		assertTrue(registry.call("look", null).ok());
+		assertTrue(ran[0]);
+	}
 
 	@Test
 	void listsToolsInRegistrationOrderWithSchemaAndAnnotations() {
