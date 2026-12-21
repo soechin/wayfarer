@@ -1,0 +1,59 @@
+# Wayfarer Development Guide
+
+Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary player through MCP. It grows **a small slice at a time**: each slice is a feature that works end to end and is proven before the next one starts.
+
+## Environment
+
+- Minecraft 26.4.1, Fabric Loader 0.20.1, Fabric API 0.170.0+26.4.1, Loom 1.20.2, Gradle 9.9.4, Java 25
+- Versions live only in `gradle.properties`; do not repeat them elsewhere.
+- Minecraft 26.x is unobfuscated: there are no mappings, and dependencies use `implementation`, not `modImplementation`.
+
+## Adding Features
+
+1. **One working feature at a time**: pick a feature the AI can use and add only what it needs, with its tests. Do not add things that "might be needed later".
+2. **Keep tables simple, keep flows small**: game knowledge (mobs, crops, drops, stations) lives in plain data tables. Behavior flows (navigation, combat, tasks) are composed of small classes, never one large class.
+3. **Cite sources**: when code is adapted from existing code, the commit message names where it came from.
+
+### Roadmap
+
+1. MCP server with a `ping`/`status` tool, to confirm the AI side can connect.
+2. Pause and take-over (the player can stop the AI at any time), HUD status.
+3. Observation summary.
+4. Safety rules (whether the AI may break, place, interact, attack). **Must exist before any tool that changes the world goes live.**
+5. Simple actions: walk somewhere, break one block.
+6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
+
+## Architecture
+
+- `com.wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; fully covered by JUnit.
+- Other `com.wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
+- Dependencies point downward only: tools → behavior → actions/navigation → world reading → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
+- Client-only code goes in `src/client`; shared code in `src/main`.
+- Each kind of decision has exactly one source: call it, do not copy and tweak it.
+
+## Code Limits
+
+- No file over **500 lines**; split it when it grows past that.
+- No dead code, commented-out code, or unused parameters.
+- Threading: the MCP HTTP thread never reads or writes game state directly; always hand off to the client thread.
+
+## Testing and Acceptance
+
+A slice is done only when all of these hold:
+
+- `./gradlew build` passes (including JUnit).
+- New or changed logic in `core` has unit tests, and they are green.
+- Features with in-game behavior ship with one or two game scenarios that **pass 10 runs in a row** at accelerated tick rate.
+- Flaky scenarios are not accepted: split them into stable small scenarios, or drop them. No review ledgers, flaky tables, or similar processes.
+- Never change an assertion just to make a test pass; any assertion change is justified in the commit message.
+
+## Commits
+
+- English, Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`).
+- One concern per commit.
+
+## Documentation
+
+- This file is the only development guide; keep it short. Before adding a rule, consider whether a test or build check can enforce it instead.
+- No separate plan, known-issues, or acceptance-log documents; track work in issues or in conversation.
+- Everything committed to the repository is in English: code, comments, commit messages, and documentation.
