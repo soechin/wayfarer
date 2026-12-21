@@ -15,13 +15,13 @@ class HudLineTest {
 
 	@Test
 	void readyBeforeTheFirstCall() {
-		assertEquals("AI: ready (B to pause)", HudLine.text(true, control, "B"));
+		assertEquals("AI: ready", HudLine.text(true, control, "B"));
 	}
 
 	@Test
 	void showsTheLastTool() {
 		control.admit("look");
-		assertEquals("AI: look (B to pause)", HudLine.text(true, control, "B"));
+		assertEquals("AI: look", HudLine.text(true, control, "B"));
 	}
 
 	@Test

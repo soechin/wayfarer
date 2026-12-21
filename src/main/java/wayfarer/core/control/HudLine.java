@@ -7,12 +7,12 @@ public final class HudLine {
 
 	/**
 	 * @param running whether the MCP server started
-	 * @param pauseKey the name of the key bound to pause, as the player sees it
+	 * @param pauseKey the name of the key bound to pause, as the player sees it; shown only while paused
 	 */
 	public static String text(boolean running, Control control, String pauseKey) {
 		if (!running) return "AI: off";
 		if (control.paused()) return "AI: paused (" + pauseKey + " to resume)";
 		String last = control.lastTool();
-		return "AI: " + (last == null ? "ready" : last) + " (" + pauseKey + " to pause)";
+		return "AI: " + (last == null ? "ready" : last);
 	}
 }
