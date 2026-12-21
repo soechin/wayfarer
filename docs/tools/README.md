@@ -28,3 +28,10 @@ ERR CODE | reason | hint=next step
 ## Pause
 
 The player presses **B** (rebindable under Controls > Wayfarer) to pause or resume the AI. While paused, every tool except `status` answers `ERR PAUSED` and does nothing. The HUD line in the top-left corner shows `AI: paused (B to resume)`.
+
+## Tests of shared rules
+
+- `ControlTest` (unit): before pausing every tool is allowed; while paused only `status` is, and others get the `PAUSED` error; resuming allows everything again; the last tool is the last one allowed to run.
+- `ToolRegistryTest` (unit): a paused call never runs the tool; an unknown tool is `INVALID_ARGUMENT` even while paused; exceptions become `TIMEOUT` or `INTERNAL`.
+- `HudLineTest` (unit): the HUD text for off, ready, the last tool, and paused with the key name.
+- `PauseGameTest` (game): pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
