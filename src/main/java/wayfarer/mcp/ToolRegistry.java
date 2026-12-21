@@ -26,6 +26,8 @@ public final class ToolRegistry {
 	public record Hints(boolean readOnly, boolean destructive, boolean idempotent, boolean openWorld) {
 		/** Only reads state. */
 		public static final Hints READ = new Hints(true, false, true, false);
+		/** Moves the player without changing blocks; asking again for the same place changes nothing more. */
+		public static final Hints MOVE = new Hints(false, false, true, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();
@@ -90,7 +92,10 @@ public final class ToolRegistry {
 		return arr;
 	}
 
-	/** Runs a tool. Exceptions from the handler become TIMEOUT or INTERNAL errors; they never escape. */
+	/**
+	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
+	 * escape.
+	 */
 	public ToolResult call(String name, JsonObject args) {
 		Tool t;
 		synchronized (this) {
@@ -101,6 +106,8 @@ public final class ToolRegistry {
 		if (refused != null) return refused;
 		try {
 			return t.handler().call(args == null ? new JsonObject() : args);
+		} catch (Args.Invalid e) {
+			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, e.getMessage());
 		} catch (TimeoutException e) {
 			return ToolResult.error(ErrorCode.TIMEOUT, e.getMessage() == null ? "timed out" : e.getMessage());
 		} catch (Exception e) {

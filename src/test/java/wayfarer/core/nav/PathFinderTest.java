@@ -1,0 +1,107 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PathFinderTest {
+	private static final Pos START = new Pos(0, 1, 0);
+
+	@Test
+	void walksStraightOnFlatGround() {
+		var r = PathFinder.find(TestGrid.flat(-5, 5, 0), START, new Pos(3, 1, 0));
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), r.steps());
+	}
+
+	@Test
+	void standingOnTheGoalIsAnEmptyRoute() {
+		var r = PathFinder.find(TestGrid.flat(-5, 5, 0), START, START);
+		assertTrue(r.found());
+		assertEquals(List.of(), r.steps());
+	}
+
+	@Test
+	void goesAroundAWallTooHighToClimb() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int z = -2; z <= 2; z++) g.column(1, 1, z, 2);
+		var r = PathFinder.find(g, START, new Pos(2, 1, 0));
+		assertTrue(r.found());
+		assertEquals(8, r.steps().size(), "around the end of the wall: 3 sideways, 2 across, 3 back");
+		for (Pos p : r.steps()) assertFalse(p.x() == 1 && Math.abs(p.z()) <= 2, "through the wall at " + p);
+	}
+
+	@Test
+	void stepsUpOneBlock() {
+		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, 2, 0)), PathFinder.find(g, START, new Pos(1, 2, 0)).steps());
+	}
+
+	@Test
+	void noStepUpWithoutHeadroomForTheJump() {
+		// A ceiling over both places the step can be climbed from.
+		TestGrid g = TestGrid.flat(0, 1, 0).set(1, 1, 0, Cell.SOLID).set(0, 3, 0, Cell.SOLID).set(1, 3, 1, Cell.SOLID);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(1, 2, 0)).failure());
+	}
+
+	@Test
+	void dropsUpToThreeBlocks() {
+		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, -3, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, -2, 0)), PathFinder.find(g, START, new Pos(1, -2, 0)).steps());
+	}
+
+	@Test
+	void doesNotDropFourBlocks() {
+		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, -4, 0, Cell.SOLID);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(1, -3, 0)).failure());
+	}
+
+	@Test
+	void doesNotFallIntoWhatItAvoids() {
+		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, 0, 0, Cell.AVOID).set(1, -3, 0, Cell.SOLID);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(1, -2, 0)).failure());
+	}
+
+	@Test
+	void prefersFlatGroundOverABumpOfTheSameLength() {
+		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
+		var r = PathFinder.find(g, START, new Pos(2, 1, 1));
+		assertEquals(3, r.steps().size());
+		for (Pos p : r.steps()) assertEquals(1, p.y());
+	}
+
+	@Test
+	void unloadedAndAvoidedBlocksAreNotWalkedOn() {
+		TestGrid g = TestGrid.flat(0, 2, 0);
+		for (int z = 0; z <= 2; z++) g.set(1, 1, z, Cell.AVOID);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Pos(2, 1, 0)).failure());
+	}
+
+	@Test
+	void startAndGoalMustBePlacesToStand() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.find(g, new Pos(0, 3, 0), START).failure());
+		assertEquals(PathFinder.Failure.GOAL_NOT_STANDABLE, PathFinder.find(g, START, new Pos(0, 3, 0)).failure());
+		g.set(2, 2, 0, Cell.SOLID);
+		assertEquals(PathFinder.Failure.GOAL_NOT_STANDABLE, PathFinder.find(g, START, new Pos(2, 1, 0)).failure(),
+			"no room for the head");
+	}
+
+	@Test
+	void givesUpAfterTheSearchLimit() {
+		int half = 200;
+		TestGrid g = TestGrid.flat(-half, half, 0);
+		// A wall all the way across keeps the goal out of reach, so the search fills the floor until the limit.
+		for (int z = -half; z <= half; z++) g.column(half - 1, 1, z, 2);
+		assertEquals(PathFinder.Failure.TOO_FAR_TO_SEARCH, PathFinder.find(g, START, new Pos(half, 1, 0)).failure());
+	}
+
+	@Test
+	void tooFarIsMeasuredHorizontally() {
+		assertFalse(PathFinder.tooFar(START, new Pos(PathFinder.MAX_DISTANCE, 200, 0)));
+		assertTrue(PathFinder.tooFar(START, new Pos(PathFinder.MAX_DISTANCE, 1, 1)));
+	}
+}

@@ -8,7 +8,8 @@
 		"fabric-client-gametest": [
 			"wayfarer.gametest.StatusGameTest",
 			"wayfarer.gametest.SurroundingsGameTest",
-			"wayfarer.gametest.PauseGameTest"
+			"wayfarer.gametest.PauseGameTest",
+			"wayfarer.gametest.GotoGameTest"
 		]
 	},
 	"depends": {

@@ -1,0 +1,132 @@
+package wayfarer.client.nav;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.core.control.Control;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Walker;
+import wayfarer.core.observe.Coords;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * The player's one walk at a time. While it runs, the player's input is replaced by a {@link WalkInput} that a
+ * {@link Walker} drives every tick; when it ends for any reason, the keyboard input is put back. Client thread only.
+ */
+public final class Walking {
+	/**
+	 * How a call to {@link #start} went.
+	 *
+	 * @param answer   the reply when there is nothing to walk (an error, or already there); otherwise null
+	 * @param done     completes with the reply when the walk ends
+	 * @param maxTicks the most game ticks the walk can last
+	 */
+	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks) {
+		static Started answered(ToolResult answer) {
+			return new Started(answer, null, 0);
+		}
+	}
+
+	private record Active(LocalPlayer player, ClientInput keyboard, WalkInput input, Walker walker, Pos goal,
+		CompletableFuture<ToolResult> done) {
+	}
+
+	private final Control control;
+	private Active active;
+
+	/** @param control checked every tick, so pausing stops the walk at once */
+	public Walking(Control control) {
+		this.control = control;
+		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+	}
+
+	/** Finds a route to {@code goal} and starts walking it. */
+	public Started start(Pos goal) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		if (player == null || mc.level == null) return Started.answered(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"));
+		if (active != null) return Started.answered(ToolResult.error(ErrorCode.BUSY, "already walking to " + text(active.goal())));
+		BlockPos feet = player.blockPosition();
+		Pos start = new Pos(feet.getX(), feet.getY(), feet.getZ());
+		if (PathFinder.tooFar(start, goal)) {
+			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
+				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
+				+ PathFinder.MAX_DISTANCE, "go part of the way first"));
+		}
+		PathFinder.Result route = PathFinder.find(new LevelGrid(mc.level), start, goal);
+		if (!route.found()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, reason(route.failure(), goal)));
+		if (route.steps().isEmpty()) return Started.answered(arrived(player));
+		WalkInput input = new WalkInput();
+		Walker walker = new Walker(route.steps());
+		active = new Active(player, player.input, input, walker, goal, new CompletableFuture<>());
+		player.input = input;
+		return new Started(null, active.done(), walker.maxTicks());
+	}
+
+	/** Ends the walk that {@code done} belongs to, if it is still running; for a caller that stopped waiting. */
+	public void cancel(CompletableFuture<ToolResult> done) {
+		if (active != null && active.done() == done) finish(ToolResult.error(ErrorCode.TIMEOUT, "walk cancelled"));
+	}
+
+	private void tick(Minecraft mc) {
+		if (active == null) return;
+		LocalPlayer player = mc.player;
+		if (player == null) {
+			finish(ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while walking"));
+		} else if (player != active.player()) {
+			finish(ToolResult.error(ErrorCode.STUCK, "the walk ended because you respawned or changed dimension"));
+		} else if (control.paused()) {
+			finish(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI; stopped at " + here(player)));
+		} else {
+			BlockPos feet = player.blockPosition();
+			Walker.Move move = active.walker().tick(new Pos(feet.getX(), feet.getY(), feet.getZ()), player.getX(),
+				player.getZ(), player.onGround(), player.horizontalCollision);
+			switch (move.state()) {
+				case ARRIVED -> finish(arrived(player));
+				case STUCK -> finish(ToolResult.error(ErrorCode.STUCK, "stuck at " + here(player) + " on the way to "
+					+ text(active.goal())));
+				case WALKING -> {
+					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
+					active.input().set(true, move.jump());
+				}
+			}
+		}
+	}
+
+	/** Gives the player's movement back to the keyboard and answers the caller. */
+	private void finish(ToolResult result) {
+		Active ended = active;
+		active = null;
+		if (ended.player().input == ended.input()) ended.player().input = ended.keyboard();
+		ended.done().complete(result);
+	}
+
+	private static ToolResult arrived(LocalPlayer player) {
+		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
+	}
+
+	private static String reason(PathFinder.Failure failure, Pos goal) {
+		return switch (failure) {
+			case START_NOT_STANDABLE -> "you are not standing on a full block with room above you";
+			case GOAL_NOT_STANDABLE -> text(goal) + " is not a place to stand: it needs a full block below and two free blocks";
+			case NO_ROUTE -> "no walking route to " + text(goal);
+			case TOO_FAR_TO_SEARCH -> "no walking route to " + text(goal) + " found within the search limit";
+		};
+	}
+
+	private static String here(LocalPlayer player) {
+		return Coords.block(player.getX(), player.getY(), player.getZ());
+	}
+
+	private static String text(Pos p) {
+		return Coords.block(p.x(), p.y(), p.z());
+	}
+}

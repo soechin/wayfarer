@@ -53,20 +53,35 @@ public final class McpTestClient {
 		return c;
 	}
 
+	/** Calls a tool without arguments; see {@link #call(ClientGameTestContext, String, JsonObject)}. */
+	public String call(ClientGameTestContext ctx, String tool) {
+		return call(ctx, tool, new JsonObject());
+	}
+
 	/**
 	 * Calls a tool and returns its text. The game does not advance while the test thread waits,
 	 * so this keeps ticking until the answer arrives.
 	 */
-	public String call(ClientGameTestContext ctx, String tool) {
+	public String call(ClientGameTestContext ctx, String tool, JsonObject args) {
+		return await(ctx, tool, send(tool, args));
+	}
+
+	/** Sends a tool call without waiting, so the test can act in the game while the tool runs. */
+	public CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args) {
 		JsonObject params = new JsonObject();
 		params.addProperty("name", tool);
-		CompletableFuture<HttpResponse<String>> f = CompletableFuture.supplyAsync(() -> {
+		params.add("arguments", args);
+		return CompletableFuture.supplyAsync(() -> {
 			try {
 				return post(request("tools/call", params));
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
 		});
+	}
+
+	/** Ticks until a call from {@link #send} answers, and returns its text. */
+	public String await(ClientGameTestContext ctx, String tool, CompletableFuture<HttpResponse<String>> f) {
 		for (int i = 0; i < CALL_TIMEOUT_TICKS && !f.isDone(); i++) ctx.waitTick();
 		if (!f.isDone()) throw new AssertionError(tool + " did not answer within " + CALL_TIMEOUT_TICKS + " ticks");
 		JsonObject o = JsonParser.parseString(f.join().body()).getAsJsonObject();

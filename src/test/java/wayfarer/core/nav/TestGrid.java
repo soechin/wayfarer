@@ -1,0 +1,43 @@
+package wayfarer.core.nav;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** A drawn world: open everywhere except the blocks set here, and unloaded outside the given x and z range. */
+final class TestGrid implements Grid {
+	private final Map<Pos, Cell> cells = new HashMap<>();
+	private final int min;
+	private final int max;
+
+	/** Loaded where min <= x, z <= max. */
+	TestGrid(int min, int max) {
+		this.min = min;
+		this.max = max;
+	}
+
+	/** A floor of full blocks at height y over the whole loaded area. */
+	static TestGrid flat(int min, int max, int y) {
+		TestGrid g = new TestGrid(min, max);
+		for (int x = min; x <= max; x++) {
+			for (int z = min; z <= max; z++) g.set(x, y, z, Cell.SOLID);
+		}
+		return g;
+	}
+
+	TestGrid set(int x, int y, int z, Cell cell) {
+		cells.put(new Pos(x, y, z), cell);
+		return this;
+	}
+
+	/** A wall of full blocks from y to y + height - 1. */
+	TestGrid column(int x, int y, int z, int height) {
+		for (int i = 0; i < height; i++) set(x, y + i, z, Cell.SOLID);
+		return this;
+	}
+
+	@Override
+	public Cell cell(int x, int y, int z) {
+		if (x < min || x > max || z < min || z > max) return Cell.UNLOADED;
+		return cells.getOrDefault(new Pos(x, y, z), Cell.OPEN);
+	}
+}

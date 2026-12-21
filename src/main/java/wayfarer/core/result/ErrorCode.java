@@ -9,6 +9,12 @@ public enum ErrorCode {
 	NOT_IN_WORLD("wait for the player to open a world"),
 	/** The player paused the AI. */
 	PAUSED("wait, and call status to see when you are resumed"),
+	/** goto found no walking route. */
+	NO_PATH("pick another target, or call surroundings to look around"),
+	/** goto stopped because a step took too long. */
+	STUCK("call goto again, or pick another target"),
+	/** goto was called while the player was still walking. */
+	BUSY("wait for the current goto to finish"),
 	/** The game did not answer in time. */
 	TIMEOUT("try again"),
 	/** A bug in the mod, not a mistake by the AI. */

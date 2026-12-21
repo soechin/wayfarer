@@ -1,0 +1,50 @@
+package wayfarer.client.tools;
+
+import com.google.gson.JsonObject;
+import net.minecraft.client.Minecraft;
+import wayfarer.client.ClientThread;
+import wayfarer.client.nav.Walking;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ToolResult;
+import wayfarer.mcp.Args;
+import wayfarer.mcp.ToolRegistry;
+
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+/** {@code goto}: walk to a block position and answer when the walk ends. */
+public final class GotoTool {
+	/** Vanilla: the game runs 20 ticks per second. */
+	private static final long MS_PER_TICK = 50;
+
+	private GotoTool() {
+	}
+
+	public static void register(ToolRegistry registry, Walking walking) {
+		JsonObject props = new JsonObject();
+		props.add("x", Args.integerSchema("block x; east is +x"));
+		props.add("y", Args.integerSchema("block y of your feet when standing there"));
+		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		registry.register("goto",
+			"Walk to the block position x,y,z (where your feet will be, as pos in status). Walks around obstacles, "
+				+ "climbs one block and drops up to " + PathFinder.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
+				+ "and stands only on full blocks. The target must be at most " + PathFinder.MAX_DISTANCE
+				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
+			ToolRegistry.Hints.MOVE, Args.schema(props), args -> call(walking, args));
+	}
+
+	private static ToolResult call(Walking walking, JsonObject args) throws Exception {
+		Pos goal = new Pos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
+		Walking.Started started = ClientThread.call(() -> walking.start(goal));
+		if (started.answer() != null) return started.answer();
+		// Derived: the walk ends within maxTicks game ticks; the client thread may also be busy for up to its own limit.
+		long waitMs = started.maxTicks() * MS_PER_TICK + ClientThread.TIMEOUT_MS;
+		try {
+			return started.done().get(waitMs, TimeUnit.MILLISECONDS);
+		} catch (TimeoutException _) {
+			Minecraft.getInstance().execute(() -> walking.cancel(started.done()));
+			throw new TimeoutException("the game stopped running while walking");
+		}
+	}
+}

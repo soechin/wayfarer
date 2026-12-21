@@ -76,6 +76,32 @@ class ToolRegistryTest {
 	}
 
 	@Test
+	void badArgumentsAreInvalidArguments() {
+		registry.register("goto", "d", ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(),
+			a -> ToolResult.ok("x=" + Args.integer(a, "x")));
+		JsonObject args = new JsonObject();
+		args.addProperty("x", 2.0);
+		assertEquals("x=2", registry.call("goto", args).text(), "a whole number written with a fraction is fine");
+		args.addProperty("x", 2.5);
+		assertEquals("ERR INVALID_ARGUMENT | x must be a whole number", registry.call("goto", args).text());
+		args.addProperty("x", "2");
+		assertEquals("ERR INVALID_ARGUMENT | x must be a whole number", registry.call("goto", args).text());
+		args.addProperty("x", 1e12);
+		assertEquals("ERR INVALID_ARGUMENT | x must be a whole number", registry.call("goto", args).text());
+		assertEquals("ERR INVALID_ARGUMENT | missing x", registry.call("goto", new JsonObject()).text());
+	}
+
+	@Test
+	void schemaRequiresEveryProperty() {
+		JsonObject props = new JsonObject();
+		props.add("x", Args.integerSchema("east"));
+		JsonObject schema = Args.schema(props);
+		assertEquals("integer", schema.getAsJsonObject("properties").getAsJsonObject("x").get("type").getAsString());
+		assertEquals("x", schema.getAsJsonArray("required").get(0).getAsString());
+		assertFalse(schema.get("additionalProperties").getAsBoolean());
+	}
+
+	@Test
 	void unknownToolIsAnInvalidArgument() {
 		ToolResult r = registry.call("nope", new JsonObject());
 		assertEquals(ErrorCode.INVALID_ARGUMENT, r.code());
