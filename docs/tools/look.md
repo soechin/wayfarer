@@ -11,31 +11,30 @@ mobs r=16
 - husk pos=8,251,-5 dir=w dist=4
 ```
 
-First line: `under` is the block the player stands on; `weather` is `clear`, `rain` or `thunder`, in the overworld only.
+## First line
 
-`mobs` line: mobs within `r` blocks (16), not counting players. `none=true` if there are none. Then one line per species, nearest first:
+| Key | Meaning | Where it comes from |
+|---|---|---|
+| `under` | Block id (without `minecraft:`) of the block below the player's feet | The block one below the player's block position. Standing on the edge of a block over a drop can give `air` |
+| `weather` | `clear`, `rain` or `thunder` | Vanilla `isThundering()` and `isRaining()` as the client sees them. Only in the overworld; left out elsewhere |
 
-| Key | Meaning |
+## Mobs
+
+The `mobs` line gives the radius `r` (16 blocks). It ends with `none=true` when no mob is in range.
+
+Counted: every living entity that is alive, is not a player, and is at most 16 blocks away in a straight line from the player's feet, including up and down. Only entities the client knows about are seen; at 16 blocks that is all of them.
+
+Then one line per species:
+
+| Part | Meaning |
 |---|---|
-| first word | Entity id, e.g. `pig` |
-| `n` | How many; omitted when there is one |
+| first word | Entity id without `minecraft:`, e.g. `pig` |
+| `n` | How many of that species; left out when there is one |
 | `pos` | Block position of the nearest one |
-| `dir` | Compass point from the player to it: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw` |
-| `dist` | Distance in blocks, rounded |
+| `dir` | Compass point from the player to the nearest one: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`. North is -z and east is +x; each point covers 45 degrees. `here` if it is straight above or below |
+| `dist` | Straight-line distance to the nearest one in blocks, rounded |
 
-At most 8 species are listed; a last line `more species=N` counts the rest.
-
-## Left out on purpose
-
-These were considered and left out until a tool needs them and they can be reported reliably.
-
-| Left out | Why |
-|---|---|
-| Facing | Directions to mobs are absolute compass points, and actions will take coordinates, so the AI has no use for it |
-| Light level | Mixes block light and sky light; read as "can monsters spawn here" it would mislead, and vanilla's spawn rule is different |
-| Open sky / outdoors | No use yet, and "nothing above you" does not tell indoors from underground |
-| Day or night | Vanilla's `isBrightOutside()` turns false in a daytime thunderstorm, so it would say night |
-| Hostile or passive | Vanilla's `MONSTER` category includes mobs that only attack when provoked, such as endermen; the entity id is given instead |
+Species are ordered by the distance of their nearest member, nearest first; equal distances go by id. At most 8 species are listed; a last line `more species=N` counts the rest.
 
 ## Errors
 
