@@ -9,7 +9,7 @@ import wayfarer.client.tools.LookTool;
 
 /**
  * {@code look} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
- * the air at noon facing north, a pig to the east and a husk (hostile, and safe in daylight) to the west, both
+ * the air at noon, a pig to the east and a husk (hostile, and safe in daylight) to the west, both
  * without AI so they stay put.
  */
 public class LookGameTest implements FabricClientGameTest {
@@ -44,7 +44,7 @@ public class LookGameTest implements FabricClientGameTest {
 			server.runCommand("fill " + (X - PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z - PLATFORM_HALF_WIDTH) + " "
 				+ (X + PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z + PLATFORM_HALF_WIDTH) + " stone");
 			int feet = Y + 1;
-			server.runCommand("tp @a " + (X + 0.5) + " " + feet + " " + (Z + 0.5) + " 180 0");
+			server.runCommand("tp @a " + (X + 0.5) + " " + feet + " " + (Z + 0.5));
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
 			server.runCommand("summon husk " + (X - HUSK_WEST + 0.5) + " " + feet + " " + (Z + 0.5)
 				+ " {NoAI:1b,PersistenceRequired:1b}");
@@ -52,7 +52,7 @@ public class LookGameTest implements FabricClientGameTest {
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(LookTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 2);
 
-			check("OK under=stone light=15 sky=true face=n\n"
+			check("OK under=stone light=15 sky=true\n"
 				+ "world time=day weather=clear\n"
 				+ "mobs r=" + LookTool.RADIUS + "\n"
 				+ "- hostile species=husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"

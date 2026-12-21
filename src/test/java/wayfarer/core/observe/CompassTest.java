@@ -29,19 +29,4 @@ class CompassTest {
 	void noHorizontalLengthIsHere() {
 		assertEquals("here", Compass.toward(0, 0));
 	}
-
-	@Test
-	void matchesMinecraftYaw() {
-		// Entity.calculateViewVector: x = -sin(yaw), z = cos(yaw); yaw 0 looks south, 90 west, 180 north, -90 east.
-		assertEquals("s", facing(0));
-		assertEquals("w", facing(90));
-		assertEquals("n", facing(180));
-		assertEquals("e", facing(-90));
-		assertEquals("ne", facing(-135));
-	}
-
-	private static String facing(double yaw) {
-		double r = Math.toRadians(yaw);
-		return Compass.toward(-Math.sin(r), Math.cos(r));
-	}
 }
