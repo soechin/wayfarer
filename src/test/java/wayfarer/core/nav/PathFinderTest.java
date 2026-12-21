@@ -66,7 +66,7 @@ class PathFinderTest {
 	}
 
 	@Test
-	void prefersFlatGroundOverABumpOfTheSameLength() {
+	void prefersFlatGroundOverABumpOfTheSameNumberOfSteps() {
 		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
 		var r = PathFinder.find(g, START, new Pos(2, 1, 1));
 		assertEquals(3, r.steps().size());

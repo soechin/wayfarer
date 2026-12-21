@@ -32,6 +32,10 @@ public class GotoGameTest implements FabricClientGameTest {
 	private static final int FREE_ROW = Z + 5;
 	private static final int ROW_START = X - 5;
 	private static final int ROW_END = X + 5;
+	/** Design choice: the walk is under way, and far from its end, after this many blocks. */
+	private static final int PAUSE_AFTER = 2;
+	/** Design choice: a target in the open air above the platform, where nobody can stand. */
+	private static final int AIR_Y = Y + 10;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -64,9 +68,9 @@ public class GotoGameTest implements FabricClientGameTest {
 				&& mc.player.blockPosition().getY() == stepTop && mc.player.blockPosition().getZ() == Z);
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
 
-			check("ERR NO_PATH | " + X + ",260," + Z + " is not a place to stand: it needs a full block below and two free blocks"
+			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a full block below and two free blocks"
 				+ " | hint=pick another target, or call surroundings to look around",
-				mcp.call(ctx, "goto", target(X, 260, Z)), "for a target in the air");
+				mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air");
 			int far = X + SIDE + PathFinder.MAX_DISTANCE + 1;
 			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + Z + " is " + (PathFinder.MAX_DISTANCE + 1)
 				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
@@ -74,7 +78,7 @@ public class GotoGameTest implements FabricClientGameTest {
 
 			teleport(ctx, server, ROW_START, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
-			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + 2);
+			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			String paused = mcp.await(ctx, "goto", walk);
 			String prefix = "ERR PAUSED | the player paused the AI; stopped at ";

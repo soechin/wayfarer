@@ -8,12 +8,17 @@ import java.util.List;
  */
 public final class Walker {
 	/**
-	 * Design choice: a flat step takes about 5 ticks at vanilla walking speed (4.3 blocks per second) and a jump or a
-	 * fall of {@link PathFinder#MAX_DROP} not much more, so a step that takes 2 seconds is blocked. Cost: the player
-	 * may push against something for 2 seconds before the walk gives up.
+	 * Design choice: the slowest move measured, a drop of 3, took {@link PathFinder#DROP_TICKS} (14.5) on average;
+	 * almost three times that means the step is blocked. Cost: the player may push against something for 2 seconds
+	 * before the walk gives up.
 	 */
 	public static final int STEP_TICKS = 40;
-	/** Below this horizontal distance (blocks) the direction to the step is noise, so the facing is kept. */
+	/** Derived: a block is one unit wide, so its center is half a block in from its corner. */
+	static final double BLOCK_CENTER = 0.5;
+	/**
+	 * Design choice: closer than a thousandth of a block to the center, the direction to it is meaningless, so the
+	 * facing is kept. Cost: none seen; the player walks about 0.2 blocks a tick, far more than this.
+	 */
 	static final double AIM_EPSILON = 1e-3;
 
 	public enum State {
@@ -64,8 +69,8 @@ public final class Walker {
 		if (next == steps.size()) return new Move(State.ARRIVED, Float.NaN, false);
 		if (++ticksOnStep > STEP_TICKS) return new Move(State.STUCK, Float.NaN, false);
 		Pos target = steps.get(next);
-		double dx = target.x() + 0.5 - x;
-		double dz = target.z() + 0.5 - z;
+		double dx = target.x() + BLOCK_CENTER - x;
+		double dz = target.z() + BLOCK_CENTER - z;
 		float yaw = Math.hypot(dx, dz) < AIM_EPSILON ? Float.NaN : (float) Math.toDegrees(Math.atan2(-dx, dz));
 		boolean jump = onGround && blocked && target.y() > feet.y();
 		return new Move(State.WALKING, yaw, jump);

@@ -10,28 +10,38 @@ import java.util.PriorityQueue;
 
 /**
  * Finds a walking route between two standing places with A*. Moves are one block north, east, south or west: on the
- * same level, one block up with a jump, or down a drop of up to {@link #MAX_DROP}. It never digs, places, swims or
- * jumps over gaps.
+ * same level, {@link Body#CLIMB} up with a jump, or down a drop of up to {@link Body#MAX_DROP}. It never digs, places,
+ * swims or jumps over gaps. Costs are in game ticks.
  */
 public final class PathFinder {
 	/**
-	 * Design choice: far enough to cross what the AI sees around it, near enough that the area is loaded at the
-	 * smallest render distance (2 chunks, vanilla) around a player who walks there step by step. Cost: farther
-	 * targets have to be reached in legs.
+	 * Design choice: four times the reach of {@code surroundings}, so a target the AI saw is in range. The route is
+	 * searched once, over the chunks the client has loaded at that moment; at the vanilla default render distance
+	 * ({@code Options.renderDistance}: 12 chunks, 192 blocks) that covers it, but the smallest (2 chunks, 32 blocks)
+	 * does not. Cost: farther targets take several calls, and at a small render distance a far target gives NO_PATH.
 	 */
 	public static final int MAX_DISTANCE = 64;
-	/** Vanilla: the safe_fall_distance attribute is 3, so a fall of 3 blocks does no damage. */
-	public static final int MAX_DROP = 3;
 	/**
-	 * Design choice: a straight walk of {@link #MAX_DISTANCE} looks at a few hundred places; this leaves room for long
-	 * detours while keeping one search to a short pause of the client thread (not measured). Cost: a target behind a
-	 * large maze is reported as not found.
+	 * Derived from a measurement: one search that visited every one of 40,193 places in reach took 72 ms the first
+	 * time and 31 to 38 ms after that (superflat world, render distance 5, an Apple Silicon Mac, a temporary game
+	 * test calling find with an unreachable target), about 1.8 microseconds per place when cold. Design choice: one
+	 * search may hold the client thread for about one tick ({@code SharedConstants.MILLIS_PER_TICK}, 50 ms), which is
+	 * about 27,000 places; rounded down. Not measured: natural terrain, slower machines. Cost: a target behind a large
+	 * maze gives NO_PATH.
 	 */
-	public static final int MAX_VISITED = 50_000;
-	/** Design choice: a flat step is the unit. */
-	static final double WALK_COST = 1;
-	/** Design choice: a jump or a fall takes longer than a flat step, so flat routes win when they are not longer. */
-	static final double CLIMB_COST = 2;
+	public static final int MAX_VISITED = 25_000;
+	/**
+	 * Measured: 10 flat steps took 48 ticks from the goto call to its answer (temporary game test, stone platform,
+	 * survival).
+	 */
+	static final double WALK_TICKS = 4.8;
+	/** Measured: 5 steps each one block up took 61 ticks, the same way as {@link #WALK_TICKS}. */
+	static final double CLIMB_TICKS = 12.2;
+	/**
+	 * Measured: 4 steps each down a drop of 3 took 58 ticks, the same way as {@link #WALK_TICKS}. Not measured:
+	 * shorter drops, which are faster, so they cost a little too much.
+	 */
+	static final double DROP_TICKS = 14.5;
 
 	private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
@@ -87,7 +97,8 @@ public final class PathFinder {
 			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null);
 			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH);
 			for (Pos next : moves(grid, n.pos())) {
-				double cost = n.cost() + (next.y() == n.pos().y() ? WALK_COST : CLIMB_COST);
+				int rise = next.y() - n.pos().y();
+				double cost = n.cost() + (rise == 0 ? WALK_TICKS : rise > 0 ? CLIMB_TICKS : DROP_TICKS);
 				Double known = best.get(next);
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);
@@ -98,22 +109,22 @@ public final class PathFinder {
 		return Result.of(Failure.NO_ROUTE);
 	}
 
-	/** Every move covers one block horizontally and costs at least {@link #WALK_COST}, so this never overestimates. */
+	/** Every move covers one block horizontally and costs at least {@link #WALK_TICKS}, so this never overestimates. */
 	private static double estimate(Pos p, Pos goal) {
-		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * WALK_COST;
+		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * WALK_TICKS;
 	}
 
 	/** The standing places one move away from {@code from}, a standing place. */
 	static List<Pos> moves(Grid grid, Pos from) {
 		List<Pos> out = new ArrayList<>(SIDES.length);
-		boolean headroom = grid.cell(from.up(2)) == Cell.OPEN;
+		boolean jumpRoom = grid.open(from.up(Body.ROOM), Body.JUMP_ROOM - Body.ROOM);
 		for (int[] side : SIDES) {
 			Pos next = from.offset(side[0], 0, side[1]);
 			if (grid.standable(next)) {
 				out.add(next);
-			} else if (headroom && grid.standable(next.up(1))) {
-				out.add(next.up(1));
-			} else if (grid.cell(next) == Cell.OPEN && grid.cell(next.up(1)) == Cell.OPEN) {
+			} else if (jumpRoom && grid.standable(next.up(Body.CLIMB))) {
+				out.add(next.up(Body.CLIMB));
+			} else if (grid.open(next, Body.ROOM)) {
 				Pos landing = landing(grid, next);
 				if (landing != null) out.add(landing);
 			}
@@ -123,7 +134,7 @@ public final class PathFinder {
 
 	/** Where a fall from the open space {@code edge} ends, or null if it is too deep or lands somewhere unsafe. */
 	private static Pos landing(Grid grid, Pos edge) {
-		for (int drop = 1; drop <= MAX_DROP; drop++) {
+		for (int drop = 1; drop <= Body.MAX_DROP; drop++) {
 			Pos p = edge.down(drop);
 			if (grid.cell(p) != Cell.OPEN) return null;
 			if (grid.cell(p.down(1)) == Cell.SOLID) return p;
