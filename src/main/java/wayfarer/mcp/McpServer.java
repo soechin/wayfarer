@@ -58,6 +58,13 @@ public final class McpServer implements AutoCloseable {
 	private static final int THREADS = 8;
 	/** The largest TCP port number. */
 	private static final int MAX_PORT = 0xFFFF;
+	/** RFC 6750: the Authorization header carries {@code Bearer <token>}. */
+	private static final String BEARER = "Bearer ";
+	/**
+	 * JSON-RPC 2.0 leaves -32000 to -32099 to the server; design choice: the first one after -32000 for an MCP
+	 * session id that is no longer current.
+	 */
+	private static final int SESSION_EXPIRED = -32001;
 	private static final Gson GSON = new Gson();
 
 	private final ToolRegistry registry;
@@ -155,7 +162,7 @@ public final class McpServer implements AutoCloseable {
 			return false;
 		}
 		String auth = ex.getRequestHeaders().getFirst("Authorization");
-		if (auth == null || !auth.startsWith("Bearer ") || !constantTimeEquals(auth.substring(7).trim(), token)) {
+		if (auth == null || !auth.startsWith(BEARER) || !constantTimeEquals(auth.substring(BEARER.length()).trim(), token)) {
 			drain(ex);
 			ex.getResponseHeaders().add("WWW-Authenticate", "Bearer");
 			send(ex, 401, null);
@@ -231,7 +238,7 @@ public final class McpServer implements AutoCloseable {
 			return;
 		}
 		if (!sid.equals(sessionId)) {
-			send(ex, 404, rpcError(id, -32001, "session expired; reconnect"));
+			send(ex, 404, rpcError(id, SESSION_EXPIRED, "session expired; reconnect"));
 			return;
 		}
 		if (id == null || id.isJsonNull()) {
