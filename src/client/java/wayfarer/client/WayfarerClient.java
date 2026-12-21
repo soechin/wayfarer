@@ -17,8 +17,10 @@ public class WayfarerClient implements ClientModInitializer {
 	/** The first port tried; the next free one is used if it is taken. */
 	public static final int PREFERRED_PORT = 47800;
 
+	/** Runs as long as the game; CLIENT_STOPPING closes it. */
+	private McpServer server;
+
 	@Override
-	@SuppressWarnings("PMD.CloseResource") // The server lives until CLIENT_STOPPING closes it.
 	public void onInitializeClient() {
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
@@ -34,7 +36,7 @@ public class WayfarerClient implements ClientModInitializer {
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
-		McpServer server = new McpServer(registry, token, version);
+		server = new McpServer(registry, token, version);
 		try {
 			int port = server.start(PREFERRED_PORT);
 			Path file = RuntimeFile.write(home, port, token);
