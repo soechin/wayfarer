@@ -4,17 +4,22 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
 
 /** What the {@code goto} scenarios share: placing the player, the arguments, and checking the reply. */
 final class GotoDriver {
 	private GotoDriver() {
 	}
 
-	/** Puts the player in the middle of the block and waits until the client has them standing there. */
+	/**
+	 * Puts the player in the middle of the block and waits until the client has them standing there and knows the block
+	 * below: the player's position can arrive before blocks that were placed just now.
+	 */
 	static void teleport(ClientGameTestContext ctx, TestServerContext server, int x, int y, int z) {
 		server.runCommand("tp @a " + (x + 0.5) + " " + y + " " + (z + 0.5));
-		ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getX() == x
-			&& mc.player.blockPosition().getY() == y && mc.player.blockPosition().getZ() == z);
+		BlockPos feet = new BlockPos(x, y, z);
+		ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().equals(feet)
+			&& !mc.level.getBlockState(feet.below()).isAir());
 	}
 
 	static JsonObject target(int x, int y, int z) {
