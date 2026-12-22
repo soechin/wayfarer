@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.breaking.SpecialDrops;
 import wayfarer.core.breaking.ToolChoice;
 
 import java.util.ArrayList;
@@ -72,13 +74,23 @@ final class Tools {
 				boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.has(DataComponents.TOOL))
 					&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON);
 				slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : progress(player, item, state, pos),
-					creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item)));
+					creative || drops(player, item, state), creative ? ToolChoice.Wear.NONE : wear(item)));
 			}
 		} finally {
 			// Also when an item of another mod fails: the player must not end up with a copy of it in hand.
 			inventory.setSelectedItem(held);
 		}
 		return slots;
+	}
+
+	/** Whether the block drops something when broken with the item, which is in hand. */
+	private static boolean drops(LocalPlayer player, ItemStack item, BlockState state) {
+		return player.hasCorrectToolForDrops(state)
+			&& SpecialDrops.allow(BlockSurroundings.id(state), item.is(Items.SHEARS), hasSilkTouch(item));
+	}
+
+	private static boolean hasSilkTouch(ItemStack item) {
+		return item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
 	}
 
 	/**
@@ -106,8 +118,7 @@ final class Tools {
 		if (!item.isDamageableItem()) return ToolChoice.Wear.NONE;
 		boolean precious = item.isValidRepairItem(new ItemStack(Items.DIAMOND)) || item.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
 		// Shears take leaves as they are, too, instead of the saplings and apples in them.
-		boolean silkTouch = item.is(Items.SHEARS)
-			|| item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
+		boolean silkTouch = item.is(Items.SHEARS) || hasSilkTouch(item);
 		return ToolChoice.Wear.of(precious, item.isEnchanted(), silkTouch, item.getMaxDamage() - item.getDamageValue());
 	}
 }

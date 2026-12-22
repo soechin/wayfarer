@@ -10,21 +10,32 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.breaking.NaturalBlocks;
+import wayfarer.core.breaking.SpecialDrops;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
@@ -46,6 +57,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	/** Longer than an oak log takes by hand (60 ticks). */
 	private static final int SETTLE_TICKS = 80;
 
+	/**
+	 * More than any block has states (fire: 512), and enough for rare drops: leaves without shears drop something about 7 times in
+	 * 100, so all rolls fail once in 10^60 runs.
+	 */
+	private static final int LOOT_ROLLS = 2000;
+
 	/** Whether the server lets players break blocks, as a protected area does not. */
 	private static volatile boolean serverAllows = true;
 
@@ -65,10 +82,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
 			teleport(ctx, server, 0, FEET, 0);
+			specialDropsAreThoseOfTheLootTables(server);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
+			breaksWhatNeedsAnUnusualTool(ctx, server, mcp);
 			givesUpBehindAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
@@ -87,6 +106,44 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		for (String id : NaturalBlocks.ALL) {
 			if (!BuiltInRegistries.BLOCK.containsKey(Identifier.withDefaultNamespace(id))) throw new AssertionError("no such block: " + id);
 		}
+	}
+
+	/**
+	 * A mistake in {@link SpecialDrops} would make the AI destroy a block for nothing, or leave it although it has the tool. What
+	 * drops nothing with any tool does not belong in the table.
+	 */
+	private static void specialDropsAreThoseOfTheLootTables(TestServerContext server) {
+		List<String> wrong = server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ItemStack shears = new ItemStack(Items.SHEARS);
+			ItemStack silkTouch = new ItemStack(Items.DIAMOND_PICKAXE);
+			silkTouch.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+			List<String> found = new ArrayList<>();
+			for (String id : NaturalBlocks.ALL) {
+				Block block = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(id));
+				boolean withHand = drops(level, block, ItemStack.EMPTY);
+				boolean withShears = drops(level, block, shears);
+				boolean withSilkTouch = drops(level, block, silkTouch);
+				boolean asInTheTable = withHand == SpecialDrops.allow(id, false, false) && withShears == SpecialDrops.allow(id, true, false)
+					&& withSilkTouch == SpecialDrops.allow(id, false, true);
+				if ((withHand || withShears || withSilkTouch) && !asInTheTable) {
+					found.add(id + " (hand " + withHand + ", shears " + withShears + ", silk touch " + withSilkTouch + ")");
+				}
+			}
+			return found;
+		});
+		if (!wrong.isEmpty()) throw new AssertionError("SpecialDrops differs from the loot tables: " + wrong);
+	}
+
+	/** Whether the block drops anything in one of its states, such as ripe or attached to a side. */
+	private static boolean drops(ServerLevel level, Block block, ItemStack tool) {
+		// The loot of a plant two blocks high looks for its other half in the world.
+		if (block instanceof DoublePlantBlock) DoublePlantBlock.placeAt(level, block.defaultBlockState(), FRONT, Block.UPDATE_CLIENTS);
+		List<BlockState> states = block.getStateDefinition().getPossibleStates();
+		boolean drops = IntStream.range(0, LOOT_ROLLS).anyMatch(i ->
+			!Block.getDrops(states.get(i % states.size()), level, FRONT, null, level.players().getFirst(), tool).isEmpty());
+		for (BlockPos pos : List.of(FRONT.above(), FRONT)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		return drops;
 	}
 
 	private static void refusesWhatItCannotReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -110,7 +167,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT.south(), "stone");
 		place(ctx, server, FRONT.east(), "stone");
 		place(ctx, server, FRONT, "vine[south=true,east=true]");
+		carry(ctx, server, 0, List.of("shears"));
 		check("OK broke=vine pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "a vine on two walls");
+		carry(ctx, server, 0, List.of());
 		clear(ctx, server);
 	}
 
@@ -197,6 +256,35 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			+ " the ground with your head out of water", breakBlock(ctx, mcp, FRONT), "a log with mining fatigue");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
+	}
+
+	/** Vanilla lets any tool break these, but only one of them gets anything for it. */
+	private static void breaksWhatNeedsAnUnusualTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String silkTouch = "iron_pickaxe[enchantments={silk_touch:1}]";
+		dropsOnlyWith(ctx, server, mcp, "vine[south=true]", silkTouch, "shears");
+		dropsOnlyWith(ctx, server, mcp, "packed_ice", "diamond_pickaxe", silkTouch);
+		// Nothing drops from fire, whatever puts it out.
+		place(ctx, server, FRONT.below(), "netherrack");
+		place(ctx, server, FRONT, "fire");
+		check("OK broke=fire pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "fire");
+		clear(ctx, server);
+		carry(ctx, server, 0, List.of());
+	}
+
+	private static void dropsOnlyWith(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String block, String wrong,
+			String right) {
+		String id = withoutDetails(block);
+		place(ctx, server, FRONT.south(), "stone");
+		place(ctx, server, FRONT, block);
+		carry(ctx, server, 0, List.of(wrong));
+		check("ERR NOT_ALLOWED | " + id + " drops nothing when broken with what you carry | hint=get the right tool first",
+			breakBlock(ctx, mcp, FRONT), block + " with " + wrong);
+		carry(ctx, server, 0, List.of(wrong, right));
+		check("OK broke=" + id + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), block + " with " + right);
+		List<String> dropped = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(FRONT).inflate(3))
+			.stream().map(item -> item.getItem().getItem().toString()).toList());
+		if (!dropped.equals(List.of(id(block)))) throw new AssertionError(block + " with " + right + " dropped " + dropped);
+		clear(ctx, server);
 	}
 
 	private static void givesUpBehindAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

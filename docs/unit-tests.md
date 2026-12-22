@@ -153,6 +153,17 @@ Which blocks may be broken, and the reason when one must stay.
 | `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
+### SpecialDropsTest
+
+Which blocks drop something only with shears or silk touch.
+
+| Test | What it checks |
+|---|---|
+| `mostBlocksDropWithAnything` | A log drops without either |
+| `someDropOnlyWithShears` | A vine drops with shears, and not with silk touch |
+| `someDropOnlyWithSilkTouch` | Packed ice drops with silk touch, and not with shears |
+| `someDropWithEither` | A bush drops with either of them, and not without |
+
 ### ToolChoiceTest
 
 Which of the items the player carries to break a block with.
