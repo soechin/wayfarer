@@ -2,16 +2,29 @@ package wayfarer.client.world;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
 public final class LevelGrid implements Grid {
 	private final ClientLevel level;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+	/** What was found out about a block state before: a search reads the same few states very often. */
+	private final Map<BlockState, Cell> known = new IdentityHashMap<>();
 
 	public LevelGrid(ClientLevel level) {
 		this.level = level;
@@ -19,11 +32,43 @@ public final class LevelGrid implements Grid {
 
 	@Override
 	public Cell cell(int x, int y, int z) {
-		// ClientLevel.hasChunk always says yes; the chunk source knows.
-		if (!level.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) return Cell.UNLOADED;
+		LevelChunk chunk = level.getChunkSource().getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z),
+			ChunkStatus.FULL, false);
+		if (chunk == null) return Cell.UNLOADED;
 		pos.set(x, y, z);
-		BlockState state = level.getBlockState(pos);
-		return Cell.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), !state.getFluidState().isEmpty(),
-			state.getCollisionShape(level, pos).isEmpty(), state.isCollisionShapeFullBlock(level, pos));
+		BlockState state = chunk.getBlockState(pos);
+		Cell cell = known.get(state);
+		if (cell == null) {
+			cell = read(state);
+			// The shape of a few blocks, such as an opening shulker box, depends on more than the state.
+			if (!state.getBlock().hasDynamicShape()) known.put(state, cell);
+		}
+		return cell;
+	}
+
+	private Cell read(BlockState state) {
+		VoxelShape shape = state.getCollisionShape(level, pos);
+		boolean stairs = state.getBlock() instanceof StairBlock && state.getValue(StairBlock.HALF) == Half.BOTTOM;
+		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
+		Cell cell = Cell.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), !state.getFluidState().isEmpty(),
+			shape.isEmpty(), full ? 1 : flatTop(shape));
+		return stairs && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
+	}
+
+	/** The height of a shape whose top is flat and covers the whole block, otherwise 0. */
+	private static double flatTop(VoxelShape shape) {
+		double top = shape.max(Direction.Axis.Y);
+		for (AABB box : shape.toAabbs()) {
+			if (box.maxY == top && box.minX <= 0 && box.minZ <= 0 && box.maxX >= 1 && box.maxZ >= 1) return top;
+		}
+		return 0;
+	}
+
+	/** Stairs go up toward the side they face, except that at an inner corner every side has a high half. */
+	private static Cell stairs(BlockState state) {
+		StairsShape shape = state.getValue(StairBlock.SHAPE);
+		if (shape == StairsShape.INNER_LEFT || shape == StairsShape.INNER_RIGHT) return Cell.stairs(0, 0);
+		Direction low = state.getValue(StairBlock.FACING).getOpposite();
+		return Cell.stairs(low.getStepX(), low.getStepZ());
 	}
 }

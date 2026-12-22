@@ -9,16 +9,40 @@ public interface Grid {
 		return cell(p.x(), p.y(), p.z());
 	}
 
-	/** Whether the player can stand with feet at {@code p}: a full block below and {@link Body#ROOM} open blocks. */
-	default boolean standable(Pos p) {
-		return cell(p.down(1)) == Cell.SOLID && open(p, Body.ROOM);
+	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
+	default Place place(Pos p) {
+		return Place.of(p, cell(p), cell(p.down(1)));
 	}
 
-	/** Whether {@code count} blocks from {@code p} upward are open. */
-	default boolean open(Pos p, int count) {
-		for (int i = 0; i < count; i++) {
-			if (cell(p.up(i)) != Cell.OPEN) return false;
+	/** The height of the feet in {@link #place}, or NaN without a floor. */
+	default double floor(Pos p) {
+		Place place = place(p);
+		return place == null ? Double.NaN : place.floor();
+	}
+
+	/** Whether a body with its feet at height {@code feet} has room above the floor of {@code place}. */
+	default boolean fits(Place place, double feet) {
+		Pos p = place.pos();
+		for (int y = (int) Math.ceil(place.floor()); y < feet + Body.HEIGHT; y++) {
+			if (cell(p.x(), y, p.z()).kind() != Cell.Kind.OPEN) return false;
 		}
 		return true;
+	}
+
+	/** Whether the player can stand with feet in {@code p}: a floor, and room for the body above it. */
+	default boolean standable(Pos p) {
+		Place place = place(p);
+		return place != null && fits(place, place.floor());
+	}
+
+	/**
+	 * Where a player whose feet are in {@code p} belongs: to the same block, or to a place hardly higher or lower. On the
+	 * lower half of stairs that is the block above. Beside a slab or a dirt path, a higher neighbor can hold the body up,
+	 * so that the feet are in the block above it.
+	 */
+	default Pos nearestPlace(Pos p) {
+		if (cell(p).kind() == Cell.Kind.STAIRS) return p.up(1);
+		boolean justBelow = place(p) == null && p.y() - floor(p.down(1)) <= Body.STEP_HEIGHT;
+		return justBelow ? p.down(1) : p;
 	}
 }

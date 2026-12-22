@@ -1,0 +1,46 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GridTest {
+	private static final Pos IN = new Pos(0, 0, 0);
+	private static final Pos ABOVE = new Pos(0, 1, 0);
+
+	private final TestGrid grid = new TestGrid(0, 0);
+
+	@Test
+	void theFeetAreAboveAFullBlockButInsideAPartialOne() {
+		grid.set(0, 0, 0, Cell.SOLID);
+		assertEquals(1, grid.floor(ABOVE));
+		assertEquals(Double.NaN, grid.floor(IN));
+		grid.set(0, 0, 0, Cell.floor(0.5));
+		assertEquals(0.5, grid.floor(IN));
+		assertEquals(Double.NaN, grid.floor(ABOVE));
+	}
+
+	@Test
+	void aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop() {
+		grid.set(0, 0, 0, Cell.floor(0.5)).set(0, 2, 0, Cell.SOLID);
+		assertFalse(grid.standable(IN), "1.5 blocks of room");
+		grid.set(0, 0, 0, Cell.floor(0.125));
+		assertTrue(grid.standable(IN), "1.875 blocks of room");
+	}
+
+	@Test
+	void feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem() {
+		grid.set(0, 0, 0, Cell.stairs(1, 0));
+		assertEquals(ABOVE, grid.nearestPlace(IN));
+	}
+
+	@Test
+	void feetHeldUpBesideAPartialBlockBelongToIt() {
+		grid.set(0, 0, 0, Cell.floor(0.5));
+		assertEquals(IN, grid.nearestPlace(ABOVE));
+		grid.set(0, 0, 0, Cell.floor(0.125));
+		assertEquals(ABOVE, grid.nearestPlace(ABOVE), "too far down for a step");
+	}
+}

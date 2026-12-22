@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Follows a route one game tick at a time: says which way to face and which keys to press. A step is reached when the
- * player stands in its block, but the player turns toward the next one only when the whole body is inside, so that it does
+ * player is in its block, but the player turns toward the next one only when the whole body is inside, so that it does
  * not cut the corner. The player brakes by pressing back while facing the way it slides: at the goal, before sliding or
  * falling past a step, and before the walk ends early. The walk ends early when a step takes too long, the player leaves
  * the route, or the blocks on the way change.
@@ -35,17 +35,18 @@ public final class Walker {
 	/** Derived: a block is one unit wide, so its center is half a block in from its corner. */
 	static final double BLOCK_CENTER = 0.5;
 	/**
-	 * Design choice: closer than a thousandth of a block to the center, the direction to it is meaningless, so the
-	 * facing is kept. Cost: none seen; the player walks about 0.2 blocks a tick, far more than this.
+	 * Design choice: lengths that differ by less than a thousandth of a block count as equal: the height of the feet and
+	 * of the floor, and the middle of the body and of a block, where the direction from one to the other is meaningless.
+	 * Cost: none seen; the player walks about 0.2 blocks a tick, and floors differ by at least 1/16.
 	 */
-	static final double AIM_EPSILON = 1e-3;
+	static final double EPSILON = 1e-3;
 
 	public enum State {
 		WALKING,
 		ARRIVED,
 		/** A step took more than {@link #STEP_TICKS}. */
 		STUCK,
-		/** The player is neither in the last step, nor in the next one, nor between them, nor in the air above them. */
+		/** The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above. */
 		OFF_ROUTE,
 		/** The blocks changed, so the next step can no longer be made. */
 		WAY_CHANGED
@@ -68,7 +69,13 @@ public final class Walker {
 	private final Grid grid;
 	private final List<Pos> steps;
 	private Pos last;
+	private double lastFloor;
 	private int next;
+	private double floor;
+	/** Whether the way to the next step needs a jump. */
+	private boolean climbs;
+	/** Whether to come down on the next step slowly, because the player has to land, stop or turn on it. */
+	private boolean lands;
 	private int ticksOnStep;
 	private State failed;
 	private int ticksStopping;
@@ -81,8 +88,31 @@ public final class Walker {
 	public Walker(Grid grid, Pos start, List<Pos> steps) {
 		if (steps.isEmpty()) throw new IllegalArgumentException("a route needs a step");
 		this.grid = grid;
-		this.last = start;
 		this.steps = List.copyOf(steps);
+		head(start, 0);
+	}
+
+	/** Makes {@code index} the next step. */
+	private void head(Pos from, int index) {
+		last = from;
+		next = index;
+		ticksOnStep = 0;
+		Pos target = steps.get(next);
+		lastFloor = grid.floor(last);
+		floor = grid.floor(target);
+		double step = Moves.step(grid, last, target);
+		climbs = step > Body.STEP_HEIGHT;
+		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
+		lands = step < 0 && Body.fallTicks(-step) > 1 && !(Moves.walked(step) && walksStraightOn());
+	}
+
+	/** Whether the route goes on in the same direction after the next step, without a jump or a fall off a ledge. */
+	private boolean walksStraightOn() {
+		if (next == steps.size() - 1) return false;
+		Pos target = steps.get(next);
+		Pos after = steps.get(next + 1);
+		return after.x() - target.x() == target.x() - last.x() && after.z() - target.z() == target.z() - last.z()
+			&& Moves.walked(Moves.step(grid, target, after));
 	}
 
 	/**
@@ -97,7 +127,7 @@ public final class Walker {
 		if (failed == null) failed = advance(m);
 		if (failed != null) return stop(m);
 		Pos target = steps.get(next);
-		if (next == steps.size() - 1 && standsIn(m, target)) {
+		if (next == steps.size() - 1 && standsOn(m, target)) {
 			boolean rests = m.restsIn(target);
 			if (rests && m.coast() <= STILL) return new Move(State.ARRIVED, Float.NaN, Keys.NONE, false);
 			if (canBrake(m, m.speed())) return brake(m.vx(), m.vz());
@@ -108,35 +138,38 @@ public final class Walker {
 
 	/** Moves on to the next step when this one is reached; answers why the walk has to end, or null. */
 	private State advance(Motion m) {
-		if (next < steps.size() - 1 && standsIn(m, steps.get(next))) {
-			last = steps.get(next++);
-			ticksOnStep = 0;
-		}
+		if (next < steps.size() - 1 && reached(m, steps.get(next))) head(steps.get(next), next + 1);
 		Pos target = steps.get(next);
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
-		if (!onRoute(m, last, target)) return State.OFF_ROUTE;
-		if (m.feet().equals(last) && !PathFinder.moves(grid, last).contains(target)) return State.WAY_CHANGED;
-		return null;
-	}
-
-	private static boolean standsIn(Motion m, Pos step) {
-		return m.onGround() && m.feet().equals(step);
+		if (m.over(last) && Double.isNaN(Moves.step(grid, last, target))) return State.WAY_CHANGED;
+		return onRoute(m, target) ? null : State.OFF_ROUTE;
 	}
 
 	/**
-	 * Whether the player is in the column of one of the two steps, no lower than both, and does not stand higher than
-	 * both. In the air it may be higher, because slime throws the player up again after a drop.
+	 * Whether the player can go on from this step. Where it lands, it has to stand on the floor first. Otherwise the feet
+	 * may still be on the edge of the block before, or in the air above stairs, as long as no more than a step is left.
 	 */
-	private static boolean onRoute(Motion m, Pos a, Pos b) {
-		Pos feet = m.feet();
-		boolean column = feet.x() == a.x() && feet.z() == a.z() || feet.x() == b.x() && feet.z() == b.z();
-		return column && feet.y() >= Math.min(a.y(), b.y()) && (!m.onGround() || feet.y() <= Math.max(a.y(), b.y()));
+	private boolean reached(Motion m, Pos step) {
+		return lands ? standsOn(m, step) : m.over(step) && m.y() > floor - EPSILON && m.y() - floor <= Body.STEP_HEIGHT;
+	}
+
+	private boolean standsOn(Motion m, Pos step) {
+		return m.onGround() && m.over(step) && Math.abs(m.y() - floor) < EPSILON;
+	}
+
+	/**
+	 * Whether the player is in the column of one of the two steps, no more than a step lower than both, and does not stand
+	 * more than a step higher than both. In the air it may be higher, because slime throws the player up again after a drop.
+	 */
+	private boolean onRoute(Motion m, Pos target) {
+		return (m.over(last) || m.over(target)) && m.y() >= Math.min(lastFloor, floor) - Body.STEP_HEIGHT
+			&& (!m.onGround() || m.y() <= Math.max(lastFloor, floor) + Body.STEP_HEIGHT);
 	}
 
 	private Move walk(Motion m, Pos target) {
 		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. In a
 		// drop, both axes matter: the whole body should land in the target's block, not partly in the one behind it.
-		boolean dropping = m.feet().x() == target.x() && m.feet().z() == target.z() && m.feet().y() > target.y();
+		boolean dropping = lands && m.over(target) && m.y() > floor + EPSILON;
 		double overX = dropping || target.x() == last.x() ? m.excessX(target) : 0;
 		double overZ = dropping || target.z() == last.z() ? m.excessZ(target) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
@@ -145,11 +178,11 @@ public final class Walker {
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
 		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn.
-		Pos aim = m.feet().equals(last) && m.reachesOverSide(last, target) ? last : target;
+		Pos aim = m.over(last) && m.reachesOverSide(last, target) ? last : target;
 		double dx = aim.x() + BLOCK_CENTER - m.x();
 		double dz = aim.z() + BLOCK_CENTER - m.z();
-		float yaw = Math.hypot(dx, dz) < AIM_EPSILON ? Float.NaN : yaw(dx, dz);
-		boolean jump = m.onGround() && m.blocked() && aim.y() > m.feet().y();
+		float yaw = Math.hypot(dx, dz) < EPSILON ? Float.NaN : yaw(dx, dz);
+		boolean jump = climbs && aim.equals(target) && m.onGround() && m.blocked() && floor - m.y() > Body.STEP_HEIGHT;
 		return new Move(State.WALKING, yaw, Keys.FORWARD, jump);
 	}
 

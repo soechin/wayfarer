@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.core.nav.Pos;
 
@@ -20,7 +21,7 @@ import java.util.List;
 import static wayfarer.gametest.GotoDriver.target;
 
 /**
- * {@code goto} through a maze of four floors full of false shortcuts and things that hurt, drawn in {@code maze.txt}.
+ * {@code goto} through a maze of five floors full of false shortcuts and things that hurt, drawn in {@code maze.txt}.
  * Each leg between two named places is one situation; the player has to arrive unhurt and get the keyboard back. A leg
  * that fails does not stop the others, so one run shows everything that goes wrong.
  */
@@ -40,7 +41,7 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 
 	/** Mostly in walking order, so that a leg starts where the last one came to rest, not in the middle of a block. */
 	private static final List<Leg> LEGS = List.of(
-		new Leg("0A", "0B", "a labyrinth past a door, a fence, a slab and a gap one block high"),
+		new Leg("0A", "0B", "a labyrinth past a door, a fence, a chest and a gap one block high"),
 		new Leg("0C", "0D", "a winding causeway over lava, past a gap, magma and water"),
 		new Leg("0D", "1A", "stairs"),
 		new Leg("1A", "1N", "a hedge spiral that starts by leading away"),
@@ -73,7 +74,18 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		new Leg("0J", "2H", "a spiral staircase to the place straight above"),
 		new Leg("2H", "0A", "the whole way back to the start"),
 		new Leg("2E", "2A", "to the same floor by way of the roof and the cellar"),
-		new Leg("3R", "3P", "into a pit"));
+		new Leg("3R", "3P", "into a pit"),
+		new Leg("4A", "4T", "a street of dirt paths and grass"),
+		new Leg("4T", "4L", "slabs half a block up and down, with a turn and fire straight ahead"),
+		new Leg("4L", "4O", "a stop half a block down before fire"),
+		new Leg("4O", "4C", "straight over a hill of stairs to a stop before fire"),
+		new Leg("4C", "4E", "winding stairs up and down"),
+		new Leg("4E", "4F", "carpet, snow and a closed trapdoor"),
+		new Leg("4F", "4Y", "up into a field of wheat"),
+		new Leg("4Y", "4S", "soul sand"),
+		new Leg("4S", "4G", "onto stairs from the side and from behind"),
+		new Leg("4G", "4H", "stairs at an outer and an inner corner"),
+		new Leg("4H", "4A", "the whole way back through the village"));
 
 	/** Places that can be seen but not reached. */
 	private static final List<Leg> NO_WAY = List.of(
@@ -108,6 +120,9 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 					+ " | hint=pick another target, or call surroundings to look around");
 			}
 			findsAnotherWayWhenAWallAppears(ctx, server, mcp);
+			walksOverStairsWithoutAJump(ctx, server, mcp);
+			findsThePlaceNearby(ctx, server, mcp);
+			if (trampled(server)) problems.add("the field of wheat was trampled");
 		}
 		if (!problems.isEmpty()) throw new AssertionError(problems.size() + " problems in the maze:\n" + String.join("\n", problems));
 	}
@@ -128,7 +143,8 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private void walk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Leg leg, String expected) {
+	/** Walks a leg and answers whether the player jumped on the way. */
+	private boolean walk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Leg leg, String expected) {
 		Pos from = maze.place(leg.from);
 		Pos to = maze.place(leg.to);
 		if (!standsAt(ctx, from)) GotoDriver.teleport(ctx, server, from.x(), from.y(), from.z());
@@ -136,8 +152,10 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 
 		var reply = mcp.send("goto", target(to.x(), to.y(), to.z()));
 		String harm = null;
+		boolean jumped = false;
 		while (!reply.isDone()) {
 			ctx.waitTick();
+			jumped |= ctx.computeOnClient(mc -> mc.player.input.keyPresses.jump());
 			String now = harm(server);
 			if (harm == null) harm = now;
 		}
@@ -149,6 +167,33 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		if (harm != null) problems.add(leg + ": hurt at " + harm);
 		if (answer.startsWith("OK") && !standsAt(ctx, to)) problems.add(leg + ": did not stay at the target");
 		GotoDriver.checkKeyboard(ctx, leg.toString());
+		return jumped;
+	}
+
+	private void walksOverStairsWithoutAJump(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		Leg leg = new Leg("4C", "4O", "back over the hill of stairs");
+		if (walk(ctx, server, mcp, leg, "OK pos=" + text(maze.place(leg.to)))) problems.add(leg + ": jumped");
+	}
+
+	/** The feet or the target are not exactly at a place to stand, but at the side of one or half a block off. */
+	private void findsThePlaceNearby(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		Pos foot = maze.place("4A");
+		Pos stairs = foot.offset(1, 0, 0);
+		// So close to the side where they start that the feet are on the lower half.
+		server.runCommand("tp @a " + (stairs.x() + 0.1) + " " + (stairs.y() + 0.5) + " " + (stairs.z() + 0.5));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == stairs.y() + 0.5);
+		expect(new Leg("4A", "4A", "from the lower half of stairs"), "OK pos=" + text(foot),
+			mcp.call(ctx, "goto", target(foot.x(), foot.y(), foot.z())));
+		expect(new Leg("4A", "4A", "to the block of the stairs"), "OK pos=" + text(stairs.up(1)),
+			mcp.call(ctx, "goto", target(stairs.x(), stairs.y(), stairs.z())));
+		Pos path = maze.place("4T");
+		expect(new Leg("4A", "4T", "to the block above a dirt path"), "OK pos=" + text(path),
+			mcp.call(ctx, "goto", target(path.x(), path.y() + 1, path.z())));
+	}
+
+	private boolean trampled(TestServerContext server) {
+		return server.computeOnServer(s -> maze.blocks().stream().filter(b -> b.state().startsWith("farmland"))
+			.anyMatch(b -> !s.overworld().getBlockState(new BlockPos(b.pos().x(), b.pos().y(), b.pos().z())).is(Blocks.FARMLAND)));
 	}
 
 	/** The direct way gets blocked during the walk; asking again leads around by the other way. */

@@ -188,6 +188,30 @@ class WalkerTest {
 		assertEquals(0f, w.tick(still(new Pos(1, 1, 0), 1.5, 0.5)).yaw(), 1e-3, "now south");
 	}
 
+	@Test
+	void stepsUpWithoutAJump() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 1, 0, Cell.stairs(-1, 0));
+		Walker w = new Walker(g, START, List.of(new Pos(1, 2, 0)));
+		assertFalse(w.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump());
+	}
+
+	@Test
+	void walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.floor(0.5));
+		Motion half = new Motion(1.1, 1.5, 0.5, 0.118, 0, true, false, 0.098, 0.546);
+		assertEquals(Walker.Keys.FORWARD, new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0))).tick(half).keys(), "straight on");
+		assertEquals(Walker.Keys.NONE, new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(1, 1, 1))).tick(half).keys(), "a turn");
+		assertEquals(Walker.Keys.NONE, new Walker(g, START, List.of(new Pos(1, 1, 0))).tick(half).keys(), "the goal");
+	}
+
+	@Test
+	void arrivesOnlyWithItsFeetOnTheFloorOfTheGoal() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 0, 0, Cell.floor(0.9375));
+		Walker w = new Walker(g, START, List.of(new Pos(1, 0, 0)));
+		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state(), "held up by the block before");
+		assertEquals(Walker.State.ARRIVED, w.tick(new Motion(1.5, 0.9375, 0.5, 0, 0, true, false, 0.098, 0.546)).state());
+	}
+
 	private float yawToward(Pos step) {
 		return new Walker(flat, START, List.of(step)).tick(still(START, 0.5, 0.5)).yaw();
 	}
@@ -198,7 +222,7 @@ class WalkerTest {
 
 	/** On ordinary ground, or in the air. */
 	private static Motion motion(Pos feet, double x, double z, double vx, double vz, boolean onGround, boolean blocked) {
-		return new Motion(feet, x, z, vx, vz, onGround, blocked, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION),
+		return new Motion(x, feet.y(), z, vx, vz, onGround, blocked, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION),
 			Body.keep(onGround, Body.FRICTION));
 	}
 }

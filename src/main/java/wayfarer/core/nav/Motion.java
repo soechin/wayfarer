@@ -3,8 +3,8 @@ package wayfarer.core.nav;
 /**
  * How the player is moving at the end of a tick, and what the keys can do about it in the next one.
  *
- * @param feet     the block the player's feet are in
- * @param x        the player's exact x
+ * @param x        the player's exact x, the middle of the body
+ * @param y        the exact height of the feet
  * @param z        the player's exact z
  * @param vx       the x speed carried into the next tick, in blocks per tick
  * @param vz       the z speed carried into the next tick
@@ -13,8 +13,13 @@ package wayfarer.core.nav;
  * @param push     the speed one tick of walking keys adds, see {@link Body#push}
  * @param keep     the part of the horizontal speed kept each tick, see {@link Body#keep}
  */
-public record Motion(Pos feet, double x, double z, double vx, double vz, boolean onGround, boolean blocked, double push,
+public record Motion(double x, double y, double z, double vx, double vz, boolean onGround, boolean blocked, double push,
 	double keep) {
+	/** Whether the middle of the body is in the block's column, at any height. */
+	boolean over(Pos block) {
+		return Math.floor(x) == block.x() && Math.floor(z) == block.z();
+	}
+
 	double speed() {
 		return Math.hypot(vx, vz);
 	}

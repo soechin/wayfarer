@@ -64,14 +64,15 @@ public final class Walking {
 		if (active != null) return Started.answered(ToolResult.error(ErrorCode.BUSY, "already walking to " + text(active.goal())));
 		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
 		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
-		Pos start = feet(player);
+		LevelGrid grid = new LevelGrid(mc.level);
+		BlockPos feet = player.blockPosition();
+		Pos start = grid.nearestPlace(new Pos(feet.getX(), feet.getY(), feet.getZ()));
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
-		LevelGrid grid = new LevelGrid(mc.level);
-		PathFinder.Result route = PathFinder.find(grid, start, goal);
+		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
 		if (!route.found()) return Started.answered(noPath(route.failure(), goal));
 		if (route.steps().isEmpty()) return Started.answered(arrived(player));
 		WalkInput input = new WalkInput();
@@ -121,15 +122,10 @@ public final class Walking {
 		ended.done().complete(result);
 	}
 
-	private static Pos feet(LocalPlayer player) {
-		BlockPos p = player.blockPosition();
-		return new Pos(p.getX(), p.getY(), p.getZ());
-	}
-
 	private static Motion motion(LocalPlayer player) {
 		Vec3 v = player.getDeltaMovement();
 		double friction = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
-		return new Motion(feet(player), player.getX(), player.getZ(), v.x, v.z, player.onGround(), player.horizontalCollision,
+		return new Motion(player.getX(), player.getY(), player.getZ(), v.x, v.z, player.onGround(), player.horizontalCollision,
 			Body.push(player.onGround(), player.getSpeed(), friction), Body.keep(player.onGround(), friction));
 	}
 
@@ -139,10 +135,10 @@ public final class Walking {
 
 	private static ToolResult noPath(PathFinder.Failure failure, Pos goal) {
 		return switch (failure) {
-			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a full block with room above you");
+			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
 			case GOAL_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, text(goal)
-				+ " is not a place to stand: it needs a full block below and two free blocks");
+				+ " is not a place to stand: it needs a floor and room above it");
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, "no walking route to " + text(goal));
 			case TOO_FAR_TO_SEARCH -> ToolResult.error(ErrorCode.NO_PATH, "no walking route to " + text(goal) + " found within the search limit");
 		};

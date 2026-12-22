@@ -11,8 +11,35 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | Test | What it checks |
 |---|---|
 | `fullBlocksAreSolidAndEmptyOnesOpen` | Stone is solid; air and short grass are open |
-| `partialBlocksAndLiquidsAreAvoided` | Slabs, water and waterlogged stairs are avoided |
+| `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
+| `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, water and a waterlogged slab are avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Fire, which has no shape, and magma blocks, which are full blocks, are both avoided |
+
+### GridTest
+
+Where the feet are, and what room the body needs there.
+
+| Test | What it checks |
+|---|---|
+| `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
+| `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
+| `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
+
+### MovesTest
+
+Which moves to a neighboring block are possible, and what they cost.
+
+| Test | What it checks |
+|---|---|
+| `aPartialBlockCanBeSteppedOnto` | From a full block onto a slab |
+| `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
+| `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
+| `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
+| `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
+| `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
+| `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
 
 ### BodyTest
 
@@ -21,7 +48,6 @@ The numbers calculated from vanilla physics.
 | Test | What it checks |
 |---|---|
 | `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
-| `roomForTheBodyAndForAJump` | The body needs 2 blocks of room, a jump 3 |
 | `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
 | `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
 
@@ -39,7 +65,7 @@ Where the body is, and where the player comes to rest when no key is pressed.
 
 ### PathFinderTest
 
-Which moves are possible and which route is chosen.
+Which routes there are and which one is chosen.
 
 | Test | What it checks |
 |---|---|
@@ -54,7 +80,6 @@ Which moves are possible and which route is chosen.
 | `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
-| `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and going up costs more than a flat step |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | The same for unloaded blocks |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
@@ -87,6 +112,9 @@ What to do in one tick, and when the walk ends.
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
 | `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
+| `stepsUpWithoutAJump` | No jump before stairs, even when something blocks the player |
+| `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | Half a block down it walks on when the route goes straight on, and lets go of the keys before a turn or the target |
+| `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | Over a dirt path but still held up by the block before is not an arrival |
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
 
 ## Observation (`core/observe`)

@@ -12,12 +12,6 @@ class BodyTest {
 	}
 
 	@Test
-	void roomForTheBodyAndForAJump() {
-		assertEquals(2, Body.ROOM);
-		assertEquals(3, Body.JUMP_ROOM);
-	}
-
-	@Test
 	void movesTakeTheTimeVanillaPhysicsGives() {
 		assertEquals(4.633, Body.walkTicks(), 1e-3);
 		assertEquals(9, Body.climbTicks());

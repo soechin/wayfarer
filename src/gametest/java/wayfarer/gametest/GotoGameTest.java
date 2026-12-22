@@ -74,7 +74,7 @@ public class GotoGameTest implements FabricClientGameTest {
 				&& mc.player.blockPosition().getY() == stepTop && mc.player.blockPosition().getZ() == Z);
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
 
-			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a full block below and two free blocks"
+			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a floor and room above it"
 				+ " | hint=pick another target, or call surroundings to look around",
 				mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air");
 			int far = X + SIDE + PathFinder.MAX_DISTANCE + 1;

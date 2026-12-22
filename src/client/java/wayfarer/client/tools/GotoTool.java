@@ -28,7 +28,7 @@ public final class GotoTool {
 		registry.register("goto",
 			"Walk to the block position x,y,z (where your feet will be, as pos in status). Walks around obstacles, "
 				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
-				+ "and stands only on full blocks. The target must be at most " + PathFinder.MAX_DISTANCE
+				+ "and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props), args -> call(walking, args));
 	}

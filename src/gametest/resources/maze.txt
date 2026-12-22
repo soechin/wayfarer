@@ -1,4 +1,4 @@
-One line per block pattern: a character, then four blocks from the floor up. A capital letter is a named place: plain floor.
+One line per block pattern: a character, then four blocks from the floor up. A capital letter is a named place: plain floor, unless it has a line of its own.
 
 # stone_bricks stone_bricks stone_bricks stone_bricks
 . smooth_stone air air air
@@ -11,7 +11,31 @@ One line per block pattern: a character, then four blocks from the floor up. A c
 h grass_block oak_leaves[persistent=true] oak_leaves[persistent=true] oak_leaves[persistent=true]
 d smooth_stone iron_door[half=lower] iron_door[half=upper] stone_bricks
 | smooth_stone nether_brick_fence nether_brick_fence stone_bricks
+$ smooth_stone chest air air
 s smooth_stone stone_slab air air
+L smooth_stone stone_slab air air
+O smooth_stone stone_slab air air
+t smooth_stone dirt_path air air
+T smooth_stone dirt_path air air
+y smooth_stone farmland[moisture=7] wheat[age=7] air
+Y smooth_stone farmland[moisture=7] wheat[age=7] air
+n smooth_stone soul_sand air air
+S smooth_stone soul_sand air air
+a smooth_stone white_carpet air air
+; smooth_stone white_carpet air stone_bricks
+z smooth_stone snow[layers=4] air air
+& smooth_stone oak_trapdoor[half=bottom] air air
+> smooth_stone stone_stairs[facing=east] air air
+< smooth_stone stone_stairs[facing=west] air air
+\ smooth_stone stone_stairs[facing=north] air air
+: smooth_stone stone_stairs[facing=west,shape=outer_left] air air
+) smooth_stone smooth_stone stone_stairs[facing=east] air
+( smooth_stone smooth_stone stone_stairs[facing=west] air
+% smooth_stone smooth_stone stone_stairs[facing=south] air
+} smooth_stone smooth_stone stone_stairs[facing=west,shape=inner_left] air
+] smooth_stone smooth_stone smooth_stone stone_stairs[facing=east]
+[ smooth_stone smooth_stone smooth_stone stone_stairs[facing=west]
+{ smooth_stone smooth_stone smooth_stone stone_stairs[facing=north]
 , grass_block short_grass air air
 ! smooth_stone torch air air
 + smooth_stone rail air air
@@ -51,7 +75,7 @@ floor 0, the cellar: a labyrinth, a causeway over lava, and the feet of the well
 #.#.#####.#.#~~~~~.~~~.w#1#-#
 #.#.....#...#~~~~......w#-..#
 #.#####.#.#.#~~~..~~~~~##I###
-#...|B..s.#.#~~..~~~~~~~#.###
+#...|B..$.#.#~~..~~~~~~~#.###
 #.#########.#~..~~~~~~~~#.###
 #....=......C..~~~~~~~~~#.3##
 #############################
@@ -112,3 +136,21 @@ p           p bpp222pppppp. p
 ppppppppppppp bpppppppppppppp
 ppppppppppppp Apppppppppppppp
 ppppppppppppppppppppppppppppp
+
+floor 4, the village: dirt paths, slabs, stairs, a field and other blocks that are not full
+A>1t1tt1t1t11T
+             1
+          fL.s
+           1 f
+fC>)]3[(<B.O
+ .         f
+ D>
+3[%
+{
+(\
+ E.az&a;.FyytY
+ f           n
+             n
+ 2}1:G.12]2%1S
+ 1
+ H

@@ -7,21 +7,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class CellTest {
 	@Test
 	void fullBlocksAreSolidAndEmptyOnesOpen() {
-		assertEquals(Cell.SOLID, Cell.of("stone", false, false, true));
-		assertEquals(Cell.OPEN, Cell.of("air", false, true, false));
-		assertEquals(Cell.OPEN, Cell.of("short_grass", false, true, false));
+		assertEquals(Cell.SOLID, Cell.of("stone", false, false, 1));
+		assertEquals(Cell.OPEN, Cell.of("air", false, true, 0));
+		assertEquals(Cell.OPEN, Cell.of("short_grass", false, true, 0));
 	}
 
 	@Test
-	void partialBlocksAndLiquidsAreAvoided() {
-		assertEquals(Cell.AVOID, Cell.of("oak_slab", false, false, false));
-		assertEquals(Cell.AVOID, Cell.of("water", true, true, false));
-		assertEquals(Cell.AVOID, Cell.of("oak_stairs", true, false, false), "waterlogged");
+	void partialBlocksWithAFlatTopAreFloors() {
+		assertEquals(Cell.floor(0.5), Cell.of("oak_slab", false, false, 0.5));
+	}
+
+	@Test
+	void farmlandIsAFloorOfItsOwn() {
+		assertEquals(Cell.Kind.FARMLAND, Cell.of("farmland", false, false, 0.9375).kind());
+	}
+
+	@Test
+	void liquidsAndBlocksWithoutAFlatTopAreAvoided() {
+		assertEquals(Cell.AVOID, Cell.of("chest", false, false, 0));
+		assertEquals(Cell.AVOID, Cell.of("water", true, true, 0));
+		assertEquals(Cell.AVOID, Cell.of("oak_slab", true, false, 0.5), "waterlogged");
 	}
 
 	@Test
 	void hazardsAreAvoidedWhateverTheirShape() {
-		assertEquals(Cell.AVOID, Cell.of("fire", false, true, false));
-		assertEquals(Cell.AVOID, Cell.of("magma_block", false, false, true));
+		assertEquals(Cell.AVOID, Cell.of("fire", false, true, 0));
+		assertEquals(Cell.AVOID, Cell.of("magma_block", false, false, 1));
 	}
 }

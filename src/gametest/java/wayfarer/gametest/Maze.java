@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The map in {@code maze.txt}: four floors, each drawn from above with north at the top. A character stands for a column
+ * The map in {@code maze.txt}: five floors, each drawn from above with north at the top. A character stands for a column
  * of four blocks, the height of a floor, so the space above a floor ends at the next one. Places are named by their
  * floor and letter, such as {@code 0A}.
  */
@@ -44,7 +44,7 @@ final class Maze {
 	private void add(Map<Character, String[]> columns, char c, int floor, Pos bottom) {
 		boolean place = Character.isUpperCase(c);
 		if (place && places.put("" + floor + c, bottom.up(1)) != null) throw new IllegalStateException("two places called " + floor + c);
-		String[] column = columns.get(place ? '.' : c);
+		String[] column = columns.getOrDefault(c, place ? columns.get('.') : null);
 		if (column == null) throw new IllegalStateException("the map uses '" + c + "' without saying what it is");
 		for (int i = 0; i < FLOOR_HEIGHT; i++) blocks.add(new Block(bottom.up(i), column[i]));
 	}

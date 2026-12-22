@@ -2,36 +2,76 @@ package wayfarer.core.nav;
 
 import java.util.Set;
 
-/** What one block space means for walking. */
-public enum Cell {
-	/** A full block: something to stand on, never to walk through. */
-	SOLID,
-	/** Nothing to collide with and nothing harmful: room for the player's body. */
-	OPEN,
-	/** Neither stood on nor walked through: liquids, partial blocks, and {@link #HAZARDS}. */
-	AVOID,
-	/** Not loaded on the client, so unknown. */
-	UNLOADED;
+/**
+ * What one block space means for walking.
+ *
+ * @param kind what the player can do with it
+ * @param top  how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
+ *             partial one, and 0 where there is nothing to stand on
+ * @param lowX for stairs, the x offset of the neighbor they go down to; otherwise 0
+ * @param lowZ the z offset of that neighbor
+ */
+public record Cell(Kind kind, double top, int lowX, int lowZ) {
+	public enum Kind {
+		/** Something to stand on, never to walk through. */
+		FLOOR,
+		/** A floor made of two halves: the player walks up over the lower one without a jump. */
+		STAIRS,
+		/** A floor that a fall turns into dirt, which destroys the crop. */
+		FARMLAND,
+		/** Nothing to collide with and nothing harmful: room for the player's body. */
+		OPEN,
+		/** Neither stood on nor walked through: liquids, blocks without a flat top, and {@link #HAZARDS}. */
+		AVOID,
+		/** Not loaded on the client, so unknown. */
+		UNLOADED
+	}
+
+	/** A full block. */
+	public static final Cell SOLID = floor(1);
+	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
+	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
+	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
+
+	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
+	static final double STAIR = 0.5;
 
 	/**
-	 * Block ids (without {@code minecraft:}) avoided whatever their shape. Vanilla: fire and soul fire burn, magma
-	 * blocks hurt whoever stands on them, cobwebs trap, sweet berry bushes and wither roses hurt, powder snow sinks and
-	 * freezes, and portals move the player to another dimension.
+	 * Block ids (without {@code minecraft:}) avoided whatever their shape. Vanilla: fire, soul fire and campfires burn,
+	 * magma blocks hurt whoever stands on them, cobwebs trap, sweet berry bushes and wither roses hurt, powder snow sinks
+	 * and freezes, portals move the player to another dimension, a big dripleaf tips over, and sculk sensors and shriekers
+	 * are set off by whoever steps on them, which can call a warden.
 	 */
-	public static final Set<String> HAZARDS = Set.of("fire", "soul_fire", "magma_block", "cobweb", "sweet_berry_bush",
-		"wither_rose", "powder_snow", "nether_portal", "end_portal", "end_gateway");
+	public static final Set<String> HAZARDS = Set.of("fire", "soul_fire", "campfire", "soul_campfire", "magma_block", "cobweb",
+		"sweet_berry_bush", "wither_rose", "powder_snow", "nether_portal", "end_portal", "end_gateway", "big_dripleaf",
+		"sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
+
+	/** A floor {@code top} above the bottom of its block. */
+	static Cell floor(double top) {
+		return new Cell(Kind.FLOOR, top, 0, 0);
+	}
 
 	/**
-	 * The one place that decides what a loaded block is.
+	 * Stairs that go down to the neighbor at this offset; without an offset, an inner corner, which has a high half on
+	 * every side. In the middle of the block the body rests on the upper half, so they are as high as a full block.
+	 */
+	public static Cell stairs(int lowX, int lowZ) {
+		return new Cell(Kind.STAIRS, 1, lowX, lowZ);
+	}
+
+	/**
+	 * The one place that decides what a loaded block is; only {@link #stairs} are told apart by the caller.
 	 *
-	 * @param id            block id without {@code minecraft:}
-	 * @param fluid         whether the block holds water or lava, including waterlogged blocks
-	 * @param noCollision   whether its collision shape is empty
-	 * @param fullCollision whether its collision shape is the whole block
+	 * @param id          block id without {@code minecraft:}
+	 * @param fluid       whether the block holds water or lava, including waterlogged blocks
+	 * @param noCollision whether its collision shape is empty
+	 * @param flatTop     the height of its collision shape if the top is flat and covers the whole block, otherwise 0
 	 */
-	public static Cell of(String id, boolean fluid, boolean noCollision, boolean fullCollision) {
+	public static Cell of(String id, boolean fluid, boolean noCollision, double flatTop) {
 		if (fluid || HAZARDS.contains(id)) return AVOID;
 		if (noCollision) return OPEN;
-		return fullCollision ? SOLID : AVOID;
+		if (flatTop == 0 || flatTop > 1) return AVOID;
+		if (id.equals("farmland")) return new Cell(Kind.FARMLAND, flatTop, 0, 0);
+		return flatTop == 1 ? SOLID : floor(flatTop);
 	}
 }

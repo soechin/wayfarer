@@ -55,10 +55,10 @@ class MotionTest {
 	}
 
 	private static Motion standing(double x, double z) {
-		return new Motion(BLOCK, x, z, 0, 0, true, false, 0.1, 0.5);
+		return new Motion(x, BLOCK.y(), z, 0, 0, true, false, 0.1, 0.5);
 	}
 
 	private static Motion sliding(double vx, double vz) {
-		return new Motion(BLOCK, 0.5, 0.5, vx, vz, true, false, 0.1, 0.5);
+		return new Motion(0.5, BLOCK.y(), 0.5, vx, vz, true, false, 0.1, 0.5);
 	}
 }

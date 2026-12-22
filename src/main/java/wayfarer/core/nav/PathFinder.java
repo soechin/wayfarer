@@ -9,9 +9,8 @@ import java.util.Map;
 import java.util.PriorityQueue;
 
 /**
- * Finds a walking route between two standing places with A*. Moves are one block north, east, south or west: on the
- * same level, {@link Body#CLIMB} up with a jump, or down a drop of up to {@link Body#MAX_DROP}. It never digs, places,
- * swims or jumps over gaps. Costs are in game ticks.
+ * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
+ * places, swims or jumps over gaps. Costs are in game ticks.
  */
 public final class PathFinder {
 	/**
@@ -30,11 +29,9 @@ public final class PathFinder {
 	 */
 	public static final int MAX_VISITED = 25_000;
 
-	private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-
 	/** Why there is no route. */
 	public enum Failure {
-		/** The player is not standing on a full block with room above. */
+		/** The player is not in a place to stand. */
 		START_NOT_STANDABLE,
 		/** The target is in an area that is not loaded, so whether one can stand there is unknown. */
 		GOAL_NOT_LOADED,
@@ -70,7 +67,7 @@ public final class PathFinder {
 
 	public static Result find(Grid grid, Pos start, Pos goal) {
 		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE);
-		if (grid.cell(goal) == Cell.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED);
+		if (grid.cell(goal).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED);
 		if (!grid.standable(goal)) return Result.of(Failure.GOAL_NOT_STANDABLE);
 		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
@@ -86,8 +83,9 @@ public final class PathFinder {
 			if (n.cost() > best.get(n.pos())) continue;
 			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null);
 			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH);
-			for (Pos next : moves(grid, n.pos())) {
-				double cost = n.cost() + ticks(next.y() - n.pos().y());
+			for (Moves.Move move : Moves.from(grid, n.pos())) {
+				Pos next = move.to();
+				double cost = n.cost() + Moves.ticks(move.step());
 				Double known = best.get(next);
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);
@@ -98,46 +96,9 @@ public final class PathFinder {
 		return Result.of(Failure.NO_ROUTE);
 	}
 
-	/**
-	 * Derived: the ticks of a move that ends {@code rise} blocks higher, one block walked plus the time in the air:
-	 * 4.6 flat, 13.6 up, and 9.6, 11.6 and 13.6 down 1, 2 and 3. Checked in the game, 8 steps minus 3 so that
-	 * starting and stopping cancel out: 4.6, 12.0, 10.0, 13.0 and 14.0.
-	 */
-	static double ticks(int rise) {
-		return Body.walkTicks() + (rise > 0 ? Body.climbTicks() : Body.fallTicks(-rise));
-	}
-
-	/** Every move covers one block horizontally and costs at least a flat step, so this never overestimates. */
+	/** Every move covers one block horizontally and costs at least one block of walking, so this never overestimates. */
 	private static double estimate(Pos p, Pos goal) {
-		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * ticks(0);
-	}
-
-	/** The standing places one move away from {@code from}, a standing place. */
-	static List<Pos> moves(Grid grid, Pos from) {
-		List<Pos> out = new ArrayList<>(SIDES.length);
-		boolean jumpRoom = grid.open(from.up(Body.ROOM), Body.JUMP_ROOM - Body.ROOM);
-		for (int[] side : SIDES) {
-			Pos next = from.offset(side[0], 0, side[1]);
-			if (grid.standable(next)) {
-				out.add(next);
-			} else if (jumpRoom && grid.standable(next.up(Body.CLIMB))) {
-				out.add(next.up(Body.CLIMB));
-			} else if (grid.open(next, Body.ROOM)) {
-				Pos landing = landing(grid, next);
-				if (landing != null) out.add(landing);
-			}
-		}
-		return out;
-	}
-
-	/** Where a fall from the open space {@code edge} ends, or null if it is too deep or lands somewhere unsafe. */
-	private static Pos landing(Grid grid, Pos edge) {
-		for (int drop = 1; drop <= Body.MAX_DROP; drop++) {
-			Pos p = edge.down(drop);
-			if (grid.cell(p) != Cell.OPEN) return null;
-			if (grid.cell(p.down(1)) == Cell.SOLID) return p;
-		}
-		return null;
+		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * Moves.ticks(0);
 	}
 
 	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos goal) {
