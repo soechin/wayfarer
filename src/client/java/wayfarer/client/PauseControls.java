@@ -30,8 +30,7 @@ public final class PauseControls {
 	}
 
 	/** Registers the key and the HUD line; {@code running} says whether the MCP server started. */
-	public static KeyMapping register(Control control, BooleanSupplier running) {
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
+	public static KeyMapping register(Control control, BooleanSupplier running, KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> {
 			while (key.consumeClick()) control.togglePause();

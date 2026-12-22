@@ -1,4 +1,5 @@
 {
 	"key.category.wayfarer.main": "Wayfarer",
-	"key.wayfarer.pause": "Pause / resume the AI"
+	"key.wayfarer.pause": "Pause / resume the AI",
+	"key.wayfarer.mouse": "Let go of / take back the mouse"
 }

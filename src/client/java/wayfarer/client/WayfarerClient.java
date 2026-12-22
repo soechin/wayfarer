@@ -12,6 +12,8 @@ import wayfarer.mcp.ToolRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -31,7 +33,9 @@ public class WayfarerClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		PauseControls.register(control, () -> running);
+		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
+		PauseControls.register(control, () -> running, keys);
+		MouseKey.register(keys);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
 			Wayfarer.LOGGER.error("MCP server not started: set -D{}=<folder> for runtime.json (./gradlew runClient sets build/wayfarer-home)",
