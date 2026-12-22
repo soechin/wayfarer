@@ -182,6 +182,18 @@ class McpServerTest {
 	}
 
 	@Test
+	void theProtocolVersionHeaderMustBeSupported() throws Exception {
+		String sid = initialize();
+		for (String version : McpServer.SUPPORTED_PROTOCOLS) assertEquals(200, listWithVersion(sid, version).statusCode(), version);
+		assertEquals(400, listWithVersion(sid, "1999-01-01").statusCode());
+	}
+
+	private HttpResponse<String> listWithVersion(String sid, String version) throws Exception {
+		return http.send(HttpRequest.newBuilder(uri).POST(HttpRequest.BodyPublishers.ofString(LIST)).header("Authorization", auth)
+			.header("Mcp-Session-Id", sid).header("MCP-Protocol-Version", version).build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	@Test
 	void deleteEndsTheSession() throws Exception {
 		String sid = initialize();
 		var delete = HttpRequest.newBuilder(uri).DELETE().header("Authorization", auth);

@@ -249,6 +249,12 @@ public final class McpServer implements AutoCloseable {
 			send(ex, 404, rpcError(id, SESSION_EXPIRED, "session expired; reconnect"));
 			return;
 		}
+		String version = ex.getRequestHeaders().getFirst("MCP-Protocol-Version");
+		if (version != null && !SUPPORTED_PROTOCOLS.contains(version)) {
+			// MCP: an unsupported version gets 400; without the header the version agreed on in initialize holds.
+			send(ex, 400, rpcError(id, -32600, "unsupported MCP-Protocol-Version: " + version));
+			return;
+		}
 		if (id == null || id.isJsonNull()) {
 			// A notification needs no answer. A call that is unknown or already over cannot be cancelled any more.
 			if ("notifications/cancelled".equals(method)) {

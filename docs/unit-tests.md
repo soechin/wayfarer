@@ -311,6 +311,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `unknownOrMissingProtocolFallsBackToTheNewest` | An unknown or missing protocol version gets the newest one |
 | `malformedRequestsAreClientErrors` | 400 for broken JSON, batches and fields of the wrong type; 413 for a body over 1 MiB |
 | `requestsNeedTheCurrentSession` | 400 without a session; a new `initialize` replaces the old session, which then gets 404 |
+| `theProtocolVersionHeaderMustBeSupported` | Every supported version in the `MCP-Protocol-Version` header is accepted; another one gets 400 |
 | `deleteEndsTheSession` | DELETE ends the session it names and no other |
 | `getIsNotAllowed` | GET gets 405 and the methods that are allowed |
 | `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
