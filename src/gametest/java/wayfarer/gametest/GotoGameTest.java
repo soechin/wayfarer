@@ -74,10 +74,12 @@ public class GotoGameTest implements FabricClientGameTest {
 			String noRouteToWall = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
 				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=pick a target inside it";
 			check(noRouteToWall, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
-			int far = X + SIDE + PathFinder.MAX_DISTANCE + 1;
-			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + Z + " is " + (PathFinder.MAX_DISTANCE + 1)
+			// 64.4 blocks away, which must not read as 64.
+			int far = X + SIDE + PathFinder.MAX_DISTANCE;
+			int aside = Z + 7;
+			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + aside + " is " + (PathFinder.MAX_DISTANCE + 1)
 				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
-				mcp.call(ctx, "goto", target(far, FEET, Z)), "for a target too far away");
+				mcp.call(ctx, "goto", target(far, FEET, aside)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
 			// A fence is higher than its block, and not a floor goto walks on. The player falls onto it, because right after a

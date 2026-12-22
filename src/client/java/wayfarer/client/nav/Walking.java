@@ -88,7 +88,7 @@ public final class Walking {
 		Pos start = start(grid, player, feet);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
-				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
+				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
