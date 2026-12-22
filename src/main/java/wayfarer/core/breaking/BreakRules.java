@@ -24,7 +24,7 @@ public final class BreakRules {
 		if (!NaturalBlocks.ALL.contains(block.id())) {
 			return block.id() + " is not on the list of natural blocks you may break; a player may have put it there";
 		}
-		if (block.underBody()) return "you are standing on it";
+		if (block.underBody()) return "it is below you, so you could fall";
 		if (block.fluid() != null) return "there is " + block.fluid() + ", which would flow out";
 		if (block.holds() != null) return "it holds up " + block.holds() + ", which is not a natural block";
 		// Who is buried already suffocates, and gets free only by digging until nothing comes down any more.

@@ -20,8 +20,8 @@ public final class BreakBlockTool {
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		registry.register("break_block",
 			"Break one block that you can see and reach from where you stand, with the best tool you carry. Does not walk there "
-				+ "or pick up what drops. Breaks only natural blocks such as stone, ore, logs and plants, and none that you stand on, "
-				+ "that hold back water or lava, or that hold up something a player built. Answers when the block is gone or cannot be "
+				+ "or pick up what drops. Breaks only natural blocks such as stone, ore, logs and plants, and none that are below "
+				+ "you, that hold back water or lava, or that hold up something a player built. Answers when the block is gone or cannot be "
 				+ "broken, or the player pauses you.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));

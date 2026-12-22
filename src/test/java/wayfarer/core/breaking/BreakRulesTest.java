@@ -18,8 +18,8 @@ class BreakRulesTest {
 	}
 
 	@Test
-	void theBlockUnderThePlayerStays() {
-		assertEquals("you are standing on it", refusal("stone", true, null, null, null));
+	void blocksBelowThePlayerStay() {
+		assertEquals("it is below you, so you could fall", refusal("stone", true, null, null, null));
 	}
 
 	@Test

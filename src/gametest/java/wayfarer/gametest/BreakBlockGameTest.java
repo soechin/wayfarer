@@ -129,10 +129,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above(2)) + ", which is not a natural block");
 		clear(ctx, server);
 
-		refuses(ctx, mcp, new BlockPos(0, Y, 0), "you are standing on it");
+		refuses(ctx, mcp, new BlockPos(0, Y, 0), "it is below you, so you could fall");
 		server.runCommand("tp @a 0.9 " + FEET + " 0.5");
 		ctx.waitFor(mc -> mc.player.getX() > 0.8);
-		refuses(ctx, mcp, new BlockPos(1, Y, 0), "you are standing on it");
+		refuses(ctx, mcp, new BlockPos(1, Y, 0), "it is below you, so you could fall");
 		teleport(ctx, server, 0, FEET, 0);
 
 		BlockPos aboveHead = new BlockPos(0, FEET + 2, 0);

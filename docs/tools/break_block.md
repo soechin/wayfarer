@@ -40,7 +40,7 @@ OK broke=oak_log pos=12,64,-5
 The first rule that applies is the reason in the reply:
 
 1. **What a player may have put there**: only blocks that the world itself makes are broken, such as earth, stone, ores, logs, leaves and plants. The table is `NaturalBlocks`. Not on it, although natural: obsidian, ice (it turns into water), budding amethyst, suspicious sand and gravel, plants that grow only in or on water, cocoa, and what players also make to store or build with, such as raw iron blocks, bone blocks and mossy cobblestone.
-2. **What the player stands on**: any block below the player's body, also one it covers only partly.
+2. **What is below the player**: any block below the player's body, also one it covers only partly.
 3. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
 4. **What holds up something a player built**: a block with something on it that would drop or fall without it and is not in the table, such as a torch, a door or an anvil.
 
