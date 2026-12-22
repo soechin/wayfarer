@@ -176,7 +176,10 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 
 	private void walksOverStairsWithoutAJump(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		Leg leg = new Leg("4C", "4O", "back over the hill of stairs");
+		// With auto-jump on, vanilla would jump there by itself.
+		ctx.runOnClient(mc -> mc.options.autoJump().set(true));
 		if (walk(ctx, server, mcp, leg, "OK pos=" + text(maze.place(leg.to)))) problems.add(leg + ": jumped");
+		ctx.runOnClient(mc -> mc.options.autoJump().set(false));
 	}
 
 	/** The feet or the target are not exactly at a place to stand, but at the side of one or half a block off. */

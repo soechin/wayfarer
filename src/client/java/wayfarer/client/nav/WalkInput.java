@@ -28,6 +28,14 @@ final class WalkInput extends ClientInput {
 	}
 
 	/**
+	 * Vanilla calls this for a player with auto-jump on ({@code LocalPlayer.aiStep}). The walk decides by itself when to jump;
+	 * measured: with auto-jump the player hopped over a hill of stairs.
+	 */
+	@Override
+	public void makeJump() {
+	}
+
+	/**
 	 * Vanilla uses this only to decide about sprinting ({@code LocalPlayer.aiStep}): without it a sprint ends before the
 	 * player moves, and pressing forward twice in a short time, as this input does around a drop, starts none.
 	 */
