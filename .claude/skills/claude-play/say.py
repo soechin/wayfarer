@@ -3,8 +3,8 @@
 
     say.py <world> "<words>"
 
-The AI is Claude Code, started by bin/wayfarer-claude. For the same world it remembers what was said and done before; delete
-run/claude-play/<world>/session to begin a new conversation. Every call writes its own run/claude-play/<world>/<time>.txt.
+The AI is Claude Code, started by bin/wayfarer-claude. For the same world it remembers what was said and done before, until the
+game is started again. Every call writes its own run/claude-play/<world>/<time>.txt.
 """
 import json
 import os
@@ -15,9 +15,21 @@ import time
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[3]
+# Written by the game; ./gradlew runClient puts it here.
+RUNTIME = PROJECT / "build/wayfarer-home/runtime.json"
 MODEL = "sonnet"
 # What a program needs from a terminal. Anything else could come from the Claude Code session that runs this script.
 ENVIRONMENT = ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG")
+
+
+def running_game():
+    """The process id of the running game, or None. A game that was killed leaves its file behind."""
+    try:
+        pid = json.loads(RUNTIME.read_text())["pid"]
+        os.kill(pid, 0)
+    except OSError:
+        return None
+    return str(pid)
 
 
 def text(content):
@@ -73,13 +85,18 @@ def main():
     world, words = sys.argv[1:]
     if not (PROJECT / "run/saves" / world).is_dir():
         sys.exit(f"no world called {world} in run/saves")
+    game = running_game()
+    if game is None:
+        sys.exit("the game is not running")
     folder = PROJECT / "run/claude-play" / world
     folder.mkdir(parents=True, exist_ok=True)
     session = folder / "session"
 
     command = [PROJECT / "bin/wayfarer-claude", "--", "-p", words, "--output-format", "stream-json", "--verbose"]
-    if session.exists():
-        command += ["--resume", session.read_text()]
+    # A game that was started again may have other tools, and the AI would go by what it remembers of the old ones.
+    remembered = session.read_text().split() if session.exists() else []
+    if remembered[:1] == [game]:
+        command += ["--resume", remembered[1]]
     env = {name: os.environ[name] for name in ENVIRONMENT if name in os.environ} | {"WAYFARER_MODEL": MODEL}
 
     started = time.monotonic()
@@ -99,7 +116,7 @@ def main():
                     note(event)
                 session_id = (parse(line) or {}).get("session_id")
                 if session_id:
-                    session.write_text(session_id)
+                    session.write_text(f"{game} {session_id}")
         note(f"the turn is over, exit code {claude.returncode}")
     sys.exit(claude.returncode)
 

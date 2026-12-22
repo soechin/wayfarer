@@ -37,7 +37,9 @@ The command ends when the AI ends its turn, which can take long. To be told when
 while pgrep -f "[s]ay.py <world>" > /dev/null; do sleep 2; done
 ```
 
-The AI remembers the earlier calls for the same world. What happens is printed and kept in `run/claude-play/<world>/<time>.txt`:
+The AI remembers the earlier calls for the same world until the game is started again. Then it begins a new conversation, because the tools may have changed and it would go by what they used to do. So the first time after a start, also tell it what `progress.md` says about where it is and what it has.
+
+What happens is printed and kept in `run/claude-play/<world>/<time>.txt`:
 
 - `says`: what the AI wrote
 - `calls` and `gets`: a tool with its arguments, and the answer
