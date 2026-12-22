@@ -1,0 +1,113 @@
+One line per block pattern: a character, then four blocks from the floor up. A capital letter is a named place: plain floor.
+
+# stone_bricks stone_bricks stone_bricks stone_bricks
+. smooth_stone air air air
+  air air air air
+1 smooth_stone smooth_stone air air
+2 smooth_stone smooth_stone smooth_stone air
+3 smooth_stone smooth_stone smooth_stone smooth_stone
+- smooth_stone air air stone_bricks
+= smooth_stone air stone_bricks stone_bricks
+h grass_block oak_leaves[persistent=true] oak_leaves[persistent=true] oak_leaves[persistent=true]
+d smooth_stone iron_door[half=lower] iron_door[half=upper] stone_bricks
+| smooth_stone nether_brick_fence nether_brick_fence stone_bricks
+s smooth_stone stone_slab air air
+, grass_block short_grass air air
+! smooth_stone torch air air
++ smooth_stone rail air air
+_ smooth_stone stone_pressure_plate air air
+* smooth_stone snow air air
+" smooth_stone vine[south=true] vine[south=true] air
+i ice air air air
+u smooth_stone ice air air
+b blue_ice air air air
+j slime_block air air air
+~ lava air air air
+w water air air air
+f netherrack fire air air
+^ smooth_stone netherrack fire air
+q soul_soil soul_fire air air
+x sand cactus cactus air
+k smooth_stone campfire air air
+r grass_block sweet_berry_bush[age=3] air air
+o grass_block wither_rose air air
+c smooth_stone cobweb cobweb air
+m magma_block air air air
+p powder_snow air air air
+v cobweb air air air
+
+floor 0, the cellar: a labyrinth, a causeway over lava, and the feet of the well and the tower
+#############################
+#A#.....#...#~~~~~~~321D#3###
+#.#.###.#.#.#~~~~~~~~~~.#2###
+#.#.#...#.#.#~N~~~~~~~~.#1J##
+#.#.#.###.#.#~~~~~......##.##
+#.#.#.....#.#~~~~~.~~~.w#...#
+#.#.#######.#~~~~~...~.w#.#-#
+#...d.......#~~~~~.~.~mw#.#-#
+#.###.#####.#~~~~~~~.~.w#.#-#
+#.#...#...#.#~~~~~.~...w#.#-#
+#.#.#####.#.#~~~~~.~~~.w#1#-#
+#.#.....#...#~~~~......w#-..#
+#.#####.#.#.#~~~..~~~~~##I###
+#...|B..s.#.#~~..~~~~~~~#.###
+#.#########.#~..~~~~~~~~#.###
+#....=......C..~~~~~~~~~#.3##
+#############################
+
+floor 1, the garden: a hedge spiral, hairpins around things that hurt, harmless plants, and a minefield
+#############################
+#..................A   ## .1#
+#.hhhhhh##.############## #2#
+#.h.....##.#...#...#...##  3#
+#.h.hhh.##.#.q.#.k.#.o.######
+#.h..Nh.##B#C#D#E#F#G#H######
+#.hhhhh.##.f.#.x.#.r.#.######
+#.......##...#...#...#.######
+######################.######
+#I.,,"_+!*,.,"_+!*,,...######
+#.rcx...krfc#################
+#.....x...ro#################
+#prfcorxc.px##########3######
+#x........cf##.......#2######
+#r.xocfmrkpx##.#####.#1####3#
+#c..........J........K.##  .#
+#############################
+
+floor 2, the cliffs: drops and climbs next to fire, slime, and a ridge over the minefield
+#############################
+#.....E.j321.D....######### #
+#.###############.######### #
+#.#############.1.f#######H #
+#1.1^##########.##########.##
+#^#.##########f.21.#######.##
+###.##############.#######.##
+#..F#############f.321.###.##
+#.####################.###.##
+#.####################.###.##
+#.1         ##########.###.##
+# 23    ..1.G.########A....##
+#  21   3   #.######## ######
+#   .1.12   #1######## ####1#
+#           #2######## #### #
+#           #3############# #
+#############################
+
+floor 3, the glacier: ice and blue ice between crevasses of powder snow, a pit, and the top of the well
+ppppppppppppppppppppppppppppp
+ppppi.Ep    ppppppiiipiG...pp
+ppppip.pppppppppppifiqippp.pp
+p..uif.bbbbbbbbbbFipiiippp.pp
+p.pppppppppppppppppppppppp.pp
+p.pppbCiipppppp   pppppppp.pp
+p.ppbbppiipppppppppppppppp.pp
+p.pbbppppiippppppp    pppp.pp
+pDbbppppppiBbbbppppppppppp.pp
+ppppppppppppppbppppppppppp.pp
+p           ppbppppppppppp.pp
+p           ppbpp2221ppppp.pp
+p           pvbpp2P2RpppppHpp
+p           p bpp222pppppp. p
+ppppppppppppp bpppppppppppppp
+ppppppppppppp Apppppppppppppp
+ppppppppppppppppppppppppppppp

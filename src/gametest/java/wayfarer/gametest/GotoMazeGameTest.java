@@ -1,0 +1,191 @@
+package wayfarer.gametest;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.nav.Pos;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static wayfarer.gametest.GotoDriver.target;
+
+/**
+ * {@code goto} through a maze of four floors full of false shortcuts and things that hurt, drawn in {@code maze.txt}.
+ * Each leg between two named places is one situation; the player has to arrive unhurt and get the keyboard back. A leg
+ * that fails does not stop the others, so one run shows everything that goes wrong.
+ */
+public class GotoMazeGameTest implements FabricClientGameTest {
+	/** High above any terrain, so only the blocks of the maze matter. */
+	private static final Pos CORNER = new Pos(0, 250, 0);
+	/** Longer than the server takes to notice that the player touched something. */
+	private static final int SETTLE_TICKS = 10;
+
+	/** A walk from one named place to another, and what is special about the way. */
+	private record Leg(String from, String to, String way) {
+		@Override
+		public String toString() {
+			return from + " to " + to + ", " + way;
+		}
+	}
+
+	/** Mostly in walking order, so that a leg starts where the last one came to rest, not in the middle of a block. */
+	private static final List<Leg> LEGS = List.of(
+		new Leg("0A", "0B", "a labyrinth past a door, a fence, a slab and a gap one block high"),
+		new Leg("0C", "0D", "a winding causeway over lava, past a gap, magma and water"),
+		new Leg("0D", "1A", "stairs"),
+		new Leg("1A", "1N", "a hedge spiral that starts by leading away"),
+		new Leg("1A", "1C", "a hairpin around fire"),
+		new Leg("1C", "1D", "a hairpin around soul fire"),
+		new Leg("1D", "1E", "a hairpin around cactus"),
+		new Leg("1E", "1F", "a hairpin around a campfire"),
+		new Leg("1F", "1G", "a hairpin around sweet berries"),
+		new Leg("1G", "1H", "a hairpin around a wither rose"),
+		new Leg("1H", "1I", "grass, torches, rails, vines and other things to walk through"),
+		new Leg("1I", "1J", "a minefield"),
+		new Leg("1K", "2A", "stairs right after a corner"),
+		new Leg("2A", "2D", "drops of 3, 2 and 1 with fire straight ahead"),
+		new Leg("2D", "2E", "a drop of 3 onto slime"),
+		new Leg("2E", "2F", "steps up with fire straight ahead"),
+		new Leg("2F", "2G", "a ridge with corners, steps and drops, open on both sides"),
+		new Leg("2G", "3A", "stairs under a cobweb, with a turn at the top"),
+		new Leg("3A", "3B", "a long run on blue ice into a corner"),
+		new Leg("3B", "3C", "a turn on every block of ice"),
+		new Leg("3C", "3D", "a turn on every block of blue ice"),
+		new Leg("3D", "3E", "a step down onto ice with fire straight ahead"),
+		new Leg("3E", "3F", "a stop after a long run on blue ice"),
+		new Leg("3F", "3G", "hairpins around fire on ice"),
+		new Leg("3G", "3H", "a bridge"),
+		new Leg("3H", "0I", "a well with a ledge for every drop"),
+		new Leg("0I", "0J", "a low ceiling, past a step it leaves no room to climb"),
+		new Leg("0J", "2H", "a spiral staircase to the place straight above"),
+		new Leg("2H", "0A", "the whole way back to the start"),
+		new Leg("2E", "2A", "to the same floor by way of the roof and the cellar"),
+		new Leg("3R", "3P", "into a pit"));
+
+	/** Places that can be seen but not reached. */
+	private static final List<Leg> NO_WAY = List.of(
+		new Leg("3P", "3R", "out of a pit two blocks deep"),
+		new Leg("0C", "0N", "an island in the lava"));
+
+	private final Maze maze = new Maze(CORNER);
+	private final List<String> problems = new ArrayList<>();
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			server.runCommand("gamemode survival @a");
+			// Wither roses do nothing on peaceful, and healing would hide that the player was hurt.
+			server.runCommand("difficulty easy");
+			server.runCommand("gamerule spawn_mobs false");
+			server.runCommand("gamerule natural_health_regeneration false");
+			// Ice near fire would melt, and berries and fire would spread.
+			server.runCommand("gamerule random_tick_speed 0");
+			server.runOnServer(this::build);
+
+			for (Leg leg : LEGS) walk(ctx, server, mcp, leg, "OK pos=" + text(maze.place(leg.to)));
+			for (Leg leg : NO_WAY) {
+				walk(ctx, server, mcp, leg, "ERR NO_PATH | no walking route to " + text(maze.place(leg.to))
+					+ " | hint=pick another target, or call surroundings to look around");
+			}
+			findsAnotherWayWhenAWallAppears(ctx, server, mcp);
+		}
+		if (!problems.isEmpty()) throw new AssertionError(problems.size() + " problems in the maze:\n" + String.join("\n", problems));
+	}
+
+	/** Places every block without telling its neighbors: lava stays where it is drawn, and a cactus may touch a wall. */
+	private void build(MinecraftServer server) {
+		for (Maze.Block b : maze.blocks()) {
+			server.overworld().setBlock(new BlockPos(b.pos().x(), b.pos().y(), b.pos().z()), state(b.state()),
+				Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS);
+		}
+	}
+
+	private static BlockState state(String text) {
+		try {
+			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
+		} catch (CommandSyntaxException e) {
+			throw new AssertionError("no such block: " + text, e);
+		}
+	}
+
+	private void walk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Leg leg, String expected) {
+		Pos from = maze.place(leg.from);
+		Pos to = maze.place(leg.to);
+		if (!standsAt(ctx, from)) GotoDriver.teleport(ctx, server, from.x(), from.y(), from.z());
+		harm(server);
+
+		var reply = mcp.send("goto", target(to.x(), to.y(), to.z()));
+		String harm = null;
+		while (!reply.isDone()) {
+			ctx.waitTick();
+			String now = harm(server);
+			if (harm == null) harm = now;
+		}
+		String answer = mcp.await(ctx, "goto", reply);
+		ctx.waitTicks(SETTLE_TICKS);
+		if (harm == null) harm = harm(server);
+
+		expect(leg, expected, answer);
+		if (harm != null) problems.add(leg + ": hurt at " + harm);
+		if (answer.startsWith("OK") && !standsAt(ctx, to)) problems.add(leg + ": did not stay at the target");
+		GotoDriver.checkKeyboard(ctx, leg.toString());
+	}
+
+	/** The direct way gets blocked during the walk; asking again leads around by the other way. */
+	private void findsAnotherWayWhenAWallAppears(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		Leg leg = new Leg("1J", "1K", "a wall that appears on the way");
+		Pos from = maze.place(leg.from);
+		Pos to = maze.place(leg.to);
+		Pos wall = to.offset(-3, 0, 0);
+		GotoDriver.teleport(ctx, server, from.x(), from.y(), from.z());
+		var reply = mcp.send("goto", target(to.x(), to.y(), to.z()));
+		ctx.waitFor(mc -> mc.player.getX() >= from.x() + 2);
+		server.runCommand("fill " + wall.x() + " " + wall.y() + " " + wall.z() + " " + wall.x() + " " + (wall.y() + 2) + " " + wall.z()
+			+ " stone_bricks");
+		expect(leg, "ERR STUCK | the blocks on the way changed; stopped at " + text(wall.offset(-1, 0, 0))
+			+ " | hint=call goto again, or pick another target", mcp.await(ctx, "goto", reply));
+		expect(leg, "OK pos=" + text(to), mcp.call(ctx, "goto", target(to.x(), to.y(), to.z())));
+	}
+
+	private void expect(Leg leg, String expected, String actual) {
+		if (!actual.equals(expected)) problems.add(leg + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+
+	/** Where the player is if something has hurt them, or null. Heals them, so that a mistake does not spoil the next leg. */
+	private static String harm(TestServerContext server) {
+		return server.computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			boolean unhurt = p.getHealth() == p.getMaxHealth() && !p.isOnFire() && p.getActiveEffects().isEmpty();
+			if (unhurt) return null;
+			p.setHealth(p.getMaxHealth());
+			p.clearFire();
+			p.removeAllEffects();
+			return p.getBlockX() + "," + p.getBlockY() + "," + p.getBlockZ();
+		});
+	}
+
+	private static boolean standsAt(ClientGameTestContext ctx, Pos p) {
+		return ctx.computeOnClient(mc -> mc.player.onGround() && mc.player.blockPosition().equals(new BlockPos(p.x(), p.y(), p.z())));
+	}
+
+	private static String text(Pos p) {
+		return p.x() + "," + p.y() + "," + p.z();
+	}
+}
