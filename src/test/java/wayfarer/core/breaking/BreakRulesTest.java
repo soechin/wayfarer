@@ -38,6 +38,11 @@ class BreakRulesTest {
 	}
 
 	@Test
+	void whoIsBuriedMayDigAlthoughMoreFalls() {
+		assertNull(BreakRules.refusal(new BreakRules.Block("gravel", false, true, null, null, "gravel at 1,2,3")));
+	}
+
+	@Test
 	void theFirstRuleThatAppliesIsTheReason() {
 		String fluid = "lava in or beside it";
 		String holds = "torch at 1,2,3";
@@ -49,6 +54,6 @@ class BreakRulesTest {
 	}
 
 	private static String refusal(String id, boolean underBody, String fluid, String holds, String fallsOnBody) {
-		return BreakRules.refusal(new BreakRules.Block(id, underBody, fluid, holds, fallsOnBody));
+		return BreakRules.refusal(new BreakRules.Block(id, underBody, false, fluid, holds, fallsOnBody));
 	}
 }

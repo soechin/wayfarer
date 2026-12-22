@@ -67,6 +67,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			teleport(ctx, server, 0, FEET, 0);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
+			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
 			givesUpBehindAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
@@ -151,6 +152,22 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		place(ctx, server, FRONT, "oak_leaves[persistent=true,waterlogged=true]");
 		refuses(ctx, mcp, FRONT, "there is water in or beside it, which would flow out");
+		clear(ctx, server);
+	}
+
+	/** In a narrow shaft, so that vanilla cannot push the player out to the side. */
+	private static void digsOutOfGravel(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos feet = new BlockPos(0, FEET, 0);
+		BlockPos head = feet.above();
+		server.runCommand("fill -1 " + FEET + " -1 1 " + (FEET + 2) + " 1 stone");
+		for (BlockPos pos : List.of(feet, head, head.above())) place(ctx, server, pos, "gravel");
+		ctx.waitFor(mc -> mc.player.isInWall());
+		check("OK broke=gravel pos=" + text(head), breakBlock(ctx, mcp, head), "at the head");
+		// The gravel above comes down.
+		ctx.waitFor(mc -> mc.level.getBlockState(head.above()).isAir() && !mc.level.getBlockState(head).isAir());
+		check("OK broke=gravel pos=" + text(head), breakBlock(ctx, mcp, head), "at the head again");
+		check("OK broke=gravel pos=" + text(feet), breakBlock(ctx, mcp, feet), "at the feet");
+		if (ctx.computeOnClient(mc -> mc.player.isInWall())) throw new AssertionError("the player should be free");
 		clear(ctx, server);
 	}
 

@@ -147,6 +147,7 @@ Which blocks may be broken, and the reason when one must stay.
 | `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
 | `blocksThatHoldUpSomethingOfAPlayerStay` | So does a block something is attached to that is not natural; the reason names it |
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
+| `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
 ### ToolChoiceTest

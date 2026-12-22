@@ -28,8 +28,9 @@ public final class BlockSurroundings {
 		Level level = player.level();
 		AABB body = player.getBoundingBox();
 		BlockState state = level.getBlockState(pos);
+		boolean buries = state.isSuffocating(level, pos) && body.intersects(new AABB(pos));
 		Set<BlockPos> gone = gone(level, pos);
-		return new BreakRules.Block(id(state), inColumn(body, pos) && pos.getY() < body.minY, fluid(level, pos, gone),
+		return new BreakRules.Block(id(state), inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
 			holds(level, gone), falls(level, body, pos, gone));
 	}
 
