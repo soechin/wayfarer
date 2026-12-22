@@ -46,7 +46,7 @@ The player presses **Left Alt** (rebindable in the same place) to let go of the 
 
 When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` or `break_block` stops where it is, before it does anything in the next tick. One that is still waiting for the game does not start at all. The other tools answer at once, so there is nothing to stop.
 
-The same happens when the AI ends its session or connects again: whatever it was still doing is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target and a `break_block` finishes its block.
+The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target and a `break_block` finishes its block.
 
 ## Tests of shared rules
 

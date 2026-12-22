@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * MCP Streamable HTTP server.
@@ -80,7 +81,8 @@ public final class McpServer implements AutoCloseable {
 	private final String serverVersion;
 	private HttpServer http;
 	private ExecutorService executor;
-	private volatile String sessionId;
+	/** The id of the current session, or null. Replaced in one step, so that a request for an old session cannot end a new one. */
+	private final AtomicReference<String> session = new AtomicReference<>();
 
 	public McpServer(ToolRegistry registry, String token, String serverVersion) {
 		if (token == null || token.length() < MIN_TOKEN_LENGTH) throw new IllegalArgumentException("token too short");
@@ -149,8 +151,7 @@ public final class McpServer implements AutoCloseable {
 					}
 				}
 				case "DELETE" -> {
-					String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
-					if (sid != null && sid.equals(sessionId)) changeSession(null);
+					endSession(ex.getRequestHeaders().getFirst("Mcp-Session-Id"));
 					send(ex, 200, null);
 				}
 				default -> {
@@ -241,11 +242,12 @@ public final class McpServer implements AutoCloseable {
 			return;
 		}
 		String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
-		if (sessionId == null || sid == null) {
+		String current = session.get();
+		if (current == null || sid == null) {
 			send(ex, 400, rpcError(id, -32600, "initialize first"));
 			return;
 		}
-		if (!sid.equals(sessionId)) {
+		if (!sid.equals(current)) {
 			send(ex, 404, rpcError(id, SESSION_EXPIRED, "session expired; reconnect"));
 			return;
 		}
@@ -288,7 +290,7 @@ public final class McpServer implements AutoCloseable {
 		String requested = params.has("protocolVersion") ? params.get("protocolVersion").getAsString() : null;
 		String version = requested != null && SUPPORTED_PROTOCOLS.contains(requested) ? requested : SUPPORTED_PROTOCOLS.getFirst();
 		String newSid = newToken();
-		changeSession(newSid); // A new initialize replaces the old session.
+		cancelCalls(session.getAndSet(newSid)); // A new initialize replaces the old session.
 
 		JsonObject result = new JsonObject();
 		result.addProperty("protocolVersion", version);
@@ -306,10 +308,17 @@ public final class McpServer implements AutoCloseable {
 		send(ex, 200, rpcResult(id, result));
 	}
 
-	/** Makes {@code id} the session, or none if null, and cancels every call still running: nobody waits for it any more. */
-	private void changeSession(String id) {
-		sessionId = id;
-		for (CompletableFuture<Void> cancelled : running.values()) cancelled.complete(null);
+	/** Ends the session with this id, unless it is over or another one has replaced it. */
+	private void endSession(String id) {
+		String current = session.get();
+		if (current != null && current.equals(id) && session.compareAndSet(current, null)) cancelCalls(current);
+	}
+
+	/** Cancels the calls of a session that is over, because nobody waits for them any more. Those of the next one go on. */
+	private void cancelCalls(String over) {
+		running.forEach((call, cancelled) -> {
+			if (call.session().equals(over)) cancelled.complete(null);
+		});
 	}
 
 	/** Runs a tool and answers. A cancelled call is answered too: HTTP needs a reply, and the client ignores it. */
@@ -329,7 +338,7 @@ public final class McpServer implements AutoCloseable {
 		CompletableFuture<Void> cancelled = new CompletableFuture<>();
 		running.put(call, cancelled);
 		// The session can have changed since this request was checked, before the call was there to be cancelled.
-		if (!call.session().equals(sessionId)) cancelled.complete(null);
+		if (!call.session().equals(session.get())) cancelled.complete(null);
 		ToolResult result;
 		try {
 			result = registry.call(name, args, cancelled);
