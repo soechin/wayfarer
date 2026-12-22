@@ -11,7 +11,7 @@ The commands below start the game, use local ports and need the user's Claude lo
 
 ## Starting
 
-1. Choose the world: a folder in `run/saves`. If there is none, ask the user to run `./gradlew runClient` and create a survival world. If there are several, ask which one. Never create, copy or delete a world yourself.
+1. Choose the world: a folder in `run/saves`. If there is none, ask the user to run `./gradlew runClient` and create a survival world, with a name of plain English letters and no spaces, because it is part of the commands below. If there are several, ask which one. Never create, copy or delete a world yourself.
 2. Read `run/claude-play/<world>/progress.md` if it exists: it says how far the last session got.
 3. If the game is already running (the `pid` in `build/wayfarer-home/runtime.json` is alive), use it. Otherwise make sure that `run/options.txt` says `pauseOnLostFocus:false`, or the world stands still whenever another window is in front, and start the game in the background:
 
@@ -23,16 +23,27 @@ The world is open when the output says `joined the game`.
 
 ## Playing
 
+Write what you want to say to `run/claude-play/<world>/words.txt`, then tell the AI:
+
 ```bash
-.claude/skills/claude-play/say.py <world> "<words>"
+.claude/skills/claude-play/say.py <world> "$(cat run/claude-play/<world>/words.txt)"
 ```
 
-This tells the AI something and ends when the AI ends its turn, which can take long: run it in the background. The AI remembers the earlier calls for the same world. What happens is printed and kept in `run/claude-play/<world>/<time>.txt`:
+Run this in the user's Terminal panel (`mcp__terminal__run_in_terminal`) so that they can watch, always in the same tab, and show the panel the first time. The panel takes only plain English letters, hence the file. Where there is no such panel, run it in the background.
+
+The command ends when the AI ends its turn, which can take long. To be told when, wait in the background until the script is gone, then read the newest log:
+
+```bash
+while pgrep -f "[s]ay.py <world>" > /dev/null; do sleep 2; done
+```
+
+The AI remembers the earlier calls for the same world. What happens is printed and kept in `run/claude-play/<world>/<time>.txt`:
 
 - `says`: what the AI wrote
 - `calls` and `gets`: a tool with its arguments, and the answer
 - `usage`: how much of the user's Claude limits is used up
 - `prints` and `fails`: Claude Code itself had something to say or could not go on
+- `stopped with Ctrl-C`: the user stopped the AI, and with it the player
 
 Speak like a player, in the language of the user: say what you want, not which tool to call, nor what to do about an error. What the AI does by itself is the result. Begin with the goal of the whole playthrough, then go from stage to stage:
 
@@ -52,7 +63,7 @@ When a turn is over, read what happened and decide from the answers of the tools
 
 Stop when one of these is true:
 
-- The dragon is dead, or the user says so.
+- The dragon is dead, or the user says so or presses Ctrl-C.
 - The next stage needs something no tool can do.
 - The same thing stopped the AI three turns in a row.
 - `five_hour` usage has reached 80%, or any limit is no longer `allowed`. The rest belongs to the user's own work.

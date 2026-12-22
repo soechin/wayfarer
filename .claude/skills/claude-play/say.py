@@ -8,6 +8,7 @@ run/claude-play/<world>/session to begin a new conversation. Every call writes i
 """
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -74,6 +75,8 @@ def main():
             print(line, flush=True)
             print(line, file=log, flush=True)
 
+        # Claude Code gets Ctrl-C as well: it stops the player and ends by itself, a few seconds later.
+        signal.signal(signal.SIGINT, lambda *_: note("stopped with Ctrl-C"))
         note("told: " + words)
         with subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, encoding="utf-8") as claude:
