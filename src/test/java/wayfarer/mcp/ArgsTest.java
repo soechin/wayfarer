@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ArgsTest {
@@ -30,11 +31,17 @@ class ArgsTest {
 	}
 
 	@Test
-	void schemaRequiresEveryProperty() {
+	void anOptionalArgumentMayBeLeftOut() throws Exception {
+		assertNull(Args.optionalInteger(new JsonObject(), "x"));
+	}
+
+	@Test
+	void schemaRequiresEveryPropertyThatIsNotOptional() {
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("east"));
+		props.add("y", Args.integerSchema("up"));
 		props.add("z", Args.integerSchema("south"));
-		assertEquals(JsonParser.parseString("[\"x\",\"z\"]"), Args.schema(props).get("required"));
+		assertEquals(JsonParser.parseString("[\"x\",\"z\"]"), Args.schema(props, "y").get("required"));
 	}
 
 	private static int integer(String args) throws Args.Invalid {

@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.control.Control;
 import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -38,7 +39,7 @@ public final class Walking {
 		}
 	}
 
-	private record Active(LocalPlayer player, ClientInput keyboard, WalkInput input, Walker walker, Pos goal,
+	private record Active(LocalPlayer player, ClientInput keyboard, WalkInput input, Walker walker, Goal goal,
 		CompletableFuture<ToolResult> done) {
 	}
 
@@ -57,7 +58,7 @@ public final class Walking {
 	}
 
 	/** Finds a route to {@code goal} and starts walking it. */
-	public Started start(Pos goal) {
+	public Started start(Goal goal) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		if (player == null || mc.level == null) return Started.answered(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"));
@@ -72,14 +73,19 @@ public final class Walking {
 				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
-		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
-		if (!route.found()) return Started.answered(noPath(route, goal));
+		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
+		if (!route.found()) return Started.answered(noPath(grid, start, goal, route));
 		if (route.steps().isEmpty()) return Started.answered(arrived(player));
 		WalkInput input = new WalkInput();
 		Walker walker = new Walker(grid, start, route.steps());
 		active = new Active(player, player.input, input, walker, goal, new CompletableFuture<>());
 		player.input = input;
 		return new Started(null, active.done(), walker.maxTicks());
+	}
+
+	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
+	private static Goal nearestPlace(LevelGrid grid, Goal goal) {
+		return goal.y() == null ? goal : Goal.at(grid.nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
 	}
 
 	/** Ends the walk that {@code done} belongs to at once, if it is still running; for a caller that stopped waiting. */
@@ -134,14 +140,13 @@ public final class Walking {
 		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
 	}
 
-	private static ToolResult noPath(PathFinder.Result result, Pos goal) {
-		String noRoute = "no walking route to " + text(goal);
+	private static ToolResult noPath(LevelGrid grid, Pos start, Goal goal, PathFinder.Result result) {
+		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it",
 				"call status to see what is under you");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
-			case GOAL_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, text(goal)
-				+ " is not a place to stand: it needs a floor goto can walk on, with room above it");
+			case GOAL_NOT_STANDABLE -> wrongHeight(grid, start, goal);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "
 				+ text(result.nearest()));
 			case NO_WAY_OUT -> ToolResult.error(ErrorCode.NO_PATH, noRoute + ": you cannot walk out of the area you are in; the nearest place"
@@ -151,8 +156,21 @@ public final class Walking {
 		};
 	}
 
+	/** The answer to a goal at a height where nobody can stand: the height there that can be walked to, or why there is none. */
+	private static ToolResult wrongHeight(LevelGrid grid, Pos start, Goal goal) {
+		Goal anyHeight = new Goal(goal.x(), null, goal.z());
+		PathFinder.Result route = PathFinder.find(grid, start, anyHeight);
+		if (!route.found()) return noPath(grid, start, anyHeight, route);
+		Pos end = route.steps().isEmpty() ? start : route.steps().getLast();
+		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", "at this x and z you can walk to y=" + end.y());
+	}
+
 	private static String here(LocalPlayer player) {
 		return Coords.block(player.getX(), player.getY(), player.getZ());
+	}
+
+	private static String text(Goal goal) {
+		return goal.y() == null ? "x=" + goal.x() + " z=" + goal.z() : Coords.block(goal.x(), goal.y(), goal.z());
 	}
 
 	private static String text(Pos p) {

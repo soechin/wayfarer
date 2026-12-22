@@ -6,8 +6,8 @@ import net.minecraft.client.Minecraft;
 import wayfarer.client.ClientThread;
 import wayfarer.client.nav.Walking;
 import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.PathFinder;
-import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -24,18 +24,19 @@ public final class GotoTool {
 	public static void register(ToolRegistry registry, Walking walking) {
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y of your feet when standing there"));
+		props.add("y", Args.integerSchema("block y of your feet when standing there; leave it out unless the height matters, and you "
+			+ "go to the place at x,z that is reached soonest, whatever its height"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		registry.register("goto",
-			"Walk to the block position x,y,z (where your feet will be, as pos in status). Walks around obstacles, "
+			"Walk to a block position (where your feet will be, as pos in status). Walks around obstacles, "
 				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
 				+ "and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
-			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> call(walking, args, cancelled));
+			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> call(walking, args, cancelled));
 	}
 
 	private static ToolResult call(Walking walking, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
-		Pos goal = new Pos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
+		Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
 		Walking.Started started = ClientThread.call(() -> walking.start(goal));
 		if (started.answer() != null) return started.answer();
 		cancelled.thenRun(() -> cancel(walking, started));

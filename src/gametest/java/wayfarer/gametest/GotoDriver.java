@@ -23,9 +23,15 @@ final class GotoDriver {
 	}
 
 	static JsonObject target(int x, int y, int z) {
+		JsonObject o = target(x, z);
+		o.addProperty("y", y);
+		return o;
+	}
+
+	/** A target at any height. */
+	static JsonObject target(int x, int z) {
 		JsonObject o = new JsonObject();
 		o.addProperty("x", x);
-		o.addProperty("y", y);
 		o.addProperty("z", z);
 		return o;
 	}

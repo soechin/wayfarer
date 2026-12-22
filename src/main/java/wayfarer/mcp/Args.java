@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** Reads tool arguments. A bad argument throws {@link Invalid}, which {@link ToolRegistry} turns into INVALID_ARGUMENT. */
 public final class Args {
@@ -22,8 +23,15 @@ public final class Args {
 
 	/** The required whole-number argument {@code name}. */
 	public static int integer(JsonObject args, String name) throws Invalid {
+		Integer value = optionalInteger(args, name);
+		if (value == null) throw new Invalid("missing " + name);
+		return value;
+	}
+
+	/** The whole-number argument {@code name}, or null if it was left out. */
+	public static Integer optionalInteger(JsonObject args, String name) throws Invalid {
 		JsonElement e = args.get(name);
-		if (e == null || e.isJsonNull()) throw new Invalid("missing " + name);
+		if (e == null || e.isJsonNull()) return null;
 		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) throw new Invalid(name + " must be a whole number");
 		try {
 			return new BigDecimal(e.getAsString()).intValueExact();
@@ -32,7 +40,7 @@ public final class Args {
 		}
 	}
 
-	/** The schema of one required whole-number argument, for {@link #schema}. */
+	/** The schema of one whole-number argument, for {@link #schema}. */
 	public static JsonObject integerSchema(String description) {
 		JsonObject o = new JsonObject();
 		o.addProperty("type", "integer");
@@ -40,13 +48,15 @@ public final class Args {
 		return o;
 	}
 
-	/** An object schema whose properties are all required and nothing else is allowed. */
-	public static JsonObject schema(JsonObject properties) {
+	/** An object schema whose properties are all required except those named in {@code optional}; nothing else is allowed. */
+	public static JsonObject schema(JsonObject properties, String... optional) {
 		JsonObject o = new JsonObject();
 		o.addProperty("type", "object");
 		o.add("properties", properties);
 		JsonArray required = new JsonArray();
-		for (String key : properties.keySet()) required.add(key);
+		for (String key : properties.keySet()) {
+			if (!List.of(optional).contains(key)) required.add(key);
+		}
 		o.add("required", required);
 		o.addProperty("additionalProperties", false);
 		return o;

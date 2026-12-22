@@ -67,15 +67,16 @@ public final class PathFinder {
 	private PathFinder() {
 	}
 
-	/** Whether the horizontal distance from {@code from} to {@code to} is over {@link #MAX_DISTANCE}. */
-	public static boolean tooFar(Pos from, Pos to) {
-		return Math.hypot(to.x() - from.x(), to.z() - from.z()) > MAX_DISTANCE;
+	/** Whether the horizontal distance from {@code from} to {@code goal} is over {@link #MAX_DISTANCE}. */
+	public static boolean tooFar(Pos from, Goal goal) {
+		return Math.hypot(goal.x() - from.x(), goal.z() - from.z()) > MAX_DISTANCE;
 	}
 
-	public static Result find(Grid grid, Pos start, Pos goal) {
+	public static Result find(Grid grid, Pos start, Goal goal) {
 		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
-		if (grid.cell(goal).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
-		if (!grid.standable(goal)) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
+		int y = goal.y() == null ? start.y() : goal.y(); // an area is loaded at every height or at none
+		if (grid.cell(goal.x(), y, goal.z()).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
+		if (goal.y() != null && !grid.standable(new Pos(goal.x(), y, goal.z()))) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
 		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
 			.thenComparingDouble(Node::estimate).thenComparingLong(Node::order));
@@ -89,9 +90,9 @@ public final class PathFinder {
 		while (!open.isEmpty()) {
 			Node n = open.poll();
 			if (n.cost() > best.get(n.pos())) continue;
-			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null, null);
+			if (goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
-			if (distance(n.pos(), goal) < distance(nearest, goal)) nearest = n.pos();
+			if (goal.distance(n.pos()) < goal.distance(nearest)) nearest = n.pos();
 			for (Moves.Move move : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
 				double cost = n.cost() + Moves.ticks(move.step());
@@ -107,17 +108,13 @@ public final class PathFinder {
 	}
 
 	/** Every move covers one block horizontally and costs at least one block of walking, so this never overestimates. */
-	private static double estimate(Pos p, Pos goal) {
+	private static double estimate(Pos p, Goal goal) {
 		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * Moves.ticks(0);
 	}
 
-	private static double distance(Pos a, Pos b) {
-		return Math.hypot(Math.hypot(a.x() - b.x(), a.z() - b.z()), a.y() - b.y());
-	}
-
-	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos goal) {
+	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos end) {
 		List<Pos> steps = new ArrayList<>();
-		for (Pos p = goal; !p.equals(start); p = cameFrom.get(p)) steps.add(p);
+		for (Pos p = end; !p.equals(start); p = cameFrom.get(p)) steps.add(p);
 		Collections.reverse(steps);
 		return steps;
 	}

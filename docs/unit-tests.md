@@ -86,6 +86,9 @@ Which routes there are and which one is chosen.
 | `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
 | `saysWhenThereIsNoWayOutOfWhereThePlayerIs` | On a single block with nothing around it, the reason is that there is no way out |
 | `withoutARouteItNamesTheNearestPlaceItCanReach` | With the way blocked, the last place before the obstacle is named |
+| `withoutAHeightItEndsOnTheGroundAtTheTarget` | Up a stairway to a target without a height, the route ends on top |
+| `withoutAHeightItEndsOnTheFloorReachedSoonest` | Of two floors at the target, the one that takes less time is chosen |
+| `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | The top of a stairway next to the target is nearer than its foot |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
 
@@ -230,7 +233,8 @@ Reading tool arguments.
 | `readsWholeNumbers` | Whole numbers are read, also when written as `2.0` |
 | `refusesWhatIsNotAWholeNumber` | 2.5, text, numbers too large and objects are refused |
 | `namesTheMissingArgument` | A missing or null argument is named in the message |
-| `schemaRequiresEveryProperty` | Every property of a schema is required |
+| `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null |
+| `schemaRequiresEveryPropertyThatIsNotOptional` | Every property of a schema is required, except those named as optional |
 
 ### McpServerTest
 

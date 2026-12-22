@@ -69,13 +69,16 @@ public class GotoGameTest implements FabricClientGameTest {
 				&& mc.player.blockPosition().getY() == stepTop && mc.player.blockPosition().getZ() == Z);
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
 
-			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a floor goto can walk on, with room above it"
-				+ " | hint=pick another target, or call surroundings to look around",
-				mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air");
+			check("ERR NO_PATH | " + (X + SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=at this x and z you can walk to y="
+				+ stepTop, mcp.call(ctx, "goto", target(X + SIDE, AIR_Y, Z)), "for a target in the air above the step");
+			String noRouteToWall = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
+				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=pick a target inside it";
+			check(noRouteToWall, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
 			int far = X + SIDE + PathFinder.MAX_DISTANCE + 1;
 			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + Z + " is " + (PathFinder.MAX_DISTANCE + 1)
 				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
 				mcp.call(ctx, "goto", target(far, FEET, Z)), "for a target too far away");
+			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
 			// A fence is higher than its block, and not a floor goto walks on.
 			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
@@ -123,6 +126,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			String nearest = "; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z;
 			check(noRoute + ": you cannot walk out of the area you are in" + nearest + " | hint=pick a target inside it",
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with no way off the platform");
+			check(noRouteToWall, mcp.call(ctx, "goto", target(X, Z)), "for the wall, without a height");
 
 			// At the smallest render distance, 2 chunks, a target as far away as goto allows is not loaded.
 			int edge = ROW_END + PathFinder.MAX_DISTANCE;
