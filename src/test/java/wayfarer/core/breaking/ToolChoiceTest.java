@@ -12,7 +12,7 @@ class ToolChoiceTest {
 	private static final Slot HAND = new Slot(0.1f, true, Wear.NONE);
 	private static final Slot SLOW_TOOL = new Slot(0.1f, true, Wear.ORDINARY);
 	private static final Slot FAST_TOOL = new Slot(0.5f, true, Wear.ORDINARY);
-	private static final Slot NO_DROPS = new Slot(0.9f, false, Wear.ORDINARY);
+	private static final Slot WRONG_TOOL = new Slot(0.9f, false, Wear.ORDINARY);
 	private static final Slot CANNOT_BREAK = new Slot(0, true, Wear.NONE);
 
 	@Test
@@ -21,9 +21,14 @@ class ToolChoiceTest {
 	}
 
 	@Test
-	void whatLeavesNothingIsNotTakenHoweverFast() {
-		assertEquals(1, ToolChoice.best(List.of(NO_DROPS, HAND), 0));
+	void theWrongToolIsNotTakenHoweverFast() {
+		assertEquals(1, ToolChoice.best(List.of(WRONG_TOOL, HAND), 0));
 		assertEquals(1, ToolChoice.best(List.of(new Slot(0.9f, false, Wear.NONE), FAST_TOOL), 0));
+	}
+
+	@Test
+	void theWrongToolIsTakenWhenThereIsNoRightOne() {
+		assertEquals(1, ToolChoice.best(List.of(CANNOT_BREAK, WRONG_TOOL), 0));
 	}
 
 	@Test
@@ -64,7 +69,7 @@ class ToolChoiceTest {
 
 	@Test
 	void noSlotWillDo() {
-		assertEquals(-1, ToolChoice.best(List.of(NO_DROPS, CANNOT_BREAK), 0));
+		assertEquals(-1, ToolChoice.best(List.of(CANNOT_BREAK), 0));
 	}
 
 	@Test

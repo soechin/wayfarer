@@ -153,17 +153,6 @@ Which blocks may be broken, and the reason when one must stay.
 | `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
-### SpecialDropsTest
-
-Which blocks drop something only with shears or silk touch.
-
-| Test | What it checks |
-|---|---|
-| `mostBlocksDropWithAnything` | A log drops without either |
-| `someDropOnlyWithShears` | A vine drops with shears, and not with silk touch |
-| `someDropOnlyWithSilkTouch` | Packed ice drops with silk touch, and not with shears |
-| `someDropWithEither` | A bush drops with either of them, and not without |
-
 ### ToolChoiceTest
 
 Which of the items the player carries to break a block with.
@@ -171,7 +160,8 @@ Which of the items the player carries to break a block with.
 | Test | What it checks |
 |---|---|
 | `theFastestIsTaken` | Of tools of one kind, the fastest |
-| `whatLeavesNothingIsNotTakenHoweverFast` | A slot with which the block drops nothing is never taken, and does not keep a slower tool from being used |
+| `theWrongToolIsNotTakenHoweverFast` | A tool that is not good enough for the block is not taken when there is one that is, and does not keep a slower one from being used |
+| `theWrongToolIsTakenWhenThereIsNoRightOne` | Without one that is good enough, it is taken after all |
 | `aToolThatIsNoFasterThanTheHandIsSpared` | A tool is not used when something that does not wear out is as fast |
 | `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | Ordinary tools before precious ones |
 | `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | The hand before silk touch, and that before a good tool that is about to break |

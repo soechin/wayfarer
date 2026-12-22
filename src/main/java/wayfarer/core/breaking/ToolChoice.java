@@ -32,10 +32,11 @@ public final class ToolChoice {
 	/**
 	 * One inventory slot, for one block.
 	 *
-	 * @param progress the part of the block it breaks in one tick; 0 if it cannot break the block
-	 * @param drops    whether the block drops anything when broken with it
+	 * @param progress  the part of the block it breaks in one tick; 0 if it cannot break the block
+	 * @param rightTool whether it is good enough for the block, as an iron pickaxe is for diamond ore; anything is for a block that
+	 *                  needs no tool
 	 */
-	public record Slot(float progress, boolean drops, Wear wear) {
+	public record Slot(float progress, boolean rightTool, Wear wear) {
 		private boolean tooSlow() {
 			return BreakProgress.tooSlow(BreakProgress.ticks(progress));
 		}
@@ -45,23 +46,24 @@ public final class ToolChoice {
 	}
 
 	/**
-	 * Only slots that make the block drop count. The first kind of {@link Wear} there is gets used, and of that kind the
-	 * fastest; ordinary and precious tools only when they are faster than everything that does not wear out. Cost: with a stone
-	 * and a diamond pickaxe, the slower stone one is used, and with only a silk touch axe, logs are broken by hand. What would
-	 * take longer than the time limit comes after everything else. Of equal slots, the one already in hand is taken, then the
-	 * first.
+	 * Only the right tools count, if there are any; otherwise everything that breaks the block. The first kind of {@link Wear}
+	 * there is gets used, and of that kind the fastest; ordinary and precious tools only when they are faster than everything
+	 * that does not wear out. Cost: with a stone and a diamond pickaxe, the slower stone one is used, and with only a silk touch
+	 * axe, logs are broken by hand. What would take longer than the time limit comes after everything else. Of equal slots, the
+	 * one already in hand is taken, then the first.
 	 *
-	 * @return the index in {@code slots}, or -1 if no slot will do
+	 * @return the index in {@code slots}, or -1 if nothing breaks the block
 	 */
 	public static int best(List<Slot> slots, int inHand) {
-		float without = (float) slots.stream().filter(slot -> slot.drops() && slot.wear() == Wear.NONE)
+		boolean right = slots.stream().anyMatch(slot -> slot.progress() > 0 && slot.rightTool());
+		float without = (float) slots.stream().filter(slot -> slot.rightTool() == right && slot.wear() == Wear.NONE)
 			.mapToDouble(Slot::progress).max().orElse(0);
 		Comparator<Integer> order = Comparator.comparing((Integer i) -> slots.get(i).tooSlow())
 			.thenComparing(i -> slots.get(i).wear())
 			.thenComparing(i -> -slots.get(i).progress())
 			.thenComparing(i -> i != inHand);
 		return IntStream.range(0, slots.size())
-			.filter(i -> slots.get(i).progress() > 0 && slots.get(i).drops())
+			.filter(i -> slots.get(i).progress() > 0 && slots.get(i).rightTool() == right)
 			.filter(i -> slots.get(i).wear().compareTo(Wear.NONE) >= 0 || slots.get(i).progress() > without)
 			.boxed().min(order).orElse(-1);
 	}
