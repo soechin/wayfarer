@@ -81,8 +81,9 @@ public final class Breaking {
 				}
 				case CONFIRMING -> null;
 				case BROKEN -> ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", text(pos)));
-				case BLOCKED -> notBroken(mc.gui.screen() == null ? "something is in front of " + name() + ", such as a mob"
-					: "the player has a screen open");
+				case BLOCKED -> notBroken(mc.gui.screen() != null ? "the player has a screen open"
+					: player.isUsingItem() ? "the player is using an item, such as a shield"
+					: "something is in front of " + name() + ", such as a mob");
 				case TOO_LONG -> notBroken(name() + " was not broken after " + BreakProgress.MAX_SECONDS + " seconds");
 				case PUT_BACK -> notBroken("the server put " + name() + " back; it may not allow breaking blocks here");
 				case UNCONFIRMED -> notBroken("the server did not answer whether " + name() + " is broken");

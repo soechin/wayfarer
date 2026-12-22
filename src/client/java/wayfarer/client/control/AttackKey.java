@@ -7,6 +7,9 @@ public interface AttackKey {
 	/** Holds the key during the coming tick if the player then looks at {@code block}. */
 	void wayfarer$attack(BlockPos block);
 
-	/** Whether the last {@link #wayfarer$attack} met its block; otherwise something was in front of it, or a screen was open. */
+	/**
+	 * Whether the last {@link #wayfarer$attack} met its block; otherwise something was in front of it, a screen was open, or
+	 * the player was using an item.
+	 */
 	boolean wayfarer$attacked();
 }

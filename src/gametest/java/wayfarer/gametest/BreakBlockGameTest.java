@@ -72,6 +72,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			givesUpBehindAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
+			waitsWhileThePlayerUsesAnItem(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
 			choosesTheTool(ctx, server, mcp);
 			fetchesAToolFromTheInventory(ctx, server, mcp);
@@ -240,6 +241,23 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		if (breaking.isDone()) throw new AssertionError("break_block should wait while a screen is open");
 		ctx.setScreen(() -> null);
 		check("OK broke=oak_log pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), "after a screen");
+	}
+
+	/** Vanilla ignores the attack key meanwhile. */
+	private static void waitsWhileThePlayerUsesAnItem(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// With something in the main hand, such as a torch from before, the key would place it.
+		carry(ctx, server, 0, List.of());
+		place(ctx, server, FRONT, "oak_log");
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		ctx.runOnClient(mc -> mc.mouseHandler.grabMouse());
+		ctx.getInput().holdKey(options -> options.keyUse);
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		check("ERR NOT_BROKEN | the player is using an item, such as a shield | hint=call break_block again, or pick another block",
+			breakBlock(ctx, mcp, FRONT), "behind the player's shield");
+		ctx.getInput().releaseKey(options -> options.keyUse);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		carry(ctx, server, 0, List.of());
 	}
 
 	private static void breaksWithTheBestTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

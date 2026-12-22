@@ -2,6 +2,7 @@ package wayfarer.client.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -27,6 +28,8 @@ public abstract class AttackKeyMixin implements AttackKey {
 	public int missTime;
 	@Shadow
 	public MultiPlayerGameMode gameMode;
+	@Shadow
+	public LocalPlayer player;
 	/** The block to attack in this tick, or null to leave the key to the player. */
 	@Unique
 	private BlockPos wayfarer$block;
@@ -52,7 +55,8 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@ModifyVariable(method = "continueAttack", at = @At("HEAD"), argsOnly = true)
 	private boolean wayfarer$holdKey(boolean heldByPlayer) {
 		if (wayfarer$block == null) return heldByPlayer;
-		wayfarer$attacked = hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+		// Vanilla ignores the attack key while the player uses an item, such as a shield.
+		wayfarer$attacked = !player.isUsingItem() && hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
 			&& hit.getBlockPos().equals(wayfarer$block);
 		if (!wayfarer$attacked) return false;
 		// Vanilla sets this wait to 10000 ticks when a screen opens or the game takes the mouse.

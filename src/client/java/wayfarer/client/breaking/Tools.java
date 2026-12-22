@@ -41,11 +41,12 @@ final class Tools {
 	/**
 	 * Takes the tool in hand. One that is not in the hotbar changes places with what is in the hotbar slot that vanilla picks:
 	 * the first empty one, otherwise the first with nothing enchanted, both counted from the one in hand. Cost: what was there
-	 * goes to the inventory. While a screen is open it does nothing: no hit counts then, and the player may be moving items.
+	 * goes to the inventory. While a screen is open or the player uses an item it does nothing: no hit counts then, and the
+	 * player may be moving items or eating.
 	 */
 	static void hold(LocalPlayer player, Tool tool) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.gui.screen() != null) return;
+		if (mc.gui.screen() != null || player.isUsingItem()) return;
 		Inventory inventory = player.getInventory();
 		int slot = tool.slot();
 		if (!Inventory.isHotbarSlot(slot)) {
