@@ -9,6 +9,9 @@ OK pos=12,251,-5 under=stone weather=clear
 mobs r=16
 - pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
 - husk pos=8,251,-5 dir=w dist=4
+blocks r=16
+- oak_log n=5 pos=12,251,-11 dir=n dist=6 others=12,252,-11;12,253,-11;12,254,-11;12,255,-11
+- crafting_table pos=12,251,11 dir=s dist=16
 ```
 
 ## First line
@@ -23,20 +26,36 @@ mobs r=16
 
 The `mobs` line gives the radius `r` (16 blocks). It ends with `none=true` when no mob is in range.
 
-Counted: every mob (vanilla `Mob`, so not players, armor stands or mannequins) that is alive and at most 16 blocks away in a straight line from the player's feet, including up and down. Only entities the client knows about are seen; at 16 blocks that is all of them.
+Counted: every mob (vanilla `Mob`, so not players, armor stands or mannequins) that is alive and at most 16 blocks away in a straight line from the player's feet, including up and down. Only entities the client knows about are seen; at 16 blocks that is all of them. Then come the lines, one per species.
 
-Then one line per species:
+## Blocks
+
+The `blocks` line is the same for blocks. Only blocks that the AI may want to gather, use or keep away from are listed (`NotableBlocks`):
+
+- logs, crimson and warped stems
+- ores, ancient debris
+- water, lava, fire
+- crafting tables, furnaces, chests, beds
+- nether portals, end portals, end gateways
+
+Everything else, such as stone, dirt and leaves, is left out. The AI does not learn of a block that is missing in the table.
+
+Blocks hidden behind others are listed as well, such as ore inside the rock; the AI may have to dig to get there. The distance is from the block of the player's feet to the block, at most 16 in a straight line, including up and down.
+
+Each block counts: a bed and a large chest are two, and flowing water counts like still water. Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` have a line each.
+
+## Lines
 
 | Part | Meaning |
 |---|---|
-| first word | Entity id without `minecraft:`, e.g. `pig` |
-| `n` | How many of that species; left out when there is one |
+| first word | Entity or block id without `minecraft:`, e.g. `pig` |
+| `n` | How many of that kind are in range; left out when there is one |
 | `pos` | Block position of the nearest one |
 | `dir` | Compass point from the player to the nearest one: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`. North is -z and east is +x; each point covers 45 degrees. `here` if it is straight above or below |
 | `dist` | Straight-line distance to the nearest one in blocks, rounded |
 | `others` | Block positions of the next nearest ones, at most 5, nearest first, separated by `;`; left out when there is one |
 
-Species are ordered by the distance of their nearest member, nearest first; equal distances go by id. Every species in range is listed.
+Kinds are ordered by the distance of their nearest one, nearest first; equal distances go by id. Every kind in range is listed.
 
 ## Errors
 
@@ -44,5 +63,5 @@ Species are ordered by the distance of their nearest member, nearest first; equa
 
 ## Tests
 
-- `SurroundingsGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. In a fixed scene (stone platform at y=250, noon, clear weather, a pig 3 blocks east and a husk 4 blocks west, both without AI) the whole reply is exactly as expected, although an armor stand is there as well. On a slab `under` is the slab, and at the edge of the platform, with the middle of the body over the drop, it is `stone`.
+- `SurroundingsGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. Alone on a stone platform at y=250, at noon in clear weather, both lists are `none=true`. With two pigs 3 and 5 blocks east and a husk 4 blocks west, all without AI, the whole reply is exactly as expected: an armor stand is left out, as are the stone and a chest 17 blocks away in a straight line, 12 along each axis; coal ore enclosed in stone, two logs and a crafting table 16 blocks away are listed. On a slab `under` is the slab, and at the edge of the platform, with the middle of the body over the drop, it is `stone`.
 - `PauseGameTest`: while paused the reply starts with `ERR PAUSED`; after resuming it starts with `OK pos=`.

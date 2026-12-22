@@ -7,12 +7,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.tools.SurroundingsTool;
 
 /**
  * {@code surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
- * the air at noon in clear weather, a pig to the east and a husk (safe in daylight) to the west, both
- * without AI so they stay put. It names the block that holds the player up, on a slab and at an edge too.
+ * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
+ * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
+ * and at an edge too.
  */
 public class SurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -23,6 +25,12 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 	/** Unequal distances, so the line order does not depend on ties. */
 	private static final int PIG_EAST = 3;
 	private static final int HUSK_WEST = 4;
+	private static final int SECOND_PIG_EAST = 5;
+	private static final int LOGS_NORTH = 6;
+	/** Below the feet, in the middle of a cube of stone, so that no side of it shows. */
+	private static final int COAL_DOWN = 3;
+	/** Both east and north, which makes 17 blocks in a straight line. */
+	private static final int CHEST_ASIDE = 12;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -44,21 +52,43 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("fill " + (X - PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z - PLATFORM_HALF_WIDTH) + " "
 				+ (X + PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z + PLATFORM_HALF_WIDTH) + " stone");
 			int feet = Y + 1;
-			server.runCommand("tp @a " + (X + 0.5) + " " + feet + " " + (Z + 0.5));
+			// From a little above, for the reason given at checkUnder.
+			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
+			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
+			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n";
+			check(first + "mobs r=" + SurroundingsTool.RADIUS + " none=true\nblocks r=" + SurroundingsTool.RADIUS + " none=true",
+				mcp.call(ctx, "surroundings"), "alone on the platform");
+
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
+			server.runCommand("summon pig " + (X + SECOND_PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
 			server.runCommand("summon husk " + (X - HUSK_WEST + 0.5) + " " + feet + " " + (Z + 0.5)
 				+ " {NoAI:1b,PersistenceRequired:1b}");
 			// Not a mob, although vanilla counts it as a living entity.
 			server.runCommand("summon armor_stand " + (X + 0.5) + " " + feet + " " + (Z + 2.5));
-			ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getY() == feet
+			int coal = feet - COAL_DOWN;
+			server.runCommand("fill " + (X - 1) + " " + (coal - 1) + " " + (Z - 1) + " " + (X + 1) + " " + (coal + 1) + " " + (Z + 1) + " stone");
+			server.runCommand("setblock " + X + " " + coal + " " + Z + " coal_ore");
+			server.runCommand("fill " + X + " " + feet + " " + (Z - LOGS_NORTH) + " " + X + " " + (feet + 1) + " " + (Z - LOGS_NORTH) + " oak_log");
+			// The farthest that counts, and one that is as near along each axis but too far in a straight line.
+			int tableZ = Z + SurroundingsTool.RADIUS;
+			BlockPos chest = new BlockPos(X + CHEST_ASIDE, feet, Z - CHEST_ASIDE);
+			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
+			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
+			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
-					e -> !(e instanceof Player)).size() == 3);
+					e -> !(e instanceof Player)).size() == 4);
 
-			check("OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n"
+			check(first
 				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
-				+ "- pig pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST + "\n"
-				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST,
-				mcp.call(ctx, "surroundings"), "on the platform");
+				+ "- pig n=2 pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST
+				+ " others=" + (X + SECOND_PIG_EAST) + "," + feet + "," + Z + "\n"
+				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
+				+ "blocks r=" + SurroundingsTool.RADIUS + "\n"
+				+ "- coal_ore pos=" + X + "," + coal + "," + Z + " dir=here dist=" + COAL_DOWN + "\n"
+				+ "- oak_log n=2 pos=" + X + "," + feet + "," + (Z - LOGS_NORTH) + " dir=n dist=" + LOGS_NORTH
+				+ " others=" + X + "," + (feet + 1) + "," + (Z - LOGS_NORTH) + "\n"
+				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + SurroundingsTool.RADIUS,
+				mcp.call(ctx, "surroundings"), "with mobs and blocks around");
 
 			server.runCommand("setblock " + X + " " + feet + " " + Z + " smooth_stone_slab");
 			ctx.waitFor(mc -> !mc.level.getBlockState(new BlockPos(X, feet, Z)).isAir());

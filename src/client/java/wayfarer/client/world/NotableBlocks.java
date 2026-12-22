@@ -1,0 +1,46 @@
+package wayfarer.client.world;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.observe.NearbyList;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Finds the blocks worth telling the AI about: what it may want to gather, use or keep away from. Everything else, such as
+ * stone, dirt and leaves, would only bury them. Cost: the AI does not learn of a block that is missing here.
+ */
+public final class NotableBlocks {
+	private static final List<TagKey<Block>> GROUPS = List.of(BlockTags.OVERWORLD_NATURAL_LOGS, BlockTags.IRON_ORES,
+		BlockTags.COPPER_ORES, BlockTags.GOLD_ORES, BlockTags.FIRE, BlockTags.BEDS, BlockTags.PORTALS);
+	/** Those that vanilla has no group for, or no name for the group in {@link BlockTags}. */
+	private static final Set<Block> SINGLE = Set.of(Blocks.CRIMSON_STEM, Blocks.WARPED_STEM, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE,
+		Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DIAMOND_ORE,
+		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
+		Blocks.WATER, Blocks.LAVA, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.CHEST, Blocks.STRAW_BED);
+
+	private NotableBlocks() {
+	}
+
+	/** Every notable block at most {@code radius} blocks from {@code at}, seen or not, by the distance from block to block. */
+	public static List<NearbyList.Thing> near(Level level, BlockPos at, int radius) {
+		List<NearbyList.Thing> found = new ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-radius, -radius, -radius), at.offset(radius, radius, radius))) {
+			if (pos.distSqr(at) > radius * radius) continue;
+			BlockState state = level.getBlockState(pos);
+			if (notable(state)) found.add(new NearbyList.Thing(BlockSurroundings.id(state), pos.getX(), pos.getY(), pos.getZ()));
+		}
+		return found;
+	}
+
+	private static boolean notable(BlockState state) {
+		return SINGLE.contains(state.getBlock()) || GROUPS.stream().anyMatch(state::is);
+	}
+}

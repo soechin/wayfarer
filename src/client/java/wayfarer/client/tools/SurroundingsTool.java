@@ -2,6 +2,7 @@ package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.NotableBlocks;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ErrorCode;
@@ -11,6 +12,7 @@ import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -23,7 +25,7 @@ import java.util.List;
 public final class SurroundingsTool {
 	/**
 	 * Design choice: close enough to matter for the next few moves, far enough to see a mob before it reaches you.
-	 * Cost: mobs farther away are not listed.
+	 * Cost: mobs and blocks farther away are not listed.
 	 */
 	public static final int RADIUS = 16;
 
@@ -32,9 +34,10 @@ public final class SurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("surroundings",
-			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and mobs within " + RADIUS
-				+ " blocks (other players are not listed), one line per species, nearest first, with the nearest one's "
-				+ "position, compass direction and distance, and the positions of the next nearest of that species in others=.",
+			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and within " + RADIUS
+				+ " blocks the mobs (other players are not listed) and the logs, ores, water, lava, fire, crafting tables, furnaces, chests, "
+				+ "beds and portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
+				+ "position, compass direction and distance, and the positions of the next nearest of that kind in others=.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(SurroundingsTool::read));
 	}
 
@@ -59,9 +62,14 @@ public final class SurroundingsTool {
 			Vec3 p = e.position();
 			mobs.add(new NearbyList.Thing(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), p.x, p.y, p.z));
 		}
-		List<String> lines = NearbyList.lines(at.x, at.y, at.z, mobs);
-		sb.append('\n').append(Kv.of("mobs").put("r", RADIUS).put("none", lines.isEmpty() ? true : null));
-		for (String line : lines) sb.append("\n- ").append(line);
+		list(sb, "mobs", NearbyList.lines(at.x, at.y, at.z, mobs));
+		BlockPos feet = player.blockPosition();
+		list(sb, "blocks", NearbyList.lines(feet.getX(), feet.getY(), feet.getZ(), NotableBlocks.near(level, feet, RADIUS)));
 		return sb.toString();
+	}
+
+	private static void list(StringBuilder sb, String what, List<String> lines) {
+		sb.append('\n').append(Kv.of(what).put("r", RADIUS).put("none", lines.isEmpty() ? true : null));
+		for (String line : lines) sb.append("\n- ").append(line);
 	}
 }
