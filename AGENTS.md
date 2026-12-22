@@ -23,6 +23,8 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 5. Simple actions: walk somewhere, break one block.
 6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
 
+Done: 1 to 3, and walking in 5. Next: 4. Breaking a block also needs one owner of the player's controls.
+
 ## Architecture
 
 - `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; fully covered by JUnit.

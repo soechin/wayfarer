@@ -34,12 +34,25 @@ OK pos=15,252,-5
 - **Stairs and steps down**: up and down stairs the player walks at full speed without a jump. Before a stop or a turn, it comes down the last half block slowly, as before a drop, so that it lands inside the block.
 - **Corners**: the player turns only when its whole body is inside the block, so that it does not touch the block at the inner corner, which may be fire. The same holds at the start: close to the side of its block, the player heads for the middle first. This takes about one tick more a turn.
 - **Braking**: the player slides on after the keys are released, about 0.26 blocks on ordinary ground and 1.7 on ice (calculated), so it brakes by pressing back: at the target, before sliding sideways out of a turn on ice, and in a drop. Before a drop of more than 0.6 blocks it lets go of the keys and slides slowly off the ledge, so that it lands inside the block and not partly in the one behind.
-- **Slime**: after a drop onto slime the player bounces and goes on toward the next step in the air. When the next step is a drop of 2 or 3 as well, the fall starts from the top of the bounce and costs half a heart or a heart (measured). When the target itself is slime, the answer can come at the first touch, and the player goes on bouncing in place.
+- **Slime**: after a drop onto slime the player bounces and goes on toward the next step in the air.
 - **Checks on the way**: every tick, the player must be in the last step, the next one, between them or in the air above them, and the next step must still be possible in the world as it is now. Otherwise the walk ends.
 - **Game paused**: while a singleplayer game is paused (the pause menu, or the window losing focus), the walk waits.
 - **Ending**: when the walk ends for any reason, the keyboard input comes back. The tool answers when the player has come to rest at the target, when a step takes more than 40 ticks (2 seconds), when a check on the way fails, when the player pauses the AI, or when the AI cancels the call, ends its session or connects again. A walk that fails brakes first, for at most 20 ticks; pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
-Known limits: it does not open doors. In creative mode, a flying player never lands on a step, so the walk ends as `STUCK`. A push, a pause or a cancelled call on ice next to a drop can still slide the player over the edge.
+## Limits
+
+On purpose:
+
+- It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
+- It does not sneak to land softly on slime: nobody walks down stairs like that.
+
+Known problems:
+
+- Brittle ice counts as an ordinary floor, although it cracks when stepped on.
+- A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
+- On a target of slime, the answer can come at the first touch, while the player is still bouncing.
+- On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
+- A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 
 ## Errors
 
