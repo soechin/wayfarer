@@ -80,12 +80,13 @@ public class GotoGameTest implements FabricClientGameTest {
 				mcp.call(ctx, "goto", target(far, FEET, Z)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
-			// A fence is higher than its block, and not a floor goto walks on.
+			// A fence is higher than its block, and not a floor goto walks on. The player falls onto it, because right after a
+			// teleport on the ground the client still has the block that held the player up before.
 			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
-			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 1.5) + " " + (Z + 0.5));
+			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 2) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
-			check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it"
-				+ " | hint=call status to see what is under you", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
+			check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is oak_fence"
+				+ " | hint=ask the player, then try again", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));

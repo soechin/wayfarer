@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
@@ -91,7 +92,7 @@ public final class Walking {
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
-		if (!route.found()) return Started.answered(noPath(grid, start, goal, route));
+		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
 		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
 		if (steps.isEmpty()) return Started.answered(arrived(player));
 		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()));
@@ -120,13 +121,13 @@ public final class Walking {
 		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
 	}
 
-	private static ToolResult noPath(LevelGrid grid, Pos start, Goal goal, PathFinder.Result result) {
+	private static ToolResult noPath(LocalPlayer player, LevelGrid grid, Pos start, Goal goal, PathFinder.Result result) {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
-			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it",
-				"call status to see what is under you");
+			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
+				+ " under you is " + BlockSurroundings.under(player), ASK_PLAYER);
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
-			case GOAL_NOT_STANDABLE -> wrongHeight(grid, start, goal);
+			case GOAL_NOT_STANDABLE -> wrongHeight(player, grid, start, goal);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "
 				+ text(result.nearest()));
 			case NO_WAY_OUT -> ToolResult.error(ErrorCode.NO_PATH, noRoute + ": you cannot walk out of the area you are in; the nearest place"
@@ -137,10 +138,10 @@ public final class Walking {
 	}
 
 	/** The answer to a goal at a height where nobody can stand: the height there that can be walked to, or why there is none. */
-	private static ToolResult wrongHeight(LevelGrid grid, Pos start, Goal goal) {
+	private static ToolResult wrongHeight(LocalPlayer player, LevelGrid grid, Pos start, Goal goal) {
 		Goal anyHeight = new Goal(goal.x(), null, goal.z());
 		PathFinder.Result route = PathFinder.find(grid, start, anyHeight);
-		if (!route.found()) return noPath(grid, start, anyHeight, route);
+		if (!route.found()) return noPath(player, grid, start, anyHeight, route);
 		Pos end = route.steps().isEmpty() ? start : route.steps().getLast();
 		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", "at this x and z you can walk to y=" + end.y());
 	}
