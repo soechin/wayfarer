@@ -205,19 +205,18 @@ How positions are written.
 |---|---|
 | `roundsDownLikeBlockPositions` | Positions round down to the block, also below zero |
 
-### MobListTest
+### NearbyListTest
 
-The lines about nearby mobs.
+The lines about what is near.
 
 | Test | What it checks |
 |---|---|
-| `noMobsNoLines` | No mobs give no lines |
-| `oneLinePerSpeciesWithTheNearest` | Two pigs share one line with the count and the nearer one; a single cow has no count |
-| `nearerSpeciesComeFirst` | A nearer species is listed before a farther one |
+| `nothingGivesNoLines` | Nothing near gives no lines |
+| `oneLinePerKindWithTheNearestFirst` | Two pigs share one line with the count, the nearer one and the position of the other; a single cow has neither count nor others |
+| `nearerKindsComeFirst` | A nearer kind is listed before a farther one |
 | `heightCountsInTheDistance` | A mob 6 blocks above is farther than one 3 blocks beside |
-| `sameDistanceGoesByName` | Species at the same distance go by name |
-| `nothingIsCountedWhenEverySpeciesFits` | Exactly 8 species give 8 lines and no `more` line |
-| `speciesBeyondTheLimitAreCounted` | With 10 species, the last line is `more species=2` |
+| `sameDistanceGoesByName` | Kinds at the same distance go by name |
+| `ofAKindOnlyTheNearestFewAreListed` | Of 7 logs, the 6 nearest have a position, nearest first, and all are counted |
 
 ## Replies and pause (`core/result`, `core/control`)
 

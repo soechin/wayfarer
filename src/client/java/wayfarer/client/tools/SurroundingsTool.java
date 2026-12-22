@@ -3,7 +3,7 @@ package wayfarer.client.tools;
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.observe.Coords;
-import wayfarer.core.observe.MobList;
+import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -34,7 +34,7 @@ public final class SurroundingsTool {
 		registry.register("surroundings",
 			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and mobs within " + RADIUS
 				+ " blocks (other players are not listed), one line per species, nearest first, with the nearest one's "
-				+ "position, compass direction and distance.",
+				+ "position, compass direction and distance, and the positions of the next nearest of that species in others=.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(SurroundingsTool::read));
 	}
 
@@ -53,13 +53,13 @@ public final class SurroundingsTool {
 				: level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));
 
 		Vec3 at = player.position();
-		List<MobList.Mob> mobs = new ArrayList<>();
+		List<NearbyList.Thing> mobs = new ArrayList<>();
 		for (Mob e : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS),
 			e -> e.isAlive() && e.position().distanceTo(at) <= RADIUS)) {
 			Vec3 p = e.position();
-			mobs.add(new MobList.Mob(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), p.x, p.y, p.z));
+			mobs.add(new NearbyList.Thing(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), p.x, p.y, p.z));
 		}
-		List<String> lines = MobList.lines(at.x, at.y, at.z, mobs);
+		List<String> lines = NearbyList.lines(at.x, at.y, at.z, mobs);
 		sb.append('\n').append(Kv.of("mobs").put("r", RADIUS).put("none", lines.isEmpty() ? true : null));
 		for (String line : lines) sb.append("\n- ").append(line);
 		return sb.toString();

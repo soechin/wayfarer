@@ -7,7 +7,7 @@ What is around the player, in a few short lines.
 ```
 OK pos=12,251,-5 under=stone weather=clear
 mobs r=16
-- pig pos=15,251,-5 dir=e dist=3
+- pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
 - husk pos=8,251,-5 dir=w dist=4
 ```
 
@@ -34,8 +34,9 @@ Then one line per species:
 | `pos` | Block position of the nearest one |
 | `dir` | Compass point from the player to the nearest one: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`. North is -z and east is +x; each point covers 45 degrees. `here` if it is straight above or below |
 | `dist` | Straight-line distance to the nearest one in blocks, rounded |
+| `others` | Block positions of the next nearest ones, at most 5, nearest first, separated by `;`; left out when there is one |
 
-Species are ordered by the distance of their nearest member, nearest first; equal distances go by id. At most 8 species are listed; a last line `more species=N` counts the rest.
+Species are ordered by the distance of their nearest member, nearest first; equal distances go by id. Every species in range is listed.
 
 ## Errors
 
