@@ -37,16 +37,23 @@ public final class PathFinder {
 		GOAL_NOT_LOADED,
 		/** The target is loaded, but not a place to stand. */
 		GOAL_NOT_STANDABLE,
-		/** Every reachable place was tried. */
+		/** Every place that can be reached was tried, up to the edge of the loaded area. */
 		NO_ROUTE,
+		/** Every place that can be reached was tried, and none is at the edge of the loaded area: there is no way out. */
+		NO_WAY_OUT,
 		/** {@link #MAX_VISITED} places were tried. */
 		TOO_FAR_TO_SEARCH
 	}
 
-	/** Either the places to step on, in order, ending at the goal and without the start; or why there are none. */
-	public record Result(List<Pos> steps, Failure failure) {
-		static Result of(Failure failure) {
-			return new Result(List.of(), failure);
+	/**
+	 * Either the places to step on, in order, ending at the goal and without the start; or why there are none.
+	 *
+	 * @param nearest without a route, the place nearest to the goal in a straight line among those that were tried; null
+	 *                if there is a route or nothing was tried
+	 */
+	public record Result(List<Pos> steps, Failure failure, Pos nearest) {
+		static Result of(Failure failure, Pos nearest) {
+			return new Result(List.of(), failure, nearest);
 		}
 
 		public boolean found() {
@@ -66,9 +73,9 @@ public final class PathFinder {
 	}
 
 	public static Result find(Grid grid, Pos start, Pos goal) {
-		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE);
-		if (grid.cell(goal).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED);
-		if (!grid.standable(goal)) return Result.of(Failure.GOAL_NOT_STANDABLE);
+		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
+		if (grid.cell(goal).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
+		if (!grid.standable(goal)) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
 		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
 			.thenComparingDouble(Node::estimate).thenComparingLong(Node::order));
@@ -78,11 +85,13 @@ public final class PathFinder {
 		open.add(new Node(start, 0, estimate(start, goal), order++));
 		best.put(start, 0.0);
 		int visited = 0;
+		Pos nearest = start;
 		while (!open.isEmpty()) {
 			Node n = open.poll();
 			if (n.cost() > best.get(n.pos())) continue;
-			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null);
-			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH);
+			if (n.pos().equals(goal)) return new Result(route(cameFrom, start, goal), null, null);
+			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
+			if (distance(n.pos(), goal) < distance(nearest, goal)) nearest = n.pos();
 			for (Moves.Move move : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
 				double cost = n.cost() + Moves.ticks(move.step());
@@ -93,12 +102,17 @@ public final class PathFinder {
 				open.add(new Node(next, cost, estimate(next, goal), order++));
 			}
 		}
-		return Result.of(Failure.NO_ROUTE);
+		boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
+		return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
 	}
 
 	/** Every move covers one block horizontally and costs at least one block of walking, so this never overestimates. */
 	private static double estimate(Pos p, Pos goal) {
 		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * Moves.ticks(0);
+	}
+
+	private static double distance(Pos a, Pos b) {
+		return Math.hypot(Math.hypot(a.x() - b.x(), a.z() - b.z()), a.y() - b.y());
 	}
 
 	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos goal) {

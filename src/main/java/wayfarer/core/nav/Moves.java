@@ -43,6 +43,14 @@ final class Moves {
 		return Double.NaN;
 	}
 
+	/** Whether a block beside {@code pos} is not loaded, so there may be a move that is not known yet. */
+	static boolean atEdgeOfLoaded(Grid grid, Pos pos) {
+		for (int[] side : SIDES) {
+			if (grid.cell(pos.offset(side[0], 0, side[1])).kind() == Cell.Kind.UNLOADED) return true;
+		}
+		return false;
+	}
+
 	/** The one move to a side, or null: a body that gets to one floor cannot pass through it to another. */
 	private static Move toward(Grid grid, Place from, int dx, int dz) {
 		int y = from.pos().y();

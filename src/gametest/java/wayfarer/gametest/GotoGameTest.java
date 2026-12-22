@@ -74,13 +74,20 @@ public class GotoGameTest implements FabricClientGameTest {
 				&& mc.player.blockPosition().getY() == stepTop && mc.player.blockPosition().getZ() == Z);
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
 
-			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a floor and room above it"
+			check("ERR NO_PATH | " + X + "," + AIR_Y + "," + Z + " is not a place to stand: it needs a floor goto can walk on, with room above it"
 				+ " | hint=pick another target, or call surroundings to look around",
 				mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air");
 			int far = X + SIDE + PathFinder.MAX_DISTANCE + 1;
 			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + Z + " is " + (PathFinder.MAX_DISTANCE + 1)
 				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
 				mcp.call(ctx, "goto", target(far, FEET, Z)), "for a target too far away");
+
+			// A fence is higher than its block, and not a floor goto walks on.
+			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
+			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 1.5) + " " + (Z + 0.5));
+			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
+			check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it"
+				+ " | hint=call status to see what is under you", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
@@ -97,12 +104,21 @@ public class GotoGameTest implements FabricClientGameTest {
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)),
 				"after resuming");
 
+			int wallTop = FEET + WALL_HEIGHT;
+			String noRoute = "ERR NO_PATH | no walking route to " + X + "," + wallTop + "," + Z;
+			String nearest = "; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z;
+			check(noRoute + ": you cannot walk out of the area you are in" + nearest + " | hint=pick a target inside it",
+				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with no way off the platform");
+
 			// At the smallest render distance, 2 chunks, a target as far away as goto allows is not loaded.
 			int edge = ROW_END + PathFinder.MAX_DISTANCE;
+			server.runCommand("fill " + ROW_END + " " + Y + " " + FREE_ROW + " " + edge + " " + Y + " " + FREE_ROW + " stone");
 			ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
 			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
 			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
 				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
+			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call surroundings to look around",
+				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
 		}
 	}
 }

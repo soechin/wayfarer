@@ -73,7 +73,7 @@ public final class Walking {
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
-		if (!route.found()) return Started.answered(noPath(route.failure(), goal));
+		if (!route.found()) return Started.answered(noPath(route, goal));
 		if (route.steps().isEmpty()) return Started.answered(arrived(player));
 		WalkInput input = new WalkInput();
 		Walker walker = new Walker(grid, start, route.steps());
@@ -133,14 +133,20 @@ public final class Walking {
 		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
 	}
 
-	private static ToolResult noPath(PathFinder.Failure failure, Pos goal) {
-		return switch (failure) {
-			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it");
+	private static ToolResult noPath(PathFinder.Result result, Pos goal) {
+		String noRoute = "no walking route to " + text(goal);
+		return switch (result.failure()) {
+			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it",
+				"call status to see what is under you");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
 			case GOAL_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, text(goal)
-				+ " is not a place to stand: it needs a floor and room above it");
-			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, "no walking route to " + text(goal));
-			case TOO_FAR_TO_SEARCH -> ToolResult.error(ErrorCode.NO_PATH, "no walking route to " + text(goal) + " found within the search limit");
+				+ " is not a place to stand: it needs a floor goto can walk on, with room above it");
+			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "
+				+ text(result.nearest()));
+			case NO_WAY_OUT -> ToolResult.error(ErrorCode.NO_PATH, noRoute + ": you cannot walk out of the area you are in; the nearest place"
+				+ " you can reach is " + text(result.nearest()), "pick a target inside it");
+			case TOO_FAR_TO_SEARCH -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " found within the search limit; the nearest place found is "
+				+ text(result.nearest()));
 		};
 	}
 

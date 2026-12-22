@@ -121,6 +121,19 @@ class PathFinderTest {
 	}
 
 	@Test
+	void saysWhenThereIsNoWayOutOfWhereThePlayerIs() {
+		TestGrid g = new TestGrid(-5, 5).set(0, 0, 0, Cell.SOLID).set(2, 0, 0, Cell.SOLID);
+		assertEquals(PathFinder.Failure.NO_WAY_OUT, PathFinder.find(g, START, new Pos(2, 1, 0)).failure());
+	}
+
+	@Test
+	void withoutARouteItNamesTheNearestPlaceItCanReach() {
+		TestGrid g = TestGrid.flat(0, 4, 0);
+		for (int z = 0; z <= 4; z++) g.set(3, 1, z, Cell.AVOID);
+		assertEquals(new Pos(2, 1, 0), PathFinder.find(g, START, new Pos(4, 1, 0)).nearest());
+	}
+
+	@Test
 	void givesUpAfterTheSearchLimit() {
 		int half = 200;
 		TestGrid g = TestGrid.flat(-half, half, 0);

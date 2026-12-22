@@ -87,10 +87,13 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		new Leg("4G", "4H", "stairs at an outer and an inner corner"),
 		new Leg("4H", "4A", "the whole way back through the village"));
 
-	/** Places that can be seen but not reached. */
-	private static final List<Leg> NO_WAY = List.of(
-		new Leg("3P", "3R", "out of a pit two blocks deep"),
-		new Leg("0C", "0N", "an island in the lava"));
+	/** A target that can be seen but not reached; the nearest place that can is {@code west} blocks west of it. */
+	private record NoWay(Leg leg, int west) {
+	}
+
+	private static final List<NoWay> NO_WAY = List.of(
+		new NoWay(new Leg("3P", "3R", "out of a pit two blocks deep"), 2),
+		new NoWay(new Leg("0C", "0N", "an island in the lava"), 3));
 
 	private final Maze maze = new Maze(CORNER);
 	private final List<String> problems = new ArrayList<>();
@@ -115,9 +118,10 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 			server.runOnServer(this::build);
 
 			for (Leg leg : LEGS) walk(ctx, server, mcp, leg, "OK pos=" + text(maze.place(leg.to)));
-			for (Leg leg : NO_WAY) {
-				walk(ctx, server, mcp, leg, "ERR NO_PATH | no walking route to " + text(maze.place(leg.to))
-					+ " | hint=pick another target, or call surroundings to look around");
+			for (NoWay no : NO_WAY) {
+				Pos to = maze.place(no.leg.to);
+				walk(ctx, server, mcp, no.leg, "ERR NO_PATH | no walking route to " + text(to) + ": you cannot walk out of the area you are in"
+					+ "; the nearest place you can reach is " + text(to.offset(-no.west, 0, 0)) + " | hint=pick a target inside it");
 			}
 			findsAnotherWayWhenAWallAppears(ctx, server, mcp);
 			walksOverStairsWithoutAJump(ctx, server, mcp);

@@ -84,6 +84,8 @@ Which routes there are and which one is chosen.
 | `unloadedBlocksAreNotWalkedThroughOrOn` | The same for unloaded blocks |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
 | `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
+| `saysWhenThereIsNoWayOutOfWhereThePlayerIs` | On a single block with nothing around it, the reason is that there is no way out |
+| `withoutARouteItNamesTheNearestPlaceItCanReach` | With the way blocked, the last place before the obstacle is named |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
 
