@@ -64,16 +64,20 @@ final class Tools {
 		ItemStack held = inventory.getSelectedItem();
 		boolean creative = player.hasInfiniteMaterials();
 		List<ToolChoice.Slot> slots = new ArrayList<>();
-		for (ItemStack item : List.copyOf(inventory.getNonEquipmentItems())) {
-			// Vanilla answers only for the item in hand. Nothing else sees the item change, as it is put back at once.
-			inventory.setSelectedItem(item);
-			// Vanilla: a spear attacks only when the key goes down, so holding it breaks nothing (Minecraft.continueAttack).
-			boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.has(DataComponents.TOOL))
-				&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON);
-			slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : progress(player, item, state, pos),
-				creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item)));
+		try {
+			for (ItemStack item : List.copyOf(inventory.getNonEquipmentItems())) {
+				// Vanilla answers only for the item in hand. Nothing else sees the item change, as it is put back at once.
+				inventory.setSelectedItem(item);
+				// Vanilla: a spear attacks only when the key goes down, so holding it breaks nothing (Minecraft.continueAttack).
+				boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.has(DataComponents.TOOL))
+					&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON);
+				slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : progress(player, item, state, pos),
+					creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item)));
+			}
+		} finally {
+			// Also when an item of another mod fails: the player must not end up with a copy of it in hand.
+			inventory.setSelectedItem(held);
 		}
-		inventory.setSelectedItem(held);
 		return slots;
 	}
 
