@@ -31,14 +31,17 @@ class ToolChoiceTest {
 	}
 
 	@Test
-	void theToolThatIsEasiestToReplaceIsTakenAlthoughOthersAreFaster() {
-		Slot precious = new Slot(0.6f, true, Wear.PRECIOUS);
-		Slot changesDrops = new Slot(0.7f, true, Wear.CHANGES_DROPS);
+	void anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster() {
+		assertEquals(1, ToolChoice.best(List.of(new Slot(0.6f, true, Wear.PRECIOUS), FAST_TOOL, HAND), 0));
+	}
+
+	@Test
+	void silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo() {
+		Slot silkTouch = new Slot(0.7f, true, Wear.SILK_TOUCH);
 		Slot nearlyBroken = new Slot(0.8f, true, Wear.NEARLY_BROKEN);
-		assertEquals(3, ToolChoice.best(List.of(nearlyBroken, changesDrops, precious, FAST_TOOL, HAND), 0));
-		assertEquals(2, ToolChoice.best(List.of(nearlyBroken, changesDrops, precious, HAND), 0));
-		assertEquals(1, ToolChoice.best(List.of(nearlyBroken, changesDrops, HAND), 0));
-		assertEquals(0, ToolChoice.best(List.of(nearlyBroken, HAND), 1));
+		assertEquals(2, ToolChoice.best(List.of(nearlyBroken, silkTouch, HAND), 0));
+		assertEquals(1, ToolChoice.best(List.of(nearlyBroken, silkTouch), 0));
+		assertEquals(0, ToolChoice.best(List.of(nearlyBroken), 0));
 	}
 
 	@Test
@@ -64,12 +67,12 @@ class ToolChoiceTest {
 	}
 
 	@Test
-	void aToolIsSparedForItsMaterialAndForWhatItMakesBlocksDrop() {
+	void aToolIsSparedForItsMaterialAndForSilkTouch() {
 		int many = Wear.LAST_USES + 1;
 		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, many));
 		assertEquals(Wear.ORDINARY, Wear.of(false, true, false, many));
 		assertEquals(Wear.PRECIOUS, Wear.of(true, true, false, many));
-		assertEquals(Wear.CHANGES_DROPS, Wear.of(true, true, true, many));
+		assertEquals(Wear.SILK_TOUCH, Wear.of(true, true, true, many));
 	}
 
 	@Test

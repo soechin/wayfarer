@@ -100,8 +100,7 @@ final class Tools {
 	private static ToolChoice.Wear wear(ItemStack item) {
 		if (!item.isDamageableItem()) return ToolChoice.Wear.NONE;
 		boolean precious = item.isValidRepairItem(new ItemStack(Items.DIAMOND)) || item.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
-		boolean changesDrops = item.getEnchantments().keySet().stream()
-			.anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE));
-		return ToolChoice.Wear.of(precious, item.isEnchanted(), changesDrops, item.getMaxDamage() - item.getDamageValue());
+		boolean silkTouch = item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
+		return ToolChoice.Wear.of(precious, item.isEnchanted(), silkTouch, item.getMaxDamage() - item.getDamageValue());
 	}
 }

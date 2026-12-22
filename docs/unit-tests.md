@@ -151,12 +151,13 @@ Which of the items the player carries to break a block with.
 | `theFastestIsTaken` | Of tools of one kind, the fastest |
 | `whatLeavesNothingIsNotTakenHoweverFast` | A slot with which the block drops nothing is never taken |
 | `aToolThatIsNoFasterThanTheHandIsSpared` | A tool is not used when something that does not wear out is as fast |
-| `theToolThatIsEasiestToReplaceIsTakenAlthoughOthersAreFaster` | Ordinary tools before precious ones, then those that change the drops, then those about to break |
+| `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | Ordinary tools before precious ones |
+| `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | The hand before silk touch, and that before a good tool that is about to break |
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | A tool that would be over the time limit comes after all others |
 | `ofEqualSlotsTheOneInHandIsKept` | Of equal slots, the one in hand |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
 | `noSlotWillDo` | -1 when no slot will do |
-| `aToolIsSparedForItsMaterialAndForWhatItMakesBlocksDrop` | Precious materials, and silk touch or fortune before that; other enchantments do not count |
+| `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
 | `onlyGoodToolsAreSparedWhenTheyAreAboutToBreak` | Few uses left count only for precious or enchanted tools |
 
 ### BreakProgressTest

@@ -2,30 +2,29 @@ package wayfarer.core.breaking;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /** Which of the items the player carries to break a block with. */
 public final class ToolChoice {
-	/** What breaking a block with an item takes from the player, the easiest to replace first. */
+	/** What breaking a block with an item takes from the player, in the order in which items are used. */
 	public enum Wear {
-		/** It does not wear out, like a bare hand. */
-		NONE,
 		ORDINARY,
 		/** Made of diamond or netherite. */
 		PRECIOUS,
-		/** With silk touch or fortune: kept for the blocks that need it, and other blocks may drop something else with it. */
-		CHANGES_DROPS,
+		/** It does not wear out, like a bare hand. */
+		NONE,
+		/** With it many blocks drop something else, such as the ore instead of the diamond in it. */
+		SILK_TOUCH,
 		/** A precious or enchanted tool that is about to break. */
 		NEARLY_BROKEN;
 
-		/** Design choice: enough to get home and repair it. Cost: these uses are left until no other tool helps. */
+		/** Design choice: enough to get home and repair it. Cost: these uses are left until nothing else will do. */
 		static final int LAST_USES = 10;
 
 		/** The wear of a tool that has {@code usesLeft} before it breaks. */
-		public static Wear of(boolean precious, boolean enchanted, boolean changesDrops, int usesLeft) {
+		public static Wear of(boolean precious, boolean enchanted, boolean silkTouch, int usesLeft) {
 			if ((precious || enchanted) && usesLeft <= LAST_USES) return NEARLY_BROKEN;
-			if (changesDrops) return CHANGES_DROPS;
+			if (silkTouch) return SILK_TOUCH;
 			return precious ? PRECIOUS : ORDINARY;
 		}
 	}
@@ -46,27 +45,24 @@ public final class ToolChoice {
 	}
 
 	/**
-	 * Only slots that make the block drop count. A tool is used when it is faster than everything that does not wear out: the
-	 * one that is easiest to replace, and of those the fastest. Cost: with a stone and a diamond pickaxe, the slower stone one
-	 * is used; only when that would take too long to start at all, the better one is. Of equal slots, the one already in hand
-	 * is taken, then the first.
+	 * Only slots that make the block drop count. The first kind of {@link Wear} there is gets used, and of that kind the
+	 * fastest; ordinary and precious tools only when they are faster than everything that does not wear out. Cost: with a stone
+	 * and a diamond pickaxe, the slower stone one is used, and with only a silk touch axe, logs are broken by hand. What would
+	 * take longer than the time limit comes after everything else. Of equal slots, the one already in hand is taken, then the
+	 * first.
 	 *
 	 * @return the index in {@code slots}, or -1 if no slot will do
 	 */
 	public static int best(List<Slot> slots, int inHand) {
-		int free = first(slots, inHand, slot -> slot.wear() == Wear.NONE);
-		float without = free < 0 ? 0 : slots.get(free).progress();
-		int tool = first(slots, inHand, slot -> slot.wear() != Wear.NONE && slot.progress() > without);
-		return tool < 0 ? free : tool;
-	}
-
-	private static int first(List<Slot> slots, int inHand, Predicate<Slot> wanted) {
+		float without = (float) slots.stream().filter(slot -> slot.drops() && slot.wear() == Wear.NONE)
+			.mapToDouble(Slot::progress).max().orElse(0);
 		Comparator<Integer> order = Comparator.comparing((Integer i) -> slots.get(i).tooSlow())
 			.thenComparing(i -> slots.get(i).wear())
 			.thenComparing(i -> -slots.get(i).progress())
 			.thenComparing(i -> i != inHand);
 		return IntStream.range(0, slots.size())
-			.filter(i -> slots.get(i).progress() > 0 && slots.get(i).drops() && wanted.test(slots.get(i)))
+			.filter(i -> slots.get(i).progress() > 0 && slots.get(i).drops())
+			.filter(i -> slots.get(i).wear().compareTo(Wear.NONE) >= 0 || slots.get(i).progress() > without)
 			.boxed().min(order).orElse(-1);
 	}
 }

@@ -67,7 +67,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
-			choosesAmongPickaxes(ctx, server, mcp);
+			choosesTheTool(ctx, server, mcp);
 			fetchesAToolFromTheInventory(ctx, server, mcp);
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
 		}
@@ -184,23 +184,25 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void choosesAmongPickaxes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void choosesTheTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// Efficiency makes iron faster than gold, whichever of the two is in hand.
-		choosesPickaxe(ctx, server, mcp, 0, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
-		choosesPickaxe(ctx, server, mcp, 1, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
-		choosesPickaxe(ctx, server, mcp, 0, 2, "diamond_pickaxe", "golden_pickaxe[enchantments={silk_touch:1}]", "stone_pickaxe");
+		choosesTool(ctx, server, mcp, "deepslate", 0, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
+		choosesTool(ctx, server, mcp, "deepslate", 1, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
+		choosesTool(ctx, server, mcp, "deepslate", 0, 2, "diamond_pickaxe", "golden_pickaxe[enchantments={silk_touch:1}]", "stone_pickaxe");
+		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "diamond_pickaxe", "iron_pickaxe[enchantments={fortune:3}]");
+		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_shovel[enchantments={silk_touch:1}]", "oak_planks");
 		// Five uses left of the 250 of iron.
-		choosesPickaxe(ctx, server, mcp, 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
+		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
 	}
 
-	private static void choosesPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int inHand, int expected,
-			String... hotbar) {
+	private static void choosesTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String block, int inHand,
+			int expected, String... hotbar) {
 		carry(ctx, server, inHand, List.of(hotbar));
 		boolean efficient = hotbar[inHand].contains("efficiency");
 		ctx.waitFor(mc -> mc.player.getAttributeValue(Attributes.MINING_EFFICIENCY) > 0 == efficient);
 		String when = "with " + hotbar[inHand] + " in hand";
-		place(ctx, server, FRONT, "deepslate");
-		check("OK broke=deepslate pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
+		place(ctx, server, FRONT, block);
+		check("OK broke=" + block + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
 		int slot = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
 		if (slot != expected) throw new AssertionError(when + ": expected " + hotbar[expected] + " but it took " + hotbar[slot]);
 	}

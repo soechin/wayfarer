@@ -19,13 +19,14 @@ OK broke=oak_log pos=12,64,-5
 ## How it breaks
 
 - **From where the player stands**: it does not walk. The block has to be within reach, 4.5 blocks from the eyes in survival mode, and in sight: its middle, or one of six points around the middle. When something is in front, the error names that block and where it is.
-- **Tool**: chosen from the whole inventory, among the items with which the block drops something. A tool is used only when it is faster than the bare hand, and good ones are spared. It takes the first kind there is, and of that kind the fastest, efficiency included:
-  1. ordinary tools, enchanted or not
-  2. diamond and netherite tools
-  3. tools with silk touch or fortune
-  4. diamond, netherite and enchanted tools with 10 uses or fewer left
+- **Tool**: chosen from the whole inventory, among the items with which the block drops something. It takes the first kind there is, and of that kind the fastest, efficiency included:
+  1. ordinary tools that are faster than the bare hand, enchanted or not
+  2. diamond and netherite tools that are faster than the bare hand
+  3. the bare hand, or anything else that does not wear out
+  4. tools with silk touch, with which many blocks drop something else
+  5. diamond, netherite and enchanted tools with 10 uses or fewer left
 
-  So a stone pickaxe is used before a faster diamond one, unless the block would take longer than 30 seconds with it. Of equal items it takes the one already in hand. Spears are not used, as they cannot break blocks.
+  So a stone pickaxe is used before a faster diamond one, and dirt is dug by hand rather than with a silk touch shovel. What would take longer than 30 seconds comes after everything else. Of equal items it takes the one already in hand. Spears are not used, as they cannot break blocks.
 - **Taking it in hand**: a tool that is not in the hotbar changes places with a hotbar item, as when a player presses a number key over it in the inventory. Vanilla picks the slot: the first empty one, otherwise the first with nothing enchanted, both counted from the one in hand. The tool stays in hand afterwards.
 - **Hitting**: every tick the player looks at the block and holds the attack key; vanilla does the rest, so the server sees the same as from any player. This works with the mouse free, too, and the player's own mouse movements do not disturb it. The player stands still meanwhile.
 - **Checks on the way**: every tick, the block must still be in reach and in sight, and all the rules below must still hold. Otherwise it stops.
@@ -51,7 +52,7 @@ The first rule that applies is the reason in the reply:
 - It does not notice paintings and item frames, which are not blocks: they drop when the block behind them is broken.
 - A log that a player built with looks like one that grew, so it is broken.
 - A block with silverfish in it is refused by its real name, although it looks like ordinary stone.
-- The AI cannot ask for a certain tool, such as one with silk touch or fortune.
+- The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
 
 ## Errors
 
@@ -68,5 +69,5 @@ The first rule that applies is the reason in the reply:
 
 ## Tests
 
-- `BreakBlockGameTest`: on a platform at y=250, with every reply exactly as expected. Every id in the table is a block of the game. Air, a block out of reach and one behind leaves give `CANNOT_REACH`, the last with the name of the leaves. A chest, stone with a torch on it, the block underfoot, dirt with gravel on it above the head and stone in front of lava give `NOT_ALLOWED`; so do stone by hand and a log under mining fatigue. Pressing B while breaking stops it: the block stays, and the keyboard input is back. The same block is then broken after all, although the inventory is open for a second in between. With the mouse in the game and with the mouse free, and while the mouse keeps moving, a log is broken with the axe from another slot, and is gone on the server. Deepslate is broken with an iron pickaxe with efficiency V rather than a golden one, whichever is in hand; with stone rather than diamond or silk touch; and with diamond rather than an enchanted one that is about to break. With a full hotbar, a pickaxe in the inventory changes places with what is in hand, on the server too. When the server keeps the block, the reply says so.
+- `BreakBlockGameTest`: on a platform at y=250, with every reply exactly as expected. Every id in the table is a block of the game. Air, a block out of reach and one behind leaves give `CANNOT_REACH`, the last with the name of the leaves. A chest, stone with a torch on it, the block underfoot, dirt with gravel on it above the head and stone in front of lava give `NOT_ALLOWED`; so do stone by hand and a log under mining fatigue. Pressing B while breaking stops it: the block stays, and the keyboard input is back. The same block is then broken after all, although the inventory is open for a second in between. With the mouse in the game and with the mouse free, and while the mouse keeps moving, a log is broken with the axe from another slot, and is gone on the server. Deepslate is broken with an iron pickaxe with efficiency V rather than a golden one, whichever is in hand; with stone rather than diamond or silk touch; with iron with fortune rather than diamond; and with diamond rather than an enchanted one that is about to break. Dirt is broken without the silk touch shovel in hand. With a full hotbar, a pickaxe in the inventory changes places with what is in hand, on the server too. When the server keeps the block, the reply says so.
 - Not checked in the game: a server that breaks the block later, a mob in front of the block, and tools that wear out on the way. The first is a rule of its own in `BreakProgressTest`.
