@@ -19,7 +19,8 @@ public final class LevelGrid implements Grid {
 
 	@Override
 	public Cell cell(int x, int y, int z) {
-		if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) return Cell.UNLOADED;
+		// ClientLevel.hasChunk always says yes; the chunk source knows.
+		if (!level.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) return Cell.UNLOADED;
 		pos.set(x, y, z);
 		BlockState state = level.getBlockState(pos);
 		return Cell.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), !state.getFluidState().isEmpty(),

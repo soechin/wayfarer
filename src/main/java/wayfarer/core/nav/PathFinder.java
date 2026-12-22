@@ -26,8 +26,9 @@ public final class PathFinder {
 	 * time and 31 to 38 ms after that (superflat world, render distance 5, an Apple Silicon Mac, a temporary game
 	 * test calling find with an unreachable target), about 1.8 microseconds per place when cold. Design choice: one
 	 * search may hold the client thread for about one tick ({@code SharedConstants.MILLIS_PER_TICK}, 50 ms), which is
-	 * about 27,000 places; rounded down. Not measured: natural terrain, slower machines. Cost: a target behind a large
-	 * maze gives NO_PATH.
+	 * about 27,000 places; rounded down. In natural terrain (seven biomes, render distance 8, same Mac) reaching the limit
+	 * took 30 to 34 ms, and none of the targets that failed was reachable with ten times the limit. Not measured: slower
+	 * machines. Cost: a target behind a large maze gives NO_PATH.
 	 */
 	public static final int MAX_VISITED = 25_000;
 

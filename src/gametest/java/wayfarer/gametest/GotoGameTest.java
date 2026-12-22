@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.PathFinder;
 
 import static wayfarer.gametest.GotoDriver.check;
@@ -39,6 +41,8 @@ public class GotoGameTest implements FabricClientGameTest {
 	private static final int PAUSE_AFTER = 2;
 	/** Design choice: a target in the open air above the platform, where nobody can stand. */
 	private static final int AIR_Y = Y + 10;
+	/** Far beyond the largest vanilla render distance (32 chunks, 512 blocks), so never loaded. */
+	private static final int UNLOADED_X = X + 10_000;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -64,6 +68,9 @@ public class GotoGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + (X + SIDE) + " " + FEET + " " + Z + " stone");
 
 			teleport(ctx, server, X - SIDE, FEET, Z);
+			boolean seesUnloaded = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(UNLOADED_X, FEET, Z) == Cell.UNLOADED
+				&& new LevelGrid(mc.level).cell(X, FEET, Z) == Cell.SOLID);
+			if (!seesUnloaded) throw new AssertionError("a far chunk should be unloaded and the wall solid");
 			int stepTop = FEET + 1;
 			check("OK pos=" + (X + SIDE) + "," + stepTop + "," + Z, mcp.call(ctx, "goto", target(X + SIDE, stepTop, Z)),
 				"around the wall and up the step");
