@@ -96,6 +96,13 @@ public class GotoGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)),
 				"after resuming");
+
+			// At the smallest render distance, 2 chunks, a target as far away as goto allows is not loaded.
+			int edge = ROW_END + PathFinder.MAX_DISTANCE;
+			ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
+			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
+			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
+				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
 		}
 	}
 }

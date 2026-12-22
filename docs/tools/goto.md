@@ -42,7 +42,7 @@ Known limits: standing on a partial block, such as a dirt path, gives `NO_PATH`.
 |---|---|
 | `INVALID_ARGUMENT` | An argument is missing or not a whole number, or the target is more than 64 blocks away |
 | `NOT_IN_WORLD` | Outside a world, or the player left the world while walking |
-| `NO_PATH` | The player is not standing on a full block, the target is not a place to stand, there is no route, the search limit was reached, or the player is riding something or is a spectator |
+| `NO_PATH` | The player is not standing on a full block, the target is not loaded yet or is not a place to stand, there is no route, the search limit was reached, or the player is riding something or is a spectator |
 | `STUCK` | A step took more than 2 seconds, something moved the player off the route, the blocks on the way changed, or the player died, respawned or changed dimension. The reason says where the player stopped |
 | `BUSY` | A goto is already running |
 | `PAUSED` | The player paused the AI, before or during the walk. During the walk, the reason says where the player stopped |
@@ -50,7 +50,7 @@ Known limits: standing on a partial block, such as a dirt path, gives `NO_PATH`.
 
 ## Tests
 
-- `GotoGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. A block in a far chunk reads as unloaded. On a stone platform at y=250, the player walks around a 2-block wall and up a 1-block step; the whole reply is exactly as expected, and the player stands there. A target in the air and a target 65 blocks away give the exact errors. Pressing B during a walk gives `ERR PAUSED` with the stopped position, the player is short of the target and has keyboard input again; after pressing B again, the same goto arrives.
+- `GotoGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. A block in a far chunk reads as unloaded. On a stone platform at y=250, the player walks around a 2-block wall and up a 1-block step; the whole reply is exactly as expected, and the player stands there. A target in the air and a target 65 blocks away give the exact errors. So does a target 64 blocks away at the smallest render distance, which is not loaded. Pressing B during a walk gives `ERR PAUSED` with the stopped position, the player is short of the target and has keyboard input again; after pressing B again, the same goto arrives.
 - `GotoSafetyGameTest`: on rows one block wide at y=250. On ice and blue ice, straight and around a corner, the player is still in the target block 2 seconds after the answer. After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt. A walk waits through the pause menu and then arrives, and does not sprint. A second goto gives `BUSY`; a hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons; riding and spectator mode give `NO_PATH`. The keyboard input is back after arriving, after a hole in the way and after getting stuck.
 - `GotoMazeGameTest`: a maze of four floors at y=250, drawn in `src/gametest/resources/maze.txt`. The player walks 34 legs between named places; on each the whole reply is as expected, nothing hurts the player, and at the end they stand on the target with keyboard input back. All legs are walked, then every problem is reported at once.
   - Cellar: a labyrinth whose shortcuts are a door, a fence, a slab and a gap one block high; a causeway over lava past a gap, magma and water; a low ceiling past a step it leaves no room to climb.

@@ -36,7 +36,9 @@ public final class PathFinder {
 	public enum Failure {
 		/** The player is not standing on a full block with room above. */
 		START_NOT_STANDABLE,
-		/** The target is not a place to stand. */
+		/** The target is in an area that is not loaded, so whether one can stand there is unknown. */
+		GOAL_NOT_LOADED,
+		/** The target is loaded, but not a place to stand. */
 		GOAL_NOT_STANDABLE,
 		/** Every reachable place was tried. */
 		NO_ROUTE,
@@ -68,6 +70,7 @@ public final class PathFinder {
 
 	public static Result find(Grid grid, Pos start, Pos goal) {
 		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE);
+		if (grid.cell(goal) == Cell.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED);
 		if (!grid.standable(goal)) return Result.of(Failure.GOAL_NOT_STANDABLE);
 		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())

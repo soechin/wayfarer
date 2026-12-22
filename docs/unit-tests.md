@@ -58,6 +58,7 @@ Which moves are possible and which route is chosen.
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | The same for unloaded blocks |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
+| `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
 

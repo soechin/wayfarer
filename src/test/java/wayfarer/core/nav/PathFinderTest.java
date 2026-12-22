@@ -123,6 +123,12 @@ class PathFinderTest {
 	}
 
 	@Test
+	void saysWhenTheGoalIsNotLoaded() {
+		TestGrid g = TestGrid.flat(0, 2, 0);
+		assertEquals(PathFinder.Failure.GOAL_NOT_LOADED, PathFinder.find(g, START, new Pos(3, 1, 0)).failure());
+	}
+
+	@Test
 	void givesUpAfterTheSearchLimit() {
 		int half = 200;
 		TestGrid g = TestGrid.flat(-half, half, 0);
