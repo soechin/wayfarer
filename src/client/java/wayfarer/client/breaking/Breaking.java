@@ -121,7 +121,11 @@ public final class Breaking {
 				+ text(pos), "break that first, or go where you can see the block");
 		}
 		BlockState state = player.level().getBlockState(pos);
-		if (state.isAir()) return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + text(pos), "pick another block");
+		// Water, lava and air: the crosshair goes through them.
+		if (state.getShape(player.level(), pos).isEmpty()) {
+			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + text(pos)
+				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
+		}
 		if (sight.aim() == null) return tooFar(player, pos);
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);

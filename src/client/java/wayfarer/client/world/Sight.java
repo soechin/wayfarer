@@ -25,25 +25,28 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	private static final Vec3[] POINTS = {Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0)};
 
-	/** Looks at the middle of the block first, then at points to its sides. */
+	/**
+	 * Looks at the middle of the block first, then at points to its sides. Each look goes on to the far side of the block,
+	 * because one such as a vine on two walls is empty in the middle.
+	 */
 	public static Sight of(LocalPlayer player, BlockPos pos) {
 		BlockGetter level = player.level();
 		Vec3 eye = player.getEyePosition();
 		VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
+		double across = new Vec3(box.getXsize(), box.getYsize(), box.getZsize()).length();
 		BlockPos blocker = null;
 		boolean seen = false;
 		for (Vec3 point : POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
-			BlockHitResult hit = level.clip(new ClipContext(eye, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-			if (hit.getType() == HitResult.Type.MISS) {
+			Vec3 end = to.add(to.subtract(eye).normalize().scale(across));
+			BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+			boolean met = hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos);
+			if (met && hit.getLocation().closerThan(eye, player.blockInteractionRange())) return new Sight(hit.getLocation(), null);
+			if (met || hit.getType() == HitResult.Type.MISS || eye.distanceToSqr(hit.getLocation()) > eye.distanceToSqr(to)) {
 				seen = true;
-			} else if (!hit.getBlockPos().equals(pos)) {
-				if (blocker == null) blocker = hit.getBlockPos();
-			} else if (hit.getLocation().closerThan(eye, player.blockInteractionRange())) {
-				return new Sight(hit.getLocation(), null);
-			} else {
-				seen = true;
+			} else if (blocker == null) {
+				blocker = hit.getBlockPos();
 			}
 		}
 		return new Sight(null, seen ? null : blocker);

@@ -100,6 +100,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | oak_leaves at " + FRONT_TEXT + " is in front of " + text(behind)
 			+ " | hint=break that first, or go where you can see the block", breakBlock(ctx, mcp, behind), "behind leaves");
 		clear(ctx, server);
+		// It does not flow.
+		placeAsGenerated(ctx, server, FRONT, "water");
+		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + ", only water | hint=pick another block", breakBlock(ctx, mcp, FRONT),
+			"in water");
+		clear(ctx, server);
+		// In an inner corner: the middle of the block is empty, and what there is of it is at the far sides.
+		place(ctx, server, FRONT.south(), "stone");
+		place(ctx, server, FRONT.east(), "stone");
+		place(ctx, server, FRONT, "vine[south=true,east=true]");
+		check("OK broke=vine pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "a vine on two walls");
+		clear(ctx, server);
 	}
 
 	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
