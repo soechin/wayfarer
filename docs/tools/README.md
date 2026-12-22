@@ -31,7 +31,7 @@ ERR CODE | reason | hint=next step
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `BUSY` | goto or break_block was called while one of them was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
-| `INVALID_ARGUMENT` | Unknown tool or bad argument | — |
+| `INVALID_ARGUMENT` | Bad argument | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | try another approach |
 
 ## Pause
