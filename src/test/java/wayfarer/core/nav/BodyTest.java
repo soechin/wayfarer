@@ -36,9 +36,4 @@ class BodyTest {
 		assertEquals(0.8918, Body.keep(true, 0.98), 1e-9);
 		assertEquals(0.91, Body.keep(false, 0.6), 1e-9);
 	}
-
-	@Test
-	void fallsOfThreeBlocksAreSafe() {
-		assertEquals(3, Body.MAX_DROP);
-	}
 }

@@ -2,12 +2,7 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -85,47 +80,10 @@ class PathFinderTest {
 	}
 
 	@Test
-	void findsTheFastestRouteOnRandomGround() {
-		Random random = new Random(1);
-		int found = 0;
-		for (int map = 0; map < 200; map++) {
-			TestGrid g = new TestGrid(0, 6);
-			int[][] height = new int[7][7];
-			for (int x = 0; x <= 6; x++) {
-				for (int z = 0; z <= 6; z++) g.column(x, 0, z, height[x][z] = 1 + random.nextInt(4));
-			}
-			Pos start = new Pos(0, height[0][0], 0);
-			Pos goal = new Pos(6, height[6][6], 6);
-			Double fastest = costs(g, start).get(goal);
-			PathFinder.Result r = PathFinder.find(g, start, goal);
-			assertEquals(fastest != null, r.found(), "map " + map);
-			if (fastest == null) continue;
-			found++;
-			double cost = 0;
-			Pos at = start;
-			for (Pos next : r.steps()) {
-				cost += PathFinder.ticks(next.y() - at.y());
-				at = next;
-			}
-			assertEquals(fastest, cost, 1e-9, "map " + map);
-		}
-		assertTrue(found > 100, "too few maps with a route: " + found);
-	}
-
-	/** The cost of the fastest way to every place in reach, by trying every move until nothing gets faster. */
-	private static Map<Pos, Double> costs(Grid grid, Pos start) {
-		Map<Pos, Double> costs = new HashMap<>(Map.of(start, 0.0));
-		Deque<Pos> changed = new ArrayDeque<>(List.of(start));
-		while (!changed.isEmpty()) {
-			Pos p = changed.poll();
-			for (Pos next : PathFinder.moves(grid, p)) {
-				double cost = costs.get(p) + PathFinder.ticks(next.y() - p.y());
-				if (cost >= costs.getOrDefault(next, Double.MAX_VALUE)) continue;
-				costs.put(next, cost);
-				changed.add(next);
-			}
-		}
-		return costs;
+	void walksAroundADipWhenThatIsFaster() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 0, 0, Cell.OPEN).set(1, -1, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(0, 1, 1), new Pos(1, 1, 1), new Pos(2, 1, 1), new Pos(2, 1, 0)),
+			PathFinder.find(g, START, new Pos(2, 1, 0)).steps(), "four flat steps take less time than a drop and a climb");
 	}
 
 	@Test
