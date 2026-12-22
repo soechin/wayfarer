@@ -18,6 +18,12 @@ class BreakRulesTest {
 	}
 
 	@Test
+	void blocksOfOtherModsStayWhateverTheirName() {
+		assertEquals("othermod:stone is not on the list of natural blocks you may break; a player may have put it there",
+			refusal("othermod:stone", false, null, null, null));
+	}
+
+	@Test
 	void blocksBelowThePlayerStay() {
 		assertEquals("it is below you, so you could fall", refusal("stone", true, null, null, null));
 	}

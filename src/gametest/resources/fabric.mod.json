@@ -5,6 +5,9 @@
 	"name": "Wayfarer Game Tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"wayfarer.gametest.OtherModsStone"
+		],
 		"client": [
 			"wayfarer.gametest.TickRate"
 		],

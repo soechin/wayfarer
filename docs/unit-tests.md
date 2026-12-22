@@ -145,6 +145,7 @@ Which blocks may be broken, and the reason when one must stay.
 |---|---|
 | `naturalBlocksWithNothingAroundMayBeBroken` | A natural block with nothing special around it may be broken |
 | `blocksAPlayerMayHavePlacedStay` | A block that is not in the table stays |
+| `blocksOfOtherModsStayWhateverTheirName` | So does a block of another mod, even one called stone |
 | `blocksBelowThePlayerStay` | So does a block below the player |
 | `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
 | `blocksThatHoldUpSomethingOfAPlayerStay` | So does a block something is attached to that is not natural; the reason names it |

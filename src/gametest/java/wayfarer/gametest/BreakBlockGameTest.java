@@ -115,8 +115,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		place(ctx, server, FRONT, "chest");
-		refuses(ctx, mcp, FRONT, "chest is not on the list of natural blocks you may break; a player may have put it there");
+		for (String placed : List.of("chest", OtherModsStone.ID)) {
+			place(ctx, server, FRONT, placed);
+			refuses(ctx, mcp, FRONT, placed + " is not on the list of natural blocks you may break; a player may have put it there");
+		}
 
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, FRONT.above(), "torch");
@@ -427,8 +429,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
 		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
-		String id = withoutDetails(block);
-		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath().equals(id));
+		Identifier id = Identifier.parse(withoutDetails(block));
+		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).equals(id));
 	}
 
 	/** Takes away everything above the floor, and waits until the client knows it. */

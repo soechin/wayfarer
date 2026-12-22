@@ -39,9 +39,9 @@ public final class BlockSurroundings {
 		return body.maxX > pos.getX() && body.minX < pos.getX() + 1 && body.maxZ > pos.getZ() && body.minZ < pos.getZ() + 1;
 	}
 
-	/** Block id without {@code minecraft:}. */
+	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
 	public static String id(BlockState state) {
-		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
 	}
 
 	/**
