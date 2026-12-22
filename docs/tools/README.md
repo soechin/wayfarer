@@ -23,6 +23,7 @@ ERR CODE | reason | hint=next step
 |---|---|---|
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
 | `PAUSED` | The player paused the AI | wait, and call status to see when you are resumed |
+| `DEAD` | goto or break_block was called while the player is dead, or the player died meanwhile | ask the player to respawn, then call status to see where you are |
 | `NO_PATH` | goto found no walking route | pick another target, or call surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `NOT_ALLOWED` | The block must stay; the reason names the rule | pick another block |

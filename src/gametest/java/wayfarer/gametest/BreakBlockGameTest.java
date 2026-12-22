@@ -76,6 +76,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			fetchesAToolFromTheInventory(ctx, server, mcp);
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
 			goesByTheGameMode(ctx, server, mcp);
+			endsWhenThePlayerDies(ctx, server, mcp);
 		}
 	}
 
@@ -308,6 +309,19 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	private static void gameMode(ClientGameTestContext ctx, TestServerContext server, GameType mode) {
 		server.runCommand("gamemode " + mode.getName() + " @a");
 		ctx.waitFor(mc -> mc.gameMode.getPlayerMode() == mode);
+	}
+
+	private static void endsWhenThePlayerDies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// In survival mode and by hand it takes long enough to die meanwhile.
+		gameMode(ctx, server, GameType.SURVIVAL);
+		server.runCommand("clear @a");
+		ctx.waitFor(mc -> mc.player.getInventory().isEmpty());
+		place(ctx, server, FRONT, "oak_log");
+		var breaking = mcp.send("break_block", target(FRONT));
+		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		server.runCommand("kill @a");
+		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=ask the player to respawn, then call status to see where"
+			+ " you are", mcp.await(ctx, "break_block", breaking), "when the player dies");
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {

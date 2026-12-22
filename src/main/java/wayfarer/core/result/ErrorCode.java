@@ -9,6 +9,8 @@ public enum ErrorCode {
 	NOT_IN_WORLD("wait for the player to open a world"),
 	/** The player paused the AI. */
 	PAUSED("wait, and call status to see when you are resumed"),
+	/** goto or break_block was called while the player is dead, or the player died meanwhile. */
+	DEAD("ask the player to respawn, then call status to see where you are"),
 	/** goto found no walking route. */
 	NO_PATH("pick another target, or call surroundings to look around"),
 	/** goto stopped before the target: a step took too long, or something disturbed the walk. */

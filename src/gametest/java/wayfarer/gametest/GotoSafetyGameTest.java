@@ -56,6 +56,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
+			endsWhenThePlayerDies(ctx, server, mcp);
 		}
 	}
 
@@ -175,6 +176,19 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.isSpectator());
 		check("ERR NO_PATH | you are in spectator mode | hint=ask the player, then try again",
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "as a spectator");
+	}
+
+	private static void endsWhenThePlayerDies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String hint = " | hint=ask the player to respawn, then call status to see where you are";
+		server.runCommand("gamemode survival @a");
+		teleport(ctx, server, 0, FEET, STONE_ROW);
+		var walk = mcp.send("goto", target(LENGTH, FEET, STONE_ROW));
+		ctx.waitFor(mc -> mc.player.getX() >= UNDER_WAY);
+		server.runCommand("kill @a");
+		String died = mcp.await(ctx, "goto", walk);
+		checkStart("ERR DEAD | you died while walking at ", died, "when the player dies");
+		if (!died.endsWith(hint)) throw new AssertionError("goto should ask for a respawn, but was <" + died + ">");
+		check("ERR DEAD | you are dead" + hint, mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when dead");
 	}
 
 	private static void arrivesAndStays(ClientGameTestContext ctx, McpTestClient mcp, int x, int y, int z, String when) {

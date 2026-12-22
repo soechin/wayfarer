@@ -42,10 +42,11 @@ public final class PlayerControl {
 		ClientTickEvents.START_CLIENT_TICK.register(this::tick);
 	}
 
-	/** Why no action can start now, or null if the player is in a world and free. */
+	/** Why no action can start now, or null if the player is alive in a world and free. */
 	public ToolResult unavailable() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
+		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
 		return active == null ? null : ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
 	}
 
