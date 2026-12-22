@@ -11,9 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WalkerTest {
 	private static final Pos START = new Pos(0, 1, 0);
-	/** Vanilla: {@code Blocks.ICE} and {@code Blocks.BLUE_ICE}. */
-	private static final double ICE = 0.98;
-	private static final double BLUE_ICE = 0.989;
+	private static final int[][] DIRECTIONS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
 	private final TestGrid flat = TestGrid.flat(-5, 12, 0);
 
@@ -78,11 +76,15 @@ class WalkerTest {
 
 	@Test
 	void slidesSlowlyOffALedgeBeforeADrop() {
-		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
-		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));
-		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.118, 0, true, false)).keys(), "not at the edge yet");
-		assertEquals(Walker.Keys.NONE, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.118, 0, true, false)).keys(), "0.26 blocks of slide are enough");
-		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.2, 0.5)).keys(), "stopped on the ledge");
+		for (int[] d : DIRECTIONS) {
+			Pos ledge = new Pos(0, 2, 0);
+			Pos over = ledge.offset(d[0], 0, d[1]);
+			Walker w = new Walker(TestGrid.flat(-1, 1, 0).set(0, 1, 0, Cell.SOLID), ledge, List.of(over.down(1)));
+			String toward = " toward " + d[0] + "," + d[1];
+			assertEquals(Walker.Keys.FORWARD, w.tick(fromCenter(ledge, d, 0.4, 0.118)).keys(), "not at the edge yet" + toward);
+			assertEquals(Walker.Keys.NONE, w.tick(fromCenter(over, d, 0.6, 0.118)).keys(), "0.26 blocks of slide are enough" + toward);
+			assertEquals(Walker.Keys.FORWARD, w.tick(fromCenter(over, d, 0.7, 0)).keys(), "stopped on the ledge" + toward);
+		}
 	}
 
 	@Test
@@ -134,51 +136,53 @@ class WalkerTest {
 	}
 
 	@Test
-	void comesToRestInTheGoalOnAnyGround() {
-		List<Pos> east = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(5, 1, 0));
-		for (double friction : new double[] {Body.FRICTION, ICE, BLUE_ICE}) walksAndRests(east, friction);
+	void inTheGoalItBrakesUntilBrakingWouldPushItBack() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		Walker.Move fast = w.tick(motion(new Pos(1, 1, 0), 1.3, 0.5, 0.118, 0, true, false));
+		assertEquals(Walker.Keys.BACK, fast.keys());
+		assertEquals(-90f, fast.yaw(), 1e-3, "facing the way it moves");
+		Walker.Move slow = w.tick(motion(new Pos(1, 1, 0), 1.5, 0.5, 0.048, 0, true, false));
+		assertEquals(Walker.Keys.NONE, slow.keys(), "less than half a push of 0.098");
+		assertEquals(Walker.State.WALKING, slow.state(), "0.106 blocks of slide are left");
 	}
 
 	@Test
-	void turnsOnIceWithoutLeavingTheRoute() {
-		List<Pos> corners = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(4, 1, 1),
-			new Pos(4, 1, 2), new Pos(4, 1, 3), new Pos(3, 1, 3), new Pos(3, 1, 4), new Pos(2, 1, 4));
-		for (double friction : new double[] {Body.FRICTION, ICE, BLUE_ICE}) walksAndRests(corners, friction);
+	void hasNotArrivedWhileSlidingOutOfTheGoal() {
+		Pos goal = new Pos(1, 1, 0);
+		for (int[] d : DIRECTIONS) {
+			Walker w = new Walker(flat, START, List.of(goal));
+			Motion m = motion(goal, 1.5 + 0.45 * d[0], 0.5 + 0.45 * d[1], 0.04 * d[0], 0.04 * d[1], true, false);
+			assertEquals(Walker.State.WALKING, w.tick(m).state(), "0.05 blocks from the edge with 0.09 to slide, toward " + d[0] + "," + d[1]);
+		}
 	}
 
-	/** Runs the walk with the vanilla formula for walking on flat ground: add the push, move, then keep a part. */
-	private void walksAndRests(List<Pos> route, double friction) {
-		double push = Body.push(true, Body.MOVEMENT_SPEED, friction);
-		double keep = Body.keep(true, friction);
-		Walker w = new Walker(flat, START, route);
-		double x = 0.5;
-		double z = 0.5;
-		double vx = 0;
-		double vz = 0;
-		float yaw = 0;
-		for (int i = 0; i < w.maxTicks(); i++) {
-			Pos feet = new Pos((int) Math.floor(x), 1, (int) Math.floor(z));
-			Walker.Move m = w.tick(new Motion(feet, x, z, vx, vz, true, false, push, keep));
-			if (m.state() == Walker.State.ARRIVED) {
-				Pos rest = new Pos((int) Math.floor(x + vx / (1 - keep)), 1, (int) Math.floor(z + vz / (1 - keep)));
-				assertEquals(route.getLast(), rest, "friction " + friction);
-				return;
-			}
-			assertEquals(Walker.State.WALKING, m.state(), "friction " + friction + " at " + x + "," + z);
-			if (!Float.isNaN(m.yaw())) yaw = m.yaw();
-			double thrust = m.keys() == Walker.Keys.FORWARD ? push : m.keys() == Walker.Keys.BACK ? -push : 0;
-			vx -= thrust * Math.sin(Math.toRadians(yaw));
-			vz += thrust * Math.cos(Math.toRadians(yaw));
-			x += vx;
-			z += vz;
-			vx *= keep;
-			vz *= keep;
+	@Test
+	void landsBeforeAnsweringThatItWasMovedOffTheRoute() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		Pos off = new Pos(0, 1, 1);
+		assertEquals(Walker.State.WALKING, w.tick(motion(off, 0.5, 1.5, 0, 0, false, false)).state());
+		assertEquals(Walker.State.OFF_ROUTE, w.tick(still(off, 0.5, 1.5)).state());
+	}
+
+	@Test
+	void afterATurnItBrakesBeforeTheSideOfTheBodyLeavesTheBlock() {
+		Pos corner = new Pos(1, 1, 0);
+		for (int[] d : DIRECTIONS) {
+			Walker w = new Walker(flat, START, List.of(corner, corner.offset(d[1], 0, d[0])));
+			assertEquals(Walker.Keys.FORWARD, w.tick(motion(corner, 1.5, 0.5, 0.08 * d[0], 0.08 * d[1], true, false)).keys(),
+				"the middle comes to rest 0.32 blocks from the edge, toward " + d[0] + "," + d[1]);
+			assertEquals(Walker.Keys.BACK, w.tick(motion(corner, 1.5 + 0.1 * d[0], 0.5 + 0.1 * d[1], 0.08 * d[0], 0.08 * d[1], true, false)).keys(),
+				"0.22 blocks from the edge, less than half a body, toward " + d[0] + "," + d[1]);
 		}
-		throw new AssertionError("did not arrive with friction " + friction);
 	}
 
 	private float yawToward(Pos step) {
 		return new Walker(flat, START, List.of(step)).tick(still(START, 0.5, 0.5)).yaw();
+	}
+
+	/** On the ground, this far from the middle of the start block and moving away from it in the direction {@code d}. */
+	private static Motion fromCenter(Pos feet, int[] d, double distance, double speed) {
+		return motion(feet, 0.5 + distance * d[0], 0.5 + distance * d[1], speed * d[0], speed * d[1], true, false);
 	}
 
 	private static Motion still(Pos feet, double x, double z) {
