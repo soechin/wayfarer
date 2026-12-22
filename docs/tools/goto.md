@@ -48,15 +48,5 @@ Known limits: standing on a partial block, such as a dirt path, gives `NO_PATH`.
 
 ## Tests
 
-Unit tests (`src/test`):
-
-- `CellTest`: full blocks are solid and empty ones open; partial blocks, liquids and waterlogged blocks are avoided; hazards are avoided whatever their shape.
-- `BodyTest`: a jump rises about 1.252 blocks, which climbs 1; the body needs 2 blocks and a jump 3; falls of 3 are safe; the ticks to walk a block, climb one and fall 1 to 3; how much the keys push and how much speed is kept on ordinary ground, on ice and in the air.
-- `PathFinderTest`: straight walks; standing on the target is an empty route; going around a wall too high to climb; one block up, but not without room to jump; drops of 3 but not 4; no falling into avoided blocks; flat routes preferred over a bump of the same number of steps; deeper drops cost more; unloaded and avoided blocks are not walked through or on, at each height of the body; start and target must be places to stand; the search limit; the distance limit is horizontal.
-- `WalkerTest`: facing the center of the next block; moving on when standing in a step; not reaching a step in the air; a route needs a step; jumping only when blocked on the ground before a higher step; keeping the facing right above a step; braking before falling past a landing; sliding slowly off a ledge; stuck after 40 ticks on one step; each step gets its own time and the walk ends within `maxTicks`; ending when moved off the route, after braking, and when the next step is no longer possible. A simulation with the vanilla walking formula checks that straight and winding routes one block wide end at rest in the target on ordinary ground, ice and blue ice.
-- `ToolRegistryTest`: missing or non-whole-number arguments are `INVALID_ARGUMENT`.
-
-Game tests (`src/gametest`):
-
 - `GotoGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. A block in a far chunk reads as unloaded. On a stone platform at y=250, the player walks around a 2-block wall and up a 1-block step; the whole reply is exactly as expected, and the player stands there. A target in the air and a target 65 blocks away give the exact errors. Pressing B during a walk gives `ERR PAUSED` with the stopped position, the player is short of the target and has keyboard input again; after pressing B again, the same goto arrives.
 - `GotoSafetyGameTest`: on rows one block wide at y=250. On ice and blue ice, straight and around a corner, the player is still in the target block 2 seconds after the answer. After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt. A walk waits through the pause menu and then arrives, and does not sprint. A second goto gives `BUSY`; a hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons; riding and spectator mode give `NO_PATH`. The keyboard input is back after arriving, after a hole in the way and after getting stuck.

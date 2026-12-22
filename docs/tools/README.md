@@ -35,8 +35,5 @@ The player presses **B** (rebindable under Controls > Wayfarer) to pause or resu
 
 ## Tests of shared rules
 
-- `ControlTest` (unit): before pausing every tool is allowed; while paused only `status` is, and others get the `PAUSED` error; resuming allows everything again; the last tool is the last one allowed to run.
-- `ToolRegistryTest` (unit): a paused call never runs the tool; an unknown tool is `INVALID_ARGUMENT` even while paused; a bad argument becomes `INVALID_ARGUMENT`, and other exceptions become `TIMEOUT` or `INTERNAL`.
-- `HudLineTest` (unit): the HUD text for off, ready, the last tool, and paused with the key name.
-- `PauseGameTest` (game): pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
-- `GotoGameTest` (game): pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back.
+- `PauseGameTest`: pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
+- `GotoGameTest`: pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back.

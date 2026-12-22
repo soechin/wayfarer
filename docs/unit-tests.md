@@ -1,0 +1,236 @@
+# Unit tests
+
+They live in `src/test`, need no game, and run with `./gradlew build`. Each class checks only the rules its own class is responsible for. What happens in the game is checked by the game tests, described on the page of each [tool](tools/README.md).
+
+## Walking (`core/nav`)
+
+### CellTest
+
+Which blocks can be stood on, walked through, or have to be avoided.
+
+| Test | What it checks |
+|---|---|
+| `fullBlocksAreSolidAndEmptyOnesOpen` | Stone is solid; air and short grass are open |
+| `partialBlocksAndLiquidsAreAvoided` | Slabs, water and waterlogged stairs are avoided |
+| `hazardsAreAvoidedWhateverTheirShape` | Fire, which has no shape, and magma blocks, which are full blocks, are both avoided |
+
+### BodyTest
+
+The numbers calculated from vanilla physics.
+
+| Test | What it checks |
+|---|---|
+| `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
+| `roomForTheBodyAndForAJump` | The body needs 2 blocks of room, a jump 3 |
+| `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
+| `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
+
+### MotionTest
+
+Where the player comes to rest when no key is pressed.
+
+| Test | What it checks |
+|---|---|
+| `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
+| `restsInTheBlockUnlessItSlidesOut` | A slow slide ends in the block; a faster one to the east, west, south or north ends outside |
+| `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
+| `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
+
+### PathFinderTest
+
+Which moves are possible and which route is chosen.
+
+| Test | What it checks |
+|---|---|
+| `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
+| `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
+| `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
+| `stepsUpOneBlock` | One block up is a single step |
+| `noStepUpWithoutHeadroomForTheJump` | No step up under a ceiling that leaves no room to jump |
+| `dropsUpToThreeBlocks` | A drop of 3 is a single step |
+| `doesNotDropFourBlocks` | A drop of 4 is no route |
+| `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
+| `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
+| `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
+| `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
+| `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and going up costs more than a flat step |
+| `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
+| `unloadedBlocksAreNotWalkedThroughOrOn` | The same for unloaded blocks |
+| `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
+| `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
+| `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
+
+### WalkerTest
+
+What to do in one tick, and when the walk ends.
+
+| Test | What it checks |
+|---|---|
+| `facesTheCenterOfTheNextStep` | The facing toward a step to the east, south, west and north |
+| `movesOnWhenStandingInTheStep` | Standing in a step turns to the next one; standing in the last one arrives |
+| `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
+| `aRouteNeedsAStep` | An empty route is refused |
+| `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, or when blocked on flat ground |
+| `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
+| `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
+| `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge |
+| `brakesBeforeSlidingOffTheSideOfTheRoute` | It brakes when sliding south on the way east, and when sliding east on the way south |
+| `brakesInTheGoalWhileThatSlowsThePlayerDown` | In the target it presses back above half a push of speed, and nothing below that |
+| `arrivesOnlyIfItStaysInTheGoal` | Slow enough to stop but about to slide out of the target is not an arrival |
+| `isStuckWhenAStepTakesTooLong` | After 40 ticks on one step the walk ends as stuck |
+| `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
+| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
+| `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
+| `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
+| `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
+
+## Observation (`core/observe`)
+
+### CompassTest
+
+The names of directions.
+
+| Test | What it checks |
+|---|---|
+| `namesTheEightPointsWithNorthAsMinusZ` | All eight points, with north as -z and east as +x |
+| `picksTheNearestPoint` | A direction between two points gets the nearer one |
+| `noHorizontalLengthIsHere` | Straight above or below is `here` |
+
+### CoordsTest
+
+How positions are written.
+
+| Test | What it checks |
+|---|---|
+| `roundsDownLikeBlockPositions` | Positions round down to the block, also below zero |
+
+### MobListTest
+
+The lines about nearby mobs.
+
+| Test | What it checks |
+|---|---|
+| `noMobsNoLines` | No mobs give no lines |
+| `oneLinePerSpeciesWithTheNearest` | Two pigs share one line with the count and the nearer one; a single cow has no count |
+| `nearerSpeciesComeFirst` | A nearer species is listed before a farther one |
+| `heightCountsInTheDistance` | A mob 6 blocks above is farther than one 3 blocks beside |
+| `sameDistanceGoesByName` | Species at the same distance go by name |
+| `nothingIsCountedWhenEverySpeciesFits` | Exactly 8 species give 8 lines and no `more` line |
+| `speciesBeyondTheLimitAreCounted` | With 10 species, the last line is `more species=2` |
+
+## Replies and pause (`core/result`, `core/control`)
+
+### KvTest
+
+How `key=value` pairs are written.
+
+| Test | What it checks |
+|---|---|
+| `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written without quotes |
+| `nullValuesAreSkipped` | A key without a value is left out |
+| `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
+| `valuesThatWouldBreakTheLineAreQuoted` | Empty values and values with a space, a vertical bar or an equals sign are quoted |
+| `quotedValuesEscapeSpecialCharacters` | Values with quotes or backslashes are quoted; those, line breaks, tabs and control characters are escaped |
+| `nonAsciiTextIsKeptAsIs` | Chinese text is written as it is |
+
+### ToolResultTest
+
+The text of a success or an error.
+
+| Test | What it checks |
+|---|---|
+| `okCarriesTheTextAndNoCode` | A success has its text and no error code |
+| `errorUsesTheCodesDefaultHint` | An error ends with the usual hint of its code |
+| `errorWithoutDefaultHintHasNoHint` | A code without a usual hint adds none |
+| `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |
+| `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
+| `errorNeedsAReason` | An error without a reason is refused |
+
+### ControlTest
+
+Which tools may run, and which one ran last.
+
+| Test | What it checks |
+|---|---|
+| `everyToolRunsUntilPaused` | Every tool may run before the player pauses |
+| `pausedAllowsOnlyStatus` | While paused only `status` runs; others get the `PAUSED` error |
+| `resumingAllowsEverythingAgain` | After resuming, every tool may run again |
+| `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
+| `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |
+
+### HudLineTest
+
+The HUD text.
+
+| Test | What it checks |
+|---|---|
+| `offWhenTheServerDidNotStart` | `AI: off` when the server is not running, even while paused |
+| `readyBeforeTheFirstCall` | `AI: ready` before the first call |
+| `showsTheLastTool` | The name of the last tool |
+| `pausedNamesTheKeyToResume` | While paused, the key that resumes |
+
+## MCP server (`mcp`)
+
+### ToolRegistryTest
+
+Registering tools and running them.
+
+| Test | What it checks |
+|---|---|
+| `pausedRefusesWithoutRunningTheHandler` | While paused the tool does not run at all, and an unknown tool is still reported as unknown |
+| `listsToolsInRegistrationOrder` | Tools are listed in the order they were registered |
+| `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
+| `callPassesArgumentsAndNeverNull` | The tool gets its arguments, or an empty object when there are none |
+| `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
+| `unknownToolIsAnInvalidArgument` | An unknown tool becomes `INVALID_ARGUMENT` with its name |
+| `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
+| `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |
+
+### ArgsTest
+
+Reading tool arguments.
+
+| Test | What it checks |
+|---|---|
+| `readsWholeNumbers` | Whole numbers are read, also when written as `2.0` |
+| `refusesWhatIsNotAWholeNumber` | 2.5, text, numbers too large and objects are refused |
+| `namesTheMissingArgument` | A missing or null argument is named in the message |
+| `schemaRequiresEveryProperty` | Every property of a schema is required |
+
+### McpServerTest
+
+The HTTP and JSON-RPC side, over real local connections.
+
+| Test | What it checks |
+|---|---|
+| `rejectsMissingOrWrongToken` | 401 without a token, with a wrong one, or with one not sent as Bearer |
+| `rejectsForeignOrigins` | 403 for other sites, also `localhost.evil.example`; `localhost`, `127.0.0.1` and `[::1]` are accepted |
+| `initializeDescribesTheServer` | The reply to `initialize` has the server name and version, and says the tool list does not change |
+| `unknownOrMissingProtocolFallsBackToTheNewest` | An unknown or missing protocol version gets the newest one |
+| `malformedRequestsAreClientErrors` | 400 for broken JSON, batches and fields of the wrong type; 413 for a body over 1 MiB |
+| `requestsNeedTheCurrentSession` | 400 without a session; a new `initialize` replaces the old session, which then gets 404 |
+| `deleteEndsTheSession` | DELETE ends the session it names and no other |
+| `getIsNotAllowed` | GET gets 405 and the methods that are allowed |
+| `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
+| `pingAndUnknownMethods` | `ping` gets an empty result; an unknown method gets error -32601 |
+| `repliesAreJsonRpcWithTheIdOfTheRequest` | Results and errors carry the JSON-RPC version, the id of the request and the JSON content type |
+| `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |
+| `badToolCallsAreJsonRpcErrors` | Calling an unknown tool, or giving no tool name, is a JSON-RPC error |
+| `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
+| `startsOnTheNextFreePortAndOnlyOnce` | When the port is taken it uses a later one; starting twice is refused |
+| `failsWhenNoPortIsLeft` | Starting above the largest port number fails |
+| `failsWhenEveryPortIsTaken` | Starting fails when every port left to try is taken |
+| `tokensAreLongAndRandom` | A short or missing token is refused; new tokens have 64 characters and differ |
+| `closeStopsTheServer` | After closing, connections are refused |
+| `closeIsSafeToRepeat` | Closing twice does no harm |
+
+### RuntimeFileTest
+
+`runtime.json`, which tells the AI side how to connect.
+
+| Test | What it checks |
+|---|---|
+| `writesPortTokenAndUrlReadableOnlyByTheOwner` | The file holds the port, token, URL and process id, and only its owner can read it |
+| `deleteOnlyRemovesTheFileItStillOwns` | A file with another token or from another process is left alone |
+| `deleteIgnoresMissingOrBrokenFiles` | A missing or unreadable file is no error, and a broken one stays |
+| `homeComesOnlyFromTheSystemProperty` | The folder is the one set by `wayfarer.home`; without it there is none |

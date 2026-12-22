@@ -62,4 +62,5 @@ A slice is done only when all of these hold:
 - This file is the only development guide; keep it short. Before adding a rule, consider whether a test or build check can enforce it instead.
 - No separate plan, known-issues, or acceptance-log documents; track work in issues or in conversation.
 - `docs/tools/` has one page per tool (purpose, sample reply, errors, what the tests check) and a README for shared rules; a change to a tool updates its page.
+- `docs/unit-tests.md` says in one line what each unit test checks; a change to a unit test updates its line.
 - Everything committed to the repository is in English: code, comments, commit messages, and documentation.

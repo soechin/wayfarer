@@ -38,7 +38,5 @@ OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food
 
 ## Tests
 
-Game tests (`src/gametest`):
-
 - `StatusGameTest`: on the title screen the reply is exactly `OK in_world=false`. In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, and the client's game mode.
 - `PauseGameTest`: while paused the reply starts with `OK paused=true in_world=true`; before pausing and after resuming it starts with `OK in_world=true`.
