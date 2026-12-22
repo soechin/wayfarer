@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.BindException;
+import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.URI;
@@ -33,6 +34,7 @@ class McpServerTest {
 	private static final String LIST = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}";
 
 	private final HttpClient http = HttpClient.newHttpClient();
+	private final CountDownLatch blocked = new CountDownLatch(1);
 	private final CountDownLatch release = new CountDownLatch(1);
 	private ToolRegistry registry;
 	private McpServer server;
@@ -47,13 +49,14 @@ class McpServerTest {
 		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
 			_ -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
 		registry.register("block", "Waits until released", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
+			blocked.countDown();
 			release.await(10, TimeUnit.SECONDS);
 			return ToolResult.ok("done");
 		});
 		token = McpServer.newToken();
 		auth = "Bearer " + token;
 		server = new McpServer(registry, token, "test");
-		uri = URI.create("http://127.0.0.1:" + server.start(47700) + "/mcp");
+		uri = URI.create("http://127.0.0.1:" + server.start(0) + "/mcp");
 	}
 
 	@AfterEach
@@ -104,9 +107,11 @@ class McpServerTest {
 	@Test
 	void rejectsForeignOrigins() throws Exception {
 		assertEquals(403, post(INIT, null, auth, "https://evil.example").statusCode());
+		assertEquals(403, post(INIT, null, auth, "http://localhost.evil.example").statusCode());
 		assertEquals(403, post(INIT, null, auth, "not a uri").statusCode());
 		assertEquals(200, post(INIT, null, auth, "http://localhost:3000").statusCode());
 		assertEquals(200, post(INIT, null, auth, "http://127.0.0.1").statusCode());
+		assertEquals(200, post(INIT, null, auth, "http://[::1]:3000").statusCode());
 	}
 
 	@Test
@@ -186,6 +191,17 @@ class McpServerTest {
 	}
 
 	@Test
+	void repliesAreJsonRpcWithTheIdOfTheRequest() throws Exception {
+		String sid = initialize();
+		for (String method : new String[]{"ping", "resources/list"}) {
+			var r = post("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"" + method + "\"}", sid);
+			assertEquals("application/json; charset=utf-8", r.headers().firstValue("Content-Type").orElseThrow(), method);
+			assertEquals("2.0", json(r).get("jsonrpc").getAsString(), method);
+			assertEquals(4, json(r).get("id").getAsInt(), method);
+		}
+	}
+
+	@Test
 	void listsAndCallsTools() throws Exception {
 		String sid = initialize();
 		var tools = json(post(LIST, sid)).getAsJsonObject("result").getAsJsonArray("tools");
@@ -196,6 +212,7 @@ class McpServerTest {
 			sid)).getAsJsonObject("result");
 		assertFalse(ok.get("isError").getAsBoolean());
 		assertEquals("echo:{\"text\":\"嗨\"}", text(ok));
+		assertEquals("text", ok.getAsJsonArray("content").get(0).getAsJsonObject().get("type").getAsString());
 		assertFalse(ok.has("structuredContent"));
 
 		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")), "missing arguments mean none");
@@ -223,6 +240,7 @@ class McpServerTest {
 				throw new RuntimeException(e);
 			}
 		});
+		assertTrue(blocked.await(5, TimeUnit.SECONDS), "the long call is running");
 		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")));
 		assertFalse(slow.isDone());
 		release.countDown();
@@ -268,6 +286,12 @@ class McpServerTest {
 		});
 		assertEquals(64, McpServer.newToken().length());
 		assertNotEquals(McpServer.newToken(), McpServer.newToken());
+	}
+
+	@Test
+	void closeStopsTheServer() {
+		server.close();
+		assertThrows(ConnectException.class, () -> post(INIT, null));
 	}
 
 	@Test

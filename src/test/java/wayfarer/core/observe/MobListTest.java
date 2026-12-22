@@ -36,11 +36,28 @@ class MobListTest {
 	}
 
 	@Test
+	void heightCountsInTheDistance() {
+		List<String> lines = MobList.lines(0, 64, 0, List.of(
+			new Mob("bat", 0, 70, 0),
+			new Mob("sheep", 3, 64, 0)));
+		assertEquals(List.of(
+			"sheep pos=3,64,0 dir=e dist=3",
+			"bat pos=0,70,0 dir=here dist=6"), lines);
+	}
+
+	@Test
 	void sameDistanceGoesByName() {
 		List<String> lines = MobList.lines(0, 64, 0, List.of(
 			new Mob("pig", 2, 64, 0),
 			new Mob("cow", -2, 64, 0)));
 		assertEquals("cow pos=-2,64,0 dir=w dist=2", lines.getFirst());
+	}
+
+	@Test
+	void nothingIsCountedWhenEverySpeciesFits() {
+		List<Mob> mobs = new ArrayList<>();
+		for (int i = 0; i < MobList.MAX_SPECIES; i++) mobs.add(new Mob("mob" + i, i + 1, 64, 0));
+		assertEquals(MobList.MAX_SPECIES, MobList.lines(0, 64, 0, mobs).size());
 	}
 
 	@Test
