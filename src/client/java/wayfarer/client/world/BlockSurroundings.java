@@ -12,6 +12,9 @@ import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.NaturalBlocks;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Reads from the world what {@link BreakRules} has to know about a block. */
 public final class BlockSurroundings {
 	private BlockSurroundings() {
@@ -22,7 +25,8 @@ public final class BlockSurroundings {
 		AABB body = player.getBoundingBox();
 		boolean inColumn = body.maxX > pos.getX() && body.minX < pos.getX() + 1 && body.maxZ > pos.getZ() && body.minZ < pos.getZ() + 1;
 		boolean below = pos.getY() < body.minY;
-		return new BreakRules.Block(id(level.getBlockState(pos)), inColumn && below, fluid(level, pos), holds(level, pos),
+		List<BlockPos> gone = gone(level, pos);
+		return new BreakRules.Block(id(level.getBlockState(pos)), inColumn && below, fluid(level, gone), holds(level, gone),
 			inColumn && !below ? falls(level, pos) : null);
 	}
 
@@ -36,27 +40,48 @@ public final class BlockSurroundings {
 		return id(level.getBlockState(pos)) + " at " + pos.getX() + "," + pos.getY() + "," + pos.getZ();
 	}
 
-	private static String fluid(Level level, BlockPos pos) {
-		String found = name(level.getFluidState(pos));
-		for (Direction side : Direction.values()) {
-			if (found == null) found = name(level.getFluidState(pos.relative(side)));
+	/** The block itself, first, and the natural ones on top of it that come down after it, such as sand: they leave their places too. */
+	private static List<BlockPos> gone(Level level, BlockPos pos) {
+		List<BlockPos> gone = new ArrayList<>(List.of(pos));
+		BlockPos at = pos.above();
+		while (level.getBlockState(at).getBlock() instanceof Fallable && natural(level.getBlockState(at))) {
+			gone.add(at);
+			at = at.above();
 		}
-		return found;
+		return gone;
+	}
+
+	private static boolean natural(BlockState state) {
+		return NaturalBlocks.ALL.contains(id(state));
+	}
+
+	/** Water or lava in or beside one of the places that become empty, or null. */
+	private static String fluid(Level level, List<BlockPos> gone) {
+		for (BlockPos pos : gone) {
+			String found = name(level.getFluidState(pos));
+			for (Direction side : Direction.values()) {
+				if (found == null) found = name(level.getFluidState(pos.relative(side)));
+			}
+			if (found != null) return found + " in or beside " + (pos.equals(gone.getFirst()) ? "it" : name(level, pos));
+		}
+		return null;
 	}
 
 	private static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
 	}
 
-	/** The first neighbor that is not natural and would drop or come down without the block, or null. */
-	private static String holds(Level level, BlockPos pos) {
-		LevelWithout without = new LevelWithout(level, pos);
-		for (Direction side : Direction.values()) {
-			BlockPos at = pos.relative(side);
-			BlockState state = level.getBlockState(at);
-			if (state.isAir() || NaturalBlocks.ALL.contains(id(state))) continue;
-			boolean restsOnIt = side == Direction.UP && state.getBlock() instanceof Fallable;
-			if (restsOnIt || state.canSurvive(level, at) && !state.canSurvive(without, at)) return name(level, at);
+	/** The first block beside the places that become empty that is not natural and would drop or come down, or null. */
+	private static String holds(Level level, List<BlockPos> gone) {
+		LevelWithout without = new LevelWithout(level, gone);
+		for (BlockPos pos : gone) {
+			for (Direction side : Direction.values()) {
+				BlockPos at = pos.relative(side);
+				BlockState state = level.getBlockState(at);
+				if (state.isAir() || natural(state)) continue;
+				boolean restsOnIt = side == Direction.UP && state.getBlock() instanceof Fallable;
+				if (restsOnIt || state.canSurvive(level, at) && !state.canSurvive(without, at)) return name(level, at);
+			}
 		}
 		return null;
 	}

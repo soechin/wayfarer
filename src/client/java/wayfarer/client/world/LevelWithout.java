@@ -25,25 +25,25 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /**
- * The world as it would be with one block gone, for asking vanilla's own rules what would still hold.
+ * The world as it would be with some blocks gone, for asking vanilla's own rules what would still hold.
  *
  * @param level the world as it is
- * @param gone  the block that counts as air
+ * @param gone  the blocks that count as air
  */
-record LevelWithout(LevelReader level, BlockPos gone) implements LevelReader {
+record LevelWithout(LevelReader level, List<BlockPos> gone) implements LevelReader {
 	@Override
 	public BlockState getBlockState(BlockPos pos) {
-		return pos.equals(gone) ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos);
+		return gone.contains(pos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos);
 	}
 
 	@Override
 	public FluidState getFluidState(BlockPos pos) {
-		return pos.equals(gone) ? Fluids.EMPTY.defaultFluidState() : level.getFluidState(pos);
+		return gone.contains(pos) ? Fluids.EMPTY.defaultFluidState() : level.getFluidState(pos);
 	}
 
 	@Override
 	public BlockEntity getBlockEntity(BlockPos pos) {
-		return pos.equals(gone) ? null : level.getBlockEntity(pos);
+		return gone.contains(pos) ? null : level.getBlockEntity(pos);
 	}
 
 	@Override

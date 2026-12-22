@@ -101,6 +101,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, FRONT.above(), "torch");
 		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above()) + ", which is not a natural block");
+		// The sand would come down, and the torch with it.
+		place(ctx, server, FRONT.above(), "sand");
+		place(ctx, server, FRONT.above(2), "torch");
+		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above(2)) + ", which is not a natural block");
 		clear(ctx, server);
 
 		refuses(ctx, mcp, new BlockPos(0, Y, 0), "you are standing on it");
@@ -115,6 +119,11 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " 2 1 " + (FEET + 2) + " 4 stone");
 		place(ctx, server, FRONT.south(), "lava");
 		refuses(ctx, mcp, FRONT, "there is lava in or beside it, which would flow out");
+		// The same behind gravel, which would come down and let it out.
+		place(ctx, server, FRONT.south(), "stone");
+		place(ctx, server, FRONT.above(), "gravel");
+		place(ctx, server, FRONT.above().south(), "lava");
+		refuses(ctx, mcp, FRONT, "there is lava in or beside gravel at " + text(FRONT.above()) + ", which would flow out");
 		clear(ctx, server);
 	}
 

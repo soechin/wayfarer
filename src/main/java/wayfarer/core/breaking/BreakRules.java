@@ -7,7 +7,7 @@ public final class BreakRules {
 	 *
 	 * @param id          block id without {@code minecraft:}
 	 * @param underBody   whether the player's body is above it, so that breaking it can drop the player
-	 * @param fluid       the id of water or lava in the block or on one of its six sides, or null
+	 * @param fluid       water or lava that would flow out, as {@code lava in or beside it}, or null
 	 * @param holds       a block that would fall off with it and is not in {@link NaturalBlocks}, as {@code torch at 1,2,3}, or null
 	 * @param fallsOnBody a block that would come down on the player, such as gravel above it, as {@code gravel at 1,2,3}, or null
 	 */
@@ -23,7 +23,7 @@ public final class BreakRules {
 			return block.id() + " is not on the list of natural blocks you may break; a player may have put it there";
 		}
 		if (block.underBody()) return "you are standing on it";
-		if (block.fluid() != null) return "there is " + block.fluid() + " in or beside it, which would flow out";
+		if (block.fluid() != null) return "there is " + block.fluid() + ", which would flow out";
 		if (block.holds() != null) return "it holds up " + block.holds() + ", which is not a natural block";
 		if (block.fallsOnBody() != null) return block.fallsOnBody() + " would fall on you";
 		return null;

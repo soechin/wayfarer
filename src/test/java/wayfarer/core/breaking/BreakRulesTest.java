@@ -24,7 +24,7 @@ class BreakRulesTest {
 
 	@Test
 	void blocksThatHoldBackAFluidStay() {
-		assertEquals("there is lava in or beside it, which would flow out", refusal("stone", false, "lava", null, null));
+		assertEquals("there is lava in or beside it, which would flow out", refusal("stone", false, "lava in or beside it", null, null));
 	}
 
 	@Test
