@@ -15,10 +15,10 @@ import java.util.PriorityQueue;
  */
 public final class PathFinder {
 	/**
-	 * Design choice: four times the reach of {@code surroundings}, so a target the AI saw is in range. The route is
-	 * searched once, over the chunks the client has loaded at that moment; at the vanilla default render distance
-	 * ({@code Options.renderDistance}: 12 chunks, 192 blocks) that covers it, but the smallest (2 chunks, 32 blocks)
-	 * does not. Cost: farther targets take several calls, and at a small render distance a far target gives NO_PATH.
+	 * Design choice: a round number, not derived from anything. It keeps one call short, so that the AI can look around
+	 * and change its mind in between: 64 blocks straight ahead on flat ground take about 300 ticks (64 * 4.63). Cost:
+	 * farther targets take several calls. A nearer target may still not be loaded: the smallest render distance is
+	 * 2 chunks, 32 blocks.
 	 */
 	public static final int MAX_DISTANCE = 64;
 	/**
