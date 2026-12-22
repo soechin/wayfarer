@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "wayfarer.gametest.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"FastTicks",
+		"FewShownFrames",
+		"NoSound",
+		"OneTickPerFrame",
+		"UncappedFrames"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

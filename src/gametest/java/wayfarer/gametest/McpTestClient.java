@@ -20,12 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class McpTestClient {
 	private static final Gson GSON = new Gson();
 	/**
-	 * Design choice: 30 seconds at 20 ticks per second, far longer than {@link ClientThread#TIMEOUT_MS}, so a stuck
-	 * client thread shows up as the mod's TIMEOUT answer, not as the test giving up. Cost: a hung call takes this long
-	 * to fail the test.
+	 * Design choice: far longer than {@link ClientThread#TIMEOUT_MS}, so a stuck client thread shows up as the mod's
+	 * TIMEOUT answer, not as the test giving up. Cost: a hung call takes this long to fail the test.
 	 */
-	private static final int CALL_TIMEOUT_TICKS = 20 * 30;
-	/** Design choice: matches {@link #CALL_TIMEOUT_TICKS} in real time, the limit when ticks run at normal speed. */
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 	/** Design choice: connecting to 127.0.0.1 is immediate; a few seconds only covers a busy machine. */
 	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
@@ -75,15 +72,14 @@ public final class McpTestClient {
 			try {
 				return post(request("tools/call", params));
 			} catch (Exception e) {
-				throw new RuntimeException(e);
+				throw new AssertionError(tool + " did not answer", e);
 			}
 		});
 	}
 
 	/** Ticks until a call from {@link #send} answers, and returns its text. */
 	public String await(ClientGameTestContext ctx, String tool, CompletableFuture<HttpResponse<String>> f) {
-		for (int i = 0; i < CALL_TIMEOUT_TICKS && !f.isDone(); i++) ctx.waitTick();
-		if (!f.isDone()) throw new AssertionError(tool + " did not answer within " + CALL_TIMEOUT_TICKS + " ticks");
+		while (!f.isDone()) ctx.waitTick();
 		JsonObject o = JsonParser.parseString(f.join().body()).getAsJsonObject();
 		if (o.has("error")) throw new AssertionError(tool + ": " + o.getAsJsonObject("error"));
 		return o.getAsJsonObject("result").getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();

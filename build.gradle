@@ -33,6 +33,8 @@ loom {
 afterEvaluate {
 	loom.runs.matching { it.name == 'clientGameTest' }.configureEach { run ->
 		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir('wayfarer-home-test').get().asFile.absolutePath}"
+		// Ticks per second, see TickRate. Design choice: 200, ten times the normal speed; -PtestTickRate=20 is the normal speed.
+		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 200}"
 	}
 }
 

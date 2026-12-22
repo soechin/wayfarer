@@ -5,6 +5,9 @@
 	"name": "Wayfarer Game Tests",
 	"environment": "*",
 	"entrypoints": {
+		"client": [
+			"wayfarer.gametest.TickRate"
+		],
 		"fabric-client-gametest": [
 			"wayfarer.gametest.StatusGameTest",
 			"wayfarer.gametest.SurroundingsGameTest",
@@ -16,5 +19,8 @@
 	"depends": {
 		"wayfarer": "*",
 		"fabric-client-gametest-api-v1": "*"
-	}
+	},
+	"mixins": [
+		"wayfarer-gametest.mixins.json"
+	]
 }
