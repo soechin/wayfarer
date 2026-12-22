@@ -27,18 +27,32 @@ def text(content):
     return "".join(part.get("text", "") for part in content)
 
 
-def events(line):
-    """What one line of Claude Code's stream-json output says; most are about Claude Code itself and say nothing."""
+def parse(line):
+    """One line of Claude Code's stream-json output, or None for anything else it prints, such as an error."""
     try:
         o = json.loads(line)
     except ValueError:
+        return None
+    return o if isinstance(o, dict) else None
+
+
+def usage(name, window):
+    """How full one usage window is, as far as Claude Code says so."""
+    used = window.get("utilization")
+    return " ".join([name] + ([] if used is None else [f"{used:.0%}"]) + [str(window.get("status"))])
+
+
+def events(line):
+    """What one line of output says; most are about Claude Code itself and say nothing."""
+    o = parse(line)
+    if o is None:
         return ["prints: " + line.rstrip()] if line.strip() else []
     kind = o.get("type")
     if kind == "result" and o.get("is_error"):
         return ["fails: " + str(o.get("result") or o.get("subtype"))]
     if kind == "rate_limit_event":
         windows = o["rate_limit_info"].get("unifiedWindows", {})
-        return ["usage: " + ", ".join(f"{name} {w['utilization']:.0%} {w['status']}" for name, w in windows.items())]
+        return ["usage: " + ", ".join(usage(name, w) for name, w in windows.items())]
     content = o["message"]["content"] if kind in ("assistant", "user") else ""
     if isinstance(content, str):
         return []
@@ -83,8 +97,9 @@ def main():
             for line in claude.stdout:
                 for event in events(line):
                     note(event)
-                if '"session_id"' in line:
-                    session.write_text(json.loads(line)["session_id"])
+                session_id = (parse(line) or {}).get("session_id")
+                if session_id:
+                    session.write_text(session_id)
         note(f"the turn is over, exit code {claude.returncode}")
     sys.exit(claude.returncode)
 
