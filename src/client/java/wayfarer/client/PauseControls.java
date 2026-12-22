@@ -17,7 +17,7 @@ import java.util.function.BooleanSupplier;
 public final class PauseControls {
 	/**
 	 * Design choice: B is unbound in vanilla 26.4.1 and sits next to WASD, so the player can stop the AI without
-	 * moving the left hand. F keys are free too but need fn on a Mac keyboard. Players can rebind it in Controls.
+	 * moving the left hand. Players can rebind it in Controls.
 	 */
 	public static final int DEFAULT_KEY = InputConstants.KEY_B;
 	/** Design choice: the top-left corner is empty in the vanilla HUD unless the debug screen is open. */

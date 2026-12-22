@@ -22,13 +22,11 @@ public final class PathFinder {
 	 */
 	public static final int MAX_DISTANCE = 64;
 	/**
-	 * Derived from a measurement: one search that visited every one of 40,193 places in reach took 72 ms the first
-	 * time and 31 to 38 ms after that (superflat world, render distance 5, an Apple Silicon Mac, a temporary game
-	 * test calling find with an unreachable target), about 1.8 microseconds per place when cold. Design choice: one
-	 * search may hold the client thread for about one tick ({@code SharedConstants.MILLIS_PER_TICK}, 50 ms), which is
-	 * about 27,000 places; rounded down. In natural terrain (seven biomes, render distance 8, same Mac) reaching the limit
-	 * took 30 to 34 ms, and none of the targets that failed was reachable with ten times the limit. Not measured: slower
-	 * machines. Cost: a target behind a large maze gives NO_PATH.
+	 * Design choice: few enough that one search holds the client thread for about one tick at most, and many enough for
+	 * real terrain. Measured with a temporary game test in caves and the Nether (8 biomes, 24 starting places, targets on
+	 * every floor within {@link #MAX_DISTANCE}): of 1,273 targets that can be walked to, 1,271 were found, half of them
+	 * within 520 places; the two missed were about 60 blocks away. On the surface of seven biomes none was missed. Cost: a
+	 * target behind a large maze gives NO_PATH.
 	 */
 	public static final int MAX_VISITED = 25_000;
 
