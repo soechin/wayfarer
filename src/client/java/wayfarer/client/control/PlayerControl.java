@@ -19,7 +19,7 @@ public final class PlayerControl {
 	 * How a call to start an action went.
 	 *
 	 * @param answer   the reply when there is nothing to do (an error, or done already); otherwise null
-	 * @param done     completes with the reply when the action ends
+	 * @param done     completes with the reply when the action ends, or exceptionally if the action has a bug
 	 * @param maxTicks the most game ticks the action can last
 	 */
 	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks) {
@@ -74,20 +74,28 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying()) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
-			ToolResult result = active.action().tick();
-			if (result != null) finish(result);
+			ToolResult result;
+			try {
+				result = active.action().tick();
+			} catch (RuntimeException e) {
+				// A bug in the action: thrown on from here it would crash the player's game, so only the call fails.
+				end().completeExceptionally(e);
+				return;
+			}
+			if (result != null) end().complete(result);
 		}
 	}
 
 	private void interrupt(Action.Interruption why) {
-		finish(active.action().interrupted(why));
+		ToolResult result = active.action().interrupted(why);
+		end().complete(result);
 	}
 
-	/** Gives the player's movement back to the keyboard and answers the caller. */
-	private void finish(ToolResult result) {
+	/** Gives the player's movement back to the keyboard and answers where the caller waits for the reply. */
+	private CompletableFuture<ToolResult> end() {
 		Active ended = active;
 		active = null;
 		if (ended.player().input == ended.action().input()) ended.player().input = ended.keyboard();
-		ended.done().complete(result);
+		return ended.done();
 	}
 }

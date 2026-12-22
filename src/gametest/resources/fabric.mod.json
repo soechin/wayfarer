@@ -12,6 +12,7 @@
 			"wayfarer.gametest.StatusGameTest",
 			"wayfarer.gametest.SurroundingsGameTest",
 			"wayfarer.gametest.PauseGameTest",
+			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",

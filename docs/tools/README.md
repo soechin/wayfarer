@@ -51,5 +51,6 @@ The same happens when the AI ends its session or connects again: whatever it was
 ## Tests of shared rules
 
 - `PauseGameTest`: pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
+- `PlayerControlGameTest`: an action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start; the game goes on.
 - `MouseKeyGameTest`: pressing Left Alt lets go of the mouse without opening a screen or pausing the game, and pressing it again takes the mouse back.
 - `GotoGameTest`: pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back; so does cancelling the call. After connecting again during a walk, a new `goto` works at once.
