@@ -17,19 +17,19 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * and when the walk is disturbed. Each scenario has its own row.
  */
 public class GotoSafetyGameTest implements FabricClientGameTest {
-	/** Design choice: high above any terrain, so only the blocks placed here matter. */
+	/** High above any terrain, so only the blocks placed here matter. */
 	private static final int Y = 250;
 	private static final int FEET = Y + 1;
-	/** Design choice: long enough to reach full speed on ice (about 95% after 26 ticks, some 4 blocks). */
+	/** Long enough to reach full speed on ice (about 95% after 26 ticks, some 4 blocks). */
 	private static final int LENGTH = 9;
 	private static final int ICE_ROW = 0;
 	private static final int DROP_ROW = 30;
 	private static final int STONE_ROW = 40;
-	/** Design choice: the walk is under way, and far from its end, after this many blocks. */
+	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int UNDER_WAY = 2;
-	/** Design choice: longer than a slide or a fall off the row takes to show. */
+	/** Longer than a slide or a fall off the row takes to show. */
 	private static final int SETTLE_TICKS = 40;
-	/** Design choice: longer than one step may take (40 ticks), so counting ticks while paused would end the walk. */
+	/** Longer than one step may take (40 ticks), so counting ticks while paused would end the walk. */
 	private static final int PAUSED_TICKS = 60;
 
 	@Override

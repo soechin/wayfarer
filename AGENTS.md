@@ -40,6 +40,7 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
   - Vanilla: read with `javap` from the Minecraft jar in `.gradle/loom-cache`, never from memory, and name the class and field. Code that may use Minecraft refers to the vanilla field instead of copying the number.
   - Derived: show the calculation. Measured: say what was measured, how, and the result. Design choice: say the cost.
   - An estimate that was not measured says so.
+  - The layout of a test scene (coordinates, sizes) is not a rule number: comment it only when the value matters, and say why.
 
 ## Testing and Acceptance
 

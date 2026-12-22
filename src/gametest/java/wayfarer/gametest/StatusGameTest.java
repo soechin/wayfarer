@@ -12,7 +12,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * nothing on the title screen, and the dimension, position, health, food and mode once in a world.
  */
 public class StatusGameTest implements FabricClientGameTest {
-	/** Design choice: any column away from spawn works; the test reads the ground height there. */
 	private static final int X = 12;
 	private static final int Z = -5;
 

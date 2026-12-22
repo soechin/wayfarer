@@ -13,14 +13,12 @@ import wayfarer.client.tools.SurroundingsTool;
  * without AI so they stay put.
  */
 public class SurroundingsGameTest implements FabricClientGameTest {
-	/** Design choice: any column away from spawn works. */
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** Design choice: high above any terrain, so no other block or mob is within {@link SurroundingsTool#RADIUS}. */
+	/** High above any terrain, so no other block or mob is within {@link SurroundingsTool#RADIUS}. */
 	private static final int Y = 250;
-	/** Design choice: wider than the player and both mobs need. */
 	private static final int PLATFORM_HALF_WIDTH = 6;
-	/** Design choice: unequal distances, so the line order does not depend on ties. */
+	/** Unequal distances, so the line order does not depend on ties. */
 	private static final int PIG_EAST = 3;
 	private static final int HUSK_WEST = 4;
 

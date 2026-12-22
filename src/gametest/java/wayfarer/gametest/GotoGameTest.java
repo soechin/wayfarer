@@ -16,30 +16,26 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} on a stone platform high in the air: it walks around a wall and up a one-block step to the target,
- * refuses targets it cannot use, and stops when the player pauses the AI, handing the keyboard back.
+ * refuses targets it cannot use, and stops when the player pauses the AI, handing the keyboard back. The wall runs north
+ * to south through the middle, with the start and the step on either side; the paused walk uses a row clear of it.
  */
 public class GotoGameTest implements FabricClientGameTest {
-	/** Design choice: any column away from spawn works. */
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** Design choice: high above any terrain, so only the blocks placed here matter. */
+	/** High above any terrain, so only the blocks placed here matter. */
 	private static final int Y = 250;
 	private static final int FEET = Y + 1;
-	/** Design choice: room to walk around the wall's ends. */
 	private static final int PLATFORM_HALF_WIDTH = 6;
-	/** Design choice: the wall at x = X reaches this far north and south of Z, leaving a free row at Z + 5. */
 	private static final int WALL_HALF_LENGTH = 3;
-	/** Design choice: one block too high to climb, so the route has to go around. */
+	/** One block too high to climb, so the route has to go around. */
 	private static final int WALL_HEIGHT = 2;
-	/** Design choice: start and step on either side of the wall. */
 	private static final int SIDE = 3;
-	/** Design choice: the row for the paused walk, clear of the wall. */
 	private static final int FREE_ROW = Z + 5;
 	private static final int ROW_START = X - 5;
 	private static final int ROW_END = X + 5;
-	/** Design choice: the walk is under way, and far from its end, after this many blocks. */
+	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int PAUSE_AFTER = 2;
-	/** Design choice: a target in the open air above the platform, where nobody can stand. */
+	/** In the open air above the platform, where nobody can stand. */
 	private static final int AIR_Y = Y + 10;
 	/** Far beyond the largest vanilla render distance (32 chunks, 512 blocks), so never loaded. */
 	private static final int UNLOADED_X = X + 10_000;
