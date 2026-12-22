@@ -31,7 +31,14 @@ class CellTest {
 
 	@Test
 	void hazardsAreAvoidedWhateverTheirShape() {
-		assertEquals(Cell.AVOID, Cell.of("fire", false, true, 0));
-		assertEquals(Cell.AVOID, Cell.of("magma_block", false, false, 1));
+		assertEquals(Cell.AVOID, Cell.of("cobweb", false, true, 0));
+		assertEquals(Cell.AVOID, Cell.of("brittle_ice", false, false, 1));
+	}
+
+	@Test
+	void whatHurtsIsHarmfulWhateverItsShape() {
+		assertEquals(Cell.HARMFUL, Cell.of("lava", true, true, 0));
+		assertEquals(Cell.HARMFUL, Cell.of("fire", false, true, 0));
+		assertEquals(Cell.HARMFUL, Cell.of("magma_block", false, false, 1));
 	}
 }

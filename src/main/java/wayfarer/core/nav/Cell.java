@@ -21,8 +21,10 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		FARMLAND,
 		/** Nothing to collide with and nothing harmful: room for the player's body. */
 		OPEN,
-		/** Neither stood on nor walked through: liquids, blocks without a flat top, and {@link #HAZARDS}. */
+		/** Neither stood on nor walked through: water, blocks without a flat top, and {@link #HAZARDS}. */
 		AVOID,
+		/** Avoided like that, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
+		HARMFUL,
 		/** Not loaded on the client, so unknown. */
 		UNLOADED
 	}
@@ -31,21 +33,28 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	public static final Cell SOLID = floor(1);
 	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
+	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
 
 	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
 	static final double STAIR = 0.5;
 
 	/**
-	 * Block ids (without {@code minecraft:}) avoided whatever their shape. Vanilla: fire, soul fire and campfires burn,
-	 * magma blocks hurt whoever stands on them, cobwebs trap, sweet berry bushes and wither roses hurt, powder snow sinks
-	 * and freezes, portals move the player to another dimension, a big dripleaf tips over, brittle ice cracks with every
-	 * step and breaks at the fourth ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by
-	 * whoever steps on them, which can call a warden.
+	 * Block ids (without {@code minecraft:}) that hurt whoever gets into or onto them, whatever their shape. Vanilla:
+	 * lava, fire, soul fire, campfires and magma blocks burn, cactuses and sweet berry bushes prick, wither roses wither,
+	 * and in powder snow the player sinks and freezes.
 	 */
-	public static final Set<String> HAZARDS = Set.of("fire", "soul_fire", "campfire", "soul_campfire", "magma_block", "cobweb",
-		"sweet_berry_bush", "wither_rose", "powder_snow", "nether_portal", "end_portal", "end_gateway", "big_dripleaf", "brittle_ice",
-		"sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
+	private static final Set<String> HARMFUL_BLOCKS = Set.of("lava", "fire", "soul_fire", "campfire", "soul_campfire", "magma_block",
+		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
+
+	/**
+	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: cobwebs trap, portals move the player to
+	 * another dimension, a big dripleaf tips over, brittle ice cracks with every step and breaks at the fourth
+	 * ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by whoever steps on them, which can
+	 * call a warden.
+	 */
+	private static final Set<String> HAZARDS = Set.of("cobweb", "nether_portal", "end_portal", "end_gateway", "big_dripleaf",
+		"brittle_ice", "sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
 
 	/** A floor {@code top} above the bottom of its block. */
 	static Cell floor(double top) {
@@ -69,6 +78,7 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	 * @param flatTop     the height of its collision shape if the top is flat and covers the whole block, otherwise 0
 	 */
 	public static Cell of(String id, boolean fluid, boolean noCollision, double flatTop) {
+		if (HARMFUL_BLOCKS.contains(id)) return HARMFUL;
 		if (fluid || HAZARDS.contains(id)) return AVOID;
 		if (noCollision) return OPEN;
 		if (flatTop == 0 || flatTop > 1) return AVOID;

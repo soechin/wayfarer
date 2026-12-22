@@ -13,8 +13,8 @@ import static wayfarer.gametest.GotoDriver.target;
 import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
- * {@code goto} where walking on blindly would hurt: on narrow ice in the air, down drops with fire behind the landing,
- * and when the walk is disturbed. Each scenario has its own row.
+ * {@code goto} where walking on blindly would hurt: beside lava and a deep drop, on narrow ice in the air, down drops with
+ * fire behind the landing, and when the walk is disturbed. Each scenario has its own row.
  */
 public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -25,6 +25,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static final int ICE_ROW = 0;
 	private static final int DROP_ROW = 30;
 	private static final int STONE_ROW = 40;
+	private static final int DANGER_ROW = 60;
 	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int UNDER_WAY = 2;
 	/** Longer than a slide or a fall off the row takes to show. */
@@ -44,12 +45,31 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			server.runCommand("gamemode survival @a");
 			server.runCommand("difficulty peaceful");
+			keepsAwayFromDanger(ctx, server, mcp);
 			stopsAndTurnsOnIce(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
+		}
+	}
+
+	/** The straight way runs beside a trench, once with lava in it and once open to the ground far below. */
+	private static void keepsAwayFromDanger(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int trench = DANGER_ROW + 1;
+		for (int z = DANGER_ROW - 4; z <= DANGER_ROW + 4; z++) row(server, "stone", -2, LENGTH + 2, z);
+		for (String danger : new String[] {"lava", "air"}) {
+			row(server, danger, 2, LENGTH - 2, trench);
+			teleport(ctx, server, 0, FEET, DANGER_ROW);
+			var walk = mcp.send("goto", target(LENGTH, FEET, DANGER_ROW));
+			while (!walk.isDone()) {
+				ctx.waitTick();
+				boolean beside = ctx.computeOnClient(mc -> mc.player.getBlockX() >= 2 && mc.player.getBlockX() <= LENGTH - 2
+					&& mc.player.getBlockZ() == DANGER_ROW);
+				if (beside) throw new AssertionError("goto should keep away from a trench of " + danger);
+			}
+			check("OK pos=" + LENGTH + "," + FEET + "," + DANGER_ROW, mcp.await(ctx, "goto", walk), "past a trench of " + danger);
 		}
 	}
 

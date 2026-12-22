@@ -10,7 +10,7 @@ import java.util.PriorityQueue;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
- * places, swims or jumps over gaps. Costs are in game ticks.
+ * places, swims or jumps over gaps. Costs are in game ticks, and beside {@link Danger} each counts for more.
  */
 public final class PathFinder {
 	/**
@@ -22,10 +22,9 @@ public final class PathFinder {
 	public static final int MAX_DISTANCE = 64;
 	/**
 	 * Design choice: few enough that one search holds the client thread for about one tick at most, and many enough for
-	 * real terrain. Measured with a temporary game test in caves and the Nether (8 biomes, 24 starting places, targets on
-	 * every floor within {@link #MAX_DISTANCE}): of 1,273 targets that can be walked to, 1,271 were found, half of them
-	 * within 520 places; the two missed were about 60 blocks away. On the surface of seven biomes none was missed. Cost: a
-	 * target behind a large maze gives NO_PATH.
+	 * real terrain. Measured with a temporary game test in the Nether, caves and mountains (8 biomes, 24 starting places,
+	 * targets on every floor within {@link #MAX_DISTANCE}): of 960 targets that can be walked to, 958 were found, half of
+	 * them within about 1,000 places. Cost: a target behind a large maze gives NO_PATH.
 	 */
 	public static final int MAX_VISITED = 25_000;
 
@@ -93,9 +92,11 @@ public final class PathFinder {
 			if (goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (goal.distance(n.pos()) < goal.distance(nearest)) nearest = n.pos();
+			// Once for each place and not for each move, because it reads about as many blocks as all four moves together.
+			double danger = Danger.factor(grid, n.pos());
 			for (Moves.Move move : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
-				double cost = n.cost() + Moves.ticks(move.step());
+				double cost = n.cost() + Moves.ticks(move.step()) * danger;
 				Double known = best.get(next);
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);

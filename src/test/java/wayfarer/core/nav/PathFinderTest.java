@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PathFinderTest {
 	private static final Pos START = new Pos(0, 1, 0);
+	/** From the start four blocks to the east, one block to the north of the straight way. */
+	private static final List<Pos> AROUND = List.of(new Pos(0, 1, -1), new Pos(1, 1, -1), new Pos(2, 1, -1), new Pos(3, 1, -1),
+		new Pos(4, 1, -1), new Pos(4, 1, 0));
 
 	@Test
 	void walksStraightOnFlatGround() {
@@ -96,6 +99,31 @@ class PathFinderTest {
 	}
 
 	@Test
+	void keepsAwayFromWhatHurts() {
+		for (int y : new int[] {0, 1, 2}) {
+			TestGrid g = TestGrid.flat(-5, 5, 0).set(2, y, 1, Cell.HARMFUL);
+			assertEquals(AROUND, PathFinder.find(g, START, new Goal(4, 1, 0)).steps(), "beside the way at y=" + y);
+		}
+	}
+
+	@Test
+	void keepsAwayFromADropThatHurts() {
+		assertEquals(AROUND, PathFinder.find(besideAPit(4), START, new Goal(4, 1, 0)).steps());
+	}
+
+	@Test
+	void walksAlongADropThatDoesNotHurt() {
+		assertEquals(4, PathFinder.find(besideAPit(3), START, new Goal(4, 1, 0)).steps().size(), "straight ahead");
+	}
+
+	@Test
+	void walksPastDangerWhenThereIsNoOtherWay() {
+		TestGrid g = TestGrid.flat(0, 2, 0);
+		for (int x = 0; x <= 2; x++) g.set(x, 0, 1, Cell.HARMFUL);
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0)), PathFinder.find(g, START, new Goal(2, 1, 0)).steps());
+	}
+
+	@Test
 	void unloadedBlocksAreNotWalkedThroughOrOn() {
 		for (int y : new int[] {0, 1, 2}) {
 			TestGrid g = TestGrid.flat(0, 2, 0);
@@ -163,6 +191,13 @@ class PathFinderTest {
 	void tooFarIsMeasuredHorizontally() {
 		assertFalse(PathFinder.tooFar(START, new Goal(PathFinder.MAX_DISTANCE, 200, 0)));
 		assertTrue(PathFinder.tooFar(START, new Goal(PathFinder.MAX_DISTANCE, 1, 1)));
+	}
+
+	/** Flat ground with a pit to the south of the straight way east. */
+	private static TestGrid besideAPit(int depth) {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int x = 1; x <= 3; x++) g.set(x, 0, 1, Cell.OPEN).set(x, -depth, 1, Cell.SOLID);
+		return g;
 	}
 
 	/** Steps up from the start to the east, up to x = 2. */

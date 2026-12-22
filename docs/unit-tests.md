@@ -14,7 +14,8 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, water and a waterlogged slab are avoided |
-| `hazardsAreAvoidedWhateverTheirShape` | Fire, which has no shape, and magma blocks, which are full blocks, are both avoided |
+| `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
+| `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
 ### GridTest
 
@@ -81,7 +82,11 @@ Which routes there are and which one is chosen.
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
-| `unloadedBlocksAreNotWalkedThroughOrOn` | The same for unloaded blocks |
+| `keepsAwayFromWhatHurts` | The route goes around the places beside something that hurts, be it level with the floor, the feet or the head |
+| `keepsAwayFromADropThatHurts` | The same beside a pit 4 blocks deep |
+| `walksAlongADropThatDoesNotHurt` | Beside a pit 3 blocks deep the route stays straight |
+| `walksPastDangerWhenThereIsNoOtherWay` | On a path one block wide beside something that hurts, there still is a route |
+| `unloadedBlocksAreNotWalkedThroughOrOn` | Unloaded blocks stop the route like blocks to avoid |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
 | `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
 | `saysWhenThereIsNoWayOutOfWhereThePlayerIs` | On a single block with nothing around it, the reason is that there is no way out |
