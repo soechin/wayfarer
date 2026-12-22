@@ -35,6 +35,14 @@ public final class BlockSurroundings {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
 	}
 
+	/**
+	 * Id of the block that holds the player up: a slab the feet are in, or at an edge the block beside them. When nothing does,
+	 * the block at the bottom of the feet, such as air or water.
+	 */
+	public static String under(LocalPlayer player) {
+		return id(player.level().getBlockState(player.getOnPos()));
+	}
+
 	/** Such as {@code oak_log at 1,2,3}. */
 	public static String name(Level level, BlockPos pos) {
 		return id(level.getBlockState(pos)) + " at " + pos.getX() + "," + pos.getY() + "," + pos.getZ();

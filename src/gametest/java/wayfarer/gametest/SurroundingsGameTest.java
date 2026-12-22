@@ -2,7 +2,9 @@ package wayfarer.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import wayfarer.client.tools.SurroundingsTool;
@@ -10,7 +12,7 @@ import wayfarer.client.tools.SurroundingsTool;
 /**
  * {@code surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, a pig to the east and a husk (safe in daylight) to the west, both
- * without AI so they stay put.
+ * without AI so they stay put. It names the block that holds the player up, on a slab and at an edge too.
  */
 public class SurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -55,7 +57,26 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 				+ "- pig pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST,
 				mcp.call(ctx, "surroundings"), "on the platform");
+
+			server.runCommand("setblock " + X + " " + feet + " " + Z + " smooth_stone_slab");
+			ctx.waitFor(mc -> !mc.level.getBlockState(new BlockPos(X, feet, Z)).isAir());
+			checkUnder(ctx, server, mcp, X + 0.5, feet + 0.5, "smooth_stone_slab", "on a slab");
+			// The middle of the body is over the drop beside the platform.
+			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
 		}
+	}
+
+	/**
+	 * Lets the player fall onto the block, because right after a teleport on the ground the client still has the block that held
+	 * the player up before.
+	 */
+	private static void checkUnder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, double x, double y, String under,
+		String when) {
+		server.runCommand("tp @a " + x + " " + (y + 0.5) + " " + (Z + 0.5));
+		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == y && mc.player.onGround());
+		String actual = mcp.call(ctx, "surroundings");
+		String expected = "OK pos=" + (int) x + "," + (int) y + "," + Z + " under=" + under + " ";
+		if (!actual.startsWith(expected)) throw new AssertionError("surroundings " + when + ": expected <" + expected + "...> but was <" + actual + ">");
 	}
 
 	private static void check(String expected, String actual, String when) {

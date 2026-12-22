@@ -16,7 +16,7 @@ public final class BreakBlockTool {
 		Breaking breaking = new Breaking(control);
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y; the block you stand on is one below your feet"));
+		props.add("y", Args.integerSchema("block y; the block you stand on is one below your feet, or at your feet if it is a partial one such as a slab"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		registry.register("break_block",
 			"Break one block that you can see and reach from where you stand, with the best tool you carry. Does not walk there "

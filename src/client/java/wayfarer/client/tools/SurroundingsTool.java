@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.MobList;
 import wayfarer.core.result.ErrorCode;
@@ -10,7 +11,6 @@ import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -46,11 +46,10 @@ public final class SurroundingsTool {
 	}
 
 	private static String describe(LocalPlayer player, ClientLevel level) {
-		BlockPos feet = player.blockPosition();
 		StringBuilder sb = new StringBuilder();
 		sb.append(Kv.of("OK")
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
-			.put("under", BuiltInRegistries.BLOCK.getKey(level.getBlockState(feet.below()).getBlock()).getPath())
+			.put("under", BlockSurroundings.under(player))
 			.put("weather", !level.dimension().equals(Level.OVERWORLD) ? null
 				: level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));
 

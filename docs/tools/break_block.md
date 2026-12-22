@@ -6,7 +6,7 @@ Breaks one block that the player can see and reach, and answers when the server 
 
 | Name | Meaning |
 |---|---|
-| `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `status` |
+| `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `status`, or at `pos` if it is a partial one such as a slab |
 
 ## Reply
 
