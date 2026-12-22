@@ -1,0 +1,31 @@
+package wayfarer.client.tools;
+
+import com.google.gson.JsonObject;
+import net.minecraft.core.BlockPos;
+import wayfarer.client.breaking.Breaking;
+import wayfarer.client.control.PlayerControl;
+import wayfarer.mcp.Args;
+import wayfarer.mcp.ToolRegistry;
+
+/** {@code break_block}: break one block within reach and answer when the server has confirmed it. */
+public final class BreakBlockTool {
+	private BreakBlockTool() {
+	}
+
+	public static void register(ToolRegistry registry, PlayerControl control) {
+		Breaking breaking = new Breaking(control);
+		JsonObject props = new JsonObject();
+		props.add("x", Args.integerSchema("block x; east is +x"));
+		props.add("y", Args.integerSchema("block y; the block you stand on is one below your feet"));
+		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		registry.register("break_block",
+			"Break one block that you can see and reach from where you stand, with the best tool in your hotbar. Does not walk there "
+				+ "or pick up what drops. Breaks only natural blocks such as stone, ore, logs and plants, and none that you stand on, "
+				+ "that hold back water or lava, or that hold up something a player built. Answers when the block is gone or cannot be "
+				+ "broken, or the player pauses you.",
+			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
+				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
+				return ActionCall.run(control, "breaking a block", cancelled, () -> breaking.start(pos));
+			});
+	}
+}

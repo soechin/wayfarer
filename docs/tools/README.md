@@ -7,6 +7,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [status](status.md) | Whether it is paused or in a world; position, health, food, game mode |
 | [surroundings](surroundings.md) | Position, the block underfoot, weather, nearby mobs |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
+| [break_block](break_block.md) | Breaks one natural block within reach; answers when it is gone, may not be broken or cannot be broken |
 
 ## Replies
 
@@ -24,14 +25,17 @@ ERR CODE | reason | hint=next step
 | `PAUSED` | The player paused the AI | wait, and call status to see when you are resumed |
 | `NO_PATH` | goto found no walking route | pick another target, or call surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
-| `BUSY` | goto was called while the player was still walking | wait for the current goto to finish |
+| `NOT_ALLOWED` | The block must stay; the reason names the rule | pick another block |
+| `CANNOT_REACH` | break_block found no block there, or the player cannot see or reach it from here | go closer with goto |
+| `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
+| `BUSY` | goto or break_block was called while one of them was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Unknown tool or bad argument | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | try another approach |
 
 ## Pause
 
-The player presses **B** (rebindable under Controls > Wayfarer) to pause or resume the AI. While paused, every tool except `status` answers `ERR PAUSED` and does nothing, and a running `goto` stops where the player is. The HUD line in the top-left corner shows `AI: paused (B to resume)`.
+The player presses **B** (rebindable under Controls > Wayfarer) to pause or resume the AI. While paused, every tool except `status` answers `ERR PAUSED` and does nothing, and a running `goto` or `break_block` stops where it is. The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
 ## Mouse
 
@@ -39,9 +43,9 @@ The player presses **Left Alt** (rebindable in the same place) to let go of the 
 
 ## Cancelling
 
-When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` stops where the player is. The other tools answer at once, so there is nothing to stop.
+When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` or `break_block` stops where it is. The other tools answer at once, so there is nothing to stop.
 
-The same happens when the AI ends its session or connects again: whatever it was still doing is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target.
+The same happens when the AI ends its session or connects again: whatever it was still doing is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target and a `break_block` finishes its block.
 
 ## Tests of shared rules
 

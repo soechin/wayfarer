@@ -127,6 +127,52 @@ What to do in one tick, and when the walk ends.
 | `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | Over a dirt path but still held up by the block before is not an arrival |
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
 
+## Breaking (`core/breaking`)
+
+### BreakRulesTest
+
+Which blocks may be broken, and the reason when one must stay.
+
+| Test | What it checks |
+|---|---|
+| `naturalBlocksWithNothingAroundMayBeBroken` | A natural block with nothing special around it may be broken |
+| `blocksAPlayerMayHavePlacedStay` | A block that is not in the table stays |
+| `theBlockUnderThePlayerStays` | So does the block the player stands on |
+| `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
+| `blocksThatHoldUpSomethingOfAPlayerStay` | So does a block something is attached to that is not natural; the reason names it |
+| `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
+
+### ToolChoiceTest
+
+Which hotbar slot to break a block with.
+
+| Test | What it checks |
+|---|---|
+| `theFastestIsTaken` | The fastest slot |
+| `whatLeavesNothingIsNotTakenHoweverFast` | A slot with which the block drops nothing is never taken |
+| `aToolThatIsNoFasterThanTheHandIsSpared` | Of equally fast slots, one that does not wear out |
+| `ofEqualSlotsTheOneInHandIsKept` | Of equal slots, the one in hand |
+| `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
+| `noSlotWillDo` | -1 when no slot will do |
+
+### BreakProgressTest
+
+What to do in each tick while breaking a block, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `aBlockTakesAsManyTicksAsItsPartsRoundedUp` | How many ticks a block takes, from how much of it breaks in one |
+| `blocksThatTakeLongerThanTheLimitAreTooSlow` | A block over the time limit is not started on |
+| `aBlockIsBrokenOnceTheServerConfirmsIt` | Hit it until it is gone, then wait for the server; broken only once the server has answered |
+| `laterChangesDoNotDelayTheConfirmation` | Only the change that broke the block has to be answered, not later ones |
+| `hitsThatKeepMissingEndIt` | Hits that miss the block for too long end it |
+| `oneHitStartsTheWaitForMissesAgain` | One hit starts that wait from the beginning |
+| `hittingForTooLongEndsIt` | It ends when the block is not broken within the time limit |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `aBlockTheServerBreaksLaterIsBroken` | A block that comes back and then goes away is broken |
+| `aBlockTheServerPutsBackForGoodIsNotBroken` | A block that comes back and stays is not |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Observation (`core/observe`)
 
 ### CompassTest

@@ -1,0 +1,64 @@
+# break_block
+
+Breaks one block that the player can see and reach, and answers when the server has confirmed that it is gone.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `status` |
+
+## Reply
+
+```
+OK broke=oak_log pos=12,64,-5
+```
+
+`broke` is what the block was. What it dropped lies on the ground; the tool does not pick it up.
+
+## How it breaks
+
+- **From where the player stands**: it does not walk. The block has to be within reach, 4.5 blocks from the eyes in survival mode, and in sight: its middle, or one of six points around the middle. When something is in front, the error names that block and where it is.
+- **Tool**: the fastest item in the hotbar with which the block drops something. Of equally fast ones it takes one that does not wear out, then the one already in hand. It stays in hand afterwards. Tools in the rest of the inventory are not used, nor are spears, which cannot break blocks.
+- **Hitting**: every tick the player looks at the block and holds the attack key; vanilla does the rest, so the server sees the same as from any player. This works with the mouse free, too, and the player's own mouse movements do not disturb it. The player stands still meanwhile.
+- **Checks on the way**: every tick, the block must still be in reach and in sight, and all the rules below must still hold. Otherwise it stops.
+- **Something in front**: while a mob is in front of the block or the player has a screen open, it waits, for at most 3 seconds.
+- **Confirming**: the client takes the block away by itself first, and the server can put it back. The tool answers only when the server has answered. A server that is behind puts the block back and breaks it a little later; that counts as broken.
+- **Game paused**: while a singleplayer game is paused, it waits.
+- **Ending**: when it ends for any reason, the keyboard input comes back.
+
+## What it leaves alone
+
+The first rule that applies is the reason in the reply:
+
+1. **What a player may have put there**: only blocks that the world itself makes are broken, such as earth, stone, ores, logs, leaves and plants. The table is `NaturalBlocks`. Not on it, although natural: obsidian, ice (it turns into water), budding amethyst, suspicious sand and gravel, and plants that grow only in or on water.
+2. **What the player stands on**: any block below the player's body, also one it covers only partly.
+3. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
+4. **What holds up something a player built**: a block with something on it that would drop or fall without it and is not in the table, such as a torch, a door or an anvil.
+5. **What would come down on the player**: a block above the player's body with gravel, sand or the like on it, or with dripstone hanging from it.
+6. **What would drop nothing** with any item in the hotbar, such as stone without a pickaxe.
+7. **What would take longer than 30 seconds** with the best tool there.
+
+## Limits
+
+- It does not notice paintings and item frames, which are not blocks: they drop when the block behind them is broken.
+- A log that a player built with looks like one that grew, so it is broken.
+- A block with silverfish in it is refused by its real name, although it looks like ordinary stone.
+
+## Errors
+
+| Code | When |
+|---|---|
+| `INVALID_ARGUMENT` | An argument is missing or not a whole number |
+| `NOT_IN_WORLD` | Outside a world, or the player left the world while breaking |
+| `CANNOT_REACH` | The block is too far away, another block is in front of it, or there is no block. The same if that changes while breaking, for example when something pushes the player away |
+| `NOT_ALLOWED` | One of the rules above, or the player is in adventure or spectator mode |
+| `NOT_BROKEN` | Something stayed in front of the block for 3 seconds; it was not broken after 30 seconds; it turned into another block; the server put it back or did not answer within 5 seconds; the player died, respawned or changed dimension; or the AI cancelled the call (it does not see this reply) |
+| `BUSY` | A goto or break_block is already running |
+| `PAUSED` | The player paused the AI, before or while breaking |
+| `TIMEOUT` | It did not end in the time it can take, for example because a singleplayer game stayed paused; it is cancelled |
+
+## Tests
+
+- `BreakBlockGameTest`: on a platform at y=250, with every reply exactly as expected. Every id in the table is a block of the game. Air, a block out of reach and one behind leaves give `CANNOT_REACH`, the last with the name of the leaves. A chest, stone with a torch on it, the block underfoot, dirt with gravel on it above the head and stone in front of lava give `NOT_ALLOWED`; so do stone by hand and a log under mining fatigue. Pressing B while breaking stops it: the block stays, and the keyboard input is back. The same block is then broken after all, although the inventory is open for a second in between. With the mouse in the game and with the mouse free, and while the mouse keeps moving, a log is broken with the axe from another slot, and is gone on the server. When the server keeps the block, the reply says so.
+- Not checked in the game: a server that breaks the block later, a mob in front of the block, and tools that wear out on the way. The first is a rule of its own in `BreakProgressTest`.

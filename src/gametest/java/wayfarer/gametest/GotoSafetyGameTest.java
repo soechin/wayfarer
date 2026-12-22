@@ -118,7 +118,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		var walk = mcp.send("goto", target(LENGTH, FEET, STONE_ROW));
 		ctx.waitFor(mc -> mc.player.getX() >= UNDER_WAY);
-		check("ERR BUSY | already walking to " + LENGTH + "," + FEET + "," + STONE_ROW + " | hint=wait for the current goto to finish",
+		check("ERR BUSY | already walking to " + LENGTH + "," + FEET + "," + STONE_ROW + " | hint=wait for the current action to finish",
 			mcp.call(ctx, "goto", target(0, FEET, STONE_ROW)), "during a goto");
 		server.runCommand("setblock " + (LENGTH - 1) + " " + Y + " " + STONE_ROW + " air");
 		checkStart("ERR STUCK | the blocks on the way changed; stopped at " + (LENGTH - 2) + "," + FEET + "," + STONE_ROW,

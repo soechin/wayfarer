@@ -18,6 +18,12 @@
 			"wayfarer.client.WayfarerClient"
 		]
 	},
+	"mixins": [
+		{
+			"config": "wayfarer.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.4.1",

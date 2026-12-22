@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "wayfarer.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AttackKeyMixin",
+		"BlockChangesMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

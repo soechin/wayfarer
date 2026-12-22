@@ -15,7 +15,8 @@
 			"wayfarer.gametest.MouseKeyGameTest",
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",
-			"wayfarer.gametest.GotoMazeGameTest"
+			"wayfarer.gametest.GotoMazeGameTest",
+			"wayfarer.gametest.BreakBlockGameTest"
 		]
 	},
 	"depends": {

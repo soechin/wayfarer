@@ -13,8 +13,14 @@ public enum ErrorCode {
 	NO_PATH("pick another target, or call surroundings to look around"),
 	/** goto stopped before the target: a step took too long, or something disturbed the walk. */
 	STUCK("call goto again, or pick another target"),
-	/** goto was called while the player was still walking. */
-	BUSY("wait for the current goto to finish"),
+	/** The block must stay; the reason names the rule. */
+	NOT_ALLOWED("pick another block"),
+	/** break_block found no block there, or the player cannot see or reach it from here. */
+	CANNOT_REACH("go closer with goto"),
+	/** break_block stopped before the block was gone for good. */
+	NOT_BROKEN("call break_block again, or pick another block"),
+	/** goto or break_block was called while one of them was still running. */
+	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */
 	TIMEOUT("try again"),
 	/** A bug in the mod, not a mistake by the AI. */

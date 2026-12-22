@@ -1,0 +1,43 @@
+package wayfarer.core.breaking;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class BreakRulesTest {
+	@Test
+	void naturalBlocksWithNothingAroundMayBeBroken() {
+		assertNull(refusal("oak_log", false, null, null, null));
+	}
+
+	@Test
+	void blocksAPlayerMayHavePlacedStay() {
+		assertEquals("oak_planks is not on the list of natural blocks you may break; a player may have put it there",
+			refusal("oak_planks", false, null, null, null));
+	}
+
+	@Test
+	void theBlockUnderThePlayerStays() {
+		assertEquals("you are standing on it", refusal("stone", true, null, null, null));
+	}
+
+	@Test
+	void blocksThatHoldBackAFluidStay() {
+		assertEquals("there is lava in or beside it, which would flow out", refusal("stone", false, "lava", null, null));
+	}
+
+	@Test
+	void blocksThatHoldUpSomethingOfAPlayerStay() {
+		assertEquals("it holds up torch at 1,2,3, which is not a natural block", refusal("stone", false, null, "torch at 1,2,3", null));
+	}
+
+	@Test
+	void blocksThatKeepSomethingFromFallingOnThePlayerStay() {
+		assertEquals("gravel at 1,2,3 would fall on you", refusal("stone", false, null, null, "gravel at 1,2,3"));
+	}
+
+	private static String refusal(String id, boolean underBody, String fluid, String holds, String fallsOnBody) {
+		return BreakRules.refusal(new BreakRules.Block(id, underBody, fluid, holds, fallsOnBody));
+	}
+}

@@ -37,7 +37,9 @@ public final class PlayerControl {
 	/** @param control checked every tick, so pausing stops the action at once */
 	public PlayerControl(Control control) {
 		this.control = control;
-		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+		// At the start of a tick, so that this tick plays what the action decided: a mouse movement since the last one does not
+		// turn the player away from what the action looks at.
+		ClientTickEvents.START_CLIENT_TICK.register(this::tick);
 	}
 
 	/** Why no action can start now, or null if the player is in a world and free. */
