@@ -112,6 +112,12 @@ class WalkerTest {
 	}
 
 	@Test
+	void goesOnWhileItBouncesAboveTheRoute() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		assertEquals(Walker.State.WALKING, w.tick(motion(new Pos(0, 3, 0), 0.5, 0.5, 0, 0, false, false)).state());
+	}
+
+	@Test
 	void brakesBeforeAnsweringThatItWasMovedOffTheRoute() {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		Walker.Move m = w.tick(motion(new Pos(0, 1, 1), 0.5, 1.5, 0, 0.3, true, false));

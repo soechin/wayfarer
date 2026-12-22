@@ -83,6 +83,7 @@ What to do in one tick, and when the walk ends.
 | `isStuckWhenAStepTakesTooLong` | After 40 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
+| `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
 | `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |

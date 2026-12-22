@@ -22,6 +22,7 @@ i ice air air air
 u smooth_stone ice air air
 b blue_ice air air air
 j slime_block air air air
+e smooth_stone slime_block air air
 ~ lava air air air
 w water air air air
 f netherrack fire air air
@@ -76,7 +77,7 @@ floor 1, the garden: a hedge spiral, hairpins around things that hurt, harmless 
 
 floor 2, the cliffs: drops and climbs next to fire, slime, and a ridge over the minefield
 #############################
-#.....E.j321.D....######### #
+#N.ee.E.j321.D....######### #
 #.###############.######### #
 #.#############.1.f#######H #
 #1.1^##########.##########.##

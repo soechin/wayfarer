@@ -45,7 +45,7 @@ public final class Walker {
 		ARRIVED,
 		/** A step took more than {@link #STEP_TICKS}. */
 		STUCK,
-		/** The player is neither in the last step, nor in the next one, nor between them. */
+		/** The player is neither in the last step, nor in the next one, nor between them, nor in the air above them. */
 		OFF_ROUTE,
 		/** The blocks changed, so the next step can no longer be made. */
 		WAY_CHANGED
@@ -114,7 +114,7 @@ public final class Walker {
 		}
 		Pos target = steps.get(next);
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
-		if (!between(m.feet(), last, target)) return State.OFF_ROUTE;
+		if (!onRoute(m, last, target)) return State.OFF_ROUTE;
 		if (m.feet().equals(last) && !PathFinder.moves(grid, last).contains(target)) return State.WAY_CHANGED;
 		return null;
 	}
@@ -123,10 +123,14 @@ public final class Walker {
 		return m.onGround() && m.feet().equals(step);
 	}
 
-	/** Whether {@code feet} is in the column of one of the two steps, no lower and no higher than both. */
-	private static boolean between(Pos feet, Pos a, Pos b) {
+	/**
+	 * Whether the player is in the column of one of the two steps, no lower than both, and does not stand higher than
+	 * both. In the air it may be higher, because slime throws the player up again after a drop.
+	 */
+	private static boolean onRoute(Motion m, Pos a, Pos b) {
+		Pos feet = m.feet();
 		boolean column = feet.x() == a.x() && feet.z() == a.z() || feet.x() == b.x() && feet.z() == b.z();
-		return column && feet.y() >= Math.min(a.y(), b.y()) && feet.y() <= Math.max(a.y(), b.y());
+		return column && feet.y() >= Math.min(a.y(), b.y()) && (!m.onGround() || feet.y() <= Math.max(a.y(), b.y()));
 	}
 
 	private Move walk(Motion m, Pos target) {
