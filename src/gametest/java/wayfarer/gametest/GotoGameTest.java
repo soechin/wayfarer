@@ -42,12 +42,7 @@ public class GotoGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		McpTestClient mcp;
-		try {
-			mcp = McpTestClient.connect();
-		} catch (Exception e) {
-			throw new AssertionError("cannot connect to the MCP server", e);
-		}
+		McpTestClient mcp = connect();
 
 		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world",
 			mcp.call(ctx, "goto", target(X, FEET, Z)), "on the title screen");
@@ -104,6 +99,25 @@ public class GotoGameTest implements FabricClientGameTest {
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)),
 				"after resuming");
 
+			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
+			var unwanted = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
+			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
+			mcp.cancelLast();
+			// Asking for something else right away works: the walk that was cancelled is over.
+			check("OK pos=" + ROW_START + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_START, FEET, FREE_ROW)),
+				"back after cancelling");
+			checkStart("ERR STUCK | the call was cancelled; stopped at ", mcp.await(ctx, "goto", unwanted), "when cancelled");
+			checkKeyboard(ctx, "after cancelling");
+
+			var abandoned = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
+			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
+			McpTestClient again = connect();
+			check("OK pos=" + ROW_START + "," + FEET + "," + FREE_ROW, again.call(ctx, "goto", target(ROW_START, FEET, FREE_ROW)),
+				"back after connecting again");
+			checkStart("ERR STUCK | the call was cancelled; stopped at ", mcp.await(ctx, "goto", abandoned), "of the old connection");
+			mcp = again;
+			teleport(ctx, server, ROW_END, FEET, FREE_ROW);
+
 			int wallTop = FEET + WALL_HEIGHT;
 			String noRoute = "ERR NO_PATH | no walking route to " + X + "," + wallTop + "," + Z;
 			String nearest = "; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z;
@@ -119,6 +133,14 @@ public class GotoGameTest implements FabricClientGameTest {
 				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
 			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call surroundings to look around",
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
+		}
+	}
+
+	private static McpTestClient connect() {
+		try {
+			return McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 	}
 }

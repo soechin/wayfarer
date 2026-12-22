@@ -12,6 +12,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -30,21 +31,26 @@ public final class GotoTool {
 				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
 				+ "and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
-			ToolRegistry.Hints.MOVE, Args.schema(props), args -> call(walking, args));
+			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> call(walking, args, cancelled));
 	}
 
-	private static ToolResult call(Walking walking, JsonObject args) throws Exception {
+	private static ToolResult call(Walking walking, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
 		Pos goal = new Pos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 		Walking.Started started = ClientThread.call(() -> walking.start(goal));
 		if (started.answer() != null) return started.answer();
+		cancelled.thenRun(() -> cancel(walking, started));
 		// Derived: the walk ends within maxTicks game ticks, plus the same allowance for a busy client thread as any
 		// other call.
 		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS;
 		try {
 			return started.done().get(waitMs, TimeUnit.MILLISECONDS);
 		} catch (TimeoutException _) {
-			Minecraft.getInstance().execute(() -> walking.cancel(started.done()));
+			cancel(walking, started);
 			throw new TimeoutException("the game stopped running while walking");
 		}
+	}
+
+	private static void cancel(Walking walking, Walking.Started started) {
+		Minecraft.getInstance().execute(() -> walking.cancel(started.done()));
 	}
 }

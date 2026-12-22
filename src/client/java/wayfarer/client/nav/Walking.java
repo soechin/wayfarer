@@ -82,9 +82,10 @@ public final class Walking {
 		return new Started(null, active.done(), walker.maxTicks());
 	}
 
-	/** Ends the walk that {@code done} belongs to, if it is still running; for a caller that stopped waiting. */
+	/** Ends the walk that {@code done} belongs to at once, if it is still running; for a caller that stopped waiting. */
 	public void cancel(CompletableFuture<ToolResult> done) {
-		if (active != null && active.done() == done) finish(ToolResult.error(ErrorCode.TIMEOUT, "walk cancelled"));
+		if (active == null || active.done() != done) return;
+		finish(ToolResult.error(ErrorCode.STUCK, "the call was cancelled; stopped at " + here(active.player())));
 	}
 
 	private void tick(Minecraft mc) {

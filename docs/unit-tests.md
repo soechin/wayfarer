@@ -252,6 +252,9 @@ The HTTP and JSON-RPC side, over real local connections.
 | `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |
 | `badToolCallsAreJsonRpcErrors` | Calling an unknown tool, or giving no tool name, is a JSON-RPC error |
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
+| `cancellingStopsTheCallWithThatIdOnly` | A cancellation reaches the running call with that id; one with an unknown id is ignored |
+| `aNewSessionStopsTheCallsOfTheOldOne` | A new `initialize` cancels a call that is still running |
+| `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |
 | `startsOnTheNextFreePortAndOnlyOnce` | When the port is taken it uses a later one; starting twice is refused |
 | `failsWhenNoPortIsLeft` | Starting above the largest port number fails |
 | `failsWhenEveryPortIsTaken` | Starting fails when every port left to try is taken |

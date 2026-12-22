@@ -25,6 +25,9 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -67,6 +70,11 @@ public final class McpServer implements AutoCloseable {
 	private static final int SESSION_EXPIRED = -32001;
 	private static final Gson GSON = new Gson();
 
+	/** A tool call that is running; a client may use the ids of an earlier session again. */
+	private record Call(String session, JsonElement id) {
+	}
+
+	private final Map<Call, CompletableFuture<Void>> running = new ConcurrentHashMap<>();
 	private final ToolRegistry registry;
 	private final String token;
 	private final String serverVersion;
@@ -142,7 +150,7 @@ public final class McpServer implements AutoCloseable {
 				}
 				case "DELETE" -> {
 					String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
-					if (sid != null && sid.equals(sessionId)) sessionId = null;
+					if (sid != null && sid.equals(sessionId)) changeSession(null);
 					send(ex, 200, null);
 				}
 				default -> {
@@ -242,7 +250,11 @@ public final class McpServer implements AutoCloseable {
 			return;
 		}
 		if (id == null || id.isJsonNull()) {
-			// A notification needs no answer.
+			// A notification needs no answer. A call that is unknown or already over cannot be cancelled any more.
+			if ("notifications/cancelled".equals(method)) {
+				CompletableFuture<Void> cancelled = running.get(new Call(sid, params.get("requestId")));
+				if (cancelled != null) cancelled.complete(null);
+			}
 			send(ex, 202, null);
 			return;
 		}
@@ -253,7 +265,7 @@ public final class McpServer implements AutoCloseable {
 				r.add("tools", registry.listJson());
 				send(ex, 200, rpcResult(id, r));
 			}
-			case "tools/call" -> handleCall(ex, params, id);
+			case "tools/call" -> handleCall(ex, params, new Call(sid, id));
 			default -> send(ex, 200, rpcError(id, -32601, "Method not found: " + method));
 		}
 	}
@@ -270,7 +282,7 @@ public final class McpServer implements AutoCloseable {
 		String requested = params.has("protocolVersion") ? params.get("protocolVersion").getAsString() : null;
 		String version = requested != null && SUPPORTED_PROTOCOLS.contains(requested) ? requested : SUPPORTED_PROTOCOLS.getFirst();
 		String newSid = newToken();
-		sessionId = newSid; // A new initialize replaces the old session.
+		changeSession(newSid); // A new initialize replaces the old session.
 
 		JsonObject result = new JsonObject();
 		result.addProperty("protocolVersion", version);
@@ -288,7 +300,15 @@ public final class McpServer implements AutoCloseable {
 		send(ex, 200, rpcResult(id, result));
 	}
 
-	private void handleCall(HttpExchange ex, JsonObject params, JsonElement id) throws IOException {
+	/** Makes {@code id} the session, or none if null, and cancels every call still running: nobody waits for it any more. */
+	private void changeSession(String id) {
+		sessionId = id;
+		for (CompletableFuture<Void> cancelled : running.values()) cancelled.complete(null);
+	}
+
+	/** Runs a tool and answers. A cancelled call is answered too: HTTP needs a reply, and the client ignores it. */
+	private void handleCall(HttpExchange ex, JsonObject params, Call call) throws IOException {
+		JsonElement id = call.id();
 		if (!isString(params.get("name"))) {
 			send(ex, 200, rpcError(id, -32602, "missing tool name"));
 			return;
@@ -300,7 +320,15 @@ public final class McpServer implements AutoCloseable {
 		}
 		JsonObject args = params.has("arguments") && params.get("arguments").isJsonObject()
 			? params.getAsJsonObject("arguments") : new JsonObject();
-		send(ex, 200, rpcResult(id, toCallResult(registry.call(name, args))));
+		CompletableFuture<Void> cancelled = new CompletableFuture<>();
+		running.put(call, cancelled);
+		ToolResult result;
+		try {
+			result = registry.call(name, args, cancelled);
+		} finally {
+			running.remove(call);
+		}
+		send(ex, 200, rpcResult(id, toCallResult(result)));
 	}
 
 	/**

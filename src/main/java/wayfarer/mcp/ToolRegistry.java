@@ -10,8 +10,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Pattern;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 /** Every tool's name, description, argument schema, MCP annotations and handler. */
 public final class ToolRegistry {
@@ -20,6 +21,13 @@ public final class ToolRegistry {
 	@FunctionalInterface
 	public interface Handler {
 		ToolResult call(JsonObject args) throws Exception;
+	}
+
+	/** A tool that takes a while, and stops when the client cancels the call. */
+	@FunctionalInterface
+	public interface LongHandler {
+		/** @param cancelled completes when the client cancels the call, and never otherwise */
+		ToolResult call(JsonObject args, CompletionStage<Void> cancelled) throws Exception;
 	}
 
 	/** MCP tool annotations, so clients can tell read-only observation from actions that change the world. */
@@ -41,7 +49,7 @@ public final class ToolRegistry {
 		}
 	}
 
-	public record Tool(String name, String description, Hints hints, JsonObject inputSchema, Handler handler) {
+	public record Tool(String name, String description, Hints hints, JsonObject inputSchema, LongHandler handler) {
 	}
 
 	/**
@@ -68,7 +76,11 @@ public final class ToolRegistry {
 		return o;
 	}
 
-	public synchronized ToolRegistry register(String name, String description, Hints hints, JsonObject schema, Handler handler) {
+	public ToolRegistry register(String name, String description, Hints hints, JsonObject schema, Handler handler) {
+		return register(name, description, hints, schema, (args, _) -> handler.call(args));
+	}
+
+	public synchronized ToolRegistry register(String name, String description, Hints hints, JsonObject schema, LongHandler handler) {
 		if (!NAME.matcher(name).matches()) throw new IllegalArgumentException("bad tool name: " + name);
 		if (tools.containsKey(name)) throw new IllegalArgumentException("tool already registered: " + name);
 		tools.put(name, new Tool(name, description, hints, schema, handler));
@@ -95,8 +107,10 @@ public final class ToolRegistry {
 	/**
 	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
 	 * escape.
+	 *
+	 * @param cancelled completes when the client cancels the call
 	 */
-	public ToolResult call(String name, JsonObject args) {
+	public ToolResult call(String name, JsonObject args, CompletionStage<Void> cancelled) {
 		Tool t;
 		synchronized (this) {
 			t = tools.get(name);
@@ -105,7 +119,7 @@ public final class ToolRegistry {
 		ToolResult refused = control.admit(name);
 		if (refused != null) return refused;
 		try {
-			return t.handler().call(args == null ? new JsonObject() : args);
+			return t.handler().call(args == null ? new JsonObject() : args, cancelled);
 		} catch (Args.Invalid e) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, e.getMessage());
 		} catch (TimeoutException e) {

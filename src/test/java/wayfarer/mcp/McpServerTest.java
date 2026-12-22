@@ -21,6 +21,7 @@ import java.net.http.HttpResponse;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,6 +92,33 @@ class McpServerTest {
 
 	private JsonObject call(String sid, String tool) throws Exception {
 		return json(post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\"}}", sid));
+	}
+
+	private CompletableFuture<JsonObject> callInBackground(String sid, String tool) {
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				return call(sid, tool);
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		});
+	}
+
+	/** Starts a call that ends only when it is cancelled, and waits until it runs; {@code signal} gets what tells it so. */
+	private CompletableFuture<JsonObject> callUntilCancelled(String sid, AtomicReference<CompletableFuture<Void>> signal) throws Exception {
+		registry.register("wait", "Waits until cancelled", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
+			signal.set(cancelled.toCompletableFuture());
+			blocked.countDown();
+			signal.get().get(10, TimeUnit.SECONDS);
+			return ToolResult.ok("stopped");
+		});
+		CompletableFuture<JsonObject> call = callInBackground(sid, "wait");
+		assertTrue(blocked.await(5, TimeUnit.SECONDS), "the call is running");
+		return call;
+	}
+
+	private HttpResponse<String> cancel(String sid, String id) throws Exception {
+		return post("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":" + id + "}}", sid);
 	}
 
 	private static String text(JsonObject result) {
@@ -233,18 +261,39 @@ class McpServerTest {
 	@Test
 	void aLongCallDoesNotBlockOthers() throws Exception {
 		String sid = initialize();
-		CompletableFuture<JsonObject> slow = CompletableFuture.supplyAsync(() -> {
-			try {
-				return call(sid, "block");
-			} catch (Exception e) {
-				throw new RuntimeException(e);
-			}
-		});
+		CompletableFuture<JsonObject> slow = callInBackground(sid, "block");
 		assertTrue(blocked.await(5, TimeUnit.SECONDS), "the long call is running");
 		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")));
 		assertFalse(slow.isDone());
 		release.countDown();
 		assertEquals("done", text(slow.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void cancellingStopsTheCallWithThatIdOnly() throws Exception {
+		String sid = initialize();
+		AtomicReference<CompletableFuture<Void>> signal = new AtomicReference<>();
+		CompletableFuture<JsonObject> call = callUntilCancelled(sid, signal);
+		assertEquals(202, cancel(sid, "99").statusCode());
+		assertFalse(signal.get().isDone(), "an unknown id cancels nothing");
+		assertEquals(202, cancel(sid, "3").statusCode());
+		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void aNewSessionStopsTheCallsOfTheOldOne() throws Exception {
+		CompletableFuture<JsonObject> call = callUntilCancelled(initialize(), new AtomicReference<>());
+		initialize();
+		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void endingTheSessionStopsItsCalls() throws Exception {
+		String sid = initialize();
+		CompletableFuture<JsonObject> call = callUntilCancelled(sid, new AtomicReference<>());
+		http.send(HttpRequest.newBuilder(uri).DELETE().header("Authorization", auth).header("Mcp-Session-Id", sid).build(),
+			HttpResponse.BodyHandlers.ofString());
+		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
 	}
 
 	@Test

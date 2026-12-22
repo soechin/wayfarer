@@ -33,7 +33,13 @@ ERR CODE | reason | hint=next step
 
 The player presses **B** (rebindable under Controls > Wayfarer) to pause or resume the AI. While paused, every tool except `status` answers `ERR PAUSED` and does nothing, and a running `goto` stops where the player is. The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
+## Cancelling
+
+When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` stops where the player is. The other tools answer at once, so there is nothing to stop.
+
+The same happens when the AI ends its session or connects again: whatever it was still doing is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target.
+
 ## Tests of shared rules
 
 - `PauseGameTest`: pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
-- `GotoGameTest`: pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back.
+- `GotoGameTest`: pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back; so does cancelling the call. After connecting again during a walk, a new `goto` works at once.

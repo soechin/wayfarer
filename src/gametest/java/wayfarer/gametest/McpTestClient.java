@@ -68,13 +68,27 @@ public final class McpTestClient {
 		JsonObject params = new JsonObject();
 		params.addProperty("name", tool);
 		params.add("arguments", args);
+		JsonObject request = request("tools/call", params);
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				return post(request("tools/call", params));
+				return post(request);
 			} catch (Exception e) {
 				throw new AssertionError(tool + " did not answer", e);
 			}
 		});
+	}
+
+	/** Cancels the call sent last, as an AI does that no longer wants the answer. */
+	public void cancelLast() {
+		JsonObject params = new JsonObject();
+		params.addProperty("requestId", ids.get());
+		JsonObject notification = request("notifications/cancelled", params);
+		notification.remove("id");
+		try {
+			post(notification);
+		} catch (Exception e) {
+			throw new AssertionError("cannot cancel", e);
+		}
 	}
 
 	/** Ticks until a call from {@link #send} answers, and returns its text. */
