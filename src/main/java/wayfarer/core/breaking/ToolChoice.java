@@ -13,7 +13,7 @@ public final class ToolChoice {
 		PRECIOUS,
 		/** It does not wear out, like a bare hand. */
 		NONE,
-		/** With it many blocks drop something else, such as the ore instead of the diamond in it. */
+		/** With it many blocks drop something else, such as the ore instead of the diamond in it. Shears count, too. */
 		SILK_TOUCH,
 		/** A precious or enchanted tool that is about to break. */
 		NEARLY_BROKEN;

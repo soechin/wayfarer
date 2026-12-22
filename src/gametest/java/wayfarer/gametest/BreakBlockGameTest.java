@@ -275,6 +275,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		choosesTool(ctx, server, mcp, "deepslate", 0, 2, "diamond_pickaxe", "golden_pickaxe[enchantments={silk_touch:1}]", "stone_pickaxe");
 		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "netherite_pickaxe", "iron_pickaxe[enchantments={fortune:3}]");
 		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_shovel[enchantments={silk_touch:1}]", "oak_planks");
+		choosesTool(ctx, server, mcp, "oak_leaves[persistent=true]", 0, 1, "shears", "oak_planks");
 		// Five uses left of the 250 of iron.
 		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
 		// None of these is faster than a bare hand. The spear cannot break blocks, and planks are not worth fetching.
@@ -289,7 +290,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getAttributeValue(Attributes.MINING_EFFICIENCY) > 0 == efficient);
 		String when = "with " + items[inHand] + " in hand";
 		place(ctx, server, FRONT, block);
-		check("OK broke=" + block + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
+		check("OK broke=" + withoutDetails(block) + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
 		String taken = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot() + " " + mc.player.getMainHandItem().getItem());
 		String wanted = expected + " " + id(items[expected]);
 		if (!taken.equals(wanted)) throw new AssertionError(when + ": expected " + wanted + " but it took " + taken);
@@ -388,7 +389,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	/** The id of an item as in a command, without its components. */
 	private static String id(String item) {
-		return "minecraft:" + item.replaceFirst("\\[.*", "");
+		return "minecraft:" + withoutDetails(item);
+	}
+
+	/** An item or block as in a command, without its components or properties. */
+	private static String withoutDetails(String thing) {
+		return thing.replaceFirst("\\[.*", "");
 	}
 
 	/** Places a block and waits until the client knows it. */
@@ -403,7 +409,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
 		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
-		String id = block.replaceFirst("\\[.*", "");
+		String id = withoutDetails(block);
 		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath().equals(id));
 	}
 

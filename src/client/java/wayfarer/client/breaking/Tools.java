@@ -100,7 +100,9 @@ final class Tools {
 	private static ToolChoice.Wear wear(ItemStack item) {
 		if (!item.isDamageableItem()) return ToolChoice.Wear.NONE;
 		boolean precious = item.isValidRepairItem(new ItemStack(Items.DIAMOND)) || item.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
-		boolean silkTouch = item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
+		// Shears take leaves as they are, too, instead of the saplings and apples in them.
+		boolean silkTouch = item.is(Items.SHEARS)
+			|| item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
 		return ToolChoice.Wear.of(precious, item.isEnchanted(), silkTouch, item.getMaxDamage() - item.getDamageValue());
 	}
 }
