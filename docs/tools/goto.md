@@ -49,6 +49,7 @@ On purpose:
 
 - It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
+- It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
 
 Known problems:
 
