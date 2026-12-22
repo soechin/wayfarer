@@ -25,7 +25,7 @@ public final class BreakBlockTool {
 				+ "broken, or the player pauses you.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run(control, "breaking a block", cancelled, () -> breaking.start(pos));
+				return ActionCall.run("breaking a block", cancelled, stop -> breaking.start(pos, stop));
 			});
 	}
 }

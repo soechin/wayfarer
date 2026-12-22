@@ -28,7 +28,7 @@ public final class GotoTool {
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run(control, "walking", cancelled, () -> walking.start(goal));
+				return ActionCall.run("walking", cancelled, stop -> walking.start(goal, stop));
 			});
 	}
 }

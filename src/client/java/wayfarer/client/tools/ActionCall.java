@@ -1,15 +1,16 @@
 package wayfarer.client.tools;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.client.Minecraft;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.control.Handoff;
 import wayfarer.core.result.ToolResult;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /** How a tool starts an action of the player and waits for its end on the MCP thread. */
 final class ActionCall {
@@ -21,24 +22,21 @@ final class ActionCall {
 	 *
 	 * @param doing     what the player is doing, such as {@code walking}, for the error when the game stops running
 	 * @param cancelled completes when the AI cancels the call, which ends the action
+	 * @param start     starts the action with what {@link PlayerControl#start} needs to know when to end it
 	 */
-	static ToolResult run(PlayerControl control, String doing, CompletionStage<Void> cancelled, Supplier<PlayerControl.Started> start)
-		throws Exception {
-		PlayerControl.Started started = ClientThread.call(start);
+	static ToolResult run(String doing, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start) throws Exception {
+		// Done when the AI cancels the call, and also when this thread gives up waiting.
+		CompletableFuture<Void> stop = cancelled.toCompletableFuture().copy();
+		PlayerControl.Started started = ClientThread.call(() -> start.apply(stop));
 		if (started.answer() != null) return started.answer();
-		cancelled.thenRun(() -> cancel(control, started));
 		// Derived: the action ends within maxTicks game ticks, plus the same allowance for a busy client thread as any
 		// other call.
 		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS;
 		try {
 			return Handoff.await(started.done(), waitMs);
 		} catch (TimeoutException _) {
-			cancel(control, started);
+			stop.complete(null);
 			throw new TimeoutException("the game stopped running while " + doing);
 		}
-	}
-
-	private static void cancel(PlayerControl control, PlayerControl.Started started) {
-		Minecraft.getInstance().execute(() -> control.cancel(started.done()));
 	}
 }

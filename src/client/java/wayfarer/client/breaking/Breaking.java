@@ -19,6 +19,8 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.concurrent.Future;
+
 /** Breaks blocks the player can see and reach, one {@link Break} at a time. Client thread only. */
 public final class Breaking {
 	private final PlayerControl control;
@@ -27,8 +29,8 @@ public final class Breaking {
 		this.control = control;
 	}
 
-	/** Checks whether the block may and can be broken, and starts breaking it. */
-	public Started start(BlockPos pos) {
+	/** Checks whether the block may and can be broken, and starts breaking it until {@code cancelled} is done. */
+	public Started start(BlockPos pos, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
 		Minecraft mc = Minecraft.getInstance();
@@ -45,7 +47,7 @@ public final class Breaking {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
 				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
-		return control.start(player, new Break(player, pos, state, new BreakProgress(estimate), new ClientInput()));
+		return control.start(player, new Break(player, pos, state, new BreakProgress(estimate), new ClientInput()), cancelled);
 	}
 
 	/** Breaking one block. The player stands still: the input presses nothing. */

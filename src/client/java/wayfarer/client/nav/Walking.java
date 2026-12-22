@@ -21,6 +21,7 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.concurrent.Future;
 
 /** Finds routes for the player and walks them, one {@link Walk} at a time. Client thread only. */
 public final class Walking {
@@ -75,8 +76,8 @@ public final class Walking {
 		this.control = control;
 	}
 
-	/** Finds a route to {@code goal} and starts walking it. */
-	public Started start(Goal goal) {
+	/** Finds a route to {@code goal} and starts walking it until {@code cancelled} is done. */
+	public Started start(Goal goal, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
 		Minecraft mc = Minecraft.getInstance();
@@ -95,7 +96,7 @@ public final class Walking {
 		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
 		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
 		if (steps.isEmpty()) return Started.answered(arrived(player));
-		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()));
+		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
 	}
 
 	/** Where the player stands. At the edge of a block there may be nothing below the feet; then it is on the block that holds it up. */

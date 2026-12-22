@@ -9,6 +9,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
 
 /**
  * The one owner of the player's controls: runs one {@link Action} of the AI at a time. While it runs, the player's input
@@ -28,7 +29,8 @@ public final class PlayerControl {
 		}
 	}
 
-	private record Active(Action action, LocalPlayer player, ClientInput keyboard, CompletableFuture<ToolResult> done) {
+	private record Active(Action action, LocalPlayer player, ClientInput keyboard, CompletableFuture<ToolResult> done,
+		Future<?> cancelled) {
 	}
 
 	private final Control control;
@@ -44,26 +46,33 @@ public final class PlayerControl {
 
 	/** Why no action can start now, or null if the player is alive in a world and free. */
 	public ToolResult unavailable() {
+		endIfCancelled();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
 		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
 		return active == null ? null : ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
 	}
 
-	/** Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}. */
-	public Started start(LocalPlayer player, Action action) {
+	/**
+	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}.
+	 *
+	 * @param cancelled is done, on whatever thread, as soon as nobody waits for the action any more. Looked at here and before
+	 *                  every tick of the action, so that it does nothing after that.
+	 */
+	public Started start(LocalPlayer player, Action action, Future<?> cancelled) {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
-		active = new Active(action, player, player.input, new CompletableFuture<>());
+		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
+		active = new Active(action, player, player.input, new CompletableFuture<>(), cancelled);
 		player.input = action.input();
 		return new Started(null, active.done(), action.maxTicks());
 	}
 
-	/** Ends the action that {@code done} belongs to at once, if it is still running; for a caller that stopped waiting. */
-	public void cancel(CompletableFuture<ToolResult> done) {
-		if (active != null && active.done() == done) interrupt(Action.Interruption.CANCELLED);
+	private void endIfCancelled() {
+		if (active != null && active.cancelled().isDone()) interrupt(Action.Interruption.CANCELLED);
 	}
 
 	private void tick(Minecraft mc) {
+		endIfCancelled();
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);

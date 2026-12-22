@@ -44,13 +44,13 @@ The player presses **Left Alt** (rebindable in the same place) to let go of the 
 
 ## Cancelling
 
-When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` or `break_block` stops where it is. The other tools answer at once, so there is nothing to stop.
+When the AI cancels a call (MCP `notifications/cancelled`), a running `goto` or `break_block` stops where it is, before it does anything in the next tick. One that is still waiting for the game does not start at all. The other tools answer at once, so there is nothing to stop.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing is over. An AI that just disappears is noticed when it connects again; until then a `goto` walks on to its target and a `break_block` finishes its block.
 
 ## Tests of shared rules
 
 - `PauseGameTest`: pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`. The HUD itself is not checked by a test.
-- `PlayerControlGameTest`: an action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start; the game goes on.
+- `PlayerControlGameTest`: an action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start; the game goes on. An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
 - `MouseKeyGameTest`: pressing Left Alt lets go of the mouse without opening a screen or pausing the game, and pressing it again takes the mouse back.
 - `GotoGameTest`: pressing B during a walk stops it with `ERR PAUSED` and gives the keyboard back; so does cancelling the call. After connecting again during a walk, a new `goto` works at once.
