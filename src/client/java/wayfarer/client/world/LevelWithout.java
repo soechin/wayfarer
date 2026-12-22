@@ -23,14 +23,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * The world as it would be with some blocks gone, for asking vanilla's own rules what would still hold.
  *
  * @param level the world as it is
- * @param gone  the blocks that count as air
+ * @param gone  the blocks that count as air; it may grow while the caller finds out what else goes with them
  */
-record LevelWithout(LevelReader level, List<BlockPos> gone) implements LevelReader {
+record LevelWithout(LevelReader level, Set<BlockPos> gone) implements LevelReader {
 	@Override
 	public BlockState getBlockState(BlockPos pos) {
 		return gone.contains(pos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos);

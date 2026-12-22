@@ -9,7 +9,8 @@ public final class BreakRules {
 	 * @param underBody   whether the player's body is above it, so that breaking it can drop the player
 	 * @param fluid       water or lava that would flow out, as {@code lava in or beside it}, or null
 	 * @param holds       a block that would fall off with it and is not in {@link NaturalBlocks}, as {@code torch at 1,2,3}, or null
-	 * @param fallsOnBody a block that would come down on the player, such as gravel above it, as {@code gravel at 1,2,3}, or null
+	 * @param fallsOnBody a block that would come down on the player, such as gravel above it or floating beside it, as
+	 *                    {@code gravel at 1,2,3}, or null
 	 */
 	public record Block(String id, boolean underBody, String fluid, String holds, String fallsOnBody) {
 	}

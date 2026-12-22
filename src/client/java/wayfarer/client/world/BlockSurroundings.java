@@ -6,14 +6,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Fallable;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.NaturalBlocks;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /** Reads from the world what {@link BreakRules} has to know about a block. */
 public final class BlockSurroundings {
@@ -23,11 +27,15 @@ public final class BlockSurroundings {
 	public static BreakRules.Block of(LocalPlayer player, BlockPos pos) {
 		Level level = player.level();
 		AABB body = player.getBoundingBox();
-		boolean inColumn = body.maxX > pos.getX() && body.minX < pos.getX() + 1 && body.maxZ > pos.getZ() && body.minZ < pos.getZ() + 1;
-		boolean below = pos.getY() < body.minY;
-		List<BlockPos> gone = gone(level, pos);
-		return new BreakRules.Block(id(level.getBlockState(pos)), inColumn && below, fluid(level, gone), holds(level, gone),
-			inColumn && !below ? falls(level, pos) : null);
+		BlockState state = level.getBlockState(pos);
+		Set<BlockPos> gone = gone(level, pos);
+		return new BreakRules.Block(id(state), inColumn(body, pos) && pos.getY() < body.minY, fluid(level, pos, gone),
+			holds(level, gone), falls(level, body, pos, gone));
+	}
+
+	/** Whether some part of the body is right above the block, right below it, or in it. */
+	private static boolean inColumn(AABB body, BlockPos pos) {
+		return body.maxX > pos.getX() && body.minX < pos.getX() + 1 && body.maxZ > pos.getZ() && body.minZ < pos.getZ() + 1;
 	}
 
 	/** Block id without {@code minecraft:}. */
@@ -48,15 +56,36 @@ public final class BlockSurroundings {
 		return id(level.getBlockState(pos)) + " at " + pos.getX() + "," + pos.getY() + "," + pos.getZ();
 	}
 
-	/** The block itself, first, and the natural ones on top of it that come down after it, such as sand: they leave their places too. */
-	private static List<BlockPos> gone(Level level, BlockPos pos) {
-		List<BlockPos> gone = new ArrayList<>(List.of(pos));
-		BlockPos at = pos.above();
-		while (level.getBlockState(at).getBlock() instanceof Fallable && natural(level.getBlockState(at))) {
-			gone.add(at);
-			at = at.above();
+	/**
+	 * The block itself and the natural ones that come down after it, such as sand: they leave their places too. Each of them
+	 * can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
+	 */
+	private static Set<BlockPos> gone(Level level, BlockPos pos) {
+		Set<BlockPos> gone = new LinkedHashSet<>(Set.of(pos));
+		LevelWithout without = new LevelWithout(level, gone);
+		Deque<BlockPos> next = new ArrayDeque<>(gone);
+		while (!next.isEmpty()) {
+			BlockPos from = next.remove();
+			for (Direction side : Direction.values()) {
+				BlockPos at = from.relative(side);
+				BlockState state = level.getBlockState(at);
+				if (state.getBlock() instanceof Fallable && natural(state) && letsGo(level, without, at) && gone.add(at)) next.add(at);
+			}
 		}
 		return gone;
+	}
+
+	/**
+	 * Whether a block beside the places that become empty drops or comes down. Vanilla: sand and the like look for a floor
+	 * whenever any block beside them changes ({@code FallingBlock.updateShape}); everything else, dripstone included, only
+	 * when it loses what it is attached to.
+	 */
+	private static boolean letsGo(Level level, LevelWithout without, BlockPos at) {
+		BlockState state = level.getBlockState(at);
+		if (state.getBlock() instanceof Fallable && !(state.getBlock() instanceof SpeleothemBlock)) {
+			return FallingBlock.isFree(without.getBlockState(at.below()));
+		}
+		return state.canSurvive(level, at) && !state.canSurvive(without, at);
 	}
 
 	private static boolean natural(BlockState state) {
@@ -64,13 +93,13 @@ public final class BlockSurroundings {
 	}
 
 	/** Water or lava in or beside one of the places that become empty, or null. */
-	private static String fluid(Level level, List<BlockPos> gone) {
+	private static String fluid(Level level, BlockPos broken, Set<BlockPos> gone) {
 		for (BlockPos pos : gone) {
 			String found = name(level.getFluidState(pos));
 			for (Direction side : Direction.values()) {
 				if (found == null) found = name(level.getFluidState(pos.relative(side)));
 			}
-			if (found != null) return found + " in or beside " + (pos.equals(gone.getFirst()) ? "it" : name(level, pos));
+			if (found != null) return found + " in or beside " + (pos.equals(broken) ? "it" : name(level, pos));
 		}
 		return null;
 	}
@@ -80,24 +109,22 @@ public final class BlockSurroundings {
 	}
 
 	/** The first block beside the places that become empty that is not natural and would drop or come down, or null. */
-	private static String holds(Level level, List<BlockPos> gone) {
+	private static String holds(Level level, Set<BlockPos> gone) {
 		LevelWithout without = new LevelWithout(level, gone);
 		for (BlockPos pos : gone) {
 			for (Direction side : Direction.values()) {
 				BlockPos at = pos.relative(side);
 				BlockState state = level.getBlockState(at);
-				if (state.isAir() || natural(state)) continue;
-				boolean restsOnIt = side == Direction.UP && state.getBlock() instanceof Fallable;
-				if (restsOnIt || state.canSurvive(level, at) && !state.canSurvive(without, at)) return name(level, at);
+				if (!state.isAir() && !natural(state) && letsGo(level, without, at)) return name(level, at);
 			}
 		}
 		return null;
 	}
 
-	/** Something above the block that would come down after it, such as gravel, or that hangs from it, such as dripstone. */
-	private static String falls(Level level, BlockPos pos) {
-		for (BlockPos at : new BlockPos[] {pos.above(), pos.below()}) {
-			if (level.getBlockState(at).getBlock() instanceof Fallable) return name(level, at);
+	/** The first block above the body that comes down after the broken one, or null. */
+	private static String falls(Level level, AABB body, BlockPos broken, Set<BlockPos> gone) {
+		for (BlockPos pos : gone) {
+			if (!pos.equals(broken) && inColumn(body, pos) && pos.getY() >= body.minY) return name(level, pos);
 		}
 		return null;
 	}

@@ -131,6 +131,13 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, aboveHead, "pointed_dripstone[vertical_direction=down]");
 		refuses(ctx, mcp, aboveHead.above(), "pointed_dripstone at " + text(aboveHead) + " would fall on you");
 		clear(ctx, server);
+		// A cave ceiling of gravel, from the block to above the head. It floats until a block beside it changes.
+		BlockPos ceiling = aboveHead.above();
+		placeAsGenerated(ctx, server, ceiling, "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(), "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(2), "dirt");
+		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
+		clear(ctx, server);
 
 		// Lava in the middle of a block of stone, one block behind the front.
 		server.runCommand("fill -1 " + FEET + " 2 1 " + (FEET + 2) + " 4 stone");
@@ -358,7 +365,16 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	/** Places a block and waits until the client knows it. */
 	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block) {
-		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block);
+		place(ctx, server, pos, block, "replace");
+	}
+
+	/** The same, but as world generation leaves it: gravel floats and water stands until a block beside them changes. */
+	private static void placeAsGenerated(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block) {
+		place(ctx, server, pos, block, "strict");
+	}
+
+	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
+		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
 		String id = block.replaceFirst("\\[.*", "");
 		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath().equals(id));
 	}
