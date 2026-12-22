@@ -49,7 +49,7 @@ public final class Walker {
 		STUCK,
 		/** The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above. */
 		OFF_ROUTE,
-		/** The blocks changed, so the next step can no longer be made. */
+		/** The blocks changed, so the next step can no longer be made or stood on. */
 		WAY_CHANGED
 	}
 
@@ -161,8 +161,17 @@ public final class Walker {
 		if (next < steps.size() - 1 && reached(m, steps.get(next))) head(steps.get(next), next + 1);
 		Pos target = steps.get(next);
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
-		if (m.over(last) && Double.isNaN(step(target))) return State.WAY_CHANGED;
+		if (wayChanged(m, target)) return State.WAY_CHANGED;
 		return onRoute(m, target) ? null : State.OFF_ROUTE;
+	}
+
+	/**
+	 * Whether the blocks no longer let the player go on. In the column of the step before, the whole move has to be possible.
+	 * Past it only the target counts: the block behind may go, but while it still holds up part of the body, the player would
+	 * not notice by falling that the target is gone.
+	 */
+	private boolean wayChanged(Motion m, Pos target) {
+		return m.over(last) ? Double.isNaN(step(target)) : !grid.standable(target);
 	}
 
 	/**

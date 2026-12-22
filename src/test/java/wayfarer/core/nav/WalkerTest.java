@@ -137,6 +137,22 @@ class WalkerTest {
 	}
 
 	@Test
+	void endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		g.set(1, 0, 0, Cell.OPEN);
+		assertEquals(Walker.State.WAY_CHANGED, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state());
+	}
+
+	@Test
+	void theBlockBehindMayGoOnceThePlayerIsInTheStep() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		g.set(0, 0, 0, Cell.OPEN);
+		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state());
+	}
+
+	@Test
 	void brakesInTheGoalWhileThatSlowsThePlayerDown() {
 		Pos goal = new Pos(1, 1, 0);
 		double halfAPush = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / 2;

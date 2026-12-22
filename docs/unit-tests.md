@@ -132,6 +132,8 @@ What to do in one tick, and when the walk ends.
 | `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | Half a block down it walks on when the route goes straight on, and lets go of the keys before a turn or the target |
 | `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | Over a dirt path but still held up by the block before is not an arrival |
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
+| `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | The same when the player is in that step already, but still held up by the block behind |
+| `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 
 ## Breaking (`core/breaking`)
 
