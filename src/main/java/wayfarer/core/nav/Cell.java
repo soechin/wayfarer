@@ -39,11 +39,12 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	/**
 	 * Block ids (without {@code minecraft:}) avoided whatever their shape. Vanilla: fire, soul fire and campfires burn,
 	 * magma blocks hurt whoever stands on them, cobwebs trap, sweet berry bushes and wither roses hurt, powder snow sinks
-	 * and freezes, portals move the player to another dimension, a big dripleaf tips over, and sculk sensors and shriekers
-	 * are set off by whoever steps on them, which can call a warden.
+	 * and freezes, portals move the player to another dimension, a big dripleaf tips over, brittle ice cracks with every
+	 * step and breaks at the fourth ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by
+	 * whoever steps on them, which can call a warden.
 	 */
 	public static final Set<String> HAZARDS = Set.of("fire", "soul_fire", "campfire", "soul_campfire", "magma_block", "cobweb",
-		"sweet_berry_bush", "wither_rose", "powder_snow", "nether_portal", "end_portal", "end_gateway", "big_dripleaf",
+		"sweet_berry_bush", "wither_rose", "powder_snow", "nether_portal", "end_portal", "end_gateway", "big_dripleaf", "brittle_ice",
 		"sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
 
 	/** A floor {@code top} above the bottom of its block. */

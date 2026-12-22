@@ -41,7 +41,7 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 
 	/** Mostly in walking order, so that a leg starts where the last one came to rest, not in the middle of a block. */
 	private static final List<Leg> LEGS = List.of(
-		new Leg("0A", "0B", "a labyrinth past a door, a fence, a chest and a gap one block high"),
+		new Leg("0A", "0B", "a labyrinth past a door, a fence, a chest, brittle ice and a gap one block high"),
 		new Leg("0C", "0D", "a winding causeway over lava, past a gap, magma and water"),
 		new Leg("0D", "1A", "stairs"),
 		new Leg("1A", "1N", "a hedge spiral that starts by leading away"),

@@ -45,6 +45,7 @@ _ smooth_stone stone_pressure_plate air air
 i ice air air air
 u smooth_stone ice air air
 b blue_ice air air air
+@ brittle_ice[age=3] air air air
 j slime_block air air air
 e smooth_stone slime_block air air
 ~ lava air air air
@@ -71,7 +72,7 @@ floor 0, the cellar: a labyrinth, a causeway over lava, and the feet of the well
 #.#.#######.#~~~~~...~.w#.#-#
 #...d.......#~~~~~.~.~mw#.#-#
 #.###.#####.#~~~~~~~.~.w#.#-#
-#.#...#...#.#~~~~~.~...w#.#-#
+#.@...#...#.#~~~~~.~...w#.#-#
 #.#.#####.#.#~~~~~.~~~.w#1#-#
 #.#.....#...#~~~~......w#-..#
 #.#####.#.#.#~~~..~~~~~##I###

@@ -24,7 +24,7 @@ OK pos=15,252,-5
 - **Blocks**:
   - Free: blocks with nothing to bump into, such as air or grass.
   - Stood on: full blocks, stairs, and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors.
-  - Never stood on or walked through: liquids; blocks without such a top, such as doors, fences, walls, chests and beds; and fire, soul fire, campfires, magma blocks, cobwebs, sweet berry bushes, wither roses, powder snow, portals, big dripleaves, sculk sensors and sculk shriekers.
+  - Never stood on or walked through: liquids; blocks without such a top, such as doors, fences, walls, chests and beds; and fire, soul fire, campfires, magma blocks, cobwebs, sweet berry bushes, wither roses, powder snow, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers.
   - Farmland is walked on, but never dropped onto: a fall tramples the crop.
   - Unloaded areas count as blocked.
 - **Limits**: the target is at most 64 blocks away horizontally, and the search tries at most 25,000 places.
@@ -48,7 +48,6 @@ On purpose:
 
 Known problems:
 
-- Brittle ice counts as an ordinary floor, although it cracks when stepped on.
 - A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
@@ -71,7 +70,7 @@ Known problems:
 - `GotoGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. A block in a far chunk reads as unloaded. On a stone platform at y=250, the player walks around a 2-block wall and up a 1-block step; the whole reply is exactly as expected, and the player stands there. A target in the air and a target 65 blocks away give the exact errors. So does a target 64 blocks away at the smallest render distance, which is not loaded. On a fence, the error says that the player is not standing on a floor. The top of the wall cannot be reached: the error names the nearest place and says that the player cannot walk out of the area; it no longer says the latter once a row of blocks leads into an area that is not loaded. Pressing B during a walk gives `ERR PAUSED` with the stopped position, the player is short of the target and has keyboard input again; after pressing B again, the same goto arrives. A cancelled call ends with the stopped position and gives the keyboard back, and a goto sent right after it arrives. The same holds after connecting again during a walk.
 - `GotoSafetyGameTest`: on rows one block wide at y=250. On ice and blue ice, straight and around a corner, the player is still in the target block 2 seconds after the answer. After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt. A walk waits through the pause menu and then arrives, and does not sprint. A second goto gives `BUSY`; a hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons; riding and spectator mode give `NO_PATH`. The keyboard input is back after arriving, after a hole in the way and after getting stuck.
 - `GotoMazeGameTest`: a maze of five floors at y=250, drawn in `src/gametest/resources/maze.txt`. The player walks 45 legs between named places; on each the whole reply is as expected, nothing hurts the player, and at the end they stand on the target with keyboard input back. All legs are walked, then every problem is reported at once.
-  - Cellar: a labyrinth whose shortcuts are a door, a fence, a chest and a gap one block high; a causeway over lava past a gap, magma and water; a low ceiling past a step it leaves no room to climb.
+  - Cellar: a labyrinth whose shortcuts are a door, a fence, a chest, brittle ice about to break and a gap one block high; a causeway over lava past a gap, magma and water; a low ceiling past a step it leaves no room to climb.
   - Garden: a hedge spiral that starts by leading away; hairpins around fire, soul fire, a cactus, a campfire, sweet berries and a wither rose; a stop in a corner and a start from there past soul fire; plants, rails and other things to walk through; a minefield.
   - Cliffs: drops and steps up with fire straight ahead, a drop onto slime, a step up onto slime and a walk along it, and a ridge open on both sides with corners, steps and drops.
   - Glacier: on ice and blue ice, long runs, a turn on every block, and corners and a step down next to fire; a drop into a pit.
