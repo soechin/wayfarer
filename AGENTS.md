@@ -23,7 +23,7 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 5. Safety rules come with the tool they are for: keeping away from danger with walking, which blocks the AI may break with breaking, and so on for placing, interacting and attacking. **No tool that changes the world goes live without step 3 and its own rules.**
 6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
 
-Done: 1 to 3, and walking in 4. Next: breaking a block with its rules, which also needs one owner of the player's controls.
+Done: 1 to 3, and walking in 4. Next: breaking a block with its rules.
 
 ## Architecture
 
