@@ -121,20 +121,39 @@ jacocoTestReport {
 	}
 }
 
-// AGENTS.md: wayfarer.core is fully covered by JUnit. Other packages only get the report.
+// What "covered" means for wayfarer.core in AGENTS.md. Other packages only get the report.
+// Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
+// class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking, where the rules for
+// changing the world are.
 jacocoTestCoverageVerification {
 	dependsOn test
 	violationRules {
 		rule {
-			element = 'PACKAGE'
+			element = 'CLASS'
 			includes = ['wayfarer.core.*']
 			limit {
 				counter = 'LINE'
 				minimum = 0.90
 			}
+		}
+		rule {
+			element = 'PACKAGE'
+			includes = ['wayfarer.core.*']
 			limit {
 				counter = 'BRANCH'
-				minimum = 0.80
+				minimum = 0.90
+			}
+		}
+		rule {
+			element = 'CLASS'
+			includes = ['wayfarer.core.breaking.*']
+			limit {
+				counter = 'LINE'
+				minimum = 1.00
+			}
+			limit {
+				counter = 'BRANCH'
+				minimum = 1.00
 			}
 		}
 	}
