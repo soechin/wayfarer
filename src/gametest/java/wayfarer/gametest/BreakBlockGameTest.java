@@ -13,8 +13,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.breaking.NaturalBlocks;
 
@@ -64,12 +68,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			refusesWhatItCannotReach(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
+			givesUpBehindAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
 			choosesTheTool(ctx, server, mcp);
 			fetchesAToolFromTheInventory(ctx, server, mcp);
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
+			goesByTheGameMode(ctx, server, mcp);
 		}
 	}
 
@@ -101,6 +107,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, FRONT.above(), "torch");
 		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above()) + ", which is not a natural block");
+		place(ctx, server, FRONT.above(), "anvil");
+		refuses(ctx, mcp, FRONT, "it holds up anvil at " + text(FRONT.above()) + ", which is not a natural block");
 		// The sand would come down, and the torch with it.
 		place(ctx, server, FRONT.above(), "sand");
 		place(ctx, server, FRONT.above(2), "torch");
@@ -108,11 +116,19 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 
 		refuses(ctx, mcp, new BlockPos(0, Y, 0), "you are standing on it");
+		server.runCommand("tp @a 0.9 " + FEET + " 0.5");
+		ctx.waitFor(mc -> mc.player.getX() > 0.8);
+		refuses(ctx, mcp, new BlockPos(1, Y, 0), "you are standing on it");
+		teleport(ctx, server, 0, FEET, 0);
 
 		BlockPos aboveHead = new BlockPos(0, FEET + 2, 0);
 		place(ctx, server, aboveHead, "dirt");
 		place(ctx, server, aboveHead.above(), "gravel");
 		refuses(ctx, mcp, aboveHead, "gravel at " + text(aboveHead.above()) + " would fall on you");
+		clear(ctx, server);
+		place(ctx, server, aboveHead.above(), "dirt");
+		place(ctx, server, aboveHead, "pointed_dripstone[vertical_direction=down]");
+		refuses(ctx, mcp, aboveHead.above(), "pointed_dripstone at " + text(aboveHead) + " would fall on you");
 		clear(ctx, server);
 
 		// Lava in the middle of a block of stone, one block behind the front.
@@ -124,6 +140,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT.above(), "gravel");
 		place(ctx, server, FRONT.above().south(), "lava");
 		refuses(ctx, mcp, FRONT, "there is lava in or beside gravel at " + text(FRONT.above()) + ", which would flow out");
+		clear(ctx, server);
+		place(ctx, server, FRONT, "oak_leaves[persistent=true,waterlogged=true]");
+		refuses(ctx, mcp, FRONT, "there is water in or beside it, which would flow out");
 		clear(ctx, server);
 	}
 
@@ -139,6 +158,26 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			+ " the ground with your head out of water", breakBlock(ctx, mcp, FRONT), "a log with mining fatigue");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
+	}
+
+	private static void givesUpBehindAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FRONT, "oak_log");
+		server.runCommand("summon villager 0.5 " + FEET + " 1.3 {NoAI:1b}");
+		ctx.waitFor(mc -> villagers(mc.level).size() == 1);
+		check("ERR NOT_BROKEN | something is in front of oak_log at " + FRONT_TEXT + ", such as a mob"
+			+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, FRONT), "behind a villager");
+		expectOnServer(server, FRONT, "oak_log", "behind a villager");
+		boolean unhurt = server.computeOnServer(s -> {
+			Villager villager = villagers(s.overworld()).getFirst();
+			return villager.getHealth() == villager.getMaxHealth();
+		});
+		if (!unhurt) throw new AssertionError("break_block should not hit the villager in front of the block");
+		server.runCommand("kill @e[type=villager]");
+		ctx.waitFor(mc -> villagers(mc.level).isEmpty());
+	}
+
+	private static List<Villager> villagers(Level level) {
+		return level.getEntitiesOfClass(Villager.class, new AABB(FRONT).inflate(3));
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -198,25 +237,29 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		choosesTool(ctx, server, mcp, "deepslate", 0, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
 		choosesTool(ctx, server, mcp, "deepslate", 1, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
 		choosesTool(ctx, server, mcp, "deepslate", 0, 2, "diamond_pickaxe", "golden_pickaxe[enchantments={silk_touch:1}]", "stone_pickaxe");
-		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "diamond_pickaxe", "iron_pickaxe[enchantments={fortune:3}]");
+		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "netherite_pickaxe", "iron_pickaxe[enchantments={fortune:3}]");
 		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_shovel[enchantments={silk_touch:1}]", "oak_planks");
 		// Five uses left of the 250 of iron.
 		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
+		// None of these is faster than a bare hand. The spear cannot break blocks, and planks are not worth fetching.
+		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_spear", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe",
+			"wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "oak_planks");
 	}
 
 	private static void choosesTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String block, int inHand,
-			int expected, String... hotbar) {
-		carry(ctx, server, inHand, List.of(hotbar));
-		boolean efficient = hotbar[inHand].contains("efficiency");
+			int expected, String... items) {
+		carry(ctx, server, inHand, List.of(items));
+		boolean efficient = items[inHand].contains("efficiency");
 		ctx.waitFor(mc -> mc.player.getAttributeValue(Attributes.MINING_EFFICIENCY) > 0 == efficient);
-		String when = "with " + hotbar[inHand] + " in hand";
+		String when = "with " + items[inHand] + " in hand";
 		place(ctx, server, FRONT, block);
 		check("OK broke=" + block + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
-		int slot = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
-		if (slot != expected) throw new AssertionError(when + ": expected " + hotbar[expected] + " but it took " + hotbar[slot]);
+		String taken = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot() + " " + mc.player.getMainHandItem().getItem());
+		String wanted = expected + " " + id(items[expected]);
+		if (!taken.equals(wanted)) throw new AssertionError(when + ": expected " + wanted + " but it took " + taken);
 	}
 
-	/** With a full hotbar, the tool changes places with what is in hand. */
+	/** With a full hotbar, the tool changes places with what is in hand, but not while the player looks into the inventory. */
 	private static void fetchesAToolFromTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		int inHand = 4;
 		int stored = 20;
@@ -224,7 +267,13 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		items.add("stone_pickaxe");
 		carry(ctx, server, inHand, items);
 		place(ctx, server, FRONT, "stone");
-		check("OK broke=stone pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with the pickaxe in the inventory");
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		var breaking = mcp.send("break_block", target(FRONT));
+		ctx.waitTicks(SCREEN_TICKS);
+		boolean moved = ctx.computeOnClient(mc -> !mc.player.getMainHandItem().is(Items.OAK_PLANKS));
+		if (moved) throw new AssertionError("no item should move while the inventory is open");
+		ctx.setScreen(() -> null);
+		check("OK broke=stone pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), "with the pickaxe in the inventory");
 		String onServer = server.computeOnServer(s -> {
 			Inventory inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
 			return inventory.getSelectedSlot() + " " + inventory.getSelectedItem().getItem() + " " + inventory.getItem(stored).getItem();
@@ -242,6 +291,23 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		} finally {
 			serverAllows = true;
 		}
+	}
+
+	private static void goesByTheGameMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// A sword breaks nothing in creative mode, and stone drops nothing without a pickaxe, which does not matter there.
+		carry(ctx, server, 0, List.of("diamond_sword"));
+		place(ctx, server, FRONT, "stone");
+		gameMode(ctx, server, GameType.ADVENTURE);
+		check("ERR NOT_ALLOWED | you cannot break blocks in adventure mode | hint=ask the player, then try again",
+			breakBlock(ctx, mcp, FRONT), "in adventure mode");
+		gameMode(ctx, server, GameType.CREATIVE);
+		check("OK broke=stone pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "in creative mode");
+		expectOnServer(server, FRONT, "air", "in creative mode");
+	}
+
+	private static void gameMode(ClientGameTestContext ctx, TestServerContext server, GameType mode) {
+		server.runCommand("gamemode " + mode.getName() + " @a");
+		ctx.waitFor(mc -> mc.gameMode.getPlayerMode() == mode);
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
@@ -266,9 +332,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			server.runCommand("item replace entity @a " + slot + " with " + items.get(i));
 		}
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(inHand));
-		List<String> ids = items.stream().map(item -> "minecraft:" + item.replaceFirst("\\[.*", "")).toList();
+		List<String> ids = items.stream().map(BreakBlockGameTest::id).toList();
 		ctx.waitFor(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(item -> !item.isEmpty())
 			.map(item -> item.getItem().toString()).toList().equals(ids));
+	}
+
+	/** The id of an item as in a command, without its components. */
+	private static String id(String item) {
+		return "minecraft:" + item.replaceFirst("\\[.*", "");
 	}
 
 	/** Places a block and waits until the client knows it. */

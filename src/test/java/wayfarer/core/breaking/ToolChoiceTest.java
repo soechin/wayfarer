@@ -23,6 +23,7 @@ class ToolChoiceTest {
 	@Test
 	void whatLeavesNothingIsNotTakenHoweverFast() {
 		assertEquals(1, ToolChoice.best(List.of(NO_DROPS, HAND), 0));
+		assertEquals(1, ToolChoice.best(List.of(new Slot(0.9f, false, Wear.NONE), FAST_TOOL), 0));
 	}
 
 	@Test

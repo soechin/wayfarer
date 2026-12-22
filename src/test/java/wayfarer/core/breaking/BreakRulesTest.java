@@ -37,6 +37,17 @@ class BreakRulesTest {
 		assertEquals("gravel at 1,2,3 would fall on you", refusal("stone", false, null, null, "gravel at 1,2,3"));
 	}
 
+	@Test
+	void theFirstRuleThatAppliesIsTheReason() {
+		String fluid = "lava in or beside it";
+		String holds = "torch at 1,2,3";
+		String falls = "gravel at 1,2,3";
+		assertEquals(refusal("oak_planks", false, null, null, null), refusal("oak_planks", true, fluid, holds, falls));
+		assertEquals(refusal("stone", true, null, null, null), refusal("stone", true, fluid, holds, falls));
+		assertEquals(refusal("stone", false, fluid, null, null), refusal("stone", false, fluid, holds, falls));
+		assertEquals(refusal("stone", false, null, holds, null), refusal("stone", false, null, holds, falls));
+	}
+
 	private static String refusal(String id, boolean underBody, String fluid, String holds, String fallsOnBody) {
 		return BreakRules.refusal(new BreakRules.Block(id, underBody, fluid, holds, fallsOnBody));
 	}

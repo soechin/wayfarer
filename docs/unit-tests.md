@@ -141,6 +141,7 @@ Which blocks may be broken, and the reason when one must stay.
 | `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
 | `blocksThatHoldUpSomethingOfAPlayerStay` | So does a block something is attached to that is not natural; the reason names it |
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
+| `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
 ### ToolChoiceTest
 
@@ -149,7 +150,7 @@ Which of the items the player carries to break a block with.
 | Test | What it checks |
 |---|---|
 | `theFastestIsTaken` | Of tools of one kind, the fastest |
-| `whatLeavesNothingIsNotTakenHoweverFast` | A slot with which the block drops nothing is never taken |
+| `whatLeavesNothingIsNotTakenHoweverFast` | A slot with which the block drops nothing is never taken, and does not keep a slower tool from being used |
 | `aToolThatIsNoFasterThanTheHandIsSpared` | A tool is not used when something that does not wear out is as fast |
 | `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | Ordinary tools before precious ones |
 | `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | The hand before silk touch, and that before a good tool that is about to break |
