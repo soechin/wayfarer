@@ -4,10 +4,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.core.control.Handoff;
 import wayfarer.core.result.ToolResult;
 
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
@@ -31,7 +31,7 @@ final class ActionCall {
 		// other call.
 		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS;
 		try {
-			return started.done().get(waitMs, TimeUnit.MILLISECONDS);
+			return Handoff.await(started.done(), waitMs);
 		} catch (TimeoutException _) {
 			cancel(control, started);
 			throw new TimeoutException("the game stopped running while " + doing);

@@ -1,10 +1,8 @@
 package wayfarer.client;
 
 import net.minecraft.client.Minecraft;
+import wayfarer.core.control.Handoff;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
@@ -23,14 +21,9 @@ public final class ClientThread {
 	public static <T> T call(Supplier<T> task) throws Exception {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.isSameThread()) return task.get();
-		CompletableFuture<T> f = mc.submit(task);
 		try {
-			return f.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
-		} catch (ExecutionException e) {
-			if (e.getCause() instanceof Exception cause) throw cause;
-			throw e;
-		} catch (TimeoutException e) {
-			f.cancel(false);
+			return Handoff.call(mc, task, TIMEOUT_MS);
+		} catch (TimeoutException _) {
 			throw new TimeoutException("game did not respond (client thread busy)");
 		}
 	}

@@ -259,6 +259,17 @@ Which tools may run, and which one ran last.
 | `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
 | `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |
 
+### HandoffTest
+
+Handing work to the client thread and waiting for it.
+
+| Test | What it checks |
+|---|---|
+| `answersWhatTheTaskReturns` | The caller gets what the task returns |
+| `throwsWhatTheTaskThrows` | The caller gets the exception of the task itself |
+| `aTaskThatDidNotStartInTimeNeverRuns` | After a timeout, a task that was still waiting does nothing when its turn comes |
+| `aTaskThatStartedInTimeIsWaitedFor` | A task that takes longer than the timeout is still answered once it has started |
+
 ### HudLineTest
 
 The HUD text.
