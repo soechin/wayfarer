@@ -300,6 +300,32 @@ class McpServerTest {
 	}
 
 	@Test
+	void aNewSessionStopsACallThatIsJustStarting() throws Exception {
+		String sid = initialize();
+		registry.register("wait", "Waits until cancelled", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
+			cancelled.toCompletableFuture().get(5, TimeUnit.SECONDS);
+			return ToolResult.ok("stopped");
+		});
+		CompletableFuture<JsonObject> call;
+		// Looking up the tool needs this lock: it holds the call between the check of its session and its start.
+		synchronized (registry) {
+			call = callInBackground(sid, "wait");
+			waitUntilAServerThreadIsBlocked();
+			initialize();
+		}
+		assertEquals("stopped", text(call.get(10, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	private static void waitUntilAServerThreadIsBlocked() throws InterruptedException {
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+		while (Thread.getAllStackTraces().keySet().stream()
+			.noneMatch(t -> t.getName().startsWith("wayfarer-mcp-") && t.getState() == Thread.State.BLOCKED)) {
+			assertTrue(System.nanoTime() < deadline, "the call should have come to the tool");
+			Thread.sleep(1);
+		}
+	}
+
+	@Test
 	void endingTheSessionStopsItsCalls() throws Exception {
 		String sid = initialize();
 		CompletableFuture<JsonObject> call = callUntilCancelled(sid, new AtomicReference<>());

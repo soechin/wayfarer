@@ -322,6 +322,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
 | `cancellingStopsTheCallWithThatIdOnly` | A cancellation reaches the running call with that id; one with an unknown id is ignored |
 | `aNewSessionStopsTheCallsOfTheOldOne` | A new `initialize` cancels a call that is still running |
+| `aNewSessionStopsACallThatIsJustStarting` | A call that passed the session check just before a new `initialize` is cancelled as well |
 | `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |
 | `startsOnTheNextFreePortAndOnlyOnce` | When the port is taken it uses a later one; starting twice is refused |
 | `failsWhenNoPortIsLeft` | Starting above the largest port number fails |

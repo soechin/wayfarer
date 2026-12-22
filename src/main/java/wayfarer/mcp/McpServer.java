@@ -328,6 +328,8 @@ public final class McpServer implements AutoCloseable {
 			? params.getAsJsonObject("arguments") : new JsonObject();
 		CompletableFuture<Void> cancelled = new CompletableFuture<>();
 		running.put(call, cancelled);
+		// The session can have changed since this request was checked, before the call was there to be cancelled.
+		if (!call.session().equals(sessionId)) cancelled.complete(null);
 		ToolResult result;
 		try {
 			result = registry.call(name, args, cancelled);
