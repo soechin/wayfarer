@@ -59,7 +59,7 @@ floor 1, the garden: a hedge spiral, hairpins around things that hurt, harmless 
 #############################
 #..................A   ## .1#
 #.hhhhhh##.############## #2#
-#.h.....##.#...#...#...##  3#
+#.h.....##.#M..#...#...##  3#
 #.h.hhh.##.#.q.#.k.#.o.######
 #.h..Nh.##B#C#D#E#F#G#H######
 #.hhhhh.##.f.#.x.#.r.#.######

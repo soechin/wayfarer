@@ -168,6 +168,20 @@ class WalkerTest {
 		assertEquals(-90f, east.yaw(), 1e-3, "facing east");
 	}
 
+	@Test
+	void goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
+		assertEquals(0f, w.tick(still(START, 0.5, 0.1)).yaw(), 1e-3, "south, to the middle");
+		assertEquals(-90f, w.tick(still(START, 0.5, 0.5)).yaw(), 1e-3, "east, to the next step");
+	}
+
+	@Test
+	void turnsOnlyWhenItsBodyIsInsideTheBlock() {
+		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0), new Pos(1, 1, 1)));
+		assertEquals(-90f, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).yaw(), 1e-3, "still going east");
+		assertEquals(0f, w.tick(still(new Pos(1, 1, 0), 1.5, 0.5)).yaw(), 1e-3, "now south");
+	}
+
 	private float yawToward(Pos step) {
 		return new Walker(flat, START, List.of(step)).tick(still(START, 0.5, 0.5)).yaw();
 	}

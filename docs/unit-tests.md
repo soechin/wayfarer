@@ -27,13 +27,14 @@ The numbers calculated from vanilla physics.
 
 ### MotionTest
 
-Where the player comes to rest when no key is pressed.
+Where the body is, and where the player comes to rest when no key is pressed.
 
 | Test | What it checks |
 |---|---|
 | `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
 | `restsInTheBlockUnlessItSlidesOut` | A slow slide ends in the block; a faster one to the east, west, south or north ends outside |
 | `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
+| `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
 
 ### PathFinderTest
@@ -71,6 +72,8 @@ What to do in one tick, and when the walk ends.
 | `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
 | `aRouteNeedsAStep` | An empty route is refused |
 | `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, or when blocked on flat ground |
+| `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | Starting with its body over the side of the block, it heads for the middle before going on |
+| `turnsOnlyWhenItsBodyIsInsideTheBlock` | Just inside the block where the route turns, it keeps going straight; in the middle it turns |
 | `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
 | `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
 | `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge |

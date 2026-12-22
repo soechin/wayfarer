@@ -4,9 +4,10 @@ import java.util.List;
 
 /**
  * Follows a route one game tick at a time: says which way to face and which keys to press. A step is reached when the
- * player stands in its block. The player brakes by pressing back while facing the way it slides: at the goal, before
- * sliding or falling past a step, and before the walk ends early. The walk ends early when a step takes too long, the
- * player leaves the route, or the blocks on the way change.
+ * player stands in its block, but the player turns toward the next one only when the whole body is inside, so that it does
+ * not cut the corner. The player brakes by pressing back while facing the way it slides: at the goal, before sliding or
+ * falling past a step, and before the walk ends early. The walk ends early when a step takes too long, the player leaves
+ * the route, or the blocks on the way change.
  */
 public final class Walker {
 	/**
@@ -139,10 +140,12 @@ public final class Walker {
 		boolean slidesOff = dropping && m.onGround() && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
-		double dx = target.x() + BLOCK_CENTER - m.x();
-		double dz = target.z() + BLOCK_CENTER - m.z();
+		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn.
+		Pos aim = m.feet().equals(last) && m.reachesOverSide(last, target) ? last : target;
+		double dx = aim.x() + BLOCK_CENTER - m.x();
+		double dz = aim.z() + BLOCK_CENTER - m.z();
 		float yaw = Math.hypot(dx, dz) < AIM_EPSILON ? Float.NaN : yaw(dx, dz);
-		boolean jump = m.onGround() && m.blocked() && target.y() > m.feet().y();
+		boolean jump = m.onGround() && m.blocked() && aim.y() > m.feet().y();
 		return new Move(State.WALKING, yaw, Keys.FORWARD, jump);
 	}
 

@@ -50,6 +50,8 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		new Leg("1E", "1F", "a hairpin around a campfire"),
 		new Leg("1F", "1G", "a hairpin around sweet berries"),
 		new Leg("1G", "1H", "a hairpin around a wither rose"),
+		new Leg("1C", "1M", "a stop in a corner"),
+		new Leg("1M", "1D", "a start from where it stopped, past soul fire beside the way"),
 		new Leg("1H", "1I", "grass, torches, rails, vines and other things to walk through"),
 		new Leg("1I", "1J", "a minefield"),
 		new Leg("1K", "2A", "stairs right after a corner"),

@@ -47,6 +47,12 @@ public record Motion(Pos feet, double x, double z, double vx, double vz, boolean
 		return to.z() > from.z() ? restZ : 1 - restZ;
 	}
 
+	/** Whether part of the body is beside the straight way from the block {@code from} to its neighbor {@code to}. */
+	boolean reachesOverSide(Pos from, Pos to) {
+		double across = to.x() != from.x() ? z - from.z() : x - from.x();
+		return across < Body.HALF_WIDTH || across > 1 - Body.HALF_WIDTH;
+	}
+
 	/** The part of the x speed that would carry the body's side past the side of {@code block}, or 0 if it stays in. */
 	double excessX(Pos block) {
 		return excess(x - block.x(), vx);

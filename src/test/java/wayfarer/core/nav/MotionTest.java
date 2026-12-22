@@ -35,6 +35,16 @@ class MotionTest {
 	}
 
 	@Test
+	void theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth() {
+		Pos east = new Pos(1, 1, 0);
+		Pos south = new Pos(0, 1, 1);
+		Motion m = standing(0.8, 0.6); // the body is 0.6 wide
+		assertFalse(m.reachesOverSide(BLOCK, east), "going east, only north and south count");
+		assertTrue(m.reachesOverSide(BLOCK, south), "going south, over the east side");
+		assertTrue(standing(0.5, 0.2).reachesOverSide(BLOCK, east), "going east, over the north side");
+	}
+
+	@Test
 	void excessIsTheSpeedThatTakesTheBodyOverTheSide() {
 		assertEquals(0, sliding(0.05, 0).excessX(BLOCK), "the body stays in");
 		assertEquals(0.2, sliding(0.2, 0).excessX(BLOCK), "east");
@@ -42,6 +52,10 @@ class MotionTest {
 		assertEquals(0, sliding(0, 0.05).excessZ(BLOCK), "the body stays in");
 		assertEquals(0.2, sliding(0, 0.2).excessZ(BLOCK), "south");
 		assertEquals(-0.2, sliding(0, -0.2).excessZ(BLOCK), "north");
+	}
+
+	private static Motion standing(double x, double z) {
+		return new Motion(BLOCK, x, z, 0, 0, true, false, 0.1, 0.5);
 	}
 
 	private static Motion sliding(double vx, double vz) {
