@@ -1,5 +1,6 @@
 package wayfarer.core.nav;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -83,13 +84,26 @@ public final class Walker {
 	/**
 	 * @param grid  the world, read again on the way
 	 * @param start where the route starts
-	 * @param steps the route from {@link PathFinder}, without the start; at least one step
+	 * @param steps the route from {@link #stepsFrom}; at least one step
 	 */
 	public Walker(Grid grid, Pos start, List<Pos> steps) {
 		if (steps.isEmpty()) throw new IllegalArgumentException("a route needs a step");
 		this.grid = grid;
 		this.steps = List.copyOf(steps);
 		head(start, 0);
+	}
+
+	/**
+	 * The steps for a player with the feet in {@code feet}. At the edge of a block the middle of the body can be beside the
+	 * start that holds it up; then the start itself is the first step, unless the route leads down right there.
+	 *
+	 * @param route the route from {@link PathFinder}, without the start
+	 */
+	public static List<Pos> stepsFrom(Pos feet, Pos start, List<Pos> route) {
+		if (feet.sameColumn(start) || !route.isEmpty() && feet.sameColumn(route.getFirst())) return route;
+		List<Pos> steps = new ArrayList<>(route);
+		steps.addFirst(start);
+		return steps;
 	}
 
 	/** Makes {@code index} the next step. */
@@ -100,10 +114,16 @@ public final class Walker {
 		Pos target = steps.get(next);
 		lastFloor = grid.floor(last);
 		floor = grid.floor(target);
-		double step = Moves.step(grid, last, target);
+		double step = step(target);
 		climbs = step > Body.STEP_HEIGHT;
 		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
 		lands = step < 0 && Body.fallTicks(-step) > 1 && !(Moves.walked(step) && walksStraightOn());
+	}
+
+	/** {@link Moves#step} from the last step to {@code target}; 0 onto the start itself. */
+	private double step(Pos target) {
+		if (target.equals(last)) return grid.standable(target) ? 0 : Double.NaN;
+		return Moves.step(grid, last, target);
 	}
 
 	/** Whether the route goes on in the same direction after the next step, without a jump or a fall off a ledge. */
@@ -141,7 +161,7 @@ public final class Walker {
 		if (next < steps.size() - 1 && reached(m, steps.get(next))) head(steps.get(next), next + 1);
 		Pos target = steps.get(next);
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
-		if (m.over(last) && Double.isNaN(Moves.step(grid, last, target))) return State.WAY_CHANGED;
+		if (m.over(last) && Double.isNaN(step(target))) return State.WAY_CHANGED;
 		return onRoute(m, target) ? null : State.OFF_ROUTE;
 	}
 
@@ -158,11 +178,13 @@ public final class Walker {
 	}
 
 	/**
-	 * Whether the player is in the column of one of the two steps, no more than a step lower than both, and does not stand
-	 * more than a step higher than both. In the air it may be higher, because slime throws the player up again after a drop.
+	 * Whether the player is in the column of one of the two steps, or on the way onto the start at least held up by it, no
+	 * more than a step lower than both, and does not stand more than a step higher than both. In the air it may be higher,
+	 * because slime throws the player up again after a drop.
 	 */
 	private boolean onRoute(Motion m, Pos target) {
-		return (m.over(last) || m.over(target)) && m.y() >= Math.min(lastFloor, floor) - Body.STEP_HEIGHT
+		boolean inColumn = target.equals(last) ? m.touches(target) : m.over(last) || m.over(target);
+		return inColumn && m.y() >= Math.min(lastFloor, floor) - Body.STEP_HEIGHT
 			&& (!m.onGround() || m.y() <= Math.max(lastFloor, floor) + Body.STEP_HEIGHT);
 	}
 

@@ -19,6 +19,8 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
+
 /** Finds routes for the player and walks them, one {@link Walk} at a time. Client thread only. */
 public final class Walking {
 	/** One walk: a {@link Walker} says every tick which keys the {@link WalkInput} presses. */
@@ -81,8 +83,8 @@ public final class Walking {
 		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
 		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
 		LevelGrid grid = new LevelGrid(mc.level);
-		BlockPos feet = player.blockPosition();
-		Pos start = grid.nearestPlace(new Pos(feet.getX(), feet.getY(), feet.getZ()));
+		Pos feet = pos(player.blockPosition());
+		Pos start = start(grid, player, feet);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ Math.round(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
@@ -90,8 +92,16 @@ public final class Walking {
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
 		if (!route.found()) return Started.answered(noPath(grid, start, goal, route));
-		if (route.steps().isEmpty()) return Started.answered(arrived(player));
-		return control.start(player, new Walk(player, goal, new Walker(grid, start, route.steps()), new WalkInput()));
+		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
+		if (steps.isEmpty()) return Started.answered(arrived(player));
+		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()));
+	}
+
+	/** Where the player stands. At the edge of a block there may be nothing below the feet; then it is on the block that holds it up. */
+	private static Pos start(LevelGrid grid, LocalPlayer player, Pos feet) {
+		Pos here = grid.nearestPlace(feet);
+		if (grid.standable(here)) return here;
+		return player.mainSupportingBlockPos.map(ground -> grid.placeOn(pos(ground))).orElse(here);
 	}
 
 	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
@@ -133,6 +143,10 @@ public final class Walking {
 		if (!route.found()) return noPath(grid, start, anyHeight, route);
 		Pos end = route.steps().isEmpty() ? start : route.steps().getLast();
 		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", "at this x and z you can walk to y=" + end.y());
+	}
+
+	private static Pos pos(BlockPos p) {
+		return new Pos(p.getX(), p.getY(), p.getZ());
 	}
 
 	private static String here(LocalPlayer player) {

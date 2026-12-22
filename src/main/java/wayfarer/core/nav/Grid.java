@@ -45,4 +45,9 @@ public interface Grid {
 		boolean justBelow = place(p) == null && p.y() - floor(p.down(1)) <= Body.STEP_HEIGHT;
 		return justBelow ? p.down(1) : p;
 	}
+
+	/** The place of a player held up by the block {@code ground}, wherever the feet are: in a partial block itself, otherwise above. */
+	default Pos placeOn(Pos ground) {
+		return place(ground) == null ? ground.up(1) : ground;
+	}
 }

@@ -45,6 +45,15 @@ class MotionTest {
 	}
 
 	@Test
+	void theBodyTouchesABlockUpToHalfItsWidthBesideIt() {
+		assertTrue(standing(1.2, -0.2).touches(BLOCK), "over a corner");
+		assertFalse(standing(1.4, 0.5).touches(BLOCK), "east");
+		assertFalse(standing(-0.4, 0.5).touches(BLOCK), "west");
+		assertFalse(standing(0.5, 1.4).touches(BLOCK), "south");
+		assertFalse(standing(0.5, -0.4).touches(BLOCK), "north");
+	}
+
+	@Test
 	void excessIsTheSpeedThatTakesTheBodyOverTheSide() {
 		assertEquals(0, sliding(0.05, 0).excessX(BLOCK), "the body stays in");
 		assertEquals(0.2, sliding(0.2, 0).excessX(BLOCK), "east");

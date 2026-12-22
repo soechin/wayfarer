@@ -6,6 +6,11 @@ public record Pos(int x, int y, int z) {
 		return new Pos(x + dx, y + dy, z + dz);
 	}
 
+	/** Whether both are above each other, or the same. */
+	boolean sameColumn(Pos other) {
+		return x == other.x && z == other.z;
+	}
+
 	public Pos up(int n) {
 		return offset(0, n, 0);
 	}

@@ -27,6 +27,7 @@ Where the feet are, and what room the body needs there.
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
+| `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 
 ### MovesTest
 
@@ -62,6 +63,7 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `restsInTheBlockUnlessItSlidesOut` | A slow slide ends in the block; a faster one to the east, west, south or north ends outside |
 | `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
+| `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
 
 ### PathFinderTest
@@ -109,6 +111,10 @@ What to do in one tick, and when the walk ends.
 | `aRouteNeedsAStep` | An empty route is refused |
 | `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, or when blocked on flat ground |
 | `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | Starting with its body over the side of the block, it heads for the middle before going on |
+| `theStartIsAStepOnlyForAPlayerBesideItAndTheRoute` | The route begins with the start itself when the player is beside it, but not when the first step is right below the player |
+| `goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp` | Beside the start, it heads for the middle of the start, then for the next step |
+| `theStartCanBeTheGoal` | From beside the start to the start itself; it arrives only when it is in that block |
+| `endsWhenTheStartNoLongerHoldsThePlayerUp` | Too far beside the start to be held up by it, the walk ends |
 | `turnsOnlyWhenItsBodyIsInsideTheBlock` | Just inside the block where the route turns, it keeps going straight; in the middle it turns |
 | `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
 | `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |

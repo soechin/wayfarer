@@ -43,4 +43,14 @@ class GridTest {
 		grid.set(0, 0, 0, Cell.floor(0.125));
 		assertEquals(ABOVE, grid.nearestPlace(ABOVE), "too far down for a step");
 	}
+
+	@Test
+	void aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne() {
+		grid.set(0, 0, 0, Cell.SOLID);
+		assertEquals(ABOVE, grid.placeOn(IN));
+		grid.set(0, 0, 0, Cell.stairs(1, 0));
+		assertEquals(ABOVE, grid.placeOn(IN), "stairs");
+		grid.set(0, 0, 0, Cell.floor(0.5));
+		assertEquals(IN, grid.placeOn(IN));
+	}
 }

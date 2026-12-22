@@ -182,6 +182,39 @@ class WalkerTest {
 	}
 
 	@Test
+	void theStartIsAStepOnlyForAPlayerBesideItAndTheRoute() {
+		Pos west = new Pos(-1, 1, 0);
+		Pos besideIt = new Pos(1, 1, 0);
+		assertEquals(List.of(west), Walker.stepsFrom(START, START, List.of(west)), "on the start");
+		assertEquals(List.of(START, west), Walker.stepsFrom(besideIt, START, List.of(west)));
+		assertEquals(List.of(START), Walker.stepsFrom(besideIt, START, List.of()), "the start is the goal");
+		Pos below = new Pos(1, -1, 0);
+		assertEquals(List.of(below), Walker.stepsFrom(besideIt, START, List.of(below)), "the route leads down right there");
+	}
+
+	@Test
+	void goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp() {
+		Walker w = new Walker(ledge(), START, List.of(START, new Pos(0, 1, 1)));
+		Walker.Move back = w.tick(still(new Pos(1, 1, 0), 1.2, 0.5));
+		assertEquals(Walker.Keys.FORWARD, back.keys());
+		assertEquals(90f, back.yaw(), 1e-3, "west, to the middle of the start");
+		assertEquals(0f, w.tick(still(START, 0.5, 0.5)).yaw(), 1e-3, "south, to the next step");
+	}
+
+	@Test
+	void theStartCanBeTheGoal() {
+		Walker w = new Walker(ledge(), START, List.of(START));
+		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.2, 0.5)).state(), "beside it");
+		assertEquals(Walker.State.ARRIVED, w.tick(still(START, 0.9, 0.5)).state());
+	}
+
+	@Test
+	void endsWhenTheStartNoLongerHoldsThePlayerUp() {
+		Walker w = new Walker(ledge(), START, List.of(START));
+		assertEquals(Walker.State.OFF_ROUTE, w.tick(still(new Pos(1, 1, 0), 1.4, 0.5)).state());
+	}
+
+	@Test
 	void turnsOnlyWhenItsBodyIsInsideTheBlock() {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0), new Pos(1, 1, 1)));
 		assertEquals(-90f, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).yaw(), 1e-3, "still going east");
@@ -210,6 +243,13 @@ class WalkerTest {
 		Walker w = new Walker(g, START, List.of(new Pos(1, 0, 0)));
 		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state(), "held up by the block before");
 		assertEquals(Walker.State.ARRIVED, w.tick(new Motion(1.5, 0.9375, 0.5, 0, 0, true, false, 0.098, 0.546)).state());
+	}
+
+	/** Flat ground that ends right to the east of the start. */
+	private static TestGrid ledge() {
+		TestGrid g = new TestGrid(-5, 5);
+		for (int z = -5; z <= 5; z++) g.set(0, 0, z, Cell.SOLID);
+		return g;
 	}
 
 	private float yawToward(Pos step) {

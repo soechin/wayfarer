@@ -20,6 +20,15 @@ public record Motion(double x, double y, double z, double vx, double vz, boolean
 		return Math.floor(x) == block.x() && Math.floor(z) == block.z();
 	}
 
+	/** Whether any part of the body is in the block's column, so that the block can hold the player up. */
+	boolean touches(Pos block) {
+		return reaches(x - block.x()) && reaches(z - block.z());
+	}
+
+	private static boolean reaches(double inBlock) {
+		return inBlock > -Body.HALF_WIDTH && inBlock < 1 + Body.HALF_WIDTH;
+	}
+
 	double speed() {
 		return Math.hypot(vx, vz);
 	}

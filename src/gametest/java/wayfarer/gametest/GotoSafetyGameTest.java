@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.core.BlockPos;
+
+import java.util.Optional;
 
 import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -49,6 +52,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			stopsAndTurnsOnIce(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
+			startsAtTheEdgeOfABlock(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
@@ -96,6 +100,22 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			arrivesAndStays(ctx, mcp, 3, FEET - drop, z, "down a drop of " + drop);
 			boolean unhurt = ctx.computeOnClient(mc -> !mc.player.isOnFire() && mc.player.getHealth() == mc.player.getMaxHealth());
 			if (!unhurt) throw new AssertionError("a drop of " + drop + " should not touch the fire behind the landing");
+		}
+	}
+
+	/**
+	 * The middle of the body is over the drop, past the end of the row and past its corner, and only the edge holds it up. The
+	 * player falls onto the edge, because right after a teleport on the ground the client still has the block that held it up before.
+	 */
+	private static void startsAtTheEdgeOfABlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var end = Optional.of(new BlockPos(LENGTH, Y, STONE_ROW));
+		for (double pastSide : new double[] {0.5, 1.2}) {
+			for (int target : new int[] {0, LENGTH}) {
+				server.runCommand("tp @a " + (LENGTH + 1.2) + " " + (FEET + 0.5) + " " + (STONE_ROW + pastSide));
+				ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH + 1 && mc.player.getY() == FEET && mc.player.onGround()
+					&& mc.player.mainSupportingBlockPos.equals(end));
+				arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "from the edge at z+" + pastSide + " to x=" + target);
+			}
 		}
 	}
 
