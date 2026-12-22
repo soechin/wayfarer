@@ -5,9 +5,6 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.AttackKey;
@@ -18,13 +15,9 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
-import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /** Breaks blocks the player can see and reach, one {@link Break} at a time. Client thread only. */
 public final class Breaking {
@@ -47,11 +40,10 @@ public final class Breaking {
 		ToolResult refused = refusal(player, pos);
 		if (refused != null) return Started.answered(refused);
 		BlockState state = mc.level.getBlockState(pos);
-		List<ToolChoice.Slot> hotbar = hotbar(player, state, pos);
-		int estimate = BreakProgress.ticks(hotbar.get(ToolChoice.best(hotbar, player.getInventory().getSelectedSlot())).progress());
+		int estimate = BreakProgress.ticks(Tools.best(player, state, pos).progress());
 		if (BreakProgress.tooSlow(estimate)) {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
-				+ " seconds with the best tool in your hotbar", "get a better tool, and stand on the ground with your head out of water"));
+				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
 		return control.start(player, new Break(player, pos, state, new BreakProgress(estimate), new ClientInput()));
 	}
@@ -82,8 +74,7 @@ public final class Breaking {
 			BlockChanges changes = (BlockChanges) player.level();
 			return switch (progress.tick(key.wayfarer$attacked(), gone, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
 				case HITTING -> {
-					Inventory inventory = player.getInventory();
-					inventory.setSelectedSlot(ToolChoice.best(hotbar(player, state, pos), inventory.getSelectedSlot()));
+					Tools.hold(player, Tools.best(player, state, pos));
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
 					key.wayfarer$attack(pos);
 					yield null;
@@ -134,9 +125,9 @@ public final class Breaking {
 		if (sight.aim() == null) return tooFar(player, pos);
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
-		if (ToolChoice.best(hotbar(player, state, pos), player.getInventory().getSelectedSlot()) < 0) {
-			return ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.id(state) + " drops nothing when broken with what is in your"
-				+ " hotbar", "put the right tool in the hotbar first");
+		if (Tools.best(player, state, pos) == null) {
+			return ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.id(state) + " drops nothing when broken with what you carry",
+				"get the right tool first");
 		}
 		return null;
 	}
@@ -144,25 +135,6 @@ public final class Breaking {
 	private static ToolResult tooFar(LocalPlayer player, BlockPos pos) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, text(pos) + " is too far away; you reach " + player.blockInteractionRange()
 			+ " blocks from your eyes");
-	}
-
-	/** What each hotbar slot would do to the block. */
-	private static List<ToolChoice.Slot> hotbar(LocalPlayer player, BlockState state, BlockPos pos) {
-		Inventory inventory = player.getInventory();
-		int inHand = inventory.getSelectedSlot();
-		List<ToolChoice.Slot> slots = new ArrayList<>();
-		// Vanilla answers only for the item in hand. Nothing else sees the slots change, as they are put back at once.
-		for (int slot = 0; slot < Inventory.SELECTION_SIZE; slot++) {
-			inventory.setSelectedSlot(slot);
-			ItemStack item = inventory.getSelectedItem();
-			// Vanilla: a spear attacks only when the key goes down, so holding it breaks nothing (Minecraft.continueAttack).
-			boolean breaks = item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON);
-			boolean creative = player.hasInfiniteMaterials();
-			slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : state.getDestroyProgress(player, player.level(), pos),
-				creative || player.hasCorrectToolForDrops(state), item.isDamageableItem()));
-		}
-		inventory.setSelectedSlot(inHand);
-		return slots;
 	}
 
 	private static String text(BlockPos pos) {

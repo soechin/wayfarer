@@ -2,21 +2,22 @@ package wayfarer.core.breaking;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.ToolChoice.Slot;
+import wayfarer.core.breaking.ToolChoice.Wear;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ToolChoiceTest {
-	private static final Slot HAND = new Slot(0.1f, true, false);
-	private static final Slot SLOW_TOOL = new Slot(0.1f, true, true);
-	private static final Slot FAST_TOOL = new Slot(0.5f, true, true);
-	private static final Slot NO_DROPS = new Slot(0.9f, false, true);
-	private static final Slot CANNOT_BREAK = new Slot(0, true, false);
+	private static final Slot HAND = new Slot(0.1f, true, Wear.NONE);
+	private static final Slot SLOW_TOOL = new Slot(0.1f, true, Wear.ORDINARY);
+	private static final Slot FAST_TOOL = new Slot(0.5f, true, Wear.ORDINARY);
+	private static final Slot NO_DROPS = new Slot(0.9f, false, Wear.ORDINARY);
+	private static final Slot CANNOT_BREAK = new Slot(0, true, Wear.NONE);
 
 	@Test
 	void theFastestIsTaken() {
-		assertEquals(1, ToolChoice.best(List.of(HAND, FAST_TOOL, SLOW_TOOL), 0));
+		assertEquals(2, ToolChoice.best(List.of(HAND, SLOW_TOOL, FAST_TOOL), 0));
 	}
 
 	@Test
@@ -30,8 +31,26 @@ class ToolChoiceTest {
 	}
 
 	@Test
+	void theToolThatIsEasiestToReplaceIsTakenAlthoughOthersAreFaster() {
+		Slot precious = new Slot(0.6f, true, Wear.PRECIOUS);
+		Slot changesDrops = new Slot(0.7f, true, Wear.CHANGES_DROPS);
+		Slot nearlyBroken = new Slot(0.8f, true, Wear.NEARLY_BROKEN);
+		assertEquals(3, ToolChoice.best(List.of(nearlyBroken, changesDrops, precious, FAST_TOOL, HAND), 0));
+		assertEquals(2, ToolChoice.best(List.of(nearlyBroken, changesDrops, precious, HAND), 0));
+		assertEquals(1, ToolChoice.best(List.of(nearlyBroken, changesDrops, HAND), 0));
+		assertEquals(0, ToolChoice.best(List.of(nearlyBroken, HAND), 1));
+	}
+
+	@Test
+	void aBetterToolIsTakenWhenTheOthersWouldTakeTooLong() {
+		float tooSlow = 1f / (BreakProgress.MAX_HITTING + 1);
+		assertEquals(1, ToolChoice.best(List.of(new Slot(tooSlow, true, Wear.ORDINARY), new Slot(2 * tooSlow, true, Wear.PRECIOUS)), 0));
+	}
+
+	@Test
 	void ofEqualSlotsTheOneInHandIsKept() {
 		assertEquals(2, ToolChoice.best(List.of(HAND, HAND, HAND), 2));
+		assertEquals(2, ToolChoice.best(List.of(FAST_TOOL, FAST_TOOL, FAST_TOOL), 2));
 	}
 
 	@Test
@@ -42,5 +61,22 @@ class ToolChoiceTest {
 	@Test
 	void noSlotWillDo() {
 		assertEquals(-1, ToolChoice.best(List.of(NO_DROPS, CANNOT_BREAK), 0));
+	}
+
+	@Test
+	void aToolIsSparedForItsMaterialAndForWhatItMakesBlocksDrop() {
+		int many = Wear.LAST_USES + 1;
+		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, many));
+		assertEquals(Wear.ORDINARY, Wear.of(false, true, false, many));
+		assertEquals(Wear.PRECIOUS, Wear.of(true, true, false, many));
+		assertEquals(Wear.CHANGES_DROPS, Wear.of(true, true, true, many));
+	}
+
+	@Test
+	void onlyGoodToolsAreSparedWhenTheyAreAboutToBreak() {
+		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, Wear.LAST_USES));
+		assertEquals(Wear.NEARLY_BROKEN, Wear.of(false, true, false, Wear.LAST_USES));
+		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, false, false, Wear.LAST_USES));
+		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, Wear.LAST_USES));
 	}
 }

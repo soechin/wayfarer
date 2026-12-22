@@ -12,16 +12,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 import wayfarer.client.PauseControls;
 import wayfarer.core.breaking.NaturalBlocks;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
- * {@code break_block} in a real world: it breaks a block with the best tool whatever the player does with the mouse, stops
- * when paused, says when the server keeps the block, and leaves alone what it must not break.
+ * {@code break_block} in a real world: it breaks a block with the best tool the player carries whatever the player does with
+ * the mouse, stops when paused, says when the server keeps the block, and leaves alone what it must not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -61,6 +67,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
+			choosesAmongPickaxes(ctx, server, mcp);
+			fetchesAToolFromTheInventory(ctx, server, mcp);
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
 		}
 	}
@@ -112,13 +120,13 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static void refusesWithoutAGoodTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "stone");
-		check("ERR NOT_ALLOWED | stone drops nothing when broken with what is in your hotbar | hint=put the right tool in the hotbar first",
+		check("ERR NOT_ALLOWED | stone drops nothing when broken with what you carry | hint=get the right tool first",
 			breakBlock(ctx, mcp, FRONT), "stone by hand");
 
 		place(ctx, server, FRONT, "oak_log");
 		server.runCommand("effect give @a mining_fatigue infinite 3");
 		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.MINING_FATIGUE));
-		check("ERR NOT_ALLOWED | it would take longer than 30 seconds with the best tool in your hotbar | hint=get a better tool, and stand on"
+		check("ERR NOT_ALLOWED | it would take longer than 30 seconds with the best tool you carry | hint=get a better tool, and stand on"
 			+ " the ground with your head out of water", breakBlock(ctx, mcp, FRONT), "a log with mining fatigue");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
@@ -176,6 +184,44 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		}
 	}
 
+	private static void choosesAmongPickaxes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Efficiency makes iron faster than gold, whichever of the two is in hand.
+		choosesPickaxe(ctx, server, mcp, 0, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
+		choosesPickaxe(ctx, server, mcp, 1, 0, "iron_pickaxe[enchantments={efficiency:5}]", "golden_pickaxe");
+		choosesPickaxe(ctx, server, mcp, 0, 2, "diamond_pickaxe", "golden_pickaxe[enchantments={silk_touch:1}]", "stone_pickaxe");
+		// Five uses left of the 250 of iron.
+		choosesPickaxe(ctx, server, mcp, 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
+	}
+
+	private static void choosesPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int inHand, int expected,
+			String... hotbar) {
+		carry(ctx, server, inHand, List.of(hotbar));
+		boolean efficient = hotbar[inHand].contains("efficiency");
+		ctx.waitFor(mc -> mc.player.getAttributeValue(Attributes.MINING_EFFICIENCY) > 0 == efficient);
+		String when = "with " + hotbar[inHand] + " in hand";
+		place(ctx, server, FRONT, "deepslate");
+		check("OK broke=deepslate pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
+		int slot = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
+		if (slot != expected) throw new AssertionError(when + ": expected " + hotbar[expected] + " but it took " + hotbar[slot]);
+	}
+
+	/** With a full hotbar, the tool changes places with what is in hand. */
+	private static void fetchesAToolFromTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int inHand = 4;
+		int stored = 20;
+		List<String> items = new ArrayList<>(Collections.nCopies(stored, "oak_planks"));
+		items.add("stone_pickaxe");
+		carry(ctx, server, inHand, items);
+		place(ctx, server, FRONT, "stone");
+		check("OK broke=stone pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with the pickaxe in the inventory");
+		String onServer = server.computeOnServer(s -> {
+			Inventory inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
+			return inventory.getSelectedSlot() + " " + inventory.getSelectedItem().getItem() + " " + inventory.getItem(stored).getItem();
+		});
+		String expected = inHand + " minecraft:stone_pickaxe minecraft:oak_planks";
+		if (!onServer.equals(expected)) throw new AssertionError("in hand and in the inventory: expected " + expected + " but was " + onServer);
+	}
+
 	private static void saysWhenTheServerKeepsTheBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "oak_log");
 		serverAllows = false;
@@ -197,6 +243,21 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static JsonObject target(BlockPos pos) {
 		return GotoDriver.target(pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	/** Gives the player exactly these items, from the first inventory slot on, and waits until the client knows them. */
+	private static void carry(ClientGameTestContext ctx, TestServerContext server, int inHand, List<String> items) {
+		// Otherwise what lies around from the last block could be picked up in between.
+		server.runCommand("kill @e[type=item]");
+		server.runCommand("clear @a");
+		for (int i = 0; i < items.size(); i++) {
+			String slot = Inventory.isHotbarSlot(i) ? "hotbar." + i : "inventory." + (i - Inventory.SELECTION_SIZE);
+			server.runCommand("item replace entity @a " + slot + " with " + items.get(i));
+		}
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(inHand));
+		List<String> ids = items.stream().map(item -> "minecraft:" + item.replaceFirst("\\[.*", "")).toList();
+		ctx.waitFor(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(item -> !item.isEmpty())
+			.map(item -> item.getItem().toString()).toList().equals(ids));
 	}
 
 	/** Places a block and waits until the client knows it. */

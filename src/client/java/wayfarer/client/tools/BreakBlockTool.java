@@ -19,7 +19,7 @@ public final class BreakBlockTool {
 		props.add("y", Args.integerSchema("block y; the block you stand on is one below your feet"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		registry.register("break_block",
-			"Break one block that you can see and reach from where you stand, with the best tool in your hotbar. Does not walk there "
+			"Break one block that you can see and reach from where you stand, with the best tool you carry. Does not walk there "
 				+ "or pick up what drops. Breaks only natural blocks such as stone, ore, logs and plants, and none that you stand on, "
 				+ "that hold back water or lava, or that hold up something a player built. Answers when the block is gone or cannot be "
 				+ "broken, or the player pauses you.",
