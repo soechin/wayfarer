@@ -12,8 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,8 +54,8 @@ public final class SurroundingsTool {
 
 		Vec3 at = player.position();
 		List<MobList.Mob> mobs = new ArrayList<>();
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
-			e -> !(e instanceof Player) && e.isAlive() && e.position().distanceTo(at) <= RADIUS)) {
+		for (Mob e : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS),
+			e -> e.isAlive() && e.position().distanceTo(at) <= RADIUS)) {
 			Vec3 p = e.position();
 			mobs.add(new MobList.Mob(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), p.x, p.y, p.z));
 		}

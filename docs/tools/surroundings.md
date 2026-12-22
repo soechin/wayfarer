@@ -23,7 +23,7 @@ mobs r=16
 
 The `mobs` line gives the radius `r` (16 blocks). It ends with `none=true` when no mob is in range.
 
-Counted: every living entity that is alive, is not a player, and is at most 16 blocks away in a straight line from the player's feet, including up and down. Only entities the client knows about are seen; at 16 blocks that is all of them.
+Counted: every mob (vanilla `Mob`, so not players, armor stands or mannequins) that is alive and at most 16 blocks away in a straight line from the player's feet, including up and down. Only entities the client knows about are seen; at 16 blocks that is all of them.
 
 Then one line per species:
 
@@ -43,5 +43,5 @@ Species are ordered by the distance of their nearest member, nearest first; equa
 
 ## Tests
 
-- `SurroundingsGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. In a fixed scene (stone platform at y=250, noon, clear weather, a pig 3 blocks east and a husk 4 blocks west, both without AI) the whole reply is exactly as expected. On a slab `under` is the slab, and at the edge of the platform, with the middle of the body over the drop, it is `stone`.
+- `SurroundingsGameTest`: on the title screen the reply is exactly the `NOT_IN_WORLD` error. In a fixed scene (stone platform at y=250, noon, clear weather, a pig 3 blocks east and a husk 4 blocks west, both without AI) the whole reply is exactly as expected, although an armor stand is there as well. On a slab `under` is the slab, and at the edge of the platform, with the middle of the body over the drop, it is `stone`.
 - `PauseGameTest`: while paused the reply starts with `ERR PAUSED`; after resuming it starts with `OK pos=`.

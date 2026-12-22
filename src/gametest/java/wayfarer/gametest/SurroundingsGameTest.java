@@ -48,9 +48,11 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
 			server.runCommand("summon husk " + (X - HUSK_WEST + 0.5) + " " + feet + " " + (Z + 0.5)
 				+ " {NoAI:1b,PersistenceRequired:1b}");
+			// Not a mob, although vanilla counts it as a living entity.
+			server.runCommand("summon armor_stand " + (X + 0.5) + " " + feet + " " + (Z + 2.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getY() == feet
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
-					e -> !(e instanceof Player)).size() == 2);
+					e -> !(e instanceof Player)).size() == 3);
 
 			check("OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n"
 				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
