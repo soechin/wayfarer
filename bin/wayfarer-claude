@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts Claude Code connected to the running game through the Wayfarer MCP server.
-# Claude gets only the mod's MCP tools: no built-in tools, and none of the user's settings, plugins,
-# CLAUDE.md, memory, IDE connection or other MCP servers.
+# Claude gets only the mod's MCP tools and prompts/how-to-play.md: no built-in tools or system prompt, and none of the
+# user's settings, plugins, CLAUDE.md, memory, IDE connection or other MCP servers.
 #
 #   bin/wayfarer-claude                 interactive session
 #   bin/wayfarer-claude --dry-run       print the command and the generated files instead of starting
@@ -13,8 +13,8 @@
 #   WAYFARER_MODEL  passed to claude --model; default is Claude Code's own
 set -eu
 
-BIN="$(cd "$(dirname "$0")" && pwd)"
-DEFAULT_HOME="$(cd "$BIN/.." && pwd)/build/wayfarer-home"
+PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
+DEFAULT_HOME="$PROJECT/build/wayfarer-home"
 # Design choice: long enough to start Minecraft and the launcher by hand after running this script.
 # Cost: a forgotten script keeps waiting this long before it gives up.
 WAIT_SECONDS=600
@@ -105,8 +105,10 @@ unset CLAUDE_CODE_SSE_PORT
 export MCP_TOOL_TIMEOUT=150000
 
 EXTRA_COUNT=$#
+# --system-prompt-file replaces Claude Code's own system prompt, which is about software work.
 set -- "$@" claude \
 	--tools "" \
+	--system-prompt-file "$PROJECT/prompts/how-to-play.md" \
 	--strict-mcp-config --mcp-config "$CONF/mcp.json" \
 	--setting-sources "" \
 	--settings "$CONF/settings.json" \
