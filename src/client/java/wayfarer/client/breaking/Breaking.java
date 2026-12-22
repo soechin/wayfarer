@@ -133,8 +133,8 @@ public final class Breaking {
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
 		if (Tools.best(player, state, pos) == null) {
-			return ToolResult.error(ErrorCode.NOT_ALLOWED, "nothing in your hotbar can break " + BlockSurroundings.id(state),
-				"ask the player to empty a hotbar slot");
+			return ToolResult.error(ErrorCode.NOT_ALLOWED, "nothing you carry can break " + BlockSurroundings.id(state),
+				"ask the player to empty an inventory slot");
 		}
 		return null;
 	}

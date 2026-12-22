@@ -76,6 +76,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			breaksWithTheBestTool(ctx, server, mcp);
 			choosesTheTool(ctx, server, mcp);
 			fetchesAToolFromTheInventory(ctx, server, mcp);
+			emptiesTheHand(ctx, server, mcp);
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
 			goesByTheGameMode(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
@@ -187,8 +188,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static void refusesWithoutAGoodTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "stone");
-		carry(ctx, server, 0, Collections.nCopies(Inventory.getSelectionSize(), "iron_spear"));
-		check("ERR NOT_ALLOWED | nothing in your hotbar can break stone | hint=ask the player to empty a hotbar slot",
+		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "iron_spear"));
+		check("ERR NOT_ALLOWED | nothing you carry can break stone | hint=ask the player to empty an inventory slot",
 			breakBlock(ctx, mcp, FRONT), "with nothing but spears");
 		// Nothing drops then, but the block is out of the way.
 		carry(ctx, server, 0, List.of());
@@ -305,8 +306,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		// Five uses left of the 250 of iron.
 		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
 		// None of these is faster than a bare hand. The spear cannot break blocks, and planks are not worth fetching.
-		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_spear", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe",
-			"wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "wooden_pickaxe", "oak_planks");
+		List<String> full = new ArrayList<>(Collections.nCopies(Inventory.INVENTORY_SIZE, "oak_planks"));
+		Collections.fill(full.subList(0, Inventory.SELECTION_SIZE), "wooden_pickaxe");
+		full.set(0, "iron_spear");
+		choosesTool(ctx, server, mcp, "dirt", 0, 1, full.toArray(String[]::new));
 	}
 
 	private static void choosesTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String block, int inHand,
@@ -337,11 +340,24 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		if (moved) throw new AssertionError("no item should move while the inventory is open");
 		ctx.setScreen(() -> null);
 		check("OK broke=stone pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), "with the pickaxe in the inventory");
+		expectSwapped(server, inHand, stored, "minecraft:stone_pickaxe minecraft:oak_planks");
+	}
+
+	/** Without an empty slot in the hotbar, one from the inventory changes places with what is in hand. */
+	private static void emptiesTheHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int inHand = 4;
+		carry(ctx, server, inHand, Collections.nCopies(Inventory.SELECTION_SIZE, "iron_spear"));
+		place(ctx, server, FRONT, "dirt");
+		check("OK broke=dirt pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with a hotbar full of spears");
+		expectSwapped(server, inHand, Inventory.SELECTION_SIZE, "minecraft:air minecraft:iron_spear");
+	}
+
+	private static void expectSwapped(TestServerContext server, int inHand, int stored, String items) {
 		String onServer = server.computeOnServer(s -> {
 			Inventory inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
 			return inventory.getSelectedSlot() + " " + inventory.getSelectedItem().getItem() + " " + inventory.getItem(stored).getItem();
 		});
-		String expected = inHand + " minecraft:stone_pickaxe minecraft:oak_planks";
+		String expected = inHand + " " + items;
 		if (!onServer.equals(expected)) throw new AssertionError("in hand and in the inventory: expected " + expected + " but was " + onServer);
 	}
 

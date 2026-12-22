@@ -39,10 +39,10 @@ final class Tools {
 	}
 
 	/**
-	 * Takes the tool in hand. One that is not in the hotbar changes places with what is in the hotbar slot that vanilla picks:
-	 * the first empty one, otherwise the first with nothing enchanted, both counted from the one in hand. Cost: what was there
-	 * goes to the inventory. While a screen is open or the player uses an item it does nothing: no hit counts then, and the
-	 * player may be moving items or eating.
+	 * Takes the tool in hand. One in the rest of the inventory, or an empty slot there for the bare hand, changes places with
+	 * what is in the hotbar slot that vanilla picks: the first empty one, otherwise the first with nothing enchanted, both
+	 * counted from the one in hand. Cost: what was there goes to the inventory. While a screen is open or the player uses an
+	 * item it does nothing: no hit counts then, and the player may be moving items or eating.
 	 */
 	static void hold(LocalPlayer player, Tool tool) {
 		Minecraft mc = Minecraft.getInstance();
@@ -69,7 +69,7 @@ final class Tools {
 				// Vanilla answers only for the item in hand. Nothing else sees the item change, as it is put back at once.
 				inventory.setSelectedItem(item);
 				// Vanilla: a spear attacks only when the key goes down, so holding it breaks nothing (Minecraft.continueAttack).
-				boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.has(DataComponents.TOOL))
+				boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.isEmpty() || item.has(DataComponents.TOOL))
 					&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON);
 				slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : progress(player, item, state, pos),
 					creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item)));
