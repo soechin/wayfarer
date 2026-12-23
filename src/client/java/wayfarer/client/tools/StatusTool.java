@@ -3,13 +3,22 @@ package wayfarer.client.tools;
 import wayfarer.client.ClientThread;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.Kv;
+import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
-/** {@code status}: whether the player is in a world, and where and how they are. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** {@code status}: whether the player is in a world, where and how they are, and what they carry. */
 public final class StatusTool {
 	private StatusTool() {
 	}
@@ -17,7 +26,9 @@ public final class StatusTool {
 	public static void register(ToolRegistry registry, Control control) {
 		registry.register("status",
 			"Whether the player paused you (paused=true; only status works then), whether you are in a world, and if so "
-				+ "your dimension, block position (x,y,z), health, food and game mode.",
+				+ "your dimension, block position (x,y,z), health, food and game mode, and the items you carry: free= is the number of "
+				+ "empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
+				+ "armor can still be used before it breaks.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 
@@ -26,11 +37,34 @@ public final class StatusTool {
 		LocalPlayer player = mc.player;
 		Kv kv = Kv.of("OK").put("paused", control.paused() ? true : null);
 		if (player == null || mc.level == null) return ToolResult.ok(kv.put("in_world", false));
-		return ToolResult.ok(kv.put("in_world", true)
+		kv.put("in_world", true)
 			.put("dim", mc.level.dimension().identifier())
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("health", player.getHealth())
 			.put("food", player.getFoodData().getFoodLevel())
-			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName()));
+			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName());
+		return ToolResult.ok(kv + "\n" + items(player));
+	}
+
+	private static String items(LocalPlayer player) {
+		List<ItemList.Item> items = new ArrayList<>();
+		int free = 0;
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+			ItemStack item = player.getInventory().getItem(slot);
+			if (item.isEmpty()) free++;
+			else items.add(item(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
+		}
+		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+			ItemStack item = player.getItemBySlot(slot);
+			if (slot == EquipmentSlot.MAINHAND || item.isEmpty()) continue;
+			items.add(item(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
+		}
+		return Section.of(Kv.of("items").put("free", free), ItemList.lines(items));
+	}
+
+	/** Vanilla: an item breaks when its damage reaches the most it can take ({@code ItemStack.applyDamage}). */
+	private static ItemList.Item item(ItemStack item, ItemList.Place place) {
+		return new ItemList.Item(BuiltInRegistries.ITEM.getKey(item.getItem()).toShortString(), item.getCount(),
+			item.isDamageableItem() ? item.getMaxDamage() - item.getDamageValue() : null, place);
 	}
 }

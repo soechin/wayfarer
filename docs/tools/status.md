@@ -1,6 +1,6 @@
 # status
 
-Whether the AI is paused, whether the player is in a world, and if so where and how the player is. Works while paused.
+Whether the AI is paused, whether the player is in a world, and if so where and how the player is and what they carry. Works while paused.
 
 ## Reply
 
@@ -14,13 +14,21 @@ In a world:
 
 ```
 OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+items free=33
+- iron_pickaxe uses=112 in_hand=true
+- cobblestone n=87
+- torch n=5 offhand=true
+- iron_helmet uses=160 worn=true
 ```
 
 While paused, `paused=true` comes first:
 
 ```
 OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+items free=36
 ```
+
+## First line
 
 | Key | Meaning | Where it comes from |
 |---|---|---|
@@ -32,6 +40,29 @@ OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food
 | `food` | Food level, 0 to 20 | Vanilla food data |
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
 
+## Items
+
+The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted.
+
+Then comes one line per kind, with the item id (without `minecraft:`):
+
+| Key | Meaning |
+|---|---|
+| `n` | How many there are, all stacks together; left out when there is only one |
+| `uses` | How often it can still be used before it breaks; only for what wears out, such as tools, weapons and armor. With the Unbreaking enchantment it lasts longer |
+| `in_hand` | `true` when some of them are in the main hand |
+| `offhand` | `true` for what is in the off hand |
+| `worn` | `true` for armor and other things the player wears |
+
+- Tools that wore out more or less have a line each.
+- What is in the off hand or worn is never counted together with the inventory: `break_block` and `place_block` only use the inventory.
+- The kinds are in the order of the inventory, the hotbar first.
+
+### Limits
+
+- Names, enchantments and other details are not shown. Potions of every kind read `potion`.
+- What is inside a shulker box or a bundle is not shown.
+
 ## Errors
 
 - `TIMEOUT`: the game is busy, e.g. loading a world.
@@ -41,7 +72,8 @@ OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food
 ### StatusGameTest
 
 - On the title screen the reply is exactly `OK in_world=false`.
-- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, and the client's game mode.
+- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, the client's game mode and no items.
+- With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines.
 
 ### PauseGameTest
 

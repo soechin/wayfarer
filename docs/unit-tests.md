@@ -265,6 +265,17 @@ The lines about what is near.
 | `sameDistanceGoesByName` | Kinds at the same distance go by name |
 | `ofAKindOnlyTheNearestFewAreListed` | Of 7 logs, the 6 nearest have a position, nearest first, and all are counted |
 
+### ItemListTest
+
+The lines about what the player carries.
+
+| Test | What it checks |
+|---|---|
+| `stacksOfAKindShareALineInTheOrderOfTheFirst` | Two stacks are counted together, and a single item has no count |
+| `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | Pickaxes with the same uses left share a line; another one has its own |
+| `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
+| `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
+
 ## Replies and pause (`core/result`, `core/control`)
 
 ### KvTest
@@ -276,6 +287,12 @@ How `key=value` pairs are written.
 | `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written as they are |
 | `nullValuesAreSkipped` | A key without a value is left out |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
+
+### SectionTest
+
+| Test | What it checks |
+|---|---|
+| `eachThingGetsALineBelowTheHead` | A list is its first line and one line for each thing |
 
 ### ToolResultTest
 

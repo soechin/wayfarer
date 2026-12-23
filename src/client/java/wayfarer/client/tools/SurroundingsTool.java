@@ -7,6 +7,7 @@ import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
+import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
@@ -69,7 +70,6 @@ public final class SurroundingsTool {
 	}
 
 	private static void list(StringBuilder sb, String what, List<String> lines) {
-		sb.append('\n').append(Kv.of(what).put("r", RADIUS).put("none", lines.isEmpty() ? true : null));
-		for (String line : lines) sb.append("\n- ").append(line);
+		sb.append('\n').append(Section.of(Kv.of(what).put("r", RADIUS).put("none", lines.isEmpty() ? true : null), lines));
 	}
 }

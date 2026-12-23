@@ -5,11 +5,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * The AI side can reach the running game over MCP, and {@code status} reports what the client sees:
- * nothing on the title screen, and the dimension, position, health, food and mode once in a world.
+ * nothing on the title screen, and the dimension, position, health, food, mode and items once in a world.
  */
 public class StatusGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -38,7 +39,15 @@ public class StatusGameTest implements FabricClientGameTest {
 					+ " health=" + Math.round(mc.player.getMaxHealth()) + " food=" + FoodConstants.MAX_FOOD
 					+ " mode=" + mc.gameMode.getPlayerMode().getName();
 			});
-			check(expected, actual, "in a new world after teleporting");
+			check(expected + "\nitems free=36", actual, "in a new world after teleporting");
+
+			String[] items = {"hotbar.0 with iron_pickaxe[damage=138]", "hotbar.8 with cobblestone 64", "inventory.26 with cobblestone 23",
+				"armor.head with iron_helmet[damage=5]", "weapon.offhand with torch 5"};
+			for (String item : items) world.getServer().runCommand("item replace entity @a " + item);
+			ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.TORCH) && mc.player.getInventory().getSelectedSlot() == 0);
+			// Vanilla: an iron pickaxe breaks at 250 damage, an iron helmet at 165.
+			check(expected + "\nitems free=33\n- iron_pickaxe uses=112 in_hand=true\n- cobblestone n=87\n- torch n=5 offhand=true"
+				+ "\n- iron_helmet uses=160 worn=true", mcp.call(ctx, "status"), "with items");
 		}
 	}
 
