@@ -38,9 +38,14 @@ public final class Using {
 		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
 		ToolResult refused = refusal(player, item);
 		if (refused != null) return Started.answered(refused);
-		BucketItem bucket = (BucketItem) item;
-		ToolResult impossible = Buckets.aim(player, pos, bucket).refused();
-		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingBucket(player, pos, bucket), cancelled);
+		Use use = use(item);
+		ToolResult impossible = use.aim(player, pos).refused();
+		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use), cancelled);
+	}
+
+	/** What the player does with an item that is not {@link #refusal refused}. */
+	private static Use use(Item item) {
+		return new Bucket((BucketItem) item);
 	}
 
 	/** Why the player cannot use the item, whatever it is for, or null. */

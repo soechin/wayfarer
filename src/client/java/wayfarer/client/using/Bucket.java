@@ -1,8 +1,8 @@
 package wayfarer.client.using;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -19,11 +19,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
+import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Sight;
 import wayfarer.core.placing.PlaceRules;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.BucketRules;
 
@@ -32,20 +34,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-/** What a sneaking player does with a bucket: takes water or lava, or pours it. Client thread only. */
-final class Buckets {
-	/**
-	 * Where to look to use the bucket, or why that is not possible.
-	 *
-	 * @param at      the point to look at, or null, also while a mob is in the way
-	 * @param refused the reply when it is not possible, or null
-	 */
-	record Aim(Vec3 at, ToolResult refused) {
-		private static Aim no(ToolResult refused) {
-			return new Aim(null, refused);
-		}
-	}
-
+/** Takes water or lava with a bucket, or pours it. */
+record Bucket(BucketItem bucket) implements Use {
 	/**
 	 * Derived: how far from water that flows its source is looked for. Vanilla: it loses 1 of its {@link FluidState#AMOUNT_FULL} with each
 	 * block to a side, or more ({@code FlowingFluid.getDropOff}). Cost: the source of water that has come down before can be farther.
@@ -54,27 +44,36 @@ final class Buckets {
 	/** Design choice: how many sources an error names, so that there is a choice. Cost: of a lake the AI hears only of this shore. */
 	private static final int SOURCES = 3;
 
-	private Buckets() {
+	@Override
+	public Aim aim(LocalPlayer player, BlockPos pos) {
+		return bucket == Items.BUCKET ? take(player, pos) : pour(player, pos);
 	}
 
-	/** Where to look to use the bucket on the place at {@code pos}, or why the player cannot or may not. */
-	static Aim aim(LocalPlayer player, BlockPos pos, BucketItem bucket) {
-		return bucket == Items.BUCKET ? take(player, pos) : pour(player, pos, bucket);
-	}
-
-	/** Whether the bucket would change the place at {@code pos}, and no other, as the player looks now. */
-	static boolean meets(LocalPlayer player, BlockPos pos, BucketItem bucket) {
+	/** {@inheritDoc} Vanilla: a bucket looks for its target by itself, so the crosshair does not matter. */
+	@Override
+	public boolean press(LocalPlayer player, BlockPos pos) {
 		BlockHitResult met = Sight.met(player, bucket.getFluidContext());
-		BlockPos changed = bucket == Items.BUCKET ? met.getBlockPos() : met.getBlockPos().relative(met.getDirection());
-		return met.getType() == HitResult.Type.BLOCK && changed.equals(pos);
+		boolean meets = bucket == Items.BUCKET ? met.getType() == HitResult.Type.BLOCK && met.getBlockPos().equals(pos) : Beside.leadsTo(pos, met);
+		if (meets) ((UseKey) Minecraft.getInstance()).wayfarer$useInHand();
+		return meets;
+	}
+
+	@Override
+	public void tell(Kv reply, LocalPlayer player, BlockState before, BlockState now) {
+		FluidState fluid = now.getFluidState();
+		Item after = after(before);
+		// Water in lichen is what matters, and not the lichen.
+		reply.put("now", fluid.isEmpty() ? BlockSurroundings.id(now) : BlockSurroundings.name(fluid))
+			// In creative mode a full bucket stays full.
+			.put("carry", Carried.count(player, after) == 0 ? null : Carried.id(after));
 	}
 
 	/** What the bucket is afterwards, when it has been used on a place that was {@code before}. */
-	static Item after(BucketItem bucket, BlockState before) {
+	private Item after(BlockState before) {
 		return bucket != Items.BUCKET ? Items.BUCKET : before.is(Blocks.LAVA) ? Items.LAVA_BUCKET : Items.WATER_BUCKET;
 	}
 
-	private static Aim take(LocalPlayer player, BlockPos pos) {
+	private Aim take(LocalPlayer player, BlockPos pos) {
 		Vec3 eye = SneakInput.eyes(player);
 		BlockState there = player.level().getBlockState(pos);
 		boolean source = BlockSurroundings.isSource(there);
@@ -86,9 +85,9 @@ final class Buckets {
 			return Aim.no(BucketRules.noSource(BlockSurroundings.name(player.level(), pos), flows, sources(player, eye, pos, flows ? there : null)));
 		}
 		if (sight.aim() == null) return Aim.no(Sight.tooFar(player, pos));
-		ToolResult refused = refusal(place(player, pos, false, Blocks.AIR.defaultBlockState()));
+		ToolResult refused = Beside.refusal(Beside.place(player, pos, false, Blocks.AIR.defaultBlockState()));
 		if (refused != null) return Aim.no(refused);
-		ItemStack full = new ItemStack(after((BucketItem) Items.BUCKET, there));
+		ItemStack full = new ItemStack(after(there));
 		// A single bucket is changed for the full one, but of a stack, one more slot is needed.
 		ItemStack empty = player.getInventory().getItem(Carried.slot(player, stack -> stack.is(Items.BUCKET)));
 		if (empty.getCount() > 1 && Carried.tooMuch(player, Stream.of(full)) != null) {
@@ -114,20 +113,20 @@ final class Buckets {
 		return seen.stream().map(source -> BlockSurroundings.name(player.level(), source)).toList();
 	}
 
-	private static Aim pour(LocalPlayer player, BlockPos pos, BucketItem bucket) {
+	private Aim pour(LocalPlayer player, BlockPos pos) {
 		FluidState poured = bucket.getContent().defaultFluidState();
 		String fluid = BlockSurroundings.name(poured);
 		ToolResult evaporates = BucketRules.evaporates(fluid,
 			player.level().environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos));
 		if (evaporates != null) return Aim.no(evaporates);
 		Vec3 eye = SneakInput.eyes(player);
-		BlockHitResult side = side(player, eye, pos);
+		BlockHitResult side = Beside.side(player, eye, pos);
 		ToolResult hidden = Sight.hidden(player, eye, pos, side != null);
 		if (hidden != null) return Aim.no(hidden);
 		BlockState there = player.level().getBlockState(pos);
 		// Vanilla would wash off a torch or a crop, too. Design choice: what a block does not replace, water does not either.
-		PlaceRules.Place place = place(player, pos, !there.canBeReplaced(), poured.createLegacyBlock());
-		ToolResult refused = refusal(place);
+		PlaceRules.Place place = Beside.place(player, pos, !there.canBeReplaced(), poured.createLegacyBlock());
+		ToolResult refused = Beside.refusal(place);
 		if (refused != null) return Aim.no(refused);
 		FluidState now = there.getFluidState();
 		ToolResult rule = BucketRules.pour(fluid, now.isSource() ? BlockSurroundings.name(now) : null, hardens(player.level(), pos));
@@ -142,23 +141,9 @@ final class Buckets {
 		return new Aim(buries ? null : side.getLocation(), null);
 	}
 
-	/** The side of a block beside {@code pos} to click on so that what is poured comes there, or null. */
-	private static BlockHitResult side(LocalPlayer player, Vec3 eye, BlockPos pos) {
-		return Direction.stream().flatMap(way -> Sight.side(player, eye, pos.relative(way), way.getOpposite()).stream()).findFirst().orElse(null);
-	}
-
 	/** Whether lava becomes obsidian there at once. Vanilla: {@code LiquidBlock.shouldSpreadLiquid}. */
 	private static boolean hardens(Level level, BlockPos pos) {
 		return LiquidBlock.POSSIBLE_FLOW_DIRECTIONS.stream()
 			.anyMatch(way -> level.getFluidState(pos.relative(way.getOpposite())).getType() instanceof WaterFluid);
-	}
-
-	private static PlaceRules.Place place(LocalPlayer player, BlockPos pos, boolean taken, BlockState then) {
-		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, then, false, false, null);
-	}
-
-	private static ToolResult refusal(PlaceRules.Place place) {
-		String rule = PlaceRules.refusal(place);
-		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
 	}
 }
