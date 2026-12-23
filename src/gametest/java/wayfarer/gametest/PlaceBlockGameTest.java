@@ -89,6 +89,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			staysOnTheBlockWithoutABridge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
 			buildsUp(ctx, server, mcp);
+			refusesWhatWouldHurtThePlayer(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesWhatWouldTakeTheFloorAway(ctx, server, mcp);
 			refusesOutsideTheWorld(ctx, server, mcp);
@@ -464,6 +465,19 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		if (feet != height || !ctx.computeOnClient(mc -> mc.player.onGround())) {
 			throw new AssertionError("the player should stand at " + height + ", but the feet are at " + feet);
 		}
+	}
+
+	/** What fits around the body needs no jump, but some of it hurts whoever is in it. */
+	private static void refusesWhatWouldHurtThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("wither_rose", "sweet_berries", "powder_snow_bucket"));
+		BlockPos feet = new BlockPos(0, FEET, 0);
+		for (BlockPos pos : List.of(feet, FLOOR)) place(ctx, server, pos.below(), "dirt");
+		refuses(ctx, mcp, feet, "wither_rose", "you are in that place, and wither_rose would hurt you");
+		refuses(ctx, mcp, feet, "sweet_berries", "you are in that place, and sweet_berry_bush would hurt you");
+		refuses(ctx, mcp, feet, "powder_snow_bucket", "you are in that place, and powder_snow would hurt you");
+		check("OK placed=wither_rose pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "wither_rose"), "in front of the player");
+		clear(ctx, server);
+		for (BlockPos pos : List.of(feet, FLOOR)) place(ctx, server, pos.below(), "stone");
 	}
 
 	private static void refusesWhatWouldFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

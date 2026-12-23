@@ -259,6 +259,7 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpThatIsTooLowIsRefused` | So is a jump that does not get them out |
 | `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
+| `aBlockThatWouldHurtThePlayerIsRefused` | Not where the player is in it and it hurts them; the reason names it |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |

@@ -151,6 +151,7 @@ The first one that applies is the reason in the reply:
    - They cannot jump, as in the air or in water, or not high enough. A jump gets the feet 1.25 blocks up, so a whole block cannot be placed above the slab they stand on; a second slab can.
    - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player, and more with Jump Boost.
    - They would come down on something goto does not stand on, such as magma, a fence or a chest.
+   - The block needs no jump, but hurts whoever is in it: a wither rose, a sweet berry bush or powder snow. That also holds when only a part of the body is in the place.
 4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
 5. **Over the edge**, when the player cannot lean out there:
    - The body would get into something such as lava. With a block at the height of the eyes it is `CANNOT_REACH`, because they see no side then.
@@ -258,6 +259,7 @@ Placed:
 - The player's own place:
   - with stone or lava right above the head
   - with a magma block
+  - with a wither rose, sweet berries or powder snow; in front of the player a wither rose is placed
   - with dirt, when they stand on a slab
   - with lava one block higher, when they have Jump Boost
 - A place that the player is only partly in.

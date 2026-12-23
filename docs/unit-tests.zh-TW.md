@@ -259,6 +259,7 @@
 | `aJumpThatIsTooLowIsRefused` | 跳起來也讓不開時拒絕 |
 | `aJumpIntoSomethingIsRefused` | 會跳進上方的東西時拒絕，原因會寫出是什麼 |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | 會落在不該站的方塊上時拒絕 |
+| `aBlockThatWouldHurtThePlayerIsRefused` | 玩家在那一格裡、而方塊會傷到玩家時拒絕，原因會寫出是什麼 |
 | `aBlockThatDoesNotHoldIsRefused` | 放不住的位置不行 |
 | `aMobInThePlaceMayGoAway` | 有生物站在那裡，不構成拒絕的原因 |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | 只有從邊緣才看得到的位置可以放 |

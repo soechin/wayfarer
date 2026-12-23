@@ -79,6 +79,7 @@ public final class BlockSurroundings {
 			player.level().isOutsideBuildHeight(pos) || !player.level().getWorldBorder().isWithinBounds(pos), placed != null && !jump,
 			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, true, null, null) : jump(player, pos, placed, top - player.getY()),
 			out == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY),
+			placed != null && !jump && end.intersects(new AABB(pos)) && cell(placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,
 			!player.level().getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
 			falls ? falling(after, end, pos, true) : null, after == null ? null : fallsWhenPlaced(after, body, pos, placed));
 	}
@@ -89,9 +90,13 @@ public final class BlockSurroundings {
 	 */
 	private static PlaceRules.Jump jump(LocalPlayer player, BlockPos pos, BlockState placed, double rise) {
 		double height = Body.jumpHeight(player.getJumpBoostPower());
-		Cell floor = new LevelGrid(Minecraft.getInstance().level).cell(placed, pos);
 		return new PlaceRules.Jump(Mth.floor(player.getX()) == pos.getX() && Mth.floor(player.getZ()) == pos.getZ(),
-			player.onGround() && rise <= height, ceiling(player, rise, height), floor.top() == 0 ? id(placed) : null);
+			player.onGround() && rise <= height, ceiling(player, rise, height), cell(placed, pos).top() == 0 ? id(placed) : null);
+	}
+
+	/** What {@code placed} would mean for walking at {@code pos}. */
+	private static Cell cell(BlockState placed, BlockPos pos) {
+		return new LevelGrid(Minecraft.getInstance().level).cell(placed, pos);
 	}
 
 	/**

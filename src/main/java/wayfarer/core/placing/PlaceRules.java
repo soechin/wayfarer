@@ -12,6 +12,8 @@ public final class PlaceRules {
 	 * @param jump        when the player's body keeps the block out of the place: the jump to get it out of there, or null
 	 * @param lean        when the player sees no side to click on from where they stand: how they would lean out over the edge of
 	 *                    the block they stand on to see one, or null
+	 * @param hurts       id of the block to place if it would hurt the player, whose body is in the place and does not keep it out, or
+	 *                    null
 	 * @param mobInside   whether something else that keeps blocks out is, such as a mob; it may go away
 	 * @param givesWay    a block below the player that comes down because of the new one, so that nothing holds them any more, as
 	 *                    {@code gravel at 1,2,3}, or null
@@ -19,7 +21,7 @@ public final class PlaceRules {
 	 *                    {@code gravel at 1,2,3}, or null
 	 */
 	public record Place(String block, String there, boolean outside, boolean fits, Jump jump, Lean lean,
-		boolean mobInside, String givesWay, String fallsOnBody) {
+		String hurts, boolean mobInside, String givesWay, String fallsOnBody) {
 	}
 
 	/**
@@ -55,6 +57,7 @@ public final class PlaceRules {
 		} else if (!place.fits() && !place.mobInside()) {
 			return place.block() + " does not hold there; it may need a certain block below or beside it";
 		}
+		if (place.hurts() != null) return "you are in that place, and " + place.hurts() + " would hurt you";
 		if (place.lean() != null) {
 			String lean = refusal(place.lean());
 			if (lean != null) return lean;
