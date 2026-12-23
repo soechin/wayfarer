@@ -73,6 +73,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placesABlock(ctx, server, mcp);
 			fetchesTheBlockFromTheInventory(ctx, server, mcp);
 			opensNothing(ctx, server, mcp);
+			closesTheScreenOfASign(ctx, server, mcp);
 			replacesWhatVanillaReplaces(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
@@ -106,11 +107,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		int left = 3;
 		for (boolean grabbed : new boolean[] {true, false}) {
 			String when = grabbed ? "with the mouse in the game" : "with the mouse free";
-			ctx.runOnClient(mc -> {
-				if (grabbed) mc.mouseHandler.grabMouse();
-				else mc.mouseHandler.releaseMouse();
-				mc.player.getInventory().setSelectedSlot(0);
-			});
+			holdMouse(ctx, grabbed);
+			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
 			var placing = mcp.send("place_block", target(FLOOR, "minecraft:dirt"));
 			while (!placing.isDone()) {
 				// As a player who moves the mouse would.
@@ -147,6 +145,30 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitTicks(WAIT_TICKS);
 		if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError("the chest should stay closed");
 		clear(ctx, server);
+	}
+
+	/** Vanilla opens a screen to write on a sign, which would hold up the second one, and takes the mouse when that closes. */
+	private static void closesTheScreenOfASign(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_sign 2"));
+		int left = 2;
+		for (boolean grabbed : new boolean[] {true, false}) {
+			String when = "a sign with the mouse " + (grabbed ? "in the game" : "free");
+			holdMouse(ctx, grabbed);
+			BlockPos pos = grabbed ? FLOOR : FLOOR.east();
+			check("OK placed=oak_sign pos=" + text(pos) + " left=" + --left, placeBlock(ctx, mcp, pos, "oak_sign"), when);
+			ctx.waitTicks(WAIT_TICKS);
+			if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError(when + ": its screen should be closed");
+			if (ctx.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed()) != grabbed) throw new AssertionError(when + ": the mouse should stay so");
+		}
+		holdMouse(ctx, true);
+		clear(ctx, server);
+	}
+
+	private static void holdMouse(ClientGameTestContext ctx, boolean grabbed) {
+		ctx.runOnClient(mc -> {
+			if (grabbed) mc.mouseHandler.grabMouse();
+			else mc.mouseHandler.releaseMouse();
+		});
 	}
 
 	private static void replacesWhatVanillaReplaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -565,7 +587,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 
 		server.runCommand("item replace entity @a weapon.offhand with shield");
 		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
-		ctx.runOnClient(mc -> mc.mouseHandler.grabMouse());
+		holdMouse(ctx, true);
 		ctx.getInput().holdKey(options -> options.keyUse);
 		ctx.waitFor(mc -> mc.player.isUsingItem());
 		check("ERR NOT_PLACED | the player is using an item, such as a shield" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"),

@@ -163,7 +163,7 @@ The first one that applies is the reason in the reply:
 - **Bridges** go straight on at the same height, not diagonally and not up.
 - **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge, or a bit more with Speed.
 - **Scaffolding** below the player lets them sink into it by a block, because they sneak. From its top neither a bridge nor a block below them works.
-- **A sign** opens the screen to write on it, as for any player. The next call that places something waits for the player to close it.
+- **A sign** stays empty. The screen that the game opens to write on it is closed at once, and the mouse stays free if it was.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **How a block stands** is limited to what a player gets from where they are. For stairs that go up to the east the player has to be to the west of them.
 - **Rails** lie as the server decides once they are there, by the rails beside them. Ask for them without `shape`: one that goes up or around a corner is refused, and a straight one can change.
@@ -215,6 +215,7 @@ Placed:
 - Dirt against a wall.
 - With a full hotbar, dirt from the inventory changes places with what is in hand, on the server too.
 - Dirt against a chest, which stays closed.
+- Two signs one after the other, with the mouse in the game and with the mouse free. The screen to write on them closes, and the mouse stays as it was.
 - Dirt replaces grass and water.
 - A second slab goes onto the first.
 - A sponge beside water, which is a `wet_sponge`.

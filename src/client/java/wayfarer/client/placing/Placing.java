@@ -1,6 +1,7 @@
 package wayfarer.client.placing;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -105,6 +106,8 @@ public final class Placing {
 		/** The look at the end of the last tick, or null before the first one. */
 		private Vec2 look;
 		private int ending;
+		/** Whether the game held the mouse when no screen was open last. */
+		private boolean mouseGrabbed;
 		/** Whether the server has confirmed the block. */
 		private boolean confirmed;
 		/** The reply, once it is clear that the block does not get there. */
@@ -135,6 +138,8 @@ public final class Placing {
 		@Override
 		public ToolResult tick() {
 			input.rest();
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.gui.screen() == null) mouseGrabbed = mc.mouseHandler.isMouseGrabbed();
 			if (failed == null && !confirmed) failed = place();
 			if (failed == null && !confirmed || !settled() && ending++ < ENDING_TICKS) return null;
 			return confirmed ? placed() : failed;
@@ -167,6 +172,7 @@ public final class Placing {
 				case CONFIRMING -> null;
 				case PLACED -> {
 					confirmed = true;
+					closeSign();
 					yield null;
 				}
 				case BLOCKED -> notPlaced(Minecraft.getInstance().gui.screen() != null ? "the player has a screen open"
@@ -177,6 +183,17 @@ public final class Placing {
 				case TAKEN_BACK -> notPlaced("the server took " + name() + " back; it may not allow placing blocks here");
 				case UNCONFIRMED -> notPlaced("the server did not answer whether " + name() + " is placed");
 			};
+		}
+
+		/**
+		 * Closes the screen to write on a sign, which would hold up the next block. The server opens it before it confirms the sign,
+		 * and lets others write on the sign only once it is closed. Vanilla then takes the mouse, also from a player who uses it elsewhere.
+		 */
+		private void closeSign() {
+			Minecraft mc = Minecraft.getInstance();
+			if (!(mc.gui.screen() instanceof AbstractSignEditScreen sign)) return;
+			sign.onClose();
+			if (!mouseGrabbed) mc.mouseHandler.releaseMouse();
 		}
 
 		/** The server may have turned the block in another way than the client expected, so the reply tells what is there now. */
