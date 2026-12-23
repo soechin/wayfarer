@@ -204,7 +204,7 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 - Not where the player's body is, and not while a mob is there.
 - Not where it would spread. Fire gets to empty places up to 1 block to a side, 1 below and 4 above it when something beside them burns, such as wood, leaves, grass or tnt. The error names the nearest block of that kind.
 - Only in an empty place: not in grass, snow or water.
-- Only where vanilla lets fire be: on top of a solid block, or beside something that burns.
+- Only where vanilla lets fire be: on top of a solid block.
 - Fire on soul sand or soul soil does not spread, so there it does not matter what burns nearby.
 
 Campfires, candles and tnt are not lit.

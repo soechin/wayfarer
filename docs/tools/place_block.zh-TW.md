@@ -78,7 +78,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 ### 拿到手上
 
-和 [break_block](break_block.zh-TW.md#拿到手上) 拿工具的方法一樣。放完不換回來。
+和 [break_block](break_block.zh-TW.md#拿到手上) 拿工具的方法一樣。放完不換回來。副手的東西不會被放出去。
 
 ### 潛行
 

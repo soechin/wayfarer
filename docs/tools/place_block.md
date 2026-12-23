@@ -78,7 +78,7 @@ The player really looks where they click. The server is never told another direc
 
 ### Taking it in hand
 
-As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block stays in hand afterwards.
+As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block stays in hand afterwards. What is in the off hand is never placed.
 
 ### Sneaking
 

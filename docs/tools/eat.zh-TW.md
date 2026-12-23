@@ -44,7 +44,7 @@ OK ate=milk_bucket food=20 left=0 carry=bucket
 工具會從物品本身讀出它可能帶來的效果，只要有一種有害就拒絕，就算不一定會發生也一樣：
 
 - `spider_eye`、`poisonous_potato` 和 `pufferfish` 可能讓玩家中毒。
-- 有害的藥水，例如中毒、虛弱和緩速。神龜藥水也算，因為它同時會讓玩家變慢。
+- 有害的藥水，例如中毒、虛弱和緩速。龜仙藥水也算，因為它同時會讓玩家變慢。
 - `ominous_bottle` 會讓下一個走進的村莊遭到突襲。
 - `suspicious_stew` 看不出有什麼效果，有可能是中毒。
 - `chorus_fruit` 會把玩家隨機傳送到附近。
