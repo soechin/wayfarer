@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.client.world.NotableBlocks;
 import wayfarer.client.world.SkyWatch;
@@ -18,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +64,7 @@ public final class GetSurroundingsTool {
 		Vec3 at = player.position();
 		List<NearbyList.Thing> mobs = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {
-			mobs.add(new NearbyList.Thing(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), e.getX(), e.getY(), e.getZ()));
+			mobs.add(new NearbyList.Thing(MobSight.id(e.getType()), e.getX(), e.getY(), e.getZ()));
 		}
 		list(sb, "mobs", NearbyList.lines(at.x, at.y, at.z, mobs));
 		List<NearbyList.Thing> drops = new ArrayList<>();
