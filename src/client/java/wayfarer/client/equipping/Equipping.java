@@ -46,14 +46,10 @@ public final class Equipping {
 	 * @param name id of the item
 	 */
 	public Started start(String name, boolean takeOff, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailable();
+		// Vanilla: the server ignores the clicks of a spectator into a menu (ServerGamePacketListenerImpl.handleContainerClick).
+		ToolResult unavailable = control.unavailableToSpectators("change what you wear");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		// Vanilla: the server ignores clicks into a menu then (ServerGamePacketListenerImpl.handleContainerClick).
-		if (player.isSpectator()) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot change what you wear in spectator mode",
-				"ask the player, then try again"));
-		}
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
 		if (!takeOff && Carried.placeOnBody(player, new ItemStack(item)) == null) {

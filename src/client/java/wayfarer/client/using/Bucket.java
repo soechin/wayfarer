@@ -87,14 +87,16 @@ record Bucket(BucketItem bucket) implements Use {
 		if (sight.aim() == null) return Aim.no(Sight.tooFar(player, pos));
 		ToolResult refused = Beside.refusal(Beside.place(player, pos, false, Blocks.AIR.defaultBlockState(), true));
 		if (refused != null) return Aim.no(refused);
-		ItemStack full = new ItemStack(after(there));
-		// A single bucket is changed for the full one, but of a stack, one more slot is needed.
+		ToolResult noRoom = noRoom(player, after(there));
+		return noRoom != null ? Aim.no(noRoom) : new Aim(sight.aim(), null);
+	}
+
+	/** Why the player cannot fill an empty bucket, or null. A single one is changed for the full one, but of a stack, one more slot is needed. */
+	static ToolResult noRoom(LocalPlayer player, Item full) {
 		ItemStack empty = player.getInventory().getItem(Carried.slot(player, stack -> stack.is(Items.BUCKET)));
-		if (empty.getCount() > 1 && Carried.tooMuch(player, Stream.of(full)) != null) {
-			return Aim.no(ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full.getItem()) + " in the inventory",
-				"place or use up something you carry first"));
-		}
-		return new Aim(sight.aim(), null);
+		if (empty.getCount() == 1 || Carried.tooMuch(player, Stream.of(new ItemStack(full))) == null) return null;
+		return ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full) + " in the inventory",
+			"place or use up something you carry first");
 	}
 
 	/**

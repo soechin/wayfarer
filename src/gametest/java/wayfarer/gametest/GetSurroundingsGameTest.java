@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import wayfarer.client.tools.GetSurroundingsTool;
+import wayfarer.client.world.Nearby;
 import wayfarer.core.observe.DayTime;
 
 import java.util.List;
@@ -27,7 +27,7 @@ import java.util.List;
 public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** High above any terrain, so no other block or mob is within {@link GetSurroundingsTool#RADIUS}. */
+	/** High above any terrain, so no other block or mob is within {@link Nearby#RADIUS}. */
 	private static final int Y = 250;
 	private static final int PLATFORM_HALF_WIDTH = 6;
 	/** Unequal distances, so the line order does not depend on ties. */
@@ -68,9 +68,9 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
 			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
 			check(first
-				+ "mobs r=" + GetSurroundingsTool.RADIUS + " none=true\n"
-				+ "drops r=" + GetSurroundingsTool.RADIUS + " none=true\n"
-				+ "blocks r=" + GetSurroundingsTool.RADIUS + " none=true",
+				+ "mobs r=" + Nearby.RADIUS + " none=true\n"
+				+ "drops r=" + Nearby.RADIUS + " none=true\n"
+				+ "blocks r=" + Nearby.RADIUS + " none=true",
 				mcp.call(ctx, "get_surroundings"), "alone on the platform");
 
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
@@ -84,7 +84,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + X + " " + coal + " " + Z + " coal_ore");
 			server.runCommand("fill " + X + " " + feet + " " + (Z - LOGS_NORTH) + " " + X + " " + (feet + 1) + " " + (Z - LOGS_NORTH) + " oak_log");
 			// The farthest that counts, and one that is as near along each axis but too far in a straight line.
-			int tableZ = Z + GetSurroundingsTool.RADIUS;
+			int tableZ = Z + Nearby.RADIUS;
 			BlockPos chest = new BlockPos(X + FAR_ASIDE, feet, Z - FAR_ASIDE);
 			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
 			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
@@ -94,24 +94,24 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			dropItem(server, "torch", 1, X, feet, Z + LAST_TORCH_SOUTH);
 			dropItem(server, "coal", 1, chest.getX(), feet + 1, chest.getZ());
 			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
-				&& mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(GetSurroundingsTool.RADIUS)).size() == 4
-				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(GetSurroundingsTool.RADIUS),
+				&& mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(Nearby.RADIUS)).size() == 4
+				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(Nearby.RADIUS),
 					e -> !(e instanceof Player)).size() == 5);
 
 			check(first
-				+ "mobs r=" + GetSurroundingsTool.RADIUS + "\n"
+				+ "mobs r=" + Nearby.RADIUS + "\n"
 				+ "- pig n=2 pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST
 				+ " others=" + (X + SECOND_PIG_EAST) + "," + feet + "," + Z + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
-				+ "drops r=" + GetSurroundingsTool.RADIUS + "\n"
+				+ "drops r=" + Nearby.RADIUS + "\n"
 				+ "- iron_boots pos=" + (X - BOOTS_WEST) + "," + feet + "," + Z + " dir=w dist=" + BOOTS_WEST + "\n"
 				+ "- torch n=23 pos=" + X + "," + feet + "," + (Z + TORCHES_SOUTH) + " dir=s dist=" + TORCHES_SOUTH
 				+ " others=" + X + "," + feet + "," + (Z + LAST_TORCH_SOUTH) + "\n"
-				+ "blocks r=" + GetSurroundingsTool.RADIUS + "\n"
+				+ "blocks r=" + Nearby.RADIUS + "\n"
 				+ "- coal_ore pos=" + X + "," + coal + "," + Z + " dir=here dist=" + COAL_DOWN + "\n"
 				+ "- oak_log n=2 pos=" + X + "," + feet + "," + (Z - LOGS_NORTH) + " dir=n dist=" + LOGS_NORTH
 				+ " others=" + X + "," + (feet + 1) + "," + (Z - LOGS_NORTH) + "\n"
-				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + GetSurroundingsTool.RADIUS,
+				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + Nearby.RADIUS,
 				mcp.call(ctx, "get_surroundings"), "with mobs, items and blocks around");
 
 			server.runCommand("setblock " + X + " " + feet + " " + Z + " smooth_stone_slab");
@@ -164,7 +164,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static boolean hasBegun(TestServerContext server, DayTime time) {
 		return server.computeOnServer(s -> {
 			ServerLevel level = s.overworld();
-			BlockPos sky = new BlockPos(X, Y + GetSurroundingsTool.RADIUS, Z);
+			BlockPos sky = new BlockPos(X, Y + Nearby.RADIUS, Z);
 			boolean monstersAppear = level.getMaxLocalRawBrightness(sky) <= level.dimensionType().monsterSpawnLightTest().maxInclusive();
 			return switch (time) {
 				case DAY -> level.environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, sky);

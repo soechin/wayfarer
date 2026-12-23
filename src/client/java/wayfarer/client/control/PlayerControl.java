@@ -76,6 +76,17 @@ public final class PlayerControl {
 	}
 
 	/**
+	 * Like {@link #unavailable} for an action that spectators cannot do either.
+	 *
+	 * @param what such as {@code change what you wear}
+	 */
+	public ToolResult unavailableToSpectators(String what) {
+		ToolResult unavailable = unavailable();
+		if (unavailable != null || !Minecraft.getInstance().player.isSpectator()) return unavailable;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot " + what + " in spectator mode", "ask the player, then try again");
+	}
+
+	/**
 	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
 	 * for an action that {@link Action#outlastsDeath}.
 	 *
