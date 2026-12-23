@@ -6,6 +6,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.world.Carried;
@@ -37,9 +38,10 @@ record Feeding(Item food) implements OnAnimal {
 		return FOOD.entrySet().stream().filter(entry -> stack.is(entry.getValue())).<EntityType<?>>map(Map.Entry::getKey).toList();
 	}
 
+	/** {@inheritDoc} Vanilla ({@code Armadillo.mobInteract}): one that is rolled up takes nothing, and the player would eat the food themselves. */
 	@Override
 	public Unfit unfit(Animal animal) {
-		return null;
+		return animal instanceof Armadillo armadillo && armadillo.isScared() ? Unfit.ROLLED_UP : null;
 	}
 
 	/** {@inheritDoc} Vanilla: the client does not know when an animal was fed or had young. */

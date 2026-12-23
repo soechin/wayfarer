@@ -18,6 +18,8 @@ public final class AnimalRules {
 		YOUNG("too young", null),
 		SHEARED("sheared already", "the wool comes back when a sheep eats grass"),
 		ON_A_LEAD("on a lead", "a click would only take the lead off"),
+		/** Only armadillos do that. Vanilla: undead mobs scare them, and players who sprint or ride ({@code Armadillo.isScaredBy}). */
+		ROLLED_UP("rolled up", "it unrolls some seconds after no undead mob and no sprinting or riding player is near"),
 		/** Vanilla: 600 game ticks after it was fed, or 6000 after it had young ({@code Animal.setInLove} and {@code finalizeSpawnChildFromBreeding}). */
 		NOT_HUNGRY("not hungry", "an animal eats again within 5 minutes after it was fed or had young"),
 		UNMOVED("no reaction", "the server may not allow it here");

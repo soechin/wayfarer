@@ -102,7 +102,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 With several of a kind around, the tool takes the nearest one:
 
 - that the player can see and reach, which is up to 3 blocks from their eyes;
-- to which the item does something. Sheep without wool, and young ones for shears and buckets, are passed over;
+- to which the item does something. Sheep without wool, young ones for shears and buckets, and armadillos that are rolled up are passed over;
 - that is grown, when it is fed. A young one is fed only when no grown one eats.
 
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
@@ -338,7 +338,7 @@ Used:
 
 Refused:
 
-- `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, and two cows that were fed.
+- `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, an armadillo that is rolled up, and two cows that were fed.
 - `NOT_ALLOWED`: a cow that had young, also when the player gets more wheat meanwhile.
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
 - `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.

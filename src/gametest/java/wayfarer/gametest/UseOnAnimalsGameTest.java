@@ -66,6 +66,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			feedsTheGrownOneFirst(ctx, server, mcp);
 			feedsACowThatWalks(ctx, server, mcp);
 			countsNoFoodThatComesIn(ctx, server, mcp);
+			leavesAnArmadilloThatIsRolledUp(ctx, server, mcp);
 			triesOnlySome(ctx, server, mcp);
 			reachesNoAnimal(ctx, server, mcp);
 			needsOneTarget(ctx, server, mcp);
@@ -174,6 +175,16 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (not hungry: 1); the nearest is at " + NEAR_TEXT
 			+ EATS_LATER, mcp.await(ctx, "use", feeding), "while wheat comes in");
 		expectCarried(ctx, server, "stick 1, wheat 2", "after wheat came in");
+		removeAnimals(ctx, server);
+	}
+
+	/** It would take nothing, and the player would begin to eat the spider eye. */
+	private static void leavesAnArmadilloThatIsRolledUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "spider_eye"));
+		summon(ctx, server, "armadillo", NEAR, "state:\"scared\"");
+		check("ERR NOT_ALLOWED | spider_eye does nothing now to the armadillo near you (rolled up: 1); the nearest is at " + NEAR_TEXT + AWAY
+			+ "; it unrolls some seconds after no undead mob and no sprinting or riding player is near", use(ctx, mcp, "spider_eye", "armadillo"),
+			"on an armadillo that is rolled up");
 		removeAnimals(ctx, server);
 	}
 
