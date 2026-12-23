@@ -121,6 +121,17 @@ class WalkerTest {
 	}
 
 	@Test
+	void goesOnWhenABounceCarriesItOntoTheStepAfterTheNext() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(2, 1, 0, Cell.SOLID);
+		List<Pos> steps = List.of(new Pos(1, 1, 0), new Pos(2, 2, 0));
+		Pos above = new Pos(1, 2, 0);
+		Walker.Move m = new Walker(g, START, steps).tick(still(above, 1.8, 0.5));
+		assertEquals(Walker.State.WALKING, m.state(), "on the edge of the higher step");
+		assertEquals(-90f, m.yaw(), 1e-3, "toward it");
+		assertEquals(Walker.State.OFF_ROUTE, new Walker(g, START, steps).tick(still(above, 1.6, 0.5)).state(), "on something else");
+	}
+
+	@Test
 	void brakesBeforeAnsweringThatItWasMovedOffTheRoute() {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		Walker.Move m = w.tick(motion(new Pos(0, 1, 1), 0.5, 1.5, 0, 0.3, true, false));

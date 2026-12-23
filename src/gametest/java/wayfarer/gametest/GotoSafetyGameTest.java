@@ -63,6 +63,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			turnsAtAnySpeed(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			bouncesShortOfTheFire(ctx, server, mcp);
+			bouncesOntoTheNextRise(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			startsAtTheEdgeOfABlock(ctx, server, mcp);
 			startsAtTheEdgeOfAPath(ctx, server, mcp);
@@ -178,6 +179,18 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, z);
 		arrivesAndStays(ctx, mcp, 4, FEET - drop, z, "over slime");
 		checkUnhurt(ctx, "over slime with a fire behind the target");
+	}
+
+	/** The bounce carries the player over the block behind the slime, right onto the edge of the higher one after it. */
+	private static void bouncesOntoTheNextRise(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int drop = 3;
+		int z = DROP_ROW - 2;
+		row(server, "stone", 0, 2, z);
+		server.runCommand("setblock 3 " + (Y - drop) + " " + z + " slime_block");
+		server.runCommand("setblock 4 " + (Y - drop) + " " + z + " stone");
+		server.runCommand("setblock 5 " + (FEET - drop) + " " + z + " stone");
+		teleport(ctx, server, 0, FEET, z);
+		arrivesAndStays(ctx, mcp, 5, FEET - drop + 1, z, "over slime and up again");
 	}
 
 	/**

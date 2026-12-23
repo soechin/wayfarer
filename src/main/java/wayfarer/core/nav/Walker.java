@@ -186,9 +186,12 @@ public final class Walker {
 
 	/**
 	 * Whether the player can go on from this step. Where it lands, it has to stand on the floor first. Otherwise the feet
-	 * may still be on the edge of the block before, or in the air above stairs, as long as no more than a step is left.
+	 * may still be on the edge of the block before, or in the air above stairs, as long as no more than a step is left. A
+	 * bounce on slime can carry the body right onto the edge of the step after this one; then there is nothing left to do here.
 	 */
 	private boolean reached(Motion m, Pos step) {
+		Pos after = steps.get(next + 1);
+		if (m.onGround() && m.over(step) && m.touches(after) && Math.abs(m.y() - grid.floor(after)) < EPSILON) return true;
 		return lands ? standsOn(m, step) : m.over(step) && m.y() > floor - EPSILON && m.y() - floor <= Body.STEP_HEIGHT;
 	}
 

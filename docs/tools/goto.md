@@ -154,7 +154,7 @@ Before a drop of more than 0.6 blocks it lets go of the keys and slides slowly o
 
 ### Slime
 
-After a drop onto slime the player bounces and goes on toward the next step in the air.
+After a drop onto slime the player bounces and goes on toward the next step in the air. When the bounce carries it onto the edge of the higher step after that, it goes on from there.
 
 ### Checks on the way
 
@@ -280,6 +280,7 @@ On rows one block wide:
 - The same around a corner of stone, faster with Speed II and slower with Slowness IV.
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
 - The same after a drop of 3 onto slime, with a fire right behind the target one block further.
+- After a drop of 3 onto slime, one block further and up a step, the player arrives.
 - From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself. The same from the edge of a dirt path, with the middle of the body above the lower floor beside it.
 - From the edge of a full block down to the slab beside it, with Speed II and a fire right behind the slab, the player is unhurt.
 - From the side of stairs, held up by their lower half, the player walks to the other end of the row.

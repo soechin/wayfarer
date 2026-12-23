@@ -159,6 +159,7 @@ What to do in one tick, and when the walk ends.
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
+| `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | On the edge of the higher step after the next one it heads for that step; at that height but not touching it, the walk ends |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
 | `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
 | `stepsUpWithoutAJump` | No jump before stairs, even when something blocks the player |
