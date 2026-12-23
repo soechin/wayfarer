@@ -280,6 +280,7 @@
 |---|---|
 | `namesWhatThereIsInstead` | 列出帶著哪些方塊，以及各有幾個 |
 | `saysWhenThereIsNoBlockAtAll` | 什麼方塊都沒有時，會直接說明 |
+| `pointsToUseForWhatIsPoured` | 要放水、熔岩或它們的桶子時，提示改用 `use`；其他方塊用平常的提示 |
 
 ### WantedBlockTest
 
@@ -453,6 +454,37 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
 | `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+## 使用物品（`core/using`）
+
+### UseRulesTest
+
+`use` 能用哪些物品，其他的告訴 AI 什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatThePlayerCarriesCanBeUsed` | 能用而且玩家帶著的物品，不會拒絕 |
+| `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
+| `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明 |
+| `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
+| `namesTheToolForSuchAnItem` | 該用別的工具時，提示會寫出是哪一個 |
+
+### BucketRulesTest
+
+桶子能舀什麼，水和熔岩能倒在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatFlowsFillsNoBucket` | 流動的水或熔岩不能舀 |
+| `anythingElseFillsNoBucketEither` | 不是水也不是熔岩的東西也不能 |
+| `namesTheSourcesThatThePlayerSees` | 提示會列出看得到的源頭 |
+| `waterIsNotPouredWhereItEvaporates` | 在地獄不倒水 |
+| `lavaDoesNotEvaporate` | 熔岩不會因此被拒絕 |
+| `waterMayBePoured` | 水可以倒在空的位置 |
+| `nothingIsPouredIntoASourceOfTheSame` | 不倒進同一種源頭 |
+| `waterIsNotPouredIntoASourceOfLava` | 不把水倒進熔岩源頭，提示會說怎麼讓它變成黑曜石 |
+| `lavaIsPouredWhereItHardens` | 熔岩可以倒在會變成黑曜石的位置，那裡原本是水也可以 |
+| `lavaIsNotPouredWhereItWouldFlow` | 其他位置都不行，提示會說哪裡可以 |
 
 ## 重生（`core/respawning`）
 

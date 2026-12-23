@@ -2,6 +2,8 @@ package wayfarer.client.mixin;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,6 +21,10 @@ public abstract class BlockChangesMixin implements BlockChanges {
 	private BlockStatePredictionHandler blockStatePredictionHandler;
 	@Unique
 	private int wayfarer$acknowledged;
+	@Unique
+	private BlockPos wayfarer$watched;
+	@Unique
+	private BlockState wayfarer$answered;
 
 	@Override
 	public int wayfarer$lastSent() {
@@ -30,9 +36,21 @@ public abstract class BlockChangesMixin implements BlockChanges {
 		return wayfarer$acknowledged;
 	}
 
+	@Override
+	public void wayfarer$watch(BlockPos pos) {
+		wayfarer$watched = pos;
+		wayfarer$answered = null;
+	}
+
+	@Override
+	public BlockState wayfarer$answered() {
+		return wayfarer$answered;
+	}
+
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleBlockChangedAck", at = @At("TAIL"))
 	private void wayfarer$remember(int sequence, CallbackInfo ci) {
 		wayfarer$acknowledged = sequence;
+		if (wayfarer$watched != null) wayfarer$answered = ((ClientLevel) (Object) this).getBlockState(wayfarer$watched);
 	}
 }

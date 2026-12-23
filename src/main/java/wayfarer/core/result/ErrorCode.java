@@ -33,6 +33,8 @@ public enum ErrorCode {
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
+	/** use stopped before the server confirmed that something has changed. */
+	NOT_USED("call use again, or pick another place"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

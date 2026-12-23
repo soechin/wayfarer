@@ -263,7 +263,7 @@ public final class Placing {
 	}
 
 	private static ToolResult missing(LocalPlayer player, WantedBlock block) {
-		return ToolResult.error(ErrorCode.NO_ITEM, CarriedBlocks.missing(block.id(), Supplies.all(player)));
+		return ToolResult.error(ErrorCode.NO_ITEM, CarriedBlocks.missing(block.id(), Supplies.all(player)), CarriedBlocks.instead(block.id()));
 	}
 
 	/**

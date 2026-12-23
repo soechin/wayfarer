@@ -46,6 +46,8 @@ public final class ToolRegistry {
 		public static final Hints PLACE = new Hints(false, false, false, false);
 		/** Uses up items to make others; asking again uses up more. */
 		public static final Hints CRAFT = new Hints(false, true, false, false);
+		/** Uses an item on the world, which can take something away; asking again does it once more. */
+		public static final Hints USE = new Hints(false, true, false, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();

@@ -12,6 +12,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket, or pours it; answers when the server has confirmed it, or why it cannot be done |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies
@@ -40,6 +41,7 @@ ERR CODE | reason | hint=next step
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
+| `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |

@@ -11,6 +11,7 @@ import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SmeltTool;
+import wayfarer.client.tools.UseTool;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
@@ -72,6 +73,7 @@ public class WayfarerClient implements ClientModInitializer {
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		EquipTool.register(registry, player);
+		UseTool.register(registry, player);
 		RespawnTool.register(registry, player);
 
 		String token = McpServer.newToken();

@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CarriedBlocksTest {
 	@Test
@@ -19,5 +20,12 @@ class CarriedBlocksTest {
 	@Test
 	void saysWhenThereIsNoBlockAtAll() {
 		assertEquals("you carry no stone, nor any other block", CarriedBlocks.missing("stone", Map.of()));
+	}
+
+	@Test
+	void pointsToUseForWhatIsPoured() {
+		assertEquals("call use with water_bucket", CarriedBlocks.instead("water"));
+		assertEquals("call use with lava_bucket", CarriedBlocks.instead("lava_bucket"));
+		assertNull(CarriedBlocks.instead("stone"));
 	}
 }

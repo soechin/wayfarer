@@ -34,6 +34,9 @@ public abstract class UseKeyMixin implements UseKey {
 	private BlockPos wayfarer$clicked;
 	@Unique
 	private Direction wayfarer$side;
+	/** Whether to use the item in hand in this tick, whatever is in the crosshair. */
+	@Unique
+	private boolean wayfarer$inHand;
 	@Unique
 	private boolean wayfarer$used;
 
@@ -48,6 +51,12 @@ public abstract class UseKeyMixin implements UseKey {
 	}
 
 	@Override
+	public void wayfarer$useInHand() {
+		wayfarer$inHand = true;
+		wayfarer$used = false;
+	}
+
+	@Override
 	public boolean wayfarer$used() {
 		return wayfarer$used;
 	}
@@ -55,19 +64,28 @@ public abstract class UseKeyMixin implements UseKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleKeybinds", at = @At("TAIL"))
 	private void wayfarer$pressUse(CallbackInfo ci) {
-		if (wayfarer$clicked != null && !player.isUsingItem() && hitResult instanceof BlockHitResult hit
-			&& hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(wayfarer$clicked) && hit.getDirection() == wayfarer$side) {
-			BlockChanges changes = (BlockChanges) level;
-			int before = changes.wayfarer$lastSent();
-			// Vanilla does nothing while the player is breaking a block.
-			startUseItem();
-			wayfarer$used = changes.wayfarer$lastSent() != before;
-		}
+		if (!wayfarer$inHand && !wayfarer$looksAtClicked() || player.isUsingItem()) return;
+		HitResult crosshair = hitResult;
+		// Vanilla goes on to the item in hand when the crosshair meets nothing.
+		if (wayfarer$inHand) hitResult = BlockHitResult.miss(player.getEyePosition(), Direction.UP, player.blockPosition());
+		BlockChanges changes = (BlockChanges) level;
+		int before = changes.wayfarer$lastSent();
+		// Vanilla does nothing while the player is breaking a block.
+		startUseItem();
+		wayfarer$used = changes.wayfarer$lastSent() != before;
+		hitResult = crosshair;
+	}
+
+	@Unique
+	private boolean wayfarer$looksAtClicked() {
+		return wayfarer$clicked != null && hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+			&& hit.getBlockPos().equals(wayfarer$clicked) && hit.getDirection() == wayfarer$side;
 	}
 
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void wayfarer$forgetUse(CallbackInfo ci) {
 		wayfarer$clicked = null;
+		wayfarer$inHand = false;
 	}
 }

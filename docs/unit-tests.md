@@ -280,6 +280,7 @@ What the AI is told when the player does not carry the block.
 |---|---|
 | `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
 | `saysWhenThereIsNoBlockAtAll` | Or that there are none |
+| `pointsToUseForWhatIsPoured` | For water and lava, or their buckets, the next step is `use`; for other blocks it is the usual one |
 
 ### WantedBlockTest
 
@@ -453,6 +454,37 @@ What to do in each tick while something is put on or taken off, from what the la
 | `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
 | `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+## Using items (`core/using`)
+
+### UseRulesTest
+
+Which items `use` works with, and what the AI is told about the others.
+
+| Test | What it checks |
+|---|---|
+| `whatThePlayerCarriesCanBeUsed` | An item that it works with and that the player carries is not refused |
+| `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
+| `saysWhenThereIsNothingToUse` | Or it says that there is none |
+| `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
+| `namesTheToolForSuchAnItem` | When another tool is for that item, the hint names it |
+
+### BucketRulesTest
+
+What a bucket may take, and where water and lava may be poured.
+
+| Test | What it checks |
+|---|---|
+| `whatFlowsFillsNoBucket` | Water or lava that flows is not taken |
+| `anythingElseFillsNoBucketEither` | Neither is anything that is no water or lava |
+| `namesTheSourcesThatThePlayerSees` | The hint names the sources in sight |
+| `waterIsNotPouredWhereItEvaporates` | No water in the nether |
+| `lavaDoesNotEvaporate` | Lava is not refused for that |
+| `waterMayBePoured` | Water may be poured into an empty place |
+| `nothingIsPouredIntoASourceOfTheSame` | Not into a source of the same |
+| `waterIsNotPouredIntoASourceOfLava` | No water into a source of lava; the hint says how it becomes obsidian |
+| `lavaIsPouredWhereItHardens` | Lava may be poured where it becomes obsidian, also in place of water |
+| `lavaIsNotPouredWhereItWouldFlow` | Nowhere else; the hint says where |
 
 ## Respawning (`core/respawning`)
 
