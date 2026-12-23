@@ -143,11 +143,12 @@ The same holds at the start:
 
 ### Braking
 
-The player slides on after the keys are released: about 0.26 blocks on ordinary ground and 1.7 on ice (calculated). So it brakes by pressing back:
+The player slides on after the keys are released: about 0.26 blocks on ordinary ground and 1.7 on ice (calculated). So it brakes by pressing back when a part of the body would slide out of:
 
-- at the target, when a part of the body would slide out of it
-- before sliding sideways out of a turn on ice
-- in a drop
+- the target, a turn or a landing, already in the block before it
+- the side of the way, for example after a turn on ice
+
+On ordinary ground this never slows it down before a turn.
 
 Before a drop of more than 0.6 blocks it lets go of the keys and slides slowly off the ledge, so that it lands inside the block and not partly in the one behind.
 
@@ -275,6 +276,7 @@ On a platform:
 On rows one block wide:
 
 - On ice and blue ice, straight and around a corner, the player is still in the target block with the whole body 2 seconds after the answer.
+- The same after 13 blocks of blue ice, and after 8 with Speed II, with fire on the other sides of the target or right behind the corner: the player is unhurt.
 - The same around a corner of stone, faster with Speed II and slower with Slowness IV.
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
 - From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself.

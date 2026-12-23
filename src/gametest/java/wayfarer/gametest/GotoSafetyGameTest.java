@@ -27,9 +27,15 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** Long enough to reach full speed on ice (about 95% after 26 ticks, some 4 blocks). */
 	private static final int LENGTH = 9;
 	private static final int ICE_ROW = 0;
+	/** Where the player slid the farthest past the end of a row of blue ice, at normal speed and with Speed II; see the scenario. */
+	private static final int SLIDING_LENGTH = 13;
+	private static final int FAST_LENGTH = 8;
 	private static final int DROP_ROW = 30;
 	private static final int STONE_ROW = 40;
 	private static final int DANGER_ROW = 60;
+	private static final int FIRE_ROW = 70;
+	/** Room for a corner between two rows. */
+	private static final int ROWS_APART = 6;
 	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int UNDER_WAY = 2;
 	/** Longer than a slide or a fall off the row takes to show. */
@@ -49,8 +55,11 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			server.runCommand("gamemode survival @a");
 			server.runCommand("difficulty peaceful");
+			// Otherwise a short touch of fire has healed again when a scenario looks.
+			server.runCommand("gamerule natural_health_regeneration false");
 			keepsAwayFromDanger(ctx, server, mcp);
 			stopsAndTurnsOnIce(ctx, server, mcp);
+			brakesBeforeTheFire(ctx, server, mcp);
 			turnsAtAnySpeed(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
@@ -93,6 +102,37 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		}
 	}
 
+	/**
+	 * Fire on every side of the last block but the one the player comes from, or right behind a corner. With these lengths and
+	 * speeds the player slid into it, 0.02 blocks at normal speed and 0.23 with Speed II, when it braked only in the last block
+	 * (measured). Blue ice, because the fire does not melt it.
+	 */
+	private static void brakesBeforeTheFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int z = FIRE_ROW;
+		for (int length : new int[] {SLIDING_LENGTH, FAST_LENGTH}) {
+			if (length == FAST_LENGTH) {
+				server.runCommand("effect give @a speed infinite 1");
+				ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
+			}
+			for (boolean corner : new boolean[] {false, true}) {
+				int last = corner ? z + 3 : z;
+				String around = length + " %d " + (z - 1) + " " + (length + 1) + " %d " + (z + 1);
+				server.runCommand("fill " + around.formatted(Y, Y) + " netherrack");
+				server.runCommand("fill " + around.formatted(FEET, FEET) + " fire");
+				server.runCommand("fill " + length + " " + FEET + " " + z + " " + length + " " + FEET + " " + last + " air");
+				server.runCommand("fill " + length + " " + Y + " " + z + " " + length + " " + Y + " " + last + " blue_ice");
+				row(server, "blue_ice", 0, length, z);
+				teleport(ctx, server, 0, FEET, z);
+				String when = (corner ? "around a corner" : "to the end") + " before a fire after " + length + " blocks of blue ice";
+				arrivesAndStays(ctx, mcp, length, FEET, last, when);
+				checkUnhurt(ctx, when);
+				z += ROWS_APART;
+			}
+		}
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+	}
+
 	/** The same way, of stone, under a potion that makes the player faster and one that makes them slower. */
 	private static void turnsAtAnySpeed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		row(server, "stone", 0, LENGTH, ICE_ROW);
@@ -116,8 +156,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			server.runCommand("setblock 4 " + (FEET - drop) + " " + z + " fire");
 			teleport(ctx, server, 0, FEET, z);
 			arrivesAndStays(ctx, mcp, 3, FEET - drop, z, "down a drop of " + drop);
-			boolean unhurt = ctx.computeOnClient(mc -> !mc.player.isOnFire() && mc.player.getHealth() == mc.player.getMaxHealth());
-			if (!unhurt) throw new AssertionError("a drop of " + drop + " should not touch the fire behind the landing");
+			checkUnhurt(ctx, "down a drop of " + drop + " with a fire behind the landing");
 		}
 	}
 
@@ -213,6 +252,11 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		checkStart("ERR DEAD | you died while walking at ", died, "when the player dies");
 		if (!died.endsWith(hint)) throw new AssertionError("goto should ask for a respawn, but was <" + died + ">");
 		check("ERR DEAD | you are dead" + hint, mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when dead");
+	}
+
+	private static void checkUnhurt(ClientGameTestContext ctx, String when) {
+		boolean unhurt = ctx.computeOnClient(mc -> !mc.player.isOnFire() && mc.player.getHealth() == mc.player.getMaxHealth());
+		if (!unhurt) throw new AssertionError("goto " + when + ": the player should not touch the fire");
 	}
 
 	private static void arrivesAndStays(ClientGameTestContext ctx, McpTestClient mcp, int x, int y, int z, String when) {

@@ -169,6 +169,27 @@ class WalkerTest {
 	}
 
 	@Test
+	void brakesOnTheWayToWhereItMustNotSlidePast() {
+		Pos next = new Pos(1, 1, 0);
+		Pos below = new Pos(1, 0, 0);
+		Motion fast = onIce(0.5, 0.2);
+		assertEquals(Walker.Keys.BACK, new Walker(flat, START, List.of(next)).tick(fast).keys(), "the goal");
+		assertEquals(Walker.Keys.BACK, new Walker(flat, START, List.of(next, new Pos(1, 1, 1))).tick(fast).keys(), "a turn");
+		TestGrid drop = TestGrid.flat(-5, 5, -1);
+		drop.set(0, 0, 0, Cell.SOLID);
+		assertEquals(Walker.Keys.BACK, new Walker(drop, START, List.of(below, new Pos(2, 0, 0))).tick(fast).keys(), "a landing");
+		assertEquals(Walker.Keys.FORWARD, new Walker(flat, START, List.of(next, new Pos(2, 1, 0))).tick(fast).keys(), "straight on");
+		assertEquals(Walker.Keys.FORWARD, new Walker(flat, START, List.of(next)).tick(onIce(0.5, 0.1)).keys(), "slow enough");
+	}
+
+	@Test
+	void doesNotBrakeDuringAJump() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 1, 0, Cell.SOLID);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 2, 0)));
+		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.15, 0, false, false)).keys());
+	}
+
+	@Test
 	void arrivesOnlyIfItsBodyStaysInTheGoal() {
 		Pos goal = new Pos(1, 1, 0);
 		Walker w = new Walker(flat, START, List.of(goal));
@@ -280,6 +301,12 @@ class WalkerTest {
 
 	private float yawToward(Pos step) {
 		return new Walker(flat, START, List.of(step)).tick(still(START, 0.5, 0.5)).yaw();
+	}
+
+	/** On the start, going east on blue ice, where the player slides on for ten times its speed. */
+	private static Motion onIce(double x, double vx) {
+		double friction = 0.989;
+		return new Motion(x, 1, 0.5, vx, 0, true, false, Body.push(true, Body.MOVEMENT_SPEED, friction), Body.keep(true, friction));
 	}
 
 	private static Motion still(Pos feet, double x, double z) {

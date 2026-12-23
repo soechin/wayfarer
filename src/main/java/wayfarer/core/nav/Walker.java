@@ -78,6 +78,8 @@ public final class Walker {
 	private boolean climbs;
 	/** Whether to come down on the next step slowly, because the player has to land, stop or turn on it. */
 	private boolean lands;
+	/** Whether the player must not slide past the next step, because it has to land, stop or turn on it. */
+	private boolean staysIn;
 	private int ticksOnStep;
 	private State failed;
 	private int ticksStopping;
@@ -120,6 +122,7 @@ public final class Walker {
 		climbs = step > Body.STEP_HEIGHT;
 		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
 		lands = step < 0 && Body.fallTicks(-step) > 1 && !(Moves.walked(step) && walksStraightOn());
+		staysIn = lands || !goesStraightOn();
 	}
 
 	/** {@link Moves#step} from the last step to {@code target}; 0 onto the start itself. */
@@ -128,13 +131,17 @@ public final class Walker {
 		return Moves.step(grid, last, target);
 	}
 
-	/** Whether the route goes on in the same direction after the next step, without a jump or a fall off a ledge. */
-	private boolean walksStraightOn() {
+	/** Whether the route goes on in the same direction after the next step. */
+	private boolean goesStraightOn() {
 		if (next == steps.size() - 1) return false;
 		Pos target = steps.get(next);
 		Pos after = steps.get(next + 1);
-		return after.x() - target.x() == target.x() - last.x() && after.z() - target.z() == target.z() - last.z()
-			&& Moves.walked(Moves.step(grid, target, after));
+		return after.x() - target.x() == target.x() - last.x() && after.z() - target.z() == target.z() - last.z();
+	}
+
+	/** The same, without a jump or a fall off a ledge. */
+	private boolean walksStraightOn() {
+		return goesStraightOn() && Moves.walked(Moves.step(grid, steps.get(next), steps.get(next + 1)));
 	}
 
 	/**
@@ -155,7 +162,7 @@ public final class Walker {
 			boolean arrived = m.isInside(target) && m.coast() <= STILL;
 			return new Move(arrived ? State.ARRIVED : State.WALKING, Float.NaN, Keys.NONE, false);
 		}
-		return walk(m, target, inGoal);
+		return walk(m, target);
 	}
 
 	/** Moves on to the next step when this one is reached; answers why the walk has to end, or null. */
@@ -199,15 +206,17 @@ public final class Walker {
 			&& (!m.onGround() || m.y() <= Math.max(lastFloor, floor) + Body.STEP_HEIGHT);
 	}
 
-	private Move walk(Motion m, Pos target, boolean inGoal) {
-		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. In a
-		// drop and in the goal, both axes matter: the whole body should end in the target's block, not partly in another one.
-		boolean dropping = lands && m.over(target) && m.y() > floor + EPSILON;
-		double overX = dropping || inGoal || target.x() == last.x() ? m.excessX(target) : 0;
-		double overZ = dropping || inGoal || target.z() == last.z() ? m.excessZ(target) : 0;
+	private Move walk(Motion m, Pos target) {
+		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. Where the
+		// player has to land, stop or turn, both axes matter, already on the way there: on ice, braking inside is too late.
+		// Not during a jump, which needs its speed to get onto the block.
+		boolean bothAxes = staysIn && (m.onGround() || lands && m.over(target));
+		double overX = bothAxes || target.x() == last.x() ? m.excessX(target) : 0;
+		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
-		boolean slidesOff = dropping && m.onGround() && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
+		boolean onLedge = lands && m.over(target) && m.onGround() && m.y() > floor + EPSILON;
+		boolean slidesOff = onLedge && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
 		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn.
