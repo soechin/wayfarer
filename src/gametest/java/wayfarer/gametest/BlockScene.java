@@ -199,6 +199,26 @@ final class BlockScene {
 		return mcp.await(ctx, tool, call);
 	}
 
+	/**
+	 * Waits for the answer to a tool call while the server confirms every change to a block in this box before the next client tick, for
+	 * the same reason as {@link #awaitWhileUndone}.
+	 */
+	static String awaitWhileConfirmed(ClientGameTestContext ctx, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call,
+			BlockPos from, BlockPos to) {
+		while (!call.isDone()) {
+			ctx.runOnClient(mc -> {
+				BlockChanges changes = (BlockChanges) mc.level;
+				if (changes.wayfarer$acknowledged() >= changes.wayfarer$lastSent()) return;
+				for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+					mc.level.setServerVerifiedBlockState(pos, mc.level.getBlockState(pos), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE);
+				}
+				mc.level.handleBlockChangedAck(changes.wayfarer$lastSent());
+			});
+			ctx.waitTick();
+		}
+		return mcp.await(ctx, tool, call);
+	}
+
 	static String text(BlockPos pos) {
 		return pos.getX() + "," + pos.getY() + "," + pos.getZ();
 	}

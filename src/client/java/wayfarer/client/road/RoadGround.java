@@ -1,0 +1,54 @@
+package wayfarer.client.road;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.breaking.Tools;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.road.Ground;
+import wayfarer.core.road.Material;
+import wayfarer.core.road.NaturalBlocks;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The blocks the client knows, as somebody sees them who makes a road with what the player carries. One for each look at the world,
+ * because how long a block takes changes with the tools and with effects on the player. Client thread only.
+ */
+final class RoadGround implements Ground {
+	private final LocalPlayer player;
+	private final LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+	private final Set<Pos> kept;
+	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+	/** What was found out about a block state before: to look through all that the player carries takes much longer than to read a block. */
+	private final Map<BlockState, Material> known = new IdentityHashMap<>();
+
+	/** @param kept the blocks that count as ones that cannot be broken, whatever they are */
+	RoadGround(LocalPlayer player, Set<Pos> kept) {
+		this.player = player;
+		this.kept = kept;
+	}
+
+	@Override
+	public Cell cell(int x, int y, int z) {
+		return grid.cell(x, y, z);
+	}
+
+	@Override
+	public Material material(Pos p) {
+		at.set(p.x(), p.y(), p.z());
+		Material material = known.computeIfAbsent(player.level().getBlockState(at), this::material);
+		return kept.contains(p) ? new Material(material.natural(), material.falls(), material.fluid(), Material.UNBREAKABLE) : material;
+	}
+
+	private Material material(BlockState state) {
+		return new Material(NaturalBlocks.ALL.contains(BlockSurroundings.id(state)), BlockSurroundings.falls(state),
+			!state.getFluidState().isEmpty(), Tools.ticks(player, state, at).orElse(Material.UNBREAKABLE));
+	}
+}

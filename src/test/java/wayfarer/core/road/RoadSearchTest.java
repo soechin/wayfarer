@@ -1,0 +1,201 @@
+package wayfarer.core.road;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.road.RoadSearch.Failure;
+import wayfarer.core.road.RoadSearch.Result;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RoadSearchTest {
+	private static final Pos START = new Pos(0, 1, 0);
+	private static final int NARROW = Corridor.RADII.getFirst();
+	private static final int ALL = RoadSearch.MAX_VISITED + 1;
+
+	@Test
+	void walksStraightWhereItCan() {
+		Result result = search(TestGround.flat(9), new Pos(4, 1, 0));
+		assertTrue(result.found());
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0)), places(result));
+		for (Step step : result.steps()) assertEquals(List.of(), step.dig());
+	}
+
+	@Test
+	void digsStraightThroughRock() {
+		Result result = search(TestGround.rock(9, START), new Pos(4, 1, 0));
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0)), places(result));
+		for (Step step : result.steps()) assertFalse(step.dig().isEmpty());
+	}
+
+	@Test
+	void walksAroundWhatTakesLongerToDigThrough() {
+		TestGround ground = TestGround.flat(9).fill(new Pos(2, 1, -1), new Pos(2, 5, 1), TestGround.STONE);
+		assertTrue(search(ground, new Pos(4, 1, 0)).steps().stream().anyMatch(step -> !step.dig().isEmpty()), "a turn takes time, too");
+		ground.fill(new Pos(2, 1, -1), new Pos(3, 5, 1), TestGround.STONE).fill(new Pos(4, 1, -1), new Pos(6, 5, 1), TestGround.STONE);
+		assertTrue(search(ground, new Pos(8, 1, 0)).steps().stream().allMatch(step -> step.dig().isEmpty()), "five blocks deep");
+	}
+
+	@Test
+	void goesAroundWhatItMustNotDig() {
+		TestGround ground = TestGround.rock(9, START).fill(new Pos(2, -9, -2), new Pos(2, 9, 2), TestGround.PLANKS);
+		Result result = search(ground, new Pos(4, 1, 0));
+		assertTrue(result.found());
+		for (Pos place : places(result)) assertFalse(place.x() == 2 && Math.abs(place.z()) <= 2, "through the planks at " + place);
+	}
+
+	@Test
+	void turnsOnlyOnceOnTheWayToACorner() {
+		List<Pos> places = places(search(TestGround.flat(9), new Pos(5, 1, 5)));
+		assertEquals(1, turns(places), places.toString());
+	}
+
+	@Test
+	void goesOnInTheDirectionItCameFrom() {
+		TestGround ground = TestGround.flat(9);
+		for (Pos side : List.of(new Pos(1, 1, 0), new Pos(0, 1, 1))) {
+			Pos before = new Pos(-side.x(), 1, -side.z());
+			Result result = new RoadSearch(ground, Trip.begin(START, new Pos(5, 1, 5)), before, START, NARROW).advance(ALL);
+			assertEquals(side, result.steps().getFirst().to());
+		}
+	}
+
+	@Test
+	void keepsAwayFromWhatHurts() {
+		TestGround ground = TestGround.flat(9).fill(new Pos(3, 0, 1), new Pos(5, 0, 1), TestGround.LAVA);
+		for (Pos place : places(search(ground, new Pos(8, 1, 0)))) {
+			assertFalse(place.z() == 0 && place.x() >= 2 && place.x() <= 6, "beside lava at " + place);
+		}
+	}
+
+	@Test
+	void staysNearTheSlopeFromWhereThePlayerSetOut() {
+		Pos target = new Pos(100, 1, 2);
+		TestGround ground = TestGround.flat(40);
+		// Beside the start and as far as the target, the ground goes up to 10 blocks higher and stays there.
+		for (int x = 1; x <= 40; x++) ground.fill(new Pos(x, 1, 1), new Pos(x, Math.min(x, 10), 40), TestGround.STONE);
+		assertEquals(1, places(search(ground, target)).getLast().y());
+		Trip fromAbove = Trip.begin(new Pos(-100, 101, 2), target);
+		assertEquals(11, places(new RoadSearch(ground, fromAbove, null, START, NARROW).advance(ALL)).getLast().y());
+	}
+
+	@Test
+	void doesNotCutThroughItselfOnTheWayUp() {
+		List<Pos> places = places(search(TestGround.rock(20, START), START.up(16)));
+		assertEquals(START.up(16), places.getLast());
+		for (Pos a : places) {
+			for (Pos b : places) assertTrue(a.equals(b) || !a.sameColumn(b) || Math.abs(a.y() - b.y()) >= 4, a + " and " + b);
+		}
+	}
+
+	@Test
+	void getsRightAboveAndBelowTheStart() {
+		for (Pos target : List.of(START.up(3), START.down(3))) assertTrue(search(TestGround.rock(9, START), target).found(), "to " + target);
+	}
+
+	@Test
+	void doesNotDigItsOwnFloorAwayToGetRightBelowTheStart() {
+		TestGround rock = TestGround.rock(9, START);
+		assertFalse(search(rock, START.down(2)).found());
+		rock.set(START, TestGround.SOUL_SAND).set(START.up(2), TestGround.AIR);
+		assertTrue(search(rock, START.down(2)).found(), "that floor is a block higher");
+	}
+
+	@Test
+	void turnsBeforeItIsRightBelowTheTarget() {
+		assertTrue(search(TestGround.rock(12, START), new Pos(4, 6, 0)).found(), "straight on it would dig away the floor there");
+	}
+
+	@Test
+	void findsOnlyTheNextPartOfALongRoad() {
+		Pos target = new Pos(100, 1, 0);
+		assertEquals(100 - RoadSearch.AHEAD, Trip.begin(START, target).left(places(search(TestGround.flat(40), target)).getLast()));
+	}
+
+	@Test
+	void onADetourItGoesOnPastTheClosestPlaceSoFar() {
+		Trip trip = Trip.begin(START, new Pos(100, 1, 0)).at(new Pos(7, 1, 0));
+		Result result = new RoadSearch(TestGround.flat(40), trip, null, START, NARROW).advance(ALL);
+		assertEquals(93 - RoadSearch.AHEAD, trip.left(places(result).getLast()));
+	}
+
+	@Test
+	void staysInTheCorridor() {
+		TestGround ground = TestGround.flat(20).fill(new Pos(2, 1, -6), new Pos(2, 3, 6), TestGround.PLANKS);
+		Trip trip = Trip.begin(START, new Pos(4, 1, 0));
+		assertEquals(Failure.NO_WAY, new RoadSearch(ground, trip, null, START, NARROW).advance(ALL).failure());
+		assertTrue(new RoadSearch(ground, trip, null, START, 8).advance(ALL).found(), "around the end of the wall");
+	}
+
+	@Test
+	void theStartMustBeAPlaceToStand() {
+		assertEquals(Failure.START_NOT_STANDABLE, search(new TestGround(TestGround.AIR, 9), new Pos(4, 1, 0)).failure());
+	}
+
+	@Test
+	void withoutAWayItTellsHowFarItGotAndWhatIsInTheWay() {
+		TestGround ground = TestGround.flat(20).fill(new Pos(3, 1, -20), new Pos(3, 3, 20), TestGround.PLANKS);
+		Result result = search(ground, new Pos(5, 1, 0));
+		assertFalse(result.found());
+		assertEquals(Failure.NO_WAY, result.failure());
+		assertEquals(new Pos(2, 1, 0), result.nearest());
+		assertEquals(Set.of(Obstacle.NOT_NATURAL), result.obstacles());
+	}
+
+	@Test
+	void givesUpAfterTheSearchLimit() {
+		Pos target = START.up(20);
+		TestGround ground = TestGround.rock(20, START).set(target, TestGround.PLANKS);
+		assertEquals(Failure.SEARCH_LIMIT, new RoadSearch(ground, Trip.begin(START, target), null, START, 16).advance(ALL).failure());
+	}
+
+	@Test
+	void canBeDoneInPortions() {
+		TestGround ground = TestGround.rock(9, START);
+		Trip trip = Trip.begin(START, new Pos(4, 3, 2));
+		RoadSearch search = new RoadSearch(ground, trip, null, START, NARROW);
+		assertNull(search.advance(1));
+		assertEquals(new RoadSearch(ground, trip, null, START, NARROW).advance(ALL), search.advance(ALL));
+	}
+
+	@Test
+	void whatItDugCanBeWalkedThereAndBack() {
+		Pos start = new Pos(-8, 1, 0);
+		Pos target = new Pos(8, 8, 3);
+		TestGround ground = TestGround.rock(12, start)
+			.fill(new Pos(-5, 0, -3), new Pos(-1, 4, 3), TestGround.AIR) // a cave, its floor a block lower
+			.fill(new Pos(1, 2, -1), new Pos(2, 4, 1), TestGround.LAVA)
+			.fill(new Pos(5, 5, 2), new Pos(6, 7, 5), TestGround.PLANKS);
+		Result result = new RoadSearch(ground, Trip.begin(start, target), null, start, NARROW).advance(ALL);
+		assertEquals(target, places(result).getLast());
+		result.steps().forEach(ground::dig);
+		assertTrue(PathFinder.find(ground, start, Goal.at(target)).found(), "there");
+		assertTrue(PathFinder.find(ground, target, Goal.at(start)).found(), "back");
+	}
+
+	private static Result search(TestGround ground, Pos target) {
+		return new RoadSearch(ground, Trip.begin(START, target), null, START, NARROW).advance(ALL);
+	}
+
+	private static List<Pos> places(Result result) {
+		return result.steps().stream().map(Step::to).toList();
+	}
+
+	private static int turns(List<Pos> places) {
+		List<Pos> all = new ArrayList<>(places);
+		all.addFirst(START);
+		int turns = 0;
+		for (int i = 1; i + 1 < all.size(); i++) {
+			if (!all.get(i).straightOn(all.get(i - 1), all.get(i + 1))) turns++;
+		}
+		return turns;
+	}
+}

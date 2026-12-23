@@ -8,6 +8,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [get_surroundings](get_surroundings.zh-TW.md) | 座標、腳下的方塊、時段、天氣、附近的生物、掉在附近的物品，以及附近值得知道的方塊 |
 | [goto](goto.zh-TW.md) | 走到某個方塊座標；走到、卡住或被暫停時，才回傳結果 |
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
+| [make_path](make_path.zh-TW.md) | 到某個方塊座標，多遠都可以，走不到的地方就挖穿天然的方塊；到達、在長路上走完一段，或沒有路時回傳結果 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 | [smelt](smelt.zh-TW.md) | 拿出熔爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
@@ -29,8 +30,8 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 等玩家開啟世界 |
 | `PAUSED` | 玩家暫停了 AI | 等待，用 get_status 查看何時恢復 |
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
-| `NO_PATH` | goto 找不到走得過去的路 | 換個目標，或用 get_surroundings 看看四周 |
-| `STUCK` | goto 沒走到就停下：某一步走太久，或走路被干擾 | 再呼叫一次 goto，或換個目標 |
+| `NO_PATH` | goto 找不到走得過去的路，或 make_path 用走的加上挖的也到不了 | 換個目標，或用 get_surroundings 看看四周 |
+| `STUCK` | goto 或 make_path 還沒到就停下：某一步走太久，或走路、挖掘被干擾 | 再呼叫一次 goto，或換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
 | `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊或位置，或那裡沒有工具需要的方塊 | 用 goto 走近一點 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |

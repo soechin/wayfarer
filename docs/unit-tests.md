@@ -245,6 +245,173 @@ What a block dropped, from the items around it before and after.
 | `countsTheMostThatEverLayThere` | The number is the most that ever lay there, also when the player picks some up |
 | `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
 
+## Making roads (`core/road`)
+
+### NaturalBlocksTest
+
+Which blocks a road may dig without being asked.
+
+| Test | What it checks |
+|---|---|
+| `whatPlayersBuildWithIsNotNatural` | Stone is on the list; cobblestone, planks, obsidian and raw iron blocks are not |
+
+### CaveInTest
+
+What happens around blocks that are dug one after another.
+
+| Test | What it checks |
+|---|---|
+| `allTheGravelAboveComesDown` | All the gravel right above it comes down, up to the first block that stays |
+| `gravelThatFloatsBesideItComesDownWithItsNeighbors` | Gravel beside it comes down when there is air or a fluid under it, and takes floating gravel next to it along; gravel on stone stays |
+| `doesNotLookFarToTheSide` | Floating gravel within reach of the player counts, 20 blocks away it does not |
+| `nothingComesDownTwice` | What has come down already, or was gone from the beginning, does not come down again |
+| `aFluidInOrOnAnySideOfTheBlockFlows` | Water or lava in the block or on one of its six sides flows out |
+| `aFluidOnOrBesideWhatComesDownFlowsButNotFromBelow` | So does a fluid on top of or beside gravel that comes down, but not one below that gravel |
+| `aBlockIsQuietWithoutAnythingLooseInOrAroundIt` | Gravel, and a block beside gravel, need a look of their own; digging any other block is the same whatever else is gone |
+
+### DiggingTest
+
+Which blocks have to go for one step, whether they may, and what that costs.
+
+| Test | What it checks |
+|---|---|
+| `whereNothingIsInTheWayItOnlyWalks` | On open ground there is nothing to dig, and no time for it |
+| `theWalkTakesAsLongAsForGoto` | A step up, level or down counts as much time to walk as it does for `goto` |
+| `digsTheRoomForTheBodyFromTheTopDown` | On the same height, the block at the head goes first, then the one at the feet; what is open already is left out |
+| `onTheWayUpItDigsAboveTheHeadFirst` | A block up, the room for the jump above the player's own head comes first |
+| `onTheWayDownItDigsRoomForTheBodyAtTheHeightOfTheStart` | A block down, the body still needs room at the height it comes from, so three blocks go |
+| `aPartialFloorIsKept` | Soul sand is stood on and not dug, and the room above it is a block higher |
+| `goesUpAndDownAsFarAsAJump` | From a full block, one block up, level, and one block down |
+| `whatIsWithinAJumpDependsOnTheHeightOfTheFeet` | From soul sand the heights are 1.125 up, 0.125 up and 0.875 down |
+| `goesDownOntoAPartialFloorAsFarAsAJump` | Down 1.125 blocks onto soul sand |
+| `theLowSideOfStairsIsHalfABlockLower` | From a slab up onto stairs a block higher that go down toward it, but not from behind them |
+| `aPartialFloorCanBeTooHighForAJump` | Soul sand whose top is 1.875 higher cannot be got onto |
+| `doesNotStepOffALedgeThatItCannotClimbAgain` | No step down 2 blocks, because there is no way back up |
+| `doesNotStepUpFromFarmlandThatTheWayBackWouldTrample` | No step up from farmland, because `goto` would not come back down onto it; a level one is fine |
+| `withoutAFloorThereIsNoStep` | No step to a place over air or lava |
+| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | Gravel on stone is a floor, gravel over air is not when a block beside it is dug; walking over it is fine |
+| `stoneOverOpenSpaceIsAFloor` | Stone over air stays a floor when a block beside it is dug |
+| `aPlaceWithoutAFloorHasNoSteps` | From a place that has lost its floor there is no step at all |
+| `leavesOutTheColumnsThatAreNotAllowed` | No step leads into a column that the search does not want |
+| `doesNotDigWhereTheWorldIsNotLoaded` | Where the world is not loaded there is no step, and that is the reason given |
+| `doesNotDigWhatAPlayerMayHaveBuilt` | Planks stay, with their own reason |
+| `doesNotDigWhatThePlayerCannotBreak` | So does a block that the player cannot break in time; for one that is not natural either, such as bedrock, this is the reason given |
+| `doesNotLetAFluidOut` | So does a block beside lava |
+| `doesNotLetAnythingFallOnThePlayer` | So does a block above the head that has gravel on it |
+| `whatFallsOnThePlayerDependsOnWhereTheyDigFrom` | A block below gravel may go from the side, but not from right below |
+| `whatComesDownBesideTheWayDoesNotMatter` | An anvil that comes down beside the way costs nothing |
+| `doesNotTakeTheFloorFromUnderThePlayer` | So does a block whose loss would bring down the gravel the player stands on |
+| `whatComesDownInTheWayMustBeAllowedToGoToo` | A stone below an anvil stays, because the anvil would lie in the way |
+| `whatIsLooseAboveAPlaceIsGoneWhenThePlayerGetsThere` | For a step that begins in a place still to be dug, the gravel above that place does not count |
+| `whatFloatsInAPlaceIsGoneToo` | Neither does gravel that floats in that place itself |
+| `aBlockThatTakesLongerCostsMore` | 7 ticks more to break cost 7 more |
+| `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | Each gravel above adds the same, and more than a block that is there already |
+| `aFloorThatSomebodyCanStandOnCostsMore` | Digging away a block with two open blocks above it costs more than one inside the rock |
+
+### StepTest
+
+What a step counts for in the search.
+
+| Test | What it checks |
+|---|---|
+| `besideDangerOnlyTheWalkCountsForMore` | Beside danger the time to walk is multiplied, the time to dig is not |
+
+### CorridorTest
+
+Which columns a road may use.
+
+| Test | What it checks |
+|---|---|
+| `followsTheStraightLineOneBlockToASideAtATime` | The columns of the line to a target in one corner, and the same mirrored to the other corner |
+| `isAsWideAsItsRadiusOnEachSide` | 4 blocks to each side and past both ends belong to it, 5 do not |
+| `endsAfterItsLength` | Only the beginning of a long line counts |
+| `leadsFromOneEndOfTheWorldToTheOther` | Coordinates near the edge of the world do not overflow |
+
+### SlopeTest
+
+How a long road keeps to a sensible height.
+
+| Test | What it checks |
+|---|---|
+| `nearTheSlopeAStepCostsNoMore` | 4 blocks above or below the straight slope cost nothing |
+| `eachBlockFartherOffCostsMore` | Every block beyond costs the same, above and below |
+| `theSlopeEndsWhereThePlayerSetOutAndAtTheTarget` | At the target its height counts, and behind the start that of the start |
+| `aSteepWayMayWindAtAnyHeight` | With less than 2 blocks to a side for each block up or down, no height costs more |
+| `thereIsNoneForAPlayerWhoSetOutAtTheTarget` | Away from a target where the player set out, no height costs more |
+
+### TripTest
+
+What is remembered of the way to a target.
+
+| Test | What it checks |
+|---|---|
+| `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | The steps left are those to the side, or the height when that is more, up or down |
+| `remembersHowCloseItHasCome` | The closest it has been stays the same on a detour |
+
+### RoadSearchTest
+
+Which road is chosen, and why there is none.
+
+| Test | What it checks |
+|---|---|
+| `walksStraightWhereItCan` | On flat ground it walks straight on, without digging |
+| `digsStraightThroughRock` | Inside rock it digs straight on |
+| `walksAroundWhatTakesLongerToDigThrough` | A wall 1 block thick is dug through, one of 5 blocks is walked around |
+| `goesAroundWhatItMustNotDig` | Inside rock it digs around planks |
+| `turnsOnlyOnceOnTheWayToACorner` | To a target 5 blocks to the south and 5 to the east there is one turn |
+| `goesOnInTheDirectionItCameFrom` | Of two equal roads, the one that goes on in the direction of the last step is chosen |
+| `keepsAwayFromWhatHurts` | It walks around the places beside lava |
+| `staysNearTheSlopeFromWhereThePlayerSetOut` | A player who set out from high above goes on over a plateau; one who sets out here stays on the ground |
+| `doesNotCutThroughItselfOnTheWayUp` | Straight up through rock, places above each other are at least 4 blocks apart |
+| `getsRightAboveAndBelowTheStart` | 3 blocks right above and right below the start there is a way |
+| `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 2 blocks below there is none from a full block, but there is one from soul sand, whose floor is a block higher |
+| `turnsBeforeItIsRightBelowTheTarget` | To a target 4 blocks ahead and 5 up it does not go straight on, which would take the floor from the target |
+| `findsOnlyTheNextPartOfALongRoad` | A search for a far target ends 24 steps nearer to it |
+| `onADetourItGoesOnPastTheClosestPlaceSoFar` | When the player has been nearer before, the 24 steps count from there |
+| `staysInTheCorridor` | A way around a wall 6 blocks to the side is found only in a wider corridor |
+| `theStartMustBeAPlaceToStand` | In the air there is an error of its own |
+| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | Before a wall of planks, it names the place before the wall and that the blocks are not natural |
+| `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no way |
+| `canBeDoneInPortions` | After one place there is no result yet, and in the end the road is the same as in one go |
+| `whatItDugCanBeWalkedThereAndBack` | Through rock with a cave, lava and planks, the path finder of `goto` finds the way in both directions once the road is dug |
+
+### WideningSearchTest
+
+When to look farther to the side.
+
+| Test | What it checks |
+|---|---|
+| `looksFartherToTheSideOnlyWithoutAWay` | On open ground the narrow corridor is enough; a way around a wide wall is found in the third |
+| `withoutAnyWayItAnswersForTheWidestCorridor` | Without a way, the nearest place is the one that only the widest corridor gets to |
+| `doesNotMoveOnToTheNextBeforeOneIsDone` | A search in portions finds the same road as one in one go |
+
+### RoadPlanTest
+
+What to do next for a road that was found.
+
+| Test | What it checks |
+|---|---|
+| `walksTheStepsBeforeTheFirstOneToDig` | It walks as far as nothing has to be dug, also from the middle of the road |
+| `digsOneBlockWhereTheStepBegins` | Where the step begins, it digs one block after another, from the top |
+| `digsWhatHasComeDownAgain` | Gravel that lies on the road later is dug, too |
+| `walksToTheEndWhenNothingIsLeftToDig` | With nothing left to dig, it walks the whole road |
+| `usesOnlyTheBeginningOfARoad` | Of a road of 12 steps it uses 8 |
+| `looksAgainWhenAStepIsNotPossibleAnyMore` | When a floor is gone, a new search is due |
+| `looksAgainWhenThePlayerIsBesideOrAtTheEndOfTheRoad` | So it is when the player is not on the road, or has walked all of it |
+| `knowsThePlaceBefore` | It names the place before another one, but none before the start |
+
+### RoadProgressTest
+
+When a call ends before the target.
+
+| Test | What it checks |
+|---|---|
+| `beginsNothingNewOnceItsTimeIsUp` | Nothing new begins from the last tick of the working time on |
+| `whatIsGoingOnThenHasUntilTheLastTick` | Only the last tick of all is told as the last |
+| `isOverBeforeTheWayBackIsTooLongForAWalk` | Farther than 56 blocks from the start in a straight line it is over; the height does not count |
+| `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
+| `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
+
 ## Placing (`core/placing`)
 
 ### PlaceRulesTest

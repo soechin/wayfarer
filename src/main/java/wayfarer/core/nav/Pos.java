@@ -13,6 +13,11 @@ public record Pos(int x, int y, int z) {
 		return x == other.x && z == other.z;
 	}
 
+	/** The steps it takes to get to the column of the other, one block to a side each. */
+	public int stepsToColumn(Pos other) {
+		return Math.abs(other.x - x) + Math.abs(other.z - z);
+	}
+
 	/** Whether the way from the neighbor {@code before} over this block to the neighbor {@code after} is straight, seen from above. */
 	public boolean straightOn(Pos before, Pos after) {
 		return after.x - x == x - before.x && after.z - z == z - before.z;

@@ -245,6 +245,173 @@
 | `countsTheMostThatEverLayThere` | 數量以曾經最多的為準，玩家撿走一部分也不會變少 |
 | `namesEveryPlaceOfAKindOnce` | 同種物品共用一行，每一格只寫一次 |
 
+## 開路（`core/road`）
+
+### NaturalBlocksTest
+
+開路時哪些方塊可以自己挖。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatPlayersBuildWithIsNotNatural` | 石頭在表上；鵝卵石、木材、黑曜石和鐵原礦方塊不在 |
+
+### CaveInTest
+
+一塊接一塊挖的時候，周圍會發生什麼事。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `allTheGravelAboveComesDown` | 正上方的礫石會全部落下，直到第一個不會掉的方塊為止 |
+| `gravelThatFloatsBesideItComesDownWithItsNeighbors` | 旁邊的礫石底下是空氣或液體時會落下，並帶動隔壁懸空的礫石；底下是石頭就不會 |
+| `doesNotLookFarToTheSide` | 玩家搆得到的懸空礫石要算，20 格外的不算 |
+| `nothingComesDownTwice` | 已經落下的，或一開始就當作不在的，不會再落下一次 |
+| `aFluidInOrOnAnySideOfTheBlockFlows` | 方塊裡面或六面任一面有水或熔岩，就會流出來 |
+| `aFluidOnOrBesideWhatComesDownFlowsButNotFromBelow` | 落下的礫石上面或旁邊有液體也會流出來；在那塊礫石下面的不會 |
+| `aBlockIsQuietWithoutAnythingLooseInOrAroundIt` | 礫石本身，和旁邊有礫石的方塊，都要另外處理；其他方塊不管別處挖掉什麼，結果都一樣 |
+
+### DiggingTest
+
+走一步要挖掉哪些方塊、能不能挖，以及成本是多少。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whereNothingIsInTheWayItOnlyWalks` | 空地上不用挖，也不算挖的時間 |
+| `theWalkTakesAsLongAsForGoto` | 上一格、走平、下一格的走路時間都跟 `goto` 算的一樣 |
+| `digsTheRoomForTheBodyFromTheTopDown` | 走平的時候先挖頭的高度，再挖腳的高度；本來就空的不列 |
+| `onTheWayUpItDigsAboveTheHeadFirst` | 往上一格時，先挖玩家自己頭頂要跳的空間 |
+| `onTheWayDownItDigsRoomForTheBodyAtTheHeightOfTheStart` | 往下一格時，身體在原本的高度也要過得去，所以要挖三塊 |
+| `aPartialFloorIsKept` | 靈魂砂拿來站，不挖掉；它上面要多留一格空間 |
+| `goesUpAndDownAsFarAsAJump` | 站在完整方塊上時，可以上一格、走平、下一格 |
+| `whatIsWithinAJumpDependsOnTheHeightOfTheFeet` | 站在靈魂砂上時，高度是往上 1.125、往上 0.125 和往下 0.875 |
+| `goesDownOntoAPartialFloorAsFarAsAJump` | 可以往下 1.125 格，走到靈魂砂上 |
+| `theLowSideOfStairsIsHalfABlockLower` | 從半磚走得上高一格、低的那側朝向自己的樓梯；從樓梯背面就上不去 |
+| `aPartialFloorCanBeTooHighForAJump` | 靈魂砂的頂面高了 1.875 格時上不去 |
+| `doesNotStepOffALedgeThatItCannotClimbAgain` | 不會往下走 2 格，因為走不回來 |
+| `doesNotStepUpFromFarmlandThatTheWayBackWouldTrample` | 不從耕地往上走一格，因為 `goto` 不會再往下踩回耕地；高度差不多的地方可以走 |
+| `withoutAFloorThereIsNoStep` | 下面是空氣或熔岩的地方不能走過去 |
+| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | 石頭上的礫石是地面；懸空的礫石在要挖旁邊的方塊時不算，只是走過去則可以 |
+| `stoneOverOpenSpaceIsAFloor` | 懸空的石頭在挖旁邊的方塊時仍然算地面 |
+| `aPlaceWithoutAFloorHasNoSteps` | 原本的地面不見了，就哪裡都走不了 |
+| `leavesOutTheColumnsThatAreNotAllowed` | 不會走到搜尋範圍以外的位置 |
+| `doesNotDigWhereTheWorldIsNotLoaded` | 還沒載入的地方不能走，原因也會這樣寫 |
+| `doesNotDigWhatAPlayerMayHaveBuilt` | 木材不挖；不能挖的每一種情況，都會記下各自的原因 |
+| `doesNotDigWhatThePlayerCannotBreak` | 玩家挖不動或要挖太久的方塊也一樣；基岩這種又不是天然方塊的，原因寫挖不動 |
+| `doesNotLetAFluidOut` | 熔岩旁邊的方塊也一樣 |
+| `doesNotLetAnythingFallOnThePlayer` | 頭頂的方塊上面有礫石時也一樣 |
+| `whatFallsOnThePlayerDependsOnWhereTheyDigFrom` | 上面有礫石的方塊，從旁邊可以挖，從正下方不行 |
+| `whatComesDownBesideTheWayDoesNotMatter` | 掉在路旁邊的鐵砧不加成本 |
+| `doesNotTakeTheFloorFromUnderThePlayer` | 挖掉後會讓玩家腳下的礫石落下的方塊也一樣 |
+| `whatComesDownInTheWayMustBeAllowedToGoToo` | 鐵砧下面的石頭不挖，因為鐵砧會落下來擋路 |
+| `whatIsLooseAboveAPlaceIsGoneWhenThePlayerGetsThere` | 從還沒挖開的地方起步時，那裡上面的礫石不算，因為前一步就會挖掉 |
+| `whatFloatsInAPlaceIsGoneToo` | 懸在那個地方裡面的礫石也不算 |
+| `aBlockThatTakesLongerCostsMore` | 多挖 7 個 tick，成本就多 7 |
+| `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | 上面每多一塊礫石都加一樣多，而且比原本就在那裡的方塊貴 |
+| `aFloorThatSomebodyCanStandOnCostsMore` | 上面有兩格空間的方塊，挖掉的成本比岩石裡面的高 |
+
+### StepTest
+
+搜尋時一步算多少成本。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `besideDangerOnlyTheWalkCountsForMore` | 旁邊有危險時，只有走路的時間會乘上倍數，挖的時間不變 |
+
+### CorridorTest
+
+路可以經過哪些位置（只看 x 和 z，不管高度）。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `followsTheStraightLineOneBlockToASideAtATime` | 往斜對角的直線會經過哪些位置，往反方向也一樣 |
+| `isAsWideAsItsRadiusOnEachSide` | 左右和兩端外 4 格以內算在裡面，5 格就不算 |
+| `endsAfterItsLength` | 直線很長時只算開頭那一段 |
+| `leadsFromOneEndOfTheWorldToTheOther` | 座標在世界邊緣時不會溢位 |
+
+### SlopeTest
+
+長的路怎麼維持合理的高度。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nearTheSlopeAStepCostsNoMore` | 離直線斜坡上下 4 格以內不加成本 |
+| `eachBlockFartherOffCostsMore` | 超出的每一格都加一樣多，上下都算 |
+| `theSlopeEndsWhereThePlayerSetOutAndAtTheTarget` | 到了目標就看目標的高度，在起點後面就看起點的高度 |
+| `aSteepWayMayWindAtAnyHeight` | 每上下一格的水平距離不到 2 格時，什麼高度都不加成本 |
+| `thereIsNoneForAPlayerWhoSetOutAtTheTarget` | 玩家就是從目標出發時，離開之後什麼高度都不加成本 |
+
+### TripTest
+
+去目標的路上要記住什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | 剩下的步數是水平要走的步數；高度差比較大時算高度差，上下都一樣 |
+| `remembersHowCloseItHasCome` | 繞路時，曾經最接近目標的距離不會變 |
+
+### RoadSearchTest
+
+選哪一條路，以及為什麼沒有路。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksStraightWhereItCan` | 平地上直走，不挖 |
+| `digsStraightThroughRock` | 在岩石裡一直往前挖 |
+| `walksAroundWhatTakesLongerToDigThrough` | 1 格厚的牆直接挖過去，5 格厚的繞過去 |
+| `goesAroundWhatItMustNotDig` | 在岩石裡遇到木材會繞開 |
+| `turnsOnlyOnceOnTheWayToACorner` | 目標在南邊 5 格、東邊 5 格時，只轉一次彎 |
+| `goesOnInTheDirectionItCameFrom` | 兩條路一樣好時，選沿著上一步方向的那條 |
+| `keepsAwayFromWhatHurts` | 會繞開熔岩旁邊 |
+| `staysNearTheSlopeFromWhereThePlayerSetOut` | 從很高的地方出發的玩家會走上高台；從這裡出發的留在平地 |
+| `doesNotCutThroughItselfOnTheWayUp` | 在岩石裡直直往上時，上下重疊的地方至少差 4 格 |
+| `getsRightAboveAndBelowTheStart` | 起點正上方和正下方 3 格的地方都有路 |
+| `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 站在完整方塊上時，到不了正下方 2 格；站在靈魂砂上就可以，因為地面高了一格 |
+| `turnsBeforeItIsRightBelowTheTarget` | 目標在前方 4 格、往上 5 格時不會一直直走，那樣會挖掉目標的地面 |
+| `findsOnlyTheNextPartOfALongRoad` | 目標很遠時，找到近了 24 步的地方就結束 |
+| `onADetourItGoesOnPastTheClosestPlaceSoFar` | 玩家之前到過更近的地方時，24 步從那裡算起 |
+| `staysInTheCorridor` | 要往旁邊 6 格才繞得過的牆，範圍加寬才找得到路 |
+| `theStartMustBeAPlaceToStand` | 起點在半空中時，錯誤會寫明是起點站不住 |
+| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | 被木材牆擋住時，會寫出牆前面的位置，以及擋路的不是天然方塊 |
+| `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
+| `canBeDoneInPortions` | 只看一個地方時還沒有結果；分次做完的路跟一次做完的一樣 |
+| `whatItDugCanBeWalkedThereAndBack` | 岩石裡有洞穴、熔岩和木材；路挖好之後，`goto` 的找路來回都走得通 |
+
+### WideningSearchTest
+
+什麼時候往更旁邊找。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `looksFartherToTheSideOnlyWithoutAWay` | 空地上用最窄的範圍就夠；牆很寬時，到第三種寬度才找到繞過去的路 |
+| `withoutAnyWayItAnswersForTheWidestCorridor` | 沒有路時，最近的位置是只有最寬的範圍才到得了的那個 |
+| `doesNotMoveOnToTheNextBeforeOneIsDone` | 分次搜尋找到的路，跟一次找完的一樣 |
+
+### RoadPlanTest
+
+找到路之後，下一步做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksTheStepsBeforeTheFirstOneToDig` | 先走到需要挖的地方為止，從路的中間開始也一樣 |
+| `digsOneBlockWhereTheStepBegins` | 到了要挖的那一步，就從上面開始一塊一塊挖 |
+| `digsWhatHasComeDownAgain` | 後來才落到路上的礫石也會挖掉 |
+| `walksToTheEndWhenNothingIsLeftToDig` | 沒有東西要挖時，把整條路走完 |
+| `usesOnlyTheBeginningOfARoad` | 12 步的路只用前 8 步 |
+| `looksAgainWhenAStepIsNotPossibleAnyMore` | 地面不見時要重新找路 |
+| `looksAgainWhenThePlayerIsBesideOrAtTheEndOfTheRoad` | 玩家不在路上，或已經走完時也一樣 |
+| `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
+
+### RoadProgressTest
+
+還沒到目標時，什麼時候該結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `beginsNothingNewOnceItsTimeIsUp` | 工作時間一到，就不再開始新的動作 |
+| `whatIsGoingOnThenHasUntilTheLastTick` | 只有真正的最後一個 tick 才算最後 |
+| `isOverBeforeTheWayBackIsTooLongForAWalk` | 離起點的直線距離超過 56 格就結束，高度不算 |
+| `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
+| `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
+
 ## 放置方塊（`core/placing`）
 
 ### PlaceRulesTest
