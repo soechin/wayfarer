@@ -69,6 +69,7 @@ class EquipRulesTest {
 	void whatIsWornIsChangedOnlyForABetterOne() {
 		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(helmet(100)), HELMET));
 		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(helmet(101)), HELMET).piece());
+		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(enchanted(20, 1)), HELMET).piece());
 	}
 
 	@Test
@@ -111,6 +112,7 @@ class EquipRulesTest {
 		assertTrue(EquipRules.isOn("iron_helmet", null, HELMET));
 		assertTrue(EquipRules.isOn("iron_helmet", leather, HELMET));
 		assertTrue(EquipRules.isOn("iron_helmet", HELMET, helmet(101)));
+		assertTrue(EquipRules.isOn("iron_helmet", HELMET, enchanted(20, 1)));
 		assertFalse(EquipRules.isOn("iron_helmet", null, null));
 		assertFalse(EquipRules.isOn("iron_helmet", leather, leather));
 		assertFalse(EquipRules.isOn("iron_helmet", HELMET, helmet(99)), "the one worn before, after a hit");
