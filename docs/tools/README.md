@@ -131,6 +131,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - An action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start. The game goes on.
 - An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
 - An action that is cancelled while it runs does nothing more, and the keyboard input is back.
+- An action that changes its input while it runs is given the new one, and the keyboard input is back afterwards.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
 - Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.

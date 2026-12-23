@@ -77,6 +77,37 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 	}
 
+	/** An action that never ends by itself, and takes another input in every tick. */
+	private static final class Changing implements Action {
+		private ClientInput input = new ClientInput();
+
+		@Override
+		public String doing() {
+			return "waiting";
+		}
+
+		@Override
+		public ClientInput input() {
+			return input;
+		}
+
+		@Override
+		public int maxTicks() {
+			return Integer.MAX_VALUE;
+		}
+
+		@Override
+		public ToolResult tick() {
+			input = new ClientInput();
+			return null;
+		}
+
+		@Override
+		public ToolResult interrupted(Interruption why) {
+			return why.reply(doing(), ErrorCode.NOT_BROKEN);
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp;
@@ -93,6 +124,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			aBugEndsOnlyTheAction(ctx, control);
 			doesNothingOnceCancelled(ctx, control);
 			stopsWhenCancelled(ctx, control);
+			changesItsInputOnTheWay(ctx, control);
 			givesUpWhenTheGameStandsStill(ctx, mcp);
 			goesOnWhenItOutlastsDeath(ctx, world.getServer(), control, pause);
 			endsWhenThePlayerChangesDimension(ctx, world.getServer(), control);
@@ -149,6 +181,19 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		expect(CANCELLED, done.getNow(null), "cancelled while it runs");
 		expectTicks(before, running, "cancelled while it runs");
 		GotoDriver.checkKeyboard(ctx, "after cancelling a running action");
+	}
+
+	private static void changesItsInputOnTheWay(ClientGameTestContext ctx, PlayerControl control) {
+		Changing action = new Changing();
+		ClientInput first = action.input();
+		var cancelled = new CompletableFuture<Void>();
+		start(ctx, control, action, cancelled);
+		ctx.waitTicks(2);
+		if (action.input() == first) throw new AssertionError("the action should be running");
+		if (!ctx.computeOnClient(mc -> mc.player.input == action.input())) throw new AssertionError("the player should have the action's new input");
+		cancelled.complete(null);
+		ctx.waitTick();
+		GotoDriver.checkKeyboard(ctx, "after an action that changed its input");
 	}
 
 	/** Waits in real time for as long as a walk of one block may last, plus {@link ClientThread#TIMEOUT_MS}. */

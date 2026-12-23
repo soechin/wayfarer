@@ -35,7 +35,7 @@ public interface Action {
 	/** What the player is doing, for a call that has to wait, such as {@code walking to 1,2,3}. */
 	String doing();
 
-	/** Stands in for the keyboard while the action runs. */
+	/** Stands in for the keyboard while the action runs. Asked for again after every tick, so an action can change it on the way. */
 	ClientInput input();
 
 	/** The most game ticks the action can last. */

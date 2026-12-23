@@ -10,6 +10,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
@@ -83,9 +84,7 @@ public final class Walking {
 		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
 		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
 		LevelGrid grid = new LevelGrid(mc.level);
-		Pos feet = pos(player.blockPosition());
-		// At the edge of a block the feet are beside it or above a lower floor.
-		Pos start = grid.start(feet, player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
+		Pos start = place(player, grid);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
@@ -93,8 +92,24 @@ public final class Walking {
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
 		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
-		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
-		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
+		return control.start(player, along(player, grid, goal, start, route.steps()), cancelled);
+	}
+
+	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
+	public static Pos place(LocalPlayer player, Grid grid) {
+		return grid.start(pos(player.blockPosition()), player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
+	}
+
+	/**
+	 * A walk along a route that is known already.
+	 *
+	 * @param goal  what the replies call the end of the route
+	 * @param start the {@link #place} of the player
+	 * @param route the places to step on after the start; none when the player only has to get inside the start
+	 */
+	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
+		List<Pos> steps = Walker.stepsFrom(pos(player.blockPosition()), start, route);
+		return new Walk(player, goal, new Walker(grid, start, steps), new WalkInput());
 	}
 
 	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
