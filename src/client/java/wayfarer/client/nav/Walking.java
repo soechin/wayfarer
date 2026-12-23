@@ -96,7 +96,7 @@ public final class Walking {
 	}
 
 	/** Why the player cannot walk at all now, wherever they are and want to go, or null. */
-	public static ToolResult unable(LocalPlayer player) {
+	private static ToolResult unable(LocalPlayer player) {
 		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER);
 		return player.isPassenger() ? ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER) : null;
 	}

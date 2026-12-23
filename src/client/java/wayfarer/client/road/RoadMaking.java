@@ -23,13 +23,11 @@ public final class RoadMaking {
 		this.control = control;
 	}
 
-	/** Checks whether the player can walk and dig, and starts making a road to {@code target} until {@code cancelled} is done. */
+	/** Checks whether the player can walk, dig and place blocks, and starts making a road to {@code target} until {@code cancelled} is done. */
 	public Started start(BlockPos target, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailableTo("dig");
+		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		ToolResult unable = Walking.unable(player);
-		if (unable != null) return Started.answered(unable);
 		if (!player.level().isInWorldBounds(target)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.text(target) + " is outside the world"));
 		}

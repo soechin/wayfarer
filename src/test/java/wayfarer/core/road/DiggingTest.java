@@ -93,7 +93,7 @@ class DiggingTest {
 	@Test
 	void doesNotStepOffALedgeThatItCannotClimbAgain() {
 		TestGround ground = TestGround.flat(5).set(0, 1, 0, TestGround.STONE).set(0, 2, 0, TestGround.STONE);
-		assertEquals(List.of(), new Digging(ground).steps(START.up(2), _ -> true));
+		assertEquals(List.of(), new Digging(ground).steps(START.up(2), false, _ -> true));
 	}
 
 	@Test
@@ -104,10 +104,35 @@ class DiggingTest {
 	}
 
 	@Test
-	void withoutAFloorThereIsNoStep() {
-		for (TestGround.Block floor : List.of(TestGround.AIR, TestGround.LAVA)) {
-			assertNull(step(rock.set(EAST.down(1), floor), EAST));
-		}
+	void withoutAFloorAndWithoutBlocksThereIsNoStep() {
+		assertStays(Obstacle.NO_BLOCKS, rock.set(EAST.down(1), TestGround.AIR), EAST);
+	}
+
+	@Test
+	void placesAFloorOnceTheRoomIsDug() {
+		Step step = step(rock.set(EAST.down(1), TestGround.AIR).carrying(1), EAST);
+		assertEquals(List.of(EAST.up(1), EAST), step.dig());
+		assertEquals(List.of(EAST.down(1)), step.floor());
+	}
+
+	@Test
+	void aPlaceThatGetsAFloorNeedsAllOfItsSides() {
+		TestGround air = TestGround.air(5, START);
+		assertStays(Obstacle.NO_BLOCKS, air.carrying(3), EAST);
+		Step step = step(air.carrying(4), EAST);
+		assertEquals(Set.of(new Pos(2, 0, 0), new Pos(1, 0, 1), new Pos(1, 0, -1)), Set.copyOf(step.sides()), "there is a floor where it comes from");
+	}
+
+	@Test
+	void ontoAFloorItGoesWithTooFewBlocksForTheSides() {
+		assertEquals(3, step(TestGround.air(5, START).set(EAST.down(1), TestGround.STONE).carrying(1), EAST).sides().size());
+	}
+
+	@Test
+	void aPlaceThatGetsItsFloorOnTheWayHasSteps() {
+		TestGround air = new TestGround(TestGround.AIR, 5).carrying(100);
+		assertEquals(4, new Digging(air).steps(START, true, side -> side.sameColumn(EAST) || side.sameColumn(new Pos(0, 1, 1))).size(),
+			"on the same height and up, to two sides");
 	}
 
 	@Test
@@ -134,13 +159,13 @@ class DiggingTest {
 
 	@Test
 	void leavesOutTheColumnsThatAreNotAllowed() {
-		for (Step step : new Digging(rock).steps(START, side -> !side.equals(EAST))) assertTrue(step.to().x() <= 0, "to " + step.to());
+		for (Step step : new Digging(rock).steps(START, false, side -> !side.equals(EAST))) assertTrue(step.to().x() <= 0, "to " + step.to());
 	}
 
 	@Test
 	void doesNotDigWhereTheWorldIsNotLoaded() {
 		Digging digging = new Digging(TestGround.rock(0, START));
-		assertEquals(List.of(), digging.steps(START, _ -> true));
+		assertEquals(List.of(), digging.steps(START, false, _ -> true));
 		assertEquals(Set.of(Obstacle.NOT_LOADED), digging.obstacles());
 	}
 
@@ -206,7 +231,7 @@ class DiggingTest {
 	@Test
 	void aBlockThatTakesLongerCostsMore() {
 		double stone = step(rock, EAST).digTicks();
-		rock.set(EAST, new TestGround.Block(Cell.SOLID, new Material(true, false, false, 17)));
+		rock.set(EAST, new TestGround.Block(Cell.SOLID, new Material(true, false, false, false, 17)));
 		assertEquals(stone + 7, step(rock, EAST).digTicks());
 	}
 
@@ -228,6 +253,14 @@ class DiggingTest {
 		assertTrue(step(rock, EAST).digTicks() > inRock);
 	}
 
+	@Test
+	void aFloorInTheRoomAboveAnotherOneCostsMore() {
+		TestGround air = TestGround.air(5, START).carrying(100);
+		double overNothing = step(air, EAST).digTicks();
+		assertEquals(overNothing, step(air.set(EAST.down(5), TestGround.STONE), EAST).digTicks(), "three blocks of room are left");
+		assertTrue(step(air.set(EAST.down(4), TestGround.STONE), EAST).digTicks() > overNothing);
+	}
+
 	private static TestGround.Block floor(double top) {
 		return floor(Cell.of("oak_slab", false, false, top));
 	}
@@ -242,7 +275,7 @@ class DiggingTest {
 
 	/** The places to the east that can be got to. */
 	private static List<Pos> targets(TestGround ground) {
-		return new Digging(ground).steps(START, side -> side.sameColumn(EAST)).stream().map(Step::to).toList();
+		return new Digging(ground).steps(START, false, side -> side.sameColumn(EAST)).stream().map(Step::to).toList();
 	}
 
 	private static void assertStays(Obstacle why, TestGround ground, Pos to) {

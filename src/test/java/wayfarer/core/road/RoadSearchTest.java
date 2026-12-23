@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RoadSearchTest {
+
 	private static final Pos START = new Pos(0, 1, 0);
 	private static final int NARROW = Corridor.RADII.getFirst();
 	private static final int ALL = RoadSearch.MAX_VISITED + 1;
@@ -97,6 +98,60 @@ class RoadSearchTest {
 	}
 
 	@Test
+	void doesNotPlaceItsFloorIntoTheRoomOfAPlaceBefore() {
+		Pos target = START.up(6);
+		TestGround shaft = new TestGround(TestGround.PLANKS, 9).fill(START, START.offset(1, 8, 1), TestGround.AIR).carrying(1000);
+		assertEquals(Failure.NO_WAY, search(shaft, target).failure(), "four steps up it is above the start, with the block below the floor in the way");
+		assertTrue(search(shaft.fill(START, START.offset(1, 8, 2), TestGround.AIR), target).found(), "six steps up there is room");
+	}
+
+	@Test
+	void walksAroundASmallGap() {
+		TestGround ground = TestGround.flat(9).carrying(100).fill(new Pos(3, 0, -1), new Pos(5, 0, 1), TestGround.AIR);
+		assertTrue(search(ground, new Pos(8, 1, 0)).steps().stream().noneMatch(Step::paves));
+	}
+
+	@Test
+	void bridgesAGapWithAllTheBlocksItNeedsOrNotAtAll() {
+		TestGround gap = TestGround.air(9, START).fill(new Pos(4, 0, -9), new Pos(9, 0, 9), TestGround.STONE);
+		Pos beyond = new Pos(6, 1, 0);
+		// Three around the start, and for three places a floor with a block on both sides.
+		assertTrue(search(gap.carrying(12), beyond).found());
+		Result result = search(gap.carrying(11), beyond);
+		assertEquals(Failure.NO_WAY, result.failure());
+		assertEquals(Set.of(Obstacle.NO_BLOCKS), result.obstacles());
+	}
+
+	@Test
+	void countsNoSideWhereThePlaceBeforeHasItsRoom() {
+		TestGround air = TestGround.air(9, START);
+		Pos target = START.offset(2, 2, 0);
+		// Four around the start, and for two places a floor with a block on the three other sides; those ahead hold the next floor.
+		assertTrue(search(air.carrying(12), target).found());
+		assertFalse(search(air.carrying(11), target).found());
+	}
+
+	@Test
+	void walksBesideADropWithTooFewBlocksForTheSides() {
+		TestGround ridge = TestGround.air(9, START).fill(START.down(1), new Pos(6, 0, 0), TestGround.STONE).carrying(2);
+		assertTrue(search(ridge, new Pos(6, 1, 0)).found());
+	}
+
+	@Test
+	void doesNotLeadOutIntoTheAirHighAboveTheTarget() {
+		TestGround.Block hard = new TestGround.Block(TestGround.STONE.cell(), new Material(true, false, false, false, 60));
+		// A steep mountain on one side, nothing on the other.
+		TestGround cliff = TestGround.air(40, START).carrying(1000).fill(new Pos(-40, -40, 1), new Pos(40, 40, 40), hard);
+		assertTrue(search(cliff, new Pos(100, 1, 0)).steps().getLast().paves(), "on the same height");
+		assertFalse(search(cliff, new Pos(100, -60, 0)).steps().getLast().paves(), "there is no way down from there");
+	}
+
+	@Test
+	void crossesAShaftHighAboveTheTarget() {
+		TestGround shaft = TestGround.rock(40, START).fill(new Pos(2, -40, 0), new Pos(3, 2, 0), TestGround.AIR).carrying(100);
+		assertTrue(search(shaft, new Pos(100, -60, 0)).steps().stream().anyMatch(Step::paves));
+	}
+	@Test
 	void getsRightAboveAndBelowTheStart() {
 		for (Pos target : List.of(START.up(3), START.down(3))) assertTrue(search(TestGround.rock(9, START), target).found(), "to " + target);
 	}
@@ -147,7 +202,7 @@ class RoadSearchTest {
 		assertFalse(result.found());
 		assertEquals(Failure.NO_WAY, result.failure());
 		assertEquals(new Pos(2, 1, 0), result.nearest());
-		assertEquals(Set.of(Obstacle.NOT_NATURAL), result.obstacles());
+		assertEquals(Set.of(Obstacle.NOT_NATURAL, Obstacle.NO_BLOCKS), result.obstacles(), "with blocks it could climb over the wall");
 	}
 
 	@Test

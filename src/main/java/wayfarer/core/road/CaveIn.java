@@ -50,7 +50,7 @@ final class CaveIn {
 				quiet &= !material.falls();
 				// Below something that comes down it does not matter: it does not flow up.
 				flows |= material.fluid() && (i == 0 || at.y() >= from.y());
-				if (material.falls() && !gone.contains(at) && isNear(at, block) && isFree(at.down(1))) {
+				if (!gone.contains(at) && isNear(at, block) && isLoose(at)) {
 					gone.add(at);
 					emptied.add(at);
 				}
@@ -60,13 +60,15 @@ final class CaveIn {
 	}
 
 	/**
-	 * Whether a falling block above {@code pos} comes down by now, once a block beside it changes. Vanilla: it falls into air,
+	 * Whether what is at {@code pos} comes down by now, once a block beside it changes. Vanilla: a falling block falls into air,
 	 * fluids, fire and what can be replaced, such as grass ({@code FallingBlock.isFree}). Design choice: into everything open, also
 	 * a torch. Cost: gravel on a torch counts as loose, and gravel over fire or over more than one layer of snow as held; the look before
 	 * each hit finds out.
 	 */
-	boolean isFree(Pos pos) {
-		return gone.contains(pos) || ground.cell(pos).kind() == Cell.Kind.OPEN || ground.material(pos).fluid();
+	boolean isLoose(Pos pos) {
+		if (!ground.material(pos).falls()) return false;
+		Pos below = pos.down(1);
+		return gone.contains(below) || ground.cell(below).kind() == Cell.Kind.OPEN || ground.material(below).fluid();
 	}
 
 	private static List<Pos> around(Pos pos) {

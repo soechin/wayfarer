@@ -257,6 +257,14 @@ Which blocks a road may dig without being asked.
 |---|---|
 | `whatPlayersBuildWithIsNotNatural` | Stone is on the list; cobblestone, planks, obsidian and raw iron blocks are not |
 
+### FloorBlocksTest
+
+Which blocks a road places.
+
+| Test | What it checks |
+|---|---|
+| `whatALaterRoadDoesNotDigAwayComesFirst` | The blocks that are not natural come before those that are |
+
 ### CaveInTest
 
 What happens around blocks that are dug one after another.
@@ -273,7 +281,7 @@ What happens around blocks that are dug one after another.
 
 ### DiggingTest
 
-Which blocks have to go for one step, whether they may, and what that costs.
+Whether one step is possible, which blocks have to go for it, and what that costs.
 
 | Test | What it checks |
 |---|---|
@@ -290,7 +298,11 @@ Which blocks have to go for one step, whether they may, and what that costs.
 | `aPartialFloorCanBeTooHighForAJump` | Soul sand whose top is 1.875 higher cannot be got onto |
 | `doesNotStepOffALedgeThatItCannotClimbAgain` | No step down 2 blocks, because there is no way back up |
 | `doesNotStepUpFromFarmlandThatTheWayBackWouldTrample` | No step up from farmland, because `goto` would not come back down onto it; a level one is fine |
-| `withoutAFloorThereIsNoStep` | No step to a place over air or lava |
+| `withoutAFloorAndWithoutBlocksThereIsNoStep` | No step to a place over air for a player without blocks, and that is the reason given |
+| `placesAFloorOnceTheRoomIsDug` | With a block to place there is one: the room is dug first, then the floor placed |
+| `aPlaceThatGetsAFloorNeedsAllOfItsSides` | A place over air needs 4 blocks, its floor and three sides; with 3 there is no step |
+| `ontoAFloorItGoesWithTooFewBlocksForTheSides` | Where there is a floor already, 1 block is enough, although three sides need one |
+| `aPlaceThatGetsItsFloorOnTheWayHasSteps` | A step can begin in a place whose floor is only placed by the step before |
 | `gravelOverOpenSpaceIsNoFloorWhereItDigs` | Gravel on stone is a floor, gravel over air is not when a block beside it is dug; walking over it is fine |
 | `stoneOverOpenSpaceIsAFloor` | Stone over air stays a floor when a block beside it is dug |
 | `aPlaceWithoutAFloorHasNoSteps` | From a place that has lost its floor there is no step at all |
@@ -309,6 +321,29 @@ Which blocks have to go for one step, whether they may, and what that costs.
 | `aBlockThatTakesLongerCostsMore` | 7 ticks more to break cost 7 more |
 | `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | Each gravel above adds the same, and more than a block that is there already |
 | `aFloorThatSomebodyCanStandOnCostsMore` | Digging away a block with two open blocks above it costs more than one inside the rock |
+| `aFloorInTheRoomAboveAnotherOneCostsMore` | So does placing a floor with less than three blocks of room above another one |
+
+### PavingTest
+
+Which blocks have to be placed for a floor, and beside it.
+
+| Test | What it checks |
+|---|---|
+| `placesAFloorBesideTheOneThePlayerStandsOn` | On the same height it is one block, beside the one the player stands on |
+| `onTheWayUpItFirstPlacesABlockToPlaceTheFloorAgainst` | A block up over air it is two, the lower one first; with one there already, only the upper one |
+| `placesNoFloorOnTheWayDown` | A block down there is none, not even on top of a full block |
+| `fromAPartialBlockItPlacesAFloorOnlyOnTopOfAFullOne` | From soul sand there is none over air, but there is one on stone |
+| `placesAFloorIntoAStillFluidButNotIntoAFlowingOne` | Still lava is replaced; flowing lava is not, and is the reason given |
+| `placesNoFloorWhereSomethingElseIs` | A torch stays, and is not called a fluid |
+| `placesNothingBesideAFloorThatWouldFallThen` | From floating gravel nothing is placed, no floor and no sides |
+| `eachSideWithADeepDropGetsABlock` | On a single block in the air all four sides get one; a side with ground one block down does not |
+| `aSideWithSomethingThatHurtsGetsABlock` | On flat ground only the side with lava gets one |
+| `besideAWallItNeedsNone` | A side where the player cannot fall off gets none |
+| `aBridgeOverStillWaterGetsSidesButABeachDoesNot` | On a block in a lake all sides with water get one; on a block with ground right below it, as on a beach, none does |
+| `aBridgeHigherAboveTheWaterGetsSidesAsWell` | The same with the water two blocks lower |
+| `aSideWhereNoBlockCanBePlacedGetsNone` | A side with flowing lava gets none |
+| `onAPartialBlockItCannotPlaceTheSides` | On soul sand in the air no side gets one |
+| `withoutBlocksThereAreNoSides` | Neither does any for a player without blocks |
 
 ### StepTest
 
@@ -365,6 +400,13 @@ Which road is chosen, and why there is none.
 | `keepsAwayFromWhatHurts` | It walks around the places beside lava |
 | `staysNearTheSlopeFromWhereThePlayerSetOut` | A player who set out from high above goes on over a plateau; one who sets out here stays on the ground |
 | `doesNotCutThroughItselfOnTheWayUp` | Straight up through rock, places above each other are at least 4 blocks apart |
+| `doesNotPlaceItsFloorIntoTheRoomOfAPlaceBefore` | In a shaft of 2 by 2 blocks there is no way up, because after one turn the blocks would be in the way of the start; with 2 by 3 there is |
+| `walksAroundASmallGap` | A gap of 3 by 3 blocks is walked around, although there are blocks to cross it |
+| `bridgesAGapWithAllTheBlocksItNeedsOrNotAtAll` | A gap that needs 12 blocks is crossed with 12; with 11 there is no way, and that is the reason given |
+| `countsNoSideWhereThePlaceBeforeHasItsRoom` | Two steps up through the air need 12 blocks, none of them where the player has just been |
+| `walksBesideADropWithTooFewBlocksForTheSides` | On a ridge that is there already, 2 blocks do not end the way |
+| `doesNotLeadOutIntoTheAirHighAboveTheTarget` | Beside a mountain it bridges to a target on the same height; to one far below it goes through the mountain |
+| `crossesAShaftHighAboveTheTarget` | A shaft 2 blocks wide on the way is bridged, although the target is far below |
 | `getsRightAboveAndBelowTheStart` | 3 blocks right above and right below the start there is a way |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 2 blocks below there is none from a full block, but there is one from soul sand, whose floor is a block higher |
 | `turnsBeforeItIsRightBelowTheTarget` | To a target 4 blocks ahead and 5 up it does not go straight on, which would take the floor from the target |
@@ -372,7 +414,7 @@ Which road is chosen, and why there is none.
 | `onADetourItGoesOnPastTheClosestPlaceSoFar` | When the player has been nearer before, the 24 steps count from there |
 | `staysInTheCorridor` | A way around a wall 6 blocks to the side is found only in a wider corridor |
 | `theStartMustBeAPlaceToStand` | In the air there is an error of its own |
-| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | Before a wall of planks, it names the place before the wall and that the blocks are not natural |
+| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | Before a wall of planks, it names the place before the wall, that the blocks are not natural, and that there are none to climb over it |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no way |
 | `canBeDoneInPortions` | After one place there is no result yet, and in the end the road is the same as in one go |
 | `whatItDugCanBeWalkedThereAndBack` | Through rock with a cave, lava and planks, the path finder of `goto` finds the way in both directions once the road is dug |
@@ -399,7 +441,20 @@ What to do next for a road that was found.
 | `walksToTheEndWhenNothingIsLeftToDig` | With nothing left to dig, it walks the whole road |
 | `usesOnlyTheBeginningOfARoad` | Of a road of 12 steps it uses 8 |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | When a floor is gone, a new search is due |
-| `looksAgainWhenThePlayerIsBesideOrAtTheEndOfTheRoad` | So it is when the player is not on the road, or has walked all of it |
+| `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | So it is when the player is away from the road, or has walked all of it |
+| `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | A player right beside the road walks back onto it, but not where that needs digging or placing |
+| `placesTheFloorAfterTheDigging` | A block in the way is dug first, then the floor below it placed |
+| `walksAsFarAsThereIsAFloor` | It walks to the last place before a missing floor |
+| `placesTheFloorAheadAfterTheOtherSides` | At the start of a bridge the three other sides come first, then the floor of the next place |
+| `placesWhatItSeesFromTheMiddleBeforeItLeansOut` | At the end of a bridge, the two sides that can be placed against others come before the one that the player leans out for |
+| `aBlockBelowIsSeenFromTheMiddleToo` | So does one with a block below it, as in a shallow pool |
+| `digsThePlantsThatHideWhereToPlace` | Before it places a block, it digs the plants where the player stands and where they lean out to |
+| `placesTheBlockWhenAPlantCannotBeDug` | A plant that could not be dug does not keep it from trying to place the block |
+| `placesTheBlockIntoGrass` | Grass in the place itself is not dug, because the block replaces it |
+| `keepsThePartialBlockItStandsOn` | Soul sand under the player is not taken for a plant and dug first |
+| `aWalkStopsWhereTheSidesNeedBlocks` | It stops at the first place with a drop beside it, and places a block there |
+| `placesTheSidesAtTheEndOfTheRoad` | The last place gets its sides, too |
+| `withoutBlocksItWalksOnBesideADrop` | Without blocks it walks past all those places |
 | `knowsThePlaceBefore` | It names the place before another one, but none before the start |
 
 ### RoadProgressTest

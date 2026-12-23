@@ -4,12 +4,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.Ground;
 import wayfarer.core.road.Material;
 import wayfarer.core.road.NaturalBlocks;
@@ -29,13 +32,15 @@ final class RoadGround implements Ground {
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: to look through all that the player carries takes much longer than to read a block. */
 	private final Map<BlockState, Material> known = new IdentityHashMap<>();
+	private final int blocks;
 
-	/** @param kept the blocks that count as ones that cannot be broken, whatever they are */
+	/** @param kept the places where nothing can be broken or placed, whatever is there */
 	RoadGround(LocalPlayer player, Set<Pos> kept) {
 		this.player = player;
 		this.kept = kept;
 		BlockPos feet = player.blockPosition();
 		grid = new LevelGrid(Minecraft.getInstance().level).leaving(new Pos(feet.getX(), feet.getY(), feet.getZ()));
+		blocks = FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
 	}
 
 	@Override
@@ -47,11 +52,19 @@ final class RoadGround implements Ground {
 	public Material material(Pos p) {
 		at.set(p.x(), p.y(), p.z());
 		Material material = known.computeIfAbsent(player.level().getBlockState(at), this::material);
-		return kept.contains(p) ? new Material(material.natural(), material.falls(), material.fluid(), Material.UNBREAKABLE) : material;
+		return kept.contains(p) ? new Material(material.natural(), material.falls(), material.fluid(), false, Material.UNBREAKABLE) : material;
+	}
+
+	@Override
+	public int blocks() {
+		return blocks;
 	}
 
 	private Material material(BlockState state) {
-		return new Material(NaturalBlocks.ALL.contains(BlockSurroundings.id(state)), BlockSurroundings.falls(state),
-			!state.getFluidState().isEmpty(), Tools.ticks(player, state, at).orElse(Material.UNBREAKABLE));
+		FluidState fluid = state.getFluidState();
+		// Without a collision, so not several layers of snow, which vanilla replaces only with more snow.
+		boolean free = state.canBeReplaced() && state.getCollisionShape(player.level(), at).isEmpty() && (fluid.isEmpty() || fluid.isSource());
+		return new Material(NaturalBlocks.ALL.contains(BlockSurroundings.id(state)), BlockSurroundings.falls(state), !fluid.isEmpty(), free,
+			Tools.ticks(player, state, at).orElse(Material.UNBREAKABLE));
 	}
 }

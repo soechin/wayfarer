@@ -257,6 +257,14 @@
 |---|---|
 | `whatPlayersBuildWithIsNotNatural` | 石頭在表上；鵝卵石、木材、黑曜石和鐵原礦方塊不在 |
 
+### FloorBlocksTest
+
+開路時會放哪些方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatALaterRoadDoesNotDigAwayComesFirst` | 不是天然的方塊排在天然的前面 |
+
 ### CaveInTest
 
 一塊接一塊挖的時候，周圍會發生什麼事。
@@ -273,7 +281,7 @@
 
 ### DiggingTest
 
-走一步要挖掉哪些方塊、能不能挖，以及成本是多少。
+一步走不走得成、要挖掉哪些方塊，以及成本是多少。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -290,7 +298,11 @@
 | `aPartialFloorCanBeTooHighForAJump` | 靈魂砂的頂面高了 1.875 格時上不去 |
 | `doesNotStepOffALedgeThatItCannotClimbAgain` | 不會往下走 2 格，因為走不回來 |
 | `doesNotStepUpFromFarmlandThatTheWayBackWouldTrample` | 不從耕地往上走一格，因為 `goto` 不會再往下踩回耕地；高度差不多的地方可以走 |
-| `withoutAFloorThereIsNoStep` | 下面是空氣或熔岩的地方不能走過去 |
+| `withoutAFloorAndWithoutBlocksThereIsNoStep` | 下面是空氣、身上又沒有方塊時不能走過去，原因也會這樣寫 |
+| `placesAFloorOnceTheRoomIsDug` | 有方塊可放就能走：先挖出空間，再放地板 |
+| `aPlaceThatGetsAFloorNeedsAllOfItsSides` | 懸空的地方要 4 塊，地板 1 塊加旁邊 3 塊；只有 3 塊就不能走 |
+| `ontoAFloorItGoesWithTooFewBlocksForTheSides` | 本來就有地板的地方，旁邊要 3 塊而身上只有 1 塊也能走 |
+| `aPlaceThatGetsItsFloorOnTheWayHasSteps` | 起步的地方可以是前一步才會放好地板的地方 |
 | `gravelOverOpenSpaceIsNoFloorWhereItDigs` | 石頭上的礫石是地面；懸空的礫石在要挖旁邊的方塊時不算，只是走過去則可以 |
 | `stoneOverOpenSpaceIsAFloor` | 懸空的石頭在挖旁邊的方塊時仍然算地面 |
 | `aPlaceWithoutAFloorHasNoSteps` | 原本的地面不見了，就哪裡都走不了 |
@@ -309,6 +321,29 @@
 | `aBlockThatTakesLongerCostsMore` | 多挖 7 個 tick，成本就多 7 |
 | `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | 上面每多一塊礫石都加一樣多，而且比原本就在那裡的方塊貴 |
 | `aFloorThatSomebodyCanStandOnCostsMore` | 上面有兩格空間的方塊，挖掉的成本比岩石裡面的高 |
+| `aFloorInTheRoomAboveAnotherOneCostsMore` | 放地板的地方離下面能站的地面不到三格空間時，成本也比較高 |
+
+### PavingTest
+
+要放哪些方塊當地板，以及旁邊要不要放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `placesAFloorBesideTheOneThePlayerStandsOn` | 走平時放一塊，在玩家腳下那塊的旁邊 |
+| `onTheWayUpItFirstPlacesABlockToPlaceTheFloorAgainst` | 往上一格、下面是空的時放兩塊，先放下面那塊；下面已經有方塊就只放上面的 |
+| `placesNoFloorOnTheWayDown` | 往下一格時不放，就算下面有完整方塊也一樣 |
+| `fromAPartialBlockItPlacesAFloorOnlyOnTopOfAFullOne` | 站在靈魂砂上時，懸空的地方放不了，下面是石頭就可以 |
+| `placesAFloorIntoAStillFluidButNotIntoAFlowingOne` | 靜止的熔岩可以直接放下去；流動的不行，並記下原因 |
+| `placesNoFloorWhereSomethingElseIs` | 有火把的地方不放，原因也不會寫成液體 |
+| `placesNothingBesideAFloorThatWouldFallThen` | 站在懸空的礫石上時什麼都不放，地板和旁邊都一樣 |
+| `eachSideWithADeepDropGetsABlock` | 站在空中的一塊方塊上時四邊都要放；下面一格就是地面的那邊不用 |
+| `aSideWithSomethingThatHurtsGetsABlock` | 平地上只有熔岩那一邊要放 |
+| `besideAWallItNeedsNone` | 有牆擋著、不會掉下去的那邊不用放 |
+| `aBridgeOverStillWaterGetsSidesButABeachDoesNot` | 站在湖面的方塊上時，有水的每一邊都要放；腳下那塊的下面就是地面時（像岸邊）不用 |
+| `aBridgeHigherAboveTheWaterGetsSidesAsWell` | 水面再低兩格也一樣要放 |
+| `aSideWhereNoBlockCanBePlacedGetsNone` | 旁邊是流動的熔岩時不放 |
+| `onAPartialBlockItCannotPlaceTheSides` | 站在懸空的靈魂砂上時，四邊都放不了 |
+| `withoutBlocksThereAreNoSides` | 身上沒有方塊時也都不放 |
 
 ### StepTest
 
@@ -365,6 +400,13 @@
 | `keepsAwayFromWhatHurts` | 會繞開熔岩旁邊 |
 | `staysNearTheSlopeFromWhereThePlayerSetOut` | 從很高的地方出發的玩家會走上高台；從這裡出發的留在平地 |
 | `doesNotCutThroughItselfOnTheWayUp` | 在岩石裡直直往上時，上下重疊的地方至少差 4 格 |
+| `doesNotPlaceItsFloorIntoTheRoomOfAPlaceBefore` | 2×2 的直井上不去，因為繞一圈之後放的方塊會擋住起點；2×3 就可以 |
+| `walksAroundASmallGap` | 3×3 的洞會繞過去，就算有方塊可以搭過去 |
+| `bridgesAGapWithAllTheBlocksItNeedsOrNotAtAll` | 要 12 塊才過得去的缺口，有 12 塊就搭過去；只有 11 塊就沒有路，並寫明原因 |
+| `countsNoSideWhereThePlaceBeforeHasItsRoom` | 在空中往上兩步要 12 塊，玩家剛剛站的地方不算在內 |
+| `walksBesideADropWithTooFewBlocksForTheSides` | 本來就有的窄脊，身上只有 2 塊方塊也走得過去 |
+| `doesNotLeadOutIntoTheAirHighAboveTheTarget` | 在山旁邊時，目標一樣高就搭橋過去；目標低很多就從山裡挖下去 |
+| `crossesAShaftHighAboveTheTarget` | 路上遇到 2 格寬的深洞會搭橋過去，就算目標在很下面 |
 | `getsRightAboveAndBelowTheStart` | 起點正上方和正下方 3 格的地方都有路 |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 站在完整方塊上時，到不了正下方 2 格；站在靈魂砂上就可以，因為地面高了一格 |
 | `turnsBeforeItIsRightBelowTheTarget` | 目標在前方 4 格、往上 5 格時不會一直直走，那樣會挖掉目標的地面 |
@@ -372,7 +414,7 @@
 | `onADetourItGoesOnPastTheClosestPlaceSoFar` | 玩家之前到過更近的地方時，24 步從那裡算起 |
 | `staysInTheCorridor` | 要往旁邊 6 格才繞得過的牆，範圍加寬才找得到路 |
 | `theStartMustBeAPlaceToStand` | 起點在半空中時，錯誤會寫明是起點站不住 |
-| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | 被木材牆擋住時，會寫出牆前面的位置，以及擋路的不是天然方塊 |
+| `withoutAWayItTellsHowFarItGotAndWhatIsInTheWay` | 被木材牆擋住時，會寫出牆前面的位置、擋路的不是天然方塊，以及身上沒有方塊可以墊高翻過去 |
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `canBeDoneInPortions` | 只看一個地方時還沒有結果；分次做完的路跟一次做完的一樣 |
 | `whatItDugCanBeWalkedThereAndBack` | 岩石裡有洞穴、熔岩和木材；路挖好之後，`goto` 的找路來回都走得通 |
@@ -399,7 +441,20 @@
 | `walksToTheEndWhenNothingIsLeftToDig` | 沒有東西要挖時，把整條路走完 |
 | `usesOnlyTheBeginningOfARoad` | 12 步的路只用前 8 步 |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | 地面不見時要重新找路 |
-| `looksAgainWhenThePlayerIsBesideOrAtTheEndOfTheRoad` | 玩家不在路上，或已經走完時也一樣 |
+| `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | 玩家離開了路，或已經走完時也一樣 |
+| `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | 玩家就在路旁邊時走回路上；要挖或要放方塊才回得去的地方不走 |
+| `placesTheFloorAfterTheDigging` | 先挖掉擋路的方塊，再放它下面的地板 |
+| `walksAsFarAsThereIsAFloor` | 走到缺地板的前一格為止 |
+| `placesTheFloorAheadAfterTheOtherSides` | 橋的起點先放另外三邊，最後才放下一格的地板 |
+| `placesWhatItSeesFromTheMiddleBeforeItLeansOut` | 在橋的盡頭，先放能靠著旁邊方塊放的兩側，最後才放要探身出去的那一塊 |
+| `aBlockBelowIsSeenFromTheMiddleToo` | 下面有方塊可以靠著放的那一側也一樣先放，例如淺淺的水池 |
+| `digsThePlantsThatHideWhereToPlace` | 放方塊前，先挖掉玩家所在的位置和探身出去的位置上的植物 |
+| `placesTheBlockWhenAPlantCannotBeDug` | 植物挖不掉時，還是會試著放方塊 |
+| `placesTheBlockIntoGrass` | 要放方塊的那一格有草時不用挖，方塊會直接取代它 |
+| `keepsThePartialBlockItStandsOn` | 玩家腳下的靈魂砂不會被當成植物先挖掉 |
+| `aWalkStopsWhereTheSidesNeedBlocks` | 走到第一個旁邊會掉下去的地方就停，在那裡放方塊 |
+| `placesTheSidesAtTheEndOfTheRoad` | 最後一格的旁邊也要放 |
+| `withoutBlocksItWalksOnBesideADrop` | 沒有方塊時直接走過這些地方 |
 | `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
 
 ### RoadProgressTest

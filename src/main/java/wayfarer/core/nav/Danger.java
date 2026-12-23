@@ -31,8 +31,11 @@ public final class Danger {
 		return worst;
 	}
 
-	/** What a body gets into that slips to a side: the first block from the head down that is not open. */
-	private static double beside(Grid grid, int x, int feet, int z) {
+	/**
+	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
+	 * into is the first block from the head down that is not open.
+	 */
+	public static double beside(Grid grid, int x, int feet, int z) {
 		for (int y = feet + 1; y >= feet - Body.MAX_DROP - 1; y--) {
 			Cell.Kind kind = grid.cell(x, y, z).kind();
 			if (kind == Cell.Kind.HARMFUL) return HURTS;

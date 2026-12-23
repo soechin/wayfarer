@@ -1,6 +1,7 @@
 package wayfarer.core.road;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.RoadPlan.Next;
 
@@ -56,9 +57,103 @@ class RoadPlanTest {
 	}
 
 	@Test
-	void looksAgainWhenThePlayerIsBesideOrAtTheEndOfTheRoad() {
-		assertEquals(new Next.LookAgain(), plan.next(ground, new Pos(1, 1, 1)));
+	void looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad() {
+		assertEquals(new Next.LookAgain(), plan.next(ground, new Pos(1, 1, 2)));
 		assertEquals(new Next.LookAgain(), plan.next(ground, at(5)));
+	}
+
+	@Test
+	void whoLeanedOutToPlaceABlockWalksBackOntoTheRoad() {
+		assertEquals(new Next.Walk(List.of(at(1))), plan.next(ground, new Pos(1, 1, 1)));
+		assertEquals(new Next.LookAgain(), plan.next(ground, new Pos(4, 1, 1)), "not where it would have to dig for that");
+		ground.set(at(1).down(1), TestGround.AIR).carrying(1);
+		assertEquals(new Next.LookAgain(), plan.next(ground, new Pos(1, 1, 1)), "nor to place a floor");
+	}
+
+	@Test
+	void placesTheFloorAfterTheDigging() {
+		ground.set(at(1).down(1), TestGround.AIR).set(at(1), TestGround.STONE).carrying(1);
+		assertEquals(new Next.Dig(at(1)), plan.next(ground, START));
+		ground.set(at(1), TestGround.AIR);
+		assertEquals(new Next.Place(at(1).down(1)), plan.next(ground, START));
+	}
+
+	@Test
+	void walksAsFarAsThereIsAFloor() {
+		ground.set(at(2).down(1), TestGround.AIR).carrying(1);
+		assertEquals(new Next.Walk(List.of(at(1))), plan.next(ground, START));
+	}
+
+	@Test
+	void placesTheFloorAheadAfterTheOtherSides() {
+		TestGround air = TestGround.air(20, START).carrying(100);
+		List<Pos> placed = new ArrayList<>();
+		while (plan.next(air, START) instanceof Next.Place(Pos block)) {
+			placed.add(block);
+			air.set(block, TestGround.STONE);
+		}
+		assertEquals(4, placed.size());
+		assertEquals(at(1).down(1), placed.getLast());
+	}
+
+	@Test
+	void placesWhatItSeesFromTheMiddleBeforeItLeansOut() {
+		TestGround bridge = TestGround.air(20, START).fill(new Pos(0, 0, -1), new Pos(0, 0, 1), TestGround.STONE)
+			.set(at(1).down(1), TestGround.STONE).carrying(100);
+		List<Pos> placed = new ArrayList<>();
+		while (east(1).next(bridge, at(1)) instanceof Next.Place(Pos block)) {
+			placed.add(block);
+			bridge.set(block, TestGround.STONE);
+		}
+		assertEquals(3, placed.size());
+		assertEquals(at(2).down(1), placed.getLast(), "the other two are beside the sides of the place before");
+	}
+
+	@Test
+	void digsThePlantsThatHideWhereToPlace() {
+		ground.set(at(1).down(1), TestGround.AIR).fill(START, at(1).up(1), TestGround.VINE).carrying(1);
+		List<Pos> dug = new ArrayList<>();
+		while (plan.next(ground, START) instanceof Next.Dig(Pos plant)) {
+			dug.add(plant);
+			ground.set(plant, TestGround.AIR);
+		}
+		assertEquals(List.of(START.up(1), START, at(1).up(1), at(1)), dug);
+		assertEquals(new Next.Place(at(1).down(1)), plan.next(ground, START));
+	}
+
+	@Test
+	void placesTheBlockWhenAPlantCannotBeDug() {
+		ground.set(at(1).down(1), TestGround.AIR).carrying(1);
+		ground.set(START, new TestGround.Block(Cell.OPEN, new Material(true, false, false, false, Material.UNBREAKABLE)));
+		assertEquals(new Next.Place(at(1).down(1)), plan.next(ground, START));
+	}
+
+	@Test
+	void placesTheBlockIntoGrass() {
+		TestGround grass = TestGround.flat(20).set(at(1), TestGround.GRASS).carrying(1);
+		assertEquals(new Next.Place(at(1)), up().next(grass, START));
+	}
+
+	@Test
+	void keepsThePartialBlockItStandsOn() {
+		TestGround soulSand = TestGround.flat(20).set(START, TestGround.SOUL_SAND).carrying(1);
+		assertEquals(new Next.Place(at(1)), up().next(soulSand, START));
+	}
+
+	@Test
+	void aWalkStopsWhereTheSidesNeedBlocks() {
+		assertEquals(new Next.Walk(List.of(at(1), at(2))), plan.next(ridge(), START), "at the third place both sides drop");
+		assertInstanceOf(Next.Place.class, plan.next(ridge(), at(2)));
+	}
+
+	@Test
+	void placesTheSidesAtTheEndOfTheRoad() {
+		assertInstanceOf(Next.Place.class, plan.next(ridge(), at(5)));
+	}
+
+	@Test
+	void withoutBlocksItWalksOnBesideADrop() {
+		assertEquals(new Next.Walk(List.of(at(1), at(2), at(3), at(4), at(5))), plan.next(ridge().carrying(0), START));
 	}
 
 	@Test
@@ -67,15 +162,36 @@ class RoadPlanTest {
 		assertNull(plan.before(START));
 	}
 
+
+	@Test
+	void aBlockBelowIsSeenFromTheMiddleToo() {
+		for (Pos side : List.of(new Pos(1, 0, -1), new Pos(1, 0, 1), new Pos(2, 0, 0))) {
+			TestGround pool = TestGround.air(20, START).set(at(1).down(1), TestGround.STONE).set(side, TestGround.LAVA)
+				.set(side.down(1), TestGround.STONE).carrying(100);
+			assertEquals(new Next.Place(side), east(1).next(pool, at(1)));
+		}
+	}
+
 	/** The place so many blocks to the east of the start. */
 	private static Pos at(int x) {
 		return START.offset(x, 0, 0);
 	}
 
+	/** Flat ground that is only as wide as the road from the third place of it on. */
+	private static TestGround ridge() {
+		return TestGround.flat(20).fill(new Pos(2, 0, -20), new Pos(20, 0, 20), TestGround.AIR)
+			.fill(new Pos(2, 0, 0), new Pos(20, 0, 0), TestGround.STONE).carrying(100);
+	}
+
+	/** One step up to the east. */
+	private static RoadPlan up() {
+		return new RoadPlan(List.of(new Step(START, at(1).up(1), List.of(), List.of(), List.of(), 0, 0)));
+	}
+
 	/** A road straight to the east. */
 	private static RoadPlan east(int steps) {
 		List<Step> road = new ArrayList<>();
-		for (int x = 0; x < steps; x++) road.add(new Step(at(x), at(x + 1), List.of(), 0, 0));
+		for (int x = 0; x < steps; x++) road.add(new Step(at(x), at(x + 1), List.of(), List.of(), List.of(), 0, 0));
 		return new RoadPlan(road);
 	}
 }

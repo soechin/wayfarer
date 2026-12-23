@@ -7,17 +7,20 @@ import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.placing.Placing;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.WaitLimits;
-import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.Obstacle;
 import wayfarer.core.road.RoadPlan;
 import wayfarer.core.road.RoadProgress;
@@ -26,20 +29,23 @@ import wayfarer.core.road.WideningSearch;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Making a road. Again and again the player does one small thing, which is to walk a few steps or to dig one block, and then looks at
- * the world as it is by then. So nothing has to be remembered of what was done, and after one that goes wrong it just looks again.
+ * Making a road. Again and again the player does one small thing, which is to walk a few steps, or to dig or place one block, and
+ * then looks at the world as it is by then. So nothing has to be remembered of what was done, and after one that goes wrong it just
+ * looks again.
  */
 final class RoadWork implements Action {
 	/**
-	 * Design choice: how many places to look at in one game tick, so that a long search does not hold up the game. It takes 13 ticks at
-	 * most for each width of the corridor. Measured in the game on natural terrain: 9 of 10 searches took 4 ticks or less. Cost: the
-	 * player stands still meanwhile.
+	 * Design choice: how many places to look at in one game tick, so that a long search does not hold up the game. Measured in the game
+	 * in the Nether, with blocks to place: in 9 of 10 ticks this took less than half of the tick; 2,000 took up to three quarters. Cost:
+	 * the player stands still meanwhile, for 26 ticks at most for each width of the corridor (derived from the most places that
+	 * {@link RoadSearch} looks at).
 	 */
-	private static final int PLACES = 2_000;
+	private static final int PLACES = 1_000;
 	/**
 	 * Design choice: how long to wait for a player in the air to land, such as one pushed off a step, before looking at the world: they
 	 * are in no place to stand then, and dig five times slower (vanilla {@code Player.getDestroySpeed}). To fall 3 blocks takes 9 ticks
@@ -51,10 +57,13 @@ final class RoadWork implements Action {
 	/** The hint when there is no way without other means. */
 	private static final String GO_ON_OTHERWISE = "call make_path to that place, then place_block where a floor is missing or break_block what it"
 		+ " left alone, or pick another target";
+	/** The hint when more blocks could make a way. */
+	private static final String GET_BLOCKS = "get more blocks to place (" + String.join(", ", FloorBlocks.ALL) + ") and call make_path"
+		+ " again, or break_block what it left alone, or pick another target";
 
 	private final LocalPlayer player;
 	private final RoadProgress progress;
-	/** The blocks that could not be dug, so that the road leads around them from then on. */
+	/** The places where a block could not be dug or placed, so that the road leads around them from then on. */
 	private final Set<Pos> kept = new HashSet<>();
 	/** Presses nothing. */
 	private final ClientInput rest = new ClientInput();
@@ -63,13 +72,18 @@ final class RoadWork implements Action {
 	private WideningSearch search;
 	/** The small thing that the player is doing, or null while they look at the world. */
 	private Action running;
-	/** The block that this is to get out of the way, or null for a walk. */
-	private Pos digging;
+	/** The block that this is to dig or to place, or null for a walk. */
+	private Pos block;
+	/** Whether it is to place it. */
+	private boolean places;
 	private int dug;
+	private int placed;
 	/** The reply to the last small thing that went wrong, or null. */
 	private ToolResult failure;
-	/** The same for the last block that could not be dug. */
-	private ToolResult failedDig;
+	/** What went wrong with the last block that could not be dug or placed, or null. */
+	private String failedBlock;
+	/** What to do about that, or null if to call again changes nothing. */
+	private String failedHint;
 	/** How many ticks the player has been in the air without doing anything. */
 	private int airborne;
 
@@ -117,12 +131,10 @@ final class RoadWork implements Action {
 		if (!result.ok()) {
 			failure = result;
 			progress.failed();
-			if (digging != null) {
-				kept.add(digging);
-				failedDig = result;
-			}
-		} else if (digging != null) {
-			dug++;
+			if (block != null) keep(result, CALL_AGAIN);
+		} else if (block != null) {
+			if (places) placed++;
+			else dug++;
 		}
 		running = null;
 	}
@@ -135,7 +147,9 @@ final class RoadWork implements Action {
 		airborne = player.onGround() ? 0 : airborne + 1;
 		if (airborne > 0 && airborne <= LANDING) return null;
 		progress.at(place);
-		boolean there = place.equals(target());
+		RoadPlan.Next next = plan.next(ground, place);
+		// The place at the target can still need its sides, and a plant there dug for them.
+		boolean there = place.equals(target()) && !(next instanceof RoadPlan.Next.Place || next instanceof RoadPlan.Next.Dig);
 		boolean inside = PlayerMotion.of(player).isInside(place);
 		if (there && inside) return report(place);
 		if (progress.isStuck()) return stuck(place);
@@ -144,12 +158,11 @@ final class RoadWork implements Action {
 			return null;
 		}
 		if (search != null) return search(place);
-		switch (plan.next(ground, place)) {
-			case RoadPlan.Next.Dig(Pos block) -> {
-				// Beside the block that holds them up, the player could stand on the one to dig, or not see it.
-				if (inside) dig(ground, block);
-				else walk(ground, place, List.of());
-			}
+		switch (next) {
+			// Beside the block that holds them up, the player could stand on the one to dig, or not see where it is or has to go.
+			case RoadPlan.Next.Dig _, RoadPlan.Next.Place _ when !inside -> walk(ground, place, List.of());
+			case RoadPlan.Next.Dig(Pos dig) -> dig(ground, dig);
+			case RoadPlan.Next.Place(Pos floor) -> place(floor);
 			case RoadPlan.Next.Walk(List<Pos> route) -> walk(ground, place, route);
 			case RoadPlan.Next.LookAgain() -> {
 				search = new WideningSearch(ground, progress.trip(), plan.before(place), place);
@@ -168,38 +181,48 @@ final class RoadWork implements Action {
 		return result.found() ? null : noWay(place, result);
 	}
 
-	/**
-	 * Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. A block that
-	 * must stay, which only its own look at the world tells for some, is kept.
-	 */
-	private void dig(RoadGround ground, Pos block) {
-		BlockPos pos = new BlockPos(block.x(), block.y(), block.z());
+	/** Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. */
+	private void dig(RoadGround ground, Pos dig) {
+		BlockPos pos = pos(dig);
 		BlockPos front = Sight.of(player, pos).blocker();
-		Ready ready = Breaking.ready(player, front != null && isPlant(ground, front) ? front : pos, false);
-		if (ready.action() == null) kept.add(block);
-		else begin(ready.action(), block);
+		Ready ready = Breaking.ready(player, front != null && ground.isPlant(pos(front)) ? front : pos, false);
+		begin(ready, dig, false);
 	}
 
-	private static boolean isPlant(RoadGround ground, BlockPos pos) {
-		Pos at = new Pos(pos.getX(), pos.getY(), pos.getZ());
-		return ground.cell(at).kind() == Cell.Kind.OPEN && ground.material(at).natural();
+	/** Begins to place the first of the {@link FloorBlocks} that the player carries. */
+	private void place(Pos floor) {
+		String id = FloorBlocks.ALL.stream().filter(block -> Carried.count(player, Carried.item(block)) > 0).findFirst().orElseThrow();
+		begin(Placing.ready(player, pos(floor), new WantedBlock(id, Map.of())), floor, true);
+	}
+
+	/** Begins with one block, or keeps the place as it is, which only the rules for a single block tell for some. */
+	private void begin(Ready ready, Pos block, boolean places) {
+		running = ready.action();
+		this.block = block;
+		this.places = places;
+		// The next call gets the same answer from here.
+		if (running == null) keep(ready.answer(), null);
+	}
+
+	/** Keeps the place of the block as it is from now on, because of this answer. */
+	private void keep(ToolResult why, String hint) {
+		kept.add(block);
+		failedBlock = "one block could not be " + (places ? "placed: " : "dug: ") + why.reason();
+		failedHint = hint;
 	}
 
 	/** Begins to walk along these places, or with none only to the middle of {@code place}. */
 	private void walk(RoadGround ground, Pos place, List<Pos> route) {
 		Goal end = Goal.at(route.isEmpty() ? place : route.getLast());
-		begin(Walking.along(player, ground, end, place, route), null);
-	}
-
-	private void begin(Action action, Pos block) {
-		running = action;
-		digging = block;
+		running = Walking.along(player, ground, end, place, route);
+		block = null;
 	}
 
 	/** The answer at the target, or on the way there when the call has gone on for long enough. */
 	private ToolResult report(Pos place) {
 		int left = progress.trip().left(place);
-		return ToolResult.ok(Kv.of("OK").put("pos", here()).put("left", left > 0 ? left : null).put("dug", dug > 0 ? dug : null));
+		return ToolResult.ok(Kv.of("OK").put("pos", here()).put("left", left > 0 ? left : null).put("dug", dug > 0 ? dug : null)
+			.put("placed", placed > 0 ? placed : null));
 	}
 
 	/** The answer when one small thing after another went wrong: why the last one did. */
@@ -211,16 +234,16 @@ final class RoadWork implements Action {
 		if (result.failure() == RoadSearch.Failure.START_NOT_STANDABLE) return Walking.notStanding(player, soFar(place));
 		String limit = result.failure() == RoadSearch.Failure.SEARCH_LIMIT ? " found within the search limit" : "";
 		String obstacles = result.obstacles().stream().map(RoadWork::text).collect(Collectors.joining(", "));
-		return ToolResult.error(ErrorCode.NO_PATH, "no way to " + text(target()) + " by walking and digging" + limit
+		String hint = result.obstacles().contains(Obstacle.NO_BLOCKS) ? GET_BLOCKS : GO_ON_OTHERWISE;
+		return ToolResult.error(ErrorCode.NO_PATH, "no way to " + text(target()) + " by walking, digging and placing" + limit
 			+ "; the nearest place it can get to is " + text(result.nearest()) + (obstacles.isEmpty() ? "" : "; what it left alone, not always in the way: " + obstacles)
-			+ (failedDig == null ? "" : "; one block could not be dug: " + failedDig.reason()) + soFar(place),
-			failedDig == null ? GO_ON_OTHERWISE : CALL_AGAIN);
+			+ (failedBlock == null ? "" : "; " + failedBlock) + soFar(place), failedHint == null ? hint : failedHint);
 	}
 
 	/** What the call has done until now, to add to an error; nothing if that is nothing. */
 	private String soFar(Pos place) {
-		if (dug == 0 && place.equals(progress.trip().origin())) return "";
-		return "; you got as far as " + here() + (dug > 0 ? ", dug=" + dug : "");
+		if (dug + placed == 0 && place.equals(progress.trip().origin())) return "";
+		return "; you got as far as " + here() + (dug > 0 ? ", dug=" + dug : "") + (placed > 0 ? ", placed=" + placed : "");
 	}
 
 	private static String text(Obstacle obstacle) {
@@ -230,6 +253,7 @@ final class RoadWork implements Action {
 			case UNBREAKABLE -> "blocks that you cannot break";
 			case FLUID -> "water or lava";
 			case LOOSE -> "loose blocks such as gravel";
+			case NO_BLOCKS -> "places without a floor, for which you carry too few blocks";
 		};
 	}
 
@@ -239,6 +263,14 @@ final class RoadWork implements Action {
 
 	private String here() {
 		return BlockSurroundings.text(player.blockPosition());
+	}
+
+	private static BlockPos pos(Pos p) {
+		return new BlockPos(p.x(), p.y(), p.z());
+	}
+
+	private static Pos pos(BlockPos pos) {
+		return new Pos(pos.getX(), pos.getY(), pos.getZ());
 	}
 
 	private static String text(Pos p) {

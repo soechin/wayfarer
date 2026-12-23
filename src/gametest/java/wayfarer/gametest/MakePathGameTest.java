@@ -12,6 +12,8 @@ import wayfarer.client.PauseControls;
 import wayfarer.core.road.RoadProgress;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -27,8 +29,9 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
- * and blocks that do not break, digs plants that are in front, answers after a part of a long way, leaves alone what a player has
- * built, and stops when paused. Which way it takes is not checked, only what holds for every good one.
+ * and blocks that do not break, digs plants that are in front, places a bridge 3 blocks wide over a gap and over a lake of lava, says
+ * when there are no blocks for one, answers after a part of a long way, leaves alone what a player has built, and stops when paused.
+ * Which way it takes is not checked, only what holds for every good one.
  */
 public class MakePathGameTest implements FabricClientGameTest {
 	/** The rock reaches this far to the west, north and east of the middle, and its top is the floor at {@link BlockScene#Y}. */
@@ -43,6 +46,11 @@ public class MakePathGameTest implements FabricClientGameTest {
 	private static final int PIT = 6;
 	private static final BlockPos BOTTOM = new BlockPos(0, FEET - PIT, 0);
 	private static final BlockPos BESIDE_THE_PIT = new BlockPos(6, FEET, 0);
+	/** From here to there the rock is cut through from side to side: wider than the 4 blocks that a running jump gets across. */
+	private static final int GAP = 3;
+	private static final int GAP_END = 8;
+	private static final BlockPos BEFORE_THE_GAP = new BlockPos(0, FEET, 0);
+	private static final BlockPos BEHIND_THE_GAP = new BlockPos(0, FEET, GAP_END + 3);
 	/** Longer than stone takes with a wooden pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
 
@@ -63,6 +71,11 @@ public class MakePathGameTest implements FabricClientGameTest {
 			goesAroundABlockThatDoesNotBreak(ctx, server, mcp);
 			digsThePlantInFrontFirst(ctx, server, mcp);
 			setsOutFromAPortal(ctx, server, mcp);
+			bridgesAGap(ctx, server, mcp);
+			tellsToGetBlocksForAGap(ctx, server, mcp);
+			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
+			widensTheRoadAtATargetInGrass(ctx, server, mcp);
+			bridgesALakeOfLava(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			leavesAloneWhatPlayersBuild(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
@@ -99,8 +112,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		BlockPos behind = new BlockPos(0, FEET, wall + 7);
 		checkArrived(behind, makePath(ctx, mcp, behind), "through a wall with lava in it");
-		// Vanilla: so long after a block beside it has changed, lava flows.
-		ctx.waitTicks(server.computeOnServer(s -> Fluids.LAVA.getTickDelay(s.overworld())) + 1);
+		waitForLava(ctx, server);
 		expectOnServer(server, lava, "lava", "in the wall");
 		checkCount(server, Blocks.LAVA, 1, "lava should not flow");
 	}
@@ -139,15 +151,81 @@ public class MakePathGameTest implements FabricClientGameTest {
 	private static void setsOutFromAPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		rock(server);
 		fill(server, new BlockPos(-SIDE, FEET, 1), new BlockPos(SIDE, Y + ABOVE, 1), "stone");
-		fill(server, new BlockPos(-1, Y, 0), new BlockPos(2, FEET + 3, 0), "obsidian");
-		fill(server, new BlockPos(0, FEET, 0), new BlockPos(1, FEET + 2, 0), "nether_portal[axis=x]");
-		// So that the player stays in this world, however long they stand in the portal.
-		server.runCommand("gamerule players_nether_portal_default_delay 1000000");
-		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET, 0)).is(Blocks.NETHER_PORTAL));
+		portal(ctx, server, 0);
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		teleport(ctx, server, 0, FEET, 0);
 		BlockPos outside = new BlockPos(0, FEET, 4);
 		checkArrived(outside, makePath(ctx, mcp, outside), "out of a portal");
+	}
+
+	/** Then {@code goto}, which never places a block, takes the player back over the bridge and there again. */
+	private static void bridgesAGap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Deep enough that no step goes down there, and not too deep to count as something that hurts.
+		gap(ctx, server, Y - 3);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
+		int lava = count(server, Blocks.LAVA);
+		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "over a gap");
+		checkBridge(server);
+		waitForLava(ctx, server);
+		checkCount(server, Blocks.LAVA, lava, "lava below a bridge should not flow");
+		for (BlockPos end : List.of(BEFORE_THE_GAP, BEHIND_THE_GAP)) {
+			GotoDriver.check("OK pos=" + text(end), mcp.call(ctx, "goto", target(end)), "over a bridge");
+		}
+	}
+
+	private static void tellsToGetBlocksForAGap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y - 3);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		int air = count(server, Blocks.AIR);
+		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
+			+ text(new BlockPos(0, FEET, GAP - 1)) + "; what it left alone, not always in the way: blocks that are not natural, places without a"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
+			+ " call make_path again, or break_block what it left alone, or pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
+		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
+	}
+
+	/** In a portal on a ledge 1 block wide, where the portal is in front of every place for a floor. */
+	private static void tellsWhyABlockCannotBePlaced(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y - 3);
+		int ledge = GAP - 1;
+		fill(server, new BlockPos(-SIDE, Y - 2, -SIDE), new BlockPos(SIDE, Y, ledge - 1), "air");
+		portal(ctx, server, ledge);
+		teleport(ctx, server, 0, FEET, ledge);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
+		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
+			+ text(new BlockPos(0, FEET, ledge)) + "; what it left alone, not always in the way: blocks that you cannot break; one block could not be"
+			+ " placed: nether_portal at " + text(new BlockPos(0, FEET + 1, ledge)) + " is in front of " + text(new BlockPos(0, Y, ledge - 1))
+			+ " | hint=call make_path to that place, then place_block where a floor is missing or break_block what it left alone, or pick another target",
+			makePath(ctx, mcp, BEHIND_THE_GAP), "out of a portal on a ledge");
+	}
+
+	/** At the edge of the gap: the grass is dug, because it can hide where to click, and then the block beyond the edge placed. */
+	private static void widensTheRoadAtATargetInGrass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y - 3);
+		BlockPos edge = new BlockPos(0, FEET, GAP - 1);
+		BlockScene.place(ctx, server, edge.below(), "grass_block");
+		BlockScene.place(ctx, server, edge, "short_grass");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
+		check("OK pos=" + text(edge) + " dug=1 placed=1", makePath(ctx, mcp, edge), "to the edge of a gap");
+		expectOnServer(server, edge.below().south(), "cobblestone", "beyond the edge");
+	}
+
+	/**
+	 * Under planks that leave room for a player and no more, so that the blocks have to go into the lava itself. From the planks hangs
+	 * moss at the height of the eyes, which hides where to click.
+	 */
+	private static void bridgesALakeOfLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y);
+		fill(server, new BlockPos(-SIDE, FEET + 2, GAP), new BlockPos(SIDE, Y + ABOVE, GAP_END), "oak_planks");
+		fill(server, new BlockPos(-SIDE, FEET + 1, GAP), new BlockPos(SIDE, FEET + 1, GAP_END), "pale_hanging_moss");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET + 1, GAP_END)).is(Blocks.PALE_HANGING_MOSS));
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
+		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "over a lake of lava");
+		checkBridge(server);
+		waitForLava(ctx, server);
+		int flowing = server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(CORNER, OPPOSITE).map(pos -> s.overworld().getFluidState(pos))
+			.filter(fluid -> !fluid.isEmpty() && !fluid.isSource()).count());
+		if (flowing > 0) throw new AssertionError("the lava of a lake should not flow, but it does in " + flowing + " places");
 	}
 
 	private static void answersAfterAPartOfALongWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -168,10 +246,10 @@ public class MakePathGameTest implements FabricClientGameTest {
 		// All around, with the floor and the ceiling, and room for one place to each side of the player.
 		fill(server, new BlockPos(-2, Y, -2), new BlockPos(2, Y + 4, 2), "oak_planks hollow");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, 0)).is(Blocks.OAK_PLANKS));
-		carry(ctx, server, 0, List.of("iron_axe", "iron_pickaxe"));
+		carry(ctx, server, 0, List.of("iron_axe", "iron_pickaxe", "cobblestone 64"));
 		int planks = count(server, Blocks.OAK_PLANKS);
 		BlockPos outside = new BlockPos(0, FEET, SOUTH);
-		check("ERR NO_PATH | no way to " + text(outside) + " by walking and digging; the nearest place it can get to is "
+		check("ERR NO_PATH | no way to " + text(outside) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural | hint=call make_path to"
 			+ " that place, then place_block where a floor is missing or break_block what it left alone, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks");
 		checkCount(server, Blocks.OAK_PLANKS, planks, "no planks should be broken");
@@ -194,11 +272,50 @@ public class MakePathGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 	}
 
+	/** A portal from west to east, with the place in the middle in it. */
+	private static void portal(ClientGameTestContext ctx, TestServerContext server, int z) {
+		fill(server, new BlockPos(-1, Y, z), new BlockPos(2, FEET + 3, z), "obsidian");
+		fill(server, new BlockPos(0, FEET, z), new BlockPos(1, FEET + 2, z), "nether_portal[axis=x]");
+		// So that the player stays in this world, however long they stand in the portal.
+		server.runCommand("gamerule players_nether_portal_default_delay 1000000");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET, z)).is(Blocks.NETHER_PORTAL));
+	}
+
 	/** The rock with nothing on it, and the player on the bottom of a pit in it. */
 	private static void pit(ClientGameTestContext ctx, TestServerContext server) {
 		rock(server);
 		fill(server, BOTTOM.offset(-1, 0, -1), new BlockPos(1, Y, 1), "air");
 		teleport(ctx, server, BOTTOM.getX(), BOTTOM.getY(), BOTTOM.getZ());
+	}
+
+	/**
+	 * The rock with a gap in it, which is full of lava up to {@code top}, and the player in front of it. That side is of planks, so
+	 * that no way can be dug down there and no cobblestone be found.
+	 */
+	private static void gap(ClientGameTestContext ctx, TestServerContext server, int top) {
+		rock(server);
+		fill(server, CORNER, new BlockPos(SIDE, Y, GAP - 1), "oak_planks");
+		fill(server, new BlockPos(-SIDE + 1, Y - DEPTH + 1, GAP), new BlockPos(SIDE - 1, top, GAP_END), "lava");
+		if (top < Y) fill(server, new BlockPos(-SIDE, top + 1, GAP), new BlockPos(SIDE, Y, GAP_END), "air");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, GAP_END)).is(top < Y ? Blocks.AIR : Blocks.LAVA));
+		teleport(ctx, server, BEFORE_THE_GAP.getX(), BEFORE_THE_GAP.getY(), BEFORE_THE_GAP.getZ());
+	}
+
+	/** Vanilla: so long after a block beside it has changed, lava flows. */
+	private static void waitForLava(ClientGameTestContext ctx, TestServerContext server) {
+		ctx.waitTicks(server.computeOnServer(s -> Fluids.LAVA.getTickDelay(s.overworld())) + 1);
+	}
+
+	/** That each row of the gap has a place to walk with a floor on both sides of it, at whatever height the bridge is. */
+	private static void checkBridge(TestServerContext server) {
+		for (int z = GAP; z <= GAP_END; z++) {
+			int row = z;
+			List<String> floors = server.computeOnServer(s -> IntStream.rangeClosed(Y, Y + ABOVE).mapToObj(y -> IntStream.rangeClosed(-SIDE, SIDE)
+				.mapToObj(x -> s.overworld().getBlockState(new BlockPos(x, y, row)).is(Blocks.COBBLESTONE) ? "#" : ".").collect(Collectors.joining())).toList());
+			if (floors.stream().noneMatch(floor -> floor.contains("###"))) {
+				throw new AssertionError("the bridge should be 3 blocks wide, but at z=" + row + " it is, from the ground up, " + floors);
+			}
+		}
 	}
 
 	private static void rock(TestServerContext server) {
@@ -225,9 +342,14 @@ public class MakePathGameTest implements FabricClientGameTest {
 		return mcp.call(ctx, "make_path", target(pos));
 	}
 
-	/** How many blocks it dug depends on the way it took. */
+	/** How many blocks it dug depends on the way it took, and whether it placed some of what it had picked up by then. */
 	private static void checkArrived(BlockPos expected, String actual, String when) {
-		check("OK pos=" + text(expected) + " dug=n", actual.replaceFirst(" dug=[1-9]\\d*$", " dug=n"), when);
+		check("OK pos=" + text(expected) + " dug=n", actual.replaceFirst(" dug=[1-9]\\d*( placed=[1-9]\\d*)?$", " dug=n"), when);
+	}
+
+	/** How many blocks it placed, and whether it dug some, depends on the way it took. */
+	private static void checkBridged(String actual, String when) {
+		check("OK pos=" + text(BEHIND_THE_GAP) + " placed=n", actual.replaceFirst("( dug=[1-9]\\d*)? placed=[1-9]\\d*$", " placed=n"), when);
 	}
 
 	private static void check(String expected, String actual, String when) {
