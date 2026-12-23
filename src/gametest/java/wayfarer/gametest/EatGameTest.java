@@ -201,6 +201,14 @@ public class EatGameTest implements FabricClientGameTest {
 		check("ERR NOT_EATEN | the player stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
 			"when the player takes something else in hand");
 		expectCarried(ctx, server, "bread 2, dirt 1", "when the player takes something else in hand");
+		// The last one leaves the inventory, but nobody has eaten it.
+		carry(ctx, server, 0, List.of("bread"));
+		eating = sendAndEat(ctx, server, mcp);
+		ctx.getInput().pressKey(options -> options.keySwapOffhand);
+		check("ERR NOT_EATEN | the player stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
+			"when the player takes the last one in the off hand");
+		server.runCommand("item replace entity @a weapon.offhand with air");
+		carry(ctx, server, 0, List.of("bread 2", "dirt"));
 
 		// Only the client believes that the player is hungry, so the server does not let them eat.
 		food(ctx, server, FoodConstants.MAX_FOOD);

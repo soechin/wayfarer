@@ -71,7 +71,6 @@ public final class Eating {
 		private final ClientInput input = new ClientInput();
 		private Food food;
 		/** How it was before the first bite. */
-		private int count;
 		private int rests;
 		private List<Effect> effects;
 
@@ -88,7 +87,6 @@ public final class Eating {
 
 		private void remember(Food food) {
 			this.food = food;
-			count = Foods.count(player, food);
 			rests = rests();
 			effects = Foods.effects(player);
 		}
@@ -114,7 +112,7 @@ public final class Eating {
 
 		@Override
 		public ToolResult tick() {
-			return switch (progress.tick(using(), Foods.count(player, food) < count)) {
+			return switch (progress.tick(using(), ((FinishedItem) player).wayfarer$finished())) {
 				case STARTING -> begin();
 				case EATING -> {
 					key().wayfarer$hold();
@@ -140,6 +138,7 @@ public final class Eating {
 			Choice choice = choose(player, item, wanted);
 			if (choice.answer() != null) return choice.answer();
 			remember(choice.food());
+			((FinishedItem) player).wayfarer$forgetFinished();
 			Hand.hold(player, Carried.slot(player, stack -> food.equals(Foods.of(stack))));
 			if (food.equals(Foods.of(player.getMainHandItem()))) key().wayfarer$useInHand();
 			return null;

@@ -594,15 +594,14 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theKeyIsHeldUntilItIsEaten` | 按下按鍵、按住，少了一個時放開 |
+| `theKeyIsHeldUntilItIsEaten` | 按下按鍵、按住，伺服器說吃完了就放開 |
 | `theRestOfTheAnswerIsWaitedFor` | 等效果也送到之後才算完成 |
-| `findingMoreOfItMeanwhileDoesNotMatter` | 這時又撿到一個，還是算吃了 |
-| `whatIsGoneBeforeTheFirstBiteIsNotEaten` | 還沒開始吃就少了一個，不算吃了 |
-| `whatIsGoneWhileThePlayerStillEatsIsNotEaten` | 還在吃的時候少了一個，不算吃了，例如丟掉一個 |
+| `whatWasEatenBeforeTheFirstBiteDoesNotCount` | 還沒開始吃就聽說吃完了，指的是別的，不算 |
 | `thePlayerMaySeemToStopForAMoment` | 晚一點才知道已經吃完時，會繼續等 |
 | `aPlayerWhoStopsEndsIt` | 玩家不再吃時結束 |
 | `aPlayerWhoCannotStartEndsIt` | 太久沒辦法開始時結束 |
 | `aServerThatDoesNotConfirmItEndsIt` | 伺服器沒有確認時結束 |
+| `knowsWhetherItIsEaten` | 伺服器說吃完了之後，才算吃完 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ## 睡覺（`core/sleeping`）

@@ -5,6 +5,8 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.eating.EatProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EatProgressTest {
 	private static final int TICKS = 32;
@@ -26,22 +28,8 @@ class EatProgressTest {
 	}
 
 	@Test
-	void findingMoreOfItMeanwhileDoesNotMatter() {
-		eat();
-		progress.tick(false, false);
-		assertEquals(State.DONE, progress.tick(false, false));
-	}
-
-	@Test
-	void whatIsGoneBeforeTheFirstBiteIsNotEaten() {
-		progress.tick(false, false);
+	void whatWasEatenBeforeTheFirstBiteDoesNotCount() {
 		assertEquals(State.STARTING, progress.tick(false, true));
-	}
-
-	@Test
-	void whatIsGoneWhileThePlayerStillEatsIsNotEaten() {
-		progress.tick(true, false);
-		assertEquals(State.EATING, progress.tick(true, true));
 	}
 
 	@Test
@@ -68,6 +56,14 @@ class EatProgressTest {
 	void aServerThatDoesNotConfirmItEndsIt() {
 		for (int i = 0; i < TICKS + WaitLimits.UNCONFIRMED; i++) assertEquals(State.EATING, progress.tick(true, false));
 		assertEquals(State.UNCONFIRMED, progress.tick(true, false));
+	}
+
+	@Test
+	void knowsWhetherItIsEaten() {
+		progress.tick(true, false);
+		assertFalse(progress.eaten());
+		progress.tick(false, true);
+		assertTrue(progress.eaten());
 	}
 
 	@Test

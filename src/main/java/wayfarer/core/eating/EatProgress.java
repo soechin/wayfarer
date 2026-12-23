@@ -58,12 +58,12 @@ public final class EatProgress {
 	/**
 	 * What to do in this tick, from what the last one brought.
 	 *
-	 * @param using whether the player is eating it, which the client knows as soon as the key is pressed
-	 * @param fewer whether there is less of it than before. The client takes it away only when the server says that it is eaten; but while
-	 *              the player still eats, they have thrown one away.
+	 * @param using    whether the player is eating it, which the client knows as soon as the key is pressed
+	 * @param finished whether the server has said that it is eaten. That there is less of it says nothing: the player can have thrown it away
+	 *                 or taken it in the other hand.
 	 */
-	public State tick(boolean using, boolean fewer) {
-		if (eaten() || started && fewer && !using) return ++settled > SETTLING ? State.DONE : State.EATEN;
+	public State tick(boolean using, boolean finished) {
+		if (started && finished) return ++settled > SETTLING ? State.DONE : State.EATEN;
 		if (!started && !using) return ++blocked > WaitLimits.BLOCKED ? State.BLOCKED : State.STARTING;
 		started = true;
 		if (!using && ++stopped > REACTION) return State.STOPPED;

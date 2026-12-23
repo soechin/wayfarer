@@ -594,15 +594,14 @@ What to do in each tick while the player eats, from what the last tick brought.
 
 | Test | What it checks |
 |---|---|
-| `theKeyIsHeldUntilItIsEaten` | Press the key, hold it, and let go when there is one less |
+| `theKeyIsHeldUntilItIsEaten` | Press the key, hold it, and let go when the server has said that it is eaten |
 | `theRestOfTheAnswerIsWaitedFor` | It is done only after the ticks in which the effects arrive |
-| `findingMoreOfItMeanwhileDoesNotMatter` | It stays eaten when the player picks up another one |
-| `whatIsGoneBeforeTheFirstBiteIsNotEaten` | One less before the player eats does not count |
-| `whatIsGoneWhileThePlayerStillEatsIsNotEaten` | One less while the player still eats does not count, such as one thrown away |
+| `whatWasEatenBeforeTheFirstBiteDoesNotCount` | Something that was eaten before the first bite does not count |
 | `thePlayerMaySeemToStopForAMoment` | It goes on when it hears only a moment later that it is eaten |
 | `aPlayerWhoStopsEndsIt` | It ends when the player no longer eats |
 | `aPlayerWhoCannotStartEndsIt` | It ends when the player cannot start for too long |
 | `aServerThatDoesNotConfirmItEndsIt` | It ends when the server does not confirm it |
+| `knowsWhetherItIsEaten` | It says that it is eaten from the tick on in which the server has said so |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Sleeping (`core/sleeping`)
