@@ -7,8 +7,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.FlowerBlock;
 import wayfarer.client.world.Carried;
 import wayfarer.core.result.Kv;
 import wayfarer.core.using.AnimalRules.Unfit;
@@ -35,7 +37,13 @@ record Feeding(Item food) implements OnAnimal {
 	@Override
 	public List<EntityType<?>> kinds() {
 		ItemStack stack = new ItemStack(food);
-		return FOOD.entrySet().stream().filter(entry -> stack.is(entry.getValue())).<EntityType<?>>map(Map.Entry::getKey).toList();
+		return FOOD.entrySet().stream().filter(entry -> stack.is(entry.getValue()) && !(entry.getKey() == EntityTypes.BEE && harmsBees()))
+			.<EntityType<?>>map(Map.Entry::getKey).toList();
+	}
+
+	/** Vanilla ({@code Bee.mobInteract}): wither roses and open eyeblossoms are bee food, too, but a bee only takes harm from them. */
+	private boolean harmsBees() {
+		return food instanceof BlockItem item && item.getBlock() instanceof FlowerBlock flower && flower.getBeeInteractionEffect() != null;
 	}
 
 	/** {@inheritDoc} Vanilla ({@code Armadillo.mobInteract}): one that is rolled up takes nothing, and the player would eat the food themselves. */

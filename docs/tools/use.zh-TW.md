@@ -130,7 +130,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 | `chicken` | 種子，例如 `wheat_seeds` |
 | `rabbit` | `carrot`、`golden_carrot`、`dandelion` |
 | `turtle` | `seagrass` |
-| `bee` | 花 |
+| `bee` | 花，但不包括 `wither_rose` 和 `open_eyeblossom`，因為只會傷到牠 |
 | `fox` | `sweet_berries`、`glow_berries` |
 | `frog` | `slime_ball` |
 | `axolotl` | `tropical_fish_bucket` |
@@ -344,6 +344,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 伺服器不允許時：剪刀是 `NOT_ALLOWED`；唯一的桶子是 `NOT_USED`，這時客戶端會顯示桶子是滿的。
 - `CANNOT_REACH`：沒有牛、牛太遠、牛在村民後面，以及牛在牆後面。
 - `INVALID_ARGUMENT`：沒有目標、兩種目標都給、位置只給一部分，以及物品用在不對的東西上。提示會列出各要給什麼。
+- `INVALID_ARGUMENT`：用凋零玫瑰和張開的擬目花餵蜜蜂。
 - `NOT_ALLOWED`：在旁觀者模式。
 
 ### 沒有在遊戲裡檢查的

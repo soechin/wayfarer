@@ -130,7 +130,7 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 | `chicken` | seeds, such as `wheat_seeds` |
 | `rabbit` | `carrot`, `golden_carrot`, `dandelion` |
 | `turtle` | `seagrass` |
-| `bee` | flowers |
+| `bee` | flowers, but not `wither_rose` and `open_eyeblossom`, which only harm it |
 | `fox` | `sweet_berries`, `glow_berries` |
 | `frog` | `slime_ball` |
 | `axolotl` | `tropical_fish_bucket` |
@@ -344,6 +344,7 @@ Refused:
 - A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.
 - `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
+- `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.
 
 ### Not checked in the game

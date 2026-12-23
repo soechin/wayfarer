@@ -263,6 +263,10 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			"with wheat on a pig");
 		check("ERR INVALID_ARGUMENT | carrot is used on an animal, and not on a position | hint=give entity: pig, rabbit; or call place_block for it",
 			UseDriver.use(ctx, mcp, "carrot", FLOOR), "with a carrot on the floor");
+		for (String harmful : List.of("wither_rose", "open_eyeblossom")) {
+			check("ERR INVALID_ARGUMENT | use does not work with " + harmful + "; of what you carry it works with: bucket, carrot, shears, wheat"
+				+ " | hint=call place_block for it", use(ctx, mcp, harmful, "bee"), "with a flower that harms bees");
+		}
 	}
 
 	private static void doesNothingAsASpectator(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
