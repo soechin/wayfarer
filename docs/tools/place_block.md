@@ -15,7 +15,11 @@ Places one block that the player carries where they can see and reach, and answe
 OK placed=dirt pos=12,64,-5 left=16
 ```
 
-`placed` is the block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch`. `left` is how many the player still carries. `falls=true` comes with it when the block does not stay there, as sand with nothing below.
+| Key | Meaning |
+|---|---|
+| `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch` |
+| `left` | How many the player still carries |
+| `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
 
 The AI does not see the inventory, so without the block the error lists those that can be placed instead:
 
@@ -25,19 +29,72 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 ## How it places
 
-- **From where the player stands**: it does not walk. The place has to be within reach, 4.5 blocks from the eyes in survival mode, and in sight, also with the lower eyes of a sneaking player. When something is in front, the error names that block and where it is.
-- **Where to click**: as for any player, a block comes to a place by a click on what is there already, such as grass, or on the side of a block next to it. It tries what is there first, then the blocks below, to the north, south, west and east, and above, and takes the first where the block holds. Vanilla decides where a click puts the block and whether it holds there. Of a side it takes the lower half when it can see it, so that a slab ends up at the bottom.
-- **Taking it in hand**: as [break_block](break_block.md) does with a tool. The block stays in hand afterwards.
-- **Sneaking**: the player sneaks from the first tick to the last, because then a click on a chest or a door places the block and does not open anything. One tick after they look at the spot, they click, so the server knows both by then. The player stands still meanwhile, and does not fall over an edge.
-- **Clicking**: one press of the use key; vanilla does the rest, so the server sees the same as from any player. This works with the mouse free, too, and the player's own mouse movements do not disturb it.
-- **Something in the way**: while a mob is in the place or in front of it, the player has a screen open or the player uses an item, such as a shield, it waits, for at most 3 seconds.
-- **Checks on the way**: every tick until the click, all that is needed at the start must still hold. Otherwise it stops.
-- **Confirming**: the client puts the block there by itself first, and the server can take it back. The tool answers only when the server has answered.
-- **Ending**: when it ends for any reason, the keyboard input comes back.
+### From where the player stands
+
+It does not walk. The place has to be:
+
+- within reach: 4.5 blocks from the eyes in survival mode
+- in sight, also with the lower eyes of a sneaking player
+
+When something is in front, the error names that block and where it is.
+
+### Where to click
+
+As for any player, a block comes to a place by a click on what is there already, such as grass, or on the side of a block next to it.
+
+It tries these in turn, and takes the first where the block holds:
+
+1. what is there already
+2. the block below
+3. the blocks to the north, south, west and east
+4. the block above
+
+Vanilla decides where a click puts the block and whether it holds there.
+
+Of a side it takes the lower half when it can see it, so that a slab ends up at the bottom.
+
+### Taking it in hand
+
+As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block stays in hand afterwards.
+
+### Sneaking
+
+The player sneaks from the first tick to the last, because then a click on a chest or a door places the block and does not open anything.
+
+- One tick after they look at the spot, they click, so the server knows both by then.
+- The player stands still meanwhile, and does not fall over an edge.
+
+### Clicking
+
+One press of the use key; vanilla does the rest, so the server sees the same as from any player.
+
+This works with the mouse free, too, and the player's own mouse movements do not disturb it.
+
+### Something in the way
+
+It waits, for at most 3 seconds, while:
+
+- a mob is in the place or in front of it
+- the player has a screen open
+- the player uses an item, such as a shield
+
+### Checks on the way
+
+Every tick until the click, all that is needed at the start must still hold. Otherwise it stops.
+
+### Confirming
+
+The client puts the block there by itself first, and the server can take it back. The tool answers only when the server has answered.
+
+### Ending
+
+When it ends for any reason, the keyboard input comes back.
 
 ## What it refuses
 
-Any block may be placed, also ones that are hard to get. Only one rule is there to keep the player safe, the last; the others name what vanilla does not do. The first one that applies is the reason in the reply:
+Any block may be placed, also ones that are hard to get. Only one rule is there to keep the player safe, the last; the others name what vanilla does not do.
+
+The first one that applies is the reason in the reply:
 
 1. **The place is taken**: there is a block that vanilla does not replace.
 2. **Outside the world**: above, below or beyond its border.
@@ -53,25 +110,86 @@ Any block may be placed, also ones that are hard to get. Only one rule is there 
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
-- When the server takes a block back, vanilla does not tell the client that the player still has it. Until the server next sends that inventory slot, one too few is counted, and the last one is not found.
-- When the server takes back sand with nothing below, the reply can still be `OK` with `falls=true`: the place is empty either way.
+- **When the server takes a block back**:
+  - Vanilla does not tell the client that the player still has it. Until the server next sends that inventory slot, one too few is counted, and the last one is not found.
+  - If it was sand with nothing below, the reply can still be `OK` with `falls=true`: the place is empty either way.
 
 ## Errors
 
-| Code | When |
-|---|---|
-| `INVALID_ARGUMENT` | An argument is missing, not a whole number, or not a text |
-| `NOT_IN_WORLD` | Outside a world, or the player left the world while placing |
-| `NO_ITEM` | The player carries no such block, or no longer does |
-| `CANNOT_REACH` | The place is too far away, a block is in front of it, or no side of a block beside it is in sight. The same if that changes while placing |
-| `NOT_ALLOWED` | One of the rules above; a lily pad or frogspawn; or the player is riding, or in adventure or spectator mode |
-| `NOT_PLACED` | For 3 seconds something was in the way, the player had a screen open or the player was using an item; the server took the block back or did not answer within 5 seconds; the player respawned or changed dimension; or the AI cancelled the call (it does not see this reply) |
-| `DEAD` | The player is dead, or died while placing |
-| `BUSY` | A goto, break_block or place_block is already running |
-| `PAUSED` | The player paused the AI, before or while placing |
-| `TIMEOUT` | It did not end in the time it can take, for example because a singleplayer game stayed paused; it is cancelled |
+- `INVALID_ARGUMENT`: an argument is missing, not a whole number, or not a text.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world while placing.
+- `NO_ITEM`: the player carries no such block, or no longer does.
+- `CANNOT_REACH`
+  - The place is too far away.
+  - A block is in front of it.
+  - No side of a block beside it is in sight.
+  - One of these comes true while placing.
+- `NOT_ALLOWED`
+  - One of the rules above.
+  - A lily pad or frogspawn.
+  - The player is riding, or in adventure or spectator mode.
+- `NOT_PLACED`
+  - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
+  - The server took the block back, or did not answer within 5 seconds.
+  - The player respawned or changed dimension.
+  - The AI cancelled the call. It does not see this reply.
+- `DEAD`: the player is dead, or died while placing.
+- `BUSY`: a goto, break_block or place_block is already running.
+- `PAUSED`: the player paused the AI, before or while placing.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 
 ## Tests
 
-- `PlaceBlockGameTest`: on a platform at y=250, with nearly every reply exactly as expected. With the mouse in the game and with the mouse free, and while the mouse keeps moving, dirt from another slot is placed on the floor, is there on the server, and the keyboard input is back; so is dirt against a wall. With a full hotbar, dirt from the inventory changes places with what is in hand, on the server too. A chest that dirt is placed against stays closed. Dirt replaces grass and water, and a second slab goes onto the first. A bed is placed although it would not fit the way the player looked before, and a torch on a wall is a `wall_torch`. Sand above nothing is said to fall, and on sand it stays. Without stone, the reply lists what the player carries, and a lily pad is refused. A place in the air, one out of reach and one behind a wall give `CANNOT_REACH`; so does one over the edge of the platform from the middle of a block, while from the edge of that block it works. Stone, the player's own place, a torch below a ceiling, sand above the head and dirt beside floating gravel that reaches above the head give `NOT_ALLOWED`. Where a villager stands it gives up after 3 seconds; when they go away before that, the block is placed. Pressing B stops it: nothing is placed, and the keyboard input is back. While the inventory is open it waits and moves nothing. When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near. On a pig and in adventure mode it refuses, and in creative mode it places without using up the block.
-- Not checked in the game: a server that does not answer, which is a rule of its own in `PlaceProgressTest`; a place outside the world, which is one in `PlaceRulesTest`; and what happens while flying.
+### PlaceBlockGameTest
+
+On a platform at y=250, with nearly every reply exactly as expected.
+
+Placed:
+
+- With the mouse in the game and with the mouse free, and while the mouse keeps moving, dirt from another slot is placed on the floor. It is there on the server, and the keyboard input is back.
+- Dirt against a wall.
+- With a full hotbar, dirt from the inventory changes places with what is in hand, on the server too.
+- Dirt against a chest, which stays closed.
+- Dirt replaces grass and water.
+- A second slab goes onto the first.
+- A bed, although it would not fit the way the player looked before.
+- A torch on a wall, which is a `wall_torch`.
+- Sand above nothing is said to fall, and on sand it stays.
+
+`NO_ITEM` and what is not placed:
+
+- Without stone, the reply lists what the player carries.
+- A lily pad is refused.
+
+`CANNOT_REACH`:
+
+- A place in the air.
+- A place out of reach.
+- A place behind a wall.
+- A place over the edge of the platform, from the middle of a block. From the edge of that block it works.
+
+`NOT_ALLOWED`:
+
+- Where stone is.
+- The player's own place.
+- A torch below a ceiling.
+- Sand above the head.
+- Dirt beside floating gravel that reaches above the head.
+
+Waiting and stopping:
+
+- Where a villager stands it gives up after 3 seconds. When they go away before that, the block is placed.
+- Pressing B stops it: nothing is placed, and the keyboard input is back.
+- While the inventory is open it waits and moves nothing.
+
+The server and game modes:
+
+- When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near.
+- On a pig and in adventure mode it refuses.
+- In creative mode it places without using up the block.
+
+### Not checked in the game
+
+- A server that does not answer. That is a rule of its own in `PlaceProgressTest`.
+- A place outside the world. That is one in `PlaceRulesTest`.
+- What happens while flying.
