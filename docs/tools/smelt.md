@@ -22,7 +22,7 @@ What the call does depends on what is given:
 ## Reply
 
 ```
-OK fuel_added=2 smelting=raw_iron left=13 seconds=130
+OK fuel_added=2 smelting=raw_iron left=13
 ```
 
 ```
@@ -40,11 +40,10 @@ OK took=iron_ingot n=13 carry=13 smelting=none
 | `done` | How many got done after the rest was taken out, and are still in the furnace; left out when none did |
 | `left` | How many of it are not done yet |
 | `fuel_for` | For how many of them there is fuel; left out when there is enough for all |
-| `seconds` | How long the ones with fuel take |
 
 ## Events
 
-The call does not wait for the furnace. When it has ended, the next success of any tool says so, see [Events](README.md#events):
+The call does not wait for the furnace, and no reply says how long it still takes, so that the AI does something else meanwhile. When it has ended, the next success of any tool says so, see [Events](README.md#events):
 
 ```
 smelt_done pos=1,64,-3 smelted=raw_iron n=13
@@ -137,7 +136,7 @@ When it ends for any reason:
 - `NO_RECIPE`: a furnace does not smelt the item.
 - `NO_ITEM`: the player carries too little of the item or of the fuel, or the furnace needs fuel and none was given.
 - `NOT_ALLOWED`
-  - Something else is still being smelted; the reason says for how long, or that it lacks fuel.
+  - Something else is still being smelted; the reason says what, and whether it lacks fuel.
   - The items or the fuel do not fit into the furnace, such as two swords at once.
   - The player is in spectator mode.
 - `NOT_SMELTED`

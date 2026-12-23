@@ -1,6 +1,5 @@
 package wayfarer.core.smelting;
 
-import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.Kv;
 
 /**
@@ -45,21 +44,19 @@ public record Furnace(Stack input, Stack fuel, Stack result, int lit, int cooked
 		return fueled() == 0 ? 0 : fueled() * ITEM_TICKS - cooked;
 	}
 
-	/** Adds to a reply what it is doing, and what is done but still in it. */
+	/**
+	 * Adds to a reply what it is doing, and what is done but still in it. Not how long it takes, because an AI that sees the time run down
+	 * waits for the end instead of doing something else; {@link FurnaceNews} tells when it is done.
+	 */
 	public Kv tell(Kv reply) {
 		reply.put("smelting", input == null ? "none" : input.id()).put("done", result == null ? null : result.count());
 		if (input == null) return reply;
-		return reply.put("left", left()).put("fuel_for", fueled() < left() ? fueled() : null).put("seconds", seconds());
+		return reply.put("left", left()).put("fuel_for", fueled() < left() ? fueled() : null);
 	}
 
 	/** What keeps it from smelting something else. */
 	String busy() {
 		String has = "the furnace still has " + left() + " " + input.id() + " to smelt";
-		return fueled() == left() ? has + ", for about " + seconds() + " seconds"
-			: has + ", and fuel for " + (fueled() == 0 ? "none" : "only " + fueled()) + " of them";
-	}
-
-	private int seconds() {
-		return Math.ceilDiv(ticks(), WaitLimits.SECOND);
+		return fueled() == left() ? has : has + ", and fuel for " + (fueled() == 0 ? "none" : "only " + fueled()) + " of them";
 	}
 }

@@ -22,7 +22,7 @@
 ## 回傳內容
 
 ```
-OK fuel_added=2 smelting=raw_iron left=13 seconds=130
+OK fuel_added=2 smelting=raw_iron left=13
 ```
 
 ```
@@ -40,11 +40,10 @@ OK took=iron_ingot n=13 carry=13 smelting=none
 | `done` | 拿出成品之後又燒好、還留在熔爐裡的有幾個；沒有時省略 |
 | `left` | 還有幾個沒燒好 |
 | `fuel_for` | 燃料只夠燒其中幾個；全部都夠時省略 |
-| `seconds` | 有燃料的那幾個還要燒幾秒 |
 
 ## 事件
 
-呼叫不會等熔爐燒完。燒完或停下之後，不管哪個工具，下一次成功時都會附上事件，見[事件](README.zh-TW.md#事件)：
+呼叫不會等熔爐燒完，回傳內容也不會寫還要多久，讓 AI 這段時間去做別的事。燒完或停下之後，不管哪個工具，下一次成功時都會附上事件，見[事件](README.zh-TW.md#事件)：
 
 ```
 smelt_done pos=1,64,-3 smelted=raw_iron n=13
@@ -137,7 +136,7 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
 - `NO_RECIPE`：這種物品不能用熔爐燒。
 - `NO_ITEM`：要燒的物品或燃料帶得不夠，或熔爐需要燃料卻沒有寫 `fuel`。
 - `NOT_ALLOWED`
-  - 熔爐還在燒別的東西；原因會寫出還要多久，或說它缺燃料。
+  - 熔爐還在燒別的東西；原因會寫出是什麼，以及有沒有缺燃料。
   - 物品或燃料在熔爐裡放不下，例如一次放兩把劍。
   - 玩家在旁觀者模式。
 - `NOT_SMELTED`

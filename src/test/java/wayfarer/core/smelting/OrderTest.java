@@ -138,7 +138,7 @@ class OrderTest {
 	@Test
 	void aFurnaceWithSomethingElseIsLeftAlone() {
 		Stack copper = new Stack("raw_copper", 5, 0);
-		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, for about 50 seconds"
+		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt"
 			+ " | hint=come back when it is done, or use another furnace", load(new Furnace(copper, null, null, 1600, 0), 1, coal(4)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, and fuel for only 2 of them"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(new Furnace(copper, null, null, 401, 0), 1, coal(4)));
@@ -152,7 +152,7 @@ class OrderTest {
 		assertNull(load(full, 4, coal(8)).refused());
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and fuel for none of them, and room for 4 more"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(full, 5, coal(8)));
-		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, for about 600 seconds, and room for 4 more"
+		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and room for 4 more"
 			+ " | hint=come back when it is done, or use another furnace", load(new Furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
 	}
 

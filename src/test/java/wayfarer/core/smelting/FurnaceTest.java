@@ -16,14 +16,19 @@ class FurnaceTest {
 
 	@Test
 	void theTimeLeftIsWithoutWhatIsSmeltedAlready() {
-		// 3 * 200 - 50 = 550 ticks are 27.5 seconds.
-		assertEquals("OK smelting=raw_iron left=3 seconds=28", told(new Furnace(IRON, PLANKS, null, 0, 50)));
+		assertEquals(3 * Furnace.ITEM_TICKS - 50, new Furnace(IRON, PLANKS, null, 0, 50).ticks());
+	}
+
+	@Test
+	void theTimeLeftIsOnlyForWhatThereIsFuelFor() {
+		assertEquals(Furnace.ITEM_TICKS, new Furnace(IRON, null, null, 300, 0).ticks());
+		assertEquals(0, new Furnace(IRON, null, null, 0, 50).ticks());
 	}
 
 	@Test
 	void withTooLittleFuelItSaysForHowMany() {
-		assertEquals("OK smelting=raw_iron left=3 fuel_for=1 seconds=10", told(new Furnace(IRON, null, null, 300, 0)));
-		assertEquals("OK smelting=raw_iron left=3 fuel_for=0 seconds=0", told(new Furnace(IRON, null, null, 0, 50)));
+		assertEquals("OK smelting=raw_iron left=3 fuel_for=1", told(new Furnace(IRON, null, null, 300, 0)));
+		assertEquals("OK smelting=raw_iron left=3 fuel_for=0", told(new Furnace(IRON, null, null, 0, 50)));
 	}
 
 	@Test
@@ -41,6 +46,6 @@ class FurnaceTest {
 	void whatIsDoneAndStillInItIsTold() {
 		Stack ingots = new Stack("iron_ingot", 2, 0);
 		assertEquals("OK smelting=none done=2", told(new Furnace(null, null, ingots, 0, 0)));
-		assertEquals("OK smelting=raw_iron done=2 left=3 seconds=30", told(new Furnace(IRON, PLANKS, ingots, 100, 0)));
+		assertEquals("OK smelting=raw_iron done=2 left=3", told(new Furnace(IRON, PLANKS, ingots, 100, 0)));
 	}
 }

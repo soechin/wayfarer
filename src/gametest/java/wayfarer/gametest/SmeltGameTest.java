@@ -126,7 +126,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "furnace");
 		carry(ctx, server, 0, List.of("coal 4", "raw_iron 13"));
 		holdMouse(ctx, false);
-		check("OK fuel_added=2 smelting=raw_iron left=13 seconds=130", smelt(ctx, mcp, "minecraft:raw_iron", 13, "coal"), "with an empty furnace");
+		check("OK fuel_added=2 smelting=raw_iron left=13", smelt(ctx, mcp, "minecraft:raw_iron", 13, "coal"), "with an empty furnace");
 		expectCarried(ctx, server, "coal 2", "after filling the furnace");
 		checkKeyboard(ctx, "after using a furnace");
 		checkNoScreen(ctx, false, "using a furnace");
@@ -135,8 +135,8 @@ public class SmeltGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "furnace");
 		mcp.call(ctx, "get_status");
 		carry(ctx, server, 0, List.of("coal 4", "raw_iron 2", "iron_ingot 3"));
-		check("OK fuel_added=1 smelting=raw_iron left=1 seconds=10", smelt(ctx, mcp, "raw_iron", null, "coal"), "without a count");
-		check("OK smelting=raw_iron left=2", withoutTime(smelt(ctx, mcp, "raw_iron", 1, null)), "with enough fuel in it");
+		check("OK fuel_added=1 smelting=raw_iron left=1", smelt(ctx, mcp, "raw_iron", null, "coal"), "without a count");
+		check("OK smelting=raw_iron left=2", smelt(ctx, mcp, "raw_iron", 1, null), "with enough fuel in it");
 		String done = awaitEvent(ctx, mcp);
 		check("smelt_done" + AT + "smelted=raw_iron n=2", done, "at the end");
 		check("OK took=iron_ingot n=2 carry=5 smelting=none", smelt(ctx, mcp, null, null, null), "when it is done");
@@ -167,8 +167,8 @@ public class SmeltGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | the furnace still has 1 raw_iron to smelt, and fuel for none of them"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", smelt(ctx, mcp, "raw_copper", 1, "coal"), "without fuel");
 		check("smelt_stopped" + AT + "smelting=raw_iron made=1 left=1 reason=went_out", awaitEvent(ctx, mcp), "after an error");
-		check("OK took=iron_ingot n=1 carry=1 smelting=raw_iron left=1 fuel_for=0 seconds=0", smelt(ctx, mcp, null, null, null), "without fuel");
-		check("OK fuel_added=1 smelting=raw_iron left=1 seconds=10", smelt(ctx, mcp, null, null, "coal"), "with only fuel");
+		check("OK took=iron_ingot n=1 carry=1 smelting=raw_iron left=1 fuel_for=0", smelt(ctx, mcp, null, null, null), "without fuel");
+		check("OK fuel_added=1 smelting=raw_iron left=1", smelt(ctx, mcp, null, null, "coal"), "with only fuel");
 		place(ctx, server, FLOOR, "air");
 		check("smelt_stopped" + AT + "smelting=raw_iron made=0 left=1 reason=gone", awaitEvent(ctx, mcp), "when it is gone");
 		clear(ctx, server);
@@ -178,13 +178,13 @@ public class SmeltGameTest implements FabricClientGameTest {
 	private static void startTwo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "furnace");
 		carry(ctx, server, 0, List.of("raw_iron 2", "coal 3"));
-		check("OK fuel_added=1 smelting=raw_iron left=2 seconds=20", smelt(ctx, mcp, "raw_iron", 2, "coal"), "with two items");
+		check("OK fuel_added=1 smelting=raw_iron left=2", smelt(ctx, mcp, "raw_iron", 2, "coal"), "with two items");
 	}
 
 	private static void takesFromSeveralStacks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "furnace");
 		carry(ctx, server, 0, List.of("raw_copper 5", "oak_log 3", "raw_copper 20", "oak_log 9"));
-		check("OK fuel_added=8 smelting=raw_copper left=12 seconds=120", smelt(ctx, mcp, "raw_copper", 12, "oak_log"), "with several stacks");
+		check("OK fuel_added=8 smelting=raw_copper left=12", smelt(ctx, mcp, "raw_copper", 12, "oak_log"), "with several stacks");
 		expectCarried(ctx, server, "oak_log 4, raw_copper 13", "after taking from several stacks");
 		clear(ctx, server);
 	}
@@ -193,14 +193,14 @@ public class SmeltGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "furnace");
 		putIntoFurnace(server, 1, "oak_planks 2");
 		carry(ctx, server, 0, List.of("beef 8", "coal 1"));
-		check("OK fuel_back=oak_planks fuel_added=1 smelting=beef left=8 seconds=80", smelt(ctx, mcp, "beef", 8, "coal"), "with another fuel in it");
+		check("OK fuel_back=oak_planks fuel_added=1 smelting=beef left=8", smelt(ctx, mcp, "beef", 8, "coal"), "with another fuel in it");
 		expectCarried(ctx, server, "oak_planks 2", "after changing the fuel");
 		clear(ctx, server);
 
 		place(ctx, server, FLOOR, "furnace");
 		carry(ctx, server, 0, List.of("beef 1", "lava_bucket"));
-		check("OK fuel_added=1 smelting=beef left=1 seconds=10", smelt(ctx, mcp, "beef", 1, "lava_bucket"), "with lava");
-		check("OK fuel_back=bucket smelting=beef left=1", withoutTime(smelt(ctx, mcp, null, null, null)), "with an empty bucket in it");
+		check("OK fuel_added=1 smelting=beef left=1", smelt(ctx, mcp, "beef", 1, "lava_bucket"), "with lava");
+		check("OK fuel_back=bucket smelting=beef left=1", smelt(ctx, mcp, null, null, null), "with an empty bucket in it");
 		expectCarried(ctx, server, "bucket 1", "after burning lava");
 		clear(ctx, server);
 	}
@@ -215,7 +215,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "raw_iron 6, stick 1, wooden_pickaxe 1", "with only special items");
 
 		carry(ctx, server, 0, List.of("raw_iron[custom_name=\"lucky\"] 5", "raw_iron 1", "coal 1"));
-		check("OK fuel_added=1 smelting=raw_iron left=1 seconds=10", smelt(ctx, mcp, "raw_iron", 1, "coal"), "with renamed items first");
+		check("OK fuel_added=1 smelting=raw_iron left=1", smelt(ctx, mcp, "raw_iron", 1, "coal"), "with renamed items first");
 		expectCarried(ctx, server, "raw_iron 5", "with renamed items first");
 		int renamed = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(0).getCount());
 		if (renamed != 5) throw new AssertionError("smelt should not take renamed items, but left " + renamed + " of 5");
@@ -361,11 +361,6 @@ public class SmeltGameTest implements FabricClientGameTest {
 
 	private static String smelt(ClientGameTestContext ctx, McpTestClient mcp, String item, Integer count, String fuel) {
 		return mcp.call(ctx, "smelt", arguments(item, count, fuel));
-	}
-
-	/** For a furnace that has burned for a while, because a call takes more ticks when the test runs fast. */
-	private static String withoutTime(String reply) {
-		return reply.replaceFirst(" seconds=\\d+$", "");
 	}
 
 	private static JsonObject arguments(String item, Integer count, String fuel) {

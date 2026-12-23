@@ -38,8 +38,8 @@ public final class SmeltTool {
 				+ "little fuel, the error lists the fuels you carry and for how many items each is enough. Damaged, enchanted and renamed "
 				+ "items are not put in. The reply has took= what was done, with n= how many and carry= how many you carry now; fuel_added=; "
 				+ "fuel_back= the fuel that was taken out for another one; and smelting= what is being smelted, with left= how many, "
-				+ "fuel_for= for how many of them there is fuel if not for all, and seconds= until those with fuel are done. done= is how many got done "
-				+ "in the meantime and are still in there.",
+				+ "and fuel_for= for how many of them there is fuel if not for all. done= is how many got done in the meantime and are still "
+				+ "in there.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "count", "fuel"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.optionalText(args, "item");

@@ -360,12 +360,13 @@ How long a fuel burns, from the name of its time in vanilla.
 
 ### FurnaceTest
 
-What a reply tells about a furnace.
+What a reply tells about a furnace, and how long it still burns.
 
 | Test | What it checks |
 |---|---|
-| `theTimeLeftIsWithoutWhatIsSmeltedAlready` | The seconds are for what is still to be done, rounded up |
-| `withTooLittleFuelItSaysForHowMany` | With too little fuel it says for how many there is some, and how long those take |
+| `theTimeLeftIsWithoutWhatIsSmeltedAlready` | The time left is for what is still to be done |
+| `theTimeLeftIsOnlyForWhatThereIsFuelFor` | With too little fuel, the time left is for the items that have some; without any it is 0 |
+| `withTooLittleFuelItSaysForHowMany` | With too little fuel it says for how many there is some |
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | A half smelted item needs fuel for the other half only, and the last tick of a fuel does not count |
 | `anEmptyFurnaceSmeltsNothing` | Without anything to smelt it says `none`, also when it burns |
 | `whatIsDoneAndStillInItIsTold` | What got done and is still in it is told, with or without more to smelt |
@@ -388,7 +389,7 @@ What to put into a furnace, or why nothing is.
 | `withTooLittleFuelTheChoicesAreNamed` | With too little, it says how many are needed, and for how many items each fuel is enough in one stack |
 | `whatIsSmeltedCannotBurnAsWell` | Logs that are smelted are not counted as fuel |
 | `fuelThatDoesNotFitIsRefused` | More fuel than one slot holds is refused |
-| `aFurnaceWithSomethingElseIsLeftAlone` | Something else in the furnace is not touched; the reason says how long it takes, or that it lacks fuel |
+| `aFurnaceWithSomethingElseIsLeftAlone` | Something else in the furnace is not touched; the reason says what it is, and whether it lacks fuel |
 | `whatDoesNotFitIsNotPutIn` | More items than there is room for next to the same ones are refused |
 | `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |

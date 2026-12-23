@@ -360,12 +360,13 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 
 ### FurnaceTest
 
-回傳內容怎麼描述一座熔爐。
+回傳內容怎麼描述一座熔爐，以及它還會燒多久。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theTimeLeftIsWithoutWhatIsSmeltedAlready` | 秒數只算還沒燒完的部分，不足一秒算一秒 |
-| `withTooLittleFuelItSaysForHowMany` | 燃料不夠時，寫出夠燒幾個，以及那幾個要多久 |
+| `theTimeLeftIsWithoutWhatIsSmeltedAlready` | 剩餘時間只算還沒燒完的部分 |
+| `theTimeLeftIsOnlyForWhatThereIsFuelFor` | 燃料不夠時，剩餘時間只算有燃料的那幾個；完全沒有燃料時是 0 |
+| `withTooLittleFuelItSaysForHowMany` | 燃料不夠時，寫出夠燒幾個 |
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | 燒到一半的物品只需要另一半的燃料；燃料的最後一個 tick 不算 |
 | `anEmptyFurnaceSmeltsNothing` | 沒有東西要燒時寫 `none`，就算火還沒熄 |
 | `whatIsDoneAndStillInItIsTold` | 燒好還留在裡面的會寫出來，不管還有沒有東西要燒 |
@@ -388,7 +389,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `withTooLittleFuelTheChoicesAreNamed` | 燃料不夠時，寫出要幾個，以及每種燃料放一疊夠燒幾個 |
 | `whatIsSmeltedCannotBurnAsWell` | 要拿去燒的原木不能又算成燃料 |
 | `fuelThatDoesNotFitIsRefused` | 燃料超過一格的上限時拒絕 |
-| `aFurnaceWithSomethingElseIsLeftAlone` | 不動熔爐裡別的東西；原因會寫還要多久，或說它缺燃料 |
+| `aFurnaceWithSomethingElseIsLeftAlone` | 不動熔爐裡別的東西；原因會寫是什麼，以及有沒有缺燃料 |
 | `whatDoesNotFitIsNotPutIn` | 熔爐裡已有同樣的物品，剩下的空間放不下時拒絕 |
 | `anEmptyFurnaceTakesNoMoreThanAStack` | 空的熔爐也不能一次放兩個不能堆疊的物品 |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
