@@ -24,7 +24,8 @@ public final class PlaceBlockTool {
 		registry.register("place_block",
 			"Place one block that you carry at a position within reach of where you stand. You must see the side of another block "
 				+ "next to that position, which it is placed against; the block you stand on hides its own sides, so you cannot build "
-				+ "out over a gap from the middle of it. Grass, water, lava and the like at the position are replaced. Does not walk "
+				+ "out over a gap from the middle of it. At the y of your feet where you stand, you jump and get the block below you, "
+				+ "to build yourself up; you= is where you are then. Grass, water, lava and the like at the position are replaced. Does not walk "
 				+ "there, and you cannot choose which way the block faces. Answers when the block is there, with left= how many you "
 				+ "still carry, or why it cannot be placed, or when the player pauses you. If you do not carry that block, the error "
 				+ "lists the blocks you do carry.",

@@ -73,10 +73,12 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			refusesWhatItCannotReach(ctx, server, mcp);
 			placesOverAGapOnlyFromTheEdge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
+			buildsUp(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesOutsideTheWorld(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			stopsInAJumpWhenPaused(ctx, server, mcp);
 			stopsWhenItCannotGoOn(ctx, server, mcp);
 			saysWhatThePlayerIsDoing(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
@@ -216,11 +218,48 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	private static void refusesWhereTheBlockCannotGo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt", "torch"));
 		refuses(ctx, mcp, new BlockPos(0, Y, 2), "dirt", "stone is already there");
-		refuses(ctx, mcp, new BlockPos(0, FEET, 0), "dirt", "you are standing in that place");
 		// Vanilla has no torches that hang from a ceiling.
 		place(ctx, server, FRONT.above(), "stone");
 		refuses(ctx, mcp, FRONT, "torch", "torch does not hold there; it may need a certain block below or beside it");
 		clear(ctx, server);
+	}
+
+	/** The player jumps and gets the block below them. */
+	private static void buildsUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt 3", "stone_slab 3", "magma_block"));
+		BlockPos feet = new BlockPos(0, FEET, 0);
+		refuses(ctx, mcp, feet, "magma_block", "you are in that place, and would come down on magma_block");
+		for (String ceiling : List.of("stone", "lava")) {
+			placeAsGenerated(ctx, server, feet.above(2), ceiling);
+			refuses(ctx, mcp, feet, "dirt", "you are in that place, and would jump into " + ceiling + " at " + text(feet.above(2)));
+		}
+		clear(ctx, server);
+
+		check("OK placed=dirt pos=" + text(feet) + " you=" + text(feet.above()) + " left=2", placeBlock(ctx, mcp, feet, "dirt"), "under the feet");
+		// With just enough room above.
+		place(ctx, server, feet.above(4), "stone");
+		check("OK placed=dirt pos=" + text(feet.above()) + " you=" + text(feet.above(2)) + " left=1", placeBlock(ctx, mcp, feet.above(), "dirt"),
+			"under the feet again");
+		standsAt(ctx, FEET + 2);
+		checkKeyboard(ctx, "after building up");
+		expectOnServer(server, feet.above(), "dirt", "under the feet");
+		clear(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+
+		check("OK placed=stone_slab pos=" + text(feet) + " left=2", placeBlock(ctx, mcp, feet, "stone_slab"), "a slab under the feet");
+		refuses(ctx, mcp, feet.above(), "dirt", "you are in that place, and a jump does not get you out of it");
+		check("OK placed=stone_slab pos=" + text(feet) + " you=" + text(feet.above()) + " left=1", placeBlock(ctx, mcp, feet, "stone_slab"),
+			"a slab on the slab under the feet");
+		standsAt(ctx, FEET + 1);
+		clear(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	private static void standsAt(ClientGameTestContext ctx, double height) {
+		double feet = ctx.computeOnClient(mc -> mc.player.getY());
+		if (feet != height || !ctx.computeOnClient(mc -> mc.player.onGround())) {
+			throw new AssertionError("the player should stand at " + height + ", but the feet are at " + feet);
+		}
 	}
 
 	private static void refusesWhatWouldFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -275,6 +314,21 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		removeVillager(ctx, server);
 		ctx.waitTicks(WAIT_TICKS);
 		expectOnServer(server, FLOOR, "air", "a paused AI should place nothing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+	}
+
+	private static void stopsInAJumpWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		BlockPos feet = new BlockPos(0, FEET, 0);
+		var placing = mcp.send("place_block", target(feet, "dirt"));
+		ctx.waitFor(mc -> !mc.player.onGround());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(feet)
+			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused in a jump");
+		checkKeyboard(ctx, "after pausing in a jump");
+		ctx.waitTicks(WAIT_TICKS);
+		expectOnServer(server, feet, "air", "a paused AI should place nothing under the feet");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 	}
@@ -337,13 +391,17 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 
 	private static void saysWhenTheServerTakesTheBlockBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// One for each time: the server does not tell the client that it still has the block.
-		carry(ctx, server, 0, List.of("dirt 2"));
+		carry(ctx, server, 0, List.of("dirt 3"));
 		serverAllows = false;
 		try {
 			check("ERR NOT_PLACED | the server took dirt at " + FLOOR_TEXT + " back; it may not allow placing blocks here" + AGAIN,
 				placeBlock(ctx, mcp, FLOOR, "dirt"), "in a protected area");
 			check("ERR NOT_PLACED | the server took dirt at " + FLOOR_TEXT + " back; it may not allow placing blocks here" + AGAIN,
 				awaitWhileUndone(ctx, mcp, "place_block", mcp.send("place_block", target(FLOOR, "dirt")), FLOOR), "in a protected area nearby");
+			BlockPos feet = new BlockPos(0, FEET, 0);
+			check("ERR NOT_PLACED | the server took dirt at " + text(feet) + " back; it may not allow placing blocks here" + AGAIN,
+				placeBlock(ctx, mcp, feet, "dirt"), "under the feet in a protected area");
+			standsAt(ctx, FEET);
 		} finally {
 			serverAllows = true;
 		}

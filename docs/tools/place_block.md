@@ -18,10 +18,11 @@ OK placed=dirt pos=12,64,-5 left=16
 | Key | Meaning |
 |---|---|
 | `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch` |
+| `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up |
 | `left` | How many the player still carries |
 | `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
 
-The AI does not see the inventory, so without the block the error lists those that can be placed instead:
+Without the block, the error lists those that can be placed instead:
 
 ```
 ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 | hint=use one of the blocks you carry, or get some first
@@ -62,7 +63,18 @@ As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block s
 The player sneaks from the first tick to the last, because then a click on a chest or a door places the block and does not open anything.
 
 - One tick after they look at the spot, they click, so the server knows both by then.
-- The player stands still meanwhile, and does not fall over an edge.
+- The player stands still meanwhile, or jumps on the spot, and does not fall over an edge.
+
+### Building up
+
+When the block goes where the player stands, they jump and place it below them, as a player who builds a tower does.
+
+- The click comes in the first tick in which the feet are above the block.
+- When it did not work, they jump again, for at most 3 seconds.
+- The reply comes when they have landed. `you` is one block higher then.
+- Again with `y` one higher, the tower grows by one more block.
+
+What fits around the player, such as a torch, is placed without a jump.
 
 ### Clicking
 
@@ -98,14 +110,17 @@ The first one that applies is the reason in the reply:
 
 1. **The place is taken**: there is a block that vanilla does not replace.
 2. **Outside the world**: above, below or beyond its border.
-3. **Where the player stands**, unless the block fits around them, as a torch does.
+3. **Where the player stands**, when a jump does not help:
+   - They cannot jump, as in the air or in water, or not high enough. A jump gets the feet 1.25 blocks up, so a whole block cannot be placed above the slab they stand on; a second slab can.
+   - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player.
+   - They would come down on something goto does not stand on, such as magma, a fence or a chest.
 4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
 5. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
 
 ## Limits
 
 - **No bridges yet**: from the middle of a block the player cannot see its sides, so nothing can be placed next to it over a gap. It works from the edge of a block, but [goto](goto.md) does not stop there.
-- **No towers yet**: it does not jump to put a block below the player.
+- **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **Direction**: the AI cannot choose which way stairs, a furnace or a bed faces, or whether a slab goes to the top. Vanilla turns it by where the player looks and clicks.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
 - **Riding**: refused, because a player who sneaks gets off.
@@ -129,7 +144,7 @@ The first one that applies is the reason in the reply:
   - A lily pad or frogspawn.
   - The player is riding, or in adventure or spectator mode.
 - `NOT_PLACED`
-  - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
+  - For 3 seconds something was in the way, no jump got the player out of the place, the player had a screen open or the player was using an item.
   - The server took the block back, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -155,6 +170,8 @@ Placed:
 - A bed, although it would not fit the way the player looked before.
 - A torch on a wall, which is a `wall_torch`.
 - Sand above nothing is said to fall, and on sand it stays.
+- Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
+- A slab under the player's feet, and a second one on it.
 
 `NO_ITEM` and what is not placed:
 
@@ -171,7 +188,10 @@ Placed:
 `NOT_ALLOWED`:
 
 - Where stone is.
-- The player's own place.
+- The player's own place:
+  - with stone or lava right above the head
+  - with a magma block
+  - with dirt, when they stand on a slab
 - A torch below a ceiling.
 - A place outside the world.
 - Sand above the head.
@@ -180,14 +200,14 @@ Placed:
 Waiting and stopping:
 
 - Where a villager stands it gives up after 3 seconds. When they go away before that, the block is placed.
-- Pressing B stops it: nothing is placed, and the keyboard input is back.
+- Pressing B stops it: nothing is placed, and the keyboard input is back. The same in the middle of a jump.
 - When the dirt is gone from the inventory, or another block comes to the place, it stops with the error for that.
 - While the inventory is open it waits and moves nothing.
 - While the inventory stays open, or the player holds up a shield, it gives up after 3 seconds and says so.
 
 The server and game modes:
 
-- When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near.
+- When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near. When that was the block under the feet, the player stands on the floor again.
 - On a pig and in adventure mode it refuses.
 - In creative mode it places without using up the block.
 

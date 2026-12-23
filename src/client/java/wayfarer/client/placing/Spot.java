@@ -9,6 +9,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -21,10 +22,14 @@ import java.util.List;
 /**
  * Where a sneaking player clicks so that a block comes to a certain place.
  *
- * @param hit    the point to click on
- * @param placed what vanilla would put there, or null if the block does not hold there or something is in the way
+ * @param hit      the point to click on
+ * @param placed   what vanilla would put there, or null if the block does not hold there or something is in the way
+ * @param bodyInIt whether it does so only once the player's body is out of the place
  */
-record Spot(BlockHitResult hit, BlockState placed) {
+record Spot(BlockHitResult hit, BlockState placed, boolean bodyInIt) {
+	/** Far more than the height of a body and of a block, so that they do not touch. */
+	private static final double AWAY = 100;
+
 	/** The blocks beside a place in the order in which they are tried: a slab against the one above would hang from it. */
 	private static final Direction[] BESIDE = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST,
 		Direction.UP};
@@ -63,10 +68,22 @@ record Spot(BlockHitResult hit, BlockState placed) {
 		try {
 			BlockPlaceContext context = block.updatePlacementContext(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, item, hit));
 			if (context == null || !context.canPlace() || !context.getClickedPos().equals(pos)) return null;
-			return new Spot(hit, ((BlockItemInvoker) block).wayfarer$placementState(context));
+			BlockState placed = ((BlockItemInvoker) block).wayfarer$placementState(context);
+			return placed == null ? new Spot(hit, withoutBody(player, block, context), true) : new Spot(hit, placed, false);
 		} finally {
 			player.setXRot(pitch);
 			player.setYRot(yaw);
+		}
+	}
+
+	/** What vanilla would put there if the player's body, which can keep a block out, were somewhere else. */
+	private static BlockState withoutBody(LocalPlayer player, BlockItem block, BlockPlaceContext context) {
+		AABB body = player.getBoundingBox();
+		player.setBoundingBox(body.move(0, AWAY, 0));
+		try {
+			return ((BlockItemInvoker) block).wayfarer$placementState(context);
+		} finally {
+			player.setBoundingBox(body);
 		}
 	}
 

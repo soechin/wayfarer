@@ -4,8 +4,8 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 
 /**
- * Stands in for the keyboard while the AI places a block: the player stands still and sneaks. Vanilla: a click of a sneaking
- * player places the block, and does not open the chest or door it is placed against
+ * Stands in for the keyboard while the AI places a block: the player sneaks, and otherwise stands still or jumps on the spot.
+ * Vanilla: a click of a sneaking player places the block, and does not open the chest or door it is placed against
  * ({@code MultiPlayerGameMode.performUseItemOn}).
  */
 final class SneakInput extends ClientInput {
@@ -17,6 +17,12 @@ final class SneakInput extends ClientInput {
 	private static final int TICKS_TO_AIM = 2;
 
 	private int ticks;
+	private boolean jump;
+
+	/** Whether to press jump from the next tick on. Vanilla jumps again after each landing while it is pressed. */
+	void jump(boolean jump) {
+		this.jump = jump;
+	}
 
 	/** Whether the server knows that the player sneaks and where they look. */
 	boolean aimed() {
@@ -25,7 +31,7 @@ final class SneakInput extends ClientInput {
 
 	@Override
 	public void tick() {
-		keyPresses = new Input(false, false, false, false, false, true, false);
+		keyPresses = new Input(false, false, false, false, jump, true, false);
 		ticks++;
 	}
 }

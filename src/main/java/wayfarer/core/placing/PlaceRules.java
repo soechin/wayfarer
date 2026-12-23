@@ -9,13 +9,23 @@ public final class PlaceRules {
 	 * @param there       id of a block that is there already and that vanilla does not replace, or null
 	 * @param outside     whether the place is above, below or beyond the border of the world
 	 * @param fits        whether vanilla would put the block there now
-	 * @param bodyInside  whether some part of the player's body is in the place
+	 * @param jump        when the player's body keeps the block out of the place: the jump to get it out of there, or null
 	 * @param mobInside   whether something else that keeps blocks out is, such as a mob; it may go away
 	 * @param fallsOnBody a block that would come down on the player, such as gravel floating beside the place, as
 	 *                    {@code gravel at 1,2,3}, or null
 	 */
-	public record Place(String block, String there, boolean outside, boolean fits, boolean bodyInside, boolean mobInside,
+	public record Place(String block, String there, boolean outside, boolean fits, Jump jump, boolean mobInside,
 		String fallsOnBody) {
+	}
+
+	/**
+	 * A jump on the spot, during which the block is placed below the player.
+	 *
+	 * @param highEnough whether the player can jump now, and gets above the block
+	 * @param ceiling    what the body would get into, as {@code stone at 1,2,3}, or null
+	 * @param badFloor   id of the block to place if the player must not come down on it, or null
+	 */
+	public record Jump(boolean highEnough, String ceiling, String badFloor) {
 	}
 
 	private PlaceRules() {
@@ -25,11 +35,20 @@ public final class PlaceRules {
 	public static String refusal(Place place) {
 		if (place.there() != null) return place.there() + " is already there";
 		if (place.outside()) return "that is outside the world";
-		if (!place.fits() && place.bodyInside()) return "you are standing in that place";
-		if (!place.fits() && !place.mobInside()) {
+		if (place.jump() != null) {
+			String jump = refusal(place.jump());
+			if (jump != null) return jump;
+		} else if (!place.fits() && !place.mobInside()) {
 			return place.block() + " does not hold there; it may need a certain block below or beside it";
 		}
 		if (place.fallsOnBody() != null) return place.fallsOnBody() + " would fall on you";
+		return null;
+	}
+
+	private static String refusal(Jump jump) {
+		if (!jump.highEnough()) return "you are in that place, and a jump does not get you out of it";
+		if (jump.ceiling() != null) return "you are in that place, and would jump into " + jump.ceiling();
+		if (jump.badFloor() != null) return "you are in that place, and would come down on " + jump.badFloor();
 		return null;
 	}
 }

@@ -39,14 +39,15 @@ public final class LevelGrid implements Grid {
 		BlockState state = chunk.getBlockState(pos);
 		Cell cell = known.get(state);
 		if (cell == null) {
-			cell = read(state);
+			cell = cell(state, pos);
 			// The shape of a few blocks, such as an opening shulker box, depends on more than the state.
 			if (!state.getBlock().hasDynamicShape()) known.put(state, cell);
 		}
 		return cell;
 	}
 
-	private Cell read(BlockState state) {
+	/** What a block would be there. */
+	Cell cell(BlockState state, BlockPos pos) {
 		VoxelShape shape = state.getCollisionShape(level, pos);
 		// Upside down, their full half is on top: a floor like that of a full block.
 		boolean stairs = state.getBlock() instanceof StairBlock;

@@ -232,8 +232,10 @@ Where a block may be placed, and the reason when it may not.
 | `aBlockThatFitsMayBePlaced` | A block that vanilla would place may be placed |
 | `aPlaceThatIsTakenIsRefused` | Not where another block is; the reason names it |
 | `aPlaceOutsideTheWorldIsRefused` | Not outside the world |
-| `aBlockDoesNotGoWhereThePlayerStands` | Not where the player stands |
-| `aBlockThatFitsAroundTheBodyMayBePlaced` | Except when it fits around them, as a torch does |
+| `aBlockGoesWhereThePlayerStandsOnceTheyJump` | A place with the player in it is allowed when a jump gets them out |
+| `aJumpThatIsTooLowIsRefused` | It is refused when it does not |
+| `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
+| `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
 | `whatWouldFallOnThePlayerIsRefused` | Not when something would fall on the player; the reason names it |

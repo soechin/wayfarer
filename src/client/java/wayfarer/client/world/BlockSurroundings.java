@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
@@ -17,7 +18,11 @@ import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Fall;
 import wayfarer.core.nav.Grid;
@@ -47,18 +52,47 @@ public final class BlockSurroundings {
 	/**
 	 * What the rules have to know about the place at {@code pos}.
 	 *
-	 * @param block  id of the block to place
-	 * @param taken  whether vanilla does not replace what is there
-	 * @param placed the block as vanilla would put it there, or null if it would not
+	 * @param block   id of the block to place
+	 * @param taken   whether vanilla does not replace what is there
+	 * @param placed  the block as vanilla would put it there, or null if it would not
+	 * @param jump    whether the player has to jump out of the place first
+	 * @param jumping whether they do so already
 	 */
-	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed) {
+	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed, boolean jump,
+			boolean jumping) {
 		Level level = player.level();
 		AABB body = player.getBoundingBox();
-		AABB space = new AABB(pos);
 		return new PlaceRules.Place(block, taken ? id(level.getBlockState(pos)) : null,
-			level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos), placed != null, body.intersects(space),
-			!level.getEntities(player, space, entity -> entity.blocksBuilding).isEmpty(),
+			level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos), placed != null && !jump,
+			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, null, null) : jump(player, pos, placed),
+			!level.getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
 			placed == null ? null : fallsWhenPlaced(level, body, pos, placed));
+	}
+
+	/** What the rules have to know about a jump on the spot that brings {@code placed} at {@code pos} below the player. */
+	private static PlaceRules.Jump jump(LocalPlayer player, BlockPos pos, BlockState placed) {
+		double rise = pos.getY() + placed.getCollisionShape(player.level(), pos).max(Direction.Axis.Y) - player.getY();
+		Cell floor = new LevelGrid(Minecraft.getInstance().level).cell(placed, pos);
+		return new PlaceRules.Jump(player.onGround() && rise <= Body.JUMP_HEIGHT, ceiling(player, rise), floor.top() == 0 ? id(placed) : null);
+	}
+
+	/**
+	 * The first thing that a jump on the spot takes the body into, or null: what they cannot pass, and what they must not get
+	 * into, such as lava. The player sneaks while they jump, and stands up on the block that is {@code rise} above the feet.
+	 */
+	private static String ceiling(LocalPlayer player, double rise) {
+		AABB standing = player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+		double jumping = Body.JUMP_HEIGHT + player.getDimensions(Pose.CROUCHING).height();
+		AABB way = standing.setMaxY(player.getY() + Math.max(rise + standing.getYsize(), jumping));
+		LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+		for (BlockPos at : BlockPos.betweenClosed(way)) {
+			Cell cell = grid.cell(at.getX(), at.getY(), at.getZ());
+			if (cell.kind() == Cell.Kind.OPEN || !way.intersects(new AABB(at))) continue;
+			VoxelShape shape = player.level().getBlockState(at).getCollisionShape(player.level(), at);
+			boolean solid = cell.kind() != Cell.Kind.HARMFUL && !shape.isEmpty();
+			if (!solid || Shapes.joinIsNotEmpty(shape.move(at), Shapes.create(way), BooleanOp.AND)) return name(player.level(), at);
+		}
+		return null;
 	}
 
 	/** What would come down on the body, which can be the block itself, or null. */
