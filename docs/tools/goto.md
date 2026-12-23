@@ -17,6 +17,7 @@ OK pos=15,252,-5
 
 `pos` is where the player has come to rest, which is the target.
 
+- The whole body is inside that block, so the player stands on nothing else. A player who is in it already, but reaches over its side, moves inside first.
 - On a partial block, such as a slab or a dirt path, the feet are in that block itself, so `y` is its own `y`, not the one above.
 - A target that is half a block off is understood: the block of stairs means the place on top of them, and the block above a slab or a dirt path means the place on it.
 
@@ -144,7 +145,7 @@ The same holds at the start:
 
 The player slides on after the keys are released: about 0.26 blocks on ordinary ground and 1.7 on ice (calculated). So it brakes by pressing back:
 
-- at the target
+- at the target, when a part of the body would slide out of it
 - before sliding sideways out of a turn on ice
 - in a drop
 
@@ -172,7 +173,7 @@ While a singleplayer game is paused (the pause menu, or the window losing focus)
 
 The tool answers the AI only when the walk is over. The walk is over when:
 
-- the player has come to rest at the target
+- the player has come to rest with the whole body in the target
 - a step takes more than 40 ticks (2 seconds)
 - a check on the way fails
 - the player pauses the AI
@@ -240,7 +241,7 @@ In a world, on a stone platform at y=250:
 - A block in a far chunk reads as unloaded.
 - The player walks around a 2-block wall and up a 1-block step. The whole reply is exactly as expected, and the player stands there.
 - Without `y`, the player walks from the step down to the platform.
-- A target where the player already stands gives `OK` at once.
+- A target where the player already stands gives `OK`.
 - Stairs at an inner corner read as high on every side, upside-down stairs as a full block, and stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
 
@@ -273,10 +274,11 @@ On a platform:
 
 On rows one block wide:
 
-- On ice and blue ice, straight and around a corner, the player is still in the target block 2 seconds after the answer.
+- On ice and blue ice, straight and around a corner, the player is still in the target block with the whole body 2 seconds after the answer.
 - The same around a corner of stone, faster with Speed II and slower with Slowness IV.
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
 - From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself.
+- To the block it is in, but reaching over the side of, the player moves inside.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 
 Errors:
@@ -298,7 +300,7 @@ The player walks 45 legs between named places. On each leg:
 
 - The whole reply is as expected.
 - Nothing hurts the player.
-- At the end they stand on the target with keyboard input back.
+- At the end they stand with the whole body in the target, with keyboard input back.
 
 All legs are walked, then every problem is reported at once.
 

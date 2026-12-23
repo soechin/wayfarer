@@ -169,7 +169,8 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 
 		expect(leg, expected, answer);
 		if (harm != null) problems.add(leg + ": hurt at " + harm);
-		if (answer.startsWith("OK") && !standsAt(ctx, to)) problems.add(leg + ": did not stay at the target");
+		boolean stayed = GotoDriver.standsInside(ctx, to.x(), to.y(), to.z());
+		if (answer.startsWith("OK") && !stayed) problems.add(leg + ": did not stay with the whole body in the target");
 		GotoDriver.checkKeyboard(ctx, leg.toString());
 		return jumped;
 	}

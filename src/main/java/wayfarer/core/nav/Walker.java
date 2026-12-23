@@ -6,9 +6,10 @@ import java.util.List;
 /**
  * Follows a route one game tick at a time: says which way to face and which keys to press. A step is reached when the
  * player is in its block, but the player turns toward the next one only when the whole body is inside, so that it does
- * not cut the corner. The player brakes by pressing back while facing the way it slides: at the goal, before sliding or
- * falling past a step, and before the walk ends early. The walk ends early when a step takes too long, the player leaves
- * the route, or the blocks on the way change.
+ * not cut the corner. The walk ends when the player rests in the goal with its whole body, so that it stands on nothing
+ * else. The player brakes by pressing back while facing the way it slides: before sliding or falling past a step, and before
+ * the walk ends early. The walk ends early when a step takes too long, the player leaves the route, or the blocks on the way
+ * change.
  */
 public final class Walker {
 	/**
@@ -95,12 +96,13 @@ public final class Walker {
 
 	/**
 	 * The steps for a player with the feet in {@code feet}. At the edge of a block the middle of the body can be beside the
-	 * start that holds it up; then the start itself is the first step, unless the route leads down right there.
+	 * start that holds it up; then the start itself is the first step, unless the route leads down right there. It is also the
+	 * only step when it is the goal, because part of the body can still be outside.
 	 *
 	 * @param route the route from {@link PathFinder}, without the start
 	 */
 	public static List<Pos> stepsFrom(Pos feet, Pos start, List<Pos> route) {
-		if (feet.sameColumn(start) || !route.isEmpty() && feet.sameColumn(route.getFirst())) return route;
+		if (!route.isEmpty() && (feet.sameColumn(start) || feet.sameColumn(route.getFirst()))) return route;
 		List<Pos> steps = new ArrayList<>(route);
 		steps.addFirst(start);
 		return steps;
@@ -147,13 +149,13 @@ public final class Walker {
 		if (failed == null) failed = advance(m);
 		if (failed != null) return stop(m);
 		Pos target = steps.get(next);
-		if (next == steps.size() - 1 && standsOn(m, target)) {
-			boolean rests = m.restsIn(target);
-			if (rests && m.coast() <= STILL) return new Move(State.ARRIVED, Float.NaN, Keys.NONE, false);
-			if (canBrake(m, m.speed())) return brake(m.vx(), m.vz());
-			if (rests) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
+		boolean inGoal = next == steps.size() - 1 && standsOn(m, target);
+		if (inGoal && m.restsInside(target)) {
+			// Sliding in is not enough: the game drops the last bit of speed, which can leave the body just short of the inside.
+			boolean arrived = m.isInside(target) && m.coast() <= STILL;
+			return new Move(arrived ? State.ARRIVED : State.WALKING, Float.NaN, Keys.NONE, false);
 		}
-		return walk(m, target);
+		return walk(m, target, inGoal);
 	}
 
 	/** Moves on to the next step when this one is reached; answers why the walk has to end, or null. */
@@ -197,12 +199,12 @@ public final class Walker {
 			&& (!m.onGround() || m.y() <= Math.max(lastFloor, floor) + Body.STEP_HEIGHT);
 	}
 
-	private Move walk(Motion m, Pos target) {
+	private Move walk(Motion m, Pos target, boolean inGoal) {
 		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. In a
-		// drop, both axes matter: the whole body should land in the target's block, not partly in the one behind it.
+		// drop and in the goal, both axes matter: the whole body should end in the target's block, not partly in another one.
 		boolean dropping = lands && m.over(target) && m.y() > floor + EPSILON;
-		double overX = dropping || target.x() == last.x() ? m.excessX(target) : 0;
-		double overZ = dropping || target.z() == last.z() ? m.excessZ(target) : 0;
+		double overX = dropping || inGoal || target.x() == last.x() ? m.excessX(target) : 0;
+		double overZ = dropping || inGoal || target.z() == last.z() ? m.excessZ(target) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
 		boolean slidesOff = dropping && m.onGround() && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;

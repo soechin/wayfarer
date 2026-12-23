@@ -66,7 +66,8 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | Test | What it checks |
 |---|---|
 | `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
-| `restsInTheBlockUnlessItSlidesOut` | A slow slide ends in the block; a faster one to the east, west, south or north ends outside |
+| `restsInsideTheBlockUnlessItsBodySlidesOut` | A slow slide ends with the whole body in the block; a faster one to the east, west, south or north ends with a part of it outside |
+| `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | Less than 0.3 from any side of the block, a part of the body is outside |
 | `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
@@ -111,17 +112,17 @@ What to do in one tick, and when the walk ends.
 | `aRouteNeedsAStep` | An empty route is refused |
 | `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, when what is left is only a step, or when blocked on flat ground |
 | `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | Starting with its body over the side of the block, it heads for the middle before going on |
-| `theStartIsAStepOnlyForAPlayerBesideItAndTheRoute` | The route begins with the start itself when the player is beside it, but not when the first step is right below the player |
+| `theStartIsAStepWhenItIsTheGoalOrThePlayerIsBesideItAndTheRoute` | The route begins with the start itself when that is the goal or the player is beside it, but not when the first step is right below the player |
 | `goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp` | Beside the start, it heads for the middle of the start, then for the next step |
-| `theStartCanBeTheGoal` | From beside the start to the start itself; it arrives only when it is in that block |
+| `theStartCanBeTheGoal` | From beside the start to the start itself; it arrives only when its whole body is in that block |
 | `endsWhenTheStartNoLongerHoldsThePlayerUp` | Too far beside the start to be held up by it, the walk ends |
 | `turnsOnlyWhenItsBodyIsInsideTheBlock` | Just inside the block where the route turns, it keeps going straight; in the middle it turns |
 | `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
 | `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
 | `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge |
 | `brakesBeforeSlidingOffTheSideOfTheRoute` | It brakes when sliding south on the way east, and when sliding east on the way south |
-| `brakesInTheGoalWhileThatSlowsThePlayerDown` | In the target it presses back above half a push of speed, and nothing below that |
-| `arrivesOnlyIfItStaysInTheGoal` | Slow enough to stop but about to slide out of the target is not an arrival |
+| `brakesInTheGoalBeforeItsBodySlidesOut` | In the target it presses back when a part of the body would slide out, but not below half a push of speed, nor when it comes to rest inside by itself |
+| `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
 | `isStuckWhenAStepTakesTooLong` | After 40 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |

@@ -43,11 +43,18 @@ public record Motion(double x, double y, double z, double vx, double vz, boolean
 		return coast(speed());
 	}
 
-	/** Whether the player, sliding on without keys, comes to rest with the middle of the body inside the block's sides. */
-	boolean restsIn(Pos block) {
-		double restX = x + coast(vx) - block.x();
-		double restZ = z + coast(vz) - block.z();
-		return restX >= 0 && restX < 1 && restZ >= 0 && restZ < 1;
+	/** Whether the whole body is inside the block's sides. */
+	boolean isInside(Pos block) {
+		return inside(x - block.x()) && inside(z - block.z());
+	}
+
+	/** Whether the player, sliding on without keys, comes to rest with the whole body inside the block's sides. */
+	boolean restsInside(Pos block) {
+		return inside(x + coast(vx) - block.x()) && inside(z + coast(vz) - block.z());
+	}
+
+	private static boolean inside(double inBlock) {
+		return inBlock >= Body.HALF_WIDTH && inBlock <= 1 - Body.HALF_WIDTH;
 	}
 
 	/**

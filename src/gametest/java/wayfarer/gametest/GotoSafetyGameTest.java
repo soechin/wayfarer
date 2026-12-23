@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import java.util.Optional;
 
 import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkInside;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.checkStart;
 import static wayfarer.gametest.GotoDriver.target;
@@ -54,6 +55,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			startsAtTheEdgeOfABlock(ctx, server, mcp);
+			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
@@ -135,6 +137,13 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		}
 	}
 
+	/** In the target already, but with a part of the body over the block beside it. */
+	private static void goesInsideTheBlockItIsIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("tp @a " + (LENGTH - 0.9) + " " + FEET + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH - 1 && mc.player.getBoundingBox().minX < LENGTH - 1 && mc.player.onGround());
+		arrivesAndStays(ctx, mcp, LENGTH - 1, FEET, STONE_ROW, "to the block it is in");
+	}
+
 	private static void waitsWhileTheGameIsPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		var walk = mcp.send("goto", target(LENGTH, FEET, STONE_ROW));
@@ -210,9 +219,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		check("OK pos=" + x + "," + y + "," + z, mcp.call(ctx, "goto", target(x, y, z)), when);
 		checkKeyboard(ctx, when);
 		ctx.waitTicks(SETTLE_TICKS);
-		boolean stays = ctx.computeOnClient(mc -> mc.player.blockPosition().getX() == x && mc.player.blockPosition().getY() == y
-			&& mc.player.blockPosition().getZ() == z);
-		if (!stays) throw new AssertionError("goto " + when + ": the player should stay in the target block");
+		checkInside(ctx, x, y, z, when);
 	}
 
 	private static void row(TestServerContext server, String block, int fromX, int toX, int z) {

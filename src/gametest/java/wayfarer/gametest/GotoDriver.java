@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /** What the {@code goto} scenarios share: placing the player, the arguments, and checking the reply. */
 final class GotoDriver {
@@ -56,6 +57,20 @@ final class GotoDriver {
 
 	static void checkStart(String prefix, String actual, String when) {
 		if (!actual.startsWith(prefix)) throw new AssertionError("goto " + when + ": expected <" + prefix + "...> but was <" + actual + ">");
+	}
+
+	/** Whether the player stands with the whole body in the block, so on nothing but the block below. */
+	static boolean standsInside(ClientGameTestContext ctx, int x, int y, int z) {
+		return ctx.computeOnClient(mc -> {
+			AABB body = mc.player.getBoundingBox();
+			return mc.player.onGround() && mc.player.getBlockY() == y && body.minX >= x && body.maxX <= x + 1 && body.minZ >= z && body.maxZ <= z + 1;
+		});
+	}
+
+	static void checkInside(ClientGameTestContext ctx, int x, int y, int z, String when) {
+		if (standsInside(ctx, x, y, z)) return;
+		throw new AssertionError("goto " + when + ": the whole body should be in " + x + "," + y + "," + z + " but is "
+			+ ctx.computeOnClient(mc -> mc.player.getBoundingBox()));
 	}
 
 	static void checkKeyboard(ClientGameTestContext ctx, String when) {

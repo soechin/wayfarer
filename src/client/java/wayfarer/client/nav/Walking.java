@@ -95,7 +95,6 @@ public final class Walking {
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
 		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
 		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
-		if (steps.isEmpty()) return Started.answered(arrived(player));
 		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
 	}
 

@@ -17,12 +17,21 @@ class MotionTest {
 	}
 
 	@Test
-	void restsInTheBlockUnlessItSlidesOut() {
-		assertTrue(sliding(0.2, -0.2).restsIn(BLOCK));
-		assertFalse(sliding(0.3, 0).restsIn(BLOCK), "east");
-		assertFalse(sliding(-0.3, 0).restsIn(BLOCK), "west");
-		assertFalse(sliding(0, 0.3).restsIn(BLOCK), "south");
-		assertFalse(sliding(0, -0.3).restsIn(BLOCK), "north");
+	void restsInsideTheBlockUnlessItsBodySlidesOut() {
+		assertTrue(sliding(0.09, -0.09).restsInside(BLOCK), "0.68 and 0.32 into it");
+		assertFalse(sliding(0.11, 0).restsInside(BLOCK), "east");
+		assertFalse(sliding(-0.11, 0).restsInside(BLOCK), "west");
+		assertFalse(sliding(0, 0.11).restsInside(BLOCK), "south");
+		assertFalse(sliding(0, -0.11).restsInside(BLOCK), "north");
+	}
+
+	@Test
+	void theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide() {
+		assertTrue(standing(0.31, 0.69).isInside(BLOCK));
+		assertFalse(standing(0.29, 0.5).isInside(BLOCK), "west");
+		assertFalse(standing(0.71, 0.5).isInside(BLOCK), "east");
+		assertFalse(standing(0.5, 0.29).isInside(BLOCK), "north");
+		assertFalse(standing(0.5, 0.71).isInside(BLOCK), "south");
 	}
 
 	@Test

@@ -30,7 +30,7 @@ class WalkerTest {
 		assertEquals(Walker.State.WALKING, m.state());
 		assertEquals(Walker.Keys.FORWARD, m.keys());
 		assertEquals(0f, m.yaw(), 1e-3, "now heading south to the second step");
-		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 1), 1.5, 1.1)).state());
+		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 1), 1.5, 1.5)).state());
 	}
 
 	@Test
@@ -151,27 +151,31 @@ class WalkerTest {
 		TestGrid g = TestGrid.flat(-5, 5, 0);
 		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
 		g.set(0, 0, 0, Cell.OPEN);
-		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state());
+		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state());
 	}
 
 	@Test
-	void brakesInTheGoalWhileThatSlowsThePlayerDown() {
+	void brakesInTheGoalBeforeItsBodySlidesOut() {
 		Pos goal = new Pos(1, 1, 0);
 		double halfAPush = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / 2;
 		Walker w = new Walker(flat, START, List.of(goal));
-		Walker.Move faster = w.tick(motion(goal, 1.5, 0.5, halfAPush + 0.001, 0, true, false));
+		Walker.Move faster = w.tick(motion(goal, 1.65, 0.5, halfAPush + 0.001, 0, true, false));
 		assertEquals(Walker.Keys.BACK, faster.keys());
 		assertEquals(-90f, faster.yaw(), 1e-3, "facing the way it slides");
-		Walker.Move slower = w.tick(motion(goal, 1.5, 0.5, halfAPush - 0.001, 0, true, false));
-		assertEquals(Walker.Keys.NONE, slower.keys(), "back would push it the other way");
+		Walker.Move slower = w.tick(motion(goal, 1.65, 0.5, halfAPush - 0.001, 0, true, false));
+		assertEquals(90f, slower.yaw(), 1e-3, "back would push it the other way, so it walks to the middle");
+		Walker.Move stays = w.tick(motion(goal, 1.5, 0.5, halfAPush + 0.001, 0, true, false));
+		assertEquals(Walker.Keys.NONE, stays.keys(), "it comes to rest inside by itself");
 	}
 
 	@Test
-	void arrivesOnlyIfItStaysInTheGoal() {
+	void arrivesOnlyIfItsBodyStaysInTheGoal() {
 		Pos goal = new Pos(1, 1, 0);
 		Walker w = new Walker(flat, START, List.of(goal));
-		assertEquals(Walker.State.WALKING, w.tick(motion(goal, 1.95, 0.5, 0.04, 0, true, false)).state(), "slides out of it");
-		assertEquals(Walker.State.ARRIVED, w.tick(still(goal, 1.95, 0.5)).state());
+		assertEquals(Walker.State.WALKING, w.tick(still(goal, 1.2, 0.5)).state(), "still over the block behind");
+		assertEquals(Walker.State.WALKING, w.tick(motion(goal, 1.28, 0.5, 0.02, 0, true, false)).state(), "about to slide in");
+		assertEquals(Walker.State.WALKING, w.tick(motion(goal, 1.65, 0.5, 0.04, 0, true, false)).state(), "slides out of it");
+		assertEquals(Walker.State.ARRIVED, w.tick(still(goal, 1.65, 0.5)).state());
 	}
 
 	@Test
@@ -200,12 +204,13 @@ class WalkerTest {
 	}
 
 	@Test
-	void theStartIsAStepOnlyForAPlayerBesideItAndTheRoute() {
+	void theStartIsAStepWhenItIsTheGoalOrThePlayerIsBesideItAndTheRoute() {
 		Pos west = new Pos(-1, 1, 0);
 		Pos besideIt = new Pos(1, 1, 0);
 		assertEquals(List.of(west), Walker.stepsFrom(START, START, List.of(west)), "on the start");
 		assertEquals(List.of(START, west), Walker.stepsFrom(besideIt, START, List.of(west)));
 		assertEquals(List.of(START), Walker.stepsFrom(besideIt, START, List.of()), "the start is the goal");
+		assertEquals(List.of(START), Walker.stepsFrom(START, START, List.of()), "the same, on the start");
 		Pos below = new Pos(1, -1, 0);
 		assertEquals(List.of(below), Walker.stepsFrom(besideIt, START, List.of(below)), "the route leads down right there");
 	}
@@ -223,7 +228,8 @@ class WalkerTest {
 	void theStartCanBeTheGoal() {
 		Walker w = new Walker(ledge(), START, List.of(START));
 		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.2, 0.5)).state(), "beside it");
-		assertEquals(Walker.State.ARRIVED, w.tick(still(START, 0.9, 0.5)).state());
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.9, 0.5)).state(), "in it, but not with the whole body");
+		assertEquals(Walker.State.ARRIVED, w.tick(still(START, 0.6, 0.5)).state());
 	}
 
 	@Test
