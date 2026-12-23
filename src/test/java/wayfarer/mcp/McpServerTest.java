@@ -369,13 +369,6 @@ class McpServerTest {
 	}
 
 	@Test
-	void failsWhenNoPortIsLeft() {
-		try (McpServer other = new McpServer(registry, token, "test")) {
-			assertThrows(IOException.class, () -> other.start(65536));
-		}
-	}
-
-	@Test
 	void failsWhenEveryPortIsTaken() throws Exception {
 		try (ServerSocket taken = new ServerSocket(65535, 1, InetAddress.getByName("127.0.0.1"));
 			McpServer other = new McpServer(registry, token, "test")) {

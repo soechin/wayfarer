@@ -18,8 +18,8 @@ class ToolRegistryTest {
 	private final Control control = new Control();
 	private final ToolRegistry registry = new ToolRegistry(control);
 
-	private ToolResult call(String name, JsonObject args) {
-		return registry.call(name, args, new CompletableFuture<>());
+	private ToolResult call(String name) {
+		return registry.call(name, new JsonObject(), new CompletableFuture<>());
 	}
 
 	@Test
@@ -30,11 +30,10 @@ class ToolRegistryTest {
 			return ToolResult.ok("OK");
 		});
 		control.togglePause();
-		assertEquals(ErrorCode.PAUSED, call("surroundings", null).code());
+		assertEquals(ErrorCode.PAUSED, call("surroundings").code());
 		assertFalse(ran[0]);
-		assertEquals(ErrorCode.INVALID_ARGUMENT, call("nope", null).code(), "an unknown tool is reported as unknown");
 		control.togglePause();
-		assertTrue(call("surroundings", null).ok());
+		assertTrue(call("surroundings").ok());
 		assertTrue(ran[0]);
 	}
 
@@ -58,12 +57,11 @@ class ToolRegistryTest {
 	}
 
 	@Test
-	void callPassesArgumentsAndNeverNull() {
+	void callPassesTheArguments() {
 		registry.register("echo", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("args=" + a));
-		assertEquals("args={}", call("echo", null).text());
 		JsonObject args = new JsonObject();
 		args.addProperty("x", 1);
-		assertEquals("args={\"x\":1}", call("echo", args).text());
+		assertEquals("args={\"x\":1}", registry.call("echo", args, new CompletableFuture<>()).text());
 	}
 
 	@Test
@@ -71,14 +69,7 @@ class ToolRegistryTest {
 		registry.register("goto", "d", ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), _ -> {
 			throw new Args.Invalid("missing x");
 		});
-		assertEquals("ERR INVALID_ARGUMENT | missing x", call("goto", null).text());
-	}
-
-	@Test
-	void unknownToolIsAnInvalidArgument() {
-		ToolResult r = call("nope", new JsonObject());
-		assertEquals(ErrorCode.INVALID_ARGUMENT, r.code());
-		assertEquals("ERR INVALID_ARGUMENT | unknown tool: nope", r.text());
+		assertEquals("ERR INVALID_ARGUMENT | missing x", call("goto").text());
 	}
 
 	@Test
@@ -89,8 +80,8 @@ class ToolRegistryTest {
 		registry.register("silent", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new TimeoutException();
 		});
-		assertEquals("ERR TIMEOUT | game did not respond | hint=try again", call("slow", null).text());
-		assertEquals("ERR TIMEOUT | timed out | hint=try again", call("silent", null).text());
+		assertEquals("ERR TIMEOUT | game did not respond | hint=try again", call("slow").text());
+		assertEquals("ERR TIMEOUT | timed out | hint=try again", call("silent").text());
 	}
 
 	@Test
@@ -102,8 +93,8 @@ class ToolRegistryTest {
 			throw new NullPointerException();
 		});
 		assertEquals("ERR INTERNAL | internal error: IllegalStateException (kaboom) | hint=try another approach",
-			call("boom", null).text());
+			call("boom").text());
 		assertEquals("ERR INTERNAL | internal error: NullPointerException | hint=try another approach",
-			call("npe", null).text());
+			call("npe").text());
 	}
 }

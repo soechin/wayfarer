@@ -24,9 +24,8 @@ public final class MouseKey {
 		});
 	}
 
+	/** Never with a screen open: vanilla counts no presses of a key there, and forgets those from before it opened. */
 	private static void toggle(Minecraft mc) {
-		// On a screen the mouse is free already, and taking it would close the screen.
-		if (mc.gui.screen() != null) return;
 		if (mc.mouseHandler.isMouseGrabbed()) {
 			mc.mouseHandler.releaseMouse();
 		} else {

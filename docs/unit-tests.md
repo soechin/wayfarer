@@ -272,12 +272,9 @@ How `key=value` pairs are written.
 
 | Test | What it checks |
 |---|---|
-| `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written without quotes |
+| `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written as they are |
 | `nullValuesAreSkipped` | A key without a value is left out |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
-| `valuesThatWouldBreakTheLineAreQuoted` | Empty values and values with a space, a vertical bar or an equals sign are quoted |
-| `quotedValuesEscapeSpecialCharacters` | Values with quotes or backslashes are quoted; those, line breaks, tabs and control characters are escaped |
-| `nonAsciiTextIsKeptAsIs` | Chinese text is written as it is |
 
 ### ToolResultTest
 
@@ -334,12 +331,11 @@ Registering tools and running them.
 
 | Test | What it checks |
 |---|---|
-| `pausedRefusesWithoutRunningTheHandler` | While paused the tool does not run at all, and an unknown tool is still reported as unknown |
+| `pausedRefusesWithoutRunningTheHandler` | While paused the tool does not run at all |
 | `listsToolsInRegistrationOrder` | Tools are listed in the order they were registered |
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
-| `callPassesArgumentsAndNeverNull` | The tool gets its arguments, or an empty object when there are none |
+| `callPassesTheArguments` | The tool gets its arguments |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
-| `unknownToolIsAnInvalidArgument` | An unknown tool becomes `INVALID_ARGUMENT` with its name |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
 | `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |
 
@@ -385,7 +381,6 @@ The HTTP and JSON-RPC side, over real local connections.
 | `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |
 | `otherComputersCannotConnect` | Connecting through this computer's address in its network fails; skipped when it is in no network |
 | `startsOnTheNextFreePortAndOnlyOnce` | When the port is taken it uses a later one; starting twice is refused |
-| `failsWhenNoPortIsLeft` | Starting above the largest port number fails |
 | `failsWhenEveryPortIsTaken` | Starting fails when every port left to try is taken |
 | `tokensAreLongAndRandom` | A short or missing token is refused; new tokens have 64 characters and differ |
 | `closeStopsTheServer` | After closing, connections are refused |

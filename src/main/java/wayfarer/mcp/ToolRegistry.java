@@ -112,6 +112,7 @@ public final class ToolRegistry {
 	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
 	 * escape.
 	 *
+	 * @param name      a tool that is registered, see {@link #has}
 	 * @param cancelled completes when the client cancels the call
 	 */
 	public ToolResult call(String name, JsonObject args, CompletionStage<Void> cancelled) {
@@ -119,11 +120,10 @@ public final class ToolRegistry {
 		synchronized (this) {
 			t = tools.get(name);
 		}
-		if (t == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "unknown tool: " + name);
 		ToolResult refused = control.admit(name);
 		if (refused != null) return refused;
 		try {
-			return t.handler().call(args == null ? new JsonObject() : args, cancelled);
+			return t.handler().call(args, cancelled);
 		} catch (Args.Invalid e) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, e.getMessage());
 		} catch (TimeoutException e) {

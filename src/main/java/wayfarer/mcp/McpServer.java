@@ -102,16 +102,14 @@ public final class McpServer implements AutoCloseable {
 	public synchronized int start(int preferredPort) throws IOException {
 		if (http != null) throw new IllegalStateException("already started");
 		InetAddress loopback = InetAddress.getByName("127.0.0.1");
-		IOException last = null;
-		for (int p = preferredPort; p < preferredPort + PORT_ATTEMPTS && p <= MAX_PORT; p++) {
+		int last = Math.min(preferredPort + PORT_ATTEMPTS - 1, MAX_PORT);
+		for (int p = preferredPort; http == null; p++) {
 			try {
 				http = HttpServer.create(new InetSocketAddress(loopback, p), 0);
-				break;
 			} catch (BindException e) {
-				last = e;
+				if (p == last) throw e;
 			}
 		}
-		if (http == null) throw last != null ? last : new IOException("no free port");
 		AtomicInteger n = new AtomicInteger();
 		executor = Executors.newFixedThreadPool(THREADS, r -> {
 			Thread t = new Thread(r, "wayfarer-mcp-" + n.incrementAndGet());
