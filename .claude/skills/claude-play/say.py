@@ -26,7 +26,7 @@ ENVIRONMENT = ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG")
 # The tools that the AI uses all the time. When they succeed, the screen only counts the calls, and for those in NAMED also
 # what they were about, which is the first value of the answer.
 COUNTED = ("get_status", "get_surroundings", "goto")
-NAMED = ("break_block", "craft", "place_block")
+NAMED = ("break_block", "craft", "place_block", "use")
 # The usage windows on the screen.
 SHORT = {"five_hour": "5h", "seven_day": "7d"}
 
