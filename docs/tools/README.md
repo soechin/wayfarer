@@ -40,6 +40,29 @@ ERR CODE | reason | hint=next step
 | `INVALID_ARGUMENT` | Bad argument | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | try another approach |
 
+## Events
+
+When the time of day or the weather in the overworld has changed since the last success, the next one ends with it, whatever tool it is from:
+
+```
+OK pos=12,64,-5
+events
+- time_changed time=dusk
+- weather_changed weather=rain
+```
+
+| Event | Values |
+|---|---|
+| `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
+| `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
+
+- Each change is told once.
+- Only what it is like now is told: after a `goto` from day into the night there is `time=night` and no `dusk`.
+- What has changed back by then is not told.
+- An error stays one line. The events wait for the next success.
+- The first success in a world has no events, because there is nothing to compare with.
+- In the nether and the end there are none. Back in the overworld, the next success tells what has changed since the last one there.
+
 ## Pause
 
 The player presses **B** to pause or resume the AI. Holding it counts as one press. The key can be changed under Controls > Wayfarer.
@@ -85,6 +108,10 @@ An AI that just disappears is noticed when it connects again. Until then a `goto
 - An action that is cancelled while it runs does nothing more, and the keyboard input is back.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
+
+### GetSurroundingsGameTest
+
+- When the time of day or the weather changes, the next `get_status` ends with the event, and the `get_surroundings` after it has none.
 
 ### MouseKeyGameTest
 

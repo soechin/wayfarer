@@ -3,12 +3,16 @@ package wayfarer.mcp;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import wayfarer.core.control.Control;
+import wayfarer.core.observe.SkyNews;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeoutException;
@@ -67,10 +71,15 @@ public final class ToolRegistry {
 
 	private final Map<String, Tool> tools = new LinkedHashMap<>();
 	private final Control control;
+	private final SkyNews news;
 
-	/** Every call is checked against {@code control} first, so a paused AI cannot run tools. */
-	public ToolRegistry(Control control) {
+	/**
+	 * @param control every call is checked against it first, so a paused AI cannot run tools
+	 * @param news    what the replies of all tools tell besides their own answer
+	 */
+	public ToolRegistry(Control control, SkyNews news) {
 		this.control = control;
+		this.news = news;
 	}
 
 	/** The input schema of a tool that takes no arguments. */
@@ -112,7 +121,7 @@ public final class ToolRegistry {
 
 	/**
 	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
-	 * escape.
+	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success.
 	 *
 	 * @param name      a tool that is registered, see {@link #has}
 	 * @param cancelled completes when the client cancels the call
@@ -124,6 +133,11 @@ public final class ToolRegistry {
 		}
 		ToolResult refused = control.admit(name);
 		if (refused != null) return refused;
+		ToolResult result = run(t, args, cancelled);
+		return result.ok() ? withNews(result) : result;
+	}
+
+	private static ToolResult run(Tool t, JsonObject args, CompletionStage<Void> cancelled) {
 		try {
 			return t.handler().call(args, cancelled);
 		} catch (Args.Invalid e) {
@@ -131,9 +145,14 @@ public final class ToolRegistry {
 		} catch (TimeoutException e) {
 			return ToolResult.error(ErrorCode.TIMEOUT, e.getMessage() == null ? "timed out" : e.getMessage());
 		} catch (Exception e) {
-			LOG.error("Tool {} failed", name, e);
+			LOG.error("Tool {} failed", t.name(), e);
 			return ToolResult.error(ErrorCode.INTERNAL, "internal error: " + e.getClass().getSimpleName()
 				+ (e.getMessage() == null ? "" : " (" + e.getMessage() + ")"));
 		}
+	}
+
+	private ToolResult withNews(ToolResult result) {
+		List<String> events = news.take();
+		return events.isEmpty() ? result : ToolResult.ok(result.text() + "\n" + Section.of(Kv.of("events"), events));
 	}
 }

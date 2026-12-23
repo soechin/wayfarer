@@ -8,7 +8,9 @@ import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.PlaceBlockTool;
+import wayfarer.client.world.SkyWatch;
 import wayfarer.core.control.Control;
+import wayfarer.core.observe.SkyNews;
 import wayfarer.mcp.McpServer;
 import wayfarer.mcp.RuntimeFile;
 import wayfarer.mcp.ToolRegistry;
@@ -47,7 +49,9 @@ public class WayfarerClient implements ClientModInitializer {
 		}
 		Path home = configured.get();
 
-		ToolRegistry registry = new ToolRegistry(control);
+		SkyNews news = new SkyNews();
+		SkyWatch.register(news);
+		ToolRegistry registry = new ToolRegistry(control, news);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
 		PlayerControl player = new PlayerControl(control);

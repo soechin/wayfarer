@@ -40,6 +40,29 @@ ERR CODE | 原因 | hint=下一步
 | `INVALID_ARGUMENT` | 參數錯誤 | — |
 | `INTERNAL` | 模組的錯誤，不是 AI 做錯 | 換個做法 |
 
+## 事件
+
+主世界的時段或天氣跟上一次成功時不同，下一次成功的回傳內容最後就會附上，不管是哪個工具：
+
+```
+OK pos=12,64,-5
+events
+- time_changed time=dusk
+- weather_changed weather=rain
+```
+
+| 事件 | 值 |
+|---|---|
+| `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
+| `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
+
+- 每次改變只說一次。
+- 只說現在的樣子：`goto` 從白天走到晚上，只會有 `time=night`，沒有 `dusk`。
+- 到那時已經變回原樣的，就不說。
+- 錯誤維持一行，事件留到下一次成功。
+- 進入世界後第一次成功沒有事件，因為還沒有東西可以比。
+- 地獄和終界沒有事件。回到主世界後，下一次成功會說出跟上次在主世界時有什麼不同。
+
 ## 暫停
 
 玩家按 **B** 暫停或恢復 AI，按住不放只算一次。可以在「按鍵設定」的 Wayfarer 分類改按鍵。
@@ -85,6 +108,10 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 進行到一半取消的動作不會再做任何事，玩家可以重新用鍵盤控制。
 - 玩家換維度或離開世界時，動作會結束，並回傳這個原因。
 - 遊戲停住不動時，`get_status` 和走到一半的 `goto` 都回傳 `ERR TIMEOUT`，之後也不會繼續走。
+
+### GetSurroundingsGameTest
+
+- 時段或天氣改變時，下一次 `get_status` 最後會附上事件，接著的 `get_surroundings` 就沒有。
 
 ### MouseKeyGameTest
 

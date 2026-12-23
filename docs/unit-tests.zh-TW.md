@@ -399,6 +399,19 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
 
+### SkyNewsTest
+
+跟上次回傳時相比，時段和天氣有什麼改變。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFirstAnswerHasNoNews` | 第一次沒有東西可以比，所以沒有事件 |
+| `aChangeIsToldOnce` | 新的時段或天氣只說一次 |
+| `timeAndWeatherHaveALineEach` | 兩個都變時，各有一行 |
+| `onlyWhatItIsLikeNowIsTold` | 中間經過的不說，已經變回原樣的也不說 |
+| `whatChangedInAnotherDimensionIsToldOnTheWayBack` | 沒有時段和天氣的維度裡沒有事件；回來後跟上次在那裡時比 |
+| `anotherWorldBeginsWithoutNews` | 離開世界後重新開始比 |
+
 ## 回傳內容與暫停（`core/result`、`core/control`）
 
 ### KvTest
@@ -477,6 +490,7 @@ HUD 的文字。
 | `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
+| `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
 | `timeoutsBecomeTimeoutErrors` | 逾時變成 `TIMEOUT`，附上原本的訊息或預設訊息 |
 | `otherExceptionsBecomeInternalErrors` | 其他例外變成 `INTERNAL`，並附上類型 |
 

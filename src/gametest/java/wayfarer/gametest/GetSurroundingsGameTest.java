@@ -13,12 +13,14 @@ import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.core.observe.DayTime;
 
+import java.util.List;
+
 /**
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
  * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
  * and at an edge too, and the time and the weather, but only where there is any. Each part of the day begins on the tick when the
- * game itself starts to do what it stands for.
+ * game itself starts to do what it stands for. The next reply of any tool tells once that the time or the weather has changed.
  */
 public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -101,13 +103,16 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// The middle of the body is over the drop beside the platform.
 			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
 
-			for (DayTime time : DayTime.values()) checkStart(ctx, server, mcp, time);
+			// As they follow from noon on, so that the time changes only at each start.
+			for (DayTime time : List.of(DayTime.DUSK, DayTime.NIGHT, DayTime.DAWN, DayTime.DAY)) checkStart(ctx, server, mcp, time);
 
 			server.runCommand("weather rain");
 			ctx.waitFor(mc -> mc.level.isRaining());
+			checkEvent(ctx, mcp, "weather_changed weather=rain");
 			checkFirstLine(ctx, mcp, " weather=rain", "in the rain");
 			server.runCommand("weather thunder");
 			ctx.waitFor(mc -> mc.level.isThundering());
+			checkEvent(ctx, mcp, "weather_changed weather=thunder");
 			checkFirstLine(ctx, mcp, " weather=thunder", "in a thunderstorm");
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
 			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
@@ -120,6 +125,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 		checkFirstLine(ctx, mcp, " time=" + DayTime.at(time.start() - 1) + " weather=clear", "just before " + time);
 		if (hasBegun(server, time)) throw new AssertionError("in the game, " + time + " begins before " + time.start());
 		setTime(ctx, server, time.start());
+		checkEvent(ctx, mcp, "time_changed time=" + time);
 		checkFirstLine(ctx, mcp, " time=" + time + " weather=clear", "at the start of " + time);
 		if (!hasBegun(server, time)) throw new AssertionError("in the game, " + time + " begins after " + time.start());
 	}
@@ -146,8 +152,19 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Asks another tool, so that the replies of {@code get_surroundings} that follow have no events any more. */
+	private static void checkEvent(ClientGameTestContext ctx, McpTestClient mcp, String event) {
+		String actual = mcp.call(ctx, "get_status");
+		if (!actual.startsWith("OK ") || !actual.endsWith("\nevents\n- " + event)) {
+			throw new AssertionError("get_status should end with the event <" + event + "> but was <" + actual + ">");
+		}
+	}
+
+	/** The first line has to end so, and there must be no events. */
 	private static void checkFirstLine(ClientGameTestContext ctx, McpTestClient mcp, String end, String when) {
-		String first = mcp.call(ctx, "get_surroundings").lines().findFirst().orElseThrow();
+		String actual = mcp.call(ctx, "get_surroundings");
+		if (actual.contains("\nevents")) throw new AssertionError("get_surroundings " + when + ": nothing has changed, but was <" + actual + ">");
+		String first = actual.lines().findFirst().orElseThrow();
 		if (!first.startsWith("OK pos=") || !first.endsWith(end)) {
 			throw new AssertionError("get_surroundings " + when + ": the first line should end with <" + end + "> but was <" + first + ">");
 		}

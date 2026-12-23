@@ -2,6 +2,9 @@ package wayfarer.mcp;
 
 import wayfarer.core.control.Control;
 import com.google.gson.JsonObject;
+import wayfarer.core.observe.DayTime;
+import wayfarer.core.observe.Sky;
+import wayfarer.core.observe.SkyNews;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import org.junit.jupiter.api.Test;
@@ -16,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToolRegistryTest {
 	private final Control control = new Control();
-	private final ToolRegistry registry = new ToolRegistry(control);
+	private final SkyNews news = new SkyNews();
+	private final ToolRegistry registry = new ToolRegistry(control, news);
 
 	private ToolResult call(String name) {
 		return registry.call(name, new JsonObject(), new CompletableFuture<>());
@@ -70,6 +74,18 @@ class ToolRegistryTest {
 			throw new Args.Invalid("missing x");
 		});
 		assertEquals("ERR INVALID_ARGUMENT | missing x", call("goto").text());
+	}
+
+	@Test
+	void newsWaitsForASuccessAndEndsIt() {
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		registry.register("goto", "d", ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), _ -> ToolResult.error(ErrorCode.STUCK, "stuck", ""));
+		news.see(new Sky(DayTime.DAY, Sky.Weather.CLEAR));
+		assertEquals("OK", call("get_status").text());
+		news.see(new Sky(DayTime.DUSK, Sky.Weather.RAIN));
+		assertEquals("ERR STUCK | stuck", call("goto").text());
+		assertEquals("OK\nevents\n- time_changed time=dusk\n- weather_changed weather=rain", call("get_status").text());
+		assertEquals("OK", call("get_status").text());
 	}
 
 	@Test

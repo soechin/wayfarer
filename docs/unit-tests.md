@@ -399,6 +399,19 @@ The lines about what the player carries.
 | `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
 
+### SkyNewsTest
+
+What has changed in the sky since the last answer.
+
+| Test | What it checks |
+|---|---|
+| `theFirstAnswerHasNoNews` | There is nothing to compare with at first |
+| `aChangeIsToldOnce` | A new time or weather is told once, and not again |
+| `timeAndWeatherHaveALineEach` | When both change, each has a line |
+| `onlyWhatItIsLikeNowIsTold` | What came in between is left out, and what has changed back is not told |
+| `whatChangedInAnotherDimensionIsToldOnTheWayBack` | No news without a sky; back under it, it is compared with the last answer there |
+| `anotherWorldBeginsWithoutNews` | After leaving the world there is nothing to compare with |
+
 ## Replies and pause (`core/result`, `core/control`)
 
 ### KvTest
@@ -477,6 +490,7 @@ Registering tools and running them.
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
 | `callPassesTheArguments` | The tool gets its arguments |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
+| `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
 | `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |
 
