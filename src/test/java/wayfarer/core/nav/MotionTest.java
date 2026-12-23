@@ -25,6 +25,16 @@ class MotionTest {
 		assertFalse(sliding(0, -0.11).restsInside(BLOCK), "north");
 	}
 
+	/** What is lost of the slide is at most {@code Body.MIN_SPEED} times two. */
+	@Test
+	void doesNotCountOnTheLastBitOfTheSlide() {
+		assertFalse(slidingIn(0.29, 0.007).restsInside(BLOCK), "0.304 into it, but maybe only 0.298");
+		assertTrue(slidingIn(0.29, 0.009).restsInside(BLOCK), "0.308, and 0.302 at least");
+		assertFalse(slidingIn(0.299, 0.002).restsInside(BLOCK), "too slow to move at all");
+		assertTrue(slidingIn(0.301, 0.002).restsInside(BLOCK), "in it already");
+		assertTrue(slidingIn(0.301, 0).restsInside(BLOCK), "standing in it");
+	}
+
 	@Test
 	void theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide() {
 		assertTrue(standing(0.31, 0.69).isInside(BLOCK));
@@ -75,6 +85,11 @@ class MotionTest {
 	/** @param x how far east of the block's west side, and z how far south of its north side */
 	private static Motion standing(double x, double z) {
 		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + z, 0, 0, true, false, 0.1, 0.5);
+	}
+
+	/** Going east. */
+	private static Motion slidingIn(double x, double vx) {
+		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + 0.5, vx, 0, true, false, 0.1, 0.5);
 	}
 
 	private static Motion sliding(double vx, double vz) {

@@ -45,12 +45,20 @@ public record Motion(double x, double y, double z, double vx, double vz, boolean
 
 	/** Whether the whole body is inside the block's sides. */
 	boolean isInside(Pos block) {
-		return inside(x - block.x()) && inside(z - block.z());
+		return isInsideAfter(0, block);
 	}
 
-	/** Whether the player, sliding on without keys, comes to rest with the whole body inside the block's sides. */
+	/**
+	 * Whether the player, sliding on without keys, comes to rest with the whole body inside the block's sides. The game drops
+	 * the last bit of speed, {@link Body#MIN_SPEED}, so the player can stop a little earlier than {@link #coast} says.
+	 */
 	boolean restsInside(Pos block) {
-		return inside(x + coast(vx) - block.x()) && inside(z + coast(vz) - block.z());
+		return isInsideAfter(1, block) && isInsideAfter(Math.max(0, 1 - Body.MIN_SPEED / speed()), block);
+	}
+
+	/** The same as {@link #isInside} after this part of the slide. */
+	private boolean isInsideAfter(double part, Pos block) {
+		return inside(x + part * coast(vx) - block.x()) && inside(z + part * coast(vz) - block.z());
 	}
 
 	private static boolean inside(double inBlock) {

@@ -85,6 +85,7 @@ Where the body is, and where the player comes to rest when no key is pressed.
 |---|---|
 | `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
 | `restsInsideTheBlockUnlessItsBodySlidesOut` | A slow slide ends with the whole body in the block; a faster one to the east, west, south or north ends with a part of it outside |
+| `doesNotCountOnTheLastBitOfTheSlide` | The game drops speeds below 0.003, so a slide that only just ends inside the block does not count, unless the body is inside already |
 | `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | Less than 0.3 from any side of the block, a part of the body is outside |
 | `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |

@@ -159,7 +159,7 @@ public final class Walker {
 		Pos target = steps.get(next);
 		boolean inGoal = next == steps.size() - 1 && standsOn(m, target);
 		if (inGoal && m.restsInside(target)) {
-			// Sliding in is not enough: the game drops the last bit of speed, which can leave the body just short of the inside.
+			// Until it has slid in, the answer would say that the player is where it is not yet.
 			boolean arrived = m.isInside(target) && m.coast() <= STILL;
 			return new Move(arrived ? State.ARRIVED : State.WALKING, Float.NaN, Keys.NONE, false);
 		}

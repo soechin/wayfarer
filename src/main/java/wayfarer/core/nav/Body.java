@@ -30,6 +30,11 @@ public final class Body {
 	static final double HORIZONTAL_DRAG = 0.91;
 	/** Vanilla: {@code Player.getFlyingSpeed} is 0.02f when neither flying nor sprinting. */
 	static final double AIR_SPEED = 0.02;
+	/**
+	 * Vanilla: {@code LivingEntity.aiStep} stops a player whose horizontal speed is less than this; the number there is its
+	 * square, 9.0E-6.
+	 */
+	static final double MIN_SPEED = 0.003;
 	/** Vanilla: the default of {@code Attributes.SAFE_FALL_DISTANCE}. */
 	static final double SAFE_FALL_DISTANCE = 3.0;
 
