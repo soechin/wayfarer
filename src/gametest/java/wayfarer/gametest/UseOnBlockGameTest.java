@@ -158,6 +158,13 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			}
 			place(ctx, server, near, "air");
 		}
+		BlockPos hole = GROUND.south();
+		place(ctx, server, hole, "air");
+		place(ctx, server, hole.south(), "oak_planks");
+		check("ERR NOT_ALLOWED | the fire would spread to oak_planks at " + text(hole.south()) + away, use(ctx, mcp, "flint_and_steel", FLOOR),
+			"with planks in a hole");
+		place(ctx, server, hole, "stone");
+		place(ctx, server, hole.south(), "stone");
 		BlockPos feet = new BlockPos(0, FEET, 0);
 		check("ERR NOT_ALLOWED | you are in that place, and fire would hurt you | hint=pick another place",
 			use(ctx, mcp, "flint_and_steel", feet), "on the player");

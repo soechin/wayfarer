@@ -179,6 +179,7 @@ On an animal it is confirmed when the server has shown that the sheep has no woo
 ### Taking
 
 - **What flows** fills no bucket. The error names up to 3 sources that the player sees within 7 blocks of it.
+- **What holds up gravel**, sand or the like is not taken when that would fall on the player or give way under them.
 - **Water in another block**, such as a slab or seagrass, is not taken.
 - **Without room**: one bucket of several needs a free slot for the full one. A single one does not.
 
@@ -287,12 +288,14 @@ Refused:
 - `CANNOT_REACH`: water onto snow.
 - `NOT_USED`: one of two buckets, with a full inventory.
 - `NOT_ALLOWED`: lava without water, and lava where the player stands.
+- `NOT_ALLOWED`: water that holds up gravel, which would fall on the player.
 - `NOT_ALLOWED`: water onto a torch, into water, into lava, and in the nether.
 - `NO_ITEM` and `INVALID_ARGUMENT`: a bucket that the player does not carry, a block and a helmet. The errors list what they carry to use.
 
 Waiting and stopping:
 
-- Lava waits while a villager is in the place. Pressing B then stops it: nothing is poured, and the keyboard input is back.
+- Lava waits while a villager is in the place. When the villager stays, the answer is `NOT_USED`; when they go away, there is obsidian.
+- Pressing B while it waits stops it: nothing is poured, and the keyboard input is back.
 - When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near.
 
 ### UseOnBlockGameTest
@@ -307,7 +310,7 @@ Lit:
 
 Not lit:
 
-- `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above.
+- `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above, and with planks in a hole beside it.
 - `NOT_ALLOWED`: where the player stands, on a torch, and with nothing below.
 - `NOT_USED`: where a villager stands.
 - `CANNOT_REACH`: below a campfire when the player sees nothing else to click on. The campfire does not burn afterwards.
@@ -339,7 +342,7 @@ Used:
 
 Refused:
 
-- `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, an armadillo that is rolled up, and two cows that were fed.
+- `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a cow whose lead the player holds, a calf for a bucket, an armadillo that is rolled up, and two cows that were fed.
 - `NOT_ALLOWED`: a cow that had young, also when the player gets more wheat meanwhile.
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
 - A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.

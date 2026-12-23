@@ -77,8 +77,10 @@ public class UseGameTest implements FabricClientGameTest {
 			needsRoomForTheFullBucket(ctx, server, mcp);
 			poursWaterBesideAChest(ctx, server, mcp);
 			makesObsidian(ctx, server, mcp);
+			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesWhereItMayNotPour(ctx, server, mcp);
 			listsWhatThePlayerCanUse(ctx, server, mcp);
+			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			saysWhenTheServerUndoesIt(ctx, server, mcp);
 			poursNoWaterInTheNether(ctx, server, mcp);
@@ -206,6 +208,18 @@ public class UseGameTest implements FabricClientGameTest {
 		fillHoles(ctx, server);
 	}
 
+	/** A cave ceiling of gravel from above the head to beside the water. It floats until a block beside it changes. */
+	private static void refusesWhatWouldFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("bucket"));
+		BlockPos ceiling = new BlockPos(0, FEET + 3, 0);
+		placeAsGenerated(ctx, server, ceiling, "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(), "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(2), "water");
+		check("ERR NOT_ALLOWED | gravel at " + text(ceiling) + " would fall on you | hint=pick another place", use(ctx, mcp, "bucket", ceiling.south(2)),
+			"on water that holds up gravel");
+		clear(ctx, server);
+	}
+
 	private static void refusesWhereItMayNotPour(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("water_bucket", "lava_bucket"));
 		check("ERR NOT_ALLOWED | the lava would not turn into obsidian there, but flow on and burn things"
@@ -239,7 +253,24 @@ public class UseGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | use does not work with iron_helmet" + others + "call equip for it", use(ctx, mcp, "iron_helmet", FLOOR), "with armor");
 	}
 
-	/** Lava waits for a villager to go, because it turns into a block. */
+	/** The lava turns into a block, which must not bury the villager. */
+	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, HOLE, "air");
+		placeAsGenerated(ctx, server, BESIDE, "water");
+		carry(ctx, server, 0, List.of("lava_bucket"));
+		summonVillager(ctx, server, HOLE);
+		check("ERR NOT_USED | something is in the way of using lava_bucket at " + HOLE_TEXT + ", such as a mob" + AGAIN,
+			use(ctx, mcp, "lava_bucket", HOLE), "where a villager stands");
+		expectOnServer(server, HOLE, "air", "where a villager stands");
+		var using = mcp.send("use", target("lava_bucket", HOLE));
+		ctx.waitTicks(WAIT_TICKS);
+		if (using.isDone()) throw new AssertionError("use should wait for the villager to go away");
+		removeVillager(ctx, server, HOLE);
+		check("OK used=lava_bucket pos=" + HOLE_TEXT + " now=obsidian carry=bucket", mcp.await(ctx, "use", using), "once the villager is gone");
+		fillHoles(ctx, server);
+	}
+
+	/** While it waits for a villager to go away. */
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, HOLE, "air");
 		placeAsGenerated(ctx, server, BESIDE, "water");

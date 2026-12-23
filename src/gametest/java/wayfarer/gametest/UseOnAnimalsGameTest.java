@@ -94,13 +94,22 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		removeAnimals(ctx, server);
 	}
 
-	/** Shears would cut the lead and leave the wool on. */
+	/** Shears would cut the lead and leave the wool on. When the player holds the lead, any click would only make them let go of it. */
 	private static void leavesTheLeadOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, BESIDE, "oak_fence");
 		summon(ctx, server, "sheep", NEAR, "leash:[I;" + BESIDE.getX() + "," + BESIDE.getY() + "," + BESIDE.getZ() + "]");
 		ctx.waitFor(mc -> animals(mc.player.level(), Animal::isLeashed).size() == 1);
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (on a lead: 1); the nearest is at " + NEAR_TEXT
 			+ AWAY + "; a click would only take the lead off", use(ctx, mcp, "shears", "sheep"), "on a sheep on a lead");
+		removeAnimals(ctx, server);
+		carry(ctx, server, 0, List.of("wheat"));
+		summon(ctx, server, "cow", NEAR, "Age:0");
+		server.runOnServer(s -> animals(s.overworld(), _ -> true).getFirst().setLeashedTo(s.getPlayerList().getPlayers().getFirst(), true));
+		ctx.waitFor(mc -> animals(mc.player.level(), cow -> cow.getLeashHolder() == mc.player).size() == 1);
+		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (on a lead: 1); the nearest is at " + NEAR_TEXT
+			+ AWAY + "; a click would only take the lead off", use(ctx, mcp, "wheat", "cow"), "on a cow whose lead the player holds");
+		expectCarried(ctx, server, "wheat 1", "after a cow on a lead");
+		if (!server.computeOnServer(s -> animals(s.overworld(), _ -> true).getFirst().isLeashed())) throw new AssertionError("the cow should stay on the lead");
 		removeAnimals(ctx, server);
 		clear(ctx, server);
 	}

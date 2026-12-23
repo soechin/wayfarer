@@ -179,6 +179,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 ### 舀
 
 - **流動的水或熔岩**舀不起來。錯誤會列出它周圍 7 格內玩家看得到的源頭，最多 3 個。
+- **撐著沙、礫石之類的**不舀，如果它們會掉到玩家身上，或玩家腳下會因此掉下去。
 - **別的方塊裡的水**不舀，例如含水的半磚、海草。
 - **放不下**：手上疊著好幾個桶子時，裝滿的那個需要一個空格。只有一個桶子時不用。
 
@@ -287,12 +288,14 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `CANNOT_REACH`：把水倒在雪上。
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個。
 - `NOT_ALLOWED`：旁邊沒有水的熔岩，以及倒在玩家站的位置的熔岩。
+- `NOT_ALLOWED`：撐著礫石的水，舀走後礫石會掉到玩家身上。
 - `NOT_ALLOWED`：把水倒在火把上、水裡、熔岩裡，以及在地獄倒水。
 - `NO_ITEM` 和 `INVALID_ARGUMENT`：玩家沒帶著的桶子、方塊、頭盔。錯誤會列出帶著哪些能用的。
 
 等待和停下：
 
-- 那個位置有村民時，熔岩會等。這時按 B 會停下：什麼都沒倒，玩家可以重新用鍵盤控制。
+- 那個位置有村民時，熔岩會等。村民一直不走就回傳 `NOT_USED`，走開後就倒出來變成黑曜石。
+- 等的時候按 B 會停下：什麼都沒倒，玩家可以重新用鍵盤控制。
 - 伺服器復原時，會回傳這個原因；在下一個 tick 之前就復原也一樣，像距離很近的伺服器。
 
 ### UseOnBlockGameTest
@@ -307,7 +310,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 不點：
 
-- `NOT_ALLOWED`：木材或 TNT 緊鄰那個位置、在旁邊 2 格，或在上方 5 格。
+- `NOT_ALLOWED`：木材或 TNT 緊鄰那個位置、在旁邊 2 格，或在上方 5 格；以及木材在旁邊的洞裡。
 - `NOT_ALLOWED`：玩家站的位置、火把的位置，以及下面是空的位置。
 - `NOT_USED`：村民站的位置。
 - `CANNOT_REACH`：營火下面，而且玩家看不到別的地方可以點。之後營火也沒有被點燃。
@@ -339,7 +342,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 拒絕的：
 
-- `NOT_ALLOWED`：再剪同一隻羊、綁著繩子的羊、用桶子擠小牛、縮成球的犰狳，以及兩隻都餵過的牛。
+- `NOT_ALLOWED`：再剪同一隻羊、綁著繩子的羊、玩家牽著的牛、用桶子擠小牛、縮成球的犰狳，以及兩隻都餵過的牛。
 - `NOT_ALLOWED`：剛生過小孩的牛，就算玩家這時又拿到小麥也一樣。
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個；以及五隻剛生過小孩的雞，第六隻在比較遠的地方。
 - 伺服器不允許時：剪刀是 `NOT_ALLOWED`；唯一的桶子是 `NOT_USED`，這時客戶端會顯示桶子是滿的。
