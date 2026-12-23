@@ -8,12 +8,12 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
-/** {@code craft_item}: craft an item with the player's recipe book and answer when the server has confirmed it. */
-public final class CraftItemTool {
+/** {@code craft}: craft an item with the player's recipe book and answer when the server has confirmed it. */
+public final class CraftTool {
 	/** Design choice: a full stack of most items, which can take 64 crafts one by one. Cost: more than that takes another call. */
 	private static final int MAX_COUNT = 64;
 
-	private CraftItemTool() {
+	private CraftTool() {
 	}
 
 	public static void register(ToolRegistry registry, PlayerControl control) {
@@ -22,7 +22,7 @@ public final class CraftItemTool {
 		props.add("item", Args.textSchema("id of the item to make, such as oak_planks, stick or wooden_pickaxe"));
 		props.add("count", Args.integerSchema("how many to make, 1 to " + MAX_COUNT + "; 1 if left out. A recipe that makes several at once "
 			+ "can make more than that"));
-		registry.register("craft_item",
+		registry.register("craft",
 			"Craft an item from what you carry, with the recipes in your recipe book. Makes only that item: craft what it is made of "
 				+ "first, such as planks and sticks for a pickaxe. A recipe that is too large for the 2x2 grid of the inventory needs a "
 				+ "crafting table that you see within reach of where you stand; it is used by itself. Does not walk there or place one. "

@@ -60,15 +60,15 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /**
- * craft_item makes items in the inventory and at a crafting table, and leaves the inventory, the screen, the mouse and the keyboard
+ * craft makes items in the inventory and at a crafting table, and leaves the inventory, the screen, the mouse and the keyboard
  * as they should be, also when it stops. It says what is missing, and what it cannot craft.
  */
-public class CraftItemGameTest implements FabricClientGameTest {
-	private static final String AGAIN = " | hint=call craft_item again for the rest";
+public class CraftGameTest implements FabricClientGameTest {
+	private static final String AGAIN = " | hint=call craft again for the rest";
 	private static final String TABLE_TEXT = text(FLOOR);
 	/** Between the player and the crafting table. */
 	private static final BlockPos BETWEEN = FLOOR.north();
-	/** Shorter than craft_item waits for something in the way (60 ticks), and longer than it takes to craft once. */
+	/** Shorter than craft waits for something in the way (60 ticks), and longer than it takes to craft once. */
 	private static final int WAIT_TICKS = 20;
 	/** Makes 6 slabs of 3 planks at a crafting table, so this many take 11 crafts, which is long enough to do something meanwhile. */
 	private static final int MANY_SLABS = 64;
@@ -259,11 +259,11 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		summonVillager(ctx, server, BETWEEN);
 		check("ERR NOT_CRAFTED | something is in the way of the crafting table at " + TABLE_TEXT + ", such as a mob" + AGAIN,
 			craft(ctx, mcp, "wooden_pickaxe"), "behind a villager");
-		var crafting = mcp.send("craft_item", arguments("wooden_pickaxe"));
+		var crafting = mcp.send("craft", arguments("wooden_pickaxe"));
 		ctx.waitTicks(WAIT_TICKS);
-		if (crafting.isDone()) throw new AssertionError("craft_item should wait for the villager to go away");
+		if (crafting.isDone()) throw new AssertionError("craft should wait for the villager to go away");
 		removeVillager(ctx, server, BETWEEN);
-		check("OK crafted=wooden_pickaxe n=1 carry=1", mcp.await(ctx, "craft_item", crafting), "once the villager is gone");
+		check("OK crafted=wooden_pickaxe n=1 carry=1", mcp.await(ctx, "craft", crafting), "once the villager is gone");
 		clear(ctx, server);
 	}
 
@@ -271,21 +271,21 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_log"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		check("ERR NOT_CRAFTED | the player has a screen open" + AGAIN, craft(ctx, mcp, "oak_planks"), "behind a screen that stays open");
-		var crafting = mcp.send("craft_item", arguments("oak_planks"));
+		var crafting = mcp.send("craft", arguments("oak_planks"));
 		ctx.waitTicks(WAIT_TICKS);
-		if (crafting.isDone()) throw new AssertionError("craft_item should wait while a screen is open");
+		if (crafting.isDone()) throw new AssertionError("craft should wait while a screen is open");
 		ctx.setScreen(() -> null);
-		check("OK crafted=oak_planks n=4 carry=4", mcp.await(ctx, "craft_item", crafting), "after a screen");
+		check("OK crafted=oak_planks n=4 carry=4", mcp.await(ctx, "craft", crafting), "after a screen");
 	}
 
 	/** The empty bottles are in the grid of the inventory when it gives up. */
 	private static void leavesNothingInTheGridBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("honey_bottle 16"));
-		var crafting = mcp.send("craft_item", arguments("honey_block", 4));
+		var crafting = mcp.send("craft", arguments("honey_block", 4));
 		ctx.waitFor(mc -> count(mc.player, "honey_block") > 0);
 		ctx.setScreen(() -> new ChatScreen("", false));
 		checkPattern("ERR NOT_CRAFTED \\| the player has a screen open; [1-3] of 4 made" + AGAIN.replace("|", "\\|"),
-			mcp.await(ctx, "craft_item", crafting), "while the player writes in the chat");
+			mcp.await(ctx, "craft", crafting), "while the player writes in the chat");
 		ctx.setScreen(() -> null);
 		int blocks = ctx.computeOnClient(mc -> count(mc.player, "honey_block"));
 		expectCarried(ctx, server, "glass_bottle " + 4 * blocks + ", honey_block " + blocks + ", honey_bottle " + (16 - 4 * blocks),
@@ -295,13 +295,13 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	/** The server ignores the grid of the inventory from then on. The log in it comes back with the next call. */
 	private static void stopsWhenThePlayerOpensAChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_log 16"));
-		var crafting = mcp.send("craft_item", arguments("oak_planks", 64));
+		var crafting = mcp.send("craft", arguments("oak_planks", 64));
 		while (!server.computeOnServer(s -> openChestWhileCrafting(s.getPlayerList().getPlayers().getFirst()))) {
-			if (crafting.isDone()) throw new AssertionError("craft_item should not be done before the chest is open");
+			if (crafting.isDone()) throw new AssertionError("craft should not be done before the chest is open");
 			ctx.waitTick();
 		}
 		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?" + AGAIN.replace("|", "\\|"),
-			mcp.await(ctx, "craft_item", crafting), "when the player opens a chest");
+			mcp.await(ctx, "craft", crafting), "when the player opens a chest");
 		if (ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof ContainerScreen))) throw new AssertionError("the chest should stay open");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(2);
@@ -335,7 +335,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
-		String reply = mcp.await(ctx, "craft_item", crafting);
+		String reply = mcp.await(ctx, "craft", crafting);
 		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)"
 			+ " \\| hint=wait, and call get_status to see when you are resumed", reply, "when paused");
 		// The crafting table is closed by now, and the player still holds the key.
@@ -414,7 +414,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made"
-			+ AGAIN.replace("|", "\\|"), mcp.await(ctx, "craft_item", crafting), "when the player closes the crafting table");
+			+ AGAIN.replace("|", "\\|"), mcp.await(ctx, "craft", crafting), "when the player closes the crafting table");
 		stopped(ctx, server, "after the player closed the crafting table");
 		clear(ctx, server);
 	}
@@ -425,7 +425,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		unlock(ctx, server, "oak_slab");
 		carry(ctx, server, 0, List.of("oak_planks 33"));
 		place(ctx, server, FLOOR, "crafting_table");
-		var crafting = mcp.send("craft_item", arguments("oak_slab", MANY_SLABS));
+		var crafting = mcp.send("craft", arguments("oak_slab", MANY_SLABS));
 		ctx.waitFor(mc -> count(mc.player, "oak_slab") >= 12);
 		return crafting;
 	}
@@ -455,7 +455,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	private static void saysWhenTheServerDoesNotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_log"));
 		// Only a server knows how it takes something back. This does to the client what its packets do (ClientPacketListener.handleContainerSetSlot).
-		var crafting = mcp.send("craft_item", arguments("oak_planks"));
+		var crafting = mcp.send("craft", arguments("oak_planks"));
 		while (!crafting.isDone()) {
 			ctx.runOnClient(mc -> {
 				InventoryMenu menu = mc.player.inventoryMenu;
@@ -464,7 +464,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTick();
 		}
-		check("ERR NOT_CRAFTED | the server took oak_planks back; it may not allow crafting it" + AGAIN, mcp.await(ctx, "craft_item", crafting),
+		check("ERR NOT_CRAFTED | the server took oak_planks back; it may not allow crafting it" + AGAIN, mcp.await(ctx, "craft", crafting),
 			"when the server takes it back");
 
 		carry(ctx, server, 0, List.of("oak_log"));
@@ -525,11 +525,11 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	}
 
 	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item) {
-		return mcp.call(ctx, "craft_item", arguments(item));
+		return mcp.call(ctx, "craft", arguments(item));
 	}
 
 	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item, int count) {
-		return mcp.call(ctx, "craft_item", arguments(item, count));
+		return mcp.call(ctx, "craft", arguments(item, count));
 	}
 
 	private static JsonObject arguments(String item) {
@@ -545,10 +545,10 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	}
 
 	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("craft_item " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		if (!expected.equals(actual)) throw new AssertionError("craft " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 
 	private static void checkPattern(String expected, String actual, String when) {
-		if (!actual.matches(expected)) throw new AssertionError("craft_item " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		if (!actual.matches(expected)) throw new AssertionError("craft " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

@@ -15,7 +15,7 @@ You watch in the same game, and can stop the AI at any time.
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
-| [craft_item](docs/tools/craft_item.md) | Crafts an item from what the player carries, also at a crafting table within reach |
+| [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
 
 There are no tools yet for fighting, or using chests and furnaces.

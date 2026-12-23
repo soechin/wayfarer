@@ -200,7 +200,7 @@ The first one that applies is the reason in the reply:
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while placing.
-- `BUSY`: a goto, break_block, place_block, craft_item or respawn is already running.
+- `BUSY`: a goto, break_block, place_block, craft or respawn is already running.
 - `PAUSED`: the player paused the AI, before or while placing.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 

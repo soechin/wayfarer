@@ -22,7 +22,7 @@
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
-			"wayfarer.gametest.CraftItemGameTest",
+			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

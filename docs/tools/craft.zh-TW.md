@@ -1,4 +1,4 @@
-# craft_item
+# craft
 
 用玩家帶著的材料和配方手冊裡的配方合成一種物品，伺服器確認後才回傳結果。
 
@@ -129,13 +129,13 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
   - 玩家重生或換了維度。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或做到一半死亡。
-- `BUSY`：已經有一個 goto、break_block、place_block、craft_item 或 respawn 在執行。
+- `BUSY`：已經有一個 goto、break_block、place_block、craft 或 respawn 在執行。
 - `PAUSED`：玩家暫停了 AI，不論是合成之前還是做到一半。
 - `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。合成會被取消。
 
 ## 測試
 
-### CraftItemGameTest
+### CraftGameTest
 
 在 y=250 的平台上，幾乎每次回傳的內容都要完全符合預期。玩家帶著的東西，伺服器和客戶端都會核對。
 

@@ -3,7 +3,7 @@ package wayfarer.client;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.tools.BreakBlockTool;
-import wayfarer.client.tools.CraftItemTool;
+import wayfarer.client.tools.CraftTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
@@ -59,7 +59,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
 		PlaceBlockTool.register(registry, player);
-		CraftItemTool.register(registry, player);
+		CraftTool.register(registry, player);
 		RespawnTool.register(registry, player);
 
 		String token = McpServer.newToken();

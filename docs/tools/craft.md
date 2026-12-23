@@ -1,4 +1,4 @@
-# craft_item
+# craft
 
 Crafts an item from what the player carries, with the recipes in their recipe book, and answers when the server has confirmed it.
 
@@ -129,13 +129,13 @@ When it ends for any reason:
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while crafting.
-- `BUSY`: a goto, break_block, place_block, craft_item or respawn is already running.
+- `BUSY`: a goto, break_block, place_block, craft or respawn is already running.
 - `PAUSED`: the player paused the AI, before or while crafting.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 
 ## Tests
 
-### CraftItemGameTest
+### CraftGameTest
 
 On a platform at y=250, with nearly every reply exactly as expected. What the player carries is compared on the server and on the client.
 
