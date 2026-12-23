@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,11 +37,10 @@ public final class PauseControls {
 	/** Registers the key and the HUD line; {@code running} says whether the MCP server started. */
 	public static KeyMapping register(Control control, BooleanSupplier running, KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
-		ClientTickEvents.END_CLIENT_TICK.register(_ -> {
-			while (key.consumeClick()) control.togglePause();
-		});
+		PauseKey pause = new PauseKey(key, control);
+		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			if (screen instanceof CraftingScreen) pauseWith(key, control, screen);
+			if (screen instanceof CraftingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
 			Minecraft.getInstance().font,
@@ -49,15 +49,50 @@ public final class PauseControls {
 		return key;
 	}
 
-	/**
-	 * Lets the key pause the AI in the screen of a crafting table as well, which is open while the AI crafts there. Vanilla counts no
-	 * presses of a key while a screen is open. It only pauses, so that holding the key does not resume. Cost: the player has to close
-	 * a crafting table that they opened themselves before they can resume.
-	 */
-	private static void pauseWith(KeyMapping key, Control control, Screen screen) {
-		ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
-			boolean typing = screen.isInputCaptured(); // into the search field of the recipe book
-			if (key.matches(event) && !typing && !control.paused()) control.togglePause();
-		});
+	/** What the pause key does. Holding it counts as one press, so that the AI does not go on again while the player holds it. */
+	private static final class PauseKey {
+		private final KeyMapping key;
+		private final Control control;
+		/** Whether it is held since it has been pressed. */
+		private boolean held;
+
+		PauseKey(KeyMapping key, Control control) {
+			this.key = key;
+			this.control = control;
+		}
+
+		/** Vanilla counts presses while no screen is open, and a key that is held again and again ({@code KeyboardHandler.keyPress}). */
+		void tick() {
+			boolean pressed = false;
+			while (key.consumeClick()) pressed = true;
+			if (pressed && !held) control.togglePause();
+			held = (pressed || held) && isDown();
+		}
+
+		/** Not {@link KeyMapping#isDown}, which is false while a screen is open. A mouse button is counted once, however long it is held. */
+		private boolean isDown() {
+			InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
+			return bound.getType() == InputConstants.Type.KEYBOARD && !key.isUnbound() && InputConstants.isKeyDown(bound.getValue());
+		}
+
+		/**
+		 * Lets the key pause the AI in the screen of a crafting table as well, which is open while the AI crafts there. It does not resume
+		 * there. Cost: the player has to close a crafting table that they opened themselves before they can resume.
+		 */
+		void listenIn(Screen screen) {
+			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
+				boolean typing = screen.isInputCaptured(); // into the search field of the recipe book
+				if (key.matches(event) && !typing) pause();
+			});
+			ScreenMouseEvents.afterMouseClick(screen).register((_, event, consumed) -> {
+				if (key.matchesMouse(event)) pause();
+				return consumed;
+			});
+		}
+
+		private void pause() {
+			held = true;
+			if (!control.paused()) control.togglePause();
+		}
 	}
 }

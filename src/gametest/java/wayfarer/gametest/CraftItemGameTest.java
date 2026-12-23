@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -31,6 +32,7 @@ import wayfarer.client.PauseControls;
 
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -92,7 +94,7 @@ public class CraftItemGameTest implements FabricClientGameTest {
 			waitsForAScreen(ctx, server, mcp);
 			saysThatThePlayerUsesAShield(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
-			pausesOnlyWhenNotTyping(ctx, server, mcp);
+			pausesAtACraftingTableOfThePlayer(ctx, server, mcp);
 			stopsWhenThePlayerClosesTheCraftingTable(ctx, server, mcp);
 			saysWhenTheCraftingTableStaysClosed(ctx, server, mcp);
 			saysWhenTheServerDoesNotCraft(ctx, server, mcp);
@@ -239,18 +241,22 @@ public class CraftItemGameTest implements FabricClientGameTest {
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var crafting = startSlabs(ctx, server, mcp);
-		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "craft_item", crafting);
 		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)"
 			+ " \\| hint=wait, and call get_status to see when you are resumed", reply, "when paused");
+		// The crafting table is closed by now, and the player still holds the key.
+		PauseGameTest.repeatKey(ctx);
+		expectPaused(ctx, mcp, "while the key is held");
+		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
 		stopped(ctx, server, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		clear(ctx, server);
 	}
 
-	/** The player searches the recipe book at a crafting table that they opened themselves. */
-	private static void pausesOnlyWhenNotTyping(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** B is a letter while the player searches the recipe book. Otherwise it pauses, also when it is a mouse button instead. */
+	private static void pausesAtACraftingTableOfThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "crafting_table");
 		ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true));
 		ctx.getInput().lookAt(FLOOR);
@@ -271,14 +277,39 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		for (int i = 1; i <= 2; i++) {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
-			if (!mcp.call(ctx, "get_status").startsWith("OK paused=true")) throw new AssertionError("the AI should be paused after press " + i);
+			expectPaused(ctx, mcp, "after press " + i);
 		}
 		ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, false));
+		resume(ctx);
+
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitForScreen(CraftingScreen.class);
+		bindPauseKey(ctx, InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_4));
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_4);
+		ctx.waitTick();
+		bindPauseKey(ctx, InputConstants.Type.KEYBOARD.getOrCreate(PauseControls.DEFAULT_KEY));
+		expectPaused(ctx, mcp, "after pressing a mouse button");
+		resume(ctx);
+		clear(ctx, server);
+	}
+
+	/** Closes the crafting table and resumes the AI. */
+	private static void resume(ClientGameTestContext ctx) {
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		clear(ctx, server);
+	}
+
+	private static void bindPauseKey(ClientGameTestContext ctx, InputConstants.Key key) {
+		ctx.runOnClient(mc -> {
+			Arrays.stream(mc.options.keyMappings).filter(mapping -> mapping.getName().equals("key.wayfarer.pause")).findFirst().orElseThrow().setKey(key);
+			KeyMapping.resetMapping();
+		});
+	}
+
+	private static void expectPaused(ClientGameTestContext ctx, McpTestClient mcp, String when) {
+		if (!mcp.call(ctx, "get_status").startsWith("OK paused=true")) throw new AssertionError("the AI should be paused " + when);
 	}
 
 	private static EditBox searchField(CraftingScreen screen) {

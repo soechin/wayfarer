@@ -42,7 +42,7 @@ ERR CODE | reason | hint=next step
 
 ## Pause
 
-The player presses **B** to pause or resume the AI. The key can be changed under Controls > Wayfarer.
+The player presses **B** to pause or resume the AI. Holding it counts as one press. The key can be changed under Controls > Wayfarer.
 
 While paused:
 
@@ -75,6 +75,7 @@ An AI that just disappears is noticed when it connects again. Until then a `goto
 ### PauseGameTest
 
 - Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
+- Holding B pauses once, and does not resume.
 - The HUD itself is not checked by a test.
 
 ### PlayerControlGameTest

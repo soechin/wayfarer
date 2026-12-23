@@ -151,13 +151,14 @@ Waiting and stopping:
 - Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
 - While the player holds up a shield it gives up after 3 seconds.
-- Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back.
+- Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back. Holding B does not resume.
 - When the server does not open the crafting table, takes the planks back or does not answer, the reply says so.
 
 The pause key, at a crafting table that the player opened:
 
 - B does nothing while the player types into the search field of the recipe book.
 - Otherwise it pauses, and pressing it again does not resume.
+- It also pauses when the key is a mouse button.
 
 ### Not checked in the game
 

@@ -42,7 +42,7 @@ ERR CODE | 原因 | hint=下一步
 
 ## 暫停
 
-玩家按 **B** 暫停或恢復 AI。可以在「按鍵設定」的 Wayfarer 分類改按鍵。
+玩家按 **B** 暫停或恢復 AI，按住不放只算一次。可以在「按鍵設定」的 Wayfarer 分類改按鍵。
 
 暫停時：
 
@@ -75,6 +75,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 ### PauseGameTest
 
 - 按 B 暫停、再按一次恢復，透過 `get_status` 和 `get_surroundings` 檢查。
+- 按住 B 只會暫停一次，不會又恢復。
 - HUD 本身沒有測試檢查。
 
 ### PlayerControlGameTest
