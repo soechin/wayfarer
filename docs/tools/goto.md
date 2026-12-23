@@ -67,7 +67,7 @@ Known problems:
 | `NO_PATH` | The player is not in a place to stand (the reason then names the block under them, as `surroundings` does), the target is not loaded yet or is not a place to stand (the hint then names the height there that can be walked to), there is no route, the player cannot walk out of the area they are in, the search limit was reached, or the player is riding something or is a spectator |
 | `STUCK` | A step took more than 2 seconds, something moved the player off the route, the blocks on the way changed, the player respawned or changed dimension, or the AI cancelled the call, ended its session or connected again (it does not see this reply). The reason says where the player stopped |
 | `DEAD` | The player is dead, or died during the walk. During the walk, the reason says where |
-| `BUSY` | A goto or break_block is already running |
+| `BUSY` | A goto, break_block or place_block is already running |
 | `PAUSED` | The player paused the AI, before or during the walk. During the walk, the reason says where the player stopped |
 | `TIMEOUT` | The walk did not end in the time it can take, for example because a singleplayer game stayed paused; the walk is cancelled |
 

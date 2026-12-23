@@ -64,7 +64,7 @@ Sand, gravel and the like come down with the block when they are on top of it, o
 | `NOT_ALLOWED` | One of the rules above, or the player is in adventure or spectator mode |
 | `NOT_BROKEN` | For 3 seconds something stayed in front of the block, the player had a screen open or the player was using an item; it was not broken after 30 seconds; it turned into another block; the server put it back or did not answer within 5 seconds; the player respawned or changed dimension; or the AI cancelled the call (it does not see this reply) |
 | `DEAD` | The player is dead, or died while breaking |
-| `BUSY` | A goto or break_block is already running |
+| `BUSY` | A goto, break_block or place_block is already running |
 | `PAUSED` | The player paused the AI, before or while breaking |
 | `TIMEOUT` | It did not end in the time it can take, for example because a singleplayer game stayed paused; it is cancelled |
 

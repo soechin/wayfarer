@@ -14,6 +14,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.placing.PlaceRules;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -21,7 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Reads from the world what {@link BreakRules} has to know about a block. */
+/** Reads from the world what the rules for breaking and placing have to know about a block. */
 public final class BlockSurroundings {
 	private BlockSurroundings() {
 	}
@@ -34,6 +35,35 @@ public final class BlockSurroundings {
 		Set<BlockPos> gone = changes(level, pos, Blocks.AIR.defaultBlockState()).keySet();
 		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
 			falls(level, body, pos, gone));
+	}
+
+	/**
+	 * What the rules have to know about the place at {@code pos}.
+	 *
+	 * @param block  id of the block to place
+	 * @param taken  whether vanilla does not replace what is there
+	 * @param placed the block as vanilla would put it there, or null if it would not
+	 */
+	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed) {
+		Level level = player.level();
+		AABB body = player.getBoundingBox();
+		AABB space = new AABB(pos);
+		return new PlaceRules.Place(block, taken ? id(level.getBlockState(pos)) : null,
+			level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos), placed != null, body.intersects(space),
+			!level.getEntities(player, space, entity -> entity.blocksBuilding).isEmpty(),
+			placed == null ? null : fallsWhenPlaced(level, body, pos, placed));
+	}
+
+	/** What would come down on the body, which can be the block itself, or null. */
+	private static String fallsWhenPlaced(Level level, AABB body, BlockPos pos, BlockState placed) {
+		if (comesDown(level, pos, placed) && inColumn(body, pos) && pos.getY() >= body.minY) return id(placed);
+		return falls(level, body, pos, changes(level, pos, placed).keySet());
+	}
+
+	/** Whether {@code placed} would not stay at {@code pos}, as sand without a block below. */
+	public static boolean comesDown(Level level, BlockPos pos, BlockState placed) {
+		return placed.getBlock() instanceof Fallable && !(placed.getBlock() instanceof SpeleothemBlock)
+			&& FallingBlock.isFree(level.getBlockState(pos.below()));
 	}
 
 	/** Whether some part of the body is right above the block, right below it, or in it. */

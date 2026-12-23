@@ -1,0 +1,350 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import wayfarer.client.PauseControls;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.FRONT;
+import static wayfarer.gametest.BlockScene.FRONT_TEXT;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.awaitWhileUndone;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectSwapped;
+import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+
+/**
+ * {@code place_block} in a real world: it places a block from anywhere in the inventory whatever the player does with the mouse,
+ * opens nothing it places against, waits for what is in the way, stops when paused, and says why a block does not go somewhere.
+ */
+public class PlaceBlockGameTest implements FabricClientGameTest {
+	/** On the floor in front of the player. */
+	private static final BlockPos FLOOR = FRONT.below();
+	private static final String FLOOR_TEXT = text(FLOOR);
+	private static final String AGAIN = " | hint=call place_block again, or pick another place";
+	/** Shorter than place_block waits for something in the way (60 ticks), and longer than it takes to place a block. */
+	private static final int WAIT_TICKS = 20;
+
+	/** Whether the server lets players use blocks, as a protected area does not. */
+	private static volatile boolean serverAllows = true;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			placesABlock(ctx, server, mcp);
+			fetchesTheBlockFromTheInventory(ctx, server, mcp);
+			opensNothing(ctx, server, mcp);
+			replacesWhatVanillaReplaces(ctx, server, mcp);
+			placesWhatDependsOnTheView(ctx, server, mcp);
+			saysThatSandFalls(ctx, server, mcp);
+			listsWhatThePlayerCarries(ctx, server, mcp);
+			refusesWhatItCannotReach(ctx, server, mcp);
+			placesOverAGapOnlyFromTheEdge(ctx, server, mcp);
+			refusesWhereTheBlockCannotGo(ctx, server, mcp);
+			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
+			waitsForAMob(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+			goesOnAfterAScreen(ctx, server, mcp);
+			saysWhenTheServerTakesTheBlockBack(ctx, server, mcp);
+			staysOnTheMount(ctx, server, mcp);
+			goesByTheGameMode(ctx, server, mcp);
+		}
+	}
+
+	private static void placesABlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_pickaxe", "dirt 3"));
+		int left = 3;
+		for (boolean grabbed : new boolean[] {true, false}) {
+			String when = grabbed ? "with the mouse in the game" : "with the mouse free";
+			ctx.runOnClient(mc -> {
+				if (grabbed) mc.mouseHandler.grabMouse();
+				else mc.mouseHandler.releaseMouse();
+				mc.player.getInventory().setSelectedSlot(0);
+			});
+			var placing = mcp.send("place_block", target(FLOOR, "minecraft:dirt"));
+			while (!placing.isDone()) {
+				// As a player who moves the mouse would.
+				ctx.runOnClient(mc -> mc.player.turn(200, 100));
+				ctx.waitTick();
+			}
+			left--;
+			check("OK placed=dirt pos=" + FLOOR_TEXT + " left=" + left, mcp.await(ctx, "place_block", placing), when);
+			checkKeyboard(ctx, when);
+			expectOnServer(server, FLOOR, "dirt", when);
+			clear(ctx, server);
+		}
+		place(ctx, server, FRONT.south(), "stone");
+		check("OK placed=dirt pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "dirt"), "against a wall");
+		expectOnServer(server, FRONT, "dirt", "against a wall");
+		clear(ctx, server);
+	}
+
+	private static void fetchesTheBlockFromTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int inHand = 4;
+		int stored = 20;
+		List<String> items = new ArrayList<>(Collections.nCopies(stored, "stone_pickaxe"));
+		items.add("dirt 2");
+		carry(ctx, server, inHand, items);
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "dirt"), "from the inventory");
+		expectSwapped(server, inHand, stored, "minecraft:dirt minecraft:stone_pickaxe");
+		clear(ctx, server);
+	}
+
+	private static void opensNothing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		place(ctx, server, FRONT.south(), "chest");
+		check("OK placed=dirt pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "dirt"), "against a chest");
+		ctx.waitTicks(WAIT_TICKS);
+		if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError("the chest should stay closed");
+		clear(ctx, server);
+	}
+
+	private static void replacesWhatVanillaReplaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt 2", "stone_slab 2"));
+		// Without the soil it needs, grass stands only as world generation leaves it.
+		for (String there : List.of("short_grass", "water")) {
+			placeAsGenerated(ctx, server, FLOOR, there);
+			String reply = placeBlock(ctx, mcp, FLOOR, "dirt");
+			if (!reply.startsWith("OK placed=dirt pos=" + FLOOR_TEXT)) throw new AssertionError("in " + there + ": " + reply);
+			expectOnServer(server, FLOOR, "dirt", "in " + there);
+			clear(ctx, server);
+		}
+		check("OK placed=stone_slab pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "stone_slab"), "a slab");
+		check("OK placed=stone_slab pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "stone_slab"), "a slab on a slab");
+		clear(ctx, server);
+	}
+
+	private static void placesWhatDependsOnTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("red_bed", "torch"));
+		// The player looks to the west, where a bed at that place would not fit.
+		place(ctx, server, FLOOR.west(), "stone");
+		ctx.runOnClient(mc -> mc.player.setYRot(90));
+		check("OK placed=red_bed pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "red_bed"), "a bed");
+		expectOnServer(server, FLOOR.south(), "red_bed", "the head of the bed");
+		clear(ctx, server);
+		place(ctx, server, FRONT.south(), "stone");
+		check("OK placed=wall_torch pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "torch"), "a torch on a wall");
+		clear(ctx, server);
+	}
+
+	private static void saysThatSandFalls(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("sand 2"));
+		place(ctx, server, FRONT.south(), "stone");
+		check("OK placed=sand pos=" + FRONT_TEXT + " falls=true left=1", placeBlock(ctx, mcp, FRONT, "sand"), "sand above nothing");
+		// It comes down on the floor.
+		ctx.waitFor(mc -> !mc.level.getBlockState(FLOOR).isAir());
+		check("OK placed=sand pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "sand"), "sand on sand");
+		clear(ctx, server);
+	}
+
+	private static void listsWhatThePlayerCarries(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String hint = " | hint=use one of the blocks you carry, or get some first";
+		carry(ctx, server, 0, List.of("stick", "dirt 17", "oak_log", "dirt 3", "lily_pad"));
+		check("ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1" + hint,
+			placeBlock(ctx, mcp, FLOOR, "stone"), "without stone");
+		check("ERR NOT_ALLOWED | lily_pad goes on water, which place_block cannot click on | hint=use one of the other blocks you carry",
+			placeBlock(ctx, mcp, FLOOR, "lily_pad"), "a lily pad");
+		carry(ctx, server, 0, List.of("stick"));
+		check("ERR NO_ITEM | you carry no stick, nor any other block" + hint, placeBlock(ctx, mcp, FLOOR, "stick"), "a stick");
+	}
+
+	private static void refusesWhatItCannotReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		check("ERR CANNOT_REACH | you see no side of a block beside " + FRONT_TEXT
+			+ " to place it against | hint=place it from another side, or place a block beside it first",
+			placeBlock(ctx, mcp, FRONT, "dirt"), "in the air");
+		BlockPos far = FRONT.south(4);
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+			placeBlock(ctx, mcp, far, "dirt"), "out of reach");
+		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 3) + " 2 stone");
+		ctx.waitFor(mc -> !mc.level.getBlockState(FRONT).isAir());
+		String reply = placeBlock(ctx, mcp, FRONT.south(), "dirt");
+		if (!reply.startsWith("ERR CANNOT_REACH | stone at ")) throw new AssertionError("behind a wall: " + reply);
+		clear(ctx, server);
+	}
+
+	private static void placesOverAGapOnlyFromTheEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		BlockPos gap = new BlockPos(4, Y, 0);
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		check("ERR CANNOT_REACH | you see no side of a block beside " + text(gap)
+			+ " to place it against | hint=place it from another side, or place a block beside it first",
+			placeBlock(ctx, mcp, gap, "dirt"), "from the middle of the last block");
+		// The middle of the body, and so the eyes, are beyond the edge.
+		server.runCommand("tp @a 4.2 " + FEET + " 0.5");
+		ctx.waitFor(mc -> mc.player.getX() > 4.1);
+		check("OK placed=dirt pos=" + text(gap) + " left=0", placeBlock(ctx, mcp, gap, "dirt"), "from the edge of the last block");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		place(ctx, server, gap, "air");
+	}
+
+	private static void refusesWhereTheBlockCannotGo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt", "torch"));
+		refuses(ctx, mcp, new BlockPos(0, Y, 2), "dirt", "stone is already there");
+		refuses(ctx, mcp, new BlockPos(0, FEET, 0), "dirt", "you are standing in that place");
+		// Vanilla has no torches that hang from a ceiling.
+		place(ctx, server, FRONT.above(), "stone");
+		refuses(ctx, mcp, FRONT, "torch", "torch does not hold there; it may need a certain block below or beside it");
+		clear(ctx, server);
+	}
+
+	private static void refusesWhatWouldFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt", "sand"));
+		BlockPos aboveHead = new BlockPos(0, FEET + 2, 0);
+		place(ctx, server, aboveHead.above(), "stone");
+		refuses(ctx, mcp, aboveHead, "sand", "sand would fall on you");
+		clear(ctx, server);
+		// A cave ceiling of gravel from above the head to beside the place. It floats until a block beside it changes.
+		BlockPos ceiling = aboveHead.above();
+		placeAsGenerated(ctx, server, ceiling, "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(), "gravel");
+		placeAsGenerated(ctx, server, ceiling.south(3), "stone");
+		refuses(ctx, mcp, ceiling.south(2), "dirt", "gravel at " + text(ceiling) + " would fall on you");
+		clear(ctx, server);
+	}
+
+	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		summonVillager(ctx, server);
+		check("ERR NOT_PLACED | something is in the way of dirt at " + FLOOR_TEXT + ", such as a mob" + AGAIN,
+			placeBlock(ctx, mcp, FLOOR, "dirt"), "where a villager stands");
+		expectOnServer(server, FLOOR, "air", "where a villager stands");
+		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitTicks(WAIT_TICKS);
+		if (placing.isDone()) throw new AssertionError("place_block should wait for the villager to go away");
+		server.runCommand("tp @e[type=villager] 2.5 " + FEET + " 5.5");
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", mcp.await(ctx, "place_block", placing), "once the villager is gone");
+		removeVillager(ctx, server);
+		clear(ctx, server);
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		summonVillager(ctx, server);
+		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while placing dirt at " + FLOOR_TEXT
+			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused");
+		checkKeyboard(ctx, "after pausing");
+		removeVillager(ctx, server);
+		ctx.waitTicks(WAIT_TICKS);
+		expectOnServer(server, FLOOR, "air", "a paused AI should place nothing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+	}
+
+	private static void goesOnAfterAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(20, "stone_pickaxe"));
+		items.add("dirt");
+		carry(ctx, server, 0, items);
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitTicks(WAIT_TICKS);
+		if (placing.isDone()) throw new AssertionError("place_block should wait while a screen is open");
+		if (ctx.computeOnClient(mc -> !mc.player.getMainHandItem().is(Items.STONE_PICKAXE))) {
+			throw new AssertionError("no item should move while the inventory is open");
+		}
+		ctx.setScreen(() -> null);
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", mcp.await(ctx, "place_block", placing), "after a screen");
+		clear(ctx, server);
+	}
+
+	private static void saysWhenTheServerTakesTheBlockBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// One for each time: the server does not tell the client that it still has the block.
+		carry(ctx, server, 0, List.of("dirt 2"));
+		serverAllows = false;
+		try {
+			check("ERR NOT_PLACED | the server took dirt at " + FLOOR_TEXT + " back; it may not allow placing blocks here" + AGAIN,
+				placeBlock(ctx, mcp, FLOOR, "dirt"), "in a protected area");
+			check("ERR NOT_PLACED | the server took dirt at " + FLOOR_TEXT + " back; it may not allow placing blocks here" + AGAIN,
+				awaitWhileUndone(ctx, mcp, "place_block", mcp.send("place_block", target(FLOOR, "dirt")), FLOOR), "in a protected area nearby");
+		} finally {
+			serverAllows = true;
+		}
+	}
+
+	private static void staysOnTheMount(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		server.runCommand("summon pig 0.5 " + FEET + " 0.5 {NoAI:1b}");
+		server.runCommand("ride @p mount @e[type=pig,limit=1]");
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		check("ERR NOT_ALLOWED | you are riding something, and would get off to place a block | hint=ask the player, then try again",
+			placeBlock(ctx, mcp, FLOOR, "dirt"), "on a pig");
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=pig]");
+		ctx.waitFor(mc -> !mc.player.isPassenger());
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	private static void goesByTheGameMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		gameMode(ctx, server, GameType.ADVENTURE);
+		check("ERR NOT_ALLOWED | you cannot place blocks in adventure mode | hint=ask the player, then try again",
+			placeBlock(ctx, mcp, FLOOR, "dirt"), "in adventure mode");
+		gameMode(ctx, server, GameType.CREATIVE);
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "dirt"), "in creative mode");
+	}
+
+	private static void summonVillager(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("summon villager 0.5 " + FEET + " 2.5 {NoAI:1b}");
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());
+	}
+
+	private static void removeVillager(ClientGameTestContext ctx, TestServerContext server) {
+		// Without a dying villager, which would still be in the way for a second.
+		server.runCommand("tp @e[type=villager] 0.5 -200 0.5");
+		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());
+	}
+
+	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String block, String reason) {
+		check("ERR NOT_ALLOWED | " + reason + " | hint=pick another place", placeBlock(ctx, mcp, pos, block), block + " at " + text(pos));
+	}
+
+	private static String placeBlock(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String block) {
+		return mcp.call(ctx, "place_block", target(pos, block));
+	}
+
+	private static JsonObject target(BlockPos pos, String block) {
+		JsonObject o = BlockScene.target(pos);
+		o.addProperty("block", block);
+		return o;
+	}
+
+	private static void check(String expected, String actual, String when) {
+		if (!expected.equals(actual)) {
+			throw new AssertionError("place_block " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		}
+	}
+}

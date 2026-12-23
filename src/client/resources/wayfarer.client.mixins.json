@@ -4,7 +4,9 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AttackKeyMixin",
-		"BlockChangesMixin"
+		"BlockChangesMixin",
+		"BlockItemInvoker",
+		"UseKeyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

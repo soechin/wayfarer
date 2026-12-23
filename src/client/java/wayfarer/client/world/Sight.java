@@ -2,6 +2,7 @@ package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.AABB;
@@ -28,12 +29,24 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0)};
 
 	/**
+	 * The points of a side, low ones first. Vanilla: a slab placed against the upper half of a side gets into the upper half of
+	 * its block ({@code SlabBlock.getStateForPlacement}), but on a floor it belongs into the lower.
+	 */
+	private static final Vec3[] LOW_POINTS = {new Vec3(0, -ASIDE, 0), Vec3.ZERO, new Vec3(0, 0, -ASIDE), new Vec3(0, 0, ASIDE),
+		new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0), new Vec3(0, ASIDE, 0)};
+
+	/** What the player sees of the block as they stand now. */
+	public static Sight of(LocalPlayer player, BlockPos pos) {
+		return of(player, player.getEyePosition(), pos);
+	}
+
+	/**
+	 * What the player sees of the block with the eyes at {@code eye}.
 	 * Looks at the middle of the block first, then at points to its sides. Each look goes on to the far side of the block,
 	 * because one such as a vine on two walls is empty in the middle.
 	 */
-	public static Sight of(LocalPlayer player, BlockPos pos) {
+	public static Sight of(LocalPlayer player, Vec3 eye, BlockPos pos) {
 		BlockGetter level = player.level();
-		Vec3 eye = player.getEyePosition();
 		VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
 		double across = new Vec3(box.getXsize(), box.getYsize(), box.getZsize()).length();
@@ -41,8 +54,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		boolean seen = false;
 		for (Vec3 point : POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
-			Vec3 end = to.add(to.subtract(eye).normalize().scale(across));
-			BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+			BlockHitResult hit = look(player, eye, to, across);
 			boolean met = hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos);
 			if (met && hit.getLocation().closerThan(eye, player.blockInteractionRange())) return new Sight(hit.getLocation(), null);
 			if (met || hit.getType() == HitResult.Type.MISS || eye.distanceToSqr(hit.getLocation()) > eye.distanceToSqr(to)) {
@@ -52,6 +64,28 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 			}
 		}
 		return new Sight(null, seen ? null : blocker);
+	}
+
+	/** A point on one side of a block that the crosshair can meet and the hand can reach with the eyes at {@code eye}, or null. */
+	public static BlockHitResult side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
+		VoxelShape shape = player.level().getBlockState(pos).getShape(player.level(), pos);
+		if (shape.isEmpty()) return null;
+		AABB box = shape.bounds().move(pos);
+		Direction.Axis axis = side.getAxis();
+		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
+		for (Vec3 point : LOW_POINTS) {
+			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
+			BlockHitResult hit = look(player, eye, to, box.getSize());
+			if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && hit.getDirection() == side
+				&& hit.getLocation().closerThan(eye, player.blockInteractionRange())) return hit;
+		}
+		return null;
+	}
+
+	/** What the crosshair meets when the player looks at {@code to} and {@code beyond} it. */
+	private static BlockHitResult look(LocalPlayer player, Vec3 eye, Vec3 to, double beyond) {
+		Vec3 end = to.add(to.subtract(eye).normalize().scale(beyond));
+		return player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 	}
 
 	/** Why the player cannot get at the block at {@code pos} that this is the sight of: too far away, or something is in front. */

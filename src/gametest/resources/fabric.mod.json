@@ -20,7 +20,8 @@
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",
 			"wayfarer.gametest.GotoMazeGameTest",
-			"wayfarer.gametest.BreakBlockGameTest"
+			"wayfarer.gametest.BreakBlockGameTest",
+			"wayfarer.gametest.PlaceBlockGameTest"
 		]
 	},
 	"depends": {

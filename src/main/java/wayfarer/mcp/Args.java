@@ -40,10 +40,29 @@ public final class Args {
 		}
 	}
 
+	/** The required text argument {@code name}. */
+	public static String text(JsonObject args, String name) throws Invalid {
+		JsonElement e = args.get(name);
+		if (e == null || e.isJsonNull()) throw new Invalid("missing " + name);
+		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString() || e.getAsString().isBlank()) {
+			throw new Invalid(name + " must be a text that is not empty");
+		}
+		return e.getAsString().strip();
+	}
+
 	/** The schema of one whole-number argument, for {@link #schema}. */
 	public static JsonObject integerSchema(String description) {
+		return schema("integer", description);
+	}
+
+	/** The schema of one text argument, for {@link #schema}. */
+	public static JsonObject textSchema(String description) {
+		return schema("string", description);
+	}
+
+	private static JsonObject schema(String type, String description) {
 		JsonObject o = new JsonObject();
-		o.addProperty("type", "integer");
+		o.addProperty("type", type);
 		o.addProperty("description", description);
 		return o;
 	}

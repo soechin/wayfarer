@@ -31,6 +31,20 @@ class ArgsTest {
 	}
 
 	@Test
+	void readsText() throws Exception {
+		assertEquals("dirt", Args.text(JsonParser.parseString("{\"block\":\" dirt \"}").getAsJsonObject(), "block"));
+	}
+
+	@Test
+	void refusesWhatIsNotAText() {
+		for (String value : List.of("2", "\" \"", "{}")) {
+			assertEquals("block must be a text that is not empty", textRefusal("{\"block\":" + value + "}"), value);
+		}
+		assertEquals("missing block", textRefusal("{}"));
+		assertEquals("missing block", textRefusal("{\"block\":null}"));
+	}
+
+	@Test
 	void anOptionalArgumentMayBeLeftOut() throws Exception {
 		assertNull(Args.optionalInteger(new JsonObject(), "x"));
 	}
@@ -46,6 +60,10 @@ class ArgsTest {
 
 	private static int integer(String args) throws Args.Invalid {
 		return Args.integer(JsonParser.parseString(args).getAsJsonObject(), "x");
+	}
+
+	private static String textRefusal(String args) {
+		return assertThrows(Args.Invalid.class, () -> Args.text(JsonParser.parseString(args).getAsJsonObject(), "block"), args).getMessage();
 	}
 
 	private static String refusal(String args) {

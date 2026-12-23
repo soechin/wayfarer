@@ -188,6 +188,47 @@ What to do in each tick while breaking a block, from what the last tick brought.
 | `aServerMayPutTheBlockBackBeforeTheNextTick` | A block that is back before the next tick is waited for in the same way, not hit again |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Placing (`core/placing`)
+
+### PlaceRulesTest
+
+Where a block may be placed, and the reason when it may not.
+
+| Test | What it checks |
+|---|---|
+| `aBlockThatFitsMayBePlaced` | A block that vanilla would place may be placed |
+| `aPlaceThatIsTakenIsRefused` | Not where another block is; the reason names it |
+| `aPlaceOutsideTheWorldIsRefused` | Not outside the world |
+| `aBlockDoesNotGoWhereThePlayerStands` | Not where the player stands |
+| `aBlockThatFitsAroundTheBodyMayBePlaced` | Except when it fits around them, as a torch does |
+| `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
+| `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
+| `whatWouldFallOnThePlayerIsRefused` | Not when something would fall on the player; the reason names it |
+| `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
+
+### PlaceProgressTest
+
+What to do in each tick while placing a block, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `aBlockIsPlacedOnceTheServerConfirmsIt` | Try to click until it works, then wait for the server; placed only once the server has answered |
+| `laterChangesDoNotDelayTheConfirmation` | Only the click has to be answered, not later changes |
+| `aPlaceThatCannotBeClickedEndsIt` | It ends when no click is possible for too long |
+| `aBlockTheServerTakesBackIsNotPlaced` | A block that is gone when the server answers is not placed |
+| `aServerMayTakeTheBlockBackBeforeTheNextTick` | The same when the server has answered before the next tick |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### CarriedBlocksTest
+
+What the AI is told when the player does not carry the block.
+
+| Test | What it checks |
+|---|---|
+| `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
+| `saysWhenThereIsNoBlockAtAll` | Or that there are none |
+
 ## Observation (`core/observe`)
 
 ### CompassTest
@@ -309,6 +350,8 @@ Reading tool arguments.
 | `readsWholeNumbers` | Whole numbers are read, also when written as `2.0` |
 | `refusesWhatIsNotAWholeNumber` | 2.5, text, numbers too large and objects are refused |
 | `namesTheMissingArgument` | A missing or null argument is named in the message |
+| `readsText` | Text is read without the spaces around it |
+| `refusesWhatIsNotAText` | Numbers, objects and blank text are refused, and a missing or null argument is named |
 | `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null |
 | `schemaRequiresEveryPropertyThatIsNotOptional` | Every property of a schema is required, except those named as optional |
 

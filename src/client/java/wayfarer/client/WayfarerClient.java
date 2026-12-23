@@ -4,6 +4,7 @@ import wayfarer.Wayfarer;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.GotoTool;
+import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.SurroundingsTool;
 import wayfarer.client.tools.StatusTool;
 import wayfarer.core.control.Control;
@@ -51,6 +52,7 @@ public class WayfarerClient implements ClientModInitializer {
 		PlayerControl player = new PlayerControl(control);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
+		PlaceBlockTool.register(registry, player);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)

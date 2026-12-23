@@ -69,14 +69,14 @@ final class BlockScene {
 			.map(item -> item.getItem().toString()).toList().equals(ids));
 	}
 
-	/** The id of an item as in a command, without its components. */
+	/** The id of an item as in a command, without its components and how many. */
 	static String id(String item) {
 		return "minecraft:" + withoutDetails(item);
 	}
 
-	/** An item or block as in a command, without its components or properties. */
+	/** An item or block as in a command, without its components or properties, and without how many. */
 	static String withoutDetails(String thing) {
-		return thing.replaceFirst("\\[.*", "");
+		return thing.replaceFirst("[\\[ ].*", "");
 	}
 
 	/** Places a block and waits until the client knows it. */

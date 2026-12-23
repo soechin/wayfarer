@@ -38,6 +38,8 @@ public final class ToolRegistry {
 		public static final Hints MOVE = new Hints(false, false, true, false);
 		/** Breaks blocks; asking again can break what has come into the same place. */
 		public static final Hints BREAK = new Hints(false, true, false, false);
+		/** Adds blocks; asking again can add to what is there, such as a second slab to the first. */
+		public static final Hints PLACE = new Hints(false, false, false, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();

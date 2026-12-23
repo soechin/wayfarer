@@ -123,8 +123,8 @@ jacocoTestReport {
 
 // What "covered" means for wayfarer.core in AGENTS.md. Other packages only get the report.
 // Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
-// class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking, where the rules for
-// changing the world are.
+// class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking and core.placing, where
+// the rules for changing the world are.
 jacocoTestCoverageVerification {
 	dependsOn test
 	violationRules {
@@ -146,7 +146,7 @@ jacocoTestCoverageVerification {
 		}
 		rule {
 			element = 'CLASS'
-			includes = ['wayfarer.core.breaking.*']
+			includes = ['wayfarer.core.breaking.*', 'wayfarer.core.placing.*']
 			limit {
 				counter = 'LINE'
 				minimum = 1.00

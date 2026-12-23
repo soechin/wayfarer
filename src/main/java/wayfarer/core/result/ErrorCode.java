@@ -9,19 +9,23 @@ public enum ErrorCode {
 	NOT_IN_WORLD("wait for the player to open a world"),
 	/** The player paused the AI. */
 	PAUSED("wait, and call status to see when you are resumed"),
-	/** goto or break_block was called while the player is dead, or the player died meanwhile. */
+	/** An action such as goto was called while the player is dead, or the player died meanwhile. */
 	DEAD("ask the player to respawn, then call status to see where you are"),
 	/** goto found no walking route. */
 	NO_PATH("pick another target, or call surroundings to look around"),
 	/** goto stopped before the target: a step took too long, or something disturbed the walk. */
 	STUCK("call goto again, or pick another target"),
-	/** The block must stay; the reason names the rule. */
+	/** The player must not or cannot do that to a block; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
-	/** break_block found no block there, or the player cannot see or reach it from here. */
+	/** The player cannot see or reach the block or the place from here, or there is no block to break. */
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** goto or break_block was called while one of them was still running. */
+	/** place_block was asked for a block that the player does not carry; the reason lists those they do. */
+	NO_ITEM("use one of the blocks you carry, or get some first"),
+	/** place_block stopped before the block was there for good. */
+	NOT_PLACED("call place_block again, or pick another place"),
+	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */
 	TIMEOUT("try again"),
