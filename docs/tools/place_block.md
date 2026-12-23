@@ -100,7 +100,7 @@ The first one that applies is the reason in the reply:
 2. **Outside the world**: above, below or beyond its border.
 3. **Where the player stands**, unless the block fits around them, as a torch does.
 4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
-5. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes.
+5. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
 
 ## Limits
 

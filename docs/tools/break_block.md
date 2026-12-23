@@ -111,6 +111,8 @@ What comes down with the block:
 
 Rules 2 and 3 hold for all of them as well: dirt under gravel with lava beside it stays.
 
+It only looks at what is within 6 blocks of the block, which covers everything above the player. What would start to fall farther away is not seen, such as lava on top of a higher column of gravel.
+
 ## Limits
 
 - The reply does not say whether anything dropped.

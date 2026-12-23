@@ -18,12 +18,20 @@ import wayfarer.core.placing.PlaceRules;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Function;
 
 /** Reads from the world what the rules for breaking and placing have to know about a block. */
 public final class BlockSurroundings {
+	/**
+	 * Derived: what comes down is looked for this many blocks around the one that changes. A block that can be reached is at most
+	 * 5 blocks from the eyes to a side (vanilla {@code Attributes.BLOCK_INTERACTION_RANGE}: 4.5, in creative mode 0.5 more), so
+	 * everything over the body is nearer than this. Cost: what would start to fall farther away is not seen, such as lava on top
+	 * of a column of gravel higher than this.
+	 */
+	private static final int NEAR = 6;
+
 	private BlockSurroundings() {
 	}
 
@@ -32,9 +40,8 @@ public final class BlockSurroundings {
 		AABB body = player.getBoundingBox();
 		BlockState state = level.getBlockState(pos);
 		boolean buries = state.isSuffocating(level, pos) && body.intersects(new AABB(pos));
-		Set<BlockPos> gone = changes(level, pos, Blocks.AIR.defaultBlockState()).keySet();
-		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
-			falls(level, body, pos, gone));
+		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos),
+			falls(level, body, pos, Blocks.AIR.defaultBlockState()));
 	}
 
 	/**
@@ -57,7 +64,7 @@ public final class BlockSurroundings {
 	/** What would come down on the body, which can be the block itself, or null. */
 	private static String fallsWhenPlaced(Level level, AABB body, BlockPos pos, BlockState placed) {
 		if (comesDown(level, pos, placed) && inColumn(body, pos) && pos.getY() >= body.minY) return id(placed);
-		return falls(level, body, pos, changes(level, pos, placed).keySet());
+		return falls(level, body, pos, placed);
 	}
 
 	/** Whether {@code placed} would not stay at {@code pos}, as sand without a block below. */
@@ -100,25 +107,31 @@ public final class BlockSurroundings {
 	}
 
 	/**
-	 * What is in which place once the block at {@code pos} has changed: that one, and air where others come down after it, such
-	 * as sand. Each of them can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
+	 * Looks at the block at {@code pos}, which changes, and at those near it that come down after it, such as sand, nearest
+	 * first. Each of them can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
+	 *
+	 * @param danger what is bad about such a place, or null
+	 * @return the first danger, or null; nothing more is looked at once there is one
 	 */
-	private static Map<BlockPos, BlockState> changes(Level level, BlockPos pos, BlockState changed) {
-		Map<BlockPos, BlockState> changes = new LinkedHashMap<>(Map.of(pos, changed));
+	private static String firstDanger(Level level, BlockPos pos, BlockState changed, Function<BlockPos, String> danger) {
+		Map<BlockPos, BlockState> changes = new HashMap<>(Map.of(pos, changed));
 		LevelWith after = new LevelWith(level, changes);
 		Deque<BlockPos> next = new ArrayDeque<>(changes.keySet());
 		while (!next.isEmpty()) {
 			BlockPos from = next.remove();
+			String found = danger.apply(from);
+			if (found != null) return found;
 			for (Direction side : Direction.values()) {
 				BlockPos at = from.relative(side);
 				BlockState state = level.getBlockState(at);
-				if (state.getBlock() instanceof Fallable && !changes.containsKey(at) && letsGo(level, after, at, state)) {
+				if (state.getBlock() instanceof Fallable && at.distChessboard(pos) <= NEAR && !changes.containsKey(at)
+					&& letsGo(level, after, at, state)) {
 					changes.put(at, Blocks.AIR.defaultBlockState());
 					next.add(at);
 				}
 			}
 		}
-		return changes;
+		return null;
 	}
 
 	/**
@@ -131,27 +144,24 @@ public final class BlockSurroundings {
 		return FallingBlock.isFree(after.getBlockState(at.below()));
 	}
 
-	/** Water or lava in or beside one of the places that become empty, or null. */
-	private static String fluid(Level level, BlockPos broken, Set<BlockPos> gone) {
-		for (BlockPos pos : gone) {
+	/** Water or lava in or beside one of the places that become empty when the block breaks, or null. */
+	private static String fluid(Level level, BlockPos broken) {
+		return firstDanger(level, broken, Blocks.AIR.defaultBlockState(), pos -> {
 			String found = name(level.getFluidState(pos));
 			for (Direction side : Direction.values()) {
 				if (found == null) found = name(level.getFluidState(pos.relative(side)));
 			}
-			if (found != null) return found + " in or beside " + (pos.equals(broken) ? "it" : name(level, pos));
-		}
-		return null;
+			return found == null ? null : found + " in or beside " + (pos.equals(broken) ? "it" : name(level, pos));
+		});
 	}
 
 	private static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
 	}
 
-	/** The first block above the body that comes down after the one at {@code changed}, or null. */
-	private static String falls(Level level, AABB body, BlockPos changed, Set<BlockPos> gone) {
-		for (BlockPos pos : gone) {
-			if (!pos.equals(changed) && inColumn(body, pos) && pos.getY() >= body.minY) return name(level, pos);
-		}
-		return null;
+	/** The first block above the body that comes down when the one at {@code at} changes, or null. */
+	private static String falls(Level level, AABB body, BlockPos at, BlockState changed) {
+		return firstDanger(level, at, changed,
+			pos -> !pos.equals(at) && inColumn(body, pos) && pos.getY() >= body.minY ? name(level, pos) : null);
 	}
 }
