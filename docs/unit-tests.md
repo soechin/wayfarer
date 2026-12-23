@@ -28,6 +28,8 @@ Where the feet are, and what room the body needs there.
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
+| `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
+| `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
@@ -171,6 +173,8 @@ What to do in one tick, and when the walk ends.
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
 | `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | The same when the player is in that step already, but still held up by the block behind |
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
+| `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
+| `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
 
 ## Breaking (`core/breaking`)
 

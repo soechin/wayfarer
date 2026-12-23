@@ -40,6 +40,23 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerInAFireStandsThereButOthersDoNot() {
+		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.HARMFUL);
+		Grid leaving = grid.leaving(ABOVE);
+		assertTrue(leaving.standable(ABOVE));
+		assertFalse(leaving.standable(new Pos(1, 1, 0)), "the fire beside it");
+	}
+
+	@Test
+	void whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided() {
+		for (int y = 0; y <= 3; y++) grid.set(0, y, 0, Cell.HARMFUL);
+		Grid leaving = grid.leaving(ABOVE);
+		assertEquals(Cell.HARMFUL, leaving.cell(IN));
+		assertEquals(Cell.OPEN, leaving.cell(ABOVE.up(1)), "at the head");
+		assertEquals(Cell.HARMFUL, leaving.cell(ABOVE.up(2)));
+	}
+
+	@Test
 	void feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem() {
 		grid.set(0, 0, 0, Cell.stairs(1, 0));
 		assertEquals(ABOVE, grid.nearestPlace(IN));

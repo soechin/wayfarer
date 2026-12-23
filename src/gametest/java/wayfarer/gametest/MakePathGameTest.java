@@ -29,8 +29,9 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
- * and blocks that do not break, digs plants that are in front, places a bridge 3 blocks wide over a gap and over a lake of lava, says
- * when there are no blocks for one, answers after a part of a long way, leaves alone what a player has built, and stops when paused.
+ * and blocks that do not break, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
+ * over a lake of lava, says when there are no blocks for one, answers after a part of a long way, leaves alone what a player has built,
+ * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
  */
 public class MakePathGameTest implements FabricClientGameTest {
@@ -71,6 +72,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			goesAroundABlockThatDoesNotBreak(ctx, server, mcp);
 			digsThePlantInFrontFirst(ctx, server, mcp);
 			setsOutFromAPortal(ctx, server, mcp);
+			walksOnOutOfAFire(ctx, server, mcp);
 			bridgesAGap(ctx, server, mcp);
 			tellsToGetBlocksForAGap(ctx, server, mcp);
 			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
@@ -156,6 +158,23 @@ public class MakePathGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, 0);
 		BlockPos outside = new BlockPos(0, FEET, 4);
 		checkArrived(outside, makePath(ctx, mcp, outside), "out of a portal");
+	}
+
+	/** The fire comes to where the player is on the way, as from the fireball of a blaze. Slowly, so that they are still there then. */
+	private static void walksOnOutOfAFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("effect give @a slowness infinite 3");
+		ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
+		BlockPos on = new BlockPos(0, FEET, 2);
+		BlockPos end = new BlockPos(0, FEET, 6);
+		var making = mcp.send("make_path", target(end));
+		ctx.waitFor(mc -> mc.player.blockPosition().equals(on));
+		BlockScene.place(ctx, server, on, "fire");
+		if (!ctx.computeOnClient(mc -> mc.player.blockPosition().equals(on))) throw new AssertionError("the fire should come to where the player is");
+		check("OK pos=" + text(end), mcp.await(ctx, "make_path", making), "with a fire on the way");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
 	}
 
 	/** Then {@code goto}, which never places a block, takes the player back over the bridge and there again. */

@@ -245,6 +245,7 @@ Arriving:
 - Through a wall in which one block straight ahead comes back each time that it is dug.
 - Through a wall that is covered with vines.
 - Out of a nether portal, with rock right in front of it.
+- On from a fire that comes to where the player is on the way, in the same call.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 
 Not arriving:

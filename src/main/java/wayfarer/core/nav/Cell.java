@@ -25,7 +25,7 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		AVOID,
 		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
 		PORTAL,
-		/** Avoided like that, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
+		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
 		HARMFUL,
 		/** Not loaded on the client, so unknown. */
 		UNLOADED

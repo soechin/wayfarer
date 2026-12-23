@@ -28,6 +28,8 @@
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
+| `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
+| `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | 比腳低（例如坑裡的熔岩）和比頭高的，還是要避開 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
@@ -171,6 +173,8 @@
 | `endsWhenTheNextStepCanNoLongerBeMade` | 下一步腳下的方塊不見了，走路就結束 |
 | `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | 玩家已經在那一格裡、但還被後面那格撐著時也一樣 |
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
+| `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
+| `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
 
 ## 破壞方塊（`core/breaking`）
 

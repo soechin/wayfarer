@@ -77,6 +77,8 @@ Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
 - A player who is already in a nether portal, as after coming through it, walks out of it.
+- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to where the player is on the way, as from the fireball of a blaze.
+- It does not walk through more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.
 - Unloaded areas count as blocked.
 
 ### Keeping away from danger
@@ -273,6 +275,7 @@ At y=250.
 On a platform:
 
 - The player walks around the place beside a trench on the straight way, once with lava in the trench and once with a deep drop.
+- From the edge of a pit of lava, with the middle of the body over the lava, the player gets to the other side unhurt, although the way around is long.
 
 On rows one block wide:
 
@@ -286,6 +289,7 @@ On rows one block wide:
 - From the edge of a full block down to the slab beside it, with Speed II and a fire right behind the slab, the player is unhurt.
 - From the side of stairs, held up by their lower half, the player walks to the other end of the row.
 - To the block it is in, but reaching over the side of, the player moves inside.
+- Out of a fire that was lit where the player stands, to the other end of the row.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 
 Errors:
