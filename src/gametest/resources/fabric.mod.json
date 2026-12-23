@@ -25,6 +25,7 @@
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.EquipGameTest",
+			"wayfarer.gametest.WearNewsGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

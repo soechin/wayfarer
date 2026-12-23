@@ -55,6 +55,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
+- wearing_out item=iron_helmet uses=8 worn=true
 ```
 
 | Event | Values |
@@ -62,8 +63,9 @@ events
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
+| `wearing_out` | `item`, how many `uses` it has left, and `worn=true` or `in_hand=true`, as in [get_status](get_status.md#items) |
 
-- Each event is told once.
+- Each event is told once. Only `wearing_out` comes again, with fewer uses.
 - An error stays one line. The events wait for the next success.
 
 Time of day and weather, which are those of the overworld:
@@ -72,6 +74,13 @@ Time of day and weather, which are those of the overworld:
 - What has changed back by then is not told.
 - The first success in a world has none, because there is nothing to compare with.
 - In the nether and the end there are none. Back in the overworld, the next success tells what has changed since the last one there.
+
+`wearing_out` is for what the player wears, and for the tool in their hand. Armor in hand does not wear out:
+
+- It comes when there are 10 uses or fewer left, and again whenever there are fewer than the AI was told.
+- When there have been several hits since the last success, there is one line with the uses left now.
+- After a repair, it comes again once the uses get less.
+- What breaks all at once, or before the next success, is not told. It is missing in `get_status`.
 
 ## Pause
 
@@ -129,6 +138,12 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 ### GetSurroundingsGameTest
 
 - When the time of day or the weather changes, the next `get_status` ends with the event, and the `get_surroundings` after it has none.
+
+### WearNewsGameTest
+
+- A helmet with 11 uses left is not told. Once the player is hurt it is, but not again while nothing happens. After being hurt twice more, there is one line with 8 uses.
+- When `equip` changes a helmet that is about to break for a new one, its reply does not tell of the old one, which is in hand then.
+- A stone pickaxe with 3 uses left is told when it is in hand, and again after breaking a block with it. An axe that is not in hand is not told.
 
 ### MouseKeyGameTest
 

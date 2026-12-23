@@ -547,6 +547,20 @@ When something that wears out is kept for a repair.
 | `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | With few uses left it is kept; with one more it is not |
 | `anythingElseIsUsedUntilItBreaks` | Few uses left do not matter for ordinary things |
 
+### WearNewsTest
+
+When the AI hears that something it uses is about to break.
+
+| Test | What it checks |
+|---|---|
+| `whatIsAboutToBreakIsToldEachTimeItGetsLess` | It is told with few uses left, not again while they stay the same, and again when there are fewer |
+| `onlyWhatIsLeftNowIsTold` | What came in between is left out |
+| `afterARepairItIsToldAgain` | More uses are no news, but fewer than that are |
+| `eachItemHasItsOwnLine` | What is in hand and what is worn each have a line, marked as such |
+| `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | Nothing is told without it, nor when it comes back as it was |
+| `whatDoesNotWearOutIsNoNews` | Something without uses is not told |
+| `anotherWorldBeginsAnew` | After leaving the world nothing is left to tell, and what was told may be told again |
+
 ### SkyNewsTest
 
 What has changed in the sky since the last answer.

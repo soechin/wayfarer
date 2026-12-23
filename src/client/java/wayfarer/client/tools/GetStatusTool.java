@@ -4,6 +4,7 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.world.Carried;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.observe.Durability;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -28,7 +29,8 @@ public final class GetStatusTool {
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food and game mode, and the items you carry: free= is the number of "
 				+ "empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
-				+ "armor can still be used before it breaks.",
+				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
+				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 
@@ -52,17 +54,13 @@ public final class GetStatusTool {
 		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
 			ItemStack item = player.getInventory().getItem(slot);
 			if (item.isEmpty()) free++;
-			else items.add(item(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
+			else items.add(Carried.listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
 		}
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 			ItemStack item = player.getItemBySlot(slot);
 			if (slot == EquipmentSlot.MAINHAND || item.isEmpty()) continue;
-			items.add(item(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
+			items.add(Carried.listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
 		}
 		return Section.of(Kv.of("items").put("free", free), ItemList.lines(items));
-	}
-
-	private static ItemList.Item item(ItemStack item, ItemList.Place place) {
-		return new ItemList.Item(Carried.id(item.getItem()), item.getCount(), Carried.uses(item), place);
 	}
 }

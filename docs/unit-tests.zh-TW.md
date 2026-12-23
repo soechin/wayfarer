@@ -547,6 +547,20 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | 珍貴或附魔的剩幾次就壞時要留著，多一次就不用 |
 | `anythingElseIsUsedUntilItBreaks` | 普通的東西不管剩幾次都照用 |
 
+### WearNewsTest
+
+AI 什麼時候會知道正在用的東西快壞了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsAboutToBreakIsToldEachTimeItGetsLess` | 剩幾次就壞時通知；次數沒變就不再說，變少時再說 |
+| `onlyWhatIsLeftNowIsTold` | 中間經過的次數不說 |
+| `afterARepairItIsToldAgain` | 次數變多不通知，之後再變少才說 |
+| `eachItemHasItsOwnLine` | 手上的和穿著的各一行，並標示出來 |
+| `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | 收起來時不說，原樣拿回來時也不說 |
+| `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |
+| `anotherWorldBeginsAnew` | 離開世界後沒有東西要說，說過的可以再說 |
+
 ### SkyNewsTest
 
 跟上次回傳時相比，時段和天氣有什麼改變。

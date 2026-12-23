@@ -4,9 +4,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import wayfarer.core.observe.ItemList;
 
 import java.util.stream.Stream;
 
@@ -36,6 +38,21 @@ public final class Carried {
 	 */
 	public static Integer uses(ItemStack stack) {
 		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
+	}
+
+	/** Where on the body the player can wear it, or null. What belongs into the off hand, such as a shield, is not worn. */
+	public static EquipmentSlot placeOnBody(LocalPlayer player, ItemStack stack) {
+		EquipmentSlot place = player.getEquipmentSlotForItem(stack);
+		return isOnBody(place) && player.isEquippableInSlot(stack, place) ? place : null;
+	}
+
+	public static boolean isOnBody(EquipmentSlot place) {
+		return place.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+	}
+
+	/** As a line for the AI is made of it. */
+	public static ItemList.Item listed(ItemStack stack, ItemList.Place place) {
+		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack), place);
 	}
 
 	/** Whether it is made of diamond or netherite, which is what it is repaired with. */

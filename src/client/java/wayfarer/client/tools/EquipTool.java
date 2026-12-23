@@ -23,7 +23,8 @@ public final class EquipTool {
 				+ "one that is about to break only when there is no other. Never puts on what has the curse of binding, because you could not "
 				+ "take it off again. Not for shields, tools and weapons: break_block and place_block take things in hand "
 				+ "by themselves. get_status marks what you wear with worn=true. Answers when it is done, with worn= what you put on, uses= how "
-				+ "often it can still be used before it breaks, and took_off= what you took off.",
+				+ "often it can still be used before it breaks, and took_off= what you took off. When a line wearing_out says that armor is about to "
+				+ "break, call this again to change it for a better piece of the same item, if you carry one.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "take_off"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				boolean takeOff = Args.flag(args, "take_off");

@@ -55,6 +55,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
+- wearing_out item=iron_helmet uses=8 worn=true
 ```
 
 | 事件 | 值 |
@@ -62,8 +63,9 @@ events
 | `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
+| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true` 或 `in_hand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 
-- 每個事件只說一次。
+- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說。
 - 錯誤維持一行，事件留到下一次成功。
 
 時段和天氣，說的都是主世界：
@@ -72,6 +74,13 @@ events
 - 到那時已經變回原樣的，就不說。
 - 進入世界後第一次成功不會說，因為還沒有東西可以比。
 - 在地獄和終界不會說。回到主世界後，下一次成功會說出跟上次在主世界時有什麼不同。
+
+`wearing_out` 說的是玩家穿著的裝備和手上的工具快壞了。裝備拿在手上時不會磨損，所以不算：
+
+- 剩 10 次以下時通知，之後只要比上次說的少，就再通知。
+- 上次成功之後被打了好幾下時，只有一行，寫現在剩幾次。
+- 修好之後，次數再變少時才又通知。
+- 一下就壞掉，或在下一次成功之前就壞掉的不會說。`get_status` 裡會少了那一件。
 
 ## 暫停
 
@@ -129,6 +138,12 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 ### GetSurroundingsGameTest
 
 - 時段或天氣改變時，下一次 `get_status` 最後會附上事件，接著的 `get_surroundings` 就沒有。
+
+### WearNewsGameTest
+
+- 剩 11 次的頭盔不通知。受傷一次後通知，沒再受傷就不重複；再受傷兩次後只有一行，寫剩 8 次。
+- `equip` 把快壞的頭盔換成新的時，回傳內容不會提到舊的那頂，雖然它就在手上。
+- 剩 3 次的石鎬拿在手上時通知，用它破壞一格方塊後再通知一次。沒拿在手上的斧頭不通知。
 
 ### MouseKeyGameTest
 

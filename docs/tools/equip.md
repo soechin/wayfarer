@@ -75,7 +75,7 @@ What has this curse cannot be taken off once it is worn. The AI cannot see encha
 - **Tools and weapons** are not worn either. [break_block](break_block.md) and [place_block](place_block.md) take things in hand by themselves.
 - **What is in the off hand** is not put on, as with the other tools.
 - **Enchantments** are only counted. Neither their level nor what they are good for matters, as when a mob picks up armor in vanilla.
-- **Armor that wears out** stays on until the AI calls the tool again, also when it is about to break.
+- **Armor that wears out** stays on until the AI calls the tool again, also when it is about to break. An [event](README.md#events) says so then.
 - **Paused right after the call**, once the server has been asked: the items still move.
 
 ## Errors
