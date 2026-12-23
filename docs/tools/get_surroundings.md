@@ -85,7 +85,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 
 - logs, crimson and warped stems
 - ores, ancient debris
-- water, lava, fire
+- water, lava, fire, obsidian
 - crafting tables, furnaces, chests, beds
 - nether portals, end portals, end gateways
 
