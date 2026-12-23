@@ -45,6 +45,14 @@ class GridTest {
 	}
 
 	@Test
+	void aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem() {
+		grid.set(0, 0, 0, Cell.SOLID);
+		assertTrue(grid.holds(ABOVE, 1.5));
+		assertFalse(grid.holds(ABOVE, 1.9375), "on the edge of a dirt path beside it");
+		assertFalse(grid.holds(IN, 1), "no place to stand at all");
+	}
+
+	@Test
 	void aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne() {
 		grid.set(0, 0, 0, Cell.SOLID);
 		assertEquals(ABOVE, grid.placeOn(IN));

@@ -46,6 +46,11 @@ public interface Grid {
 		return justBelow ? p.down(1) : p;
 	}
 
+	/** Whether {@code p} can hold up a player with the feet at this height, rather than the edge of a higher block beside it. */
+	default boolean holds(Pos p, double feet) {
+		return standable(p) && feet - floor(p) <= Body.STEP_HEIGHT;
+	}
+
 	/** The place of a player held up by the block {@code ground}, wherever the feet are: in a partial block itself, otherwise above. */
 	default Pos placeOn(Pos ground) {
 		return place(ground) == null ? ground.up(1) : ground;

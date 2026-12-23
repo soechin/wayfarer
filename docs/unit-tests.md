@@ -28,6 +28,7 @@ Where the feet are, and what room the body needs there.
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
+| `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 
 ### MovesTest
@@ -132,13 +133,14 @@ What to do in one tick, and when the walk ends.
 | `turnsOnlyWhenItsBodyIsInsideTheBlock` | Just inside the block where the route turns, it keeps going straight; in the middle it turns |
 | `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
 | `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
-| `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge |
+| `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge or something else holds it up |
 | `brakesBeforeSlidingOffTheSideOfTheRoute` | It brakes when sliding south on the way east, and when sliding east on the way south |
 | `brakesInTheGoalBeforeItsBodySlidesOut` | In the target it presses back when a part of the body would slide out, but not below half a push of speed, nor when it comes to rest inside by itself |
 | `brakesOnTheWayToWhereItMustNotSlidePast` | On blue ice it brakes in the block before the target, a turn or a landing, but not when the route goes straight on or it is slow enough |
-| `doesNotBrakeDuringAJump` | Jumping up to the target it presses forward, however far it would slide in the air |
+| `brakesInAJumpOnlyOnceItIsOverTheBlock` | Jumping up to the target it presses forward until it is over the block, and brakes then |
+| `brakesInTheAirOnTheWayDown` | On the way down to the target it brakes in the air as well |
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
-| `isStuckWhenAStepTakesTooLong` | After 40 ticks on one step the walk ends as stuck |
+| `isStuckWhenAStepTakesTooLong` | After 50 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |

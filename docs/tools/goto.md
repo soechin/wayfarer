@@ -175,7 +175,7 @@ While a singleplayer game is paused (the pause menu, or the window losing focus)
 The tool answers the AI only when the walk is over. The walk is over when:
 
 - the player has come to rest with the whole body in the target
-- a step takes more than 40 ticks (2 seconds)
+- a step takes more than 50 ticks (2.5 seconds)
 - a check on the way fails
 - the player pauses the AI
 - the AI cancels the call, ends its session or connects again
@@ -215,7 +215,7 @@ When the walk ends for any reason, the keyboard input comes back.
   - The search limit was reached.
   - The player is riding something or is a spectator.
 - `STUCK`: the reason says where the player stopped.
-  - A step took more than 2 seconds.
+  - A step took more than 2.5 seconds.
   - Something moved the player off the route.
   - The blocks on the way changed.
   - The player respawned or changed dimension.
@@ -279,7 +279,8 @@ On rows one block wide:
 - The same after 13 blocks of blue ice, and after 8 with Speed II, with fire on the other sides of the target or right behind the corner: the player is unhurt.
 - The same around a corner of stone, faster with Speed II and slower with Slowness IV.
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
-- From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself.
+- The same after a drop of 3 onto slime, with a fire right behind the target one block further.
+- From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself. The same from the edge of a dirt path, with the middle of the body above the lower floor beside it.
 - To the block it is in, but reaching over the side of, the player moves inside.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 

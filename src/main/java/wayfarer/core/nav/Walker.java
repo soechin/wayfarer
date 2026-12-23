@@ -13,10 +13,11 @@ import java.util.List;
  */
 public final class Walker {
 	/**
-	 * Design choice: the slowest move, a drop of 3, takes about 14 ticks ({@link PathFinder#ticks}); almost three times
-	 * that means the step is blocked. Cost: the player may push against something for 2 seconds before the walk gives up.
+	 * Design choice: a bit more than the slowest step, which is on blue ice with a turn and a drop behind it: 44 ticks
+	 * (simulated), because the player brakes early and slides until the whole body is in the block. Others take 14 at most
+	 * ({@link PathFinder#ticks}). Cost: the player may push against something for 2.5 seconds before the walk gives up.
 	 */
-	public static final int STEP_TICKS = 40;
+	public static final int STEP_TICKS = 50;
 	/**
 	 * Design choice: the longest wait for the player to come to rest before a walk that failed answers. Braking from
 	 * walking speed on blue ice takes about 6 ticks (calculated), so this also covers a push. Cost: after a hard push on
@@ -209,14 +210,15 @@ public final class Walker {
 	private Move walk(Motion m, Pos target) {
 		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. Where the
 		// player has to land, stop or turn, both axes matter, already on the way there: on ice, braking inside is too late.
-		// Not during a jump, which needs its speed to get onto the block.
-		boolean bothAxes = staysIn && (m.onGround() || lands && m.over(target));
+		// Not during a jump until it is over the block, because it needs its speed to get there.
+		boolean bothAxes = staysIn && (m.onGround() || !climbs || m.over(target));
 		double overX = bothAxes || target.x() == last.x() ? m.excessX(target) : 0;
 		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
 		boolean onLedge = lands && m.over(target) && m.onGround() && m.y() > floor + EPSILON;
-		boolean slidesOff = onLedge && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
+		// Without any speed, something higher than the floor holds the body up, and only walking on gets it down.
+		boolean slidesOff = onLedge && m.speed() > 0 && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
 		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn.

@@ -81,6 +81,7 @@ class WalkerTest {
 		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.118, 0, true, false)).keys(), "not at the edge yet");
 		assertEquals(Walker.Keys.NONE, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.118, 0, true, false)).keys(), "0.26 blocks of slide are enough");
 		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.2, 0.5)).keys(), "stopped on the ledge");
+		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.7, 0.5)).keys(), "held up by something behind the landing");
 	}
 
 	@Test
@@ -183,10 +184,18 @@ class WalkerTest {
 	}
 
 	@Test
-	void doesNotBrakeDuringAJump() {
+	void brakesInAJumpOnlyOnceItIsOverTheBlock() {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 1, 0, Cell.SOLID);
 		Walker w = new Walker(g, START, List.of(new Pos(1, 2, 0)));
 		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.15, 0, false, false)).keys());
+		assertEquals(Walker.Keys.BACK, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.15, 0, false, false)).keys());
+	}
+
+	@Test
+	void brakesInTheAirOnTheWayDown() {
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.floor(0.5));
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		assertEquals(Walker.Keys.BACK, w.tick(motion(START, 0.95, 0.5, 0.15, 0, false, false)).keys());
 	}
 
 	@Test

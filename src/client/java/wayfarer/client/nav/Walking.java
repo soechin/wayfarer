@@ -98,10 +98,10 @@ public final class Walking {
 		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
 	}
 
-	/** Where the player stands. At the edge of a block there may be nothing below the feet; then it is on the block that holds it up. */
+	/** Where the player stands. At the edge of a block the feet are beside it or above a lower floor; then it is on the block that holds it up. */
 	private static Pos start(LevelGrid grid, LocalPlayer player, Pos feet) {
 		Pos here = grid.nearestPlace(feet);
-		if (grid.standable(here)) return here;
+		if (grid.holds(here, player.getY())) return here;
 		return player.mainSupportingBlockPos.map(ground -> grid.placeOn(pos(ground))).orElse(here);
 	}
 

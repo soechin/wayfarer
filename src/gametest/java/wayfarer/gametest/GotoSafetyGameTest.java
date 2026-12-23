@@ -40,7 +40,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static final int UNDER_WAY = 2;
 	/** Longer than a slide or a fall off the row takes to show. */
 	private static final int SETTLE_TICKS = 40;
-	/** Longer than one step may take (40 ticks), so counting ticks while paused would end the walk. */
+	/** Longer than one step may take (50 ticks), so counting ticks while paused would end the walk. */
 	private static final int PAUSED_TICKS = 60;
 
 	@Override
@@ -62,8 +62,10 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			brakesBeforeTheFire(ctx, server, mcp);
 			turnsAtAnySpeed(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
+			bouncesShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			startsAtTheEdgeOfABlock(ctx, server, mcp);
+			startsAtTheEdgeOfAPath(ctx, server, mcp);
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
@@ -161,6 +163,22 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	}
 
 	/**
+	 * A drop of 3 onto slime, which throws the player up again toward the target, and right behind that a fire. The player got 0.25
+	 * blocks into it when it did not brake in the air (simulated).
+	 */
+	private static void bouncesShortOfTheFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int drop = 3;
+		int z = DROP_ROW + 2 * drop + 2;
+		row(server, "stone", 0, 2, z);
+		server.runCommand("setblock 3 " + (Y - drop) + " " + z + " slime_block");
+		server.runCommand("fill 4 " + (Y - drop) + " " + z + " 5 " + (Y - drop) + " " + z + " netherrack");
+		server.runCommand("setblock 5 " + (FEET - drop) + " " + z + " fire");
+		teleport(ctx, server, 0, FEET, z);
+		arrivesAndStays(ctx, mcp, 4, FEET - drop, z, "over slime");
+		checkUnhurt(ctx, "over slime with a fire behind the target");
+	}
+
+	/**
 	 * The middle of the body is over the drop, past the end of the row and past its corner, and only the edge holds it up. The
 	 * player falls onto the edge, because right after a teleport on the ground the client still has the block that held it up before.
 	 */
@@ -174,6 +192,19 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 				arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "from the edge at z+" + pastSide + " to x=" + target);
 			}
 		}
+	}
+
+	/** The middle of the body is above the lower floor beside the path, and only the edge of the path holds the player up. */
+	private static void startsAtTheEdgeOfAPath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var path = new BlockPos(LENGTH, FEET, STONE_ROW);
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " dirt_path");
+		for (int target : new int[] {LENGTH, 0}) {
+			server.runCommand("tp @a " + (LENGTH - 0.1) + " " + (FEET + 1.5) + " " + (STONE_ROW + 0.5));
+			ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH - 1 && mc.player.getY() == FEET + 0.9375 && mc.player.onGround()
+				&& mc.player.mainSupportingBlockPos.equals(Optional.of(path)));
+			arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "from the edge of a path to x=" + target);
+		}
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " air");
 	}
 
 	/** In the target already, but with a part of the body over the block beside it. */
