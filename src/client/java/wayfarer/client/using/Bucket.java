@@ -85,7 +85,7 @@ record Bucket(BucketItem bucket) implements Use {
 			return Aim.no(BucketRules.noSource(BlockSurroundings.name(player.level(), pos), flows, sources(player, eye, pos, flows ? there : null)));
 		}
 		if (sight.aim() == null) return Aim.no(Sight.tooFar(player, pos));
-		ToolResult refused = Beside.refusal(Beside.place(player, pos, false, Blocks.AIR.defaultBlockState()));
+		ToolResult refused = Beside.refusal(Beside.place(player, pos, false, Blocks.AIR.defaultBlockState(), true));
 		if (refused != null) return Aim.no(refused);
 		ItemStack full = new ItemStack(after(there));
 		// A single bucket is changed for the full one, but of a stack, one more slot is needed.
@@ -120,12 +120,12 @@ record Bucket(BucketItem bucket) implements Use {
 			player.level().environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos));
 		if (evaporates != null) return Aim.no(evaporates);
 		Vec3 eye = SneakInput.eyes(player);
-		BlockHitResult side = Beside.side(player, eye, pos);
+		BlockHitResult side = Beside.side(player, eye, pos, _ -> true);
 		ToolResult hidden = Sight.hidden(player, eye, pos, side != null);
 		if (hidden != null) return Aim.no(hidden);
 		BlockState there = player.level().getBlockState(pos);
 		// Vanilla would wash off a torch or a crop, too. Design choice: what a block does not replace, water does not either.
-		PlaceRules.Place place = Beside.place(player, pos, !there.canBeReplaced(), poured.createLegacyBlock());
+		PlaceRules.Place place = Beside.place(player, pos, !there.canBeReplaced(), poured.createLegacyBlock(), true);
 		ToolResult refused = Beside.refusal(place);
 		if (refused != null) return Aim.no(refused);
 		FluidState now = there.getFluidState();

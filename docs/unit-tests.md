@@ -280,7 +280,7 @@ What the AI is told when the player does not carry the block.
 |---|---|
 | `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
 | `saysWhenThereIsNoBlockAtAll` | Or that there are none |
-| `pointsToUseForWhatIsPoured` | For water and lava, or their buckets, the next step is `use`; for other blocks it is the usual one |
+| `pointsToUseForWhatNoItemPlaces` | For water, lava and fire, or the items for them, the next step is `use`; for other blocks it is the usual one |
 
 ### WantedBlockTest
 
@@ -485,6 +485,17 @@ What a bucket may take, and where water and lava may be poured.
 | `waterIsNotPouredIntoASourceOfLava` | No water into a source of lava; the hint says how it becomes obsidian |
 | `lavaIsPouredWhereItHardens` | Lava may be poured where it becomes obsidian, also in place of water |
 | `lavaIsNotPouredWhereItWouldFlow` | Nowhere else; the hint says where |
+
+### FireRulesTest
+
+Where flint and steel may be used.
+
+| Test | What it checks |
+|---|---|
+| `fireMayBeLitWhereNothingBurns` | Fire may be lit with nothing near that burns |
+| `fireIsNotLitWhereItWouldSpread` | Not where it would spread to a block; the reason names that, and the hint says how far away is enough |
+| `soulFireDoesNotSpread` | Soul fire may be lit there |
+| `aPortalMayBeLitBesideWhatBurns` | So may a nether portal |
 
 ## Respawning (`core/respawning`)
 

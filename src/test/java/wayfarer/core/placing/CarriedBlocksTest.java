@@ -23,9 +23,10 @@ class CarriedBlocksTest {
 	}
 
 	@Test
-	void pointsToUseForWhatIsPoured() {
+	void pointsToUseForWhatNoItemPlaces() {
 		assertEquals("call use with water_bucket", CarriedBlocks.instead("water"));
 		assertEquals("call use with lava_bucket", CarriedBlocks.instead("lava_bucket"));
+		assertEquals("call use with flint_and_steel", CarriedBlocks.instead("fire"));
 		assertNull(CarriedBlocks.instead("stone"));
 	}
 }

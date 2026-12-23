@@ -13,14 +13,21 @@ import wayfarer.core.placing.PlaceRules;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-/** What comes to a place through a click on the side of a block beside it, such as water. Client thread only. */
+import java.util.function.Predicate;
+
+/** What comes to a place through a click on the side of a block beside it, such as water or fire. Client thread only. */
 final class Beside {
 	private Beside() {
 	}
 
-	/** The side of a block beside {@code pos} to click on, or null if the player sees none. */
-	static BlockHitResult side(LocalPlayer player, Vec3 eye, BlockPos pos) {
-		return Direction.stream().flatMap(way -> Sight.side(player, eye, pos.relative(way), way.getOpposite()).stream()).findFirst().orElse(null);
+	/**
+	 * The side of a block beside {@code pos} to click on, or null if the player sees none.
+	 *
+	 * @param clickable whether a click on such a block does what it is for
+	 */
+	static BlockHitResult side(LocalPlayer player, Vec3 eye, BlockPos pos, Predicate<BlockState> clickable) {
+		return Direction.stream().filter(way -> clickable.test(player.level().getBlockState(pos.relative(way))))
+			.flatMap(way -> Sight.side(player, eye, pos.relative(way), way.getOpposite()).stream()).findFirst().orElse(null);
 	}
 
 	/** Whether what comes of a click there gets to {@code pos}. */
@@ -33,9 +40,10 @@ final class Beside {
 	 *
 	 * @param taken whether what is there stays, so that nothing can come there
 	 * @param then  what comes there
+	 * @param holds whether it stays there
 	 */
-	static PlaceRules.Place place(LocalPlayer player, BlockPos pos, boolean taken, BlockState then) {
-		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, then, false, false, null);
+	static PlaceRules.Place place(LocalPlayer player, BlockPos pos, boolean taken, BlockState then, boolean holds) {
+		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, holds ? then : null, false, false, null);
 	}
 
 	/** Why nothing can or may come there, or null. */

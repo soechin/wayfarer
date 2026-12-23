@@ -280,7 +280,7 @@
 |---|---|
 | `namesWhatThereIsInstead` | 列出帶著哪些方塊，以及各有幾個 |
 | `saysWhenThereIsNoBlockAtAll` | 什麼方塊都沒有時，會直接說明 |
-| `pointsToUseForWhatIsPoured` | 要放水、熔岩或它們的桶子時，提示改用 `use`；其他方塊用平常的提示 |
+| `pointsToUseForWhatNoItemPlaces` | 要放水、熔岩、火，或拿它們的物品來放時，提示改用 `use`；其他方塊用平常的提示 |
 
 ### WantedBlockTest
 
@@ -485,6 +485,17 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `waterIsNotPouredIntoASourceOfLava` | 不把水倒進熔岩源頭，提示會說怎麼讓它變成黑曜石 |
 | `lavaIsPouredWhereItHardens` | 熔岩可以倒在會變成黑曜石的位置，那裡原本是水也可以 |
 | `lavaIsNotPouredWhereItWouldFlow` | 其他位置都不行，提示會說哪裡可以 |
+
+### FireRulesTest
+
+打火石能用在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fireMayBeLitWhereNothingBurns` | 附近沒有會燒的東西時可以點火 |
+| `fireIsNotLitWhereItWouldSpread` | 會燒到附近方塊的位置不行，原因會寫出是哪個方塊，提示會說要離多遠 |
+| `soulFireDoesNotSpread` | 靈魂火可以點在那裡 |
+| `aPortalMayBeLitBesideWhatBurns` | 地獄傳送門也可以 |
 
 ## 重生（`core/respawning`）
 

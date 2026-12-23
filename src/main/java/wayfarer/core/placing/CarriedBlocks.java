@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 /** What the AI is told about the blocks the player carries. */
 public final class CarriedBlocks {
 	/** Blocks that no item places, with the item that makes them when it is used. */
-	private static final Map<String, String> USED = Map.of("water", "water_bucket", "lava", "lava_bucket");
+	private static final Map<String, String> USED = Map.of("water", "water_bucket", "lava", "lava_bucket", "fire", "flint_and_steel");
 
 	private CarriedBlocks() {
 	}

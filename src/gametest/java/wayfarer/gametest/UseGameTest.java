@@ -1,6 +1,5 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -38,6 +37,9 @@ import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.UseDriver.check;
+import static wayfarer.gametest.UseDriver.target;
+import static wayfarer.gametest.UseDriver.use;
 
 /**
  * {@code use} in a real world: it takes water and lava with a bucket and pours them, whatever is in the crosshair, only where it
@@ -283,19 +285,5 @@ public class UseGameTest implements FabricClientGameTest {
 	private static void fillHoles(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
 		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-3, Y, -3, 3, Y, 6).allMatch(pos -> mc.level.getBlockState(pos).is(Blocks.STONE)));
-	}
-
-	private static String use(ClientGameTestContext ctx, McpTestClient mcp, String item, BlockPos pos) {
-		return mcp.call(ctx, "use", target(item, pos));
-	}
-
-	private static JsonObject target(String item, BlockPos pos) {
-		JsonObject o = BlockScene.target(pos);
-		o.addProperty("item", item);
-		return o;
-	}
-
-	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("use " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

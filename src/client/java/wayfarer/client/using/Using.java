@@ -45,7 +45,7 @@ public final class Using {
 
 	/** What the player does with an item that is not {@link #refusal refused}. */
 	private static Use use(Item item) {
-		return new Bucket((BucketItem) item);
+		return item instanceof BucketItem bucket ? new Bucket(bucket) : new FlintAndSteel();
 	}
 
 	/** Why the player cannot use the item, whatever it is for, or null. */

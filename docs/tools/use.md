@@ -14,6 +14,7 @@ Uses an item that the player carries on a place they can see and reach, and answ
 | `bucket` | the water or lava to take | Takes it, and is a `water_bucket` or `lava_bucket` afterwards |
 | `water_bucket` | where the water is to be | Pours it, and is a `bucket` afterwards |
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
+| `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
 
 ## Reply
 
@@ -24,8 +25,8 @@ OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
-| `now` | What was at `pos` when the server confirmed it: `air`, `water`, `obsidian`. Between other sources, water that was taken is back soon after |
-| `carry` | What the item has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
+| `now` | What was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Between other sources, water that was taken is back soon after |
+| `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
 
@@ -39,18 +40,27 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - Lava that is poured beside or below water turns into obsidian itself. That is how obsidian gets into a certain place.
 - [get_surroundings](get_surroundings.md) lists water, lava and obsidian nearby.
 
-## How it uses a bucket
+## Lighting a nether portal
+
+- The position is any empty place in the frame that has a block of the frame beside it, such as one on its bottom.
+- The reply has `now=nether_portal`. With `now=fire` instead, the frame is not complete, or something is in it, such as water.
+- Things that burn beside the frame do not matter, because there is no fire then.
+- [goto](goto.md) does not walk into a portal. To go through, stand in the frame and light it from there: after 4 seconds the game takes the player to the other side.
+- It does not work in the End, where vanilla has no such portals.
+
+## How it uses an item
 
 ### Where it clicks
 
-- **To take**, it looks at a point of the water or lava that is in sight, near its surface if possible.
-- **To pour**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
-- What the crosshair would meet otherwise does not matter: no chest opens, and no mob is touched.
-- The player sneaks. So the water comes beside a chest or a slab, and not into it.
+- **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
+- **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
+- For a bucket it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
+- The player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
+- A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
 
 ### What is in hand
 
-A bucket from elsewhere in the inventory changes places with what is in hand.
+An item from elsewhere in the inventory changes places with what is in hand.
 
 ### Something in the way
 
@@ -58,6 +68,7 @@ It waits for at most 3 seconds:
 
 - While the player has a screen open, or uses an item such as a shield.
 - While a mob is where lava is to become obsidian.
+- While a mob is in front of the block that flint and steel is used on.
 
 ### On the way
 
@@ -91,9 +102,20 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 - There is water right above the place or on one of its four sides. Water that flows is enough. Water below it is not.
 - The player's body is not in the place.
 
+### Where fire may be lit
+
+- Not where the player's body is.
+- Not where it would spread. Fire gets to empty places up to 1 block to a side, 1 below and 4 above it when something beside them burns, such as wood, leaves, grass or tnt. The error names the nearest block of that kind.
+- Only in an empty place: not in grass, snow or water.
+- Only where vanilla lets fire be: on top of a solid block, or beside something that burns.
+- Fire on soul sand or soul soil does not spread, so there it does not matter what burns nearby.
+
+Campfires, candles and tnt are not lit.
+
 ## Limits
 
 - **Water spreads** from where it is poured, up to 7 blocks far and down any drop. It washes off torches, crops and the like, and pushes the player. Take it back with the bucket.
+- **Fire goes out** by itself, except on some blocks such as netherrack. While it burns, it hurts whoever walks into it.
 - **Riding**: refused, because a player who sneaks gets off.
 - **When the server undoes it**, vanilla does not always tell the client that the bucket is as before. Until the server next sends that slot, the wrong bucket is listed.
 
@@ -107,10 +129,10 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 - `CANNOT_REACH`
   - The place is too far away.
   - A block or another source is in front of it; the reason names it.
-  - To pour, no side of a block beside the place is in sight, or something covers it.
+  - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
 - `NOT_ALLOWED`
   - What is there is no source.
-  - One of the rules for pouring above.
+  - One of the rules above for pouring or for fire.
   - The player is riding, or in adventure or spectator mode.
 - `NOT_USED`
   - There is no room for the full bucket.
@@ -157,6 +179,22 @@ Waiting and stopping:
 
 - Lava waits while a villager is in the place. Pressing B then stops it: nothing is poured, and the keyboard input is back.
 - When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near.
+
+### UseOnBlockGameTest
+
+On the same platform, without a hole.
+
+Lit:
+
+- Fire on stone, with planks just out of its range to a side and above.
+- A nether portal, with planks right beside it.
+- A nether portal from within its frame. The player is in the nether soon after.
+
+Not lit:
+
+- `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above.
+- `NOT_ALLOWED`: where the player stands, on a torch, and with nothing below.
+- `CANNOT_REACH`: below a campfire when the player sees nothing else to click on. The campfire does not burn afterwards.
 
 ### Not checked in the game
 

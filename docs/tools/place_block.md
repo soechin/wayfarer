@@ -170,7 +170,7 @@ The first one that applies is the reason in the reply:
 - **Rails** lie as the server decides once they are there, by the rails beside them. Ask for them without `shape`: one that goes up or around a corner is refused, and a straight one can change.
 - **What is used up at once** looks as if the server took it back: lit tnt beside redstone that is on, or the head of a golem. The reply is `NOT_PLACED` then.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
-- **Water and lava** are not blocks to place. The error for them points to [use](use.md) and its buckets.
+- **Water, lava and fire** are not blocks to place. The error for them points to [use](use.md) with a bucket or flint and steel.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
 - **When the server takes a block back**:
