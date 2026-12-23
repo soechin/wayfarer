@@ -334,7 +334,11 @@ public final class McpServer implements AutoCloseable {
 		JsonObject args = params.has("arguments") && params.get("arguments").isJsonObject()
 			? params.getAsJsonObject("arguments") : new JsonObject();
 		CompletableFuture<Void> cancelled = new CompletableFuture<>();
-		running.put(call, cancelled);
+		if (running.putIfAbsent(call, cancelled) != null) {
+			// MCP: a client never uses an id twice in a session. With two calls of one id, the first could not be cancelled any more.
+			send(ex, 400, rpcError(id, -32600, "Invalid Request: a call with this id is still running"));
+			return;
+		}
 		// The session can have changed since this request was checked, before the call was there to be cancelled.
 		if (!call.session().equals(session.get())) cancelled.complete(null);
 		ToolResult result;

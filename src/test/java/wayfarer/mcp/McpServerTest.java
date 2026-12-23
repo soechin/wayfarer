@@ -97,7 +97,11 @@ class McpServerTest {
 	}
 
 	private JsonObject call(String sid, String tool) throws Exception {
-		return json(post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\"}}", sid));
+		return call(sid, 3, tool);
+	}
+
+	private JsonObject call(String sid, int id, String tool) throws Exception {
+		return json(post("{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\"}}", sid));
 	}
 
 	private CompletableFuture<JsonObject> callInBackground(String sid, String tool) {
@@ -284,7 +288,7 @@ class McpServerTest {
 		String sid = initialize();
 		CompletableFuture<JsonObject> slow = callInBackground(sid, "block");
 		assertTrue(blocked.await(5, TimeUnit.SECONDS), "the long call is running");
-		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")));
+		assertEquals("echo:{}", text(call(sid, 4, "echo").getAsJsonObject("result")));
 		assertFalse(slow.isDone());
 		release.countDown();
 		assertEquals("done", text(slow.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
@@ -299,6 +303,16 @@ class McpServerTest {
 		assertFalse(signal.get().isDone(), "an unknown id cancels nothing");
 		assertEquals(202, cancel(sid, "3").statusCode());
 		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void aCallWithTheIdOfARunningOneIsRefused() throws Exception {
+		String sid = initialize();
+		CompletableFuture<JsonObject> call = callUntilCancelled(sid, new AtomicReference<>());
+		assertEquals(-32600, call(sid, "echo").getAsJsonObject("error").get("code").getAsInt());
+		cancel(sid, "3");
+		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")), "the first one can still be cancelled");
+		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")), "once it is over, its id is free");
 	}
 
 	@Test

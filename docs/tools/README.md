@@ -93,6 +93,8 @@ The same happens when the AI ends its session or connects again: whatever it was
 
 An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, a `break_block` or `place_block` finishes its block, and a `craft_item` makes all it was asked for.
 
+Every call needs an id of its own, as MCP demands. One with the id of a call that is still running is refused, because the running one could not be cancelled any more.
+
 ## Tests of shared rules
 
 ### PauseGameTest

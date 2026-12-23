@@ -533,6 +533,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `aBugInTheServerIsAnswered` | 處理呼叫時遇到程式錯誤，會回傳 500 和錯誤 -32603，不會完全沒有回應 |
 | `aLongCallDoesNotBlockOthers` | 一個呼叫還在執行時，另一個呼叫照樣得到結果 |
 | `cancellingStopsTheCallWithThatIdOnly` | 取消會送到編號相符、還在執行的呼叫；編號不明的取消會被忽略 |
+| `aCallWithTheIdOfARunningOneIsRefused` | id 和執行中的呼叫相同時，回傳錯誤 -32600；原本的呼叫仍可取消，結束後 id 可以再用 |
 | `aNewSessionStopsTheCallsOfTheOldOne` | 新的 `initialize` 會取消還在執行的呼叫 |
 | `aNewSessionStopsACallThatIsJustStarting` | 新的 `initialize` 之前剛通過 session 檢查的呼叫，也會取消 |
 | `endingTheSessionStopsItsCalls` | DELETE 會取消還在執行的呼叫 |
