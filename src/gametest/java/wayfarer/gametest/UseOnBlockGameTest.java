@@ -100,8 +100,8 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 
 		carry(ctx, server, 0, List.of("bone_meal"));
 		place(ctx, server, FLOOR, "dark_oak_sapling");
-		check("ERR NOT_USED | nothing came of using bone_meal at " + FLOOR_TEXT + ", and none was used up; some trees need four saplings in a square,"
-			+ " or the server may not allow it here | hint=call use again, or pick another place", use(ctx, mcp, "bone_meal", FLOOR), "on a single dark oak");
+		check("ERR NOT_USED | nothing came of using bone_meal at " + FLOOR_TEXT + ", and none was used up; the server may not allow it here | hint=dark_oak_sapling"
+			+ " and pale_oak_sapling grow only as four in a square, so plant three more; otherwise use it on something else", use(ctx, mcp, "bone_meal", FLOOR), "on a single dark oak");
 		expectCarried(ctx, server, "bone_meal 1", "after a single dark oak");
 		clear(ctx, server);
 	}
@@ -191,7 +191,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | fire does not hold there; it may need a certain block below or beside it | hint=pick another place",
 			use(ctx, mcp, "flint_and_steel", FRONT), "with nothing below");
 		place(ctx, server, FLOOR, "torch");
-		check("ERR NOT_ALLOWED | torch is already there | hint=pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "on a torch");
+		check("ERR NOT_ALLOWED | torch is already there | hint=name the empty place beside it instead, or break it first", use(ctx, mcp, "flint_and_steel", FLOOR), "on a torch");
 		clear(ctx, server);
 	}
 

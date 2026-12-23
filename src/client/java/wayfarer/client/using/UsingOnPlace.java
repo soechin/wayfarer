@@ -66,7 +66,7 @@ final class UsingOnPlace implements Action {
 			case CONFIRMING -> null;
 			case DONE -> used(result);
 			case BLOCKED -> notUsed(Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing() + ", such as a mob");
-			case TAKEN_BACK -> notUsed(use.nothing(doing()));
+			case TAKEN_BACK -> use.nothing(doing());
 			case UNCONFIRMED -> notUsed("the server did not answer whether " + doing() + " has worked");
 		};
 	}

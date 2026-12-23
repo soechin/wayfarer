@@ -467,7 +467,7 @@ Which items `use` works with, and what the AI is told about the others.
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | An item that it works with and that the player carries is not refused |
 | `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
-| `saysWhenThereIsNothingToUse` | Or it says that there is none |
+| `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
 | `namesTheToolForSuchAnItem` | When another tool is for that item, the hint names it |
 | `whatAnimalsTakeCanBeUsed` | An item that is only for animals is not refused either |
@@ -576,8 +576,8 @@ What the player may eat or drink now, and what the reply says about its effects.
 | `aPlayerWhoIsNotHungryCannotEat` | Most food is refused when the player is not hungry |
 | `someThingsCanBeHadAnyTime` | What can be eaten any time is not |
 | `whatIsNotCarriedCannotBeEaten` | It is refused, and the reason names each thing to eat or drink once |
-| `whatIsHarmfulIsNotOffered` | The reason does not name what would be refused |
-| `whatIsNoFoodCannotBeEaten` | What is nothing to eat or drink is refused |
+| `whatIsHarmfulIsNotOffered` | The reason does not name what would be refused; with nothing else, the hint is to get something first |
+| `whatIsNoFoodCannotBeEaten` | What is nothing to eat or drink is refused; the hint depends on whether the player carries something that is |
 | `whatCanDoHarmIsRefused` | What can give a harmful effect is refused, and the reason names the effect |
 | `hungerIsWorthIt` | What can only give hunger may be eaten |
 | `hungerIsNotNamedAsTheHarm` | With other harmful effects, the reason names only those |

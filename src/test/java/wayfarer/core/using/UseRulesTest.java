@@ -40,8 +40,10 @@ class UseRulesTest {
 
 	@Test
 	void saysWhenThereIsNothingToUse() {
-		assertEquals("ERR NO_ITEM | you carry no bucket, nor anything else to use | hint=use something you carry, or get it first",
+		assertEquals("ERR NO_ITEM | you carry no bucket, nor anything else to use | hint=get it first",
 			UseRules.refusal("bucket", List.of("dirt"), List.of(), null).text());
+		assertEquals("ERR INVALID_ARGUMENT | use does not work with stick, nor with anything else you carry | hint=get an item that use works with first",
+			UseRules.refusal("stick", List.of("stick"), List.of(), null).text());
 	}
 
 	@Test

@@ -228,7 +228,8 @@ public class UseGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | snow at " + text(FLOOR) + " covers what the water would be poured against | hint=break it first, or pick another place",
 			use(ctx, mcp, "water_bucket", FLOOR), "on snow");
 		place(ctx, server, FLOOR, "torch");
-		check("ERR NOT_ALLOWED | torch is already there | hint=pick another place", use(ctx, mcp, "water_bucket", FLOOR), "on a torch");
+		check("ERR NOT_ALLOWED | torch is already there | hint=name the empty place beside it instead, or break it first",
+			use(ctx, mcp, "water_bucket", FLOOR), "on a torch");
 		clear(ctx, server);
 		place(ctx, server, HOLE, "water");
 		check("ERR NOT_ALLOWED | water is already there | hint=pick another place", use(ctx, mcp, "water_bucket", HOLE), "on water");

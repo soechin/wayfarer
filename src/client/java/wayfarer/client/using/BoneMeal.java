@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.TargetRules;
@@ -41,9 +42,11 @@ record BoneMeal() implements OnTheBlock {
 		return OnTheBlock.super.worked(player, result) || result.gone() > 0 || player.hasInfiniteMaterials();
 	}
 
+	/** {@inheritDoc} Vanilla ({@code TreeGrower}): these two have no tree that grows from a single sapling. */
 	@Override
-	public String nothing(String doing) {
-		return "nothing came of " + doing + ", and none was used up; some trees need four saplings in a square, or the server may not allow it here";
+	public ToolResult nothing(String doing) {
+		return ToolResult.error(ErrorCode.NOT_USED, "nothing came of " + doing + ", and none was used up; the server may not allow it here",
+			"dark_oak_sapling and pale_oak_sapling grow only as four in a square, so plant three more; otherwise use it on something else");
 	}
 
 	@Override

@@ -32,10 +32,10 @@ public final class UseRules {
 		if (!isOnPlaces(item) && !onAnimals.contains(item)) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "use does not work with " + item
 				+ (usable.isEmpty() ? ", nor with anything else you carry" : "; of what you carry it works with: " + list),
-				tool == null ? "name another item" : "call " + tool + " for it");
+				tool != null ? "call " + tool + " for it" : usable.isEmpty() ? "get an item that use works with first" : "name another item");
 		}
 		if (carried.contains(item)) return null;
 		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + (usable.isEmpty() ? ", nor anything else to use" : "; you carry to use: " + list),
-			"use something you carry, or get it first");
+			usable.isEmpty() ? "get it first" : "use something you carry, or get it first");
 	}
 }

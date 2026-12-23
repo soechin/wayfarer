@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
@@ -48,9 +49,9 @@ interface Use {
 		return result.changed();
 	}
 
-	/** The reason to give when it has not {@link #worked}. */
-	default String nothing(String doing) {
-		return "the server undid " + doing + "; it may not allow it here";
+	/** The answer when it has not {@link #worked}. */
+	default ToolResult nothing(String doing) {
+		return ToolResult.error(ErrorCode.NOT_USED, "the server undid " + doing + "; it may not allow it here");
 	}
 
 	/** Adds to the reply what has come of it. */

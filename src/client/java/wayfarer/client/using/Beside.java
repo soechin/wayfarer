@@ -49,6 +49,7 @@ final class Beside {
 	/** Why nothing can or may come there, or null. */
 	static ToolResult refusal(PlaceRules.Place place) {
 		String rule = PlaceRules.refusal(place);
-		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
+		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule,
+			place.there() == null ? "pick another place" : "name the empty place beside it instead, or break it first");
 	}
 }

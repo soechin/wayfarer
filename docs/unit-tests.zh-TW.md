@@ -467,7 +467,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | 能用而且玩家帶著的物品，不會拒絕 |
 | `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
-| `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明 |
+| `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
 | `namesTheToolForSuchAnItem` | 該用別的工具時，提示會寫出是哪一個 |
 | `whatAnimalsTakeCanBeUsed` | 只能用在動物上的物品，也不會拒絕 |
@@ -576,8 +576,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aPlayerWhoIsNotHungryCannotEat` | 玩家不餓時，大部分食物會拒絕 |
 | `someThingsCanBeHadAnyTime` | 隨時都能吃的不會拒絕 |
 | `whatIsNotCarriedCannotBeEaten` | 拒絕，原因會列出帶著哪些能吃能喝的，每種只寫一次 |
-| `whatIsHarmfulIsNotOffered` | 原因不會列出會拒絕的東西 |
-| `whatIsNoFoodCannotBeEaten` | 不能吃也不能喝的會拒絕 |
+| `whatIsHarmfulIsNotOffered` | 原因不會列出會拒絕的東西；沒有別的可吃時，提示要先去取得 |
+| `whatIsNoFoodCannotBeEaten` | 不能吃也不能喝的會拒絕，提示會看玩家有沒有帶著能吃的 |
 | `whatCanDoHarmIsRefused` | 可能帶來有害效果的會拒絕，原因會寫出是什麼效果 |
 | `hungerIsWorthIt` | 只可能帶來飢餓效果的可以吃 |
 | `hungerIsNotNamedAsTheHarm` | 還有其他有害效果時，原因只寫那些 |

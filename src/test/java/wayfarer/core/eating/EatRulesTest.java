@@ -43,7 +43,7 @@ class EatRulesTest {
 
 	@Test
 	void whatIsHarmfulIsNotOffered() {
-		assertEquals("ERR NO_ITEM | you carry no bread; you carry nothing good to eat or drink | hint=eat something you carry, or get it first",
+		assertEquals("ERR NO_ITEM | you carry no bread; you carry nothing good to eat or drink | hint=get something to eat or drink first",
 			answer("bread", List.of(SPIDER_EYE), true));
 	}
 
@@ -51,6 +51,8 @@ class EatRulesTest {
 	void whatIsNoFoodCannotBeEaten() {
 		assertEquals("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry to eat or drink: bread"
 			+ " | hint=name something to eat or drink", EatRules.choose("stick", false, List.of(BREAD), true).answer().text());
+		assertEquals("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry nothing good to eat or drink"
+			+ " | hint=get something to eat or drink first", EatRules.choose("stick", false, List.of(), true).answer().text());
 	}
 
 	@Test

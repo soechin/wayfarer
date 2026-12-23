@@ -16,6 +16,7 @@ public final class EatRules {
 	 * Derived: so it costs 600 * 0.005 / 4 = 0.75 food points, and they give 4 and 2.
 	 */
 	private static final String HUNGER = "hunger";
+	private static final String GET_SOME = "get something to eat or drink first";
 
 	/**
 	 * A kind of thing to eat or drink.
@@ -69,7 +70,7 @@ public final class EatRules {
 	public static Choice choose(String wanted, boolean edible, List<Food> carried, boolean hungry) {
 		List<Food> asked = carried.stream().filter(food -> food.id().equals(wanted) || food.name().equals(wanted)).distinct().toList();
 		if (asked.isEmpty()) return new Choice(edible ? missing(wanted, carried) : notFood(wanted, carried), null);
-		List<Food> good = asked.stream().filter(food -> food.danger() == null).toList();
+		List<Food> good = good(asked);
 		if (good.isEmpty()) {
 			return new Choice(ToolResult.error(ErrorCode.NOT_ALLOWED, asked.getFirst().danger(), "eat or drink something else"), null);
 		}
@@ -87,17 +88,22 @@ public final class EatRules {
 
 	private static ToolResult notFood(String wanted, List<Food> carried) {
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, wanted + " is nothing to eat or drink from the hand" + others(carried),
-			"name something to eat or drink");
+			good(carried).isEmpty() ? GET_SOME : "name something to eat or drink");
 	}
 
 	private static ToolResult missing(String wanted, List<Food> carried) {
-		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + wanted + others(carried), "eat something you carry, or get it first");
+		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + wanted + others(carried),
+			good(carried).isEmpty() ? GET_SOME : "eat something you carry, or get it first");
 	}
 
 	/** Tells what else there is, without what is harmful. */
 	private static String others(List<Food> carried) {
-		List<Food> good = carried.stream().filter(food -> food.danger() == null).toList();
+		List<Food> good = good(carried);
 		return good.isEmpty() ? "; you carry nothing good to eat or drink" : "; you carry to eat or drink: " + names(good);
+	}
+
+	private static List<Food> good(List<Food> foods) {
+		return foods.stream().filter(food -> food.danger() == null).toList();
 	}
 
 	private static String names(List<Food> foods) {
