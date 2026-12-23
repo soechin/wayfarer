@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.stream.Stream;
 
@@ -35,6 +36,11 @@ public final class Carried {
 	 */
 	public static Integer uses(ItemStack stack) {
 		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
+	}
+
+	/** Whether it is made of diamond or netherite, which is what it is repaired with. */
+	public static boolean precious(ItemStack stack) {
+		return stack.isValidRepairItem(new ItemStack(Items.DIAMOND)) || stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
 	}
 
 	/**

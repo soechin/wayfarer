@@ -38,8 +38,15 @@ Everything that vanilla lets a player wear on the head, the chest, the legs or t
 ### Which piece
 
 - It puts on only what is asked for, and does not look for better armor by itself.
-- Of several pieces of that item, it takes the one with the most `uses` left, as [get_status](get_status.md) lists them.
-- When the player wears one already, it is changed only for one with more `uses`.
+- When the player wears one of that item already, it is changed only for a better one.
+
+Of several pieces of that item, the best is the first by this order:
+
+1. One that is not about to break. Diamond, netherite and enchanted pieces with 10 uses or fewer left are kept for a repair, as `break_block` does with tools.
+2. The one with the most enchantments. Curses do not count.
+3. The one with the most `uses` left, as [get_status](get_status.md) lists them.
+
+A piece that is about to break is put on when there is no other.
 
 ### What was worn before
 
@@ -67,7 +74,8 @@ What has this curse cannot be taken off once it is worn. The AI cannot see encha
 - **Shields** are not worn but held in the off hand. No tool puts them there.
 - **Tools and weapons** are not worn either. [break_block](break_block.md) and [place_block](place_block.md) take things in hand by themselves.
 - **What is in the off hand** is not put on, as with the other tools.
-- **An enchanted piece** that is worn out more than a plain one stays in the inventory, because only the `uses` count.
+- **Enchantments** are only counted. Neither their level nor what they are good for matters, as when a mob picks up armor in vanilla.
+- **Armor that wears out** stays on until the AI calls the tool again, also when it is about to break.
 - **Paused right after the call**, once the server has been asked: the items still move.
 
 ## Errors
@@ -105,6 +113,8 @@ Changed:
 - A full set of iron armor, piece by piece, one of them used and one outside the hotbar. No screen opens, the mouse stays free, and the keyboard input is back.
 - An iron helmet for a leather one, with a full inventory.
 - A helmet for the one of three that lasts longest. The next call changes nothing.
+- An enchanted helmet, although a plain one lasts longer and another one has more enchantments but is about to break.
+- A plain helmet for an enchanted one that is about to break, although there is another one with a curse.
 - A helmet taken off.
 - A cursed helmet taken off and put on again in creative mode.
 - One carved pumpkin of a stack. The others are still there.

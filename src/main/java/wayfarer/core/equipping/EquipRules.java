@@ -1,5 +1,6 @@
 package wayfarer.core.equipping;
 
+import wayfarer.core.observe.Durability;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -14,16 +15,30 @@ public final class EquipRules {
 	/**
 	 * A stack of something to wear.
 	 *
-	 * @param uses   how often it can still be used before it breaks, or null if it does not wear out
-	 * @param cursed whether it cannot be taken off once it is worn
+	 * @param uses         how often it can still be used before it breaks, or null if it does not wear out
+	 * @param precious     whether it is made of diamond or netherite
+	 * @param enchantments how many enchantments it has, without curses
+	 * @param cursed       whether it cannot be taken off once it is worn
 	 */
-	public record Piece(String id, int count, Integer uses, boolean cursed) {
+	public record Piece(String id, int count, Integer uses, boolean precious, int enchantments, boolean cursed) {
+		/**
+		 * The best piece of an item first. Vanilla: mobs choose by the number of enchantments, then by the damage
+		 * ({@code Mob.canReplaceEqualItem}). Design choice: what is to be repaired comes last, as with tools, and curses do not count.
+		 * Cost: neither the level of an enchantment nor what it is good for matters.
+		 */
+		private static final Comparator<Piece> BEST_FIRST = Comparator.comparing(Piece::toRepair)
+			.thenComparing(Piece::enchantments, Comparator.reverseOrder()).thenComparing(Piece::lasts, Comparator.reverseOrder());
+
+		private boolean toRepair() {
+			return Durability.toRepair(precious, enchantments > 0, lasts());
+		}
+
 		private int lasts() {
 			return uses == null ? Integer.MAX_VALUE : uses;
 		}
 
-		private boolean outlasts(Piece other) {
-			return lasts() > other.lasts();
+		private boolean isBetterThan(Piece other) {
+			return BEST_FIRST.compare(this, other) < 0;
 		}
 	}
 
@@ -40,8 +55,7 @@ public final class EquipRules {
 	}
 
 	/**
-	 * Of several pieces, takes the one that lasts longest, then the first. Design choice: that is what get_status tells the AI about them.
-	 * Cost: an enchanted one that is worn out more stays in the inventory. What cannot be taken off again is never put on.
+	 * Of several pieces, takes the best, then the first. What cannot be taken off again is never put on.
 	 *
 	 * <p>Vanilla: only a single item changes places with what is worn; with a larger stack nothing happens
 	 * ({@code AbstractContainerMenu.doClick}, {@code ArmorSlot.getMaxStackSize}).
@@ -52,8 +66,8 @@ public final class EquipRules {
 	 */
 	public static Choice putOn(String item, List<Piece> carried, Piece worn) {
 		int best = IntStream.range(0, carried.size()).filter(i -> carried.get(i).id().equals(item) && !carried.get(i).cursed())
-			.boxed().min(Comparator.comparing(i -> -carried.get(i).lasts())).orElse(-1);
-		if (worn != null && worn.id().equals(item) && (best < 0 || !carried.get(best).outlasts(worn))) {
+			.boxed().min(Comparator.comparing(carried::get, Piece.BEST_FIRST)).orElse(-1);
+		if (worn != null && worn.id().equals(item) && (best < 0 || !carried.get(best).isBetterThan(worn))) {
 			return new Choice(wears(worn, null), -1);
 		}
 		if (best < 0) return new Choice(missing(item, carried), -1);
@@ -67,14 +81,14 @@ public final class EquipRules {
 	}
 
 	/**
-	 * Whether the item that {@link #putOn} chose is on. Of the same item, it is another one only when it lasts longer, because what is
-	 * worn wears out meanwhile.
+	 * Whether the item that {@link #putOn} chose is on. Of the same item, it is another one only when it is better, because what is worn
+	 * only gets worse meanwhile.
 	 *
 	 * @param before what the player wore there when it was chosen, or null
 	 * @param now    what they wear there now, or null
 	 */
 	public static boolean isOn(String item, Piece before, Piece now) {
-		return now != null && now.id().equals(item) && (before == null || !before.id().equals(item) || now.outlasts(before));
+		return now != null && now.id().equals(item) && (before == null || !before.id().equals(item) || now.isBetterThan(before));
 	}
 
 	/**

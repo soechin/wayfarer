@@ -6,6 +6,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -77,7 +78,8 @@ public final class Equipping {
 	private static Piece piece(LocalPlayer player, ItemStack stack) {
 		// Vanilla: ArmorSlot.mayPickup.
 		boolean cursed = !player.isCreative() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
-		return new Piece(Carried.id(stack.getItem()), stack.getCount(), Carried.uses(stack), cursed);
+		int enchantments = (int) stack.getEnchantments().keySet().stream().filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE)).count();
+		return new Piece(Carried.id(stack.getItem()), stack.getCount(), Carried.uses(stack), Carried.precious(stack), enchantments, cursed);
 	}
 
 	/** One change of what the player wears, with clicks into their inventory, which does not open. The player stands still. */

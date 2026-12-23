@@ -3,6 +3,7 @@ package wayfarer.core.equipping;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.equipping.EquipRules.Choice;
 import wayfarer.core.equipping.EquipRules.Piece;
+import wayfarer.core.observe.Durability;
 
 import java.util.List;
 
@@ -12,13 +13,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EquipRulesTest {
-	private static final Piece BOOTS = new Piece("iron_boots", 1, 100, false);
+	private static final Piece BOOTS = piece("iron_boots", 100);
 	private static final Piece HELMET = helmet(100);
-	private static final Piece CURSED_HELMET = new Piece("iron_helmet", 1, 165, true);
-	private static final Piece PUMPKINS = new Piece("carved_pumpkin", 5, null, false);
+	private static final Piece CURSED_HELMET = new Piece("iron_helmet", 1, 165, false, 0, true);
+	private static final Piece PUMPKINS = new Piece("carved_pumpkin", 5, null, false, 0, false);
 
-	private static Piece helmet(int uses) {
-		return new Piece("iron_helmet", 1, uses, false);
+	private static Piece piece(String id, Integer uses) {
+		return new Piece(id, 1, uses, false, 0, false);
+	}
+
+	private static Piece helmet(Integer uses) {
+		return piece("iron_helmet", uses);
+	}
+
+	private static Piece enchanted(int uses, int enchantments) {
+		return new Piece("iron_helmet", 1, uses, false, enchantments, false);
 	}
 
 	private static String answer(String item, List<Piece> carried, Piece worn) {
@@ -32,18 +41,32 @@ class EquipRulesTest {
 
 	@Test
 	void itChangesPlacesWithWhatIsWorn() {
-		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), new Piece("leather_helmet", 1, 55, false)));
+		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), piece("leather_helmet", 55)));
 	}
 
 	@Test
-	void ofSeveralTheOneThatLastsLongestIsPutOn() {
+	void ofSeveralTheOneWithTheMostEnchantmentsIsPutOn() {
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(enchanted(100, 1), enchanted(20, 2), HELMET), null).piece());
+	}
+
+	@Test
+	void ofThoseTheOneThatLastsLongestIsPutOn() {
 		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), helmet(30), helmet(30)), null).piece());
-		Piece unbreakable = new Piece("iron_helmet", 1, null, false);
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), unbreakable), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), helmet(null)), null).piece());
 	}
 
 	@Test
-	void whatIsWornIsChangedOnlyForOneThatLastsLonger() {
+	void whatIsToBeRepairedIsPutOnOnlyWhenThereIsNoOther() {
+		Piece toRepair = enchanted(Durability.LAST_USES, 2);
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(toRepair, helmet(1)), null).piece());
+		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(toRepair), null).piece());
+		Piece precious = new Piece("diamond_helmet", 1, Durability.LAST_USES, true, 0, false);
+		Piece both = new Piece("diamond_helmet", 1, 1, true, 1, false);
+		assertEquals(1, EquipRules.putOn("diamond_helmet", List.of(precious, both), null).piece(), "neither is spared for the other");
+	}
+
+	@Test
+	void whatIsWornIsChangedOnlyForABetterOne() {
 		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(helmet(100)), HELMET));
 		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(helmet(101)), HELMET).piece());
 	}
@@ -84,7 +107,7 @@ class EquipRulesTest {
 
 	@Test
 	void itIsOnOnceWhatIsWornHasChanged() {
-		Piece leather = new Piece("leather_helmet", 1, 55, false);
+		Piece leather = piece("leather_helmet", 55);
 		assertTrue(EquipRules.isOn("iron_helmet", null, HELMET));
 		assertTrue(EquipRules.isOn("iron_helmet", leather, HELMET));
 		assertTrue(EquipRules.isOn("iron_helmet", HELMET, helmet(101)));

@@ -19,8 +19,9 @@ public final class EquipTool {
 		registry.register("equip",
 			"Put on armor or something else to wear that you carry, or take it off. Armor protects you only while you wear it, and crafting it "
 				+ "does not put it on. One piece for each call, so a full set takes four. What you wore in its place goes into the inventory. Of "
-				+ "several pieces of the same item it puts on the one with the most uses left. Never puts on what has the curse of binding, "
-				+ "because you could not take it off again. Not for shields, tools and weapons: break_block and place_block take things in hand "
+				+ "several pieces of the same item it puts on the one with the most enchantments, then the one with the most uses left; a good "
+				+ "one that is about to break only when there is no other. Never puts on what has the curse of binding, because you could not "
+				+ "take it off again. Not for shields, tools and weapons: break_block and place_block take things in hand "
 				+ "by themselves. get_status marks what you wear with worn=true. Answers when it is done, with worn= what you put on, uses= how "
 				+ "often it can still be used before it breaks, and took_off= what you took off.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "take_off"), (args, cancelled) -> {

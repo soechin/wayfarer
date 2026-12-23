@@ -36,6 +36,8 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class EquipGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call equip again, or call get_status to see what you wear";
 	private static final String CURSED = "iron_helmet[enchantments={binding_curse:1}]";
+	/** Five uses left of the 165 of an iron helmet. */
+	private static final String NEARLY_BROKEN = "iron_helmet[enchantments={protection:4,unbreaking:3},damage=160]";
 	private static final String STUCK = "ERR NOT_ALLOWED | the iron_helmet you wear has the curse of binding, so you cannot take it off"
 		+ " | hint=leave it on until it breaks";
 
@@ -53,6 +55,7 @@ public class EquipGameTest implements FabricClientGameTest {
 			putsOnAFullSet(ctx, server, mcp);
 			changesPlacesWithAFullInventory(ctx, server, mcp);
 			putsOnTheOneThatLastsLongest(ctx, server, mcp);
+			putsOnTheBestEnchantedOne(ctx, server, mcp);
 			takesOff(ctx, server, mcp);
 			leavesCursedThingsAlone(ctx, server, mcp);
 			putsOnOneOfAStack(ctx, server, mcp);
@@ -99,6 +102,15 @@ public class EquipGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "iron_helmet 2", "with the best one on");
 		int damage = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).getDamageValue());
 		if (damage != 5) throw new AssertionError("equip should put on the helmet that lasts longest, but its damage is " + damage);
+	}
+
+	private static void putsOnTheBestEnchantedOne(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("iron_helmet", "iron_helmet[enchantments={protection:1},damage=100]", NEARLY_BROKEN));
+		check("OK worn=iron_helmet uses=65", equip(ctx, mcp, "iron_helmet"), "with enchanted and plain ones");
+
+		carry(ctx, server, 0, List.of("iron_helmet[enchantments={vanishing_curse:1},damage=5]", "iron_helmet"));
+		wear(ctx, server, NEARLY_BROKEN);
+		check("OK worn=iron_helmet uses=165 took_off=iron_helmet", equip(ctx, mcp, "iron_helmet"), "with a nearly broken one on");
 	}
 
 	private static void takesOff(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
