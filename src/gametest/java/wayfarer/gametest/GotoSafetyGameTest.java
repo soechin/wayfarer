@@ -66,6 +66,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			startsAtTheEdgeOfABlock(ctx, server, mcp);
 			startsAtTheEdgeOfAPath(ctx, server, mcp);
+			comesDownFromTheEdgeShortOfTheFire(ctx, server, mcp);
+			startsAtTheSideOfStairs(ctx, server, mcp);
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
@@ -204,6 +206,37 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 				&& mc.player.mainSupportingBlockPos.equals(Optional.of(path)));
 			arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "from the edge of a path to x=" + target);
 		}
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " air");
+	}
+
+	/**
+	 * The player is in the target already, a slab, but held up by the edge of the full block beside it. When it walked off that
+	 * edge at full speed, it went 0.22 blocks past the other side of the slab, from this very start and with Speed II (simulated).
+	 */
+	private static void comesDownFromTheEdgeShortOfTheFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var edge = new BlockPos(LENGTH, Y, FIRE_ROW - 2);
+		server.runCommand("setblock " + LENGTH + " " + Y + " " + edge.getZ() + " stone");
+		server.runCommand("setblock " + (LENGTH - 1) + " " + Y + " " + edge.getZ() + " stone_slab");
+		server.runCommand("setblock " + (LENGTH - 2) + " " + (Y - 1) + " " + edge.getZ() + " netherrack");
+		server.runCommand("setblock " + (LENGTH - 2) + " " + Y + " " + edge.getZ() + " fire");
+		server.runCommand("effect give @a speed infinite 1");
+		server.runCommand("tp @a " + (LENGTH - 0.05) + " " + (FEET + 0.5) + " " + (edge.getZ() + 0.5));
+		ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH - 1 && mc.player.getY() == FEET && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(edge)) && !mc.player.getActiveEffects().isEmpty());
+		arrivesAndStays(ctx, mcp, LENGTH - 1, Y, edge.getZ(), "from the edge down to a slab with a fire behind it");
+		checkUnhurt(ctx, "from the edge down to a slab with a fire behind it");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+	}
+
+	/** The body rests on the lower half of stairs beside it, and the first steps to the middle of its block lift it onto the upper one. */
+	private static void startsAtTheSideOfStairs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var stairs = new BlockPos(LENGTH, FEET, STONE_ROW);
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " stone_stairs[facing=south]");
+		server.runCommand("tp @a " + (LENGTH - 0.1) + " " + (FEET + 1) + " " + (STONE_ROW + 0.1));
+		ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH - 1 && mc.player.getY() == FEET + 0.5 && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(stairs)));
+		arrivesAndStays(ctx, mcp, 0, FEET, STONE_ROW, "from the side of stairs");
 		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " air");
 	}
 

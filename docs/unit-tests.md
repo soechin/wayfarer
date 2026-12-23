@@ -29,6 +29,8 @@ Where the feet are, and what room the body needs there.
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
+| `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
+| `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 
 ### MovesTest

@@ -139,7 +139,7 @@ The player turns only when its whole body is inside the block, so that it does n
 The same holds at the start:
 
 - Close to the side of its block, the player heads for the middle first.
-- At the very edge, with the middle of the body already over a drop, the walk starts from the block that holds the player up (vanilla `Entity.mainSupportingBlockPos`).
+- At the very edge, with the middle of the body already over a drop or a lower floor, the walk starts from the block that holds the player up (vanilla `Entity.mainSupportingBlockPos`). It then comes down slowly, as before any drop.
 
 ### Braking
 
@@ -281,6 +281,8 @@ On rows one block wide:
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
 - The same after a drop of 3 onto slime, with a fire right behind the target one block further.
 - From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself. The same from the edge of a dirt path, with the middle of the body above the lower floor beside it.
+- From the edge of a full block down to the slab beside it, with Speed II and a fire right behind the slab, the player is unhurt.
+- From the side of stairs, held up by their lower half, the player walks to the other end of the row.
 - To the block it is in, but reaching over the side of, the player moves inside.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 

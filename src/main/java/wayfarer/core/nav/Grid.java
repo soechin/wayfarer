@@ -51,6 +51,22 @@ public interface Grid {
 		return standable(p) && feet - floor(p) <= Body.STEP_HEIGHT;
 	}
 
+	/**
+	 * Where a player with the feet in {@code feet} starts to walk: there, or on the block that holds the body up when its edge
+	 * does so beside a lower floor. From there the walk comes down slowly, as from any ledge.
+	 *
+	 * @param y      the exact height of the feet
+	 * @param ground the block that holds the player up, or null if there is none
+	 */
+	default Pos start(Pos feet, double y, Pos ground) {
+		Pos here = nearestPlace(feet);
+		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
+		boolean down = standable(here) && Body.fallTicks(y - floor(here)) <= 1;
+		if (down || ground == null) return here;
+		Pos held = placeOn(ground);
+		return standable(held) ? held : here;
+	}
+
 	/** The place of a player held up by the block {@code ground}, wherever the feet are: in a partial block itself, otherwise above. */
 	default Pos placeOn(Pos ground) {
 		return place(ground) == null ? ground.up(1) : ground;

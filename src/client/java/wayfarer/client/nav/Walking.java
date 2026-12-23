@@ -84,7 +84,8 @@ public final class Walking {
 		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
 		LevelGrid grid = new LevelGrid(mc.level);
 		Pos feet = pos(player.blockPosition());
-		Pos start = start(grid, player, feet);
+		// At the edge of a block the feet are beside it or above a lower floor.
+		Pos start = grid.start(feet, player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
@@ -94,13 +95,6 @@ public final class Walking {
 		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
 		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
 		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
-	}
-
-	/** Where the player stands. At the edge of a block the feet are beside it or above a lower floor; then it is on the block that holds it up. */
-	private static Pos start(LevelGrid grid, LocalPlayer player, Pos feet) {
-		Pos here = grid.nearestPlace(feet);
-		if (grid.holds(here, player.getY())) return here;
-		return player.mainSupportingBlockPos.map(ground -> grid.placeOn(pos(ground))).orElse(here);
 	}
 
 	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */

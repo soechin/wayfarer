@@ -10,7 +10,7 @@ class GridTest {
 	private static final Pos IN = new Pos(0, 0, 0);
 	private static final Pos ABOVE = new Pos(0, 1, 0);
 
-	private final TestGrid grid = new TestGrid(0, 0);
+	private final TestGrid grid = new TestGrid(0, 1);
 
 	@Test
 	void theFeetAreAboveAFullBlockButInsideAPartialOne() {
@@ -50,6 +50,25 @@ class GridTest {
 		assertTrue(grid.holds(ABOVE, 1.5));
 		assertFalse(grid.holds(ABOVE, 1.9375), "on the edge of a dirt path beside it");
 		assertFalse(grid.holds(IN, 1), "no place to stand at all");
+	}
+
+	@Test
+	void theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp() {
+		Pos east = new Pos(1, 0, 0);
+		grid.set(0, 0, 0, Cell.floor(0.5)).set(1, 0, 0, Cell.SOLID);
+		assertEquals(east.up(1), grid.start(ABOVE, 1, east), "above a slab, held up by the block beside it");
+		assertEquals(IN, grid.start(IN, 0.5, IN), "on the slab");
+		assertEquals(IN, grid.start(ABOVE, 1, null), "in the air");
+		grid.set(0, 0, 0, Cell.OPEN);
+		assertEquals(east.up(1), grid.start(ABOVE, 1, east), "above no floor at all");
+		grid.set(0, 0, 0, Cell.floor(0.9375));
+		assertEquals(IN, grid.start(ABOVE, 1, east), "above a dirt path, hardly lower than the block beside it");
+	}
+
+	@Test
+	void theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp() {
+		grid.set(0, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.AVOID);
+		assertEquals(ABOVE, grid.start(ABOVE, 1.5, new Pos(1, 1, 0)));
 	}
 
 	@Test
