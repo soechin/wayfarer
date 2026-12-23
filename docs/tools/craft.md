@@ -117,7 +117,7 @@ When it ends for any reason:
   - `item` is missing or not a text, or `count` is not a whole number from 1 to 64.
   - There is no such item.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while crafting.
-- `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, or there is none.
+- `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, there is none, or it is one for a furnace, which the reason says.
 - `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
 - `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
 - `NOT_ALLOWED`: the player is in spectator mode.

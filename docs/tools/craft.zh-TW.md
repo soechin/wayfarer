@@ -117,7 +117,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
   - 缺 `item` 或它不是文字，或 `count` 不是 1 到 64 的整數。
   - 沒有這種物品。
 - `NOT_IN_WORLD`：不在世界裡，或做到一半離開世界。
-- `NO_RECIPE`：配方手冊裡沒有這種物品的配方，可能是還沒解鎖，或根本沒有配方。
+- `NO_RECIPE`：配方手冊裡沒有這種物品的配方，可能是還沒解鎖、根本沒有配方，或要用熔爐燒；要用熔爐時，原因會寫出來。
 - `NO_ITEM`：材料不夠，原因會列出需要什麼。
 - `CANNOT_REACH`：配方需要工作台，但沒有看得到又搆得到的。
 - `NOT_ALLOWED`：玩家在旁觀者模式。

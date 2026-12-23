@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
@@ -38,6 +39,13 @@ final class RecipeBook {
 			.filter(entry -> entry.display().result().resolveForFirstStack(context).is(item))
 			.map(entry -> recipe(entry, !fits(entry.display(), player.inventoryMenu.getGridWidth(), player.inventoryMenu.getGridHeight()),
 				item, materials, context)).toList();
+	}
+
+	/** Whether the recipe book shows how to make the item in a furnace. */
+	static boolean smelts(LocalPlayer player, Item item) {
+		ContextMap context = SlotDisplayContext.fromLevel(player.level());
+		return player.getRecipeBook().getCollections().stream().flatMap(collection -> collection.getRecipes().stream()).map(RecipeDisplayEntry::display)
+			.anyMatch(display -> display instanceof FurnaceRecipeDisplay && display.result().resolveForFirstStack(context).is(item));
 	}
 
 	private static Recipe recipe(RecipeDisplayEntry entry, boolean table, Item item, List<ItemStack> carried, ContextMap context) {

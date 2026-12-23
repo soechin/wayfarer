@@ -206,8 +206,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			craft(ctx, mcp, "torch"), "without the recipe");
 		// Unlocked by the logs before.
 		awaitRecipe(ctx, "charcoal");
-		check("ERR NO_RECIPE | your recipe book has no recipe for charcoal | hint=get what it is made of, which unlocks most recipes",
-			craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
+		check("ERR NO_RECIPE | charcoal is made in a furnace, not crafted | hint=use smelt", craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
 		for (String wrong : List.of("wooden_pickax", "Wooden Pickaxe")) {
 			check("ERR INVALID_ARGUMENT | there is no item " + wrong, craft(ctx, mcp, wrong), "with a wrong id");
 		}

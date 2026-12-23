@@ -59,7 +59,9 @@ public final class Crafting {
 		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
 		if (recipes.isEmpty()) {
-			return Started.answered(ToolResult.error(ErrorCode.NO_RECIPE, "your recipe book has no recipe for " + Carried.id(item)));
+			return Started.answered(RecipeBook.smelts(player, item)
+				? ToolResult.error(ErrorCode.NO_RECIPE, Carried.id(item) + " is made in a furnace, not crafted", "use smelt")
+				: ToolResult.error(ErrorCode.NO_RECIPE, "your recipe book has no recipe for " + Carried.id(item)));
 		}
 		Recipe recipe = Recipe.choose(recipes, count);
 		if (recipe == null) {
