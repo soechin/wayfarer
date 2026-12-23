@@ -235,6 +235,8 @@
 | `waitsWhileThereIsMoreToCome` | 還有東西在脫落時不算結束，就算已經有物品落地也一樣；之後再等一次晚到的物品 |
 | `doesNotWaitLongerForWhatNeverComes` | 但不會等得比「一直沒落地的物品」更久 |
 | `doesNotWaitLongerForAnItemThatNeverLies` | 時間到了還在空中的物品，寫出當下的位置 |
+| `waitsUntilThePlayerHasLanded` | 玩家還在往下掉時不算結束，就算物品都落地了也一樣 |
+| `doesNotWaitLongerForAPlayerWhoNeverLands` | 但不會等得比「一直沒落地的物品」更久 |
 | `whatLayThereBeforeIsNotADrop` | 原本就在的物品，數量和位置都不算 |
 | `countsADropThatWentIntoAnItemLyingThereBefore` | 併進舊物品的掉落物，只算多出來的 |
 | `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | 吃掉舊物品的新物品，要扣掉舊的 |

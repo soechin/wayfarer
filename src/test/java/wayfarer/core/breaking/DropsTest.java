@@ -30,16 +30,16 @@ class DropsTest {
 
 	@Test
 	void waitsWhileThereIsMoreToCome() {
-		for (int i = 0; i <= Drops.NOTHING_TICKS; i++) assertFalse(drops.watch(List.of(), true));
+		for (int i = 0; i <= Drops.NOTHING_TICKS; i++) assertFalse(drops.watch(List.of(), true, false));
 		for (int i = 0; i < Drops.NOTHING_TICKS; i++) assertFalse(watch(List.of()), "and then for a late item");
-		assertFalse(drops.watch(List.of(lying(1, "coal", 1, 5)), true), "with an item that lies already");
+		assertFalse(drops.watch(List.of(lying(1, "coal", 1, 5)), true, false), "with an item that lies already");
 		assertTrue(watch(List.of(lying(1, "coal", 1, 5))));
 	}
 
 	@Test
 	void doesNotWaitLongerForWhatNeverComes() {
-		for (int i = 0; i < Drops.MAX_TICKS; i++) assertFalse(drops.watch(List.of(), true));
-		assertTrue(drops.watch(List.of(), true));
+		for (int i = 0; i < Drops.MAX_TICKS; i++) assertFalse(drops.watch(List.of(), true, false));
+		assertTrue(drops.watch(List.of(), true, false));
 	}
 
 	@Test
@@ -47,6 +47,18 @@ class DropsTest {
 		for (int i = 0; i < Drops.MAX_TICKS; i++) assertFalse(watch(List.of(flying(1, "coal", 1))));
 		assertTrue(watch(List.of(flying(1, "coal", 1))));
 		assertEquals(List.of("coal pos=0,65,0"), drops.lines());
+	}
+
+	@Test
+	void waitsUntilThePlayerHasLanded() {
+		assertFalse(drops.watch(List.of(lying(1, "coal", 1, 5)), false, true));
+		assertTrue(watch(List.of(lying(1, "coal", 1, 5))));
+	}
+
+	@Test
+	void doesNotWaitLongerForAPlayerWhoNeverLands() {
+		for (int i = 0; i < Drops.MAX_TICKS; i++) assertFalse(drops.watch(List.of(), false, true));
+		assertTrue(drops.watch(List.of(), false, true));
 	}
 
 	@Test
@@ -98,9 +110,9 @@ class DropsTest {
 		assertEquals(List.of("coal n=7 pos=5,64,0 others=6,64,0;7,64,0", "stick pos=5,64,0"), drops.lines());
 	}
 
-	/** With nothing more to come. */
+	/** With nothing more to come, and a player who stands. */
 	private boolean watch(List<Item> items) {
-		return drops.watch(items, false);
+		return drops.watch(items, false, false);
 	}
 
 	private static Item lying(int entity, String kind, int count, int x) {

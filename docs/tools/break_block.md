@@ -141,7 +141,7 @@ The player can dig down. They stand still and fall straight down, so it looks at
 | `you would fall onto lava at 1,2,3` | The floor is something goto does not stand on, such as water, magma or a fence, or farmland, which the fall would destroy |
 | `gravel at 1,2,3 would give way under you` | Sand, gravel or the like below falls as well, and could bury the player |
 
-- The reply comes when the player, or what they ride, has landed.
+- The reply comes when the player, or what they ride, has landed. That takes less than the 2 seconds it waits for the drops, also with Slow Falling. One who floats, as with Levitation, gets it after these 2 seconds.
 - Riding: the mount falls together with the player, so it looks below the mount.
 - Onto stairs, the fall counts down to their lower half, which the body can meet at an edge.
 - Ice on another block becomes water when it breaks, so it is refused as a fall onto water. Brittle ice does not.
@@ -239,6 +239,7 @@ Digging down:
 - Brittle ice underfoot, which leaves no water.
 - Glass underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
 - A block that the body covers only partly, while the one beside it holds the player: nobody falls.
+- Glass underfoot, by a player without gravity: the reply comes although they never land.
 
 Drops:
 

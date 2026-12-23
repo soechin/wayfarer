@@ -372,7 +372,16 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		if (health < 20) throw new AssertionError("digging down should not hurt, but the player has " + health + " health left");
 
 		teleport(ctx, server, 0, FEET, 3);
-		for (int i : List.of(1, 3)) placeAsGenerated(ctx, server, deep.below(i), "air");
+		placeAsGenerated(ctx, server, deep, "stone");
+		placeAsGenerated(ctx, server, UNDER, "glass");
+		teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("attribute @p gravity base set 0");
+		ctx.waitFor(mc -> mc.player.getGravity() == 0);
+		check("OK broke=glass pos=" + text(UNDER), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow(), "under a player who floats");
+		server.runCommand("attribute @p gravity base reset");
+
+		teleport(ctx, server, 0, FEET, 3);
+		for (int i : List.of(0, 1, 3)) placeAsGenerated(ctx, server, deep.below(i), "air");
 		place(ctx, server, UNDER, "stone");
 		teleport(ctx, server, 0, FEET, 0);
 	}

@@ -104,9 +104,9 @@ public final class Breaking {
 			};
 		}
 
-		/** Answers once what it dropped lies on the ground, and the player stands on it again. */
+		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
-			return drops.watch(around.items(), around.moreToCome()) && (!stood || BlockSurroundings.stands(player)) ? broken() : null;
+			return drops.watch(around.items(), around.moreToCome(), stood && !BlockSurroundings.stands(player)) ? broken() : null;
 		}
 
 		private ToolResult broken() {

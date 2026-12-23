@@ -235,6 +235,8 @@ What a block dropped, from the items around it before and after.
 | `waitsWhileThereIsMoreToCome` | It is not over while something else still comes off, even when an item lies already, and then waits for a late item again |
 | `doesNotWaitLongerForWhatNeverComes` | But not longer than for an item that never lies |
 | `doesNotWaitLongerForAnItemThatNeverLies` | At the time limit an item in the air is listed where it is |
+| `waitsUntilThePlayerHasLanded` | It is not over while the player still falls, even when all items lie |
+| `doesNotWaitLongerForAPlayerWhoNeverLands` | But not longer than for an item that never lies |
 | `whatLayThereBeforeIsNotADrop` | Items that were there before count neither in the amount nor in the places |
 | `countsADropThatWentIntoAnItemLyingThereBefore` | An older item that has grown counts with what came on top |
 | `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | A new item that took in an older one counts without that one |
