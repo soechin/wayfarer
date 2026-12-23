@@ -30,7 +30,12 @@ interface OnAnimal {
 		 * is used up, so there is nothing to tell by.
 		 */
 		boolean usedUp() {
-			return player.hasInfiniteMaterials() || player.inventoryMenu.getStateId() != update && Carried.count(player, item) < count;
+			return player.hasInfiniteMaterials() || player.inventoryMenu.getStateId() != update && fewer();
+		}
+
+		/** Whether there is less of it now, be it only on the client. */
+		boolean fewer() {
+			return Carried.count(player, item) < count;
 		}
 	}
 

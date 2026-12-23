@@ -252,7 +252,7 @@ Campfires, candles and tnt are not lit.
   - There is no room for the full bucket.
   - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
-  - The server undid it, used up no bone meal, or did not answer within 5 seconds.
+  - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -341,6 +341,7 @@ Refused:
 - `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, an armadillo that is rolled up, and two cows that were fed.
 - `NOT_ALLOWED`: a cow that had young, also when the player gets more wheat meanwhile.
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
+- A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.
 - `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
 - `NOT_ALLOWED`: in spectator mode.

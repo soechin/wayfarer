@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,6 +48,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	private static final String EATS_LATER = AWAY + "; an animal eats again within 5 minutes after it was fed or had young";
 	/** A fed animal looks for another one for 600 ticks (vanilla, {@code Animal.setInLove}). */
 	private static final int IN_LOVE_TICKS = 600;
+	/** Whether the server allows no click on an animal, as some do in parts of their world. */
+	private static volatile boolean protects;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -55,6 +59,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
+		UseEntityCallback.EVENT.register((_, level, _, _, _) -> protects && !level.isClientSide() ? InteractionResult.FAIL : InteractionResult.PASS);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -68,6 +73,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			countsNoFoodThatComesIn(ctx, server, mcp);
 			leavesAnArmadilloThatIsRolledUp(ctx, server, mcp);
 			triesOnlySome(ctx, server, mcp);
+			tellsWhenTheServerDoesNotAllowIt(ctx, server, mcp);
 			reachesNoAnimal(ctx, server, mcp);
 			needsOneTarget(ctx, server, mcp);
 			doesNothingAsASpectator(ctx, server, mcp);
@@ -198,6 +204,20 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("ERR NOT_USED | nothing came of using wheat_seeds on 5 chicken near you | hint=go next to another one, such as the one at " + BESIDE_TEXT,
 			use(ctx, mcp, "wheat_seeds", "chicken"), "on five chickens that do not eat");
 		expectCarried(ctx, server, "stick 1, wheat_seeds 1", "after five chickens did not eat");
+		removeAnimals(ctx, server);
+	}
+
+	/** Only the server knows. The client shows a full bucket meanwhile, and wool that is still there. */
+	private static void tellsWhenTheServerDoesNotAllowIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("shears", "bucket"));
+		summon(ctx, server, "sheep", NEAR, "Age:0");
+		summon(ctx, server, "cow", BESIDE, "Age:0");
+		protects = true;
+		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (no reaction: 1); the nearest is at " + NEAR_TEXT + AWAY
+			+ "; the server may not allow it here", use(ctx, mcp, "shears", "sheep"), "with shears where the server does not allow it");
+		check("ERR NOT_USED | the server did not confirm using bucket on cow; it may not allow it here | hint=try it somewhere else",
+			use(ctx, mcp, "bucket", "cow"), "with the only bucket where the server does not allow it");
+		protects = false;
 		removeAnimals(ctx, server);
 	}
 

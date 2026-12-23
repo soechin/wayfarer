@@ -252,7 +252,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
   - 裝滿的桶子放不下。
   - 5 隻動物都沒有吃，但還有別隻，提示會說在哪裡。
   - 有東西擋著、玩家開著畫面或正在使用物品，超過 3 秒。
-  - 伺服器復原了、沒有用掉骨粉，或 5 秒內沒有回應。
+  - 伺服器復原了、沒有用掉骨粉、沒有確認擠到奶，或 5 秒內沒有回應。
   - 玩家重生或換了維度。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或途中死亡。
@@ -341,6 +341,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NOT_ALLOWED`：再剪同一隻羊、綁著繩子的羊、用桶子擠小牛、縮成球的犰狳，以及兩隻都餵過的牛。
 - `NOT_ALLOWED`：剛生過小孩的牛，就算玩家這時又拿到小麥也一樣。
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個；以及五隻剛生過小孩的雞，第六隻在比較遠的地方。
+- 伺服器不允許時：剪刀是 `NOT_ALLOWED`；唯一的桶子是 `NOT_USED`，這時客戶端會顯示桶子是滿的。
 - `CANNOT_REACH`：沒有牛、牛太遠、牛在村民後面，以及牛在牆後面。
 - `INVALID_ARGUMENT`：沒有目標、兩種目標都給、位置只給一部分，以及物品用在不對的東西上。提示會列出各要給什麼。
 - `NOT_ALLOWED`：在旁觀者模式。

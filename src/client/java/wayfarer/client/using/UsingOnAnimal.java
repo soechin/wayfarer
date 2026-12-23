@@ -89,19 +89,28 @@ final class UsingOnAnimal implements Action {
 			case CLICKING -> aim();
 			case WAITING -> null;
 			case DONE -> used();
-			case NEXT -> {
-				unmoved.add(clicked);
-				yield aim();
-			}
-			case GIVEN_UP -> {
-				unmoved.add(clicked);
-				Found next = find();
-				yield next.refused() != null ? next.refused() : AnimalRules.triedEnough(Carried.id(item), MobSight.id(kind), unmoved.size(),
-					BlockSurroundings.text(next.animal().blockPosition()));
-			}
+			case NEXT -> nothingCame() ? aim() : unconfirmed();
+			case GIVEN_UP -> nothingCame() ? triedEnough() : unconfirmed();
 			case BLOCKED -> ToolResult.error(ErrorCode.NOT_USED, Hand.busy(player) != null ? Hand.busy(player)
 				: "something is in the way of " + doing());
 		};
+	}
+
+	/** Leaves out the animal from now on, unless the client shows that something did come of the click. */
+	private boolean nothingCame() {
+		unmoved.add(clicked);
+		return !before.fewer();
+	}
+
+	/** Vanilla: the client fills the bucket by itself first, and a server that does not allow it need not tell. */
+	private ToolResult unconfirmed() {
+		return ToolResult.error(ErrorCode.NOT_USED, "the server did not confirm " + doing() + "; it may not allow it here", "try it somewhere else");
+	}
+
+	private ToolResult triedEnough() {
+		Found next = find();
+		return next.refused() != null ? next.refused() : AnimalRules.triedEnough(Carried.id(item), MobSight.id(kind), unmoved.size(),
+			BlockSurroundings.text(next.animal().blockPosition()));
 	}
 
 	/** Takes the item in hand, looks at the best animal and uses it; answers why that is no longer possible, or null. */
