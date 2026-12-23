@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -57,14 +58,17 @@ public final class BlockSurroundings {
 	 * @param placed  the block as vanilla would put it there, or null if it would not
 	 * @param jump    whether the player has to jump out of the place first
 	 * @param jumping whether they do so already
+	 * @param out     the way in which they have to lean out over the edge first, or null
 	 */
 	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed, boolean jump,
-			boolean jumping) {
+			boolean jumping, Direction out) {
 		Level level = player.level();
-		AABB body = player.getBoundingBox();
+		AABB body = out == null ? player.getBoundingBox() : wayOut(player, pos, out);
 		return new PlaceRules.Place(block, taken ? id(level.getBlockState(pos)) : null,
 			level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos), placed != null && !jump,
 			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, null, null) : jump(player, pos, placed),
+			out == null || placed == null ? null
+				: new PlaceRules.Lean(inTheWay(player, body), pos.getY() + placed.getCollisionShape(level, pos).max(Direction.Axis.Y) > player.getY()),
 			!level.getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
 			placed == null ? null : fallsWhenPlaced(level, body, pos, placed));
 	}
@@ -77,13 +81,33 @@ public final class BlockSurroundings {
 	}
 
 	/**
-	 * The first thing that a jump on the spot takes the body into, or null: what they cannot pass, and what they must not get
-	 * into, such as lava. The player sneaks while they jump, and stands up on the block that is {@code rise} above the feet.
+	 * What a jump on the spot takes the body into, or null. The player sneaks while they jump, and stands up on the block that is
+	 * {@code rise} above the feet.
 	 */
 	private static String ceiling(LocalPlayer player, double rise) {
-		AABB standing = player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+		AABB standing = standing(player);
 		double jumping = Body.JUMP_HEIGHT + player.getDimensions(Pose.CROUCHING).height();
-		AABB way = standing.setMaxY(player.getY() + Math.max(rise + standing.getYsize(), jumping));
+		return inTheWay(player, standing.setMaxY(player.getY() + Math.max(rise + standing.getYsize(), jumping)));
+	}
+
+	/** Where the body can get when it leans out over the edge toward {@code pos}: with its other side still on the block. */
+	private static AABB wayOut(LocalPlayer player, BlockPos pos, Direction out) {
+		AABB standing = standing(player);
+		double middle = edge(pos.relative(out, -1), out) + out.getAxisDirection().getStep() * standing.getXsize() / 2;
+		return standing.minmax(standing.move(Vec3.ZERO.with(out.getAxis(), middle - player.position().get(out.getAxis()))));
+	}
+
+	/** Where the side of a block's place is, on the axis of that side. */
+	public static double edge(BlockPos pos, Direction side) {
+		return pos.get(side.getAxis()) + (side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0);
+	}
+
+	private static AABB standing(LocalPlayer player) {
+		return player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+	}
+
+	/** The first thing on the way that the body cannot pass or must not get into, such as lava, or null. */
+	private static String inTheWay(LocalPlayer player, AABB way) {
 		LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
 		for (BlockPos at : BlockPos.betweenClosed(way)) {
 			Cell cell = grid.cell(at.getX(), at.getY(), at.getZ());
@@ -163,6 +187,13 @@ public final class BlockSurroundings {
 				&& Collapse.falls(after.level().getBlockState(pos))) return name(after.level(), pos);
 		}
 		return null;
+	}
+
+	/** Whether the block at {@code pos} is right below some part of the feet. */
+	public static boolean standsOn(LocalPlayer player, BlockPos pos) {
+		VoxelShape shape = player.level().getBlockState(pos).getCollisionShape(player.level(), pos);
+		AABB feet = player.getBoundingBox().move(0, -JUST_BELOW, 0);
+		return Shapes.joinIsNotEmpty(shape.move(pos), Shapes.create(feet), BooleanOp.AND);
 	}
 
 	/** Whether a block holds the player up. */

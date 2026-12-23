@@ -73,6 +73,8 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		AABB box = shape.bounds().move(pos);
 		Direction.Axis axis = side.getAxis();
 		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
+		boolean facesAway = (eye.get(axis) - plane) * side.getAxisDirection().getStep() <= 0;
+		if (facesAway) return null;
 		for (Vec3 point : LOW_POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
 			BlockHitResult hit = look(player, eye, to, box.getSize());

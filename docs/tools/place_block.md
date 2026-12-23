@@ -18,7 +18,7 @@ OK placed=dirt pos=12,64,-5 left=16
 | Key | Meaning |
 |---|---|
 | `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch` |
-| `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up |
+| `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up or a bridge |
 | `left` | How many the player still carries |
 | `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
 
@@ -32,7 +32,7 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 ### From where the player stands
 
-It does not walk. The place has to be:
+It does not walk, except to the [edge of the block the player stands on](#building-a-bridge). The place has to be:
 
 - within reach: 4.5 blocks from the eyes in survival mode
 - in sight, also with the lower eyes of a sneaking player
@@ -63,7 +63,7 @@ As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block s
 The player sneaks from the first tick to the last, because then a click on a chest or a door places the block and does not open anything.
 
 - One tick after they look at the spot, they click, so the server knows both by then.
-- The player stands still meanwhile, or jumps on the spot, and does not fall over an edge.
+- The player stands still meanwhile, jumps on the spot or walks to the edge of the block they stand on. They do not fall over it.
 
 ### Building up
 
@@ -75,6 +75,18 @@ When the block goes where the player stands, they jump and place it below them, 
 - Again with `y` one higher, the tower grows by one more block.
 
 What fits around the player, such as a torch, is placed without a jump.
+
+### Building a bridge
+
+From the middle of a block the player does not see its sides. So when the block goes beside the one they stand on, over a gap, they lean out over the edge, as a player who builds a bridge does:
+
+- They walk backwards toward the gap, looking down, for about half a second.
+- With the middle of the body 0.1 blocks past the edge they see the side of the block, stop and click.
+- `you` is on the new block then. Again with the next place, the bridge grows by one more block, also around a corner.
+
+Vanilla does not let a sneaking player walk off an edge. They also stop so early that they do not slide off it when a pause ends the sneaking.
+
+When the new block is not there to stand on, because the server took it back, because it fell, or because it is a torch or the like, the player walks back until the whole body is on the old one. Then the reply comes.
 
 ### Clicking
 
@@ -115,11 +127,15 @@ The first one that applies is the reason in the reply:
    - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player.
    - They would come down on something goto does not stand on, such as magma, a fence or a chest.
 4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
-5. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
+5. **Over the edge**, when the player cannot lean out there:
+   - The body would get into something such as lava. With a block at the height of the eyes it is `CANNOT_REACH`, because they see no side then.
+   - The body would be in the way, as of a whole block beside the slab they stand on. A second slab can be placed there.
+6. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
 
 ## Limits
 
-- **No bridges yet**: from the middle of a block the player cannot see its sides, so nothing can be placed next to it over a gap. It works from the edge of a block, but [goto](goto.md) does not stop there.
+- **Bridges** go straight on at the same height, not diagonally and not up.
+- **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **Direction**: the AI cannot choose which way stairs, a furnace or a bed faces, or whether a slab goes to the top. Vanilla turns it by where the player looks and clicks.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
@@ -144,7 +160,7 @@ The first one that applies is the reason in the reply:
   - A lily pad or frogspawn.
   - The player is riding, or in adventure or spectator mode.
 - `NOT_PLACED`
-  - For 3 seconds something was in the way, no jump got the player out of the place, the player had a screen open or the player was using an item.
+  - For 3 seconds something was in the way, no jump got the player out of the place, they did not get to the edge, the player had a screen open or the player was using an item.
   - The server took the block back, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -170,6 +186,9 @@ Placed:
 - A bed, although it would not fit the way the player looked before.
 - A torch on a wall, which is a `wall_torch`.
 - Sand above nothing is said to fall, and on sand it stays.
+- Three blocks of a bridge from the middle of the last block, the third around a corner. The replies say where the player is, and they stand on the bridge.
+- A slab beside the slab the player stands on.
+- A torch over the edge of blue ice: the player is back on the block.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
 
@@ -183,7 +202,7 @@ Placed:
 - A place in the air.
 - A place out of reach.
 - A place behind a wall.
-- A place over the edge of the platform, from the middle of a block. From the edge of that block it works.
+- A place over the edge of the platform, with a block at the height of the eyes above it.
 
 `NOT_ALLOWED`:
 
@@ -192,6 +211,8 @@ Placed:
   - with stone or lava right above the head
   - with a magma block
   - with dirt, when they stand on a slab
+- Over the edge, with lava above that place.
+- Over the edge of a slab, with dirt.
 - A torch below a ceiling.
 - A place outside the world.
 - Sand above the head.
@@ -200,14 +221,14 @@ Placed:
 Waiting and stopping:
 
 - Where a villager stands it gives up after 3 seconds. When they go away before that, the block is placed.
-- Pressing B stops it: nothing is placed, and the keyboard input is back. The same in the middle of a jump.
+- Pressing B stops it: nothing is placed, and the keyboard input is back. The same in the middle of a jump, and at the edge of blue ice, where the player does not slide off.
 - When the dirt is gone from the inventory, or another block comes to the place, it stops with the error for that.
 - While the inventory is open it waits and moves nothing.
 - While the inventory stays open, or the player holds up a shield, it gives up after 3 seconds and says so.
 
 The server and game modes:
 
-- When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near. When that was the block under the feet, the player stands on the floor again.
+- When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near. When that was the block under the feet, the player stands on the floor again. When it was to go on with a bridge, they are back on the last block, also on blue ice.
 - On a pig and in adventure mode it refuses.
 - In creative mode it places without using up the block.
 

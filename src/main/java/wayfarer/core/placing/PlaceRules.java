@@ -10,12 +10,14 @@ public final class PlaceRules {
 	 * @param outside     whether the place is above, below or beyond the border of the world
 	 * @param fits        whether vanilla would put the block there now
 	 * @param jump        when the player's body keeps the block out of the place: the jump to get it out of there, or null
+	 * @param lean        when the player sees no side to click on from where they stand: how they would lean out over the edge of
+	 *                    the block they stand on to see one, or null
 	 * @param mobInside   whether something else that keeps blocks out is, such as a mob; it may go away
 	 * @param fallsOnBody a block that would come down on the player, such as gravel floating beside the place, as
 	 *                    {@code gravel at 1,2,3}, or null
 	 */
-	public record Place(String block, String there, boolean outside, boolean fits, Jump jump, boolean mobInside,
-		String fallsOnBody) {
+	public record Place(String block, String there, boolean outside, boolean fits, Jump jump, Lean lean,
+		boolean mobInside, String fallsOnBody) {
 	}
 
 	/**
@@ -26,6 +28,15 @@ public final class PlaceRules {
 	 * @param badFloor   id of the block to place if the player must not come down on it, or null
 	 */
 	public record Jump(boolean highEnough, String ceiling, String badFloor) {
+	}
+
+	/**
+	 * Leaning out over the edge, which goes on until the block is there.
+	 *
+	 * @param into      what the body would get into on the way, as {@code stone at 1,2,3}, or null
+	 * @param bodyInWay whether the body would then be in the way of the block
+	 */
+	public record Lean(String into, boolean bodyInWay) {
 	}
 
 	private PlaceRules() {
@@ -41,7 +52,18 @@ public final class PlaceRules {
 		} else if (!place.fits() && !place.mobInside()) {
 			return place.block() + " does not hold there; it may need a certain block below or beside it";
 		}
+		if (place.lean() != null) {
+			String lean = refusal(place.lean());
+			if (lean != null) return lean;
+		}
 		if (place.fallsOnBody() != null) return place.fallsOnBody() + " would fall on you";
+		return null;
+	}
+
+	private static String refusal(Lean lean) {
+		String edge = "you would have to lean out over the edge to see where to place it, ";
+		if (lean.into() != null) return edge + "and into " + lean.into();
+		if (lean.bodyInWay()) return edge + "and be in the way yourself";
 		return null;
 	}
 

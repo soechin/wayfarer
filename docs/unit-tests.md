@@ -87,6 +87,17 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
 
+### EdgeTest
+
+How the player gets over the edge of a block and back.
+
+| Test | What it checks |
+|---|---|
+| `walksOutUntilItComesToRestPastTheEdge` | It walks out, and lets go once the slide is enough to get the eyes past the edge |
+| `brakesBeforeItSlidesOffTheEdge` | When it would slide further than the block holds it up, it brakes |
+| `walksBackUntilTheWholeBodyIsOnTheBlock` | It walks back until the whole body is on the block, or slides there |
+| `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | It is back only once the whole body is there |
+
 ### PathFinderTest
 
 Which routes there are and which one is chosen.
@@ -240,6 +251,9 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
+| `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |
+| `leaningOutIntoSomethingIsRefused` | It is refused when the body would get into something there; the reason names it |
+| `aBlockThatThePlayerWouldLeanIntoIsRefused` | So is a block that the body would be in the way of |
 | `whatWouldFallOnThePlayerIsRefused` | Not when something would fall on the player; the reason names it |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 

@@ -2,9 +2,12 @@ package wayfarer.client.placing;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+import wayfarer.core.nav.Walker;
 
 /**
- * Stands in for the keyboard while the AI places a block: the player sneaks, and otherwise stands still or jumps on the spot.
+ * Stands in for the keyboard while the AI places a block: the player sneaks, and otherwise stands still, jumps on the spot
+ * or walks to the edge of a block.
  * Vanilla: a click of a sneaking player places the block, and does not open the chest or door it is placed against
  * ({@code MultiPlayerGameMode.performUseItemOn}).
  */
@@ -17,11 +20,23 @@ final class SneakInput extends ClientInput {
 	private static final int TICKS_TO_AIM = 2;
 
 	private int ticks;
+	private Walker.Keys keys = Walker.Keys.NONE;
 	private boolean jump;
 
-	/** Whether to press jump from the next tick on. Vanilla jumps again after each landing while it is pressed. */
-	void jump(boolean jump) {
-		this.jump = jump;
+	/** To press nothing else from the next tick on. */
+	void rest() {
+		keys = Walker.Keys.NONE;
+		jump = false;
+	}
+
+	/** To press these keys as well from the next tick on. */
+	void walk(Walker.Keys keys) {
+		this.keys = keys;
+	}
+
+	/** To press jump as well from the next tick on. Vanilla jumps again after each landing while it is pressed. */
+	void jump() {
+		jump = true;
 	}
 
 	/** Whether the server knows that the player sneaks and where they look. */
@@ -31,7 +46,10 @@ final class SneakInput extends ClientInput {
 
 	@Override
 	public void tick() {
-		keyPresses = new Input(false, false, false, false, jump, true, false);
+		boolean forward = keys == Walker.Keys.FORWARD;
+		boolean back = keys == Walker.Keys.BACK;
+		keyPresses = new Input(forward, back, false, false, jump, true, false);
+		moveVector = new Vec2(0, forward ? 1 : back ? -1 : 0);
 		ticks++;
 	}
 }

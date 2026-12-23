@@ -5,8 +5,12 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
@@ -14,7 +18,12 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
+import wayfarer.core.nav.Edge;
+import wayfarer.core.nav.Motion;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.PlaceProgress;
 import wayfarer.core.placing.PlaceRules;
@@ -26,8 +35,17 @@ import java.util.concurrent.Future;
 
 /** Places blocks where the player can see and reach, one {@link Place} at a time. Client thread only. */
 public final class Placing {
-	/** Derived: a jump lasts 12 ticks until the player lands at the same height (steps of {@code Body.jumpHeight}). */
-	private static final int LANDING_TICKS = 12;
+	/**
+	 * How long the player may take to get back onto a block before the reply. Derived: to land takes 12 ticks at most (steps of
+	 * {@code Body.jumpHeight}), and to walk back from the edge 10, for 0.6 blocks at 0.065 a tick. Design choice: three times that,
+	 * for one who is slowed down. Cost: one who is held back at the edge gets the reply later, and while still there.
+	 */
+	private static final int ENDING_TICKS = 30;
+	/**
+	 * Design choice: how far the look may turn in the tick before the click, in degrees. The server goes by the look at the end of
+	 * the last tick to turn a block, and the client by the one now. Cost: a player who still slides at the edge waits for some ticks.
+	 */
+	private static final float STEADY = 5;
 
 	private final PlayerControl control;
 
@@ -59,7 +77,10 @@ public final class Placing {
 		return refused != null ? Started.answered(refused) : control.start(player, new Place(player, pos, block), cancelled);
 	}
 
-	/** Placing one block. The player sneaks and stands still, or jumps on the spot when the block goes where they stand. */
+	/**
+	 * Placing one block. The player sneaks and stands still, jumps on the spot when the block goes where they stand, or walks to the
+	 * edge of the block they stand on to see its side.
+	 */
 	private static final class Place implements Action {
 		private final LocalPlayer player;
 		private final BlockPos pos;
@@ -75,6 +96,13 @@ public final class Placing {
 		private boolean comesDown;
 		/** Whether the player has jumped for it. */
 		private boolean jumped;
+		/** The way in which the player has leaned out over the edge for it, or null. */
+		private Direction out;
+		/** Whether they have seen where to click. */
+		private boolean seen;
+		/** The look at the end of the last tick, or null before the first one. */
+		private Vec2 look;
+		private int ending;
 		/** Whether the server has confirmed the block. */
 		private boolean confirmed;
 		/** The reply, once it is clear that the block does not get there. */
@@ -99,16 +127,29 @@ public final class Placing {
 
 		@Override
 		public int maxTicks() {
-			return PlaceProgress.MAX_TICKS + LANDING_TICKS;
+			return PlaceProgress.MAX_TICKS + ENDING_TICKS;
 		}
 
-		/** A player who has jumped lands before the reply. */
 		@Override
 		public ToolResult tick() {
-			input.jump(false);
+			input.rest();
 			if (failed == null && !confirmed) failed = place();
-			if (failed == null && !confirmed || jumped && !player.onGround()) return null;
+			if (failed == null && !confirmed || !settled() && ending++ < ENDING_TICKS) return null;
 			return confirmed ? placed() : failed;
+		}
+
+		/** Whether the player has landed, and has a block below the middle of the body; if not, brings them back onto the last one. */
+		private boolean settled() {
+			if (!player.onGround()) return !jumped;
+			if (out == null) return true;
+			LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+			Pos beyond = new Pos(pos.getX(), pos.getY(), pos.getZ());
+			if (grid.holds(grid.placeOn(beyond), player.getY())) return true;
+			Pos block = beyond.offset(-out.getStepX(), 0, -out.getStepZ());
+			Motion motion = PlayerMotion.of(player);
+			player.setYRot(out.getOpposite().toYRot());
+			input.walk(Edge.back(motion, block, beyond));
+			return Edge.isBack(motion, block, beyond);
 		}
 
 		/** Goes on with placing the block; answers why that is no longer possible, or null. */
@@ -127,6 +168,7 @@ public final class Placing {
 				}
 				case BLOCKED -> notPlaced(Minecraft.getInstance().gui.screen() != null ? "the player has a screen open"
 					: player.isUsingItem() ? "the player is using an item, such as a shield"
+					: out != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
 					: "something is in the way of " + name() + ", such as a mob");
 				case TAKEN_BACK -> notPlaced("the server took " + name() + " back; it may not allow placing blocks here");
@@ -149,13 +191,21 @@ public final class Placing {
 			ToolResult refused = refusal(player, pos, block, spot, jumped && !player.onGround());
 			if (refused != null) return refused;
 			Hand.hold(player, slot);
-			player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.hit().getLocation());
+			boolean steady = look(spot);
+			boolean busy = Minecraft.getInstance().gui.screen() != null || player.isUsingItem();
+			if (spot.out() != null) {
+				// In the air, sneaking does not hold the player back at the edge.
+				if (!busy && player.onGround()) leanOut(spot.out());
+				return null;
+			}
+			seen = true;
 			// Without a block to place, a mob is in the way. With something else in hand, the click would use that.
-			if (spot.placed() == null || !input.aimed() || !Supplies.is(player.getMainHandItem(), block)) return null;
+			if (spot.placed() == null || !input.aimed() || !steady || !Supplies.is(player.getMainHandItem(), block)) return null;
 			if (spot.bodyInIt()) {
-				boolean busy = Minecraft.getInstance().gui.screen() != null || player.isUsingItem();
-				input.jump(!busy);
-				jumped |= !busy;
+				if (!busy) {
+					input.jump();
+					jumped = true;
+				}
 				return null;
 			}
 			before = now;
@@ -163,6 +213,21 @@ public final class Placing {
 			comesDown = BlockSurroundings.comesDown(player.level(), pos, placed);
 			((UseKey) Minecraft.getInstance()).wayfarer$use(spot.hit().getBlockPos(), spot.hit().getDirection());
 			return null;
+		}
+
+		/** Looks at the spot, or on the way to the edge straight back at the block; answers whether that is as in the last tick. */
+		private boolean look(Spot spot) {
+			Vec3 to = spot.out() == null ? spot.look() : spot.look().with(spot.out().getClockWise().getAxis(), 0);
+			player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(to));
+			Vec2 last = look;
+			look = new Vec2(player.getXRot(), player.getYRot());
+			return last != null && Mth.degreesDifferenceAbs(last.x, look.x) <= STEADY && Mth.degreesDifferenceAbs(last.y, look.y) <= STEADY;
+		}
+
+		private void leanOut(Direction way) {
+			out = way;
+			Pos beyond = new Pos(pos.getX(), pos.getY(), pos.getZ());
+			input.walk(Edge.out(PlayerMotion.of(player), beyond.offset(-way.getStepX(), 0, -way.getStepZ()), beyond));
 		}
 
 		@Override
@@ -197,13 +262,13 @@ public final class Placing {
 		if (BlockSurroundings.nothing(player.level(), pos)) {
 			if (spot == null) {
 				return ToolResult.error(ErrorCode.CANNOT_REACH, "you see no side of a block beside " + BlockSurroundings.text(pos)
-					+ " to place it against", "place it from another side, or place a block beside it first");
+					+ " to place it against", "go beside it, where there is room above it, or place a block beside it first");
 			}
 		} else if (sight.aim() == null) {
 			return Sight.tooFar(player, pos);
 		}
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block, spot == null, spot == null ? null : spot.placed(),
-			spot != null && spot.bodyInIt(), jumping));
+			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
 		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
 	}
 }

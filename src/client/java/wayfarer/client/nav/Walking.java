@@ -3,15 +3,13 @@ package wayfarer.client.nav;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
-import wayfarer.core.nav.Body;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.nav.Goal;
-import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
@@ -39,7 +37,7 @@ public final class Walking {
 
 		@Override
 		public ToolResult tick() {
-			Walker.Move move = walker.tick(motion(player));
+			Walker.Move move = walker.tick(PlayerMotion.of(player));
 			return switch (move.state()) {
 				case ARRIVED -> arrived(player);
 				case STUCK -> ToolResult.error(ErrorCode.STUCK, "stuck at " + here(player) + " on the way to " + text(goal));
@@ -108,13 +106,6 @@ public final class Walking {
 	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
 	private static Goal nearestPlace(LevelGrid grid, Goal goal) {
 		return goal.y() == null ? goal : Goal.at(grid.nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
-	}
-
-	private static Motion motion(LocalPlayer player) {
-		Vec3 v = player.getDeltaMovement();
-		double friction = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
-		return new Motion(player.getX(), player.getY(), player.getZ(), v.x, v.z, player.onGround(), player.horizontalCollision,
-			Body.push(player.onGround(), player.getSpeed(), friction), Body.keep(player.onGround(), friction));
 	}
 
 	private static ToolResult arrived(LocalPlayer player) {

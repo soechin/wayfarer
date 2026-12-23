@@ -44,6 +44,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	/** On the floor in front of the player. */
 	private static final BlockPos FLOOR = FRONT.below();
 	private static final String FLOOR_TEXT = text(FLOOR);
+	/** At the edge of the floor to the east, with nothing beside it. */
+	private static final BlockPos EDGE = new BlockPos(3, Y, 0);
 	private static final String AGAIN = " | hint=call place_block again, or pick another place";
 	/** Shorter than place_block waits for something in the way (60 ticks), and longer than it takes to place a block. */
 	private static final int WAIT_TICKS = 20;
@@ -71,7 +73,9 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			saysThatSandFalls(ctx, server, mcp);
 			listsWhatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotReach(ctx, server, mcp);
-			placesOverAGapOnlyFromTheEdge(ctx, server, mcp);
+			buildsABridge(ctx, server, mcp);
+			refusesToLeanIntoSomething(ctx, server, mcp);
+			staysOnTheBlockWithoutABridge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
 			buildsUp(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
@@ -188,7 +192,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	private static void refusesWhatItCannotReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
 		check("ERR CANNOT_REACH | you see no side of a block beside " + FRONT_TEXT
-			+ " to place it against | hint=place it from another side, or place a block beside it first",
+			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
 			placeBlock(ctx, mcp, FRONT, "dirt"), "in the air");
 		BlockPos far = FRONT.south(4);
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
@@ -200,19 +204,90 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void placesOverAGapOnlyFromTheEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("dirt"));
-		BlockPos gap = new BlockPos(4, Y, 0);
+	/** From the middle of a block the player does not see its sides. So they lean out over the edge, and end up on the new block. */
+	private static void buildsABridge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt 3"));
 		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		int left = 3;
+		for (BlockPos next : List.of(EDGE.east(), EDGE.east(2), EDGE.east(2).north())) {
+			left--;
+			check("OK placed=dirt pos=" + text(next) + " you=" + text(next.above()) + " left=" + left, placeBlock(ctx, mcp, next, "dirt"),
+				"to go on with a bridge");
+			expectOnServer(server, next, "dirt", "to go on with a bridge");
+		}
+		checkKeyboard(ctx, "after building a bridge");
+		standsAt(ctx, FEET);
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		server.runCommand("fill 4 " + Y + " -1 5 " + Y + " 0 air");
+		ctx.waitFor(mc -> mc.level.getBlockState(EDGE.east()).isAir());
+	}
+
+	private static void refusesToLeanIntoSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt", "stone_slab"));
+		String edge = "you would have to lean out over the edge to see where to place it, and ";
+		BlockPos gap = EDGE.east();
+		placeAsGenerated(ctx, server, gap.above(2), "lava");
+		refuses(ctx, mcp, gap, "dirt", edge + "into lava at " + text(gap.above(2)));
+		// The eyes would be in it.
+		place(ctx, server, gap.above(2), "stone");
 		check("ERR CANNOT_REACH | you see no side of a block beside " + text(gap)
-			+ " to place it against | hint=place it from another side, or place a block beside it first",
-			placeBlock(ctx, mcp, gap, "dirt"), "from the middle of the last block");
-		// The middle of the body, and so the eyes, are beyond the edge.
-		server.runCommand("tp @a 4.2 " + FEET + " 0.5");
-		ctx.waitFor(mc -> mc.player.getX() > 4.1);
-		check("OK placed=dirt pos=" + text(gap) + " left=0", placeBlock(ctx, mcp, gap, "dirt"), "from the edge of the last block");
+			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
+			placeBlock(ctx, mcp, gap, "dirt"), "over the edge below a block");
+		place(ctx, server, gap.above(2), "air");
+
+		place(ctx, server, EDGE.above(), "stone_slab");
+		server.runCommand("tp @a 3.5 " + (FEET + 0.5) + " 0.5");
+		ctx.waitFor(mc -> mc.player.getY() == FEET + 0.5 && mc.player.onGround());
+		refuses(ctx, mcp, gap.above(), "dirt", edge + "be in the way yourself");
+		check("OK placed=stone_slab pos=" + text(gap.above()) + " you=" + text(gap.above()) + " left=0",
+			placeBlock(ctx, mcp, gap.above(), "stone_slab"), "beside a slab");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		place(ctx, server, gap.above(), "air");
+		place(ctx, server, EDGE.above(), "air");
+	}
+
+	/**
+	 * On blue ice, where the player slides the farthest: neither a block that is no floor, nor one that the server refuses, nor a pause
+	 * leaves them where they slide off the edge.
+	 */
+	private static void staysOnTheBlockWithoutABridge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt 2", "torch"));
+		place(ctx, server, EDGE, "blue_ice");
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		BlockPos gap = EDGE.east();
+		check("OK placed=wall_torch pos=" + text(gap) + " left=0", placeBlock(ctx, mcp, gap, "torch"), "over the edge");
+		staysOnTheEdge(ctx, "after a torch");
 		place(ctx, server, gap, "air");
+
+		serverAllows = false;
+		try {
+			check("ERR NOT_PLACED | the server took dirt at " + text(gap) + " back; it may not allow placing blocks here" + AGAIN,
+				placeBlock(ctx, mcp, gap, "dirt"), "over the edge in a protected area");
+		} finally {
+			serverAllows = true;
+		}
+		staysOnTheEdge(ctx, "after a refused block");
+
+		var placing = mcp.send("place_block", target(gap, "dirt"));
+		ctx.waitFor(mc -> mc.player.getX() > gap.getX() - 0.1);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(gap)
+			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused at the edge");
+		checkKeyboard(ctx, "after pausing at the edge");
+		// Long enough to come to rest on blue ice, or to fall.
+		ctx.waitTicks(3 * WAIT_TICKS);
+		standsAt(ctx, FEET);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		place(ctx, server, EDGE, "stone");
+	}
+
+	private static void staysOnTheEdge(ClientGameTestContext ctx, String when) {
+		ctx.waitTicks(WAIT_TICKS);
+		double side = ctx.computeOnClient(mc -> mc.player.getBoundingBox().maxX);
+		if (side > EDGE.getX() + 1) throw new AssertionError("the whole body should be back on the block " + when + ", but reaches to x=" + side);
+		standsAt(ctx, FEET);
 	}
 
 	private static void refusesWhereTheBlockCannotGo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

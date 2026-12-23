@@ -2,6 +2,7 @@ package wayfarer.core.placing;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.placing.PlaceRules.Jump;
+import wayfarer.core.placing.PlaceRules.Lean;
 import wayfarer.core.placing.PlaceRules.Place;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,17 +15,17 @@ class PlaceRulesTest {
 
 	@Test
 	void aBlockThatFitsMayBePlaced() {
-		assertNull(PlaceRules.refusal(new Place("dirt", null, false, true, null, false, null)));
+		assertNull(PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, null)));
 	}
 
 	@Test
 	void aPlaceThatIsTakenIsRefused() {
-		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", false, false, null, false, null)));
+		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", false, false, null, null, false, null)));
 	}
 
 	@Test
 	void aPlaceOutsideTheWorldIsRefused() {
-		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, true, null, false, null)));
+		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, true, null, null, false, null)));
 	}
 
 	@Test
@@ -50,28 +51,49 @@ class PlaceRulesTest {
 	@Test
 	void aBlockThatDoesNotHoldIsRefused() {
 		assertEquals("torch does not hold there; it may need a certain block below or beside it",
-			PlaceRules.refusal(new Place("torch", null, false, false, null, false, null)));
+			PlaceRules.refusal(new Place("torch", null, false, false, null, null, false, null)));
 	}
 
 	@Test
 	void aMobInThePlaceMayGoAway() {
-		assertNull(PlaceRules.refusal(new Place("dirt", null, false, false, null, true, null)));
+		assertNull(PlaceRules.refusal(new Place("dirt", null, false, false, null, null, true, null)));
+	}
+
+	@Test
+	void aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge() {
+		assertNull(fromTheEdge(new Lean(null, false)));
+	}
+
+	@Test
+	void leaningOutIntoSomethingIsRefused() {
+		assertEquals("you would have to lean out over the edge to see where to place it, and into lava at 1,2,3",
+			fromTheEdge(new Lean("lava at 1,2,3", false)));
+	}
+
+	@Test
+	void aBlockThatThePlayerWouldLeanIntoIsRefused() {
+		assertEquals("you would have to lean out over the edge to see where to place it, and be in the way yourself",
+			fromTheEdge(new Lean(null, true)));
 	}
 
 	@Test
 	void whatWouldFallOnThePlayerIsRefused() {
-		assertEquals("gravel at 1,2,3 would fall on you", PlaceRules.refusal(new Place("dirt", null, false, true, null, false, GRAVEL)));
+		assertEquals("gravel at 1,2,3 would fall on you", PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, GRAVEL)));
 	}
 
 	@Test
 	void theFirstRuleThatAppliesIsTheReason() {
-		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", true, false, BLOCKED, true, GRAVEL)));
-		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, false, BLOCKED, true, GRAVEL)));
-		assertEquals(afterAJump(new Jump(false, null, null)), PlaceRules.refusal(new Place("dirt", null, false, false, BLOCKED, true, GRAVEL)));
+		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", true, false, BLOCKED, null, true, GRAVEL)));
+		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, false, BLOCKED, null, true, GRAVEL)));
+		assertEquals(afterAJump(new Jump(false, null, null)), PlaceRules.refusal(new Place("dirt", null, false, false, BLOCKED, null, true, GRAVEL)));
 		assertEquals(afterAJump(new Jump(true, "stone at 1,2,3", null)), afterAJump(new Jump(true, "stone at 1,2,3", "magma_block")));
 	}
 
+	private static String fromTheEdge(Lean lean) {
+		return PlaceRules.refusal(new Place("dirt", null, false, true, null, lean, false, null));
+	}
+
 	private static String afterAJump(Jump jump) {
-		return PlaceRules.refusal(new Place("dirt", null, false, false, jump, false, null));
+		return PlaceRules.refusal(new Place("dirt", null, false, false, jump, null, false, null));
 	}
 }

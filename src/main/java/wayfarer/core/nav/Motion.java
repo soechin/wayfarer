@@ -62,10 +62,19 @@ public record Motion(double x, double y, double z, double vx, double vz, boolean
 	 * shares with the column of {@code from}, a neighbor.
 	 */
 	double restDepth(Pos from, Pos to) {
-		double restX = x + coast(vx) - to.x();
-		double restZ = z + coast(vz) - to.z();
-		if (to.x() != from.x()) return to.x() > from.x() ? restX : 1 - restX;
-		return to.z() > from.z() ? restZ : 1 - restZ;
+		return depth(x + coast(vx), z + coast(vz), from, to);
+	}
+
+	/** The same as {@link #restDepth}, but where the middle of the body is now. */
+	double depth(Pos from, Pos to) {
+		return depth(x, z, from, to);
+	}
+
+	private static double depth(double x, double z, Pos from, Pos to) {
+		double inX = x - to.x();
+		double inZ = z - to.z();
+		if (to.x() != from.x()) return to.x() > from.x() ? inX : 1 - inX;
+		return to.z() > from.z() ? inZ : 1 - inZ;
 	}
 
 	/** Whether part of the body is beside the straight way from the block {@code from} to its neighbor {@code to}. */
