@@ -618,6 +618,7 @@ What a click on a bed brings, and what the replies say about it.
 | `wakingUpAtNightIsNoSleep` | Waking up before the morning is an error, which also tells what the bed is now |
 | `saysThatOthersKeepTheNight` | The reason when the night does not pass |
 | `saysThatTheNightNeverPassesInThisWorld` | The reason in a world in which nobody can sleep through the night |
+| `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | The same reason when the player wakes up and it is no later than before |
 | `namesTheMonsters` | The monsters that are near are listed, and that the spawn is set |
 | `monstersThatAreGoneAreNoReasonAnyMore` | When they are gone by then, the hint says to sleep again |
 | `namesWhatIsAboveTheBed` | The block that leaves no room above the bed is named, as long as it is there |

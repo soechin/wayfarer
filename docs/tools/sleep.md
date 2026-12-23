@@ -87,7 +87,7 @@ In the **nether and the end** beds explode. The tool refuses there and does not 
   - A block leaves no room above the bed, or somebody sleeps in it.
   - It is day and the bed is a straw bed.
   - The player is in the nether, in the end or in a dimension of another mod.
-  - The world does not let anybody sleep through the night: the game rule `players_sleeping_percentage` is over 100.
+  - The world does not let anybody sleep through the night: the game rule `players_sleeping_percentage` is over 100, or time stands still with `advance_time` off.
   - The player is in spectator mode.
 - `NOT_SLEPT`
   - The night did not pass within 10 seconds, because others are awake.
@@ -126,7 +126,7 @@ Leaving the bed:
 - Cancelling in bed.
 - Cancelling while the player writes a message. B is a letter in it, and the message stays open.
 - `NOT_SLEPT`: the night does not pass for 10 seconds, and something hurts the player.
-- `NOT_ALLOWED`: a world in which nobody can sleep through the night.
+- `NOT_ALLOWED`: a world in which nobody can sleep through the night, and one in which time stands still.
 
 ### Not checked in the game
 

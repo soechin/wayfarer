@@ -87,8 +87,11 @@ public final class SleepRules {
 	 * The answer when the player is awake again.
 	 *
 	 * @param morning whether a new day has begun
+	 * @param stopped whether it is the same time as when they lay down. Vanilla ({@code ServerLevel.tick}): where time stands still, those who
+	 *                sleep get up as if the night were over, but it is not.
 	 */
-	public static ToolResult awake(Bed bed, boolean morning) {
+	public static ToolResult awake(Bed bed, boolean morning, boolean stopped) {
+		if (stopped) return refused(Refusal.NIGHT_STAYS, bed);
 		return morning ? ToolResult.ok(slept(true, bed)) : ToolResult.error(ErrorCode.NOT_SLEPT, "you woke up in " + bed.name
 			+ " before the night was over, such as because something hurt you or the player got up" + bed.left());
 	}

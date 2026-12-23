@@ -22,8 +22,8 @@ class SleepRulesTest {
 
 	@Test
 	void tellsThatThePlayerHasSleptAndWhatTheBedIsNow() {
-		assertEquals("OK slept=true spawn=set", SleepRules.awake(BED, true).text());
-		assertEquals("OK slept=true spawn=unchanged bed=gone", SleepRules.awake(STRAW, true).text());
+		assertEquals("OK slept=true spawn=set", SleepRules.awake(BED, true, false).text());
+		assertEquals("OK slept=true spawn=unchanged bed=gone", SleepRules.awake(STRAW, true, false).text());
 	}
 
 	@Test
@@ -41,8 +41,8 @@ class SleepRulesTest {
 	void wakingUpAtNightIsNoSleep() {
 		String woke = " before the night was over, such as because something hurt you or the player got up; ";
 		String hint = " | hint=call sleep again, or go on without sleeping";
-		assertEquals("ERR NOT_SLEPT | you woke up in red_bed at 1,2,3" + woke + "the bed is your spawn now" + hint, SleepRules.awake(BED, false).text());
-		assertEquals("ERR NOT_SLEPT | you woke up in straw_bed at 1,2,3" + woke + "the bed is gone" + hint, SleepRules.awake(STRAW, false).text());
+		assertEquals("ERR NOT_SLEPT | you woke up in red_bed at 1,2,3" + woke + "the bed is your spawn now" + hint, SleepRules.awake(BED, false, false).text());
+		assertEquals("ERR NOT_SLEPT | you woke up in straw_bed at 1,2,3" + woke + "the bed is gone" + hint, SleepRules.awake(STRAW, false, false).text());
 	}
 
 	@Test
@@ -55,6 +55,11 @@ class SleepRulesTest {
 	void saysThatTheNightNeverPassesInThisWorld() {
 		checkRefused("NOT_ALLOWED | nobody can sleep through the night in this world; the bed is your spawn now | hint=go on without sleeping",
 			Refusal.NIGHT_STAYS, BED);
+	}
+
+	@Test
+	void wakingUpAtTheSameTimeMeansThatTheNightNeverPasses() {
+		assertEquals(SleepRules.refused(Refusal.NIGHT_STAYS, STRAW).text(), SleepRules.awake(STRAW, false, true).text());
 	}
 
 	@Test

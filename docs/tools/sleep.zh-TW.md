@@ -87,7 +87,7 @@ OK slept=true spawn=unchanged bed=gone
   - 床的上方被擋住，或床上有別人。
   - 白天使用乾草床。
   - 玩家在地獄、終界或其他模組的維度。
-  - 這個世界不能靠睡覺度過夜晚：遊戲規則 `players_sleeping_percentage` 超過 100。
+  - 這個世界不能靠睡覺度過夜晚：遊戲規則 `players_sleeping_percentage` 超過 100，或關掉 `advance_time` 讓時間停住。
   - 玩家在旁觀者模式。
 - `NOT_SLEPT`
   - 其他人醒著，10 秒內沒有到早上。
@@ -126,7 +126,7 @@ OK slept=true spawn=unchanged bed=gone
 - 在床上取消。
 - 玩家打訊息時取消。這時 B 只是字母，訊息會留在畫面上。
 - `NOT_SLEPT`：10 秒內沒有到早上，以及玩家受到傷害。
-- `NOT_ALLOWED`：不能靠睡覺度過夜晚的世界。
+- `NOT_ALLOWED`：不能靠睡覺度過夜晚的世界，以及時間停住的世界。
 
 ### 沒有在遊戲裡檢查的
 

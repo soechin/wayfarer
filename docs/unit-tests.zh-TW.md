@@ -618,6 +618,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `wakingUpAtNightIsNoSleep` | 早上之前就醒來是錯誤，也會說床現在怎樣 |
 | `saysThatOthersKeepTheNight` | 夜晚過不去時的原因 |
 | `saysThatTheNightNeverPassesInThisWorld` | 世界不能靠睡覺度過夜晚時的原因 |
+| `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | 醒來時時間完全沒有前進，原因也是這個 |
 | `namesTheMonsters` | 列出附近的怪物，並說重生點設好了 |
 | `monstersThatAreGoneAreNoReasonAnyMore` | 怪物已經不在時，提示會說再睡一次 |
 | `namesWhatIsAboveTheBed` | 擋住床上方的方塊還在時，會寫出是哪一個 |

@@ -88,7 +88,7 @@ public final class Sleeping {
 		private final BlockPos pos;
 		/** How it was before the night, after which it can be gone. */
 		private final Bed bed;
-		private final long days;
+		private final long time;
 		private final BlockClick click;
 		private final SleepProgress progress = new SleepProgress();
 		private final MouseHold mouse = new MouseHold();
@@ -98,12 +98,12 @@ public final class Sleeping {
 			this.player = player;
 			this.pos = pos;
 			this.bed = Beds.read(player, pos);
-			this.days = days();
+			this.time = time();
 			this.click = new BlockClick(player, pos, "the bed");
 		}
 
-		private long days() {
-			return DayTime.daysOver(player.level().getOverworldClockTime());
+		private long time() {
+			return player.level().getOverworldClockTime();
 		}
 
 		@Override
@@ -133,7 +133,7 @@ public final class Sleeping {
 				case WAITING -> null;
 				case AWAKE -> {
 					closeScreen();
-					yield SleepRules.awake(bed, days() > days);
+					yield SleepRules.awake(bed, DayTime.daysOver(time()) > DayTime.daysOver(time), time() == time);
 				}
 				case REFUSED -> SleepRules.refused(said, bedNow());
 				case STILL_NIGHT -> {

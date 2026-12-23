@@ -59,7 +59,7 @@ public class SleepGameTest implements FabricClientGameTest {
 			getsUpWhenPausedOrCancelled(ctx, server, mcp);
 			getsUpWhenTheNightStays(ctx, server, mcp);
 			saysWhenSomethingWokeThePlayer(ctx, server, mcp);
-			server.runCommand("gamerule advance_time false");
+			wakesUpInTheSameNightWhenTimeStandsStill(ctx, server, mcp);
 			server.runCommand("time set day");
 			refusesABedThatExplodes(ctx, server, mcp);
 		}
@@ -192,6 +192,17 @@ public class SleepGameTest implements FabricClientGameTest {
 		check("ERR NOT_SLEPT | you woke up in " + BED + " before the night was over, such as because something hurt you or the player got up"
 			+ SPAWN + " | hint=call sleep again, or go on without sleeping", mcp.await(ctx, "sleep", sleeping), "when hurt");
 		expectUp(ctx, server, "when hurt");
+		clear(ctx, server);
+	}
+
+	/** The server gets the player up as if the night were over, but it is not. */
+	private static void wakesUpInTheSameNightWhenTimeStandsStill(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("gamerule advance_time false");
+		bed(ctx, server, "red_bed");
+		night(ctx, server);
+		check("ERR NOT_ALLOWED | nobody can sleep through the night in this world" + SPAWN + " | hint=go on without sleeping", sleep(ctx, mcp, FOOT),
+			"where time stands still");
+		expectUp(ctx, server, "where time stands still");
 		clear(ctx, server);
 	}
 
