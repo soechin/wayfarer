@@ -17,9 +17,13 @@ import wayfarer.client.mixin.BlockItemInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
 import wayfarer.core.nav.Edge;
+import wayfarer.core.placing.WantedBlock;
 
-import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Where a sneaking player clicks so that a block comes to a certain place.
@@ -44,35 +48,50 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	}
 
 	/**
-	 * The first spot from which the block comes to {@code pos} and holds there, otherwise the first from which it comes there,
-	 * or null if the player sees none. Vanilla alone decides where a click puts a block.
+	 * The first spot from which the block comes to {@code pos}, holds there and stands as wanted; otherwise the first from which it
+	 * holds in some other way, or does not hold; or null if the player sees none. Vanilla alone decides where a click puts a block and
+	 * how it stands.
 	 */
-	private static Spot find(LocalPlayer player, Vec3 eye, Direction out, BlockPos pos, ItemStack item) {
-		Spot first = null;
-		for (BlockHitResult hit : hits(player, eye, pos)) {
-			Spot spot = click(player, eye, out, pos, item, hit);
-			if (spot == null) continue;
-			if (spot.placed() != null) return spot;
-			if (first == null) first = spot;
+	static Spot find(LocalPlayer player, BlockPos pos, ItemStack item, WantedBlock wanted) {
+		Spot best = null;
+		for (Iterator<Spot> spots = all(player, pos, item).iterator(); spots.hasNext();) {
+			Spot spot = spots.next();
+			if (spot.isAs(wanted)) return spot;
+			if (best == null || best.placed() == null && spot.placed() != null) best = spot;
 		}
-		return first;
+		return best;
+	}
+
+	/** How the block can stand at {@code pos}, whatever is wanted. */
+	static List<Map<String, String>> ways(LocalPlayer player, BlockPos pos, ItemStack item) {
+		return all(player, pos, item).filter(spot -> spot.placed() != null).map(spot -> BlockSurroundings.properties(spot.placed())).toList();
 	}
 
 	/**
-	 * The spot to click on from where the player stands, or if there is none, from the edge of a block they stand on that is
-	 * beside {@code pos}: from the middle of a block they do not see its sides. Null if there is none either.
+	 * The spots to click on from where the player stands, and then from the edge of the blocks they stand on that are beside
+	 * {@code pos}: from the middle of a block they do not see its sides. Each is looked for only when it is asked for.
 	 */
-	static Spot find(LocalPlayer player, BlockPos pos, ItemStack item) {
+	private static Stream<Spot> all(LocalPlayer player, BlockPos pos, ItemStack item) {
 		Vec3 eye = eye(player);
-		Spot spot = find(player, eye, null, pos, item);
-		for (Direction out : Direction.Plane.HORIZONTAL) {
-			BlockPos floor = pos.relative(out, -1);
-			if (spot != null) break;
-			if (!BlockSurroundings.standsOn(player, floor)) continue;
-			spot = find(player, eye.with(out.getAxis(), BlockSurroundings.edge(floor, out) + out.getAxisDirection().getStep() * Edge.OUT), out,
-				pos, item);
-		}
-		return spot;
+		return Stream.concat(from(player, eye, null, pos, item), Direction.Plane.HORIZONTAL.stream()
+			.filter(out -> BlockSurroundings.standsOn(player, pos.relative(out, -1)))
+			.flatMap(out -> from(player, overTheEdge(eye, pos.relative(out, -1), out), out, pos, item)));
+	}
+
+	private static Vec3 overTheEdge(Vec3 eye, BlockPos floor, Direction out) {
+		return eye.with(out.getAxis(), BlockSurroundings.edge(floor, out) + out.getAxisDirection().getStep() * Edge.OUT);
+	}
+
+	/** What the player can click on with the eyes there: what is in the place, such as grass, and the sides of the blocks around it. */
+	private static Stream<Spot> from(LocalPlayer player, Vec3 eye, Direction out, BlockPos pos, ItemStack item) {
+		return Stream.concat(Stream.of(Direction.values()).flatMap(side -> Sight.side(player, eye, pos, side).stream()),
+			Stream.of(BESIDE).flatMap(beside -> Sight.side(player, eye, pos.relative(beside), beside.getOpposite()).stream()))
+			.map(hit -> click(player, eye, out, pos, item, hit)).filter(Objects::nonNull);
+	}
+
+	/** Whether the block holds there and stands as wanted. */
+	boolean isAs(WantedBlock wanted) {
+		return placed != null && wanted.matches(BlockSurroundings.properties(placed));
 	}
 
 	/** How the player has to look to see it from {@code eye}. */
@@ -111,19 +130,5 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 		} finally {
 			player.setBoundingBox(body);
 		}
-	}
-
-	/** What the player can click on: what is in the place, such as grass, and the sides of the blocks around it. */
-	private static List<BlockHitResult> hits(LocalPlayer player, Vec3 eye, BlockPos pos) {
-		List<BlockHitResult> hits = new ArrayList<>();
-		for (Direction side : Direction.values()) {
-			BlockHitResult hit = Sight.side(player, eye, pos, side);
-			if (hit != null) hits.add(hit);
-		}
-		for (Direction beside : BESIDE) {
-			BlockHitResult hit = Sight.side(player, eye, pos.relative(beside), beside.getOpposite());
-			if (hit != null) hits.add(hit);
-		}
-		return hits;
 	}
 }

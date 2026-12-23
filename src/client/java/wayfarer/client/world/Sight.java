@@ -13,6 +13,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * What the player sees of a block from where they stand.
  *
@@ -66,22 +69,23 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		return new Sight(null, seen ? null : blocker);
 	}
 
-	/** A point on one side of a block that the crosshair can meet and the hand can reach with the eyes at {@code eye}, or null. */
-	public static BlockHitResult side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
+	/** The points on one side of a block that the crosshair can meet and the hand can reach with the eyes at {@code eye}. */
+	public static List<BlockHitResult> side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
+		List<BlockHitResult> hits = new ArrayList<>();
 		VoxelShape shape = player.level().getBlockState(pos).getShape(player.level(), pos);
-		if (shape.isEmpty()) return null;
+		if (shape.isEmpty()) return hits;
 		AABB box = shape.bounds().move(pos);
 		Direction.Axis axis = side.getAxis();
 		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
 		boolean facesAway = (eye.get(axis) - plane) * side.getAxisDirection().getStep() <= 0;
-		if (facesAway) return null;
+		if (facesAway) return hits;
 		for (Vec3 point : LOW_POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
 			BlockHitResult hit = look(player, eye, to, box.getSize());
 			if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && hit.getDirection() == side
-				&& hit.getLocation().closerThan(eye, player.blockInteractionRange())) return hit;
+				&& hit.getLocation().closerThan(eye, player.blockInteractionRange())) hits.add(hit);
 		}
-		return null;
+		return hits;
 	}
 
 	/** What the crosshair meets when the player looks at {@code to} and {@code beyond} it. */

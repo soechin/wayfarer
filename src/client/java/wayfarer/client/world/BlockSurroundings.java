@@ -31,7 +31,9 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.placing.PlaceRules;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Reads from the world what the rules for breaking and placing have to know about a block. */
 public final class BlockSurroundings {
@@ -139,6 +141,13 @@ public final class BlockSurroundings {
 	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
 	public static String id(BlockState state) {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
+	}
+
+	/** The properties of a block, such as which way it faces, with their values, as they are written in commands. */
+	public static Map<String, String> properties(BlockState state) {
+		Map<String, String> properties = new LinkedHashMap<>();
+		state.getValues().forEach(value -> properties.put(value.property().getName(), value.valueName()));
+		return properties;
 	}
 
 	/**

@@ -14,6 +14,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.placing.WantedBlock;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -70,6 +72,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			opensNothing(ctx, server, mcp);
 			replacesWhatVanillaReplaces(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
+			placesAsTheAiWants(ctx, server, mcp);
 			saysThatSandFalls(ctx, server, mcp);
 			listsWhatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotReach(ctx, server, mcp);
@@ -165,6 +168,31 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		place(ctx, server, FRONT.south(), "stone");
 		check("OK placed=wall_torch pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "torch"), "a torch on a wall");
+		clear(ctx, server);
+	}
+
+	/** The player looks to the south at a place with a floor below, a wall behind and a wall to the east. */
+	private static void placesAsTheAiWants(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
+		String elsewhere = " | hint=go to another side of the place, or put a block beside, below or above it to place this one against";
+		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom" + elsewhere,
+			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=south,half=top]"), "upside down with only a floor");
+		place(ctx, server, FLOOR.south(), "stone");
+		place(ctx, server, FLOOR.east(), "stone");
+		for (String wanted : List.of("oak_stairs[facing=south,half=top]", "oak_stairs[facing=south,half=bottom]", "oak_log[axis=x]", "oak_log[axis=y]",
+			"oak_log[axis=z]")) {
+			check("OK placed=" + wanted + " pos=" + FLOOR_TEXT + " left=3", placeBlock(ctx, mcp, FLOOR, wanted), "as " + wanted);
+			String onServer = server.computeOnServer(s -> WantedBlock.parse(wanted)
+				.describe(BlockScene.withoutDetails(wanted), BlockSurroundings.properties(s.overworld().getBlockState(FLOOR))));
+			if (!onServer.equals(wanted)) throw new AssertionError("expected " + wanted + " on the server but was " + onServer);
+			place(ctx, server, FLOOR, "air");
+			carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
+		}
+		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south" + elsewhere,
+			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=east]"), "facing to the side");
+		check("ERR INVALID_ARGUMENT | oak_log has no facing; it has axis", placeBlock(ctx, mcp, FLOOR, "oak_log[facing=east]"), "a log with a facing");
+		check("ERR INVALID_ARGUMENT | block must be an id such as dirt, or with properties such as oak_stairs[facing=east]",
+			placeBlock(ctx, mcp, FLOOR, "oak_stairs[east]"), "with something else in brackets");
 		clear(ctx, server);
 	}
 

@@ -27,10 +27,13 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.PlaceProgress;
 import wayfarer.core.placing.PlaceRules;
+import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Future;
 
 /** Places blocks where the player can see and reach, one {@link Place} at a time. Client thread only. */
@@ -55,10 +58,8 @@ public final class Placing {
 
 	/**
 	 * Checks whether the block can be placed, and starts placing it until {@code cancelled} is done.
-	 *
-	 * @param block id of the block as an item, without {@code minecraft:}
 	 */
-	public Started start(BlockPos pos, String block, Future<?> cancelled) {
+	public Started start(BlockPos pos, WantedBlock block, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableTo("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
@@ -66,14 +67,14 @@ public final class Placing {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to place a block",
 				"ask the player, then try again"));
 		}
-		int slot = Supplies.slot(player, block);
+		int slot = Supplies.slot(player, block.id());
 		if (slot < 0) return Started.answered(missing(player, block));
 		ItemStack item = player.getInventory().getItem(slot);
 		if (Supplies.goesOnWater(item)) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block + " goes on water, which place_block cannot click on",
+			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block.id() + " goes on water, which place_block cannot click on",
 				"use one of the other blocks you carry"));
 		}
-		ToolResult refused = refusal(player, pos, block, Spot.find(player, pos, item), false);
+		ToolResult refused = refusal(player, pos, block, item, Spot.find(player, pos, item, block), false);
 		return refused != null ? Started.answered(refused) : control.start(player, new Place(player, pos, block), cancelled);
 	}
 
@@ -84,7 +85,7 @@ public final class Placing {
 	private static final class Place implements Action {
 		private final LocalPlayer player;
 		private final BlockPos pos;
-		private final String block;
+		private final WantedBlock block;
 		private final SneakInput input = new SneakInput();
 		private final PlaceProgress progress = new PlaceProgress();
 		private final BlockPos from;
@@ -108,7 +109,7 @@ public final class Placing {
 		/** The reply, once it is clear that the block does not get there. */
 		private ToolResult failed;
 
-		Place(LocalPlayer player, BlockPos pos, String block) {
+		Place(LocalPlayer player, BlockPos pos, WantedBlock block) {
 			this.player = player;
 			this.from = player.blockPosition();
 			this.pos = pos;
@@ -176,19 +177,24 @@ public final class Placing {
 			};
 		}
 
+		/** The server may have turned the block in another way than the client expected, so the reply tells what is there now. */
 		private ToolResult placed() {
 			BlockPos now = player.blockPosition();
-			return ToolResult.ok(Kv.of("OK").put("placed", BlockSurroundings.id(placed)).put("pos", BlockSurroundings.text(pos))
+			BlockState there = player.level().getBlockState(pos);
+			BlockState state = there.is(placed.getBlock()) ? there : placed;
+			return ToolResult.ok(Kv.of("OK")
+				.put("placed", block.describe(BlockSurroundings.id(state), BlockSurroundings.properties(state))).put("pos", BlockSurroundings.text(pos))
 				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)).put("falls", comesDown ? true : null)
-				.put("left", Supplies.all(player).getOrDefault(block, 0)));
+				.put("left", Supplies.all(player).getOrDefault(block.id(), 0)));
 		}
 
 		/** Takes the block in hand, looks at the spot and clicks on it; answers why that is no longer possible, or null. */
 		private ToolResult aim(BlockState now) {
-			int slot = Supplies.slot(player, block);
+			int slot = Supplies.slot(player, block.id());
 			if (slot < 0) return missing(player, block);
-			Spot spot = Spot.find(player, pos, player.getInventory().getItem(slot));
-			ToolResult refused = refusal(player, pos, block, spot, jumped && !player.onGround());
+			ItemStack item = player.getInventory().getItem(slot);
+			Spot spot = Spot.find(player, pos, item, block);
+			ToolResult refused = refusal(player, pos, block, item, spot, jumped && !player.onGround());
 			if (refused != null) return refused;
 			Hand.hold(player, slot);
 			boolean steady = look(spot);
@@ -200,7 +206,7 @@ public final class Placing {
 			}
 			seen = true;
 			// Without a block to place, a mob is in the way. With something else in hand, the click would use that.
-			if (spot.placed() == null || !input.aimed() || !steady || !Supplies.is(player.getMainHandItem(), block)) return null;
+			if (spot.placed() == null || !input.aimed() || !steady || !Supplies.is(player.getMainHandItem(), block.id())) return null;
 			if (spot.bodyInIt()) {
 				if (!busy) {
 					input.jump();
@@ -236,7 +242,7 @@ public final class Placing {
 		}
 
 		private String name() {
-			return block + " at " + BlockSurroundings.text(pos);
+			return block.id() + " at " + BlockSurroundings.text(pos);
 		}
 
 		private static ToolResult notPlaced(String reason) {
@@ -244,18 +250,19 @@ public final class Placing {
 		}
 	}
 
-	private static ToolResult missing(LocalPlayer player, String block) {
-		return ToolResult.error(ErrorCode.NO_ITEM, CarriedBlocks.missing(block, Supplies.all(player)));
+	private static ToolResult missing(LocalPlayer player, WantedBlock block) {
+		return ToolResult.error(ErrorCode.NO_ITEM, CarriedBlocks.missing(block.id(), Supplies.all(player)));
 	}
 
 	/**
 	 * Why the block cannot be placed now, or null. What the player cannot see comes first, so that no answer tells what is
 	 * hidden behind other blocks.
 	 *
+	 * @param item    the block as an item, from the inventory
 	 * @param spot    where to click, or null if there is no such spot
 	 * @param jumping whether the player is in the air because they jump out of the place
 	 */
-	private static ToolResult refusal(LocalPlayer player, BlockPos pos, String block, Spot spot, boolean jumping) {
+	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, ItemStack item, Spot spot, boolean jumping) {
 		Sight sight = Sight.of(player, Spot.eye(player), pos);
 		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return obstacle;
@@ -267,8 +274,17 @@ public final class Placing {
 		} else if (sight.aim() == null) {
 			return Sight.tooFar(player, pos);
 		}
-		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block, spot == null, spot == null ? null : spot.placed(),
+		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
-		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
+		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
+		return spot.placed() == null || spot.isAs(block) ? null : notAs(block, Spot.ways(player, pos, item));
+	}
+
+	/** The answer when the block can be placed, but not so that it stands as wanted. */
+	private static ToolResult notAs(WantedBlock block, List<Map<String, String>> ways) {
+		String unknown = block.unknown(ways);
+		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
+		return ToolResult.error(ErrorCode.CANNOT_REACH, block.instead(ways),
+			"go to another side of the place, or put a block beside, below or above it to place this one against");
 	}
 }

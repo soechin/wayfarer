@@ -280,6 +280,20 @@ What the AI is told when the player does not carry the block.
 | `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
 | `saysWhenThereIsNoBlockAtAll` | Or that there are none |
 
+### WantedBlockTest
+
+How the AI says which way a block has to stand, and what it is told when that does not work.
+
+| Test | What it checks |
+|---|---|
+| `readsABlockAsInCommands` | An id alone or with properties, with or without `minecraft:`, spaces and capitals |
+| `doesNotReadWhatIsWrittenInAnotherWay` | Anything else is no block |
+| `matchesOnlyByWhatItNames` | Only the properties that were named have to be right |
+| `tellsOnlyWhatItNames` | The reply gives only those, with their real values |
+| `saysThatABlockHasNoSuchProperty` | A property that the block does not have is named, with those it has |
+| `aPropertyThatTheBlockHasInSomeWaysIsKnown` | One that it has only in some places counts as one it has |
+| `listsWhatThereIsToChooseFrom` | The ways the block can stand are listed, each once |
+
 ## Observation (`core/observe`)
 
 ### CompassTest

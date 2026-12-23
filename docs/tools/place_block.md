@@ -7,7 +7,7 @@ Places one block that the player carries where they can see and reach, and answe
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `status`, and the block they stand on is one below |
-| `block` | Id of a block the player carries, as an item: `dirt`, `torch`. `minecraft:` in front may be left out |
+| `block` | Id of a block the player carries, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
 
 ## Reply
 
@@ -17,7 +17,7 @@ OK placed=dirt pos=12,64,-5 left=16
 
 | Key | Meaning |
 |---|---|
-| `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch` |
+| `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch`. With the properties that `block` named, and the values they have now |
 | `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up or a bridge |
 | `left` | How many the player still carries |
 | `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
@@ -53,6 +53,28 @@ It tries these in turn, and takes the first where the block holds:
 Vanilla decides where a click puts the block and whether it holds there.
 
 Of a side it takes the lower half when it can see it, so that a slab ends up at the bottom.
+
+### How the block stands
+
+Vanilla decides that by where the player looks and what they click on. Some examples:
+
+| Block | Property | What it depends on |
+|---|---|---|
+| Stairs | `facing` | They go up away from the player |
+| Furnace, chest | `facing` | The front is toward the player |
+| Stairs, trapdoor | `half` | `top` when placed against the upper half of a side, or from below |
+| Slab | `type` | The same |
+| Log | `axis` | It lies along the direction into the side it is placed against |
+
+- When `block` names no property, the first click with which the block holds is taken.
+- Otherwise the first with which it also stands as wanted. Up to 7 points on each side in sight are tried, 42 at most, which takes about 0.05 milliseconds (measured).
+- When there is none, the error lists what can be had from there:
+
+```
+ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=go to another side of the place, or put a block beside, below or above it to place this one against
+```
+
+The player really looks where they click. The server is never told another direction.
 
 ### Taking it in hand
 
@@ -137,7 +159,7 @@ The first one that applies is the reason in the reply:
 - **Bridges** go straight on at the same height, not diagonally and not up.
 - **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
-- **Direction**: the AI cannot choose which way stairs, a furnace or a bed faces, or whether a slab goes to the top. Vanilla turns it by where the player looks and clicks.
+- **How a block stands** is limited to what a player gets from where they are. For stairs that go up to the east the player has to be to the west of them.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
@@ -147,13 +169,17 @@ The first one that applies is the reason in the reply:
 
 ## Errors
 
-- `INVALID_ARGUMENT`: an argument is missing, not a whole number, or not a text.
+- `INVALID_ARGUMENT`
+  - An argument is missing, not a whole number, or not a text.
+  - `block` is not written as above.
+  - The block has no such property; the reason lists those it has.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while placing.
 - `NO_ITEM`: the player carries no such block, or no longer does.
 - `CANNOT_REACH`
   - The place is too far away.
   - A block is in front of it.
   - No side of a block beside it is in sight.
+  - The block cannot stand as wanted from here; the reason lists how it can.
   - One of these comes true while placing.
 - `NOT_ALLOWED`
   - One of the rules above.
@@ -189,6 +215,7 @@ Placed:
 - Three blocks of a bridge from the middle of the last block, the third around a corner. The replies say where the player is, and they stand on the bridge.
 - A slab beside the slab the player stands on.
 - A torch over the edge of blue ice: the player is back on the block.
+- Between a floor and two walls: stairs with the lower half at the top and at the bottom, and a log along each axis, also on the server.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
 
@@ -203,6 +230,11 @@ Placed:
 - A place out of reach.
 - A place behind a wall.
 - A place over the edge of the platform, with a block at the height of the eyes above it.
+- Stairs upside down with only a floor to place them on, and stairs that face to the side.
+
+`INVALID_ARGUMENT`:
+
+- A log with `facing`, and brackets without a value.
 
 `NOT_ALLOWED`:
 
