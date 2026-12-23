@@ -47,8 +47,8 @@ public final class UseTool {
 				+ "the next one when the first does not eat now, so call it twice, and the two have a young one if they are near each other. "
 				+ "baby=true means that it fed a young one, which only grows faster. "
 				+ "Answers when it is done, with now= what is at the position, carry= what a bucket has become and left= how many you still "
-				+ "have, or why it cannot be used, or when the player pauses you. To place blocks call place_block, and to wear armor call "
-				+ "equip.",
+				+ "have, or why it cannot be used, or when the player pauses you. To place blocks call place_block, to wear armor call "
+				+ "equip, and to eat or drink call eat.",
 			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),

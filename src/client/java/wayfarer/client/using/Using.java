@@ -3,6 +3,7 @@ package wayfarer.client.using;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
@@ -75,6 +76,8 @@ public final class Using {
 
 	/** The tool that does something else with the item, or null. */
 	private static String tool(LocalPlayer player, Item item) {
-		return item instanceof BlockItem ? "place_block" : Carried.placeOnBody(player, new ItemStack(item)) != null ? "equip" : null;
+		ItemStack stack = new ItemStack(item);
+		return item instanceof BlockItem ? "place_block" : Carried.placeOnBody(player, stack) != null ? "equip"
+			: stack.has(DataComponents.CONSUMABLE) ? "eat" : null;
 	}
 }

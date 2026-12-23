@@ -561,6 +561,50 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
 | `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
 
+## 吃喝（`core/eating`）
+
+### EatRulesTest
+
+玩家現在能吃或喝什麼，以及怎麼回報效果。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aHungryPlayerEatsWhatIsAskedFor` | 選中指定的東西，不是別的 |
+| `aPlayerWhoIsNotHungryCannotEat` | 玩家不餓時，大部分食物會拒絕 |
+| `someThingsCanBeHadAnyTime` | 隨時都能吃的不會拒絕 |
+| `whatIsNotCarriedCannotBeEaten` | 拒絕，原因會列出帶著哪些能吃能喝的，每種只寫一次 |
+| `whatIsHarmfulIsNotOffered` | 原因不會列出會拒絕的東西 |
+| `whatIsNoFoodCannotBeEaten` | 不能吃也不能喝的會拒絕 |
+| `whatCanDoHarmIsRefused` | 可能帶來有害效果的會拒絕，原因會寫出是什麼效果 |
+| `hungerIsWorthIt` | 只可能帶來飢餓效果的可以吃 |
+| `hungerIsNotNamedAsTheHarm` | 還有其他有害效果時，原因只寫那些 |
+| `whatTeleportsIsRefused` | 會傳送玩家的會拒絕 |
+| `whatHidesItsEffectIsRefused` | 看不出有什麼效果的會拒絕 |
+| `ofSeveralKindsOneMustBeNamed` | 同一種物品有好幾類時，會問是哪一類，不列出有害的 |
+| `oneOfSeveralKindsCanBeNamed` | 選中指定的那一類 |
+| `theOnlyKindThatIsNotHarmfulNeedNotBeNamed` | 只有一類無害時，就選那一類 |
+| `tellsTheEffectsThatCame` | 照固定順序列出新的效果，各附上秒數 |
+| `anEffectCountsAgainWhenItIsLongerOrStronger` | 原本就有的效果，變久或變強時也會列出 |
+| `tellsNothingWhenNoEffectCame` | 沒有新的效果時不列 |
+
+### EatProgressTest
+
+吃東西時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theKeyIsHeldUntilItIsEaten` | 按下按鍵、按住，少了一個時放開 |
+| `theRestOfTheAnswerIsWaitedFor` | 等效果也送到之後才算完成 |
+| `findingMoreOfItMeanwhileDoesNotMatter` | 這時又撿到一個，還是算吃了 |
+| `whatIsGoneBeforeTheFirstBiteIsNotEaten` | 還沒開始吃就少了一個，不算吃了 |
+| `whatIsGoneWhileThePlayerStillEatsIsNotEaten` | 還在吃的時候少了一個，不算吃了，例如丟掉一個 |
+| `thePlayerMaySeemToStopForAMoment` | 晚一點才知道已經吃完時，會繼續等 |
+| `aPlayerWhoStopsEndsIt` | 玩家不再吃時結束 |
+| `aPlayerWhoCannotStartEndsIt` | 太久沒辦法開始時結束 |
+| `aServerThatDoesNotConfirmItEndsIt` | 伺服器沒有確認時結束 |
+| `knowsWhetherThePlayerIsEating` | 從第一口到吃完之間按著按鍵，之前和之後都沒有 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
 ## 重生（`core/respawning`）
 
 ### RespawnProgressTest

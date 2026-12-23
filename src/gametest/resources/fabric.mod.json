@@ -29,6 +29,7 @@
 			"wayfarer.gametest.UseGameTest",
 			"wayfarer.gametest.UseOnBlockGameTest",
 			"wayfarer.gametest.UseOnAnimalsGameTest",
+			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

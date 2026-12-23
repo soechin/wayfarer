@@ -35,6 +35,8 @@ public enum ErrorCode {
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** use stopped before the server confirmed that something has changed. */
 	NOT_USED("call use again, or pick another place"),
+	/** eat stopped before the server confirmed that something was eaten or drunk. */
+	NOT_EATEN("call eat again"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

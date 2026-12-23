@@ -561,6 +561,50 @@ Which blocks bone meal and ender eyes may be used on.
 | `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
 | `aFrameTakesOneEye` | Not into a frame that has one |
 
+## Eating (`core/eating`)
+
+### EatRulesTest
+
+What the player may eat or drink now, and what the reply says about its effects.
+
+| Test | What it checks |
+|---|---|
+| `aHungryPlayerEatsWhatIsAskedFor` | What is asked for is taken, not something else |
+| `aPlayerWhoIsNotHungryCannotEat` | Most food is refused when the player is not hungry |
+| `someThingsCanBeHadAnyTime` | What can be eaten any time is not |
+| `whatIsNotCarriedCannotBeEaten` | It is refused, and the reason names each thing to eat or drink once |
+| `whatIsHarmfulIsNotOffered` | The reason does not name what would be refused |
+| `whatIsNoFoodCannotBeEaten` | What is nothing to eat or drink is refused |
+| `whatCanDoHarmIsRefused` | What can give a harmful effect is refused, and the reason names the effect |
+| `hungerIsWorthIt` | What can only give hunger may be eaten |
+| `hungerIsNotNamedAsTheHarm` | With other harmful effects, the reason names only those |
+| `whatTeleportsIsRefused` | What teleports the player is refused |
+| `whatHidesItsEffectIsRefused` | What does not show its effect is refused |
+| `ofSeveralKindsOneMustBeNamed` | With several kinds of an item it asks which one, without the harmful ones |
+| `oneOfSeveralKindsCanBeNamed` | The kind that is named is taken |
+| `theOnlyKindThatIsNotHarmfulNeedNotBeNamed` | With only one kind that is not harmful, that one is taken |
+| `tellsTheEffectsThatCame` | The new effects in a fixed order, each with its seconds |
+| `anEffectCountsAgainWhenItIsLongerOrStronger` | An effect that the player had already is told when it is longer or stronger now |
+| `tellsNothingWhenNoEffectCame` | Without a new effect there is nothing to tell |
+
+### EatProgressTest
+
+What to do in each tick while the player eats, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `theKeyIsHeldUntilItIsEaten` | Press the key, hold it, and let go when there is one less |
+| `theRestOfTheAnswerIsWaitedFor` | It is done only after the ticks in which the effects arrive |
+| `findingMoreOfItMeanwhileDoesNotMatter` | It stays eaten when the player picks up another one |
+| `whatIsGoneBeforeTheFirstBiteIsNotEaten` | One less before the player eats does not count |
+| `whatIsGoneWhileThePlayerStillEatsIsNotEaten` | One less while the player still eats does not count, such as one thrown away |
+| `thePlayerMaySeemToStopForAMoment` | It goes on when it hears only a moment later that it is eaten |
+| `aPlayerWhoStopsEndsIt` | It ends when the player no longer eats |
+| `aPlayerWhoCannotStartEndsIt` | It ends when the player cannot start for too long |
+| `aServerThatDoesNotConfirmItEndsIt` | It ends when the server does not confirm it |
+| `knowsWhetherThePlayerIsEating` | The key is down from the first bite until it is eaten, and not before or after |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest
