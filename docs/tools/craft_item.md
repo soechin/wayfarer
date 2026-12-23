@@ -98,6 +98,8 @@ When it ends for any reason:
 ## Limits
 
 - **Special recipes** are not in the recipe book, so they cannot be crafted: fireworks, copies of a banner or a book, repairs.
+- **Leather armor** is not dyed, because that makes no new item.
+- **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground. What was made until then is kept, and the error says how much.
 - **Paused right after the click** on a crafting table, before the server has opened it: it still opens, and the player has to close it.
 
@@ -135,12 +137,14 @@ Crafted:
 - A wooden pickaxe at a crafting table, with the mouse in the game and with the mouse free. The screen closes, the mouse stays as it was, and the keyboard input is back.
 - The same while the player sneaks with dirt in hand. The dirt is not placed.
 - A cake. The three empty buckets are back in the inventory.
+- Copies of a map, with eight empty maps.
 - Planks in creative mode.
 
 Not crafted, and nothing is used up:
 
 - `NO_ITEM`: two pickaxes with planks and sticks for one, and renamed sticks that do not count.
-- `NO_RECIPE`: a torch that is not unlocked.
+- `NO_ITEM`: leather boots and a red bundle, with only the same item and red dye.
+- `NO_RECIPE`: a torch that is not unlocked, and charcoal, which takes a furnace.
 - `INVALID_ARGUMENT`: an item that does not exist, one that is not written as an id, and a `count` of 0 and 65.
 - `CANNOT_REACH`: no crafting table, one out of reach, and one behind a wall.
 - `NOT_ALLOWED`: in spectator mode.

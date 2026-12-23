@@ -86,7 +86,9 @@ public class CraftItemGameTest implements FabricClientGameTest {
 			craftsAtACraftingTable(ctx, server, mcp);
 			opensTheCraftingTableWithABlockInHand(ctx, server, mcp);
 			givesBackWhatACraftLeaves(ctx, server, mcp);
+			copiesAMap(ctx, server, mcp);
 			saysWhatIsMissing(ctx, server, mcp);
+			makesNothingOfTheSameItem(ctx, server, mcp);
 			saysWhatItCannotCraft(ctx, server, mcp);
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
@@ -153,6 +155,16 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** The recipe book shows this once for every number of copies. The server always lays out the most. */
+	private static void copiesAMap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("filled_map", "map 8"));
+		awaitRecipe(ctx, "filled_map");
+		place(ctx, server, FLOOR, "crafting_table");
+		check("OK crafted=filled_map n=9 carry=9", craft(ctx, mcp, "filled_map"), "with eight empty maps");
+		expectCarried(ctx, server, "filled_map 9", "after copying a map");
+		clear(ctx, server);
+	}
+
 	private static void saysWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String hint = " | hint=get or craft what is missing first";
 		// Vanilla does not craft with renamed items.
@@ -163,12 +175,28 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "oak_planks 5, stick 6", "with too little");
 	}
 
+	/** Vanilla has recipes that dye boots and bundles, which would only use up the dye or make nothing at all. */
+	private static void makesNothingOfTheSameItem(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String recipe : List.of("leather_boots_dyed", "leather_boots", "red_bundle")) server.runCommand("recipe give @a " + recipe);
+		carry(ctx, server, 0, List.of("leather_boots", "red_bundle", "red_dye 2"));
+		ctx.waitTicks(WAIT_TICKS);
+		String boots = craft(ctx, mcp, "leather_boots");
+		check("ERR NO_ITEM | leather_boots needs leather n=4 (you carry 0) | hint=get or craft what is missing first", boots, "with boots to dye");
+		String bundle = craft(ctx, mcp, "red_bundle");
+		if (!bundle.startsWith("ERR NO_ITEM | red_bundle needs #bundles")) throw new AssertionError("with a bundle that is red already: " + bundle);
+		expectCarried(ctx, server, "leather_boots 1, red_bundle 1, red_dye 2", "with nothing to make");
+	}
+
 	private static void saysWhatItCannotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("coal", "stick"));
 		server.runCommand("recipe take @a torch");
 		ctx.waitTicks(WAIT_TICKS);
 		check("ERR NO_RECIPE | your recipe book has no recipe for torch | hint=get what it is made of, which unlocks most recipes",
 			craft(ctx, mcp, "torch"), "without the recipe");
+		// Unlocked by the logs before.
+		awaitRecipe(ctx, "charcoal");
+		check("ERR NO_RECIPE | your recipe book has no recipe for charcoal | hint=get what it is made of, which unlocks most recipes",
+			craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
 		for (String wrong : List.of("wooden_pickax", "Wooden Pickaxe")) {
 			check("ERR INVALID_ARGUMENT | there is no item " + wrong, craft(ctx, mcp, wrong), "with a wrong id");
 		}

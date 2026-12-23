@@ -34,19 +34,33 @@ final class RecipeBook {
 		List<ItemStack> materials = player.getInventory().getNonEquipmentItems().stream().filter(Inventory::isUsableForCrafting).toList();
 		ContextMap context = SlotDisplayContext.fromLevel(player.level());
 		return player.getRecipeBook().getCollections().stream().flatMap(collection -> collection.getRecipes().stream())
-			.filter(entry -> fits(entry.display(), TABLE_SIZE, TABLE_SIZE) && entry.craftingRequirements().isPresent())
+			.filter(entry -> fits(entry.display(), TABLE_SIZE, TABLE_SIZE) && entry.craftingRequirements().isPresent() && makesWhatItShows(entry))
 			.filter(entry -> entry.display().result().resolveForFirstStack(context).is(item))
 			.map(entry -> recipe(entry, !fits(entry.display(), player.inventoryMenu.getGridWidth(), player.inventoryMenu.getGridHeight()),
-				materials, context)).toList();
+				item, materials, context)).toList();
 	}
 
-	private static Recipe recipe(RecipeDisplayEntry entry, boolean table, List<ItemStack> materials, ContextMap context) {
+	private static Recipe recipe(RecipeDisplayEntry entry, boolean table, Item item, List<ItemStack> carried, ContextMap context) {
 		List<Ingredient> ingredients = entry.craftingRequirements().orElseThrow();
+		int makes = entry.display().result().resolveForFirstStack(context).getCount();
+		// Vanilla does not craft one item into the same, such as a red bundle dyed red (TransmuteRecipe.matches).
+		List<ItemStack> materials = carried.stream().filter(stack -> makes > 1 || !stack.is(item)).toList();
 		// As the server counts it, which does not use one item for two ingredients.
 		StackedContents<Holder<Item>> contents = new StackedContents<>();
 		materials.forEach(stack -> contents.account(stack.typeHolder(), stack.getCount()));
-		return new Recipe(entry.id().index(), table, entry.display().result().resolveForFirstStack(context).getCount(),
-			contents.tryPickAll(ingredients, Integer.MAX_VALUE, null), needs(ingredients, materials, context));
+		return new Recipe(entry.id().index(), table, makes, contents.tryPickAll(ingredients, Integer.MAX_VALUE, null),
+			needs(ingredients, materials, context));
+	}
+
+	/**
+	 * Whether crafting it makes the item that the recipe book shows, and as many. Not so with dye on leather armor, which the player has
+	 * already. Copying a map is shown once for every number of copies, but the server always lays out the most
+	 * ({@code TransmuteRecipe.display} and {@code createPlacementInfo}), so only that one is right.
+	 */
+	private static boolean makesWhatItShows(RecipeDisplayEntry entry) {
+		return !(entry.display().result() instanceof SlotDisplay.DyedSlotDemo)
+			&& !(entry.display() instanceof ShapelessCraftingRecipeDisplay shapeless
+				&& shapeless.ingredients().size() != entry.craftingRequirements().orElseThrow().size());
 	}
 
 	/**
