@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.AttackKey;
+import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.BlockChanges;
@@ -31,14 +32,10 @@ public final class Breaking {
 
 	/** Checks whether the block may and can be broken, and starts breaking it until {@code cancelled} is done. */
 	public Started start(BlockPos pos, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailable();
+		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (mc.gameMode.getPlayerMode().isBlockPlacingRestricted()) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot break blocks in "
-				+ mc.gameMode.getPlayerMode().getName() + " mode", "ask the player, then try again"));
-		}
 		ToolResult refused = refusal(player, pos);
 		if (refused != null) return Started.answered(refused);
 		BlockState state = mc.level.getBlockState(pos);
@@ -68,7 +65,8 @@ public final class Breaking {
 			BlockState now = player.level().getBlockState(pos);
 			boolean gone = !now.is(state.getBlock());
 			if (progress.hitting()) {
-				if (gone && !nothing(player, pos)) return notBroken("the block turned into " + BlockSurroundings.id(now));
+				// Ice becomes water when it breaks.
+				if (gone && !BlockSurroundings.nothing(player.level(), pos)) return notBroken("the block turned into " + BlockSurroundings.id(now));
 				ToolResult refused = gone ? null : refusal(player, pos);
 				if (refused != null) return refused;
 			}
@@ -76,13 +74,13 @@ public final class Breaking {
 			BlockChanges changes = (BlockChanges) player.level();
 			return switch (progress.tick(key.wayfarer$attacked(), gone, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
 				case HITTING -> {
-					Tools.hold(player, Tools.best(player, state, pos));
+					Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
 					key.wayfarer$attack(pos);
 					yield null;
 				}
 				case CONFIRMING -> null;
-				case BROKEN -> ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", text(pos)));
+				case BROKEN -> ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos)));
 				case BLOCKED -> notBroken(mc.gui.screen() != null ? "the player has a screen open"
 					: player.isUsingItem() ? "the player is using an item, such as a shield"
 					: "something is in front of " + name() + ", such as a mob");
@@ -94,17 +92,11 @@ public final class Breaking {
 
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			return switch (why) {
-				case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while " + doing());
-				case RESPAWNED -> notBroken("you respawned or changed dimension while " + doing());
-				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while " + doing());
-				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing());
-				case CANCELLED -> notBroken("the call was cancelled while " + doing());
-			};
+			return why.reply(doing(), ErrorCode.NOT_BROKEN);
 		}
 
 		private String name() {
-			return BlockSurroundings.id(state) + " at " + text(pos);
+			return BlockSurroundings.id(state) + " at " + BlockSurroundings.text(pos);
 		}
 
 		private static ToolResult notBroken(String reason) {
@@ -117,18 +109,15 @@ public final class Breaking {
 	 * hidden behind other blocks.
 	 */
 	private static ToolResult refusal(LocalPlayer player, BlockPos pos) {
-		if (!player.isWithinBlockInteractionRange(pos, 0)) return tooFar(player, pos);
 		Sight sight = Sight.of(player, pos);
-		if (sight.blocker() != null) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), sight.blocker()) + " is in front of "
-				+ text(pos), "break that first, or go where you can see the block");
-		}
+		ToolResult obstacle = sight.obstacle(player, pos);
+		if (obstacle != null) return obstacle;
 		BlockState state = player.level().getBlockState(pos);
-		if (nothing(player, pos)) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + text(pos)
+		if (BlockSurroundings.nothing(player.level(), pos)) {
+			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + BlockSurroundings.text(pos)
 				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
 		}
-		if (sight.aim() == null) return tooFar(player, pos);
+		if (sight.aim() == null) return Sight.tooFar(player, pos);
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
 		if (Tools.best(player, state, pos) == null) {
@@ -138,19 +127,5 @@ public final class Breaking {
 				never ? null : "ask the player to empty an inventory slot");
 		}
 		return null;
-	}
-
-	/** Whether there is only air, water or lava: the crosshair goes through them. Ice becomes water when it breaks. */
-	private static boolean nothing(LocalPlayer player, BlockPos pos) {
-		return player.level().getBlockState(pos).getShape(player.level(), pos).isEmpty();
-	}
-
-	private static ToolResult tooFar(LocalPlayer player, BlockPos pos) {
-		return ToolResult.error(ErrorCode.CANNOT_REACH, text(pos) + " is too far away; you reach " + player.blockInteractionRange()
-			+ " blocks from your eyes");
-	}
-
-	private static String text(BlockPos pos) {
-		return pos.getX() + "," + pos.getY() + "," + pos.getZ();
 	}
 }

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.GameType;
 import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -51,6 +52,19 @@ public final class PlayerControl {
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
 		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
 		return active == null ? null : ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
+	}
+
+	/**
+	 * The same for an action that breaks or places blocks, which some game modes do not let the player do.
+	 *
+	 * @param change what it does to blocks, such as {@code break}
+	 */
+	public ToolResult unavailableTo(String change) {
+		ToolResult unavailable = unavailable();
+		if (unavailable != null) return unavailable;
+		GameType mode = Minecraft.getInstance().gameMode.getPlayerMode();
+		return !mode.isBlockPlacingRestricted() ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
+			"you cannot " + change + " blocks in " + mode.getName() + " mode", "ask the player, then try again");
 	}
 
 	/**

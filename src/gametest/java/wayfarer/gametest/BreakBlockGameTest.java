@@ -1,6 +1,5 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -9,8 +8,6 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -25,6 +22,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.FRONT;
+import static wayfarer.gametest.BlockScene.FRONT_TEXT;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectSwapped;
+import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.id;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.BlockScene.withoutDetails;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
 
@@ -33,12 +46,6 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * the mouse, stops when paused, says when the server keeps the block, and leaves alone what it must not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
-	/** High above any terrain, so only the blocks placed here matter. */
-	private static final int Y = 250;
-	private static final int FEET = Y + 1;
-	/** In front of the player's eyes, two blocks away. */
-	private static final BlockPos FRONT = new BlockPos(0, FEET + 1, 2);
-	private static final String FRONT_TEXT = text(FRONT);
 	private static final int AXE_SLOT = 3;
 	/** Shorter than break_block waits for something in the way (60 ticks). */
 	private static final int SCREEN_TICKS = 20;
@@ -59,10 +66,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		PlayerBlockBreakEvents.BEFORE.register((_, _, _, _, _) -> serverAllows);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
-			server.runCommand("gamemode survival @a");
-			server.runCommand("difficulty peaceful");
-			server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
-			teleport(ctx, server, 0, FEET, 0);
+			build(ctx, server);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			breaksAnyKindOfBlock(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
@@ -352,15 +356,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		expectSwapped(server, inHand, Inventory.SELECTION_SIZE, "minecraft:air minecraft:iron_spear");
 	}
 
-	private static void expectSwapped(TestServerContext server, int inHand, int stored, String items) {
-		String onServer = server.computeOnServer(s -> {
-			Inventory inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
-			return inventory.getSelectedSlot() + " " + inventory.getSelectedItem().getItem() + " " + inventory.getItem(stored).getItem();
-		});
-		String expected = inHand + " " + items;
-		if (!onServer.equals(expected)) throw new AssertionError("in hand and in the inventory: expected " + expected + " but was " + onServer);
-	}
-
 	private static void saysWhenTheServerKeepsTheBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "oak_log");
 		serverAllows = false;
@@ -384,11 +379,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		expectOnServer(server, FRONT, "air", "in creative mode");
 	}
 
-	private static void gameMode(ClientGameTestContext ctx, TestServerContext server, GameType mode) {
-		server.runCommand("gamemode " + mode.getName() + " @a");
-		ctx.waitFor(mc -> mc.gameMode.getPlayerMode() == mode);
-	}
-
 	private static void endsWhenThePlayerDies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// In survival mode and by hand it takes long enough to die meanwhile.
 		gameMode(ctx, server, GameType.SURVIVAL);
@@ -410,69 +400,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		return mcp.call(ctx, "break_block", target(pos));
 	}
 
-	private static JsonObject target(BlockPos pos) {
-		return GotoDriver.target(pos.getX(), pos.getY(), pos.getZ());
-	}
-
-	/** Gives the player exactly these items, from the first inventory slot on, and waits until the client knows them. */
-	private static void carry(ClientGameTestContext ctx, TestServerContext server, int inHand, List<String> items) {
-		// Otherwise what lies around from the last block could be picked up in between.
-		server.runCommand("kill @e[type=item]");
-		server.runCommand("clear @a");
-		for (int i = 0; i < items.size(); i++) {
-			String slot = Inventory.isHotbarSlot(i) ? "hotbar." + i : "inventory." + (i - Inventory.SELECTION_SIZE);
-			server.runCommand("item replace entity @a " + slot + " with " + items.get(i));
-		}
-		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(inHand));
-		List<String> ids = items.stream().map(BreakBlockGameTest::id).toList();
-		ctx.waitFor(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(item -> !item.isEmpty())
-			.map(item -> item.getItem().toString()).toList().equals(ids));
-	}
-
-	/** The id of an item as in a command, without its components. */
-	private static String id(String item) {
-		return "minecraft:" + withoutDetails(item);
-	}
-
-	/** An item or block as in a command, without its components or properties. */
-	private static String withoutDetails(String thing) {
-		return thing.replaceFirst("\\[.*", "");
-	}
-
-	/** Places a block and waits until the client knows it. */
-	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block) {
-		place(ctx, server, pos, block, "replace");
-	}
-
-	/** The same, but as world generation leaves it: gravel floats and water stands until a block beside them changes. */
-	private static void placeAsGenerated(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block) {
-		place(ctx, server, pos, block, "strict");
-	}
-
-	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
-		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
-		Identifier id = Identifier.parse(withoutDetails(block));
-		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).equals(id));
-	}
-
-	/** Takes away everything above the floor, and waits until the client knows it. */
-	private static void clear(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("fill -3 " + FEET + " -3 3 " + (FEET + 5) + " 6 air");
-		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-3, FEET, -3, 3, FEET + 5, 6).allMatch(pos -> mc.level.getBlockState(pos).isAir()));
-	}
-
-	private static void expectOnServer(TestServerContext server, BlockPos pos, String id, String when) {
-		String found = server.computeOnServer(s -> BuiltInRegistries.BLOCK.getKey(s.overworld().getBlockState(pos).getBlock()).getPath());
-		if (!found.equals(id)) throw new AssertionError(when + ": expected " + id + " on the server but was " + found);
-	}
-
 	private static void check(String expected, String actual, String when) {
 		if (!expected.equals(actual)) {
 			throw new AssertionError("break_block " + when + ": expected <" + expected + "> but was <" + actual + ">");
 		}
-	}
-
-	private static String text(BlockPos pos) {
-		return pos.getX() + "," + pos.getY() + "," + pos.getZ();
 	}
 }

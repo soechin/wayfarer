@@ -1,0 +1,20 @@
+package wayfarer.core.control;
+
+/** How long an action that changes a block waits before it gives up, in game ticks. */
+public final class WaitLimits {
+	/** Vanilla: 20 game ticks are one second ({@code SharedConstants.TICKS_PER_SECOND}). */
+	public static final int SECOND = 20;
+	/**
+	 * Design choice: long enough for a mob to walk past in front of the block or for the player to look into the inventory.
+	 * Cost: the AI waits this long to hear that something stays in the way.
+	 */
+	public static final int BLOCKED = 3 * SECOND;
+	/**
+	 * Design choice: an answer takes one round trip, estimated well below a second on a server that can be played on. Cost:
+	 * when the connection is lost, the AI waits this long.
+	 */
+	public static final int UNCONFIRMED = 5 * SECOND;
+
+	private WaitLimits() {
+	}
+}

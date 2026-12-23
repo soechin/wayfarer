@@ -1,13 +1,11 @@
 package wayfarer.client.breaking;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -17,7 +15,7 @@ import wayfarer.core.breaking.ToolChoice;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Finds the tool for a block among all that the player carries, and takes it in hand. Client thread only. */
+/** Finds the tool for a block among all that the player carries. Client thread only. */
 final class Tools {
 	/**
 	 * The item to break a block with.
@@ -36,26 +34,6 @@ final class Tools {
 		List<ToolChoice.Slot> slots = slots(player, state, pos);
 		int best = ToolChoice.best(slots, player.getInventory().getSelectedSlot());
 		return best < 0 ? null : new Tool(best, slots.get(best).progress());
-	}
-
-	/**
-	 * Takes the tool in hand. One in the rest of the inventory, or an empty slot there for the bare hand, changes places with
-	 * what is in the hotbar slot that vanilla picks: the first empty one, otherwise the first with nothing enchanted, both
-	 * counted from the one in hand. Cost: what was there goes to the inventory. While a screen is open or the player uses an
-	 * item it does nothing: no hit counts then, and the player may be moving items or eating.
-	 */
-	static void hold(LocalPlayer player, Tool tool) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.gui.screen() != null || player.isUsingItem()) return;
-		Inventory inventory = player.getInventory();
-		int slot = tool.slot();
-		if (!Inventory.isHotbarSlot(slot)) {
-			slot = inventory.getSuitableHotbarSlot();
-			// As pressing a number key over the item in the inventory does. Vanilla: the menu numbers these slots like the
-			// inventory (InventoryMenu.INV_SLOT_START).
-			mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, tool.slot(), slot, ContainerInput.SWAP, player);
-		}
-		inventory.setSelectedSlot(slot);
 	}
 
 	/** What each inventory slot would do to the block. */

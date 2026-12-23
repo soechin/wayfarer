@@ -1,6 +1,7 @@
 package wayfarer.client.control;
 
 import net.minecraft.client.player.ClientInput;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /** Something the player does for the AI over several ticks, such as a walk. {@link PlayerControl} runs it on the client thread. */
@@ -12,7 +13,23 @@ public interface Action {
 		RESPAWNED,
 		PAUSED,
 		DIED,
-		CANCELLED
+		CANCELLED;
+
+		/**
+		 * The reply for an action that ends where it is.
+		 *
+		 * @param doing      what the player was doing, see {@link Action#doing}
+		 * @param unfinished the error of this action when it stops too early
+		 */
+		public ToolResult reply(String doing, ErrorCode unfinished) {
+			return switch (this) {
+				case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while " + doing);
+				case RESPAWNED -> ToolResult.error(unfinished, "you respawned or changed dimension while " + doing);
+				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while " + doing);
+				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing);
+				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);
+			};
+		}
 	}
 
 	/** What the player is doing, for a call that has to wait, such as {@code walking to 1,2,3}. */

@@ -1,30 +1,20 @@
 package wayfarer.core.breaking;
 
+import wayfarer.core.control.WaitLimits;
+
 /**
  * Follows the breaking of one block, one game tick at a time: from the first hit until the server has confirmed that the
  * block is gone. The client removes the block on its own first, and the server may put it back.
  */
 public final class BreakProgress {
-	/** Vanilla: 20 game ticks are one second ({@code SharedConstants.TICKS_PER_SECOND}). */
-	private static final int SECOND = 20;
 	/**
 	 * Design choice: a block that takes longer, such as deepslate ore with a wooden pickaxe in water, is not worth it. Cost:
 	 * the AI has to get a better tool or stand elsewhere first.
 	 */
 	public static final int MAX_SECONDS = 30;
-	static final int MAX_HITTING = MAX_SECONDS * SECOND;
-	/**
-	 * Design choice: long enough for a mob to walk past in front of the block or for the player to look into the inventory.
-	 * Cost: the AI waits this long to hear that something stays in the way.
-	 */
-	static final int MAX_BLOCKED = 3 * SECOND;
-	/**
-	 * Design choice: an answer takes one round trip, estimated well below a second on a server that can be played on. Cost:
-	 * when the connection is lost, the AI waits this long.
-	 */
-	static final int MAX_UNCONFIRMED = 5 * SECOND;
+	static final int MAX_HITTING = MAX_SECONDS * WaitLimits.SECOND;
 	/** Design choice: a margin on top of the calculated time, for a server that answers late. Not measured. */
-	static final int PUT_BACK_MARGIN = SECOND;
+	static final int PUT_BACK_MARGIN = WaitLimits.SECOND;
 
 	public enum State {
 		/** Keep hitting the block. */
@@ -73,7 +63,7 @@ public final class BreakProgress {
 
 	/** Derived: the most game ticks from the first {@link #tick} to a final state. */
 	public int maxTicks() {
-		return MAX_HITTING + MAX_UNCONFIRMED + maxBack() + 1;
+		return MAX_HITTING + WaitLimits.UNCONFIRMED + maxBack() + 1;
 	}
 
 	/**
@@ -98,14 +88,14 @@ public final class BreakProgress {
 			if (!gone) return hit(hit);
 			sent = lastSent;
 		}
-		if (acknowledged < sent) return ++waited > MAX_UNCONFIRMED ? State.UNCONFIRMED : State.CONFIRMING;
+		if (acknowledged < sent) return ++waited > WaitLimits.UNCONFIRMED ? State.UNCONFIRMED : State.CONFIRMING;
 		if (gone) return State.BROKEN;
 		return ++back > maxBack() ? State.PUT_BACK : State.CONFIRMING;
 	}
 
 	private State hit(boolean hit) {
 		blocked = hit ? 0 : blocked + 1;
-		if (blocked > MAX_BLOCKED) return State.BLOCKED;
+		if (blocked > WaitLimits.BLOCKED) return State.BLOCKED;
 		return ++hitting > MAX_HITTING ? State.TOO_LONG : State.HITTING;
 	}
 }

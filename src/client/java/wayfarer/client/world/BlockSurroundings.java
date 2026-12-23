@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
@@ -12,10 +13,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.observe.Coords;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /** Reads from the world what {@link BreakRules} has to know about a block. */
@@ -28,7 +31,7 @@ public final class BlockSurroundings {
 		AABB body = player.getBoundingBox();
 		BlockState state = level.getBlockState(pos);
 		boolean buries = state.isSuffocating(level, pos) && body.intersects(new AABB(pos));
-		Set<BlockPos> gone = gone(level, pos);
+		Set<BlockPos> gone = changes(level, pos, Blocks.AIR.defaultBlockState()).keySet();
 		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
 			falls(level, body, pos, gone));
 	}
@@ -53,36 +56,49 @@ public final class BlockSurroundings {
 
 	/** Such as {@code oak_log at 1,2,3}. */
 	public static String name(Level level, BlockPos pos) {
-		return id(level.getBlockState(pos)) + " at " + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+		return id(level.getBlockState(pos)) + " at " + text(pos);
+	}
+
+	/** As positions are written in replies. */
+	public static String text(BlockPos pos) {
+		return Coords.block(pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	/** Whether there is only air, water or lava: the crosshair goes through them. */
+	public static boolean nothing(Level level, BlockPos pos) {
+		return level.getBlockState(pos).getShape(level, pos).isEmpty();
 	}
 
 	/**
-	 * The block itself and those that come down after it, such as sand: they leave their places too. Each of them can let more
-	 * come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
+	 * What is in which place once the block at {@code pos} has changed: that one, and air where others come down after it, such
+	 * as sand. Each of them can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
 	 */
-	private static Set<BlockPos> gone(Level level, BlockPos pos) {
-		Set<BlockPos> gone = new LinkedHashSet<>(Set.of(pos));
-		LevelWithout without = new LevelWithout(level, gone);
-		Deque<BlockPos> next = new ArrayDeque<>(gone);
+	private static Map<BlockPos, BlockState> changes(Level level, BlockPos pos, BlockState changed) {
+		Map<BlockPos, BlockState> changes = new LinkedHashMap<>(Map.of(pos, changed));
+		LevelWith after = new LevelWith(level, changes);
+		Deque<BlockPos> next = new ArrayDeque<>(changes.keySet());
 		while (!next.isEmpty()) {
 			BlockPos from = next.remove();
 			for (Direction side : Direction.values()) {
 				BlockPos at = from.relative(side);
 				BlockState state = level.getBlockState(at);
-				if (state.getBlock() instanceof Fallable && letsGo(level, without, at, state) && gone.add(at)) next.add(at);
+				if (state.getBlock() instanceof Fallable && !changes.containsKey(at) && letsGo(level, after, at, state)) {
+					changes.put(at, Blocks.AIR.defaultBlockState());
+					next.add(at);
+				}
 			}
 		}
-		return gone;
+		return changes;
 	}
 
 	/**
-	 * Whether a block that can fall, beside the places that become empty, comes down. Vanilla: sand and the like look for a
+	 * Whether a block that can fall, beside one that changes, comes down. Vanilla: sand and the like look for a
 	 * floor whenever any block beside them changes ({@code FallingBlock.updateShape}), but dripstone comes down only when it
 	 * loses what it is attached to.
 	 */
-	private static boolean letsGo(Level level, LevelWithout without, BlockPos at, BlockState state) {
-		if (state.getBlock() instanceof SpeleothemBlock) return state.canSurvive(level, at) && !state.canSurvive(without, at);
-		return FallingBlock.isFree(without.getBlockState(at.below()));
+	private static boolean letsGo(Level level, LevelWith after, BlockPos at, BlockState state) {
+		if (state.getBlock() instanceof SpeleothemBlock) return state.canSurvive(level, at) && !state.canSurvive(after, at);
+		return FallingBlock.isFree(after.getBlockState(at.below()));
 	}
 
 	/** Water or lava in or beside one of the places that become empty, or null. */
@@ -101,10 +117,10 @@ public final class BlockSurroundings {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
 	}
 
-	/** The first block above the body that comes down after the broken one, or null. */
-	private static String falls(Level level, AABB body, BlockPos broken, Set<BlockPos> gone) {
+	/** The first block above the body that comes down after the one at {@code changed}, or null. */
+	private static String falls(Level level, AABB body, BlockPos changed, Set<BlockPos> gone) {
 		for (BlockPos pos : gone) {
-			if (!pos.equals(broken) && inColumn(body, pos) && pos.getY() >= body.minY) return name(level, pos);
+			if (!pos.equals(changed) && inColumn(body, pos) && pos.getY() >= body.minY) return name(level, pos);
 		}
 		return null;
 	}

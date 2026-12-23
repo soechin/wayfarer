@@ -9,6 +9,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 /**
  * What the player sees of a block from where they stand.
@@ -50,5 +52,18 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 			}
 		}
 		return new Sight(null, seen ? null : blocker);
+	}
+
+	/** Why the player cannot get at the block at {@code pos} that this is the sight of: too far away, or something is in front. */
+	public ToolResult obstacle(LocalPlayer player, BlockPos pos) {
+		if (!player.isWithinBlockInteractionRange(pos, 0)) return tooFar(player, pos);
+		if (blocker == null) return null;
+		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), blocker) + " is in front of "
+			+ BlockSurroundings.text(pos), "break that first, or go where you can see the block");
+	}
+
+	public static ToolResult tooFar(LocalPlayer player, BlockPos pos) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.text(pos) + " is too far away; you reach "
+			+ player.blockInteractionRange() + " blocks from your eyes");
 	}
 }

@@ -2,6 +2,7 @@ package wayfarer.core.breaking;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.BreakProgress.State;
+import wayfarer.core.control.WaitLimits;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,13 +44,13 @@ class BreakProgressTest {
 
 	@Test
 	void hitsThatKeepMissingEndIt() {
-		for (int i = 0; i < BreakProgress.MAX_BLOCKED; i++) assertEquals(State.HITTING, progress.tick(false, false, 0, 0));
+		for (int i = 0; i < WaitLimits.BLOCKED; i++) assertEquals(State.HITTING, progress.tick(false, false, 0, 0));
 		assertEquals(State.BLOCKED, progress.tick(false, false, 0, 0));
 	}
 
 	@Test
 	void oneHitStartsTheWaitForMissesAgain() {
-		for (int i = 0; i < BreakProgress.MAX_BLOCKED; i++) progress.tick(false, false, 0, 0);
+		for (int i = 0; i < WaitLimits.BLOCKED; i++) progress.tick(false, false, 0, 0);
 		progress.tick(true, false, 0, 0);
 		assertEquals(State.HITTING, progress.tick(false, false, 0, 0));
 	}
@@ -62,7 +63,7 @@ class BreakProgressTest {
 
 	@Test
 	void aServerThatDoesNotAnswerEndsIt() {
-		for (int i = 0; i < BreakProgress.MAX_UNCONFIRMED; i++) assertEquals(State.CONFIRMING, progress.tick(false, true, SENT, SENT - 1));
+		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++) assertEquals(State.CONFIRMING, progress.tick(false, true, SENT, SENT - 1));
 		assertEquals(State.UNCONFIRMED, progress.tick(false, true, SENT, SENT - 1));
 	}
 
@@ -89,7 +90,7 @@ class BreakProgressTest {
 			progress.tick(true, false, SENT - 1, SENT - 1);
 			ticks++;
 		}
-		for (int i = 0; i < BreakProgress.MAX_UNCONFIRMED; i++, ticks++) progress.tick(true, true, SENT, SENT - 1);
+		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++, ticks++) progress.tick(true, true, SENT, SENT - 1);
 		State state;
 		do {
 			state = progress.tick(false, false, SENT, SENT);
