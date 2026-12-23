@@ -86,7 +86,7 @@ Every tick the player looks at the block and holds the attack key; vanilla does 
 
 ### Checks on the way
 
-Every tick, the block must still be in reach and in sight, and [rules](#what-it-refuses) 1 to 4 must still hold. Otherwise it stops.
+Every tick, the block must still be in reach and in sight, and [rules](#what-it-leaves-alone) 1 to 4 must still hold. Otherwise it stops.
 
 ### Something in front
 
