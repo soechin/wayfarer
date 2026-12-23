@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.tools.GetSurroundingsTool;
@@ -18,9 +19,10 @@ import java.util.List;
 /**
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
- * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
- * and at an edge too, and the time and the weather, but only where there is any. Each part of the day begins on the tick when the
- * game itself starts to do what it stands for. The next reply of any tool tells once that the time or the weather has changed.
+ * without AI so they stay put, and with items that lie around and a few blocks worth telling about. It names the block that holds
+ * the player up, on a slab and at an edge too, and the time and the weather, but only where there is any. Each part of the day
+ * begins on the tick when the game itself starts to do what it stands for. The next reply of any tool tells once that the time or
+ * the weather has changed.
  */
 public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -32,6 +34,9 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int PIG_EAST = 3;
 	private static final int HUSK_WEST = 4;
 	private static final int SECOND_PIG_EAST = 5;
+	private static final int BOOTS_WEST = 2;
+	private static final int TORCHES_SOUTH = 5;
+	private static final int LAST_TORCH_SOUTH = 6;
 	private static final int LOGS_NORTH = 6;
 	/** Below the feet, in the middle of a cube of stone, so that no side of it shows. */
 	private static final int COAL_DOWN = 3;
@@ -62,7 +67,10 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
 			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
-			check(first + "mobs r=" + GetSurroundingsTool.RADIUS + " none=true\nblocks r=" + GetSurroundingsTool.RADIUS + " none=true",
+			check(first
+				+ "mobs r=" + GetSurroundingsTool.RADIUS + " none=true\n"
+				+ "drops r=" + GetSurroundingsTool.RADIUS + " none=true\n"
+				+ "blocks r=" + GetSurroundingsTool.RADIUS + " none=true",
 				mcp.call(ctx, "get_surroundings"), "alone on the platform");
 
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
@@ -81,7 +89,12 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
 			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
 			server.runCommand("summon cow " + (chest.getX() + 0.5) + " " + (feet + 1) + " " + (chest.getZ() + 0.5) + " {NoAI:1b}");
+			dropItem(server, "iron_boots", 1, X - BOOTS_WEST, feet, Z);
+			dropItem(server, "torch", 22, X, feet, Z + TORCHES_SOUTH);
+			dropItem(server, "torch", 1, X, feet, Z + LAST_TORCH_SOUTH);
+			dropItem(server, "coal", 1, chest.getX(), feet + 1, chest.getZ());
 			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
+				&& mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(GetSurroundingsTool.RADIUS)).size() == 4
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(GetSurroundingsTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 5);
 
@@ -90,12 +103,16 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 				+ "- pig n=2 pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST
 				+ " others=" + (X + SECOND_PIG_EAST) + "," + feet + "," + Z + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
+				+ "drops r=" + GetSurroundingsTool.RADIUS + "\n"
+				+ "- iron_boots pos=" + (X - BOOTS_WEST) + "," + feet + "," + Z + " dir=w dist=" + BOOTS_WEST + "\n"
+				+ "- torch n=23 pos=" + X + "," + feet + "," + (Z + TORCHES_SOUTH) + " dir=s dist=" + TORCHES_SOUTH
+				+ " others=" + X + "," + feet + "," + (Z + LAST_TORCH_SOUTH) + "\n"
 				+ "blocks r=" + GetSurroundingsTool.RADIUS + "\n"
 				+ "- coal_ore pos=" + X + "," + coal + "," + Z + " dir=here dist=" + COAL_DOWN + "\n"
 				+ "- oak_log n=2 pos=" + X + "," + feet + "," + (Z - LOGS_NORTH) + " dir=n dist=" + LOGS_NORTH
 				+ " others=" + X + "," + (feet + 1) + "," + (Z - LOGS_NORTH) + "\n"
 				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + GetSurroundingsTool.RADIUS,
-				mcp.call(ctx, "get_surroundings"), "with mobs and blocks around");
+				mcp.call(ctx, "get_surroundings"), "with mobs, items and blocks around");
 
 			server.runCommand("setblock " + X + " " + feet + " " + Z + " smooth_stone_slab");
 			ctx.waitFor(mc -> !mc.level.getBlockState(new BlockPos(X, feet, Z)).isAir());
@@ -117,6 +134,12 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
 			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
 		}
+	}
+
+	/** Lets a pile lie in the middle of the block. Nobody can pick it up, nor does it become one with another pile. */
+	private static void dropItem(TestServerContext server, String id, int count, int x, int y, int z) {
+		server.runCommand("summon item " + (x + 0.5) + " " + y + " " + (z + 0.5) + " {Item:{id:" + id + ",count:" + count
+			+ "},PickupDelay:32767}");
 	}
 
 	/** One tick earlier it is not yet that time, neither for the tool nor for the game. */

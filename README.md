@@ -11,7 +11,7 @@ You watch in the same game, and can stop the AI at any time.
 | Tool | What it does |
 |---|---|
 | [get_status](docs/tools/get_status.md) | Tells where and how the player is, and what they carry |
-| [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs and which blocks worth knowing about are nearby |
+| [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs, which items on the ground and which blocks worth knowing about are nearby |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |

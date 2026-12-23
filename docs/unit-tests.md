@@ -484,6 +484,7 @@ The lines about what is near.
 |---|---|
 | `nothingGivesNoLines` | Nothing near gives no lines |
 | `oneLinePerKindWithTheNearestFirst` | Two pigs share one line with the count, the nearer one and the position of the other; a single cow has neither count nor others |
+| `aPileCountsAsManyAsItHolds` | Piles of 20 and 3 torches make 23; a single pile of 7 coal has the count, but no others |
 | `nearerKindsComeFirst` | A nearer kind is listed before a farther one |
 | `heightCountsInTheDistance` | A mob 6 blocks above is farther than one 3 blocks beside |
 | `sameDistanceGoesByName` | Kinds at the same distance go by name |

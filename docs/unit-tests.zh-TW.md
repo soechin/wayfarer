@@ -484,6 +484,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 |---|---|
 | `nothingGivesNoLines` | 附近什麼都沒有時沒有任何行 |
 | `oneLinePerKindWithTheNearestFirst` | 兩隻豬合成一行，附數量、較近那隻和另一隻的座標；只有一隻的牛不寫數量，也沒有 others |
+| `aPileCountsAsManyAsItHolds` | 20 支和 3 支的兩堆火把合計 23；只有一堆的 7 個煤炭會寫數量，但沒有 others |
 | `nearerKindsComeFirst` | 近的種類排在前面 |
 | `heightCountsInTheDistance` | 上方 6 格的生物比旁邊 3 格的遠 |
 | `sameDistanceGoesByName` | 距離相同時照名稱排 |

@@ -21,8 +21,12 @@ public final class NearbyList {
 	 */
 	public static final int MAX_EACH = 6;
 
-	/** One thing: its kind, such as the id of a species, and its position. */
-	public record Thing(String kind, double x, double y, double z) {
+	/** One thing: its kind, such as the id of a species, how many it stands for, as a pile of items does, and its position. */
+	public record Thing(String kind, int count, double x, double y, double z) {
+		/** A single one. */
+		public Thing(String kind, double x, double y, double z) {
+			this(kind, 1, x, y, z);
+		}
 	}
 
 	private NearbyList() {
@@ -40,8 +44,9 @@ public final class NearbyList {
 		List<String> lines = new ArrayList<>();
 		for (List<Thing> g : groups) {
 			Thing t = g.getFirst();
+			int n = g.stream().mapToInt(Thing::count).sum();
 			lines.add(Kv.of(t.kind())
-				.put("n", g.size() > 1 ? g.size() : null)
+				.put("n", n > 1 ? n : null)
 				.put("pos", pos(t))
 				.put("dir", Compass.toward(t.x() - x, t.z() - z))
 				.put("dist", Math.round(distance(x, y, z, t)))

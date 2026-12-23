@@ -9,6 +9,9 @@ OK pos=12,251,-5 under=stone time=day weather=clear
 mobs r=16
 - pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
 - husk pos=8,251,-5 dir=w dist=4
+drops r=16
+- iron_boots pos=10,251,-5 dir=w dist=2
+- torch n=23 pos=12,251,0 dir=s dist=5 others=12,251,1
 blocks r=16
 - oak_log n=5 pos=12,251,-11 dir=n dist=6 others=12,252,-11;12,253,-11;12,254,-11;12,255,-11
 - crafting_table pos=12,251,11 dir=s dist=16
@@ -58,6 +61,20 @@ Only entities the client knows about are seen; at 16 blocks that is all of them.
 
 Then come the lines, one per species.
 
+## Drops
+
+The `drops` line is the same for items that lie around, whoever or whatever dropped them. It ends with `none=true` when there are none in range.
+
+- The distance is measured as for mobs.
+- Items behind blocks, in water or still in the air are listed as well, where they are at that moment.
+- `n` counts the items, not the piles in which they lie: 23 torches in two piles are `n=23`.
+- What a tool or a piece of armor is enchanted with and how worn it is are not told.
+- How long they stay is not told, because the server does not tell the client. In vanilla they disappear after 5 minutes, which only pass while a player is near.
+
+16 blocks are enough to see from the place of death what the player lost there: on flat ground it comes at most about 7 blocks far, and on ice 15.5 (derived from the speeds of vanilla). Water, or a fall into the depths, can take it farther.
+
+Then come the lines, one per item id.
+
 ## Blocks
 
 The `blocks` line is the same for blocks.
@@ -86,12 +103,12 @@ Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` ha
 
 | Part | Meaning |
 |---|---|
-| first word | Entity or block id without `minecraft:`, e.g. `pig` |
-| `n` | How many of that kind are in range; left out when there is one |
-| `pos` | Block position of the nearest one |
+| first word | Entity, item or block id without `minecraft:`, e.g. `pig` |
+| `n` | How many of that kind are in range, for drops all piles together; left out when there is one |
+| `pos` | Block position of the nearest one, for drops of the nearest pile |
 | `dir` | Compass point from the player to the nearest one; see below |
 | `dist` | Straight-line distance to the nearest one in blocks, rounded |
-| `others` | Block positions of the next nearest ones, at most 5, nearest first, separated by `;`; left out when there is one |
+| `others` | Block positions of the next nearest ones, at most 5, nearest first, separated by `;`; left out when there are none |
 
 `dir` is one of `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`:
 
@@ -116,10 +133,10 @@ Order of the lines:
 ### GetSurroundingsGameTest
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
-- Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and both lists are `none=true`.
-- With two pigs 3 and 5 blocks east and a husk 4 blocks west, all without AI, the whole reply is exactly as expected:
-  - Left out: an armor stand, the stone, and a chest with a cow above it, 17 blocks away in a straight line and 12 along each axis.
-  - Listed: coal ore enclosed in stone, two logs, and a crafting table 16 blocks away.
+- Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and all three lists are `none=true`.
+- With two pigs 3 and 5 blocks east, a husk 4 blocks west, all without AI, and items on the ground, the whole reply is exactly as expected:
+  - Left out: an armor stand, the stone, and a chest with a cow and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
+  - Listed: iron boots, two piles of torches with the number of both together, coal ore enclosed in stone, two logs, and a crafting table 16 blocks away.
 - On a slab `under` is the slab.
 - At the edge of the platform, with the middle of the body over the drop, `under` is `stone`.
 - `day`, `dusk`, `night` and `dawn` each begin on the tick when the game starts to do what the table says, and not one tick earlier.

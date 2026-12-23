@@ -27,6 +27,17 @@ class NearbyListTest {
 	}
 
 	@Test
+	void aPileCountsAsManyAsItHolds() {
+		List<String> lines = NearbyList.lines(0, 64, 0, List.of(
+			new Thing("torch", 20, 2, 64, 0),
+			new Thing("torch", 3, 4, 64, 0),
+			new Thing("coal", 7, 0, 64, 6)));
+		assertEquals(List.of(
+			"torch n=23 pos=2,64,0 dir=e dist=2 others=4,64,0",
+			"coal n=7 pos=0,64,6 dir=s dist=6"), lines);
+	}
+
+	@Test
 	void nearerKindsComeFirst() {
 		List<String> lines = NearbyList.lines(0, 64, 0, List.of(
 			new Thing("zombie", -10, 66, 10),
