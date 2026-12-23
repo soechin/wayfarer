@@ -24,6 +24,7 @@
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
+			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

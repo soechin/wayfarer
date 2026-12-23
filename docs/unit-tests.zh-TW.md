@@ -430,6 +430,41 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aFurnaceThatDoesNotBurnIsNoNews` | 沒有燃料或沒有東西要燒時，沒有事件 |
 | `anotherWorldBeginsWithoutNews` | 離開世界後，事件和熔爐都不再記得 |
 
+## 穿脫裝備（`core/equipping`）
+
+### EquipRulesTest
+
+穿上哪一件，以及哪些不能穿上或脫下。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsAskedForIsPutOn` | 選中指定的物品，不是別的 |
+| `itChangesPlacesWithWhatIsWorn` | 那個位置穿著別的東西時，還是可以穿上 |
+| `ofSeveralTheOneThatLastsLongestIsPutOn` | 選剩餘次數最多的，一樣多時選第一件；不會磨損的最耐用 |
+| `whatIsWornIsChangedOnlyForOneThatLastsLonger` | 帶著的和身上穿的一樣耐用時不換 |
+| `whatIsWornNeedNotBeCarried` | 已經穿在身上，又沒有帶著別件時，算成功 |
+| `whatIsNotCarriedCannotBePutOn` | 拒絕，原因會列出帶著哪些能穿的，每種只寫一次 |
+| `whatCannotBeTakenOffAgainIsNotPutOn` | 有綁定詛咒的會拒絕；有別件時穿別件 |
+| `whatIsCursedStaysOn` | 身上穿的有綁定詛咒時，不能換也不能脫 |
+| `aStackCannotChangePlacesWithWhatIsWorn` | 疊了好幾個時，那個位置沒穿東西才能穿上 |
+| `itIsOnOnceWhatIsWornHasChanged` | 穿著的和原本不同才算穿上；同一種物品時，要比原本的耐用 |
+| `whatIsWornCanBeTakenOff` | 身上穿的可以脫下 |
+| `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
+| `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |
+
+### EquipProgressTest
+
+穿脫時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsDoneOnceTheServerHasMovedTheItems` | 馬上向伺服器提出要求，等它移動物品後才算完成 |
+| `nothingIsMovedWhileTheScreenIsOpen` | 玩家開著畫面時會等 |
+| `aScreenThatOpensAfterwardsDoesNotMatter` | 提出要求之後才打開的畫面不影響 |
+| `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
+| `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
 ## 重生（`core/respawning`）
 
 ### RespawnProgressTest
@@ -607,7 +642,9 @@ HUD 的文字。
 | `namesTheMissingArgument` | 缺少參數或參數是 null 時，訊息會寫出是哪一個 |
 | `readsText` | 讀得出文字，前後的空白會去掉 |
 | `refusesWhatIsNotAText` | 數字、物件和空白文字都拒絕；缺少參數或參數是 null 時會寫出是哪一個 |
-| `anOptionalArgumentMayBeLeftOut` | 選填參數沒有給時，得到 null |
+| `readsYesOrNo` | 讀得出 `true` 和 `false`；null 當成 `false` |
+| `refusesWhatIsNeitherYesNorNo` | 數字、文字和物件都拒絕 |
+| `anOptionalArgumentMayBeLeftOut` | 選填參數沒有給時，得到 null；是非參數得到 `false` |
 | `schemaRequiresEveryPropertyThatIsNotOptional` | schema 裡的參數都是必填，標成選填的除外 |
 
 ### McpServerTest

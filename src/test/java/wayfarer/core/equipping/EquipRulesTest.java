@@ -1,0 +1,112 @@
+package wayfarer.core.equipping;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.equipping.EquipRules.Choice;
+import wayfarer.core.equipping.EquipRules.Piece;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class EquipRulesTest {
+	private static final Piece BOOTS = new Piece("iron_boots", 1, 100, false);
+	private static final Piece HELMET = helmet(100);
+	private static final Piece CURSED_HELMET = new Piece("iron_helmet", 1, 165, true);
+	private static final Piece PUMPKINS = new Piece("carved_pumpkin", 5, null, false);
+
+	private static Piece helmet(int uses) {
+		return new Piece("iron_helmet", 1, uses, false);
+	}
+
+	private static String answer(String item, List<Piece> carried, Piece worn) {
+		return EquipRules.putOn(item, carried, worn).answer().text();
+	}
+
+	@Test
+	void whatIsAskedForIsPutOn() {
+		assertEquals(new Choice(null, 1), EquipRules.putOn("iron_helmet", List.of(BOOTS, HELMET), null));
+	}
+
+	@Test
+	void itChangesPlacesWithWhatIsWorn() {
+		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), new Piece("leather_helmet", 1, 55, false)));
+	}
+
+	@Test
+	void ofSeveralTheOneThatLastsLongestIsPutOn() {
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), helmet(30), helmet(30)), null).piece());
+		Piece unbreakable = new Piece("iron_helmet", 1, null, false);
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), unbreakable), null).piece());
+	}
+
+	@Test
+	void whatIsWornIsChangedOnlyForOneThatLastsLonger() {
+		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(helmet(100)), HELMET));
+		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(helmet(101)), HELMET).piece());
+	}
+
+	@Test
+	void whatIsWornNeedNotBeCarried() {
+		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(), HELMET));
+	}
+
+	@Test
+	void whatIsNotCarriedCannotBePutOn() {
+		String hint = " | hint=wear something you carry, or get it first";
+		assertEquals("ERR NO_ITEM | you carry no iron_helmet, nor anything else to wear" + hint, answer("iron_helmet", List.of(), null));
+		assertEquals("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots, carved_pumpkin" + hint,
+			answer("iron_helmet", List.of(BOOTS, PUMPKINS, BOOTS), null));
+	}
+
+	@Test
+	void whatCannotBeTakenOffAgainIsNotPutOn() {
+		assertEquals("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=wear something else",
+			answer("iron_helmet", List.of(CURSED_HELMET), null));
+		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(CURSED_HELMET, helmet(20)), null).piece());
+	}
+
+	@Test
+	void whatIsCursedStaysOn() {
+		String stuck = "ERR NOT_ALLOWED | the iron_helmet you wear has the curse of binding, so you cannot take it off | hint=leave it on until it breaks";
+		assertEquals(stuck, answer("carved_pumpkin", List.of(PUMPKINS), CURSED_HELMET));
+		assertEquals(stuck, EquipRules.takeOff("iron_helmet", List.of(CURSED_HELMET)).text());
+	}
+
+	@Test
+	void aStackCannotChangePlacesWithWhatIsWorn() {
+		assertEquals(new Choice(null, 0), EquipRules.putOn("carved_pumpkin", List.of(PUMPKINS), null));
+		assertEquals("ERR NOT_ALLOWED | your 5 carved_pumpkin are in one stack, which cannot change places with the iron_helmet you wear"
+			+ " | hint=take off iron_helmet first", answer("carved_pumpkin", List.of(PUMPKINS), HELMET));
+	}
+
+	@Test
+	void itIsOnOnceWhatIsWornHasChanged() {
+		Piece leather = new Piece("leather_helmet", 1, 55, false);
+		assertTrue(EquipRules.isOn("iron_helmet", null, HELMET));
+		assertTrue(EquipRules.isOn("iron_helmet", leather, HELMET));
+		assertTrue(EquipRules.isOn("iron_helmet", HELMET, helmet(101)));
+		assertFalse(EquipRules.isOn("iron_helmet", null, null));
+		assertFalse(EquipRules.isOn("iron_helmet", leather, leather));
+		assertFalse(EquipRules.isOn("iron_helmet", HELMET, helmet(99)), "the one worn before, after a hit");
+	}
+
+	@Test
+	void whatIsWornCanBeTakenOff() {
+		assertNull(EquipRules.takeOff("iron_helmet", List.of(BOOTS, HELMET)));
+	}
+
+	@Test
+	void whatIsNotWornCannotBeTakenOff() {
+		String hint = " | hint=go on without taking it off, or name something you wear";
+		assertEquals("ERR NO_ITEM | you do not wear iron_helmet, nor anything else" + hint, EquipRules.takeOff("iron_helmet", List.of()).text());
+		assertEquals("ERR NO_ITEM | you do not wear iron_helmet; you wear iron_boots" + hint, EquipRules.takeOff("iron_helmet", List.of(BOOTS)).text());
+	}
+
+	@Test
+	void theReplyNamesWhatWasTakenOffForIt() {
+		assertEquals("OK worn=iron_helmet uses=100 took_off=leather_helmet", EquipRules.wears(HELMET, "leather_helmet").text());
+	}
+}

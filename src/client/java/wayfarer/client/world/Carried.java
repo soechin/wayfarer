@@ -30,6 +30,14 @@ public final class Carried {
 	}
 
 	/**
+	 * How often the item can still be used before it breaks, or null if it does not wear out. Vanilla: it breaks when its damage reaches
+	 * the most it can take ({@code ItemStack.applyDamage}).
+	 */
+	public static Integer uses(ItemStack stack) {
+		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
+	}
+
+	/**
 	 * The first of these items that the inventory has no room for, or null when there is room for all. Vanilla would throw it on the
 	 * ground, or leave it where it is.
 	 */

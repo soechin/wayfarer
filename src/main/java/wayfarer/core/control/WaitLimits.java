@@ -1,6 +1,6 @@
 package wayfarer.core.control;
 
-/** How long an action that changes a block or crafts an item waits before it gives up, in game ticks. */
+/** How long an action, such as breaking a block, waits for what is in the way or for the server before it gives up, in game ticks. */
 public final class WaitLimits {
 	/** Vanilla: 20 game ticks are one second ({@code SharedConstants.TICKS_PER_SECOND}). */
 	public static final int SECOND = 20;

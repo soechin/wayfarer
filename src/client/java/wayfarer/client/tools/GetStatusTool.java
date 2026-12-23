@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
+import wayfarer.client.world.Carried;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.ItemList;
@@ -10,7 +11,6 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -62,9 +62,7 @@ public final class GetStatusTool {
 		return Section.of(Kv.of("items").put("free", free), ItemList.lines(items));
 	}
 
-	/** Vanilla: an item breaks when its damage reaches the most it can take ({@code ItemStack.applyDamage}). */
 	private static ItemList.Item item(ItemStack item, ItemList.Place place) {
-		return new ItemList.Item(BuiltInRegistries.ITEM.getKey(item.getItem()).toShortString(), item.getCount(),
-			item.isDamageableItem() ? item.getMaxDamage() - item.getDamageValue() : null, place);
+		return new ItemList.Item(Carried.id(item.getItem()), item.getCount(), Carried.uses(item), place);
 	}
 }

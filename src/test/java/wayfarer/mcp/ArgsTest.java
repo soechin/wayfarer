@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArgsTest {
 	@Test
@@ -45,9 +47,25 @@ class ArgsTest {
 	}
 
 	@Test
+	void readsYesOrNo() throws Exception {
+		assertTrue(flag("{\"take_off\":true}"));
+		assertFalse(flag("{\"take_off\":false}"));
+		assertFalse(flag("{\"take_off\":null}"));
+	}
+
+	@Test
+	void refusesWhatIsNeitherYesNorNo() {
+		for (String value : List.of("1", "\"true\"", "{}")) {
+			String args = "{\"take_off\":" + value + "}";
+			assertEquals("take_off must be true or false", assertThrows(Args.Invalid.class, () -> flag(args), args).getMessage());
+		}
+	}
+
+	@Test
 	void anOptionalArgumentMayBeLeftOut() throws Exception {
 		assertNull(Args.optionalInteger(new JsonObject(), "x"));
 		assertNull(Args.optionalText(new JsonObject(), "x"));
+		assertFalse(Args.flag(new JsonObject(), "x"));
 	}
 
 	@Test
@@ -61,6 +79,10 @@ class ArgsTest {
 
 	private static int integer(String args) throws Args.Invalid {
 		return Args.integer(JsonParser.parseString(args).getAsJsonObject(), "x");
+	}
+
+	private static boolean flag(String args) throws Args.Invalid {
+		return Args.flag(JsonParser.parseString(args).getAsJsonObject(), "take_off");
 	}
 
 	private static String textRefusal(String args) {

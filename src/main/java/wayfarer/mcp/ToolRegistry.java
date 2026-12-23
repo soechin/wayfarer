@@ -38,7 +38,7 @@ public final class ToolRegistry {
 	public record Hints(boolean readOnly, boolean destructive, boolean idempotent, boolean openWorld) {
 		/** Only reads state. */
 		public static final Hints READ = new Hints(true, false, true, false);
-		/** Moves the player without changing blocks; asking again for the same place changes nothing more. */
+		/** Moves the player, or what they carry, without changing blocks; asking again for the same changes nothing more. */
 		public static final Hints MOVE = new Hints(false, false, true, false);
 		/** Breaks blocks; asking again can break what has come into the same place. */
 		public static final Hints BREAK = new Hints(false, true, false, false);

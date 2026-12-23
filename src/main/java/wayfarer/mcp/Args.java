@@ -57,6 +57,14 @@ public final class Args {
 		return e.getAsString().strip();
 	}
 
+	/** The yes-or-no argument {@code name}, or false if it was left out. */
+	public static boolean flag(JsonObject args, String name) throws Invalid {
+		JsonElement e = args.get(name);
+		if (e == null || e.isJsonNull()) return false;
+		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) throw new Invalid(name + " must be true or false");
+		return e.getAsBoolean();
+	}
+
 	/** The schema of one whole-number argument, for {@link #schema}. */
 	public static JsonObject integerSchema(String description) {
 		return schema("integer", description);
@@ -65,6 +73,11 @@ public final class Args {
 	/** The schema of one text argument, for {@link #schema}. */
 	public static JsonObject textSchema(String description) {
 		return schema("string", description);
+	}
+
+	/** The schema of one yes-or-no argument, for {@link #schema}. */
+	public static JsonObject flagSchema(String description) {
+		return schema("boolean", description);
 	}
 
 	private static JsonObject schema(String type, String description) {

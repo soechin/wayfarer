@@ -430,6 +430,41 @@ When the AI hears that a furnace is done or has stopped.
 | `aFurnaceThatDoesNotBurnIsNoNews` | Without fuel, or without anything to smelt, there is no event |
 | `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the furnaces |
 
+## Equipping (`core/equipping`)
+
+### EquipRulesTest
+
+Which piece is put on, and what may not be put on or taken off.
+
+| Test | What it checks |
+|---|---|
+| `whatIsAskedForIsPutOn` | The piece of that item is taken, not another one |
+| `itChangesPlacesWithWhatIsWorn` | It is put on although the player wears something else there |
+| `ofSeveralTheOneThatLastsLongestIsPutOn` | The one with the most uses left is taken, then the first; one that does not wear out lasts longest |
+| `whatIsWornIsChangedOnlyForOneThatLastsLonger` | With one as good as the one worn, nothing is changed |
+| `whatIsWornNeedNotBeCarried` | When it is worn already and no other one is carried, that is a success |
+| `whatIsNotCarriedCannotBePutOn` | It is refused, and the reason names each item to wear once |
+| `whatCannotBeTakenOffAgainIsNotPutOn` | One with the curse of binding is refused, or another one is taken |
+| `whatIsCursedStaysOn` | With the curse, what is worn can be neither changed nor taken off |
+| `aStackCannotChangePlacesWithWhatIsWorn` | One of a stack is put on only where nothing is worn |
+| `itIsOnOnceWhatIsWornHasChanged` | Something else is worn than before; of the same item, one that lasts longer |
+| `whatIsWornCanBeTakenOff` | What is worn may be taken off |
+| `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
+| `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
+
+### EquipProgressTest
+
+What to do in each tick while something is put on or taken off, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `itIsDoneOnceTheServerHasMovedTheItems` | Ask the server at once, then wait until it has moved the items |
+| `nothingIsMovedWhileTheScreenIsOpen` | It waits while the player has a screen open |
+| `aScreenThatOpensAfterwardsDoesNotMatter` | Once the server has been asked, a screen does not hold it up |
+| `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
+| `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest
@@ -607,7 +642,9 @@ Reading tool arguments.
 | `namesTheMissingArgument` | A missing or null argument is named in the message |
 | `readsText` | Text is read without the spaces around it |
 | `refusesWhatIsNotAText` | Numbers, objects and blank text are refused, and a missing or null argument is named |
-| `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null |
+| `readsYesOrNo` | `true` and `false` are read; null reads as `false` |
+| `refusesWhatIsNeitherYesNorNo` | Numbers, text and objects are refused |
+| `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null, or as `false` for yes or no |
 | `schemaRequiresEveryPropertyThatIsNotOptional` | Every property of a schema is required, except those named as optional |
 
 ### McpServerTest

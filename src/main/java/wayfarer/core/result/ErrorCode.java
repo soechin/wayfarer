@@ -21,7 +21,7 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** The player does not carry what the tool was asked to use, or not enough of it; the reason lists what they carry. */
+	/** The player does not carry or wear what the tool was asked for, or not enough of it; the reason lists what they do. */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
@@ -31,6 +31,8 @@ public enum ErrorCode {
 	NOT_CRAFTED("call craft again for the rest"),
 	/** smelt stopped before the server confirmed what it did with the furnace. */
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
+	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
+	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */
