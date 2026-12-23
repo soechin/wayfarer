@@ -333,12 +333,15 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 |---|---|
 | `everyCraftIsLaidOutAndTakenOnce` | 擺好材料、拿出成品、等伺服器，再做下一份，直到全部做完 |
 | `aCraftingTableIsOpenedFirst` | 需要工作台時，先點它，等它打開才做第一份 |
-| `aGridThatCannotBeUsedEndsIt` | 一直有畫面或別的東西擋著，太久就結束 |
-| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | 玩家打開畫面時，已經開始的那一份會做完，下一份再等 |
+| `aGridThatCannotBeUsedEndsIt` | 被畫面或別的東西擋著，總共太久就結束，兩份之間的等待也算 |
+| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | 玩家打開畫面時，已經開始的那一份會做完，下一份再等；儲物箱也一樣 |
 | `aClosedCraftingTableEndsIt` | 工作台太早關掉就結束 |
+| `anotherContainerEndsTheCraftThatHasBegun` | 不用工作台時，玩家在做一份的途中打開儲物箱就結束 |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | 在那之前已經拿出來的算做好 |
-| `whatTheServerTakesBackIsNotMade` | 伺服器回應時已經不見的，不算做好 |
-| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | 玩家身上沒有的話就不算 |
+| `whatTheServerTakesBackIsNotMade` | 伺服器回應後過一陣子還是沒有的，不算做好 |
+| `anAnswerToSomethingElseIsWaitedOut` | 伺服器先改了別的東西時，例如撿到物品，會繼續等 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束，每多一份就多等一些 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ## 觀察（`core/observe`）

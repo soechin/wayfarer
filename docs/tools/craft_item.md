@@ -85,14 +85,17 @@ It waits, for at most 3 seconds in all, while:
 - a mob is in front of the crafting table
 - the player uses an item, such as a shield, when it takes a crafting table
 
-When the player opens their inventory halfway, the craft that has begun is finished, and the next one waits.
+When the player opens a screen halfway:
+
+- With their inventory or the chat, the craft that has begun is finished, and the next one waits.
+- With something else that holds items, such as a chest, the craft that has begun ends in `NOT_CRAFTED`. The server ignores the grid of the inventory from then on.
 
 ### Ending
 
 When it ends for any reason:
 
 - The crafting table closes. If the player closes it themselves, that ends it too.
-- What is still in the grid goes back into the inventory, such as the empty buckets of a cake.
+- What is still in the grid goes back into the inventory, such as the empty buckets of a cake. The exceptions are under [Limits](#limits).
 - The mouse stays free if it was, and the keyboard input comes back.
 
 ## Limits
@@ -100,7 +103,10 @@ When it ends for any reason:
 - **Special recipes** are not in the recipe book, so they cannot be crafted: fireworks, copies of a banner or a book, repairs.
 - **Leather armor** is not dyed, because that makes no new item.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
-- **A full inventory** stops it before anything would fall on the ground. What was made until then is kept, and the error says how much.
+- **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
+- **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
+- **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory.
+- **When the crafting table is gone** just after the player took something out, that counts as made, although the server may not have done it.
 - **Paused right after the click** on a crafting table, before the server has opened it: it still opens, and the player has to close it.
 
 ## Errors
@@ -116,6 +122,7 @@ When it ends for any reason:
 - `NOT_CRAFTED`; the reason ends with how many are made, if any
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the crafting table.
   - The crafting table did not open, or it was closed too early.
+  - The player opened something else halfway, such as a chest.
   - There is no room in the inventory.
   - The server took back what was made, or did not answer. For that it waits 5 seconds in all, and one more for each craft.
   - The player respawned or changed dimension.
@@ -136,7 +143,7 @@ Crafted:
 - Planks from a log, which unlocks them, with a `count` that is not a whole number of crafts, and then sticks without a `count`. No screen opens, and the mouse stays free.
 - A wooden pickaxe at a crafting table, with the mouse in the game and with the mouse free. The screen closes, the mouse stays as it was, and the keyboard input is back.
 - The same while the player sneaks with dirt in hand. The dirt is not placed.
-- A cake. The three empty buckets are back in the inventory.
+- Two cakes. The six empty buckets are back in the inventory.
 - Copies of a map, with eight empty maps.
 - Planks in creative mode.
 
@@ -152,8 +159,11 @@ Not crafted, and nothing is used up:
 Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
+- With room for a honey block but not for its empty bottles, it makes nothing.
 - Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
+- When the player opens the chat halfway, the empty bottles of the honey blocks are back in the inventory.
+- When the player opens a chest halfway it stops, and the chest stays open. The next call works, and nothing is lost.
 - While the player holds up a shield it gives up after 3 seconds.
 - Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back. Holding B does not resume.
 - When the server does not open the crafting table, takes the planks back or does not answer, the reply says so.

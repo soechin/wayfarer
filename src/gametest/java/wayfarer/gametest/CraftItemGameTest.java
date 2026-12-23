@@ -11,14 +11,20 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
@@ -92,8 +98,11 @@ public class CraftItemGameTest implements FabricClientGameTest {
 			saysWhatItCannotCraft(ctx, server, mcp);
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
+			needsRoomForWhatACraftLeaves(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
+			leavesNothingInTheGridBehindAScreen(ctx, server, mcp);
+			stopsWhenThePlayerOpensAChest(ctx, server, mcp);
 			saysThatThePlayerUsesAShield(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			pausesAtACraftingTableOfThePlayer(ctx, server, mcp);
@@ -146,12 +155,15 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** The buckets of the first cake are still in the grid when the second one is laid out. */
 	private static void givesBackWhatACraftLeaves(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		unlock(ctx, server, "cake");
-		carry(ctx, server, 0, List.of("milk_bucket", "milk_bucket", "milk_bucket", "sugar 2", "egg", "wheat 3"));
+		List<String> items = new ArrayList<>(Collections.nCopies(6, "milk_bucket"));
+		items.addAll(List.of("sugar 4", "egg 2", "wheat 6"));
+		carry(ctx, server, 0, items);
 		place(ctx, server, FLOOR, "crafting_table");
-		check("OK crafted=cake n=1 carry=1", craft(ctx, mcp, "cake"), "with buckets left in the grid");
-		expectCarried(ctx, server, "bucket 3, cake 1", "after making a cake");
+		check("OK crafted=cake n=2 carry=2", craft(ctx, mcp, "cake", 2), "with buckets left in the grid");
+		expectCarried(ctx, server, "bucket 6, cake 2", "after making cakes");
 		clear(ctx, server);
 	}
 
@@ -228,6 +240,17 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "oak_log 2, oak_planks 64, stone_pickaxe 34", "without room");
 	}
 
+	/** The block fits where the bottles were, but then the empty ones do not. */
+	private static void needsRoomForWhatACraftLeaves(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "honey_block");
+		List<String> items = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
+		items.add("honey_bottle 4");
+		carry(ctx, server, 0, items);
+		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=place or use up something you carry first",
+			craft(ctx, mcp, "honey_block"), "without room for the empty bottles");
+		expectCarried(ctx, server, "honey_bottle 4, stone_pickaxe 35", "without room for the empty bottles");
+	}
+
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
 		place(ctx, server, FLOOR, "crafting_table");
@@ -251,6 +274,46 @@ public class CraftItemGameTest implements FabricClientGameTest {
 		if (crafting.isDone()) throw new AssertionError("craft_item should wait while a screen is open");
 		ctx.setScreen(() -> null);
 		check("OK crafted=oak_planks n=4 carry=4", mcp.await(ctx, "craft_item", crafting), "after a screen");
+	}
+
+	/** The empty bottles are in the grid of the inventory when it gives up. */
+	private static void leavesNothingInTheGridBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("honey_bottle 16"));
+		var crafting = mcp.send("craft_item", arguments("honey_block", 4));
+		ctx.waitFor(mc -> count(mc.player, "honey_block") > 0);
+		ctx.setScreen(() -> new ChatScreen("", false));
+		checkPattern("ERR NOT_CRAFTED \\| the player has a screen open; [1-3] of 4 made" + AGAIN.replace("|", "\\|"),
+			mcp.await(ctx, "craft_item", crafting), "while the player writes in the chat");
+		ctx.setScreen(() -> null);
+		int blocks = ctx.computeOnClient(mc -> count(mc.player, "honey_block"));
+		expectCarried(ctx, server, "glass_bottle " + 4 * blocks + ", honey_block " + blocks + ", honey_bottle " + (16 - 4 * blocks),
+			"after the player wrote in the chat");
+	}
+
+	/** The server ignores the grid of the inventory from then on. The log in it comes back with the next call. */
+	private static void stopsWhenThePlayerOpensAChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log 16"));
+		var crafting = mcp.send("craft_item", arguments("oak_planks", 64));
+		while (!server.computeOnServer(s -> openChestWhileCrafting(s.getPlayerList().getPlayers().getFirst()))) {
+			if (crafting.isDone()) throw new AssertionError("craft_item should not be done before the chest is open");
+			ctx.waitTick();
+		}
+		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?" + AGAIN.replace("|", "\\|"),
+			mcp.await(ctx, "craft_item", crafting), "when the player opens a chest");
+		if (ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof ContainerScreen))) throw new AssertionError("the chest should stay open");
+		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(2);
+		String again = craft(ctx, mcp, "oak_planks");
+		int planks = ctx.computeOnClient(mc -> count(mc.player, "oak_planks"));
+		check("OK crafted=oak_planks n=4 carry=" + planks, again, "after the chest");
+		expectCarried(ctx, server, "oak_log " + (16 - planks / 4) + ", oak_planks " + planks, "after the chest");
+	}
+
+	/** Opens a chest if there is a log in the grid of the inventory; answers whether it did. */
+	private static boolean openChestWhileCrafting(ServerPlayer player) {
+		if (player.inventoryMenu.getInputGridSlots().stream().noneMatch(Slot::hasItem)) return false;
+		player.openMenu(new SimpleMenuProvider((id, inventory, _) -> ChestMenu.threeRows(id, inventory), Component.literal("chest")));
+		return true;
 	}
 
 	private static void saysThatThePlayerUsesAShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

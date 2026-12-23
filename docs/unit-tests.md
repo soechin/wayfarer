@@ -333,12 +333,15 @@ What to do in each tick while crafting, from what the last tick brought.
 |---|---|
 | `everyCraftIsLaidOutAndTakenOnce` | Lay out the recipe, take what it makes and wait for the server; then the next craft, until all are made |
 | `aCraftingTableIsOpenedFirst` | With a crafting table, click on it and wait until it is open before the first craft |
-| `aGridThatCannotBeUsedEndsIt` | It ends when a screen or something else is in the way for too long |
-| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | When the player opens a screen, the craft that has begun is finished, and the next one waits |
+| `aGridThatCannotBeUsedEndsIt` | It ends when a screen or something else is in the way for too long in all, also between two crafts |
+| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | When the player opens a screen, the craft that has begun is finished, and the next one waits, also for a chest |
 | `aClosedCraftingTableEndsIt` | It ends when the crafting table closes too early |
+| `anotherContainerEndsTheCraftThatHasBegun` | Without a crafting table, it ends when the player opens a chest during a craft |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | What the player has taken out by then is made |
-| `whatTheServerTakesBackIsNotMade` | What is gone when the server answers is not made |
-| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | It is not when the player does not carry it |
+| `whatTheServerTakesBackIsNotMade` | What is still missing a while after the server has answered is not made |
+| `anAnswerToSomethingElseIsWaitedOut` | When the server changes something else first, such as an item picked up, it waits on |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer, and waits longer for every craft |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Observation (`core/observe`)

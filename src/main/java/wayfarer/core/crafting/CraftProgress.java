@@ -8,6 +8,16 @@ import wayfarer.core.control.WaitLimits;
  * what it takes on its own first, expects the same as the server does.
  */
 public final class CraftProgress {
+	/** What can be done with the grid. */
+	public enum Grid {
+		/** The recipe can be laid out. */
+		READY,
+		/** Not now: the crafting table is not open yet, or without one the player has a screen open. */
+		BUSY,
+		/** The crafting table was open and is closed, or without one the player has opened another container, such as a chest. */
+		GONE
+	}
+
 	public enum State {
 		/** Open the crafting table, or wait until the player has closed their screen. */
 		OPENING,
@@ -21,7 +31,7 @@ public final class CraftProgress {
 		DONE,
 		/** The grid could not be used for a while: something is in the way. */
 		BLOCKED,
-		/** The crafting table was closed too early. */
+		/** The grid was gone too early. */
 		CLOSED,
 		/** The server took back what was made. */
 		TAKEN_BACK,
@@ -40,8 +50,6 @@ public final class CraftProgress {
 	private final int maxTicks;
 	private int blocked;
 	private int waited;
-	/** Whether the crafting table has been open. */
-	private boolean opened;
 	/** Whether the server has been asked to lay out the craft. */
 	private boolean laid;
 	/** Whether what it makes has been taken out. */
@@ -84,40 +92,42 @@ public final class CraftProgress {
 	/**
 	 * What to do in this tick, from what the last one brought.
 	 *
-	 * @param ready    whether the grid can be used: the crafting table is open, or without one the player has no screen open
+	 * @param grid     whether the grid can be used
 	 * @param clicked  whether the crafting table has been clicked on
 	 * @param result   whether the server has laid out the recipe, and what it makes can be taken out
 	 * @param contents the number that the server gives the contents of the menu, another one whenever it changes them
 	 * @param carried  how many of the item the player carries on the client
 	 */
-	public State tick(boolean ready, boolean clicked, boolean result, int contents, int carried) {
-		opened |= ready;
-		boolean closed = table && opened && !ready;
+	public State tick(Grid grid, boolean clicked, boolean result, int contents, int carried) {
+		// Without a crafting table, a container that opens between two crafts only holds up the next one.
+		boolean closed = grid == Grid.GONE && (table || laid);
 		if (taken) {
-			if (!closed && contents == this.contents) return waiting();
-			if (carried < expected) return State.TAKEN_BACK;
-			made += makes;
+			boolean answered = contents != this.contents;
+			// The answer can also be to something else, such as an item picked up, so that the craft is not there yet.
+			if (!closed && (!answered || carried < expected)) return waiting(answered ? State.TAKEN_BACK : State.UNCONFIRMED);
+			// Cost: when the server closed the grid before it heard of the taking, this counts a craft that it has not done.
+			if (carried >= expected) made += makes;
 			taken = false;
 			laid = false;
 			if (made == wanted) return State.DONE;
 		}
 		if (closed) return State.CLOSED;
 		if (laid) {
-			if (!result) return waiting();
+			if (!result) return waiting(State.UNCONFIRMED);
 			taken = true;
 			this.contents = contents;
 			expected = carried + makes;
 			return State.TAKING;
 		}
-		if (ready) {
+		if (grid == Grid.READY) {
 			laid = true;
 			return State.LAYING;
 		}
-		if (clicked) return waiting();
+		if (clicked) return waiting(State.UNCONFIRMED);
 		return ++blocked > WaitLimits.BLOCKED ? State.BLOCKED : State.OPENING;
 	}
 
-	private State waiting() {
-		return ++waited > patience ? State.UNCONFIRMED : State.WAITING;
+	private State waiting(State otherwise) {
+		return ++waited > patience ? otherwise : State.WAITING;
 	}
 }
