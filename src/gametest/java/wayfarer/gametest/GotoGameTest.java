@@ -2,11 +2,18 @@ package wayfarer.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.PathFinder;
+
+import java.net.http.HttpResponse;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -16,8 +23,9 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} on a stone platform high in the air: it walks around a wall and up a one-block step to the target,
- * refuses targets it cannot use, and stops when the player pauses the AI, handing the keyboard back. The wall runs north
- * to south through the middle, with the start and the step on either side; the paused walk uses a row clear of it.
+ * refuses targets it cannot use, stops when the player pauses the AI, handing the keyboard back, and ends when the player
+ * changes dimension or leaves the world. The wall runs north to south through the middle, with the start and the step on
+ * either side; the paused walk uses a row clear of it.
  */
 public class GotoGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -35,6 +43,7 @@ public class GotoGameTest implements FabricClientGameTest {
 	private static final int ROW_END = X + 5;
 	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int PAUSE_AFTER = 2;
+	private static final int LONG_WALK = 20;
 	/** In the open air above the platform, where nobody can stand. */
 	private static final int AIR_Y = Y + 10;
 	/** Far beyond the largest vanilla render distance (32 chunks, 512 blocks), so never loaded. */
@@ -47,6 +56,7 @@ public class GotoGameTest implements FabricClientGameTest {
 		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world",
 			mcp.call(ctx, "goto", target(X, FEET, Z)), "on the title screen");
 
+		CompletableFuture<HttpResponse<String>> left;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			server.runCommand("gamemode survival @a");
@@ -59,6 +69,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + (X + SIDE) + " " + FEET + " " + Z + " stone");
 
 			teleport(ctx, server, X - SIDE, FEET, Z);
+			readsStairs(ctx, server);
 			boolean seesUnloaded = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(UNLOADED_X, FEET, Z) == Cell.UNLOADED
 				&& new LevelGrid(mc.level).cell(X, FEET, Z) == Cell.SOLID);
 			if (!seesUnloaded) throw new AssertionError("a far chunk should be unloaded and the wall solid");
@@ -68,9 +79,12 @@ public class GotoGameTest implements FabricClientGameTest {
 			boolean there = ctx.computeOnClient(mc -> mc.player.blockPosition().getX() == X + SIDE
 				&& mc.player.blockPosition().getY() == stepTop && mc.player.blockPosition().getZ() == Z);
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
+			check("OK pos=" + (X + SIDE) + "," + stepTop + "," + Z, mcp.call(ctx, "goto", target(X + SIDE, stepTop, Z)), "to where they are");
 
 			check("ERR NO_PATH | " + (X + SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=at this x and z you can walk to y="
-				+ stepTop, mcp.call(ctx, "goto", target(X + SIDE, AIR_Y, Z)), "for a target in the air above the step");
+				+ stepTop, mcp.call(ctx, "goto", target(X + SIDE, AIR_Y, Z)), "for a target in the air above the player");
+			check("ERR NO_PATH | " + (X - SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=at this x and z you can walk to y="
+				+ FEET, mcp.call(ctx, "goto", target(X - SIDE, AIR_Y, Z)), "for a target in the air behind the wall");
 			String noRouteToWall = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
 				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=pick a target inside it";
 			check(noRouteToWall, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
@@ -131,6 +145,9 @@ public class GotoGameTest implements FabricClientGameTest {
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with no way off the platform");
 			check(noRouteToWall, mcp.call(ctx, "goto", target(X, Z)), "for the wall, without a height");
 
+			givesUpAfterTheSearchLimit(ctx, server, mcp);
+			teleport(ctx, server, ROW_END, FEET, FREE_ROW);
+
 			// At the smallest render distance, 2 chunks, a target as far away as goto allows is not loaded.
 			int edge = ROW_END + PathFinder.MAX_DISTANCE;
 			server.runCommand("fill " + ROW_END + " " + Y + " " + FREE_ROW + " " + edge + " " + Y + " " + FREE_ROW + " stone");
@@ -140,7 +157,48 @@ public class GotoGameTest implements FabricClientGameTest {
 				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
 			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call surroundings to look around",
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
+
+			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
+			var ended = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
+			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
+			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
+			check("ERR STUCK | the walk ended because you respawned or changed dimension | hint=call goto again, or pick another target",
+				mcp.await(ctx, "goto", ended), "when the player changes dimension");
+
+			// Long enough to be under way still when the world is closed. The area around the player is still loading.
+			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER - 1, Z) == Cell.SOLID);
+			left = mcp.send("goto", target(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER, Z));
+			ctx.waitFor(mc -> mc.player.getX() >= X + PAUSE_AFTER);
 		}
+		check("ERR NOT_IN_WORLD | left the world while walking | hint=wait for the player to open a world", mcp.await(ctx, "goto", left),
+			"when the player leaves the world");
+	}
+
+	/** Stairs with water in them are avoided, and an inner corner is high on every side. */
+	private static void readsStairs(ClientGameTestContext ctx, TestServerContext server) {
+		BlockPos pos = new BlockPos(X, AIR_Y, Z);
+		Map.of("waterlogged=true", Cell.AVOID, "shape=inner_left", Cell.stairs(0, 0), "shape=inner_right", Cell.stairs(0, 0))
+			.forEach((properties, expected) -> {
+				// As generated, they keep the shape and the water does not flow.
+				BlockScene.placeAsGenerated(ctx, server, pos, "oak_stairs[" + properties + "]");
+				Cell read = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(X, AIR_Y, Z));
+				if (!read.equals(expected)) throw new AssertionError("stairs with " + properties + " should be " + expected + ", but are " + read);
+				BlockScene.placeAsGenerated(ctx, server, pos, "air");
+			});
+	}
+
+	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */
+	private static void givesUpAfterTheSearchLimit(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int pillar = ROW_END + SIDE;
+		// Beside the platform far above, not below it.
+		int z = FREE_ROW + 20;
+		int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING, ROW_END, z));
+		server.runCommand("fill " + pillar + " " + ground + " " + z + " " + pillar + " " + (ground + WALL_HEIGHT - 1) + " " + z + " stone");
+		teleport(ctx, server, ROW_END, ground, z);
+		check("ERR NO_PATH | no walking route to " + pillar + "," + (ground + WALL_HEIGHT) + "," + z + " found within the search limit;"
+			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z
+			+ " | hint=pick another target, or call surroundings to look around",
+			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar");
 	}
 
 	private static McpTestClient connect() {

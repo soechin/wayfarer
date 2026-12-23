@@ -14,6 +14,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, water and a waterlogged slab are avoided |
+| `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
@@ -39,6 +40,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
 | `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
+| `dropsLessThanFourBlocks` | A drop of 3.5 blocks onto a slab is possible |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
@@ -109,7 +111,7 @@ What to do in one tick, and when the walk ends.
 | `movesOnWhenStandingInTheStep` | Standing in a step turns to the next one; standing in the last one arrives |
 | `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
 | `aRouteNeedsAStep` | An empty route is refused |
-| `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, or when blocked on flat ground |
+| `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, when what is left is only a step, or when blocked on flat ground |
 | `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | Starting with its body over the side of the block, it heads for the middle before going on |
 | `theStartIsAStepOnlyForAPlayerBesideItAndTheRoute` | The route begins with the start itself when the player is beside it, but not when the first step is right below the player |
 | `goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp` | Beside the start, it heads for the middle of the start, then for the next step |
@@ -125,7 +127,7 @@ What to do in one tick, and when the walk ends.
 | `isStuckWhenAStepTakesTooLong` | After 40 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
-| `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on |
+| `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
 | `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
 | `stepsUpWithoutAJump` | No jump before stairs, even when something blocks the player |
@@ -375,11 +377,13 @@ The HTTP and JSON-RPC side, over real local connections.
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | Results and errors carry the JSON-RPC version, the id of the request and the JSON content type |
 | `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |
 | `badToolCallsAreJsonRpcErrors` | Calling an unknown tool, or giving no tool name, is a JSON-RPC error |
+| `aBugInTheServerIsAnswered` | A bug while a call is answered gives 500 and error -32603 instead of no reply |
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
 | `cancellingStopsTheCallWithThatIdOnly` | A cancellation reaches the running call with that id; one with an unknown id is ignored |
 | `aNewSessionStopsTheCallsOfTheOldOne` | A new `initialize` cancels a call that is still running |
 | `aNewSessionStopsACallThatIsJustStarting` | A call that passed the session check just before a new `initialize` is cancelled as well |
 | `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |
+| `otherComputersCannotConnect` | Connecting through this computer's address in its network fails; skipped when it is in no network |
 | `startsOnTheNextFreePortAndOnlyOnce` | When the port is taken it uses a later one; starting twice is refused |
 | `failsWhenNoPortIsLeft` | Starting above the largest port number fails |
 | `failsWhenEveryPortIsTaken` | Starting fails when every port left to try is taken |

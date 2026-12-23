@@ -30,6 +30,11 @@ class CellTest {
 	}
 
 	@Test
+	void blocksHigherThanOneAreAvoided() {
+		assertEquals(Cell.AVOID, Cell.of("shulker_box", false, false, 1.5), "open");
+	}
+
+	@Test
 	void hazardsAreAvoidedWhateverTheirShape() {
 		assertEquals(Cell.AVOID, Cell.of("cobweb", false, true, 0));
 		assertEquals(Cell.AVOID, Cell.of("brittle_ice", false, false, 1));

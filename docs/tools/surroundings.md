@@ -102,10 +102,11 @@ Order of the lines:
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
 - Alone on a stone platform at y=250, at noon in clear weather, both lists are `none=true`.
 - With two pigs 3 and 5 blocks east and a husk 4 blocks west, all without AI, the whole reply is exactly as expected:
-  - Left out: an armor stand, the stone, and a chest 17 blocks away in a straight line, 12 along each axis.
+  - Left out: an armor stand, the stone, and a chest with a cow above it, 17 blocks away in a straight line and 12 along each axis.
   - Listed: coal ore enclosed in stone, two logs, and a crafting table 16 blocks away.
 - On a slab `under` is the slab.
 - At the edge of the platform, with the middle of the body over the drop, `under` is `stone`.
+- In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is no `weather`.
 
 ### PauseGameTest
 

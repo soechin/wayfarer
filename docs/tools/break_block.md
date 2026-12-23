@@ -157,7 +157,7 @@ On a platform at y=250, with every reply exactly as expected.
 `CANNOT_REACH`:
 
 - Air.
-- A block out of reach.
+- A block out of reach, and a ladder on the far side of a place whose near side is in reach.
 - A block behind leaves; the error names the leaves.
 - Water.
 
@@ -187,6 +187,9 @@ Waiting and stopping:
 - Behind a villager it gives up after 3 seconds and does not hit them.
 - While the player holds up a shield, it gives up after 3 seconds and says so.
 - Pressing B while breaking stops it: the block stays, and the keyboard input is back.
+- When lava comes beside the block while breaking, it stops with the `NOT_ALLOWED` error for that, and the block stays.
+- When the block turns into another one, or mining fatigue makes it take over 30 seconds, it stops and says so.
+- While the inventory stays open, it gives up after 3 seconds and says so.
 - The same block is then broken after all, although the inventory is open for a second in between.
 
 Choosing the tool:

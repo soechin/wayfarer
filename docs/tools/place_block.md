@@ -173,6 +173,7 @@ Placed:
 - Where stone is.
 - The player's own place.
 - A torch below a ceiling.
+- A place outside the world.
 - Sand above the head.
 - Dirt beside floating gravel that reaches above the head.
 
@@ -180,7 +181,9 @@ Waiting and stopping:
 
 - Where a villager stands it gives up after 3 seconds. When they go away before that, the block is placed.
 - Pressing B stops it: nothing is placed, and the keyboard input is back.
+- When the dirt is gone from the inventory, or another block comes to the place, it stops with the error for that.
 - While the inventory is open it waits and moves nothing.
+- While the inventory stays open, or the player holds up a shield, it gives up after 3 seconds and says so.
 
 The server and game modes:
 
@@ -191,5 +194,4 @@ The server and game modes:
 ### Not checked in the game
 
 - A server that does not answer. That is a rule of its own in `PlaceProgressTest`.
-- A place outside the world. That is one in `PlaceRulesTest`.
 - What happens while flying.

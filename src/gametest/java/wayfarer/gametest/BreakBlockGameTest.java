@@ -18,9 +18,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FRONT;
@@ -44,7 +46,8 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code break_block} in a real world: it breaks a block with the best tool the player carries whatever the player does with
- * the mouse, stops when paused, says when the server keeps the block, and leaves alone what it must not break.
+ * the mouse, stops when paused or when it must not go on, says when the server keeps the block, and leaves alone what it must
+ * not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
 	private static final int AXE_SLOT = 3;
@@ -65,6 +68,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		PlayerBlockBreakEvents.BEFORE.register((_, _, _, _, _) -> serverAllows);
+		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", breakBlock(ctx, mcp, FRONT), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -75,6 +79,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			refusesWithoutAGoodTool(ctx, server, mcp);
 			givesUpBehindAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			stopsWhenLavaComesBesideTheBlock(ctx, server, mcp);
+			stopsWhenTheBlockChanges(ctx, server, mcp);
+			givesUpWhenItTakesTooLong(ctx, server, mcp);
+			givesUpBehindAScreen(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
 			waitsWhileThePlayerUsesAnItem(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
@@ -93,6 +101,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, far, "oak_log");
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
 			breakBlock(ctx, mcp, far), "out of reach");
+		// The near side of this place is in reach, but not the ladder on its far side.
+		BlockPos aside = new BlockPos(2, FEET + 1, 4);
+		place(ctx, server, aside.south(), "stone");
+		place(ctx, server, aside, "ladder[facing=north]");
+		check("ERR CANNOT_REACH | " + text(aside) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+			breakBlock(ctx, mcp, aside), "a ladder out of reach");
 		BlockPos behind = FRONT.south();
 		place(ctx, server, behind, "oak_log");
 		place(ctx, server, FRONT, "oak_leaves[persistent=true]");
@@ -230,9 +244,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		place(ctx, server, FRONT, "oak_log");
-		var breaking = mcp.send("break_block", target(FRONT));
-		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		var breaking = startOnALog(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while breaking oak_log at " + FRONT_TEXT
 			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "break_block", breaking), "when paused");
@@ -243,11 +255,57 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 	}
 
-	/** Vanilla makes a player who closes a screen press the attack key again; the AI cannot, so it has to go on by itself. */
-	private static void goesOnAfterAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Every rule is checked again in every tick, and lava stands for all of them. */
+	private static void stopsWhenLavaComesBesideTheBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
+		// It does not flow.
+		placeAsGenerated(ctx, server, FRONT.south(), "lava");
+		check("ERR NOT_ALLOWED | there is lava in or beside it, which would flow out | hint=pick another block",
+			mcp.await(ctx, "break_block", breaking), "when lava comes beside the block");
+		checkKeyboard(ctx, "after lava came");
+		expectOnServer(server, FRONT, "oak_log", "beside lava");
+		clear(ctx, server);
+	}
+
+	private static void stopsWhenTheBlockChanges(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
+		place(ctx, server, FRONT, "stone");
+		check("ERR NOT_BROKEN | the block turned into stone | hint=call break_block again, or pick another block",
+			mcp.await(ctx, "break_block", breaking), "when the block turns into another one");
+		expectOnServer(server, FRONT, "stone", "in place of the log");
+		clear(ctx, server);
+	}
+
+	private static void givesUpWhenItTakesTooLong(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
+		// The way an elder guardian slows the player down.
+		server.runCommand("effect give @a mining_fatigue infinite 3");
+		check("ERR NOT_BROKEN | oak_log at " + FRONT_TEXT + " was not broken after 30 seconds"
+			+ " | hint=call break_block again, or pick another block", mcp.await(ctx, "break_block", breaking), "when mining fatigue sets in");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
+		clear(ctx, server);
+	}
+
+	private static void givesUpBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FRONT, "oak_log");
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again, or pick another block",
+			breakBlock(ctx, mcp, FRONT), "behind a screen that stays open");
+		ctx.setScreen(() -> null);
+	}
+
+	/** Starts to break a log in front of the player, and waits until the first hit. */
+	private static CompletableFuture<HttpResponse<String>> startOnALog(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "oak_log");
 		var breaking = mcp.send("break_block", target(FRONT));
 		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		return breaking;
+	}
+
+	/** Vanilla makes a player who closes a screen press the attack key again; the AI cannot, so it has to go on by itself. */
+	private static void goesOnAfterAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		ctx.waitTicks(SCREEN_TICKS);
 		if (breaking.isDone()) throw new AssertionError("break_block should wait while a screen is open");
@@ -388,9 +446,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.SURVIVAL);
 		server.runCommand("clear @a");
 		ctx.waitFor(mc -> mc.player.getInventory().isEmpty());
-		place(ctx, server, FRONT, "oak_log");
-		var breaking = mcp.send("break_block", target(FRONT));
-		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		var breaking = startOnALog(ctx, server, mcp);
 		server.runCommand("kill @a");
 		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=ask the player to respawn, then call status to see where"
 			+ " you are", mcp.await(ctx, "break_block", breaking), "when the player dies");

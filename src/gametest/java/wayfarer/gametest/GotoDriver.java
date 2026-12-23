@@ -5,9 +5,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 /** What the {@code goto} scenarios share: placing the player, the arguments, and checking the reply. */
 final class GotoDriver {
+	/** The bedrock on top of the nether, which is flat and has nothing above it, is at y=127. */
+	static final int ABOVE_THE_NETHER = 128;
+	/** Generating the nether takes longer than {@code waitFor} waits by itself (200 ticks). */
+	private static final int NETHER_TICKS = 2000;
+
 	private GotoDriver() {
 	}
 
@@ -20,6 +26,14 @@ final class GotoDriver {
 		BlockPos feet = new BlockPos(x, y, z);
 		ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().equals(feet)
 			&& !mc.level.getBlockState(feet.below()).isAir());
+	}
+
+	/** Puts the player on top of the nether, in the middle of the block, and waits until they stand there. */
+	static void teleportAboveTheNether(ClientGameTestContext ctx, TestServerContext server, int x, int z) {
+		server.runCommand("execute in minecraft:the_nether run tp @a " + (x + 0.5) + " " + ABOVE_THE_NETHER + " " + (z + 0.5));
+		BlockPos feet = new BlockPos(x, ABOVE_THE_NETHER, z);
+		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER) && mc.player.onGround()
+			&& mc.player.blockPosition().equals(feet), NETHER_TICKS);
 	}
 
 	static JsonObject target(int x, int y, int z) {

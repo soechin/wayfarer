@@ -239,16 +239,19 @@ In a world, on a stone platform at y=250:
 - A block in a far chunk reads as unloaded.
 - The player walks around a 2-block wall and up a 1-block step. The whole reply is exactly as expected, and the player stands there.
 - Without `y`, the player walks from the step down to the platform.
+- A target where the player already stands gives `OK` at once.
+- Stairs at an inner corner read as high on every side, and stairs with water in them as something to avoid.
 
 Targets that cannot be walked to:
 
-- In the air above the step: the exact error, which names the height of the step.
+- In the air above the player, and above a place behind the wall: the exact error, which names the height to stand at.
 - Above the wall, which cannot be climbed: the error says that there is no route at any height.
 - 64.4 blocks away: the exact error, with the distance rounded up.
 - 64 blocks away at the smallest render distance, where it is not loaded: the exact error.
 - From a fence: the error says that the player is not standing on a floor, and names the fence.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
+- The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place.
 
 Pausing and cancelling:
 
@@ -256,6 +259,7 @@ Pausing and cancelling:
 - After pressing B again, the same goto arrives.
 - A cancelled call ends with the stopped position and gives the keyboard back, and a goto sent right after it arrives.
 - The same holds after connecting again during a walk.
+- When the player changes dimension or leaves the world during a walk, the reply is the exact error for that.
 
 ### GotoSafetyGameTest
 
@@ -268,6 +272,7 @@ On a platform:
 On rows one block wide:
 
 - On ice and blue ice, straight and around a corner, the player is still in the target block 2 seconds after the answer.
+- The same around a corner of stone, faster with Speed II and slower with Slowness IV.
 - After drops of 1, 2 and 3 with a fire right behind the landing, the player is unhurt.
 - From the end of a row, and from its corner, with the middle of the body over the drop, the player walks to the other end and onto the last block itself.
 - A walk waits through the pause menu and then arrives, and does not sprint.

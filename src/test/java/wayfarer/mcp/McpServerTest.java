@@ -12,8 +12,12 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.BindException;
 import java.net.ConnectException;
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -28,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class McpServerTest {
 	private static final String INIT = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\","
@@ -271,6 +276,14 @@ class McpServerTest {
 	}
 
 	@Test
+	void aBugInTheServerIsAnswered() throws Exception {
+		registry.register("silent", "Returns no reply at all", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> null);
+		var r = post("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"silent\"}}", initialize());
+		assertEquals(500, r.statusCode());
+		assertEquals(-32603, json(r).getAsJsonObject("error").get("code").getAsInt());
+	}
+
+	@Test
 	void aLongCallDoesNotBlockOthers() throws Exception {
 		String sid = initialize();
 		CompletableFuture<JsonObject> slow = callInBackground(sid, "block");
@@ -332,6 +345,17 @@ class McpServerTest {
 		http.send(HttpRequest.newBuilder(uri).DELETE().header("Authorization", auth).header("Mcp-Session-Id", sid).build(),
 			HttpResponse.BodyHandlers.ofString());
 		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void otherComputersCannotConnect() throws Exception {
+		// What they would connect to: an address of this computer in its network.
+		var address = NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses)
+			.filter(a -> a instanceof Inet4Address && !a.isLoopbackAddress()).findFirst();
+		assumeTrue(address.isPresent(), "this computer is in no network");
+		try (Socket socket = new Socket()) {
+			assertThrows(IOException.class, () -> socket.connect(new InetSocketAddress(address.get(), uri.getPort()), 1000));
+		}
 	}
 
 	@Test

@@ -14,7 +14,7 @@ import wayfarer.client.tools.SurroundingsTool;
  * {@code surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
  * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
- * and at an edge too.
+ * and at an edge too, and the weather, but only where there is any.
  */
 public class SurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -30,7 +30,7 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 	/** Below the feet, in the middle of a cube of stone, so that no side of it shows. */
 	private static final int COAL_DOWN = 3;
 	/** Both east and north, which makes 17 blocks in a straight line. */
-	private static final int CHEST_ASIDE = 12;
+	private static final int FAR_ASIDE = 12;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -71,12 +71,13 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("fill " + X + " " + feet + " " + (Z - LOGS_NORTH) + " " + X + " " + (feet + 1) + " " + (Z - LOGS_NORTH) + " oak_log");
 			// The farthest that counts, and one that is as near along each axis but too far in a straight line.
 			int tableZ = Z + SurroundingsTool.RADIUS;
-			BlockPos chest = new BlockPos(X + CHEST_ASIDE, feet, Z - CHEST_ASIDE);
+			BlockPos chest = new BlockPos(X + FAR_ASIDE, feet, Z - FAR_ASIDE);
 			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
 			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
+			server.runCommand("summon cow " + (chest.getX() + 0.5) + " " + (feet + 1) + " " + (chest.getZ() + 0.5) + " {NoAI:1b}");
 			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
 				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
-					e -> !(e instanceof Player)).size() == 4);
+					e -> !(e instanceof Player)).size() == 5);
 
 			check(first
 				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
@@ -95,6 +96,22 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			checkUnder(ctx, server, mcp, X + 0.5, feet + 0.5, "smooth_stone_slab", "on a slab");
 			// The middle of the body is over the drop beside the platform.
 			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
+
+			server.runCommand("weather rain");
+			ctx.waitFor(mc -> mc.level.isRaining());
+			checkWeather(ctx, mcp, " weather=rain", "in the rain");
+			server.runCommand("weather thunder");
+			ctx.waitFor(mc -> mc.level.isThundering());
+			checkWeather(ctx, mcp, " weather=thunder", "in a thunderstorm");
+			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
+			checkWeather(ctx, mcp, " under=bedrock", "in the nether, which has no weather");
+		}
+	}
+
+	private static void checkWeather(ClientGameTestContext ctx, McpTestClient mcp, String end, String when) {
+		String first = mcp.call(ctx, "surroundings").lines().findFirst().orElseThrow();
+		if (!first.startsWith("OK pos=") || !first.endsWith(end)) {
+			throw new AssertionError("surroundings " + when + ": the first line should end with <" + end + "> but was <" + first + ">");
 		}
 	}
 

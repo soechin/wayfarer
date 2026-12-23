@@ -17,13 +17,13 @@ class NearbyListTest {
 
 	@Test
 	void oneLinePerKindWithTheNearestFirst() {
-		List<String> lines = NearbyList.lines(0.5, 64, 0.5, List.of(
-			new Thing("pig", 8.5, 64, 0.5),
-			new Thing("pig", 3.5, 64, 0.5),
-			new Thing("cow", 0.5, 64, -5.5)));
+		List<String> lines = NearbyList.lines(12.5, 64, -4.5, List.of(
+			new Thing("pig", 20.5, 64, -4.5),
+			new Thing("pig", 15.5, 64, -4.5),
+			new Thing("cow", 12.5, 64, -10.5)));
 		assertEquals(List.of(
-			"pig n=2 pos=3,64,0 dir=e dist=3 others=8,64,0",
-			"cow pos=0,64,-6 dir=n dist=6"), lines);
+			"pig n=2 pos=15,64,-5 dir=e dist=3 others=20,64,-5",
+			"cow pos=12,64,-11 dir=n dist=6"), lines);
 	}
 
 	@Test

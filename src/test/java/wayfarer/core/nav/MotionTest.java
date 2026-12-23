@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The player starts in the middle of the block and keeps half its speed each tick, so it slides twice its speed. */
 class MotionTest {
-	private static final Pos BLOCK = new Pos(0, 1, 0);
+	private static final Pos BLOCK = new Pos(3, 1, -2);
 
 	@Test
 	void slidesOnUntilTheSpeedIsGone() {
@@ -27,17 +27,17 @@ class MotionTest {
 
 	@Test
 	void restDepthIsMeasuredFromTheSideItCameThrough() {
-		Motion m = sliding(0.1, 0.05); // rests at x 0.7, z 0.6
-		assertEquals(0.7, m.restDepth(new Pos(-1, 1, 0), BLOCK), 1e-9, "from the west");
-		assertEquals(0.3, m.restDepth(new Pos(1, 1, 0), BLOCK), 1e-9, "from the east");
-		assertEquals(0.6, m.restDepth(new Pos(0, 1, -1), BLOCK), 1e-9, "from the north");
-		assertEquals(0.4, m.restDepth(new Pos(0, 1, 1), BLOCK), 1e-9, "from the south");
+		Motion m = sliding(0.1, 0.05); // rests 0.7 and 0.6 into the block
+		assertEquals(0.7, m.restDepth(BLOCK.offset(-1, 0, 0), BLOCK), 1e-9, "from the west");
+		assertEquals(0.3, m.restDepth(BLOCK.offset(1, 0, 0), BLOCK), 1e-9, "from the east");
+		assertEquals(0.6, m.restDepth(BLOCK.offset(0, 0, -1), BLOCK), 1e-9, "from the north");
+		assertEquals(0.4, m.restDepth(BLOCK.offset(0, 0, 1), BLOCK), 1e-9, "from the south");
 	}
 
 	@Test
 	void theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth() {
-		Pos east = new Pos(1, 1, 0);
-		Pos south = new Pos(0, 1, 1);
+		Pos east = BLOCK.offset(1, 0, 0);
+		Pos south = BLOCK.offset(0, 0, 1);
 		Motion m = standing(0.8, 0.6); // the body is 0.6 wide
 		assertFalse(m.reachesOverSide(BLOCK, east), "going east, only north and south count");
 		assertTrue(m.reachesOverSide(BLOCK, south), "going south, over the east side");
@@ -63,11 +63,12 @@ class MotionTest {
 		assertEquals(-0.2, sliding(0, -0.2).excessZ(BLOCK), "north");
 	}
 
+	/** @param x how far east of the block's west side, and z how far south of its north side */
 	private static Motion standing(double x, double z) {
-		return new Motion(x, BLOCK.y(), z, 0, 0, true, false, 0.1, 0.5);
+		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + z, 0, 0, true, false, 0.1, 0.5);
 	}
 
 	private static Motion sliding(double vx, double vz) {
-		return new Motion(0.5, BLOCK.y(), 0.5, vx, vz, true, false, 0.1, 0.5);
+		return new Motion(BLOCK.x() + 0.5, BLOCK.y(), BLOCK.z() + 0.5, vx, vz, true, false, 0.1, 0.5);
 	}
 }

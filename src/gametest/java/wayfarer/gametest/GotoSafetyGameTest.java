@@ -50,6 +50,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			keepsAwayFromDanger(ctx, server, mcp);
 			stopsAndTurnsOnIce(ctx, server, mcp);
+			turnsAtAnySpeed(ctx, server, mcp);
 			dropsLandShortOfTheFire(ctx, server, mcp);
 			row(server, "stone", 0, LENGTH, STONE_ROW);
 			startsAtTheEdgeOfABlock(ctx, server, mcp);
@@ -87,6 +88,20 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			arrivesAndStays(ctx, mcp, LENGTH, FEET, ICE_ROW, "to the end of a row of " + ice);
 			teleport(ctx, server, 0, FEET, ICE_ROW);
 			arrivesAndStays(ctx, mcp, LENGTH, FEET, ICE_ROW + LENGTH, "around a corner of " + ice);
+		}
+	}
+
+	/** The same way, of stone, under a potion that makes the player faster and one that makes them slower. */
+	private static void turnsAtAnySpeed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		row(server, "stone", 0, LENGTH, ICE_ROW);
+		server.runCommand("fill " + LENGTH + " " + Y + " " + ICE_ROW + " " + LENGTH + " " + Y + " " + (ICE_ROW + LENGTH) + " stone");
+		for (String effect : new String[] {"speed infinite 1", "slowness infinite 3"}) {
+			server.runCommand("effect give @a " + effect);
+			ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
+			teleport(ctx, server, 0, FEET, ICE_ROW);
+			arrivesAndStays(ctx, mcp, LENGTH, FEET, ICE_ROW + LENGTH, "around a corner with " + effect);
+			server.runCommand("effect clear @a");
+			ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
 		}
 	}
 

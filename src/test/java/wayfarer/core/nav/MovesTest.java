@@ -44,13 +44,20 @@ class MovesTest {
 	}
 
 	@Test
+	void dropsLessThanFourBlocks() {
+		grid.set(1, -3, 0, Cell.floor(0.5));
+		assertEquals(List.of(new Pos(1, -3, 0)), reached(START), "3.5 blocks down, onto a slab");
+	}
+
+	@Test
 	void stairsAreTwoHalfStepsFromTheirLowSideOnly() {
-		Pos onStairs = new Pos(1, 2, 0);
-		grid.set(1, 1, 0, Cell.stairs(-1, 0));
-		assertEquals(0.5, Moves.step(grid, START, onStairs));
-		assertEquals(-0.5, Moves.step(grid, onStairs, START));
-		grid.set(1, 1, 0, Cell.stairs(1, 0));
-		assertEquals(1, Moves.step(grid, START, onStairs), "from behind");
+		Pos beside = new Pos(0, 1, 1);
+		Pos onStairs = new Pos(1, 2, 1);
+		grid.set(0, 0, 1, Cell.SOLID).set(1, 1, 1, Cell.stairs(-1, 0));
+		assertEquals(0.5, Moves.step(grid, beside, onStairs));
+		assertEquals(-0.5, Moves.step(grid, onStairs, beside));
+		grid.set(1, 1, 1, Cell.stairs(1, 0));
+		assertEquals(1, Moves.step(grid, beside, onStairs), "from behind");
 	}
 
 	@Test

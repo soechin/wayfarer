@@ -53,6 +53,7 @@ class WalkerTest {
 		assertFalse(up.tick(motion(START, 0.6, 0.5, 0, 0, true, false)).jump(), "not blocked yet");
 		assertTrue(up.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump());
 		assertFalse(up.tick(motion(START, 0.7, 0.5, 0, 0, false, true)).jump(), "already in the air");
+		assertFalse(up.tick(new Motion(0.7, 1.5, 0.5, 0, 0, true, true, 0.098, 0.546)).jump(), "high enough to step up the rest");
 		Walker level = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		assertFalse(level.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump(), "blocked on flat ground is no reason to jump");
 	}
@@ -115,6 +116,7 @@ class WalkerTest {
 	void goesOnWhileItBouncesAboveTheRoute() {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		assertEquals(Walker.State.WALKING, w.tick(motion(new Pos(0, 3, 0), 0.5, 0.5, 0, 0, false, false)).state());
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state(), "nor does it give up once it has landed");
 	}
 
 	@Test
@@ -246,11 +248,13 @@ class WalkerTest {
 
 	@Test
 	void walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn() {
-		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.floor(0.5));
-		Motion half = new Motion(1.1, 1.5, 0.5, 0.118, 0, true, false, 0.098, 0.546);
-		assertEquals(Walker.Keys.FORWARD, new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0))).tick(half).keys(), "straight on");
-		assertEquals(Walker.Keys.NONE, new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(1, 1, 1))).tick(half).keys(), "a turn");
-		assertEquals(Walker.Keys.NONE, new Walker(g, START, List.of(new Pos(1, 1, 0))).tick(half).keys(), "the goal");
+		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 1, Cell.floor(0.5));
+		Pos start = new Pos(0, 1, 1);
+		Pos down = new Pos(1, 1, 1);
+		Motion half = new Motion(1.1, 1.5, 1.5, 0.118, 0, true, false, 0.098, 0.546);
+		assertEquals(Walker.Keys.FORWARD, new Walker(g, start, List.of(down, new Pos(2, 1, 1))).tick(half).keys(), "straight on");
+		assertEquals(Walker.Keys.NONE, new Walker(g, start, List.of(down, new Pos(1, 1, 2))).tick(half).keys(), "a turn");
+		assertEquals(Walker.Keys.NONE, new Walker(g, start, List.of(down)).tick(half).keys(), "the goal");
 	}
 
 	@Test

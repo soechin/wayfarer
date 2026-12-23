@@ -37,7 +37,8 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /**
  * {@code place_block} in a real world: it places a block from anywhere in the inventory whatever the player does with the mouse,
- * opens nothing it places against, waits for what is in the way, stops when paused, and says why a block does not go somewhere.
+ * opens nothing it places against, waits for what is in the way, stops when paused or when it cannot go on, and says why a block
+ * does not go somewhere.
  */
 public class PlaceBlockGameTest implements FabricClientGameTest {
 	/** On the floor in front of the player. */
@@ -73,8 +74,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placesOverAGapOnlyFromTheEdge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
+			refusesOutsideTheWorld(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			stopsWhenItCannotGoOn(ctx, server, mcp);
+			saysWhatThePlayerIsDoing(ctx, server, mcp);
 			goesOnAfterAScreen(ctx, server, mcp);
 			saysWhenTheServerTakesTheBlockBack(ctx, server, mcp);
 			staysOnTheMount(ctx, server, mcp);
@@ -234,6 +238,16 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** The player stands on the highest blocks there can be. */
+	private static void refusesOutsideTheWorld(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		int highest = server.computeOnServer(s -> s.overworld().getMaxY());
+		server.runCommand("fill 0 " + highest + " 0 0 " + highest + " 2 stone");
+		GotoDriver.teleport(ctx, server, 0, highest + 1, 0);
+		refuses(ctx, mcp, new BlockPos(0, highest + 1, 2), "dirt", "that is outside the world");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
 		summonVillager(ctx, server);
@@ -263,6 +277,46 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		expectOnServer(server, FLOOR, "air", "a paused AI should place nothing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
+	}
+
+	/** All that is needed at the start is checked again in every tick until the click, for which a villager keeps the place. */
+	private static void stopsWhenItCannotGoOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		summonVillager(ctx, server);
+		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
+		server.runCommand("clear @a");
+		check("ERR NO_ITEM | you carry no dirt, nor any other block | hint=use one of the blocks you carry, or get some first",
+			mcp.await(ctx, "place_block", placing), "when the dirt is gone");
+		checkKeyboard(ctx, "after the dirt was gone");
+
+		carry(ctx, server, 0, List.of("dirt"));
+		placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
+		place(ctx, server, FLOOR, "stone");
+		check("ERR NOT_ALLOWED | stone is already there | hint=pick another place", mcp.await(ctx, "place_block", placing),
+			"when another block comes there");
+		removeVillager(ctx, server);
+		clear(ctx, server);
+	}
+
+	private static void saysWhatThePlayerIsDoing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// The pickaxe in hand does nothing when the use key is held; the dirt would be placed.
+		carry(ctx, server, 0, List.of("stone_pickaxe", "dirt"));
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_PLACED | the player has a screen open" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"), "behind a screen that stays open");
+		ctx.setScreen(() -> null);
+
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		ctx.runOnClient(mc -> mc.mouseHandler.grabMouse());
+		ctx.getInput().holdKey(options -> options.keyUse);
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		check("ERR NOT_PLACED | the player is using an item, such as a shield" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"),
+			"behind the player's shield");
+		ctx.getInput().releaseKey(options -> options.keyUse);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		expectOnServer(server, FLOOR, "air", "behind the player's shield");
 	}
 
 	private static void goesOnAfterAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

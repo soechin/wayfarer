@@ -1,22 +1,31 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
+import wayfarer.client.ClientThread;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.control.Control;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * A bug in an action ends that action and gives the keyboard back; the player's game goes on. A cancelled action does nothing
- * more.
+ * What holds for every action, whatever the tool: a bug ends the action and gives the keyboard back, and the player's game goes
+ * on. An action also ends when it is cancelled, when the player changes dimension or leaves the world, and when the game stands
+ * still for too long.
  */
 public class PlayerControlGameTest implements FabricClientGameTest {
+	private static final ToolResult CANCELLED = ToolResult.error(ErrorCode.NOT_BROKEN, "the call was cancelled while waiting");
+
 	/** An action that fails in its first tick. */
 	private record Broken(ClientInput input) implements Action {
 		@Override
@@ -64,38 +73,57 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			return ToolResult.ok(why.name());
+			return why.reply(doing(), ErrorCode.NOT_BROKEN);
 		}
 	}
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		try (TestSingleplayerContext _ = ctx.worldBuilder().create()) {
-			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
-			PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(new Control()));
-			var done = ctx.computeOnClient(mc -> control.start(mc.player, new Broken(new ClientInput()), new CompletableFuture<>()).done());
-			ctx.waitTicks(2);
-			if (!done.isCompletedExceptionally()) throw new AssertionError("the caller should get the exception of a broken action");
-			GotoDriver.checkKeyboard(ctx, "after a broken action");
-			ToolResult unavailable = ctx.computeOnClient(_ -> control.unavailable());
-			if (unavailable != null) throw new AssertionError("the next action should be able to start, but: " + unavailable.text());
-			doesNothingOnceCancelled(ctx, control);
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
 		}
+		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(new Control()));
+		CompletableFuture<ToolResult> left;
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
+			aBugEndsOnlyTheAction(ctx, control);
+			doesNothingOnceCancelled(ctx, control);
+			stopsWhenCancelled(ctx, control);
+			givesUpWhenTheGameStandsStill(ctx, mcp);
+			endsWhenThePlayerChangesDimension(ctx, world.getServer(), control);
+			left = start(ctx, control, new Endless(), new CompletableFuture<>());
+		}
+		ctx.waitTick();
+		expect(ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while waiting"), left.getNow(null), "after leaving the world");
+	}
+
+	private static void aBugEndsOnlyTheAction(ClientGameTestContext ctx, PlayerControl control) {
+		var done = start(ctx, control, new Broken(new ClientInput()), new CompletableFuture<>());
+		ctx.waitTicks(2);
+		if (!done.isCompletedExceptionally()) throw new AssertionError("the caller should get the exception of a broken action");
+		GotoDriver.checkKeyboard(ctx, "after a broken action");
+		ToolResult unavailable = ctx.computeOnClient(_ -> control.unavailable());
+		if (unavailable != null) throw new AssertionError("the next action should be able to start, but: " + unavailable.text());
 	}
 
 	/** The call is cancelled on another thread, so that can come at any time: here before the start, and before the first tick. */
 	private static void doesNothingOnceCancelled(ClientGameTestContext ctx, PlayerControl control) {
 		Endless late = new Endless();
 		ToolResult answer = ctx.computeOnClient(mc -> control.start(mc.player, late, CompletableFuture.completedFuture(null)).answer());
-		checkCancelled(answer, late, "before the start");
+		expect(CANCELLED, answer, "cancelled before the start");
+		expectTicks(0, late, "cancelled before the start");
 		GotoDriver.checkKeyboard(ctx, "after a start that was cancelled");
 
 		Endless started = new Endless();
 		var cancelled = new CompletableFuture<Void>();
-		var done = ctx.computeOnClient(mc -> control.start(mc.player, started, cancelled).done());
+		var done = start(ctx, control, started, cancelled);
 		cancelled.complete(null);
 		ctx.waitTick();
-		checkCancelled(done.getNow(null), started, "before the first tick");
+		expect(CANCELLED, done.getNow(null), "cancelled before the first tick");
+		expectTicks(0, started, "cancelled before the first tick");
 		GotoDriver.checkKeyboard(ctx, "after cancelling");
 
 		var replaced = new CompletableFuture<Void>();
@@ -107,8 +135,57 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		if (unavailable != null) throw new AssertionError("the next action should not have to wait for a tick, but: " + unavailable.text());
 	}
 
-	private static void checkCancelled(ToolResult answer, Endless action, String when) {
-		if (answer == null || !answer.text().equals("CANCELLED")) throw new AssertionError("cancelled " + when + ", but the answer was " + answer);
-		if (action.ticks().get() != 0) throw new AssertionError("cancelled " + when + ", but it ran for " + action.ticks() + " ticks");
+	private static void stopsWhenCancelled(ClientGameTestContext ctx, PlayerControl control) {
+		Endless running = new Endless();
+		var cancelled = new CompletableFuture<Void>();
+		var done = start(ctx, control, running, cancelled);
+		ctx.waitTicks(3);
+		int before = running.ticks().get();
+		if (before == 0) throw new AssertionError("the action should be running");
+		cancelled.complete(null);
+		ctx.waitTicks(2);
+		expect(CANCELLED, done.getNow(null), "cancelled while it runs");
+		expectTicks(before, running, "cancelled while it runs");
+		GotoDriver.checkKeyboard(ctx, "after cancelling a running action");
+	}
+
+	/** Waits in real time for as long as a walk of one block may last, plus {@link ClientThread#TIMEOUT_MS}. */
+	private static void givesUpWhenTheGameStandsStill(ClientGameTestContext ctx, McpTestClient mcp) {
+		BlockPos beside = ctx.computeOnClient(mc -> mc.player.blockPosition().east());
+		var walk = mcp.send("goto", BlockScene.target(beside));
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		var status = mcp.send("status", new JsonObject());
+		// The game does not go on while the test waits here instead of for ticks.
+		CompletableFuture.allOf(walk, status).join();
+		expect(ToolResult.error(ErrorCode.TIMEOUT, "game did not respond (client thread busy)"), mcp.await(ctx, "status", status),
+			"a look at the game");
+		expect(ToolResult.error(ErrorCode.TIMEOUT, "the game stopped running while walking"), mcp.await(ctx, "goto", walk), "a walk");
+		ctx.waitTick();
+		GotoDriver.checkKeyboard(ctx, "after a walk that nobody waits for any more");
+	}
+
+	private static void endsWhenThePlayerChangesDimension(ClientGameTestContext ctx, TestServerContext server, PlayerControl control) {
+		var done = start(ctx, control, new Endless(), new CompletableFuture<>());
+		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
+		expect(ToolResult.error(ErrorCode.NOT_BROKEN, "you respawned or changed dimension while waiting"), done.getNow(null),
+			"after changing dimension");
+		GotoDriver.checkKeyboard(ctx, "after changing dimension");
+	}
+
+	private static CompletableFuture<ToolResult> start(ClientGameTestContext ctx, PlayerControl control, Action action,
+			CompletableFuture<Void> cancelled) {
+		return ctx.computeOnClient(mc -> control.start(mc.player, action, cancelled).done());
+	}
+
+	private static void expect(ToolResult expected, ToolResult actual, String when) {
+		expect(expected, actual == null ? "no answer" : actual.text(), when);
+	}
+
+	private static void expect(ToolResult expected, String actual, String when) {
+		if (!expected.text().equals(actual)) throw new AssertionError(when + ": expected <" + expected.text() + "> but was <" + actual + ">");
+	}
+
+	private static void expectTicks(int expected, Endless action, String when) {
+		if (action.ticks().get() != expected) throw new AssertionError(when + ": expected " + expected + " ticks but it ran for " + action.ticks());
 	}
 }

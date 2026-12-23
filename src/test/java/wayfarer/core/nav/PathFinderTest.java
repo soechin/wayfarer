@@ -158,7 +158,7 @@ class PathFinderTest {
 	void withoutARouteItNamesTheNearestPlaceItCanReach() {
 		TestGrid g = TestGrid.flat(0, 4, 0);
 		for (int z = 0; z <= 4; z++) g.set(3, 1, z, Cell.AVOID);
-		assertEquals(new Pos(2, 1, 0), PathFinder.find(g, START, new Goal(4, 1, 0)).nearest());
+		assertEquals(new Pos(2, 1, 3), PathFinder.find(g, new Pos(0, 1, 3), new Goal(4, 1, 3)).nearest());
 	}
 
 	@Test
@@ -189,8 +189,9 @@ class PathFinderTest {
 
 	@Test
 	void tooFarIsMeasuredHorizontally() {
-		assertFalse(PathFinder.tooFar(START, new Goal(PathFinder.MAX_DISTANCE, 200, 0)));
-		assertTrue(PathFinder.tooFar(START, new Goal(PathFinder.MAX_DISTANCE, 1, 1)));
+		Pos from = new Pos(12, 1, -5);
+		assertFalse(PathFinder.tooFar(from, new Goal(12 + PathFinder.MAX_DISTANCE, 200, -5)));
+		assertTrue(PathFinder.tooFar(from, new Goal(12 + PathFinder.MAX_DISTANCE, 1, -4)));
 	}
 
 	/** Flat ground with a pit to the south of the straight way east. */

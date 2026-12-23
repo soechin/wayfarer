@@ -76,6 +76,9 @@ An AI that just disappears is noticed when it connects again. Until then a `goto
 
 - An action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start. The game goes on.
 - An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
+- An action that is cancelled while it runs does nothing more, and the keyboard input is back.
+- When the player changes dimension or leaves the world, the action ends and the reply says so.
+- When the game stands still, `status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
 
 ### MouseKeyGameTest
 
