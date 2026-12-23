@@ -55,7 +55,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 | `worn` | `true` for armor and other things the player wears |
 
 - Tools that wore out more or less have a line each.
-- What is in the off hand or worn is never counted together with the inventory: `break_block`, `place_block` and `craft` only use the inventory.
+- What is in the off hand or worn is never counted together with the inventory: tools that use items only take them from the inventory.
 - The kinds are in the order of the inventory, the hotbar first.
 
 ### Limits

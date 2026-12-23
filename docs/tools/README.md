@@ -32,7 +32,7 @@ ERR CODE | reason | hint=next step
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or there is no block to break | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
-| `NO_ITEM` | place_block was asked for a block that the player does not carry, or craft for something they do not carry enough for; the reason lists what they carry of it | use one of the blocks you carry, or get some first |
+| `NO_ITEM` | The player does not carry what the tool was asked to use, or not enough of it; the reason lists what they carry | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
 | `NO_RECIPE` | The recipe book has no recipe for what craft was asked for | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
@@ -71,12 +71,12 @@ The player presses **B** to pause or resume the AI. Holding it counts as one pre
 While paused:
 
 - Every tool except `get_status` answers `ERR PAUSED` and does nothing.
-- A running `goto`, `break_block`, `place_block`, `craft` or `respawn` stops where it is.
+- A running action, such as a `goto`, stops where it is.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
 While a screen is open, B does nothing, as in vanilla. There are two exceptions, where B pauses, but does not resume:
 
-- The screen of a crafting table, because `craft` opens it. While the player types into the search field of the recipe book, B is a letter like any other.
+- The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, B is a letter like any other.
 - The death screen and the loading screen, because `respawn` goes through them.
 
 ## Mouse
@@ -89,13 +89,13 @@ A click into the game takes the mouse back too; in vanilla that click also count
 
 When the AI cancels a call (MCP `notifications/cancelled`):
 
-- A running `goto`, `break_block`, `place_block`, `craft` or `respawn` stops where it is, before it does anything in the next tick.
+- A running action, such as a `goto`, stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.
 - The other tools answer at once, so there is nothing to stop.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.
 
-An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, a `break_block` or `place_block` finishes its block, a `craft` makes all it was asked for, and a `respawn` brings the player back.
+An AI that just disappears is noticed when it connects again. Until then the running action goes on to its end: a `goto`, for example, walks on to its target.
 
 Every call needs an id of its own, as MCP demands. One with the id of a call that is still running is refused, because the running one could not be cancelled any more.
 

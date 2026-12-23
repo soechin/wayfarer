@@ -21,10 +21,7 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/**
-	 * place_block was asked for a block that the player does not carry, or craft for something they do not carry enough for; the
-	 * reason lists what they carry of it.
-	 */
+	/** The player does not carry what the tool was asked to use, or not enough of it; the reason lists what they carry. */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),

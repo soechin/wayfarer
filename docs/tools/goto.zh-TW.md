@@ -223,7 +223,7 @@ goto 要等走路結束，才把結果回傳給 AI。下面任何一種情況發
 - `DEAD`
   - 玩家已經死亡。
   - 走到一半死亡。原因會寫出在哪裡。
-- `BUSY`：已經有一個 goto、break_block、place_block、craft 或 respawn 在執行。
+- `BUSY`：已經有另一個動作在執行。
 - `PAUSED`
   - 玩家在走之前暫停了 AI。
   - 玩家在走到一半時暫停了 AI。原因會寫出停下的位置。

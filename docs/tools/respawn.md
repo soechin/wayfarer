@@ -69,7 +69,7 @@ So a `goto` can follow at once.
   - The server did not answer for 5 seconds.
   - The player came back, but died again before the world had loaded.
   - The AI cancelled the call. It does not see this reply.
-- `BUSY`: a goto, break_block, place_block, craft or respawn is already running.
+- `BUSY`: another action is already running.
 - `PAUSED`: the player paused the AI, before or while respawning.
 - `TIMEOUT`
   - The player is alive, but the world around them did not load.
