@@ -80,7 +80,7 @@ public final class Crafting {
 		private final Item item;
 		private final Recipe recipe;
 		/** The crafting table, or null without one. */
-		private final Station table;
+		private final Station<CraftingScreen> table;
 		private final CraftProgress progress;
 		private final ClientInput input = new ClientInput();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
@@ -92,7 +92,7 @@ public final class Crafting {
 			this.player = player;
 			this.item = item;
 			this.recipe = recipe;
-			this.table = table == null ? null : new Station(player, table, "the crafting table");
+			this.table = table == null ? null : new Station<>(player, table, "the crafting table", CraftingScreen.class);
 			this.progress = new CraftProgress(recipe.table(), recipe.makes(), recipe.crafts(count));
 			this.grid = recipe.table() ? null : player.inventoryMenu;
 		}
@@ -117,7 +117,7 @@ public final class Crafting {
 			Minecraft mc = Minecraft.getInstance();
 			if (table != null) table.remember();
 			boolean clicked = table != null && table.clicked();
-			if (grid == null && clicked && mc.gui.screen() instanceof CraftingScreen screen) grid = screen.getMenu();
+			if (grid == null && table.screen() != null) grid = table.screen().getMenu();
 			return switch (progress.tick(state(), clicked, laidOut(), grid == null ? 0 : grid.getStateId(), Carried.count(player, item))) {
 				case OPENING -> {
 					if (table != null) table.open();
@@ -146,12 +146,7 @@ public final class Crafting {
 		private Grid state() {
 			Screen screen = Minecraft.getInstance().gui.screen();
 			if (table == null) return player.containerMenu != grid ? Grid.GONE : screen == null ? Grid.READY : Grid.BUSY;
-			return grid == null ? Grid.BUSY : shows(screen) ? Grid.READY : Grid.GONE;
-		}
-
-		/** Whether it is the screen of the crafting table that this has opened. */
-		private boolean shows(Screen screen) {
-			return screen instanceof CraftingScreen crafting && crafting.getMenu() == grid;
+			return grid == null ? Grid.BUSY : table.isOpen() ? Grid.READY : Grid.GONE;
 		}
 
 		/**
@@ -194,7 +189,7 @@ public final class Crafting {
 			if (mc.player != player) return;
 			Screen screen = mc.gui.screen();
 			if (table != null) {
-				if (shows(screen)) table.close(screen);
+				table.close();
 			} else if (player.containerMenu == grid && !(screen instanceof InventoryScreen) && player.isAlive()) {
 				player.connection.send(new ServerboundContainerClosePacket(grid.containerId));
 			}
