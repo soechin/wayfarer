@@ -11,52 +11,57 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class PlaceRulesTest {
 	private static final String GRAVEL = "gravel at 1,2,3";
 	/** A jump against everything that can be wrong with one. */
-	private static final Jump BLOCKED = new Jump(false, "stone at 1,2,3", "magma_block");
+	private static final Jump BLOCKED = new Jump(true, false, "stone at 1,2,3", "magma_block");
 
 	@Test
 	void aBlockThatFitsMayBePlaced() {
-		assertNull(PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, null)));
+		assertNull(PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, null, null)));
 	}
 
 	@Test
 	void aPlaceThatIsTakenIsRefused() {
-		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", false, false, null, null, false, null)));
+		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", false, false, null, null, false, null, null)));
 	}
 
 	@Test
 	void aPlaceOutsideTheWorldIsRefused() {
-		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, true, null, null, false, null)));
+		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, true, null, null, false, null, null)));
 	}
 
 	@Test
 	void aBlockGoesWhereThePlayerStandsOnceTheyJump() {
-		assertNull(afterAJump(new Jump(true, null, null)));
+		assertNull(afterAJump(new Jump(true, true, null, null)));
+	}
+
+	@Test
+	void aPlaceThatThePlayerIsOnlyPartlyInIsRefused() {
+		assertEquals("you are partly in that place; goto the block you stand in takes you out of it", afterAJump(new Jump(false, true, null, null)));
 	}
 
 	@Test
 	void aJumpThatIsTooLowIsRefused() {
-		assertEquals("you are in that place, and a jump does not get you out of it", afterAJump(new Jump(false, null, null)));
+		assertEquals("you are in that place, and a jump does not get you out of it", afterAJump(new Jump(true, false, null, null)));
 	}
 
 	@Test
 	void aJumpIntoSomethingIsRefused() {
-		assertEquals("you are in that place, and would jump into lava at 1,2,3", afterAJump(new Jump(true, "lava at 1,2,3", null)));
+		assertEquals("you are in that place, and would jump into lava at 1,2,3", afterAJump(new Jump(true, true, "lava at 1,2,3", null)));
 	}
 
 	@Test
 	void aJumpOntoABlockThatIsNoFloorIsRefused() {
-		assertEquals("you are in that place, and would come down on magma_block", afterAJump(new Jump(true, null, "magma_block")));
+		assertEquals("you are in that place, and would come down on magma_block", afterAJump(new Jump(true, true, null, "magma_block")));
 	}
 
 	@Test
 	void aBlockThatDoesNotHoldIsRefused() {
 		assertEquals("torch does not hold there; it may need a certain block below or beside it",
-			PlaceRules.refusal(new Place("torch", null, false, false, null, null, false, null)));
+			PlaceRules.refusal(new Place("torch", null, false, false, null, null, false, null, null)));
 	}
 
 	@Test
 	void aMobInThePlaceMayGoAway() {
-		assertNull(PlaceRules.refusal(new Place("dirt", null, false, false, null, null, true, null)));
+		assertNull(PlaceRules.refusal(new Place("dirt", null, false, false, null, null, true, null, null)));
 	}
 
 	@Test
@@ -77,23 +82,29 @@ class PlaceRulesTest {
 	}
 
 	@Test
+	void aFloorThatWouldGiveWayIsRefused() {
+		assertEquals("gravel at 1,2,3 would give way under you",
+			PlaceRules.refusal(new Place("torch", null, false, true, null, null, false, GRAVEL, "sand at 1,5,3")));
+	}
+
+	@Test
 	void whatWouldFallOnThePlayerIsRefused() {
-		assertEquals("gravel at 1,2,3 would fall on you", PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, GRAVEL)));
+		assertEquals("gravel at 1,2,3 would fall on you", PlaceRules.refusal(new Place("dirt", null, false, true, null, null, false, null, GRAVEL)));
 	}
 
 	@Test
 	void theFirstRuleThatAppliesIsTheReason() {
-		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", true, false, BLOCKED, null, true, GRAVEL)));
-		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, false, BLOCKED, null, true, GRAVEL)));
-		assertEquals(afterAJump(new Jump(false, null, null)), PlaceRules.refusal(new Place("dirt", null, false, false, BLOCKED, null, true, GRAVEL)));
-		assertEquals(afterAJump(new Jump(true, "stone at 1,2,3", null)), afterAJump(new Jump(true, "stone at 1,2,3", "magma_block")));
+		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", true, false, BLOCKED, null, true, null, GRAVEL)));
+		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, false, BLOCKED, null, true, null, GRAVEL)));
+		assertEquals(afterAJump(new Jump(true, false, null, null)), PlaceRules.refusal(new Place("dirt", null, false, false, BLOCKED, null, true, null, GRAVEL)));
+		assertEquals(afterAJump(new Jump(true, true, "stone at 1,2,3", null)), afterAJump(new Jump(true, true, "stone at 1,2,3", "magma_block")));
 	}
 
 	private static String fromTheEdge(Lean lean) {
-		return PlaceRules.refusal(new Place("dirt", null, false, true, null, lean, false, null));
+		return PlaceRules.refusal(new Place("dirt", null, false, true, null, lean, false, null, null));
 	}
 
 	private static String afterAJump(Jump jump) {
-		return PlaceRules.refusal(new Place("dirt", null, false, false, jump, null, false, null));
+		return PlaceRules.refusal(new Place("dirt", null, false, false, jump, null, false, null, null));
 	}
 }

@@ -42,6 +42,7 @@ import static wayfarer.gametest.BlockScene.id;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.BlockScene.withoutDetails;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -303,13 +304,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, FRONT.east().below(), "water");
 		checkGone("oak_leaves", FRONT, breakBlock(ctx, mcp, FRONT), "with a vine that hangs down to water");
 		clear(ctx, server);
-	}
-
-	private static void standAt(ClientGameTestContext ctx, TestServerContext server, double x, double y, double z) {
-		server.runCommand("tp @a " + x + " " + y + " " + z);
-		// The first tick after a teleport is not on the ground.
-		ctx.waitTicks(2);
-		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == y && mc.player.getZ() == z && mc.player.onGround());
 	}
 
 	/** Down through the floor, on blocks that hang in the air below it. */

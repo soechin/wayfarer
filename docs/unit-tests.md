@@ -71,6 +71,7 @@ The numbers calculated from vanilla physics.
 | Test | What it checks |
 |---|---|
 | `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
+| `aJumpBoostRaisesTheJump` | With Jump Boost I a jump rises 1.836 blocks, with II 2.517 |
 | `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
 | `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
 
@@ -247,7 +248,8 @@ Where a block may be placed, and the reason when it may not.
 | `aPlaceThatIsTakenIsRefused` | Not where another block is; the reason names it |
 | `aPlaceOutsideTheWorldIsRefused` | Not outside the world |
 | `aBlockGoesWhereThePlayerStandsOnceTheyJump` | A place with the player in it is allowed when a jump gets them out |
-| `aJumpThatIsTooLowIsRefused` | It is refused when it does not |
+| `aPlaceThatThePlayerIsOnlyPartlyInIsRefused` | It is refused when the middle of the body is not over the place |
+| `aJumpThatIsTooLowIsRefused` | So is a jump that does not get them out |
 | `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
@@ -255,6 +257,7 @@ Where a block may be placed, and the reason when it may not.
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |
 | `leaningOutIntoSomethingIsRefused` | It is refused when the body would get into something there; the reason names it |
 | `aBlockThatThePlayerWouldLeanIntoIsRefused` | So is a block that the body would be in the way of |
+| `aFloorThatWouldGiveWayIsRefused` | Not when the floor would come down because of the block; the reason names it, also when something would fall on the player as well |
 | `whatWouldFallOnThePlayerIsRefused` | Not when something would fall on the player; the reason names it |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 

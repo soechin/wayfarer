@@ -105,6 +105,8 @@ From the middle of a block the player does not see its sides. So when the block 
 - They walk backwards toward the gap, looking down, for about half a second.
 - With the middle of the body 0.1 blocks past the edge they see the side of the block, stop and click.
 - `you` is on the new block then. Again with the next place, the bridge grows by one more block, also around a corner.
+- The new block can be lower by up to 0.6 blocks, such as a slab or mud. With the next place they first step down onto it.
+- When they see enough before they get to the edge, such as a torch below the gap, they click from there. `you` is left out then, and to go on they first have to `goto` the new block.
 
 Vanilla does not let a sneaking player walk off an edge. They also stop so early that they do not slide off it when a pause ends the sneaking.
 
@@ -138,26 +140,30 @@ When it ends for any reason, the keyboard input comes back.
 
 ## What it refuses
 
-Any block may be placed, also ones that are hard to get. Only one rule is there to keep the player safe, the last; the others name what vanilla does not do.
+Any block may be placed, also ones that are hard to get. The rules keep the player safe, or name what vanilla does not do.
 
 The first one that applies is the reason in the reply:
 
 1. **The place is taken**: there is a block that vanilla does not replace.
 2. **Outside the world**: above, below or beyond its border.
 3. **Where the player stands**, when a jump does not help:
+   - They are only partly in the place, as at the edge of a block beside it. They would come down on the edge of the new one.
    - They cannot jump, as in the air or in water, or not high enough. A jump gets the feet 1.25 blocks up, so a whole block cannot be placed above the slab they stand on; a second slab can.
-   - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player.
+   - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player, and more with Jump Boost.
    - They would come down on something goto does not stand on, such as magma, a fence or a chest.
 4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
 5. **Over the edge**, when the player cannot lean out there:
    - The body would get into something such as lava. With a block at the height of the eyes it is `CANNOT_REACH`, because they see no side then.
    - The body would be in the way, as of a whole block beside the slab they stand on. A second slab can be placed there.
-6. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
+6. **What takes the floor away**: gravel, sand or the like below the player floats, and falls when a block beside it changes, as when a torch is put on it. When the new block holds the player instead, it is placed.
+7. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
 
 ## Limits
 
 - **Bridges** go straight on at the same height, not diagonally and not up.
-- **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge.
+- **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge, or a bit more with Speed.
+- **Scaffolding** below the player lets them sink into it by a block, because they sneak. From its top neither a bridge nor a block below them works.
+- **A sign** opens the screen to write on it, as for any player. The next call that places something waits for the player to close it.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **How a block stands** is limited to what a player gets from where they are. For stairs that go up to the east the player has to be to the west of them.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
@@ -214,10 +220,12 @@ Placed:
 - Sand above nothing is said to fall, and on sand it stays.
 - Three blocks of a bridge from the middle of the last block, the third around a corner. The replies say where the player is, and they stand on the bridge.
 - A slab beside the slab the player stands on.
-- A torch over the edge of blue ice: the player is back on the block.
+- Two slabs of a bridge from a whole block, dirt from the edge of a block with a carpet on it, and dirt over a torch.
+- A torch and sand over the edge of blue ice: the player is back on the block.
 - Between a floor and two walls: stairs with the lower half at the top and at the bottom, and a log along each axis, also on the server.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
+- Dirt under the feet on gravel that floats: the gravel falls, and the dirt holds the player.
 
 `NO_ITEM` and what is not placed:
 
@@ -243,8 +251,11 @@ Placed:
   - with stone or lava right above the head
   - with a magma block
   - with dirt, when they stand on a slab
+  - with lava one block higher, when they have Jump Boost
+- A place that the player is only partly in.
 - Over the edge, with lava above that place.
-- Over the edge of a slab, with dirt.
+- Over the edge of a slab, with dirt, also at the end of a bridge of slabs.
+- A torch on floating gravel that the player stands on.
 - A torch below a ceiling.
 - A place outside the world.
 - Sand above the head.

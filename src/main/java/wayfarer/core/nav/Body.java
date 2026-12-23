@@ -33,8 +33,8 @@ public final class Body {
 	/** Vanilla: the default of {@code Attributes.SAFE_FALL_DISTANCE}. */
 	static final double SAFE_FALL_DISTANCE = 3.0;
 
-	/** Derived: the highest rise of a jump from the ground, see {@link #jumpHeight()} (about 1.252). */
-	public static final double JUMP_HEIGHT = jumpHeight();
+	/** Derived: the highest rise of a jump from the ground, see {@link #jumpHeight} (about 1.252). */
+	public static final double JUMP_HEIGHT = jumpHeight(0);
 	/** Derived: whole blocks a jump climbs, the jump height rounded down (1). */
 	public static final int CLIMB = (int) Math.floor(JUMP_HEIGHT);
 	/**
@@ -96,10 +96,14 @@ public final class Body {
 		return ticks;
 	}
 
-	/** Steps a jump the way {@code travelInAir} does: move by the speed, then subtract gravity and apply drag. */
-	static double jumpHeight() {
+	/**
+	 * Steps a jump the way {@code travelInAir} does: move by the speed, then subtract gravity and apply drag.
+	 *
+	 * @param boost what an effect adds to the speed at the start, see {@code LivingEntity.getJumpBoostPower}
+	 */
+	public static double jumpHeight(double boost) {
 		double y = 0;
-		for (double speed = JUMP_STRENGTH; speed > 0; speed = (speed - GRAVITY) * VERTICAL_DRAG) y += speed;
+		for (double speed = JUMP_STRENGTH + boost; speed > 0; speed = (speed - GRAVITY) * VERTICAL_DRAG) y += speed;
 		return y;
 	}
 }

@@ -13,21 +13,24 @@ public final class PlaceRules {
 	 * @param lean        when the player sees no side to click on from where they stand: how they would lean out over the edge of
 	 *                    the block they stand on to see one, or null
 	 * @param mobInside   whether something else that keeps blocks out is, such as a mob; it may go away
+	 * @param givesWay    a block below the player that comes down because of the new one, so that nothing holds them any more, as
+	 *                    {@code gravel at 1,2,3}, or null
 	 * @param fallsOnBody a block that would come down on the player, such as gravel floating beside the place, as
 	 *                    {@code gravel at 1,2,3}, or null
 	 */
 	public record Place(String block, String there, boolean outside, boolean fits, Jump jump, Lean lean,
-		boolean mobInside, String fallsOnBody) {
+		boolean mobInside, String givesWay, String fallsOnBody) {
 	}
 
 	/**
 	 * A jump on the spot, during which the block is placed below the player.
 	 *
+	 * @param over       whether the middle of the player's body is over the place, so that they come down well on the block
 	 * @param highEnough whether the player can jump now, and gets above the block
 	 * @param ceiling    what the body would get into, as {@code stone at 1,2,3}, or null
 	 * @param badFloor   id of the block to place if the player must not come down on it, or null
 	 */
-	public record Jump(boolean highEnough, String ceiling, String badFloor) {
+	public record Jump(boolean over, boolean highEnough, String ceiling, String badFloor) {
 	}
 
 	/**
@@ -56,6 +59,7 @@ public final class PlaceRules {
 			String lean = refusal(place.lean());
 			if (lean != null) return lean;
 		}
+		if (place.givesWay() != null) return place.givesWay() + " would give way under you";
 		if (place.fallsOnBody() != null) return place.fallsOnBody() + " would fall on you";
 		return null;
 	}
@@ -68,6 +72,7 @@ public final class PlaceRules {
 	}
 
 	private static String refusal(Jump jump) {
+		if (!jump.over()) return "you are partly in that place; goto the block you stand in takes you out of it";
 		if (!jump.highEnough()) return "you are in that place, and a jump does not get you out of it";
 		if (jump.ceiling() != null) return "you are in that place, and would jump into " + jump.ceiling();
 		if (jump.badFloor() != null) return "you are in that place, and would come down on " + jump.badFloor();

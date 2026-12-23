@@ -16,7 +16,6 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.mixin.BlockItemInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
-import wayfarer.core.nav.Edge;
 import wayfarer.core.placing.WantedBlock;
 
 import java.util.Iterator;
@@ -44,7 +43,11 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 
 	/** The eyes of the player when sneaking, before and while they do. */
 	static Vec3 eye(LocalPlayer player) {
-		return player.isShiftKeyDown() ? player.getEyePosition() : player.position().add(0, player.getEyeHeight(Pose.CROUCHING), 0);
+		return player.isShiftKeyDown() ? player.getEyePosition() : eye(player, player.position());
+	}
+
+	private static Vec3 eye(LocalPlayer player, Vec3 feet) {
+		return feet.add(0, player.getEyeHeight(Pose.CROUCHING), 0);
 	}
 
 	/**
@@ -72,14 +75,13 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	 * {@code pos}: from the middle of a block they do not see its sides. Each is looked for only when it is asked for.
 	 */
 	private static Stream<Spot> all(LocalPlayer player, BlockPos pos, ItemStack item) {
-		Vec3 eye = eye(player);
-		return Stream.concat(from(player, eye, null, pos, item), Direction.Plane.HORIZONTAL.stream()
-			.filter(out -> BlockSurroundings.standsOn(player, pos.relative(out, -1)))
-			.flatMap(out -> from(player, overTheEdge(eye, pos.relative(out, -1), out), out, pos, item)));
+		return Stream.concat(from(player, eye(player), null, pos, item), Direction.Plane.HORIZONTAL.stream()
+			.flatMap(out -> fromEdge(player, out, pos, item)));
 	}
 
-	private static Vec3 overTheEdge(Vec3 eye, BlockPos floor, Direction out) {
-		return eye.with(out.getAxis(), BlockSurroundings.edge(floor, out) + out.getAxisDirection().getStep() * Edge.OUT);
+	private static Stream<Spot> fromEdge(LocalPlayer player, Direction out, BlockPos pos, ItemStack item) {
+		AABB body = BlockSurroundings.atEdge(player, pos.relative(out, -1), out);
+		return body == null ? Stream.empty() : from(player, eye(player, body.getBottomCenter()), out, pos, item);
 	}
 
 	/** What the player can click on with the eyes there: what is in the place, such as grass, and the sides of the blocks around it. */

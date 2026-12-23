@@ -36,6 +36,14 @@ final class BlockScene {
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
+	/** Puts the player somewhere on a block other than in its middle, and waits until they stand there. */
+	static void standAt(ClientGameTestContext ctx, TestServerContext server, double x, double y, double z) {
+		server.runCommand("tp @a " + x + " " + y + " " + z);
+		// The first tick after a teleport is not on the ground.
+		ctx.waitTicks(2);
+		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == y && mc.player.getZ() == z && mc.player.onGround());
+	}
+
 	static void gameMode(ClientGameTestContext ctx, TestServerContext server, GameType mode) {
 		server.runCommand("gamemode " + mode.getName() + " @a");
 		ctx.waitFor(mc -> mc.gameMode.getPlayerMode() == mode);

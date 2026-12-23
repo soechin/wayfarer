@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -34,6 +35,7 @@ import static wayfarer.gametest.BlockScene.expectSwapped;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
@@ -77,11 +79,13 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			listsWhatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			buildsABridge(ctx, server, mcp);
+			buildsABridgeOverLowerBlocks(ctx, server, mcp);
 			refusesToLeanIntoSomething(ctx, server, mcp);
 			staysOnTheBlockWithoutABridge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
 			buildsUp(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
+			refusesWhatWouldTakeTheFloorAway(ctx, server, mcp);
 			refusesOutsideTheWorld(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
@@ -250,6 +254,35 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(EDGE.east()).isAir());
 	}
 
+	private static void buildsABridgeOverLowerBlocks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_slab 2", "dirt 3"));
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		check("OK placed=stone_slab pos=" + text(EDGE.east()) + " you=" + text(EDGE.east().above()) + " left=1",
+			placeBlock(ctx, mcp, EDGE.east(), "stone_slab"), "to begin a bridge of slabs");
+		check("OK placed=stone_slab pos=" + text(EDGE.east(2)) + " you=" + text(EDGE.east(2)) + " left=0",
+			placeBlock(ctx, mcp, EDGE.east(2), "stone_slab"), "after a step down onto a slab");
+		refuses(ctx, mcp, EDGE.east(3), "dirt", "you would have to lean out over the edge to see where to place it, and be in the way yourself");
+		standsAt(ctx, Y + 0.5);
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		for (int i = 1; i <= 2; i++) place(ctx, server, EDGE.east(i), "air");
+
+		place(ctx, server, EDGE.above(), "white_carpet");
+		standAt(ctx, server, 3.5, FEET + 0.0625, 0.5);
+		check("OK placed=dirt pos=" + text(EDGE.east()) + " you=" + text(EDGE.east().above()) + " left=2",
+			placeBlock(ctx, mcp, EDGE.east(), "dirt"), "from a carpet");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		for (BlockPos pos : List.of(EDGE.above(), EDGE.east())) place(ctx, server, pos, "air");
+
+		// The player looks away from the torch that they click on while they walk to the edge, until they see it.
+		BlockPos torch = EDGE.east().below();
+		place(ctx, server, torch.below(), "stone");
+		place(ctx, server, torch, "torch");
+		standAt(ctx, server, 3.4, FEET, 0.5);
+		check("OK placed=dirt pos=" + text(EDGE.east()) + " left=1", placeBlock(ctx, mcp, EDGE.east(), "dirt"), "over a torch");
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		for (BlockPos pos : List.of(EDGE.east(), torch, torch.below())) place(ctx, server, pos, "air");
+	}
+
 	private static void refusesToLeanIntoSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt", "stone_slab"));
 		String edge = "you would have to lean out over the edge to see where to place it, and ";
@@ -279,13 +312,15 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	 * leaves them where they slide off the edge.
 	 */
 	private static void staysOnTheBlockWithoutABridge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("dirt 2", "torch"));
+		carry(ctx, server, 0, List.of("dirt 2", "torch", "sand"));
 		place(ctx, server, EDGE, "blue_ice");
 		GotoDriver.teleport(ctx, server, 3, FEET, 0);
 		BlockPos gap = EDGE.east();
 		check("OK placed=wall_torch pos=" + text(gap) + " left=0", placeBlock(ctx, mcp, gap, "torch"), "over the edge");
 		staysOnTheEdge(ctx, "after a torch");
 		place(ctx, server, gap, "air");
+		check("OK placed=sand pos=" + text(gap) + " falls=true left=0", placeBlock(ctx, mcp, gap, "sand"), "over the edge");
+		staysOnTheEdge(ctx, "after sand");
 
 		serverAllows = false;
 		try {
@@ -337,6 +372,16 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			refuses(ctx, mcp, feet, "dirt", "you are in that place, and would jump into " + ceiling + " at " + text(feet.above(2)));
 		}
 		clear(ctx, server);
+		placeAsGenerated(ctx, server, feet.above(3), "lava");
+		server.runCommand("effect give @a jump_boost infinite");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.JUMP_BOOST));
+		refuses(ctx, mcp, feet, "dirt", "you are in that place, and would jump into lava at " + text(feet.above(3)));
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.JUMP_BOOST));
+		clear(ctx, server);
+		standAt(ctx, server, 1.1, FEET, 0.5);
+		refuses(ctx, mcp, feet, "dirt", "you are partly in that place; goto the block you stand in takes you out of it");
+		standAt(ctx, server, 0.5, FEET, 0.5);
 
 		check("OK placed=dirt pos=" + text(feet) + " you=" + text(feet.above()) + " left=2", placeBlock(ctx, mcp, feet, "dirt"), "under the feet");
 		// With just enough room above.
@@ -378,6 +423,20 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ceiling.south(3), "stone");
 		refuses(ctx, mcp, ceiling.south(2), "dirt", "gravel at " + text(ceiling) + " would fall on you");
 		clear(ctx, server);
+	}
+
+	/** Gravel that floats until a block beside it changes. */
+	private static void refusesWhatWouldTakeTheFloorAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("torch", "dirt"));
+		BlockPos feet = new BlockPos(0, FEET, 0);
+		placeAsGenerated(ctx, server, feet.below(), "gravel");
+		refuses(ctx, mcp, feet, "torch", "gravel at " + text(feet.below()) + " would give way under you");
+		// It comes down as well, but the dirt holds the player.
+		check("OK placed=dirt pos=" + text(feet) + " you=" + text(feet.above()) + " left=0", placeBlock(ctx, mcp, feet, "dirt"), "on gravel that floats");
+		standsAt(ctx, FEET + 1);
+		clear(ctx, server);
+		place(ctx, server, feet.below(), "stone");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/** The player stands on the highest blocks there can be. */

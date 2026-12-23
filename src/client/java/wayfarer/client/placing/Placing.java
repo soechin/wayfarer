@@ -10,7 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
@@ -141,11 +140,12 @@ public final class Placing {
 
 		/** Whether the player has landed, and has a block below the middle of the body; if not, brings them back onto the last one. */
 		private boolean settled() {
-			if (!player.onGround()) return !jumped;
+			if (!player.onGround()) return !jumped && out == null;
 			if (out == null) return true;
 			LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
 			Pos beyond = new Pos(pos.getX(), pos.getY(), pos.getZ());
-			if (grid.holds(grid.placeOn(beyond), player.getY())) return true;
+			// The server confirms sand before it falls.
+			if (!comesDown && grid.holds(grid.placeOn(beyond), player.getY())) return true;
 			Pos block = beyond.offset(-out.getStepX(), 0, -out.getStepZ());
 			Motion motion = PlayerMotion.of(player);
 			player.setYRot(out.getOpposite().toYRot());
@@ -223,8 +223,9 @@ public final class Placing {
 
 		/** Looks at the spot, or on the way to the edge straight back at the block; answers whether that is as in the last tick. */
 		private boolean look(Spot spot) {
-			Vec3 to = spot.out() == null ? spot.look() : spot.look().with(spot.out().getClockWise().getAxis(), 0);
-			player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(to));
+			player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(spot.look()));
+			// Edge counts on it, also when the spot is on another block than the one they stand on.
+			if (spot.out() != null) player.setYRot(spot.out().getOpposite().toYRot());
 			Vec2 last = look;
 			look = new Vec2(player.getXRot(), player.getYRot());
 			return last != null && Mth.degreesDifferenceAbs(last.x, look.x) <= STEADY && Mth.degreesDifferenceAbs(last.y, look.y) <= STEADY;

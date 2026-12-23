@@ -12,6 +12,12 @@ class BodyTest {
 	}
 
 	@Test
+	void aJumpBoostRaisesTheJump() {
+		assertEquals(1.836, Body.jumpHeight(0.1), 1e-3, "Jump Boost I");
+		assertEquals(2.517, Body.jumpHeight(0.2), 1e-3, "Jump Boost II");
+	}
+
+	@Test
 	void movesTakeTheTimeVanillaPhysicsGives() {
 		assertEquals(4.633, Body.walkTicks(), 1e-3);
 		assertEquals(9, Body.climbTicks());
