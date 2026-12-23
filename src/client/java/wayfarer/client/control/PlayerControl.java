@@ -69,6 +69,25 @@ public final class PlayerControl {
 			"you cannot " + change + " blocks in " + mode.getName() + " mode", "ask the player, then try again");
 	}
 
+	/** The same for one in which the player sneaks, which gets them off what they ride. */
+	public ToolResult unavailableToSneakAnd(String change) {
+		ToolResult unavailable = unavailableTo(change);
+		if (unavailable != null || !Minecraft.getInstance().player.isPassenger()) return unavailable;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to " + change + " a block",
+			"ask the player, then try again");
+	}
+
+	/**
+	 * Like {@link #unavailable} for an action that spectators cannot do either.
+	 *
+	 * @param what such as {@code change what you wear}
+	 */
+	public ToolResult unavailableToSpectators(String what) {
+		ToolResult unavailable = unavailable();
+		if (unavailable != null || !Minecraft.getInstance().player.isSpectator()) return unavailable;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot " + what + " in spectator mode", "ask the player, then try again");
+	}
+
 	/** Starts the action as below if there is one, or answers the reply why there is none. */
 	public Started start(LocalPlayer player, Ready ready, Future<?> cancelled) {
 		return ready.action() == null ? Started.answered(ready.answer()) : start(player, ready.action(), cancelled);

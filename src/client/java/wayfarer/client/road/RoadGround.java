@@ -8,6 +8,7 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.Ground;
 import wayfarer.core.road.Material;
@@ -23,7 +24,7 @@ import java.util.Set;
  */
 final class RoadGround implements Ground {
 	private final LocalPlayer player;
-	private final LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+	private final Grid grid;
 	private final Set<Pos> kept;
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: to look through all that the player carries takes much longer than to read a block. */
@@ -33,6 +34,8 @@ final class RoadGround implements Ground {
 	RoadGround(LocalPlayer player, Set<Pos> kept) {
 		this.player = player;
 		this.kept = kept;
+		BlockPos feet = player.blockPosition();
+		grid = new LevelGrid(Minecraft.getInstance().level).leaving(new Pos(feet.getX(), feet.getY(), feet.getZ()));
 	}
 
 	@Override

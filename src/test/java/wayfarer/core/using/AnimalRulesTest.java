@@ -1,0 +1,98 @@
+package wayfarer.core.using;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.using.AnimalRules.Candidate;
+import wayfarer.core.using.AnimalRules.Unfit;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class AnimalRulesTest {
+	private static final double REACH = 3;
+
+	@Test
+	void theNearestIsTaken() {
+		assertChosen(1, near(2), near(1), near(1.5));
+	}
+
+	@Test
+	void oneThatItDoesNothingToIsPassedOver() {
+		assertChosen(1, unfit(1, Unfit.SHEARED), near(2));
+	}
+
+	@Test
+	void oneThatThePlayerCannotClickOnIsPassedOver() {
+		assertChosen(1, new Candidate("1,2,3", 1, false, null, false, "stone at 4,5,6"), near(2));
+	}
+
+	@Test
+	void aGrownOneComesBeforeAYoungOne() {
+		assertChosen(1, new Candidate("1,2,3", 1, true, null, true, null), near(2));
+	}
+
+	@Test
+	void aYoungOneIsTakenWhenThereIsNoOther() {
+		assertChosen(1, unfit(1, Unfit.NOT_HUNGRY), new Candidate("1,2,3", 2, true, null, true, null));
+	}
+
+	@Test
+	void saysHowFarTheNextOneIs() {
+		assertEquals("ERR CANNOT_REACH | the next cow to use wheat on is at 1,2,3, 7.3 blocks away; you reach 3.0 blocks from your eyes"
+			+ " | hint=go closer with goto", refused(new Candidate("7,8,9", 9, false, null, false, null), new Candidate("1,2,3", 7.21, false, null, false, null),
+			unfit(1, Unfit.NOT_HUNGRY)));
+	}
+
+	@Test
+	void saysWhatIsInFrontOfIt() {
+		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3 | hint=go where nothing is between you and it",
+			refused(new Candidate("1,2,3", 2, false, null, false, "oak_planks at 4,5,6")));
+	}
+
+	@Test
+	void saysWhenThereIsNone() {
+		assertEquals("ERR CANNOT_REACH | there is no cow near you | hint=get_surroundings lists the animals around you", refused());
+	}
+
+	@Test
+	void countsWhyItDoesNothingToAny() {
+		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (too young: 1, not hungry: 2); the nearest is at 1,2,3"
+			+ " | hint=look for others farther away; an animal eats again within 5 minutes after it was fed or had young",
+			refused(new Candidate("4,5,6", 2, true, Unfit.YOUNG, true, null), unfit(1, Unfit.NOT_HUNGRY), unfit(3, Unfit.NOT_HUNGRY)));
+	}
+
+	@Test
+	void tellsWhatHelpsToKnowAboutEachReason() {
+		String answer = "ERR NOT_ALLOWED | wheat does nothing now to the cow near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
+		assertEquals(answer.formatted("sheared already", "the wool comes back when a sheep eats grass"), refused(unfit(1, Unfit.SHEARED)));
+		assertEquals(answer.formatted("on a lead", "a click would only take the lead off"), refused(unfit(1, Unfit.ON_A_LEAD)));
+		assertEquals(answer.formatted("rolled up", "it unrolls some seconds after no undead mob and no sprinting or riding player is near"),
+			refused(unfit(1, Unfit.ROLLED_UP)));
+		assertEquals(answer.formatted("no reaction", "the server may not allow it here"), refused(unfit(1, Unfit.UNMOVED)));
+	}
+
+	@Test
+	void namesAnotherOneWhenEnoughWereTried() {
+		assertEquals("ERR NOT_USED | nothing came of using wheat on 5 cow near you | hint=go next to another one, such as the one at 1,2,3",
+			AnimalRules.triedEnough("wheat", "cow", 5, "1,2,3").text());
+	}
+
+	private static Candidate near(double distance) {
+		return new Candidate("1,2,3", distance, false, null, true, null);
+	}
+
+	private static Candidate unfit(double distance, Unfit why) {
+		return new Candidate("1,2,3", distance, false, why, true, null);
+	}
+
+	private static void assertChosen(int expected, Candidate... animals) {
+		AnimalRules.Choice choice = AnimalRules.choose("wheat", "cow", List.of(animals), REACH);
+		assertNull(choice.refused());
+		assertEquals(expected, choice.animal());
+	}
+
+	private static String refused(Candidate... animals) {
+		return AnimalRules.choose("wheat", "cow", List.of(animals), REACH).refused().text();
+	}
+}

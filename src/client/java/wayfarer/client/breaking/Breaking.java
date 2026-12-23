@@ -108,8 +108,7 @@ public final class Breaking {
 				}
 				case CONFIRMING -> null;
 				case BROKEN -> watch();
-				case BLOCKED -> notBroken(mc.gui.screen() != null ? "the player has a screen open"
-					: player.isUsingItem() ? "the player is using an item, such as a shield"
+				case BLOCKED -> notBroken(Hand.busy(player) != null ? Hand.busy(player)
 					: "something is in front of " + name() + ", such as a mob");
 				case TOO_LONG -> notBroken(name() + " was not broken after " + BreakProgress.MAX_SECONDS + " seconds");
 				case PUT_BACK -> notBroken("the server put " + name() + " back; it may not allow breaking blocks here");

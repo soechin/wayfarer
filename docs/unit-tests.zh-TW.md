@@ -16,6 +16,7 @@
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、水和含水的半磚要避開 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
+| `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | 地獄傳送門跟其他要避開的方塊分得開 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
 
 ### GridTest
@@ -26,6 +27,7 @@
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
+| `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
@@ -439,20 +441,6 @@
 | `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | 要跳起來或探出邊緣時，也一樣會拒絕 |
 | `theFirstRuleThatAppliesIsTheReason` | 同時符合好幾條時，原因是上面順序中的第一條 |
 
-### PlaceProgressTest
-
-放置方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `aBlockIsPlacedOnceTheServerConfirmsIt` | 試到點得下去，再等伺服器；伺服器回應後才算放好 |
-| `laterChangesDoNotDelayTheConfirmation` | 只等點下去的那一次變更，不等後來的 |
-| `aPlaceThatCannotBeClickedEndsIt` | 一直點不下去，太久就結束 |
-| `aBlockTheServerTakesBackIsNotPlaced` | 伺服器回應時方塊已經不見，不算放好 |
-| `aServerMayTakeTheBlockBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
-| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
-| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
-
 ### CarriedBlocksTest
 
 玩家沒有帶那種方塊時，告訴 AI 什麼。
@@ -461,6 +449,7 @@
 |---|---|
 | `namesWhatThereIsInstead` | 列出帶著哪些方塊，以及各有幾個 |
 | `saysWhenThereIsNoBlockAtAll` | 什麼方塊都沒有時，會直接說明 |
+| `pointsToUseForWhatNoItemPlaces` | 要放水、熔岩、火，或拿它們的物品來放時，提示改用 `use`；其他方塊用平常的提示 |
 
 ### WantedBlockTest
 
@@ -635,6 +624,192 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+## 使用物品（`core/using`）
+
+### UseRulesTest
+
+`use` 能用哪些物品，其他的告訴 AI 什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatThePlayerCarriesCanBeUsed` | 能用而且玩家帶著的物品，不會拒絕 |
+| `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
+| `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
+| `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
+| `namesTheToolForSuchAnItem` | 該用別的工具時，提示會寫出是哪一個 |
+| `whatAnimalsTakeCanBeUsed` | 只能用在動物上的物品，也不會拒絕 |
+| `listsWhatAnimalsTakeToo` | 原因也會列出玩家帶著哪些能用在動物上的 |
+| `knowsWhatIsForPlaces` | 分得出哪些物品能用在位置上 |
+
+### UseTargetTest
+
+AI 是不是只給了一個目標，而且是這個物品能用的。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemForPlacesTakesAPosition` | 用在位置上的物品，可以給位置 |
+| `anItemForAnimalsTakesAnAnimalOfThatKind` | 用在動物上的物品，可以給它能用的那種動物 |
+| `theKindMayBeWrittenInFull` | 動物前面可以寫 `minecraft:` |
+| `anItemForBothTakesEither` | 桶子兩種都可以給 |
+| `anItemForPlacesTakesNoAnimal` | 用在位置上的物品，給動物會拒絕，提示會要求給位置 |
+| `anItemForAnimalsTakesNoPosition` | 用在動物上的物品，給位置會拒絕，提示會列出能用在哪些動物上 |
+| `anotherKindOfAnimalIsRefused` | 物品對那種動物沒有用時也會拒絕 |
+| `namesTheToolThatDoesSomethingElseWithTheItem` | 物品還能用別的工具做別的事時，提示也會寫出是哪一個 |
+| `withoutATargetTheHintNamesAllThatTheItemTakes` | 沒有給目標時，提示會列出這個物品能用在什麼上 |
+| `twoTargetsAreRefused` | 位置和動物都給會拒絕，位置不完整時也一樣 |
+| `aPartOfAPositionIsRefused` | 位置不完整會拒絕，原因會寫出少了什麼 |
+
+### AnimalRulesTest
+
+有好幾隻動物時，物品用在哪一隻上。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNearestIsTaken` | 挑最近的 |
+| `oneThatItDoesNothingToIsPassedOver` | 物品對牠沒有用的會跳過 |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | 玩家看不到或搆不到的也會跳過 |
+| `aGrownOneComesBeforeAYoungOne` | 先挑成年的，就算幼年的比較近 |
+| `aYoungOneIsTakenWhenThereIsNoOther` | 沒有成年的可以挑時，才挑幼年的 |
+| `saysHowFarTheNextOneIs` | 搆不到時，原因會寫出物品對牠有用的最近一隻在哪裡、有多遠 |
+| `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫出前面是什麼 |
+| `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
+| `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
+| `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
+| `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
+
+### AnimalProgressTest
+
+把物品用在動物上時，每個 tick 要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsDoneOnceTheServerHasDoneIt` | 先點、再等，伺服器做了就完成 |
+| `theServerCanAnswerBeforeTheNextTick` | 點完的下一個 tick 就可能完成 |
+| `anotherAnimalIsTriedWhenNothingComesOfIt` | 沒有反應時換另一隻動物 |
+| `onlySomeAnimalsAreTried` | 試過五隻就放棄 |
+| `somethingThatStaysInTheWayEndsIt` | 太久都沒辦法點時會結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
+
+### BucketRulesTest
+
+桶子能舀什麼，水和熔岩能倒在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatFlowsFillsNoBucket` | 流動的水或熔岩不能舀 |
+| `anythingElseFillsNoBucketEither` | 不是水也不是熔岩的東西也不能 |
+| `namesTheSourcesThatThePlayerSees` | 提示會列出看得到的源頭 |
+| `waterIsNotPouredWhereItEvaporates` | 在地獄不倒水 |
+| `lavaDoesNotEvaporate` | 熔岩不會因此被拒絕 |
+| `waterMayBePoured` | 水可以倒在空的位置 |
+| `nothingIsPouredIntoASourceOfTheSame` | 不倒進同一種源頭 |
+| `waterIsNotPouredIntoASourceOfLava` | 不把水倒進熔岩源頭，提示會說怎麼讓它變成黑曜石 |
+| `lavaIsPouredWhereItHardens` | 熔岩可以倒在會變成黑曜石的位置，那裡原本是水也可以 |
+| `lavaIsNotPouredWhereItWouldFlow` | 其他位置都不行，提示會說哪裡可以 |
+
+### FireRulesTest
+
+打火石能用在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fireMayBeLitWhereNothingBurns` | 附近沒有會燒的東西時可以點火 |
+| `fireIsNotLitWhereItWouldSpread` | 會燒到附近方塊的位置不行，原因會寫出是哪個方塊，提示會說要離多遠 |
+| `soulFireDoesNotSpread` | 靈魂火可以點在那裡 |
+| `aPortalMayBeLitBesideWhatBurns` | 地獄傳送門也可以 |
+
+### TargetRulesTest
+
+骨粉和終界之眼能用在哪些方塊上。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `boneMealMayBeUsedOnWhatGrows` | 骨粉能用在現在會長的植物上 |
+| `boneMealIsNotUsedOnWhatNeverGrows` | 石頭不行，提示會說骨粉能用在什麼上 |
+| `boneMealIsNotUsedOnWhatDoesNotGrowNow` | 現在不會長的植物不行，提示會說可能的原因 |
+| `anEyeMayBePutIntoAnEmptyFrame` | 終界之眼能放進還沒有眼睛的終界傳送門框架 |
+| `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
+| `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
+
+## 吃喝（`core/eating`）
+
+### EatRulesTest
+
+玩家現在能吃或喝什麼，以及怎麼回報效果。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aHungryPlayerEatsWhatIsAskedFor` | 選中指定的東西，不是別的 |
+| `aPlayerWhoIsNotHungryCannotEat` | 玩家不餓時，大部分食物會拒絕 |
+| `someThingsCanBeHadAnyTime` | 隨時都能吃的不會拒絕 |
+| `whatIsNotCarriedCannotBeEaten` | 拒絕，原因會列出帶著哪些能吃能喝的，每種只寫一次 |
+| `whatIsHarmfulIsNotOffered` | 原因不會列出會拒絕的東西；沒有別的可吃時，提示要先去取得 |
+| `whatIsNoFoodCannotBeEaten` | 不能吃也不能喝的會拒絕，提示會看玩家有沒有帶著能吃的 |
+| `whatCanDoHarmIsRefused` | 可能帶來有害效果的會拒絕，原因會寫出是什麼效果 |
+| `hungerIsWorthIt` | 只可能帶來飢餓效果的可以吃 |
+| `hungerIsNotNamedAsTheHarm` | 還有其他有害效果時，原因只寫那些 |
+| `whatTeleportsIsRefused` | 會傳送玩家的會拒絕 |
+| `whatHidesItsEffectIsRefused` | 看不出有什麼效果的會拒絕 |
+| `ofSeveralKindsOneMustBeNamed` | 同一種物品有好幾類時，會問是哪一類，不列出有害的 |
+| `oneOfSeveralKindsCanBeNamed` | 選中指定的那一類 |
+| `theOnlyKindThatIsNotHarmfulNeedNotBeNamed` | 只有一類無害時，就選那一類 |
+| `tellsTheEffectsThatCame` | 照固定順序列出新的效果，各附上秒數 |
+| `anEffectCountsAgainWhenItIsLongerOrStronger` | 原本就有的效果，變久或變強時也會列出 |
+| `tellsNothingWhenNoEffectCame` | 沒有新的效果時不列 |
+
+### EatProgressTest
+
+吃東西時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theKeyIsHeldUntilItIsEaten` | 按下按鍵、按住，伺服器說吃完了就放開 |
+| `theRestOfTheAnswerIsWaitedFor` | 等效果也送到之後才算完成 |
+| `whatWasEatenBeforeTheFirstBiteDoesNotCount` | 還沒開始吃就聽說吃完了，指的是別的，不算 |
+| `thePlayerMaySeemToStopForAMoment` | 晚一點才知道已經吃完時，會繼續等 |
+| `aPlayerWhoStopsEndsIt` | 玩家不再吃時結束 |
+| `aPlayerWhoCannotStartEndsIt` | 太久沒辦法開始時結束 |
+| `aServerThatDoesNotConfirmItEndsIt` | 伺服器沒有確認時結束 |
+| `knowsWhetherItIsEaten` | 伺服器說吃完了之後，才算吃完 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+## 睡覺（`core/sleeping`）
+
+### SleepRulesTest
+
+按一下床會怎樣，以及怎麼回報。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `tellsThatThePlayerHasSleptAndWhatTheBedIsNow` | 過了夜晚，床成為重生點；乾草床不會，而且會壞掉 |
+| `byDayItOnlySetsTheSpawn` | 白天會說沒有睡，但重生點設好了 |
+| `byDayABedThatSetsNoSpawnIsOfNoUse` | 白天的乾草床會拒絕，提示會說什麼時候再睡 |
+| `wakingUpAtNightIsNoSleep` | 早上之前就醒來是錯誤，也會說床現在怎樣 |
+| `saysThatOthersKeepTheNight` | 夜晚過不去時的原因 |
+| `saysThatTheNightNeverPassesInThisWorld` | 世界不能靠睡覺度過夜晚時的原因 |
+| `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | 醒來時時間完全沒有前進，原因也是這個 |
+| `namesTheMonsters` | 列出附近的怪物，並說重生點設好了 |
+| `monstersThatAreGoneAreNoReasonAnyMore` | 怪物已經不在時，提示會說再睡一次 |
+| `namesWhatIsAboveTheBed` | 擋住床上方的方塊還在時，會寫出是哪一個 |
+| `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕 |
+| `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
+| `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |
+
+### SleepProgressTest
+
+從按一下床到玩家醒來，每個 tick 該做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `thePlayerClicksOnTheBedAndSleepsUntilTheyAreAwake` | 按一下、等伺服器、躺著等，玩家醒來就結束 |
+| `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | 玩家醒來後再等一個 tick，事件才會說已經早上 |
+| `aRefusalEndsIt` | 伺服器不讓玩家睡時結束 |
+| `aNightThatDoesNotPassEndsIt` | 躺了 10 秒就結束 |
+| `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | 伺服器說夜晚過不去時，玩家一躺下就結束 |
+| `aPlayerWhoCannotClickEndsIt` | 太久沒辦法按時結束 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
 ## 重生（`core/respawning`）
 
 ### RespawnProgressTest
@@ -679,6 +854,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `eachPartFollowsTheOneBefore` | 每一段都從自己的第一個 tick 開始，前一個 tick 還算上一段 |
 | `aNewDayGoesOnWithDay` | 換日、tick 重新算起時還是 `day` |
 | `laterDaysAreLikeTheFirst` | 時鐘過了第一天會繼續往上加，結果一樣 |
+| `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
 ### NearbyListTest
@@ -773,6 +949,20 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
+
+### ClickProgressTest
+
+點一下讓方塊改變時（例如放置方塊），依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockHasChangedOnceTheServerConfirmsIt` | 試到點得下去，再等伺服器；伺服器回應後才算完成 |
+| `laterChangesDoNotDelayTheConfirmation` | 只等點下去的那一次變更，不等後來的 |
+| `aBlockThatCannotBeClickedEndsIt` | 一直點不下去，太久就結束 |
+| `aChangeTheServerTakesBackIsNone` | 伺服器回應時已經變回原樣，不算完成 |
+| `aServerMayTakeTheChangeBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ### ControlTest
 

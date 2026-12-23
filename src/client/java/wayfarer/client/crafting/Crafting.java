@@ -56,7 +56,7 @@ public final class Crafting {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot craft in spectator mode", "ask the player, then try again"));
 		}
 		Item item = Carried.item(name);
-		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
+		if (item == null) return Started.answered(Carried.noItem(name));
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
 		if (recipes.isEmpty()) {
 			return Started.answered(RecipeBook.smelts(player, item)

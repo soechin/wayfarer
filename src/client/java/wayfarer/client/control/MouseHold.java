@@ -19,6 +19,11 @@ public final class MouseHold {
 	/** Closes the screen as the player would with Esc, and leaves the mouse as it was before it opened. */
 	public void close(Screen screen) {
 		screen.onClose();
+		restore();
+	}
+
+	/** Leaves the mouse as it was before a screen opened that is closed now. */
+	public void restore() {
 		if (!grabbed) Minecraft.getInstance().mouseHandler.releaseMouse();
 	}
 }

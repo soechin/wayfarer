@@ -13,6 +13,9 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
+| [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies
@@ -33,7 +36,7 @@ ERR CODE | reason | hint=next step
 | `NO_PATH` | goto found no walking route, or make_path no way by walking and digging | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto or make_path stopped before the target: a step took too long, or something disturbed the walk or the digging | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
-| `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or the block that the tool needs is not there | go closer with goto |
+| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or not enough of it; the reason lists what they do | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
@@ -41,6 +44,9 @@ ERR CODE | reason | hint=next step
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
+| `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
+| `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
+| `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |
@@ -93,9 +99,10 @@ While paused:
 - A running action, such as a `goto`, stops where it is.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
-While a screen is open, B does nothing, as in vanilla. There are two exceptions, where B pauses, but does not resume:
+While a screen is open, B does nothing, as in vanilla. There are three exceptions, where B pauses, but does not resume:
 
 - The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, B is a letter like any other.
+- The chat that vanilla opens in bed, for [sleep](sleep.md#keys-in-bed), as long as nothing is written in it.
 - The death screen and the loading screen, because `respawn` goes through them.
 
 ## Mouse

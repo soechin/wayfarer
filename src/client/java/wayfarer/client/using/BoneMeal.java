@@ -1,0 +1,57 @@
+package wayfarer.client.using;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AzaleaBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealSource;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.TargetRules;
+
+/** Makes a plant grow, or grass and flowers on a grass block. */
+record BoneMeal() implements OnTheBlock {
+	@Override
+	public ToolResult refusal(LocalPlayer player, BlockPos pos) {
+		BlockState state = player.level().getBlockState(pos);
+		Block block = state.getBlock();
+		boolean grows = onlyServerKnows(block) || block instanceof BonemealableBlock plant
+			&& plant.isValidBonemealTarget(player.level(), pos, state, BonemealSource.INTERACTION);
+		return TargetRules.boneMeal(BlockSurroundings.name(player.level(), pos), block instanceof BonemealableBlock, grows);
+	}
+
+	/** Vanilla: {@code isValidBonemealTarget} of these is always false on the client. */
+	private static boolean onlyServerKnows(Block block) {
+		return block instanceof SaplingBlock || block instanceof AzaleaBlock || block instanceof MushroomBlock;
+	}
+
+	/**
+	 * {@inheritDoc} Vanilla ({@code BoneMealItem.growCrop}): it is used up also when by chance nothing grows, and a grass block stays as it
+	 * is while things grow on and around it. In creative mode none is used up, so there is nothing to tell by.
+	 */
+	@Override
+	public boolean worked(LocalPlayer player, Result result) {
+		return OnTheBlock.super.worked(player, result) || result.gone() > 0 || player.hasInfiniteMaterials();
+	}
+
+	/** {@inheritDoc} Vanilla ({@code TreeGrower}): these two have no tree that grows from a single sapling. */
+	@Override
+	public ToolResult nothing(String doing) {
+		return ToolResult.error(ErrorCode.NOT_USED, "nothing came of " + doing + ", and none was used up; the server may not allow it here",
+			"dark_oak_sapling and pale_oak_sapling grow only as four in a square, so plant three more; otherwise use it on something else");
+	}
+
+	@Override
+	public void tell(Kv reply, LocalPlayer player, Result result) {
+		reply.put("now", BlockSurroundings.described(result.now())).put("changed", result.changed() ? null : false)
+			.put("left", Carried.count(player, Items.BONE_MEAL));
+	}
+}

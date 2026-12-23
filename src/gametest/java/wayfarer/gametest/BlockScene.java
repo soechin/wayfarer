@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -33,6 +35,9 @@ final class BlockScene {
 	/** On the floor in front of the player. */
 	static final BlockPos FLOOR = FRONT.below();
 
+	/** What every tool says when there is no item with an id. */
+	static final String NO_SUCH_ITEM = " | hint=write its id, such as oak_planks; get_status lists the ids of what you carry";
+
 	private BlockScene() {
 	}
 
@@ -44,6 +49,11 @@ final class BlockScene {
 		server.runCommand("gamerule random_tick_speed 0");
 		server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** The player as the server has them. */
+	static ServerPlayer player(MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	/** Puts the player somewhere on a block other than in its middle, and waits until they stand there. */
@@ -87,7 +97,7 @@ final class BlockScene {
 
 	static void expectSwapped(TestServerContext server, int inHand, int stored, String items) {
 		String onServer = server.computeOnServer(s -> {
-			Inventory inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
+			Inventory inventory = player(s).getInventory();
 			return inventory.getSelectedSlot() + " " + inventory.getSelectedItem().getItem() + " " + inventory.getItem(stored).getItem();
 		});
 		String expected = inHand + " " + items;
@@ -125,7 +135,7 @@ final class BlockScene {
 	/** That the player carries exactly this on the server and on the client, by id, and nothing is left in a grid. */
 	static void expectCarried(ClientGameTestContext ctx, TestServerContext server, String expected, String when) {
 		ctx.waitTicks(2);
-		String onServer = server.computeOnServer(s -> carried(s.getPlayerList().getPlayers().getFirst()));
+		String onServer = server.computeOnServer(s -> carried(player(s)));
 		String onClient = ctx.computeOnClient(mc -> carried(mc.player));
 		for (String carried : List.of(onServer, onClient)) {
 			if (!carried.equals(expected)) {

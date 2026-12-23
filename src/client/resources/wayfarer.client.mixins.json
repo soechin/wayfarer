@@ -6,6 +6,8 @@
 		"AttackKeyMixin",
 		"BlockChangesMixin",
 		"BlockItemInvoker",
+		"FinishedItemMixin",
+		"FireBlockInvoker",
 		"FurnaceMenuAccessor",
 		"UseKeyMixin"
 	],

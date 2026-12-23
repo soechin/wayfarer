@@ -78,7 +78,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 ### 拿到手上
 
-和 [break_block](break_block.zh-TW.md#拿到手上) 拿工具的方法一樣。放完不換回來。
+和 [break_block](break_block.zh-TW.md#拿到手上) 拿工具的方法一樣。放完不換回來。副手的東西不會被放出去。
 
 ### 潛行
 
@@ -170,6 +170,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - **鐵軌**的形狀是放好後由伺服器依旁邊的鐵軌決定，所以不要指定 `shape`：指定上坡或轉彎會被拒絕，指定直的放好後也可能改變。
 - **一放就用掉的方塊**看起來像被伺服器收回，會回傳 `NOT_PLACED`：例如放在通電的紅石旁而點燃的 TNT，或鐵魔像的頭。
 - **荷葉和青蛙卵**不能放，因為原版會放在玩家看著的水面上，不是靠著方塊放。
+- **水、熔岩和火**不是能放的方塊，錯誤會提示改用 [use](use.zh-TW.md) 加上桶子或打火石。
 - **騎乘中**會拒絕，因為一潛行就會下來。
 - **創造模式飛行中**，潛行會讓玩家在這幾個 tick 裡往下沉。
 - **伺服器收回方塊時**：
@@ -238,6 +239,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 `NO_ITEM` 和不能放的：
 
 - 沒有石頭時，錯誤會列出玩家帶著什麼。
+- 要放水時，會提示改用 `use`。
 - 荷葉會拒絕。
 
 回傳 `CANNOT_REACH`：
@@ -287,5 +289,5 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 ### 沒有在遊戲裡檢查的
 
-- 伺服器沒有回應。這在 `PlaceProgressTest` 有自己的一條規則。
+- 伺服器沒有回應。這在 `ClickProgressTest` 有自己的一條規則。
 - 飛行時的情況。

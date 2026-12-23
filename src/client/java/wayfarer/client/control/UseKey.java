@@ -2,8 +2,9 @@ package wayfarer.client.control;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 
-/** The use key as the AI presses it: once, and only on one side of one block. Mixed into {@code Minecraft}. */
+/** The use key as the AI presses it: once, and only on what it is meant for; to eat, it is held. Mixed into {@code Minecraft}. */
 public interface UseKey {
 	/**
 	 * Presses the key in the coming tick if the player then looks at this side of {@code block}. Nothing happens when something
@@ -11,6 +12,28 @@ public interface UseKey {
 	 */
 	void wayfarer$use(BlockPos block, Direction side);
 
+	/** Presses the key in the coming tick if the crosshair is then on this very entity. Otherwise nothing happens, as above. */
+	void wayfarer$use(Entity entity);
+
+	/**
+	 * Presses the key in the coming tick as if there were nothing in the crosshair, so that no chest opens and no mob is touched, but the
+	 * item in hand is used. For one that looks for its target by itself, such as a bucket. Nothing happens when a screen is open, or the
+	 * player is using an item.
+	 */
+	void wayfarer$useInHand();
+
 	/** Whether the last press was made and sent to the server. */
 	boolean wayfarer$used();
+
+	/**
+	 * Holds the key during the coming tick, so that the player goes on using the item they are using, such as food. It begins nothing: when
+	 * that is eaten, there is no second one and no click on what is in the crosshair.
+	 */
+	void wayfarer$hold();
+
+	/**
+	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick, but
+	 * not while a screen is open.
+	 */
+	void wayfarer$letGo();
 }

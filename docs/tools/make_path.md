@@ -176,6 +176,7 @@ Arriving:
 - Through a wall with lava in the middle of the straight way. The lava is still there and has not flowed.
 - Through a wall in which one block straight ahead comes back each time that it is dug.
 - Through a wall that is covered with vines.
+- Out of a nether portal, with rock right in front of it.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 
 Not arriving:

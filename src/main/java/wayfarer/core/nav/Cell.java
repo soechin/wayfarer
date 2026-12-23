@@ -23,6 +23,8 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		OPEN,
 		/** Neither stood on nor walked through: water, blocks without a flat top, and {@link #HAZARDS}. */
 		AVOID,
+		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
+		PORTAL,
 		/** Avoided like that, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
 		HARMFUL,
 		/** Not loaded on the client, so unknown. */
@@ -33,6 +35,7 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	public static final Cell SOLID = floor(1);
 	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
+	public static final Cell PORTAL = new Cell(Kind.PORTAL, 0, 0, 0);
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
 
@@ -48,13 +51,16 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
 
 	/**
-	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: cobwebs trap, portals move the player to
-	 * another dimension, a big dripleaf tips over, brittle ice cracks with every step and breaks at the fourth
+	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: cobwebs trap, portals and gateways move the player to
+	 * another place, a big dripleaf tips over, brittle ice cracks with every step and breaks at the fourth
 	 * ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by whoever steps on them, which can
 	 * call a warden.
 	 */
-	private static final Set<String> HAZARDS = Set.of("cobweb", "nether_portal", "end_portal", "end_gateway", "big_dripleaf",
+	private static final Set<String> HAZARDS = Set.of("cobweb", "end_portal", "end_gateway", "big_dripleaf",
 		"brittle_ice", "sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
+
+	/** Vanilla: whoever stands in it is taken to another dimension, but only after 4 seconds, and comes out in one there. */
+	private static final String NETHER_PORTAL = "nether_portal";
 
 	/** A floor {@code top} above the bottom of its block. */
 	static Cell floor(double top) {
@@ -79,6 +85,7 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	 */
 	public static Cell of(String id, boolean fluid, boolean noCollision, double flatTop) {
 		if (HARMFUL_BLOCKS.contains(id)) return HARMFUL;
+		if (id.equals(NETHER_PORTAL)) return PORTAL;
 		if (fluid || HAZARDS.contains(id)) return AVOID;
 		if (noCollision) return OPEN;
 		if (flatTop == 0 || flatTop > 1) return AVOID;

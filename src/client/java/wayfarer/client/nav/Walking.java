@@ -83,7 +83,7 @@ public final class Walking {
 		LocalPlayer player = mc.player;
 		ToolResult unable = unable(player);
 		if (unable != null) return Started.answered(unable);
-		LevelGrid grid = new LevelGrid(mc.level);
+		Grid grid = new LevelGrid(mc.level).leaving(pos(player.blockPosition()));
 		Pos start = place(player, grid);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
@@ -128,8 +128,8 @@ public final class Walking {
 		return new Walk(player, goal, new Walker(grid, start, steps), new WalkInput());
 	}
 
-	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
-	private static Goal nearestPlace(LevelGrid grid, Goal goal) {
+	/** The place that belongs to a goal which may be half a block off, as {@link Grid#nearestPlace} says. */
+	private static Goal nearestPlace(Grid grid, Goal goal) {
 		return goal.y() == null ? goal : Goal.at(grid.nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
 	}
 
@@ -137,7 +137,7 @@ public final class Walking {
 		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
 	}
 
-	private static ToolResult noPath(LocalPlayer player, LevelGrid grid, Pos start, Goal goal, PathFinder.Result result) {
+	private static ToolResult noPath(LocalPlayer player, Grid grid, Pos start, Goal goal, PathFinder.Result result) {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> notStanding(player, "");
@@ -153,7 +153,7 @@ public final class Walking {
 	}
 
 	/** The answer to a goal at a height where nobody can stand: the height there that can be walked to, or why there is none. */
-	private static ToolResult wrongHeight(LocalPlayer player, LevelGrid grid, Pos start, Goal goal) {
+	private static ToolResult wrongHeight(LocalPlayer player, Grid grid, Pos start, Goal goal) {
 		Goal anyHeight = new Goal(goal.x(), null, goal.z());
 		PathFinder.Result route = PathFinder.find(grid, start, anyHeight);
 		if (!route.found()) return noPath(player, grid, start, anyHeight, route);

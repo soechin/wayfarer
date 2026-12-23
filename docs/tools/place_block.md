@@ -78,7 +78,7 @@ The player really looks where they click. The server is never told another direc
 
 ### Taking it in hand
 
-As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block stays in hand afterwards.
+As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block stays in hand afterwards. What is in the off hand is never placed.
 
 ### Sneaking
 
@@ -170,6 +170,7 @@ The first one that applies is the reason in the reply:
 - **Rails** lie as the server decides once they are there, by the rails beside them. Ask for them without `shape`: one that goes up or around a corner is refused, and a straight one can change.
 - **What is used up at once** looks as if the server took it back: lit tnt beside redstone that is on, or the head of a golem. The reply is `NOT_PLACED` then.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
+- **Water, lava and fire** are not blocks to place. The error for them points to [use](use.md) with a bucket or flint and steel.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
 - **When the server takes a block back**:
@@ -238,6 +239,7 @@ Placed:
 `NO_ITEM` and what is not placed:
 
 - Without stone, the reply lists what the player carries.
+- For water, it points to `use`.
 - A lily pad is refused.
 
 `CANNOT_REACH`:
@@ -287,5 +289,5 @@ The server and game modes:
 
 ### Not checked in the game
 
-- A server that does not answer. That is a rule of its own in `PlaceProgressTest`.
+- A server that does not answer. That is a rule of its own in `ClickProgressTest`.
 - What happens while flying.

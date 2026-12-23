@@ -30,7 +30,7 @@ The AI learns that the player is dead from:
 
 The server decides, as in vanilla:
 
-- at the bed or respawn anchor the player last used
+- at the bed that the player last used, with [sleep](sleep.md) or by themselves, or at the respawn anchor
 - at the spawn point of the world, when there is none, when it is blocked, or when the anchor has no charge left
 
 ### What the player carried

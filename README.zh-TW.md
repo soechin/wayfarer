@@ -19,6 +19,9 @@
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備，或把它脫下來 |
+| [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼，以及剪羊毛、擠奶和餵動物 |
+| [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |
+| [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 
 目前還沒有戰鬥和使用箱子的工具。

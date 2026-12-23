@@ -17,7 +17,7 @@ public enum ErrorCode {
 	STUCK("call goto again, or pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
-	/** The player cannot see or reach the block or the place from here, or the block that the tool needs is not there. */
+	/** The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there. */
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
@@ -33,6 +33,12 @@ public enum ErrorCode {
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
+	/** use stopped before the server confirmed that something has changed. */
+	NOT_USED("call use again, or pick another place"),
+	/** eat stopped before the server confirmed that something was eaten or drunk. */
+	NOT_EATEN("call eat again"),
+	/** sleep stopped before the player had slept through the night, or before the server answered. */
+	NOT_SLEPT("call sleep again, or go on without sleeping"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

@@ -30,6 +30,12 @@ class DayTimeTest {
 	}
 
 	@Test
+	void countsTheDaysThatAreOver() {
+		assertEquals(0, DayTime.daysOver(23999));
+		assertEquals(1, DayTime.daysOver(24000));
+	}
+
+	@Test
 	void isWrittenInSmallLetters() {
 		assertEquals("dusk", DayTime.DUSK.toString());
 	}

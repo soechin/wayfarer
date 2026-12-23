@@ -39,7 +39,7 @@ Vanilla has no such four parts. Each one begins (`DayTime`) when the game change
 | `time` | Ticks of the day | From here on |
 |---|---|---|
 | `day` | 23460 to 12522 | Zombies, skeletons and the like burn in the sun |
-| `dusk` | 12523 to 13178 | It is dark enough to sleep |
+| `dusk` | 12523 to 13178 | It is dark enough to [sleep](sleep.md) |
 | `night` | 13179 to 22821 | Monsters can appear in the open |
 | `dawn` | 22822 to 23459 | No more appear in the open, but those that are there do not burn yet |
 
@@ -85,7 +85,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 
 - logs, crimson and warped stems
 - ores, ancient debris
-- water, lava, fire
+- water, lava, fire, obsidian
 - crafting tables, furnaces, chests, beds
 - nether portals, end portals, end gateways
 

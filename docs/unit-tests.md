@@ -16,6 +16,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, water and a waterlogged slab are avoided |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
+| `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | A nether portal is told apart from other blocks to avoid |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
 ### GridTest
@@ -26,6 +27,7 @@ Where the feet are, and what room the body needs there.
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
@@ -439,20 +441,6 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | They hold for a block below the player and for one over the edge as well |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
-### PlaceProgressTest
-
-What to do in each tick while placing a block, from what the last tick brought.
-
-| Test | What it checks |
-|---|---|
-| `aBlockIsPlacedOnceTheServerConfirmsIt` | Try to click until it works, then wait for the server; placed only once the server has answered |
-| `laterChangesDoNotDelayTheConfirmation` | Only the click has to be answered, not later changes |
-| `aPlaceThatCannotBeClickedEndsIt` | It ends when no click is possible for too long |
-| `aBlockTheServerTakesBackIsNotPlaced` | A block that is gone when the server answers is not placed |
-| `aServerMayTakeTheBlockBackBeforeTheNextTick` | The same when the server has answered before the next tick |
-| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
-| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
-
 ### CarriedBlocksTest
 
 What the AI is told when the player does not carry the block.
@@ -461,6 +449,7 @@ What the AI is told when the player does not carry the block.
 |---|---|
 | `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
 | `saysWhenThereIsNoBlockAtAll` | Or that there are none |
+| `pointsToUseForWhatNoItemPlaces` | For water, lava and fire, or the items for them, the next step is `use`; for other blocks it is the usual one |
 
 ### WantedBlockTest
 
@@ -635,6 +624,192 @@ What to do in each tick while something is put on or taken off, from what the la
 | `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Using items (`core/using`)
+
+### UseRulesTest
+
+Which items `use` works with, and what the AI is told about the others.
+
+| Test | What it checks |
+|---|---|
+| `whatThePlayerCarriesCanBeUsed` | An item that it works with and that the player carries is not refused |
+| `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
+| `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
+| `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
+| `namesTheToolForSuchAnItem` | When another tool is for that item, the hint names it |
+| `whatAnimalsTakeCanBeUsed` | An item that is only for animals is not refused either |
+| `listsWhatAnimalsTakeToo` | The reason names what the player carries for animals, too |
+| `knowsWhatIsForPlaces` | It tells items for a place from others |
+
+### UseTargetTest
+
+Whether the AI has named one target, and one that the item takes.
+
+| Test | What it checks |
+|---|---|
+| `anItemForPlacesTakesAPosition` | An item for places may be used on a position |
+| `anItemForAnimalsTakesAnAnimalOfThatKind` | An item for animals may be used on a kind that it is for |
+| `theKindMayBeWrittenInFull` | The kind may have `minecraft:` in front |
+| `anItemForBothTakesEither` | A bucket may be used on either |
+| `anItemForPlacesTakesNoAnimal` | An item for places is refused for an animal; the hint asks for a position |
+| `anItemForAnimalsTakesNoPosition` | An item for animals is refused for a position; the hint lists the kinds |
+| `anotherKindOfAnimalIsRefused` | So is a kind that the item is not for |
+| `namesTheToolThatDoesSomethingElseWithTheItem` | When another tool uses the item in another way, the hint names it, too |
+| `withoutATargetTheHintNamesAllThatTheItemTakes` | Without a target, the hint names all that the item takes |
+| `twoTargetsAreRefused` | A position and an animal together are refused, also when the position is incomplete |
+| `aPartOfAPositionIsRefused` | An incomplete position is refused; the reason names what is missing |
+
+### AnimalRulesTest
+
+Which of several animals an item is used on.
+
+| Test | What it checks |
+|---|---|
+| `theNearestIsTaken` | The nearest one is taken |
+| `oneThatItDoesNothingToIsPassedOver` | One that the item does nothing to is passed over |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | So is one that the player cannot see or reach |
+| `aGrownOneComesBeforeAYoungOne` | A grown one is taken before a young one that is nearer |
+| `aYoungOneIsTakenWhenThereIsNoOther` | A young one is taken when no grown one is left |
+| `saysHowFarTheNextOneIs` | Out of reach, the reason names the nearest one that the item does something to, and how far away it is |
+| `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
+| `saysWhenThereIsNone` | Without any of the kind, it says so |
+| `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
+| `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
+| `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
+
+### AnimalProgressTest
+
+What to do in each game tick of using an item on an animal.
+
+| Test | What it checks |
+|---|---|
+| `itIsDoneOnceTheServerHasDoneIt` | It clicks, waits, and is done when the server has done it |
+| `theServerCanAnswerBeforeTheNextTick` | That can be in the tick after the click |
+| `anotherAnimalIsTriedWhenNothingComesOfIt` | When nothing comes of it, it goes on to another animal |
+| `onlySomeAnimalsAreTried` | After five of them it gives up |
+| `somethingThatStaysInTheWayEndsIt` | It ends when no click was possible for too long |
+| `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
+
+### BucketRulesTest
+
+What a bucket may take, and where water and lava may be poured.
+
+| Test | What it checks |
+|---|---|
+| `whatFlowsFillsNoBucket` | Water or lava that flows is not taken |
+| `anythingElseFillsNoBucketEither` | Neither is anything that is no water or lava |
+| `namesTheSourcesThatThePlayerSees` | The hint names the sources in sight |
+| `waterIsNotPouredWhereItEvaporates` | No water in the nether |
+| `lavaDoesNotEvaporate` | Lava is not refused for that |
+| `waterMayBePoured` | Water may be poured into an empty place |
+| `nothingIsPouredIntoASourceOfTheSame` | Not into a source of the same |
+| `waterIsNotPouredIntoASourceOfLava` | No water into a source of lava; the hint says how it becomes obsidian |
+| `lavaIsPouredWhereItHardens` | Lava may be poured where it becomes obsidian, also in place of water |
+| `lavaIsNotPouredWhereItWouldFlow` | Nowhere else; the hint says where |
+
+### FireRulesTest
+
+Where flint and steel may be used.
+
+| Test | What it checks |
+|---|---|
+| `fireMayBeLitWhereNothingBurns` | Fire may be lit with nothing near that burns |
+| `fireIsNotLitWhereItWouldSpread` | Not where it would spread to a block; the reason names that, and the hint says how far away is enough |
+| `soulFireDoesNotSpread` | Soul fire may be lit there |
+| `aPortalMayBeLitBesideWhatBurns` | So may a nether portal |
+
+### TargetRulesTest
+
+Which blocks bone meal and ender eyes may be used on.
+
+| Test | What it checks |
+|---|---|
+| `boneMealMayBeUsedOnWhatGrows` | Bone meal may be used on a plant that can grow now |
+| `boneMealIsNotUsedOnWhatNeverGrows` | Not on stone; the hint says what it is for |
+| `boneMealIsNotUsedOnWhatDoesNotGrowNow` | Not on a plant that cannot grow now; the hint says what the reason can be |
+| `anEyeMayBePutIntoAnEmptyFrame` | An ender eye may be put into an end portal frame without one |
+| `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
+| `aFrameTakesOneEye` | Not into a frame that has one |
+
+## Eating (`core/eating`)
+
+### EatRulesTest
+
+What the player may eat or drink now, and what the reply says about its effects.
+
+| Test | What it checks |
+|---|---|
+| `aHungryPlayerEatsWhatIsAskedFor` | What is asked for is taken, not something else |
+| `aPlayerWhoIsNotHungryCannotEat` | Most food is refused when the player is not hungry |
+| `someThingsCanBeHadAnyTime` | What can be eaten any time is not |
+| `whatIsNotCarriedCannotBeEaten` | It is refused, and the reason names each thing to eat or drink once |
+| `whatIsHarmfulIsNotOffered` | The reason does not name what would be refused; with nothing else, the hint is to get something first |
+| `whatIsNoFoodCannotBeEaten` | What is nothing to eat or drink is refused; the hint depends on whether the player carries something that is |
+| `whatCanDoHarmIsRefused` | What can give a harmful effect is refused, and the reason names the effect |
+| `hungerIsWorthIt` | What can only give hunger may be eaten |
+| `hungerIsNotNamedAsTheHarm` | With other harmful effects, the reason names only those |
+| `whatTeleportsIsRefused` | What teleports the player is refused |
+| `whatHidesItsEffectIsRefused` | What does not show its effect is refused |
+| `ofSeveralKindsOneMustBeNamed` | With several kinds of an item it asks which one, without the harmful ones |
+| `oneOfSeveralKindsCanBeNamed` | The kind that is named is taken |
+| `theOnlyKindThatIsNotHarmfulNeedNotBeNamed` | With only one kind that is not harmful, that one is taken |
+| `tellsTheEffectsThatCame` | The new effects in a fixed order, each with its seconds |
+| `anEffectCountsAgainWhenItIsLongerOrStronger` | An effect that the player had already is told when it is longer or stronger now |
+| `tellsNothingWhenNoEffectCame` | Without a new effect there is nothing to tell |
+
+### EatProgressTest
+
+What to do in each tick while the player eats, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `theKeyIsHeldUntilItIsEaten` | Press the key, hold it, and let go when the server has said that it is eaten |
+| `theRestOfTheAnswerIsWaitedFor` | It is done only after the ticks in which the effects arrive |
+| `whatWasEatenBeforeTheFirstBiteDoesNotCount` | Something that was eaten before the first bite does not count |
+| `thePlayerMaySeemToStopForAMoment` | It goes on when it hears only a moment later that it is eaten |
+| `aPlayerWhoStopsEndsIt` | It ends when the player no longer eats |
+| `aPlayerWhoCannotStartEndsIt` | It ends when the player cannot start for too long |
+| `aServerThatDoesNotConfirmItEndsIt` | It ends when the server does not confirm it |
+| `knowsWhetherItIsEaten` | It says that it is eaten from the tick on in which the server has said so |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+## Sleeping (`core/sleeping`)
+
+### SleepRulesTest
+
+What a click on a bed brings, and what the replies say about it.
+
+| Test | What it checks |
+|---|---|
+| `tellsThatThePlayerHasSleptAndWhatTheBedIsNow` | After the night a bed is the spawn; a straw bed is not, and is gone |
+| `byDayItOnlySetsTheSpawn` | By day it says that the player did not sleep, but that the spawn is set |
+| `byDayABedThatSetsNoSpawnIsOfNoUse` | By day a straw bed is refused, and the hint says when to sleep |
+| `wakingUpAtNightIsNoSleep` | Waking up before the morning is an error, which also tells what the bed is now |
+| `saysThatOthersKeepTheNight` | The reason when the night does not pass |
+| `saysThatTheNightNeverPassesInThisWorld` | The reason in a world in which nobody can sleep through the night |
+| `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | The same reason when the player wakes up and it is no later than before |
+| `namesTheMonsters` | The monsters that are near are listed, and that the spawn is set |
+| `monstersThatAreGoneAreNoReasonAnyMore` | When they are gone by then, the hint says to sleep again |
+| `namesWhatIsAboveTheBed` | The block that leaves no room above the bed is named, as long as it is there |
+| `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused |
+| `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
+| `aBedThatExplodesIsRefused` | A bed is refused where beds explode |
+
+### SleepProgressTest
+
+What to do in each tick from the click on the bed until the player is awake.
+
+| Test | What it checks |
+|---|---|
+| `thePlayerClicksOnTheBedAndSleepsUntilTheyAreAwake` | Click, wait for the server, wait in bed, and end when the player is awake |
+| `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | It ends one tick after the player wakes up, so that the events tell of the morning |
+| `aRefusalEndsIt` | It ends when the server does not let the player sleep |
+| `aNightThatDoesNotPassEndsIt` | It ends after 10 seconds in bed |
+| `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | When the server says that the night never passes, it ends once the player lies in bed |
+| `aPlayerWhoCannotClickEndsIt` | It ends when the player cannot click for too long |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer the click |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest
@@ -679,6 +854,7 @@ The parts of the day.
 | `eachPartFollowsTheOneBefore` | Each part begins on its first tick, and the tick before still belongs to the one before |
 | `aNewDayGoesOnWithDay` | It stays `day` when the count of the ticks begins anew |
 | `laterDaysAreLikeTheFirst` | The clock goes on counting after the first day |
+| `countsTheDaysThatAreOver` | A day is over with its last tick |
 | `isWrittenInSmallLetters` | Replies have `dusk`, not `DUSK` |
 
 ### NearbyListTest
@@ -773,6 +949,20 @@ The text of a success or an error.
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
 | `errorNeedsAReason` | An error without a reason is refused |
+
+### ClickProgressTest
+
+What to do in each tick while a click changes a block, as when one is placed, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `aBlockHasChangedOnceTheServerConfirmsIt` | Try to click until it works, then wait for the server; done only once the server has answered |
+| `laterChangesDoNotDelayTheConfirmation` | Only the click has to be answered, not later changes |
+| `aBlockThatCannotBeClickedEndsIt` | It ends when no click is possible for too long |
+| `aChangeTheServerTakesBackIsNone` | A change that is gone when the server answers does not count |
+| `aServerMayTakeTheChangeBackBeforeTheNextTick` | The same when the server has answered before the next tick |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### ControlTest
 

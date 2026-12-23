@@ -27,6 +27,11 @@
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.WearNewsGameTest",
+			"wayfarer.gametest.UseGameTest",
+			"wayfarer.gametest.UseOnBlockGameTest",
+			"wayfarer.gametest.UseOnAnimalsGameTest",
+			"wayfarer.gametest.EatGameTest",
+			"wayfarer.gametest.SleepGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,6 +29,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /** equip puts on and takes off what the player wears, loses nothing, and says so when the server does not do it. */
@@ -162,7 +162,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		}
 		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots | hint=wear something you carry, or get it first",
 			equip(ctx, mcp, "iron_helmet"), "without the item");
-		check("ERR INVALID_ARGUMENT | there is no item iron_hat", equip(ctx, mcp, "iron_hat"), "with a wrong item");
+		check("ERR INVALID_ARGUMENT | there is no item iron_hat" + BlockScene.NO_SUCH_ITEM, equip(ctx, mcp, "iron_hat"), "with a wrong item");
 		JsonObject wrong = arguments("iron_boots");
 		wrong.addProperty("take_off", "yes");
 		check("ERR INVALID_ARGUMENT | take_off must be true or false", mcp.call(ctx, "equip", wrong), "with a wrong take_off");
@@ -245,10 +245,6 @@ public class EquipGameTest implements FabricClientGameTest {
 	private static String worn(Player player) {
 		return EquipmentSlot.VALUES.stream().filter(slot -> slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR).map(player::getItemBySlot)
 			.filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).map(item -> item.toString().replace("minecraft:", "")).collect(Collectors.joining(", "));
-	}
-
-	private static ServerPlayer player(MinecraftServer server) {
-		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	private static String equip(ClientGameTestContext ctx, McpTestClient mcp, String item) {

@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.AABB;
@@ -28,9 +29,14 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * Design choice: how far from the middle of a block to look for a visible point, as a part of its size, to each side.
 	 * Cost: a block of which only a thinner strip shows at an edge counts as hidden.
 	 */
-	private static final double ASIDE = 0.375;
-	private static final Vec3[] POINTS = {Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
-		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0)};
+	static final double ASIDE = 0.375;
+	static final List<Vec3> POINTS = List.of(Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
+		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0));
+	/**
+	 * The same for a source of water or lava, whose surface is what shows of it as a rule: in a hole in the ground its middle is
+	 * hidden behind the rim from two blocks away. So the points near the surface come first.
+	 */
+	private static final List<Vec3> SOURCE_POINTS = sourcePoints();
 
 	/**
 	 * Design choice: which part of its size a point on a side is off the middle at least. Right in the middle, a rounding error
@@ -58,16 +64,29 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * up the game for seconds.
 	 */
 	public static Sight of(LocalPlayer player, Vec3 eye, BlockPos pos) {
+		return of(player, eye, pos, ClipContext.Fluid.NONE);
+	}
+
+	/**
+	 * The same for a source of water or lava, as an empty bucket meets it: it does not look through other sources, but through what
+	 * flows.
+	 */
+	public static Sight ofSource(LocalPlayer player, Vec3 eye, BlockPos pos) {
+		return of(player, eye, pos, ClipContext.Fluid.SOURCE_ONLY);
+	}
+
+	private static Sight of(LocalPlayer player, Vec3 eye, BlockPos pos, ClipContext.Fluid fluids) {
 		if (!inReach(player, pos)) return new Sight(null, null);
 		BlockGetter level = player.level();
-		VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
+		boolean source = fluids == ClipContext.Fluid.SOURCE_ONLY;
+		VoxelShape shape = source ? level.getFluidState(pos).getShape(level, pos) : level.getBlockState(pos).getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
 		double across = new Vec3(box.getXsize(), box.getYsize(), box.getZsize()).length();
 		BlockPos blocker = null;
 		boolean seen = false;
-		for (Vec3 point : POINTS) {
+		for (Vec3 point : source ? SOURCE_POINTS : POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
-			BlockHitResult hit = look(player, eye, to, across);
+			BlockHitResult hit = look(player, eye, to, across, fluids);
 			boolean met = hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos);
 			if (met && hit.getLocation().closerThan(eye, player.blockInteractionRange())) return new Sight(hit.getLocation(), null);
 			if (met || hit.getType() == HitResult.Type.MISS || eye.distanceToSqr(hit.getLocation()) > eye.distanceToSqr(to)) {
@@ -91,17 +110,50 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		if (facesAway) return hits;
 		for (Vec3 point : LOW_POINTS) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
-			BlockHitResult hit = look(player, eye, to, box.getSize());
+			BlockHitResult hit = look(player, eye, to, box.getSize(), ClipContext.Fluid.NONE);
 			if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && hit.getDirection() == side
 				&& hit.getLocation().closerThan(eye, player.blockInteractionRange())) hits.add(hit);
 		}
 		return hits;
 	}
 
-	/** What the crosshair meets when the player looks at {@code to} and {@code beyond} it. */
-	private static BlockHitResult look(LocalPlayer player, Vec3 eye, Vec3 to, double beyond) {
+	/**
+	 * The source of water or lava that the player sees, however far away, when they look at the surface of the one at {@code pos}, or null
+	 * when a block hides it. In a lake it can be another one, nearer to them.
+	 */
+	public static BlockPos source(LocalPlayer player, Vec3 eye, BlockPos pos) {
+		AABB box = player.level().getFluidState(pos).getAABB(player.level(), pos);
+		Vec3 surface = box.getCenter().add(SOURCE_POINTS.getFirst().multiply(box.getXsize(), box.getYsize(), box.getZsize()));
+		BlockHitResult hit = look(player, eye, surface, box.getSize(), ClipContext.Fluid.SOURCE_ONLY);
+		boolean met = hit.getType() == HitResult.Type.BLOCK && BlockSurroundings.isSource(player.level().getBlockState(hit.getBlockPos()));
+		return met ? hit.getBlockPos() : null;
+	}
+
+	/**
+	 * What an item in hand meets that looks for its target by itself, such as a bucket, as the player looks now. Vanilla:
+	 * {@code Item.getPlayerPOVHitResult}.
+	 */
+	public static BlockHitResult met(LocalPlayer player, ClipContext.Fluid fluids) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(Entity.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
+		return player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, fluids, player));
+	}
+
+	/** What a look meets that goes to {@code to} and {@code beyond} it. */
+	private static BlockHitResult look(LocalPlayer player, Vec3 eye, Vec3 to, double beyond, ClipContext.Fluid fluids) {
 		Vec3 end = to.add(to.subtract(eye).normalize().scale(beyond));
-		return player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+		return player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, fluids, player));
+	}
+
+	private static List<Vec3> sourcePoints() {
+		double[] aside = {0, -ASIDE, ASIDE};
+		List<Vec3> points = new ArrayList<>();
+		for (double y : new double[] {ASIDE, 0, -ASIDE}) {
+			for (double x : aside) {
+				for (double z : aside) points.add(new Vec3(x, y, z));
+			}
+		}
+		return points;
 	}
 
 	/** Why the player cannot get at the block at {@code pos} that this is the sight of: too far away, or something is in front. */
@@ -109,7 +161,28 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		if (!inReach(player, pos)) return tooFar(player, pos);
 		if (blocker == null) return null;
 		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), blocker) + " is in front of "
-			+ BlockSurroundings.text(pos), "break that first, or go where you can see the block");
+			+ BlockSurroundings.text(pos), BlockSurroundings.isSource(player.level().getBlockState(blocker))
+				? "take that one instead, or go where you can see the one you want" : "break that first, or go where you can see the block");
+	}
+
+	/**
+	 * Why the player cannot click so that something comes to {@code pos}, or null. What they cannot see comes first, so that no answer
+	 * tells what is hidden behind other blocks.
+	 *
+	 * @param spot whether there is something that they can click on for it
+	 */
+	public static ToolResult hidden(LocalPlayer player, Vec3 eye, BlockPos pos, boolean spot) {
+		Sight sight = of(player, eye, pos);
+		ToolResult obstacle = sight.obstacle(player, pos);
+		if (obstacle != null) return obstacle;
+		if (BlockSurroundings.nothing(player.level(), pos)) return spot ? null : noSide(pos);
+		return sight.aim() == null ? tooFar(player, pos) : null;
+	}
+
+	/** The answer when the player sees nothing to click on so that something comes to {@code pos}. */
+	private static ToolResult noSide(BlockPos pos) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "you see no side of a block beside " + BlockSurroundings.text(pos)
+			+ " to place it against", "go beside it, where there is room above it, or place a block beside it first");
 	}
 
 	/**

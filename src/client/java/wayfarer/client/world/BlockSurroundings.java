@@ -2,6 +2,7 @@ package wayfarer.client.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -185,6 +187,11 @@ public final class BlockSurroundings {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
 	}
 
+	/** The block with all its properties, as in commands: {@code wheat[age=5]}. */
+	public static String described(BlockState state) {
+		return BlockStateParser.serialize(state).replaceFirst("^minecraft:", "");
+	}
+
 	/** The properties of a block, such as which way it faces, with their values, as they are written in commands. */
 	public static Map<String, String> properties(BlockState state) {
 		Map<String, String> properties = new LinkedHashMap<>();
@@ -210,6 +217,11 @@ public final class BlockSurroundings {
 		return Coords.block(pos.getX(), pos.getY(), pos.getZ());
 	}
 
+	/** Whether an empty bucket takes it: a source of water or lava. Vanilla: {@code LiquidBlock.pickupBlock}. */
+	public static boolean isSource(BlockState state) {
+		return state.getBlock() instanceof LiquidBlock && state.getFluidState().isSource();
+	}
+
 	/** Whether there is only air, water or lava: the crosshair goes through them. */
 	public static boolean nothing(Level level, BlockPos pos) {
 		return level.getBlockState(pos).getShape(level, pos).isEmpty();
@@ -230,7 +242,8 @@ public final class BlockSurroundings {
 		return null;
 	}
 
-	private static String name(FluidState fluid) {
+	/** Id of the water or lava, or null if there is none. */
+	public static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
 	}
 

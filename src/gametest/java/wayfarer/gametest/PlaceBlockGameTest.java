@@ -262,6 +262,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placeBlock(ctx, mcp, FLOOR, "stone"), "without stone");
 		check("ERR NOT_ALLOWED | lily_pad goes on water, which place_block cannot click on | hint=use one of the other blocks you carry",
 			placeBlock(ctx, mcp, FLOOR, "lily_pad"), "a lily pad");
+		check("ERR NO_ITEM | you carry no water; the blocks you carry: dirt n=20, oak_log n=1 | hint=call use with water_bucket",
+			placeBlock(ctx, mcp, FLOOR, "water"), "water");
 		carry(ctx, server, 0, List.of("stick"));
 		check("ERR NO_ITEM | you carry no stick, nor any other block" + hint, placeBlock(ctx, mcp, FLOOR, "stick"), "a stick");
 	}

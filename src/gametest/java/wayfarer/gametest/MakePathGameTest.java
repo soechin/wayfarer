@@ -62,6 +62,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			goesAroundLavaInTheRock(ctx, server, mcp);
 			goesAroundABlockThatDoesNotBreak(ctx, server, mcp);
 			digsThePlantInFrontFirst(ctx, server, mcp);
+			setsOutFromAPortal(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			leavesAloneWhatPlayersBuild(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
@@ -132,6 +133,21 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		BlockPos behind = new BlockPos(0, FEET, wall + 3);
 		checkArrived(behind, makePath(ctx, mcp, behind), "through a wall behind vines");
+	}
+
+	/** As after coming to the Nether, with rock right in front of the portal. */
+	private static void setsOutFromAPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		fill(server, new BlockPos(-SIDE, FEET, 1), new BlockPos(SIDE, Y + ABOVE, 1), "stone");
+		fill(server, new BlockPos(-1, Y, 0), new BlockPos(2, FEET + 3, 0), "obsidian");
+		fill(server, new BlockPos(0, FEET, 0), new BlockPos(1, FEET + 2, 0), "nether_portal[axis=x]");
+		// So that the player stays in this world, however long they stand in the portal.
+		server.runCommand("gamerule players_nether_portal_default_delay 1000000");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET, 0)).is(Blocks.NETHER_PORTAL));
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		teleport(ctx, server, 0, FEET, 0);
+		BlockPos outside = new BlockPos(0, FEET, 4);
+		checkArrived(outside, makePath(ctx, mcp, outside), "out of a portal");
 	}
 
 	private static void answersAfterAPartOfALongWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
