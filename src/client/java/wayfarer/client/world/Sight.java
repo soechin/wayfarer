@@ -3,6 +3,7 @@ package wayfarer.client.world;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.AABB;
@@ -53,8 +54,11 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * What the player sees of the block with the eyes at {@code eye}.
 	 * Looks at the middle of the block first, then at points to its sides. Each look goes on to the far side of the block,
 	 * because one such as a vine on two walls is empty in the middle.
+	 * Does not look at all when the block is too far away: a look goes from block to block, and one over millions of them would hold
+	 * up the game for seconds.
 	 */
 	public static Sight of(LocalPlayer player, Vec3 eye, BlockPos pos) {
+		if (!inReach(player, pos)) return new Sight(null, null);
 		BlockGetter level = player.level();
 		VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
@@ -102,10 +106,19 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 
 	/** Why the player cannot get at the block at {@code pos} that this is the sight of: too far away, or something is in front. */
 	public ToolResult obstacle(LocalPlayer player, BlockPos pos) {
-		if (!player.isWithinBlockInteractionRange(pos, 0)) return tooFar(player, pos);
+		if (!inReach(player, pos)) return tooFar(player, pos);
 		if (blocker == null) return null;
 		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), blocker) + " is in front of "
 			+ BlockSurroundings.text(pos), "break that first, or go where you can see the block");
+	}
+
+	/**
+	 * Whether the hand can reach some part of the place. Like vanilla's {@code Player.isWithinBlockInteractionRange}, whose box of the
+	 * last block that an {@code int} can name wraps around, though, and then has the player in it.
+	 */
+	private static boolean inReach(LocalPlayer player, BlockPos pos) {
+		AABB place = AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos));
+		return place.distanceToSqr(player.getEyePosition()) < Mth.square(player.blockInteractionRange());
 	}
 
 	public static ToolResult tooFar(LocalPlayer player, BlockPos pos) {

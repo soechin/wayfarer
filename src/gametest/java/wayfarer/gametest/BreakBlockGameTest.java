@@ -111,6 +111,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, far, "oak_log");
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
 			breakBlock(ctx, mcp, far), "out of reach");
+		// A look that goes there block by block would take minutes, and the reply would be TIMEOUT.
+		BlockPos farthest = new BlockPos(Integer.MAX_VALUE, FEET + 1, 0);
+		check("ERR CANNOT_REACH | " + text(farthest) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+			breakBlock(ctx, mcp, farthest), "as far away as a number can say");
 		// The near side of this place is in reach, but not the ladder on its far side.
 		BlockPos aside = new BlockPos(2, FEET + 1, 4);
 		place(ctx, server, aside.south(), "stone");

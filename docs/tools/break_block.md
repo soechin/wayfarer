@@ -217,6 +217,7 @@ On a platform at y=250, with every reply exactly as expected.
 
 - Air.
 - A block out of reach, and a ladder on the far side of a place whose near side is in reach.
+- A block over 2 billion blocks away, without holding up the game.
 - A block behind leaves; the error names the leaves.
 - Water.
 
