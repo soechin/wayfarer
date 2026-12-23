@@ -44,7 +44,8 @@ public final class Fall {
 			}
 			if (onto == null) continue;
 			double blocks = feet - onto.y() - top;
-			if (hurts(blocks)) break;
+			// At an edge, the body can miss the upper half of stairs.
+			if (hurts(grid.cell(onto).kind() == Cell.Kind.STAIRS ? blocks + Cell.STAIR : blocks)) break;
 			return tramples(grid.cell(onto), blocks) ? "onto " + name.apply(onto) : null;
 		}
 		return Body.MAX_DROP + 1 + " blocks or more";

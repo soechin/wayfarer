@@ -9,6 +9,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
@@ -31,6 +32,12 @@ import java.util.Map;
  * @param changes what is in some places instead; it grows while {@link Collapse} finds out what else changes with them
  */
 record LevelWith(LevelReader level, Map<BlockPos, BlockState> changes) implements LevelReader {
+	/** The places where nothing is left that keeps something out: not those of blocks that only changed. */
+	List<BlockPos> emptied() {
+		return changes.entrySet().stream().filter(change -> change.getValue().isAir() || change.getValue().is(Blocks.WATER))
+			.map(Map.Entry::getKey).toList();
+	}
+
 	@Override
 	public BlockState getBlockState(BlockPos pos) {
 		BlockState changed = changes.get(pos);

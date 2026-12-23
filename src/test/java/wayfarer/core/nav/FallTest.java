@@ -26,6 +26,13 @@ class FallTest {
 	}
 
 	@Test
+	void aFallOntoStairsIsAsDeepAsToTheirLowerHalf() {
+		grid.set(0, -3, 0, Cell.stairs(1, 0));
+		assertNull(danger(1, GONE), "3 or 3.5 blocks down");
+		assertEquals("4 blocks or more", danger(1.5, GONE), "3.5 or 4 blocks down");
+	}
+
+	@Test
 	void withoutAnyFloorItIsTooDeep() {
 		assertEquals("4 blocks or more", danger(1, GONE));
 	}

@@ -140,7 +140,9 @@ The player can dig down. They stand still and fall straight down, so it looks at
 | `you would fall onto lava at 1,2,3` | The floor is something goto does not stand on, such as water, magma or a fence, or farmland, which the fall would destroy |
 | `gravel at 1,2,3 would give way under you` | Sand, gravel or the like below falls as well, and could bury the player |
 
-- Ice on another block becomes water when it breaks, so it is refused as a fall onto water.
+- Riding: the mount falls together with the player, so it looks below the mount.
+- Onto stairs, the fall counts down to their lower half, which the body can meet at an edge.
+- Ice on another block becomes water when it breaks, so it is refused as a fall onto water. Brittle ice does not.
 - At an edge, the body can be over something bad that the player would just miss. That is refused as well; `goto` to the block underfoot puts the player in the middle of it.
 
 ### What goes with the block
@@ -148,9 +150,12 @@ The player can dig down. They stand still and fall straight down, so it looks at
 - Sand, gravel and the like on top of it.
 - The same beside it with nothing below them, as in a cave ceiling of gravel.
 - What is attached to it or stands on it, such as a torch, a ladder or a carpet.
+- Scaffolding that is held up only through it. A bridge of scaffolding with a floor at both ends counts as well, although it would stay.
 - What they in turn let come down.
 
-Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on.
+Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on. Water below one of them does not matter, as below a vine that hangs down to a pond: it does not flow up.
+
+A block that stays can get another shape, such as a fence or a glass pane that was connected to the block. It then holds the player only with what is left of it.
 
 It only looks at what is within 6 blocks of the block, which covers everything above the player. What would start to fall farther away is not seen, such as lava on top of a higher column of gravel.
 
@@ -168,6 +173,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - Silverfish come out of infested stone.
   - Ice becomes water when there is a block below it.
 - It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
+- After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
 - The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
 
@@ -239,6 +245,9 @@ Drops:
   - with floating gravel right below
   - when it is ice on stone
 - The block beside a ladder on top of which the player stands.
+- The scaffolding on the floor, from the end of an arm of scaffolding.
+- The block beside a glass pane, when the player stands on both and would not be over the post that is left.
+- The block underfoot when a gate has closed on the player, and when they ride a pig.
 - Stone with a torch on it, and gravel on the torch, above the head.
 - Dirt above the head with gravel or an anvil on it, or dripstone below it.
 - Dirt beside floating gravel that reaches above the head.

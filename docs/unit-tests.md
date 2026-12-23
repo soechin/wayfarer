@@ -57,6 +57,7 @@ Which falls straight down are safe when the floor goes away.
 | Test | What it checks |
 |---|---|
 | `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
+| `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, harmful and unloaded ones are refused by name |
 | `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not for a step down onto it |

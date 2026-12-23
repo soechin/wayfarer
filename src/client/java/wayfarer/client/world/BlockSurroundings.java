@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
@@ -45,10 +46,12 @@ public final class BlockSurroundings {
 
 	public static BreakRules.Block of(LocalPlayer player, BlockPos pos) {
 		AABB body = player.getBoundingBox();
+		// The player falls together with what they ride, and gets hurt with it.
+		Entity carrier = player.getRootVehicle();
 		LevelWith after = Collapse.after(player.level(), pos, left(player.level(), pos));
 		boolean buries = player.level().getBlockState(pos).isSuffocating(player.level(), pos) && body.intersects(new AABB(pos));
-		boolean falls = stands(player, player.level()) && !stands(player, after);
-		return new BreakRules.Block(falls ? falling(after, body, pos, true) : null, falls ? fall(player, after) : null, buries,
+		boolean falls = stands(carrier, player.level()) && !stands(carrier, after);
+		return new BreakRules.Block(falls ? falling(after, carrier.getBoundingBox(), pos, true) : null, falls ? fall(carrier, after) : null, buries,
 			fluid(after, pos), falling(after, body, pos, false));
 	}
 
@@ -173,12 +176,15 @@ public final class BlockSurroundings {
 		return level.getBlockState(pos).getShape(level, pos).isEmpty();
 	}
 
-	/** Water or lava in or beside one of the places that become empty when the block breaks, or null. */
+	/**
+	 * Water or lava in or beside one of the places that become empty when the block breaks, or null. Below something that comes off,
+	 * such as a vine that hangs down to a pond, it does not matter: it does not flow up.
+	 */
 	private static String fluid(LevelWith after, BlockPos broken) {
-		for (BlockPos pos : after.changes().keySet()) {
+		for (BlockPos pos : after.emptied()) {
 			String found = name(after.level().getFluidState(pos));
 			for (Direction side : Direction.values()) {
-				if (found == null) found = name(after.level().getFluidState(pos.relative(side)));
+				if (found == null && (side != Direction.DOWN || pos.equals(broken))) found = name(after.level().getFluidState(pos.relative(side)));
 			}
 			if (found != null) return found + " in or beside " + (pos.equals(broken) ? "it" : name(after.level(), pos));
 		}
@@ -191,7 +197,7 @@ public final class BlockSurroundings {
 
 	/** The first block that comes down onto the body after the one at {@code changed}, or from under it, or null. */
 	private static String falling(LevelWith after, AABB body, BlockPos changed, boolean under) {
-		for (BlockPos pos : after.changes().keySet()) {
+		for (BlockPos pos : after.emptied()) {
 			if (!pos.equals(changed) && inColumn(body, pos) && pos.getY() < body.minY == under
 				&& Collapse.falls(after.level().getBlockState(pos))) return name(after.level(), pos);
 		}
@@ -201,33 +207,39 @@ public final class BlockSurroundings {
 	/** Whether the block at {@code pos} is right below some part of the feet. */
 	public static boolean standsOn(LocalPlayer player, BlockPos pos) {
 		VoxelShape shape = player.level().getBlockState(pos).getCollisionShape(player.level(), pos);
-		AABB feet = player.getBoundingBox().move(0, -JUST_BELOW, 0);
-		return Shapes.joinIsNotEmpty(shape.move(pos), Shapes.create(feet), BooleanOp.AND);
+		return Shapes.joinIsNotEmpty(shape.move(pos), Shapes.create(justBelow(player)), BooleanOp.AND);
 	}
 
-	/** Whether a block holds the player up. */
-	private static boolean stands(LocalPlayer player, CollisionGetter level) {
-		return !level.noBlockCollision(player, player.getBoundingBox().move(0, -JUST_BELOW, 0));
+	/** Whether a block holds it up. */
+	private static boolean stands(Entity entity, CollisionGetter level) {
+		return !level.noBlockCollision(entity, justBelow(entity));
+	}
+
+	/** Not a part of the body: what that is in already, such as a gate that closed on the player, does not hold it. */
+	private static AABB justBelow(Entity entity) {
+		AABB body = entity.getBoundingBox();
+		return body.setMinY(body.minY - JUST_BELOW).setMaxY(body.minY);
 	}
 
 	/**
-	 * What breaking the block leaves there. Vanilla: ice on a block or on water becomes water ({@code IceBlock.playerDestroy}).
+	 * What breaking the block leaves there. Vanilla: ice on a block or on water becomes water, but brittle ice nothing
+	 * ({@code IceBlock.playerDestroy}).
 	 * Cost: it does not with silk touch or in the Nether, and is taken for water all the same.
 	 */
 	private static BlockState left(Level level, BlockPos broken) {
 		BlockState below = level.getBlockState(broken.below());
-		boolean melts = level.getBlockState(broken).getBlock() instanceof IceBlock
-			&& (below.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || !below.getFluidState().isEmpty());
-		return (melts ? Blocks.WATER : Blocks.AIR).defaultBlockState();
+		boolean melts = below.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || !below.getFluidState().isEmpty();
+		return melts && level.getBlockState(broken).getBlock() instanceof IceBlock ice ? ice.meltsInto() : Blocks.AIR.defaultBlockState();
 	}
 
-	/** What is bad about the fall of a player who has lost the floor, or null. */
-	private static String fall(LocalPlayer player, LevelWith after) {
-		AABB body = player.getBoundingBox();
-		Grid blocks = new LevelGrid(Minecraft.getInstance().level);
+	/** What is bad about the fall of a player, or of what they ride, that has lost the floor, or null. */
+	private static String fall(Entity carrier, LevelWith after) {
+		AABB body = carrier.getBoundingBox();
+		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
 		Grid left = (x, y, z) -> {
-			BlockState changed = after.changes().get(new BlockPos(x, y, z));
-			return changed == null ? blocks.cell(x, y, z) : changed.isAir() ? Cell.OPEN : Cell.AVOID;
+			BlockPos at = new BlockPos(x, y, z);
+			BlockState changed = after.changes().get(at);
+			return changed == null ? blocks.cell(x, y, z) : blocks.cell(changed, at);
 		};
 		int y = Mth.ceil(body.minY) - 1;
 		List<Pos> floor = BlockPos.betweenClosedStream(Mth.floor(body.minX), y, Mth.floor(body.minZ), Mth.floor(body.maxX), y,

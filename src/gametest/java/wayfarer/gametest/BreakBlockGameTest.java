@@ -82,6 +82,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			saysWhatDrops(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
+			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
@@ -258,6 +259,59 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** Beside the floor, over nothing: blocks that lose their hold or their shape with the one that breaks, and other ways to stand. */
+	private static void knowsWhatElseHoldsThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String tooDeep = "you would fall 4 blocks or more";
+		// The scaffolding counts how far it is from the one that stands on the floor.
+		BlockPos stand = new BlockPos(3, FEET, 0);
+		for (int i = 0; i <= 2; i++) {
+			placeAsGenerated(ctx, server, stand.east(i), "scaffolding[distance=" + i + ",bottom=" + (i > 0) + "]");
+		}
+		standAt(ctx, server, 5.5, FEET + 1, 0.5);
+		refuses(ctx, mcp, stand, tooDeep);
+		for (int i = 2; i >= 0; i--) placeAsGenerated(ctx, server, stand.east(i), "air");
+
+		// Without the stone, only the post in the middle of the glass pane is left.
+		BlockPos stone = new BlockPos(4, Y, 0);
+		placeAsGenerated(ctx, server, stone, "stone");
+		placeAsGenerated(ctx, server, stone.east(), "glass_pane[west=true]");
+		standAt(ctx, server, 5.05, FEET, 0.5);
+		refuses(ctx, mcp, stone, "you would fall onto glass_pane at " + text(stone.east()));
+		standAt(ctx, server, 0.5, FEET, 0.5);
+		for (BlockPos pos : List.of(stone, stone.east())) placeAsGenerated(ctx, server, pos, "air");
+
+		// The gate touches the body, but does not hold it.
+		BlockPos corner = new BlockPos(3, Y, -3);
+		standAt(ctx, server, 3.5, FEET, -2.8);
+		placeAsGenerated(ctx, server, corner.above(), "oak_fence_gate[facing=north]");
+		refuses(ctx, mcp, corner, tooDeep);
+		placeAsGenerated(ctx, server, corner.above(), "air");
+		standAt(ctx, server, 0.5, FEET, 0.5);
+
+		server.runCommand("summon pig 0.5 " + FEET + " 0.5 {NoAI:1b}");
+		server.runCommand("ride @p mount @e[type=pig,limit=1]");
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		refuses(ctx, mcp, UNDER, tooDeep);
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=pig]");
+		ctx.waitFor(mc -> !mc.player.isPassenger());
+		teleport(ctx, server, 0, FEET, 0);
+
+		// Water does not flow up to where the vine was.
+		placeAsGenerated(ctx, server, FRONT, "oak_leaves[persistent=true]");
+		placeAsGenerated(ctx, server, FRONT.east(), "vine[west=true]");
+		placeAsGenerated(ctx, server, FRONT.east().below(), "water");
+		checkGone("oak_leaves", FRONT, breakBlock(ctx, mcp, FRONT), "with a vine that hangs down to water");
+		clear(ctx, server);
+	}
+
+	private static void standAt(ClientGameTestContext ctx, TestServerContext server, double x, double y, double z) {
+		server.runCommand("tp @a " + x + " " + y + " " + z);
+		// The first tick after a teleport is not on the ground.
+		ctx.waitTicks(2);
+		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == y && mc.player.getZ() == z && mc.player.onGround());
+	}
+
 	/** Down through the floor, on blocks that hang in the air below it. */
 	private static void digsDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		server.runCommand("item replace entity @a hotbar.0 with diamond_pickaxe");
@@ -278,6 +332,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("OK broke=stone pos=" + text(deep) + " you=" + text(deep), breakBlock(ctx, mcp, deep).lines().findFirst().orElseThrow(),
 			"one block down");
 		refuses(ctx, mcp, deep.below(), "you would fall onto farmland at " + text(deep.below(3)));
+		// Unlike other ice, it does not become water.
+		placeAsGenerated(ctx, server, deep.below(), "brittle_ice");
+		placeAsGenerated(ctx, server, deep.below(2), "stone");
+		check("OK broke=brittle_ice pos=" + text(deep.below()) + " you=" + text(deep.below()),
+			breakBlock(ctx, mcp, deep.below()).lines().findFirst().orElseThrow(), "through brittle ice");
+		placeAsGenerated(ctx, server, deep.below(2), "air");
 		float health = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth());
 		if (health < 20) throw new AssertionError("digging down should not hurt, but the player has " + health + " health left");
 
