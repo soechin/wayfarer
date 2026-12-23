@@ -108,13 +108,43 @@ test {
 	finalizedBy jacocoTestReport
 }
 
-// Coverage report for every package; build/reports/jacoco/test/html/index.html
+// Coverage by the unit tests, which only reach src/main; build/reports/jacoco/test/html/index.html
 jacoco {
 	toolVersion = project.jacoco_version
 }
 
 jacocoTestReport {
 	dependsOn test
+	reports {
+		html.required = true
+		xml.required = false
+	}
+}
+
+// Coverage by the unit tests and the game tests together, for src/main and src/client. It comes with ./gradlew runClientGameTest,
+// because only the game tests reach src/client; build/reports/jacoco/gameTestCoverage/html/index.html
+def gameTestRun = tasks.withType(JavaExec).matching { it.name == 'runClientGameTest' }
+jacoco.applyTo(gameTestRun)
+gameTestRun.configureEach {
+	finalizedBy 'gameTestCoverage'
+	// The coverage data counts as an output, and Gradle would skip the tests when nothing has changed since the last run.
+	outputs.upToDateWhen { false }
+	jacoco {
+		includes = ['wayfarer.*']
+		// Fabric's class loader does not say where a class comes from, and JaCoCo leaves such classes out otherwise.
+		includeNoLocationClasses = true
+	}
+}
+
+tasks.register('gameTestCoverage', JacocoReport) {
+	dependsOn test
+	mustRunAfter 'runClientGameTest'
+	executionData test
+	executionData layout.buildDirectory.file('jacoco/runClientGameTest.exec')
+	sourceDirectories.from sourceSets.main.java.sourceDirectories, sourceSets.client.java.sourceDirectories
+	classDirectories.from sourceSets.main.output.classesDirs
+	// Mixins run as a part of the Minecraft classes they change, so they would always count as not covered.
+	classDirectories.from sourceSets.client.output.classesDirs.asFileTree.matching { exclude 'wayfarer/client/mixin/**' }
 	reports {
 		html.required = true
 		xml.required = false
