@@ -141,7 +141,7 @@ public class EatGameTest implements FabricClientGameTest {
 			eat(ctx, mcp, "bread"), "without the item");
 		check("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry to eat or drink: apple"
 			+ " | hint=name something to eat or drink", eat(ctx, mcp, "stick"), "a stick");
-		check("ERR INVALID_ARGUMENT | there is no item bred", eat(ctx, mcp, "bred"), "with a wrong item");
+		check("ERR INVALID_ARGUMENT | there is no item bred" + BlockScene.NO_SUCH_ITEM, eat(ctx, mcp, "bred"), "with a wrong item");
 		// Armadillos eat spider eyes.
 		UseDriver.check("ERR INVALID_ARGUMENT | use does not work with apple; of what you carry it works with: spider_eye | hint=call eat for it",
 			UseDriver.use(ctx, mcp, "apple", FRONT), "with something to eat");

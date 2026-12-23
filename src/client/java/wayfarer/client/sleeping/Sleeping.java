@@ -19,7 +19,6 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
-import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.observe.DayTime;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -68,9 +67,7 @@ public final class Sleeping {
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		BlockState there = player.level().getBlockState(pos);
-		boolean bed = there.getBlock() instanceof AbstractBedBlock;
-		ToolResult impossible = BlockClick.impossible(player, pos, bed ? null : ToolResult.error(ErrorCode.CANNOT_REACH, "there is no bed at "
-			+ BlockSurroundings.text(pos) + ", but " + BlockSurroundings.id(there), "name the position of a bed, or place one with place_block"));
+		ToolResult impossible = BlockClick.impossible(player, pos, "bed", there.getBlock() instanceof AbstractBedBlock);
 		if (impossible != null) return Started.answered(impossible);
 		// Vanilla: beds explode in the nether and the end, but only in singleplayer does the client know that (EnvironmentAttributes.BED_RULE
 		// is not synced, DimensionType.NETWORK_CODEC). Cost: beds in the dimensions of other mods are refused, too.

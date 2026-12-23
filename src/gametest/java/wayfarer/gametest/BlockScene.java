@@ -35,6 +35,9 @@ final class BlockScene {
 	/** On the floor in front of the player. */
 	static final BlockPos FLOOR = FRONT.below();
 
+	/** What every tool says when there is no item with an id. */
+	static final String NO_SUCH_ITEM = " | hint=write its id, such as oak_planks; get_status lists the ids of what you carry";
+
 	private BlockScene() {
 	}
 

@@ -49,7 +49,7 @@ public final class Eating {
 		}
 		int details = name.indexOf('[');
 		Item item = Carried.item(details < 0 ? name : name.substring(0, details));
-		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
+		if (item == null) return Started.answered(Carried.noItem(name));
 		String wanted = Carried.id(item) + (details < 0 ? "" : name.substring(details));
 		Choice choice = choose(player, item, wanted);
 		return choice.answer() != null ? Started.answered(choice.answer())

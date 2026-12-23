@@ -208,7 +208,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		awaitRecipe(ctx, "charcoal");
 		check("ERR NO_RECIPE | charcoal is made in a furnace, not crafted | hint=use smelt", craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
 		for (String wrong : List.of("wooden_pickax", "Wooden Pickaxe")) {
-			check("ERR INVALID_ARGUMENT | there is no item " + wrong, craft(ctx, mcp, wrong), "with a wrong id");
+			check("ERR INVALID_ARGUMENT | there is no item " + wrong + BlockScene.NO_SUCH_ITEM, craft(ctx, mcp, wrong), "with a wrong id");
 		}
 		for (int count : List.of(0, 65)) {
 			check("ERR INVALID_ARGUMENT | count must be from 1 to 64", craft(ctx, mcp, "stick", count), "with count " + count);

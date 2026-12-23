@@ -51,7 +51,7 @@ public final class Equipping {
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
-		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
+		if (item == null) return Started.answered(Carried.noItem(name));
 		if (!takeOff && Carried.placeOnBody(player, new ItemStack(item)) == null) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, Carried.id(item) + " cannot be worn",
 				"name armor or something else to wear; break_block and place_block take things in hand by themselves"));

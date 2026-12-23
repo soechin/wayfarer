@@ -14,7 +14,6 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
-import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.UseRules;
 import wayfarer.core.using.UseTarget;
@@ -41,7 +40,7 @@ public final class Using {
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
-		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
+		if (item == null) return Started.answered(Carried.noItem(name));
 		ToolResult refused = refusal(player, item);
 		if (refused != null) return Started.answered(refused);
 		OnAnimal onAnimal = OnAnimal.of(item);

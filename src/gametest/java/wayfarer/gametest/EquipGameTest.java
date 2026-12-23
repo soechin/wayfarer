@@ -162,7 +162,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		}
 		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots | hint=wear something you carry, or get it first",
 			equip(ctx, mcp, "iron_helmet"), "without the item");
-		check("ERR INVALID_ARGUMENT | there is no item iron_hat", equip(ctx, mcp, "iron_hat"), "with a wrong item");
+		check("ERR INVALID_ARGUMENT | there is no item iron_hat" + BlockScene.NO_SUCH_ITEM, equip(ctx, mcp, "iron_hat"), "with a wrong item");
 		JsonObject wrong = arguments("iron_boots");
 		wrong.addProperty("take_off", "yes");
 		check("ERR INVALID_ARGUMENT | take_off must be true or false", mcp.call(ctx, "equip", wrong), "with a wrong take_off");

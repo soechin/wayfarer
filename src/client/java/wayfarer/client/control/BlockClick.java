@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /**
@@ -38,12 +39,16 @@ public final class BlockClick {
 	/**
 	 * Why the player cannot click on the block there, or null. What they cannot see comes first, so that no answer tells what is hidden.
 	 *
-	 * @param wrong the answer when it is another block than they want, otherwise null
+	 * @param kind  the kind of block they want, such as {@code bed}
+	 * @param there whether there is one
 	 */
-	public static ToolResult impossible(LocalPlayer player, BlockPos pos, ToolResult wrong) {
+	public static ToolResult impossible(LocalPlayer player, BlockPos pos, String kind, boolean there) {
 		ToolResult obstacle = Sight.of(player, pos).obstacle(player, pos);
 		if (obstacle != null) return obstacle;
-		if (wrong != null) return wrong;
+		if (!there) {
+			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " at " + BlockSurroundings.text(pos) + ", but "
+				+ BlockSurroundings.id(player.level().getBlockState(pos)), "name the position of a " + kind + ", or place one with place_block");
+		}
 		return spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
 	}
 

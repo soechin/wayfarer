@@ -10,6 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import wayfarer.core.observe.ItemList;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -24,6 +26,12 @@ public final class Carried {
 	public static Item item(String id) {
 		Identifier identifier = Identifier.tryParse(id);
 		return identifier == null ? null : BuiltInRegistries.ITEM.getOptional(identifier).orElse(null);
+	}
+
+	/** The answer when there is no item with this id. */
+	public static ToolResult noItem(String id) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + id,
+			"write its id, such as oak_planks; get_status lists the ids of what you carry");
 	}
 
 	/** The id as the AI is told it, without {@code minecraft:}. */
