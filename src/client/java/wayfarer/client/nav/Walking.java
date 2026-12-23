@@ -83,7 +83,7 @@ public final class Walking {
 		LocalPlayer player = mc.player;
 		ToolResult unable = unable(player);
 		if (unable != null) return Started.answered(unable);
-		Grid grid = new LevelGrid(mc.level).leaving(pos(player.blockPosition()));
+		Grid grid = around(player);
 		Pos start = place(player, grid);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
@@ -111,9 +111,19 @@ public final class Walking {
 			+ " under you is " + BlockSurroundings.under(player) + more, ASK_PLAYER);
 	}
 
+	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
+	public static Grid around(LocalPlayer player) {
+		return new LevelGrid(Minecraft.getInstance().level).leaving(pos(player.blockPosition())).standingOn(ground(player), player.getY());
+	}
+
 	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
 	public static Pos place(LocalPlayer player, Grid grid) {
-		return grid.start(pos(player.blockPosition()), player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
+		return grid.start(pos(player.blockPosition()), player.getY(), ground(player));
+	}
+
+	/** The block that holds the player up, or null in the air. */
+	private static Pos ground(LocalPlayer player) {
+		return player.mainSupportingBlockPos.map(Walking::pos).orElse(null);
 	}
 
 	/**

@@ -19,7 +19,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} where walking on blindly would hurt: beside lava and a deep drop, on narrow ice in the air, down drops with
- * fire behind the landing, out of a fire, and when the walk is disturbed. Each scenario has its own row.
+ * fire behind the landing, out of a fire and off a magma block, and when the walk is disturbed. Each scenario has its own row.
  */
 public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -75,6 +75,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			walksOutOfAFire(ctx, server, mcp);
+			walksOffAMagmaBlock(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
 		}
@@ -336,6 +337,15 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(feet).is(Blocks.FIRE));
 		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "out of a fire");
 		server.runCommand("setblock 0 " + FEET + " " + STONE_ROW + " air");
+	}
+
+	private static void walksOffAMagmaBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		teleport(ctx, server, 0, FEET, STONE_ROW);
+		server.runCommand("setblock 0 " + Y + " " + STONE_ROW + " magma_block");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, STONE_ROW)).is(Blocks.MAGMA_BLOCK)
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(new BlockPos(0, Y, STONE_ROW))));
+		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "off a magma block");
+		row(server, "stone", 0, 0, STONE_ROW);
 	}
 
 	private static void refusesWhenThePlayerCannotWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -26,6 +26,20 @@ public interface Grid {
 		};
 	}
 
+	/**
+	 * The same world for a player with the feet at the height {@code y} who is held up by the block {@code ground}, or by none if that is
+	 * null. When it is a full block that hurts, such as a magma block, they are on it already, so it is a floor for them, and they can walk
+	 * off it. The others stay avoided.
+	 */
+	default Grid standingOn(Pos ground, double y) {
+		if (ground == null || y != ground.y() + 1) return this;
+		return (atX, atY, atZ) -> {
+			Cell cell = cell(atX, atY, atZ);
+			boolean isGround = atX == ground.x() && atY == ground.y() && atZ == ground.z();
+			return isGround && cell.kind() == Cell.Kind.HARMFUL ? Cell.SOLID : cell;
+		};
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));

@@ -1,14 +1,13 @@
 package wayfarer.client.road;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import wayfarer.client.breaking.Tools;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -38,8 +37,7 @@ final class RoadGround implements Ground {
 	RoadGround(LocalPlayer player, Set<Pos> kept) {
 		this.player = player;
 		this.kept = kept;
-		BlockPos feet = player.blockPosition();
-		grid = new LevelGrid(Minecraft.getInstance().level).leaving(new Pos(feet.getX(), feet.getY(), feet.getZ()));
+		grid = Walking.around(player);
 		blocks = FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
 	}
 

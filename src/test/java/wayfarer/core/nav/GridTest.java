@@ -57,6 +57,21 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot() {
+		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.HARMFUL);
+		Grid standing = grid.standingOn(IN, 1);
+		assertTrue(standing.standable(ABOVE));
+		assertFalse(standing.standable(new Pos(1, 1, 0)), "on the block beside it");
+	}
+
+	@Test
+	void whatHurtsAndIsNoFullBlockIsNoFloor() {
+		grid.set(0, 0, 0, Cell.HARMFUL);
+		assertFalse(grid.standingOn(IN, 0.4375).standable(ABOVE), "on a campfire");
+		assertFalse(grid.standingOn(null, 1).standable(ABOVE), "held up by nothing, such as above lava");
+	}
+
+	@Test
 	void feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem() {
 		grid.set(0, 0, 0, Cell.stairs(1, 0));
 		assertEquals(ABOVE, grid.nearestPlace(IN));
