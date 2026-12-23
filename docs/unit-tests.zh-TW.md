@@ -1,0 +1,489 @@
+# 單元測試
+
+放在 `src/test`，不需要開遊戲，執行 `./gradlew build` 就會跑。每個測試類別只檢查對應類別自己負責的規則。遊戲裡實際發生的事由遊戲測試檢查，寫在各[工具](tools/README.zh-TW.md)的頁面。
+
+## 走路（`core/nav`）
+
+### CellTest
+
+哪些方塊能站、能穿過、要避開。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fullBlocksAreSolidAndEmptyOnesOpen` | 石頭是實心；空氣和矮草可以穿過 |
+| `partialBlocksWithAFlatTopAreFloors` | 半磚是半格高的地面 |
+| `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、水和含水的半磚要避開 |
+| `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
+| `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
+| `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
+
+### GridTest
+
+腳在哪一格，以及那裡要有多少空間。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
+| `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
+| `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
+| `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
+| `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
+| `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
+| `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
+| `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
+
+### MovesTest
+
+往旁邊一格的哪些動作走得過去，成本是多少。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `stepsUpOneBlock` | 上一格只算一步 |
+| `noStepUpWithoutHeadroomForTheJump` | 頭頂太低、沒有空間跳時，不會上一格 |
+| `aPartialBlockCanBeSteppedOnto` | 從完整方塊走上半磚 |
+| `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | 同一個方塊，從半磚上去太高，從比較高的不完整方塊就上得去 |
+| `steppingUpHalfABlockNeedsRoomForTheHeadToo` | 頭會撞到天花板時，不會走上半磚 |
+| `doesNotFallOntoFarmland` | 同高的耕地走得上去；低一格的不會掉上去 |
+| `dropsLessThanFourBlocks` | 掉 3 格只算一步，掉 3.5 格落在半磚上也是；掉 4 格不行 |
+| `doesNotStepOffALedgeWithoutHeadroom` | 走出邊緣時，頭的高度有方塊擋住就不行 |
+| `doesNotFallIntoWhatItAvoids` | 不會往下穿過要避開的方塊 |
+| `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
+| `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
+| `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
+
+### FallTest
+
+腳下的方塊不見時，直直往下掉安不安全。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `lessThanFourBlocksDownIsSafe` | 掉 3.75 格安全，4 格不行 |
+| `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
+| `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
+| `aFallDestroysCropsButAStepDoesNot` | 不掉到耕地上，但只是往下踩一小階可以 |
+| `theHighestFloorUnderTheBodyStopsIt` | 身體在兩格上方時，停在比較高的地面，也只看那一格 |
+| `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | 和地面同高的危險方塊會拒絕，更深的不管 |
+
+### BodyTest
+
+由原版物理算出的數字。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aJumpRisesJustOverOneBlock` | 跳躍最高 1.2522 格，所以能上 1 格 |
+| `aJumpBoostRaisesTheJump` | 有跳躍提升 I 時跳 1.836 格高，II 是 2.517 格 |
+| `movesTakeTheTimeVanillaPhysicsGives` | 走一格（4.633）、上一格（9）和掉 0 到 3 格（0、5、7、9）各要幾個 tick |
+| `keysPushLessOnIceAndLeastInTheAir` | 在一般地面、冰上和空中，按鍵每個 tick 加多少速度、保留多少速度 |
+
+### MotionTest
+
+身體在哪裡，以及不按任何鍵時，玩家會停在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `slidesOnUntilTheSpeedIsGone` | 直向和斜向各會滑幾格 |
+| `restsInsideTheBlockUnlessItsBodySlidesOut` | 慢慢滑，整個身體會停在格子裡；往東、西、南、北滑快一點，就會有一部分停在外面 |
+| `doesNotCountOnTheLastBitOfTheSlide` | 遊戲會把低於 0.003 的速度歸零，所以剛好滑進格子一點點的不算停在裡面，除非身體已經在裡面 |
+| `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | 離格子任何一側不到 0.3 格，身體就有一部分在外面 |
+| `restDepthIsMeasuredFromTheSideItCameThrough` | 從西、東、北、南進來時，各停在格子裡多深的地方 |
+| `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | 身體寬 0.6 格，離路的側邊不到 0.3 格就算伸出去；前後兩側不算 |
+| `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
+| `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
+
+### EdgeTest
+
+玩家怎麼探出方塊邊緣，再退回來。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksOutUntilItComesToRestPastTheEdge` | 往外走，滑得到眼睛超出邊緣的地方就放開按鍵 |
+| `brakesBeforeItSlidesOffTheEdge` | 會滑到方塊撐不住的地方時，先煞車 |
+| `walksBackUntilTheWholeBodyIsOnTheBlock` | 往回走，直到整個身體都在方塊上，或滑得到那裡 |
+| `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | 整個身體真的都在方塊上，才算退回來了 |
+
+### PathFinderTest
+
+有哪些路，以及選哪一條。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksStraightOnFlatGround` | 平地上的路線就是到目標為止的每一格 |
+| `standingOnTheGoalIsAnEmptyRoute` | 已經站在目標上時，路線是空的 |
+| `goesAroundAWallTooHighToClimb` | 2 格高的牆會繞過去，不會穿過去 |
+| `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | 同樣是 3 步時，選平的那條 |
+| `walksAroundADipWhenThatIsFaster` | 會選平走四步，不選「掉下去再爬上來」；後者步數少但比較慢 |
+| `avoidedBlocksAreNotWalkedThroughOrOn` | 整排要避開的方塊，不管在腳下、腳的高度或頭的高度，都走不過去 |
+| `keepsAwayFromWhatHurts` | 會傷人的方塊不管在地面、腳或頭的高度，路線都會繞開它旁邊 |
+| `keepsAwayFromADropThatHurts` | 旁邊是 4 格深的坑時也一樣 |
+| `walksAlongADropThatDoesNotHurt` | 旁邊是 3 格深的坑時照樣直走 |
+| `walksPastDangerWhenThereIsNoOtherWay` | 一格寬的路旁邊有會傷人的方塊，仍然找得到路 |
+| `unloadedBlocksAreNotWalkedThroughOrOn` | 未載入的方塊跟要避開的方塊一樣走不過去 |
+| `startAndGoalMustBePlacesToStand` | 起點或目標在半空中，或目標沒有頭的空間時，各有對應的錯誤 |
+| `saysWhenTheGoalIsNotLoaded` | 目標在沒載入的區域時，有自己的原因 |
+| `saysWhenThereIsNoWayOutOfWhereThePlayerIs` | 站在四周什麼都沒有的一格方塊上時，原因是走不出去 |
+| `withoutARouteItNamesTheNearestPlaceItCanReach` | 路被擋住時，會寫出障礙前的最後一個位置 |
+| `withoutAHeightItEndsOnTheGroundAtTheTarget` | 目標不填高度、在一段台階上時，路線會走到最上面 |
+| `withoutAHeightItEndsOnTheFloorReachedSoonest` | 目標那裡有兩層時，選花時間比較少的那層 |
+| `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | 目標旁邊那段台階的頂端，比台階底端近 |
+| `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
+| `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
+
+### WalkerTest
+
+單一 tick 該做什麼，以及走路什麼時候結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `facesTheCenterOfTheNextStep` | 下一步在東、南、西、北時，各面向哪裡 |
+| `movesOnWhenStandingInTheStep` | 站進一步就轉向下一步；站進最後一步就算到達 |
+| `aStepIsNotReachedInTheAir` | 在目標那一格裡，還要踩到地面才算到達 |
+| `aRouteNeedsAStep` | 不接受空的路線 |
+| `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | 還沒碰到方塊、在空中、剩下的高度一步就能走上去，或在平地被擋住時都不跳 |
+| `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | 起步時身體伸出格子側邊，就先往中間走再前進 |
+| `theStartIsAStepWhenItIsTheGoalOrThePlayerIsBesideItAndTheRoute` | 起點就是目標，或玩家站在起點旁邊時，路線從起點本身開始；第一步就在玩家正下方時則不會 |
+| `goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp` | 在起點旁邊時，先走向起點的中間，再走向下一步 |
+| `theStartCanBeTheGoal` | 從起點旁邊走到起點本身；整個身體進到那一格才算到達 |
+| `endsWhenTheStartNoLongerHoldsThePlayerUp` | 離起點太遠、起點撐不住玩家時，走路就結束 |
+| `turnsOnlyWhenItsBodyIsInsideTheBlock` | 剛進入要轉彎的格子時繼續直走，到中間才轉 |
+| `keepsTheFacingRightAboveTheStep` | 在一步的正上方時沒有方向可面對，所以不改面向 |
+| `brakesBeforeFallingPastTheLanding` | 下落時快要落過頭，就面向移動方向按後退 |
+| `slidesSlowlyOffALedgeBeforeADrop` | 下落前先走到邊緣，滑得過去就放開按鍵；如果停在邊緣、或被別的東西撐著，就再往前走 |
+| `brakesBeforeSlidingOffTheSideOfTheRoute` | 往東走時往南滑、往南走時往東滑，都會煞車 |
+| `brakesInTheGoalBeforeItsBodySlidesOut` | 在目標格裡，身體有一部分會滑出去時按後退；速度低於按一下鍵的一半，或自己就會停在格內時不按；還在滑時不算到達 |
+| `brakesOnTheWayToWhereItMustNotSlidePast` | 在藍冰上，到目標、轉彎或落點的前一格就煞車；路線直直往前或速度夠慢時不煞車 |
+| `brakesInAJumpOnlyOnceItIsOverTheBlock` | 跳上目標時一直往前按，到了那格上方才煞車 |
+| `brakesInTheAirOnTheWayDown` | 往下到目標時，在空中也會煞車 |
+| `arrivesOnlyIfItsBodyStaysInTheGoal` | 身體有一部分在目標格外（就算快要滑進去），或快要滑出去時，都不算到達 |
+| `isStuckWhenAStepTakesTooLong` | 同一步超過 50 tick 就算卡住 |
+| `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | 每一步重新計時；一直停不下來的走路剛好在 `maxTicks` 結束 |
+| `endsWhenMovedOffTheRoute` | 站到路線旁邊、前面、下面或上面，走路就結束 |
+| `goesOnWhileItBouncesAboveTheRoute` | 人在路線上方的空中時繼續走，落地後也一樣 |
+| `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | 站在下下一步那塊較高方塊的邊緣時，直接往那一步走；高度一樣但沒碰到它時，走路結束 |
+| `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | 還在滑時會先煞車；這時就算回到路線上，走路還是會結束 |
+| `landsBeforeAnsweringThatItWasMovedOffTheRoute` | 還在空中時會先等落地 |
+| `stepsUpWithoutAJump` | 在階梯前不跳，就算被什麼擋住也一樣 |
+| `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | 往下半格時，路線直走就繼續走；要轉彎或到目標前，就先放開按鍵 |
+| `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | 人在土徑上方、但還被前一格撐著時，不算到達 |
+| `endsWhenTheNextStepCanNoLongerBeMade` | 下一步腳下的方塊不見了，走路就結束 |
+| `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | 玩家已經在那一格裡、但還被後面那格撐著時也一樣 |
+| `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
+
+## 破壞方塊（`core/breaking`）
+
+### BreakRulesTest
+
+哪些方塊可以破壞，以及不能破壞時的原因。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `blocksWithNothingAroundMayBeBroken` | 周圍沒有特別的東西，就可以破壞 |
+| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | 少了它玩家會掉得不安全的方塊不破壞，原因會寫出怎麼不安全 |
+| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | 下方的礫石會跟著玩家一起掉時也不破壞，原因會寫出是哪個方塊 |
+| `blocksThatHoldBackAFluidStay` | 裡面或旁邊有水或熔岩的不破壞；原因會寫出是哪一種 |
+| `blocksThatKeepSomethingFromFallingOnThePlayerStay` | 破壞後會有東西掉到玩家身上的不破壞；原因會寫出是什麼 |
+| `whoIsBuriedMayDigAlthoughMoreFalls` | 玩家卡在那個方塊裡時例外：就算會有更多東西掉下來，也可以破壞 |
+| `theFirstRuleThatAppliesIsTheReason` | 同時符合好幾條時，原因是上面順序中的第一條 |
+
+### ToolChoiceTest
+
+用帶著的哪一樣東西破壞。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFastestIsTaken` | 同一種工具，選最快的 |
+| `theWrongToolIsNotTakenHoweverFast` | 等級不夠的工具，只要有夠格的就不選，再快也一樣；也不會因此不用較慢的工具 |
+| `theWrongToolIsTakenWhenThereIsNoRightOne` | 沒有夠格的工具時，還是會用它 |
+| `aToolThatIsNoFasterThanTheHandIsSpared` | 不會損耗的東西一樣快時，不用工具 |
+| `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | 先用普通工具，再用珍貴的 |
+| `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | 先用手，再用絲綢之觸，最後才用快壞的好工具 |
+| `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | 會超過時間上限的工具排在所有工具後面 |
+| `ofEqualSlotsTheOneInHandIsKept` | 都一樣時，選已經在手上的 |
+| `ofEqualSlotsNotInHandTheFirstIsTaken` | 否則選第一個；破壞不了這個方塊的不算 |
+| `noSlotWillDo` | 沒有一格可用時回傳 -1 |
+| `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
+| `onlyGoodToolsAreSparedWhenTheyAreAboutToBreak` | 只有珍貴或附魔的工具，才看剩下幾次 |
+
+### BreakProgressTest
+
+破壞方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockTakesAsManyTicksAsItsPartsRoundedUp` | 由每個 tick 破壞多少，算出要幾個 tick |
+| `blocksThatTakeLongerThanTheLimitAreTooSlow` | 超過時間上限的方塊不會開始 |
+| `aBlockIsBrokenOnceTheServerConfirmsIt` | 敲到方塊不見，再等伺服器；伺服器回應後才算破壞 |
+| `laterChangesDoNotDelayTheConfirmation` | 只等破壞方塊的那一次變更，不等後來的 |
+| `hitsThatKeepMissingEndIt` | 一直打不到方塊，太久就結束 |
+| `oneHitStartsTheWaitForMissesAgain` | 打到一次就重新計時 |
+| `hittingForTooLongEndsIt` | 時間上限內沒破壞就結束 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `aBlockTheServerBreaksLaterIsBroken` | 方塊回來後又不見，算破壞 |
+| `aBlockTheServerPutsBackForGoodIsNotBroken` | 方塊回來後一直在，不算破壞 |
+| `aServerMayPutTheBlockBackBeforeTheNextTick` | 在下一個 tick 之前就回來的方塊也一樣會等，不會再敲 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
+### DropsTest
+
+比較破壞前後附近的物品，看方塊掉了什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aNewItemIsADropOnceItLies` | 物品還在飛時會等，落地後寫出位置 |
+| `withoutAnyItemItWaitsForALateOne` | 過了幾個 tick 都沒有物品，才算什麼都沒掉 |
+| `waitsWhileThereIsMoreToCome` | 還有東西在脫落時不算結束，就算已經有物品落地也一樣；之後再等一次晚到的物品 |
+| `doesNotWaitLongerForWhatNeverComes` | 但不會等得比「一直沒落地的物品」更久 |
+| `doesNotWaitLongerForAnItemThatNeverLies` | 時間到了還在空中的物品，寫出當下的位置 |
+| `whatLayThereBeforeIsNotADrop` | 原本就在的物品，數量和位置都不算 |
+| `countsADropThatWentIntoAnItemLyingThereBefore` | 併進舊物品的掉落物，只算多出來的 |
+| `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | 吃掉舊物品的新物品，要扣掉舊的 |
+| `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | 已知缺口：附近的總數變少了，所以看不出有掉東西 |
+| `whatIsPickedUpStaysListedWithoutAPlace` | 掉下來又不見的，保留數量、不寫位置 |
+| `countsTheMostThatEverLayThere` | 數量以曾經最多的為準，玩家撿走一部分也不會變少 |
+| `namesEveryPlaceOfAKindOnce` | 同種物品共用一行，每一格只寫一次 |
+
+## 放置方塊（`core/placing`）
+
+### PlaceRulesTest
+
+方塊可以放在哪裡，以及不能放時的原因。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockThatFitsMayBePlaced` | 原版放得下的就可以放 |
+| `aPlaceThatIsTakenIsRefused` | 那裡有別的方塊就不行；原因會寫出是什麼 |
+| `aPlaceOutsideTheWorldIsRefused` | 世界外面不行 |
+| `aBlockGoesWhereThePlayerStandsOnceTheyJump` | 玩家站的那一格，跳起來能讓開就可以放 |
+| `aPlaceThatThePlayerIsOnlyPartlyInIsRefused` | 身體中心不在那一格上方時拒絕 |
+| `aJumpThatIsTooLowIsRefused` | 跳起來也讓不開時拒絕 |
+| `aJumpIntoSomethingIsRefused` | 會跳進上方的東西時拒絕，原因會寫出是什麼 |
+| `aJumpOntoABlockThatIsNoFloorIsRefused` | 會落在不該站的方塊上時拒絕 |
+| `aBlockThatDoesNotHoldIsRefused` | 放不住的位置不行 |
+| `aMobInThePlaceMayGoAway` | 有生物站在那裡，不構成拒絕的原因 |
+| `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | 只有從邊緣才看得到的位置可以放 |
+| `leaningOutIntoSomethingIsRefused` | 探出去會碰到別的東西時拒絕，原因會寫出是什麼 |
+| `aBlockThatThePlayerWouldLeanIntoIsRefused` | 身體會擋住要放的方塊時拒絕 |
+| `aFloorThatWouldGiveWayIsRefused` | 會讓腳下的地板掉下去就不行；原因會寫出是哪個方塊；同時有東西會掉到玩家身上時，也先回傳這個原因 |
+| `whatWouldFallOnThePlayerIsRefused` | 會有東西掉到玩家身上就不行；原因會寫出是什麼 |
+| `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | 要跳起來或探出邊緣時，也一樣會拒絕 |
+| `theFirstRuleThatAppliesIsTheReason` | 同時符合好幾條時，原因是上面順序中的第一條 |
+
+### PlaceProgressTest
+
+放置方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockIsPlacedOnceTheServerConfirmsIt` | 試到點得下去，再等伺服器；伺服器回應後才算放好 |
+| `laterChangesDoNotDelayTheConfirmation` | 只等點下去的那一次變更，不等後來的 |
+| `aPlaceThatCannotBeClickedEndsIt` | 一直點不下去，太久就結束 |
+| `aBlockTheServerTakesBackIsNotPlaced` | 伺服器回應時方塊已經不見，不算放好 |
+| `aServerMayTakeTheBlockBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
+### CarriedBlocksTest
+
+玩家沒有帶那種方塊時，告訴 AI 什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `namesWhatThereIsInstead` | 列出帶著哪些方塊，以及各有幾個 |
+| `saysWhenThereIsNoBlockAtAll` | 什麼方塊都沒有時，會直接說明 |
+
+### WantedBlockTest
+
+AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `readsABlockAsInCommands` | 只有 id、或帶屬性都讀得懂，有沒有 `minecraft:`、空格和大寫都可以 |
+| `doesNotReadWhatIsWrittenInAnotherWay` | 其他寫法不算方塊 |
+| `matchesOnlyByWhatItNames` | 只有指定的屬性必須符合 |
+| `tellsOnlyWhatItNames` | 只列出指定的屬性，值是實際的值 |
+| `saysThatABlockHasNoSuchProperty` | 方塊沒有的屬性會指出來，並列出它有哪些 |
+| `aPropertyThatTheBlockHasIsKnown` | 方塊有的屬性不會被指出來 |
+| `listsWhatThereIsToChooseFrom` | 列出能放成哪些樣子，每種只列一次 |
+| `saysWhenThereIsNothingToChooseFrom` | 只在別的位置才有的屬性（例如牆上的火把），會說明這裡沒有 |
+
+## 觀察（`core/observe`）
+
+### CompassTest
+
+方位的名稱。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `namesTheEightPointsWithNorthAsMinusZ` | 八個方位，北是 -z、東是 +x |
+| `picksTheNearestPoint` | 介於兩個方位之間時，選比較近的 |
+| `noHorizontalLengthIsHere` | 正上方或正下方是 `here` |
+
+### CoordsTest
+
+座標的寫法。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `roundsDownLikeBlockPositions` | 無條件捨去到方塊，負數也一樣 |
+
+### NearbyListTest
+
+附近有什麼的那幾行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingGivesNoLines` | 附近什麼都沒有時沒有任何行 |
+| `oneLinePerKindWithTheNearestFirst` | 兩隻豬合成一行，附數量、較近那隻和另一隻的座標；只有一隻的牛不寫數量，也沒有 others |
+| `nearerKindsComeFirst` | 近的種類排在前面 |
+| `heightCountsInTheDistance` | 上方 6 格的生物比旁邊 3 格的遠 |
+| `sameDistanceGoesByName` | 距離相同時照名稱排 |
+| `ofAKindOnlyTheNearestFewAreListed` | 7 格原木只有最近 6 格寫座標，近的在前，數量則全部算 |
+
+### ItemListTest
+
+玩家帶了什麼的那幾行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `stacksOfAKindShareALineInTheOrderOfTheFirst` | 兩疊同種物品加在一起算，只有一個時不寫數量 |
+| `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | 剩餘次數相同的鎬共用一行，不同的另外一行 |
+| `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
+| `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
+
+## 回傳內容與暫停（`core/result`、`core/control`）
+
+### KvTest
+
+`key=value` 的寫法。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `plainValuesAreWrittenAsIs` | 簡單的文字和整數照原樣寫出 |
+| `nullValuesAreSkipped` | 沒有值的鍵會省略 |
+| `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 寫成 `20`，19.34 寫成 `19.3`；很大的數字保留 `.0` |
+
+### SectionTest
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachThingGetsALineBelowTheHead` | 一份清單是第一行，加上每樣東西各一行 |
+
+### ToolResultTest
+
+成功和錯誤的文字。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `okCarriesTheTextAndNoCode` | 成功時有文字，沒有錯誤碼 |
+| `errorUsesTheCodesDefaultHint` | 錯誤最後附上該錯誤碼的預設提示 |
+| `errorWithoutDefaultHintHasNoHint` | 錯誤碼沒有預設提示時就不附 |
+| `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |
+| `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
+| `errorNeedsAReason` | 不接受沒有原因的錯誤 |
+
+### ControlTest
+
+哪些工具能執行，以及最近執行的是哪個。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `everyToolRunsUntilPaused` | 玩家暫停之前，所有工具都能用 |
+| `pausedAllowsOnlyStatus` | 暫停時只有 `get_status` 能用，其他回傳 `PAUSED` 錯誤 |
+| `resumingAllowsEverythingAgain` | 恢復後所有工具又能用 |
+| `remembersTheLastToolThatRan` | 「最近的工具」是最後執行的那個，暫停時執行的也算 |
+| `refusedCallsAreNotTheLastTool` | 被拒絕的呼叫不算 |
+
+### HandoffTest
+
+把工作交給 client thread 並等它做完。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `answersWhatTheTaskReturns` | 呼叫的一方會拿到工作的結果 |
+| `throwsWhatTheTaskThrows` | 呼叫的一方會收到工作本身的例外 |
+| `aTaskThatDidNotStartInTimeNeverRuns` | 逾時之後，還在排隊的工作輪到時什麼都不做 |
+| `aTaskThatStartedInTimeIsWaitedFor` | 已經開始的工作就算超過時限，還是會等到結果 |
+
+### HudLineTest
+
+HUD 的文字。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `offWhenTheServerDidNotStart` | 伺服器沒啟動時是 `AI: off`，暫停中也一樣 |
+| `readyBeforeTheFirstCall` | 還沒呼叫過工具時是 `AI: ready` |
+| `showsTheLastTool` | 顯示最近工具的名稱 |
+| `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
+
+## MCP 伺服器（`mcp`）
+
+### ToolRegistryTest
+
+註冊和執行工具。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `pausedRefusesWithoutRunningTheHandler` | 暫停時工具完全不會執行 |
+| `listsToolsInRegistrationOrder` | 工具照註冊的順序列出 |
+| `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
+| `callPassesTheArguments` | 工具會收到參數 |
+| `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
+| `timeoutsBecomeTimeoutErrors` | 逾時變成 `TIMEOUT`，附上原本的訊息或預設訊息 |
+| `otherExceptionsBecomeInternalErrors` | 其他例外變成 `INTERNAL`，並附上類型 |
+
+### ArgsTest
+
+讀取工具參數。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `readsWholeNumbers` | 讀得出整數，寫成 `2.0` 也可以 |
+| `refusesWhatIsNotAWholeNumber` | 2.5、文字、太大的數字和物件都拒絕 |
+| `namesTheMissingArgument` | 缺少參數或參數是 null 時，訊息會寫出是哪一個 |
+| `readsText` | 讀得出文字，前後的空白會去掉 |
+| `refusesWhatIsNotAText` | 數字、物件和空白文字都拒絕；缺少參數或參數是 null 時會寫出是哪一個 |
+| `anOptionalArgumentMayBeLeftOut` | 選填參數沒有給時，得到 null |
+| `schemaRequiresEveryPropertyThatIsNotOptional` | schema 裡的參數都是必填，標成選填的除外 |
+
+### McpServerTest
+
+HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `rejectsMissingOrWrongToken` | 沒有 token、token 錯誤，或不是用 Bearer 送出時回傳 401 |
+| `rejectsForeignOrigins` | 其他網站回 403，`localhost.evil.example` 也一樣；接受 `localhost`、`127.0.0.1` 和 `[::1]` |
+| `initializeDescribesTheServer` | `initialize` 會回傳伺服器名稱和版本，並說明工具清單不會變 |
+| `unknownOrMissingProtocolFallsBackToTheNewest` | 協定版本不認識或沒寫時，用最新的 |
+| `malformedRequestsAreClientErrors` | JSON 壞掉、批次請求、欄位類型錯誤回傳 400；內容超過 1 MiB 回傳 413 |
+| `requestsNeedTheCurrentSession` | 沒有 session 回傳 400；重新 `initialize` 會取代舊的 session，舊的之後回傳 404 |
+| `theProtocolVersionHeaderMustBeSupported` | `MCP-Protocol-Version` 標頭接受所有支援的版本，其他版本回傳 400 |
+| `deleteEndsTheSession` | DELETE 只會結束它指定的 session |
+| `getIsNotAllowed` | GET 回傳 405，並附上可用的方法 |
+| `notificationsAndClientResponsesAreAccepted` | 不需要回應的訊息回傳 202 |
+| `repliesAreJsonRpcWithTheIdOfTheRequest` | `ping` 的空結果和不認識的方法得到的錯誤 -32601，都帶有 JSON-RPC 版本、請求的 id 和 JSON 的 Content-Type |
+| `listsAndCallsTools` | 列出工具、帶參數呼叫工具；回傳的是文字，工具失敗時會標成錯誤 |
+| `badToolCallsAreJsonRpcErrors` | 呼叫不認識的工具或沒給工具名稱，會回傳 JSON-RPC 錯誤 |
+| `aBugInTheServerIsAnswered` | 處理呼叫時遇到程式錯誤，會回傳 500 和錯誤 -32603，不會完全沒有回應 |
+| `aLongCallDoesNotBlockOthers` | 一個呼叫還在執行時，另一個呼叫照樣得到結果 |
+| `cancellingStopsTheCallWithThatIdOnly` | 取消會送到編號相符、還在執行的呼叫；編號不明的取消會被忽略 |
+| `aNewSessionStopsTheCallsOfTheOldOne` | 新的 `initialize` 會取消還在執行的呼叫 |
+| `aNewSessionStopsACallThatIsJustStarting` | 新的 `initialize` 之前剛通過 session 檢查的呼叫，也會取消 |
+| `endingTheSessionStopsItsCalls` | DELETE 會取消還在執行的呼叫 |
+| `otherComputersCannotConnect` | 用這台電腦在網路上的位址連線會失敗；電腦沒有連上網路時略過 |
+| `startsOnTheNextFreePortAndOnlyOnce` | 連接埠被占用時改用後面的；不能啟動兩次 |
+| `failsWhenEveryPortIsTaken` | 能試的連接埠都被占用時，啟動會失敗 |
+| `tokensAreLongAndRandom` | 不接受太短或沒有的 token；新產生的有 64 個字元，而且每次不同 |
+| `closeStopsTheServer` | 關閉後連不上 |
+
+### RuntimeFileTest
+
+告訴 AI 端怎麼連線的 `runtime.json`。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `writesPortTokenAndUrlReadableOnlyByTheOwner` | 檔案裡有連接埠、token、網址和程序編號，而且只有擁有者能讀 |
+| `deleteOnlyRemovesTheFileItStillOwns` | token 不同或屬於其他程序的檔案不會刪 |
+| `deleteIgnoresMissingOrBrokenFiles` | 檔案不存在或讀不懂時不會出錯，壞掉的檔案會留著 |
+| `homeComesOnlyFromTheSystemProperty` | 資料夾只由 `wayfarer.home` 決定；沒設定就沒有 |

@@ -1,0 +1,81 @@
+# get_status
+
+AI 是否被暫停、玩家是否在世界裡；在世界裡的話，玩家在哪裡、狀況如何、帶了什麼。暫停時也能用。
+
+## 回傳內容
+
+在標題畫面：
+
+```
+OK in_world=false
+```
+
+在世界裡：
+
+```
+OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+items free=33
+- iron_pickaxe uses=112 in_hand=true
+- cobblestone n=87
+- torch n=5 offhand=true
+- iron_helmet uses=160 worn=true
+```
+
+暫停時，最前面多一個 `paused=true`：
+
+```
+OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+items free=36
+```
+
+## 第一行
+
+| 鍵 | 意思 | 怎麼來的 |
+|---|---|---|
+| `paused` | 玩家暫停 AI 時是 `true`；沒暫停時省略 | 暫停鍵（B） |
+| `in_world` | 玩家是否在世界裡；是 `true` 時才有下面的鍵 | 客戶端有沒有玩家和世界 |
+| `dim` | 維度 id，例如 `minecraft:the_nether` | 客戶端世界的維度 |
+| `pos` | 玩家腳的方塊座標 `x,y,z` | 玩家的方塊座標 |
+| `health` | 目前血量；一般玩家 20 是滿的。可能有小數，例如 `19.5` | 原版 `getHealth()` |
+| `food` | 飢餓值，0 到 20 | 原版的飢餓資料 |
+| `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式 |
+
+## 物品
+
+`items` 這行的 `free` 是物品欄 36 格裡的空格數，不含裝備欄和非慣用手。
+
+接著每種物品一行，寫出物品 id（省略 `minecraft:`）：
+
+| 鍵 | 意思 |
+|---|---|
+| `n` | 總共幾個，所有堆疊加起來；只有一個時省略 |
+| `uses` | 還能用幾次才會壞；只有工具、武器、裝備這類會磨損的才有。有「耐久」附魔時能用更久 |
+| `in_hand` | 其中有一些在慣用手時是 `true` |
+| `offhand` | 非慣用手拿的是 `true` |
+| `worn` | 穿戴中的裝備是 `true` |
+
+- 磨損程度不同的工具各列一行。
+- 非慣用手和穿戴中的不會跟物品欄合併計算：`break_block` 和 `place_block` 只用物品欄裡的。
+- 順序跟物品欄一樣，快捷欄在最前面。
+
+### 限制
+
+- 不顯示名稱、附魔等細節。每種藥水都寫成 `potion`。
+- 不顯示界伏盒或束口袋裡的東西。
+
+## 錯誤
+
+- `TIMEOUT`：遊戲忙碌時，例如正在載入世界。
+
+## 測試
+
+### GetStatusGameTest
+
+- 在標題畫面，回傳內容完全等於 `OK in_world=false`。
+- 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、客戶端的遊戲模式，沒有物品。
+- 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期。
+
+### PauseGameTest
+
+- 暫停時，回傳內容以 `OK paused=true in_world=true` 開頭。
+- 暫停前和恢復後以 `OK in_world=true` 開頭。
