@@ -605,6 +605,42 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `knowsWhetherThePlayerIsEating` | 從第一口到吃完之間按著按鍵，之前和之後都沒有 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+## 睡覺（`core/sleeping`）
+
+### SleepRulesTest
+
+按一下床會怎樣，以及怎麼回報。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `tellsThatThePlayerHasSleptAndWhatTheBedIsNow` | 過了夜晚，床成為重生點；乾草床不會，而且會壞掉 |
+| `byDayItOnlySetsTheSpawn` | 白天會說沒有睡，但重生點設好了 |
+| `byDayABedThatSetsNoSpawnIsOfNoUse` | 白天的乾草床會拒絕，提示會說什麼時候再睡 |
+| `wakingUpAtNightIsNoSleep` | 早上之前就醒來是錯誤，也會說床現在怎樣 |
+| `saysThatOthersKeepTheNight` | 夜晚過不去時的原因 |
+| `saysThatTheNightNeverPassesInThisWorld` | 世界不能靠睡覺度過夜晚時的原因 |
+| `namesTheMonsters` | 列出附近的怪物，並說重生點設好了 |
+| `monstersThatAreGoneAreNoReasonAnyMore` | 怪物已經不在時，提示會說再睡一次 |
+| `namesWhatIsAboveTheBed` | 擋住床上方的方塊還在時，會寫出是哪一個 |
+| `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕 |
+| `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
+| `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |
+
+### SleepProgressTest
+
+從按一下床到玩家醒來，每個 tick 該做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `thePlayerClicksOnTheBedAndSleepsUntilTheyAreAwake` | 按一下、等伺服器、躺著等，玩家醒來就結束 |
+| `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | 玩家醒來後再等一個 tick，事件才會說已經早上 |
+| `aRefusalEndsIt` | 伺服器不讓玩家睡時結束 |
+| `aNightThatDoesNotPassEndsIt` | 躺了 10 秒就結束 |
+| `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | 伺服器說夜晚過不去時，玩家一躺下就結束 |
+| `aPlayerWhoCannotClickEndsIt` | 太久沒辦法按時結束 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
 ## 重生（`core/respawning`）
 
 ### RespawnProgressTest
@@ -649,6 +685,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `eachPartFollowsTheOneBefore` | 每一段都從自己的第一個 tick 開始，前一個 tick 還算上一段 |
 | `aNewDayGoesOnWithDay` | 換日、tick 重新算起時還是 `day` |
 | `laterDaysAreLikeTheFirst` | 時鐘過了第一天會繼續往上加，結果一樣 |
+| `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
 ### NearbyListTest

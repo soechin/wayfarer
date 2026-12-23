@@ -34,7 +34,7 @@ public final class GetSurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("get_surroundings",
-			"What is around you: your block position (x,y,z), the block you stand on, in the overworld the time (day; dusk: it gets dark; "
+			"What is around you: your block position (x,y,z), the block you stand on, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
 				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
 				+ "weather, and within " + Nearby.RADIUS
 				+ " blocks the mobs (other players are not listed), the drops (items that lie around, such as what you lost when you died; n= "

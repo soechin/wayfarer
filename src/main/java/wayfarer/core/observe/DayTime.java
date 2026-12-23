@@ -49,6 +49,11 @@ public enum DayTime {
 		return tick < DAY.start ? DAWN : DAY;
 	}
 
+	/** How many days of the overworld clock are over. */
+	public static long daysOver(long clock) {
+		return clock / TICKS_PER_DAY;
+	}
+
 	/** As it is written in replies. */
 	@Override
 	public String toString() {

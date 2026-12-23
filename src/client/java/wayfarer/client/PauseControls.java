@@ -9,7 +9,9 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -43,8 +45,8 @@ public final class PauseControls {
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof DeathScreen
-				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof InBedChatScreen
+				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
 			Minecraft.getInstance().font,
@@ -80,19 +82,27 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table or furnace, and in the
-		 * death screen and the loading screen after it, through which the AI respawns. It does not resume there. Cost: the player has to
-		 * close a crafting table or furnace that they opened themselves, or to respawn themselves, before they can resume.
+		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table or furnace, in bed,
+		 * and in the death screen and the loading screen after it, through which the AI respawns. It does not resume there. Cost: the
+		 * player has to close a crafting table or furnace that they opened themselves, to get up, or to respawn themselves, before they can
+		 * resume. A chat message that they begin with this letter in bed pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
-				boolean typing = screen.isInputCaptured(); // into the search field of the recipe book
-				if (key.matches(event) && !typing) pause();
+				if (key.matches(event) && !typing(screen)) pause();
 			});
+			// Its letter comes after the key, and would stay in the chat that is open in bed.
+			ScreenKeyboardEvents.allowCharType(screen).register((_, _) -> !held);
 			ScreenMouseEvents.afterMouseClick(screen).register((_, event, consumed) -> {
 				if (key.matchesMouse(event)) pause();
 				return consumed;
 			});
+		}
+
+		/** Whether the player is writing something: in the search field of the recipe book, or in the chat once there is a letter in it. */
+		private static boolean typing(Screen screen) {
+			boolean nothingYet = screen instanceof InBedChatScreen && screen.getFocused() instanceof EditBox chat && chat.getValue().isEmpty();
+			return screen.isInputCaptured() && !nothingYet;
 		}
 
 		private void pause() {

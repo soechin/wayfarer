@@ -605,6 +605,42 @@ What to do in each tick while the player eats, from what the last tick brought.
 | `knowsWhetherThePlayerIsEating` | The key is down from the first bite until it is eaten, and not before or after |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Sleeping (`core/sleeping`)
+
+### SleepRulesTest
+
+What a click on a bed brings, and what the replies say about it.
+
+| Test | What it checks |
+|---|---|
+| `tellsThatThePlayerHasSleptAndWhatTheBedIsNow` | After the night a bed is the spawn; a straw bed is not, and is gone |
+| `byDayItOnlySetsTheSpawn` | By day it says that the player did not sleep, but that the spawn is set |
+| `byDayABedThatSetsNoSpawnIsOfNoUse` | By day a straw bed is refused, and the hint says when to sleep |
+| `wakingUpAtNightIsNoSleep` | Waking up before the morning is an error, which also tells what the bed is now |
+| `saysThatOthersKeepTheNight` | The reason when the night does not pass |
+| `saysThatTheNightNeverPassesInThisWorld` | The reason in a world in which nobody can sleep through the night |
+| `namesTheMonsters` | The monsters that are near are listed, and that the spawn is set |
+| `monstersThatAreGoneAreNoReasonAnyMore` | When they are gone by then, the hint says to sleep again |
+| `namesWhatIsAboveTheBed` | The block that leaves no room above the bed is named, as long as it is there |
+| `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused |
+| `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
+| `aBedThatExplodesIsRefused` | A bed is refused where beds explode |
+
+### SleepProgressTest
+
+What to do in each tick from the click on the bed until the player is awake.
+
+| Test | What it checks |
+|---|---|
+| `thePlayerClicksOnTheBedAndSleepsUntilTheyAreAwake` | Click, wait for the server, wait in bed, and end when the player is awake |
+| `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | It ends one tick after the player wakes up, so that the events tell of the morning |
+| `aRefusalEndsIt` | It ends when the server does not let the player sleep |
+| `aNightThatDoesNotPassEndsIt` | It ends after 10 seconds in bed |
+| `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | When the server says that the night never passes, it ends once the player lies in bed |
+| `aPlayerWhoCannotClickEndsIt` | It ends when the player cannot click for too long |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer the click |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest
@@ -649,6 +685,7 @@ The parts of the day.
 | `eachPartFollowsTheOneBefore` | Each part begins on its first tick, and the tick before still belongs to the one before |
 | `aNewDayGoesOnWithDay` | It stays `day` when the count of the ticks begins anew |
 | `laterDaysAreLikeTheFirst` | The clock goes on counting after the first day |
+| `countsTheDaysThatAreOver` | A day is over with its last tick |
 | `isWrittenInSmallLetters` | Replies have `dusk`, not `DUSK` |
 
 ### NearbyListTest

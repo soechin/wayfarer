@@ -1,0 +1,99 @@
+package wayfarer.core.sleeping;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+
+/** What a click on a bed brings, and what the replies say about it. Whether the player can sleep is up to the server. */
+public final class SleepRules {
+	/** What the server says to a click on a bed when the player cannot sleep, or not through the night. */
+	public enum Refusal {
+		TOO_FAR,
+		/** There is no room above the bed. */
+		COVERED,
+		/** Somebody else sleeps in it. */
+		OCCUPIED,
+		/** It is not dark. The bed has become the spawn all the same, if it is of that kind. */
+		DAY,
+		/** Monsters are near. The bed has become the spawn all the same, if it is of that kind. */
+		MONSTERS,
+		/** The world does not let anybody sleep through the night. The player lies down all the same. */
+		NIGHT_STAYS
+	}
+
+	/**
+	 * The bed that was clicked on.
+	 *
+	 * @param name      such as {@code red_bed at 1,2,3}
+	 * @param cover     the block that leaves no room above it, such as {@code stone at 1,3,3}, or null
+	 * @param setsSpawn whether the player comes back to life at it after a click on it, even if they cannot sleep
+	 * @param breaks    whether it is gone once somebody has slept in it, as a straw bed is
+	 * @param monsters  the monsters that are near, one line per kind
+	 */
+	public record Bed(String name, String cover, boolean setsSpawn, boolean breaks, List<String> monsters) {
+		/** What a click has changed, even if the player did not lie down. */
+		private String spawn() {
+			return setsSpawn ? "; the bed is your spawn now" : "";
+		}
+
+		/** What has changed once the player lay in it, even if they did not sleep through the night. */
+		private String left() {
+			return spawn() + (breaks ? "; the bed is gone" : "");
+		}
+	}
+
+	private SleepRules() {
+	}
+
+	/**
+	 * The answer when beds explode where the player is.
+	 *
+	 * @param dimension id of the dimension
+	 */
+	public static ToolResult explodes(String dimension) {
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "a bed explodes when you use it in " + dimension, "sleep in the overworld");
+	}
+
+	/** The answer when the server has refused, or {@link Refusal#NIGHT_STAYS} and the player got up again. */
+	public static ToolResult refused(Refusal refusal, Bed bed) {
+		return switch (refusal) {
+			case TOO_FAR -> ToolResult.error(ErrorCode.CANNOT_REACH, "you are too far away to lie down in " + bed.name, "go beside the bed with goto");
+			case COVERED -> notAllowed((bed.cover == null ? "a block" : bed.cover) + " leaves no room above " + bed.name,
+				"break that block first, or use another bed");
+			case OCCUPIED -> notAllowed("somebody sleeps in " + bed.name, "use another bed");
+			case DAY -> bed.setsSpawn ? ToolResult.ok(slept(false, bed))
+				: notAllowed("you can sleep only at night or in a thunderstorm, and " + bed.name + " does not become your spawn",
+					"go on, and sleep when time in get_surroundings is dusk or night");
+			case MONSTERS -> bed.monsters.isEmpty() ? notAllowed("a monster was near " + bed.name + ", but is gone" + bed.spawn(), "call sleep again")
+				: notAllowed("you cannot sleep while monsters are near " + bed.name + ": " + String.join("; ", bed.monsters) + bed.spawn(),
+					"sleep in a bed that is farther away from them");
+			case NIGHT_STAYS -> notAllowed("nobody can sleep through the night in this world" + bed.left(), "go on without sleeping");
+		};
+	}
+
+	private static ToolResult notAllowed(String reason, String hint) {
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, reason, hint);
+	}
+
+	/** The answer when the player got up because the night did not pass. */
+	public static ToolResult stillNight(Bed bed) {
+		return ToolResult.error(ErrorCode.NOT_SLEPT, "you lay in " + bed.name + ", but the night does not pass while others are awake" + bed.left(),
+			"go on without sleeping, or call sleep again when they go to bed");
+	}
+
+	/**
+	 * The answer when the player is awake again.
+	 *
+	 * @param morning whether a new day has begun
+	 */
+	public static ToolResult awake(Bed bed, boolean morning) {
+		return morning ? ToolResult.ok(slept(true, bed)) : ToolResult.error(ErrorCode.NOT_SLEPT, "you woke up in " + bed.name
+			+ " before the night was over, such as because something hurt you or the player got up" + bed.left());
+	}
+
+	private static Kv slept(boolean slept, Bed bed) {
+		return Kv.of("OK").put("slept", slept).put("spawn", bed.setsSpawn ? "set" : "unchanged").put("bed", slept && bed.breaks ? "gone" : null);
+	}
+}

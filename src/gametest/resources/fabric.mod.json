@@ -30,6 +30,7 @@
 			"wayfarer.gametest.UseOnBlockGameTest",
 			"wayfarer.gametest.UseOnAnimalsGameTest",
 			"wayfarer.gametest.EatGameTest",
+			"wayfarer.gametest.SleepGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},
