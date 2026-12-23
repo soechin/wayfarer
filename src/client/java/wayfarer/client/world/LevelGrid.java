@@ -48,14 +48,16 @@ public final class LevelGrid implements Grid {
 
 	private Cell read(BlockState state) {
 		VoxelShape shape = state.getCollisionShape(level, pos);
-		boolean stairs = state.getBlock() instanceof StairBlock && state.getValue(StairBlock.HALF) == Half.BOTTOM;
+		// Upside down, their full half is on top: a floor like that of a full block.
+		boolean stairs = state.getBlock() instanceof StairBlock;
 		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
 		Cell cell = Cell.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), !state.getFluidState().isEmpty(),
 			shape.isEmpty(), full ? 1 : flatTop(shape));
-		return stairs && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
+		boolean upright = stairs && state.getValue(StairBlock.HALF) == Half.BOTTOM;
+		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
 	}
 
-	/** The height of a shape whose top is flat and covers the whole block, otherwise 0. */
+	/** The height of a shape with one box that covers the whole top, otherwise 0: a bed or scaffolding has several there. */
 	private static double flatTop(VoxelShape shape) {
 		double top = shape.max(Direction.Axis.Y);
 		for (AABB box : shape.toAabbs()) {

@@ -96,6 +96,8 @@ public class GotoGameTest implements FabricClientGameTest {
 				mcp.call(ctx, "goto", target(far, FEET, aside)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
+			overTheEaves(ctx, server, mcp);
+
 			// A fence is higher than its block, and not a floor goto walks on. The player falls onto it, because right after a
 			// teleport on the ground the client still has the block that held the player up before.
 			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
@@ -174,10 +176,11 @@ public class GotoGameTest implements FabricClientGameTest {
 			"when the player leaves the world");
 	}
 
-	/** Stairs with water in them are avoided, and an inner corner is high on every side. */
+	/** Stairs with water in them are avoided, an inner corner is high on every side, and upside down they are like a full block. */
 	private static void readsStairs(ClientGameTestContext ctx, TestServerContext server) {
 		BlockPos pos = new BlockPos(X, AIR_Y, Z);
-		Map.of("waterlogged=true", Cell.AVOID, "shape=inner_left", Cell.stairs(0, 0), "shape=inner_right", Cell.stairs(0, 0))
+		Map.of("waterlogged=true", Cell.AVOID, "shape=inner_left", Cell.stairs(0, 0), "shape=inner_right", Cell.stairs(0, 0),
+			"half=top", Cell.SOLID)
 			.forEach((properties, expected) -> {
 				// As generated, they keep the shape and the water does not flow.
 				BlockScene.placeAsGenerated(ctx, server, pos, "oak_stairs[" + properties + "]");
@@ -185,6 +188,18 @@ public class GotoGameTest implements FabricClientGameTest {
 				if (!read.equals(expected)) throw new AssertionError("stairs with " + properties + " should be " + expected + ", but are " + read);
 				BlockScene.placeAsGenerated(ctx, server, pos, "air");
 			});
+	}
+
+	/** Up and along upside-down stairs, as on the edge of a roof: from their open side, from behind and from the side. */
+	private static void overTheEaves(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int z = Z - 5;
+		BlockScene.place(ctx, server, new BlockPos(ROW_START + 1, FEET, z), "oak_stairs[half=top,facing=east]");
+		BlockScene.place(ctx, server, new BlockPos(ROW_START + 2, FEET + 1, z), "oak_stairs[half=top,facing=west]");
+		BlockScene.place(ctx, server, new BlockPos(ROW_START + 3, FEET + 1, z), "oak_stairs[half=top,facing=north]");
+		teleport(ctx, server, ROW_START, FEET, z);
+		check("OK pos=" + (ROW_START + 3) + "," + (FEET + 2) + "," + z, mcp.call(ctx, "goto", target(ROW_START + 3, FEET + 2, z)),
+			"over upside-down stairs");
+		check("OK pos=" + ROW_START + "," + FEET + "," + z, mcp.call(ctx, "goto", target(ROW_START, FEET, z)), "back down over them");
 	}
 
 	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */

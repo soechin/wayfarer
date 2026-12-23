@@ -62,12 +62,13 @@ Calculated from vanilla physics, in ticks.
 | Kind | Blocks |
 |---|---|
 | Free | Blocks with nothing to bump into, such as air or grass |
-| Stood on | Full blocks, stairs, and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors |
+| Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors |
 
 Never stood on or walked through:
 
 - liquids
-- blocks without such a top, such as doors, fences, walls, chests and beds
+- blocks without such a top, such as doors, fences, walls and chests
+- beds, scaffolding and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
 
@@ -240,7 +241,8 @@ In a world, on a stone platform at y=250:
 - The player walks around a 2-block wall and up a 1-block step. The whole reply is exactly as expected, and the player stands there.
 - Without `y`, the player walks from the step down to the platform.
 - A target where the player already stands gives `OK` at once.
-- Stairs at an inner corner read as high on every side, and stairs with water in them as something to avoid.
+- Stairs at an inner corner read as high on every side, upside-down stairs as a full block, and stairs with water in them as something to avoid.
+- Up and along upside-down stairs, as on the edge of a roof, and back down.
 
 Targets that cannot be walked to:
 
