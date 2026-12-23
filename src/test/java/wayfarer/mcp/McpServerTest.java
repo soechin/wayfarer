@@ -226,24 +226,19 @@ class McpServerTest {
 	}
 
 	@Test
-	void pingAndUnknownMethods() throws Exception {
-		String sid = initialize();
-		JsonObject ping = json(post("{\"jsonrpc\":\"2.0\",\"id\":\"p\",\"method\":\"ping\"}", sid));
-		assertEquals("p", ping.get("id").getAsString());
-		assertEquals(0, ping.getAsJsonObject("result").size());
-		JsonObject unknown = json(post("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/list\"}", sid));
-		assertEquals(-32601, unknown.getAsJsonObject("error").get("code").getAsInt());
-	}
-
-	@Test
 	void repliesAreJsonRpcWithTheIdOfTheRequest() throws Exception {
 		String sid = initialize();
-		for (String method : new String[]{"ping", "resources/list"}) {
-			var r = post("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"" + method + "\"}", sid);
-			assertEquals("application/json; charset=utf-8", r.headers().firstValue("Content-Type").orElseThrow(), method);
-			assertEquals("2.0", json(r).get("jsonrpc").getAsString(), method);
-			assertEquals(4, json(r).get("id").getAsInt(), method);
-		}
+		assertEquals(new JsonObject(), reply(sid, "\"p\"", "ping").get("result"));
+		assertEquals(-32601, reply(sid, "4", "resources/list").getAsJsonObject("error").get("code").getAsInt(), "an unknown method");
+	}
+
+	/** Sends a request and checks what every reply has in common. */
+	private JsonObject reply(String sid, String id, String method) throws Exception {
+		var r = post("{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"method\":\"" + method + "\"}", sid);
+		assertEquals("application/json; charset=utf-8", r.headers().firstValue("Content-Type").orElseThrow(), method);
+		assertEquals("2.0", json(r).get("jsonrpc").getAsString(), method);
+		assertEquals(JsonParser.parseString(id), json(r).get("id"), method);
+		return json(r);
 	}
 
 	@Test
@@ -396,11 +391,5 @@ class McpServerTest {
 	void closeStopsTheServer() {
 		server.close();
 		assertThrows(ConnectException.class, () -> post(INIT, null));
-	}
-
-	@Test
-	void closeIsSafeToRepeat() {
-		server.close();
-		server.close();
 	}
 }

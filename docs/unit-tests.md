@@ -36,11 +36,15 @@ Which moves to a neighboring block are possible, and what they cost.
 
 | Test | What it checks |
 |---|---|
+| `stepsUpOneBlock` | One block up is a single step |
+| `noStepUpWithoutHeadroomForTheJump` | No step up under a ceiling that leaves no room to jump |
 | `aPartialBlockCanBeSteppedOnto` | From a full block onto a slab |
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
 | `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
-| `dropsLessThanFourBlocks` | A drop of 3.5 blocks onto a slab is possible |
+| `dropsLessThanFourBlocks` | A drop of 3 blocks is a single step, and so is one of 3.5 onto a slab; 4 blocks is too deep |
+| `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
+| `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
@@ -77,12 +81,6 @@ Which routes there are and which one is chosen.
 | `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
 | `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
 | `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
-| `stepsUpOneBlock` | One block up is a single step |
-| `noStepUpWithoutHeadroomForTheJump` | No step up under a ceiling that leaves no room to jump |
-| `dropsUpToThreeBlocks` | A drop of 3 is a single step |
-| `doesNotDropFourBlocks` | A drop of 4 is no route |
-| `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
-| `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
@@ -369,8 +367,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `deleteEndsTheSession` | DELETE ends the session it names and no other |
 | `getIsNotAllowed` | GET gets 405 and the methods that are allowed |
 | `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
-| `pingAndUnknownMethods` | `ping` gets an empty result; an unknown method gets error -32601 |
-| `repliesAreJsonRpcWithTheIdOfTheRequest` | Results and errors carry the JSON-RPC version, the id of the request and the JSON content type |
+| `repliesAreJsonRpcWithTheIdOfTheRequest` | The empty result of `ping` and the error -32601 for an unknown method both carry the JSON-RPC version, the id of the request and the JSON content type |
 | `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |
 | `badToolCallsAreJsonRpcErrors` | Calling an unknown tool, or giving no tool name, is a JSON-RPC error |
 | `aBugInTheServerIsAnswered` | A bug while a call is answered gives 500 and error -32603 instead of no reply |
@@ -384,7 +381,6 @@ The HTTP and JSON-RPC side, over real local connections.
 | `failsWhenEveryPortIsTaken` | Starting fails when every port left to try is taken |
 | `tokensAreLongAndRandom` | A short or missing token is refused; new tokens have 64 characters and differ |
 | `closeStopsTheServer` | After closing, connections are refused |
-| `closeIsSafeToRepeat` | Closing twice does no harm |
 
 ### RuntimeFileTest
 

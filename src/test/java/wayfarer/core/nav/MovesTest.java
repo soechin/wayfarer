@@ -14,6 +14,18 @@ class MovesTest {
 	private final TestGrid grid = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID);
 
 	@Test
+	void stepsUpOneBlock() {
+		grid.set(1, 1, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, 2, 0)), reached(START));
+	}
+
+	@Test
+	void noStepUpWithoutHeadroomForTheJump() {
+		grid.set(1, 1, 0, Cell.SOLID).set(0, 3, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START));
+	}
+
+	@Test
 	void aPartialBlockCanBeSteppedOnto() {
 		grid.set(1, 1, 0, Cell.floor(0.5));
 		assertEquals(List.of(new Pos(1, 1, 0)), reached(START));
@@ -31,7 +43,9 @@ class MovesTest {
 	@Test
 	void steppingUpHalfABlockNeedsRoomForTheHeadToo() {
 		grid.set(1, 1, 0, Cell.floor(0.5)).set(0, 3, 0, Cell.SOLID);
-		assertEquals(List.of(), reached(START));
+		assertEquals(List.of(), reached(START), "a ceiling over the start");
+		grid.set(0, 3, 0, Cell.OPEN).set(1, 3, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START), "a ceiling over the partial block");
 	}
 
 	@Test
@@ -45,8 +59,24 @@ class MovesTest {
 
 	@Test
 	void dropsLessThanFourBlocks() {
+		grid.set(1, -4, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START), "4 blocks down");
 		grid.set(1, -3, 0, Cell.floor(0.5));
 		assertEquals(List.of(new Pos(1, -3, 0)), reached(START), "3.5 blocks down, onto a slab");
+		grid.set(1, -3, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, -2, 0)), reached(START), "3 blocks down");
+	}
+
+	@Test
+	void doesNotStepOffALedgeWithoutHeadroom() {
+		grid.set(1, -1, 0, Cell.SOLID).set(1, 2, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START));
+	}
+
+	@Test
+	void doesNotFallIntoWhatItAvoids() {
+		grid.set(1, 0, 0, Cell.AVOID).set(1, -3, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START));
 	}
 
 	@Test

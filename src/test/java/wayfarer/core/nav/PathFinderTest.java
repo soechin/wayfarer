@@ -38,43 +38,6 @@ class PathFinderTest {
 	}
 
 	@Test
-	void stepsUpOneBlock() {
-		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
-		assertEquals(List.of(new Pos(1, 2, 0)), PathFinder.find(g, START, new Goal(1, 2, 0)).steps());
-	}
-
-	@Test
-	void noStepUpWithoutHeadroomForTheJump() {
-		// A ceiling over both places the step can be climbed from.
-		TestGrid g = TestGrid.flat(0, 1, 0).set(1, 1, 0, Cell.SOLID).set(0, 3, 0, Cell.SOLID).set(1, 3, 1, Cell.SOLID);
-		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(1, 2, 0)).failure());
-	}
-
-	@Test
-	void dropsUpToThreeBlocks() {
-		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, -3, 0, Cell.SOLID);
-		assertEquals(List.of(new Pos(1, -2, 0)), PathFinder.find(g, START, new Goal(1, -2, 0)).steps());
-	}
-
-	@Test
-	void doesNotDropFourBlocks() {
-		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, -4, 0, Cell.SOLID);
-		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(1, -3, 0)).failure());
-	}
-
-	@Test
-	void doesNotStepOffALedgeWithoutHeadroom() {
-		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, -1, 0, Cell.SOLID).set(1, 2, 0, Cell.SOLID);
-		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(1, 0, 0)).failure());
-	}
-
-	@Test
-	void doesNotFallIntoWhatItAvoids() {
-		TestGrid g = new TestGrid(0, 1).set(0, 0, 0, Cell.SOLID).set(1, 0, 0, Cell.AVOID).set(1, -3, 0, Cell.SOLID);
-		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(1, -2, 0)).failure());
-	}
-
-	@Test
 	void prefersFlatGroundOverABumpOfTheSameNumberOfSteps() {
 		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
 		var r = PathFinder.find(g, START, new Goal(2, 1, 1));
