@@ -6,12 +6,8 @@ import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -19,13 +15,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
-import net.minecraft.world.phys.BlockHitResult;
 import wayfarer.client.control.Action;
-import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
-import wayfarer.client.control.UseKey;
-import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.control.Station;
+import wayfarer.client.world.Carried;
 import wayfarer.core.crafting.CraftProgress;
 import wayfarer.core.crafting.CraftProgress.Grid;
 import wayfarer.core.crafting.Recipe;
@@ -61,21 +55,20 @@ public final class Crafting {
 		if (player.isSpectator()) {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot craft in spectator mode", "ask the player, then try again"));
 		}
-		Identifier id = Identifier.tryParse(name);
-		Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+		Item item = Carried.item(name);
 		if (item == null) return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
 		if (recipes.isEmpty()) {
-			return Started.answered(ToolResult.error(ErrorCode.NO_RECIPE, "your recipe book has no recipe for " + id.toShortString()));
+			return Started.answered(ToolResult.error(ErrorCode.NO_RECIPE, "your recipe book has no recipe for " + Carried.id(item)));
 		}
 		Recipe recipe = Recipe.choose(recipes, count);
 		if (recipe == null) {
-			return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, Recipe.missing(id.toShortString(), recipes, count),
+			return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, Recipe.missing(Carried.id(item), recipes, count),
 				"get or craft what is missing first"));
 		}
 		BlockPos table = recipe.table() ? CraftingTables.nearest(player) : null;
 		if (recipe.table() && table == null) {
-			return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, id.toShortString() + " needs a crafting table, and you see none within reach",
+			return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, Carried.id(item) + " needs a crafting table, and you see none within reach",
 				"place one with place_block, or go to one with goto"));
 		}
 		return control.start(player, new Craft(player, item, recipe, table, count), cancelled);
@@ -87,25 +80,19 @@ public final class Crafting {
 		private final Item item;
 		private final Recipe recipe;
 		/** The crafting table, or null without one. */
-		private final BlockPos table;
+		private final Station table;
 		private final CraftProgress progress;
-		/** Presses nothing: with something in hand, a sneaking player would use that on the crafting table instead of opening it. */
 		private final ClientInput input = new ClientInput();
-		private final MouseHold mouse = new MouseHold();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
 		private AbstractCraftingMenu grid;
 		/** What was in each slot of the grid before the server laid out the recipe, such as buckets from the craft before; empty until then. */
 		private List<ItemStack> before = List.of();
-		/** Whether the player has looked at the crafting table for a tick, in which the server heard that they do not sneak. */
-		private boolean looked;
-		/** Whether the use key has been pressed on it. */
-		private boolean pressed;
 
 		Craft(LocalPlayer player, Item item, Recipe recipe, BlockPos table, int count) {
 			this.player = player;
 			this.item = item;
 			this.recipe = recipe;
-			this.table = table;
+			this.table = table == null ? null : new Station(player, table, "the crafting table");
 			this.progress = new CraftProgress(recipe.table(), recipe.makes(), recipe.crafts(count));
 			this.grid = recipe.table() ? null : player.inventoryMenu;
 		}
@@ -128,12 +115,12 @@ public final class Crafting {
 		@Override
 		public ToolResult tick() {
 			Minecraft mc = Minecraft.getInstance();
-			mouse.remember();
-			boolean clicked = pressed && ((UseKey) mc).wayfarer$used();
+			if (table != null) table.remember();
+			boolean clicked = table != null && table.clicked();
 			if (grid == null && clicked && mc.gui.screen() instanceof CraftingScreen screen) grid = screen.getMenu();
-			return switch (progress.tick(state(), clicked, laidOut(), grid == null ? 0 : grid.getStateId(), carried())) {
+			return switch (progress.tick(state(), clicked, laidOut(), grid == null ? 0 : grid.getStateId(), Carried.count(player, item))) {
 				case OPENING -> {
-					if (table != null) open();
+					if (table != null) table.open();
 					yield null;
 				}
 				case LAYING -> {
@@ -146,13 +133,10 @@ public final class Crafting {
 				case TAKING -> take();
 				case DONE -> {
 					close();
-					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", carried()));
+					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", Carried.count(player, item)));
 				}
-				case BLOCKED -> notCrafted(mc.gui.screen() != null ? "the player has a screen open"
-					: player.isUsingItem() ? "the player is using an item, such as a shield"
-					: "something is in the way of the crafting table at " + BlockSurroundings.text(table) + ", such as a mob");
-				case CLOSED -> notCrafted(table == null ? "the player opened something else, such as a chest"
-					: "the crafting table was closed; the player did it, or it is out of reach or gone");
+				case BLOCKED -> notCrafted(table == null ? "the player has a screen open" : table.obstacle());
+				case CLOSED -> notCrafted(table == null ? "the player opened something else, such as a chest" : table.closed());
 				case TAKEN_BACK -> notCrafted("the server took " + name() + " back; it may not allow crafting it");
 				case UNCONFIRMED -> notCrafted(grid == null ? "the crafting table did not open"
 					: "the server did not answer; it may not allow crafting " + name());
@@ -184,44 +168,19 @@ public final class Crafting {
 			return grid.getInputGridSlots().stream().map(Slot::getItem).toList();
 		}
 
-		/** Looks at the crafting table and clicks on it. */
-		private void open() {
-			BlockHitResult spot = CraftingTables.spot(player, table);
-			if (spot == null) return;
-			player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.getLocation());
-			if (looked) {
-				((UseKey) Minecraft.getInstance()).wayfarer$use(table, spot.getDirection());
-				pressed = true;
-			}
-			looked = true;
-		}
-
 		/** Takes out what the recipe makes, as with a shift-click; answers why that is not possible, or null. */
 		private ToolResult take() {
 			Slot result = grid.getResultSlot();
-			ItemStack tooMuch = tooMuch(result.getItem());
+			// The server leaves some things in the grid, such as the empty bottles of a honey block, and puts them into the inventory later. It
+			// throws what does not fit on the ground (CraftingMenu.quickMoveStack, InventoryMenu.quickMoveStack, Inventory.placeItemBackInInventory).
+			Stream<ItemStack> leaves = laid().stream().map(stack -> stack.getItem().getCraftingRemainder()).filter(Objects::nonNull)
+				.map(ItemStackTemplate::create);
+			ItemStack tooMuch = Carried.tooMuch(player, Stream.concat(Stream.of(result.getItem()), leaves));
 			if (tooMuch != null) {
-				return notCrafted("there is no room for " + name(tooMuch.getItem()) + " in the inventory", "place or use up something you carry first");
+				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", "place or use up something you carry first");
 			}
 			Minecraft.getInstance().gameMode.handleContainerInput(grid.containerId, result.index, 0, ContainerInput.QUICK_MOVE, player);
 			return null;
-		}
-
-		/**
-		 * What the inventory has no room for: what the recipe makes, or what it leaves in the grid, such as the empty bottles of a honey
-		 * block. Null when there is room for all. Vanilla would throw it on the ground ({@code CraftingMenu.quickMoveStack} and
-		 * {@code InventoryMenu.quickMoveStack}, {@code Inventory.placeItemBackInInventory}).
-		 */
-		private ItemStack tooMuch(ItemStack makes) {
-			SimpleContainer inventory = new SimpleContainer(player.getInventory().getNonEquipmentItems().stream().map(ItemStack::copy)
-				.toArray(ItemStack[]::new));
-			Stream<ItemStack> leaves = laid().stream().map(stack -> stack.getItem().getCraftingRemainder()).filter(Objects::nonNull)
-				.map(ItemStackTemplate::create);
-			return Stream.concat(Stream.of(makes), leaves).filter(stack -> !inventory.addItem(stack).isEmpty()).findFirst().orElse(null);
-		}
-
-		private int carried() {
-			return player.getInventory().getNonEquipmentItems().stream().filter(there -> there.is(item)).mapToInt(ItemStack::getCount).sum();
 		}
 
 		/**
@@ -235,7 +194,7 @@ public final class Crafting {
 			if (mc.player != player) return;
 			Screen screen = mc.gui.screen();
 			if (table != null) {
-				if (shows(screen)) mouse.close(screen);
+				if (shows(screen)) table.close(screen);
 			} else if (player.containerMenu == grid && !(screen instanceof InventoryScreen) && player.isAlive()) {
 				player.connection.send(new ServerboundContainerClosePacket(grid.containerId));
 			}
@@ -262,11 +221,7 @@ public final class Crafting {
 		}
 
 		private String name() {
-			return name(item);
-		}
-
-		private static String name(Item item) {
-			return BuiltInRegistries.ITEM.getKey(item).toShortString();
+			return Carried.id(item);
 		}
 	}
 }

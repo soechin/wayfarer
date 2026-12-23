@@ -1,0 +1,41 @@
+package wayfarer.client.world;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.stream.Stream;
+
+/** Items by their ids, and what of them is in the player's inventory, without the off hand and what they wear. Client thread only. */
+public final class Carried {
+	private Carried() {
+	}
+
+	/** The item with this id, with or without {@code minecraft:}, or null if there is none. */
+	public static Item item(String id) {
+		Identifier identifier = Identifier.tryParse(id);
+		return identifier == null ? null : BuiltInRegistries.ITEM.getOptional(identifier).orElse(null);
+	}
+
+	/** The id as the AI is told it, without {@code minecraft:}. */
+	public static String id(Item item) {
+		return BuiltInRegistries.ITEM.getKey(item).toShortString();
+	}
+
+	public static int count(LocalPlayer player, Item item) {
+		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/**
+	 * The first of these items that the inventory has no room for, or null when there is room for all. Vanilla would throw it on the
+	 * ground, or leave it where it is.
+	 */
+	public static ItemStack tooMuch(LocalPlayer player, Stream<ItemStack> items) {
+		SimpleContainer inventory = new SimpleContainer(player.getInventory().getNonEquipmentItems().stream().map(ItemStack::copy)
+			.toArray(ItemStack[]::new));
+		return items.filter(stack -> !inventory.addItem(stack).isEmpty()).findFirst().orElse(null);
+	}
+}
