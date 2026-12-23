@@ -4,6 +4,7 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.NotableBlocks;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.observe.DayTime;
 import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -35,7 +36,9 @@ public final class GetSurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("get_surroundings",
-			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and within " + RADIUS
+			"What is around you: your block position (x,y,z), the block you stand on, in the overworld the time (day; dusk: it gets dark; "
+				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
+				+ "weather, and within " + RADIUS
 				+ " blocks the mobs (other players are not listed) and the logs, ores, water, lava, fire, crafting tables, furnaces, chests, "
 				+ "beds and portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
 				+ "position, compass direction and distance, and the positions of the next nearest of that kind in others=.",
@@ -49,11 +52,13 @@ public final class GetSurroundingsTool {
 	}
 
 	private static String describe(LocalPlayer player, ClientLevel level) {
+		boolean overworld = level.dimension().equals(Level.OVERWORLD);
 		StringBuilder sb = new StringBuilder();
 		sb.append(Kv.of("OK")
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("under", BlockSurroundings.under(player))
-			.put("weather", !level.dimension().equals(Level.OVERWORLD) ? null
+			.put("time", overworld ? DayTime.at(level.getOverworldClockTime()) : null)
+			.put("weather", !overworld ? null
 				: level.isThundering() ? "thunder" : level.isRaining() ? "rain" : "clear"));
 
 		Vec3 at = player.position();

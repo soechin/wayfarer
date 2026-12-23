@@ -5,7 +5,7 @@
 ## 回傳內容
 
 ```
-OK pos=12,251,-5 under=stone weather=clear
+OK pos=12,251,-5 under=stone time=day weather=clear
 mobs r=16
 - pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
 - husk pos=8,251,-5 dir=w dist=4
@@ -20,6 +20,7 @@ blocks r=16
 |---|---|---|
 | `pos` | 玩家腳的方塊座標 `x,y,z`，跟 `get_status` 相同 | 玩家的位置，無條件捨去 |
 | `under` | 撐住玩家的方塊 id（不含 `minecraft:`） | 原版 `Entity.getOnPos()` |
+| `time` | `day`、`dusk`、`night` 或 `dawn`，見下。只在主世界出現，其他維度省略 | 客戶端看到的主世界時鐘 |
 | `weather` | `clear`、`rain` 或 `thunder`。只在主世界出現，其他維度省略 | 客戶端看到的原版 `isThundering()`、`isRaining()` |
 
 `under` 是哪一格：
@@ -27,6 +28,21 @@ blocks r=16
 - 站在半磚等不完整方塊上時，就是 `pos` 那一格本身。
 - 站在懸空的邊緣時，是 `pos` 旁邊那一格。
 - 沒有東西撐住時，是腳底那一格，例如跳起來時的 `air`，或 `water`。
+
+### 時段
+
+原版沒有這樣分四段。每一段（`DayTime`）都從遊戲規則改變的時候算起，看的是怪物在露天會怎樣，以及玩家能不能睡覺：
+
+| `time` | 一天中的 tick | 從這時起 |
+|---|---|---|
+| `day` | 23460 到 12522 | 殭屍、骷髏等怪物會被太陽燒 |
+| `dusk` | 12523 到 13178 | 天色夠暗，可以睡覺 |
+| `night` | 13179 到 22821 | 露天的地方會生怪 |
+| `dawn` | 22822 到 23459 | 露天的地方不再生怪，但已經在的還不會被燒 |
+
+- 這些 tick 以晴天為準。雨天會早一點變暗，`time` 不會反映。
+- `time set night` 會把時鐘設成 13000，在這裡還算 `dusk`。
+- 不會寫出離下一段還有多久。
 
 ## 生物
 
@@ -100,13 +116,14 @@ blocks r=16
 ### GetSurroundingsGameTest
 
 - 在標題畫面，回傳的內容完全等於 `NOT_IN_WORLD` 錯誤。
-- 正午晴天獨自站在 y=250 的石頭平台上時，兩份清單都是 `none=true`。
+- 正午晴天獨自站在 y=250 的石頭平台上時，`time` 是 `day`，兩份清單都是 `none=true`。
 - 東邊 3 格和 5 格各有一隻豬、西邊 4 格有一隻屍殼（都沒有 AI）時，整段回傳內容完全等於預期：
   - 不列：盔甲座、石頭，以及兩軸各 12 格、直線距離 17 格的儲物箱和它上面的牛。
   - 列出：包在石頭裡的煤礦、兩格原木，和 16 格外的工作台。
 - 站在半磚上時，`under` 是半磚。
 - 站在平台邊緣、身體中心懸空時，`under` 是 `stone`。
-- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `weather`。
+- `day`、`dusk`、`night`、`dawn` 都剛好從遊戲開始照表裡那樣做的那個 tick 算起，早一個 tick 都還不是。
+- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`。
 
 ### PauseGameTest
 

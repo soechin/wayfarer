@@ -5,7 +5,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | Tool | What it tells the AI |
 |---|---|
 | [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, game mode, items |
-| [get_surroundings](get_surroundings.md) | Position, the block underfoot, weather, nearby mobs, and nearby blocks worth knowing about |
+| [get_surroundings](get_surroundings.md) | Position, the block underfoot, time of day, weather, nearby mobs, and nearby blocks worth knowing about |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |

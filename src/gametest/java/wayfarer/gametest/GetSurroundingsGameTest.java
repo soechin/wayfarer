@@ -5,16 +5,20 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.tools.GetSurroundingsTool;
+import wayfarer.core.observe.DayTime;
 
 /**
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
  * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
- * and at an edge too, and the weather, but only where there is any.
+ * and at an edge too, and the time and the weather, but only where there is any. Each part of the day begins on the tick when the
+ * game itself starts to do what it stands for.
  */
 public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -55,7 +59,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// From a little above, for the reason given at checkUnder.
 			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
-			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n";
+			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
 			check(first + "mobs r=" + GetSurroundingsTool.RADIUS + " none=true\nblocks r=" + GetSurroundingsTool.RADIUS + " none=true",
 				mcp.call(ctx, "get_surroundings"), "alone on the platform");
 
@@ -97,18 +101,52 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// The middle of the body is over the drop beside the platform.
 			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
 
+			for (DayTime time : DayTime.values()) checkStart(ctx, server, mcp, time);
+
 			server.runCommand("weather rain");
 			ctx.waitFor(mc -> mc.level.isRaining());
-			checkWeather(ctx, mcp, " weather=rain", "in the rain");
+			checkFirstLine(ctx, mcp, " weather=rain", "in the rain");
 			server.runCommand("weather thunder");
 			ctx.waitFor(mc -> mc.level.isThundering());
-			checkWeather(ctx, mcp, " weather=thunder", "in a thunderstorm");
+			checkFirstLine(ctx, mcp, " weather=thunder", "in a thunderstorm");
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
-			checkWeather(ctx, mcp, " under=bedrock", "in the nether, which has no weather");
+			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
 		}
 	}
 
-	private static void checkWeather(ClientGameTestContext ctx, McpTestClient mcp, String end, String when) {
+	/** One tick earlier it is not yet that time, neither for the tool nor for the game. */
+	private static void checkStart(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, DayTime time) {
+		setTime(ctx, server, time.start() - 1);
+		checkFirstLine(ctx, mcp, " time=" + DayTime.at(time.start() - 1) + " weather=clear", "just before " + time);
+		if (hasBegun(server, time)) throw new AssertionError("in the game, " + time + " begins before " + time.start());
+		setTime(ctx, server, time.start());
+		checkFirstLine(ctx, mcp, " time=" + time + " weather=clear", "at the start of " + time);
+		if (!hasBegun(server, time)) throw new AssertionError("in the game, " + time + " begins after " + time.start());
+	}
+
+	private static void setTime(ClientGameTestContext ctx, TestServerContext server, int ticks) {
+		server.runCommand("time set " + ticks);
+		ctx.waitFor(mc -> mc.level.getOverworldClockTime() == ticks);
+		// The server reckons the light of the sky once a tick.
+		ctx.waitTick();
+	}
+
+	/** Whether the game does what this part of the day stands for, under the open sky above the platform. */
+	private static boolean hasBegun(TestServerContext server, DayTime time) {
+		return server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			BlockPos sky = new BlockPos(X, Y + GetSurroundingsTool.RADIUS, Z);
+			boolean monstersAppear = level.getMaxLocalRawBrightness(sky) <= level.dimensionType().monsterSpawnLightTest().maxInclusive();
+			return switch (time) {
+				case DAY -> level.environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, sky);
+				case DUSK -> level.isDarkOutside();
+				case NIGHT -> monstersAppear;
+				case DAWN -> !monstersAppear;
+			};
+		});
+	}
+
+	private static void checkFirstLine(ClientGameTestContext ctx, McpTestClient mcp, String end, String when) {
 		String first = mcp.call(ctx, "get_surroundings").lines().findFirst().orElseThrow();
 		if (!first.startsWith("OK pos=") || !first.endsWith(end)) {
 			throw new AssertionError("get_surroundings " + when + ": the first line should end with <" + end + "> but was <" + first + ">");

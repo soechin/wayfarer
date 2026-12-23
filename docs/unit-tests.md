@@ -364,6 +364,17 @@ How positions are written.
 |---|---|
 | `roundsDownLikeBlockPositions` | Positions round down to the block, also below zero |
 
+### DayTimeTest
+
+The parts of the day.
+
+| Test | What it checks |
+|---|---|
+| `eachPartFollowsTheOneBefore` | Each part begins on its first tick, and the tick before still belongs to the one before |
+| `aNewDayGoesOnWithDay` | It stays `day` when the count of the ticks begins anew |
+| `laterDaysAreLikeTheFirst` | The clock goes on counting after the first day |
+| `isWrittenInSmallLetters` | Replies have `dusk`, not `DUSK` |
+
 ### NearbyListTest
 
 The lines about what is near.

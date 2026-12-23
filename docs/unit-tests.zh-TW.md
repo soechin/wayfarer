@@ -364,6 +364,17 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 |---|---|
 | `roundsDownLikeBlockPositions` | 無條件捨去到方塊，負數也一樣 |
 
+### DayTimeTest
+
+一天的時段。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachPartFollowsTheOneBefore` | 每一段都從自己的第一個 tick 開始，前一個 tick 還算上一段 |
+| `aNewDayGoesOnWithDay` | 換日、tick 重新算起時還是 `day` |
+| `laterDaysAreLikeTheFirst` | 時鐘過了第一天會繼續往上加，結果一樣 |
+| `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
+
 ### NearbyListTest
 
 附近有什麼的那幾行。
