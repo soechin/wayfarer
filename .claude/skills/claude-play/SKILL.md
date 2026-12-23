@@ -39,13 +39,19 @@ while pgrep -f "[s]ay.py <world>" > /dev/null; do sleep 2; done
 
 The AI remembers the earlier calls for the same world until the game is started again. Then it begins a new conversation, because the tools may have changed and it would go by what they used to do. So the first time after a start, also tell it what `progress.md` says about where it is and what it has.
 
-What happens is printed and kept in `run/claude-play/<world>/<time>.txt`:
+Everything that happens is kept in `run/claude-play/<world>/<time>.txt`:
 
 - `says`: what the AI wrote
 - `calls` and `gets`: a tool with its arguments, and the answer
 - `usage`: how much of the user's Claude limits is used up
 - `prints` and `fails`: Claude Code itself had something to say or could not go on
 - `stopped with Ctrl-C`: the user stopped the AI, and with it the player
+
+The terminal shows the same in short, for the user who watches, so judge from the log. Instead of `calls` and `gets` it has:
+
+- one line for what the same tool did several times in a row: `58.4s break stone x5, iron_ore x2`
+- errors without their hint, and events
+- nothing about `get_status`, `get_surroundings` and `goto` when they succeed
 
 Speak like a player, in the language of the user: say what you want, not which tool to call, nor what to do about an error. What the AI does by itself is the result. Begin with the goal of the whole playthrough, then go from stage to stage:
 
