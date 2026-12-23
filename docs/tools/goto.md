@@ -223,7 +223,7 @@ When the walk ends for any reason, the keyboard input comes back.
 - `DEAD`
   - The player is dead.
   - The player died during the walk. The reason then says where.
-- `BUSY`: a goto, break_block or place_block is already running.
+- `BUSY`: a goto, break_block, place_block or craft_item is already running.
 - `PAUSED`
   - The player paused the AI before the walk.
   - The player paused the AI during the walk. The reason then says where the player stopped.

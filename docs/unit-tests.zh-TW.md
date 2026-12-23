@@ -307,6 +307,40 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `listsWhatThereIsToChooseFrom` | 列出能放成哪些樣子，每種只列一次 |
 | `saysWhenThereIsNothingToChooseFrom` | 只在別的位置才有的屬性（例如牆上的火把），會說明這裡沒有 |
 
+## 合成（`core/crafting`）
+
+### RecipeTest
+
+一種物品用哪個配方，材料都不夠時又告訴 AI 什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aCraftThatMakesSeveralIsDoneAsOftenAsItTakes` | 要做幾份，不足一份算一份 |
+| `aRecipeWithoutACraftingTableComesFirst` | 兩個配方的材料都夠時，用不需要工作台的 |
+| `aRecipeWithTooLittleForAllCraftsIsNotTaken` | 材料要夠做完每一份，不是只夠第一份 |
+| `thereIsNoRecipeToTakeWithoutEnough` | 每個配方的材料都不夠時，一個都不用 |
+| `whatIsMissingIsCountedForAllCrafts` | 每種材料都寫出全部做完要幾個、玩家帶著幾個 |
+| `everyRecipeIsNamedWhenNoneHasEnough` | 有好幾個配方的物品，會全部列出 |
+| `anIngredientOfAFewItemsNamesThemAll` | 三種以內的物品全部寫出 |
+| `anIngredientOfManyItemsIsNamedByItsTag` | 超過三種就寫標籤，再舉一種當例子 |
+| `anIngredientOfManyItemsWithoutATagNamesOne` | 沒有標籤時，寫出其中一種和其他還有幾種 |
+
+### CraftProgressTest
+
+合成時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `everyCraftIsLaidOutAndTakenOnce` | 擺好材料、拿出成品、等伺服器，再做下一份，直到全部做完 |
+| `aCraftingTableIsOpenedFirst` | 需要工作台時，先點它，等它打開才做第一份 |
+| `aGridThatCannotBeUsedEndsIt` | 一直有畫面或別的東西擋著，太久就結束 |
+| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | 玩家打開畫面時，已經開始的那一份會做完，下一份再等 |
+| `aClosedCraftingTableEndsIt` | 工作台太早關掉就結束 |
+| `whatWasTakenBeforeTheCraftingTableClosedCounts` | 在那之前已經拿出來的算做好 |
+| `whatTheServerTakesBackIsNotMade` | 伺服器回應時已經不見的，不算做好 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest

@@ -1,0 +1,430 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.RecipeBookType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec2;
+import wayfarer.client.PauseControls;
+
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+
+import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.checkNoScreen;
+import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.holdMouse;
+import static wayfarer.gametest.BlockScene.id;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.removeVillager;
+import static wayfarer.gametest.BlockScene.summonVillager;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+
+/**
+ * craft_item makes items in the inventory and at a crafting table, and leaves the inventory, the screen, the mouse and the keyboard
+ * as they should be, also when it stops. It says what is missing, and what it cannot craft.
+ */
+public class CraftItemGameTest implements FabricClientGameTest {
+	private static final String AGAIN = " | hint=call craft_item again for the rest";
+	private static final String TABLE_TEXT = text(FLOOR);
+	/** Between the player and the crafting table. */
+	private static final BlockPos BETWEEN = FLOOR.north();
+	/** Shorter than craft_item waits for something in the way (60 ticks), and longer than it takes to craft once. */
+	private static final int WAIT_TICKS = 20;
+	/** Makes 6 slabs of 3 planks at a crafting table, so this many take 11 crafts, which is long enough to do something meanwhile. */
+	private static final int MANY_SLABS = 64;
+
+	/** Whether the server lets players use blocks, as a protected area does not. */
+	private static volatile boolean serverAllows = true;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			craftsInTheInventory(ctx, server, mcp);
+			craftsAtACraftingTable(ctx, server, mcp);
+			opensTheCraftingTableWithABlockInHand(ctx, server, mcp);
+			givesBackWhatACraftLeaves(ctx, server, mcp);
+			saysWhatIsMissing(ctx, server, mcp);
+			saysWhatItCannotCraft(ctx, server, mcp);
+			needsACraftingTableInSight(ctx, server, mcp);
+			stopsWhenTheInventoryIsFull(ctx, server, mcp);
+			waitsForAMob(ctx, server, mcp);
+			waitsForAScreen(ctx, server, mcp);
+			saysThatThePlayerUsesAShield(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+			pausesOnlyWhenNotTyping(ctx, server, mcp);
+			stopsWhenThePlayerClosesTheCraftingTable(ctx, server, mcp);
+			saysWhenTheCraftingTableStaysClosed(ctx, server, mcp);
+			saysWhenTheServerDoesNotCraft(ctx, server, mcp);
+			goesByTheGameMode(ctx, server, mcp);
+		}
+	}
+
+	private static void craftsInTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log 3"));
+		// By itself, as in a real game: the log unlocks it.
+		awaitRecipe(ctx, "oak_planks");
+		holdMouse(ctx, false);
+		check("OK crafted=oak_planks n=8 carry=8", craft(ctx, mcp, "minecraft:oak_planks", 5), "more than one craft makes");
+		expectCarried(ctx, server, "oak_log 1, oak_planks 8", "after making planks");
+		awaitRecipe(ctx, "stick");
+		check("OK crafted=stick n=4 carry=4", craft(ctx, mcp, "stick"), "without a count");
+		expectCarried(ctx, server, "oak_log 1, oak_planks 6, stick 4", "after making sticks");
+		checkKeyboard(ctx, "after crafting in the inventory");
+		checkNoScreen(ctx, false, "crafting in the inventory");
+	}
+
+	private static void craftsAtACraftingTable(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "wooden_pickaxe");
+		place(ctx, server, FLOOR, "crafting_table");
+		for (boolean grabbed : new boolean[] {true, false}) {
+			String when = "at a crafting table with the mouse " + (grabbed ? "in the game" : "free");
+			carry(ctx, server, 0, List.of("oak_planks 4", "stick 2"));
+			holdMouse(ctx, grabbed);
+			check("OK crafted=wooden_pickaxe n=1 carry=1", craft(ctx, mcp, "wooden_pickaxe"), when);
+			checkKeyboard(ctx, when);
+			checkNoScreen(ctx, grabbed, when);
+			expectCarried(ctx, server, "oak_planks 1, wooden_pickaxe 1", when);
+		}
+		holdMouse(ctx, true);
+		clear(ctx, server);
+	}
+
+	/** Vanilla places the block instead when the player sneaks. */
+	private static void opensTheCraftingTableWithABlockInHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt", "oak_planks 3", "stick 2"));
+		place(ctx, server, FLOOR, "crafting_table");
+		ctx.getInput().holdKey(options -> options.keyShift);
+		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
+		check("OK crafted=wooden_pickaxe n=1 carry=1", craft(ctx, mcp, "wooden_pickaxe"), "while the player sneaks");
+		ctx.getInput().releaseKey(options -> options.keyShift);
+		expectCarried(ctx, server, "dirt 1, wooden_pickaxe 1", "while the player sneaks");
+		clear(ctx, server);
+	}
+
+	private static void givesBackWhatACraftLeaves(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "cake");
+		carry(ctx, server, 0, List.of("milk_bucket", "milk_bucket", "milk_bucket", "sugar 2", "egg", "wheat 3"));
+		place(ctx, server, FLOOR, "crafting_table");
+		check("OK crafted=cake n=1 carry=1", craft(ctx, mcp, "cake"), "with buckets left in the grid");
+		expectCarried(ctx, server, "bucket 3, cake 1", "after making a cake");
+		clear(ctx, server);
+	}
+
+	private static void saysWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String hint = " | hint=get or craft what is missing first";
+		// Vanilla does not craft with renamed items.
+		carry(ctx, server, 0, List.of("oak_planks 5", "stick 2", "stick[custom_name=mine] 4"));
+		check("ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=6 (you carry 5), stick n=4 (you carry 2)" + hint,
+			craft(ctx, mcp, "wooden_pickaxe", 2), "with too little for both");
+		ctx.waitTicks(WAIT_TICKS);
+		expectCarried(ctx, server, "oak_planks 5, stick 6", "with too little");
+	}
+
+	private static void saysWhatItCannotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("coal", "stick"));
+		server.runCommand("recipe take @a torch");
+		ctx.waitTicks(WAIT_TICKS);
+		check("ERR NO_RECIPE | your recipe book has no recipe for torch | hint=get what it is made of, which unlocks most recipes",
+			craft(ctx, mcp, "torch"), "without the recipe");
+		for (String wrong : List.of("wooden_pickax", "Wooden Pickaxe")) {
+			check("ERR INVALID_ARGUMENT | there is no item " + wrong, craft(ctx, mcp, wrong), "with a wrong id");
+		}
+		for (int count : List.of(0, 65)) {
+			check("ERR INVALID_ARGUMENT | count must be from 1 to 64", craft(ctx, mcp, "stick", count), "with count " + count);
+		}
+	}
+
+	private static void needsACraftingTableInSight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String none = "ERR CANNOT_REACH | wooden_pickaxe needs a crafting table, and you see none within reach"
+			+ " | hint=place one with place_block, or go to one with goto";
+		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
+		check(none, craft(ctx, mcp, "wooden_pickaxe"), "without a crafting table");
+		place(ctx, server, FLOOR.south(3), "crafting_table");
+		check(none, craft(ctx, mcp, "wooden_pickaxe"), "too far from a crafting table");
+		place(ctx, server, FLOOR, "crafting_table");
+		for (BlockPos pos : List.of(BETWEEN, BETWEEN.above())) place(ctx, server, pos, "stone");
+		check(none, craft(ctx, mcp, "wooden_pickaxe"), "behind a wall");
+		clear(ctx, server);
+	}
+
+	/** The planks of the first craft fill the last stack. The log of the second one has to come back. */
+	private static void stopsWhenTheInventoryIsFull(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(34, "stone_pickaxe"));
+		items.addAll(List.of("oak_log 3", "oak_planks 60"));
+		carry(ctx, server, 0, items);
+		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=place or use up something you carry first",
+			craft(ctx, mcp, "oak_planks", 8), "without room");
+		expectCarried(ctx, server, "oak_log 2, oak_planks 64, stone_pickaxe 34", "without room");
+	}
+
+	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
+		place(ctx, server, FLOOR, "crafting_table");
+		summonVillager(ctx, server, BETWEEN);
+		check("ERR NOT_CRAFTED | something is in the way of the crafting table at " + TABLE_TEXT + ", such as a mob" + AGAIN,
+			craft(ctx, mcp, "wooden_pickaxe"), "behind a villager");
+		var crafting = mcp.send("craft_item", arguments("wooden_pickaxe"));
+		ctx.waitTicks(WAIT_TICKS);
+		if (crafting.isDone()) throw new AssertionError("craft_item should wait for the villager to go away");
+		removeVillager(ctx, server, BETWEEN);
+		check("OK crafted=wooden_pickaxe n=1 carry=1", mcp.await(ctx, "craft_item", crafting), "once the villager is gone");
+		clear(ctx, server);
+	}
+
+	private static void waitsForAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log"));
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_CRAFTED | the player has a screen open" + AGAIN, craft(ctx, mcp, "oak_planks"), "behind a screen that stays open");
+		var crafting = mcp.send("craft_item", arguments("oak_planks"));
+		ctx.waitTicks(WAIT_TICKS);
+		if (crafting.isDone()) throw new AssertionError("craft_item should wait while a screen is open");
+		ctx.setScreen(() -> null);
+		check("OK crafted=oak_planks n=4 carry=4", mcp.await(ctx, "craft_item", crafting), "after a screen");
+	}
+
+	private static void saysThatThePlayerUsesAShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
+		// The shield is raised before the crafting table is there, which the use key would open.
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		ctx.getInput().holdKey(options -> options.keyUse);
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		place(ctx, server, FLOOR, "crafting_table");
+		check("ERR NOT_CRAFTED | the player is using an item, such as a shield" + AGAIN, craft(ctx, mcp, "wooden_pickaxe"), "behind the player's shield");
+		ctx.getInput().releaseKey(options -> options.keyUse);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		clear(ctx, server);
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var crafting = startSlabs(ctx, server, mcp);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "craft_item", crafting);
+		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)"
+			+ " \\| hint=wait, and call get_status to see when you are resumed", reply, "when paused");
+		stopped(ctx, server, "after pausing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		clear(ctx, server);
+	}
+
+	/** The player searches the recipe book at a crafting table that they opened themselves. */
+	private static void pausesOnlyWhenNotTyping(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "crafting_table");
+		ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true));
+		ctx.getInput().lookAt(FLOOR);
+		ctx.waitTick();
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitForScreen(CraftingScreen.class);
+		Vec2 search = ctx.computeOnClient(mc -> {
+			EditBox field = searchField((CraftingScreen) mc.gui.screen());
+			return new Vec2(field.getX() + 1, field.getY() + 1).scale(mc.getWindow().getGuiScale());
+		});
+		ctx.getInput().setCursorPos(search.x, search.y);
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitFor(mc -> mc.gui.screen().isInputCaptured());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		if (!mcp.call(ctx, "get_status").startsWith("OK in_world=true")) throw new AssertionError("typing should not pause the AI");
+		ctx.runOnClient(mc -> mc.gui.screen().clearFocus());
+		for (int i = 1; i <= 2; i++) {
+			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			if (!mcp.call(ctx, "get_status").startsWith("OK paused=true")) throw new AssertionError("the AI should be paused after press " + i);
+		}
+		ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, false));
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		ctx.waitFor(mc -> mc.gui.screen() == null);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		clear(ctx, server);
+	}
+
+	private static EditBox searchField(CraftingScreen screen) {
+		return screen.children().stream().filter(ContainerEventHandler.class::isInstance).map(ContainerEventHandler.class::cast)
+			.flatMap(part -> part.children().stream()).filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+	}
+
+	private static void stopsWhenThePlayerClosesTheCraftingTable(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var crafting = startSlabs(ctx, server, mcp);
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made"
+			+ AGAIN.replace("|", "\\|"), mcp.await(ctx, "craft_item", crafting), "when the player closes the crafting table");
+		stopped(ctx, server, "after the player closed the crafting table");
+		clear(ctx, server);
+	}
+
+	/** Starts to craft slabs at a crafting table, and waits until some are made. */
+	private static CompletableFuture<HttpResponse<String>> startSlabs(ClientGameTestContext ctx,
+			TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "oak_slab");
+		carry(ctx, server, 0, List.of("oak_planks 33"));
+		place(ctx, server, FLOOR, "crafting_table");
+		var crafting = mcp.send("craft_item", arguments("oak_slab", MANY_SLABS));
+		ctx.waitFor(mc -> count(mc.player, "oak_slab") >= 12);
+		return crafting;
+	}
+
+	/** That nothing goes on, and that the planks that are not slabs are back. */
+	private static void stopped(ClientGameTestContext ctx, TestServerContext server, String when) {
+		checkKeyboard(ctx, when);
+		checkNoScreen(ctx, true, when);
+		ctx.waitTicks(WAIT_TICKS);
+		int slabs = ctx.computeOnClient(mc -> count(mc.player, "oak_slab"));
+		if (slabs >= 66) throw new AssertionError(when + ": there should be slabs left to make");
+		expectCarried(ctx, server, "oak_planks " + (33 - slabs / 2) + ", oak_slab " + slabs, when);
+	}
+
+	private static void saysWhenTheCraftingTableStaysClosed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
+		place(ctx, server, FLOOR, "crafting_table");
+		serverAllows = false;
+		try {
+			check("ERR NOT_CRAFTED | the crafting table did not open" + AGAIN, craft(ctx, mcp, "wooden_pickaxe"), "in a protected area");
+		} finally {
+			serverAllows = true;
+		}
+		clear(ctx, server);
+	}
+
+	private static void saysWhenTheServerDoesNotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log"));
+		// Only a server knows how it takes something back. This does to the client what its packets do (ClientPacketListener.handleContainerSetSlot).
+		var crafting = mcp.send("craft_item", arguments("oak_planks"));
+		while (!crafting.isDone()) {
+			ctx.runOnClient(mc -> {
+				InventoryMenu menu = mc.player.inventoryMenu;
+				menu.slots.stream().filter(slot -> slot.index != InventoryMenu.RESULT_SLOT && isItem(slot.getItem(), "oak_planks"))
+					.forEach(slot -> menu.setItem(slot.index, menu.getStateId() + 1, ItemStack.EMPTY));
+			});
+			ctx.waitTick();
+		}
+		check("ERR NOT_CRAFTED | the server took oak_planks back; it may not allow crafting it" + AGAIN, mcp.await(ctx, "craft_item", crafting),
+			"when the server takes it back");
+
+		carry(ctx, server, 0, List.of("oak_log"));
+		ResourceKey<Recipe<?>> recipe = ResourceKey.create(Registries.RECIPE, Identifier.parse("oak_planks"));
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getRecipeBook().remove(recipe));
+		check("ERR NOT_CRAFTED | the server did not answer; it may not allow crafting oak_planks" + AGAIN, craft(ctx, mcp, "oak_planks"),
+			"when the server has not unlocked the recipe");
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getRecipeBook().add(recipe));
+	}
+
+	private static void goesByTheGameMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log"));
+		gameMode(ctx, server, GameType.SPECTATOR);
+		check("ERR NOT_ALLOWED | you cannot craft in spectator mode | hint=ask the player, then try again", craft(ctx, mcp, "oak_planks"),
+			"in spectator mode");
+		gameMode(ctx, server, GameType.CREATIVE);
+		check("OK crafted=oak_planks n=4 carry=4", craft(ctx, mcp, "oak_planks"), "in creative mode");
+	}
+
+	private static void unlock(ClientGameTestContext ctx, TestServerContext server, String recipe) {
+		server.runCommand("recipe give @a " + recipe);
+		awaitRecipe(ctx, recipe);
+	}
+
+	/** Waits until the client's recipe book has a recipe for the item. */
+	private static void awaitRecipe(ClientGameTestContext ctx, String item) {
+		ctx.waitFor(mc -> mc.player.getRecipeBook().getCollections().stream().flatMap(collection -> collection.getRecipes().stream())
+			.anyMatch(entry -> isItem(entry.display().result().resolveForFirstStack(SlotDisplayContext.fromLevel(mc.level)), item)));
+	}
+
+	private static boolean isItem(ItemStack stack, String item) {
+		return stack.getItem().toString().equals(id(item));
+	}
+
+	private static int count(Player player, String item) {
+		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> isItem(stack, item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/** That the player carries exactly this on the server and on the client, by id, and nothing is left in a grid. */
+	private static void expectCarried(ClientGameTestContext ctx, TestServerContext server, String expected, String when) {
+		ctx.waitTicks(2);
+		String onServer = server.computeOnServer(s -> carried(s.getPlayerList().getPlayers().getFirst()));
+		String onClient = ctx.computeOnClient(mc -> carried(mc.player));
+		for (String carried : List.of(onServer, onClient)) {
+			if (!carried.equals(expected)) {
+				throw new AssertionError(when + ": expected <" + expected + "> but was <" + onServer + "> on the server and <" + onClient + "> on the client");
+			}
+		}
+	}
+
+	private static String carried(Player player) {
+		Map<String, Integer> all = new TreeMap<>();
+		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+			if (!stack.isEmpty()) all.merge(stack.getItem().toString().replace("minecraft:", ""), stack.getCount(), Integer::sum);
+		}
+		String grid = player.inventoryMenu.getInputGridSlots().stream().anyMatch(Slot::hasItem) ? ", and something in the grid" : "";
+		return String.join(", ", all.entrySet().stream().map(item -> item.getKey() + " " + item.getValue()).toList()) + grid;
+	}
+
+	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item) {
+		return mcp.call(ctx, "craft_item", arguments(item));
+	}
+
+	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item, int count) {
+		return mcp.call(ctx, "craft_item", arguments(item, count));
+	}
+
+	private static JsonObject arguments(String item) {
+		JsonObject o = new JsonObject();
+		o.addProperty("item", item);
+		return o;
+	}
+
+	private static JsonObject arguments(String item, int count) {
+		JsonObject o = arguments(item);
+		o.addProperty("count", count);
+		return o;
+	}
+
+	private static void check(String expected, String actual, String when) {
+		if (!expected.equals(actual)) throw new AssertionError("craft_item " + when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+
+	private static void checkPattern(String expected, String actual, String when) {
+		if (!actual.matches(expected)) throw new AssertionError("craft_item " + when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+}

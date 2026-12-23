@@ -14,7 +14,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.placing.WantedBlock;
@@ -24,19 +23,24 @@ import java.util.Collections;
 import java.util.List;
 
 import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.FRONT_TEXT;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.expectSwapped;
 import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.standAt;
+import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
@@ -46,8 +50,6 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
  * does not go somewhere.
  */
 public class PlaceBlockGameTest implements FabricClientGameTest {
-	/** On the floor in front of the player. */
-	private static final BlockPos FLOOR = FRONT.below();
 	private static final String FLOOR_TEXT = text(FLOOR);
 	/** At the edge of the floor to the east, with nothing beside it. */
 	private static final BlockPos EDGE = new BlockPos(3, Y, 0);
@@ -157,18 +159,10 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			BlockPos pos = grabbed ? FLOOR : FLOOR.east();
 			check("OK placed=oak_sign pos=" + text(pos) + " left=" + --left, placeBlock(ctx, mcp, pos, "oak_sign"), when);
 			ctx.waitTicks(WAIT_TICKS);
-			if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError(when + ": its screen should be closed");
-			if (ctx.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed()) != grabbed) throw new AssertionError(when + ": the mouse should stay so");
+			checkNoScreen(ctx, grabbed, when);
 		}
 		holdMouse(ctx, true);
 		clear(ctx, server);
-	}
-
-	private static void holdMouse(ClientGameTestContext ctx, boolean grabbed) {
-		ctx.runOnClient(mc -> {
-			if (grabbed) mc.mouseHandler.grabMouse();
-			else mc.mouseHandler.releaseMouse();
-		});
 	}
 
 	private static void replacesWhatVanillaReplaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -513,7 +507,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
-		summonVillager(ctx, server);
+		summonVillager(ctx, server, FLOOR);
 		check("ERR NOT_PLACED | something is in the way of dirt at " + FLOOR_TEXT + ", such as a mob" + AGAIN,
 			placeBlock(ctx, mcp, FLOOR, "dirt"), "where a villager stands");
 		expectOnServer(server, FLOOR, "air", "where a villager stands");
@@ -522,20 +516,20 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		if (placing.isDone()) throw new AssertionError("place_block should wait for the villager to go away");
 		server.runCommand("tp @e[type=villager] 2.5 " + FEET + " 5.5");
 		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", mcp.await(ctx, "place_block", placing), "once the villager is gone");
-		removeVillager(ctx, server);
+		removeVillager(ctx, server, FLOOR);
 		clear(ctx, server);
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
-		summonVillager(ctx, server);
+		summonVillager(ctx, server, FLOOR);
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + FLOOR_TEXT
 			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused");
 		checkKeyboard(ctx, "after pausing");
-		removeVillager(ctx, server);
+		removeVillager(ctx, server, FLOOR);
 		ctx.waitTicks(WAIT_TICKS);
 		expectOnServer(server, FLOOR, "air", "a paused AI should place nothing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -560,7 +554,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	/** All that is needed at the start is checked again in every tick until the click, for which a villager keeps the place. */
 	private static void stopsWhenItCannotGoOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
-		summonVillager(ctx, server);
+		summonVillager(ctx, server, FLOOR);
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		server.runCommand("clear @a");
@@ -574,7 +568,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "stone");
 		check("ERR NOT_ALLOWED | stone is already there | hint=pick another place", mcp.await(ctx, "place_block", placing),
 			"when another block comes there");
-		removeVillager(ctx, server);
+		removeVillager(ctx, server, FLOOR);
 		clear(ctx, server);
 	}
 
@@ -651,17 +645,6 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placeBlock(ctx, mcp, FLOOR, "dirt"), "in adventure mode");
 		gameMode(ctx, server, GameType.CREATIVE);
 		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "dirt"), "in creative mode");
-	}
-
-	private static void summonVillager(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("summon villager 0.5 " + FEET + " 2.5 {NoAI:1b}");
-		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());
-	}
-
-	private static void removeVillager(ClientGameTestContext ctx, TestServerContext server) {
-		// Without a dying villager, which would still be in the way for a second.
-		server.runCommand("tp @e[type=villager] 0.5 -200 0.5");
-		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String block, String reason) {

@@ -10,13 +10,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockChanges;
 
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/** What the scenarios for breaking and placing blocks share: a small floor high up, the blocks on it, and the inventory. */
+/** What the scenarios for breaking and placing blocks and for crafting share: a small floor high up, what is on it, and the inventory. */
 final class BlockScene {
 	/** High above any terrain, so only the blocks placed here matter. */
 	static final int Y = 250;
@@ -24,6 +25,8 @@ final class BlockScene {
 	/** In front of the player's eyes, two blocks away. */
 	static final BlockPos FRONT = new BlockPos(0, FEET + 1, 2);
 	static final String FRONT_TEXT = text(FRONT);
+	/** On the floor in front of the player. */
+	static final BlockPos FLOOR = FRONT.below();
 
 	private BlockScene() {
 	}
@@ -49,6 +52,32 @@ final class BlockScene {
 	static void gameMode(ClientGameTestContext ctx, TestServerContext server, GameType mode) {
 		server.runCommand("gamemode " + mode.getName() + " @a");
 		ctx.waitFor(mc -> mc.gameMode.getPlayerMode() == mode);
+	}
+
+	/** Puts the mouse in the game, or lets go of it, as a player does who uses it elsewhere. */
+	static void holdMouse(ClientGameTestContext ctx, boolean grabbed) {
+		ctx.runOnClient(mc -> {
+			if (grabbed) mc.mouseHandler.grabMouse();
+			else mc.mouseHandler.releaseMouse();
+		});
+	}
+
+	/** That no screen is open, and that the game holds the mouse or not, as before the tool was called. */
+	static void checkNoScreen(ClientGameTestContext ctx, boolean grabbed, String when) {
+		if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError(when + ": its screen should be closed");
+		if (ctx.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed()) != grabbed) throw new AssertionError(when + ": the mouse should stay so");
+	}
+
+	/** Puts a villager that does not move into the middle of the block. */
+	static void summonVillager(ClientGameTestContext ctx, TestServerContext server, BlockPos pos) {
+		server.runCommand("summon villager " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5) + " {NoAI:1b}");
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(pos)).isEmpty());
+	}
+
+	static void removeVillager(ClientGameTestContext ctx, TestServerContext server, BlockPos pos) {
+		// Without a dying villager, which would still be in the way for a second.
+		server.runCommand("tp @e[type=villager] 0.5 -200 0.5");
+		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(pos)).isEmpty());
 	}
 
 	static void expectSwapped(TestServerContext server, int inHand, int stored, String items) {

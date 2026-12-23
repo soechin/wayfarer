@@ -1,0 +1,63 @@
+package wayfarer.core.crafting;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * A recipe for the item to craft, as far as it matters for which one to take.
+ *
+ * @param id     the number of the recipe in the recipe book
+ * @param table  whether it needs a crafting table, because the grid in the inventory is too small for it
+ * @param makes  how many of the item one craft makes
+ * @param enough for how many crafts the player carries enough
+ * @param needs  what one craft uses up
+ */
+public record Recipe(int id, boolean table, int makes, int enough, List<Need> needs) {
+	/**
+	 * One ingredient.
+	 *
+	 * @param what    its name, see {@link #name}
+	 * @param n       how many of it one craft uses up
+	 * @param carried how many of it the player carries
+	 */
+	public record Need(String what, int n, int carried) {
+		/**
+		 * Design choice: an ingredient that can be any of this many items names them all, such as the coal or charcoal of a torch.
+		 * Cost: of one that can be more, the AI is told only one.
+		 */
+		private static final int MOST_NAMES = 3;
+
+		/**
+		 * The name of an ingredient.
+		 *
+		 * @param tag   the item tag that it is, or null if the recipe lists the items
+		 * @param items the ids of the items it can be
+		 */
+		public static String name(String tag, List<String> items) {
+			if (items.size() <= MOST_NAMES) return String.join(" or ", items);
+			if (tag != null) return "#" + tag + " (such as " + items.getFirst() + ")";
+			return items.getFirst() + " or one of " + (items.size() - 1) + " others";
+		}
+	}
+
+	/** How many crafts make {@code count} of the item. What they make above that cannot be helped. */
+	public int crafts(int count) {
+		return Math.ceilDiv(count, makes);
+	}
+
+	/** The recipe to make {@code count} of the item with, one without a crafting table if possible, or null if there is not enough for any. */
+	public static Recipe choose(List<Recipe> recipes, int count) {
+		return recipes.stream().filter(recipe -> recipe.enough >= recipe.crafts(count)).min(Comparator.comparing(Recipe::table)).orElse(null);
+	}
+
+	/** What the AI is told when there is not enough to make {@code count} of {@code item} with any of the recipes. */
+	public static String missing(String item, List<Recipe> recipes, int count) {
+		return item + " needs " + recipes.stream().map(recipe -> recipe.needsFor(count)).collect(Collectors.joining("; or "));
+	}
+
+	private String needsFor(int count) {
+		return needs.stream().map(need -> need.what() + " n=" + need.n() * crafts(count) + " (you carry " + need.carried() + ")")
+			.collect(Collectors.joining(", "));
+	}
+}

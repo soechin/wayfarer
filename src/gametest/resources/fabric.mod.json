@@ -21,7 +21,8 @@
 			"wayfarer.gametest.GotoSafetyGameTest",
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
-			"wayfarer.gametest.PlaceBlockGameTest"
+			"wayfarer.gametest.PlaceBlockGameTest",
+			"wayfarer.gametest.CraftItemGameTest"
 		]
 	},
 	"depends": {

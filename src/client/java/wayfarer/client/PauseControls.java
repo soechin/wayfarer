@@ -4,8 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
 import wayfarer.core.control.Control;
@@ -35,10 +39,25 @@ public final class PauseControls {
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> {
 			while (key.consumeClick()) control.togglePause();
 		});
+		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
+			if (screen instanceof CraftingScreen) pauseWith(key, control, screen);
+		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
 			Minecraft.getInstance().font,
 			HudLine.text(running.getAsBoolean(), control, key.getTranslatedKeyMessage().getString()),
 			HUD_X, HUD_Y, HUD_COLOR));
 		return key;
+	}
+
+	/**
+	 * Lets the key pause the AI in the screen of a crafting table as well, which is open while the AI crafts there. Vanilla counts no
+	 * presses of a key while a screen is open. It only pauses, so that holding the key does not resume. Cost: the player has to close
+	 * a crafting table that they opened themselves before they can resume.
+	 */
+	private static void pauseWith(KeyMapping key, Control control, Screen screen) {
+		ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
+			boolean typing = screen.isInputCaptured(); // into the search field of the recipe book
+			if (key.matches(event) && !typing && !control.paused()) control.togglePause();
+		});
 	}
 }

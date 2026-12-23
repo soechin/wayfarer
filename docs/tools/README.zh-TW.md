@@ -9,6 +9,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [goto](goto.zh-TW.md) | 走到某個方塊座標；走到、卡住或被暫停時，才回傳結果 |
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
+| [craft_item](craft_item.zh-TW.md) | 用玩家帶著的材料和配方書裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 
 ## 回傳內容
 
@@ -30,8 +31,10 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_ALLOWED` | 玩家不該或不能對方塊這樣做；原因會寫出是哪條規則 | 換一個方塊 |
 | `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊或位置，或那裡沒有方塊可以破壞 | 用 goto 走近一點 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |
-| `NO_ITEM` | place_block 要放的方塊，玩家沒有帶；原因會列出帶著哪些 | 改用帶著的方塊，或先去拿一些 |
+| `NO_ITEM` | place_block 要放的方塊玩家沒有帶，或 craft_item 的材料不夠；原因會列出帶著什麼 | 改用帶著的方塊，或先去拿一些 |
 | `NOT_PLACED` | place_block 在方塊真的放好之前就停了 | 再呼叫一次 place_block，或換一個位置 |
+| `NO_RECIPE` | 配方書裡沒有 craft_item 要的配方 | 先拿到它的材料，大部分的配方就會解鎖 |
+| `NOT_CRAFTED` | craft_item 沒有全部做完就停了；原因會寫出做了幾個 | 再呼叫一次 craft_item，把剩下的做完 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等目前的動作結束 |
 | `TIMEOUT` | 遊戲沒有及時回應 | 再試一次 |
 | `INVALID_ARGUMENT` | 參數錯誤 | — |
@@ -44,8 +47,10 @@ ERR CODE | 原因 | hint=下一步
 暫停時：
 
 - 除了 `get_status` 以外的工具都回傳 `ERR PAUSED`，什麼都不做。
-- 正在執行的 `goto`、`break_block` 或 `place_block` 會在原地停下。
+- 正在執行的 `goto`、`break_block`、`place_block` 或 `craft_item` 會在原地停下。
 - 左上角的 HUD 顯示 `AI: paused (B to resume)`。
+
+開著畫面時，B 沒有作用，和原版的按鍵一樣。工作台的畫面例外，因為 `craft_item` 會打開它：在那裡按 B 可以暫停，但不能恢復。正在配方書的搜尋欄打字時，B 就只是一個字母。
 
 ## 滑鼠
 
@@ -57,13 +62,13 @@ ERR CODE | 原因 | hint=下一步
 
 AI 取消呼叫時（MCP 的 `notifications/cancelled`）：
 
-- 正在執行的 `goto`、`break_block` 或 `place_block` 會在原地停下，下一個 tick 不會再做任何事。
+- 正在執行的 `goto`、`break_block`、`place_block` 或 `craft_item` 會在原地停下，下一個 tick 不會再做任何事。
 - 還在等遊戲、沒開始的就不會開始。
 - 其他工具會馬上回傳結果，沒有東西需要停下。
 
 AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律中止。
 
-如果 AI 沒有結束連線就消失，伺服器要等它重新連上來才會發現。在那之前，`goto` 會繼續走到目標，`break_block` 和 `place_block` 會把那一格做完。
+如果 AI 沒有結束連線就消失，伺服器要等它重新連上來才會發現。在那之前，`goto` 會繼續走到目標，`break_block` 和 `place_block` 會把那一格做完，`craft_item` 會把指定的數量做完。
 
 ## 共用規則的測試
 

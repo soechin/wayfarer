@@ -1,0 +1,65 @@
+package wayfarer.core.crafting;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.crafting.Recipe.Need;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class RecipeTest {
+	private static final int IN_HAND = 1;
+	private static final int AT_TABLE = 2;
+
+	private static Recipe recipe(boolean table, int makes, int enough, Need... needs) {
+		return new Recipe(table ? AT_TABLE : IN_HAND, table, makes, enough, List.of(needs));
+	}
+
+	@Test
+	void aCraftThatMakesSeveralIsDoneAsOftenAsItTakes() {
+		assertEquals(2, recipe(false, 4, 0).crafts(5));
+	}
+
+	@Test
+	void aRecipeWithoutACraftingTableComesFirst() {
+		assertEquals(IN_HAND, Recipe.choose(List.of(recipe(true, 1, 1), recipe(false, 1, 1)), 1).id());
+	}
+
+	@Test
+	void aRecipeWithTooLittleForAllCraftsIsNotTaken() {
+		assertEquals(AT_TABLE, Recipe.choose(List.of(recipe(false, 1, 1), recipe(true, 1, 2)), 2).id());
+	}
+
+	@Test
+	void thereIsNoRecipeToTakeWithoutEnough() {
+		assertNull(Recipe.choose(List.of(recipe(false, 1, 0)), 1));
+	}
+
+	@Test
+	void whatIsMissingIsCountedForAllCrafts() {
+		assertEquals("fence needs planks n=8 (you carry 5), stick n=4 (you carry 0)",
+			Recipe.missing("fence", List.of(recipe(true, 3, 1, new Need("planks", 4, 5), new Need("stick", 2, 0))), 6));
+	}
+
+	@Test
+	void everyRecipeIsNamedWhenNoneHasEnough() {
+		assertEquals("stick needs planks n=2 (you carry 1); or bamboo n=2 (you carry 0)",
+			Recipe.missing("stick", List.of(recipe(false, 4, 0, new Need("planks", 2, 1)), recipe(false, 1, 0, new Need("bamboo", 2, 0))), 1));
+	}
+
+	@Test
+	void anIngredientOfAFewItemsNamesThemAll() {
+		assertEquals("coal or charcoal", Need.name("coals", List.of("coal", "charcoal")));
+	}
+
+	@Test
+	void anIngredientOfManyItemsIsNamedByItsTag() {
+		assertEquals("#planks (such as oak)", Need.name("planks", List.of("oak", "birch", "spruce", "cherry")));
+	}
+
+	@Test
+	void anIngredientOfManyItemsWithoutATagNamesOne() {
+		assertEquals("red or one of 3 others", Need.name(null, List.of("red", "blue", "green", "white")));
+	}
+}

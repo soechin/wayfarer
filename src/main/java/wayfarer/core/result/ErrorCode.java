@@ -21,10 +21,17 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** place_block was asked for a block that the player does not carry; the reason lists those they do. */
+	/**
+	 * place_block was asked for a block that the player does not carry, or craft_item for something they do not carry enough for; the
+	 * reason lists what they carry of it.
+	 */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
+	/** The recipe book has no recipe for what craft_item was asked for. */
+	NO_RECIPE("get what it is made of, which unlocks most recipes"),
+	/** craft_item stopped before everything was made; the reason says how much is. */
+	NOT_CRAFTED("call craft_item again for the rest"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

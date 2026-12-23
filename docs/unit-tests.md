@@ -307,6 +307,40 @@ How the AI says which way a block has to stand, and what it is told when that do
 | `listsWhatThereIsToChooseFrom` | The ways the block can stand are listed, each once |
 | `saysWhenThereIsNothingToChooseFrom` | When it has the property only in other places, such as a torch on a wall, the reason says so |
 
+## Crafting (`core/crafting`)
+
+### RecipeTest
+
+Which recipe is taken for an item, and what the AI is told when there is not enough for any.
+
+| Test | What it checks |
+|---|---|
+| `aCraftThatMakesSeveralIsDoneAsOftenAsItTakes` | How many crafts it takes, rounded up |
+| `aRecipeWithoutACraftingTableComesFirst` | Of two recipes with enough for them, the one without a crafting table is taken |
+| `aRecipeWithTooLittleForAllCraftsIsNotTaken` | What the player carries has to be enough for all crafts, not only the first |
+| `thereIsNoRecipeToTakeWithoutEnough` | None is taken when there is not enough for any |
+| `whatIsMissingIsCountedForAllCrafts` | Each ingredient is named with how many all crafts need, and how many the player carries |
+| `everyRecipeIsNamedWhenNoneHasEnough` | An item with several recipes lists all of them |
+| `anIngredientOfAFewItemsNamesThemAll` | Up to three items are all named |
+| `anIngredientOfManyItemsIsNamedByItsTag` | More are named by their tag, with one of them |
+| `anIngredientOfManyItemsWithoutATagNamesOne` | Without a tag, by one of them and how many others there are |
+
+### CraftProgressTest
+
+What to do in each tick while crafting, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `everyCraftIsLaidOutAndTakenOnce` | Lay out the recipe, take what it makes and wait for the server; then the next craft, until all are made |
+| `aCraftingTableIsOpenedFirst` | With a crafting table, click on it and wait until it is open before the first craft |
+| `aGridThatCannotBeUsedEndsIt` | It ends when a screen or something else is in the way for too long |
+| `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | When the player opens a screen, the craft that has begun is finished, and the next one waits |
+| `aClosedCraftingTableEndsIt` | It ends when the crafting table closes too early |
+| `whatWasTakenBeforeTheCraftingTableClosedCounts` | What the player has taken out by then is made |
+| `whatTheServerTakesBackIsNotMade` | What is gone when the server answers is not made |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Observation (`core/observe`)
 
 ### CompassTest

@@ -9,6 +9,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
+| [craft_item](craft_item.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 
 ## Replies
 
@@ -30,8 +31,10 @@ ERR CODE | reason | hint=next step
 | `NOT_ALLOWED` | The player must not or cannot do that to a block; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or there is no block to break | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
-| `NO_ITEM` | place_block was asked for a block that the player does not carry; the reason lists those they do | use one of the blocks you carry, or get some first |
+| `NO_ITEM` | place_block was asked for a block that the player does not carry, or craft_item for something they do not carry enough for; the reason lists what they carry of it | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
+| `NO_RECIPE` | The recipe book has no recipe for what craft_item was asked for | get what it is made of, which unlocks most recipes |
+| `NOT_CRAFTED` | craft_item stopped before everything was made; the reason says how much is | call craft_item again for the rest |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |
@@ -44,8 +47,10 @@ The player presses **B** to pause or resume the AI. The key can be changed under
 While paused:
 
 - Every tool except `get_status` answers `ERR PAUSED` and does nothing.
-- A running `goto`, `break_block` or `place_block` stops where it is.
+- A running `goto`, `break_block`, `place_block` or `craft_item` stops where it is.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
+
+While a screen is open, B does nothing, as in vanilla. The screen of a crafting table is the exception, because `craft_item` opens it: there B pauses, but does not resume. While the player types into the search field of the recipe book, it is a letter like any other.
 
 ## Mouse
 
@@ -57,13 +62,13 @@ A click into the game takes the mouse back too; in vanilla that click also count
 
 When the AI cancels a call (MCP `notifications/cancelled`):
 
-- A running `goto`, `break_block` or `place_block` stops where it is, before it does anything in the next tick.
+- A running `goto`, `break_block`, `place_block` or `craft_item` stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.
 - The other tools answer at once, so there is nothing to stop.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.
 
-An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, and a `break_block` or `place_block` finishes its block.
+An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, a `break_block` or `place_block` finishes its block, and a `craft_item` makes all it was asked for.
 
 ## Tests of shared rules
 

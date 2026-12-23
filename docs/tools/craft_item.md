@@ -1,0 +1,164 @@
+# craft_item
+
+Crafts an item from what the player carries, with the recipes in their recipe book, and answers when the server has confirmed it.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `item` | Id of the item to make: `oak_planks`, `wooden_pickaxe`. `minecraft:` in front may be left out |
+| `count` | Whole number from 1 to 64: how many to make; 1 when left out |
+
+A recipe can make several at once, and is always done as a whole. With `count` 5 of a recipe that makes 4, the player gets 8.
+
+## Reply
+
+```
+OK crafted=oak_planks n=8 carry=10
+```
+
+| Key | Meaning |
+|---|---|
+| `crafted` | The item |
+| `n` | How many were made |
+| `carry` | How many the player carries now, with those they had before |
+
+When there is not enough for `count`, nothing is made, and the error lists what all of it needs:
+
+```
+ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=3 (you carry 1), stick n=2 (you carry 0) | hint=get or craft what is missing first
+```
+
+- An ingredient that can be one of up to three items names them all: `coal or charcoal`.
+- One that can be more is named by its item tag, with one of its items.
+- When the item has several recipes, all of them are listed.
+
+## How it crafts
+
+### Only what is asked for
+
+It does not make planks or sticks for a pickaxe by itself. The AI crafts those first.
+
+### Which recipe
+
+Only recipes that the player has unlocked are used, as in the recipe book of the game:
+
+- Most unlock when the player first gets something they are made of.
+- Some unlock with something else:
+
+| Item | Unlocks with |
+|---|---|
+| Torch | a stone pickaxe |
+| Boats | being in water |
+| Cauldron | a water bucket |
+| Rail | a minecart |
+
+When an item has several recipes, it takes one for which the player carries enough, and one without a crafting table if possible.
+
+### What it uses up
+
+- Vanilla picks the items, the same as with a click in the recipe book.
+- Damaged, enchanted and renamed items are left alone, and so is what is in the off hand or worn.
+
+### With or without a crafting table
+
+A recipe that fits into the 2×2 grid of the inventory is crafted there. No screen opens.
+
+A larger one needs a crafting table:
+
+- The nearest one is used that the player sees and reaches from where they stand, 4.5 blocks from the eyes in survival mode.
+- It does not walk there and does not place one.
+- The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
+- Its screen is open while the player crafts, and closes at the end.
+
+### One craft at a time
+
+For each craft, the server lays out the recipe, and the player takes out what it makes. Only when the server has confirmed that, the next one follows.
+
+A craft takes 4 game ticks, and a crafting table 3 more in all (measured with a server on the same computer). With a server that is far away, each craft takes two round trips.
+
+### Something in the way
+
+It waits, for at most 3 seconds in all, while:
+
+- the player has a screen open
+- a mob is in front of the crafting table
+- the player uses an item, such as a shield, when it takes a crafting table
+
+When the player opens their inventory halfway, the craft that has begun is finished, and the next one waits.
+
+### Ending
+
+When it ends for any reason:
+
+- The crafting table closes. If the player closes it themselves, that ends it too.
+- What is still in the grid goes back into the inventory, such as the empty buckets of a cake.
+- The mouse stays free if it was, and the keyboard input comes back.
+
+## Limits
+
+- **Special recipes** are not in the recipe book, so they cannot be crafted: fireworks, copies of a banner or a book, repairs.
+- **A full inventory** stops it before anything would fall on the ground. What was made until then is kept, and the error says how much.
+- **Paused right after the click** on a crafting table, before the server has opened it: it still opens, and the player has to close it.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - `item` is missing or not a text, or `count` is not a whole number from 1 to 64.
+  - There is no such item.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world while crafting.
+- `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, or there is none.
+- `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
+- `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
+- `NOT_ALLOWED`: the player is in spectator mode.
+- `NOT_CRAFTED`; the reason ends with how many are made, if any
+  - For 3 seconds the player had a screen open or was using an item, or something was in front of the crafting table.
+  - The crafting table did not open, or it was closed too early.
+  - There is no room in the inventory.
+  - The server took back what was made, or did not answer. For that it waits 5 seconds in all, and one more for each craft.
+  - The player respawned or changed dimension.
+  - The AI cancelled the call. It does not see this reply.
+- `DEAD`: the player is dead, or died while crafting.
+- `BUSY`: a goto, break_block, place_block or craft_item is already running.
+- `PAUSED`: the player paused the AI, before or while crafting.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
+
+## Tests
+
+### CraftItemGameTest
+
+On a platform at y=250, with nearly every reply exactly as expected. What the player carries is compared on the server and on the client.
+
+Crafted:
+
+- Planks from a log, which unlocks them, with a `count` that is not a whole number of crafts, and then sticks without a `count`. No screen opens, and the mouse stays free.
+- A wooden pickaxe at a crafting table, with the mouse in the game and with the mouse free. The screen closes, the mouse stays as it was, and the keyboard input is back.
+- The same while the player sneaks with dirt in hand. The dirt is not placed.
+- A cake. The three empty buckets are back in the inventory.
+- Planks in creative mode.
+
+Not crafted, and nothing is used up:
+
+- `NO_ITEM`: two pickaxes with planks and sticks for one, and renamed sticks that do not count.
+- `NO_RECIPE`: a torch that is not unlocked.
+- `INVALID_ARGUMENT`: an item that does not exist, one that is not written as an id, and a `count` of 0 and 65.
+- `CANNOT_REACH`: no crafting table, one out of reach, and one behind a wall.
+- `NOT_ALLOWED`: in spectator mode.
+
+Waiting and stopping:
+
+- With a full inventory it stops after the first craft. The log for the second one is back.
+- Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made.
+- While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
+- While the player holds up a shield it gives up after 3 seconds.
+- Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back.
+- When the server does not open the crafting table, takes the planks back or does not answer, the reply says so.
+
+The pause key, at a crafting table that the player opened:
+
+- B does nothing while the player types into the search field of the recipe book.
+- Otherwise it pauses, and pressing it again does not resume.
+
+### Not checked in the game
+
+- An item with several recipes. How it chooses is a rule of its own in `RecipeTest`.

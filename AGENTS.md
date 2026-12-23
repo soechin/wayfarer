@@ -23,11 +23,11 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 5. Safety rules come with the tool they are for: keeping away from danger with walking, which blocks the AI may break with breaking, and so on for placing, interacting and attacking. **No tool that changes the world goes live without step 3 and its own rules.**
 6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
 
-Done: 1 to 4, with the rules of 5 for walking, breaking and placing. Next: chosen by what a real AI lacks when it plays with these tools.
+Done: 1 to 4, with the rules of 5 for walking, breaking and placing, and crafting. Next: chosen by what a real AI lacks when it plays with these tools.
 
 ## Architecture
 
-- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package, and below 100% of both in `core.breaking` and `core.placing`.
+- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package, and below 100% of both in `core.breaking`, `core.placing` and `core.crafting`.
 - Other `wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
 - Dependencies point downward only: tools → behavior → actions/navigation → world reading → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
 - Client-only code goes in `src/client`; shared code in `src/main`.
