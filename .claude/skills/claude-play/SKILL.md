@@ -46,12 +46,15 @@ Everything that happens is kept in `run/claude-play/<world>/<time>.txt`:
 - `usage`: how much of the user's Claude limits is used up
 - `prints` and `fails`: Claude Code itself had something to say or could not go on
 - `stopped with Ctrl-C`: the user stopped the AI, and with it the player
+- `total`: how often each tool was called, and how many errors there were
 
 The terminal shows the same in short, for the user who watches, so judge from the log. Instead of `calls` and `gets` it has:
 
-- one line for what the same tool did several times in a row: `58.4s break stone x5, iron_ore x2`
-- errors without their hint, and events
-- nothing about `get_status`, `get_surroundings` and `goto` when they succeed
+- one line that counts the calls in a row that succeeded: `16:58:55 break_block x7 (stone x5, dirt x2), goto x2`
+- a line of its own for each error, without its hint, and for each answer of a tool that is used less often, such as `smelt`
+- `event`: an event at the end of an answer
+
+Its `usage` has only the percentages, not whether a limit is still `allowed`.
 
 Speak like a player, in the language of the user: say what you want, not which tool to call, nor what to do about an error. What the AI does by itself is the result. Begin with the goal of the whole playthrough, then go from stage to stage:
 

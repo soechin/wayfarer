@@ -23,8 +23,16 @@ RUNTIME = PROJECT / "build/wayfarer-home/runtime.json"
 MODEL = "sonnet"
 # What a program needs from a terminal. Anything else could come from the Claude Code session that runs this script.
 ENVIRONMENT = ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG")
-# Looking around and walking: the AI does it all the time, so the screen leaves it out unless it fails.
-QUIET = ("get_status", "get_surroundings", "goto")
+# The tools that the AI uses all the time. When they succeed, the screen only counts the calls, and for those in NAMED also
+# what they were about, which is the first value of the answer.
+COUNTED = ("get_status", "get_surroundings", "goto")
+NAMED = ("break_block", "craft", "place_block")
+# The usage windows on the screen.
+SHORT = {"five_hour": "5h", "seven_day": "7d"}
+
+
+def times(name, n):
+    return name if n == 1 else f"{name} x{n}"
 
 
 class Record:
@@ -32,16 +40,16 @@ class Record:
 
     def __init__(self, log):
         self.log = log
-        self.started = time.monotonic()
         self.tools = {}  # the tool of each call without an answer yet, by the id of the call
-        # The last line on the screen, as long as answers of the same tool are added to it.
-        self.tool = None
+        self.calls = Counter()
+        self.errors = 0
+        # The last line on the screen, as long as calls are added to it: how many of (tool, None), and of (tool, what it was about).
         self.since = ""
-        self.done = Counter()
+        self.row = Counter()
 
     def write(self, words):
         """Only into the log. Returns the time, for the screen."""
-        when = f"{time.monotonic() - self.started:.1f}s"
+        when = time.strftime("%H:%M:%S")
         print(when, words, file=self.log, flush=True)
         return when
 
@@ -50,44 +58,57 @@ class Record:
 
     def call(self, call_id, tool, arguments):
         self.tools[call_id] = tool
+        self.calls[tool] += 1
         self.write(f"calls: {tool} {arguments}")
 
     def answer(self, call_id, reply):
         when = self.write("gets: " + reply)
         tool = self.tools.pop(call_id, "tool")
-        first = reply.partition("\n")[0]
-        done = re.match(r"OK \w+=(\S+)(?: n=(\d+))?", first)
-        if not done:
-            self.show(when, first.partition(" | hint=")[0])
-        elif tool not in QUIET:
-            self.add(when, tool, done[1], int(done[2] or 1))
+        first = reply.partition("\n")[0].partition(" | hint=")[0]
+        succeeded = first.startswith("OK")
+        about = re.match(r"OK \w+=(\S+)(?: n=(\d+))?", first)
+        if not succeeded:
+            self.errors += 1
+        if succeeded and tool in COUNTED:
+            self.add(when, Counter({(tool, None): 1}))
+        elif about and tool in NAMED:
+            self.add(when, Counter({(tool, None): 1, (tool, about[1]): int(about[2] or 1)}))
+        else:
+            self.show(when, f"{tool} {first.removeprefix('OK ')}")
         for event in reply.partition("\nevents\n")[2].splitlines():
-            self.show(when, event.removeprefix("- "))
+            self.show(when, "event: " + event.removeprefix("- "))
+
+    def total(self):
+        tools = ", ".join(times(tool, n) for tool, n in self.calls.most_common())
+        self.note(f"total: {self.calls.total()} calls, {self.errors} errors: {tools}")
 
     def show(self, when, words):
         """A line of its own on the screen."""
         self.end_line()
         print(when, words, flush=True)
 
-    def add(self, when, tool, what, count):
-        """Something a tool has done, on one line with what the same tool did just before."""
-        if tool != self.tool or len(self.line(self.done + Counter({what: count}))) >= shutil.get_terminal_size().columns:
+    def add(self, when, call):
+        """A call that succeeded, on one line with those just before it."""
+        if self.row and len(self.line(self.row + call)) >= shutil.get_terminal_size().columns:
             self.end_line()
-            self.tool, self.since = tool, when
-        self.done[what] += count
+        if not self.row:
+            self.since = when
+        self.row += call
         # The line never gets shorter, so writing over it leaves nothing behind.
         if sys.stdout.isatty():
-            print("\r" + self.line(self.done), end="", flush=True)
+            print("\r" + self.line(self.row), end="", flush=True)
 
-    def line(self, done):
-        return f"{self.since} {self.tool.partition('_')[0]} " + ", ".join(
-            what if count == 1 else f"{what} x{count}" for what, count in done.items())
+    def line(self, row):
+        parts = []
+        for tool in [tool for tool, about in row if about is None]:
+            abouts = ", ".join(times(about, n) for (of, about), n in row.items() if of == tool and about is not None)
+            parts.append(times(tool, row[tool, None]) + (f" ({abouts})" if abouts else ""))
+        return f"{self.since} " + ", ".join(parts)
 
     def end_line(self):
-        if self.tool:
-            print("" if sys.stdout.isatty() else self.line(self.done), flush=True)
-        self.tool = None
-        self.done.clear()
+        if self.row:
+            print("" if sys.stdout.isatty() else self.line(self.row), flush=True)
+        self.row.clear()
 
 
 def running_game():
@@ -134,7 +155,10 @@ def write_down(line, record):
         record.note("fails: " + str(o.get("result") or o.get("subtype")))
     if kind == "rate_limit_event":
         windows = o["rate_limit_info"].get("unifiedWindows", {})
-        record.note("usage: " + ", ".join(usage(name, w) for name, w in windows.items()))
+        when = record.write("usage: " + ", ".join(usage(name, w) for name, w in windows.items()))
+        used = [f"{SHORT.get(name, name)} {w['utilization']:.0%}" for name, w in windows.items() if w.get("utilization") is not None]
+        if used:
+            record.show(when, "usage: " + ", ".join(used))
     content = o["message"]["content"] if kind in ("assistant", "user") else ""
     if isinstance(content, str):
         return
@@ -180,6 +204,7 @@ def main():
                 session_id = (parse(line) or {}).get("session_id")
                 if session_id:
                     session.write_text(f"{game} {session_id}")
+        record.total()
         record.note(f"the turn is over, exit code {claude.returncode}")
     sys.exit(claude.returncode)
 
