@@ -93,11 +93,20 @@ class PlaceRulesTest {
 	}
 
 	@Test
+	void aJumpAndLeaningOutAreNoReasonToLetSomethingFall() {
+		String reason = "gravel at 1,2,3 would fall on you";
+		assertEquals(reason, PlaceRules.refusal(new Place("dirt", null, false, false, new Jump(true, true, null, null), null, false, null, GRAVEL)));
+		assertEquals(reason, PlaceRules.refusal(new Place("dirt", null, false, true, null, new Lean(null, false), false, null, GRAVEL)));
+	}
+
+	@Test
 	void theFirstRuleThatAppliesIsTheReason() {
 		assertEquals("stone is already there", PlaceRules.refusal(new Place("dirt", "stone", true, false, BLOCKED, null, true, null, GRAVEL)));
 		assertEquals("that is outside the world", PlaceRules.refusal(new Place("dirt", null, true, false, BLOCKED, null, true, null, GRAVEL)));
 		assertEquals(afterAJump(new Jump(true, false, null, null)), PlaceRules.refusal(new Place("dirt", null, false, false, BLOCKED, null, true, null, GRAVEL)));
 		assertEquals(afterAJump(new Jump(true, true, "stone at 1,2,3", null)), afterAJump(new Jump(true, true, "stone at 1,2,3", "magma_block")));
+		assertEquals(fromTheEdge(new Lean("lava at 1,2,3", false)),
+			PlaceRules.refusal(new Place("dirt", null, false, true, null, new Lean("lava at 1,2,3", true), false, null, GRAVEL)));
 	}
 
 	private static String fromTheEdge(Lean lean) {

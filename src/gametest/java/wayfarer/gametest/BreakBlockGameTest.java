@@ -321,7 +321,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, deep.below(), "stone_slab[type=top]");
 		// Not right below the slab, where vanilla turns it into dirt.
 		placeAsGenerated(ctx, server, deep.below(3), "farmland");
-		check("OK broke=stone pos=" + text(UNDER) + " you=" + text(deep.above()), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow(),
+		// Nothing drops from glass, so the reply waits only for the player to land.
+		placeAsGenerated(ctx, server, UNDER, "glass");
+		check("OK broke=glass pos=" + text(UNDER) + " you=" + text(deep.above()), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow(),
 			"3 blocks down");
 		check("OK broke=stone pos=" + text(deep) + " you=" + text(deep), breakBlock(ctx, mcp, deep).lines().findFirst().orElseThrow(),
 			"one block down");

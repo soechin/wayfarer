@@ -148,7 +148,7 @@ What to do in one tick, and when the walk ends.
 | `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
 | `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge or something else holds it up |
 | `brakesBeforeSlidingOffTheSideOfTheRoute` | It brakes when sliding south on the way east, and when sliding east on the way south |
-| `brakesInTheGoalBeforeItsBodySlidesOut` | In the target it presses back when a part of the body would slide out, but not below half a push of speed, nor when it comes to rest inside by itself |
+| `brakesInTheGoalBeforeItsBodySlidesOut` | In the target it presses back when a part of the body would slide out, but not below half a push of speed, nor when it comes to rest inside by itself; it has not arrived while it still slides |
 | `brakesOnTheWayToWhereItMustNotSlidePast` | On blue ice it brakes in the block before the target, a turn or a landing, but not when the route goes straight on or it is slow enough |
 | `brakesInAJumpOnlyOnceItIsOverTheBlock` | Jumping up to the target it presses forward until it is over the block, and brakes then |
 | `brakesInTheAirOnTheWayDown` | On the way down to the target it brakes in the air as well |
@@ -234,6 +234,7 @@ What a block dropped, from the items around it before and after.
 | `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | A new item that took in an older one counts without that one |
 | `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | A known gap: the amount around the block has gone down, so the drop is not seen |
 | `whatIsPickedUpStaysListedWithoutAPlace` | A drop that is gone again keeps its number and has no place |
+| `countsTheMostThatEverLayThere` | The number is the most that ever lay there, also when the player picks some up |
 | `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
 
 ## Placing (`core/placing`)
@@ -259,6 +260,7 @@ Where a block may be placed, and the reason when it may not.
 | `aBlockThatThePlayerWouldLeanIntoIsRefused` | So is a block that the body would be in the way of |
 | `aFloorThatWouldGiveWayIsRefused` | Not when the floor would come down because of the block; the reason names it, also when something would fall on the player as well |
 | `whatWouldFallOnThePlayerIsRefused` | Not when something would fall on the player; the reason names it |
+| `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | They hold for a block below the player and for one over the edge as well |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
 ### PlaceProgressTest

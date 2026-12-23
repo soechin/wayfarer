@@ -167,6 +167,7 @@ class WalkerTest {
 		assertEquals(90f, slower.yaw(), 1e-3, "back would push it the other way, so it walks to the middle");
 		Walker.Move stays = w.tick(motion(goal, 1.5, 0.5, halfAPush + 0.001, 0, true, false));
 		assertEquals(Walker.Keys.NONE, stays.keys(), "it comes to rest inside by itself");
+		assertEquals(Walker.State.WALKING, stays.state(), "but has not yet");
 	}
 
 	@Test

@@ -32,6 +32,8 @@ final class BlockScene {
 	static void build(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("gamemode survival @a");
 		server.runCommand("difficulty peaceful");
+		// They turn farmland into dirt.
+		server.runCommand("gamerule random_tick_speed 0");
 		server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}

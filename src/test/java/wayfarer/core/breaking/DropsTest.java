@@ -71,6 +71,14 @@ class DropsTest {
 	}
 
 	@Test
+	void countsTheMostThatEverLayThere() {
+		drops.watch(List.of(lying(1, "coal", 1, 5)));
+		drops.watch(List.of(lying(1, "coal", 1, 5), lying(2, "coal", 2, 6)));
+		drops.watch(List.of(lying(2, "coal", 2, 6)));
+		assertEquals(List.of("coal n=3 pos=6,64,0"), drops.lines());
+	}
+
+	@Test
 	void namesEveryPlaceOfAKindOnce() {
 		drops.watch(List.of(lying(1, "coal", 3, 5), lying(2, "stick", 1, 5), lying(3, "coal", 2, 6), lying(4, "coal", 1, 5), lying(5, "coal", 1, 7)));
 		assertEquals(List.of("coal n=7 pos=5,64,0 others=6,64,0;7,64,0", "stick pos=5,64,0"), drops.lines());
