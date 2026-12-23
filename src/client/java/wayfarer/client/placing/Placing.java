@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec2;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.UseKey;
@@ -90,6 +91,7 @@ public final class Placing {
 		private final WantedBlock block;
 		private final SneakInput input = new SneakInput();
 		private final PlaceProgress progress = new PlaceProgress();
+		private final MouseHold mouse = new MouseHold();
 		private final BlockPos from;
 		/** What was in the place before the last click. */
 		private BlockState before;
@@ -106,8 +108,6 @@ public final class Placing {
 		/** The look at the end of the last tick, or null before the first one. */
 		private Vec2 look;
 		private int ending;
-		/** Whether the game held the mouse when no screen was open last. */
-		private boolean mouseGrabbed;
 		/** Whether the server has confirmed the block. */
 		private boolean confirmed;
 		/** The reply, once it is clear that the block does not get there. */
@@ -138,8 +138,7 @@ public final class Placing {
 		@Override
 		public ToolResult tick() {
 			input.rest();
-			Minecraft mc = Minecraft.getInstance();
-			if (mc.gui.screen() == null) mouseGrabbed = mc.mouseHandler.isMouseGrabbed();
+			mouse.remember();
 			if (failed == null && !confirmed) failed = place();
 			if (failed == null && !confirmed || !settled() && ending++ < ENDING_TICKS) return null;
 			return confirmed ? placed() : failed;
@@ -187,13 +186,10 @@ public final class Placing {
 
 		/**
 		 * Closes the screen to write on a sign, which would hold up the next block. The server opens it before it confirms the sign,
-		 * and lets others write on the sign only once it is closed. Vanilla then takes the mouse, also from a player who uses it elsewhere.
+		 * and lets others write on the sign only once it is closed.
 		 */
 		private void closeSign() {
-			Minecraft mc = Minecraft.getInstance();
-			if (!(mc.gui.screen() instanceof AbstractSignEditScreen sign)) return;
-			sign.onClose();
-			if (!mouseGrabbed) mc.mouseHandler.releaseMouse();
+			if (Minecraft.getInstance().gui.screen() instanceof AbstractSignEditScreen sign) mouse.close(sign);
 		}
 
 		/** The server may have turned the block in another way than the client expected, so the reply tells what is there now. */
