@@ -109,7 +109,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 
 ```
 ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto
-ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go to another one; the wool comes back when it eats grass
+ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=look for others farther away; the wool comes back when a sheep eats grass
 ```
 
 尋找的範圍和 [get_surroundings](get_surroundings.zh-TW.md) 一樣。

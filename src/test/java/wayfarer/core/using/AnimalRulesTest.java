@@ -56,10 +56,18 @@ class AnimalRulesTest {
 	}
 
 	@Test
-	void countsWhyItDoesNothingToAnyAndGivesTheNextStepForTheNearest() {
+	void countsWhyItDoesNothingToAny() {
 		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (too young: 1, not hungry: 2); the nearest is at 1,2,3"
-			+ " | hint=go to another one; it eats again within 5 minutes after it was fed or had young",
+			+ " | hint=look for others farther away; an animal eats again within 5 minutes after it was fed or had young",
 			refused(new Candidate("4,5,6", 2, true, Unfit.YOUNG, true, null), unfit(1, Unfit.NOT_HUNGRY), unfit(3, Unfit.NOT_HUNGRY)));
+	}
+
+	@Test
+	void tellsWhatHelpsToKnowAboutEachReason() {
+		String answer = "ERR NOT_ALLOWED | wheat does nothing now to the cow near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
+		assertEquals(answer.formatted("sheared already", "the wool comes back when a sheep eats grass"), refused(unfit(1, Unfit.SHEARED)));
+		assertEquals(answer.formatted("on a lead", "a click would only take the lead off"), refused(unfit(1, Unfit.ON_A_LEAD)));
+		assertEquals(answer.formatted("no reaction", "the server may not allow it here"), refused(unfit(1, Unfit.UNMOVED)));
 	}
 
 	@Test

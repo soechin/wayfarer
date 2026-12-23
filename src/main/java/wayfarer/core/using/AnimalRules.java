@@ -6,26 +6,29 @@ import wayfarer.core.result.ToolResult;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Which of several animals of a kind an item is used on, and what to say when it is none of them. */
 public final class AnimalRules {
 	/** Why an item is not used on an animal now. */
 	public enum Unfit {
-		YOUNG("too young", "go to a grown one"),
-		SHEARED("sheared already", "go to another one; the wool comes back when it eats grass"),
-		ON_A_LEAD("on a lead", "go to another one; the click would only take the lead off"),
+		YOUNG("too young", null),
+		SHEARED("sheared already", "the wool comes back when a sheep eats grass"),
+		ON_A_LEAD("on a lead", "a click would only take the lead off"),
 		/** Vanilla: 600 game ticks after it was fed, or 6000 after it had young ({@code Animal.setInLove} and {@code finalizeSpawnChildFromBreeding}). */
-		NOT_HUNGRY("not hungry", "go to another one; it eats again within 5 minutes after it was fed or had young"),
+		NOT_HUNGRY("not hungry", "an animal eats again within 5 minutes after it was fed or had young"),
 		UNMOVED("no reaction", "the server may not allow it here");
 
 		private final String text;
-		private final String hint;
+		/** What helps to know about it, or null. */
+		private final String note;
 
-		Unfit(String text, String hint) {
+		Unfit(String text, String note) {
 			this.text = text;
-			this.hint = hint;
+			this.note = note;
 		}
 	}
 
@@ -89,14 +92,17 @@ public final class AnimalRules {
 			+ Math.ceil(next.distance() * 10) / 10 + " blocks away; you reach " + reach + " blocks from your eyes");
 	}
 
+	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
 	private static ToolResult none(String item, String kind, List<Candidate> animals) {
 		if (animals.isEmpty()) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the animals around you");
 		}
-		String why = animals.stream().collect(Collectors.groupingBy(Candidate::unfit, () -> new EnumMap<>(Unfit.class), Collectors.counting()))
-			.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
+		Map<Unfit, Long> reasons = animals.stream()
+			.collect(Collectors.groupingBy(Candidate::unfit, () -> new EnumMap<>(Unfit.class), Collectors.counting()));
+		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
+		Stream<String> notes = reasons.keySet().stream().flatMap(unfit -> Stream.ofNullable(unfit.note));
 		Candidate nearest = animals.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + why + "); the nearest is at "
-			+ nearest.pos(), nearest.unfit().hint);
+			+ nearest.pos(), Stream.concat(Stream.of("look for others farther away"), notes).collect(Collectors.joining("; ")));
 	}
 }

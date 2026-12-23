@@ -109,7 +109,7 @@ When it is none of them, the error says where the next one is and how far away, 
 
 ```
 ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto
-ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go to another one; the wool comes back when it eats grass
+ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=look for others farther away; the wool comes back when a sheep eats grass
 ```
 
 It looks for them as far as [get_surroundings](get_surroundings.md) does.

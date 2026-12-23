@@ -504,7 +504,8 @@ Which of several animals an item is used on.
 | `saysHowFarTheNextOneIs` | Out of reach, the reason names the nearest one that the item does something to, and how far away it is |
 | `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
-| `countsWhyItDoesNothingToAnyAndGivesTheNextStepForTheNearest` | When the item does nothing to any, the reason counts them by why, and the hint fits the nearest |
+| `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
+| `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
 | `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
 
 ### AnimalProgressTest

@@ -42,6 +42,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	private static final BlockPos BESIDE = FLOOR.east(2);
 	private static final String BESIDE_TEXT = text(BESIDE);
 	private static final BlockPos FAR = FLOOR.south(3);
+	private static final String AWAY = " | hint=look for others farther away";
+	private static final String EATS_LATER = AWAY + "; an animal eats again within 5 minutes after it was fed or had young";
 	/** A fed animal looks for another one for 600 ticks (vanilla, {@code Animal.setInLove}). */
 	private static final int IN_LOVE_TICKS = 600;
 
@@ -81,7 +83,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			drop -> BlockScene.isItem(drop.getItem(), "red_wool")).size() > 0);
 		if (!wool) throw new AssertionError("there should be red wool on the ground");
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 1); the nearest is at " + NEAR_TEXT
-			+ " | hint=go to a grown one", use(ctx, mcp, "shears", "sheep"), "on the same sheep");
+			+ AWAY + "; the wool comes back when a sheep eats grass", use(ctx, mcp, "shears", "sheep"), "on the same sheep");
 		removeAnimals(ctx, server);
 	}
 
@@ -91,7 +93,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		summon(ctx, server, "sheep", NEAR, "leash:[I;" + BESIDE.getX() + "," + BESIDE.getY() + "," + BESIDE.getZ() + "]");
 		ctx.waitFor(mc -> animals(mc.player.level(), Animal::isLeashed).size() == 1);
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (on a lead: 1); the nearest is at " + NEAR_TEXT
-			+ " | hint=go to another one; the click would only take the lead off", use(ctx, mcp, "shears", "sheep"), "on a sheep on a lead");
+			+ AWAY + "; a click would only take the lead off", use(ctx, mcp, "shears", "sheep"), "on a sheep on a lead");
 		removeAnimals(ctx, server);
 		clear(ctx, server);
 	}
@@ -106,8 +108,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		}
 		carry(ctx, server, 0, List.of("stick", "bucket"));
 		summon(ctx, server, "cow", NEAR, "Age:-24000");
-		check("ERR NOT_ALLOWED | bucket does nothing now to the cow near you (too young: 1); the nearest is at " + NEAR_TEXT
-			+ " | hint=go to a grown one", use(ctx, mcp, "bucket", "cow"), "on a calf");
+		check("ERR NOT_ALLOWED | bucket does nothing now to the cow near you (too young: 1); the nearest is at " + NEAR_TEXT + AWAY,
+			use(ctx, mcp, "bucket", "cow"), "on a calf");
 		removeAnimals(ctx, server);
 	}
 
@@ -132,7 +134,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("OK used=wheat on=cow pos=" + NEAR_TEXT + " left=2", use(ctx, mcp, "wheat", "cow"), "on two cows");
 		check("OK used=wheat on=cow pos=" + BESIDE_TEXT + " left=1", use(ctx, mcp, "wheat", "cow"), "on two cows, one of them fed");
 		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (not hungry: 2); the nearest is at " + NEAR_TEXT
-			+ " | hint=go to another one; it eats again within 5 minutes after it was fed or had young", use(ctx, mcp, "wheat", "cow"), "on two fed cows");
+			+ EATS_LATER, use(ctx, mcp, "wheat", "cow"), "on two fed cows");
 		expectCarried(ctx, server, "stick 1, wheat 1", "after two cows were fed");
 		// They have to walk to each other.
 		server.runCommand("execute as @e[type=cow] run data merge entity @s {NoAI:0b}");
@@ -170,8 +172,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		server.runCommand("give @a wheat");
 		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (not hungry: 1); the nearest is at " + NEAR_TEXT
-			+ " | hint=go to another one; it eats again within 5 minutes after it was fed or had young", mcp.await(ctx, "use", feeding),
-			"while wheat comes in");
+			+ EATS_LATER, mcp.await(ctx, "use", feeding), "while wheat comes in");
 		expectCarried(ctx, server, "stick 1, wheat 2", "after wheat came in");
 		removeAnimals(ctx, server);
 	}

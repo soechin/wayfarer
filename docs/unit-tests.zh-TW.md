@@ -504,7 +504,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysHowFarTheNextOneIs` | 搆不到時，原因會寫出物品對牠有用的最近一隻在哪裡、有多遠 |
 | `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫出前面是什麼 |
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
-| `countsWhyItDoesNothingToAnyAndGivesTheNextStepForTheNearest` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示則針對最近的那隻 |
+| `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
+| `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
 | `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
 
 ### AnimalProgressTest
