@@ -32,7 +32,7 @@ class AnimalProgressTest {
 	@Test
 	void onlySomeAnimalsAreTried() {
 		progress.tick(false, false);
-		for (int i = 0; i < 4; i++) assertEquals(State.NEXT, nothingComesOfIt());
+		for (int i = 1; i < AnimalProgress.MOST_ANIMALS; i++) assertEquals(State.NEXT, nothingComesOfIt());
 		assertEquals(State.GIVEN_UP, nothingComesOfIt());
 	}
 

@@ -30,6 +30,7 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
@@ -104,7 +105,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		removeAnimals(ctx, server);
 		carry(ctx, server, 0, List.of("wheat"));
 		summon(ctx, server, "cow", NEAR, "Age:0");
-		server.runOnServer(s -> animals(s.overworld(), _ -> true).getFirst().setLeashedTo(s.getPlayerList().getPlayers().getFirst(), true));
+		server.runOnServer(s -> animals(s.overworld(), _ -> true).getFirst().setLeashedTo(player(s), true));
 		ctx.waitFor(mc -> animals(mc.player.level(), cow -> cow.getLeashHolder() == mc.player).size() == 1);
 		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (on a lead: 1); the nearest is at " + NEAR_TEXT
 			+ AWAY + "; a click would only take the lead off", use(ctx, mcp, "wheat", "cow"), "on a cow whose lead the player holds");

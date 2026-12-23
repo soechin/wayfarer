@@ -36,8 +36,6 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 	private static final String EYE = "OK used=ender_eye pos=" + FLOOR_TEXT + " now=end_portal_frame[eye=true,facing=south]";
 	/** A block of the floor, which a plant at {@link BlockScene#FLOOR} stands on. */
 	private static final BlockPos GROUND = FLOOR.below();
-	/** Generating the nether takes longer than {@code waitFor} waits by itself (200 ticks). */
-	private static final int NETHER_TICKS = 2000;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -210,7 +208,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		buildFrame(ctx, server);
 		GotoDriver.teleport(ctx, server, FLOOR.getX(), FLOOR.getY(), FLOOR.getZ());
 		check(LIT + "nether_portal", use(ctx, mcp, "flint_and_steel", FLOOR), "in the frame the player stands in");
-		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER), NETHER_TICKS);
+		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER), GotoDriver.NETHER_TICKS);
 	}
 
 	/** A frame of obsidian around the empty place on the floor in front of the player, two wide and three high. */

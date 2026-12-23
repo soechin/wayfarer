@@ -13,7 +13,7 @@ final class GotoDriver {
 	/** The bedrock on top of the nether, which is flat and has nothing above it, is at y=127. */
 	static final int ABOVE_THE_NETHER = 128;
 	/** Generating the nether takes longer than {@code waitFor} waits by itself (200 ticks). */
-	private static final int NETHER_TICKS = 2000;
+	static final int NETHER_TICKS = 2000;
 
 	private GotoDriver() {
 	}

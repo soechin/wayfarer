@@ -7,8 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,6 +27,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /** eat uses up exactly one thing and clicks on nothing, refuses what is harmful, and when it is stopped nothing is eaten. */
@@ -252,10 +251,6 @@ public class EatGameTest implements FabricClientGameTest {
 			checkNoScreen(ctx, false, "while eating");
 		}
 		return mcp.await(ctx, "eat", eating);
-	}
-
-	private static ServerPlayer player(MinecraftServer server) {
-		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	private static String eat(ClientGameTestContext ctx, McpTestClient mcp, String item) {

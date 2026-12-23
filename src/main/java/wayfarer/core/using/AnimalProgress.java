@@ -29,7 +29,7 @@ public final class AnimalProgress {
 	 */
 	private static final int REACTION = WaitLimits.SECOND;
 	/** Design choice: so that the answer comes within seconds. Cost: with more of them around that do not eat now, the others are not tried. */
-	private static final int MOST_ANIMALS = 5;
+	static final int MOST_ANIMALS = 5;
 	/** Derived: the most game ticks from the first {@link #tick} to a final state. */
 	public static final int MAX_TICKS = WaitLimits.BLOCKED + MOST_ANIMALS * (REACTION + 1);
 

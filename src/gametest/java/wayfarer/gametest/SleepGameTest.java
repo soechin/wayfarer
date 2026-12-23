@@ -7,8 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -28,6 +26,7 @@ import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -258,10 +257,6 @@ public class SleepGameTest implements FabricClientGameTest {
 	private static void expectSpawn(TestServerContext server, BlockPos expected, String when) {
 		BlockPos spawn = server.computeOnServer(s -> player(s).getRespawnConfig().respawnData().pos());
 		if (!spawn.equals(expected)) throw new AssertionError("sleep " + when + ": the spawn should be at " + text(expected) + " but is at " + text(spawn));
-	}
-
-	private static ServerPlayer player(MinecraftServer server) {
-		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	private static String sleep(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos) {
