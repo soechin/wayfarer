@@ -9,22 +9,27 @@ import java.util.Set;
 
 /** Which items {@code use} works with. */
 public final class UseRules {
-	/** Their ids, without {@code minecraft:}. */
-	private static final Set<String> USABLE = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel", "bone_meal", "ender_eye");
+	/** Ids of those for a place, without {@code minecraft:}. What animals take, vanilla knows. */
+	private static final Set<String> ON_PLACES = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel", "bone_meal", "ender_eye");
 
 	private UseRules() {
+	}
+
+	public static boolean isOnPlaces(String item) {
+		return ON_PLACES.contains(item);
 	}
 
 	/**
 	 * Why the item cannot be used, whatever it is for, or null.
 	 *
-	 * @param carried ids of all that the player carries
-	 * @param tool    the tool that the item is for instead, or null
+	 * @param carried   ids of all that the player carries
+	 * @param onAnimals ids of those, and of the item, that are for animals
+	 * @param tool      the tool that the item is for instead, or null
 	 */
-	public static ToolResult refusal(String item, Collection<String> carried, String tool) {
-		List<String> usable = carried.stream().filter(USABLE::contains).distinct().toList();
+	public static ToolResult refusal(String item, Collection<String> carried, Collection<String> onAnimals, String tool) {
+		List<String> usable = carried.stream().filter(one -> isOnPlaces(one) || onAnimals.contains(one)).distinct().toList();
 		String list = String.join(", ", usable);
-		if (!USABLE.contains(item)) {
+		if (!isOnPlaces(item) && !onAnimals.contains(item)) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "use does not work with " + item
 				+ (usable.isEmpty() ? ", nor with anything else you carry" : "; of what you carry it works with: " + list),
 				tool == null ? "name another item" : "call " + tool + " for it");

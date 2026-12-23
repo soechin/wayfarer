@@ -468,6 +468,57 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
 | `namesTheToolForSuchAnItem` | 該用別的工具時，提示會寫出是哪一個 |
+| `whatAnimalsTakeCanBeUsed` | 只能用在動物上的物品，也不會拒絕 |
+| `listsWhatAnimalsTakeToo` | 原因也會列出玩家帶著哪些能用在動物上的 |
+| `knowsWhatIsForPlaces` | 分得出哪些物品能用在位置上 |
+
+### UseTargetTest
+
+AI 是不是只給了一個目標，而且是這個物品能用的。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemForPlacesTakesAPosition` | 用在位置上的物品，可以給位置 |
+| `anItemForAnimalsTakesAnAnimalOfThatKind` | 用在動物上的物品，可以給它能用的那種動物 |
+| `theKindMayBeWrittenInFull` | 動物前面可以寫 `minecraft:` |
+| `anItemForBothTakesEither` | 桶子兩種都可以給 |
+| `anItemForPlacesTakesNoAnimal` | 用在位置上的物品，給動物會拒絕，提示會要求給位置 |
+| `anItemForAnimalsTakesNoPosition` | 用在動物上的物品，給位置會拒絕，提示會列出能用在哪些動物上 |
+| `anotherKindOfAnimalIsRefused` | 物品對那種動物沒有用時也會拒絕 |
+| `namesTheToolThatDoesSomethingElseWithTheItem` | 物品還能用別的工具做別的事時，提示也會寫出是哪一個 |
+| `withoutATargetTheHintNamesAllThatTheItemTakes` | 沒有給目標時，提示會列出這個物品能用在什麼上 |
+| `twoTargetsAreRefused` | 位置和動物都給會拒絕，位置不完整時也一樣 |
+| `aPartOfAPositionIsRefused` | 位置不完整會拒絕，原因會寫出少了什麼 |
+
+### AnimalRulesTest
+
+有好幾隻動物時，物品用在哪一隻上。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNearestIsTaken` | 挑最近的 |
+| `oneThatItDoesNothingToIsPassedOver` | 物品對牠沒有用的會跳過 |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | 玩家看不到或搆不到的也會跳過 |
+| `aGrownOneComesBeforeAYoungOne` | 先挑成年的，就算幼年的比較近 |
+| `aYoungOneIsTakenWhenThereIsNoOther` | 沒有成年的可以挑時，才挑幼年的 |
+| `saysHowFarTheNextOneIs` | 搆不到時，原因會寫出物品對牠有用的最近一隻在哪裡、有多遠 |
+| `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫出前面是什麼 |
+| `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
+| `countsWhyItDoesNothingToAnyAndGivesTheNextStepForTheNearest` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示則針對最近的那隻 |
+| `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
+
+### AnimalProgressTest
+
+把物品用在動物上時，每個 tick 要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsDoneOnceTheServerHasDoneIt` | 先點、再等，伺服器做了就完成 |
+| `theServerCanAnswerBeforeTheNextTick` | 點完的下一個 tick 就可能完成 |
+| `anotherAnimalIsTriedWhenNothingComesOfIt` | 沒有反應時換另一隻動物 |
+| `onlySomeAnimalsAreTried` | 試過五隻就放棄 |
+| `somethingThatStaysInTheWayEndsIt` | 太久都沒辦法點時會結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
 
 ### BucketRulesTest
 

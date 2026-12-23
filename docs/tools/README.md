@@ -12,7 +12,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
-| [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, and uses bone meal and ender eyes; answers when the server has confirmed it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies
@@ -33,7 +33,7 @@ ERR CODE | reason | hint=next step
 | `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
-| `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or the block that the tool needs is not there | go closer with goto |
+| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or not enough of it; the reason lists what they do | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |

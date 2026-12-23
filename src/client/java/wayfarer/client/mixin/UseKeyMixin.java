@@ -7,7 +7,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,6 +39,9 @@ public abstract class UseKeyMixin implements UseKey {
 	private BlockPos wayfarer$clicked;
 	@Unique
 	private Direction wayfarer$side;
+	/** The entity to click on in this tick, or null. */
+	@Unique
+	private Entity wayfarer$clickedEntity;
 	/** Whether to use the item in hand in this tick, whatever is in the crosshair. */
 	@Unique
 	private boolean wayfarer$inHand;
@@ -56,6 +62,12 @@ public abstract class UseKeyMixin implements UseKey {
 	}
 
 	@Override
+	public void wayfarer$use(Entity entity) {
+		wayfarer$clickedEntity = entity;
+		wayfarer$used = false;
+	}
+
+	@Override
 	public void wayfarer$useInHand() {
 		wayfarer$inHand = true;
 		wayfarer$used = false;
@@ -69,7 +81,7 @@ public abstract class UseKeyMixin implements UseKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleKeybinds", at = @At("TAIL"))
 	private void wayfarer$pressUse(CallbackInfo ci) {
-		if (!wayfarer$inHand && !wayfarer$looksAtClicked() || player.isUsingItem()) return;
+		if (!wayfarer$inHand && !wayfarer$looksAtClicked() && !wayfarer$looksAtClickedEntity() || player.isUsingItem()) return;
 		HitResult crosshair = hitResult;
 		// Vanilla goes on to the item in hand when the crosshair meets nothing.
 		if (wayfarer$inHand) hitResult = BlockHitResult.miss(player.getEyePosition(), Direction.UP, player.blockPosition());
@@ -79,7 +91,7 @@ public abstract class UseKeyMixin implements UseKey {
 		wayfarer$pressing = true;
 		startUseItem();
 		wayfarer$pressing = false;
-		wayfarer$used = changes.wayfarer$lastSent() != before;
+		if (changes.wayfarer$lastSent() != before) wayfarer$used = true;
 		hitResult = crosshair;
 	}
 
@@ -94,6 +106,22 @@ public abstract class UseKeyMixin implements UseKey {
 		return wayfarer$pressing ? new InteractionHand[] {InteractionHand.MAIN_HAND} : hands;
 	}
 
+	/** A click on an entity has no number, unlike the others. */
+	@SuppressWarnings("unused") // Mixin calls it
+	@ModifyExpressionValue(method = "startUseItem", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;interact(Lnet/minecraft/world/entity/player/Player;"
+			+ "Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)"
+			+ "Lnet/minecraft/world/InteractionResult;"))
+	private InteractionResult wayfarer$sent(InteractionResult result) {
+		if (wayfarer$pressing) wayfarer$used = true;
+		return result;
+	}
+
+	@Unique
+	private boolean wayfarer$looksAtClickedEntity() {
+		return wayfarer$clickedEntity != null && hitResult instanceof EntityHitResult hit && hit.getEntity() == wayfarer$clickedEntity;
+	}
+
 	@Unique
 	private boolean wayfarer$looksAtClicked() {
 		return wayfarer$clicked != null && hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
@@ -104,6 +132,7 @@ public abstract class UseKeyMixin implements UseKey {
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void wayfarer$forgetUse(CallbackInfo ci) {
 		wayfarer$clicked = null;
+		wayfarer$clickedEntity = null;
 		wayfarer$inHand = false;
 	}
 }

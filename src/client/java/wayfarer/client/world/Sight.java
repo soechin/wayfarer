@@ -29,8 +29,8 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * Design choice: how far from the middle of a block to look for a visible point, as a part of its size, to each side.
 	 * Cost: a block of which only a thinner strip shows at an edge counts as hidden.
 	 */
-	private static final double ASIDE = 0.375;
-	private static final List<Vec3> POINTS = List.of(Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
+	static final double ASIDE = 0.375;
+	static final List<Vec3> POINTS = List.of(Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0));
 	/**
 	 * The same for a source of water or lava, whose surface is what shows of it as a rule: in a hole in the ground its middle is

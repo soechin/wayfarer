@@ -28,6 +28,7 @@
 			"wayfarer.gametest.WearNewsGameTest",
 			"wayfarer.gametest.UseGameTest",
 			"wayfarer.gametest.UseOnBlockGameTest",
+			"wayfarer.gametest.UseOnAnimalsGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

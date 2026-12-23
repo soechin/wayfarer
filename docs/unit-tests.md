@@ -468,6 +468,57 @@ Which items `use` works with, and what the AI is told about the others.
 | `saysWhenThereIsNothingToUse` | Or it says that there is none |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
 | `namesTheToolForSuchAnItem` | When another tool is for that item, the hint names it |
+| `whatAnimalsTakeCanBeUsed` | An item that is only for animals is not refused either |
+| `listsWhatAnimalsTakeToo` | The reason names what the player carries for animals, too |
+| `knowsWhatIsForPlaces` | It tells items for a place from others |
+
+### UseTargetTest
+
+Whether the AI has named one target, and one that the item takes.
+
+| Test | What it checks |
+|---|---|
+| `anItemForPlacesTakesAPosition` | An item for places may be used on a position |
+| `anItemForAnimalsTakesAnAnimalOfThatKind` | An item for animals may be used on a kind that it is for |
+| `theKindMayBeWrittenInFull` | The kind may have `minecraft:` in front |
+| `anItemForBothTakesEither` | A bucket may be used on either |
+| `anItemForPlacesTakesNoAnimal` | An item for places is refused for an animal; the hint asks for a position |
+| `anItemForAnimalsTakesNoPosition` | An item for animals is refused for a position; the hint lists the kinds |
+| `anotherKindOfAnimalIsRefused` | So is a kind that the item is not for |
+| `namesTheToolThatDoesSomethingElseWithTheItem` | When another tool uses the item in another way, the hint names it, too |
+| `withoutATargetTheHintNamesAllThatTheItemTakes` | Without a target, the hint names all that the item takes |
+| `twoTargetsAreRefused` | A position and an animal together are refused, also when the position is incomplete |
+| `aPartOfAPositionIsRefused` | An incomplete position is refused; the reason names what is missing |
+
+### AnimalRulesTest
+
+Which of several animals an item is used on.
+
+| Test | What it checks |
+|---|---|
+| `theNearestIsTaken` | The nearest one is taken |
+| `oneThatItDoesNothingToIsPassedOver` | One that the item does nothing to is passed over |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | So is one that the player cannot see or reach |
+| `aGrownOneComesBeforeAYoungOne` | A grown one is taken before a young one that is nearer |
+| `aYoungOneIsTakenWhenThereIsNoOther` | A young one is taken when no grown one is left |
+| `saysHowFarTheNextOneIs` | Out of reach, the reason names the nearest one that the item does something to, and how far away it is |
+| `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
+| `saysWhenThereIsNone` | Without any of the kind, it says so |
+| `countsWhyItDoesNothingToAnyAndGivesTheNextStepForTheNearest` | When the item does nothing to any, the reason counts them by why, and the hint fits the nearest |
+| `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
+
+### AnimalProgressTest
+
+What to do in each game tick of using an item on an animal.
+
+| Test | What it checks |
+|---|---|
+| `itIsDoneOnceTheServerHasDoneIt` | It clicks, waits, and is done when the server has done it |
+| `theServerCanAnswerBeforeTheNextTick` | That can be in the tick after the click |
+| `anotherAnimalIsTriedWhenNothingComesOfIt` | When nothing comes of it, it goes on to another animal |
+| `onlySomeAnimalsAreTried` | After five of them it gives up |
+| `somethingThatStaysInTheWayEndsIt` | It ends when no click was possible for too long |
+| `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
 
 ### BucketRulesTest
 

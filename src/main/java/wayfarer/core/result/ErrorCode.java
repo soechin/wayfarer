@@ -17,7 +17,7 @@ public enum ErrorCode {
 	STUCK("call goto again, or pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
-	/** The player cannot see or reach the block or the place from here, or the block that the tool needs is not there. */
+	/** The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there. */
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),

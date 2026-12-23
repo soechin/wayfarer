@@ -1,9 +1,9 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
-import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.using.Using;
+import wayfarer.core.using.UseTarget;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -15,12 +15,15 @@ public final class UseTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Using using = new Using(control);
 		JsonObject props = new JsonObject();
-		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, flint_and_steel, bone_meal or ender_eye"));
-		props.add("x", Args.integerSchema("block x; east is +x"));
+		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, flint_and_steel, bone_meal, ender_eye, "
+			+ "shears, or what animals eat, such as wheat"));
+		props.add("x", Args.integerSchema("block x of the position; east is +x"));
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		props.add("entity", Args.textSchema("kind of animal to use it on, such as sheep, instead of x, y and z"));
 		registry.register("use",
-			"Use an item that you carry on a position within reach of where you stand. Does not walk there. "
+			"Use an item that you carry on a position or on an animal within reach of where you stand. Does not walk there. Give either x, y and "
+				+ "z, or entity. On a position: "
 				+ "bucket: the position is the water or lava to take, which must be a source and not flow; when it flows, the error names the "
 				+ "sources you see. "
 				+ "water_bucket: the position is where the water is to be, and you must see the side of a block next to it, like for "
@@ -37,13 +40,20 @@ public final class UseTool {
 				+ "it again; on a grass_block things grow around it instead. "
 				+ "ender_eye: the position is the end_portal_frame. The twelfth eye opens the portal, with opened=end_portal; whoever steps into "
 				+ "it is taken to the end at once. "
+				+ "On an animal, of which it picks the nearest one within 3 blocks that the item does something to: "
+				+ "shears: on a sheep; drops= is the wool, which lies on the ground at pos, so go there to pick it up. "
+				+ "bucket: milk of a cow, mooshroom or goat. "
+				+ "What the animal eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one. It goes on to "
+				+ "the next one when the first does not eat now, so call it twice, and the two have a young one if they are near each other. "
+				+ "baby=true means that it fed a young one, which only grows faster. "
 				+ "Answers when it is done, with now= what is at the position, carry= what a bucket has become and left= how many you still "
 				+ "have, or why it cannot be used, or when the player pauses you. To place blocks call place_block, and to wear armor call "
 				+ "equip.",
-			ToolRegistry.Hints.USE, Args.schema(props), (args, cancelled) -> {
+			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
-				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run("using an item", cancelled, stop -> using.start(item, pos, stop));
+				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),
+					Args.optionalText(args, "entity"));
+				return ActionCall.run("using an item", cancelled, stop -> using.start(item, target, stop));
 			});
 	}
 }

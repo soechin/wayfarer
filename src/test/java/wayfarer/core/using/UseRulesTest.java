@@ -5,35 +5,54 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UseRulesTest {
 	@Test
 	void whatThePlayerCarriesCanBeUsed() {
-		assertNull(UseRules.refusal("water_bucket", List.of("dirt", "water_bucket"), null));
+		assertNull(UseRules.refusal("water_bucket", List.of("dirt", "water_bucket"), List.of(), null));
+	}
+
+	@Test
+	void whatAnimalsTakeCanBeUsed() {
+		assertNull(UseRules.refusal("wheat", List.of("wheat"), List.of("wheat"), null));
+	}
+
+	@Test
+	void listsWhatAnimalsTakeToo() {
+		assertEquals("ERR NO_ITEM | you carry no bucket; you carry to use: wheat | hint=use something you carry, or get it first",
+			UseRules.refusal("bucket", List.of("dirt", "wheat"), List.of("wheat", "bucket"), null).text());
+	}
+
+	@Test
+	void knowsWhatIsForPlaces() {
+		assertTrue(UseRules.isOnPlaces("bone_meal"));
+		assertFalse(UseRules.isOnPlaces("shears"));
 	}
 
 	@Test
 	void whatIsNotCarriedCannotBeUsed() {
 		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use something you carry, or get it first",
-			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), null).text());
+			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), List.of(), null).text());
 	}
 
 	@Test
 	void saysWhenThereIsNothingToUse() {
 		assertEquals("ERR NO_ITEM | you carry no bucket, nor anything else to use | hint=use something you carry, or get it first",
-			UseRules.refusal("bucket", List.of("dirt"), null).text());
+			UseRules.refusal("bucket", List.of("dirt"), List.of(), null).text());
 	}
 
 	@Test
 	void anItemItDoesNotWorkWithIsRefused() {
 		assertEquals("ERR INVALID_ARGUMENT | use does not work with stick; of what you carry it works with: bucket | hint=name another item",
-			UseRules.refusal("stick", List.of("stick", "bucket"), null).text());
+			UseRules.refusal("stick", List.of("stick", "bucket"), List.of(), null).text());
 	}
 
 	@Test
 	void namesTheToolForSuchAnItem() {
 		assertEquals("ERR INVALID_ARGUMENT | use does not work with dirt, nor with anything else you carry | hint=call place_block for it",
-			UseRules.refusal("dirt", List.of("dirt"), "place_block").text());
+			UseRules.refusal("dirt", List.of("dirt"), List.of(), "place_block").text());
 	}
 }

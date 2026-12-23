@@ -1,6 +1,6 @@
 # use
 
-Uses an item that the player carries on a place they can see and reach, and answers when the server has confirmed what it did.
+Uses an item that the player carries on a place or an animal they can see and reach, and answers when the server has confirmed what it did.
 
 ## Arguments
 
@@ -8,6 +8,11 @@ Uses an item that the player carries on a place they can see and reach, and answ
 |---|---|
 | `item` | Id of the item, from the table below. `minecraft:` in front may be left out |
 | `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below |
+| `entity` | The kind of animal to use it on, such as `sheep`, instead of `x`, `y` and `z`. [The tool picks which one](#which-animal) |
+
+Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which of them the item takes.
+
+### On a place
 
 | Item | The place is | What it does |
 |---|---|---|
@@ -18,20 +23,33 @@ Uses an item that the player carries on a place they can see and reach, and answ
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
 
+### On an animal
+
+| Item | `entity` | What it does |
+|---|---|---|
+| `shears` | `sheep` | Takes the wool, which falls on the ground |
+| `bucket` | `cow`, `mooshroom`, `goat` | Milks it, and is a `milk_bucket` afterwards |
+| what the animal eats | [one of these](#what-animals-eat) | [Feeds it](#having-young) |
+
 ## Reply
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
+OK used=shears on=sheep pos=12,64,8 drops=white_wool
+OK used=wheat on=cow pos=14,64,9 left=11
 ```
 
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
-| `now` | What was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. For `bone_meal` and `ender_eye` with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
+| `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
+| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. For `bone_meal` and `ender_eye` with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
-| `left` | For `bone_meal` and `ender_eye`: how many the player still carries |
+| `left` | For `bone_meal`, `ender_eye` and food: how many the player still carries |
+| `drops` | Only for `shears`: the wool. It lies on the ground near `pos`, 1 to 3 of it. Go there with [goto](goto.md) to pick it up |
+| `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
 
@@ -79,6 +97,47 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 - Whoever steps into the open portal is taken to the End at once. Do not stand inside the ring when you put in the last eye.
 - Eyes are not thrown to find a stronghold.
 
+## Which animal
+
+With several of a kind around, the tool takes the nearest one:
+
+- that the player can see and reach, which is up to 3 blocks from their eyes;
+- to which the item does something. Sheep without wool, and young ones for shears and buckets, are passed over;
+- that is grown, when it is fed. A young one is fed only when no grown one eats.
+
+When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
+
+```
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto
+ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go to another one; the wool comes back when it eats grass
+```
+
+It looks for them as far as [get_surroundings](get_surroundings.md) does.
+
+## Having young
+
+- Two grown animals of a kind that were both fed walk to each other and have a young one. So call `use` twice with both in reach.
+- The second call goes on to the other animal by itself. The game does not tell which ones were fed, so it offers the food to the nearest one first and waits for 1 second.
+- One call tries at most 5 animals. In a large herd, go next to one that was not fed yet.
+- A fed animal eats again after 30 seconds, and one that had young after 5 minutes.
+
+### What animals eat
+
+| Animal | Food |
+|---|---|
+| `cow`, `mooshroom`, `sheep`, `goat` | `wheat` |
+| `pig` | `carrot`, `potato`, `beetroot` |
+| `chicken` | seeds, such as `wheat_seeds` |
+| `rabbit` | `carrot`, `golden_carrot`, `dandelion` |
+| `turtle` | `seagrass` |
+| `bee` | flowers |
+| `fox` | `sweet_berries`, `glow_berries` |
+| `frog` | `slime_ball` |
+| `axolotl` | `tropical_fish_bucket` |
+| `armadillo` | `spider_eye` |
+| `sniffer` | `torchflower_seeds` |
+| `strider` | `warped_fungus` |
+
 ## How it uses an item
 
 ### Where it clicks
@@ -86,8 +145,9 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 - **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
 - **For bone meal and ender eyes**, it looks at the block itself, at any point that is in sight.
-- For a bucket it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
-- The player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
+- **For an animal**, it looks at any point of its body that is in sight, and follows it in each tick while it walks.
+- For a bucket on a place it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
+- On a place, the player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
 - A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
 
 ### What is in hand
@@ -102,6 +162,8 @@ It waits for at most 3 seconds:
 - While a mob is where lava is to become obsidian.
 - While a mob is in front of the block that the item is used on.
 
+What is in front of an animal is not waited for. The error names it.
+
 ### On the way
 
 Until the click, everything is checked again in each tick. When it is no longer possible, the tool stops and says why.
@@ -109,6 +171,8 @@ Until the click, everything is checked again in each tick. When it is no longer 
 ### Confirmation
 
 The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal counts as used when the block has changed or there is less bone meal.
+
+On an animal it is confirmed when the server has shown that the sheep has no wool, that there is more milk, or that there is less food.
 
 ## What it does not do
 
@@ -150,30 +214,43 @@ Campfires, candles and tnt are not lit.
 - No bone meal on the ground under water, where vanilla lets seagrass grow.
 - An ender eye goes only into an `end_portal_frame` that has none.
 
+### Animals
+
+- It does not walk to them.
+- **Tamed ones** are not fed: wolves, cats, horses and others that have to be tamed or won over first.
+- **Hoglins** are not fed, because they attack.
+- **Pandas** are not fed, because they also eat bamboo when nothing comes of it, and **happy ghasts** are not, because only young ones eat.
+- **On a lead**: no shears, which would cut the lead. When the player holds the lead, nothing else either, because they would let go of it.
+
 ## Limits
 
 - **Water spreads** from where it is poured, up to 7 blocks far and down any drop. It washes off torches, crops and the like, and pushes the player. Take it back with the bucket.
 - **Fire goes out** by itself, except on some blocks such as netherrack. While it burns, it hurts whoever walks into it.
-- **Riding**: refused, because a player who sneaks gets off.
+- **Riding**: refused on a place, because a player who sneaks gets off.
+- **In creative mode** nothing is used up, so food counts as eaten at once, also when the animal did not react.
 - **When the server undoes it**, vanilla does not always tell the client that the bucket is as before. Until the server next sends that slot, the wrong bucket is listed.
 
 ## Errors
 
 - `INVALID_ARGUMENT`
   - An argument is missing, not a whole number, or not a text.
+  - There is no target, a part of a position, or both a position and an animal.
+  - The item is not for a place, or not for that kind of animal. The hint says what it takes.
   - There is no such item, or `use` does not work with it.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NO_ITEM`: the player does not carry it, or no longer does; the reason lists what they carry to use.
 - `CANNOT_REACH`
-  - The place is too far away.
-  - A block or another source is in front of it; the reason names it.
+  - The place or the next animal is too far away, or there is no such animal around.
+  - A block, a mob or another source is in front of it; the reason names it.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
 - `NOT_ALLOWED`
   - What is there is no source.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
-  - The player is riding, or in adventure or spectator mode.
+  - The item does nothing to any animal of the kind now; the reason counts them.
+  - The player is in spectator mode, or, for a place, riding or in adventure mode.
 - `NOT_USED`
   - There is no room for the full bucket.
+  - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
   - The server undid it, used up no bone meal, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
@@ -247,7 +324,27 @@ Ender eyes:
 - Into the last of twelve frames, which opens the portal.
 - `NOT_ALLOWED`: into a frame that has an eye, and into stone.
 
+### UseOnAnimalsGameTest
+
+On the same platform. The animals have no AI and stand still, unless it says otherwise.
+
+Used:
+
+- Shears on a sheep behind a lamb. The red wool lies on the ground.
+- A bucket on a cow, a mooshroom and a goat, and one of two buckets.
+- Wheat twice on two cows, with one call each. When they have AI again, there is a calf.
+- Wheat on a cow behind a calf, and then on the calf.
+- Wheat on a cow with AI that walks to the player.
+
+Refused:
+
+- `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, and two cows that were fed.
+- `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
+- `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
+- `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
+- `NOT_ALLOWED`: in spectator mode.
+
 ### Not checked in the game
 
-- A server that does not answer. That is a rule of its own in `ClickProgressTest`.
+- A server that does not answer. That is a rule of its own in `ClickProgressTest` and `AnimalProgressTest`.
 - Riding, and what the player may do in each game mode. `use` and `place_block` share that, and `PlaceBlockGameTest` checks it.
