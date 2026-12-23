@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
@@ -79,6 +80,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			listsWhatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			buildsABridge(ctx, server, mcp);
+			choosesTheWayABridgeStands(ctx, server, mcp);
 			buildsABridgeOverLowerBlocks(ctx, server, mcp);
 			refusesToLeanIntoSomething(ctx, server, mcp);
 			staysOnTheBlockWithoutABridge(ctx, server, mcp);
@@ -181,14 +183,27 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		String elsewhere = " | hint=go to another side of the place, or put a block beside, below or above it to place this one against";
 		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom" + elsewhere,
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=south,half=top]"), "upside down with only a floor");
+		carry(ctx, server, 0, List.of("torch", "chest", "oak_door 2"));
+		check("ERR CANNOT_REACH | from where you stand, torch gets no facing" + elsewhere, placeBlock(ctx, mcp, FLOOR, "torch[facing=north]"),
+			"on a wall with only a floor");
+		int doors = 2;
+		for (String wanted : List.of("oak_door[hinge=left]", "oak_door[hinge=right]")) {
+			check("OK placed=" + wanted + " pos=" + FLOOR_TEXT + " left=" + --doors, placeBlock(ctx, mcp, FLOOR, wanted), "as " + wanted);
+			expectAsWanted(server, FLOOR, wanted);
+			clear(ctx, server);
+		}
+		// Without sneaking, vanilla makes one large chest of the two.
+		place(ctx, server, FLOOR.east(), "chest[facing=north]");
+		check("OK placed=chest[type=single] pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "chest[type=single]"), "beside a chest");
+		expectAsWanted(server, FLOOR, "chest[type=single]");
+		clear(ctx, server);
+		carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
 		place(ctx, server, FLOOR.south(), "stone");
 		place(ctx, server, FLOOR.east(), "stone");
 		for (String wanted : List.of("oak_stairs[facing=south,half=top]", "oak_stairs[facing=south,half=bottom]", "oak_log[axis=x]", "oak_log[axis=y]",
 			"oak_log[axis=z]")) {
 			check("OK placed=" + wanted + " pos=" + FLOOR_TEXT + " left=3", placeBlock(ctx, mcp, FLOOR, wanted), "as " + wanted);
-			String onServer = server.computeOnServer(s -> WantedBlock.parse(wanted)
-				.describe(BlockScene.withoutDetails(wanted), BlockSurroundings.properties(s.overworld().getBlockState(FLOOR))));
-			if (!onServer.equals(wanted)) throw new AssertionError("expected " + wanted + " on the server but was " + onServer);
+			expectAsWanted(server, FLOOR, wanted);
 			place(ctx, server, FLOOR, "air");
 			carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
 		}
@@ -198,6 +213,15 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | block must be an id such as dirt, or with properties such as oak_stairs[facing=east]",
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[east]"), "with something else in brackets");
 		clear(ctx, server);
+	}
+
+	/** That the block on the server has the properties that {@code wanted} names. */
+	private static void expectAsWanted(TestServerContext server, BlockPos pos, String wanted) {
+		String onServer = server.computeOnServer(s -> {
+			BlockState state = s.overworld().getBlockState(pos);
+			return WantedBlock.parse(wanted).describe(BlockSurroundings.id(state), BlockSurroundings.properties(state));
+		});
+		if (!onServer.equals(wanted)) throw new AssertionError("expected " + wanted + " on the server but was " + onServer);
 	}
 
 	private static void saysThatSandFalls(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -252,6 +276,18 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 3, FEET, 0);
 		server.runCommand("fill 4 " + Y + " -1 5 " + Y + " 0 air");
 		ctx.waitFor(mc -> mc.level.getBlockState(EDGE.east()).isAir());
+	}
+
+	/** The player looks back at the block until they see its side, and then to the south, which the server has to know before the click. */
+	private static void choosesTheWayABridgeStands(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_stairs"));
+		standAt(ctx, server, 3.5, FEET, 0.2);
+		String wanted = "oak_stairs[facing=south]";
+		check("OK placed=" + wanted + " pos=" + text(EDGE.east()) + " you=" + text(EDGE.east().above()) + " left=0",
+			placeBlock(ctx, mcp, EDGE.east(), wanted), "from the edge");
+		expectAsWanted(server, EDGE.east(), wanted);
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		place(ctx, server, EDGE.east(), "air");
 	}
 
 	private static void buildsABridgeOverLowerBlocks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

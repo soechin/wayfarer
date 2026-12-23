@@ -6,7 +6,7 @@ Places one block that the player carries where they can see and reach, and answe
 
 | Name | Meaning |
 |---|---|
-| `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `status`, and the block they stand on is one below |
+| `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab |
 | `block` | Id of a block the player carries, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
 
 ## Reply
@@ -67,7 +67,7 @@ Vanilla decides that by where the player looks and what they click on. Some exam
 | Log | `axis` | It lies along the direction into the side it is placed against |
 
 - When `block` names no property, the first click with which the block holds is taken.
-- Otherwise the first with which it also stands as wanted. Up to 7 points on each side in sight are tried, 42 at most, which takes about 0.05 milliseconds (measured).
+- Otherwise the first with which it also stands as wanted. Up to 7 points on each side in sight are tried, first from where the player stands and then from the edge. That takes less than 0.1 milliseconds (measured).
 - When there is none, the error lists what can be had from there:
 
 ```
@@ -166,6 +166,8 @@ The first one that applies is the reason in the reply:
 - **A sign** opens the screen to write on it, as for any player. The next call that places something waits for the player to close it.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **How a block stands** is limited to what a player gets from where they are. For stairs that go up to the east the player has to be to the west of them.
+- **Rails** lie as the server decides once they are there, by the rails beside them. Ask for them without `shape`: one that goes up or around a corner is refused, and a straight one can change.
+- **What is used up at once** looks as if the server took it back: lit tnt beside redstone that is on, or the head of a golem. The reply is `NOT_PLACED` then.
 - **Lily pads and frogspawn** are not placed, because vanilla puts them on the water the player looks at and not against a block.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
@@ -223,6 +225,9 @@ Placed:
 - Two slabs of a bridge from a whole block, dirt from the edge of a block with a carpet on it, and dirt over a torch.
 - A torch and sand over the edge of blue ice: the player is back on the block.
 - Between a floor and two walls: stairs with the lower half at the top and at the bottom, and a log along each axis, also on the server.
+- A door with the hinge on either side.
+- A chest beside another one, so that they do not become one large chest.
+- Stairs that face to the side, from the edge of a block, also on the server.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
 - Dirt under the feet on gravel that floats: the gravel falls, and the dirt holds the player.
@@ -239,6 +244,7 @@ Placed:
 - A place behind a wall.
 - A place over the edge of the platform, with a block at the height of the eyes above it.
 - Stairs upside down with only a floor to place them on, and stairs that face to the side.
+- A torch that has to face to the north, with only a floor.
 
 `INVALID_ARGUMENT`:
 

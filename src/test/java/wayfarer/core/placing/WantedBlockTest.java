@@ -44,20 +44,25 @@ class WantedBlockTest {
 
 	@Test
 	void saysThatABlockHasNoSuchProperty() {
-		assertEquals("oak_stairs has no axis; it has facing, half", WantedBlock.parse("oak_stairs[axis=x]").unknown(List.of(stairs("east", "top"))));
-		assertEquals("dirt has no facing", WantedBlock.parse("dirt[facing=east]").unknown(List.of(Map.of())));
+		assertEquals("oak_stairs has no axis; it has facing, half", WantedBlock.parse("oak_stairs[axis=x]").unknown(List.of("facing", "half")));
+		assertEquals("dirt has no facing", WantedBlock.parse("dirt[facing=east]").unknown(List.of()));
 	}
 
-	/** A torch on the floor has no facing, but one on a wall has. */
 	@Test
-	void aPropertyThatTheBlockHasInSomeWaysIsKnown() {
-		assertNull(WantedBlock.parse("torch[facing=east]").unknown(List.of(Map.of(), Map.of("facing", "north"))));
+	void aPropertyThatTheBlockHasIsKnown() {
+		assertNull(WantedBlock.parse("oak_stairs[half=top]").unknown(List.of("facing", "half")));
 	}
 
 	@Test
 	void listsWhatThereIsToChooseFrom() {
 		assertEquals("from where you stand, oak_stairs can only get facing=west,half=top or facing=west,half=bottom",
 			STAIRS.instead(List.of(stairs("west", "top"), Map.of(), stairs("west", "bottom"), stairs("west", "top"))));
+	}
+
+	/** A torch on the floor has no facing, but one on a wall has. */
+	@Test
+	void saysWhenThereIsNothingToChooseFrom() {
+		assertEquals("from where you stand, torch gets no facing", WantedBlock.parse("torch[facing=east]").instead(List.of(Map.of())));
 	}
 
 	private static Map<String, String> stairs(String facing, String half) {

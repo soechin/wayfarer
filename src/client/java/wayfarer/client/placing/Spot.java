@@ -113,13 +113,25 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 		player.setXRot(aim.x);
 		player.setYRot(aim.y);
 		try {
-			BlockPlaceContext context = block.updatePlacementContext(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, item, hit));
+			BlockPlaceContext context = block.updatePlacementContext(new Sneaking(player, item, hit));
 			if (context == null || !context.canPlace() || !context.getClickedPos().equals(pos)) return null;
 			BlockState placed = ((BlockItemInvoker) block).wayfarer$placementState(context);
 			return placed == null ? new Spot(eye, out, hit, withoutBody(player, block, context), true) : new Spot(eye, out, hit, placed, false);
 		} finally {
 			player.setXRot(pitch);
 			player.setYRot(yaw);
+		}
+	}
+
+	/** A click by a player who sneaks, as they do by the time they click. A chest for example goes by it. */
+	private static final class Sneaking extends BlockPlaceContext {
+		Sneaking(LocalPlayer player, ItemStack item, BlockHitResult hit) {
+			super(player, InteractionHand.MAIN_HAND, item, hit);
+		}
+
+		@Override
+		public boolean isSecondaryUseActive() {
+			return true;
 		}
 	}
 

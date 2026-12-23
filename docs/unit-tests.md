@@ -297,8 +297,9 @@ How the AI says which way a block has to stand, and what it is told when that do
 | `matchesOnlyByWhatItNames` | Only the properties that were named have to be right |
 | `tellsOnlyWhatItNames` | The reply gives only those, with their real values |
 | `saysThatABlockHasNoSuchProperty` | A property that the block does not have is named, with those it has |
-| `aPropertyThatTheBlockHasInSomeWaysIsKnown` | One that it has only in some places counts as one it has |
+| `aPropertyThatTheBlockHasIsKnown` | A property that the block has is not named |
 | `listsWhatThereIsToChooseFrom` | The ways the block can stand are listed, each once |
+| `saysWhenThereIsNothingToChooseFrom` | When it has the property only in other places, such as a torch on a wall, the reason says so |
 
 ## Observation (`core/observe`)
 

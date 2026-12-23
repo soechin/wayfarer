@@ -49,21 +49,19 @@ public record WantedBlock(String id, Map<String, String> state) {
 	/**
 	 * Why something the AI wants to choose does not exist, or null if it does.
 	 *
-	 * @param possible how the block could stand; not empty
+	 * @param known the names of all properties that the block can have, wherever it is
 	 */
-	public String unknown(List<Map<String, String>> possible) {
+	public String unknown(List<String> known) {
 		for (String name : state.keySet()) {
-			if (possible.stream().anyMatch(placed -> placed.containsKey(name))) continue;
-			String known = String.join(", ", possible.getFirst().keySet());
-			return id + " has no " + name + (known.isEmpty() ? "" : "; it has " + known);
+			if (!known.contains(name)) return id + " has no " + name + (known.isEmpty() ? "" : "; it has " + String.join(", ", known));
 		}
 		return null;
 	}
 
 	/** What the AI can choose among instead, when nothing {@code possible} is what it wants. */
 	public String instead(List<Map<String, String>> possible) {
-		return "from where you stand, " + id + " can only get " + possible.stream().map(this::chosen).filter(chosen -> !chosen.isEmpty())
-			.distinct().collect(Collectors.joining(" or "));
+		String choice = possible.stream().map(this::chosen).filter(chosen -> !chosen.isEmpty()).distinct().collect(Collectors.joining(" or "));
+		return "from where you stand, " + id + (choice.isEmpty() ? " gets no " + String.join(" or ", state.keySet()) : " can only get " + choice);
 	}
 
 	private String chosen(Map<String, String> placed) {

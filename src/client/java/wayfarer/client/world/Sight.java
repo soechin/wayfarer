@@ -32,11 +32,17 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0)};
 
 	/**
+	 * Design choice: which part of its size a point on a side is off the middle at least. Right in the middle, a rounding error
+	 * decides on which half of the side the click is, and with that for example on which side a door has its hinge. Differs by axis,
+	 * because right between two directions the same happens to the way that a block faces. Cost: none, a player cannot see it.
+	 */
+	private static final Vec3 OFF = new Vec3(-0.02, -0.02, -0.03);
+	/**
 	 * The points of a side, low ones first. Vanilla: a slab placed against the upper half of a side gets into the upper half of
 	 * its block ({@code SlabBlock.getStateForPlacement}), but on a floor it belongs into the lower.
 	 */
-	private static final Vec3[] LOW_POINTS = {new Vec3(0, -ASIDE, 0), Vec3.ZERO, new Vec3(0, 0, -ASIDE), new Vec3(0, 0, ASIDE),
-		new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0), new Vec3(0, ASIDE, 0)};
+	private static final Vec3[] LOW_POINTS = {OFF.with(Direction.Axis.Y, -ASIDE), OFF, OFF.with(Direction.Axis.Z, -ASIDE),
+		OFF.with(Direction.Axis.Z, ASIDE), OFF.with(Direction.Axis.X, -ASIDE), OFF.with(Direction.Axis.X, ASIDE), OFF.with(Direction.Axis.Y, ASIDE)};
 
 	/** What the player sees of the block as they stand now. */
 	public static Sight of(LocalPlayer player, BlockPos pos) {

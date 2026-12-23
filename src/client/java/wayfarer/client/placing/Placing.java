@@ -7,8 +7,10 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec2;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
@@ -278,12 +280,14 @@ public final class Placing {
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
-		return spot.placed() == null || spot.isAs(block) ? null : notAs(block, Spot.ways(player, pos, item));
+		return spot.placed() == null || spot.isAs(block) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
 	}
 
 	/** The answer when the block can be placed, but not so that it stands as wanted. */
-	private static ToolResult notAs(WantedBlock block, List<Map<String, String>> ways) {
-		String unknown = block.unknown(ways);
+	private static ToolResult notAs(WantedBlock block, Item item, List<Map<String, String>> ways) {
+		// An item can be several blocks, such as a torch on the floor and one on a wall.
+		String unknown = block.unknown(Item.BY_BLOCK.entrySet().stream().filter(entry -> entry.getValue() == item)
+			.flatMap(entry -> entry.getKey().getStateDefinition().getProperties().stream()).map(Property::getName).distinct().sorted().toList());
 		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
 		return ToolResult.error(ErrorCode.CANNOT_REACH, block.instead(ways),
 			"go to another side of the place, or put a block beside, below or above it to place this one against");
