@@ -162,6 +162,13 @@ class RoadPlanTest {
 		assertNull(plan.before(START));
 	}
 
+	@Test
+	void onADetourItUsesTheRoadUntilItIsNearerThanEver() {
+		ground.fill(START, at(12).up(1), TestGround.AIR);
+		RoadPlan detour = east(12, Trip.begin(START, at(20)).at(at(9)));
+		assertEquals(at(RoadPlan.STEPS), assertInstanceOf(Next.Walk.class, detour.next(ground, START)).route().getLast(), "in two walks");
+		assertEquals(new Next.Walk(List.of(at(9), at(10))), detour.next(ground, at(RoadPlan.STEPS)));
+	}
 
 	@Test
 	void aBlockBelowIsSeenFromTheMiddleToo() {
@@ -185,13 +192,17 @@ class RoadPlanTest {
 
 	/** One step up to the east. */
 	private static RoadPlan up() {
-		return new RoadPlan(List.of(new Step(START, at(1).up(1), List.of(), List.of(), List.of(), 0, 0)));
+		return new RoadPlan(List.of(new Step(START, at(1).up(1), List.of(), List.of(), List.of(), 0, 0)), Trip.begin(START, at(1).up(1)));
 	}
 
 	/** A road straight to the east. */
 	private static RoadPlan east(int steps) {
+		return east(steps, Trip.begin(START, at(20)));
+	}
+
+	private static RoadPlan east(int steps, Trip trip) {
 		List<Step> road = new ArrayList<>();
 		for (int x = 0; x < steps; x++) road.add(new Step(at(x), at(x + 1), List.of(), List.of(), List.of(), 0, 0));
-		return new RoadPlan(road);
+		return new RoadPlan(road, trip);
 	}
 }

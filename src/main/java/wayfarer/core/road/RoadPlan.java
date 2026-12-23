@@ -13,9 +13,9 @@ import java.util.stream.Stream;
  */
 public final class RoadPlan {
 	/**
-	 * Design choice: how many steps of a road are used before the next search, which knows more of the world by then. Measured
-	 * together with {@link RoadSearch#AHEAD}, which is three times as far, so that the road does not run into dead ends. Cost: more
-	 * searches.
+	 * Design choice: how many steps of a road are used before the next search, which knows more of the world by then; more on a
+	 * detour, but no more in one walk. Measured together with {@link RoadSearch#AHEAD}, which is three times as far, so that the road
+	 * does not run into dead ends. Cost: more searches.
 	 */
 	static final int STEPS = 8;
 
@@ -40,9 +40,17 @@ public final class RoadPlan {
 
 	private final List<Step> steps;
 
-	/** @param road the steps that a {@link RoadSearch} has found */
-	public RoadPlan(List<Step> road) {
-		steps = List.copyOf(road.subList(0, Math.min(STEPS, road.size())));
+	/**
+	 * Uses more than {@link #STEPS} on a detour, until the road is nearer to the target than the player has been: a search from the
+	 * middle of it can find another way that leads back, and so on in circles.
+	 *
+	 * @param road the steps that a {@link RoadSearch} has found
+	 * @param trip where that search was for
+	 */
+	public RoadPlan(List<Step> road, Trip trip) {
+		int used = Math.min(STEPS, road.size());
+		while (used < road.size() && trip.left(road.get(used - 1).to()) >= trip.closest()) used++;
+		steps = List.copyOf(road.subList(0, used));
 	}
 
 	/** The place on this road before {@code place}, or null; for the search that goes on from there. */
@@ -72,7 +80,7 @@ public final class RoadPlan {
 			}
 			if (!now.dig().isEmpty() || now.paves()) return new Next.Walk(route);
 			route.add(now.to());
-			if (!now.sides().isEmpty()) return new Next.Walk(route);
+			if (!now.sides().isEmpty() || route.size() == STEPS) return new Next.Walk(route);
 		}
 		if (!route.isEmpty()) return new Next.Walk(route);
 		return sides.isEmpty() ? new Next.LookAgain() : place(ground, player, sides.getFirst());

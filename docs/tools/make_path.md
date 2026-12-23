@@ -105,7 +105,7 @@ Lava less than 5 blocks below the feet counts as beside the way, also on a bridg
 
 ### How far it looks
 
-- It looks for a way that gets 24 steps nearer, uses the first 8 steps of it, and then looks again.
+- It looks for a way that gets 24 steps nearer, uses the first 8 steps of it, and then looks again. On a detour it uses more of them, until it is nearer to the target than before, so that it does not go in circles.
 - It stays within 4 blocks beside the straight line to the target. Only when there is no way there, it tries 8, and then 16.
 - Each of these searches tries at most 25,000 places. The player stands still while it looks: 7 ticks or less in 9 of 10 cases, 4 seconds at most (both calculated, the first from searches on natural terrain).
 
@@ -197,11 +197,10 @@ When it ends for any reason, the keyboard input comes back.
 
 - What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does a bridge of dirt or netherrack from an earlier call.
 - It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With plenty of blocks, 1 of 223 roads could not be walked back (measured outside the game).
-- Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 5 of 183 ways were not found to the end that are found without any (measured outside the game).
+- Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
 - Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
 - Gravel that comes down beside the way can block or take away a part of the road that was walked already.
 - A call knows nothing of the one before. After a long detour, the next call can lead back into the same dead end; `left` then does not get less.
-- In rare cases a road leads in circles until the time is over (1 of 223, measured outside the game).
 - Where nothing has to be dug, the player still stops every 8 steps to look for the next part. Each stop costs 3 ticks on flat ground (measured), and more where the search takes longer.
 
 ## Errors

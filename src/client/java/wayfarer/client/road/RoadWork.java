@@ -67,7 +67,7 @@ final class RoadWork implements Action {
 	private final Set<Pos> kept = new HashSet<>();
 	/** Presses nothing. */
 	private final ClientInput rest = new ClientInput();
-	private RoadPlan plan = new RoadPlan(List.of());
+	private RoadPlan plan;
 	/** The search for the next part of the road, or null while there is still something to do on this one. */
 	private WideningSearch search;
 	/** The small thing that the player is doing, or null while they look at the world. */
@@ -90,6 +90,7 @@ final class RoadWork implements Action {
 	RoadWork(LocalPlayer player, RoadProgress progress) {
 		this.player = player;
 		this.progress = progress;
+		plan = new RoadPlan(List.of(), progress.trip());
 	}
 
 	@Override
@@ -177,7 +178,7 @@ final class RoadWork implements Action {
 		RoadSearch.Result result = search.advance(PLACES);
 		if (result == null) return null;
 		search = null;
-		plan = new RoadPlan(result.steps());
+		plan = new RoadPlan(result.steps(), progress.trip());
 		return result.found() ? null : noWay(place, result);
 	}
 

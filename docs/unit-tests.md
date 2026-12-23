@@ -440,6 +440,7 @@ What to do next for a road that was found.
 | `digsWhatHasComeDownAgain` | Gravel that lies on the road later is dug, too |
 | `walksToTheEndWhenNothingIsLeftToDig` | With nothing left to dig, it walks the whole road |
 | `usesOnlyTheBeginningOfARoad` | Of a road of 12 steps it uses 8 |
+| `onADetourItUsesTheRoadUntilItIsNearerThanEver` | A player who has been nearer before goes on past the 8 steps until that is beaten, in two walks |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | When a floor is gone, a new search is due |
 | `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | So it is when the player is away from the road, or has walked all of it |
 | `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | A player right beside the road walks back onto it, but not where that needs digging or placing |

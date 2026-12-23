@@ -440,6 +440,7 @@
 | `digsWhatHasComeDownAgain` | 後來才落到路上的礫石也會挖掉 |
 | `walksToTheEndWhenNothingIsLeftToDig` | 沒有東西要挖時，把整條路走完 |
 | `usesOnlyTheBeginningOfARoad` | 12 步的路只用前 8 步 |
+| `onADetourItUsesTheRoadUntilItIsNearerThanEver` | 之前到過更近的地方時，會超過 8 步繼續走，直到比那裡更近，分兩次走 |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | 地面不見時要重新找路 |
 | `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | 玩家離開了路，或已經走完時也一樣 |
 | `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | 玩家就在路旁邊時走回路上；要挖或要放方塊才回得去的地方不走 |
