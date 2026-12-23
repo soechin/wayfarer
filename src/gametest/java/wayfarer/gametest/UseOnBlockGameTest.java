@@ -55,6 +55,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			growsASapling(ctx, server, mcp);
 			growsNothingElse(ctx, server, mcp);
 			putsEyesIntoFrames(ctx, server, mcp);
+			goesThroughTheEndPortal(ctx, server, mcp);
 			carry(ctx, server, 0, List.of("stick", "flint_and_steel"));
 			lightsFire(ctx, server, mcp);
 			lightsNoFireWhereItMayNot(ctx, server, mcp);
@@ -126,17 +127,34 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			+ " | hint=end_portal_frame blocks are in strongholds", use(ctx, mcp, "ender_eye", GROUND.west()), "on stone");
 		expectCarried(ctx, server, "ender_eye 1, stick 1", "after one eye");
 
-		// The other eleven, around a middle of three by three beyond the first.
+		buildRing(ctx, server);
+		check(EYE + " opened=end_portal left=0", use(ctx, mcp, "ender_eye", FLOOR), "on the last frame");
+		expectOnServer(server, FLOOR.south(2), "end_portal", "after the last eye");
+		clear(ctx, server);
+	}
+
+	/** The only way through, because goto keeps out of a portal that is open. */
+	private static void goesThroughTheEndPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("ender_eye"));
+		buildRing(ctx, server);
+		BlockPos middle = FLOOR.south(2);
+		GotoDriver.teleport(ctx, server, middle.getX(), middle.getY(), middle.getZ());
+		check(EYE + " opened=end_portal left=0", use(ctx, mcp, "ender_eye", FLOOR), "on the last frame from within the ring");
+		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.END), GotoDriver.NETHER_TICKS);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		clear(ctx, server);
+	}
+
+	/** Twelve frames of an end portal around a middle of three by three, all with an eye but the one on the floor in front of the player. */
+	private static void buildRing(ClientGameTestContext ctx, TestServerContext server) {
 		String level = " " + FEET + " ";
 		server.runCommand("fill -1" + level + "2 1" + level + "2 end_portal_frame[facing=south,eye=true]");
 		server.runCommand("fill -1" + level + "6 1" + level + "6 end_portal_frame[facing=north,eye=true]");
 		server.runCommand("fill -2" + level + "3 -2" + level + "5 end_portal_frame[facing=east,eye=true]");
 		server.runCommand("fill 2" + level + "3 2" + level + "5 end_portal_frame[facing=west,eye=true]");
 		server.runCommand("setblock 0" + level + "2 end_portal_frame[facing=south]");
-		ctx.waitFor(mc -> !mc.level.getBlockState(FLOOR).getValue(BlockStateProperties.EYE));
-		check(EYE + " opened=end_portal left=0", use(ctx, mcp, "ender_eye", FLOOR), "on the last frame");
-		expectOnServer(server, FLOOR.south(2), "end_portal", "after the last eye");
-		clear(ctx, server);
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).equals(Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
+			Direction.SOUTH)) && mc.level.getBlockState(FLOOR.south(3).west(2)).is(Blocks.END_PORTAL_FRAME));
 	}
 
 	/** The planks are just out of its range. */

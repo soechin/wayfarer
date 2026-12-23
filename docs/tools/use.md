@@ -7,7 +7,7 @@ Uses an item that the player carries on a place or an animal they can see and re
 | Name | Meaning |
 |---|---|
 | `item` | Id of the item, from the table below. `minecraft:` in front may be left out |
-| `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below |
+| `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab or farmland |
 | `entity` | The kind of animal to use it on, such as `sheep`, instead of `x`, `y` and `z`. [The tool picks which one](#which-animal) |
 
 Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which of them the item takes.
@@ -68,7 +68,8 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - The position is any empty place in the frame that has a block of the frame beside it, such as one on its bottom.
 - The reply has `now=nether_portal`. With `now=fire` instead, the frame is not complete, or something is in it, such as water.
 - Things that burn beside the frame do not matter, because there is no fire then.
-- [goto](goto.md) does not walk into a portal. To go through, stand in the frame and light it from there: after 4 seconds the game takes the player to the other side.
+- [goto](goto.md) does not walk into a portal that is lit. So to go through, `goto` the empty frame first and light it from inside. After 4 seconds the game takes the player to the other side, and `goto` walks out of the portal there.
+- **Through a portal that is lit already**, as on the way back: break a block of the frame that touches the portal, which puts it out. Put the block back, and then do the same. For obsidian that takes a diamond pickaxe.
 - It does not work in the End, where vanilla has no such portals.
 
 ## Growing with bone meal
@@ -94,7 +95,8 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 ```
 
 - Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
-- Whoever steps into the open portal is taken to the End at once. Do not stand inside the ring when you put in the last eye.
+- [goto](goto.md) does not walk into the open portal. To go to the End, stand inside the ring when you put in the last eye: the player is taken there at once. In a stronghold there is lava below the ring, so place blocks to stand on first.
+- Who does not want to go yet stands outside the ring.
 - Eyes are not thrown to find a stronghold.
 
 ## Which animal
@@ -325,7 +327,7 @@ Bone meal:
 Ender eyes:
 
 - Into a frame. One is used up.
-- Into the last of twelve frames, which opens the portal.
+- Into the last of twelve frames, which opens the portal. From inside the ring, the player is in the End soon after.
 - `NOT_ALLOWED`: into a frame that has an eye, and into stone.
 
 ### UseOnAnimalsGameTest
