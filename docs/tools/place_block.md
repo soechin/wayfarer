@@ -217,6 +217,7 @@ Placed:
 - Dirt against a chest, which stays closed.
 - Dirt replaces grass and water.
 - A second slab goes onto the first.
+- A sponge beside water, which is a `wet_sponge`.
 - A bed, although it would not fit the way the player looked before.
 - A torch on a wall, which is a `wall_torch`.
 - Sand above nothing is said to fall, and on sand it stays.

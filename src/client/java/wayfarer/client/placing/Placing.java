@@ -183,7 +183,7 @@ public final class Placing {
 		private ToolResult placed() {
 			BlockPos now = player.blockPosition();
 			BlockState there = player.level().getBlockState(pos);
-			BlockState state = there.is(placed.getBlock()) ? there : placed;
+			BlockState state = comesDown || there.isAir() ? placed : there;
 			return ToolResult.ok(Kv.of("OK")
 				.put("placed", block.describe(BlockSurroundings.id(state), BlockSurroundings.properties(state))).put("pos", BlockSurroundings.text(pos))
 				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)).put("falls", comesDown ? true : null)

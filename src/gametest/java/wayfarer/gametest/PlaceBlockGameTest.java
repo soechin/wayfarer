@@ -162,6 +162,10 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		check("OK placed=stone_slab pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "stone_slab"), "a slab");
 		check("OK placed=stone_slab pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "stone_slab"), "a slab on a slab");
 		clear(ctx, server);
+		carry(ctx, server, 0, List.of("sponge"));
+		placeAsGenerated(ctx, server, FLOOR.south(), "water");
+		check("OK placed=wet_sponge pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "sponge"), "a sponge beside water");
+		clear(ctx, server);
 	}
 
 	private static void placesWhatDependsOnTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
