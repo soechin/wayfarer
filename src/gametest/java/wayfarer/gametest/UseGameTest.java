@@ -80,8 +80,9 @@ public class UseGameTest implements FabricClientGameTest {
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesWhereItMayNotPour(ctx, server, mcp);
 			listsWhatThePlayerCanUse(ctx, server, mcp);
-			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			// After it, because water that has touched new obsidian flows some ticks later, also where water is placed again until then.
+			waitsForAMob(ctx, server, mcp);
 			saysWhenTheServerUndoesIt(ctx, server, mcp);
 			poursNoWaterInTheNether(ctx, server, mcp);
 		}
