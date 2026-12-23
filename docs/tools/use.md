@@ -159,7 +159,7 @@ An item from elsewhere in the inventory changes places with what is in hand. Wha
 It waits for at most 3 seconds:
 
 - While the player has a screen open, or uses an item such as a shield.
-- While a mob is where lava is to become obsidian.
+- While a mob is where lava is to become obsidian, or where the fire is to be.
 - While a mob is in front of the block that the item is used on.
 
 What is in front of an animal is not waited for. The error names it.
@@ -200,7 +200,7 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 
 ### Where fire may be lit
 
-- Not where the player's body is.
+- Not where the player's body is, and not while a mob is there.
 - Not where it would spread. Fire gets to empty places up to 1 block to a side, 1 below and 4 above it when something beside them burns, such as wood, leaves, grass or tnt. The error names the nearest block of that kind.
 - Only in an empty place: not in grass, snow or water.
 - Only where vanilla lets fire be: on top of a solid block, or beside something that burns.
@@ -309,6 +309,7 @@ Not lit:
 
 - `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above.
 - `NOT_ALLOWED`: where the player stands, on a torch, and with nothing below.
+- `NOT_USED`: where a villager stands.
 - `CANNOT_REACH`: below a campfire when the player sees nothing else to click on. The campfire does not burn afterwards.
 
 Bone meal:

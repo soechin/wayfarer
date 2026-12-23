@@ -20,6 +20,7 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.mixin.FireBlockInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
+import wayfarer.core.placing.PlaceRules;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.FireRules;
@@ -44,11 +45,15 @@ record FlintAndSteel() implements Use {
 		if (hidden != null) return Aim.no(hidden);
 		BlockState lit = lit(player.level(), pos);
 		boolean holds = BaseFireBlock.canBePlacedAt(player.level(), pos, player.getDirection());
-		ToolResult refused = Beside.refusal(Beside.place(player, pos, !player.level().getBlockState(pos).isAir(), lit, holds));
+		PlaceRules.Place place = Beside.place(player, pos, !player.level().getBlockState(pos).isAir(), lit, holds);
+		ToolResult refused = Beside.refusal(place);
 		if (refused != null) return Aim.no(refused);
 		BlockPos burns = spreadsTo(player.level(), pos);
 		ToolResult rule = FireRules.refusal(BlockSurroundings.id(lit), burns == null ? null : BlockSurroundings.name(player.level(), burns));
-		return rule != null ? Aim.no(rule) : new Aim(side.getLocation(), null);
+		if (rule != null) return Aim.no(rule);
+		// A portal comes without a fire, which would burn whoever is there.
+		boolean burnsSomeone = !lit.is(Blocks.NETHER_PORTAL) && place.mobInside();
+		return new Aim(burnsSomeone ? null : side.getLocation(), null);
 	}
 
 	@Override

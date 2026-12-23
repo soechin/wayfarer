@@ -22,6 +22,8 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.removeVillager;
+import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
 import static wayfarer.gametest.UseDriver.use;
@@ -56,6 +58,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			carry(ctx, server, 0, List.of("stick", "flint_and_steel"));
 			lightsFire(ctx, server, mcp);
 			lightsNoFireWhereItMayNot(ctx, server, mcp);
+			lightsNoFireUnderAMob(ctx, server, mcp);
 			lightsNoCampfire(ctx, server, mcp);
 			lightsAPortal(ctx, server, mcp);
 		}
@@ -164,6 +167,14 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "torch");
 		check("ERR NOT_ALLOWED | torch is already there | hint=pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "on a torch");
 		clear(ctx, server);
+	}
+
+	private static void lightsNoFireUnderAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		summonVillager(ctx, server, FLOOR);
+		check("ERR NOT_USED | something is in the way of using flint_and_steel at " + FLOOR_TEXT + ", such as a mob"
+			+ " | hint=call use again, or pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "where a villager stands");
+		expectOnServer(server, FLOOR, "air", "where a villager stands");
+		removeVillager(ctx, server, FLOOR);
 	}
 
 	/** The player sees only the bottom of the campfire, and a click on that would light the campfire. */

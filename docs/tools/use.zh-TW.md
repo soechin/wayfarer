@@ -159,7 +159,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 下面的情況會等，最多 3 秒：
 
 - 玩家開著畫面，或正在使用物品，例如盾牌
-- 熔岩要變成黑曜石的位置有生物
+- 熔岩要變成黑曜石的位置，或要點火的位置有生物
 - 要點的方塊前面有生物
 
 動物前面有東西擋著時不會等，錯誤會寫出是什麼。
@@ -200,7 +200,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 ### 哪裡能點火
 
-- 玩家身體所在的位置不行。
+- 玩家身體所在的位置不行，有生物在那裡時也不行。
 - 會蔓延的地方不行。火會燒到旁邊 1 格、下方 1 格、上方 4 格以內的空格，只要那個空格緊鄰會燒的東西，例如木頭、樹葉、草或 TNT。錯誤會寫出最近的是哪個方塊。
 - 只能點在空的位置，有草、雪或水的都不行。
 - 只能點在原版允許有火的地方：實心方塊上面，或會燒的東西旁邊。
@@ -309,6 +309,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 - `NOT_ALLOWED`：木材或 TNT 緊鄰那個位置、在旁邊 2 格，或在上方 5 格。
 - `NOT_ALLOWED`：玩家站的位置、火把的位置，以及下面是空的位置。
+- `NOT_USED`：村民站的位置。
 - `CANNOT_REACH`：營火下面，而且玩家看不到別的地方可以點。之後營火也沒有被點燃。
 
 骨粉：
