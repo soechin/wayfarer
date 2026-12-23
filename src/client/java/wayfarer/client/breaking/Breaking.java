@@ -72,7 +72,8 @@ public final class Breaking {
 			}
 			AttackKey key = (AttackKey) mc;
 			BlockChanges changes = (BlockChanges) player.level();
-			return switch (progress.tick(key.wayfarer$attacked(), gone, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
+			return switch (progress.tick(key.wayfarer$attacked(), key.wayfarer$broke(), gone, changes.wayfarer$lastSent(),
+				changes.wayfarer$acknowledged())) {
 				case HITTING -> {
 					Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());

@@ -2,7 +2,10 @@ package wayfarer.client.control;
 
 import net.minecraft.core.BlockPos;
 
-/** The attack key as the AI holds it: for one game tick at a time and for one block only. Mixed into {@code Minecraft}. */
+/**
+ * The attack key as the AI holds it: for one game tick at a time and for one block only. What it did can be asked in the tick
+ * after that. Mixed into {@code Minecraft}.
+ */
 public interface AttackKey {
 	/** Holds the key during the coming tick if the player then looks at {@code block}. */
 	void wayfarer$attack(BlockPos block);
@@ -12,4 +15,10 @@ public interface AttackKey {
 	 * the player was using an item.
 	 */
 	boolean wayfarer$attacked();
+
+	/**
+	 * Whether it broke the block on the client. A server that is near may have put the block back since: its answer arrives
+	 * before the next tick.
+	 */
+	boolean wayfarer$broke();
 }

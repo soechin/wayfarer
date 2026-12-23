@@ -8,8 +8,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.world.BlockChanges;
 
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /** What the scenarios for breaking and placing blocks share: a small floor high up, the blocks on it, and the inventory. */
 final class BlockScene {
@@ -99,6 +104,25 @@ final class BlockScene {
 	static void expectOnServer(TestServerContext server, BlockPos pos, String id, String when) {
 		String found = server.computeOnServer(s -> BuiltInRegistries.BLOCK.getKey(s.overworld().getBlockState(pos).getBlock()).getPath());
 		if (!found.equals(id)) throw new AssertionError(when + ": expected " + id + " on the server but was " + found);
+	}
+
+	/**
+	 * Waits for the answer to a tool call while the server undoes every change to the place before the next client tick. A
+	 * server that is near does so in the real game, but here the two take turns, and its packets always come a tick later. So
+	 * this does to the client what they do ({@code ClientPacketListener.handleBlockUpdate} and {@code handleBlockChangedAck}).
+	 */
+	static String awaitWhileUndone(ClientGameTestContext ctx, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call,
+			BlockPos pos) {
+		BlockState before = ctx.computeOnClient(mc -> mc.level.getBlockState(pos));
+		while (!call.isDone()) {
+			ctx.runOnClient(mc -> {
+				if (mc.level.getBlockState(pos).equals(before)) return;
+				mc.level.setServerVerifiedBlockState(pos, before, Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE);
+				mc.level.handleBlockChangedAck(((BlockChanges) mc.level).wayfarer$lastSent());
+			});
+			ctx.waitTick();
+		}
+		return mcp.await(ctx, tool, call);
 	}
 
 	static String text(BlockPos pos) {

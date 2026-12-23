@@ -185,6 +185,7 @@ What to do in each tick while breaking a block, from what the last tick brought.
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
 | `aBlockTheServerBreaksLaterIsBroken` | A block that comes back and then goes away is broken |
 | `aBlockTheServerPutsBackForGoodIsNotBroken` | A block that comes back and stays is not |
+| `aServerMayPutTheBlockBackBeforeTheNextTick` | A block that is back before the next tick is waited for in the same way, not hit again |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Observation (`core/observe`)

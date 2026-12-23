@@ -1,9 +1,11 @@
 package wayfarer.client.mixin;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,11 +32,18 @@ public abstract class AttackKeyMixin implements AttackKey {
 	public MultiPlayerGameMode gameMode;
 	@Shadow
 	public LocalPlayer player;
+	@Shadow
+	public ClientLevel level;
 	/** The block to attack in this tick, or null to leave the key to the player. */
 	@Unique
 	private BlockPos wayfarer$block;
+	/** What it was before the attack. */
+	@Unique
+	private BlockState wayfarer$before;
 	@Unique
 	private boolean wayfarer$attacked;
+	@Unique
+	private boolean wayfarer$broke;
 
 	/** Whether the attack broke the block at once. */
 	@Shadow
@@ -43,12 +52,19 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@Override
 	public void wayfarer$attack(BlockPos block) {
 		wayfarer$block = block;
+		wayfarer$before = level.getBlockState(block);
 		wayfarer$attacked = false;
+		wayfarer$broke = false;
 	}
 
 	@Override
 	public boolean wayfarer$attacked() {
 		return wayfarer$attacked;
+	}
+
+	@Override
+	public boolean wayfarer$broke() {
+		return wayfarer$broke;
 	}
 
 	@SuppressWarnings("unused") // Mixin calls it
@@ -67,8 +83,20 @@ public abstract class AttackKeyMixin implements AttackKey {
 	}
 
 	@SuppressWarnings("unused") // Mixin calls it
+	@Inject(method = "continueAttack", at = @At("RETURN"))
+	private void wayfarer$look(CallbackInfo ci) {
+		// Not any other state: redstone ore only lights up when it is hit.
+		if (wayfarer$attacked && wayfarer$block != null) wayfarer$broke = !level.getBlockState(wayfarer$block).is(wayfarer$before.getBlock());
+	}
+
+	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void wayfarer$letGo(CallbackInfo ci) {
+		if (wayfarer$block == null) {
+			// So that the next block does not count as broken from the start.
+			wayfarer$attacked = false;
+			wayfarer$broke = false;
+		}
 		wayfarer$block = null;
 	}
 }

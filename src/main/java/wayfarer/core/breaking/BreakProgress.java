@@ -79,13 +79,14 @@ public final class BreakProgress {
 	 * What to do in this tick, from what the last one brought.
 	 *
 	 * @param hit          whether the last tick's hit met the block
+	 * @param broke        whether that hit broke the block on the client; the server may have put it back already
 	 * @param gone         whether the block is gone in the client's world
 	 * @param lastSent     the number of the last block change the client sent to the server
 	 * @param acknowledged the number of the last block change the server has answered
 	 */
-	public State tick(boolean hit, boolean gone, int lastSent, int acknowledged) {
+	public State tick(boolean hit, boolean broke, boolean gone, int lastSent, int acknowledged) {
 		if (hitting()) {
-			if (!gone) return hit(hit);
+			if (!broke && !gone) return hit(hit);
 			sent = lastSent;
 		}
 		if (acknowledged < sent) return ++waited > WaitLimits.UNCONFIRMED ? State.UNCONFIRMED : State.CONFIRMING;

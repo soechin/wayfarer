@@ -29,71 +29,77 @@ class BreakProgressTest {
 
 	@Test
 	void aBlockIsBrokenOnceTheServerConfirmsIt() {
-		assertEquals(State.HITTING, progress.tick(true, false, SENT - 1, SENT - 1));
+		assertEquals(State.HITTING, progress.tick(true, false, false, SENT - 1, SENT - 1));
 		assertTrue(progress.hitting());
-		assertEquals(State.CONFIRMING, progress.tick(true, true, SENT, SENT - 1));
+		assertEquals(State.CONFIRMING, progress.tick(true, true, true, SENT, SENT - 1));
 		assertFalse(progress.hitting());
-		assertEquals(State.BROKEN, progress.tick(false, true, SENT, SENT));
+		assertEquals(State.BROKEN, progress.tick(false, false, true, SENT, SENT));
 	}
 
 	@Test
 	void laterChangesDoNotDelayTheConfirmation() {
-		progress.tick(true, true, SENT, SENT - 1);
-		assertEquals(State.BROKEN, progress.tick(false, true, SENT + 1, SENT));
+		progress.tick(true, true, true, SENT, SENT - 1);
+		assertEquals(State.BROKEN, progress.tick(false, false, true, SENT + 1, SENT));
 	}
 
 	@Test
 	void hitsThatKeepMissingEndIt() {
-		for (int i = 0; i < WaitLimits.BLOCKED; i++) assertEquals(State.HITTING, progress.tick(false, false, 0, 0));
-		assertEquals(State.BLOCKED, progress.tick(false, false, 0, 0));
+		for (int i = 0; i < WaitLimits.BLOCKED; i++) assertEquals(State.HITTING, progress.tick(false, false, false, 0, 0));
+		assertEquals(State.BLOCKED, progress.tick(false, false, false, 0, 0));
 	}
 
 	@Test
 	void oneHitStartsTheWaitForMissesAgain() {
-		for (int i = 0; i < WaitLimits.BLOCKED; i++) progress.tick(false, false, 0, 0);
-		progress.tick(true, false, 0, 0);
-		assertEquals(State.HITTING, progress.tick(false, false, 0, 0));
+		for (int i = 0; i < WaitLimits.BLOCKED; i++) progress.tick(false, false, false, 0, 0);
+		progress.tick(true, false, false, 0, 0);
+		assertEquals(State.HITTING, progress.tick(false, false, false, 0, 0));
 	}
 
 	@Test
 	void hittingForTooLongEndsIt() {
-		for (int i = 0; i < BreakProgress.MAX_HITTING; i++) assertEquals(State.HITTING, progress.tick(true, false, 0, 0));
-		assertEquals(State.TOO_LONG, progress.tick(true, false, 0, 0));
+		for (int i = 0; i < BreakProgress.MAX_HITTING; i++) assertEquals(State.HITTING, progress.tick(true, false, false, 0, 0));
+		assertEquals(State.TOO_LONG, progress.tick(true, false, false, 0, 0));
 	}
 
 	@Test
 	void aServerThatDoesNotAnswerEndsIt() {
-		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++) assertEquals(State.CONFIRMING, progress.tick(false, true, SENT, SENT - 1));
-		assertEquals(State.UNCONFIRMED, progress.tick(false, true, SENT, SENT - 1));
+		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++) assertEquals(State.CONFIRMING, progress.tick(false, false, true, SENT, SENT - 1));
+		assertEquals(State.UNCONFIRMED, progress.tick(false, false, true, SENT, SENT - 1));
 	}
 
 	@Test
 	void aBlockTheServerBreaksLaterIsBroken() {
-		progress.tick(true, true, SENT, SENT - 1);
-		for (int i = 0; i < ESTIMATE; i++) assertEquals(State.CONFIRMING, progress.tick(false, false, SENT, SENT));
-		assertEquals(State.BROKEN, progress.tick(false, true, SENT, SENT));
+		progress.tick(true, true, true, SENT, SENT - 1);
+		for (int i = 0; i < ESTIMATE; i++) assertEquals(State.CONFIRMING, progress.tick(false, false, false, SENT, SENT));
+		assertEquals(State.BROKEN, progress.tick(false, false, true, SENT, SENT));
 	}
 
 	@Test
 	void aBlockTheServerPutsBackForGoodIsNotBroken() {
-		progress.tick(true, true, SENT, SENT - 1);
+		progress.tick(true, true, true, SENT, SENT - 1);
 		for (int i = 0; i < ESTIMATE + BreakProgress.PUT_BACK_MARGIN; i++) {
-			assertEquals(State.CONFIRMING, progress.tick(false, false, SENT, SENT));
+			assertEquals(State.CONFIRMING, progress.tick(false, false, false, SENT, SENT));
 		}
-		assertEquals(State.PUT_BACK, progress.tick(false, false, SENT, SENT));
+		assertEquals(State.PUT_BACK, progress.tick(false, false, false, SENT, SENT));
+	}
+
+	@Test
+	void aServerMayPutTheBlockBackBeforeTheNextTick() {
+		assertEquals(State.CONFIRMING, progress.tick(true, true, false, SENT, SENT));
+		assertFalse(progress.hitting());
 	}
 
 	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;
 		while (ticks < BreakProgress.MAX_HITTING) {
-			progress.tick(true, false, SENT - 1, SENT - 1);
+			progress.tick(true, false, false, SENT - 1, SENT - 1);
 			ticks++;
 		}
-		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++, ticks++) progress.tick(true, true, SENT, SENT - 1);
+		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++, ticks++) progress.tick(true, true, true, SENT, SENT - 1);
 		State state;
 		do {
-			state = progress.tick(false, false, SENT, SENT);
+			state = progress.tick(false, false, false, SENT, SENT);
 			ticks++;
 		} while (state == State.CONFIRMING);
 		assertEquals(progress.maxTicks(), ticks);

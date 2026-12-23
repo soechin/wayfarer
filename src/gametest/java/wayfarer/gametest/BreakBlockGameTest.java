@@ -26,6 +26,7 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.FRONT_TEXT;
 import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
@@ -362,6 +363,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		try {
 			check("ERR NOT_BROKEN | the server put oak_log at " + FRONT_TEXT + " back; it may not allow breaking blocks here"
 				+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, FRONT), "in a protected area");
+			check("ERR NOT_BROKEN | the server put oak_log at " + FRONT_TEXT + " back; it may not allow breaking blocks here"
+				+ " | hint=call break_block again, or pick another block",
+				awaitWhileUndone(ctx, mcp, "break_block", mcp.send("break_block", target(FRONT)), FRONT), "in a protected area nearby");
 		} finally {
 			serverAllows = true;
 		}
