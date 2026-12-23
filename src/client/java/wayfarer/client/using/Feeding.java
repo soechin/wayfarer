@@ -42,11 +42,6 @@ record Feeding(Item food) implements OnAnimal {
 		return null;
 	}
 
-	@Override
-	public Item counted() {
-		return food;
-	}
-
 	/** {@inheritDoc} Vanilla: the client does not know when an animal was fed or had young. */
 	@Override
 	public Unfit unmoved() {

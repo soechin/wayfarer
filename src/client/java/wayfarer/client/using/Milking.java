@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import wayfarer.client.world.Carried;
 import wayfarer.core.result.Kv;
@@ -28,11 +27,6 @@ record Milking() implements OnAnimal {
 	@Override
 	public Unfit unfit(Animal animal) {
 		return animal.isBaby() ? Unfit.YOUNG : null;
-	}
-
-	@Override
-	public Item counted() {
-		return Items.MILK_BUCKET;
 	}
 
 	@Override

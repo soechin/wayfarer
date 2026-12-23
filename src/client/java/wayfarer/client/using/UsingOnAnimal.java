@@ -116,7 +116,7 @@ final class UsingOnAnimal implements Action {
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
 		if (!player.getMainHandItem().is(item)) return null;
 		clicked = found.animal();
-		before = OnAnimal.Before.of(player, use.counted());
+		before = OnAnimal.Before.of(player, item);
 		((UseKey) Minecraft.getInstance()).wayfarer$use(clicked);
 		return null;
 	}

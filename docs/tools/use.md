@@ -172,7 +172,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal counts as used when the block has changed or there is less bone meal.
 
-On an animal it is confirmed when the server has shown that the sheep has no wool, that there is more milk, or that there is less food.
+On an animal it is confirmed when the server has shown that the sheep has no wool, or that a bucket or some food was used up.
 
 ## What it does not do
 
@@ -339,6 +339,7 @@ Used:
 Refused:
 
 - `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a calf for a bucket, and two cows that were fed.
+- `NOT_ALLOWED`: a cow that had young, also when the player gets more wheat meanwhile.
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
 - `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.

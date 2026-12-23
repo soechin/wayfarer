@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -62,6 +63,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			feedsTwoCowsThatHaveACalf(ctx, server, mcp);
 			feedsTheGrownOneFirst(ctx, server, mcp);
 			feedsACowThatWalks(ctx, server, mcp);
+			countsNoFoodThatComesIn(ctx, server, mcp);
 			triesOnlySome(ctx, server, mcp);
 			reachesNoAnimal(ctx, server, mcp);
 			needsOneTarget(ctx, server, mcp);
@@ -158,6 +160,22 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		removeAnimals(ctx, server);
 	}
 
+	/** The cow had young and does not eat, while the player picks up more wheat. */
+	private static void countsNoFoodThatComesIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "wheat"));
+		summon(ctx, server, "cow", NEAR, "Age:6000");
+		var feeding = mcp.send("use", target("wheat", "cow"));
+		ctx.waitFor(mc -> mc.player.getMainHandItem().is(Items.WHEAT));
+		// Until the click is made.
+		ctx.waitTicks(2);
+		server.runCommand("give @a wheat");
+		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (not hungry: 1); the nearest is at " + NEAR_TEXT
+			+ " | hint=go to another one; it eats again within 5 minutes after it was fed or had young", mcp.await(ctx, "use", feeding),
+			"while wheat comes in");
+		expectCarried(ctx, server, "stick 1, wheat 2", "after wheat came in");
+		removeAnimals(ctx, server);
+	}
+
 	/** Five had young and do not eat, and one farther away would. */
 	private static void triesOnlySome(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "wheat_seeds"));
@@ -222,10 +240,14 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	}
 
 	private static String use(ClientGameTestContext ctx, McpTestClient mcp, String item, String kind) {
+		return mcp.call(ctx, "use", target(item, kind));
+	}
+
+	private static JsonObject target(String item, String kind) {
 		JsonObject args = new JsonObject();
 		args.addProperty("item", item);
 		args.addProperty("entity", kind);
-		return mcp.call(ctx, "use", args);
+		return args;
 	}
 
 	/**

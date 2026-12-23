@@ -15,7 +15,7 @@ import java.util.List;
 /** What the player does to an animal with one kind of item. Client thread only. */
 interface OnAnimal {
 	/**
-	 * How many of an item the player carried at the click.
+	 * How many of the item in hand the player carried at the click.
 	 *
 	 * @param update the number of what the server had told last about the inventory
 	 */
@@ -25,11 +25,12 @@ interface OnAnimal {
 		}
 
 		/**
-		 * Whether they carry more or less of it now, and that from the server. Vanilla: the client fills the bucket and feeds a young animal
-		 * by itself first, and the server then tells what is in the slot. In creative mode nothing is used up, so there is nothing to tell by.
+		 * Whether one was used up, and that by the server. More of it proves nothing: the player can have picked some up. Vanilla: the client
+		 * fills the bucket and feeds a young animal by itself first, and the server then tells what is in the slot. In creative mode nothing
+		 * is used up, so there is nothing to tell by.
 		 */
-		boolean changed() {
-			return player.hasInfiniteMaterials() || player.inventoryMenu.getStateId() != update && Carried.count(player, item) != count;
+		boolean usedUp() {
+			return player.hasInfiniteMaterials() || player.inventoryMenu.getStateId() != update && Carried.count(player, item) < count;
 		}
 	}
 
@@ -52,12 +53,9 @@ interface OnAnimal {
 	/** Why it does nothing to this animal now, as far as the client knows, or null. */
 	Unfit unfit(Animal animal);
 
-	/** The item of which the player has more or less when it has worked. */
-	Item counted();
-
 	/** Whether the server has let the player use it on the animal. */
 	default boolean worked(Animal animal, Before before) {
-		return before.changed();
+		return before.usedUp();
 	}
 
 	/** Why, when nothing has come of the click. */

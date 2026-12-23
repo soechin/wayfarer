@@ -172,7 +172,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 客戶端會先自己改變那個位置，伺服器可能再復原，所以要等伺服器回應，才回傳結果。骨粉則是看方塊變了，或骨粉變少了，就算用成功。
 
-用在動物上時，要等伺服器告訴客戶端：羊身上沒有毛了、牛奶變多了，或食物變少了。
+用在動物上時，要等伺服器告訴客戶端：羊身上沒有毛了，或桶子、食物用掉了。
 
 ## 不做的事
 
@@ -339,6 +339,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 拒絕的：
 
 - `NOT_ALLOWED`：再剪同一隻羊、綁著繩子的羊、用桶子擠小牛，以及兩隻都餵過的牛。
+- `NOT_ALLOWED`：剛生過小孩的牛，就算玩家這時又拿到小麥也一樣。
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個；以及五隻剛生過小孩的雞，第六隻在比較遠的地方。
 - `CANNOT_REACH`：沒有牛、牛太遠、牛在村民後面，以及牛在牆後面。
 - `INVALID_ARGUMENT`：沒有目標、兩種目標都給、位置只給一部分，以及物品用在不對的東西上。提示會列出各要給什麼。

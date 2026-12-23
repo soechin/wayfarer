@@ -5,7 +5,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.sheep.Sheep;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import wayfarer.client.world.Carried;
 import wayfarer.core.result.Kv;
@@ -23,11 +22,6 @@ record Shearing() implements OnAnimal {
 	@Override
 	public Unfit unfit(Animal animal) {
 		return animal.isBaby() ? Unfit.YOUNG : ((Sheep) animal).isSheared() ? Unfit.SHEARED : null;
-	}
-
-	@Override
-	public Item counted() {
-		return Items.SHEARS;
 	}
 
 	/** {@inheritDoc} Only the server shears, and tells the client that the sheep has no wool. */
