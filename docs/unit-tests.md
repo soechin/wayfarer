@@ -603,7 +603,6 @@ What to do in each tick while the player eats, from what the last tick brought.
 | `aPlayerWhoStopsEndsIt` | It ends when the player no longer eats |
 | `aPlayerWhoCannotStartEndsIt` | It ends when the player cannot start for too long |
 | `aServerThatDoesNotConfirmItEndsIt` | It ends when the server does not confirm it |
-| `knowsWhetherThePlayerIsEating` | The key is down from the first bite until it is eaten, and not before or after |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Sleeping (`core/sleeping`)

@@ -5,8 +5,6 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.eating.EatProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EatProgressTest {
 	private static final int TICKS = 32;
@@ -70,16 +68,6 @@ class EatProgressTest {
 	void aServerThatDoesNotConfirmItEndsIt() {
 		for (int i = 0; i < TICKS + WaitLimits.UNCONFIRMED; i++) assertEquals(State.EATING, progress.tick(true, false));
 		assertEquals(State.UNCONFIRMED, progress.tick(true, false));
-	}
-
-	@Test
-	void knowsWhetherThePlayerIsEating() {
-		progress.tick(false, false);
-		assertFalse(progress.eating());
-		progress.tick(true, false);
-		assertTrue(progress.eating());
-		progress.tick(false, true);
-		assertFalse(progress.eating());
 	}
 
 	@Test

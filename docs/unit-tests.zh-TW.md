@@ -603,7 +603,6 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aPlayerWhoStopsEndsIt` | 玩家不再吃時結束 |
 | `aPlayerWhoCannotStartEndsIt` | 太久沒辦法開始時結束 |
 | `aServerThatDoesNotConfirmItEndsIt` | 伺服器沒有確認時結束 |
-| `knowsWhetherThePlayerIsEating` | 從第一口到吃完之間按著按鍵，之前和之後都沒有 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ## 睡覺（`core/sleeping`）

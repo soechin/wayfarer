@@ -166,13 +166,20 @@ public class EatGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 
-		// Vanilla does not look at the keys while a screen is open.
-		eating = sendAndEat(ctx, server, mcp);
+		cancelBehindAScreen(ctx, server, mcp, sendAndEat(ctx, server, mcp), "when cancelled while a screen is open");
+		eating = send(mcp, "bread");
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		cancelBehindAScreen(ctx, server, mcp, eating, "when cancelled at the first bite while a screen is open");
+	}
+
+	/** Vanilla does not look at the keys while a screen is open. */
+	private static void cancelBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp,
+			CompletableFuture<HttpResponse<String>> eating, String when) {
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		mcp.cancelLast();
-		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		ctx.waitTicks(2);
 		eating.cancel(true);
-		expectNothingEaten(ctx, server, "when cancelled while a screen is open");
+		expectNothingEaten(ctx, server, when);
 		ctx.setScreen(() -> null);
 	}
 

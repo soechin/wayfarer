@@ -51,11 +51,6 @@ public final class EatProgress {
 		return WaitLimits.BLOCKED + most + SETTLING + 1;
 	}
 
-	/** Whether the player is eating, so that letting go of the key ends it. */
-	public boolean eating() {
-		return started && !eaten();
-	}
-
 	public boolean eaten() {
 		return settled > 0;
 	}

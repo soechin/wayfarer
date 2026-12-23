@@ -121,7 +121,7 @@ Refused:
 Stopped:
 
 - Pressing B in the middle of it: the player lets go of the key at once, on the server too. Nothing is eaten afterwards, and the keyboard input is back.
-- Cancelling in the middle of it while the inventory is open: the same.
+- Cancelling while the inventory is open, in the middle of it and at the first bite: the same.
 - `NOT_EATEN`: the player takes something else in hand, or the inventory stays open.
 - `NOT_EATEN`: the server does not let the player eat. The key is let go.
 

@@ -114,8 +114,7 @@ public final class Eating {
 
 		@Override
 		public ToolResult tick() {
-			boolean using = player.isUsingItem() && food.equals(Foods.of(player.getUseItem()));
-			return switch (progress.tick(using, Foods.count(player, food) < count)) {
+			return switch (progress.tick(using(), Foods.count(player, food) < count)) {
 				case STARTING -> begin();
 				case EATING -> {
 					key().wayfarer$hold();
@@ -130,6 +129,10 @@ public final class Eating {
 					yield notEaten("the server did not confirm " + doing() + "; it may not allow it");
 				}
 			};
+		}
+
+		private boolean using() {
+			return player.isUsingItem() && food.equals(Foods.of(player.getUseItem()));
 		}
 
 		/** Takes it in hand and begins to eat; answers why that is no longer possible, or null. */
@@ -156,7 +159,7 @@ public final class Eating {
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			if (progress.eaten()) return eaten();
-			if (progress.eating()) key().wayfarer$letGo();
+			if (using()) key().wayfarer$letGo();
 			return why.reply(doing(), ErrorCode.NOT_EATEN);
 		}
 
