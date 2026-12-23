@@ -1,0 +1,69 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class FallTest {
+	/** The floor that is gone, in the column of the body and in the one beside it. */
+	private static final Pos GONE = new Pos(0, 0, 0);
+	private static final Pos BESIDE = new Pos(1, 0, 0);
+	private static final Cell FARMLAND = Cell.of("farmland", false, false, 0.9375);
+
+	private final TestGrid grid = new TestGrid(0, 1);
+
+	@Test
+	void lessThanFourBlocksDownIsSafe() {
+		grid.set(0, -4, 0, Cell.SOLID);
+		assertEquals("4 blocks or more", danger(1, GONE), "4 blocks down");
+		grid.set(0, -4, 0, Cell.floor(0.5));
+		assertNull(danger(0.25, GONE), "3.75 blocks down, from one partial block onto another");
+		grid.set(0, -3, 0, Cell.SOLID);
+		assertNull(danger(1, GONE), "3 blocks down");
+	}
+
+	@Test
+	void withoutAnyFloorItIsTooDeep() {
+		assertEquals("4 blocks or more", danger(1, GONE));
+	}
+
+	@Test
+	void whatIsNotToBeWalkedOnIsNotToBeFallenOnto() {
+		for (Cell cell : List.of(Cell.AVOID, Cell.HARMFUL, Cell.UNLOADED)) {
+			grid.set(0, -1, 0, cell).set(0, -2, 0, Cell.SOLID);
+			assertEquals("onto 0,-1,0", danger(1, GONE), cell.toString());
+		}
+	}
+
+	@Test
+	void aFallDestroysCropsButAStepDoesNot() {
+		grid.set(0, -1, 0, FARMLAND);
+		assertEquals("onto 0,-1,0", danger(1, GONE));
+		assertNull(danger(0.5, GONE), "from a slab on the farmland");
+	}
+
+	@Test
+	void theHighestFloorUnderTheBodyStopsIt() {
+		grid.set(0, -2, 0, Cell.floor(0.5)).set(1, -2, 0, Cell.SOLID);
+		assertNull(danger(1, GONE, BESIDE));
+		grid.set(0, -2, 0, FARMLAND);
+		assertNull(danger(1, GONE, BESIDE), "farmland, a bit lower than the other");
+		grid.set(0, -2, 0, Cell.SOLID).set(1, -2, 0, FARMLAND);
+		assertNull(danger(1, GONE, BESIDE), "the same the other way round");
+	}
+
+	@Test
+	void somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt() {
+		grid.set(0, -2, 0, Cell.SOLID).set(1, -2, 0, Cell.HARMFUL);
+		assertEquals("onto 1,-2,0", danger(1, GONE, BESIDE));
+		grid.set(1, -2, 0, Cell.OPEN).set(1, -3, 0, Cell.HARMFUL);
+		assertNull(danger(1, GONE, BESIDE));
+	}
+
+	private String danger(double feet, Pos... floor) {
+		return Fall.danger(grid, List.of(floor), feet, pos -> pos.x() + "," + pos.y() + "," + pos.z());
+	}
+}

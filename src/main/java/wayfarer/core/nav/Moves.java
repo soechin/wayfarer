@@ -73,8 +73,7 @@ final class Moves {
 	}
 
 	private static boolean possible(Grid grid, Place from, Place to, double step) {
-		if (step > Body.JUMP_HEIGHT || from.floor() - to.floor() >= Body.MAX_DROP + 1) return false;
-		if (step < -Body.STEP_HEIGHT && to.ground().kind() == Cell.Kind.FARMLAND) return false;
+		if (step > Body.JUMP_HEIGHT || Fall.hurts(from.floor() - to.floor()) || Fall.tramples(to.ground(), -step)) return false;
 		// Between the two blocks the body is in both, at the height of the higher floor.
 		double higher = Math.max(from.floor(), to.floor());
 		return grid.fits(to, higher) && (higher == from.floor() || grid.fits(from, higher));

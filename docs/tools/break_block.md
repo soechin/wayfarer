@@ -19,7 +19,8 @@ drops
 - chest pos=12,64,-5
 ```
 
-`broke` is what the block was.
+- `broke` is what the block was.
+- `you` is the block in which the player's feet are now. It is only there when that has changed, as after breaking the block underfoot.
 
 ### Drops
 
@@ -123,19 +124,33 @@ Any kind of block is broken, also what a player built and blocks of other mods. 
 
 The first one that applies is the reason in the reply:
 
-1. **What is below the player**: any block below the player's body, also one it covers only partly.
+1. **What holds up the player**, unless the fall is safe; see below.
 2. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
 3. **What would come down on the player**: a block that keeps up gravel, sand, an anvil, hanging dripstone or the like above the player's body. A player who is already buried may dig all the same, because that is the only way out.
 4. **What nothing the player carries can break**: bedrock and the like; and any block when the hotbar holds nothing but items such as spears, and the rest of the inventory has neither a tool nor an empty slot.
 5. **What would take longer than 30 seconds** with the best tool the player carries.
 
-What comes down with the block:
+### The block underfoot
+
+The player can dig down. They stand still and fall straight down, so it looks at the blocks below the whole body, which can be over up to four blocks. When another block still holds the player, there is no fall. Otherwise the first floor below counts, and these are the reasons to refuse:
+
+| Reason in the reply | When |
+|---|---|
+| `you would fall 4 blocks or more` | The same limit as for goto: less than 4 blocks do not hurt |
+| `you would fall onto lava at 1,2,3` | The floor is something goto does not stand on, such as water, magma or a fence, or farmland, which the fall would destroy |
+| `gravel at 1,2,3 would give way under you` | Sand, gravel or the like below falls as well, and could bury the player |
+
+- Ice on another block becomes water when it breaks, so it is refused as a fall onto water.
+- At an edge, the body can be over something bad that the player would just miss. That is refused as well; `goto` to the block underfoot puts the player in the middle of it.
+
+### What goes with the block
 
 - Sand, gravel and the like on top of it.
 - The same beside it with nothing below them, as in a cave ceiling of gravel.
+- What is attached to it or stands on it, such as a torch, a ladder or a carpet.
 - What they in turn let come down.
 
-Rules 2 and 3 hold for all of them as well: dirt under gravel with lava beside it stays.
+Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on.
 
 It only looks at what is within 6 blocks of the block, which covers everything above the player. What would start to fall farther away is not seen, such as lava on top of a higher column of gravel.
 
@@ -152,6 +167,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - It does not say what else the break does:
   - Silverfish come out of infested stone.
   - Ice becomes water when there is a block below it.
+- It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
 - The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
 
@@ -171,7 +187,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - For 3 seconds something stayed in front of the block, the player had a screen open or the player was using an item.
   - It was not broken after 30 seconds.
   - It turned into another block.
-  - The server put it back, or did not answer within 5 seconds.
+  - The server put it back, or did not answer within 5 seconds. When it is the block underfoot, the server also puts the player back on it.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while breaking.
@@ -202,17 +218,28 @@ Broken:
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.
 
+Digging down:
+
+- The block underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
+- A block that the body covers only partly, while the one beside it holds the player: nobody falls.
+
 Drops:
 
 - Each of these replies says what dropped, or that nothing did. For blocks that do not always drop the same, only the first line is checked.
-- A chest with coal and sticks in it: all of it and the chest itself are listed, but not the coal that lay beside it. Something lies at every place named.
+- A chest with coal and sticks in it: all of it and the chest itself are listed, but not the coal that lay beside it. Something lies at or beside every place named.
 - Sugar cane three blocks high: all three.
 - When the player pauses the AI while the log still falls, the reply is `OK` with the log.
 
 `NOT_ALLOWED`:
 
 - Bedrock.
-- The block underfoot, also when only partly.
+- The block underfoot:
+  - with nothing within 4 blocks below
+  - with magma 3 blocks below, or with farmland 2 blocks below
+  - with floating gravel right below
+  - when it is ice on stone
+- The block beside a ladder on top of which the player stands.
+- Stone with a torch on it, and gravel on the torch, above the head.
 - Dirt above the head with gravel or an anvil on it, or dripstone below it.
 - Dirt beside floating gravel that reaches above the head.
 - Stone in front of lava, or under gravel in front of lava.

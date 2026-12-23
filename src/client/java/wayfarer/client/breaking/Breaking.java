@@ -47,12 +47,18 @@ public final class Breaking {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
 				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
-		return control.start(player, new Break(player, pos, state, new BreakProgress(estimate), new Drops(), new ClientInput()), cancelled);
+		return control.start(player, new Break(player, player.blockPosition(), pos, state, new BreakProgress(estimate), new Drops(),
+			new ClientInput()), cancelled);
 	}
 
-	/** Breaking one block, and then a look at what it drops. The player stands still: the input presses nothing. */
-	private record Break(LocalPlayer player, BlockPos pos, BlockState state, BreakProgress progress, Drops drops, ClientInput input)
-			implements Action {
+	/**
+	 * Breaking one block, and then a look at what it drops. The player stands still, or falls when it was the floor: the input
+	 * presses nothing.
+	 *
+	 * @param from where the player was at the start
+	 */
+	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, Drops drops,
+			ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -65,7 +71,7 @@ public final class Breaking {
 
 		@Override
 		public ToolResult tick() {
-			if (drops.watching()) return watchDrops();
+			if (drops.watching()) return watch();
 			Minecraft mc = Minecraft.getInstance();
 			BlockState now = player.level().getBlockState(pos);
 			boolean gone = !now.is(state.getBlock());
@@ -87,7 +93,7 @@ public final class Breaking {
 					yield null;
 				}
 				case CONFIRMING -> null;
-				case BROKEN -> watchDrops();
+				case BROKEN -> watch();
 				case BLOCKED -> notBroken(mc.gui.screen() != null ? "the player has a screen open"
 					: player.isUsingItem() ? "the player is using an item, such as a shield"
 					: "something is in front of " + name() + ", such as a mob");
@@ -97,13 +103,16 @@ public final class Breaking {
 			};
 		}
 
-		private ToolResult watchDrops() {
-			return drops.watch(ItemsAround.of(player.level(), pos)) ? broken() : null;
+		/** Answers once what it dropped lies on the ground, and the player stands on it. */
+		private ToolResult watch() {
+			return drops.watch(ItemsAround.of(player.level(), pos)) && player.fallDistance == 0 ? broken() : null;
 		}
 
 		private ToolResult broken() {
 			List<String> lines = drops.lines();
-			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos)) + "\n"
+			BlockPos now = player.blockPosition();
+			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos))
+				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)) + "\n"
 				+ Section.of(Kv.of("drops").put("none", lines.isEmpty() ? true : null), lines));
 		}
 

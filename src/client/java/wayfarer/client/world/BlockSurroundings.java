@@ -1,47 +1,47 @@
 package wayfarer.client.world;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fall;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.placing.PlaceRules;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Function;
+import java.util.List;
 
 /** Reads from the world what the rules for breaking and placing have to know about a block. */
 public final class BlockSurroundings {
-	/**
-	 * Derived: what comes down is looked for this many blocks around the one that changes. A block that can be reached is at most
-	 * 5 blocks from the eyes to a side (vanilla {@code Attributes.BLOCK_INTERACTION_RANGE}: 4.5, in creative mode 0.5 more), so
-	 * everything over the body is nearer than this. Cost: what would start to fall farther away is not seen, such as lava on top
-	 * of a column of gravel higher than this.
-	 */
-	private static final int NEAR = 6;
+	/** Design choice: far enough to meet the block that the feet touch, and less than any difference between two floors. */
+	private static final double JUST_BELOW = 0.001;
 
 	private BlockSurroundings() {
 	}
 
 	public static BreakRules.Block of(LocalPlayer player, BlockPos pos) {
-		Level level = player.level();
 		AABB body = player.getBoundingBox();
-		BlockState state = level.getBlockState(pos);
-		boolean buries = state.isSuffocating(level, pos) && body.intersects(new AABB(pos));
-		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos),
-			falls(level, body, pos, Blocks.AIR.defaultBlockState()));
+		LevelWith after = Collapse.after(player.level(), pos, left(player.level(), pos));
+		boolean buries = player.level().getBlockState(pos).isSuffocating(player.level(), pos) && body.intersects(new AABB(pos));
+		boolean falls = stands(player, player.level()) && !stands(player, after);
+		return new BreakRules.Block(falls ? falling(after, body, pos, true) : null, falls ? fall(player, after) : null, buries,
+			fluid(after, pos), falling(after, body, pos, false));
 	}
 
 	/**
@@ -64,12 +64,12 @@ public final class BlockSurroundings {
 	/** What would come down on the body, which can be the block itself, or null. */
 	private static String fallsWhenPlaced(Level level, AABB body, BlockPos pos, BlockState placed) {
 		if (comesDown(level, pos, placed) && inColumn(body, pos) && pos.getY() >= body.minY) return id(placed);
-		return falls(level, body, pos, placed);
+		return falling(Collapse.after(level, pos, placed), body, pos, false);
 	}
 
 	/** Whether {@code placed} would not stay at {@code pos}, as sand without a block below. */
 	public static boolean comesDown(Level level, BlockPos pos, BlockState placed) {
-		return placed.getBlock() instanceof Fallable && !(placed.getBlock() instanceof SpeleothemBlock)
+		return Collapse.falls(placed) && !(placed.getBlock() instanceof SpeleothemBlock)
 			&& FallingBlock.isFree(level.getBlockState(pos.below()));
 	}
 
@@ -92,7 +92,7 @@ public final class BlockSurroundings {
 	}
 
 	/** Such as {@code oak_log at 1,2,3}. */
-	public static String name(Level level, BlockPos pos) {
+	public static String name(BlockGetter level, BlockPos pos) {
 		return id(level.getBlockState(pos)) + " at " + text(pos);
 	}
 
@@ -106,62 +106,58 @@ public final class BlockSurroundings {
 		return level.getBlockState(pos).getShape(level, pos).isEmpty();
 	}
 
-	/**
-	 * Looks at the block at {@code pos}, which changes, and at those near it that come down after it, such as sand, nearest
-	 * first. Each of them can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
-	 *
-	 * @param danger what is bad about such a place, or null
-	 * @return the first danger, or null; nothing more is looked at once there is one
-	 */
-	private static String firstDanger(Level level, BlockPos pos, BlockState changed, Function<BlockPos, String> danger) {
-		Map<BlockPos, BlockState> changes = new HashMap<>(Map.of(pos, changed));
-		LevelWith after = new LevelWith(level, changes);
-		Deque<BlockPos> next = new ArrayDeque<>(changes.keySet());
-		while (!next.isEmpty()) {
-			BlockPos from = next.remove();
-			String found = danger.apply(from);
-			if (found != null) return found;
+	/** Water or lava in or beside one of the places that become empty when the block breaks, or null. */
+	private static String fluid(LevelWith after, BlockPos broken) {
+		for (BlockPos pos : after.changes().keySet()) {
+			String found = name(after.level().getFluidState(pos));
 			for (Direction side : Direction.values()) {
-				BlockPos at = from.relative(side);
-				BlockState state = level.getBlockState(at);
-				if (state.getBlock() instanceof Fallable && at.distChessboard(pos) <= NEAR && !changes.containsKey(at)
-					&& letsGo(level, after, at, state)) {
-					changes.put(at, Blocks.AIR.defaultBlockState());
-					next.add(at);
-				}
+				if (found == null) found = name(after.level().getFluidState(pos.relative(side)));
 			}
+			if (found != null) return found + " in or beside " + (pos.equals(broken) ? "it" : name(after.level(), pos));
 		}
 		return null;
-	}
-
-	/**
-	 * Whether a block that can fall, beside one that changes, comes down. Vanilla: sand and the like look for a
-	 * floor whenever any block beside them changes ({@code FallingBlock.updateShape}), but dripstone comes down only when it
-	 * loses what it is attached to.
-	 */
-	private static boolean letsGo(Level level, LevelWith after, BlockPos at, BlockState state) {
-		if (state.getBlock() instanceof SpeleothemBlock) return state.canSurvive(level, at) && !state.canSurvive(after, at);
-		return FallingBlock.isFree(after.getBlockState(at.below()));
-	}
-
-	/** Water or lava in or beside one of the places that become empty when the block breaks, or null. */
-	private static String fluid(Level level, BlockPos broken) {
-		return firstDanger(level, broken, Blocks.AIR.defaultBlockState(), pos -> {
-			String found = name(level.getFluidState(pos));
-			for (Direction side : Direction.values()) {
-				if (found == null) found = name(level.getFluidState(pos.relative(side)));
-			}
-			return found == null ? null : found + " in or beside " + (pos.equals(broken) ? "it" : name(level, pos));
-		});
 	}
 
 	private static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
 	}
 
-	/** The first block above the body that comes down when the one at {@code at} changes, or null. */
-	private static String falls(Level level, AABB body, BlockPos at, BlockState changed) {
-		return firstDanger(level, at, changed,
-			pos -> !pos.equals(at) && inColumn(body, pos) && pos.getY() >= body.minY ? name(level, pos) : null);
+	/** The first block that comes down onto the body after the one at {@code changed}, or from under it, or null. */
+	private static String falling(LevelWith after, AABB body, BlockPos changed, boolean under) {
+		for (BlockPos pos : after.changes().keySet()) {
+			if (!pos.equals(changed) && inColumn(body, pos) && pos.getY() < body.minY == under
+				&& Collapse.falls(after.level().getBlockState(pos))) return name(after.level(), pos);
+		}
+		return null;
+	}
+
+	/** Whether a block holds the player up. */
+	private static boolean stands(LocalPlayer player, CollisionGetter level) {
+		return !level.noBlockCollision(player, player.getBoundingBox().move(0, -JUST_BELOW, 0));
+	}
+
+	/**
+	 * What breaking the block leaves there. Vanilla: ice on a block or on water becomes water ({@code IceBlock.playerDestroy}).
+	 * Cost: it does not with silk touch or in the Nether, and is taken for water all the same.
+	 */
+	private static BlockState left(Level level, BlockPos broken) {
+		BlockState below = level.getBlockState(broken.below());
+		boolean melts = level.getBlockState(broken).getBlock() instanceof IceBlock
+			&& (below.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || !below.getFluidState().isEmpty());
+		return (melts ? Blocks.WATER : Blocks.AIR).defaultBlockState();
+	}
+
+	/** What is bad about the fall of a player who has lost the floor, or null. */
+	private static String fall(LocalPlayer player, LevelWith after) {
+		AABB body = player.getBoundingBox();
+		Grid blocks = new LevelGrid(Minecraft.getInstance().level);
+		Grid left = (x, y, z) -> {
+			BlockState changed = after.changes().get(new BlockPos(x, y, z));
+			return changed == null ? blocks.cell(x, y, z) : changed.isAir() ? Cell.OPEN : Cell.AVOID;
+		};
+		int y = Mth.ceil(body.minY) - 1;
+		List<Pos> floor = BlockPos.betweenClosedStream(Mth.floor(body.minX), y, Mth.floor(body.minZ), Mth.floor(body.maxX), y,
+			Mth.floor(body.maxZ)).filter(pos -> inColumn(body, pos)).map(pos -> new Pos(pos.getX(), pos.getY(), pos.getZ())).toList();
+		return Fall.danger(left, floor, body.minY, pos -> name(after, new BlockPos(pos.x(), pos.y(), pos.z())));
 	}
 }

@@ -49,6 +49,19 @@ Which moves to a neighboring block are possible, and what they cost.
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
 
+### FallTest
+
+Which falls straight down are safe when the floor goes away.
+
+| Test | What it checks |
+|---|---|
+| `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
+| `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, harmful and unloaded ones are refused by name |
+| `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not for a step down onto it |
+| `theHighestFloorUnderTheBodyStopsIt` | A body over two blocks stops at the higher floor, and only that one counts |
+| `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | Something bad at the height of the floor is refused, and deeper it does not matter |
+
 ### BodyTest
 
 The numbers calculated from vanilla physics.
@@ -147,7 +160,8 @@ Which blocks may be broken, and the reason when one must stay.
 | Test | What it checks |
 |---|---|
 | `blocksWithNothingAroundMayBeBroken` | A block with nothing special around it may be broken |
-| `blocksBelowThePlayerStay` | A block below the player stays |
+| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | A block stays when the player would fall badly without it; the reason says how |
+| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | So does one below which gravel would fall with the player; the reason names it |
 | `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
 | `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |

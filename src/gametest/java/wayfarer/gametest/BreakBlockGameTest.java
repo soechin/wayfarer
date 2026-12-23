@@ -53,6 +53,8 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
+	/** The floor under the player, with nothing below it. */
+	private static final BlockPos UNDER = new BlockPos(0, Y, 0);
 	private static final int AXE_SLOT = 3;
 	/** Shorter than break_block waits for something in the way (60 ticks). */
 	private static final int SCREEN_TICKS = 20;
@@ -80,6 +82,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			saysWhatDrops(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
+			digsDown(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
 			givesUpBehindAMob(ctx, server, mcp);
@@ -161,10 +164,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("item replace block " + text(low).replace(',', ' ') + " container.5 with stick 3");
 		String reply = breakBlock(ctx, mcp, low);
 		checkBroke("chest", low, reply, "a chest with something in it and coal beside it", "coal n=64", "stick n=3", "chest");
-		List<String> lie = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(low).inflate(4)).stream()
-			.map(e -> text(e.blockPosition())).toList());
+		// Vanilla still puts items of a kind together when they lie up to half a block apart, so one can be in the next block now.
+		List<BlockPos> lie = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(low).inflate(4)).stream()
+			.map(ItemEntity::blockPosition).toList());
 		for (String place : reply.lines().skip(2).flatMap(line -> Stream.of(line.replaceFirst(".* pos=", "").split(" others=|;"))).toList()) {
-			if (!lie.contains(place)) throw new AssertionError("nothing lies at " + place + " but at " + lie + ", after " + reply);
+			int[] at = Stream.of(place.split(",")).mapToInt(Integer::parseInt).toArray();
+			if (lie.stream().noneMatch(item -> item.distChessboard(new BlockPos(at[0], at[1], at[2])) <= 1)) {
+				throw new AssertionError("nothing lies at " + place + " but at " + lie + ", after " + reply);
+			}
 		}
 
 		// What is above comes down one after the other.
@@ -192,10 +199,23 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		refuses(ctx, mcp, FRONT, "nothing you carry can break bedrock");
 		clear(ctx, server);
 
-		refuses(ctx, mcp, new BlockPos(0, Y, 0), "it is below you, so you could fall");
-		server.runCommand("tp @a 0.9 " + FEET + " 0.5");
-		ctx.waitFor(mc -> mc.player.getX() > 0.8);
-		refuses(ctx, mcp, new BlockPos(1, Y, 0), "it is below you, so you could fall");
+		refuses(ctx, mcp, UNDER, "you would fall 4 blocks or more");
+		placeAsGenerated(ctx, server, UNDER.below(3), "magma_block");
+		refuses(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
+		placeAsGenerated(ctx, server, UNDER.below(), "stone");
+		placeAsGenerated(ctx, server, UNDER, "ice");
+		refuses(ctx, mcp, UNDER, "you would fall onto water at " + text(UNDER));
+		placeAsGenerated(ctx, server, UNDER, "stone");
+		placeAsGenerated(ctx, server, UNDER.below(), "gravel");
+		refuses(ctx, mcp, UNDER, "gravel at " + text(UNDER.below()) + " would give way under you");
+		placeAsGenerated(ctx, server, UNDER.below(), "air");
+		placeAsGenerated(ctx, server, UNDER.below(3), "air");
+		// On top of a ladder, which comes off with the block beside the player.
+		placeAsGenerated(ctx, server, UNDER, "ladder[facing=north]");
+		server.runCommand("tp @a 0.5 " + FEET + " 0.6");
+		ctx.waitFor(mc -> mc.player.getZ() > 0.55);
+		refuses(ctx, mcp, UNDER.south(), "you would fall 4 blocks or more");
+		place(ctx, server, UNDER, "stone");
 		teleport(ctx, server, 0, FEET, 0);
 
 		BlockPos aboveHead = new BlockPos(0, FEET + 2, 0);
@@ -216,6 +236,12 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ceiling.south(2), "dirt");
 		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
 		clear(ctx, server);
+		// On a torch, which comes off with the block it is on.
+		place(ctx, server, aboveHead.south(), "stone");
+		place(ctx, server, aboveHead, "wall_torch[facing=north]");
+		place(ctx, server, ceiling, "gravel");
+		refuses(ctx, mcp, aboveHead.south(), "gravel at " + text(ceiling) + " would fall on you");
+		clear(ctx, server);
 
 		// Lava in the middle of a block of stone, one block behind the front.
 		server.runCommand("fill -1 " + FEET + " 2 1 " + (FEET + 2) + " 4 stone");
@@ -230,6 +256,35 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT, "oak_leaves[persistent=true,waterlogged=true]");
 		refuses(ctx, mcp, FRONT, "there is water in or beside it, which would flow out");
 		clear(ctx, server);
+	}
+
+	/** Down through the floor, on blocks that hang in the air below it. */
+	private static void digsDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("item replace entity @a hotbar.0 with diamond_pickaxe");
+		// Over two blocks, of which one goes and the other holds the player.
+		server.runCommand("tp @a 0.9 " + FEET + " 0.5");
+		ctx.waitFor(mc -> mc.player.getX() > 0.8);
+		checkBroke("stone", UNDER.east(), breakBlock(ctx, mcp, UNDER.east()), "beside the block that holds the player", "cobblestone");
+		place(ctx, server, UNDER.east(), "stone");
+		teleport(ctx, server, 0, FEET, 0);
+
+		BlockPos deep = UNDER.below(3);
+		placeAsGenerated(ctx, server, deep, "stone");
+		placeAsGenerated(ctx, server, deep.below(), "stone_slab[type=top]");
+		// Not right below the slab, where vanilla turns it into dirt.
+		placeAsGenerated(ctx, server, deep.below(3), "farmland");
+		check("OK broke=stone pos=" + text(UNDER) + " you=" + text(deep.above()), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow(),
+			"3 blocks down");
+		check("OK broke=stone pos=" + text(deep) + " you=" + text(deep), breakBlock(ctx, mcp, deep).lines().findFirst().orElseThrow(),
+			"one block down");
+		refuses(ctx, mcp, deep.below(), "you would fall onto farmland at " + text(deep.below(3)));
+		float health = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth());
+		if (health < 20) throw new AssertionError("digging down should not hurt, but the player has " + health + " health left");
+
+		teleport(ctx, server, 0, FEET, 3);
+		for (int i : List.of(1, 3)) placeAsGenerated(ctx, server, deep.below(i), "air");
+		place(ctx, server, UNDER, "stone");
+		teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/** In a narrow shaft, so that vanilla cannot push the player out to the side. */
@@ -468,6 +523,13 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			check("ERR NOT_BROKEN | the server put oak_log at " + FRONT_TEXT + " back; it may not allow breaking blocks here"
 				+ " | hint=call break_block again, or pick another block",
 				awaitWhileUndone(ctx, mcp, "break_block", mcp.send("break_block", target(FRONT)), FRONT), "in a protected area nearby");
+
+			placeAsGenerated(ctx, server, UNDER.below(3), "stone");
+			check("ERR NOT_BROKEN | the server put stone at " + text(UNDER) + " back; it may not allow breaking blocks here"
+				+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, UNDER), "under the feet");
+			double feet = ctx.computeOnClient(mc -> mc.player.getY());
+			if (feet != FEET) throw new AssertionError("the player should stand on the block again, but the feet are at " + feet);
+			placeAsGenerated(ctx, server, UNDER.below(3), "air");
 		} finally {
 			serverAllows = true;
 		}

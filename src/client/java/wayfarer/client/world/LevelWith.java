@@ -6,6 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,7 +28,7 @@ import java.util.Map;
  * The world as it would be with some blocks changed, for asking vanilla's own rules what would still hold.
  *
  * @param level   the world as it is
- * @param changes what is in some places instead; it may grow while the caller finds out what else changes with them
+ * @param changes what is in some places instead; it grows while {@link Collapse} finds out what else changes with them
  */
 record LevelWith(LevelReader level, Map<BlockPos, BlockState> changes) implements LevelReader {
 	@Override
@@ -45,6 +46,12 @@ record LevelWith(LevelReader level, Map<BlockPos, BlockState> changes) implement
 	@Override
 	public BlockEntity getBlockEntity(BlockPos pos) {
 		return changes.containsKey(pos) ? null : level.getBlockEntity(pos);
+	}
+
+	/** Vanilla asks this for the blocks that something can collide with, which have to be the changed ones. */
+	@Override
+	public BlockGetter getChunkForCollisions(int x, int z) {
+		return this;
 	}
 
 	@Override
