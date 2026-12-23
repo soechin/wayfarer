@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import wayfarer.client.control.Station;
+import wayfarer.client.control.BlockClick;
 
 import java.util.Comparator;
 
@@ -21,6 +21,6 @@ final class CraftingTables {
 		return BlockPos.betweenClosedStream(AABB.ofSize(eye, 0, 0, 0).inflate(player.blockInteractionRange()))
 			.filter(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE)).map(BlockPos::immutable)
 			.sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(eye)))
-			.filter(pos -> Station.spot(player, pos) != null).findFirst().orElse(null);
+			.filter(pos -> BlockClick.spot(player, pos) != null).findFirst().orElse(null);
 	}
 }

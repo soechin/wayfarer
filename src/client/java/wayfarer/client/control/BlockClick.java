@@ -1,0 +1,72 @@
+package wayfarer.client.control;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Sight;
+import wayfarer.core.result.ToolResult;
+
+/**
+ * One click with the use key on a block that does something by itself, such as a crafting table or a bed. One for each action, whose input
+ * must press nothing: with something in hand, a sneaking player would use that on the block instead. Client thread only.
+ */
+public final class BlockClick {
+	private final LocalPlayer player;
+	private final BlockPos pos;
+	/** What the player calls the block, such as {@code the crafting table}. */
+	private final String name;
+	/** Whether the player has looked at the block for a tick, in which the server heard that they do not sneak. */
+	private boolean looked;
+	/** Whether the use key has been pressed on it. */
+	private boolean pressed;
+
+	public BlockClick(LocalPlayer player, BlockPos pos, String name) {
+		this.player = player;
+		this.pos = pos;
+		this.name = name;
+	}
+
+	/** A point on the block to click on, or null if the player cannot see or reach any. */
+	public static BlockHitResult spot(LocalPlayer player, BlockPos pos) {
+		return Direction.stream().flatMap(side -> Sight.side(player, player.getEyePosition(), pos, side).stream()).findFirst().orElse(null);
+	}
+
+	/**
+	 * Why the player cannot click on the block there, or null. What they cannot see comes first, so that no answer tells what is hidden.
+	 *
+	 * @param wrong the answer when it is another block than they want, otherwise null
+	 */
+	public static ToolResult impossible(LocalPlayer player, BlockPos pos, ToolResult wrong) {
+		ToolResult obstacle = Sight.of(player, pos).obstacle(player, pos);
+		if (obstacle != null) return obstacle;
+		if (wrong != null) return wrong;
+		return spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
+	}
+
+	/** Looks at the block and clicks on it in the coming tick, if nothing is in the way. */
+	public void click() {
+		BlockHitResult spot = spot(player, pos);
+		if (spot == null) return;
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.getLocation());
+		if (looked) {
+			((UseKey) Minecraft.getInstance()).wayfarer$use(pos, spot.getDirection());
+			pressed = true;
+		}
+		looked = true;
+	}
+
+	/** Whether the server has been sent the click. */
+	public boolean clicked() {
+		return pressed && ((UseKey) Minecraft.getInstance()).wayfarer$used();
+	}
+
+	/** What has kept the player from clicking on it. */
+	public String obstacle() {
+		String busy = Hand.busy(player);
+		return busy != null ? busy : "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
+	}
+}

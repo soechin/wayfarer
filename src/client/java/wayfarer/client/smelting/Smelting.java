@@ -9,14 +9,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Station;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.FurnaceWatch;
-import wayfarer.client.world.Sight;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -76,16 +77,13 @@ public final class Smelting {
 		return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no item " + name));
 	}
 
-	/** Why the player cannot click on a furnace there, or null. What they cannot see comes first, so that no answer tells what is hidden. */
+	/** Why the player cannot click on a furnace there, or null. */
 	private static ToolResult outOfReach(LocalPlayer player, BlockPos pos) {
-		ToolResult obstacle = Sight.of(player, pos).obstacle(player, pos);
-		if (obstacle != null) return obstacle;
+		BlockState there = player.level().getBlockState(pos);
 		// Vanilla: a blast furnace and a smoker take other items, and open another menu.
-		if (!player.level().getBlockState(pos).is(Blocks.FURNACE)) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no furnace at " + BlockSurroundings.text(pos) + ", but "
-				+ BlockSurroundings.id(player.level().getBlockState(pos)), "name the position of a furnace, or place one with place_block");
-		}
-		return Station.spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
+		return BlockClick.impossible(player, pos, there.is(Blocks.FURNACE) ? null : ToolResult.error(ErrorCode.CANNOT_REACH,
+			"there is no furnace at " + BlockSurroundings.text(pos) + ", but " + BlockSurroundings.id(there),
+			"name the position of a furnace, or place one with place_block"));
 	}
 
 	/** One visit to a furnace. The player stands still. */
