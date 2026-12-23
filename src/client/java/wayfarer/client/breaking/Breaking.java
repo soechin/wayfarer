@@ -24,6 +24,7 @@ import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.concurrent.Future;
 
 /** Breaks blocks the player can see and reach, one {@link Break} at a time. Client thread only. */
@@ -52,12 +53,13 @@ public final class Breaking {
 		ToolResult refused = refusal(player, pos);
 		if (refused != null) return Ready.answered(refused);
 		BlockState state = player.level().getBlockState(pos);
-		int estimate = BreakProgress.ticks(Tools.best(player, state, pos).progress());
-		if (BreakProgress.tooSlow(estimate)) {
+		OptionalInt ticks = Tools.ticks(player, state, pos);
+		if (ticks.isEmpty()) {
 			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
 				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
-		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(estimate),
+		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
+		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
 			new ItemsAround(player.level(), pos), BlockSurroundings.stands(player), tellsDrops, new Drops(), new ClientInput()));
 	}
 
@@ -117,8 +119,9 @@ public final class Breaking {
 
 		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
-			List<Drops.Item> items = tellsDrops ? around.items() : List.of();
-			return drops.watch(items, around.moreToCome(), stood && !BlockSurroundings.stands(player)) ? broken() : null;
+			boolean falling = stood && !BlockSurroundings.stands(player);
+			if (!tellsDrops && around.alone() && !falling) return broken();
+			return drops.watch(tellsDrops ? around.items() : List.of(), around.moreToCome(), falling) ? broken() : null;
 		}
 
 		private ToolResult broken() {

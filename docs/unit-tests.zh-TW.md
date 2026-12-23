@@ -604,6 +604,7 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `errorWithoutDefaultHintHasNoHint` | 錯誤碼沒有預設提示時就不附 |
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
+| `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
 ### ControlTest

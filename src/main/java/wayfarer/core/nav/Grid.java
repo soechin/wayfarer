@@ -1,5 +1,7 @@
 package wayfarer.core.nav;
 
+import java.util.List;
+
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
 @FunctionalInterface
 public interface Grid {
@@ -20,11 +22,10 @@ public interface Grid {
 		return place == null ? Double.NaN : place.floor();
 	}
 
-	/** Whether a body with its feet at height {@code feet} has room above the floor of {@code place}. */
-	default boolean fits(Place place, double feet) {
-		Pos p = place.pos();
-		for (int y = (int) Math.ceil(place.floor()); y < feet + Body.HEIGHT; y++) {
-			if (cell(p.x(), y, p.z()).kind() != Cell.Kind.OPEN) return false;
+	/** Whether all of these blocks are open, such as the {@link Place#room} for a body. */
+	default boolean open(List<Pos> room) {
+		for (Pos p : room) {
+			if (cell(p).kind() != Cell.Kind.OPEN) return false;
 		}
 		return true;
 	}
@@ -32,7 +33,7 @@ public interface Grid {
 	/** Whether the player can stand with feet in {@code p}: a floor, and room for the body above it. */
 	default boolean standable(Pos p) {
 		Place place = place(p);
-		return place != null && fits(place, place.floor());
+		return place != null && open(place.room(place.floor()));
 	}
 
 	/**

@@ -1,5 +1,7 @@
 package wayfarer.core.nav;
 
+import java.util.List;
+
 /** A block position. */
 public record Pos(int x, int y, int z) {
 	public Pos offset(int dx, int dy, int dz) {
@@ -7,8 +9,18 @@ public record Pos(int x, int y, int z) {
 	}
 
 	/** Whether both are above each other, or the same. */
-	boolean sameColumn(Pos other) {
+	public boolean sameColumn(Pos other) {
 		return x == other.x && z == other.z;
+	}
+
+	/** Whether the way from the neighbor {@code before} over this block to the neighbor {@code after} is straight, seen from above. */
+	public boolean straightOn(Pos before, Pos after) {
+		return after.x - x == x - before.x && after.z - z == z - before.z;
+	}
+
+	/** The neighbors to the north, east, south and west. */
+	public List<Pos> beside() {
+		return List.of(offset(0, 0, -1), offset(1, 0, 0), offset(0, 0, 1), offset(-1, 0, 0));
 	}
 
 	public Pos up(int n) {

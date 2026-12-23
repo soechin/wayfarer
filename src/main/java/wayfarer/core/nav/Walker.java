@@ -135,9 +135,7 @@ public final class Walker {
 	/** Whether the route goes on in the same direction after the next step. */
 	private boolean goesStraightOn() {
 		if (next == steps.size() - 1) return false;
-		Pos target = steps.get(next);
-		Pos after = steps.get(next + 1);
-		return after.x() - target.x() == target.x() - last.x() && after.z() - target.z() == target.z() - last.z();
+		return steps.get(next).straightOn(last, steps.get(next + 1));
 	}
 
 	/** The same, without a jump or a fall off a ledge. */

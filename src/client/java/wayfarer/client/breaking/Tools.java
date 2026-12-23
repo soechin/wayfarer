@@ -11,13 +11,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.world.Carried;
+import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.ToolChoice;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 /** Finds the tool for a block among all that the player carries. Client thread only. */
-final class Tools {
+public final class Tools {
 	/**
 	 * The item to break a block with.
 	 *
@@ -28,6 +30,14 @@ final class Tools {
 	}
 
 	private Tools() {
+	}
+
+	/** The game ticks it takes to break the block with the best tool, or none if nothing breaks it or not in a reasonable time. */
+	public static OptionalInt ticks(LocalPlayer player, BlockState state, BlockPos pos) {
+		Tool tool = best(player, state, pos);
+		if (tool == null) return OptionalInt.empty();
+		int ticks = BreakProgress.ticks(tool.progress());
+		return BreakProgress.tooSlow(ticks) ? OptionalInt.empty() : OptionalInt.of(ticks);
 	}
 
 	/** The best tool for the block, or null if nothing breaks it. */

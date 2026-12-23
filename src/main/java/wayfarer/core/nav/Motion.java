@@ -44,7 +44,7 @@ public record Motion(double x, double y, double z, double vx, double vz, boolean
 	}
 
 	/** Whether the whole body is inside the block's sides. */
-	boolean isInside(Pos block) {
+	public boolean isInside(Pos block) {
 		return isInsideAfter(0, block);
 	}
 

@@ -29,18 +29,26 @@ final class ItemsAround {
 	private final Level level;
 	/** What comes off with the block, and drops only then. */
 	private final Map<BlockPos, Block> comesOff = new HashMap<>();
+	private final boolean alone;
 	private final AABB area;
 
 	/** Around the block at {@code pos}, before it breaks. */
 	ItemsAround(Level level, BlockPos pos) {
 		this.level = level;
 		AABB places = new AABB(pos);
-		for (BlockPos place : BlockSurroundings.goesWith(level, pos)) {
+		List<BlockPos> goesWith = BlockSurroundings.goesWith(level, pos);
+		alone = goesWith.size() == 1;
+		for (BlockPos place : goesWith) {
 			places = places.minmax(new AABB(place));
 			BlockState state = level.getBlockState(place);
 			if (!place.equals(pos) && !BlockSurroundings.falls(state)) comesOff.put(place, state.getBlock());
 		}
 		area = places.inflate(SIDE).expandTowards(0, SIDE - DOWN, 0);
+	}
+
+	/** Whether nothing else comes off or down with the block. */
+	boolean alone() {
+		return alone;
 	}
 
 	List<Drops.Item> items() {

@@ -6,6 +6,13 @@ package wayfarer.core.breaking;
  */
 public final class BreakRules {
 	/**
+	 * Derived: what comes down after a block is looked for so many blocks around it. A block that can be reached is at most 5 blocks
+	 * from the eyes to a side (vanilla {@code Attributes.BLOCK_INTERACTION_RANGE}: 4.5, in creative mode 0.5 more), so everything
+	 * over the body is nearer than this. Cost: what would start to fall farther away is not seen.
+	 */
+	public static final int NEAR = 6;
+
+	/**
 	 * What the rules need to know about a block.
 	 *
 	 * @param givesWay    when the player falls: a block under them that comes down as well, as {@code gravel at 1,2,3}, or null

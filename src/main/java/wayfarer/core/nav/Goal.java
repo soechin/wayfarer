@@ -16,7 +16,7 @@ public record Goal(int x, Integer y, int z) {
 	}
 
 	/** In a straight line; without a height, only horizontally. */
-	double distance(Pos p) {
+	public double distance(Pos p) {
 		double horizontal = Math.hypot(p.x() - x, p.z() - z);
 		return y == null ? horizontal : Math.hypot(horizontal, p.y() - y);
 	}

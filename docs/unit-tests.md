@@ -604,6 +604,7 @@ The text of a success or an error.
 | `errorWithoutDefaultHintHasNoHint` | A code without a usual hint adds none |
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
+| `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
 | `errorNeedsAReason` | An error without a reason is refused |
 
 ### ControlTest
