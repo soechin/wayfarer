@@ -31,6 +31,15 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerInAPortalStandsThereButOthersDoNot() {
+		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.PORTAL).set(x, 2, 0, Cell.PORTAL);
+		assertFalse(grid.standable(ABOVE));
+		Grid leaving = grid.leaving(ABOVE);
+		assertTrue(leaving.standable(ABOVE));
+		assertFalse(leaving.standable(new Pos(1, 1, 0)), "the other half of the portal");
+	}
+
+	@Test
 	void feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem() {
 		grid.set(0, 0, 0, Cell.stairs(1, 0));
 		assertEquals(ABOVE, grid.nearestPlace(IN));

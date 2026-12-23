@@ -41,6 +41,11 @@ class CellTest {
 	}
 
 	@Test
+	void aNetherPortalIsToldApartFromWhatIsAlwaysAvoided() {
+		assertEquals(Cell.PORTAL, Cell.of("nether_portal", false, true, 0));
+	}
+
+	@Test
 	void whatHurtsIsHarmfulWhateverItsShape() {
 		assertEquals(Cell.HARMFUL, Cell.of("lava", true, true, 0));
 		assertEquals(Cell.HARMFUL, Cell.of("fire", false, true, 0));

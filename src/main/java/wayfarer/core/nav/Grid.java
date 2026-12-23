@@ -9,6 +9,17 @@ public interface Grid {
 		return cell(p.x(), p.y(), p.z());
 	}
 
+	/**
+	 * The same world for a player who sets out with the feet in {@code feet}. When that is in a nether portal, they are in it already, so the
+	 * portal is room for their body there, and they can walk out of it. The rest of it stays avoided.
+	 */
+	default Grid leaving(Pos feet) {
+		return (x, y, z) -> {
+			Cell cell = cell(x, y, z);
+			return x == feet.x() && z == feet.z() && cell.kind() == Cell.Kind.PORTAL ? Cell.OPEN : cell;
+		};
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));

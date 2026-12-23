@@ -10,6 +10,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
@@ -82,8 +83,8 @@ public final class Walking {
 		LocalPlayer player = mc.player;
 		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
 		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
-		LevelGrid grid = new LevelGrid(mc.level);
 		Pos feet = pos(player.blockPosition());
+		Grid grid = new LevelGrid(mc.level).leaving(feet);
 		// At the edge of a block the feet are beside it or above a lower floor.
 		Pos start = grid.start(feet, player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
 		if (PathFinder.tooFar(start, goal)) {
@@ -97,8 +98,8 @@ public final class Walking {
 		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
 	}
 
-	/** The place that belongs to a goal which may be half a block off, as {@link LevelGrid#nearestPlace} says. */
-	private static Goal nearestPlace(LevelGrid grid, Goal goal) {
+	/** The place that belongs to a goal which may be half a block off, as {@link Grid#nearestPlace} says. */
+	private static Goal nearestPlace(Grid grid, Goal goal) {
 		return goal.y() == null ? goal : Goal.at(grid.nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
 	}
 
@@ -106,7 +107,7 @@ public final class Walking {
 		return ToolResult.ok(Kv.of("OK").put("pos", here(player)));
 	}
 
-	private static ToolResult noPath(LocalPlayer player, LevelGrid grid, Pos start, Goal goal, PathFinder.Result result) {
+	private static ToolResult noPath(LocalPlayer player, Grid grid, Pos start, Goal goal, PathFinder.Result result) {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
@@ -123,7 +124,7 @@ public final class Walking {
 	}
 
 	/** The answer to a goal at a height where nobody can stand: the height there that can be walked to, or why there is none. */
-	private static ToolResult wrongHeight(LocalPlayer player, LevelGrid grid, Pos start, Goal goal) {
+	private static ToolResult wrongHeight(LocalPlayer player, Grid grid, Pos start, Goal goal) {
 		Goal anyHeight = new Goal(goal.x(), null, goal.z());
 		PathFinder.Result route = PathFinder.find(grid, start, anyHeight);
 		if (!route.found()) return noPath(player, grid, start, anyHeight, route);

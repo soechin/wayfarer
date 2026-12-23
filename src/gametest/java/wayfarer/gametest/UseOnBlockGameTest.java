@@ -1,10 +1,12 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -59,6 +61,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			lightsNoFireUnderAMob(ctx, server, mcp);
 			lightsNoCampfire(ctx, server, mcp);
 			lightsAPortal(ctx, server, mcp);
+			goesThroughALitPortal(ctx, server, mcp);
 		}
 	}
 
@@ -203,12 +206,44 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.south(), "oak_planks");
 		check(LIT + "nether_portal", use(ctx, mcp, "flint_and_steel", FLOOR), "in a portal frame");
 		expectOnServer(server, FLOOR.east().above(2), "nether_portal", "in a portal frame");
-		clear(ctx, server);
-		// The only way through, because goto keeps out of a portal.
-		buildFrame(ctx, server);
-		GotoDriver.teleport(ctx, server, FLOOR.getX(), FLOOR.getY(), FLOOR.getZ());
+	}
+
+	/** What an AI has to do on the way back, because goto keeps out of a portal that is lit. Then out of the portal on the other side. */
+	private static void goesThroughALitPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("diamond_pickaxe", "obsidian", "flint_and_steel"));
+		BlockPos side = FLOOR.west();
+		succeeds("break_block", mcp.call(ctx, "break_block", BlockScene.target(side)));
+		expectOnServer(server, FLOOR, "air", "in a frame without one block");
+		JsonObject obsidian = BlockScene.target(side);
+		obsidian.addProperty("block", "obsidian");
+		succeeds("place_block", mcp.call(ctx, "place_block", obsidian));
+		succeeds("goto", mcp.call(ctx, "goto", BlockScene.target(FLOOR)));
 		check(LIT + "nether_portal", use(ctx, mcp, "flint_and_steel", FLOOR), "in the frame the player stands in");
-		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER), GotoDriver.NETHER_TICKS);
+		// Vanilla does not move the player before the client has loaded the world around them.
+		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER) && mc.player.connection.hasClientLoaded(),
+			GotoDriver.NETHER_TICKS);
+
+		BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		boolean alongX = server.computeOnServer(s -> s.getLevel(Level.NETHER).getBlockState(feet).getValue(BlockStateProperties.HORIZONTAL_AXIS))
+			== Direction.Axis.X;
+		Direction out = alongX ? Direction.SOUTH : Direction.EAST;
+		Direction aside = out.getClockWise();
+		BlockPos goal = feet.relative(out, 2);
+		// A passage of its own, whatever is there.
+		String inNether = "execute in minecraft:the_nether run fill ";
+		server.runCommand(inNether + corners(feet.relative(out).relative(aside).below(), feet.relative(out, 3).relative(aside, -1).above(2)) + " stone");
+		server.runCommand(inNether + corners(feet.relative(out), goal.above()) + " air");
+		ctx.waitFor(mc -> mc.level.getBlockState(goal).isAir() && mc.level.getBlockState(goal.above(2)).is(Blocks.STONE));
+		String walked = mcp.call(ctx, "goto", BlockScene.target(goal));
+		if (!walked.equals("OK pos=" + text(goal))) throw new AssertionError("goto out of the portal: was <" + walked + ">");
+	}
+
+	private static String corners(BlockPos from, BlockPos to) {
+		return from.getX() + " " + from.getY() + " " + from.getZ() + " " + to.getX() + " " + to.getY() + " " + to.getZ();
+	}
+
+	private static void succeeds(String tool, String reply) {
+		if (!reply.startsWith("OK")) throw new AssertionError(tool + ": was <" + reply + ">");
 	}
 
 	/** A frame of obsidian around the empty place on the floor in front of the player, two wide and three high. */

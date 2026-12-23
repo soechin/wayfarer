@@ -306,7 +306,7 @@ Lit:
 
 - Fire on stone, with planks just out of its range to a side and above.
 - A nether portal, with planks right beside it.
-- A nether portal from within its frame. The player is in the nether soon after.
+- A lit portal, as on the way back: the player breaks one block of the frame, puts it back, goes into the frame and lights it. They are in the nether soon after, and `goto` walks out of the portal there.
 
 Not lit:
 

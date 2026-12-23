@@ -16,6 +16,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, water and a waterlogged slab are avoided |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
+| `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | A nether portal is told apart from other blocks to avoid |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
 ### GridTest
@@ -26,6 +27,7 @@ Where the feet are, and what room the body needs there.
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |

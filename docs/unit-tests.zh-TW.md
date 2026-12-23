@@ -16,6 +16,7 @@
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、水和含水的半磚要避開 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
+| `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | 地獄傳送門跟其他要避開的方塊分得開 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
 
 ### GridTest
@@ -26,6 +27,7 @@
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
+| `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |

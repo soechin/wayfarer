@@ -76,6 +76,7 @@ Never stood on or walked through:
 Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
+- A player who is already in a nether portal, as after coming through it, walks out of it.
 - Unloaded areas count as blocked.
 
 ### Keeping away from danger
