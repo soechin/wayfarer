@@ -47,18 +47,19 @@ public final class Breaking {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
 				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
-		return control.start(player, new Break(player, player.blockPosition(), pos, state, new BreakProgress(estimate), new Drops(),
-			new ClientInput()), cancelled);
+		return control.start(player, new Break(player, player.blockPosition(), pos, state, new BreakProgress(estimate),
+			new ItemsAround(mc.level, pos), BlockSurroundings.stands(player), new Drops(), new ClientInput()), cancelled);
 	}
 
 	/**
 	 * Breaking one block, and then a look at what it drops. The player stands still, or falls when it was the floor: the input
 	 * presses nothing.
 	 *
-	 * @param from where the player was at the start
+	 * @param from  where the player was at the start
+	 * @param stood whether they stood on a block then, or what they ride did
 	 */
-	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, Drops drops,
-			ClientInput input) implements Action {
+	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around,
+			boolean stood, Drops drops, ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -86,7 +87,7 @@ public final class Breaking {
 			return switch (progress.tick(key.wayfarer$attacked(), key.wayfarer$broke(), gone, changes.wayfarer$lastSent(),
 				changes.wayfarer$acknowledged())) {
 				case HITTING -> {
-					drops.before(ItemsAround.of(player.level(), pos));
+					drops.before(around.items());
 					Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
 					key.wayfarer$attack(pos);
@@ -103,9 +104,9 @@ public final class Breaking {
 			};
 		}
 
-		/** Answers once what it dropped lies on the ground, and the player stands on it. */
+		/** Answers once what it dropped lies on the ground, and the player stands on it again. */
 		private ToolResult watch() {
-			return drops.watch(ItemsAround.of(player.level(), pos)) && player.fallDistance == 0 ? broken() : null;
+			return drops.watch(around.items(), around.moreToCome()) && (!stood || BlockSurroundings.stands(player)) ? broken() : null;
 		}
 
 		private ToolResult broken() {

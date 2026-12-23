@@ -43,6 +43,8 @@ public final class Drops {
 	private final Map<String, Integer> dropped = new LinkedHashMap<>();
 	private List<Item> left = List.of();
 	private int ticks;
+	/** How many ticks there was nothing more to come. */
+	private int quiet;
 
 	/** Takes note of the items around the block, in every tick until it is gone. */
 	public void before(List<Item> items) {
@@ -54,16 +56,21 @@ public final class Drops {
 		return ticks > 0;
 	}
 
-	/** Looks at the items around the place, in every tick once the block is gone; whether there is nothing to wait for any more. */
-	public boolean watch(List<Item> items) {
+	/**
+	 * Looks at the items around the place, in every tick once the block is gone; whether there is nothing to wait for any more.
+	 *
+	 * @param moreToCome whether something else still breaks because of the block
+	 */
+	public boolean watch(List<Item> items, boolean moreToCome) {
 		ticks++;
+		quiet = moreToCome ? 0 : quiet + 1;
 		left = items.stream().filter(this::isNew).toList();
 		for (String kind : left.stream().map(Item::kind).distinct().toList()) {
 			int more = amount(items, kind) - amount(before, kind);
 			if (more > 0) dropped.merge(kind, more, Math::max);
 		}
 		if (ticks > MAX_TICKS) return true;
-		return dropped.isEmpty() ? ticks > NOTHING_TICKS : left.stream().allMatch(Item::lies);
+		return dropped.isEmpty() ? quiet > NOTHING_TICKS : !moreToCome && left.stream().allMatch(Item::lies);
 	}
 
 	/** Whether the item was not there before, or has grown since. */

@@ -47,8 +47,8 @@ final class Collapse {
 				BlockState then = goes(level, after, at) ? Blocks.AIR.defaultBlockState()
 					: now.updateShape(after, level, at, side.getOpposite(), from, after.getBlockState(from), level.getRandom());
 				if (then == now) continue;
-				changes.put(at, then);
-				if (then.isAir()) next.add(at);
+				// Its neighbors look again when it goes, and once when only its shape changes, or two could go on forever.
+				if (changes.put(at, then) == null || then.isAir()) next.add(at);
 			}
 		}
 		return after;
@@ -70,8 +70,8 @@ final class Collapse {
 		return state.canSurvive(level, at) && !state.canSurvive(after, at);
 	}
 
-	/** Whether the block comes down as a whole when nothing holds it, instead of dropping as an item. */
+	/** Whether the block comes down as a whole when nothing holds it, instead of dropping as an item, like dripstone that points up. */
 	static boolean falls(BlockState state) {
-		return state.getBlock() instanceof Fallable;
+		return state.getBlock() instanceof Fallable && state.getValueOrElse(SpeleothemBlock.TIP_DIRECTION, Direction.DOWN) == Direction.DOWN;
 	}
 }

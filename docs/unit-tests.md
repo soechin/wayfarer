@@ -228,6 +228,8 @@ What a block dropped, from the items around it before and after.
 |---|---|
 | `aNewItemIsADropOnceItLies` | It waits while the item flies, and names the place where it lies |
 | `withoutAnyItemItWaitsForALateOne` | Nothing has dropped only after a few ticks without an item |
+| `waitsWhileThereIsMoreToCome` | It is not over while something else still comes off, even when an item lies already, and then waits for a late item again |
+| `doesNotWaitLongerForWhatNeverComes` | But not longer than for an item that never lies |
 | `doesNotWaitLongerForAnItemThatNeverLies` | At the time limit an item in the air is listed where it is |
 | `whatLayThereBeforeIsNotADrop` | Items that were there before count neither in the amount nor in the places |
 | `countsADropThatWentIntoAnItemLyingThereBefore` | An older item that has grown counts with what came on top |

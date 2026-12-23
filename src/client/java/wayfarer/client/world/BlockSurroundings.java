@@ -238,6 +238,12 @@ public final class BlockSurroundings {
 		return null;
 	}
 
+	/** Whether a block holds up the player, or what they ride. */
+	public static boolean stands(LocalPlayer player) {
+		Entity carrier = player.getRootVehicle();
+		return stands(carrier, carrier.getBoundingBox(), player.level());
+	}
+
 	/** Whether a block holds the entity up when its body is there. */
 	private static boolean stands(Entity entity, AABB body, CollisionGetter level) {
 		return !level.noBlockCollision(entity, below(body, JUST_BELOW));
@@ -246,6 +252,16 @@ public final class BlockSurroundings {
 	/** Not a part of the body: what that is in already, such as a gate that closed on the player, does not hold it. */
 	private static AABB below(AABB body, double depth) {
 		return body.setMinY(body.minY - depth).setMaxY(body.minY);
+	}
+
+	/** The places that become empty when the block breaks: its own, and those of the blocks that come down or off with it. */
+	public static List<BlockPos> goesWith(Level level, BlockPos pos) {
+		return Collapse.after(level, pos, left(level, pos)).emptied();
+	}
+
+	/** Whether the block falls when nothing holds it. */
+	public static boolean falls(BlockState state) {
+		return Collapse.falls(state);
 	}
 
 	/**

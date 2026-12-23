@@ -181,6 +181,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 3; i++) placeAsGenerated(ctx, server, low.above(i), "sugar_cane");
 		checkBroke("sugar_cane", low, breakBlock(ctx, mcp, low), "sugar cane three blocks high", "sugar_cane n=3");
 		server.runCommand("kill @e[type=item]");
+		// Glass drops nothing, and the dripstone only when it has landed.
+		place(ctx, server, FRONT.above(2), "glass");
+		place(ctx, server, FRONT.above(), "pointed_dripstone[vertical_direction=down]");
+		checkBroke("glass", FRONT.above(2), breakBlock(ctx, mcp, FRONT.above(2)), "with dripstone on it", "pointed_dripstone");
+		server.runCommand("kill @e[type=item]");
+		// The longest arm that vanilla holds. It comes down from the near end to the far one.
+		BlockPos base = new BlockPos(2, FEET, -1);
+		placeAsGenerated(ctx, server, base, "scaffolding[distance=0]");
+		for (int i = 0; i <= 6; i++) placeAsGenerated(ctx, server, base.above().south(i), "scaffolding[distance=" + i + ",bottom=" + (i > 0) + "]");
+		checkBroke("scaffolding", base, breakBlock(ctx, mcp, base), "with an arm six blocks long", "scaffolding n=8");
+		server.runCommand("kill @e[type=item]");
 	}
 
 	/** The block is gone already, so pausing only ends the look at what it drops. */
@@ -237,6 +248,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ceiling.south(), "gravel");
 		placeAsGenerated(ctx, server, ceiling.south(2), "dirt");
 		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
+		// The fence stays, but gets another shape, which is a change as well.
+		placeAsGenerated(ctx, server, ceiling.south(), "oak_fence[south=true]");
+		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
+		clear(ctx, server);
+		// This breaks instead of falling as a whole.
+		place(ctx, server, aboveHead, "dirt");
+		place(ctx, server, aboveHead.above(), "pointed_dripstone[vertical_direction=up]");
+		checkGone("dirt", aboveHead, breakBlock(ctx, mcp, aboveHead), "below dripstone that points up");
 		clear(ctx, server);
 		// On a torch, which comes off with the block it is on.
 		place(ctx, server, aboveHead.south(), "stone");
@@ -293,6 +312,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("ride @p mount @e[type=pig,limit=1]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
 		refuses(ctx, mcp, UNDER, tooDeep);
+		// It does not walk, but falls.
+		server.runCommand("data merge entity @e[type=pig,limit=1] {NoAI:0b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]}");
+		placeAsGenerated(ctx, server, UNDER, "glass");
+		placeAsGenerated(ctx, server, UNDER.below(3), "stone");
+		String reply = breakBlock(ctx, mcp, UNDER);
+		// Long enough to fall the rest of the way, if the reply came too early.
+		ctx.waitTicks(20);
+		check("OK broke=glass pos=" + text(UNDER) + " you=" + text(ctx.computeOnClient(mc -> mc.player.blockPosition())),
+			reply.lines().findFirst().orElseThrow(), "below a pig that the player rides");
+		placeAsGenerated(ctx, server, UNDER.below(3), "air");
+		place(ctx, server, UNDER, "stone");
 		server.runCommand("ride @p dismount");
 		server.runCommand("kill @e[type=pig]");
 		ctx.waitFor(mc -> !mc.player.isPassenger());

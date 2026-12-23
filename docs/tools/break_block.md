@@ -107,6 +107,7 @@ A server that is behind puts the block back and breaks it a little later; that c
 Once the block is gone, it waits until what dropped lies on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What still falls or floats in water then is listed where it is.
 
 - The amounts around the block are compared with those before, so what lay there already does not count.
+- It also waits while something still comes off, as scaffolding does block by block, or still falls, as dripstone does before it drops.
 - When nothing has appeared after 3 ticks, nothing dropped. In the game, the first item was always there in the same tick as the server's answer (measured).
 - When the player pauses the AI meanwhile, or it ends early for another reason, the reply is still `OK`, with what has dropped so far.
 
@@ -140,6 +141,7 @@ The player can dig down. They stand still and fall straight down, so it looks at
 | `you would fall onto lava at 1,2,3` | The floor is something goto does not stand on, such as water, magma or a fence, or farmland, which the fall would destroy |
 | `gravel at 1,2,3 would give way under you` | Sand, gravel or the like below falls as well, and could bury the player |
 
+- The reply comes when the player, or what they ride, has landed.
 - Riding: the mount falls together with the player, so it looks below the mount.
 - Onto stairs, the fall counts down to their lower half, which the body can meet at an edge.
 - Ice on another block becomes water when it breaks, so it is refused as a fall onto water. Brittle ice does not.
@@ -155,7 +157,7 @@ The player can dig down. They stand still and fall straight down, so it looks at
 
 Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on. Water below one of them does not matter, as below a vine that hangs down to a pond: it does not flow up.
 
-A block that stays can get another shape, such as a fence or a glass pane that was connected to the block. It then holds the player only with what is left of it.
+A block that stays can get another shape, such as a fence or a glass pane that was connected to the block. It then holds the player only with what is left of it, and lets floating gravel beside it fall.
 
 It only looks at what is within 6 blocks of the block, which covers everything above the player. What would start to fall farther away is not seen, such as lava on top of a higher column of gravel.
 
@@ -174,6 +176,8 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - Ice becomes water when there is a block below it.
 - It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
 - After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
+- Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so `n` is too low.
+- Turtle eggs break one at a time. While some are left, the reply is `NOT_BROKEN`, as if the server had put them back.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
 - The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
 
@@ -224,11 +228,13 @@ Broken:
 - Dirt with a torch on it.
 - Ice, which leaves water.
 - Leaves with a vine on them that hangs down to water.
+- Dirt above the head with dripstone on it that points up.
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.
 
 Digging down:
 
+- Glass below a pig that the player rides: the reply says where they are after the fall.
 - Brittle ice underfoot, which leaves no water.
 - Glass underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
 - A block that the body covers only partly, while the one beside it holds the player: nobody falls.
@@ -238,6 +244,8 @@ Drops:
 - Each of these replies says what dropped, or that nothing did. For blocks that do not always drop the same, only the first line is checked.
 - A chest with coal and sticks in it: all of it and the chest itself are listed, but not the coal that lay beside it. Something lies at or beside every place named.
 - Sugar cane three blocks high: all three.
+- Dripstone below glass: it is listed, although it drops only when it has landed.
+- Scaffolding with an arm six blocks long: all eight.
 - When the player pauses the AI while the log still falls, the reply is `OK` with the log.
 
 `NOT_ALLOWED`:
@@ -254,7 +262,7 @@ Drops:
 - The block underfoot when a gate has closed on the player, and when they ride a pig.
 - Stone with a torch on it, and gravel on the torch, above the head.
 - Dirt above the head with gravel or an anvil on it, or dripstone below it.
-- Dirt beside floating gravel that reaches above the head.
+- Dirt beside floating gravel that reaches above the head, also with a fence in between.
 - Stone in front of lava, or under gravel in front of lava.
 - Leaves with water in them.
 - Stone, with an inventory full of spears.
