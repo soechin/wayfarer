@@ -203,7 +203,7 @@ Which of the items the player carries to break a block with.
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
 | `noSlotWillDo` | -1 when no slot will do |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
-| `onlyGoodToolsAreSparedWhenTheyAreAboutToBreak` | Few uses left count only for precious or enchanted tools |
+| `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | Few uses left of a good tool count more than silk touch and its material |
 
 ### BreakProgressTest
 
@@ -535,6 +535,15 @@ The lines about what the player carries.
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | Pickaxes with the same uses left share a line; another one has its own |
 | `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
+
+### DurabilityTest
+
+When something that wears out is kept for a repair.
+
+| Test | What it checks |
+|---|---|
+| `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | With few uses left it is kept; with one more it is not |
+| `anythingElseIsUsedUntilItBreaks` | Few uses left do not matter for ordinary things |
 
 ### SkyNewsTest
 

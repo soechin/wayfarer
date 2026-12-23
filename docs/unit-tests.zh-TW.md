@@ -203,7 +203,7 @@
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | 否則選第一個；破壞不了這個方塊的不算 |
 | `noSlotWillDo` | 沒有一格可用時回傳 -1 |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
-| `onlyGoodToolsAreSparedWhenTheyAreAboutToBreak` | 只有珍貴或附魔的工具，才看剩下幾次 |
+| `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | 好工具快壞時，這點比絲綢之觸和材質優先算 |
 
 ### BreakProgressTest
 
@@ -535,6 +535,15 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | 剩餘次數相同的鎬共用一行，不同的另外一行 |
 | `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
+
+### DurabilityTest
+
+會磨損的東西什麼時候該留著修。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | 珍貴或附魔的剩幾次就壞時要留著，多一次就不用 |
+| `anythingElseIsUsedUntilItBreaks` | 普通的東西不管剩幾次都照用 |
 
 ### SkyNewsTest
 

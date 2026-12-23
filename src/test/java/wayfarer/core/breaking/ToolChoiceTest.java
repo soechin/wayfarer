@@ -3,6 +3,7 @@ package wayfarer.core.breaking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.ToolChoice.Slot;
 import wayfarer.core.breaking.ToolChoice.Wear;
+import wayfarer.core.observe.Durability;
 
 import java.util.List;
 
@@ -74,7 +75,7 @@ class ToolChoiceTest {
 
 	@Test
 	void aToolIsSparedForItsMaterialAndForSilkTouch() {
-		int many = Wear.LAST_USES + 1;
+		int many = Durability.LAST_USES + 1;
 		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, many));
 		assertEquals(Wear.ORDINARY, Wear.of(false, true, false, many));
 		assertEquals(Wear.PRECIOUS, Wear.of(true, true, false, many));
@@ -82,10 +83,7 @@ class ToolChoiceTest {
 	}
 
 	@Test
-	void onlyGoodToolsAreSparedWhenTheyAreAboutToBreak() {
-		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, Wear.LAST_USES));
-		assertEquals(Wear.NEARLY_BROKEN, Wear.of(false, true, false, Wear.LAST_USES));
-		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, false, false, Wear.LAST_USES));
-		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, Wear.LAST_USES));
+	void aToolIsSparedMostOfAllWhenItIsToBeRepaired() {
+		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, Durability.LAST_USES));
 	}
 }

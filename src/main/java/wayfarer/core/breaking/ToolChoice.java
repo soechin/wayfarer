@@ -1,5 +1,7 @@
 package wayfarer.core.breaking;
 
+import wayfarer.core.observe.Durability;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -18,12 +20,9 @@ public final class ToolChoice {
 		/** A precious or enchanted tool that is about to break. */
 		NEARLY_BROKEN;
 
-		/** Design choice: enough to get home and repair it. Cost: these uses are left until nothing else will do. */
-		static final int LAST_USES = 10;
-
 		/** The wear of a tool that has {@code usesLeft} before it breaks. */
 		public static Wear of(boolean precious, boolean enchanted, boolean silkTouch, int usesLeft) {
-			if ((precious || enchanted) && usesLeft <= LAST_USES) return NEARLY_BROKEN;
+			if (Durability.toRepair(precious, enchanted, usesLeft)) return NEARLY_BROKEN;
 			if (silkTouch) return SILK_TOUCH;
 			return precious ? PRECIOUS : ORDINARY;
 		}
