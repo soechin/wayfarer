@@ -18,6 +18,7 @@ import wayfarer.client.control.Hand;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
@@ -67,15 +68,20 @@ public final class Placing {
 		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
+		return control.start(player, ready(player, pos, block), cancelled);
+	}
+
+	/** Checks whether the player can place the block from where they are. They sneak for it. */
+	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block) {
 		int slot = Supplies.slot(player, block.id());
-		if (slot < 0) return Started.answered(missing(player, block));
+		if (slot < 0) return Ready.answered(missing(player, block));
 		ItemStack item = player.getInventory().getItem(slot);
 		if (Supplies.goesOnWater(item)) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block.id() + " goes on water, which place_block cannot click on",
+			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block.id() + " goes on water, which place_block cannot click on",
 				"use one of the other blocks you carry"));
 		}
 		ToolResult refused = refusal(player, pos, block, item, Spot.find(player, pos, item, block), false);
-		return refused != null ? Started.answered(refused) : control.start(player, new Place(player, pos, block), cancelled);
+		return refused != null ? Ready.answered(refused) : Ready.to(new Place(player, pos, block));
 	}
 
 	/**
