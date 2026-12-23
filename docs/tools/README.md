@@ -12,7 +12,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
-| [use](use.md) | Takes water or lava with a bucket or pours it, and lights fire or a nether portal; answers when the server has confirmed it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, and uses bone meal and ender eyes; answers when the server has confirmed it, or why it cannot be done |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies

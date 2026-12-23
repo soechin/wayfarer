@@ -21,6 +21,19 @@ interface Use {
 		}
 	}
 
+	/**
+	 * What the server's answer to the click has brought.
+	 *
+	 * @param before what was in the place before
+	 * @param now    what was there when the server answered
+	 * @param gone   how many of the item the player carries less than before
+	 */
+	record Result(BlockPos pos, BlockState before, BlockState now, int gone) {
+		boolean changed() {
+			return !now.equals(before);
+		}
+	}
+
 	/** Where to look to use the item on the place at {@code pos}, or why the player cannot or may not. */
 	Aim aim(LocalPlayer player, BlockPos pos);
 
@@ -30,11 +43,16 @@ interface Use {
 	 */
 	boolean press(LocalPlayer player, BlockPos pos);
 
-	/**
-	 * Adds to the reply what has come of it.
-	 *
-	 * @param before what was in the place before
-	 * @param now    what was there when the server answered
-	 */
-	void tell(Kv reply, LocalPlayer player, BlockState before, BlockState now);
+	/** Whether the server has let the player use the item. */
+	default boolean worked(LocalPlayer player, Result result) {
+		return result.changed();
+	}
+
+	/** The reason to give when it has not {@link #worked}. */
+	default String nothing(String doing) {
+		return "the server undid " + doing + "; it may not allow it here";
+	}
+
+	/** Adds to the reply what has come of it. */
+	void tell(Kv reply, LocalPlayer player, Result result);
 }

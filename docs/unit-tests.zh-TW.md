@@ -497,6 +497,19 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `soulFireDoesNotSpread` | 靈魂火可以點在那裡 |
 | `aPortalMayBeLitBesideWhatBurns` | 地獄傳送門也可以 |
 
+### TargetRulesTest
+
+骨粉和終界之眼能用在哪些方塊上。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `boneMealMayBeUsedOnWhatGrows` | 骨粉能用在現在會長的植物上 |
+| `boneMealIsNotUsedOnWhatNeverGrows` | 石頭不行，提示會說骨粉能用在什麼上 |
+| `boneMealIsNotUsedOnWhatDoesNotGrowNow` | 現在不會長的植物不行，提示會說可能的原因 |
+| `anEyeMayBePutIntoAnEmptyFrame` | 終界之眼能放進還沒有眼睛的終界傳送門框架 |
+| `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
+| `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
+
 ## 重生（`core/respawning`）
 
 ### RespawnProgressTest

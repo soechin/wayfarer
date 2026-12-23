@@ -10,7 +10,7 @@ import java.util.Set;
 /** Which items {@code use} works with. */
 public final class UseRules {
 	/** Their ids, without {@code minecraft:}. */
-	private static final Set<String> USABLE = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel");
+	private static final Set<String> USABLE = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel", "bone_meal", "ender_eye");
 
 	private UseRules() {
 	}

@@ -15,6 +15,8 @@
 | `water_bucket` | 水要出現的位置 | 倒出水，變成 `bucket` |
 | `lava_bucket` | 熔岩要出現的位置 | 倒出熔岩，但只倒在[會變成黑曜石的地方](#哪裡能倒熔岩) |
 | `flint_and_steel` | 火要出現的位置，或地獄傳送門框裡的空格 | 點火，但只點在[不會蔓延的地方](#哪裡能點火)；在門框裡會[點亮傳送門](#點亮地獄傳送門) |
+| `bone_meal` | 作物、樹苗等植物本身，或 `grass_block` | [催熟](#用骨粉催熟) |
+| `ender_eye` | `end_portal_frame` 本身 | 把眼睛放進框架，[第十二顆會打開傳送門](#打開終界傳送門) |
 
 ## 回傳內容
 
@@ -25,8 +27,11 @@ OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 | 鍵 | 意思 |
 |---|---|
 | `used` | 用了哪個物品 |
-| `now` | 伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。旁邊還有別的水源時，舀走的水很快會再補滿 |
+| `now` | 伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。用 `bone_meal` 和 `ender_eye` 時會附上方塊狀態：`wheat[age=5]`。旁邊還有別的水源時，舀走的水很快會再補滿 |
 | `carry` | 桶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
+| `changed` | 只有 `bone_meal` 會有，而且只會是 `changed=false`：[骨粉用掉了](#用骨粉催熟)，但那個方塊和原本一樣 |
+| `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
+| `left` | 用 `bone_meal` 和 `ender_eye` 時，玩家還剩幾個 |
 
 物品不能用時，錯誤會列出玩家帶著哪些能用的：
 
@@ -48,19 +53,46 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - [goto](goto.zh-TW.md) 不會走進傳送門。要過去的話，先站到門框裡再點火，4 秒後遊戲就會把玩家送到另一邊。
 - 在終界點不亮，因為原版在那裡沒有這種傳送門。
 
+## 用骨粉催熟
+
+```
+OK used=bone_meal pos=12,64,-3 now=wheat[age=5] left=11
+OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
+```
+
+- 小麥之類的作物每次都會長大幾個階段，要用好幾次才會成熟。
+- 樹苗、蘑菇和杜鵑叢要看運氣，成功的機會不到一半。不管有沒有長，骨粉都會用掉，所以看到 `changed=false` 就再用一次。
+- 樹還需要足夠的空間，空間不夠時骨粉會用掉，但什麼都長不出來。
+- 用在 `grass_block` 上，草和花會長在它上面和周圍，方塊本身不變，所以一定是 `changed=false`。
+- 兩格高的花也不會變，而是多掉一朵。
+- 伺服器沒有用掉骨粉時，回傳 `NOT_USED`。例如只有一棵深色橡木樹苗時就會這樣，它要四棵排成正方形才會長。
+
+創造模式不會用掉骨粉，所以在那裡 `changed=false` 也可能是伺服器不允許。
+
+## 打開終界傳送門
+
+```
+OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] opened=end_portal left=0
+```
+
+- 十二個框架各放一顆眼睛，放完最後一顆時會回傳 `opened=end_portal`。
+- 踏進打開的傳送門，馬上就會被送到終界。放最後一顆時不要站在框架圍起來的範圍裡。
+- 不能用來丟出眼睛找要塞。
+
 ## 怎麼用物品
 
 ### 點哪裡
 
 - **舀水或熔岩時**，看著上面看得到的一點，盡量靠近表面。
 - **倒水、倒熔岩或點火時**，看著旁邊方塊的側面，和 [place_block](place_block.zh-TW.md) 一樣。
+- **用骨粉和終界之眼時**，看著方塊本身任何一個看得到的地方。
 - 用桶子時，準星原本會對到什麼都沒關係：不會打開儲物箱，也不會碰到生物。
 - 玩家會潛行，所以水會倒在儲物箱或半磚旁邊，不會倒進去；也不會點燃 TNT。
 - 不會去點沒點燃的營火、蠟燭和插著蠟燭的蛋糕，因為那樣會點燃它們。
 
 ### 手上的東西
 
-物品在物品欄的別處時，會和手上的東西對調。
+物品在物品欄的別處時，會和手上的東西對調。副手的東西不會用到。
 
 ### 有東西擋著
 
@@ -68,7 +100,7 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 
 - 玩家開著畫面，或正在使用物品，例如盾牌
 - 熔岩要變成黑曜石的位置有生物
-- 打火石要點的方塊前面有生物
+- 要點的方塊前面有生物
 
 ### 途中檢查
 
@@ -76,7 +108,7 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 
 ### 確認
 
-客戶端會先自己改變那個位置，伺服器可能再復原，所以要等伺服器回應，才回傳結果。
+客戶端會先自己改變那個位置，伺服器可能再復原，所以要等伺服器回應，才回傳結果。骨粉則是看方塊變了，或骨粉變少了，就算用成功。
 
 ## 不做的事
 
@@ -112,6 +144,12 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 
 不點營火、蠟燭和 TNT。
 
+### 骨粉和終界之眼
+
+- 不會長的、已經成熟的，或現在沒有空間長的，都不用骨粉，例如上面有方塊的 `grass_block`。
+- 不對水底的地面用骨粉，雖然原版會長出海草。
+- 終界之眼只能放進還沒有眼睛的 `end_portal_frame`。
+
 ## 限制
 
 - **水會流開**：從倒的位置最多流 7 格遠，遇到落差會往下流。水會沖掉火把、作物之類的東西，也會推動玩家。可以再用桶子舀回來。
@@ -132,12 +170,12 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
   - 要倒水、倒熔岩或點火時，看不到旁邊任何方塊的側面；或要倒的位置被東西遮住。
 - `NOT_ALLOWED`
   - 那裡不是源頭。
-  - 上面不能倒或不能點火的情況之一。
+  - 上面不能倒、不能點火，或不能用骨粉和終界之眼的情況之一。
   - 玩家正在騎乘，或在冒險或旁觀者模式。
 - `NOT_USED`
   - 裝滿的桶子放不下。
   - 有東西擋著、玩家開著畫面或正在使用物品，超過 3 秒。
-  - 伺服器復原了，或 5 秒內沒有回應。
+  - 伺服器復原了、沒有用掉骨粉，或 5 秒內沒有回應。
   - 玩家重生或換了維度。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或途中死亡。
@@ -195,6 +233,19 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - `NOT_ALLOWED`：木材或 TNT 緊鄰那個位置、在旁邊 2 格，或在上方 5 格。
 - `NOT_ALLOWED`：玩家站的位置、火把的位置，以及下面是空的位置。
 - `CANNOT_REACH`：營火下面，而且玩家看不到別的地方可以點。之後營火也沒有被點燃。
+
+骨粉：
+
+- 用在小麥上，會長大；用在 `grass_block` 上，方塊不變。每次用掉一個。
+- 用在橡木樹苗上，可能長也可能不長，回傳內容要和實際情況一致。副手的火把不會被放出去。
+- `NOT_USED`：只有一棵深色橡木樹苗，骨粉沒有用掉。
+- `NOT_ALLOWED`：成熟的小麥和石頭。
+
+終界之眼：
+
+- 放進框架，用掉一顆。
+- 放進十二個框架的最後一個，傳送門打開。
+- `NOT_ALLOWED`：已經有眼睛的框架和石頭。
 
 ### 沒有在遊戲裡檢查的
 

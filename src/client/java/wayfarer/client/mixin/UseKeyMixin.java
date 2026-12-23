@@ -1,10 +1,12 @@
 package wayfarer.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,6 +41,9 @@ public abstract class UseKeyMixin implements UseKey {
 	private boolean wayfarer$inHand;
 	@Unique
 	private boolean wayfarer$used;
+	/** Whether the key that is being handled is the AI's. */
+	@Unique
+	private boolean wayfarer$pressing;
 
 	@Shadow
 	protected abstract void startUseItem();
@@ -71,9 +76,22 @@ public abstract class UseKeyMixin implements UseKey {
 		BlockChanges changes = (BlockChanges) level;
 		int before = changes.wayfarer$lastSent();
 		// Vanilla does nothing while the player is breaking a block.
+		wayfarer$pressing = true;
 		startUseItem();
+		wayfarer$pressing = false;
 		wayfarer$used = changes.wayfarer$lastSent() != before;
 		hitResult = crosshair;
+	}
+
+	/**
+	 * Vanilla goes on to the off hand when the client sees nothing come of what is in the other: bone meal on a sapling would also place the
+	 * torch that the player has there.
+	 */
+	@SuppressWarnings("unused") // Mixin calls it
+	@ModifyExpressionValue(method = "startUseItem", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/InteractionHand;values()[Lnet/minecraft/world/InteractionHand;"))
+	private InteractionHand[] wayfarer$onlyMainHand(InteractionHand[] hands) {
+		return wayfarer$pressing ? new InteractionHand[] {InteractionHand.MAIN_HAND} : hands;
 	}
 
 	@Unique

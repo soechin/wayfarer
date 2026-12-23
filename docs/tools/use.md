@@ -15,6 +15,8 @@ Uses an item that the player carries on a place they can see and reach, and answ
 | `water_bucket` | where the water is to be | Pours it, and is a `bucket` afterwards |
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
+| `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
+| `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
 
 ## Reply
 
@@ -25,8 +27,11 @@ OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
-| `now` | What was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Between other sources, water that was taken is back soon after |
+| `now` | What was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. For `bone_meal` and `ender_eye` with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
+| `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
+| `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
+| `left` | For `bone_meal` and `ender_eye`: how many the player still carries |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
 
@@ -48,19 +53,46 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - [goto](goto.md) does not walk into a portal. To go through, stand in the frame and light it from there: after 4 seconds the game takes the player to the other side.
 - It does not work in the End, where vanilla has no such portals.
 
+## Growing with bone meal
+
+```
+OK used=bone_meal pos=12,64,-3 now=wheat[age=5] left=11
+OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
+```
+
+- A crop such as wheat grows each time, by some steps. It takes several to make it ripe.
+- A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again.
+- A tree also needs room. Without it, bone meal is used up and nothing comes of it.
+- On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
+- A tall flower stays as it is, too. It drops another one.
+- When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
+
+In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
+
+## Opening the end portal
+
+```
+OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] opened=end_portal left=0
+```
+
+- Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
+- Whoever steps into the open portal is taken to the End at once. Do not stand inside the ring when you put in the last eye.
+- Eyes are not thrown to find a stronghold.
+
 ## How it uses an item
 
 ### Where it clicks
 
 - **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
+- **For bone meal and ender eyes**, it looks at the block itself, at any point that is in sight.
 - For a bucket it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
 - The player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
 - A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
 
 ### What is in hand
 
-An item from elsewhere in the inventory changes places with what is in hand.
+An item from elsewhere in the inventory changes places with what is in hand. What is in the off hand is never used.
 
 ### Something in the way
 
@@ -68,7 +100,7 @@ It waits for at most 3 seconds:
 
 - While the player has a screen open, or uses an item such as a shield.
 - While a mob is where lava is to become obsidian.
-- While a mob is in front of the block that flint and steel is used on.
+- While a mob is in front of the block that the item is used on.
 
 ### On the way
 
@@ -76,7 +108,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 ### Confirmation
 
-The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered.
+The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal counts as used when the block has changed or there is less bone meal.
 
 ## What it does not do
 
@@ -112,6 +144,12 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 
 Campfires, candles and tnt are not lit.
 
+### Bone meal and ender eyes
+
+- No bone meal on what never grows, is fully grown, or has no room now, such as a `grass_block` with a block on it.
+- No bone meal on the ground under water, where vanilla lets seagrass grow.
+- An ender eye goes only into an `end_portal_frame` that has none.
+
 ## Limits
 
 - **Water spreads** from where it is poured, up to 7 blocks far and down any drop. It washes off torches, crops and the like, and pushes the player. Take it back with the bucket.
@@ -132,12 +170,12 @@ Campfires, candles and tnt are not lit.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
 - `NOT_ALLOWED`
   - What is there is no source.
-  - One of the rules above for pouring or for fire.
+  - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
   - The player is riding, or in adventure or spectator mode.
 - `NOT_USED`
   - There is no room for the full bucket.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
-  - The server undid it, or did not answer within 5 seconds.
+  - The server undid it, used up no bone meal, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -195,6 +233,19 @@ Not lit:
 - `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above.
 - `NOT_ALLOWED`: where the player stands, on a torch, and with nothing below.
 - `CANNOT_REACH`: below a campfire when the player sees nothing else to click on. The campfire does not burn afterwards.
+
+Bone meal:
+
+- On wheat, which grows, and on a `grass_block`, which stays as it is. One is used up each time.
+- On an oak sapling, which grows or not. The reply fits what happened, and the torch in the off hand is not placed.
+- `NOT_USED`: on a single dark oak sapling. None is used up.
+- `NOT_ALLOWED`: on ripe wheat and on stone.
+
+Ender eyes:
+
+- Into a frame. One is used up.
+- Into the last of twelve frames, which opens the portal.
+- `NOT_ALLOWED`: into a frame that has an eye, and into stone.
 
 ### Not checked in the game
 

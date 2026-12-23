@@ -59,11 +59,11 @@ record Bucket(BucketItem bucket) implements Use {
 	}
 
 	@Override
-	public void tell(Kv reply, LocalPlayer player, BlockState before, BlockState now) {
-		FluidState fluid = now.getFluidState();
-		Item after = after(before);
+	public void tell(Kv reply, LocalPlayer player, Result result) {
+		FluidState fluid = result.now().getFluidState();
+		Item after = after(result.before());
 		// Water in lichen is what matters, and not the lichen.
-		reply.put("now", fluid.isEmpty() ? BlockSurroundings.id(now) : BlockSurroundings.name(fluid))
+		reply.put("now", fluid.isEmpty() ? BlockSurroundings.id(result.now()) : BlockSurroundings.name(fluid))
 			// In creative mode a full bucket stays full.
 			.put("carry", Carried.count(player, after) == 0 ? null : Carried.id(after));
 	}

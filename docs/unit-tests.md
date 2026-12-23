@@ -497,6 +497,19 @@ Where flint and steel may be used.
 | `soulFireDoesNotSpread` | Soul fire may be lit there |
 | `aPortalMayBeLitBesideWhatBurns` | So may a nether portal |
 
+### TargetRulesTest
+
+Which blocks bone meal and ender eyes may be used on.
+
+| Test | What it checks |
+|---|---|
+| `boneMealMayBeUsedOnWhatGrows` | Bone meal may be used on a plant that can grow now |
+| `boneMealIsNotUsedOnWhatNeverGrows` | Not on stone; the hint says what it is for |
+| `boneMealIsNotUsedOnWhatDoesNotGrowNow` | Not on a plant that cannot grow now; the hint says what the reason can be |
+| `anEyeMayBePutIntoAnEmptyFrame` | An ender eye may be put into an end portal frame without one |
+| `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
+| `aFrameTakesOneEye` | Not into a frame that has one |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest

@@ -60,8 +60,8 @@ record FlintAndSteel() implements Use {
 	}
 
 	@Override
-	public void tell(Kv reply, LocalPlayer player, BlockState before, BlockState now) {
-		reply.put("now", BlockSurroundings.id(now));
+	public void tell(Kv reply, LocalPlayer player, Result result) {
+		reply.put("now", BlockSurroundings.id(result.now()));
 	}
 
 	/** Whether a click on the block lights the block itself, and no fire beside it. Vanilla: {@code FlintAndSteelItem.useOn}. */

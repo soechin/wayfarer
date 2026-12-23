@@ -2,6 +2,7 @@ package wayfarer.client.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -184,6 +185,11 @@ public final class BlockSurroundings {
 	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
 	public static String id(BlockState state) {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
+	}
+
+	/** The block with all its properties, as in commands: {@code wheat[age=5]}. */
+	public static String described(BlockState state) {
+		return BlockStateParser.serialize(state).replaceFirst("^minecraft:", "");
 	}
 
 	/** The properties of a block, such as which way it faces, with their values, as they are written in commands. */

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -18,16 +19,21 @@ import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
 import static wayfarer.gametest.UseDriver.use;
 
-/** {@code use} with what is clicked on a block in a real world: flint and steel. */
+/** {@code use} with what is clicked on a block in a real world: flint and steel, bone meal and ender eyes. */
 public class UseOnBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final String LIT = "OK used=flint_and_steel pos=" + FLOOR_TEXT + " now=";
+	private static final String GROWN = "OK used=bone_meal pos=" + FLOOR_TEXT + " now=";
+	private static final String EYE = "OK used=ender_eye pos=" + FLOOR_TEXT + " now=end_portal_frame[eye=true,facing=south]";
+	/** A block of the floor, which a plant at {@link BlockScene#FLOOR} stands on. */
+	private static final BlockPos GROUND = FLOOR.below();
 	/** Generating the nether takes longer than {@code waitFor} waits by itself (200 ticks). */
 	private static final int NETHER_TICKS = 2000;
 
@@ -42,12 +48,91 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
+			growsACrop(ctx, server, mcp);
+			growsGrass(ctx, server, mcp);
+			growsASapling(ctx, server, mcp);
+			growsNothingElse(ctx, server, mcp);
+			putsEyesIntoFrames(ctx, server, mcp);
 			carry(ctx, server, 0, List.of("stick", "flint_and_steel"));
 			lightsFire(ctx, server, mcp);
 			lightsNoFireWhereItMayNot(ctx, server, mcp);
 			lightsNoCampfire(ctx, server, mcp);
 			lightsAPortal(ctx, server, mcp);
 		}
+	}
+
+	private static void growsACrop(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "bone_meal 3"));
+		place(ctx, server, GROUND, "farmland");
+		place(ctx, server, FLOOR, "wheat");
+		String reply = use(ctx, mcp, "bone_meal", FLOOR);
+		int age = server.computeOnServer(s -> s.overworld().getBlockState(FLOOR).getValue(BlockStateProperties.AGE_7));
+		if (age == 0) throw new AssertionError("the wheat should have grown, but the reply was " + reply);
+		check(GROWN + "wheat[age=" + age + "] left=2", reply, "on wheat");
+		expectCarried(ctx, server, "bone_meal 2, stick 1", "after wheat has grown");
+		clear(ctx, server);
+	}
+
+	/** The block itself stays as it is, and what grows on it is up to chance. */
+	private static void growsGrass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, GROUND, "grass_block");
+		check("OK used=bone_meal pos=" + text(GROUND) + " now=grass_block[snowy=false] changed=false left=1", use(ctx, mcp, "bone_meal", GROUND),
+			"on a grass block");
+		expectCarried(ctx, server, "bone_meal 1, stick 1", "after grass has grown");
+		clear(ctx, server);
+	}
+
+	/** Whether it grows is up to chance, but the reply has to fit. The torch in the off hand stays there. */
+	private static void growsASapling(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("item replace entity @a weapon.offhand with torch");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.TORCH));
+		place(ctx, server, GROUND, "dirt");
+		place(ctx, server, FLOOR, "oak_sapling");
+		String reply = use(ctx, mcp, "bone_meal", FLOOR);
+		boolean grown = server.computeOnServer(s -> s.overworld().getBlockState(FLOOR).getValue(BlockStateProperties.STAGE)) == 1;
+		check(GROWN + (grown ? "oak_sapling[stage=1]" : "oak_sapling[stage=0] changed=false") + " left=0", reply, "on a sapling");
+		expectOnServer(server, FLOOR.north(), "air", "with a torch in the off hand");
+
+		carry(ctx, server, 0, List.of("bone_meal"));
+		place(ctx, server, FLOOR, "dark_oak_sapling");
+		check("ERR NOT_USED | nothing came of using bone_meal at " + FLOOR_TEXT + ", and none was used up; some trees need four saplings in a square,"
+			+ " or the server may not allow it here | hint=call use again, or pick another place", use(ctx, mcp, "bone_meal", FLOOR), "on a single dark oak");
+		expectCarried(ctx, server, "bone_meal 1", "after a single dark oak");
+		clear(ctx, server);
+	}
+
+	private static void growsNothingElse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, GROUND, "farmland");
+		place(ctx, server, FLOOR, "wheat[age=7]");
+		check("ERR NOT_ALLOWED | bone_meal does nothing to wheat at " + FLOOR_TEXT + " as it is now"
+			+ " | hint=it may be fully grown, or have a block above it; pick another one", use(ctx, mcp, "bone_meal", FLOOR), "on wheat that is ripe");
+		clear(ctx, server);
+		place(ctx, server, GROUND, "stone");
+		check("ERR NOT_ALLOWED | bone_meal does nothing to stone at " + text(GROUND)
+			+ " | hint=use it on something that grows, such as a crop, a sapling or a grass_block", use(ctx, mcp, "bone_meal", GROUND), "on stone");
+	}
+
+	private static void putsEyesIntoFrames(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "ender_eye 2"));
+		place(ctx, server, FLOOR, "end_portal_frame[facing=south]");
+		check(EYE + " left=1", use(ctx, mcp, "ender_eye", FLOOR), "on a frame");
+		check("ERR NOT_ALLOWED | end_portal_frame at " + FLOOR_TEXT + " has an eye already | hint=pick another frame",
+			use(ctx, mcp, "ender_eye", FLOOR), "on a frame with an eye");
+		check("ERR NOT_ALLOWED | an ender_eye goes only into an end_portal_frame, and not into stone at " + text(GROUND.west())
+			+ " | hint=end_portal_frame blocks are in strongholds", use(ctx, mcp, "ender_eye", GROUND.west()), "on stone");
+		expectCarried(ctx, server, "ender_eye 1, stick 1", "after one eye");
+
+		// The other eleven, around a middle of three by three beyond the first.
+		String level = " " + FEET + " ";
+		server.runCommand("fill -1" + level + "2 1" + level + "2 end_portal_frame[facing=south,eye=true]");
+		server.runCommand("fill -1" + level + "6 1" + level + "6 end_portal_frame[facing=north,eye=true]");
+		server.runCommand("fill -2" + level + "3 -2" + level + "5 end_portal_frame[facing=east,eye=true]");
+		server.runCommand("fill 2" + level + "3 2" + level + "5 end_portal_frame[facing=west,eye=true]");
+		server.runCommand("setblock 0" + level + "2 end_portal_frame[facing=south]");
+		ctx.waitFor(mc -> !mc.level.getBlockState(FLOOR).getValue(BlockStateProperties.EYE));
+		check(EYE + " opened=end_portal left=0", use(ctx, mcp, "ender_eye", FLOOR), "on the last frame");
+		expectOnServer(server, FLOOR.south(2), "end_portal", "after the last eye");
+		clear(ctx, server);
 	}
 
 	/** The planks are just out of its range. */

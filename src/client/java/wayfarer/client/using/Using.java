@@ -7,6 +7,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
@@ -45,7 +46,8 @@ public final class Using {
 
 	/** What the player does with an item that is not {@link #refusal refused}. */
 	private static Use use(Item item) {
-		return item instanceof BucketItem bucket ? new Bucket(bucket) : new FlintAndSteel();
+		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
+			: item == Items.ENDER_EYE ? new EnderEye() : new FlintAndSteel();
 	}
 
 	/** Why the player cannot use the item, whatever it is for, or null. */
