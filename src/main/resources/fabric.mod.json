@@ -5,9 +5,9 @@
 	"name": "Wayfarer",
 	"description": "A Fabric mod for Minecraft.",
 	"authors": [
-		"tzuchin"
+		"soechin"
 	],
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/wayfarer/icon.png",
 	"environment": "*",
 	"entrypoints": {
