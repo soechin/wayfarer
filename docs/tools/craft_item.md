@@ -140,7 +140,7 @@ On a platform at y=250, with nearly every reply exactly as expected. What the pl
 
 Crafted:
 
-- Planks from a log, which unlocks them, with a `count` that is not a whole number of crafts, and then sticks without a `count`. No screen opens, and the mouse stays free.
+- Planks from a log, which unlocks them, with a `count` that is not a whole number of crafts and with some planks from before, and then sticks without a `count`. No screen opens, and the mouse stays free.
 - A wooden pickaxe at a crafting table, with the mouse in the game and with the mouse free. The screen closes, the mouse stays as it was, and the keyboard input is back.
 - The same while the player sneaks with dirt in hand. The dirt is not placed.
 - Two cakes. The six empty buckets are back in the inventory.
@@ -160,7 +160,7 @@ Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
 - With room for a honey block but not for its empty bottles, it makes nothing.
-- Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made.
+- Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made. Of two crafting tables, it uses the nearer one.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
 - When the player opens the chat halfway, the empty bottles of the honey blocks are back in the inventory.
 - When the player opens a chest halfway it stops, and the chest stays open. The next call works, and nothing is lost.

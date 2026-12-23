@@ -114,15 +114,15 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	}
 
 	private static void craftsInTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("oak_log 3"));
+		carry(ctx, server, 0, List.of("oak_log 3", "oak_planks 2"));
 		// By itself, as in a real game: the log unlocks it.
 		awaitRecipe(ctx, "oak_planks");
 		holdMouse(ctx, false);
-		check("OK crafted=oak_planks n=8 carry=8", craft(ctx, mcp, "minecraft:oak_planks", 5), "more than one craft makes");
-		expectCarried(ctx, server, "oak_log 1, oak_planks 8", "after making planks");
+		check("OK crafted=oak_planks n=8 carry=10", craft(ctx, mcp, "minecraft:oak_planks", 5), "more than one craft makes");
+		expectCarried(ctx, server, "oak_log 1, oak_planks 10", "after making planks");
 		awaitRecipe(ctx, "stick");
 		check("OK crafted=stick n=4 carry=4", craft(ctx, mcp, "stick"), "without a count");
-		expectCarried(ctx, server, "oak_log 1, oak_planks 6, stick 4", "after making sticks");
+		expectCarried(ctx, server, "oak_log 1, oak_planks 8, stick 4", "after making sticks");
 		checkKeyboard(ctx, "after crafting in the inventory");
 		checkNoScreen(ctx, false, "crafting in the inventory");
 	}
@@ -254,6 +254,8 @@ public class CraftItemGameTest implements FabricClientGameTest {
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
 		place(ctx, server, FLOOR, "crafting_table");
+		// In reach as well, but farther away. A search through the blocks around the player finds it first.
+		place(ctx, server, new BlockPos(-3, FLOOR.getY(), 0), "crafting_table");
 		summonVillager(ctx, server, BETWEEN);
 		check("ERR NOT_CRAFTED | something is in the way of the crafting table at " + TABLE_TEXT + ", such as a mob" + AGAIN,
 			craft(ctx, mcp, "wooden_pickaxe"), "behind a villager");

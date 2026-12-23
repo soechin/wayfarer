@@ -50,7 +50,7 @@ class RecipeTest {
 
 	@Test
 	void anIngredientOfAFewItemsNamesThemAll() {
-		assertEquals("coal or charcoal", Need.name("coals", List.of("coal", "charcoal")));
+		assertEquals("red or blue or green", Need.name("dyes", List.of("red", "blue", "green")));
 	}
 
 	@Test
