@@ -191,6 +191,22 @@ What to do in each tick while breaking a block, from what the last tick brought.
 | `aServerMayPutTheBlockBackBeforeTheNextTick` | A block that is back before the next tick is waited for in the same way, not hit again |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+### DropsTest
+
+What a block dropped, from the items around it before and after.
+
+| Test | What it checks |
+|---|---|
+| `aNewItemIsADropOnceItLies` | It waits while the item flies, and names the place where it lies |
+| `withoutAnyItemItWaitsForALateOne` | Nothing has dropped only after a few ticks without an item |
+| `doesNotWaitLongerForAnItemThatNeverLies` | At the time limit an item in the air is listed where it is |
+| `whatLayThereBeforeIsNotADrop` | Items that were there before count neither in the amount nor in the places |
+| `countsADropThatWentIntoAnItemLyingThereBefore` | An older item that has grown counts with what came on top |
+| `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | A new item that took in an older one counts without that one |
+| `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | A known gap: the amount around the block has gone down, so the drop is not seen |
+| `whatIsPickedUpStaysListedWithoutAPlace` | A drop that is gone again keeps its number and has no place |
+| `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
+
 ## Placing (`core/placing`)
 
 ### PlaceRulesTest

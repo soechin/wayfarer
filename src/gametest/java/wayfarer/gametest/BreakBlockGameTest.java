@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
@@ -17,12 +18,14 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.BlockChanges;
 
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FRONT;
@@ -74,6 +77,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			breaksAnyKindOfBlock(ctx, server, mcp);
+			saysWhatDrops(ctx, server, mcp);
+			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
@@ -122,26 +127,64 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT.south(), "stone");
 		place(ctx, server, FRONT.east(), "stone");
 		place(ctx, server, FRONT, "vine[south=true,east=true]");
-		check("OK broke=vine pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "a vine on two walls");
+		checkBroke("vine", FRONT, breakBlock(ctx, mcp, FRONT), "a vine on two walls");
 		clear(ctx, server);
 	}
 
 	private static void breaksAnyKindOfBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (String block : List.of("chest", OtherModsStone.ID)) {
 			place(ctx, server, FRONT, block);
-			check("OK broke=" + block + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), block);
+			String reply = breakBlock(ctx, mcp, FRONT);
+			if (block.equals(OtherModsStone.ID)) checkBroke(block, FRONT, reply, block);
+			else checkBroke(block, FRONT, reply, block, block);
 			expectOnServer(server, FRONT, "air", block);
 		}
 		place(ctx, server, FRONT, "dirt");
 		place(ctx, server, FRONT.above(), "torch");
-		check("OK broke=dirt pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with a torch on it");
+		checkBroke("dirt", FRONT, breakBlock(ctx, mcp, FRONT), "with a torch on it", "torch", "dirt");
 		clear(ctx, server);
 		// Above another block, it becomes water.
 		place(ctx, server, FRONT.below(), "stone");
 		place(ctx, server, FRONT, "ice");
-		check("OK broke=ice pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "ice");
+		checkBroke("ice", FRONT, breakBlock(ctx, mcp, FRONT), "ice");
 		expectOnServer(server, FRONT, "water", "ice");
 		clear(ctx, server);
+	}
+
+	private static void saysWhatDrops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Too far to be picked up, on the floor two blocks in front of the player.
+		BlockPos low = FRONT.below().south();
+		server.runCommand("kill @e[type=item]");
+		server.runCommand("summon item 0.5 " + FEET + " 3.5 {Item:{id:coal,count:7},PickupDelay:32767}");
+		place(ctx, server, low, "chest");
+		server.runCommand("item replace block " + text(low).replace(',', ' ') + " container.0 with coal 64");
+		server.runCommand("item replace block " + text(low).replace(',', ' ') + " container.5 with stick 3");
+		String reply = breakBlock(ctx, mcp, low);
+		checkBroke("chest", low, reply, "a chest with something in it and coal beside it", "coal n=64", "stick n=3", "chest");
+		List<String> lie = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(low).inflate(4)).stream()
+			.map(e -> text(e.blockPosition())).toList());
+		for (String place : reply.lines().skip(2).flatMap(line -> Stream.of(line.replaceFirst(".* pos=", "").split(" others=|;"))).toList()) {
+			if (!lie.contains(place)) throw new AssertionError("nothing lies at " + place + " but at " + lie + ", after " + reply);
+		}
+
+		// What is above comes down one after the other.
+		server.runCommand("kill @e[type=item]");
+		for (int i = 0; i < 3; i++) placeAsGenerated(ctx, server, low.above(i), "sugar_cane");
+		checkBroke("sugar_cane", low, breakBlock(ctx, mcp, low), "sugar cane three blocks high", "sugar_cane n=3");
+		server.runCommand("kill @e[type=item]");
+	}
+
+	/** The block is gone already, so pausing only ends the look at what it drops. */
+	private static void saysThatItBrokeWhenPausedAfterwards(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
+		ctx.waitFor(mc -> mc.level.getBlockState(FRONT).isAir()
+			&& ((BlockChanges) mc.level).wayfarer$acknowledged() >= ((BlockChanges) mc.level).wayfarer$lastSent());
+		ctx.waitTicks(2);
+		if (breaking.isDone()) throw new AssertionError("break_block should wait until the log lies on the ground");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "when paused while the log falls", "oak_log");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
 	}
 
 	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -196,11 +239,11 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " -1 1 " + (FEET + 2) + " 1 stone");
 		for (BlockPos pos : List.of(feet, head, head.above())) place(ctx, server, pos, "gravel");
 		ctx.waitFor(mc -> mc.player.isInWall());
-		check("OK broke=gravel pos=" + text(head), breakBlock(ctx, mcp, head), "at the head");
+		checkGone("gravel", head, breakBlock(ctx, mcp, head), "at the head");
 		// The gravel above comes down.
 		ctx.waitFor(mc -> mc.level.getBlockState(head.above()).isAir() && !mc.level.getBlockState(head).isAir());
-		check("OK broke=gravel pos=" + text(head), breakBlock(ctx, mcp, head), "at the head again");
-		check("OK broke=gravel pos=" + text(feet), breakBlock(ctx, mcp, feet), "at the feet");
+		checkGone("gravel", head, breakBlock(ctx, mcp, head), "at the head again");
+		checkGone("gravel", feet, breakBlock(ctx, mcp, feet), "at the feet");
 		if (ctx.computeOnClient(mc -> mc.player.isInWall())) throw new AssertionError("the player should be free");
 		clear(ctx, server);
 	}
@@ -212,7 +255,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			breakBlock(ctx, mcp, FRONT), "with nothing but spears");
 		// Nothing drops then, but the block is out of the way.
 		carry(ctx, server, 0, List.of());
-		check("OK broke=stone pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "stone by hand");
+		checkBroke("stone", FRONT, breakBlock(ctx, mcp, FRONT), "stone by hand");
 
 		place(ctx, server, FRONT, "oak_log");
 		server.runCommand("effect give @a mining_fatigue infinite 3");
@@ -310,7 +353,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitTicks(SCREEN_TICKS);
 		if (breaking.isDone()) throw new AssertionError("break_block should wait while a screen is open");
 		ctx.setScreen(() -> null);
-		check("OK broke=oak_log pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), "after a screen");
+		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "after a screen", "oak_log");
 	}
 
 	/** Vanilla ignores the attack key meanwhile. */
@@ -348,7 +391,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 				ctx.runOnClient(mc -> mc.player.turn(200, 100));
 				ctx.waitTick();
 			}
-			check("OK broke=oak_log pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), when);
+			checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), when, "oak_log");
 			checkKeyboard(ctx, when);
 			expectOnServer(server, FRONT, "air", when);
 			int slot = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
@@ -382,7 +425,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getAttributeValue(Attributes.MINING_EFFICIENCY) > 0 == efficient);
 		String when = "with " + items[inHand] + " in hand";
 		place(ctx, server, FRONT, block);
-		check("OK broke=" + withoutDetails(block) + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), when);
+		checkGone(withoutDetails(block), FRONT, breakBlock(ctx, mcp, FRONT), when);
 		String taken = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot() + " " + mc.player.getMainHandItem().getItem());
 		String wanted = expected + " " + id(items[expected]);
 		if (!taken.equals(wanted)) throw new AssertionError(when + ": expected " + wanted + " but it took " + taken);
@@ -402,7 +445,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		boolean moved = ctx.computeOnClient(mc -> !mc.player.getMainHandItem().is(Items.OAK_PLANKS));
 		if (moved) throw new AssertionError("no item should move while the inventory is open");
 		ctx.setScreen(() -> null);
-		check("OK broke=stone pos=" + FRONT_TEXT, mcp.await(ctx, "break_block", breaking), "with the pickaxe in the inventory");
+		checkBroke("stone", FRONT, mcp.await(ctx, "break_block", breaking), "with the pickaxe in the inventory", "cobblestone");
 		expectSwapped(server, inHand, stored, "minecraft:stone_pickaxe minecraft:oak_planks");
 	}
 
@@ -410,8 +453,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	private static void emptiesTheHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		int inHand = 4;
 		carry(ctx, server, inHand, Collections.nCopies(Inventory.SELECTION_SIZE, "iron_spear"));
-		place(ctx, server, FRONT, "dirt");
-		check("OK broke=dirt pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with a hotbar full of spears");
+		// It drops nothing that could get into the empty hand.
+		place(ctx, server, FRONT, "glass");
+		checkBroke("glass", FRONT, breakBlock(ctx, mcp, FRONT), "with a hotbar full of spears");
 		expectSwapped(server, inHand, Inventory.SELECTION_SIZE, "minecraft:air minecraft:iron_spear");
 	}
 
@@ -437,7 +481,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you cannot break blocks in adventure mode | hint=ask the player, then try again",
 			breakBlock(ctx, mcp, FRONT), "in adventure mode");
 		gameMode(ctx, server, GameType.CREATIVE);
-		check("OK broke=stone pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "in creative mode");
+		checkBroke("stone", FRONT, breakBlock(ctx, mcp, FRONT), "in creative mode");
 		expectOnServer(server, FRONT, "air", "in creative mode");
 	}
 
@@ -454,6 +498,18 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
 		check("ERR NOT_ALLOWED | " + reason + " | hint=pick another block", breakBlock(ctx, mcp, pos), "at " + text(pos));
+	}
+
+	/** @param drops the lines about what it dropped, without the places, which are random */
+	private static void checkBroke(String block, BlockPos pos, String actual, String when, String... drops) {
+		StringBuilder expected = new StringBuilder("OK broke=" + block + " pos=" + text(pos) + "\ndrops" + (drops.length == 0 ? " none=true" : ""));
+		for (String drop : drops) expected.append("\n- ").append(drop);
+		check(expected.toString(), actual.replaceAll("(?m)^(- .*?) pos=.*$", "$1"), when);
+	}
+
+	/** For a block that does not always drop the same. */
+	private static void checkGone(String block, BlockPos pos, String actual, String when) {
+		check("OK broke=" + block + " pos=" + text(pos), actual.lines().findFirst().orElseThrow(), when);
 	}
 
 	private static String breakBlock(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos) {

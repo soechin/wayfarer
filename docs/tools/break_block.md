@@ -13,10 +13,28 @@ It gets the block out of the way; what kind of block it is, who put it there and
 ## Reply
 
 ```
-OK broke=oak_log pos=12,64,-5
+OK broke=chest pos=12,64,-5
+drops
+- coal n=64 pos=12,64,-4 others=13,64,-5;12,64,-6
+- chest pos=12,64,-5
 ```
 
-`broke` is what the block was. What it dropped, if anything, lies on the ground; the tool does not pick it up.
+`broke` is what the block was.
+
+### Drops
+
+One line per kind of item, with its id (without `minecraft:`):
+
+| Key | Meaning |
+|---|---|
+| `n` | How many dropped; left out when it is one |
+| `pos` | The block in which it lies, or one of them |
+| `others` | The other blocks in which some of it lies |
+
+- When nothing dropped, the line is `drops none=true`, for example for stone broken by hand.
+- Everything that comes with the break is listed: what was in a chest, a torch that was on the block, or sugar cane above it.
+- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`.
+- Only items that the client sees are listed. What a block could drop is not looked up.
 
 ## How it breaks
 
@@ -79,9 +97,17 @@ It waits, for at most 3 seconds, while:
 
 ### Confirming
 
-The client takes the block away by itself first, and the server can put it back. The tool answers only when the server has answered.
+The client takes the block away by itself first, and the server can put it back. So it waits for the server's answer.
 
 A server that is behind puts the block back and breaks it a little later; that counts as broken. So when the block comes back, the tool waits as long as breaking it takes, and a second more, before it says so.
+
+### Waiting for the drops
+
+Once the block is gone, it waits until what dropped lies on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What still falls or floats in water then is listed where it is.
+
+- The amounts around the block are compared with those before, so what lay there already does not count.
+- When nothing has appeared after 3 ticks, nothing dropped. In the game, the first item was always there in the same tick as the server's answer (measured).
+- When the player pauses the AI meanwhile, or it ends early for another reason, the reply is still `OK`, with what has dropped so far.
 
 ### Game paused
 
@@ -115,12 +141,15 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 
 ## Limits
 
-- The reply does not say whether anything dropped.
+- It breaks blocks even when nothing drops.
   - Stone broken by hand is gone, and so is diamond ore broken with a stone pickaxe.
   - What drops only with shears or silk touch, such as vines and packed ice, is broken with an ordinary tool or by hand even when the player carries the right one.
+- `n` can be too low:
+  - when the player picks up an older item of the same kind at that moment
+  - when the player picks some up while more still comes down, as from tall bamboo
+- An item that someone throws there at that moment counts as a drop.
+- A painting or an item frame on the block comes down up to 5 seconds later, and is not listed.
 - It does not say what else the break does:
-  - A torch or a painting on the block drops.
-  - What was in a chest lies on the ground.
   - Silverfish come out of infested stone.
   - Ice becomes water when there is a block below it.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
@@ -173,6 +202,13 @@ Broken:
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.
 
+Drops:
+
+- Each of these replies says what dropped, or that nothing did. For blocks that do not always drop the same, only the first line is checked.
+- A chest with coal and sticks in it: all of it and the chest itself are listed, but not the coal that lay beside it. Something lies at every place named.
+- Sugar cane three blocks high: all three.
+- When the player pauses the AI while the log still falls, the reply is `OK` with the log.
+
 `NOT_ALLOWED`:
 
 - Bedrock.
@@ -206,7 +242,7 @@ Choosing the tool:
 - Dirt is broken without the silk touch shovel in hand, and leaves without the shears.
 - No spear is used, and no planks are fetched to spare a pickaxe.
 - With a full hotbar, a pickaxe in the inventory changes places with what is in hand, on the server too, but only after the player has closed the inventory.
-- With a hotbar full of spears, an empty inventory slot does, and dirt is broken by hand.
+- With a hotbar full of spears, an empty inventory slot does, and glass is broken by hand.
 
 The server and game modes:
 

@@ -1,0 +1,91 @@
+package wayfarer.core.breaking;
+
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.observe.Coords;
+import wayfarer.core.result.Kv;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Finds out what a block dropped, by comparing the items around it before and after it broke. The amounts are compared, not
+ * only which items are new, because vanilla puts items of a kind that lie together into one. Cost: when the player picks up
+ * an older item of the same kind at that moment, the drop counts for less, or for nothing.
+ */
+public final class Drops {
+	/**
+	 * Measured: the first item is there in the tick in which the server confirms the break, also when it comes from sugar cane
+	 * above a block that drops nothing itself. Design choice: 3 ticks more, for a connection that delivers the two apart. Cost:
+	 * a block that drops nothing is answered that much later.
+	 */
+	static final int NOTHING_TICKS = 3;
+	/**
+	 * Measured: most items lie still after 10 to 20 ticks, those of bamboo 12 blocks high after 40. Design choice: no longer than
+	 * that. Cost: an item that still falls or floats then is listed where it is at that moment.
+	 */
+	public static final int MAX_TICKS = 2 * WaitLimits.SECOND;
+
+	/**
+	 * An item in the world.
+	 *
+	 * @param entity its number, which stays the same as long as it exists
+	 * @param kind   id of the item
+	 * @param lies   whether it has come to rest on the ground
+	 */
+	public record Item(int entity, String kind, int count, double x, double y, double z, boolean lies) {
+	}
+
+	private List<Item> before = List.of();
+	/** The most there ever was of each kind beyond what was there before. It stays when the player picks some up. */
+	private final Map<String, Integer> dropped = new LinkedHashMap<>();
+	private List<Item> left = List.of();
+	private int ticks;
+
+	/** Takes note of the items around the block, in every tick until it is gone. */
+	public void before(List<Item> items) {
+		before = items;
+	}
+
+	/** Whether {@link #watch} was called, so the block is gone. */
+	public boolean watching() {
+		return ticks > 0;
+	}
+
+	/** Looks at the items around the place, in every tick once the block is gone; whether there is nothing to wait for any more. */
+	public boolean watch(List<Item> items) {
+		ticks++;
+		left = items.stream().filter(this::isNew).toList();
+		for (String kind : left.stream().map(Item::kind).distinct().toList()) {
+			int more = amount(items, kind) - amount(before, kind);
+			if (more > 0) dropped.merge(kind, more, Math::max);
+		}
+		if (ticks > MAX_TICKS) return true;
+		return dropped.isEmpty() ? ticks > NOTHING_TICKS : left.stream().allMatch(Item::lies);
+	}
+
+	/** Whether the item was not there before, or has grown since. */
+	private boolean isNew(Item item) {
+		return before.stream().noneMatch(old -> old.entity() == item.entity() && old.count() >= item.count());
+	}
+
+	private static int amount(List<Item> items, String kind) {
+		return items.stream().filter(item -> item.kind().equals(kind)).mapToInt(Item::count).sum();
+	}
+
+	/** One line per kind. Where it lies is left out when it is gone again, as when the player has picked it up. */
+	public List<String> lines() {
+		List<String> lines = new ArrayList<>();
+		dropped.forEach((kind, n) -> {
+			List<String> places = left.stream().filter(item -> item.kind().equals(kind)).map(item -> Coords.block(item.x(), item.y(), item.z()))
+				.distinct().toList();
+			lines.add(Kv.of(kind)
+				.put("n", n > 1 ? n : null)
+				.put("pos", places.isEmpty() ? null : places.getFirst())
+				.put("others", places.size() > 1 ? places.stream().skip(1).collect(Collectors.joining(";")) : null).toString());
+		});
+		return lines;
+	}
+}
