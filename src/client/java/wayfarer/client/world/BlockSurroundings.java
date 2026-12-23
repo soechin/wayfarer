@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.breaking.BreakRules;
-import wayfarer.core.breaking.NaturalBlocks;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -30,8 +29,8 @@ public final class BlockSurroundings {
 		BlockState state = level.getBlockState(pos);
 		boolean buries = state.isSuffocating(level, pos) && body.intersects(new AABB(pos));
 		Set<BlockPos> gone = gone(level, pos);
-		return new BreakRules.Block(id(state), inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
-			holds(level, gone), falls(level, body, pos, gone));
+		return new BreakRules.Block(inColumn(body, pos) && pos.getY() < body.minY, buries, fluid(level, pos, gone),
+			falls(level, body, pos, gone));
 	}
 
 	/** Whether some part of the body is right above the block, right below it, or in it. */
@@ -58,8 +57,8 @@ public final class BlockSurroundings {
 	}
 
 	/**
-	 * The block itself and the natural ones that come down after it, such as sand: they leave their places too. Each of them
-	 * can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
+	 * The block itself and those that come down after it, such as sand: they leave their places too. Each of them can let more
+	 * come down, as in a cave ceiling of gravel, which floats until a block beside it changes.
 	 */
 	private static Set<BlockPos> gone(Level level, BlockPos pos) {
 		Set<BlockPos> gone = new LinkedHashSet<>(Set.of(pos));
@@ -70,27 +69,20 @@ public final class BlockSurroundings {
 			for (Direction side : Direction.values()) {
 				BlockPos at = from.relative(side);
 				BlockState state = level.getBlockState(at);
-				if (state.getBlock() instanceof Fallable && natural(state) && letsGo(level, without, at) && gone.add(at)) next.add(at);
+				if (state.getBlock() instanceof Fallable && letsGo(level, without, at, state) && gone.add(at)) next.add(at);
 			}
 		}
 		return gone;
 	}
 
 	/**
-	 * Whether a block beside the places that become empty drops or comes down. Vanilla: sand and the like look for a floor
-	 * whenever any block beside them changes ({@code FallingBlock.updateShape}); everything else, dripstone included, only
-	 * when it loses what it is attached to.
+	 * Whether a block that can fall, beside the places that become empty, comes down. Vanilla: sand and the like look for a
+	 * floor whenever any block beside them changes ({@code FallingBlock.updateShape}), but dripstone comes down only when it
+	 * loses what it is attached to.
 	 */
-	private static boolean letsGo(Level level, LevelWithout without, BlockPos at) {
-		BlockState state = level.getBlockState(at);
-		if (state.getBlock() instanceof Fallable && !(state.getBlock() instanceof SpeleothemBlock)) {
-			return FallingBlock.isFree(without.getBlockState(at.below()));
-		}
-		return state.canSurvive(level, at) && !state.canSurvive(without, at);
-	}
-
-	private static boolean natural(BlockState state) {
-		return NaturalBlocks.ALL.contains(id(state));
+	private static boolean letsGo(Level level, LevelWithout without, BlockPos at, BlockState state) {
+		if (state.getBlock() instanceof SpeleothemBlock) return state.canSurvive(level, at) && !state.canSurvive(without, at);
+		return FallingBlock.isFree(without.getBlockState(at.below()));
 	}
 
 	/** Water or lava in or beside one of the places that become empty, or null. */
@@ -107,19 +99,6 @@ public final class BlockSurroundings {
 
 	private static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());
-	}
-
-	/** The first block beside the places that become empty that is not natural and would drop or come down, or null. */
-	private static String holds(Level level, Set<BlockPos> gone) {
-		LevelWithout without = new LevelWithout(level, gone);
-		for (BlockPos pos : gone) {
-			for (Direction side : Direction.values()) {
-				BlockPos at = pos.relative(side);
-				BlockState state = level.getBlockState(at);
-				if (!state.isAir() && !natural(state) && letsGo(level, without, at)) return name(level, at);
-			}
-		}
-		return null;
 	}
 
 	/** The first block above the body that comes down after the broken one, or null. */

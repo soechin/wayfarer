@@ -68,7 +68,7 @@ public final class Breaking {
 			BlockState now = player.level().getBlockState(pos);
 			boolean gone = !now.is(state.getBlock());
 			if (progress.hitting()) {
-				if (gone && !now.isAir()) return notBroken("the block turned into " + BlockSurroundings.id(now));
+				if (gone && !nothing(player, pos)) return notBroken("the block turned into " + BlockSurroundings.id(now));
 				ToolResult refused = gone ? null : refusal(player, pos);
 				if (refused != null) return refused;
 			}
@@ -124,8 +124,7 @@ public final class Breaking {
 				+ text(pos), "break that first, or go where you can see the block");
 		}
 		BlockState state = player.level().getBlockState(pos);
-		// Water, lava and air: the crosshair goes through them.
-		if (state.getShape(player.level(), pos).isEmpty()) {
+		if (nothing(player, pos)) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + text(pos)
 				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
 		}
@@ -133,10 +132,17 @@ public final class Breaking {
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
 		if (Tools.best(player, state, pos) == null) {
+			// Vanilla: what has a negative destroy speed, such as bedrock, never breaks (BlockBehaviour.getDestroyProgress).
+			boolean never = state.getDestroySpeed(player.level(), pos) < 0;
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "nothing you carry can break " + BlockSurroundings.id(state),
-				"ask the player to empty an inventory slot");
+				never ? null : "ask the player to empty an inventory slot");
 		}
 		return null;
+	}
+
+	/** Whether there is only air, water or lava: the crosshair goes through them. Ice becomes water when it breaks. */
+	private static boolean nothing(LocalPlayer player, BlockPos pos) {
+		return player.level().getBlockState(pos).getShape(player.level(), pos).isEmpty();
 	}
 
 	private static ToolResult tooFar(LocalPlayer player, BlockPos pos) {

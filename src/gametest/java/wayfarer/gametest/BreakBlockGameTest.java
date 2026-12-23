@@ -20,7 +20,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
-import wayfarer.core.breaking.NaturalBlocks;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -58,7 +57,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		PlayerBlockBreakEvents.BEFORE.register((_, _, _, _, _) -> serverAllows);
-		naturalBlocksExist();
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			server.runCommand("gamemode survival @a");
@@ -66,6 +64,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
 			teleport(ctx, server, 0, FEET, 0);
 			refusesWhatItCannotReach(ctx, server, mcp);
+			breaksAnyKindOfBlock(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
@@ -80,13 +79,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			saysWhenTheServerKeepsTheBlock(ctx, server, mcp);
 			goesByTheGameMode(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
-		}
-	}
-
-	/** A typing mistake in the table would make a natural block look like one a player placed. */
-	private static void naturalBlocksExist() {
-		for (String id : NaturalBlocks.ALL) {
-			if (!BuiltInRegistries.BLOCK.containsKey(Identifier.withDefaultNamespace(id))) throw new AssertionError("no such block: " + id);
 		}
 	}
 
@@ -115,21 +107,27 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		for (String placed : List.of("chest", OtherModsStone.ID)) {
-			place(ctx, server, FRONT, placed);
-			refuses(ctx, mcp, FRONT, placed + " is not on the list of natural blocks you may break; a player may have put it there");
+	private static void breaksAnyKindOfBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String block : List.of("chest", OtherModsStone.ID)) {
+			place(ctx, server, FRONT, block);
+			check("OK broke=" + block + " pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), block);
+			expectOnServer(server, FRONT, "air", block);
 		}
-
-		place(ctx, server, FRONT, "stone");
+		place(ctx, server, FRONT, "dirt");
 		place(ctx, server, FRONT.above(), "torch");
-		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above()) + ", which is not a natural block");
-		place(ctx, server, FRONT.above(), "anvil");
-		refuses(ctx, mcp, FRONT, "it holds up anvil at " + text(FRONT.above()) + ", which is not a natural block");
-		// The sand would come down, and the torch with it.
-		place(ctx, server, FRONT.above(), "sand");
-		place(ctx, server, FRONT.above(2), "torch");
-		refuses(ctx, mcp, FRONT, "it holds up torch at " + text(FRONT.above(2)) + ", which is not a natural block");
+		check("OK broke=dirt pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "with a torch on it");
+		clear(ctx, server);
+		// Above another block, it becomes water.
+		place(ctx, server, FRONT.below(), "stone");
+		place(ctx, server, FRONT, "ice");
+		check("OK broke=ice pos=" + FRONT_TEXT, breakBlock(ctx, mcp, FRONT), "ice");
+		expectOnServer(server, FRONT, "water", "ice");
+		clear(ctx, server);
+	}
+
+	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FRONT, "bedrock");
+		refuses(ctx, mcp, FRONT, "nothing you carry can break bedrock");
 		clear(ctx, server);
 
 		refuses(ctx, mcp, new BlockPos(0, Y, 0), "it is below you, so you could fall");
@@ -140,8 +138,10 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 		BlockPos aboveHead = new BlockPos(0, FEET + 2, 0);
 		place(ctx, server, aboveHead, "dirt");
-		place(ctx, server, aboveHead.above(), "gravel");
-		refuses(ctx, mcp, aboveHead, "gravel at " + text(aboveHead.above()) + " would fall on you");
+		for (String falling : List.of("gravel", "anvil")) {
+			place(ctx, server, aboveHead.above(), falling);
+			refuses(ctx, mcp, aboveHead, falling + " at " + text(aboveHead.above()) + " would fall on you");
+		}
 		clear(ctx, server);
 		place(ctx, server, aboveHead.above(), "dirt");
 		place(ctx, server, aboveHead, "pointed_dripstone[vertical_direction=down]");
