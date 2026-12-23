@@ -13,7 +13,7 @@ OK in_world=false
 在世界裡：
 
 ```
-OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=2 mode=survival
 items free=33
 - iron_pickaxe uses=112 in_hand=true
 - cobblestone n=87
@@ -24,7 +24,7 @@ items free=33
 暫停時，最前面多一個 `paused=true`：
 
 ```
-OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 mode=survival
+OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=0 mode=survival
 items free=36
 ```
 
@@ -38,6 +38,7 @@ items free=36
 | `pos` | 玩家腳的方塊座標 `x,y,z` | 玩家的方塊座標 |
 | `health` | 目前血量；一般玩家 20 是滿的。可能有小數，例如 `19.5` | 原版 `getHealth()` |
 | `food` | 飢餓值，0 到 20 | 原版的飢餓資料 |
+| `armor` | 盔甲值，和畫面上的盔甲條一樣；沒穿盔甲是 0，整條滿是 20。是 0 時畫面上沒有盔甲條，但這裡還是會寫 | 原版 `getArmorValue()` |
 | `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式 |
 
 ## 物品
@@ -72,8 +73,8 @@ items free=36
 ### GetStatusGameTest
 
 - 在標題畫面，回傳內容完全等於 `OK in_world=false`。
-- 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、客戶端的遊戲模式，沒有物品。
-- 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期。
+- 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、沒有盔甲、客戶端的遊戲模式，沒有物品。
+- 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期，盔甲值就是那頂頭盔的。
 
 ### PauseGameTest
 

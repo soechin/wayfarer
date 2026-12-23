@@ -27,8 +27,9 @@ public final class GetStatusTool {
 	public static void register(ToolRegistry registry, Control control) {
 		registry.register("get_status",
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
-				+ "your dimension, block position (x,y,z), health, food and game mode, and the items you carry: free= is the number of "
-				+ "empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
+				+ "your dimension, block position (x,y,z), health, food, armor and game mode, and the items you carry. armor= is how well what "
+				+ "you wear protects you: 0 is not at all, 20 is a full set of diamond armor; equip puts on armor that you carry. free= is the "
+				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
 				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
@@ -44,6 +45,7 @@ public final class GetStatusTool {
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("health", player.getHealth())
 			.put("food", player.getFoodData().getFoodLevel())
+			.put("armor", player.getArmorValue())
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName());
 		return ToolResult.ok(kv + "\n" + items(player));
 	}
