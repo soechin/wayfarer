@@ -653,8 +653,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getInventory().isEmpty());
 		var breaking = startOnALog(ctx, server, mcp);
 		server.runCommand("kill @a");
-		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=ask the player to respawn, then call get_status to see where"
-			+ " you are", mcp.await(ctx, "break_block", breaking), "when the player dies");
+		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=call respawn",
+			mcp.await(ctx, "break_block", breaking), "when the player dies");
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {

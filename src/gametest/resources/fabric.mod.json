@@ -22,7 +22,8 @@
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
-			"wayfarer.gametest.CraftItemGameTest"
+			"wayfarer.gametest.CraftItemGameTest",
+			"wayfarer.gametest.RespawnGameTest"
 		]
 	},
 	"depends": {

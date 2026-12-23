@@ -41,6 +41,14 @@ public interface Action {
 	/** The most game ticks the action can last. */
 	int maxTicks();
 
+	/**
+	 * Whether it goes on while the player is dead and when they come back as a new player object, so that {@link Interruption#DIED} and
+	 * {@link Interruption#RESPAWNED} do not end it. Only for coming back to life.
+	 */
+	default boolean outlastsDeath() {
+		return false;
+	}
+
 	/** Does what one game tick needs; answers the reply when the action is over, otherwise null. */
 	ToolResult tick();
 

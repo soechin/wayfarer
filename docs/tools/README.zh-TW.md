@@ -10,6 +10,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [craft_item](craft_item.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
+| [respawn](respawn.zh-TW.md) | 玩家死亡後重生；可以繼續玩時回傳結果，包括現在在哪裡、死在哪裡 |
 
 ## 回傳內容
 
@@ -25,7 +26,7 @@ ERR CODE | 原因 | hint=下一步
 |---|---|---|
 | `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 等玩家開啟世界 |
 | `PAUSED` | 玩家暫停了 AI | 等待，用 get_status 查看何時恢復 |
-| `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡 | 請玩家重生，再用 get_status 查看自己在哪裡 |
+| `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
 | `NO_PATH` | goto 找不到走得過去的路 | 換個目標，或用 get_surroundings 看看四周 |
 | `STUCK` | goto 沒走到就停下：某一步走太久，或走路被干擾 | 再呼叫一次 goto，或換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
@@ -70,10 +71,13 @@ events
 暫停時：
 
 - 除了 `get_status` 以外的工具都回傳 `ERR PAUSED`，什麼都不做。
-- 正在執行的 `goto`、`break_block`、`place_block` 或 `craft_item` 會在原地停下。
+- 正在執行的 `goto`、`break_block`、`place_block`、`craft_item` 或 `respawn` 會在原地停下。
 - 左上角的 HUD 顯示 `AI: paused (B to resume)`。
 
-開著畫面時，B 沒有作用，和原版的按鍵一樣。工作台的畫面例外，因為 `craft_item` 會打開它：在那裡按 B 可以暫停，但不能恢復。正在配方手冊的搜尋欄打字時，B 就只是一個字母。
+開著畫面時，B 沒有作用，和原版的按鍵一樣。有兩個例外，在那裡按 B 可以暫停，但不能恢復：
+
+- 工作台的畫面，因為 `craft_item` 會打開它。正在配方手冊的搜尋欄打字時，B 就只是一個字母。
+- 死亡畫面和載入畫面，因為 `respawn` 會經過它們。
 
 ## 滑鼠
 
@@ -85,13 +89,13 @@ events
 
 AI 取消呼叫時（MCP 的 `notifications/cancelled`）：
 
-- 正在執行的 `goto`、`break_block`、`place_block` 或 `craft_item` 會在原地停下，下一個 tick 不會再做任何事。
+- 正在執行的 `goto`、`break_block`、`place_block`、`craft_item` 或 `respawn` 會在原地停下，下一個 tick 不會再做任何事。
 - 還在等遊戲、沒開始的就不會開始。
 - 其他工具會馬上回傳結果，沒有東西需要停下。
 
 AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律中止。
 
-如果 AI 沒有結束連線就消失，伺服器要等它重新連上來才會發現。在那之前，`goto` 會繼續走到目標，`break_block` 和 `place_block` 會把那一格做完，`craft_item` 會把指定的數量做完。
+如果 AI 沒有結束連線就消失，伺服器要等它重新連上來才會發現。在那之前，`goto` 會繼續走到目標，`break_block` 和 `place_block` 會把那一格做完，`craft_item` 會把指定的數量做完，`respawn` 會讓玩家重生。
 
 依照 MCP 的規定，每個呼叫都要有自己的 id。如果 id 和還在執行的呼叫相同，就會拒絕，否則執行中的那個會無法取消。
 
@@ -101,6 +105,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 
 - 按 B 暫停、再按一次恢復，透過 `get_status` 和 `get_surroundings` 檢查。
 - 按住 B 只會暫停一次，不會又恢復。
+- 在載入畫面按 B 會暫停。
 - HUD 本身沒有測試檢查。
 
 ### PlayerControlGameTest
@@ -109,6 +114,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 在開始之前或第一個 tick 之前就取消的動作什麼都不做，而且不用等一個 tick 就能開始下一個。
 - 進行到一半取消的動作不會再做任何事，玩家可以重新用鍵盤控制。
 - 玩家換維度或離開世界時，動作會結束，並回傳這個原因。
+- 只有不受死亡影響的動作，例如 `respawn`，在玩家死亡和重生時會繼續。這段時間不能開始別的動作，暫停時它也會結束。
 - 遊戲停住不動時，`get_status` 和走到一半的 `goto` 都回傳 `ERR TIMEOUT`，之後也不會繼續走。
 
 ### GetSurroundingsGameTest

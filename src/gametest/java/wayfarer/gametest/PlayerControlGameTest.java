@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * What holds for every action, whatever the tool: a bug ends the action and gives the keyboard back, and the player's game goes
  * on. An action also ends when it is cancelled, when the player changes dimension or leaves the world, and when the game stands
- * still for too long.
+ * still for too long. Only one that outlasts death goes on when the player dies and comes back, but pausing ends it as well.
  */
 public class PlayerControlGameTest implements FabricClientGameTest {
 	private static final ToolResult CANCELLED = ToolResult.error(ErrorCode.NOT_BROKEN, "the call was cancelled while waiting");
@@ -50,9 +50,9 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 	}
 
 	/** An action that never ends by itself, and counts its ticks. */
-	private record Endless(ClientInput input, AtomicInteger ticks) implements Action {
+	private record Endless(ClientInput input, AtomicInteger ticks, boolean outlastsDeath) implements Action {
 		Endless() {
-			this(new ClientInput(), new AtomicInteger());
+			this(new ClientInput(), new AtomicInteger(), false);
 		}
 
 		@Override
@@ -85,7 +85,8 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(new Control()));
+		Control pause = new Control();
+		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(pause));
 		CompletableFuture<ToolResult> left;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
@@ -93,6 +94,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			doesNothingOnceCancelled(ctx, control);
 			stopsWhenCancelled(ctx, control);
 			givesUpWhenTheGameStandsStill(ctx, mcp);
+			goesOnWhenItOutlastsDeath(ctx, world.getServer(), control, pause);
 			endsWhenThePlayerChangesDimension(ctx, world.getServer(), control);
 			left = start(ctx, control, new Endless(), new CompletableFuture<>());
 		}
@@ -162,6 +164,38 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		expect(ToolResult.error(ErrorCode.TIMEOUT, "the game stopped running while walking"), mcp.await(ctx, "goto", walk), "a walk");
 		ctx.waitTick();
 		GotoDriver.checkKeyboard(ctx, "after a walk that nobody waits for any more");
+	}
+
+	private static void goesOnWhenItOutlastsDeath(ClientGameTestContext ctx, TestServerContext server, PlayerControl control, Control pause) {
+		Endless paused = new Endless(new ClientInput(), new AtomicInteger(), true);
+		var ended = start(ctx, control, paused, new CompletableFuture<>());
+		server.runCommand("kill @a");
+		ctx.waitFor(mc -> mc.player.isDeadOrDying());
+		expectGoingOn(ctx, control, paused, "while the player is dead");
+		pause.togglePause();
+		ctx.waitTick();
+		expect(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while waiting"), ended.getNow(null), "paused while the player is dead");
+		pause.togglePause();
+
+		Endless running = new Endless(new ClientInput(), new AtomicInteger(), true);
+		var cancelled = new CompletableFuture<Void>();
+		var done = start(ctx, control, running, cancelled);
+		ctx.runOnClient(mc -> mc.player.respawn());
+		ctx.waitFor(mc -> !mc.player.isDeadOrDying() && mc.player.connection.hasClientLoaded());
+		expectGoingOn(ctx, control, running, "after the player came back");
+		cancelled.complete(null);
+		ctx.waitTick();
+		expect(CANCELLED, done.getNow(null), "cancelled after the player came back");
+		GotoDriver.checkKeyboard(ctx, "after the player came back");
+	}
+
+	/** That the action still gets its ticks, and that no other one can start, whether the player is dead or alive. */
+	private static void expectGoingOn(ClientGameTestContext ctx, PlayerControl control, Endless action, String when) {
+		int before = action.ticks().get();
+		ctx.waitTicks(2);
+		if (action.ticks().get() == before) throw new AssertionError(when + ": the action should go on");
+		ToolResult unavailable = ctx.computeOnClient(_ -> control.unavailable());
+		expect(ToolResult.error(ErrorCode.BUSY, "already waiting"), unavailable, when);
 	}
 
 	private static void endsWhenThePlayerChangesDimension(ClientGameTestContext ctx, TestServerContext server, PlayerControl control) {

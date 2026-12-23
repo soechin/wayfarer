@@ -347,6 +347,21 @@ What to do in each tick while crafting, from what the last tick brought.
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer, and waits longer for every craft |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Respawning (`core/respawning`)
+
+### RespawnProgressTest
+
+What happens from tick to tick until a dead player can go on.
+
+| Test | What it checks |
+|---|---|
+| `theServerIsAskedOnceAndTheWorldLoadsBeforeThePlayerGoesOn` | Ask the server once, wait until the player is alive, then until the world has loaded |
+| `nobodyIsAskedWhenThePlayerIsAliveAlready` | A player who came back by themselves meanwhile is done at once |
+| `aServerThatDoesNotAnswerEndsIt` | It ends after 5 seconds without an answer |
+| `dyingAgainWhileTheWorldLoadsEndsIt` | It ends at once when the player dies again before the world has loaded |
+| `aWorldThatDoesNotLoadEndsIt` | It ends when the world around the living player does not load within 31 seconds |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Observation (`core/observe`)
 
 ### CompassTest

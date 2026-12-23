@@ -4,12 +4,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
 import wayfarer.client.PauseControls;
 
 /**
  * Pressing the pause key stops every tool but get_status, and get_status says so; pressing it again lets tools run again. Holding it
- * counts as one press.
+ * counts as one press. In a loading screen, which comes after respawning, it pauses as well.
  */
 public class PauseGameTest implements FabricClientGameTest {
 	@Override
@@ -43,6 +45,16 @@ public class PauseGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
 			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "after pressing it again");
+
+			// Nothing is loading, so it stays open until the test closes it.
+			ctx.runOnClient(mc -> mc.gui.setScreen(new LevelLoadingScreen(new LevelLoadTracker(), LevelLoadingScreen.Reason.OTHER)));
+			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			expectStart("OK paused=true", mcp.call(ctx, "get_status"), "after pressing it in a loading screen");
+			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "after the loading screen");
 		}
 	}
 

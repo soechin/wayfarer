@@ -129,7 +129,7 @@ When it ends for any reason:
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while crafting.
-- `BUSY`: a goto, break_block, place_block or craft_item is already running.
+- `BUSY`: a goto, break_block, place_block, craft_item or respawn is already running.
 - `PAUSED`: the player paused the AI, before or while crafting.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 

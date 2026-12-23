@@ -200,7 +200,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
   - 玩家重生或換了維度。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或放到一半死亡。
-- `BUSY`：已經有一個 goto、break_block、place_block 或 craft_item 在執行。
+- `BUSY`：已經有一個 goto、break_block、place_block、craft_item 或 respawn 在執行。
 - `PAUSED`：玩家暫停了 AI，不論是放之前還是放到一半。
 - `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。放置會被取消。
 

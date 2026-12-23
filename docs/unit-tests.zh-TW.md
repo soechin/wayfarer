@@ -347,6 +347,21 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束，每多一份就多等一些 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
+## 重生（`core/respawning`）
+
+### RespawnProgressTest
+
+從玩家死亡到可以繼續玩，每個 tick 該做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theServerIsAskedOnceAndTheWorldLoadsBeforeThePlayerGoesOn` | 只通知伺服器一次，先等玩家復活，再等世界載入 |
+| `nobodyIsAskedWhenThePlayerIsAliveAlready` | 玩家在這期間自己重生了，就馬上完成 |
+| `aServerThatDoesNotAnswerEndsIt` | 5 秒沒有回應就結束 |
+| `dyingAgainWhileTheWorldLoadsEndsIt` | 世界載入前又死一次，就馬上結束 |
+| `aWorldThatDoesNotLoadEndsIt` | 玩家已經復活，但周圍的世界 31 秒內沒有載入就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest

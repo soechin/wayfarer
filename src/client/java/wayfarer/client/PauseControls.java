@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.resources.Identifier;
@@ -40,7 +42,7 @@ public final class PauseControls {
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			if (screen instanceof CraftingScreen) pause.listenIn(screen);
+			if (screen instanceof CraftingScreen || screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
 			Minecraft.getInstance().font,
@@ -76,8 +78,9 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Lets the key pause the AI in the screen of a crafting table as well, which is open while the AI crafts there. It does not resume
-		 * there. Cost: the player has to close a crafting table that they opened themselves before they can resume.
+		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, and in the death
+		 * screen and the loading screen after it, through which the AI respawns. It does not resume there. Cost: the player has to close
+		 * a crafting table that they opened themselves, or to respawn themselves, before they can resume.
 		 */
 		void listenIn(Screen screen) {
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {

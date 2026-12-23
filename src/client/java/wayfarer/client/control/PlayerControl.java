@@ -50,8 +50,8 @@ public final class PlayerControl {
 		endIfCancelled();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
-		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
-		return active == null ? null : ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
+		if (active != null) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
+		return mc.player.isDeadOrDying() ? ToolResult.error(ErrorCode.DEAD, "you are dead") : null;
 	}
 
 	/**
@@ -68,7 +68,8 @@ public final class PlayerControl {
 	}
 
 	/**
-	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}.
+	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
+	 * for an action that {@link Action#outlastsDeath}.
 	 *
 	 * @param cancelled is done, on whatever thread, as soon as nobody waits for the action any more. Looked at here and before
 	 *                  every tick of the action, so that it does nothing after that.
@@ -90,11 +91,11 @@ public final class PlayerControl {
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);
-		} else if (mc.player != active.player()) {
+		} else if (mc.player != active.player() && !active.action().outlastsDeath()) {
 			interrupt(Action.Interruption.RESPAWNED);
 		} else if (control.paused()) {
 			interrupt(Action.Interruption.PAUSED);
-		} else if (mc.player.isDeadOrDying()) {
+		} else if (mc.player.isDeadOrDying() && !active.action().outlastsDeath()) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
 			ToolResult result;

@@ -10,6 +10,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft_item](craft_item.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
+| [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies
 
@@ -25,7 +26,7 @@ ERR CODE | reason | hint=next step
 |---|---|---|
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
 | `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
-| `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile | ask the player to respawn, then call get_status to see where you are |
+| `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
 | `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
@@ -70,10 +71,13 @@ The player presses **B** to pause or resume the AI. Holding it counts as one pre
 While paused:
 
 - Every tool except `get_status` answers `ERR PAUSED` and does nothing.
-- A running `goto`, `break_block`, `place_block` or `craft_item` stops where it is.
+- A running `goto`, `break_block`, `place_block`, `craft_item` or `respawn` stops where it is.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
-While a screen is open, B does nothing, as in vanilla. The screen of a crafting table is the exception, because `craft_item` opens it: there B pauses, but does not resume. While the player types into the search field of the recipe book, it is a letter like any other.
+While a screen is open, B does nothing, as in vanilla. There are two exceptions, where B pauses, but does not resume:
+
+- The screen of a crafting table, because `craft_item` opens it. While the player types into the search field of the recipe book, B is a letter like any other.
+- The death screen and the loading screen, because `respawn` goes through them.
 
 ## Mouse
 
@@ -85,13 +89,13 @@ A click into the game takes the mouse back too; in vanilla that click also count
 
 When the AI cancels a call (MCP `notifications/cancelled`):
 
-- A running `goto`, `break_block`, `place_block` or `craft_item` stops where it is, before it does anything in the next tick.
+- A running `goto`, `break_block`, `place_block`, `craft_item` or `respawn` stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.
 - The other tools answer at once, so there is nothing to stop.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.
 
-An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, a `break_block` or `place_block` finishes its block, and a `craft_item` makes all it was asked for.
+An AI that just disappears is noticed when it connects again. Until then a `goto` walks on to its target, a `break_block` or `place_block` finishes its block, a `craft_item` makes all it was asked for, and a `respawn` brings the player back.
 
 Every call needs an id of its own, as MCP demands. One with the id of a call that is still running is refused, because the running one could not be cancelled any more.
 
@@ -101,6 +105,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 
 - Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
 - Holding B pauses once, and does not resume.
+- Pressing B in a loading screen pauses.
 - The HUD itself is not checked by a test.
 
 ### PlayerControlGameTest
@@ -109,6 +114,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
 - An action that is cancelled while it runs does nothing more, and the keyboard input is back.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
+- Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
 
 ### GetSurroundingsGameTest

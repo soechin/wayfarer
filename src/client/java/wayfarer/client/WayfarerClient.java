@@ -8,6 +8,7 @@ import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.PlaceBlockTool;
+import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.SkyNews;
@@ -59,6 +60,7 @@ public class WayfarerClient implements ClientModInitializer {
 		BreakBlockTool.register(registry, player);
 		PlaceBlockTool.register(registry, player);
 		CraftItemTool.register(registry, player);
+		RespawnTool.register(registry, player);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)
