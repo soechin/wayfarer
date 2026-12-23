@@ -15,7 +15,7 @@ public enum ErrorCode {
 	NO_PATH("pick another target, or call get_surroundings to look around"),
 	/** goto stopped before the target: a step took too long, or something disturbed the walk. */
 	STUCK("call goto again, or pick another target"),
-	/** The player must not or cannot do that to a block; the reason names the rule. */
+	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
 	/** The player cannot see or reach the block or the place from here, or there is no block to break. */
 	CANNOT_REACH("go closer with goto"),

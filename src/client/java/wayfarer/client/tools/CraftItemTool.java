@@ -28,8 +28,8 @@ public final class CraftItemTool {
 				+ "crafting table that you see within reach of where you stand; it is used by itself. Does not walk there or place one. "
 				+ "If what you carry is not enough for count, nothing is made, and the error lists what is needed. Damaged, enchanted and "
 				+ "renamed items are not used up. Most recipes unlock when you first get something they are made of, some only with "
-				+ "another item or place: torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail with a "
-				+ "minecart. Answers when everything is made, with n= how many, and carry= how many you carry now, or why it stopped, or "
+				+ "something else, for example torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail "
+				+ "with a minecart, chest once 10 of your slots have something in them. Answers when everything is made, with n= how many, and carry= how many you carry now, or why it stopped, or "
 				+ "when the player pauses you.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "count"), (args, cancelled) -> {
 				String item = Args.text(args, "item");

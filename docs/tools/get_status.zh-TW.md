@@ -55,7 +55,7 @@ items free=36
 | `worn` | 穿戴中的裝備是 `true` |
 
 - 磨損程度不同的工具各列一行。
-- 非慣用手和穿戴中的不會跟物品欄合併計算：`break_block` 和 `place_block` 只用物品欄裡的。
+- 非慣用手和穿戴中的不會跟物品欄合併計算：`break_block`、`place_block` 和 `craft_item` 只用物品欄裡的。
 - 順序跟物品欄一樣，快捷欄在最前面。
 
 ### 限制

@@ -9,7 +9,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [goto](goto.zh-TW.md) | 走到某個方塊座標；走到、卡住或被暫停時，才回傳結果 |
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
-| [craft_item](craft_item.zh-TW.md) | 用玩家帶著的材料和配方書裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
+| [craft_item](craft_item.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 
 ## 回傳內容
 
@@ -28,12 +28,12 @@ ERR CODE | 原因 | hint=下一步
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡 | 請玩家重生，再用 get_status 查看自己在哪裡 |
 | `NO_PATH` | goto 找不到走得過去的路 | 換個目標，或用 get_surroundings 看看四周 |
 | `STUCK` | goto 沒走到就停下：某一步走太久，或走路被干擾 | 再呼叫一次 goto，或換個目標 |
-| `NOT_ALLOWED` | 玩家不該或不能對方塊這樣做；原因會寫出是哪條規則 | 換一個方塊 |
+| `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
 | `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊或位置，或那裡沒有方塊可以破壞 | 用 goto 走近一點 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |
 | `NO_ITEM` | place_block 要放的方塊玩家沒有帶，或 craft_item 的材料不夠；原因會列出帶著什麼 | 改用帶著的方塊，或先去拿一些 |
 | `NOT_PLACED` | place_block 在方塊真的放好之前就停了 | 再呼叫一次 place_block，或換一個位置 |
-| `NO_RECIPE` | 配方書裡沒有 craft_item 要的配方 | 先拿到它的材料，大部分的配方就會解鎖 |
+| `NO_RECIPE` | 配方手冊裡沒有 craft_item 要的配方 | 先拿到它的材料，大部分的配方就會解鎖 |
 | `NOT_CRAFTED` | craft_item 沒有全部做完就停了；原因會寫出做了幾個 | 再呼叫一次 craft_item，把剩下的做完 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等目前的動作結束 |
 | `TIMEOUT` | 遊戲沒有及時回應 | 再試一次 |
@@ -50,7 +50,7 @@ ERR CODE | 原因 | hint=下一步
 - 正在執行的 `goto`、`break_block`、`place_block` 或 `craft_item` 會在原地停下。
 - 左上角的 HUD 顯示 `AI: paused (B to resume)`。
 
-開著畫面時，B 沒有作用，和原版的按鍵一樣。工作台的畫面例外，因為 `craft_item` 會打開它：在那裡按 B 可以暫停，但不能恢復。正在配方書的搜尋欄打字時，B 就只是一個字母。
+開著畫面時，B 沒有作用，和原版的按鍵一樣。工作台的畫面例外，因為 `craft_item` 會打開它：在那裡按 B 可以暫停，但不能恢復。正在配方手冊的搜尋欄打字時，B 就只是一個字母。
 
 ## 滑鼠
 

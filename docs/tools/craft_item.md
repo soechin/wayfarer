@@ -30,7 +30,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 ```
 
 - An ingredient that can be one of up to three items names them all: `coal or charcoal`.
-- One that can be more is named by its item tag, with one of its items.
+- One that can be more is named by its item tag, with one of its items. Without a tag, by one of its items and how many others there are: `white_wool or one of 14 others`.
 - When the item has several recipes, all of them are listed.
 
 ## How it crafts
@@ -44,7 +44,7 @@ It does not make planks or sticks for a pickaxe by itself. The AI crafts those f
 Only recipes that the player has unlocked are used, as in the recipe book of the game:
 
 - Most unlock when the player first gets something they are made of.
-- Some unlock with something else:
+- Some unlock with something else, for example:
 
 | Item | Unlocks with |
 |---|---|
@@ -52,6 +52,7 @@ Only recipes that the player has unlocked are used, as in the recipe book of the
 | Boats | being in water |
 | Cauldron | a water bucket |
 | Rail | a minecart |
+| Chest | 10 slots with something in them, armor and off hand included |
 
 When an item has several recipes, it takes one for which the player carries enough, and one without a crafting table if possible.
 
@@ -96,11 +97,11 @@ When it ends for any reason:
 
 - The crafting table closes. If the player closes it themselves, that ends it too.
 - What is still in the grid goes back into the inventory, such as the empty buckets of a cake. The exceptions are under [Limits](#limits).
-- The mouse stays free if it was, and the keyboard input comes back.
+- The mouse stays free if it was, and the keyboard input comes back. Only when the crafting table is closed by the player or is gone, the game takes the mouse, as in vanilla.
 
 ## Limits
 
-- **Special recipes** are not in the recipe book, so they cannot be crafted: fireworks, copies of a banner or a book, repairs.
+- **Special recipes** are not in the recipe book, so they cannot be crafted: firework stars, firework rockets with a star or with more than one gunpowder, copies of a banner or a book, repairs.
 - **Leather armor** is not dyed, because that makes no new item.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.

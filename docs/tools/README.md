@@ -28,7 +28,7 @@ ERR CODE | reason | hint=next step
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile | ask the player to respawn, then call get_status to see where you are |
 | `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
-| `NOT_ALLOWED` | The player must not or cannot do that to a block; the reason names the rule | pick another block |
+| `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or there is no block to break | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | place_block was asked for a block that the player does not carry, or craft_item for something they do not carry enough for; the reason lists what they carry of it | use one of the blocks you carry, or get some first |
