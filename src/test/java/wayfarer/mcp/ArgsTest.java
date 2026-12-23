@@ -47,6 +47,7 @@ class ArgsTest {
 	@Test
 	void anOptionalArgumentMayBeLeftOut() throws Exception {
 		assertNull(Args.optionalInteger(new JsonObject(), "x"));
+		assertNull(Args.optionalText(new JsonObject(), "x"));
 	}
 
 	@Test

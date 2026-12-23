@@ -102,6 +102,7 @@ When it ends for any reason:
 ## Limits
 
 - **Special recipes** are not in the recipe book, so they cannot be crafted: firework stars, firework rockets with a star or with more than one gunpowder, copies of a banner or a book, repairs.
+- **What takes a furnace**, such as charcoal or iron ingots from raw iron, is made with [smelt](smelt.md).
 - **Leather armor** is not dyed, because that makes no new item.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.

@@ -3,7 +3,7 @@ package wayfarer.mcp;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import wayfarer.core.control.Control;
-import wayfarer.core.observe.SkyNews;
+import wayfarer.core.observe.News;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -71,15 +71,15 @@ public final class ToolRegistry {
 
 	private final Map<String, Tool> tools = new LinkedHashMap<>();
 	private final Control control;
-	private final SkyNews news;
+	private final List<News> news;
 
 	/**
 	 * @param control every call is checked against it first, so a paused AI cannot run tools
 	 * @param news    what the replies of all tools tell besides their own answer
 	 */
-	public ToolRegistry(Control control, SkyNews news) {
+	public ToolRegistry(Control control, News... news) {
 		this.control = control;
-		this.news = news;
+		this.news = List.of(news);
 	}
 
 	/** The input schema of a tool that takes no arguments. */
@@ -152,7 +152,7 @@ public final class ToolRegistry {
 	}
 
 	private ToolResult withNews(ToolResult result) {
-		List<String> events = news.take();
+		List<String> events = news.stream().flatMap(one -> one.take().stream()).toList();
 		return events.isEmpty() ? result : ToolResult.ok(result.text() + "\n" + Section.of(Kv.of("events"), events));
 	}
 }

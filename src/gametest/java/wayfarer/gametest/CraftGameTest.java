@@ -23,7 +23,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookType;
@@ -41,8 +40,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -50,9 +47,11 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.count;
+import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
-import static wayfarer.gametest.BlockScene.id;
+import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
@@ -493,35 +492,6 @@ public class CraftGameTest implements FabricClientGameTest {
 	private static void awaitRecipe(ClientGameTestContext ctx, String item) {
 		ctx.waitFor(mc -> mc.player.getRecipeBook().getCollections().stream().flatMap(collection -> collection.getRecipes().stream())
 			.anyMatch(entry -> isItem(entry.display().result().resolveForFirstStack(SlotDisplayContext.fromLevel(mc.level)), item)));
-	}
-
-	private static boolean isItem(ItemStack stack, String item) {
-		return stack.getItem().toString().equals(id(item));
-	}
-
-	private static int count(Player player, String item) {
-		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> isItem(stack, item)).mapToInt(ItemStack::getCount).sum();
-	}
-
-	/** That the player carries exactly this on the server and on the client, by id, and nothing is left in a grid. */
-	private static void expectCarried(ClientGameTestContext ctx, TestServerContext server, String expected, String when) {
-		ctx.waitTicks(2);
-		String onServer = server.computeOnServer(s -> carried(s.getPlayerList().getPlayers().getFirst()));
-		String onClient = ctx.computeOnClient(mc -> carried(mc.player));
-		for (String carried : List.of(onServer, onClient)) {
-			if (!carried.equals(expected)) {
-				throw new AssertionError(when + ": expected <" + expected + "> but was <" + onServer + "> on the server and <" + onClient + "> on the client");
-			}
-		}
-	}
-
-	private static String carried(Player player) {
-		Map<String, Integer> all = new TreeMap<>();
-		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-			if (!stack.isEmpty()) all.merge(stack.getItem().toString().replace("minecraft:", ""), stack.getCount(), Integer::sum);
-		}
-		String grid = player.inventoryMenu.getInputGridSlots().stream().anyMatch(Slot::hasItem) ? ", and something in the grid" : "";
-		return String.join(", ", all.entrySet().stream().map(item -> item.getKey() + " " + item.getValue()).toList()) + grid;
 	}
 
 	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item) {

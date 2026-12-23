@@ -347,6 +347,89 @@ What to do in each tick while crafting, from what the last tick brought.
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer, and waits longer for every craft |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Smelting (`core/smelting`)
+
+### BurnTimesTest
+
+How long a fuel burns, from the name of its time in vanilla.
+
+| Test | What it checks |
+|---|---|
+| `aTimeIsFoundByItsName` | Coal burns for 8 items |
+| `aTimeOfADataPackIsNotKnown` | Another name has no time |
+
+### FurnaceTest
+
+What a reply tells about a furnace.
+
+| Test | What it checks |
+|---|---|
+| `theTimeLeftIsWithoutWhatIsSmeltedAlready` | The seconds are for what is still to be done, rounded up |
+| `withTooLittleFuelItSaysForHowMany` | With too little fuel it says for how many there is some, and how long those take |
+| `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | A half smelted item needs fuel for the other half only, and the last tick of a fuel does not count |
+| `anEmptyFurnaceSmeltsNothing` | Without anything to smelt it says `none`, also when it burns |
+| `whatIsDoneAndStillInItIsTold` | What got done and is still in it is told, with or without more to smelt |
+
+### OrderTest
+
+What to put into a furnace, or why nothing is.
+
+| Test | What it checks |
+|---|---|
+| `takesJustEnoughFuel` | One coal is for 8 items, two for 9 |
+| `whatTheFurnaceHasIsCountedIn` | Fuel is added for what is in the furnace and what comes in, less the fuel it has |
+| `aFurnaceThatBurnsForNothingBurnsOnUntilItIsFilled` | Of a fire with nothing to smelt, a second is not counted on |
+| `aLastItemThatIsNearlyDoneLeavesTheFurnaceBurningForNothing` | The same when the last item is nearly done, but not when only fuel is added |
+| `anotherFuelIsTakenOutOnlyWhenMoreIsNeeded` | Another fuel in the furnace is burned if it is enough, and else taken out and not counted |
+| `whatDoesNotBurnIsAlwaysTakenOut` | An empty bucket in the place of the fuel is taken out, whatever else is asked for |
+| `fuelAloneIsForWhatIsInTheFurnace` | With only a fuel, just enough is added for what is in there, and none to an empty furnace |
+| `takingOutNeedsNoFuel` | With only a position, a furnace without fuel is no error |
+| `withoutFuelNothingIsPutIn` | Without a fuel, the error says for how many there is some, and lists those the player carries |
+| `withTooLittleFuelTheChoicesAreNamed` | With too little, it says how many are needed, and for how many items each fuel is enough in one stack |
+| `whatIsSmeltedCannotBurnAsWell` | Logs that are smelted are not counted as fuel |
+| `fuelThatDoesNotFitIsRefused` | More fuel than one slot holds is refused |
+| `aFurnaceWithSomethingElseIsLeftAlone` | Something else in the furnace is not touched; the reason says how long it takes, or that it lacks fuel |
+| `whatDoesNotFitIsNotPutIn` | More items than there is room for next to the same ones are refused |
+| `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
+| `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
+| `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |
+
+### SmeltProgressTest
+
+What to do in each tick while a furnace is used, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `theItemsAreMovedOnceTheFurnaceIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
+| `theServerGetsATickMoreThanItTookToOpenTheFurnace` | It waits that long for the server to put them back |
+| `whatTheServerPutsBackIsNotDone` | It ends when they are back |
+| `aFurnaceThatIsClosedTooEarlyEndsIt` | It ends when the furnace closes too early |
+| `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the furnace |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### FurnaceNewsTest
+
+When the AI hears that a furnace is done or has stopped.
+
+| Test | What it checks |
+|---|---|
+| `whenEverythingIsSmeltedThatIsToldOnce` | Done after the time that all items take, told once |
+| `whatWasDoneAlreadyCountsAsWell` | The number includes what was done before |
+| `aFurnaceThatGoesOutTooEarlyHasStopped` | Out for more than a second, it has stopped; made and left are those of when it went out |
+| `aFurnaceCanBeOutForAMoment` | Out for a moment at the start or at the end is no stop |
+| `whenTheFuelIsUsedUpItHasStopped` | With fuel for some only, it has stopped after those |
+| `aFurnaceThatIsGoneHasStopped` | A furnace that is gone for more than a second has stopped |
+| `aFurnaceThatTheServerPutsBackIsNotGone` | One that is back before that has not |
+| `farAwayItStandsStill` | The time that the player is far away does not count |
+| `aFurnaceThatIsOutWhenThePlayerComesBackIsDone` | It can have gone on for another player, so it counts as done |
+| `usingTheFurnaceAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew |
+| `whatTheAiDidNotTakeOutStaysToBeTold` | After an error the event is still told |
+| `aFurnaceThatWasBusyIsFollowedToo` | After an error, one that burns is followed |
+| `eachFurnaceHasItsOwnNews` | Several furnaces each have their event |
+| `aFurnaceThatDoesNotBurnIsNoNews` | Without fuel, or without anything to smelt, there is no event |
+| `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the furnaces |
+
 ## Respawning (`core/respawning`)
 
 ### RespawnProgressTest

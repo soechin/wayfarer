@@ -6,6 +6,7 @@
 		"AttackKeyMixin",
 		"BlockChangesMixin",
 		"BlockItemInvoker",
+		"FurnaceMenuAccessor",
 		"UseKeyMixin"
 	],
 	"injectors": {

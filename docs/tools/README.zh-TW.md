@@ -10,6 +10,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
+| [smelt](smelt.zh-TW.md) | 拿出熔爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
 | [respawn](respawn.zh-TW.md) | 玩家死亡後重生；可以繼續玩時回傳結果，包括現在在哪裡、死在哪裡 |
 
 ## 回傳內容
@@ -30,12 +31,13 @@ ERR CODE | 原因 | hint=下一步
 | `NO_PATH` | goto 找不到走得過去的路 | 換個目標，或用 get_surroundings 看看四周 |
 | `STUCK` | goto 沒走到就停下：某一步走太久，或走路被干擾 | 再呼叫一次 goto，或換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
-| `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊或位置，或那裡沒有方塊可以破壞 | 用 goto 走近一點 |
+| `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊或位置，或那裡沒有工具需要的方塊 | 用 goto 走近一點 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |
 | `NO_ITEM` | 玩家沒有帶工具要用的物品，或帶得不夠；原因會列出帶著什麼 | 改用帶著的方塊，或先去拿一些 |
 | `NOT_PLACED` | place_block 在方塊真的放好之前就停了 | 再呼叫一次 place_block，或換一個位置 |
-| `NO_RECIPE` | 配方手冊裡沒有 craft 要的配方 | 先拿到它的材料，大部分的配方就會解鎖 |
+| `NO_RECIPE` | 配方手冊裡沒有這種物品的配方，或這種物品不能用熔爐燒 | 先拿到它的材料，大部分的配方就會解鎖 |
 | `NOT_CRAFTED` | craft 沒有全部做完就停了；原因會寫出做了幾個 | 再呼叫一次 craft，把剩下的做完 |
+| `NOT_SMELTED` | 伺服器還沒確認對熔爐做的事，smelt 就停了 | 再呼叫一次 smelt，不寫物品，看看熔爐裡有什麼 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等目前的動作結束 |
 | `TIMEOUT` | 遊戲沒有及時回應 | 再試一次 |
 | `INVALID_ARGUMENT` | 參數錯誤 | — |
@@ -43,26 +45,31 @@ ERR CODE | 原因 | hint=下一步
 
 ## 事件
 
-主世界的時段或天氣跟上一次成功時不同，下一次成功的回傳內容最後就會附上，不管是哪個工具：
+上一次成功之後發生的事，會附在下一次成功的回傳內容最後，不管是哪個工具：
 
 ```
 OK pos=12,64,-5
 events
 - time_changed time=dusk
 - weather_changed weather=rain
+- smelt_done pos=1,64,-3 smelted=raw_iron n=13
 ```
 
 | 事件 | 值 |
 |---|---|
 | `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
+| `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 
-- 每次改變只說一次。
+- 每個事件只說一次。
+- 錯誤維持一行，事件留到下一次成功。
+
+時段和天氣，說的都是主世界：
+
 - 只說現在的樣子：`goto` 從白天走到晚上，只會有 `time=night`，沒有 `dusk`。
 - 到那時已經變回原樣的，就不說。
-- 錯誤維持一行，事件留到下一次成功。
-- 進入世界後第一次成功沒有事件，因為還沒有東西可以比。
-- 地獄和終界沒有事件。回到主世界後，下一次成功會說出跟上次在主世界時有什麼不同。
+- 進入世界後第一次成功不會說，因為還沒有東西可以比。
+- 在地獄和終界不會說。回到主世界後，下一次成功會說出跟上次在主世界時有什麼不同。
 
 ## 暫停
 

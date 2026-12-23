@@ -9,7 +9,7 @@ import java.util.List;
  * What has changed in the sky since the AI last had an answer, so that it learns of the evening or a thunderstorm without asking.
  * The client thread says what the sky is like, and the MCP threads take the news when they answer.
  */
-public final class SkyNews {
+public final class SkyNews implements News {
 	/** Null where the player sees no such sky. */
 	private Sky now;
 	/** What the sky was like at the last answer that the player got under it, or null before the first one. */
@@ -26,7 +26,8 @@ public final class SkyNews {
 		told = null;
 	}
 
-	/** A line for each thing that has changed since the last call, with what it is like now. */
+	/** {@inheritDoc} Each says what it is like now. */
+	@Override
 	public synchronized List<String> take() {
 		if (now == null) return List.of();
 		List<String> lines = new ArrayList<>();

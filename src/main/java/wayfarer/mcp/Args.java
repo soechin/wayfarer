@@ -42,8 +42,15 @@ public final class Args {
 
 	/** The required text argument {@code name}. */
 	public static String text(JsonObject args, String name) throws Invalid {
+		String value = optionalText(args, name);
+		if (value == null) throw new Invalid("missing " + name);
+		return value;
+	}
+
+	/** The text argument {@code name}, or null if it was left out. */
+	public static String optionalText(JsonObject args, String name) throws Invalid {
 		JsonElement e = args.get(name);
-		if (e == null || e.isJsonNull()) throw new Invalid("missing " + name);
+		if (e == null || e.isJsonNull()) return null;
 		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString() || e.getAsString().isBlank()) {
 			throw new Invalid(name + " must be a text that is not empty");
 		}

@@ -23,6 +23,7 @@
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",
+			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.RespawnGameTest"
 		]
 	},

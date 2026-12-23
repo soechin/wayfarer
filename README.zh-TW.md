@@ -16,9 +16,10 @@
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
+| [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 
-目前還沒有戰鬥、使用箱子和熔爐的工具。
+目前還沒有戰鬥和使用箱子的工具。
 
 ## 開始之前
 

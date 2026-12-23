@@ -1,0 +1,199 @@
+# smelt
+
+Uses a furnace within reach: takes out what is done, puts in what is to be smelted with just enough fuel, and answers while it burns. An event tells the AI when it is done.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `x`, `y`, `z` | Position of the furnace, as whole numbers |
+| `item` | Id of the item to put in: `raw_iron`, `beef`. `minecraft:` in front may be left out. Left out: nothing is put in |
+| `count` | Whole number from 1 to 64: how many to put in; 1 when left out. Only together with `item` |
+| `fuel` | Id of the item to burn: `coal`, `oak_planks`. Not needed when the furnace has enough |
+
+What the call does depends on what is given:
+
+| Given | What it does |
+|---|---|
+| only the position | Takes out what is done |
+| `item`, and `fuel` if needed | Takes out what is done, then puts in more |
+| only `fuel` | Takes out what is done, and adds fuel for what is still in there |
+
+## Reply
+
+```
+OK fuel_added=2 smelting=raw_iron left=13 seconds=130
+```
+
+```
+OK took=iron_ingot n=13 carry=13 smelting=none
+```
+
+| Key | Meaning |
+|---|---|
+| `took` | What was done and is taken out; left out when nothing was |
+| `n` | How many of it |
+| `carry` | How many of it the player carries now, with those they had before |
+| `fuel_back` | What was taken out of the place for the fuel: another fuel, or the empty bucket of lava |
+| `fuel_added` | How many of `fuel` were put in; left out when none were |
+| `smelting` | What is being smelted, or `none` |
+| `done` | How many got done after the rest was taken out, and are still in the furnace; left out when none did |
+| `left` | How many of it are not done yet |
+| `fuel_for` | For how many of them there is fuel; left out when there is enough for all |
+| `seconds` | How long the ones with fuel take |
+
+## Events
+
+The call does not wait for the furnace. When it has ended, the next success of any tool says so, see [Events](README.md#events):
+
+```
+smelt_done pos=1,64,-3 smelted=raw_iron n=13
+smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out
+```
+
+| Event | When |
+|---|---|
+| `smelt_done` | Everything in the furnace is done |
+| `smelt_stopped` | The furnace went out before that (`reason=went_out`), or there is no furnace any more (`reason=gone`) |
+
+- `smelted` and `smelting` name what was put in, not what comes out, which the game only knows for recipes in the recipe book.
+- `n` and `made` include what was done before and is still in the furnace.
+- Nothing is told on the way there.
+- Each furnace has one event at most. Using it again with `smelt` drops what there was to tell, because the reply says how it is. After an error that moved nothing, it is still told.
+- Only furnaces that `smelt` has opened are followed, also one that was busy. Leaving the world ends that.
+
+## How it uses the furnace
+
+### Which furnace
+
+- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
+- It does not walk there and does not place one.
+- Blast furnaces and smokers are not used.
+- The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
+- Its screen is open until the server has had time to object, and closes then.
+
+### All or nothing
+
+When something does not work out, nothing is moved at all:
+
+- too little to smelt, or too little fuel
+- no room in the furnace, or in the inventory for what comes out
+- something else is still being smelted
+
+### Fuel
+
+- The AI chooses the fuel, and the tool counts how many it takes. It adds what is missing for everything in the furnace, and no more.
+- What still burns and what lies in the furnace are counted in.
+- Another fuel in the furnace is burned first if it is enough. If not, it comes back into the inventory, and `fuel` takes its place.
+
+With too little fuel, or without any, the error lists what the player carries and for how many items each is enough:
+
+```
+ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels coal n=1 (for 8), oak_planks n=6 (for 9) | hint=use another fuel, or get more fuel first, or smelt fewer
+```
+
+### What it uses up
+
+- It takes from as many stacks as needed.
+- Damaged, enchanted and renamed items are left alone, and so is what is in the off hand or worn.
+
+### Something in the way
+
+It waits, for at most 3 seconds, while:
+
+- the player has a screen open
+- a mob is in front of the furnace
+- the player uses an item, such as a shield
+
+### Ending
+
+When it ends for any reason:
+
+- The furnace closes. If the player closes it themselves, that ends it too.
+- All items are moved in a single tick, so they are either all where they were or all where they belong.
+- The mouse stays free if it was, and the keyboard input comes back.
+
+## Limits
+
+- **Events are reckoned.** The server only says what is in a furnace while it is open. From afar the player just sees whether it burns, so what another player puts in or takes out is not noticed.
+- **Far away a furnace stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, a furnace can be done earlier than the AI hears.
+- **Data packs**: a fuel that one adds is not known as a fuel, and all recipes are taken to need 10 seconds, as in vanilla.
+- **A full inventory** stops it before anything is moved, even if putting something in would make room.
+- **A furnace that burns with nothing in it** or with the last item nearly done, may get one fuel more than it needs, because it burns for nothing until the server hears of the new items.
+- **When the server is slow or hangs**, an event can come some seconds early, and a furnace that is not lit yet can count as gone out. Calling `smelt` again tells how it is.
+- **Renamed items in the furnace**, which only a player or another mod puts there, are taken for plain ones. Adding the same item then swaps them, and the reply counts them wrong.
+- **When the server puts items back late**, more slowly than it opened the furnace, the reply is `OK` although they are back.
+- **Paused right after the click**, before the server has opened the furnace: it still opens, and the player has to close it.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - `x`, `y` or `z` is missing or not a whole number, or `item` or `fuel` is not a text.
+  - `count` is not a whole number from 1 to 64, or there is no `item` with it.
+  - There is no such item.
+  - `fuel` does not burn.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world while using the furnace.
+- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no furnace.
+- `NO_RECIPE`: a furnace does not smelt the item.
+- `NO_ITEM`: the player carries too little of the item or of the fuel, or the furnace needs fuel and none was given.
+- `NOT_ALLOWED`
+  - Something else is still being smelted; the reason says for how long, or that it lacks fuel.
+  - The items or the fuel do not fit into the furnace, such as two swords at once.
+  - The player is in spectator mode.
+- `NOT_SMELTED`
+  - For 3 seconds the player had a screen open or was using an item, or something was in front of the furnace.
+  - The furnace did not open within 5 seconds, or it was closed too early.
+  - There is no room in the inventory.
+  - The server put the items back.
+  - The player respawned or changed dimension.
+  - The AI cancelled the call. It does not see this reply.
+- `DEAD`: the player is dead, or died while using the furnace.
+- `BUSY`: another action is already running.
+- `PAUSED`: the player paused the AI, before or while using the furnace.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
+
+## Tests
+
+### SmeltGameTest
+
+On a platform at y=250, with nearly every reply exactly as expected. What the player carries is compared on the server and on the client.
+
+Numbers from vanilla:
+
+- Every item burns as long as on the server, or not at all.
+- Every recipe for a furnace takes 10 seconds.
+
+Smelted:
+
+- 13 raw iron with coal, of which two are used. The screen closes, the mouse stays free, and the keyboard input is back.
+- Raw iron without a `count`, and another one without `fuel` while the first still burns. `smelt_done` comes, and the ingots are taken out.
+- Raw copper and logs that lie in several stacks.
+- Beef in a furnace with planks as fuel, which come back.
+- Beef with a lava bucket. The empty bucket comes back.
+- Raw iron with a renamed stack in front of it, which is left alone.
+
+Events:
+
+- While the player is far away there is none. After they are back, `smelt_done` comes.
+- A furnace that goes out after one of two items gives `smelt_stopped` with `went_out`, also after a call that ends in an error. With only `fuel` it goes on.
+- A furnace that is removed gives `smelt_stopped` with `gone`.
+
+Not smelted, and nothing is moved:
+
+- `NO_ITEM`: raw iron that is renamed, and a damaged tool as fuel, which both do not count.
+- `NO_ITEM`: too little fuel.
+- `NOT_ALLOWED`: something else in the furnace, and spectator mode.
+- `NOT_SMELTED`: a full inventory.
+- `CANNOT_REACH`: no furnace, a blast furnace, one out of reach, and one behind glass.
+- `NO_RECIPE`: dirt.
+- `INVALID_ARGUMENT`: dirt as fuel, an item and a fuel that do not exist, a `count` without `item`, and a `count` of 0 and 65.
+
+Stopping:
+
+- When the server does not open the furnace, or puts the items back, the reply says so.
+- Pressing B while the furnace is open stops it, tried 0 to 3 ticks after it opened. The items are either all in the inventory or all in the furnace.
+
+### Not checked in the game
+
+- Waiting for something in the way, and a furnace that the player closes. Opening and closing it is shared with the crafting table, see [craft](craft.md#craftgametest).
+- How the fuel is counted in all cases. That is a rule of its own in `OrderTest`.

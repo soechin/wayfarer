@@ -10,6 +10,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
+| [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
 
 ## Replies
@@ -30,12 +31,13 @@ ERR CODE | reason | hint=next step
 | `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
-| `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or there is no block to break | go closer with goto |
+| `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or the block that the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | The player does not carry what the tool was asked to use, or not enough of it; the reason lists what they carry | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
-| `NO_RECIPE` | The recipe book has no recipe for what craft was asked for | get what it is made of, which unlocks most recipes |
+| `NO_RECIPE` | The recipe book has no recipe for the item, or a furnace does not smelt it | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
+| `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |
@@ -43,25 +45,30 @@ ERR CODE | reason | hint=next step
 
 ## Events
 
-When the time of day or the weather in the overworld has changed since the last success, the next one ends with it, whatever tool it is from:
+What has happened since the last success is told at the end of the next one, whatever tool it is from:
 
 ```
 OK pos=12,64,-5
 events
 - time_changed time=dusk
 - weather_changed weather=rain
+- smelt_done pos=1,64,-3 smelted=raw_iron n=13
 ```
 
 | Event | Values |
 |---|---|
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
+| `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 
-- Each change is told once.
+- Each event is told once.
+- An error stays one line. The events wait for the next success.
+
+Time of day and weather, which are those of the overworld:
+
 - Only what it is like now is told: after a `goto` from day into the night there is `time=night` and no `dusk`.
 - What has changed back by then is not told.
-- An error stays one line. The events wait for the next success.
-- The first success in a world has no events, because there is nothing to compare with.
+- The first success in a world has none, because there is nothing to compare with.
 - In the nether and the end there are none. Back in the overworld, the next success tells what has changed since the last one there.
 
 ## Pause

@@ -17,7 +17,7 @@ public enum ErrorCode {
 	STUCK("call goto again, or pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
-	/** The player cannot see or reach the block or the place from here, or there is no block to break. */
+	/** The player cannot see or reach the block or the place from here, or the block that the tool needs is not there. */
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
@@ -25,10 +25,12 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
-	/** The recipe book has no recipe for what craft was asked for. */
+	/** The recipe book has no recipe for the item, or a furnace does not smelt it. */
 	NO_RECIPE("get what it is made of, which unlocks most recipes"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),
+	/** smelt stopped before the server confirmed what it did with the furnace. */
+	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

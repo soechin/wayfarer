@@ -7,6 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,9 +18,11 @@ import wayfarer.client.world.BlockChanges;
 
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
-/** What the scenarios for breaking and placing blocks and for crafting share: a small floor high up, what is on it, and the inventory. */
+/** What the scenarios for breaking and placing blocks, for crafting and for smelting share: a small floor high up, what is on it, and the inventory. */
 final class BlockScene {
 	/** High above any terrain, so only the blocks placed here matter. */
 	static final int Y = 250;
@@ -106,6 +111,36 @@ final class BlockScene {
 		List<String> ids = items.stream().map(BlockScene::id).toList();
 		ctx.waitFor(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(item -> !item.isEmpty())
 			.map(item -> item.getItem().toString()).toList().equals(ids));
+	}
+
+	static boolean isItem(ItemStack stack, String item) {
+		return stack.getItem().toString().equals(id(item));
+	}
+
+	/** How many of the item the player carries, without the off hand and what they wear. */
+	static int count(Player player, String item) {
+		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> isItem(stack, item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/** That the player carries exactly this on the server and on the client, by id, and nothing is left in a grid. */
+	static void expectCarried(ClientGameTestContext ctx, TestServerContext server, String expected, String when) {
+		ctx.waitTicks(2);
+		String onServer = server.computeOnServer(s -> carried(s.getPlayerList().getPlayers().getFirst()));
+		String onClient = ctx.computeOnClient(mc -> carried(mc.player));
+		for (String carried : List.of(onServer, onClient)) {
+			if (!carried.equals(expected)) {
+				throw new AssertionError(when + ": expected <" + expected + "> but was <" + onServer + "> on the server and <" + onClient + "> on the client");
+			}
+		}
+	}
+
+	private static String carried(Player player) {
+		Map<String, Integer> all = new TreeMap<>();
+		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+			if (!stack.isEmpty()) all.merge(stack.getItem().toString().replace("minecraft:", ""), stack.getCount(), Integer::sum);
+		}
+		String grid = player.inventoryMenu.getInputGridSlots().stream().anyMatch(Slot::hasItem) ? ", and something in the grid" : "";
+		return String.join(", ", all.entrySet().stream().map(item -> item.getKey() + " " + item.getValue()).toList()) + grid;
 	}
 
 	/** The id of an item as in a command, without its components and how many. */

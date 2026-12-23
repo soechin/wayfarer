@@ -1,0 +1,174 @@
+package wayfarer.core.smelting;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.smelting.Furnace.Stack;
+import wayfarer.core.smelting.FurnaceNews.Look;
+import wayfarer.core.smelting.FurnaceNews.Place;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class FurnaceNewsTest {
+	private static final Place HERE = new Place("overworld", 1, 64, -3);
+	/** Smelting 5 with fuel for 8, which takes 1000 ticks. */
+	private static final Furnace FIVE = new Furnace(new Stack("raw_iron", 5, 0), null, null, 1601, 0);
+	private static final String DONE = "smelt_done pos=1,64,-3 smelted=raw_iron n=5";
+
+	private final FurnaceNews news = new FurnaceNews();
+	private long now;
+
+	/** The player closes a furnace, and it is some game time later. */
+	private void close(Furnace furnace) {
+		news.see(now, _ -> Look.FAR);
+		news.closed(HERE, furnace, true);
+	}
+
+	private void pass(int ticks, Look look) {
+		now += ticks;
+		news.see(now, _ -> look);
+	}
+
+	@Test
+	void whenEverythingIsSmeltedThatIsToldOnce() {
+		close(FIVE);
+		pass(999, Look.BURNING);
+		assertEquals(List.of(), news.take());
+		pass(1, Look.BURNING);
+		pass(1, Look.BURNING);
+		assertEquals(List.of(DONE), news.take());
+		assertEquals(List.of(), news.take());
+	}
+
+	@Test
+	void whatWasDoneAlreadyCountsAsWell() {
+		close(new Furnace(FIVE.input(), null, new Stack("iron_ingot", 2, 0), 1601, 0));
+		pass(1000, Look.BURNING);
+		assertEquals(List.of("smelt_done pos=1,64,-3 smelted=raw_iron n=7"), news.take());
+	}
+
+	@Test
+	void aFurnaceThatGoesOutTooEarlyHasStopped() {
+		close(new Furnace(FIVE.input(), null, new Stack("iron_ingot", 2, 0), 1601, 0));
+		pass(590, Look.BURNING);
+		pass(20, Look.OUT);
+		assertEquals(List.of(), news.take());
+		pass(1, Look.OUT);
+		assertEquals(List.of("smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=3 reason=went_out"), news.take());
+	}
+
+	@Test
+	void aFurnaceCanBeOutForAMoment() {
+		close(FIVE);
+		pass(1, Look.OUT);
+		pass(979, Look.BURNING);
+		pass(20, Look.OUT);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void whenTheFuelIsUsedUpItHasStopped() {
+		close(new Furnace(FIVE.input(), null, null, 401, 0));
+		pass(400, Look.BURNING);
+		assertEquals(List.of("smelt_stopped pos=1,64,-3 smelting=raw_iron made=2 left=3 reason=went_out"), news.take());
+	}
+
+	@Test
+	void aFurnaceThatIsGoneHasStopped() {
+		close(FIVE);
+		pass(590, Look.BURNING);
+		pass(20, Look.GONE);
+		assertEquals(List.of(), news.take());
+		pass(1, Look.GONE);
+		assertEquals(List.of("smelt_stopped pos=1,64,-3 smelting=raw_iron made=2 left=3 reason=gone"), news.take());
+	}
+
+	@Test
+	void aFurnaceThatTheServerPutsBackIsNotGone() {
+		close(FIVE);
+		pass(990, Look.BURNING);
+		pass(20, Look.GONE);
+		pass(1, Look.BURNING);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void farAwayItStandsStill() {
+		close(FIVE);
+		pass(500, Look.BURNING);
+		pass(5000, Look.FAR);
+		pass(499, Look.BURNING);
+		assertEquals(List.of(), news.take());
+		pass(1, Look.BURNING);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void aFurnaceThatIsOutWhenThePlayerComesBackIsDone() {
+		close(FIVE);
+		pass(5000, Look.FAR);
+		pass(21, Look.OUT);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void usingTheFurnaceAgainReplacesWhatThereWasToTell() {
+		close(FIVE);
+		pass(1000, Look.BURNING);
+		close(FIVE);
+		assertEquals(List.of(), news.take());
+		pass(1000, Look.BURNING);
+		assertEquals(List.of(DONE), news.take());
+		close(FIVE);
+		pass(995, Look.BURNING);
+		close(new Furnace(null, null, null, 606, 0));
+		pass(100, Look.BURNING);
+		assertEquals(List.of(), news.take());
+	}
+
+	@Test
+	void whatTheAiDidNotTakeOutStaysToBeTold() {
+		Furnace done = new Furnace(null, null, new Stack("iron_ingot", 5, 0), 600, 0);
+		close(FIVE);
+		pass(1000, Look.BURNING);
+		news.closed(HERE, done, false);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void aFurnaceThatWasBusyIsFollowedToo() {
+		news.closed(HERE, FIVE, false);
+		pass(1000, Look.BURNING);
+		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void eachFurnaceHasItsOwnNews() {
+		Place there = new Place("overworld", 5, 64, -3);
+		close(FIVE);
+		news.closed(there, FIVE, true);
+		pass(1000, Look.BURNING);
+		news.closed(new Place("overworld", 9, 64, -3), FIVE, true);
+		assertEquals(List.of(DONE, "smelt_done pos=5,64,-3 smelted=raw_iron n=5"), news.take());
+	}
+
+	@Test
+	void aFurnaceThatDoesNotBurnIsNoNews() {
+		close(new Furnace(FIVE.input(), null, null, 0, 0));
+		close(new Furnace(null, FIVE.fuel(), null, 0, 0));
+		pass(5000, Look.OUT);
+		assertEquals(List.of(), news.take());
+	}
+
+	@Test
+	void anotherWorldBeginsWithoutNews() {
+		close(FIVE);
+		pass(1000, Look.BURNING);
+		news.forget();
+		assertEquals(List.of(), news.take());
+		close(FIVE);
+		news.forget();
+		pass(1000, Look.BURNING);
+		assertEquals(List.of(), news.take());
+	}
+}
