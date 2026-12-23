@@ -1,0 +1,108 @@
+# Wayfarer
+
+English | [繁體中文](README.zh-TW.md)
+
+A Fabric mod that lets an AI play Minecraft Java as an ordinary player. The AI connects to the running game through MCP: it asks what is around the player and tells the player what to do.
+
+You watch in the same game, and can stop the AI at any time.
+
+## What the AI can do
+
+| Tool | What it does |
+|---|---|
+| [get_status](docs/tools/get_status.md) | Tells where and how the player is, and what they carry |
+| [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs and which blocks worth knowing about are nearby |
+| [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
+| [break_block](docs/tools/break_block.md) | Breaks one block within reach |
+| [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
+
+There are no tools yet for crafting, fighting, or using chests and furnaces.
+
+## Before you start
+
+- `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
+- You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
+- The launch script needs macOS or Linux, [Claude Code](https://code.claude.com/docs) and `python3`.
+
+## Getting started
+
+1. Start the game with the mod:
+
+   ```bash
+   ./gradlew runClient
+   ```
+
+2. Open a world.
+3. Press **F3 + P** until the game says `Pause on lost focus: disabled`. Otherwise a singleplayer world stands still while you are in another window.
+4. Press **left Alt** to free the mouse, and start Claude Code in a terminal:
+
+   ```bash
+   bin/wayfarer-claude
+   ```
+
+5. Tell it what you want, for example "get some wood".
+
+The script gives Claude Code only the tools of the mod and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| **B** | Pauses the AI, or lets it go on |
+| **Left Alt** | Frees the mouse for other windows, or takes it back; the AI goes on playing |
+
+Both can be changed in the game's key binds, under Wayfarer. The top left corner of the screen shows what the AI is doing.
+
+## In your own game
+
+1. Build the mod with `./gradlew build`. The jar is in `build/libs`; it is the one without `sources` in its name.
+2. Put it in the `mods` folder, together with Fabric API. The versions it is made for are in [gradle.properties](gradle.properties).
+3. Choose a folder for the connection info, and add it to the JVM arguments of the game:
+
+   ```
+   -Dwayfarer.home=/path/to/folder
+   ```
+
+   Without it the AI cannot connect, and the screen shows `AI: off`.
+4. Start Claude Code with the same folder:
+
+   ```bash
+   WAYFARER_HOME=/path/to/folder bin/wayfarer-claude
+   ```
+
+## With another AI
+
+Any MCP client that supports HTTP can connect. When the game starts, it writes `runtime.json` to the folder above, or to `build/wayfarer-home` with `./gradlew runClient`:
+
+| Key | Meaning |
+|---|---|
+| `url` | The address of the MCP server |
+| `token` | Goes into the header `Authorization: Bearer <token>`; a new one for every start of the game |
+
+- The server can only be reached from the same computer.
+- Only one AI can be connected at a time. A new one takes the place of the last.
+- `goto` answers when the walk ends, which can take more than a minute. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
+
+## Development
+
+Build the mod and run the unit tests:
+
+```bash
+./gradlew build
+```
+
+Open the game and run the game tests:
+
+```bash
+./gradlew runClientGameTest
+```
+
+| Document | What is in it |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Development guide: roadmap, architecture, rules for code and tests |
+| [Tools](docs/tools/README.md) | Each tool with its replies and errors, and what the game tests check |
+| [Unit tests](docs/unit-tests.md) | What each unit test checks |
+
+## License
+
+[MIT](LICENSE)

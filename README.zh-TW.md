@@ -1,0 +1,108 @@
+# Wayfarer
+
+[English](README.md) | 繁體中文
+
+讓 AI 以一般玩家的身分玩 Minecraft Java 的 Fabric 模組。AI 透過 MCP 連上正在執行的遊戲，查看玩家周圍有什麼，再決定玩家要做什麼。
+
+你可以在同一個遊戲裡看著它玩，也隨時能讓它停下來。
+
+## AI 能做什麼
+
+| 工具 | 用途 |
+|---|---|
+| [get_status](docs/tools/get_status.zh-TW.md) | 查看玩家在哪裡、狀況如何、帶了什麼 |
+| [get_surroundings](docs/tools/get_surroundings.zh-TW.md) | 查看附近的生物，以及附近值得知道的方塊 |
+| [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、遠離危險 |
+| [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
+| [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
+
+目前還沒有合成、戰鬥、使用箱子和熔爐的工具。
+
+## 開始之前
+
+- `break_block` 什麼方塊都能破壞，包括你蓋的東西。請讓 AI 在專用的世界裡玩，或先備份。
+- 需要 JDK，版本寫在 [AGENTS.zh-TW.md](AGENTS.zh-TW.md#環境)。
+- 啟動腳本需要 macOS 或 Linux、[Claude Code](https://code.claude.com/docs) 和 `python3`。
+
+## 開始使用
+
+1. 啟動裝有模組的遊戲：
+
+   ```bash
+   ./gradlew runClient
+   ```
+
+2. 開啟一個世界。
+3. 按 **F3 + P**，直到遊戲顯示 `Pause on lost focus: disabled`（畫面文字會跟著遊戲語言變）。否則切到別的視窗時，單人世界會停住不動。
+4. 按**左 Alt** 釋放滑鼠，在終端機啟動 Claude Code：
+
+   ```bash
+   bin/wayfarer-claude
+   ```
+
+5. 告訴它你想做什麼，例如「去收集一些木頭」。
+
+腳本只給 Claude Code 這個模組的工具和[一段簡短的說明](prompts/how-to-play.md)。它不能讀你的檔案或執行指令，也不會用到你自己的 Claude Code 設定。
+
+## 按鍵
+
+| 按鍵 | 用途 |
+|---|---|
+| **B** | 暫停 AI，或讓它繼續 |
+| **左 Alt** | 釋放滑鼠去用別的視窗，或讓滑鼠回到遊戲裡；AI 會繼續玩 |
+
+兩個按鍵都可以在遊戲「按鍵設定」的 Wayfarer 分類裡更改。畫面左上角會顯示 AI 正在做什麼。
+
+## 裝到自己的遊戲
+
+1. 執行 `./gradlew build` 建置模組。jar 檔在 `build/libs`，選檔名裡沒有 `sources` 的那一個。
+2. 把它和 Fabric API 一起放進 `mods` 資料夾。適用的版本寫在 [gradle.properties](gradle.properties)。
+3. 選一個資料夾來放連線資訊，加到遊戲的 JVM 參數：
+
+   ```
+   -Dwayfarer.home=/path/to/folder
+   ```
+
+   沒有設定時，AI 無法連線，畫面上會顯示 `AI: off`。
+4. 用同一個資料夾啟動 Claude Code：
+
+   ```bash
+   WAYFARER_HOME=/path/to/folder bin/wayfarer-claude
+   ```
+
+## 使用其他 AI
+
+支援 HTTP 的 MCP 用戶端都能連線。遊戲啟動時，會把 `runtime.json` 寫到上面選的資料夾；用 `./gradlew runClient` 啟動時，則寫到 `build/wayfarer-home`：
+
+| 鍵 | 意思 |
+|---|---|
+| `url` | MCP 伺服器的位址 |
+| `token` | 放進標頭 `Authorization: Bearer <token>`；每次啟動遊戲都會換新的 |
+
+- 只有同一台電腦能連上伺服器。
+- 一次只能有一個 AI 連線，新的會取代舊的。
+- `goto` 走完才回傳結果，可能超過一分鐘。工具呼叫的時間上限要設得夠長，啟動腳本用的是 150 秒。
+
+## 開發
+
+建置模組並執行單元測試：
+
+```bash
+./gradlew build
+```
+
+開啟遊戲並執行遊戲測試：
+
+```bash
+./gradlew runClientGameTest
+```
+
+| 文件 | 內容 |
+|---|---|
+| [AGENTS.zh-TW.md](AGENTS.zh-TW.md) | 開發指引：路線圖、架構、程式碼與測試的規則 |
+| [工具](docs/tools/README.zh-TW.md) | 每個工具的回傳內容和錯誤，以及遊戲測試檢查了什麼 |
+| [單元測試](docs/unit-tests.zh-TW.md) | 每個單元測試檢查什麼 |
+
+## 授權
+
+[MIT](LICENSE)
