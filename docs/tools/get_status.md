@@ -1,4 +1,4 @@
-# status
+# get_status
 
 Whether the AI is paused, whether the player is in a world, and if so where and how the player is and what they carry. Works while paused.
 
@@ -69,7 +69,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 
 ## Tests
 
-### StatusGameTest
+### GetStatusGameTest
 
 - On the title screen the reply is exactly `OK in_world=false`.
 - In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, the client's game mode and no items.

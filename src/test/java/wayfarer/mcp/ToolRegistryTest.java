@@ -25,33 +25,33 @@ class ToolRegistryTest {
 	@Test
 	void pausedRefusesWithoutRunningTheHandler() {
 		boolean[] ran = {false};
-		registry.register("surroundings", "Surroundings", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
+		registry.register("get_surroundings", "Surroundings", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			ran[0] = true;
 			return ToolResult.ok("OK");
 		});
 		control.togglePause();
-		assertEquals(ErrorCode.PAUSED, call("surroundings").code());
+		assertEquals(ErrorCode.PAUSED, call("get_surroundings").code());
 		assertFalse(ran[0]);
 		control.togglePause();
-		assertTrue(call("surroundings").ok());
+		assertTrue(call("get_surroundings").ok());
 		assertTrue(ran[0]);
 	}
 
 	@Test
 	void listsToolsInRegistrationOrder() {
-		registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		registry.register("act", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		var list = registry.listJson();
 		assertEquals(2, list.size());
-		assertEquals("status", list.get(0).getAsJsonObject().get("name").getAsString());
+		assertEquals("get_status", list.get(0).getAsJsonObject().get("name").getAsString());
 		assertEquals("act", list.get(1).getAsJsonObject().get("name").getAsString());
 	}
 
 	@Test
 	void rejectsBadOrDuplicateNames() {
-		registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		assertThrows(IllegalArgumentException.class,
-			() -> registry.register("status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
+			() -> registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
 		assertThrows(IllegalArgumentException.class,
 			() -> registry.register("Bad-Name", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
 	}

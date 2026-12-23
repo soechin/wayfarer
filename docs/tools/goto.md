@@ -6,7 +6,7 @@ Walks the player to a block position and answers when the walk ends.
 
 | Name | Meaning |
 |---|---|
-| `x`, `z` | Whole numbers: the block where the player's feet will be, the same as `pos` in `status`. North is -z, east is +x |
+| `x`, `z` | Whole numbers: the block where the player's feet will be, the same as `pos` in `get_status`. North is -z, east is +x |
 | `y` | The height of that block, also a whole number. Left out, the player goes to the place at `x` and `z` that is reached soonest, whatever its height |
 
 ## Reply
@@ -207,7 +207,7 @@ When the walk ends for any reason, the keyboard input comes back.
   - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand. The reason then names the block under them, as `surroundings` does.
+  - The player is not in a place to stand. The reason then names the block under them, as `get_surroundings` does.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
   - There is no route.

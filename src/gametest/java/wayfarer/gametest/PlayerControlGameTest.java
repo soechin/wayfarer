@@ -154,10 +154,10 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		BlockPos beside = ctx.computeOnClient(mc -> mc.player.blockPosition().east());
 		var walk = mcp.send("goto", BlockScene.target(beside));
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
-		var status = mcp.send("status", new JsonObject());
+		var status = mcp.send("get_status", new JsonObject());
 		// The game does not go on while the test waits here instead of for ticks.
 		CompletableFuture.allOf(walk, status).join();
-		expect(ToolResult.error(ErrorCode.TIMEOUT, "game did not respond (client thread busy)"), mcp.await(ctx, "status", status),
+		expect(ToolResult.error(ErrorCode.TIMEOUT, "game did not respond (client thread busy)"), mcp.await(ctx, "get_status", status),
 			"a look at the game");
 		expect(ToolResult.error(ErrorCode.TIMEOUT, "the game stopped running while walking"), mcp.await(ctx, "goto", walk), "a walk");
 		ctx.waitTick();

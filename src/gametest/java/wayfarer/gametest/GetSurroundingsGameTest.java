@@ -8,18 +8,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import wayfarer.client.tools.SurroundingsTool;
+import wayfarer.client.tools.GetSurroundingsTool;
 
 /**
- * {@code surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
+ * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
  * without AI so they stay put, and with a few blocks worth telling about. It names the block that holds the player up, on a slab
  * and at an edge too, and the weather, but only where there is any.
  */
-public class SurroundingsGameTest implements FabricClientGameTest {
+public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** High above any terrain, so no other block or mob is within {@link SurroundingsTool#RADIUS}. */
+	/** High above any terrain, so no other block or mob is within {@link GetSurroundingsTool#RADIUS}. */
 	private static final int Y = 250;
 	private static final int PLATFORM_HALF_WIDTH = 6;
 	/** Unequal distances, so the line order does not depend on ties. */
@@ -41,7 +41,7 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "surroundings"),
+		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "get_surroundings"),
 			"on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -56,8 +56,8 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
 			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone weather=clear\n";
-			check(first + "mobs r=" + SurroundingsTool.RADIUS + " none=true\nblocks r=" + SurroundingsTool.RADIUS + " none=true",
-				mcp.call(ctx, "surroundings"), "alone on the platform");
+			check(first + "mobs r=" + GetSurroundingsTool.RADIUS + " none=true\nblocks r=" + GetSurroundingsTool.RADIUS + " none=true",
+				mcp.call(ctx, "get_surroundings"), "alone on the platform");
 
 			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
 			server.runCommand("summon pig " + (X + SECOND_PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
@@ -70,26 +70,26 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + X + " " + coal + " " + Z + " coal_ore");
 			server.runCommand("fill " + X + " " + feet + " " + (Z - LOGS_NORTH) + " " + X + " " + (feet + 1) + " " + (Z - LOGS_NORTH) + " oak_log");
 			// The farthest that counts, and one that is as near along each axis but too far in a straight line.
-			int tableZ = Z + SurroundingsTool.RADIUS;
+			int tableZ = Z + GetSurroundingsTool.RADIUS;
 			BlockPos chest = new BlockPos(X + FAR_ASIDE, feet, Z - FAR_ASIDE);
 			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
 			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
 			server.runCommand("summon cow " + (chest.getX() + 0.5) + " " + (feet + 1) + " " + (chest.getZ() + 0.5) + " {NoAI:1b}");
 			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
-				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(SurroundingsTool.RADIUS),
+				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(GetSurroundingsTool.RADIUS),
 					e -> !(e instanceof Player)).size() == 5);
 
 			check(first
-				+ "mobs r=" + SurroundingsTool.RADIUS + "\n"
+				+ "mobs r=" + GetSurroundingsTool.RADIUS + "\n"
 				+ "- pig n=2 pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST
 				+ " others=" + (X + SECOND_PIG_EAST) + "," + feet + "," + Z + "\n"
 				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
-				+ "blocks r=" + SurroundingsTool.RADIUS + "\n"
+				+ "blocks r=" + GetSurroundingsTool.RADIUS + "\n"
 				+ "- coal_ore pos=" + X + "," + coal + "," + Z + " dir=here dist=" + COAL_DOWN + "\n"
 				+ "- oak_log n=2 pos=" + X + "," + feet + "," + (Z - LOGS_NORTH) + " dir=n dist=" + LOGS_NORTH
 				+ " others=" + X + "," + (feet + 1) + "," + (Z - LOGS_NORTH) + "\n"
-				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + SurroundingsTool.RADIUS,
-				mcp.call(ctx, "surroundings"), "with mobs and blocks around");
+				+ "- crafting_table pos=" + X + "," + feet + "," + tableZ + " dir=s dist=" + GetSurroundingsTool.RADIUS,
+				mcp.call(ctx, "get_surroundings"), "with mobs and blocks around");
 
 			server.runCommand("setblock " + X + " " + feet + " " + Z + " smooth_stone_slab");
 			ctx.waitFor(mc -> !mc.level.getBlockState(new BlockPos(X, feet, Z)).isAir());
@@ -109,9 +109,9 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 	}
 
 	private static void checkWeather(ClientGameTestContext ctx, McpTestClient mcp, String end, String when) {
-		String first = mcp.call(ctx, "surroundings").lines().findFirst().orElseThrow();
+		String first = mcp.call(ctx, "get_surroundings").lines().findFirst().orElseThrow();
 		if (!first.startsWith("OK pos=") || !first.endsWith(end)) {
-			throw new AssertionError("surroundings " + when + ": the first line should end with <" + end + "> but was <" + first + ">");
+			throw new AssertionError("get_surroundings " + when + ": the first line should end with <" + end + "> but was <" + first + ">");
 		}
 	}
 
@@ -123,12 +123,12 @@ public class SurroundingsGameTest implements FabricClientGameTest {
 		String when) {
 		server.runCommand("tp @a " + x + " " + (y + 0.5) + " " + (Z + 0.5));
 		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == y && mc.player.onGround());
-		String actual = mcp.call(ctx, "surroundings");
+		String actual = mcp.call(ctx, "get_surroundings");
 		String expected = "OK pos=" + (int) x + "," + (int) y + "," + Z + " under=" + under + " ";
-		if (!actual.startsWith(expected)) throw new AssertionError("surroundings " + when + ": expected <" + expected + "...> but was <" + actual + ">");
+		if (!actual.startsWith(expected)) throw new AssertionError("get_surroundings " + when + ": expected <" + expected + "...> but was <" + actual + ">");
 	}
 
 	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("surroundings " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		if (!expected.equals(actual)) throw new AssertionError("get_surroundings " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

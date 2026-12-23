@@ -19,7 +19,7 @@ public final class PlaceBlockTool {
 		Placing placing = new Placing(control);
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in status, and the block you stand on is one below, "
+		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, cobblestone or torch; if it matters which way it "

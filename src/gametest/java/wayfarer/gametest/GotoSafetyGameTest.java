@@ -319,7 +319,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	}
 
 	private static void endsWhenThePlayerDies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String hint = " | hint=ask the player to respawn, then call status to see where you are";
+		String hint = " | hint=ask the player to respawn, then call get_status to see where you are";
 		server.runCommand("gamemode survival @a");
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		var walk = mcp.send("goto", target(LENGTH, FEET, STONE_ROW));

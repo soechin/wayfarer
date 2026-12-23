@@ -389,7 +389,7 @@ Which tools may run, and which one ran last.
 | Test | What it checks |
 |---|---|
 | `everyToolRunsUntilPaused` | Every tool may run before the player pauses |
-| `pausedAllowsOnlyStatus` | While paused only `status` runs; others get the `PAUSED` error |
+| `pausedAllowsOnlyStatus` | While paused only `get_status` runs; others get the `PAUSED` error |
 | `resumingAllowsEverythingAgain` | After resuming, every tool may run again |
 | `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
 | `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |

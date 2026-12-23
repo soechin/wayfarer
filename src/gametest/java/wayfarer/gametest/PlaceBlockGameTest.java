@@ -397,7 +397,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getX() > gap.getX() - 0.1);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(gap)
-			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused at the edge");
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused at the edge");
 		checkKeyboard(ctx, "after pausing at the edge");
 		// Long enough to come to rest on blue ice, or to fall.
 		ctx.waitTicks(3 * WAIT_TICKS);
@@ -533,7 +533,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + FLOOR_TEXT
-			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused");
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		removeVillager(ctx, server);
 		ctx.waitTicks(WAIT_TICKS);
@@ -549,7 +549,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.onGround());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(feet)
-			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused in a jump");
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused in a jump");
 		checkKeyboard(ctx, "after pausing in a jump");
 		ctx.waitTicks(WAIT_TICKS);
 		expectOnServer(server, feet, "air", "a paused AI should place nothing under the feet");

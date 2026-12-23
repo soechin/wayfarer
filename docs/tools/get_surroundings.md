@@ -1,4 +1,4 @@
-# surroundings
+# get_surroundings
 
 What is around the player, in a few short lines.
 
@@ -18,7 +18,7 @@ blocks r=16
 
 | Key | Meaning | Where it comes from |
 |---|---|---|
-| `pos` | Block position `x,y,z` of the player's feet, as in `status` | The player's position, rounded down |
+| `pos` | Block position `x,y,z` of the player's feet, as in `get_status` | The player's position, rounded down |
 | `under` | Block id (without `minecraft:`) of the block that holds the player up | Vanilla `Entity.getOnPos()` |
 | `weather` | `clear`, `rain` or `thunder`. Only in the overworld; left out elsewhere | Vanilla `isThundering()` and `isRaining()` as the client sees them |
 
@@ -97,7 +97,7 @@ Order of the lines:
 
 ## Tests
 
-### SurroundingsGameTest
+### GetSurroundingsGameTest
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
 - Alone on a stone platform at y=250, at noon in clear weather, both lists are `none=true`.

@@ -3,10 +3,10 @@ package wayfarer.client;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.tools.BreakBlockTool;
+import wayfarer.client.tools.GetStatusTool;
+import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.PlaceBlockTool;
-import wayfarer.client.tools.SurroundingsTool;
-import wayfarer.client.tools.StatusTool;
 import wayfarer.core.control.Control;
 import wayfarer.mcp.McpServer;
 import wayfarer.mcp.RuntimeFile;
@@ -47,8 +47,8 @@ public class WayfarerClient implements ClientModInitializer {
 		Path home = configured.get();
 
 		ToolRegistry registry = new ToolRegistry(control);
-		StatusTool.register(registry, control);
-		SurroundingsTool.register(registry);
+		GetStatusTool.register(registry, control);
+		GetSurroundingsTool.register(registry);
 		PlayerControl player = new PlayerControl(control);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);

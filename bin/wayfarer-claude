@@ -5,7 +5,7 @@
 #
 #   bin/wayfarer-claude                 interactive session
 #   bin/wayfarer-claude --dry-run       print the command and the generated files instead of starting
-#   bin/wayfarer-claude -- <args...>    pass extra arguments to claude, e.g. -- -p "call status"
+#   bin/wayfarer-claude -- <args...>    pass extra arguments to claude, e.g. -- -p "call get_status"
 #
 # Environment:
 #   WAYFARER_HOME   the game's -Dwayfarer.home, where it writes runtime.json; default build/wayfarer-home in this project,

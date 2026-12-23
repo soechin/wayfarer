@@ -12,7 +12,7 @@ import java.util.Set;
  */
 public final class Control {
 	/** Design choice: the AI can still learn that it is paused and when it is resumed; nothing else runs. */
-	public static final Set<String> ALLOWED_WHILE_PAUSED = Set.of("status");
+	public static final Set<String> ALLOWED_WHILE_PAUSED = Set.of("get_status");
 
 	private volatile boolean paused;
 	private volatile String lastTool;

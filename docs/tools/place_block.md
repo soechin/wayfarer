@@ -6,7 +6,7 @@ Places one block that the player carries where they can see and reach, and answe
 
 | Name | Meaning |
 |---|---|
-| `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab |
+| `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab |
 | `block` | Id of a block the player carries, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
 
 ## Reply

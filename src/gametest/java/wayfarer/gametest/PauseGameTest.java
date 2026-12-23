@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import wayfarer.client.PauseControls;
 
 /**
- * Pressing the pause key stops every tool but status, and status says so; pressing it again lets tools run again.
+ * Pressing the pause key stops every tool but get_status, and get_status says so; pressing it again lets tools run again.
  */
 public class PauseGameTest implements FabricClientGameTest {
 	@Override
@@ -20,17 +20,17 @@ public class PauseGameTest implements FabricClientGameTest {
 
 		try (TestSingleplayerContext _ = ctx.worldBuilder().create()) {
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
-			expectStart("OK in_world=true", mcp.call(ctx, "status"), "before pausing");
+			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "before pausing");
 
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
-			expectStart("OK paused=true in_world=true", mcp.call(ctx, "status"), "while paused");
-			expectStart("ERR PAUSED | the player paused the AI", mcp.call(ctx, "surroundings"), "while paused");
+			expectStart("OK paused=true in_world=true", mcp.call(ctx, "get_status"), "while paused");
+			expectStart("ERR PAUSED | the player paused the AI", mcp.call(ctx, "get_surroundings"), "while paused");
 
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
-			expectStart("OK in_world=true", mcp.call(ctx, "status"), "after resuming");
-			expectStart("OK pos=", mcp.call(ctx, "surroundings"), "after resuming");
+			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "after resuming");
+			expectStart("OK pos=", mcp.call(ctx, "get_surroundings"), "after resuming");
 		}
 	}
 

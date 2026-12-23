@@ -4,8 +4,8 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 | Tool | What it tells the AI |
 |---|---|
-| [status](status.md) | Whether it is paused or in a world; position, health, food, game mode, items |
-| [surroundings](surroundings.md) | Position, the block underfoot, weather, nearby mobs, and nearby blocks worth knowing about |
+| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, game mode, items |
+| [get_surroundings](get_surroundings.md) | Position, the block underfoot, weather, nearby mobs, and nearby blocks worth knowing about |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
@@ -23,9 +23,9 @@ ERR CODE | reason | hint=next step
 | Code | Meaning | Hint |
 |---|---|---|
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
-| `PAUSED` | The player paused the AI | wait, and call status to see when you are resumed |
-| `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile | ask the player to respawn, then call status to see where you are |
-| `NO_PATH` | goto found no walking route | pick another target, or call surroundings to look around |
+| `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
+| `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile | ask the player to respawn, then call get_status to see where you are |
+| `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
 | `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that to a block; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block or the place from here, or there is no block to break | go closer with goto |
@@ -43,7 +43,7 @@ The player presses **B** to pause or resume the AI. The key can be changed under
 
 While paused:
 
-- Every tool except `status` answers `ERR PAUSED` and does nothing.
+- Every tool except `get_status` answers `ERR PAUSED` and does nothing.
 - A running `goto`, `break_block` or `place_block` stops where it is.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
@@ -69,7 +69,7 @@ An AI that just disappears is noticed when it connects again. Until then a `goto
 
 ### PauseGameTest
 
-- Pressing B pauses and pressing it again resumes, checked through `status` and `surroundings`.
+- Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
 - The HUD itself is not checked by a test.
 
 ### PlayerControlGameTest
@@ -78,7 +78,7 @@ An AI that just disappears is noticed when it connects again. Until then a `goto
 - An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
 - An action that is cancelled while it runs does nothing more, and the keyboard input is back.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
-- When the game stands still, `status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
+- When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
 
 ### MouseKeyGameTest
 

@@ -12,8 +12,8 @@
 			"wayfarer.gametest.TickRate"
 		],
 		"fabric-client-gametest": [
-			"wayfarer.gametest.StatusGameTest",
-			"wayfarer.gametest.SurroundingsGameTest",
+			"wayfarer.gametest.GetStatusGameTest",
+			"wayfarer.gametest.GetSurroundingsGameTest",
 			"wayfarer.gametest.PauseGameTest",
 			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",

@@ -9,10 +9,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * The AI side can reach the running game over MCP, and {@code status} reports what the client sees:
+ * The AI side can reach the running game over MCP, and {@code get_status} reports what the client sees:
  * nothing on the title screen, and the dimension, position, health, food, mode and items once in a world.
  */
-public class StatusGameTest implements FabricClientGameTest {
+public class GetStatusGameTest implements FabricClientGameTest {
 	private static final int X = 12;
 	private static final int Z = -5;
 
@@ -25,14 +25,14 @@ public class StatusGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 
-		check("OK in_world=false", mcp.call(ctx, "status"), "on the title screen");
+		check("OK in_world=false", mcp.call(ctx, "get_status"), "on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			int ground = world.getServer().computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING, X, Z));
 			world.getServer().runCommand("tp @a " + X + " " + ground + " " + Z);
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround() && mc.player.blockPosition().getX() == X
 				&& mc.player.blockPosition().getZ() == Z);
-			String actual = mcp.call(ctx, "status");
+			String actual = mcp.call(ctx, "get_status");
 			String expected = ctx.computeOnClient(mc -> {
 				BlockPos pos = mc.player.blockPosition();
 				return "OK in_world=true dim=minecraft:overworld pos=" + X + "," + pos.getY() + "," + Z
@@ -47,11 +47,11 @@ public class StatusGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.TORCH) && mc.player.getInventory().getSelectedSlot() == 0);
 			// Vanilla: an iron pickaxe breaks at 250 damage, an iron helmet at 165.
 			check(expected + "\nitems free=33\n- iron_pickaxe uses=112 in_hand=true\n- cobblestone n=87\n- torch n=5 offhand=true"
-				+ "\n- iron_helmet uses=160 worn=true", mcp.call(ctx, "status"), "with items");
+				+ "\n- iron_helmet uses=160 worn=true", mcp.call(ctx, "get_status"), "with items");
 		}
 	}
 
 	private static void check(String expected, String actual, String when) {
-		if (!expected.equals(actual)) throw new AssertionError("status " + when + ": expected <" + expected + "> but was <" + actual + ">");
+		if (!expected.equals(actual)) throw new AssertionError("get_status " + when + ": expected <" + expected + "> but was <" + actual + ">");
 	}
 }

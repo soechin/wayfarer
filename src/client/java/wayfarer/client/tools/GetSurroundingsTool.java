@@ -22,24 +22,24 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code surroundings}: what is around the player, as a few short lines. */
-public final class SurroundingsTool {
+/** {@code get_surroundings}: what is around the player, as a few short lines. */
+public final class GetSurroundingsTool {
 	/**
 	 * Design choice: close enough to matter for the next few moves, far enough to see a mob before it reaches you.
 	 * Cost: mobs and blocks farther away are not listed.
 	 */
 	public static final int RADIUS = 16;
 
-	private SurroundingsTool() {
+	private GetSurroundingsTool() {
 	}
 
 	public static void register(ToolRegistry registry) {
-		registry.register("surroundings",
+		registry.register("get_surroundings",
 			"What is around you: your block position (x,y,z), the block you stand on, the weather in the overworld, and within " + RADIUS
 				+ " blocks the mobs (other players are not listed) and the logs, ores, water, lava, fire, crafting tables, furnaces, chests, "
 				+ "beds and portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
 				+ "position, compass direction and distance, and the positions of the next nearest of that kind in others=.",
-			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(SurroundingsTool::read));
+			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(GetSurroundingsTool::read));
 	}
 
 	private static ToolResult read() {

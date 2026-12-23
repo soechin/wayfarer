@@ -157,7 +157,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
 			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
 				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
-			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call surroundings to look around",
+			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call get_surroundings to look around",
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
@@ -212,7 +212,7 @@ public class GotoGameTest implements FabricClientGameTest {
 		teleport(ctx, server, ROW_END, ground, z);
 		check("ERR NO_PATH | no walking route to " + pillar + "," + (ground + WALL_HEIGHT) + "," + z + " found within the search limit;"
 			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z
-			+ " | hint=pick another target, or call surroundings to look around",
+			+ " | hint=pick another target, or call get_surroundings to look around",
 			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar");
 	}
 

@@ -20,8 +20,8 @@ class HudLineTest {
 
 	@Test
 	void showsTheLastTool() {
-		control.admit("surroundings");
-		assertEquals("AI: surroundings", HudLine.text(true, control, "B"));
+		control.admit("get_surroundings");
+		assertEquals("AI: get_surroundings", HudLine.text(true, control, "B"));
 	}
 
 	@Test

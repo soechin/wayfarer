@@ -18,14 +18,14 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code status}: whether the player is in a world, where and how they are, and what they carry. */
-public final class StatusTool {
-	private StatusTool() {
+/** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. */
+public final class GetStatusTool {
+	private GetStatusTool() {
 	}
 
 	public static void register(ToolRegistry registry, Control control) {
-		registry.register("status",
-			"Whether the player paused you (paused=true; only status works then), whether you are in a world, and if so "
+		registry.register("get_status",
+			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food and game mode, and the items you carry: free= is the number of "
 				+ "empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
 				+ "armor can still be used before it breaks.",

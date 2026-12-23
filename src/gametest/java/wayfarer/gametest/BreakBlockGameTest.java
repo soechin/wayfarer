@@ -431,7 +431,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		var breaking = startOnALog(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while breaking oak_log at " + FRONT_TEXT
-			+ " | hint=wait, and call status to see when you are resumed", mcp.await(ctx, "break_block", breaking), "when paused");
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "break_block", breaking), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);
 		expectOnServer(server, FRONT, "oak_log", "a paused AI should leave the block");
@@ -640,7 +640,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getInventory().isEmpty());
 		var breaking = startOnALog(ctx, server, mcp);
 		server.runCommand("kill @a");
-		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=ask the player to respawn, then call status to see where"
+		check("ERR DEAD | you died while breaking oak_log at " + FRONT_TEXT + " | hint=ask the player to respawn, then call get_status to see where"
 			+ " you are", mcp.await(ctx, "break_block", breaking), "when the player dies");
 	}
 

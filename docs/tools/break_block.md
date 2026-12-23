@@ -8,7 +8,7 @@ It gets the block out of the way; what kind of block it is, who put it there and
 
 | Name | Meaning |
 |---|---|
-| `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `status`, or at `pos` if it is a partial one such as a slab |
+| `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `get_status`, or at `pos` if it is a partial one such as a slab |
 
 ## Reply
 
