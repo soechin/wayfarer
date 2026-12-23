@@ -86,7 +86,7 @@ Every tick the player looks at the block and holds the attack key; vanilla does 
 
 ### Checks on the way
 
-Every tick, the block must still be in reach and in sight, and all the rules below must still hold. Otherwise it stops.
+Every tick, the block must still be in reach and in sight, and [rules](#what-it-refuses) 1 to 4 must still hold. Otherwise it stops.
 
 ### Something in front
 
@@ -207,6 +207,8 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 
 On a platform at y=250, with every reply exactly as expected.
 
+- On the title screen the reply is the `NOT_IN_WORLD` error.
+
 `CANNOT_REACH`:
 
 - Air.
@@ -221,12 +223,14 @@ Broken:
 - A block of another mod with the name of stone.
 - Dirt with a torch on it.
 - Ice, which leaves water.
+- Leaves with a vine on them that hangs down to water.
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.
 
 Digging down:
 
-- The block underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
+- Brittle ice underfoot, which leaves no water.
+- Glass underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
 - A block that the body covers only partly, while the one beside it holds the player: nobody falls.
 
 Drops:
