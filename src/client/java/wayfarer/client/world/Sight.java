@@ -113,6 +113,26 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	}
 
 	/**
+	 * Why the player cannot click so that something comes to {@code pos}, or null. What they cannot see comes first, so that no answer
+	 * tells what is hidden behind other blocks.
+	 *
+	 * @param spot whether there is something that they can click on for it
+	 */
+	public static ToolResult hidden(LocalPlayer player, Vec3 eye, BlockPos pos, boolean spot) {
+		Sight sight = of(player, eye, pos);
+		ToolResult obstacle = sight.obstacle(player, pos);
+		if (obstacle != null) return obstacle;
+		if (BlockSurroundings.nothing(player.level(), pos)) return spot ? null : noSide(pos);
+		return sight.aim() == null ? tooFar(player, pos) : null;
+	}
+
+	/** The answer when the player sees nothing to click on so that something comes to {@code pos}. */
+	private static ToolResult noSide(BlockPos pos) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "you see no side of a block beside " + BlockSurroundings.text(pos)
+			+ " to place it against", "go beside it, where there is room above it, or place a block beside it first");
+	}
+
+	/**
 	 * Whether the hand can reach some part of the place. Like vanilla's {@code Player.isWithinBlockInteractionRange}, whose box of the
 	 * last block that an {@code int} can name wraps around, though, and then has the player in it.
 	 */

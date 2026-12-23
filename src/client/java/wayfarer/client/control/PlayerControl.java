@@ -67,6 +67,14 @@ public final class PlayerControl {
 			"you cannot " + change + " blocks in " + mode.getName() + " mode", "ask the player, then try again");
 	}
 
+	/** The same for one in which the player sneaks, which gets them off what they ride. */
+	public ToolResult unavailableToSneakAnd(String change) {
+		ToolResult unavailable = unavailableTo(change);
+		if (unavailable != null || !Minecraft.getInstance().player.isPassenger()) return unavailable;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to " + change + " a block",
+			"ask the player, then try again");
+	}
+
 	/**
 	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
 	 * for an action that {@link Action#outlastsDeath}.

@@ -1,17 +1,21 @@
-package wayfarer.client.placing;
+package wayfarer.client.control;
 
 import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.core.nav.Walker;
 
 /**
- * Stands in for the keyboard while the AI places a block: the player sneaks, and otherwise stands still, jumps on the spot
- * or walks to the edge of a block.
+ * Stands in for the keyboard while the AI places a block or pours water: the player sneaks, and otherwise stands still, jumps on
+ * the spot or walks to the edge of a block.
  * Vanilla: a click of a sneaking player places the block, and does not open the chest or door it is placed against
- * ({@code MultiPlayerGameMode.performUseItemOn}).
+ * ({@code MultiPlayerGameMode.performUseItemOn}). Water comes beside a slab or a chest then, and not into it
+ * ({@code BucketItem.emptyContents}).
  */
-final class SneakInput extends ClientInput {
+public final class SneakInput extends ClientInput {
 	/**
 	 * Derived: a click comes before the player's own changes in a tick, and these reach the server at its end
 	 * ({@code LocalPlayer.sendChanges}). So in the first tick the player starts to sneak, which lowers the eyes, in the second
@@ -23,24 +27,34 @@ final class SneakInput extends ClientInput {
 	private Walker.Keys keys = Walker.Keys.NONE;
 	private boolean jump;
 
+	/** The eyes of the player when sneaking, before and while they do. */
+	public static Vec3 eyes(LocalPlayer player) {
+		return player.isShiftKeyDown() ? player.getEyePosition() : eyes(player, player.position());
+	}
+
+	/** The same for one whose feet are there. */
+	public static Vec3 eyes(LocalPlayer player, Vec3 feet) {
+		return feet.add(0, player.getEyeHeight(Pose.CROUCHING), 0);
+	}
+
 	/** To press nothing else from the next tick on. */
-	void rest() {
+	public void rest() {
 		keys = Walker.Keys.NONE;
 		jump = false;
 	}
 
 	/** To press these keys as well from the next tick on. */
-	void walk(Walker.Keys keys) {
+	public void walk(Walker.Keys keys) {
 		this.keys = keys;
 	}
 
 	/** To press jump as well from the next tick on. Vanilla jumps again after each landing while it is pressed. */
-	void jump() {
+	public void jump() {
 		jump = true;
 	}
 
 	/** Whether the server knows that the player sneaks and where they look. */
-	boolean aimed() {
+	public boolean aimed() {
 		return ticks >= TICKS_TO_AIM;
 	}
 

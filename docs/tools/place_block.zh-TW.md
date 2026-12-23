@@ -287,5 +287,5 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 ### 沒有在遊戲裡檢查的
 
-- 伺服器沒有回應。這在 `PlaceProgressTest` 有自己的一條規則。
+- 伺服器沒有回應。這在 `ClickProgressTest` 有自己的一條規則。
 - 飛行時的情況。

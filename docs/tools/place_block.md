@@ -287,5 +287,5 @@ The server and game modes:
 
 ### Not checked in the game
 
-- A server that does not answer. That is a rule of its own in `PlaceProgressTest`.
+- A server that does not answer. That is a rule of its own in `ClickProgressTest`.
 - What happens while flying.

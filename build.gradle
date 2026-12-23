@@ -154,7 +154,8 @@ tasks.register('gameTestCoverage', JacocoReport) {
 // What "covered" means for wayfarer.core in AGENTS.md. Other packages only get the report.
 // Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
 // class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking, core.placing,
-// core.crafting, core.smelting and core.equipping, where the rules for changing the world and what the player carries are.
+// core.crafting, core.smelting, core.equipping and ClickProgress, where the rules for changing the world and what the player
+// carries are.
 jacocoTestCoverageVerification {
 	dependsOn test
 	violationRules {
@@ -177,7 +178,7 @@ jacocoTestCoverageVerification {
 		rule {
 			element = 'CLASS'
 			includes = ['wayfarer.core.breaking.*', 'wayfarer.core.placing.*', 'wayfarer.core.crafting.*', 'wayfarer.core.smelting.*',
-				'wayfarer.core.equipping.*']
+				'wayfarer.core.equipping.*', 'wayfarer.core.control.ClickProgress*']
 			limit {
 				counter = 'LINE'
 				minimum = 1.00

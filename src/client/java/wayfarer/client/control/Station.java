@@ -78,9 +78,8 @@ public final class Station<S extends Screen> {
 
 	/** What has kept the player from clicking on it. */
 	public String obstacle() {
-		return Minecraft.getInstance().gui.screen() != null ? "the player has a screen open"
-			: player.isUsingItem() ? "the player is using an item, such as a shield"
-			: "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
+		String busy = Hand.busy(player);
+		return busy != null ? busy : "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
 	}
 
 	/** Why its screen is gone before the action is over. */

@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -13,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.SneakInput;
 import wayfarer.client.mixin.BlockItemInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
@@ -41,15 +41,6 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	private static final Direction[] BESIDE = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST,
 		Direction.UP};
 
-	/** The eyes of the player when sneaking, before and while they do. */
-	static Vec3 eye(LocalPlayer player) {
-		return player.isShiftKeyDown() ? player.getEyePosition() : eye(player, player.position());
-	}
-
-	private static Vec3 eye(LocalPlayer player, Vec3 feet) {
-		return feet.add(0, player.getEyeHeight(Pose.CROUCHING), 0);
-	}
-
 	/**
 	 * The first spot from which the block comes to {@code pos}, holds there and stands as wanted; otherwise the first from which it
 	 * holds in some other way, or does not hold; or null if the player sees none. Vanilla alone decides where a click puts a block and
@@ -75,13 +66,13 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	 * {@code pos}: from the middle of a block they do not see its sides. Each is looked for only when it is asked for.
 	 */
 	private static Stream<Spot> all(LocalPlayer player, BlockPos pos, ItemStack item) {
-		return Stream.concat(from(player, eye(player), null, pos, item), Direction.Plane.HORIZONTAL.stream()
+		return Stream.concat(from(player, SneakInput.eyes(player), null, pos, item), Direction.Plane.HORIZONTAL.stream()
 			.flatMap(out -> fromEdge(player, out, pos, item)));
 	}
 
 	private static Stream<Spot> fromEdge(LocalPlayer player, Direction out, BlockPos pos, ItemStack item) {
 		AABB body = BlockSurroundings.atEdge(player, pos.relative(out, -1), out);
-		return body == null ? Stream.empty() : from(player, eye(player, body.getBottomCenter()), out, pos, item);
+		return body == null ? Stream.empty() : from(player, SneakInput.eyes(player, body.getBottomCenter()), out, pos, item);
 	}
 
 	/** What the player can click on with the eyes there: what is in the place, such as grass, and the sides of the blocks around it. */

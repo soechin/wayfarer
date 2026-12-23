@@ -272,20 +272,6 @@
 | `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | 要跳起來或探出邊緣時，也一樣會拒絕 |
 | `theFirstRuleThatAppliesIsTheReason` | 同時符合好幾條時，原因是上面順序中的第一條 |
 
-### PlaceProgressTest
-
-放置方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `aBlockIsPlacedOnceTheServerConfirmsIt` | 試到點得下去，再等伺服器；伺服器回應後才算放好 |
-| `laterChangesDoNotDelayTheConfirmation` | 只等點下去的那一次變更，不等後來的 |
-| `aPlaceThatCannotBeClickedEndsIt` | 一直點不下去，太久就結束 |
-| `aBlockTheServerTakesBackIsNotPlaced` | 伺服器回應時方塊已經不見，不算放好 |
-| `aServerMayTakeTheBlockBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
-| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
-| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
-
 ### CarriedBlocksTest
 
 玩家沒有帶那種方塊時，告訴 AI 什麼。
@@ -605,6 +591,20 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
+
+### ClickProgressTest
+
+點一下讓方塊改變時（例如放置方塊），依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockHasChangedOnceTheServerConfirmsIt` | 試到點得下去，再等伺服器；伺服器回應後才算完成 |
+| `laterChangesDoNotDelayTheConfirmation` | 只等點下去的那一次變更，不等後來的 |
+| `aBlockThatCannotBeClickedEndsIt` | 一直點不下去，太久就結束 |
+| `aChangeTheServerTakesBackIsNone` | 伺服器回應時已經變回原樣，不算完成 |
+| `aServerMayTakeTheChangeBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ### ControlTest
 

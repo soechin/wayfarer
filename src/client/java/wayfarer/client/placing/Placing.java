@@ -18,17 +18,18 @@ import wayfarer.client.control.Hand;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
+import wayfarer.core.control.ClickProgress;
 import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
-import wayfarer.core.placing.PlaceProgress;
 import wayfarer.core.placing.PlaceRules;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
@@ -63,13 +64,9 @@ public final class Placing {
 	 * Checks whether the block can be placed, and starts placing it until {@code cancelled} is done.
 	 */
 	public Started start(BlockPos pos, WantedBlock block, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailableTo("place");
+		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player.isPassenger()) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to place a block",
-				"ask the player, then try again"));
-		}
 		int slot = Supplies.slot(player, block.id());
 		if (slot < 0) return Started.answered(missing(player, block));
 		ItemStack item = player.getInventory().getItem(slot);
@@ -90,7 +87,7 @@ public final class Placing {
 		private final BlockPos pos;
 		private final WantedBlock block;
 		private final SneakInput input = new SneakInput();
-		private final PlaceProgress progress = new PlaceProgress();
+		private final ClickProgress progress = new ClickProgress();
 		private final MouseHold mouse = new MouseHold();
 		private final BlockPos from;
 		/** What was in the place before the last click. */
@@ -132,7 +129,7 @@ public final class Placing {
 
 		@Override
 		public int maxTicks() {
-			return PlaceProgress.MAX_TICKS + ENDING_TICKS;
+			return ClickProgress.MAX_TICKS + ENDING_TICKS;
 		}
 
 		@Override
@@ -167,15 +164,14 @@ public final class Placing {
 			boolean clicked = ((UseKey) Minecraft.getInstance()).wayfarer$used() && placed != null;
 			BlockChanges changes = (BlockChanges) player.level();
 			return switch (progress.tick(clicked, there, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
-				case PLACING -> aim(now);
+				case CLICKING -> aim(now);
 				case CONFIRMING -> null;
-				case PLACED -> {
+				case DONE -> {
 					confirmed = true;
 					closeSign();
 					yield null;
 				}
-				case BLOCKED -> notPlaced(Minecraft.getInstance().gui.screen() != null ? "the player has a screen open"
-					: player.isUsingItem() ? "the player is using an item, such as a shield"
+				case BLOCKED -> notPlaced(Hand.busy(player) != null ? Hand.busy(player)
 					: out != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
 					: "something is in the way of " + name() + ", such as a mob");
@@ -213,7 +209,7 @@ public final class Placing {
 			if (refused != null) return refused;
 			Hand.hold(player, slot);
 			boolean steady = look(spot);
-			boolean busy = Minecraft.getInstance().gui.screen() != null || player.isUsingItem();
+			boolean busy = Hand.busy(player) != null;
 			if (spot.out() != null) {
 				// In the air, sneaking does not hold the player back at the edge.
 				if (!busy && player.onGround()) leanOut(spot.out());
@@ -271,25 +267,15 @@ public final class Placing {
 	}
 
 	/**
-	 * Why the block cannot be placed now, or null. What the player cannot see comes first, so that no answer tells what is
-	 * hidden behind other blocks.
+	 * Why the block cannot be placed now, or null.
 	 *
 	 * @param item    the block as an item, from the inventory
 	 * @param spot    where to click, or null if there is no such spot
 	 * @param jumping whether the player is in the air because they jump out of the place
 	 */
 	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, ItemStack item, Spot spot, boolean jumping) {
-		Sight sight = Sight.of(player, Spot.eye(player), pos);
-		ToolResult obstacle = sight.obstacle(player, pos);
-		if (obstacle != null) return obstacle;
-		if (BlockSurroundings.nothing(player.level(), pos)) {
-			if (spot == null) {
-				return ToolResult.error(ErrorCode.CANNOT_REACH, "you see no side of a block beside " + BlockSurroundings.text(pos)
-					+ " to place it against", "go beside it, where there is room above it, or place a block beside it first");
-			}
-		} else if (sight.aim() == null) {
-			return Sight.tooFar(player, pos);
-		}
+		ToolResult hidden = Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
+		if (hidden != null) return hidden;
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");

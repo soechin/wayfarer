@@ -272,20 +272,6 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpAndLeaningOutAreNoReasonToLetSomethingFall` | They hold for a block below the player and for one over the edge as well |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
 
-### PlaceProgressTest
-
-What to do in each tick while placing a block, from what the last tick brought.
-
-| Test | What it checks |
-|---|---|
-| `aBlockIsPlacedOnceTheServerConfirmsIt` | Try to click until it works, then wait for the server; placed only once the server has answered |
-| `laterChangesDoNotDelayTheConfirmation` | Only the click has to be answered, not later changes |
-| `aPlaceThatCannotBeClickedEndsIt` | It ends when no click is possible for too long |
-| `aBlockTheServerTakesBackIsNotPlaced` | A block that is gone when the server answers is not placed |
-| `aServerMayTakeTheBlockBackBeforeTheNextTick` | The same when the server has answered before the next tick |
-| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
-| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
-
 ### CarriedBlocksTest
 
 What the AI is told when the player does not carry the block.
@@ -605,6 +591,20 @@ The text of a success or an error.
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `errorNeedsAReason` | An error without a reason is refused |
+
+### ClickProgressTest
+
+What to do in each tick while a click changes a block, as when one is placed, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `aBlockHasChangedOnceTheServerConfirmsIt` | Try to click until it works, then wait for the server; done only once the server has answered |
+| `laterChangesDoNotDelayTheConfirmation` | Only the click has to be answered, not later changes |
+| `aBlockThatCannotBeClickedEndsIt` | It ends when no click is possible for too long |
+| `aChangeTheServerTakesBackIsNone` | A change that is gone when the server answers does not count |
+| `aServerMayTakeTheChangeBackBeforeTheNextTick` | The same when the server has answered before the next tick |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### ControlTest
 

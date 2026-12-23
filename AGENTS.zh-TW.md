@@ -29,7 +29,7 @@ Wayfarer 讓 AI（Claude Code 或 Codex）透過 MCP 以一般玩家身分玩 Mi
 
 ## 架構
 
-- `wayfarer.core`：純邏輯、知識表、結果與錯誤碼。**不引用 `net.minecraft`**，用 JUnit 驗證：每條規則、每個拒絕或停止的原因都有測試。任何類別的行覆蓋率或任何套件的分支覆蓋率低於 90%，建置就失敗；`core.breaking`、`core.placing`、`core.crafting`、`core.smelting` 和 `core.equipping` 兩者都要 100%。
+- `wayfarer.core`：純邏輯、知識表、結果與錯誤碼。**不引用 `net.minecraft`**，用 JUnit 驗證：每條規則、每個拒絕或停止的原因都有測試。任何類別的行覆蓋率或任何套件的分支覆蓋率低於 90%，建置就失敗；`core.breaking`、`core.placing`、`core.crafting`、`core.smelting`、`core.equipping` 和 `core.control.ClickProgress` 兩者都要 100%。
 - 其他 `wayfarer` 套件：讀世界、動作、任務、工具，可以用 Minecraft。
 - 只往下引用：工具 → 行為 → 動作/導航 → 讀世界 → `core`。同層套件不互相引用，共用的東西往下放一層。
 - 客戶端專用程式放 `src/client`，共用程式放 `src/main`。

@@ -5,11 +5,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import wayfarer.core.observe.ItemList;
 
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** Items by their ids, and what of them is in the player's inventory, without the off hand and what they wear. Client thread only. */
@@ -30,6 +33,13 @@ public final class Carried {
 
 	public static int count(LocalPlayer player, Item item) {
 		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/** The first inventory slot with such an item, the one in hand if possible, or -1 if there is none. */
+	public static int slot(LocalPlayer player, Predicate<ItemStack> wanted) {
+		Inventory inventory = player.getInventory();
+		if (wanted.test(inventory.getSelectedItem())) return inventory.getSelectedSlot();
+		return IntStream.range(0, Inventory.INVENTORY_SIZE).filter(slot -> wanted.test(inventory.getItem(slot))).findFirst().orElse(-1);
 	}
 
 	/**

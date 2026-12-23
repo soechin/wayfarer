@@ -1,48 +1,47 @@
-package wayfarer.core.placing;
+package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.control.WaitLimits;
-import wayfarer.core.placing.PlaceProgress.State;
+import wayfarer.core.control.ClickProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PlaceProgressTest {
+class ClickProgressTest {
 	/** The number of the change that the click sends. */
 	private static final int SENT = 7;
 
-	private final PlaceProgress progress = new PlaceProgress();
+	private final ClickProgress progress = new ClickProgress();
 
 	@Test
-	void aBlockIsPlacedOnceTheServerConfirmsIt() {
-		assertEquals(State.PLACING, progress.tick(false, false, SENT - 1, SENT - 1));
-		assertTrue(progress.placing());
+	void aBlockHasChangedOnceTheServerConfirmsIt() {
+		assertEquals(State.CLICKING, progress.tick(false, false, SENT - 1, SENT - 1));
+		assertTrue(progress.clicking());
 		assertEquals(State.CONFIRMING, progress.tick(true, true, SENT, SENT - 1));
-		assertFalse(progress.placing());
-		assertEquals(State.PLACED, progress.tick(false, true, SENT, SENT));
+		assertFalse(progress.clicking());
+		assertEquals(State.DONE, progress.tick(false, true, SENT, SENT));
 	}
 
 	@Test
 	void laterChangesDoNotDelayTheConfirmation() {
 		progress.tick(true, true, SENT, SENT - 1);
-		assertEquals(State.PLACED, progress.tick(false, true, SENT + 1, SENT));
+		assertEquals(State.DONE, progress.tick(false, true, SENT + 1, SENT));
 	}
 
 	@Test
-	void aPlaceThatCannotBeClickedEndsIt() {
-		for (int i = 0; i < WaitLimits.BLOCKED; i++) assertEquals(State.PLACING, progress.tick(false, false, 0, 0));
+	void aBlockThatCannotBeClickedEndsIt() {
+		for (int i = 0; i < WaitLimits.BLOCKED; i++) assertEquals(State.CLICKING, progress.tick(false, false, 0, 0));
 		assertEquals(State.BLOCKED, progress.tick(false, false, 0, 0));
 	}
 
 	@Test
-	void aBlockTheServerTakesBackIsNotPlaced() {
+	void aChangeTheServerTakesBackIsNone() {
 		progress.tick(true, true, SENT, SENT - 1);
 		assertEquals(State.TAKEN_BACK, progress.tick(false, false, SENT, SENT));
 	}
 
 	@Test
-	void aServerMayTakeTheBlockBackBeforeTheNextTick() {
+	void aServerMayTakeTheChangeBackBeforeTheNextTick() {
 		assertEquals(State.TAKEN_BACK, progress.tick(true, false, SENT, SENT));
 	}
 
@@ -61,6 +60,6 @@ class PlaceProgressTest {
 			state = progress.tick(true, true, SENT, SENT - 1);
 			ticks++;
 		} while (state == State.CONFIRMING);
-		assertEquals(PlaceProgress.MAX_TICKS, ticks);
+		assertEquals(ClickProgress.MAX_TICKS, ticks);
 	}
 }
