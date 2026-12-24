@@ -1,26 +1,20 @@
 package wayfarer.client.equipping;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.HashedStack;
-import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import wayfarer.client.control.Action;
+import wayfarer.client.control.InventoryChange;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
-import wayfarer.core.equipping.EquipProgress;
 import wayfarer.core.equipping.EquipRules;
 import wayfarer.core.equipping.EquipRules.Piece;
 import wayfarer.core.result.ErrorCode;
@@ -57,8 +51,7 @@ public final class Equipping {
 				"name armor or something else to wear; break_block and place_block take things in hand by themselves"));
 		}
 		Change change = takeOff ? new TakingOff(player, item) : new PuttingOn(player, item);
-		ToolResult answer = change.prepare();
-		return answer != null ? Started.answered(answer) : control.start(player, change, cancelled);
+		return control.start(player, change.ready(), cancelled);
 	}
 
 	private static Piece piece(LocalPlayer player, ItemStack stack) {
@@ -68,81 +61,21 @@ public final class Equipping {
 		return new Piece(Carried.id(stack.getItem()), stack.getCount(), Carried.uses(stack), Carried.precious(stack), enchantments, cursed);
 	}
 
-	/** One change of what the player wears, with clicks into their inventory, which does not open. The player stands still. */
-	private abstract static class Change implements Action {
-		final LocalPlayer player;
+	/** One change of what the player wears. */
+	private abstract static class Change extends InventoryChange {
 		final Item item;
-		private final EquipProgress progress = new EquipProgress();
-		private final ClientInput input = new ClientInput();
 
 		Change(LocalPlayer player, Item item) {
-			this.player = player;
+			super(player, ErrorCode.NOT_EQUIPPED);
 			this.item = item;
-		}
-
-		/** Finds what to move, with what the player carries and wears now; answers the reply when there is nothing to move, or null. */
-		abstract ToolResult prepare();
-
-		/** Asks the server to move it, all in this tick, so that as little as possible comes in between. */
-		abstract void move();
-
-		/** Whether the server has moved it. */
-		abstract boolean moved();
-
-		abstract ToolResult done();
-
-		@Override
-		public ClientInput input() {
-			return input;
-		}
-
-		@Override
-		public int maxTicks() {
-			return EquipProgress.MAX_TICKS;
-		}
-
-		@Override
-		public ToolResult tick() {
-			return switch (progress.tick(Minecraft.getInstance().gui.screen() != null, moved())) {
-				case WAITING -> null;
-				case MOVING -> {
-					// The player can have moved items since the call began, while they had a screen open.
-					ToolResult answer = prepare();
-					if (answer == null) move();
-					yield answer;
-				}
-				case DONE -> done();
-				case BLOCKED -> ToolResult.error(ErrorCode.NOT_EQUIPPED, "the player has a screen open");
-				case UNCONFIRMED -> ToolResult.error(ErrorCode.NOT_EQUIPPED, "the server did not confirm " + doing() + "; it may not allow it");
-			};
-		}
-
-		/** Cost: once the server has been asked, it goes on with it. */
-		@Override
-		public ToolResult interrupted(Interruption why) {
-			return why.reply(doing(), ErrorCode.NOT_EQUIPPED);
 		}
 
 		String name() {
 			return Carried.id(item);
 		}
 
-		/**
-		 * Clicks on a slot of the inventory without moving anything here yet, unlike vanilla. So what the client sees afterwards is what
-		 * the server has done. Cost: it takes a round trip until the player sees it.
-		 *
-		 * <p>Vanilla ({@code ServerGamePacketListenerImpl.handleContainerClick}): the server tells what the first click has changed, as the
-		 * packet does not say that the client knows. That makes the state id of the clicks after it in the same tick an old one, and to
-		 * those the server answers with everything, also with what the mouse holds.
-		 *
-		 * @param slot its number in {@link Inventory}
-		 */
 		void click(int slot, ContainerInput kind) {
-			InventoryMenu menu = player.inventoryMenu;
-			int index = menu.findSlot(player.getInventory(), slot).orElseThrow();
-			player.connection.send(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(), (short) index,
-				(byte) AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, kind, Int2ObjectMaps.emptyMap(),
-				HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
+			click(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, kind);
 		}
 
 		/** The number of the armor slot in {@link Inventory}. */
@@ -170,7 +103,7 @@ public final class Equipping {
 		}
 
 		@Override
-		ToolResult prepare() {
+		protected ToolResult prepare() {
 			Inventory inventory = player.getInventory();
 			List<Integer> slots = IntStream.range(0, Inventory.INVENTORY_SIZE)
 				.filter(slot -> Carried.placeOnBody(player, inventory.getItem(slot)) != null).boxed().toList();
@@ -190,19 +123,19 @@ public final class Equipping {
 
 		/** Picks it up, puts it on, and puts down there what the mouse holds then: what was worn before, or the rest of a stack. */
 		@Override
-		void move() {
+		protected void move() {
 			click(from, ContainerInput.PICKUP);
 			click(slot(place), ContainerInput.PICKUP);
 			click(from, ContainerInput.PICKUP);
 		}
 
 		@Override
-		boolean moved() {
+		protected boolean moved() {
 			return player.inventoryMenu.getCarried().isEmpty() && EquipRules.isOn(name(), before, worn());
 		}
 
 		@Override
-		ToolResult done() {
+		protected ToolResult done() {
 			return EquipRules.wears(piece, before == null ? null : before.id());
 		}
 	}
@@ -221,7 +154,7 @@ public final class Equipping {
 		}
 
 		@Override
-		ToolResult prepare() {
+		protected ToolResult prepare() {
 			List<EquipmentSlot> places = EquipmentSlot.VALUES.stream().filter(one -> Carried.isOnBody(one) && !player.getItemBySlot(one).isEmpty()).toList();
 			ToolResult refused = EquipRules.takeOff(name(), places.stream().map(one -> piece(player, player.getItemBySlot(one))).toList());
 			if (refused != null) return refused;
@@ -233,17 +166,17 @@ public final class Equipping {
 		}
 
 		@Override
-		void move() {
+		protected void move() {
 			click(slot(place), ContainerInput.QUICK_MOVE);
 		}
 
 		@Override
-		boolean moved() {
+		protected boolean moved() {
 			return player.getItemBySlot(place).isEmpty();
 		}
 
 		@Override
-		ToolResult done() {
+		protected ToolResult done() {
 			return ToolResult.ok(Kv.of("OK").put("took_off", name()).put("uses", uses));
 		}
 	}

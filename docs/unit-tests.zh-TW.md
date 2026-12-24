@@ -683,19 +683,6 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
 | `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |
 
-### EquipProgressTest
-
-穿脫時，依上一個 tick 的結果決定這個 tick 做什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `itIsDoneOnceTheServerHasMovedTheItems` | 馬上向伺服器提出要求，等它移動物品後才算完成 |
-| `nothingIsMovedWhileTheScreenIsOpen` | 玩家開著畫面時會等 |
-| `aScreenThatOpensAfterwardsDoesNotMatter` | 提出要求之後才打開的畫面不影響 |
-| `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
-| `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
-| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
-
 ## 使用物品（`core/using`）
 
 ### UseRulesTest
@@ -1049,6 +1036,19 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `aServerMayTakeTheChangeBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
+### InventoryProgressTest
+
+在物品欄裡移動物品時（例如 `equip`），依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsDoneOnceTheServerHasMovedTheItems` | 馬上向伺服器提出要求，等它移動物品後才算完成 |
+| `nothingIsMovedWhileTheScreenIsOpen` | 玩家開著畫面時會等 |
+| `aScreenThatOpensAfterwardsDoesNotMatter` | 提出要求之後才打開的畫面不影響 |
+| `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
+| `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ### ControlTest
 

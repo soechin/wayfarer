@@ -1,9 +1,7 @@
-package wayfarer.core.equipping;
+package wayfarer.core.control;
 
-import wayfarer.core.control.WaitLimits;
-
-/** Follows a change of what the player wears, one game tick at a time: from asking the server to move the items until it has done so. */
-public final class EquipProgress {
+/** Follows clicks into the inventory, one game tick at a time: from asking the server to move the items until it has done so. */
+public final class InventoryProgress {
 	public enum State {
 		/** Wait until the player has closed their screen, or for the server. */
 		WAITING,

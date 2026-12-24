@@ -1,13 +1,12 @@
-package wayfarer.core.equipping;
+package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.control.WaitLimits;
-import wayfarer.core.equipping.EquipProgress.State;
+import wayfarer.core.control.InventoryProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class EquipProgressTest {
-	private final EquipProgress progress = new EquipProgress();
+class InventoryProgressTest {
+	private final InventoryProgress progress = new InventoryProgress();
 
 	@Test
 	void itIsDoneOnceTheServerHasMovedTheItems() {
@@ -46,6 +45,6 @@ class EquipProgressTest {
 		int ticks = 1;
 		for (int i = 0; i < WaitLimits.BLOCKED; i++, ticks++) progress.tick(true, false);
 		while (progress.tick(false, false) != State.UNCONFIRMED) ticks++;
-		assertEquals(EquipProgress.MAX_TICKS, ticks);
+		assertEquals(InventoryProgress.MAX_TICKS, ticks);
 	}
 }

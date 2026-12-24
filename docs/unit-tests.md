@@ -683,19 +683,6 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
 
-### EquipProgressTest
-
-What to do in each tick while something is put on or taken off, from what the last tick brought.
-
-| Test | What it checks |
-|---|---|
-| `itIsDoneOnceTheServerHasMovedTheItems` | Ask the server at once, then wait until it has moved the items |
-| `nothingIsMovedWhileTheScreenIsOpen` | It waits while the player has a screen open |
-| `aScreenThatOpensAfterwardsDoesNotMatter` | Once the server has been asked, a screen does not hold it up |
-| `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
-| `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
-| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
-
 ## Using items (`core/using`)
 
 ### UseRulesTest
@@ -1048,6 +1035,19 @@ What to do in each tick while a click changes a block, as when one is placed, fr
 | `aChangeTheServerTakesBackIsNone` | A change that is gone when the server answers does not count |
 | `aServerMayTakeTheChangeBackBeforeTheNextTick` | The same when the server has answered before the next tick |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### InventoryProgressTest
+
+What to do in each tick while items are moved in the inventory, such as by `equip`, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `itIsDoneOnceTheServerHasMovedTheItems` | Ask the server at once, then wait until it has moved the items |
+| `nothingIsMovedWhileTheScreenIsOpen` | It waits while the player has a screen open |
+| `aScreenThatOpensAfterwardsDoesNotMatter` | Once the server has been asked, a screen does not hold it up |
+| `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
+| `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### ControlTest
