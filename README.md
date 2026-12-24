@@ -19,7 +19,7 @@ You watch in the same game, and can stop the AI at any time.
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
 | [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
-| [enchant](docs/tools/enchant.md) | Tells what an enchanting table within reach offers for an item that the player carries |
+| [enchant](docs/tools/enchant.md) | Enchants an item that the player carries at an enchanting table within reach, or lists what the table offers |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes; shears, milks and feeds animals |

@@ -36,8 +36,11 @@ public enum ErrorCode {
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
 	/** chest stopped before it was open, or before the server confirmed what was moved. */
 	NOT_MOVED("call chest with only the position to see what is in it"),
-	/** enchant stopped before the server had told what the table offers. */
-	NOT_ENCHANTED("call enchant again"),
+	/**
+	 * enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may
+	 * be. Or there was no room any more for the item.
+	 */
+	NOT_ENCHANTED("call enchant without option, which tells what the table offers, or that the item is enchanted already"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */

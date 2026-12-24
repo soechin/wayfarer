@@ -13,7 +13,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
-| [enchant](enchant.md) | Lists what an enchanting table within reach offers for an item that the player carries; answers when they have the item back, or why there are no offers |
+| [enchant](enchant.md) | Lists what an enchanting table within reach offers for an item that the player carries, or takes one of the offers; answers when they have the item back, or why it is not enchanted |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
@@ -49,7 +49,7 @@ ERR CODE | reason | hint=next step
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `NOT_MOVED` | chest stopped before it was open, or before the server confirmed what was moved | call chest with only the position to see what is in it |
-| `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers | call enchant again |
+| `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may be. Or there was no room any more for the item | call enchant without option, which tells what the table offers, or that the item is enchanted already |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |

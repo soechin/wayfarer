@@ -15,15 +15,21 @@ import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.Carried;
 import wayfarer.core.enchanting.EnchantProgress;
 import wayfarer.core.enchanting.EnchantRules;
+import wayfarer.core.enchanting.EnchantRules.Purse;
+import wayfarer.core.enchanting.Offer;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
 import java.util.concurrent.Future;
 
-/** Looks at what enchanting tables offer, one {@link Visit} at a time. Client thread only. */
+/** Looks at what enchanting tables offer and enchants items, one {@link Visit} at a time. Client thread only. */
 public final class Enchanting {
 	/** What the AI calls the block: its id. */
 	private static final String TABLE = "enchanting_table";
+
+	/** Vanilla: how many offers a table has (the length of {@code EnchantmentMenu.costs}). */
+	public static final int OPTIONS = 3;
 
 	private final PlayerControl control;
 
@@ -34,10 +40,12 @@ public final class Enchanting {
 	/**
 	 * Checks whether the table can be used this way, and starts using it until {@code cancelled} is done.
 	 *
-	 * @param name id of the item
+	 * @param name   id of the item
+	 * @param option the offer to take, 1 to {@link #OPTIONS}, or null to only look at them
 	 */
-	public Started start(BlockPos pos, String name, Future<?> cancelled) {
-		// Vanilla: a spectator can open the table, but the server ignores their clicks (ServerGamePacketListenerImpl.handleContainerClick).
+	public Started start(BlockPos pos, String name, Integer option, Future<?> cancelled) {
+		// Vanilla: a spectator can open the table, but the server ignores their clicks (ServerGamePacketListenerImpl.handleContainerClick,
+		// handleContainerButtonClick).
 		ToolResult unavailable = control.unavailableToSpectators("use an " + TABLE);
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
@@ -45,7 +53,7 @@ public final class Enchanting {
 		if (item == null) return Started.answered(Carried.noItem(name));
 		ToolResult impossible = BlockClick.impossible(player, pos, TABLE, player.level().getBlockState(pos).is(Blocks.ENCHANTING_TABLE));
 		if (impossible != null) return Started.answered(impossible);
-		Visit visit = new Visit(player, pos, Carried.id(item));
+		Visit visit = new Visit(player, pos, Carried.id(item), option);
 		ToolResult refused = visit.refusal();
 		return refused != null ? Started.answered(refused) : control.start(player, visit, cancelled);
 	}
@@ -55,45 +63,67 @@ public final class Enchanting {
 		private final BlockPos pos;
 		/** The id of the item. */
 		private final String item;
+		/** The offer to take, or null. */
+		private final Integer option;
 		private final EnchantProgress progress = new EnchantProgress();
 		/** Null before it is open. */
 		private OpenTable table;
-		/** The reply, or null before there is one. */
+		/** Whether the offer has been taken. */
+		private boolean taken;
+		/** The enchantments that the item got, and what it is since then; null before that. */
+		private List<String> enchantments;
+		private String enchanted;
+		/** Why it did not work out or what the table offers, or null. */
 		private ToolResult reply;
 
-		Visit(LocalPlayer player, BlockPos pos, String item) {
+		Visit(LocalPlayer player, BlockPos pos, String item, Integer option) {
 			super(player, pos, TABLE, EnchantmentScreen.class, ErrorCode.NOT_ENCHANTED);
 			this.pos = pos;
 			this.item = item;
+			this.option = option;
 		}
 
 		@Override
 		protected ToolResult refusal() {
-			return EnchantRules.choose(item, player.getInventory().getNonEquipmentItems().stream().map(OpenTable::piece).toList()).answer();
+			return OpenTable.choose(player, item, option, player.getInventory().getNonEquipmentItems()).answer();
 		}
 
 		@Override
 		protected ToolResult move(EnchantmentMenu menu) {
 			table = new OpenTable(player, menu);
-			return table.putIn(item);
+			return table.putIn(item, option);
 		}
 
 		@Override
 		protected boolean worked() {
-			return reply != null;
+			return reply != null || enchantments != null;
 		}
 
 		@Override
 		protected void goOn() {
-			reply = switch (progress.tick(!table.item().isEmpty(), table.offers())) {
+			reply = switch (progress.tick(!table.item().isEmpty(), table.offers(), !table.enchantments().isEmpty())) {
 				case WAITING -> null;
 				case OFFERED -> {
-					ToolResult offered = EnchantRules.offered(item, shelves(), table.offers(), OpenTable.purse(player));
+					List<Offer> offers = table.offers();
+					Purse purse = OpenTable.purse(player);
+					ToolResult answer = option == null ? EnchantRules.offered(item, shelves(), offers, purse) : EnchantRules.refusal(item, option, offers, purse);
+					if (answer == null) {
+						table.take(option);
+						taken = true;
+					} else {
+						table.takeOut();
+					}
+					yield answer;
+				}
+				case ENCHANTED -> {
+					enchantments = table.enchantments();
+					enchanted = Carried.id(table.item().getItem());
 					table.takeOut();
-					yield offered;
+					yield null;
 				}
 				case TAKEN_BACK -> notEnchanted("the server put the " + item + " back; it may not allow using this " + TABLE);
 				case UNANSWERED -> notEnchanted("the server did not tell what the " + TABLE + " offers; it may not allow using it");
+				case UNCONFIRMED -> notEnchanted("the server did not answer, and may not allow enchanting; " + unconfirmed());
 			};
 		}
 
@@ -109,8 +139,18 @@ public final class Enchanting {
 		}
 
 		@Override
+		protected String unconfirmed() {
+			return enchantments != null ? EnchantRules.confirmed(item, enchantments) : taken ? EnchantRules.unconfirmed(item, option) : null;
+		}
+
+		@Override
 		protected ToolResult done() {
-			return reply;
+			if (table.isStuck()) {
+				String before = unconfirmed();
+				return ToolResult.error(ErrorCode.NOT_ENCHANTED, "you picked up something, and there is no room for the " + item
+					+ " any more, so it falls on the ground" + (before == null ? "" : "; " + before), "make room, and pick it up");
+			}
+			return enchantments == null ? reply : EnchantRules.enchanted(enchanted, enchantments, OpenTable.purse(player));
 		}
 
 		/** How many bookshelves vanilla counts for the table. */
