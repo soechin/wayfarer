@@ -822,6 +822,8 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theBlazePowderToBrewWithDoesNotBurn` | 沒有燃料時拿烈焰粉當材料，需要兩個 |
 | `aBrewingStandThatBrewsIsNotDisturbed` | 正在釀造時不放東西進去；原因會寫出正在釀什麼 |
 | `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | 錯誤會列出玩家實際帶著的藥水，沒有就不寫 |
+| `whatIsStillInTheBrewingStandIsNotSaidToBeCarried` | 關於瓶子的錯誤會把玩家帶著的和還在釀造台裡的分開寫 |
+| `whatComesOutCanGoInAgain` | 釀造台裡的瓶子和玩家帶著的一起算 |
 | `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | 寫 `potion` 時選材料唯一能改變的那一種，一種都沒有就拒絕 |
 | `ofSeveralKindsTheAiMustNameOne` | 有兩種這樣的藥水時，錯誤會寫出是哪兩種 |
 | `withoutTheIngredientNothingIsPutIn` | 只有瓶子沒有材料時拒絕 |

@@ -8,7 +8,7 @@ Uses a brewing stand within reach: takes out what is in it, puts in up to three 
 |---|---|
 | `x`, `y`, `z` | Position of the brewing stand, as whole numbers |
 | `ingredient` | Id of the item to brew with: `nether_wart`, `magma_cream`. `minecraft:` in front may be left out, also below. Left out: nothing is put in |
-| `bottles` | Which bottles to put in: `potion[water]`, `potion[awkward]`, `splash_potion[healing]`. This is the name that [eat](eat.md) uses. `potion` alone is enough when the player carries only one kind that the ingredient changes. Needed with `ingredient`, and only then |
+| `bottles` | Which bottles to put in: `potion[water]`, `potion[awkward]`, `splash_potion[healing]`. This is the name that [eat](eat.md) uses. `potion` alone is enough when the player carries only one kind that the ingredient changes, counting what comes out of the brewing stand. Needed with `ingredient`, and only then |
 
 What the call does depends on what is given:
 
@@ -77,10 +77,10 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 - Nearly every potion begins with `nether_wart` and `potion[water]`, which makes `potion[awkward]`. The description tells the AI so, because most other ingredients turn water into `potion[mundane]`, which is good for nothing.
 - `potion[water]` is a `glass_bottle` that was filled at water. This tool does not fill bottles.
-- [get_status](get_status.md) calls every potion `potion`. When the player does not carry the bottles that the AI has named, the reason lists which ones they do carry:
+- [get_status](get_status.md) calls every potion `potion`. When there are no bottles as the AI has named, the reason lists which ones the player carries, and apart from them those that stay in the brewing stand:
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[awkward]:1,potion[water]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
   ```
 
 All of this is vanilla:
@@ -141,11 +141,11 @@ When it ends for any reason:
   - `x`, `y` or `z` is missing or not a whole number, or `ingredient` or `bottles` is not a text.
   - There is only one of `ingredient` and `bottles`.
   - There is no such item.
-  - `bottles` does not say which potion, and the player carries several kinds that the ingredient changes. The reason names them.
+  - `bottles` does not say which potion, and there are several kinds that the ingredient changes. The reason names them, and says which the player carries and which are in the brewing stand.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the brewing stand.
 - `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no brewing stand.
 - `NO_RECIPE`: nothing is brewed with the ingredient, or it does not change the bottles.
-- `NO_ITEM`: the player does not carry the bottles or the ingredient, or the brewing stand has no fuel and they carry no blaze powder.
+- `NO_ITEM`: the player does not have the bottles or the ingredient, also not in the brewing stand, or the brewing stand has no fuel and they carry no blaze powder.
 - `NOT_ALLOWED`
   - It is still brewing; the reason says what.
   - The player is in spectator mode.
@@ -188,7 +188,7 @@ Events:
 
 Not brewed, and nothing is moved:
 
-- `NO_ITEM`: no such bottles, no ingredient, no fuel, and only one blaze powder to brew with.
+- `NO_ITEM`: no such bottles, with another potion in the brewing stand and one that the player carries; no ingredient, no fuel, and only one blaze powder to brew with.
 - `NO_RECIPE`: dirt, water with a golden carrot, and an empty bottle.
 - `INVALID_ARGUMENT`: two kinds of potions with only `potion`, items that do not exist, and one of `ingredient` and `bottles` without the other.
 - `NOT_ALLOWED`: while it brews, and spectator mode.

@@ -822,6 +822,8 @@ What to put into a brewing stand, or why nothing is.
 | `theBlazePowderToBrewWithDoesNotBurn` | To brew with blaze powder without fuel takes two |
 | `aBrewingStandThatBrewsIsNotDisturbed` | While it brews, nothing is put in; the reason says what it makes |
 | `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | The error lists the potions that the player does carry, if any |
+| `whatIsStillInTheBrewingStandIsNotSaidToBeCarried` | The errors about bottles tell what the player carries apart from what is still in the brewing stand |
+| `whatComesOutCanGoInAgain` | Bottles from the brewing stand count together with those that the player carries |
 | `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | `potion` picks the only kind that the ingredient changes, and is refused when there is none |
 | `ofSeveralKindsTheAiMustNameOne` | With two such kinds the error names them |
 | `withoutTheIngredientNothingIsPutIn` | Bottles alone are refused |

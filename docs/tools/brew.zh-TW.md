@@ -8,7 +8,7 @@
 |---|---|
 | `x`、`y`、`z` | 釀造台的座標，整數 |
 | `ingredient` | 要加的材料 id：`nether_wart`、`magma_cream`。前面的 `minecraft:` 可以省略，下面也一樣。整個省略時不放東西進去 |
-| `bottles` | 要放哪種瓶子：`potion[water]`、`potion[awkward]`、`splash_potion[healing]`，寫法和 [eat](eat.zh-TW.md) 相同。玩家帶著的瓶子裡只有一種會被這個材料改變時，寫 `potion` 就夠了。要和 `ingredient` 一起用，缺一不可 |
+| `bottles` | 要放哪種瓶子：`potion[water]`、`potion[awkward]`、`splash_potion[healing]`，寫法和 [eat](eat.zh-TW.md) 相同。玩家帶著的瓶子，加上會從釀造台拿出來的，裡面只有一種會被這個材料改變時，寫 `potion` 就夠了。要和 `ingredient` 一起用，缺一不可 |
 
 寫了哪些參數，決定會做什麼：
 
@@ -77,10 +77,10 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 - 幾乎所有藥水都要先用 `nether_wart` 和 `potion[water]` 釀成 `potion[awkward]`。工具的說明會告訴 AI 這件事，因為大部分的其他材料只會把水變成沒有用的 `potion[mundane]`。
 - `potion[water]` 是在水邊裝滿水的 `glass_bottle`。這個工具不會裝水。
-- [get_status](get_status.zh-TW.md) 把所有藥水都叫 `potion`。玩家沒有帶 AI 指定的瓶子時，原因會列出實際帶著哪幾種：
+- [get_status](get_status.zh-TW.md) 把所有藥水都叫 `potion`。沒有 AI 指定的瓶子時，原因會列出玩家實際帶著哪幾種，還留在釀造台裡的會分開寫：
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[awkward]:1,potion[water]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
   ```
 
 下面都是原版的規則：
@@ -141,11 +141,11 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   - 缺 `x`、`y`、`z` 或它們不是整數，或 `ingredient`、`bottles` 不是文字。
   - `ingredient` 和 `bottles` 只寫了其中一個。
   - 沒有這種物品。
-  - `bottles` 沒有寫是哪種藥水，而玩家帶著好幾種這個材料能改變的。原因會寫出是哪幾種。
+  - `bottles` 沒有寫是哪種藥水，而這個材料能改變的有好幾種。原因會寫出是哪幾種，以及哪些是玩家帶著的、哪些在釀造台裡。
 - `NOT_IN_WORLD`：不在世界裡，或使用到一半離開世界。
 - `CANNOT_REACH`：位置太遠、前面有東西擋住，或那裡沒有釀造台。
 - `NO_RECIPE`：這種材料不能釀任何東西，或改變不了這種瓶子。
-- `NO_ITEM`：玩家沒有帶那種瓶子或材料，或釀造台沒有燃料，玩家也沒有烈焰粉。
+- `NO_ITEM`：玩家沒有帶那種瓶子或材料，釀造台裡也沒有，或釀造台沒有燃料，玩家也沒有烈焰粉。
 - `NOT_ALLOWED`
   - 還在釀造；原因會寫出是什麼。
   - 玩家在旁觀者模式。
@@ -188,7 +188,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 釀不成，而且什麼都沒動：
 
-- `NO_ITEM`：沒有那種瓶子、沒有材料、沒有燃料，以及要拿烈焰粉當材料卻只有一個。
+- `NO_ITEM`：沒有那種瓶子，而釀造台裡和玩家身上各有另一種藥水；沒有材料、沒有燃料，以及要拿烈焰粉當材料卻只有一個。
 - `NO_RECIPE`：泥土、水加金胡蘿蔔，以及空瓶子。
 - `INVALID_ARGUMENT`：只寫 `potion` 但有兩種藥水、不存在的物品，以及 `ingredient` 和 `bottles` 只寫其中一個。
 - `NOT_ALLOWED`：正在釀造時，以及旁觀者模式。

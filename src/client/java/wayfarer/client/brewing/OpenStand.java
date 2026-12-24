@@ -51,11 +51,15 @@ final class OpenStand {
 		return filled().stream().map(slot -> slot.getItem().copy());
 	}
 
-	/** What the player carries once the {@link #contents} are out. */
+	/** What the player has once the {@link #contents} are out. */
 	Supplies supplies(String ingredient) {
-		List<ItemStack> all = Stream.concat(clicks.inventory().stream().map(Slot::getItem), contents()).toList();
-		List<Stack> asMade = all.stream().filter(Carried::asMade).map(Carried::stack).toList();
-		return new Supplies(names(all.stream().filter(OpenStand::isPotion)), Stack.count(asMade, ingredient), Stack.count(asMade, Order.FUEL));
+		List<Stack> asMade = Stream.concat(carried(), contents()).filter(Carried::asMade).map(Carried::stack).toList();
+		return new Supplies(names(carried().filter(OpenStand::isPotion)), names(contents().filter(OpenStand::isPotion)), Stack.count(asMade, ingredient),
+			Stack.count(asMade, Order.FUEL));
+	}
+
+	private Stream<ItemStack> carried() {
+		return clicks.inventory().stream().map(Slot::getItem);
 	}
 
 	/** The name of every single item. */

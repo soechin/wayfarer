@@ -217,7 +217,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "brewing_stand");
 		carry(ctx, server, 0, List.of("potion[potion_contents=healing,custom_name=\"mine\"]", "potion[potion_contents=healing]", "potion[potion_contents=mundane]",
 			"splash_potion[potion_contents=healing]", "gunpowder 1", "blaze_powder[custom_name=\"mine\"]", "blaze_powder 1"));
-		check("ERR INVALID_ARGUMENT | you carry several kinds of potion that gunpowder changes: potion[healing], potion[mundane]"
+		check("ERR INVALID_ARGUMENT | gunpowder changes several kinds of potion: you carry potion[healing]:1,potion[mundane]:1"
 			+ " | hint=give one of these as bottles", brew(ctx, mcp, "gunpowder", "potion"), "with two kinds of potions");
 		check("OK brewing=potion[healing]:1 ingredient=gunpowder:1 makes=splash_potion[healing]:1 fuel=19", brew(ctx, mcp, "gunpowder", "potion[healing]"),
 			"with a renamed potion");
@@ -241,8 +241,8 @@ public class BrewGameTest implements FabricClientGameTest {
 		String others = " | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water";
 		String fuel = " | hint=craft blaze_powder out of a blaze_rod";
 		carry(ctx, server, 0, List.of(WATER, "nether_wart 1", "blaze_powder 1"));
-		check("ERR NO_ITEM | you carry no potion[healing]; you carry potion[awkward]:1,potion[water]:1" + others, brew(ctx, mcp, "gunpowder", "potion[healing]"),
-			"without the bottles");
+		check("ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1" + others,
+			brew(ctx, mcp, "gunpowder", "potion[healing]"), "without the bottles");
 		check("ERR NO_ITEM | you carry no sugar | hint=get some first", brew(ctx, mcp, "sugar", "potion[water]"), "without the ingredient");
 		check("ERR NO_ITEM | the brewing_stand has no fuel, and you carry no blaze_powder besides the one to brew with" + fuel,
 			brew(ctx, mcp, "blaze_powder", "potion[awkward]"), "with one blaze powder");

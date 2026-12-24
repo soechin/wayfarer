@@ -5,6 +5,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -20,13 +21,25 @@ public record Order(String ingredient, String bottles) {
 	public static final String FUEL = "blaze_powder";
 
 	/**
-	 * What the player carries once everything but the fuel is out of the brewing stand, without what is renamed.
+	 * What the player has once everything but the fuel is out of the brewing stand, without what is renamed.
 	 *
-	 * @param bottles     the names of all potions
-	 * @param ingredients how many of the ingredient
-	 * @param powder      how much blaze powder
+	 * @param carried     the names of all potions that they carry already
+	 * @param inside      the names of all potions that are still in the brewing stand
+	 * @param ingredients how many of the ingredient, from both
+	 * @param powder      how much blaze powder, from both
 	 */
-	public record Supplies(List<String> bottles, int ingredients, int powder) {
+	public record Supplies(List<String> carried, List<String> inside, int ingredients, int powder) {
+		private List<String> bottles() {
+			return Stream.concat(carried.stream(), inside.stream()).toList();
+		}
+
+		/** Where these potions are, for an error, which leaves them all where they are; empty when there are none. */
+		private String where(Predicate<String> which) {
+			String carry = Stand.counted(carried.stream().filter(which).toList());
+			String hold = Stand.counted(inside.stream().filter(which).toList());
+			return Stream.of(carry == null ? null : "you carry " + carry, hold == null ? null : "the brewing_stand still holds " + hold)
+				.filter(Objects::nonNull).collect(Collectors.joining("; "));
+		}
 	}
 
 	/**
@@ -56,16 +69,16 @@ public record Order(String ingredient, String bottles) {
 		if (stand.brews()) {
 			return refuse(ErrorCode.NOT_ALLOWED, "the brewing_stand is still brewing " + stand.made(), "come back when it is done, or use another brewing_stand");
 		}
-		List<String> asked = supplies.bottles.stream().filter(name -> Brews.means(bottles, name)).toList();
+		List<String> asked = supplies.bottles().stream().filter(name -> Brews.means(bottles, name)).toList();
 		if (asked.isEmpty()) {
-			String others = Stand.counted(supplies.bottles);
-			return refuse(ErrorCode.NO_ITEM, "you carry no " + bottles + (others == null ? "" : "; you carry " + others),
+			String others = supplies.where(_ -> true);
+			return refuse(ErrorCode.NO_ITEM, "you carry no " + bottles + (others.isEmpty() ? "" : "; " + others),
 				"name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water");
 		}
 		List<String> kinds = asked.stream().distinct().filter(name -> !Brews.after(name, ingredient).equals(name)).toList();
 		if (kinds.isEmpty()) return new Load(unchanged(String.join(", ", asked.stream().distinct().toList())), null, 0, 0);
 		if (kinds.size() > 1) {
-			return refuse(ErrorCode.INVALID_ARGUMENT, "you carry several kinds of " + bottles + " that " + ingredient + " changes: " + String.join(", ", kinds),
+			return refuse(ErrorCode.INVALID_ARGUMENT, ingredient + " changes several kinds of " + bottles + ": " + supplies.where(kinds::contains),
 				"give one of these as bottles");
 		}
 		if (supplies.ingredients == 0) return refuse(ErrorCode.NO_ITEM, "you carry no " + ingredient, "get some first");
