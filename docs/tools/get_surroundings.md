@@ -100,7 +100,10 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - logs, crimson and warped stems
 - ores, ancient debris
 - water, lava, fire, obsidian
-- crafting tables, furnaces, chests, beds
+- crafting tables, beds
+- furnaces, blast furnaces and smokers, which [smelt](smelt.md) uses
+- enchanting tables, which [enchant](enchant.md) uses, bookshelves, and sugar cane, of which paper and books are made
+- every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 - crops [when they are ripe](#ripe-crops), melons, pumpkins
@@ -169,6 +172,18 @@ Order of the lines:
 - When only the blocks around the player's feet are made a cherry grove, `biome` is `cherry_grove`.
 - `day`, `dusk`, `night` and `dawn` each begin on the tick when the game starts to do what the table says, and not one tick earlier.
 - In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is neither `time` nor `weather`, and `biome` is `nether_wastes`.
+
+### ChestGameTest
+
+- Trapped chests, copper chests, barrels, shulker boxes and ender chests are listed.
+
+### SmeltGameTest
+
+- A blast furnace and a smoker are listed.
+
+### EnchantGameTest
+
+- An enchanting table, bookshelves and sugar cane are listed.
 
 ### PauseGameTest
 

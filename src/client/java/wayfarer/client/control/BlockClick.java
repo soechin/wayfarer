@@ -46,8 +46,9 @@ public final class BlockClick {
 		ToolResult obstacle = Sight.of(player, pos).obstacle(player, pos);
 		if (obstacle != null) return obstacle;
 		if (!there) {
+			String one = (kind.startsWith("e") ? "an " : "a ") + kind;
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " at " + BlockSurroundings.text(pos) + ", but "
-				+ BlockSurroundings.id(player.level().getBlockState(pos)), "name the position of a " + kind + ", or place one with place_block");
+				+ BlockSurroundings.id(player.level().getBlockState(pos)), "name the position of " + one + ", or place one with place_block");
 		}
 		return spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
 	}

@@ -31,10 +31,13 @@ public final class SmeltTool {
 			+ "if the furnace has enough"));
 		registry.register("smelt",
 			"Smelt or cook items in a furnace that you see within reach of where you stand. First takes out what is done, then puts in item and "
-				+ "fuel, and answers at once: smelting takes 10 seconds for each item, so do something else meanwhile. Call it again "
-				+ "with only the position to take out what is done, or with only fuel to add what is missing for the items in there. When everything is done, the next reply of any tool ends with the event "
-				+ "smelt_done, or with smelt_stopped if the furnace goes out too early or is gone. A furnace stands still while you are far away. "
-				+ "Does not walk there or place a furnace, and does not use blast furnaces and smokers. Puts in all or nothing: if you carry too "
+				+ "fuel, and answers at once: smelting takes 10 seconds for each item, so do something else meanwhile. A blast furnace takes only "
+				+ "ores, raw metal, and tools and armor of metal, and a smoker only food, and both take 5 seconds for each item. A large load is done "
+				+ "sooner when you split it over several furnaces, with one call for each. Call it again "
+				+ "with only the position to take out what is done, or with only fuel to add what is missing for the items in there. When "
+				+ "everything is done, the next reply of any tool ends with the event smelt_done, or with smelt_stopped if the furnace goes out "
+				+ "too early or is gone. A furnace stands still while you are far away. "
+				+ "Does not walk there or place a furnace. Puts in all or nothing: if you carry too "
 				+ "little fuel, the error lists the fuels you carry and for how many items each is enough. Damaged, enchanted and renamed "
 				+ "items are not put in. The reply has took= what was done, with n= how many and carry= how many you carry now; fuel_added=; "
 				+ "fuel_back= the fuel that was taken out for another one; and smelting= what is being smelted, with left= how many, "

@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
-/** What the scenarios for breaking and placing blocks, crafting, smelting, equipping and dropping share: a small floor high up, what is on it, and the inventory. */
+/** What the scenarios for breaking and placing blocks, crafting, smelting, storing, equipping and dropping share: a small floor high up, what is on it, and the inventory. */
 final class BlockScene {
 	/** High above any terrain, so only the blocks placed here matter. */
 	static final int Y = 250;

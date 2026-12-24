@@ -28,6 +28,8 @@
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
+			"wayfarer.gametest.ChestGameTest",
+			"wayfarer.gametest.EnchantGameTest",
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",

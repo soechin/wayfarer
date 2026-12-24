@@ -19,7 +19,9 @@ You watch in the same game, and can stop the AI at any time.
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
-| [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace within reach, and hears when they are done |
+| [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
+| [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
+| [enchant](docs/tools/enchant.md) | Enchants an item that the player carries at an enchanting table within reach, or lists what the table offers |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
@@ -31,13 +33,12 @@ You watch in the same game, and can stop the AI at any time.
 
 While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, because the AI needs seconds to answer. The key that pauses the AI stops that, too.
 
-There is no tool yet for using chests.
-
 ## Before you start
 
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
 - `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
 - `attack` kills animals in reach, also yours, unless they are tame, have a name or are on a lead. It cannot tell them from wild ones.
+- `chest` cannot tell whose chest it is. Tell the AI which ones it may use.
 - You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
 - The launch script needs macOS or Linux, [Claude Code](https://code.claude.com/docs) and `python3`.
 

@@ -5,17 +5,21 @@ import wayfarer.core.result.Kv;
 /**
  * What is in a furnace at one moment.
  *
+ * @param kind   which kind of furnace it is
  * @param input  what is still to be smelted, or null
  * @param fuel   what lies there to be burned next, or null; also something that does not burn, such as the empty bucket of lava
  * @param result what is done, or null
  * @param lit    game ticks until the fuel that burns now is used up; 0 when none burns
  * @param cooked game ticks that the first item of the input has been smelted for
  */
-public record Furnace(Stack input, Stack fuel, Stack result, int lit, int cooked) {
-	/** Vanilla: {@code AbstractFurnaceBlockEntity.BURN_TIME_STANDARD}, the time of every recipe for a furnace ({@code cookingtime}). */
+public record Furnace(FurnaceKind kind, Stack input, Stack fuel, Stack result, int lit, int cooked) {
+	/**
+	 * Game ticks that each item takes in a plain furnace; see {@link FurnaceKind#itemTicks} for the others. Vanilla:
+	 * {@code AbstractFurnaceBlockEntity.BURN_TIME_STANDARD}, the {@code cookingtime} of every recipe, also of those for the faster kinds.
+	 */
 	public static final int ITEM_TICKS = 200;
 
-	/** @param burns game ticks that one of them burns, or 0 if it is no fuel */
+	/** @param burns game ticks that one of them burns in this furnace, or 0 if it is no fuel */
 	public record Stack(String id, int count, int burns) {
 	}
 
@@ -26,7 +30,7 @@ public record Furnace(Stack input, Stack fuel, Stack result, int lit, int cooked
 
 	/** Game ticks until everything is smelted, with enough fuel. */
 	public int work() {
-		return input == null ? 0 : input.count() * ITEM_TICKS - cooked;
+		return input == null ? 0 : input.count() * kind.itemTicks() - cooked;
 	}
 
 	/** Game ticks that it burns on by itself. Vanilla: the last tick of a fuel does not smelt any more, but the first of the next one does. */
@@ -36,12 +40,12 @@ public record Furnace(Stack input, Stack fuel, Stack result, int lit, int cooked
 
 	/** For how many of the items that are left there is fuel. */
 	public int fueled() {
-		return heat() >= work() ? left() : (heat() + cooked) / ITEM_TICKS;
+		return heat() >= work() ? left() : (heat() + cooked) / kind.itemTicks();
 	}
 
 	/** Game ticks until the last item is done for which there is fuel; 0 when none is. */
 	public int ticks() {
-		return fueled() == 0 ? 0 : fueled() * ITEM_TICKS - cooked;
+		return fueled() == 0 ? 0 : fueled() * kind.itemTicks() - cooked;
 	}
 
 	/**
@@ -56,7 +60,7 @@ public record Furnace(Stack input, Stack fuel, Stack result, int lit, int cooked
 
 	/** What keeps it from smelting something else. */
 	String busy() {
-		String has = "the furnace still has " + left() + " " + input.id() + " to smelt";
+		String has = "the " + kind.id() + " still has " + left() + " " + input.id() + " to smelt";
 		return fueled() == left() ? has : has + ", and fuel for " + (fueled() == 0 ? "none" : "only " + fueled()) + " of them";
 	}
 }

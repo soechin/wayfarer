@@ -16,7 +16,12 @@ class OrderTest {
 	private static final int COAL = 1600;
 	/** Each burns for one and a half. */
 	private static final int WOOD = 300;
-	private static final Furnace EMPTY = new Furnace(null, null, null, 0, 0);
+	private static final Furnace EMPTY = furnace(null, null, null, 0, 0);
+
+	/** A plain furnace. */
+	private static Furnace furnace(Stack input, Stack fuel, Stack result, int lit, int cooked) {
+		return new Furnace(FurnaceKind.FURNACE, input, fuel, result, lit, cooked);
+	}
 
 	private static Supply iron(int carried) {
 		return new Supply("raw_iron", carried, 64, 0);
@@ -49,28 +54,28 @@ class OrderTest {
 
 	@Test
 	void whatTheFurnaceHasIsCountedIn() {
-		Furnace half = new Furnace(new Stack("raw_iron", 6, 0), new Stack("coal", 1, COAL), null, 0, 0);
+		Furnace half = furnace(new Stack("raw_iron", 6, 0), new Stack("coal", 1, COAL), null, 0, 0);
 		assertEquals(new Load(null, false, 0), load(half, 2, coal(4)));
 		assertEquals(new Load(null, false, 1), load(half, 3, coal(4)));
 	}
 
 	@Test
 	void aFurnaceThatBurnsForNothingBurnsOnUntilItIsFilled() {
-		assertEquals(new Load(null, false, 0), load(new Furnace(null, null, null, 221, 0), 1, coal(4)));
-		assertEquals(new Load(null, false, 1), load(new Furnace(null, null, null, 220, 0), 1, coal(4)));
+		assertEquals(new Load(null, false, 0), load(furnace(null, null, null, 221, 0), 1, coal(4)));
+		assertEquals(new Load(null, false, 1), load(furnace(null, null, null, 220, 0), 1, coal(4)));
 	}
 
 	@Test
 	void aLastItemThatIsNearlyDoneLeavesTheFurnaceBurningForNothing() {
 		// One coal is for 8 items, of which the furnace has smelted nearly one.
-		Furnace nearly = new Furnace(new Stack("raw_iron", 1, 0), null, null, COAL - 198, 199);
+		Furnace nearly = furnace(new Stack("raw_iron", 1, 0), null, null, COAL - 198, 199);
 		assertEquals(new Load(null, false, 1), load(nearly, 7, coal(4)));
-		assertEquals(new Load(null, false, 0), new Order(null, 0, coal(4), List.of(coal(4))).load(new Furnace(nearly.input(), null, null, 2, 199)));
+		assertEquals(new Load(null, false, 0), new Order(null, 0, coal(4), List.of(coal(4))).load(furnace(nearly.input(), null, null, 2, 199)));
 	}
 
 	@Test
 	void anotherFuelIsTakenOutOnlyWhenMoreIsNeeded() {
-		Furnace wood = new Furnace(null, new Stack("oak_planks", 2, WOOD), null, 0, 0);
+		Furnace wood = furnace(null, new Stack("oak_planks", 2, WOOD), null, 0, 0);
 		assertEquals(new Load(null, false, 0), load(wood, 3, coal(4)));
 		assertEquals(new Load(null, true, 1), load(wood, 4, coal(4)));
 		assertEquals(new Load(null, true, 2), load(wood, 10, coal(4)));
@@ -78,24 +83,24 @@ class OrderTest {
 
 	@Test
 	void whatDoesNotBurnIsAlwaysTakenOut() {
-		Furnace bucket = new Furnace(null, new Stack("bucket", 1, 0), null, 0, 0);
+		Furnace bucket = furnace(null, new Stack("bucket", 1, 0), null, 0, 0);
 		assertEquals(new Load(null, true, 0), new Order(null, 0, null, List.of()).load(bucket));
-		assertEquals(new Load(null, true, 0), load(new Furnace(null, bucket.fuel(), null, 1000, 0), 1, null));
+		assertEquals(new Load(null, true, 0), load(furnace(null, bucket.fuel(), null, 1000, 0), 1, null));
 		assertEquals(new Load(null, true, 1), load(bucket, 1, coal(4)));
 	}
 
 	@Test
 	void fuelAloneIsForWhatIsInTheFurnace() {
 		Order order = new Order(null, 0, coal(4), List.of(coal(4)));
-		assertEquals(new Load(null, false, 2), order.load(new Furnace(new Stack("raw_iron", 9, 0), null, null, 0, 0)));
-		assertEquals(new Load(null, false, 0), order.load(new Furnace(null, null, null, 10, 0)));
+		assertEquals(new Load(null, false, 2), order.load(furnace(new Stack("raw_iron", 9, 0), null, null, 0, 0)));
+		assertEquals(new Load(null, false, 0), order.load(furnace(null, null, null, 10, 0)));
 		expectRefused("ERR NO_ITEM | 64 raw_iron take 8 coal more, and you carry 4; you carry the fuels coal n=4 (for 32)"
-			+ " | hint=use another fuel, or get more fuel first", order.load(new Furnace(new Stack("raw_iron", 64, 0), null, null, 0, 0)));
+			+ " | hint=use another fuel, or get more fuel first", order.load(furnace(new Stack("raw_iron", 64, 0), null, null, 0, 0)));
 	}
 
 	@Test
 	void takingOutNeedsNoFuel() {
-		assertNull(new Order(null, 0, null, List.of()).load(new Furnace(new Stack("raw_iron", 9, 0), null, null, 0, 0)).refused());
+		assertNull(new Order(null, 0, null, List.of()).load(furnace(new Stack("raw_iron", 9, 0), null, null, 0, 0)).refused());
 	}
 
 	@Test
@@ -104,7 +109,7 @@ class OrderTest {
 			+ " | hint=call smelt again with fuel", load(EMPTY, 9, null, coal(1), planks(3)));
 		expectRefused("ERR NO_ITEM | the furnace has no fuel for 9 raw_iron; you carry no fuel | hint=get fuel first, or smelt fewer", load(EMPTY, 9, null));
 		expectRefused("ERR NO_ITEM | the furnace has fuel for only 8 of 9 raw_iron; you carry no fuel | hint=get fuel first, or smelt fewer",
-			load(new Furnace(null, new Stack("coal", 1, COAL), null, 0, 0), 9, null));
+			load(furnace(null, new Stack("coal", 1, COAL), null, 0, 0), 9, null));
 	}
 
 	@Test
@@ -128,8 +133,8 @@ class OrderTest {
 		Supply bamboo = new Supply("bamboo", 200, 64, 50);
 		expectRefused("ERR NOT_ALLOWED | 17 raw_iron take 68 bamboo more, and the furnace has room for 64"
 			+ " | hint=use a fuel that burns longer, or smelt fewer", load(EMPTY, 17, bamboo));
-		assertEquals(new Load(null, true, 64), load(new Furnace(null, new Stack("bucket", 1, 0), null, 0, 0), 16, bamboo));
-		Furnace some = new Furnace(null, new Stack("bamboo", 60, 50), null, 0, 0);
+		assertEquals(new Load(null, true, 64), load(furnace(null, new Stack("bucket", 1, 0), null, 0, 0), 16, bamboo));
+		Furnace some = furnace(null, new Stack("bamboo", 60, 50), null, 0, 0);
 		assertEquals(new Load(null, false, 4), load(some, 16, bamboo));
 		expectRefused("ERR NOT_ALLOWED | 17 raw_iron take 8 bamboo more, and the furnace has room for 4"
 			+ " | hint=use a fuel that burns longer, or smelt fewer", load(some, 17, bamboo));
@@ -139,21 +144,21 @@ class OrderTest {
 	void aFurnaceWithSomethingElseIsLeftAlone() {
 		Stack copper = new Stack("raw_copper", 5, 0);
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt"
-			+ " | hint=come back when it is done, or use another furnace", load(new Furnace(copper, null, null, 1600, 0), 1, coal(4)));
+			+ " | hint=come back when it is done, or use another furnace", load(furnace(copper, null, null, 1600, 0), 1, coal(4)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, and fuel for only 2 of them"
-			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(new Furnace(copper, null, null, 401, 0), 1, coal(4)));
+			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(furnace(copper, null, null, 401, 0), 1, coal(4)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, and fuel for none of them"
-			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(new Furnace(copper, null, null, 0, 0), 1, coal(4)));
+			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(furnace(copper, null, null, 0, 0), 1, coal(4)));
 	}
 
 	@Test
 	void whatDoesNotFitIsNotPutIn() {
-		Furnace full = new Furnace(new Stack("raw_iron", 60, 0), null, null, 0, 0);
+		Furnace full = furnace(new Stack("raw_iron", 60, 0), null, null, 0, 0);
 		assertNull(load(full, 4, coal(8)).refused());
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and fuel for none of them, and room for 4 more"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(full, 5, coal(8)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and room for 4 more"
-			+ " | hint=come back when it is done, or use another furnace", load(new Furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
+			+ " | hint=come back when it is done, or use another furnace", load(furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
 	}
 
 	@Test
@@ -165,15 +170,40 @@ class OrderTest {
 
 	@Test
 	void whatThePlayerDoesNotCarryIsRefusedAtOnce() {
-		assertNull(new Order(iron(5), 5, null, List.of()).impossible());
+		assertNull(new Order(iron(5), 5, null, List.of()).impossible(FurnaceKind.FURNACE));
 		assertEquals("ERR NO_ITEM | you carry 5 raw_iron to smelt, not 6 | hint=smelt fewer, or get more first",
-			new Order(iron(5), 6, null, List.of()).impossible().text());
+			new Order(iron(5), 6, null, List.of()).impossible(FurnaceKind.FURNACE).text());
 	}
 
 	@Test
 	void whatDoesNotBurnIsNoFuel() {
-		assertNull(new Order(null, 0, coal(4), List.of(coal(4))).impossible());
+		assertNull(new Order(null, 0, coal(4), List.of(coal(4))).impossible(FurnaceKind.FURNACE));
 		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=4 (for 32) | hint=name another fuel",
-			new Order(null, 0, iron(1), List.of(coal(4))).impossible().text());
+			new Order(null, 0, iron(1), List.of(coal(4))).impossible(FurnaceKind.FURNACE).text());
+	}
+
+	@Test
+	void aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong() {
+		Furnace blast = new Furnace(FurnaceKind.BLAST_FURNACE, null, null, null, 0, 0);
+		Supply coal = new Supply("coal", 1, 64, COAL / 2);
+		assertEquals(new Load(null, false, 1), new Order(iron(64), 8, coal, List.of(coal)).load(blast));
+		expectRefused("ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels coal n=1 (for 8)"
+			+ " | hint=use another fuel, or get more fuel first, or smelt fewer", new Order(iron(64), 9, coal, List.of(coal)).load(blast));
+		expectRefused("ERR NO_ITEM | the blast_furnace has fuel for only 8 of 9 raw_iron; you carry the fuels coal n=1 (for 8) | hint=call smelt again with fuel",
+			new Order(iron(64), 9, null, List.of(coal)).load(new Furnace(FurnaceKind.BLAST_FURNACE, null, null, null, COAL / 2 + 21, 0)));
+		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=1 (for 8) | hint=name another fuel",
+			new Order(null, 0, iron(1), List.of(coal)).impossible(FurnaceKind.BLAST_FURNACE).text());
+	}
+
+	@Test
+	void theKindOfFurnaceIsNamed() {
+		Supply sticks = new Supply("stick", 64, 64, 50);
+		Furnace smoker = new Furnace(FurnaceKind.SMOKER, new Stack("beef", 30, 0), null, null, 0, 0);
+		expectRefused("ERR NOT_ALLOWED | the smoker still has 30 beef to smelt, and fuel for none of them"
+			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(smoker, 1, null));
+		expectRefused("ERR NOT_ALLOWED | 33 beef take 66 stick more, and the smoker has room for 64 | hint=use a fuel that burns longer, or smelt fewer",
+			new Order(new Supply("beef", 3, 64, 0), 3, sticks, List.of(sticks)).load(smoker));
+		expectRefused("ERR NOT_ALLOWED | a smoker has room for only 64 beef | hint=smelt fewer at a time",
+			new Order(new Supply("beef", 65, 64, 0), 65, sticks, List.of(sticks)).load(new Furnace(FurnaceKind.SMOKER, null, null, null, 0, 0)));
 	}
 }

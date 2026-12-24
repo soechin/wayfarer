@@ -1,34 +1,16 @@
 package wayfarer.core.dropping;
 
+import wayfarer.core.items.Stack;
+import wayfarer.core.items.Stack.Part;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
 /** Which of the stacks that the player carries they throw away, and which way, so that they do not pick it up again. */
 public final class DropRules {
-	/**
-	 * A stack in the inventory.
-	 *
-	 * @param enchantments how many enchantments it has
-	 * @param uses         how often it can still be used before it breaks, or null if it does not wear out
-	 */
-	public record Stack(String id, int count, int enchantments, Integer uses) {
-		/**
-		 * Design choice: small stacks first, because that empties the most slots. Things that wear out do not stack, so of those the plainest
-		 * and then the most worn one comes first. Cost: neither the level of an enchantment nor a name that the player gave it matters.
-		 */
-		private static final Comparator<Stack> LEAST_MISSED_FIRST = Comparator.comparingInt(Stack::count).thenComparingInt(Stack::enchantments)
-			.thenComparingInt(stack -> stack.uses == null ? 0 : stack.uses);
-	}
-
-	/** So many items out of the stack with that index. */
-	public record Part(int stack, int count) {
-	}
-
 	/**
 	 * What to throw away.
 	 *
@@ -68,19 +50,10 @@ public final class DropRules {
 	 * @param carried every stack in the inventory
 	 */
 	public static Choice choose(String item, Integer count, List<Stack> carried) {
-		List<Integer> stacks = IntStream.range(0, carried.size()).filter(i -> carried.get(i).id().equals(item)).boxed()
-			.sorted(Comparator.comparing(carried::get, Stack.LEAST_MISSED_FIRST)).toList();
-		int all = stacks.stream().mapToInt(stack -> carried.get(stack).count()).sum();
+		int all = Stack.count(carried, item);
 		if (all == 0) return refused("you carry no " + item + " in the inventory", "call get_status to see what you carry");
 		if (count != null && count > all) return refused("you carry only " + all + " " + item, "leave out count to drop all of it");
-		int left = count == null ? all : count;
-		List<Part> parts = new ArrayList<>();
-		for (int stack : stacks) {
-			int taken = Math.min(left, carried.get(stack).count());
-			if (taken > 0) parts.add(new Part(stack, taken));
-			left -= taken;
-		}
-		return new Choice(null, parts);
+		return new Choice(null, Stack.take(carried, item, count == null ? all : count, Stack.LEAST_MISSED_FIRST));
 	}
 
 	private static Choice refused(String reason, String hint) {

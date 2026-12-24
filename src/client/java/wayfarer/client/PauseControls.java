@@ -14,8 +14,11 @@ import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
-import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
 import wayfarer.core.control.Control;
@@ -56,7 +59,8 @@ public final class PauseControls {
 			if (!mc.isPaused()) HudLine.tick(control, fighting.get());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof InBedChatScreen
+			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
+				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof InBedChatScreen
 				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
@@ -92,9 +96,9 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table or furnace, in bed,
-		 * and in the death screen and the loading screen after it, through which the AI respawns. It does not resume there. Cost: the
-		 * player has to close a crafting table or furnace that they opened themselves, to get up, or to respawn themselves, before they can
+		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest or
+		 * enchanting table, in bed, and in the death screen and the loading screen after it, through which the AI respawns. It does not resume
+		 * there. Cost: the player has to close such a block that they opened themselves, to get up, or to respawn themselves, before they can
 		 * resume. A chat message that they begin with this letter in bed pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {

@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 
 /** Reads tool arguments. A bad argument throws {@link Invalid}, which {@link ToolRegistry} turns into INVALID_ARGUMENT. */
@@ -55,6 +56,15 @@ public final class Args {
 			throw new Invalid(name + " must be a text that is not empty");
 		}
 		return e.getAsString().strip();
+	}
+
+	/** The texts in the argument {@code name}, separated by commas, each once; empty if it was left out. */
+	public static List<String> optionalTexts(JsonObject args, String name) throws Invalid {
+		String value = optionalText(args, name);
+		if (value == null) return List.of();
+		List<String> texts = Arrays.stream(value.split(",", -1)).map(String::strip).distinct().toList();
+		if (texts.contains("")) throw new Invalid(name + " must have something before and after each comma");
+		return texts;
 	}
 
 	/** The yes-or-no argument {@code name}, or false if it was left out. */

@@ -1,0 +1,149 @@
+package wayfarer.client.control;
+
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.control.StationProgress;
+import wayfarer.core.control.StationProgress.Menu;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+/**
+ * One visit to a block with a screen, such as a furnace: opens it, moves items, lets the block work on them if it does so
+ * at once, waits until the server would have put them back, and closes it. The player stands still. Client thread only.
+ *
+ * @param <M> the menu of its screen
+ */
+public abstract class StationVisit<M extends AbstractContainerMenu> implements Action {
+	protected final LocalPlayer player;
+	/** What the AI calls such a block, such as {@code furnace}. */
+	private final String kind;
+	/** The error when it stops before the server has confirmed what was moved. */
+	private final ErrorCode unfinished;
+	private final Station<AbstractContainerScreen<? extends M>> station;
+	private final StationProgress progress = new StationProgress();
+	private final ClientInput input = new ClientInput();
+	private final String doing;
+	/** Null before the server has sent what is in it. */
+	private M menu;
+
+	/** @param screen what the server opens for such a block */
+	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
+			ErrorCode unfinished) {
+		this.player = player;
+		this.kind = kind;
+		this.unfinished = unfinished;
+		this.station = new Station<>(player, pos, "the " + kind, screen);
+		this.doing = "using the " + kind + " at " + BlockSurroundings.text(pos);
+	}
+
+	/**
+	 * Why the block must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
+	 * way.
+	 */
+	protected ToolResult refusal() {
+		return null;
+	}
+
+	/**
+	 * Looks at what is in it, and moves the items, all in this tick, so that nothing can come in between. Answers why that is not possible, or
+	 * null; with an answer nothing may be moved. This is called once, and before everything below.
+	 */
+	protected abstract ToolResult move(M menu);
+
+	/** Whether the block has done all that it has to do with the items while its screen is open, such as to enchant one. */
+	protected boolean worked() {
+		return true;
+	}
+
+	/** Goes on with what the block does with the items. This is called in every tick after {@link #move} until it has {@link #worked}. */
+	protected void goOn() {
+	}
+
+	/** The most game ticks from {@link #move} until it has {@link #worked}. */
+	protected int goOnTicks() {
+		return 0;
+	}
+
+	/** Whether the server has not put the items back. */
+	protected abstract boolean kept();
+
+	/**
+	 * What has been moved when it stops before {@link #done}, such as {@code before that you put in 3 dirt}, or null if nothing was. This is
+	 * only called after {@link #move}.
+	 */
+	protected String unconfirmed() {
+		return null;
+	}
+
+	protected abstract ToolResult done();
+
+	/** Called just before the screen closes, as long as there is something to see in it. */
+	protected void closing() {
+	}
+
+	@Override
+	public final String doing() {
+		return doing;
+	}
+
+	@Override
+	public final ClientInput input() {
+		return input;
+	}
+
+	@Override
+	public final int maxTicks() {
+		return StationProgress.MAX_TICKS + goOnTicks();
+	}
+
+	@Override
+	public final ToolResult tick() {
+		station.remember();
+		// The number of a menu's contents is 0 until the server has sent them.
+		if (menu == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) menu = station.screen().getMenu();
+		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
+		boolean looked = progress.looked();
+		ToolResult result = switch (progress.tick(now, station.clicked(), looked && worked(), looked && kept())) {
+			case OPENING -> {
+				ToolResult refused = refusal();
+				if (refused == null) station.open();
+				yield refused;
+			}
+			case WAITING -> null;
+			case MOVING -> move(menu);
+			case WORKING -> {
+				goOn();
+				yield null;
+			}
+			case DONE -> done();
+			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
+			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
+			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
+			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open");
+		};
+		if (result != null) close();
+		return result;
+	}
+
+	/** Adds to the error what has been moved, so that the AI does not move it again. */
+	private ToolResult stopped(ToolResult error) {
+		String moved = progress.looked() ? unconfirmed() : null;
+		return moved == null ? error : ToolResult.error(error.code(), error.reason() + "; " + moved);
+	}
+
+	private void close() {
+		if (progress.looked()) closing();
+		station.close();
+	}
+
+	@Override
+	public final ToolResult interrupted(Interruption why) {
+		ToolResult reply = stopped(why.reply(doing, unfinished));
+		close();
+		return reply;
+	}
+}

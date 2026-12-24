@@ -5,7 +5,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +18,8 @@ import wayfarer.client.world.Carried;
 import wayfarer.core.dropping.DropRules;
 import wayfarer.core.dropping.DropRules.Choice;
 import wayfarer.core.dropping.DropRules.Landing;
-import wayfarer.core.dropping.DropRules.Part;
-import wayfarer.core.dropping.DropRules.Stack;
 import wayfarer.core.dropping.DropRules.Way;
+import wayfarer.core.items.Stack.Part;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -92,7 +90,7 @@ public final class Dropping {
 
 		@Override
 		protected ToolResult prepare() {
-			Choice choice = DropRules.choose(Carried.id(item), count, IntStream.range(0, Inventory.INVENTORY_SIZE).mapToObj(this::stack).toList());
+			Choice choice = DropRules.choose(Carried.id(item), count, player.getInventory().getNonEquipmentItems().stream().map(Carried::stack).toList());
 			if (choice.answer() != null) return choice.answer();
 			parts = choice.parts();
 			before = parts.stream().map(this::left).toList();
@@ -104,11 +102,6 @@ public final class Dropping {
 			look = looks.get(way.landing());
 			lands = landings.get(way.landing()).pos();
 			return null;
-		}
-
-		private Stack stack(int slot) {
-			ItemStack stack = player.getInventory().getItem(slot);
-			return new Stack(Carried.id(stack.getItem()), stack.getCount(), stack.getEnchantments().size(), Carried.uses(stack));
 		}
 
 		/** How many of the item are in the slot of the part. */

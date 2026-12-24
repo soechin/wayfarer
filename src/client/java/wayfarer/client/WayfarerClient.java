@@ -2,15 +2,18 @@ package wayfarer.client;
 
 import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Defending;
+import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
 import wayfarer.client.respawning.DeathWatch;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
+import wayfarer.client.tools.ChestTool;
 import wayfarer.client.tools.CraftTool;
 import wayfarer.client.tools.DropTool;
 import wayfarer.client.tools.EatTool;
+import wayfarer.client.tools.EnchantTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.FindBlocksTool;
@@ -94,6 +97,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);
+		LateScreens.register();
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);
 		GotoTool.register(registry, player);
@@ -102,6 +106,8 @@ public class WayfarerClient implements ClientModInitializer {
 		PlaceBlockTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
+		ChestTool.register(registry, player);
+		EnchantTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);

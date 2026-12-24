@@ -698,7 +698,20 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `aTimeIsFoundByItsName` | 煤炭能燒 8 個 |
+| `aFasterFurnaceBurnsAFuelInHalfTheTimeRoundedDown` | 在高爐和煙燻爐裡是一半的時間，零頭捨去 |
 | `aTimeOfADataPackIsNotKnown` | 其他名稱查不到時間 |
+
+### FurnaceKindTest
+
+熔爐、高爐和煙燻爐各自的差別。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aKindIsFoundByItsBlock` | 三種各有自己的方塊 id，其他方塊都不是熔爐 |
+| `anItemTakesTenSecondsInAFurnaceAndFiveInTheOthers` | 每個物品要燒多久 |
+| `whatAKindTakesIsNotRefused` | 這種熔爐能燒的物品不算錯誤 |
+| `whatOnlyAnotherKindTakesIsRefusedWithThatKind` | 高爐不能燒食物；原因會寫出所有能燒的種類 |
+| `whatNoKindTakesIsRefusedAsWell` | 完全不能燒的物品，不會寫出任何種類 |
 
 ### FurnaceTest
 
@@ -712,6 +725,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | 燒到一半的物品只需要另一半的燃料；燃料的最後一個 tick 不算 |
 | `anEmptyFurnaceSmeltsNothing` | 沒有東西要燒時寫 `none`，就算火還沒熄 |
 | `whatIsDoneAndStillInItIsTold` | 燒好還留在裡面的會寫出來，不管還有沒有東西要燒 |
+| `aFasterFurnaceTakesHalfTheTime` | 在煙燻爐裡，要燒多久、燃料夠燒幾個和剩餘時間都用一半的時間算 |
 
 ### OrderTest
 
@@ -736,20 +750,8 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `anEmptyFurnaceTakesNoMoreThanAStack` | 空的熔爐也不能一次放兩個不能堆疊的物品 |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
 | `whatDoesNotBurnIsNoFuel` | 指定的燃料不能燒時，不打開熔爐就拒絕 |
-
-### SmeltProgressTest
-
-使用熔爐時，依上一個 tick 的結果決定這個 tick 做什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theItemsAreMovedOnceTheFurnaceIsOpen` | 點下去、等它打開、再等一個 tick，然後移動物品 |
-| `theServerGetsATickMoreThanItTookToOpenTheFurnace` | 會等伺服器這麼久，看它有沒有把東西放回去 |
-| `whatTheServerPutsBackIsNotDone` | 東西被放回去時結束 |
-| `aFurnaceThatIsClosedTooEarlyEndsIt` | 熔爐太早關掉時結束 |
-| `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
-| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開熔爐時結束 |
-| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+| `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | 在高爐裡，一個煤炭也是燒 8 個，錯誤裡的數量也這樣算 |
+| `theKindOfFurnaceIsNamed` | 用煙燻爐時，原因寫的是 `smoker` |
 
 ### FurnaceNewsTest
 
@@ -774,6 +776,69 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `eachFurnaceHasItsOwnNews` | 好幾座熔爐各有自己的事件 |
 | `aFurnaceThatDoesNotBurnIsNoNews` | 沒有燃料或沒有東西要燒時，沒有事件 |
 | `anotherWorldBeginsWithoutNews` | 離開世界後，事件和熔爐都不再記得 |
+| `aFasterFurnaceIsDoneInHalfTheTime` | 高爐只要一半的時間就算完成 |
+| `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | 太早熄火時，燒好的數量用每個一半的時間算 |
+
+## 使用儲物箱（`core/storing`）
+
+### ChestRulesTest
+
+放進儲物箱或拿出來的是什麼、什麼時候不行，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aChestThatOpensAndThatNobodyGuardsIsNotRefused` | 上面沒有東西，也沒有豬布林時，可以打開 |
+| `aLidThatCannotOpenIsRefused` | 打不開時，原因會寫出是什麼壓著 |
+| `piglinsThatWouldSeeItAreNamed` | 原因會列出會被激怒的豬布林 |
+| `withoutANumberAllOfEachItemGoes` | 沒寫數量時，每種物品的每一疊都移動 |
+| `withANumberJustSoManyGo` | 有寫數量時就移動那麼多，剛好是全部時也一樣 |
+| `theWorstIsPutInAndTheBestIsTakenOut` | 兩把弓裡，放進去的是較差的，拿出來的是較好的 |
+| `whatIsNotThereIsNamed` | 玩家沒有帶著或儲物箱裡沒有的物品，原因會全部寫出來 |
+| `whenThereAreTooFewNoneGoes` | 不到指定的數量時什麼都不動，原因會寫出有幾個 |
+| `whatAChestDoesNotTakeIsNamed` | 原因會寫出不能放進去的物品，例如把界伏盒放進另一個界伏盒 |
+| `whatFitsIsNotRefused` | 全部放得下時沒有問題 |
+| `withoutRoomTheReasonSaysHowMuchThereIs` | 原因會寫出儲物箱或物品欄每種放得下幾個，放得下的不列 |
+| `anErrorAfterTheMoveSaysWhatWasMoved` | 伺服器確認之前就出錯時，會寫出放進去或拿出來了什麼；什麼都沒移動時不寫 |
+| `aLookListsWhatIsInIt` | 只看裡面有什麼時的回傳內容，包括大型儲物箱的另一半，以及空的儲物箱 |
+| `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | 放進去和拿出來之後的回傳內容 |
+
+## 附魔（`core/enchanting`）
+
+### EnchantRulesTest
+
+放進附魔台的是哪一件物品、什麼時候不行、什麼時候不選某個選項，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeastWornOneThatIsNotEnchantedYetIsChosen` | 有好幾把劍時，放進去的是沒附魔、磨損最少的，一樣時用第一把 |
+| `aBookComesOutOfTheSmallestStack` | 有兩疊書時，從比較少的那疊拿 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼附魔 |
+| `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | 原因會列出有哪些附魔 |
+| `whatNoTableEnchantsIsRefused` | 不能附魔的物品會拒絕 |
+| `theOffersAreListedWithWhatTheyNeedAndCost` | 回傳內容列出各個選項，沒有的不列 |
+| `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | 選了也沒有作用的選項不列；沒有別的選項時寫 `none=true` |
+| `anOfferThatCostsTooMuchLapisLazuliIsRefused` | 青金石剛好夠就接受，少一個就拒絕；附魔台打開後才變少的也一樣 |
+| `aBookOutOfAStackNeedsAFreeSlotOnceItIsEnchanted` | 好幾本書裡的一本需要空格，只有一本時不用 |
+| `anOfferThatIsThereIsTakenFromItsLevelOn` | 剛好到需要的等級就可以，少一級就拒絕 |
+| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | 原因會列出有哪些選項，或說都沒有 |
+| `inCreativeModeItCostsNothingAndNeedsNoLevel` | 創造模式沒有等級和青金石也可以選 |
+| `theReplyNamesEveryEnchantmentAndWhatIsLeft` | 回傳內容列出附魔、等級和青金石 |
+| `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | 創造模式不花青金石，所以原因只說物品可能附魔了 |
+| `anErrorAfterTheButtonSaysWhatIsKnown` | 原因會說物品可能附魔了，以及青金石有幾個時表示沒有；已經確認時說得到了哪些 |
+
+### EnchantProgressTest
+
+伺服器說完附魔台提供什麼了沒有，以及物品附魔了沒有。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theOffersAreThereOnceEachHasItsEnchantment` | 先等到等級，再等到每個選項的附魔 |
+| `anOfferWithoutAnEnchantmentIsWaitedForOnlyASecond` | 附魔一直沒來時只等一秒 |
+| `anItemThatTheServerPutsBackEndsIt` | 物品不在附魔台裡時結束 |
+| `aServerThatTellsNoOffersEndsIt` | 5 秒都沒有選項時結束 |
+| `theOffersComeOnlyOnceSoThatNoneIsTakenTwice` | 有了選項之後就只等物品附魔，不管附魔台顯示什麼 |
+| `aServerThatDoesNotEnchantEndsIt` | 選了之後 5 秒物品還沒附魔時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ## 穿脫裝備（`core/equipping`）
 
@@ -798,6 +863,21 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatIsWornCanBeTakenOff` | 身上穿的可以脫下 |
 | `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
 | `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |
+
+## 選擇哪一疊（`core/items`）
+
+### StackTest
+
+同一種物品有好幾疊時從哪一疊拿，`drop` 等工具會用到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyTheItemItselfIsCounted` | 這種物品的每一疊都算進去，其他的不算 |
+| `smallStacksGoFirstEitherWay` | 先拿最少的那疊，不夠的才從下一疊拿；送出去和拿進來都一樣 |
+| `thePlainestAndMostWornIsMissedLeast` | 要送出去時：附魔最少的優先，再來是剩餘次數最少的，再來是排在前面的 |
+| `theBestHasTheMostEnchantmentsAndThenTheMostUses` | 要拿進來時：附魔最多的優先，再來是剩餘次數最多的，再來是排在前面的 |
+| `whatDoesNotWearOutLastsLongest` | 不會磨損的，當作剩餘次數最多 |
+| `withTooFewAllOfThemGo` | 比要的少時，全部拿走 |
 
 ## 丟東西（`core/dropping`）
 
@@ -1672,6 +1752,34 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+### StationProgressTest
+
+使用熔爐這類會打開畫面的方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theItemsAreMovedOnceTheBlockIsOpen` | 點下去、等它打開、再等一個 tick，然後移動物品 |
+| `theServerGetsATickMoreThanItTookToOpenTheBlock` | 會等伺服器這麼久，看它有沒有把東西放回去 |
+| `theBlockWorksForAsLongAsItNeeds` | 方塊處理物品要多久就等多久，之後才開始等伺服器把東西放回去 |
+| `aScreenThatIsClosedWhileTheBlockWorksEndsIt` | 方塊還在處理時畫面就關掉，就結束 |
+| `whatTheServerPutsBackIsNotDone` | 東西被放回去時結束 |
+| `aScreenThatIsClosedTooEarlyEndsIt` | 畫面太早關掉時結束 |
+| `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開它時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+### LateScreenTest
+
+點下方塊的動作結束後，還要等它的畫面多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsClosedHoweverLateTheServerAnswers` | 伺服器還沒回應這次點擊時，打開的畫面會關掉 |
+| `itIsClosedWhenItOpensALittleAfterTheAnswer` | 回應後的一秒內也一樣 |
+| `aSecondAfterTheAnswerNoneIsExpected` | 過了這一秒就不再等 |
+| `whatOpensAfterTheNextClickStaysOpen` | 回應之後玩家又點了一次時，下一個畫面屬於新的那一次，不會關掉 |
+| `aNextClickBeforeTheAnswerChangesNothing` | 回應之前又點了一次時，和回應一起來的畫面還是會關掉 |
+
 ### ControlTest
 
 哪些工具能執行，以及最近執行的是哪個。
@@ -1764,6 +1872,8 @@ AI 是不是正在玩，思考時也算。
 | `namesTheMissingArgument` | 缺少參數或參數是 null 時，訊息會寫出是哪一個 |
 | `readsText` | 讀得出文字，前後的空白會去掉 |
 | `refusesWhatIsNotAText` | 數字、物件和空白文字都拒絕；缺少參數或參數是 null 時會寫出是哪一個 |
+| `readsTextsSeparatedByCommas` | 讀得出用逗號分開的文字，前後的空白會去掉，重複的只算一次；沒有給時是空的 |
+| `refusesACommaWithNothingBesideIt` | 逗號在開頭或結尾，或兩個逗號之間沒有東西時都拒絕 |
 | `readsYesOrNo` | 讀得出 `true` 和 `false`；null 當成 `false` |
 | `refusesWhatIsNeitherYesNorNo` | 數字、文字和物件都拒絕 |
 | `anOptionalArgumentMayBeLeftOut` | 選填參數沒有給時，得到 null；是非參數得到 `false` |

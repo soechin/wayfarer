@@ -118,7 +118,7 @@ public final class FurnaceNews implements News {
 	}
 
 	private static String stopped(Place place, Burning furnace, String reason) {
-		int made = furnace.start.fueled() - Math.toIntExact(Math.ceilDiv(Math.max(0, furnace.ticks), Furnace.ITEM_TICKS));
+		int made = furnace.start.fueled() - Math.toIntExact(Math.ceilDiv(Math.max(0, furnace.ticks), furnace.start.kind().itemTicks()));
 		return line("smelt_stopped", place).put("smelting", furnace.start.input().id()).put("made", ready(furnace) + made)
 			.put("left", furnace.start.left() - made).put("reason", reason).toString();
 	}

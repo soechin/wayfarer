@@ -698,7 +698,20 @@ How long a fuel burns, from the name of its time in vanilla.
 | Test | What it checks |
 |---|---|
 | `aTimeIsFoundByItsName` | Coal burns for 8 items |
+| `aFasterFurnaceBurnsAFuelInHalfTheTimeRoundedDown` | In a blast furnace and a smoker it is half the time, rounded down |
 | `aTimeOfADataPackIsNotKnown` | Another name has no time |
+
+### FurnaceKindTest
+
+What a furnace, a blast furnace and a smoker have to themselves.
+
+| Test | What it checks |
+|---|---|
+| `aKindIsFoundByItsBlock` | Each of the three has its block id, and other blocks are no furnace |
+| `anItemTakesTenSecondsInAFurnaceAndFiveInTheOthers` | How long each item takes |
+| `whatAKindTakesIsNotRefused` | An item that the kind takes is no error |
+| `whatOnlyAnotherKindTakesIsRefusedWithThatKind` | Food in a blast furnace is refused, and the reason names every kind that does take it |
+| `whatNoKindTakesIsRefusedAsWell` | For an item that cannot be smelted at all, no kind is named |
 
 ### FurnaceTest
 
@@ -712,6 +725,7 @@ What a reply tells about a furnace, and how long it still burns.
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | A half smelted item needs fuel for the other half only, and the last tick of a fuel does not count |
 | `anEmptyFurnaceSmeltsNothing` | Without anything to smelt it says `none`, also when it burns |
 | `whatIsDoneAndStillInItIsTold` | What got done and is still in it is told, with or without more to smelt |
+| `aFasterFurnaceTakesHalfTheTime` | In a smoker, the work, the items that have fuel and the time left go by half the time |
 
 ### OrderTest
 
@@ -736,20 +750,8 @@ What to put into a furnace, or why nothing is.
 | `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
 | `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |
-
-### SmeltProgressTest
-
-What to do in each tick while a furnace is used, from what the last tick brought.
-
-| Test | What it checks |
-|---|---|
-| `theItemsAreMovedOnceTheFurnaceIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
-| `theServerGetsATickMoreThanItTookToOpenTheFurnace` | It waits that long for the server to put them back |
-| `whatTheServerPutsBackIsNotDone` | It ends when they are back |
-| `aFurnaceThatIsClosedTooEarlyEndsIt` | It ends when the furnace closes too early |
-| `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
-| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the furnace |
-| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+| `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | In a blast furnace one coal is for 8 items, too, and the errors count the same way |
+| `theKindOfFurnaceIsNamed` | The reasons say `smoker` for a smoker |
 
 ### FurnaceNewsTest
 
@@ -774,6 +776,69 @@ When the AI hears that a furnace is done or has stopped.
 | `eachFurnaceHasItsOwnNews` | Several furnaces each have their event |
 | `aFurnaceThatDoesNotBurnIsNoNews` | Without fuel, or without anything to smelt, there is no event |
 | `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the furnaces |
+| `aFasterFurnaceIsDoneInHalfTheTime` | A blast furnace is done after half the time |
+| `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | Out too early, it has made as many as it can in half the time each |
+
+## Using chests (`core/storing`)
+
+### ChestRulesTest
+
+What is put into a chest or taken out, why it is not, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `aChestThatOpensAndThatNobodyGuardsIsNotRefused` | With nothing on it and no piglins it may be opened |
+| `aLidThatCannotOpenIsRefused` | The reason names what keeps it shut |
+| `piglinsThatWouldSeeItAreNamed` | The reason lists the piglins that would get angry |
+| `withoutANumberAllOfEachItemGoes` | Without a count, every stack of each item is moved |
+| `withANumberJustSoManyGo` | With a count, just so many are moved, also when that is all of them |
+| `theWorstIsPutInAndTheBestIsTakenOut` | Of two bows the worse one goes in, and the better one comes out |
+| `whatIsNotThereIsNamed` | The reason names every item that the player does not carry or that is not in the chest |
+| `whenThereAreTooFewNoneGoes` | With fewer than the count nothing is moved, and the reason says how many there are |
+| `whatAChestDoesNotTakeIsNamed` | The reason names the items that may not go in, such as a shulker box into another one |
+| `whatFitsIsNotRefused` | Nothing is wrong when there is room for everything |
+| `withoutRoomTheReasonSaysHowMuchThereIs` | The reason says how many of each item fit into the chest or the inventory, and leaves out those that fit |
+| `anErrorAfterTheMoveSaysWhatWasMoved` | An error that comes before the server has confirmed the move lists what was put in or taken out, and says nothing when nothing was |
+| `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |
+| `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | The reply after putting in and taking out |
+
+## Enchanting (`core/enchanting`)
+
+### EnchantRulesTest
+
+Which item goes into an enchanting table, why none does, why an offer is not taken, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `theLeastWornOneThatIsNotEnchantedYetIsChosen` | Of several swords, the least worn plain one goes in, and of equal ones the first |
+| `aBookComesOutOfTheSmallestStack` | Of two stacks of books, the smaller one gives the book |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells how to enchant what the player wears |
+| `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | The reason lists the enchantments |
+| `whatNoTableEnchantsIsRefused` | An item that cannot be enchanted is refused |
+| `theOffersAreListedWithWhatTheyNeedAndCost` | The reply lists the offers, and leaves out one that is not there |
+| `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | An offer that would do nothing is left out, and without any other the reply says `none=true` |
+| `anOfferThatCostsTooMuchLapisLazuliIsRefused` | Exactly enough lapis lazuli is accepted and one too few refused, also when it went missing only after the table opened |
+| `aBookOutOfAStackNeedsAFreeSlotOnceItIsEnchanted` | One of several books needs a free slot, and a single one does not |
+| `anOfferThatIsThereIsTakenFromItsLevelOn` | Exactly the level it needs is enough, and one less is refused |
+| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | The reason lists the offers there are, or says that there are none |
+| `inCreativeModeItCostsNothingAndNeedsNoLevel` | Without level and lapis lazuli, an offer is taken in creative mode |
+| `theReplyNamesEveryEnchantmentAndWhatIsLeft` | The reply lists the enchantments, the level and the lapis lazuli |
+| `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | The reason says only that the item may be enchanted, because creative mode takes no lapis lazuli |
+| `anErrorAfterTheButtonSaysWhatIsKnown` | The reason says that the item may be enchanted and with how much lapis lazuli it is not, or once it is confirmed, with what |
+
+### EnchantProgressTest
+
+Whether the server has told what the table offers, and whether it has enchanted the item.
+
+| Test | What it checks |
+|---|---|
+| `theOffersAreThereOnceEachHasItsEnchantment` | It waits for the levels, and then for the enchantment of each of them |
+| `anOfferWithoutAnEnchantmentIsWaitedForOnlyASecond` | An enchantment that does not come is waited for a second |
+| `anItemThatTheServerPutsBackEndsIt` | It ends when the item is not in the table any more |
+| `aServerThatTellsNoOffersEndsIt` | It ends after 5 seconds without any offer |
+| `theOffersComeOnlyOnceSoThatNoneIsTakenTwice` | After the offers it only waits until the item is enchanted, whatever the table shows |
+| `aServerThatDoesNotEnchantEndsIt` | It ends 5 seconds after an offer was taken when the item is still not enchanted |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Equipping (`core/equipping`)
 
@@ -798,6 +863,21 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatIsWornCanBeTakenOff` | What is worn may be taken off |
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
+
+## Choosing between stacks (`core/items`)
+
+### StackTest
+
+Out of which of several stacks an item is taken, for `drop` and others.
+
+| Test | What it checks |
+|---|---|
+| `onlyTheItemItselfIsCounted` | Every stack of the item counts, and nothing else |
+| `smallStacksGoFirstEitherWay` | The smallest stack goes first, and only the rest comes from the next one, whether the player parts with it or gets it |
+| `thePlainestAndMostWornIsMissedLeast` | To part with: fewest enchantments first, then fewest uses left, then the first |
+| `theBestHasTheMostEnchantmentsAndThenTheMostUses` | To get: most enchantments first, then most uses left, then the first |
+| `whatDoesNotWearOutLastsLongest` | One that does not wear out counts as having the most uses |
+| `withTooFewAllOfThemGo` | When there are fewer than asked for, all are taken |
 
 ## Dropping items (`core/dropping`)
 
@@ -1672,6 +1752,34 @@ What to do in each tick while items are moved in the inventory, such as by `equi
 | `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+### StationProgressTest
+
+What to do in each tick during a visit to a block with a screen, such as a furnace, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `theItemsAreMovedOnceTheBlockIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
+| `theServerGetsATickMoreThanItTookToOpenTheBlock` | It waits that long for the server to put them back |
+| `theBlockWorksForAsLongAsItNeeds` | What the block does with the items takes as long as it takes, and only then it waits for the server to put them back |
+| `aScreenThatIsClosedWhileTheBlockWorksEndsIt` | It ends when the screen closes while the block still works |
+| `whatTheServerPutsBackIsNotDone` | It ends when they are back |
+| `aScreenThatIsClosedTooEarlyEndsIt` | It ends when the screen closes too early |
+| `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the block |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### LateScreenTest
+
+How long the screen of a block is still expected after the action that clicked on the block is over.
+
+| Test | What it checks |
+|---|---|
+| `itIsClosedHoweverLateTheServerAnswers` | As long as the server has not answered the click, a screen that opens is closed |
+| `itIsClosedWhenItOpensALittleAfterTheAnswer` | The same for a second after the answer |
+| `aSecondAfterTheAnswerNoneIsExpected` | After that second it is over |
+| `whatOpensAfterTheNextClickStaysOpen` | When the player has clicked again since the answer, the next screen is for that click |
+| `aNextClickBeforeTheAnswerChangesNothing` | When they clicked again before it, the screen that comes with the answer is closed all the same |
+
 ### ControlTest
 
 Which tools may run, and which one ran last.
@@ -1764,6 +1872,8 @@ Reading tool arguments.
 | `namesTheMissingArgument` | A missing or null argument is named in the message |
 | `readsText` | Text is read without the spaces around it |
 | `refusesWhatIsNotAText` | Numbers, objects and blank text are refused, and a missing or null argument is named |
+| `readsTextsSeparatedByCommas` | Texts between commas are read without the spaces around them and each once; none when the argument is missing |
+| `refusesACommaWithNothingBesideIt` | A comma at either end, or two with nothing in between, are refused |
 | `readsYesOrNo` | `true` and `false` are read; null reads as `false` |
 | `refusesWhatIsNeitherYesNorNo` | Numbers, text and objects are refused |
 | `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null, or as `false` for yes or no |

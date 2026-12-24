@@ -100,7 +100,10 @@ blocks r=16
 - 原木、緋紅蕈柄與扭曲蕈柄
 - 礦石、遠古遺骸
 - 水、熔岩、火、黑曜石
-- 工作台、熔爐、儲物箱、床
+- 工作台、床
+- 熔爐、高爐和煙燻爐，也就是 [smelt](smelt.zh-TW.md) 能用的
+- [enchant](enchant.zh-TW.md) 使用的附魔台、書櫃，以及用來做紙和書的甘蔗
+- [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
 - [成熟的作物](#成熟的作物)、西瓜、南瓜
@@ -169,6 +172,18 @@ blocks r=16
 - 只把玩家腳邊的幾格改成櫻花樹林時，`biome` 是 `cherry_grove`。
 - `day`、`dusk`、`night`、`dawn` 都剛好從遊戲開始照表裡那樣做的那個 tick 算起，早一個 tick 都還不是。
 - 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`，`biome` 是 `nether_wastes`。
+
+### ChestGameTest
+
+- 列出陷阱儲物箱、銅儲物箱、木桶、界伏盒和終界箱。
+
+### SmeltGameTest
+
+- 列出高爐和煙燻爐。
+
+### EnchantGameTest
+
+- 列出附魔台、書櫃和甘蔗。
 
 ### PauseGameTest
 

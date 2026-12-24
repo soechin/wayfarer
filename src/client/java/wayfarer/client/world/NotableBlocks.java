@@ -26,8 +26,9 @@ public final class NotableBlocks {
 	private static final Set<Block> SINGLE = Set.of(Blocks.CRIMSON_STEM, Blocks.WARPED_STEM, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE,
 		Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DIAMOND_ORE,
 		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
-		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.CHEST, Blocks.STRAW_BED,
-		Blocks.END_PORTAL_FRAME, Blocks.MELON, Blocks.PUMPKIN);
+		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER,
+		Blocks.ENCHANTING_TABLE, Blocks.BOOKSHELF, Blocks.SUGAR_CANE, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME,
+		Blocks.MELON, Blocks.PUMPKIN);
 	/** Those worth a visit only when they are fully grown. Cost: a field that still grows is not listed, but found by {@link BlockSearch}. */
 	private static final Set<Block> CROPS = Set.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS, Blocks.NETHER_WART,
 		Blocks.SWEET_BERRY_BUSH, Blocks.COCOA);
@@ -47,7 +48,8 @@ public final class NotableBlocks {
 	}
 
 	private static boolean notable(BlockState state) {
-		return SINGLE.contains(state.getBlock()) || GROUPS.stream().anyMatch(state::is) || CROPS.contains(state.getBlock()) && ripe(state);
+		return SINGLE.contains(state.getBlock()) || Containers.is(state) || GROUPS.stream().anyMatch(state::is)
+			|| CROPS.contains(state.getBlock()) && ripe(state);
 	}
 
 	/** Vanilla: a crop grows until its {@code age} is the highest that this kind has ({@code CropBlock.isMaxAge} and {@code MAX_AGE} of the others). */
