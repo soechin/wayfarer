@@ -18,7 +18,7 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	}
 
 	/** Vanilla: how far out and up an eye stops when the stronghold is farther away ({@code EyeOfEnder.TOO_FAR_DISTANCE}, {@code TOO_FAR_SIGNAL_HEIGHT}). */
-	private static final double FAR_OUT = 12;
+	static final double FAR_OUT = 12;
 	private static final double FAR_UP = 8;
 	/**
 	 * Design choice: an eye that has stopped this much nearer, or higher or lower, has gone to the stronghold itself. Derived: it takes 15 ticks
@@ -51,22 +51,26 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 		return up() < 0 || out() < up() || ended && (out() < FAR_OUT - NEARER || Math.abs(up() - FAR_UP) > HIGHER_OR_LOWER);
 	}
 
-	/**
-	 * Adds to the reply where the stronghold is, or the way to it.
-	 *
-	 * @param height the {@code y} of the point on the way
-	 */
-	public void tell(Kv reply, int height) {
-		if (near()) {
-			reply.put("near", true).put("stronghold", Math.round(to.x) + "," + Math.round(to.z));
-			return;
-		}
-		double scale = AHEAD / out();
-		reply.put("dir", Compass.toward(to.x - from.x, to.z - from.z))
-			.put("toward", Math.round(from.x + (to.x - from.x) * scale) + "," + height + "," + Math.round(from.z + (to.z - from.z) * scale));
+	/** Adds to the reply where the stronghold is, when it is near. */
+	void tellPlace(Kv reply) {
+		reply.put("near", true).put("stronghold", Math.round(to.x) + "," + Math.round(to.z));
 	}
 
-	private double out() {
+	/**
+	 * Adds to the reply the way to a stronghold that is not near.
+	 *
+	 * @param stronghold the {@code x} and {@code z} where it begins, or null when that is not known
+	 * @param height     the {@code y} of the point on the way that is told then
+	 */
+	void tellWay(Kv reply, String stronghold, int height) {
+		reply.put("dir", Compass.toward(to.x - from.x, to.z - from.z)).put("stronghold", stronghold);
+		if (stronghold != null) return;
+		double scale = AHEAD / out();
+		reply.put("toward", Math.round(from.x + (to.x - from.x) * scale) + "," + height + "," + Math.round(from.z + (to.z - from.z) * scale));
+	}
+
+	/** How far it has flown to the side. */
+	double out() {
 		return Math.hypot(to.x - from.x, to.z - from.z);
 	}
 

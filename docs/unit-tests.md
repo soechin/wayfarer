@@ -961,6 +961,25 @@ What the flight of an ender eye tells of the stronghold.
 | `anEyeThatStopsHigherOrLowerIsNear` | So is one that has stopped higher or lower than those that show the way |
 | `anEyeThatIsSeenLateIsNotNear` | One that shows the way is not taken for near when its first 3 blocks were not seen |
 
+### EyeWaysTest
+
+Where the ways of two ender eyes cross.
+
+| Test | What it checks |
+|---|---|
+| `theFirstEyeTellsOnlyTheWay` | One eye tells the direction and a point on the way |
+| `theSecondFromTheSideTellsWhereTheStrongholdBegins` | One from another place tells where the stronghold begins |
+| `itIsTheExactPlaceAlthoughTheEyesAreSeenALittleBesideTheirWay` | The place is exact even when both eyes are seen as far off as was measured |
+| `anEyeFromNearlyTheSameWayTellsOnlyTheWay` | One from the same place, from farther along the way or from 30 blocks beside it does not tell the place |
+| `anEyeThatWasNotFollowedFarIsLessExact` | One that was followed for only a block does not either, 80 blocks to the side |
+| `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | A crossing that is not at the corner of a chunk is not told |
+| `waysThatCrossBehindTheEyesTellOnlyTheWay` | Nor is one behind the eyes |
+| `anEyeIsComparedWithAllThatWereThrownBefore` | An eye is compared with all earlier ones, and not only with the last |
+| `theMostExactCrossingCounts` | Of two crossings, the more exact one is told |
+| `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | After forgetting, an eye tells only the way |
+| `theyAreForgottenInAnotherDimension` | So does one in another dimension |
+| `theyAreForgottenWhenAStrongholdIsFound` | So does the next one after an eye that was near |
+
 ### EyeProgressTest
 
 How long an ender eye is followed.

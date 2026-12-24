@@ -39,9 +39,10 @@ public final class UseTool {
 				+ "at once if you stand inside the ring; otherwise call enter_portal when you are ready. "
 				+ "Without a position and an animal: "
 				+ "ender_eye: throws one to find the nearest stronghold, only in the overworld. dir= is the way there, and toward= a point " + EyeFlight.AHEAD
-				+ " blocks that way, for make_path: go a part of the way, some hundred blocks, and throw again there. near=true: the stronghold "
-				+ "begins somewhere below stronghold=x,z, so dig down there and look for end_portal_frame with find_blocks. eye= is where the eye "
-				+ "lies, so go and pick it up, or broken, which one in five is. "
+				+ " blocks that way, for make_path. Then throw a second one some 200 blocks to the side of that way: where the two ways cross is the "
+				+ "stronghold, which the reply has as stronghold=x,z. Or go a part of the way, some hundred blocks, and throw again there. "
+				+ "near=true: it begins at most 12 blocks away, somewhere below stronghold=x,z, so dig down there and look for end_portal_frame with "
+				+ "find_blocks. eye= is where the eye lies, so go and pick it up, or broken, which one in five is. "
 				+ "On an animal, the nearest within 3 blocks that the item does something to: "
 				+ "shears: on a sheep; drops= is the wool, on the ground at pos, so go there for it. "
 				+ "bucket: milks a cow, mooshroom or goat. "

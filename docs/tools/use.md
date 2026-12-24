@@ -99,7 +99,8 @@ In creative mode nothing is used up, so there `changed=false` can also mean that
 
 ```
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
-OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
+OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
 ```
 
 With neither a position nor an animal, one `ender_eye` is thrown into the air. It flies toward the nearest stronghold, and the tool follows it. That takes 4 to 6 seconds, in which the player stands still.
@@ -108,11 +109,11 @@ With neither a position nor an animal, one `ender_eye` is thrown into the air. I
 |---|---|
 | `dir` | The compass direction of the stronghold |
 | `toward` | A point 1000 blocks in exactly that direction, at the height of the player |
-| `near` | Only as `near=true`, instead of these two: the stronghold begins at most 12 blocks away to the side |
-| `stronghold` | Only with `near`: the `x` and `z` where it begins |
+| `near` | Only as `near=true`, and without these two: the stronghold begins at most 12 blocks away to the side |
+| `stronghold` | The `x` and `z` where it begins. Only with `near`, or instead of `toward` when [the ways of two eyes cross](#where-two-ways-cross) |
 | `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone, which happens to one in five; `picked_up` when the player has it again |
 
-- The stronghold can be nearer or farther than `toward`. So go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
+- The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. Or go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
 - With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up.
 - How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. The portal can be more than 100 blocks away from there. [find_blocks](find_blocks.md) finds `end_portal_frame` up to 64 blocks away, also in rock.
 - The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
@@ -123,6 +124,15 @@ No eye is used up where there is no stronghold:
 
 - In the nether and in the end it is refused.
 - In a world made without structures, the eye does not fly.
+
+### Where two ways cross
+
+The tool remembers the way of each eye. Go some 200 blocks to the side of the first way, and throw a second eye there: the stronghold is where the two ways cross, and the reply has it as `stronghold`.
+
+- That place is exact. Strongholds begin at the corner of a chunk, so the tool tells a crossing only when it is at such a corner.
+- 60 blocks to the side are enough 1700 blocks away from the stronghold, and 150 blocks 2700 away. Nearer to the first way, or farther along it, the reply has `toward` as before.
+- When the second eye flies to another stronghold, the ways cross nowhere in particular, and the reply has `toward`, too. By chance such a crossing can be at a corner, at most once in 20 times. An eye that is thrown there tells: without `near=true`, it was wrong.
+- The ways are forgotten when the player leaves the world, when an eye is thrown in another dimension, and after `near=true`. Going to the nether and back is no matter.
 
 ## Opening the end portal
 
@@ -402,6 +412,7 @@ On the same platform, in a flat world with structures. The test asks the server 
 - An eye that the server does not show at first, as in a place that has just been loaded: the tool waits for it.
 - An eye that the player picks up as it falls.
 - Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.
+- 200 blocks to the side of the eyes before: the reply has the exact place of the stronghold.
 - Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0.
 - `NOT_USED`: an eye that is gone at once, and a screen that stays open.
 - `NOT_ALLOWED`: in the nether.
@@ -410,5 +421,6 @@ On the same platform, in a flat world with structures. The test asks the server 
 
 ### Not checked in the game
 
+- That the ways of ender eyes are forgotten when the player leaves the world: only the unit tests forget them.
 - A server that does not answer. That is a rule of its own in `ClickProgressTest` and `AnimalProgressTest`.
 - Riding, and what the player may do in each game mode. `use` and `place_block` share that, and `PlaceBlockGameTest` checks it.

@@ -99,7 +99,8 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 
 ```
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
-OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
+OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
 ```
 
 位置和動物都不給時，會往空中丟出一顆 `ender_eye`。它會朝最近的要塞飛，工具會一直看著它，總共 4 到 6 秒，這段時間玩家站著不動。
@@ -109,10 +110,10 @@ OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
 | `dir` | 要塞在哪個方位 |
 | `toward` | 正對那個方向 1000 格遠的一點，高度和玩家相同 |
 | `near` | 只會是 `near=true`，這時沒有上面兩個：要塞的起點就在水平 12 格以內 |
-| `stronghold` | 有 `near` 才有：要塞起點的 `x` 和 `z` |
+| `stronghold` | 要塞起點的 `x` 和 `z`。有 `near` 時才有，或在[兩顆眼睛的路線交叉](#兩條路線交叉的地方)時取代 `toward` |
 | `eye` | 眼睛掉在哪裡，用 [goto](goto.zh-TW.md) 走過去撿。碎掉時是 `broken`，機率是五分之一；玩家已經撿回來時是 `picked_up` |
 
-- 要塞可能比 `toward` 近，也可能更遠。所以先走一段，大約幾百格，再丟下一顆。如果下一顆往回飛，要塞就在這兩個地方之間。
+- 要塞可能比 `toward` 近，也可能更遠。所以第二顆要到旁邊丟，就會直接說出要塞的位置。或者先走一段，大約幾百格，再丟下一顆。如果下一顆往回飛，要塞就在這兩個地方之間。
 - `near=true` 代表眼睛往下飛向要塞。眼睛一定會飛向 y=0，所以玩家在 y=0 以下時，它也可能往上飛。
 - 眼睛不會告訴你要塞有多深。要塞從一座樓梯開始，離 `stronghold` 不到 8 格。傳送門可能離那裡超過 100 格。[find_blocks](find_blocks.zh-TW.md) 能找到 64 格內的 `end_portal_frame`，在石頭裡也找得到。
 - 眼睛會穿過方塊。在地下或屋頂下丟，它可能會停在石頭裡，所以要在看得到天空的地方丟。
@@ -123,6 +124,15 @@ OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
 
 - 在地獄和終界會拒絕。
 - 在沒有生成建築的世界，眼睛不會飛出去。
+
+### 兩條路線交叉的地方
+
+工具會記住每顆眼睛的路線。往第一條路線的旁邊走大約 200 格，再丟第二顆：兩條路線交叉的地方就是要塞，回傳內容會用 `stronghold` 說出來。
+
+- 這個位置是準確的。要塞一定從區塊的角落開始，所以只有交叉點剛好在這種角落時，工具才會說出來。
+- 離要塞 1700 格時，往旁邊走 60 格就夠；離 2700 格時要 150 格。離第一條路線太近，或只是沿著它往前走，還是會回傳 `toward`。
+- 如果第二顆飛向另一座要塞，交叉點不會有意義，也會回傳 `toward`。這種交叉點碰巧落在角落的機會，最多是二十分之一。到那裡再丟一顆就知道：沒有 `near=true` 就是錯的。
+- 玩家離開世界、在別的維度丟眼睛，或出現 `near=true` 之後，路線都會忘掉。去地獄再回來沒有影響。
 
 ## 打開終界傳送門
 
@@ -402,6 +412,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 伺服器一開始沒有顯示的眼睛，就像剛載入的地方那樣：工具會等它出現。
 - 往下掉時被玩家撿回來的眼睛。
 - 眼睛飛到 2 格外時按 B：還是會回傳方向。一丟出去就按：`PAUSED`。兩種情況都只飛出一顆。
+- 在前幾顆眼睛的旁邊 200 格處丟：回傳要塞的準確位置。
 - 離要塞水平不到 12 格：`near=true` 和正確的位置，從高處和從 y=0 以下各試一次。
 - `NOT_USED`：一出現就不見的眼睛，以及一直開著的畫面。
 - `NOT_ALLOWED`：在地獄。
@@ -410,5 +421,6 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 ### 沒有在遊戲裡檢查的
 
+- 玩家離開世界時會忘掉眼睛的路線：只有單元測試檢查過忘掉這件事。
 - 伺服器沒有回應。這在 `ClickProgressTest` 和 `AnimalProgressTest` 有自己的一條規則。
 - 騎乘中，以及各種遊戲模式能做什麼。這和 `place_block` 共用，由 `PlaceBlockGameTest` 檢查。

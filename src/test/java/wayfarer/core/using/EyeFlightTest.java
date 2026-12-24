@@ -74,7 +74,7 @@ class EyeFlightTest {
 
 	private static String told(EyeFlight flight) {
 		Kv reply = Kv.of("OK");
-		flight.tell(reply, HEIGHT);
+		new EyeWays().tell(reply, flight, "minecraft:overworld", HEIGHT);
 		return reply.toString();
 	}
 }

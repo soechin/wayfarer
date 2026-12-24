@@ -961,6 +961,25 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeThatStopsHigherOrLowerIsNear` | 停得比指路的眼睛高或低，也代表很近 |
 | `anEyeThatIsSeenLateIsNotNear` | 指路的眼睛就算前 3 格沒看到，也不會誤認成很近 |
 
+### EyeWaysTest
+
+兩顆終界之眼的路線在哪裡交叉。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFirstEyeTellsOnlyTheWay` | 一顆眼睛只說出方向和路上的一點 |
+| `theSecondFromTheSideTellsWhereTheStrongholdBegins` | 從別的地方再丟一顆，就說出要塞的起點 |
+| `itIsTheExactPlaceAlthoughTheEyesAreSeenALittleBesideTheirWay` | 兩顆看到的位置都偏了量到的最大誤差時，說出的位置還是準確的 |
+| `anEyeFromNearlyTheSameWayTellsOnlyTheWay` | 從同一個地方、從路線前方，或只偏旁邊 30 格丟，都不會說出位置 |
+| `anEyeThatWasNotFollowedFarIsLessExact` | 只看到它飛 1 格時，偏旁邊 80 格也不會說出位置 |
+| `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | 交叉點不在區塊角落時不會說 |
+| `waysThatCrossBehindTheEyesTellOnlyTheWay` | 交叉點在眼睛後方時也不會說 |
+| `anEyeIsComparedWithAllThatWereThrownBefore` | 會和之前每一顆比較，不只是上一顆 |
+| `theMostExactCrossingCounts` | 有兩個交叉點時，說出比較準確的那個 |
+| `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | 忘掉之後，下一顆只說出方向 |
+| `theyAreForgottenInAnotherDimension` | 換了維度也一樣 |
+| `theyAreForgottenWhenAStrongholdIsFound` | 有一顆說很近之後，下一顆也一樣 |
+
 ### EyeProgressTest
 
 終界之眼要看多久。

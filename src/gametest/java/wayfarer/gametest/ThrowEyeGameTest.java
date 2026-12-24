@@ -53,6 +53,8 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	/** How far the point is that the reply names, and how far the eye flies. */
 	private static final int AHEAD = 1000;
 	private static final int FLIGHT = 12;
+	/** How far to the side the second place is, as the description of the tool says. */
+	private static final int ASIDE = 200;
 	/** The ground of a flat world. Below y=0 an eye rises to a stronghold that is near. */
 	private static final int GROUND = -61;
 	/** Generating a stronghold can take longer than {@code waitFor} waits by itself (200 ticks). */
@@ -80,6 +82,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			throwsOnlyOneWhenPausedAtOnce(ctx, server, mcp);
 			saysWhenTheEyeIsGoneAtOnce(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
+			tellsWhereTwoWaysCross(ctx, server, mcp, stronghold);
 			tellsThatTheStrongholdIsNear(ctx, server, mcp, stronghold);
 			throwsNoneInTheNether(ctx, server, mcp);
 		}
@@ -185,13 +188,20 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "ender_eye 1", "behind a screen that stays open");
 	}
 
+	/** The eyes before were thrown in the middle of the platform. */
+	private static void tellsWhereTwoWaysCross(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold) {
+		carry(ctx, server, 0, List.of("ender_eye 2"));
+		standOn(ctx, server, ASIDE, Y, 0);
+		check("OK used=ender_eye dir=n stronghold=" + stronghold.getX() + "," + stronghold.getZ() + " eye=broken left=1",
+			throwEye(ctx, server, mcp, false), "to the side of the first way");
+	}
+
 	/** From high above, the eye dives. From the ground, which is below y=0, it rises. */
 	private static void tellsThatTheStrongholdIsNear(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold) {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		int x = stronghold.getX() + 5;
 		int z = stronghold.getZ() - 4;
 		String near = "OK used=ender_eye near=true stronghold=" + stronghold.getX() + "," + stronghold.getZ() + " eye=broken left=";
-		server.runCommand("forceload add " + x + " " + z);
 		standOn(ctx, server, x, Y, z);
 		check(near + 1, throwEye(ctx, server, mcp, false), "high above a stronghold");
 		standOn(ctx, server, x, GROUND, z);
@@ -200,6 +210,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 
 	/** Puts the player on a floor of their own, with nothing around their body. */
 	private static void standOn(ClientGameTestContext ctx, TestServerContext server, int x, int y, int z) {
+		server.runCommand("forceload add " + (x - 1) + " " + (z - 1) + " " + (x + 1) + " " + (z + 1));
 		server.runCommand("fill " + (x - 1) + " " + y + " " + (z - 1) + " " + (x + 1) + " " + y + " " + (z + 1) + " stone");
 		server.runCommand("fill " + (x - 1) + " " + (y + 1) + " " + (z - 1) + " " + (x + 1) + " " + (y + 3) + " " + (z + 1) + " air");
 		server.runCommand("tp @a " + x + " " + (y + 1) + " " + z);

@@ -1,5 +1,6 @@
 package wayfarer.client.using;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.EyeRules;
+import wayfarer.core.using.EyeWays;
 import wayfarer.core.using.UseRules;
 import wayfarer.core.using.UseTarget;
 
@@ -26,9 +28,13 @@ import java.util.stream.Stream;
 /** Uses an item that the player carries on the world. Client thread only. */
 public final class Using {
 	private final PlayerControl control;
+	private final EyeWays ways = new EyeWays();
 
 	public Using(PlayerControl control) {
 		this.control = control;
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			if (mc.player == null) ways.forget();
+		});
 	}
 
 	/**
@@ -52,7 +58,7 @@ public final class Using {
 		if (wrong != null) return Started.answered(wrong);
 		if (target.isNothing()) {
 			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
-			return impossible != null ? Started.answered(impossible) : control.start(player, new ThrowingEye(player), cancelled);
+			return impossible != null ? Started.answered(impossible) : control.start(player, new ThrowingEye(player, ways), cancelled);
 		}
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();

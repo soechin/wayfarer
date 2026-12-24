@@ -22,6 +22,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.EyeFlight;
 import wayfarer.core.using.EyeProgress;
 import wayfarer.core.using.EyeRules;
+import wayfarer.core.using.EyeWays;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -42,6 +43,7 @@ final class ThrowingEye implements Action {
 	private static final double STILL = 1e-5;
 
 	private final LocalPlayer player;
+	private final EyeWays ways;
 	private final ClientInput input = new ClientInput();
 	private final ClickProgress click = new ClickProgress();
 	private final EyeProgress progress = new EyeProgress();
@@ -58,8 +60,10 @@ final class ThrowingEye implements Action {
 	/** What it has become, or null. */
 	private ItemEntity item;
 
-	ThrowingEye(LocalPlayer player) {
+	/** @param ways those of the eyes that were thrown before */
+	ThrowingEye(LocalPlayer player, EyeWays ways) {
 		this.player = player;
+		this.ways = ways;
 	}
 
 	@Override
@@ -153,7 +157,7 @@ final class ThrowingEye implements Action {
 
 	private ToolResult told(EyeFlight flight) {
 		Kv reply = Kv.of("OK").put("used", Carried.id(Items.ENDER_EYE));
-		flight.tell(reply, player.getBlockY());
+		ways.tell(reply, flight, player.level().dimension().identifier().toString(), player.getBlockY());
 		return ToolResult.ok(reply.put("eye", fate(flight.ended())).put("left", Carried.count(player, Items.ENDER_EYE)));
 	}
 
