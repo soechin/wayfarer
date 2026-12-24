@@ -23,6 +23,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 	/** The spawn point: on the floor of {@link BlockScene}, but not where the player stands at first. */
 	private static final int X = 2;
 	private static final int Z = 3;
+	private static final String DAMAGE = "damage @p 1000 minecraft:";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -71,23 +72,26 @@ public class RespawnGameTest implements FabricClientGameTest {
 	private static void tellsWhatKilledThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// Vanilla: on peaceful no mob hurts the player (Player.hurtServer), and there are no husks.
 		MobScene.allowMonsters(server);
-		check(" died_of=lava", causeOfDeath(ctx, server, mcp, "minecraft:lava"), "after dying in lava");
+		check(" died_of=lava", causeOfDeath(ctx, server, mcp, DAMAGE + "lava"), "after dying in lava");
 		MobScene.summon(ctx, server, "husk", FLOOR, "NoAI:1b,CustomName:\"Steve\"");
 		String byHusk = " by @e[type=husk,limit=1]";
-		check(" died_of=mob killer=husk", causeOfDeath(ctx, server, mcp, "minecraft:mob_attack" + byHusk), "after a husk with a name killed them");
-		check(" died_of=player killer=self", causeOfDeath(ctx, server, mcp, "minecraft:player_attack by @p"), "after they killed themselves");
+		check(" died_of=mob killer=husk", causeOfDeath(ctx, server, mcp, DAMAGE + "mob_attack" + byHusk), "after a husk with a name killed them");
+		check(" died_of=player killer=self", causeOfDeath(ctx, server, mcp, DAMAGE + "player_attack by @p"), "after they killed themselves");
 		check("", deaths(mcp.call(ctx, "get_status")), "told by get_status after respawn told it");
+		// Vanilla: an anvil does 2 damage for each block it falls after the first (AnvilBlock.falling), and the player has 20 health.
+		check(" died_of=anvil", causeOfDeath(ctx, server, mcp, "setblock 0 " + (FEET + 20) + " 0 anvil"), "after an anvil fell on them");
+		server.runCommand("setblock 0 " + FEET + " 0 air");
 		MobScene.removeMobs(ctx, server);
 		server.runCommand("gamerule show_death_messages false");
-		check("", causeOfDeath(ctx, server, mcp, "minecraft:lava"), "in a world without death messages");
+		check("", causeOfDeath(ctx, server, mcp, DAMAGE + "lava"), "in a world without death messages");
 		server.runCommand("gamerule show_death_messages true");
 		server.runCommand("difficulty peaceful");
 	}
 
-	/** Dies of this damage and comes back. The end of the first line of the reply, after where the player died; other events may follow. */
-	private static String causeOfDeath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String damage) {
+	/** Dies of what this command does and comes back. The end of the first line of the reply, after where the player died; other events may follow. */
+	private static String causeOfDeath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String command) {
 		standWhereItHurts(ctx, server);
-		die(ctx, server, "damage @p 1000 " + damage);
+		die(ctx, server, command);
 		String reply = mcp.call(ctx, "respawn");
 		check("", deaths(reply), "told as an event of the reply that says it");
 		String told = reply.lines().findFirst().orElseThrow();
@@ -128,7 +132,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.shouldShowDeathScreen());
 		standWhereItHurts(ctx, server);
 		LocalPlayer died = ctx.computeOnClient(mc -> mc.player);
-		server.runCommand("damage @p 1000 minecraft:lava");
+		server.runCommand(DAMAGE + "lava");
 		ctx.waitFor(mc -> mc.player != died && !mc.player.isDeadOrDying() && mc.gui.screen() == null);
 		check("ERR NOT_ALLOWED | you are not dead | hint=call get_status to see where you are", mcp.call(ctx, "respawn"),
 			"in a world that respawns at once");

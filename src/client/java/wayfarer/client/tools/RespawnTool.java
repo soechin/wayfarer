@@ -20,7 +20,7 @@ public final class RespawnTool {
 				+ "which only pass while a player is near it, unless the world lets you keep it. Not possible in a hardcore world. "
 				+ "Answers when you can go on, with dim= and pos= where you are, died_dim= and died_pos= where you died, "
 				+ "died_of= what killed you, such as fall, mob, or lava, which also burns what falls into it, and killer= the kind of mob that did it or "
-				+ "that you were fighting.",
+				+ "that you were fighting, if there was one.",
 			ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), (_, cancelled) -> ActionCall.run("respawning", cancelled, respawning::start));
 	}
 }
