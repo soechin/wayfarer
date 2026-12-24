@@ -42,9 +42,13 @@ public final class EntityClick implements Click {
 		pressed = true;
 	}
 
-	/** Whether a click with it on any mob names that or brings a young one, instead of what the mob does by itself ({@code Mob.checkAndHandleImportantInteractions}). */
+	/**
+	 * Whether a click with it on a mob can do something else than what the mob does by itself: name it, bring a young one
+	 * ({@code Mob.checkAndHandleImportantInteractions}), or cut the leads that it holds, such as those of a wandering trader's llamas
+	 * ({@code Entity.interact}).
+	 */
 	private static boolean changesMobs(ItemStack stack) {
-		return stack.is(Items.NAME_TAG) || stack.getItem() instanceof SpawnEggItem;
+		return stack.is(Items.NAME_TAG) || stack.is(Items.SHEARS) || stack.getItem() instanceof SpawnEggItem;
 	}
 
 	@Override

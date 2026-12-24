@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
@@ -111,6 +112,7 @@ public class TradeGameTest implements FabricClientGameTest {
 			choosesTheNearest(ctx, server, mcp);
 			professionsAreAmongTheSurroundings(ctx, server, mcp);
 			doesNotNameTheVillager(ctx, server, mcp);
+			doesNotCutTheLeadsOfLlamas(ctx, server, mcp);
 			waitsForASlowServer(ctx, server, mcp);
 			saysWhenTheRoomIsGone(ctx, server, mcp);
 			saysWhenTheOfferIsGone(ctx, server, mcp);
@@ -337,6 +339,23 @@ public class TradeGameTest implements FabricClientGameTest {
 		check("OK got=emerald n=1 carry=1 paid=wheat:20 left=15 " + FARMER, trade(ctx, mcp, "emerald", null, null), "with a name tag in hand");
 		expectCarried(ctx, server, "emerald 1, name_tag 1", "with a name tag in hand");
 		clean(ctx, server);
+	}
+
+	/** Shears in hand would cut the leads of the llamas that a wandering trader brings along. Without a time to leave, the trader takes them away at once. */
+	private static void doesNotCutTheLeadsOfLlamas(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		MobScene.summon(ctx, server, "wandering_trader", FLOOR, "NoAI:1b,DespawnDelay:48000," + offers(SELL_WHEAT));
+		MobScene.summon(ctx, server, "trader_llama", BESIDE, "NoAI:1b");
+		server.runOnServer(s -> llama(s).setLeashedTo(trader(s), true));
+		carry(ctx, server, 0, List.of("shears", "wheat 20"));
+		check("OK got=emerald n=1 carry=1 paid=wheat:20 left=15 trader=wandering_trader pos=" + text(FLOOR), trade(ctx, mcp, "emerald", null, null),
+			"with shears in hand");
+		expectCarried(ctx, server, "emerald 1, shears 1", "with shears in hand");
+		check("true", server.computeOnServer(s -> String.valueOf(llama(s).getLeashHolder() == trader(s))), "whether the llama is still on its lead");
+		clean(ctx, server);
+	}
+
+	private static TraderLlama llama(MinecraftServer server) {
+		return server.overworld().getEntitiesOfClass(TraderLlama.class, player(server).getBoundingBox().inflate(8)).getFirst();
 	}
 
 	/** Over a slow connection, the client hears of dirt that the player picks up before the server has traded. That is no answer. */
