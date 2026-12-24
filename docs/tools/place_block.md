@@ -233,6 +233,7 @@ Placed:
 - Dirt against a chest, which stays closed.
 - Two signs one after the other, with the mouse in the game and with the mouse free. The screen to write on them closes, and the mouse stays as it was.
 - A sign whose call is cancelled right after the click. The screen, which opens only after that, closes too.
+- B in the very tick in which the screen of a sign opens, while the call goes on and after it was cancelled. It pauses the AI, and the screen closes.
 - Dirt replaces grass and water.
 - A second slab goes onto the first.
 - A sponge beside water, which is a `wet_sponge`.

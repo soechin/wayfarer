@@ -264,7 +264,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 
 	/** On a sign that the player has placed, B is a letter, also while the AI waits until its screen is closed. What they write there stays. */
 	private static void leavesTheSignToThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("oak_sign"));
+		carry(ctx, server, 0, List.of("oak_sign 2"));
 		ctx.getInput().lookAt(FLOOR.below());
 		ctx.waitTick();
 		ctx.getInput().pressKey(options -> options.keyUse);
@@ -273,17 +273,28 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		var writing = mcp.send("write_text", arguments("Home"));
 		// It waits up to 3 seconds for the screen to close.
 		ctx.waitTicks(10);
+		typeB(ctx);
+		check("ERR NOT_ALLOWED | the front of the oak_sign at " + text(FLOOR) + " has a text already" + REPLACE, mcp.await(ctx, "write_text", writing),
+			"while the player writes");
+		JsonObject another = target(FLOOR.east());
+		another.addProperty("block", "oak_sign");
+		var placing = mcp.send("place_block", another);
+		ctx.waitTicks(10);
+		typeB(ctx);
+		String placed = mcp.await(ctx, "place_block", placing);
+		if (!placed.startsWith("ERR NOT_PLACED | the player has a screen open")) throw new AssertionError("place_block while the player writes: " + placed);
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof AbstractSignEditScreen)) throw new AssertionError("the sign of the player should stay open");
+		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(LATE);
+		checkSign(server, SignTextSlot.FRONT, List.of("bb", "", "", ""), "what the player has typed");
+		clear(ctx, server);
+	}
+
+	private static void typeB(ClientGameTestContext ctx) {
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		ctx.getInput().typeChar('b');
 		ctx.waitTick();
 		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
-		check("ERR NOT_ALLOWED | the front of the oak_sign at " + text(FLOOR) + " has a text already" + REPLACE, mcp.await(ctx, "write_text", writing),
-			"while the player writes");
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof AbstractSignEditScreen)) throw new AssertionError("the sign of the player should stay open");
-		ctx.runOnClient(mc -> mc.gui.screen().onClose());
-		ctx.waitTicks(LATE);
-		checkSign(server, SignTextSlot.FRONT, List.of("b", "", "", ""), "what the player has typed");
-		clear(ctx, server);
 	}
 
 	/** Up to when the server has opened the sign; the client hears of it in the next tick. */

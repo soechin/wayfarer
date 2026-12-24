@@ -12,9 +12,6 @@ import net.minecraft.core.BlockPos;
  * @param <S> its screen
  */
 public final class Station<S extends Screen> {
-	/** The one that an action has open or is opening, or null. */
-	private static Station<?> current;
-
 	private final LocalPlayer player;
 	/** What the player calls it, such as {@code the crafting table}. */
 	private final String name;
@@ -35,11 +32,6 @@ public final class Station<S extends Screen> {
 		this.kind = kind;
 	}
 
-	/** Whether an action has opened this screen and uses it now, and not the player. */
-	public static boolean isUsed(Screen screen) {
-		return current != null && current.screen() == screen;
-	}
-
 	/** To be called in every tick of the action, before anything else. */
 	public void remember() {
 		if (screen == null) mouse.remember();
@@ -47,7 +39,7 @@ public final class Station<S extends Screen> {
 
 	/** Looks at it and clicks on it in the coming tick, if nothing is in the way. */
 	public void open() {
-		current = this;
+		OwnScreens.expect(now -> now == screen());
 		click.click();
 	}
 
@@ -80,7 +72,7 @@ public final class Station<S extends Screen> {
 
 	/** Leaves the mouse as it was before the screen opened, when it was the server that closed it. Vanilla then takes the mouse. */
 	public void giveBackMouse() {
-		current = null;
+		OwnScreens.forget();
 		mouse.restore();
 	}
 
@@ -88,6 +80,6 @@ public final class Station<S extends Screen> {
 	public void close() {
 		if (isOpen()) mouse.close(screen);
 		else if (screen == null && clicked()) LateScreens.expect(player, kind, mouse, click);
-		current = null;
+		OwnScreens.forget();
 	}
 }

@@ -43,6 +43,11 @@ public final class LateScreens {
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> EXPECTED.removeIf(expected -> expected.close(mc)));
 	}
 
+	/** Whether this one is closed in the next tick. */
+	static boolean expects(Screen screen) {
+		return EXPECTED.stream().anyMatch(expected -> expected.kind().isInstance(screen));
+	}
+
 	/**
 	 * Closes the screen that comes after a click, once it is there.
 	 *

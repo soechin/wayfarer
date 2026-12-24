@@ -121,7 +121,7 @@ When it stops after the text was sent, the reason of `PAUSED` and the like says 
 - B while the player waits for the server to confirm the text stops it, and the reason says that the text may be there.
 - B in the very tick in which the sign opens pauses the AI. The screen closes, and neither the text nor the letter is on the sign.
 - When the call is cancelled right after the click, the screen, which opens only after that, closes too.
-- On a sign that the player has placed, B is a letter while the AI waits. The screen stays open, and what the player types is not replaced.
+- On a sign that the player has placed, B is a letter while the AI waits, also when it waits to place another sign. The screen stays open, and what the player types is not replaced.
 
 ### WriteBookGameTest
 

@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
@@ -78,6 +79,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			opensNothing(ctx, server, mcp);
 			closesTheScreenOfASign(ctx, server, mcp);
 			closesTheScreenOfASignThatOpensTooLate(ctx, server, mcp);
+			pausesWhileASignOpens(ctx, server, mcp);
 			replacesWhatVanillaReplaces(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
@@ -183,6 +185,30 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		checkNoScreen(ctx, false, "a sign after the call was cancelled");
 		holdMouse(ctx, true);
 		clear(ctx, server);
+	}
+
+	/** The player presses the key in the very tick in which the screen opens: while the call goes on, and after it was cancelled. */
+	private static void pausesWhileASignOpens(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (boolean cancelled : new boolean[] {false, true}) {
+			String when = "B while a sign opens" + (cancelled ? " after the call was cancelled" : "");
+			carry(ctx, server, 0, List.of("oak_sign"));
+			var placing = mcp.send("place_block", target(FLOOR, "oak_sign"));
+			while (!server.computeOnServer(s -> s.overworld().getBlockEntity(FLOOR) instanceof SignBlockEntity sign && sign.getPlayerWhoMayEdit() != null)) {
+				ctx.waitTick();
+			}
+			if (cancelled) mcp.cancelLast();
+			ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTicks(WAIT_TICKS);
+			String status = mcp.call(ctx, "get_status");
+			if (!status.contains("paused=true")) throw new AssertionError(when + " should pause the AI: " + status);
+			if (!placing.isDone()) throw new AssertionError(when + ": place_block should be over");
+			checkNoScreen(ctx, true, when);
+			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			clear(ctx, server);
+		}
 	}
 
 	private static void replacesWhatVanillaReplaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

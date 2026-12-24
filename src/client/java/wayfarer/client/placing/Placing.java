@@ -19,6 +19,7 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.MouseHold;
+import wayfarer.client.control.OwnScreens;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -146,6 +147,7 @@ public final class Placing {
 			input.rest();
 			mouse.remember();
 			if (failed == null && !confirmed) failed = place();
+			if (failed != null || confirmed) OwnScreens.forget();
 			if (failed == null && !confirmed || !settled() && ending++ < ENDING_TICKS) return null;
 			return confirmed ? placed() : failed;
 		}
@@ -246,6 +248,8 @@ public final class Placing {
 			before = now;
 			placed = spot.placed();
 			comesDown = BlockSurroundings.comesDown(player.level(), pos, placed);
+			// Without the click, it is one that the player has open.
+			if (placed.getBlock() instanceof SignBlock) OwnScreens.expect(screen -> clicked() && screen instanceof AbstractSignEditScreen);
 			((UseKey) Minecraft.getInstance()).wayfarer$use(spot.hit().getBlockPos(), spot.hit().getDirection());
 			return null;
 		}
@@ -270,6 +274,7 @@ public final class Placing {
 		public ToolResult interrupted(Interruption why) {
 			if (confirmed) return placed();
 			if (failed == null) closeSign();
+			OwnScreens.forget();
 			return why.reply(doing(), ErrorCode.NOT_PLACED);
 		}
 

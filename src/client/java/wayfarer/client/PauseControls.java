@@ -29,7 +29,7 @@ import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
-import wayfarer.client.control.Station;
+import wayfarer.client.control.OwnScreens;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
 
@@ -72,7 +72,8 @@ public final class PauseControls {
 				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof AnvilScreen
 				|| screen instanceof GrindstoneScreen || screen instanceof SmithingScreen || screen instanceof StonecutterScreen
 				|| screen instanceof BrewingStandScreen || screen instanceof MerchantScreen || screen instanceof LecternScreen
-				|| screen instanceof AbstractSignEditScreen || screen instanceof InBedChatScreen || screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+				|| screen instanceof AbstractSignEditScreen || screen instanceof InBedChatScreen || screen instanceof DeathScreen
+				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
 			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
@@ -136,7 +137,7 @@ public final class PauseControls {
 		 * take a click.
 		 */
 		private static boolean isWrittenByAi(Screen screen) {
-			return (screen instanceof AnvilScreen || screen instanceof AbstractSignEditScreen) && Station.isUsed(screen);
+			return (screen instanceof AnvilScreen || screen instanceof AbstractSignEditScreen) && OwnScreens.contains(screen);
 		}
 
 		/**
