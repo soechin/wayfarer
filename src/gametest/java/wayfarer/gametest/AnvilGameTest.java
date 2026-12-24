@@ -324,7 +324,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
 		var repairing = mcp.send("anvil", arguments(REPAIR, true));
 		// The server has the levels first, and the client closes the anvil before it hears of them.
-		while (server.computeOnServer(s -> player(s).experienceLevel) == 12) ctx.waitTick();
+		while (!repairing.isDone() && server.computeOnServer(s -> player(s).experienceLevel) == 12) ctx.waitTick();
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "anvil", repairing);
 		String when = "when the anvil is closed right after taking the sword";

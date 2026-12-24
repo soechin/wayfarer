@@ -844,7 +844,7 @@ Whether the server has told what the table offers, and whether it has enchanted 
 
 ### AnswerTest
 
-Waiting for what the server tells when it was asked for something in an anvil.
+Waiting for what the server tells when it was asked for something in an anvil or a grindstone.
 
 | Test | What it checks |
 |---|---|
@@ -885,6 +885,25 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | The reply after it, with an anvil that is as before, worse, or broken |
 | `whatComesOutNeedsRoom` | The reason when there is no room |
 | `anErrorAfterTakingItSaysWhatIsKnown` | The reason says that it may be done and with which number it is not, or once it is confirmed, what came out |
+
+### GrindstoneRulesTest
+
+What goes into a grindstone, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `theOneThatIsMissedLeastLosesItsEnchantments` | Of several enchanted swords the one with the fewest enchantments and the most wear goes in; a plain, a renamed and a cursed one and another tool stay |
+| `oneWithANameLosesThemOnlyWhenThereIsNoOther` | A renamed sword goes in when only that has enchantments |
+| `withoutEnchantmentsThereIsNothingToTakeOff` | The reason says whether there are no enchantments or only curses |
+| `theTwoMostWornPlainOnesAreJoined` | The better one of the two is kept; an enchanted and a renamed one and another tool stay |
+| `joiningNeedsTwoPlainOnes` | An enchanted and a renamed one do not count |
+| `whatDoesNotWearOutIsNotJoined` | Two stacks of dirt are refused |
+| `joiningHasToGiveMoreUsesThanTheBetterOneHas` | One more use is enough; as many as before, or nothing at all, is refused |
+| `anEnchantmentHasToBeGone` | It is refused when all of them stay, or when nothing comes out |
+| `theReplyListsWhatIsTakenOffAndWhatStays` | The reply without and with `apply`, for a sword that keeps a curse |
+| `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | The least and the most experience, rounded as in vanilla, and a single number when they are the same |
+| `theReplyTellsWhatBecomesOfTwo` | The reply without and with `apply`, for two swords |
 
 ## Equipping (`core/equipping`)
 

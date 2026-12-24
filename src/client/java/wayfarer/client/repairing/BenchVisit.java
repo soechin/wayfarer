@@ -51,19 +51,22 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	abstract Choice choose(List<Piece> carried);
 
 	/** Does what else is to be done in the tick in which the things go in. */
-	abstract void prepare(M menu);
+	void prepare(M menu) {
+	}
 
 	/** Why there is no use in what comes out, or null; {@code makes} is null when nothing does. */
 	abstract ToolResult useless(Piece before, Piece makes);
 
-	/** Why the player cannot take it, or null. This is called just before they do. */
-	abstract ToolResult unaffordable(Choice choice);
+	/** Why the player cannot pay for it, or null. This is called just before they take it. */
+	ToolResult unaffordable(Choice choice) {
+		return null;
+	}
 
 	/** The reply that tells what would come out. */
 	abstract ToolResult offered(Choice choice, Piece before, Piece makes);
 
 	/** The reply after it was taken. */
-	abstract ToolResult taken(Choice choice, Piece makes);
+	abstract ToolResult taken(Choice choice, Piece before, Piece makes);
 
 	@Override
 	protected final ToolResult refusal() {
@@ -169,7 +172,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 			return ToolResult.error(ErrorCode.NOT_CHANGED, "you picked up something, and there is no room any more for what you put in, so it falls on the ground"
 				+ (known == null ? "" : "; " + known), "make room, and pick it up");
 		}
-		return done ? taken(choice, makes) : reply;
+		return done ? taken(choice, before, makes) : reply;
 	}
 
 	/** With what is known, so that the AI does not do it twice. */

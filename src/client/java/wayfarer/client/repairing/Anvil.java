@@ -119,7 +119,7 @@ public final class Anvil {
 		}
 
 		@Override
-		ToolResult taken(Choice choice, Piece makes) {
+		ToolResult taken(Choice choice, Piece before, Piece makes) {
 			BlockState now = block();
 			return AnvilRules.done(order, choice, makes, player.experienceLevel, isAnvil(now) ? BlockSurroundings.id(now) : null,
 				isAnvil(now) && !now.is(anvil.getBlock()));

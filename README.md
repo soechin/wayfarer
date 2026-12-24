@@ -23,6 +23,7 @@ You watch in the same game, and can stop the AI at any time.
 | [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
 | [enchant](docs/tools/enchant.md) | Enchants an item that the player carries at an enchanting table within reach, or lists what the table offers |
 | [anvil](docs/tools/anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with another one or an enchanted book, or gives it a name; tells first what that costs |
+| [grindstone](docs/tools/grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes; shears, milks and feeds animals |

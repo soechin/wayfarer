@@ -844,7 +844,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 
 ### AnswerTest
 
-向伺服器要鐵砧裡的東西之後，等它回應。
+向伺服器要鐵砧或砂輪裡的東西之後，等它回應。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -885,6 +885,25 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | 做完之後的回傳內容，鐵砧和之前一樣、變舊，以及壞掉 |
 | `whatComesOutNeedsRoom` | 沒有空位時的原因 |
 | `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了，以及哪個數字表示沒有；已經確認時說做出了什麼 |
+
+### GrindstoneRulesTest
+
+放進砂輪的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `theOneThatIsMissedLeastLosesItsEnchantments` | 有好幾把附魔過的劍時，放進去的是附魔最少、磨損最多的；沒附魔的、改過名字的、只有詛咒的和別種工具都不會動 |
+| `oneWithANameLosesThemOnlyWhenThereIsNoOther` | 只有改過名字的劍有附魔時，才會放它進去 |
+| `withoutEnchantmentsThereIsNothingToTakeOff` | 原因會說是沒有附魔，還是只有詛咒 |
+| `theTwoMostWornPlainOnesAreJoined` | 兩把之中留下比較好的；附魔過的、改過名字的和別種工具都不會動 |
+| `joiningNeedsTwoPlainOnes` | 附魔過的和改過名字的不算 |
+| `whatDoesNotWearOutIsNotJoined` | 兩疊泥土會拒絕 |
+| `joiningHasToGiveMoreUsesThanTheBetterOneHas` | 多一次就可以；和之前一樣多，或什麼都做不出來時拒絕 |
+| `anEnchantmentHasToBeGone` | 附魔都還在，或什麼都做不出來時拒絕 |
+| `theReplyListsWhatIsTakenOffAndWhatStays` | 沒寫和有寫 `apply` 的回傳內容，用一把會留下詛咒的劍 |
+| `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | 最少和最多的經驗，和原版一樣進位；兩個一樣時只寫一個數字 |
+| `theReplyTellsWhatBecomesOfTwo` | 沒寫和有寫 `apply` 的回傳內容，用兩把劍 |
 
 ## 穿脫裝備（`core/equipping`）
 

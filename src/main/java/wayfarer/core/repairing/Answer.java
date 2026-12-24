@@ -2,7 +2,7 @@ package wayfarer.core.repairing;
 
 import wayfarer.core.control.WaitLimits;
 
-/** Follows what the server answers when it was asked for something in an anvil, one game tick at a time. One for each time it is asked. */
+/** Follows what the server answers when it was asked for something in an anvil or a grindstone, one game tick at a time. One for each time it is asked. */
 public final class Answer {
 	public enum State {
 		/** Wait for the server. */

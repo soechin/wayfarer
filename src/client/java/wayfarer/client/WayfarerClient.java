@@ -21,6 +21,7 @@ import wayfarer.client.tools.FindBlocksTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
+import wayfarer.client.tools.GrindstoneTool;
 import wayfarer.client.tools.InspectAreaTool;
 import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.PlaceBlockTool;
@@ -106,6 +107,7 @@ public class WayfarerClient implements ClientModInitializer {
 		ChestTool.register(registry, player);
 		EnchantTool.register(registry, player);
 		AnvilTool.register(registry, player);
+		GrindstoneTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);

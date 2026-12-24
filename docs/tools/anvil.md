@@ -77,7 +77,7 @@ All of this is vanilla:
 - A second one adds its own uses and 12% of all uses. Its enchantments come along if they fit.
 - Of two equal enchantments the item gets the next level, up to the highest one there is.
 - An enchantment that does not fit the item or another enchantment is left out.
-- Each use makes the next one for the same item cost more. From 40 levels on it is too expensive; only a name is always possible.
+- Each use makes the next one for the same item cost more. From 40 levels on it is too expensive; only a name is always possible. A [grindstone](grindstone.md) makes an item cheap again, but takes its enchantments off.
 - With a chance of 12%, a use makes the anvil worse. The third time it is gone.
 - In creative mode it costs no levels, nothing is too expensive, and the anvil stays as it is. What is used up is gone, too.
 

@@ -4,7 +4,7 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 /**
- * What goes into an anvil.
+ * What goes into an anvil or a grindstone.
  *
  * @param answer the reply when nothing does, otherwise null
  * @param first  which one it changes, as its index among those carried; -1 with an answer

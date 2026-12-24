@@ -6,13 +6,14 @@ import wayfarer.core.result.Kv;
 import java.util.List;
 
 /**
- * A stack that the player carries, or what an anvil makes of it.
+ * A stack that the player carries, or what an anvil or a grindstone makes of it.
  *
  * @param lasts        how often it can be used when it is new, or null if it does not wear out
  * @param name         the name that somebody gave it, or null
  * @param enchantments those it has, such as {@code sharpness:2}
+ * @param worth        what those are worth that a grindstone takes off, which are all but curses; 0 for none
  */
-public record Piece(Stack stack, Integer lasts, String name, List<String> enchantments) {
+public record Piece(Stack stack, Integer lasts, String name, List<String> enchantments, int worth) {
 	boolean is(String item) {
 		return stack.id().equals(item);
 	}

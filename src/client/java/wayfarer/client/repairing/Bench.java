@@ -17,7 +17,7 @@ import wayfarer.core.repairing.Piece;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** An anvil that is open on the player's screen: what lies in it, and what comes out. Client thread only. */
+/** An anvil or a grindstone that is open on the player's screen: what lies in it, and what comes out. Client thread only. */
 final class Bench {
 	private final LocalPlayer player;
 	private final AbstractContainerMenu menu;
@@ -31,6 +31,7 @@ final class Bench {
 	/** The state id of the menu when the server was asked for something. */
 	private int asked;
 
+	/** @param menu that of an anvil or of a grindstone, whose slots have the same numbers in vanilla ({@code AnvilMenu}, {@code GrindstoneMenu}) */
 	Bench(LocalPlayer player, AbstractContainerMenu menu) {
 		this.player = player;
 		this.menu = menu;
@@ -44,7 +45,7 @@ final class Bench {
 	static Piece piece(ItemStack stack) {
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
 		return new Piece(Carried.stack(stack), stack.isDamageableItem() ? stack.getMaxDamage() : null, name == null ? null : name.getString(),
-			Enchantments.of(stack));
+			Enchantments.of(stack), Enchantments.worth(stack));
 	}
 
 	static List<Piece> pieces(Stream<ItemStack> stacks) {
