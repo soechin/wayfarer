@@ -61,6 +61,20 @@ AI 從這些地方知道玩家死了：
 - 遊戲規則 `show_death_messages` 關閉時。這時也沒有 `killer`。
 - 玩家死後離開世界，再回來時。
 
+### 沒有用這個工具就重生
+
+AI 呼叫之前，玩家可能就已經重生：自己按了「重生」，或遊戲規則 `immediate_respawn` 開啟，這時不會出現死亡畫面。這個工具會回傳 `NOT_ALLOWED`，而任何工具下一次成功時，最後會多一個[事件](README.zh-TW.md#事件)。玩家還沒重生時，[get_status](get_status.zh-TW.md) 也是這樣說出死因：
+
+```
+OK in_world=true dim=minecraft:overworld pos=8,70,-3 health=20 ...
+events
+- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60
+```
+
+- `of` 和 `killer` 就是回傳內容裡的 `died_of` 和 `killer`，`dim` 和 `pos` 是玩家死在哪裡。
+- 只說一次，而且只說最後一次死亡。`respawn` 的回傳內容說過的，就不會再有事件。
+- `immediate_respawn` 開啟時，正在執行的動作通常還是以 `ERR DEAD` 結束。如果玩家在同一個 tick 內就重生，則以該動作「玩家重生了」的錯誤結束。
+
 ### 等什麼
 
 這個工具做的事和死亡畫面的「重生」按鈕一樣，接著會等：
@@ -85,7 +99,7 @@ AI 從這些地方知道玩家死了：
 
 - `NOT_IN_WORLD`：玩家不在世界裡，或重生到一半離開世界。
 - `NOT_ALLOWED`
-  - 玩家沒有死。可能已經自己重生了。
+  - 玩家沒有死。可能[沒有用這個工具就重生了](#沒有用這個工具就重生)。
   - 這是極限模式的世界。
 - `DEAD`
   - 伺服器 5 秒沒有回應。
@@ -107,6 +121,8 @@ AI 從這些地方知道玩家死了：
 - 玩家活著時回傳 `NOT_ALLOWED`。
 - 死在地獄後，`get_status` 顯示 `health=0`，玩家回到主世界的重生點。沒有打開任何畫面，接著馬上呼叫的 `goto` 也走得到。
 - 死於熔岩、有名字的屍殼，以及玩家自己之後，回傳的內容都說得出來；屍殼說的是種類，不是名字。關閉死亡訊息時，`died_of` 和 `killer` 都沒有。
+- 玩家還沒重生時，`get_status` 會說出這次死亡，但只說一次；玩家自己重生之後也會說。`respawn` 說出死因時就沒有事件，不論是在同一個回傳內容，還是接下來的 `get_status`。
+- 在立即重生的世界，`respawn` 回傳 `NOT_ALLOWED`，下一次 `get_status` 說出這次死亡，再下一次就沒有。
 - 在死亡畫面按 B 後回傳 `PAUSED`，再按一次也一樣，玩家不會重生。玩家自己按下「重生」後，再按 B 就會恢復。
 - 伺服器沒有回應時回傳 `DEAD`。
 - 在極限模式的世界回傳 `NOT_ALLOWED`，玩家不會重生。

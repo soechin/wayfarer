@@ -5,6 +5,7 @@ import wayfarer.client.attacking.Defending;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
+import wayfarer.client.respawning.DeathWatch;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.CraftTool;
@@ -31,6 +32,7 @@ import wayfarer.core.control.HudLine;
 import wayfarer.core.nav.Way;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.observe.WearNews;
+import wayfarer.core.respawning.DeathNews;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.mcp.McpServer;
 import wayfarer.mcp.RuntimeFile;
@@ -73,6 +75,8 @@ public class WayfarerClient implements ClientModInitializer {
 		}
 		Path home = configured.get();
 
+		DeathNews deaths = new DeathNews();
+		DeathWatch.register(deaths);
 		SkyNews sky = new SkyNews();
 		SkyWatch.register(sky);
 		FurnaceNews furnaces = new FurnaceNews();
@@ -80,7 +84,7 @@ public class WayfarerClient implements ClientModInitializer {
 		WearNews wear = new WearNews();
 		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting()));
 		Defending defending = new Defending(fights);
-		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
+		ToolRegistry registry = new ToolRegistry(control, fights, deaths, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
@@ -99,7 +103,7 @@ public class WayfarerClient implements ClientModInitializer {
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);
 		SleepTool.register(registry, player);
-		RespawnTool.register(registry, player);
+		RespawnTool.register(registry, player, deaths);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)

@@ -78,6 +78,7 @@ events
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 | `attacked` | [攻擊玩家](#自己還手)的生物 |
+| `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 
 - 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。

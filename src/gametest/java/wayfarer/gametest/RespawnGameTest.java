@@ -6,15 +6,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.SelectedGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import wayfarer.client.PauseControls;
+
+import java.util.stream.Collectors;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.GotoDriver.ABOVE_THE_NETHER;
 
 /**
- * A player who died comes back to life at their spawn point, also from another dimension, can go on at once, and learns what killed them.
- * Not while the player has paused the AI, not in a hardcore world, and not when they are alive.
+ * A player who died comes back to life at their spawn point, also from another dimension, can go on at once, and learns what killed them,
+ * also when they come back without the tool. Not while the player has paused the AI, not in a hardcore world, and not when they are alive.
  */
 public class RespawnGameTest implements FabricClientGameTest {
 	/** The spawn point: on the floor of {@link BlockScene}, but not where the player stands at first. */
@@ -37,6 +40,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 			comesBackFromTheNether(ctx, server, mcp);
 			tellsWhatKilledThePlayer(ctx, server, mcp);
 			leavesItToThePlayerWhenPaused(ctx, server, mcp);
+			tellsOfADeathInAWorldThatRespawnsAtOnce(ctx, server, mcp);
 			saysWhenTheServerDoesNotAnswer(ctx, mcp);
 		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().adjustSettings(settings -> settings.setGameMode(SelectedGameMode.HARDCORE)).create()) {
@@ -54,6 +58,8 @@ public class RespawnGameTest implements FabricClientGameTest {
 		die(ctx, server);
 		String status = mcp.call(ctx, "get_status");
 		if (!status.contains(" health=0 ")) throw new AssertionError("get_status should tell that the player is dead, but was <" + status + ">");
+		check("- died of=generic_kill dim=minecraft:the_nether pos=5," + ABOVE_THE_NETHER + ",-6", deaths(status), "told by get_status when dead");
+		check("", deaths(mcp.call(ctx, "get_status")), "told by get_status a second time when dead");
 		check("OK dim=minecraft:overworld pos=" + X + "," + FEET + "," + Z + " died_dim=minecraft:the_nether died_pos=5," + ABOVE_THE_NETHER + ",-6"
 			+ " died_of=generic_kill",
 			mcp.call(ctx, "respawn"), "after dying in the nether");
@@ -70,6 +76,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		String byHusk = " by @e[type=husk,limit=1]";
 		check(" died_of=mob killer=husk", causeOfDeath(ctx, server, mcp, "minecraft:mob_attack" + byHusk), "after a husk with a name killed them");
 		check(" died_of=player killer=self", causeOfDeath(ctx, server, mcp, "minecraft:player_attack by @p"), "after they killed themselves");
+		check("", deaths(mcp.call(ctx, "get_status")), "told by get_status after respawn told it");
 		MobScene.removeMobs(ctx, server);
 		server.runCommand("gamerule show_death_messages false");
 		check("", causeOfDeath(ctx, server, mcp, "minecraft:lava"), "in a world without death messages");
@@ -77,16 +84,22 @@ public class RespawnGameTest implements FabricClientGameTest {
 		server.runCommand("difficulty peaceful");
 	}
 
-	/** Dies of this damage and comes back. The end of the first line of the reply, after where the player died; events may follow. */
+	/** Dies of this damage and comes back. The end of the first line of the reply, after where the player died; other events may follow. */
 	private static String causeOfDeath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String damage) {
-		GotoDriver.teleport(ctx, server, 0, FEET, 0);
-		// Vanilla: nothing hurts the player until the client has told that it has loaded the world (ServerPlayer.isInvulnerableTo).
-		while (!server.computeOnServer(s -> BlockScene.player(s).connection.hasClientLoaded())) ctx.waitTick();
+		standWhereItHurts(ctx, server);
 		die(ctx, server, "damage @p 1000 " + damage);
-		String reply = mcp.call(ctx, "respawn").lines().findFirst().orElseThrow();
+		String reply = mcp.call(ctx, "respawn");
+		check("", deaths(reply), "told as an event of the reply that says it");
+		String told = reply.lines().findFirst().orElseThrow();
 		String start = "OK dim=minecraft:overworld pos=" + X + "," + FEET + "," + Z + " died_dim=minecraft:overworld died_pos=0," + FEET + ",0";
-		if (!reply.startsWith(start)) throw new AssertionError("expected <" + start + "...> but was <" + reply + ">");
-		return reply.substring(start.length());
+		if (!told.startsWith(start)) throw new AssertionError("expected <" + start + "...> but was <" + told + ">");
+		return told.substring(start.length());
+	}
+
+	/** Vanilla: nothing hurts the player until the client has told that it has loaded the world ({@code ServerPlayer.isInvulnerableTo}). */
+	private static void standWhereItHurts(ClientGameTestContext ctx, TestServerContext server) {
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		while (!server.computeOnServer(s -> BlockScene.player(s).connection.hasClientLoaded())) ctx.waitTick();
 	}
 
 	/** The pause key works in the death screen, but does not resume there: the player respawns themselves first. */
@@ -105,6 +118,25 @@ public class RespawnGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 		check("ERR NOT_ALLOWED | you are not dead | hint=call get_status to see where you are", mcp.call(ctx, "respawn"),
 			"after the player did it themselves");
+		check("- died of=generic_kill dim=minecraft:overworld pos=" + X + "," + FEET + "," + Z, deaths(mcp.call(ctx, "get_status")),
+			"told by get_status after the player respawned by themselves");
+	}
+
+	/** There is no death screen, and when the AI calls the tool the player is alive. */
+	private static void tellsOfADeathInAWorldThatRespawnsAtOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("gamerule immediate_respawn true");
+		ctx.waitFor(mc -> !mc.player.shouldShowDeathScreen());
+		standWhereItHurts(ctx, server);
+		LocalPlayer died = ctx.computeOnClient(mc -> mc.player);
+		server.runCommand("damage @p 1000 minecraft:lava");
+		ctx.waitFor(mc -> mc.player != died && !mc.player.isDeadOrDying() && mc.gui.screen() == null);
+		check("ERR NOT_ALLOWED | you are not dead | hint=call get_status to see where you are", mcp.call(ctx, "respawn"),
+			"in a world that respawns at once");
+		check("- died of=lava dim=minecraft:overworld pos=0," + FEET + ",0", deaths(mcp.call(ctx, "get_status")),
+			"told by get_status in a world that respawns at once");
+		check("", deaths(mcp.call(ctx, "get_status")), "told by get_status a second time");
+		server.runCommand("gamerule immediate_respawn false");
+		ctx.waitFor(mc -> mc.player.shouldShowDeathScreen());
 	}
 
 	/** The server ignores a player who is alive ({@code ServerGamePacketListenerImpl.handleClientCommand}), as this one is there. */
@@ -126,6 +158,12 @@ public class RespawnGameTest implements FabricClientGameTest {
 
 	private static void expectDead(ClientGameTestContext ctx, String when) {
 		if (!ctx.computeOnClient(mc -> mc.player.isDeadOrDying())) throw new AssertionError(when + ": the player should be dead");
+	}
+
+	/** The events of a reply that tell of a death. */
+	private static String deaths(String reply) {
+		if (!reply.startsWith("OK")) throw new AssertionError("expected a success but was <" + reply + ">");
+		return reply.lines().filter(line -> line.startsWith("- died")).collect(Collectors.joining("\n"));
 	}
 
 	private static void check(String expected, String actual, String when) {

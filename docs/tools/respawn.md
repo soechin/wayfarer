@@ -61,6 +61,20 @@ It is missing when the server does not tell:
 - The game rule `show_death_messages` is off. Then `killer` is missing, too.
 - The player left the world while dead and came back.
 
+### Coming back without this tool
+
+The player can come back before the AI calls it: they click on Respawn themselves, or the game rule `immediate_respawn` is on, and then there is no death screen. The tool answers `NOT_ALLOWED`, and the next success of any tool ends with an [event](README.md#events), which is also how [get_status](get_status.md) tells of the death before the player is back:
+
+```
+OK in_world=true dim=minecraft:overworld pos=8,70,-3 health=20 ...
+events
+- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60
+```
+
+- `of` and `killer` are what `died_of` and `killer` are in the reply, and `dim` and `pos` are where the player died.
+- It is told once, and only for the last death. Once the reply of `respawn` has told of a death, there is no event for it.
+- With `immediate_respawn`, a running action still ends with `ERR DEAD` as a rule. When the player is back within the same tick, it ends with its own error for a player who respawned.
+
 ### What it waits for
 
 The tool does the same as the Respawn button of the death screen. Then it waits until:
@@ -85,7 +99,7 @@ So a `goto` can follow at once.
 
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while respawning.
 - `NOT_ALLOWED`
-  - The player is not dead. They may have respawned by themselves.
+  - The player is not dead. They may have [come back without this tool](#coming-back-without-this-tool).
   - The world is a hardcore world.
 - `DEAD`
   - The server did not answer for 5 seconds.
@@ -107,6 +121,8 @@ Every reply is exactly as expected.
 - When the player is alive it gives `NOT_ALLOWED`.
 - After dying in the nether, `get_status` says `health=0`, and the player comes back at their spawn point in the overworld. No screen is open, and a `goto` right after it arrives.
 - After dying in lava, by a husk that has a name, and by themselves, the reply says so, with the kind of the husk and not its name. Without death messages it says neither `died_of` nor `killer`.
+- `get_status` tells of the death while the player is dead, but only once, and after they respawned by themselves. When `respawn` tells of it, there is no event, neither in that reply nor in the next `get_status`.
+- In a world that respawns at once, `respawn` gives `NOT_ALLOWED`, the next `get_status` tells of the death, and the one after it does not.
 - Pressing B in the death screen gives `PAUSED`, also when it is pressed again, and the player stays dead. After the player clicked on Respawn, B resumes.
 - When the server does not answer it gives `DEAD`.
 - In a hardcore world it gives `NOT_ALLOWED`, and the player stays dead.

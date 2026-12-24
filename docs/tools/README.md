@@ -78,6 +78,7 @@ events
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
+| `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.

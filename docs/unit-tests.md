@@ -1112,6 +1112,17 @@ How the key of the message of the death screen becomes the word that the AI is t
 | `anotherMessageDoesNotSayWhatItWas` | There is no word for no key, for a key that is not of a death, and for one with a space, which a reply cannot hold |
 | `theKillerIsKept` | The killer is told as it was given |
 
+### DeathNewsTest
+
+When the AI is told of a death that `respawn` has not told of.
+
+| Test | What it checks |
+|---|---|
+| `aDeathIsToldOnce` | There is one line with the cause, the killer and the place, and none the next time |
+| `itIsAlsoToldWithoutACause` | A death without a cause is told with only the place |
+| `onlyTheLastOfSeveralIsTold` | After two deaths there is only the line of the second |
+| `nothingIsToldOnceItIsForgotten` | There is no line once `respawn` has told of it or the player has left the world |
+
 ## Going through portals (`core/portal`)
 
 ### PortalProgressTest

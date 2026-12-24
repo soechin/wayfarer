@@ -2,6 +2,7 @@ package wayfarer.client.tools;
 
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.respawning.Respawning;
+import wayfarer.core.respawning.DeathNews;
 import wayfarer.mcp.ToolRegistry;
 
 /** {@code respawn}: bring the dead player back to life and answer when they can go on. */
@@ -9,8 +10,8 @@ public final class RespawnTool {
 	private RespawnTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Respawning respawning = new Respawning(control);
+	public static void register(ToolRegistry registry, PlayerControl control, DeathNews deaths) {
+		Respawning respawning = new Respawning(control, deaths);
 		// Vanilla: a dropped item disappears after 6000 game ticks, 5 minutes (ItemEntity.LIFETIME). They only count while a player is
 		// near enough for it to move (ServerLevel.tick).
 		registry.register("respawn",

@@ -1112,6 +1112,17 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anotherMessageDoesNotSayWhatItWas` | 沒有鍵、鍵與死亡無關，或鍵裡有空格（回傳內容不能有空格）時，不說死因 |
 | `theKillerIsKept` | 兇手照給的說 |
 
+### DeathNewsTest
+
+`respawn` 沒有說過的死亡，什麼時候告訴 AI。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aDeathIsToldOnce` | 說一行，有死因、兇手和地點，下一次就沒有 |
+| `itIsAlsoToldWithoutACause` | 不知道死因時，只說地點 |
+| `onlyTheLastOfSeveralIsTold` | 死了兩次，只說第二次 |
+| `nothingIsToldOnceItIsForgotten` | `respawn` 說過，或玩家離開世界之後，就不再說 |
+
 ## 穿過傳送門（`core/portal`）
 
 ### PortalProgressTest
