@@ -94,6 +94,14 @@ public final class Carried {
 		return new Stack(id(stack.getItem()), stack.getCount(), EnchantmentHelper.getEnchantmentsForCrafting(stack).size(), uses(stack));
 	}
 
+	/**
+	 * Whether it is as it was made. Design choice: a block that uses things up by the number, such as a furnace, only gets such ones, so that
+	 * nothing damaged, enchanted or renamed is lost. Cost: that counts as missing, and worn out iron tools cannot be smelted into nuggets.
+	 */
+	public static boolean asMade(ItemStack stack) {
+		return stack.getComponentsPatch().isEmpty();
+	}
+
 	/** Whether it is made of diamond or netherite, which is what it is repaired with. */
 	public static boolean precious(ItemStack stack) {
 		return stack.isValidRepairItem(new ItemStack(Items.DIAMOND)) || stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));

@@ -842,16 +842,6 @@ Whether the server has told what the table offers, and whether it has enchanted 
 
 ## Repairing (`core/repairing`)
 
-### AnswerTest
-
-Waiting for what the server tells when it was asked for something in an anvil, a grindstone or a smithing table.
-
-| Test | What it checks |
-|---|---|
-| `theNumbersGetATickMoreThanTheItems` | It waits a tick after the first sign of an answer, because the cost comes after the items |
-| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | It ends after 5 seconds without an answer |
-| `anAnswerInTheLastTickStillCounts` | The slowest answer that counts ends exactly at the most ticks it says it can take |
-
 ### AnvilRulesTest
 
 What goes into an anvil, why nothing does, why the player does not take what comes out, and what the replies say.
@@ -1717,6 +1707,16 @@ What to do in each tick during a visit to a block with a screen, such as a furna
 | `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the block |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### AnswerTest
+
+Waiting for what the server tells when it was asked for something in a block with a screen, such as an anvil.
+
+| Test | What it checks |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | It waits a tick after the first sign of an answer, because the cost comes after the items |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | It ends after 5 seconds without an answer |
+| `anAnswerInTheLastTickStillCounts` | The slowest answer that counts ends exactly at the most ticks it says it can take |
 
 ### LateScreenTest
 

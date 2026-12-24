@@ -141,6 +141,22 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		return result;
 	}
 
+	/**
+	 * Asks what the player carries now, for a block that gives out something. When the server does that while the screen closes, it tells only the
+	 * screen, which is gone here, and then takes it for told ({@code ServerPlayer.doCloseContainer}). So the client would not know that the player
+	 * has it.
+	 */
+	protected final void askWhatIsCarried() {
+		new MenuClicks(player, player.inventoryMenu).askForEverything();
+	}
+
+	/** The reply when the inventory has no room any more for what still lies in it. Vanilla throws it on the ground when the screen closes. */
+	protected final ToolResult falls() {
+		String known = unconfirmed();
+		return ToolResult.error(unfinished, "you picked up something, and there is no room any more for what you put in, so it falls on the ground"
+			+ (known == null ? "" : "; " + known), "make room, and pick it up");
+	}
+
 	/** Adds to the error what has been moved, so that the AI does not move it again. */
 	private ToolResult stopped(ToolResult error) {
 		String moved = progress.looked() ? unconfirmed() : null;

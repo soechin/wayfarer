@@ -1,8 +1,7 @@
-package wayfarer.core.repairing;
+package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.control.WaitLimits;
-import wayfarer.core.repairing.Answer.State;
+import wayfarer.core.control.Answer.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

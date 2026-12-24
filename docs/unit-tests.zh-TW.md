@@ -842,16 +842,6 @@ AI 什麼時候會知道熔爐燒完或停下。
 
 ## 修理（`core/repairing`）
 
-### AnswerTest
-
-向伺服器要鐵砧、砂輪或鍛造台裡的東西之後，等它回應。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theNumbersGetATickMoreThanTheItems` | 有回應的第一個跡象之後再等一個 tick，因為要花的等級比物品晚到 |
-| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | 5 秒沒有回應時結束 |
-| `anAnswerInTheLastTickStillCounts` | 還算數的最慢回應，剛好在它說的最多 tick 數結束 |
-
 ### AnvilRulesTest
 
 放進鐵砧的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
@@ -1717,6 +1707,16 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開它時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+### AnswerTest
+
+向伺服器要鐵砧這類有畫面的方塊裡的東西之後，等它回應。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | 有回應的第一個跡象之後再等一個 tick，因為要花的等級比物品晚到 |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | 5 秒沒有回應時結束 |
+| `anAnswerInTheLastTickStillCounts` | 還算數的最慢回應，剛好在它說的最多 tick 數結束 |
 
 ### LateScreenTest
 

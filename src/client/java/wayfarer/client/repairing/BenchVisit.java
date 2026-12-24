@@ -5,10 +5,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
-import wayfarer.client.control.MenuClicks;
 import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.Carried;
-import wayfarer.core.repairing.Answer;
+import wayfarer.core.control.Answer;
 import wayfarer.core.repairing.BenchRules;
 import wayfarer.core.repairing.Choice;
 import wayfarer.core.repairing.Piece;
@@ -166,13 +165,9 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 		return true;
 	}
 
-	/**
-	 * Asks what the player carries now. When the server gives out something while the screen closes, it tells only the screen, which is gone
-	 * here, and then takes it for told ({@code ServerPlayer.doCloseContainer}). So the client would not know that the player has it.
-	 */
 	@Override
 	protected final void closed() {
-		new MenuClicks(player, player.inventoryMenu).askForEverything();
+		askWhatIsCarried();
 	}
 
 	@Override
@@ -182,11 +177,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 
 	@Override
 	protected final ToolResult done() {
-		if (bench.isStuck()) {
-			String known = unconfirmed();
-			return ToolResult.error(ErrorCode.NOT_CHANGED, "you picked up something, and there is no room any more for what you put in, so it falls on the ground"
-				+ (known == null ? "" : "; " + known), "make room, and pick it up");
-		}
+		if (bench.isStuck()) return falls();
 		return done ? taken(choice, before, makes) : reply;
 	}
 

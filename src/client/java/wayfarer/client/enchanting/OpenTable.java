@@ -53,9 +53,9 @@ final class OpenTable {
 			.mapToInt(ItemStack::getCount).sum(), player.hasInfiniteMaterials());
 	}
 
-	/** Whether the AI may pay with it. Design choice: not with renamed lapis lazuli, because the player keeps that for something. */
+	/** Whether the AI may pay with it. */
 	private static boolean pays(ItemStack stack) {
-		return stack.is(Items.LAPIS_LAZULI) && stack.getComponentsPatch().isEmpty();
+		return stack.is(Items.LAPIS_LAZULI) && Carried.asMade(stack);
 	}
 
 	/** Which of these stacks to put into the table, with what the player has now. */
