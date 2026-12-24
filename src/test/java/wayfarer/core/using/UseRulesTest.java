@@ -63,6 +63,20 @@ class UseRulesTest {
 	}
 
 	@Test
+	void tellsHowOftenItWasUsedBeforeItEndedEarly() {
+		assertEquals("using it", UseRules.soFar("using it", 0, false));
+		assertEquals("using it, after 1 use", UseRules.soFar("using it", 1, false));
+		assertEquals("using it, after 2 uses", UseRules.soFar("using it", 2, false));
+	}
+
+	@Test
+	void tellsOfAUseThatTheServerMayStillCarryOut() {
+		assertEquals("using it, after one use that the server had not confirmed yet", UseRules.soFar("using it", 0, true));
+		assertEquals("using it, after 1 use and one more that the server had not confirmed yet", UseRules.soFar("using it", 1, true));
+		assertEquals("using it, after 2 uses and one more that the server had not confirmed yet", UseRules.soFar("using it", 2, true));
+	}
+
+	@Test
 	void whatIsNotCarriedCannotBeUsed() {
 		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use something you carry, or get it first",
 			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), List.of(), null).text());

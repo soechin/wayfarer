@@ -834,6 +834,8 @@ Which items `use` works with, and what the AI is told about the others.
 | `needNotBeToldHowOften` | It may be left out |
 | `refusesToUseItNeverOrTooOften` | 0 and 65 are refused |
 | `usesItOnlyOnceOnAnAnimal` | It is refused without a position |
+| `tellsHowOftenItWasUsedBeforeItEndedEarly` | The error for a call that ends early says after how many uses, or nothing when there was none |
+| `tellsOfAUseThatTheServerMayStillCarryOut` | It also tells of a use that the server has not confirmed yet |
 | `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
 | `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |

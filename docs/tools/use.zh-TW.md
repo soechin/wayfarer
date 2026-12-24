@@ -88,7 +88,13 @@ OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
 - 再用也沒有作用，例如作物成熟了、樹長出來了，或銅已經沒有鏽
 - 堆肥桶滿了。下一次呼叫才會取出骨粉。
 
-只要用過至少一次，不管為什麼結束，都會回傳 `OK` 和現在的樣子。只有玩家暫停 AI、死亡或受到攻擊時，才會回傳那個錯誤，並說明已經用了幾次。
+只要用過至少一次，不管為什麼結束，都會回傳 `OK` 和現在的樣子。只有玩家暫停 AI、死亡或受到攻擊時，才會回傳那個錯誤，並說明已經用了幾次：
+
+```
+ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=wait, and call get_status to see when you are resumed
+```
+
+還沒確認的那一次（one more）已經送往伺服器，伺服器幾乎都會照做，所以這裡一共用掉 3 個派。還剩幾個，用 [get_status](get_status.zh-TW.md) 查看。沒有給 `count` 時，錯誤也會說明這樣的一次。
 
 ## 做黑曜石
 
@@ -460,7 +466,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 把種子放進空的堆肥桶，再往同一個堆肥桶放一個，回傳內容要和實際情況一致。每次用掉一個。
 - 用南瓜派裝滿堆肥桶，再用木棒取出骨粉，雖然骨粉要一秒後才會有。`NOT_ALLOWED`：把木棒用在空的堆肥桶上。
 - 給 `count`：放南瓜派到堆肥桶滿了或用完為止，用斧頭刮到銅沒有蠟也沒有鏽為止，用骨粉到小麥成熟為止。用在滿了的堆肥桶上，只會取出骨粉。
-- 中途按 B：錯誤會說已經用了幾次。
+- 中途按 B，一次是在使用已經送往伺服器時，一次是在伺服器剛確認完時：錯誤說的次數和用掉的南瓜派數量一致。
 
 [FarmingGameTest](place_block.zh-TW.md#farminggametest) 接著從耕地做到收成。
 

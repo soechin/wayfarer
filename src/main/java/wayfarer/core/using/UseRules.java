@@ -49,6 +49,19 @@ public final class UseRules {
 	}
 
 	/**
+	 * What the player was doing and how often it was done, for the error when it ends early.
+	 *
+	 * @param doing      such as {@code using bone_meal at 1,2,3}
+	 * @param done       how often the server has confirmed it
+	 * @param unanswered whether the server has been told of one more, which it may carry out or not
+	 */
+	public static String soFar(String doing, int done, boolean unanswered) {
+		String uses = done == 1 ? "1 use" : done + " uses";
+		if (unanswered) return doing + ", after " + (done == 0 ? "one use" : uses + " and one more") + " that the server had not confirmed yet";
+		return done == 0 ? doing : doing + ", after " + uses;
+	}
+
+	/**
 	 * Why the item cannot be used, whatever it is for, or null.
 	 *
 	 * @param carried ids of all that the player carries

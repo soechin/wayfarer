@@ -18,6 +18,7 @@ import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.UseRules;
 
 /** Using an item on one place, once or several times, until the server has confirmed it. The player stands still. */
 final class UsingOnPlace implements Action {
@@ -147,11 +148,13 @@ final class UsingOnPlace implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		Use.Result result = result();
-		if (progress(result) == ClickProgress.State.DONE) {
+		ClickProgress.State state = progress(result);
+		if (state == ClickProgress.State.DONE) {
 			count(result);
 			if (isLast(result)) return used();
 		}
-		return why.reply(doing() + (done == 0 ? "" : ", after " + done + (done == 1 ? " use" : " uses")), ErrorCode.NOT_USED);
+		boolean unanswered = state == ClickProgress.State.CONFIRMING || state == ClickProgress.State.UNCONFIRMED;
+		return why.reply(UseRules.soFar(doing(), done, unanswered), ErrorCode.NOT_USED);
 	}
 
 	private static ToolResult notUsed(String reason) {

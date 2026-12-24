@@ -88,7 +88,13 @@ With `count`, one call uses the item on the same place again and again. It ends:
 - when it does nothing more there, for example when a crop is ripe, a tree has grown or copper has no rust left
 - when a composter is full. The next call takes the bone meal out.
 
-Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses.
+Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses:
+
+```
+ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=wait, and call get_status to see when you are resumed
+```
+
+One more that is not confirmed was on its way to the server. The server nearly always carries it out, so 3 pies are gone here. [get_status](get_status.md) tells how many are left. Without `count`, the error tells of such a use, too.
 
 ## Making obsidian
 
@@ -460,7 +466,7 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - Seeds go into an empty composter, and then into the same one, where the reply fits what happened. One is used up each time.
 - A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
 - With `count`: pies until the composter is full or none is left, an axe until copper has neither wax nor rust, and bone meal until wheat is ripe. On a full composter it only takes the bone meal out.
-- Pressing B in between: the error says after how many uses.
+- Pressing B in between, once with a use on its way to the server and once right after the server has confirmed one: what the error says fits the number of pies that are gone.
 
 [FarmingGameTest](place_block.md#farminggametest) goes on from the farmland to the harvest.
 

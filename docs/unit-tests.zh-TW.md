@@ -834,6 +834,8 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `needNotBeToldHowOften` | 可以省略 |
 | `refusesToUseItNeverOrTooOften` | 0 和 65 會拒絕 |
 | `usesItOnlyOnceOnAnAnimal` | 沒有給位置時會拒絕 |
+| `tellsHowOftenItWasUsedBeforeItEndedEarly` | 提早結束時，錯誤會說已經用了幾次；一次都沒用就不提 |
+| `tellsOfAUseThatTheServerMayStillCarryOut` | 伺服器還沒確認的那一次，也會說明 |
 | `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
 | `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |

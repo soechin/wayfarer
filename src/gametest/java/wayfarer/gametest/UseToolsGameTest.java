@@ -10,8 +10,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.BlockChanges;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -32,6 +35,9 @@ public class UseToolsGameTest implements FabricClientGameTest {
 	private static final BlockPos GROUND = FLOOR.below();
 	private static final String GROUND_TEXT = text(GROUND);
 	private static final String FLOOR_TEXT = text(FLOOR);
+	/** How often a pie was used before a pause, and whether there was one more on its way. */
+	private static final Pattern PAUSED = Pattern.compile("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT
+		+ ", after ([1-4]) uses?( and one more that the server had not confirmed yet)? \\| .*");
 	private static final String HOE = " | hint=a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt";
 
 	@Override
@@ -168,20 +174,39 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check("OK used=pumpkin_pie pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "pumpkin_pie", FLOOR, 64),
 			"on a full composter, though several times");
 
-		var using = mcp.send("use", target("pumpkin_pie", FLOOR, 5));
-		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValue(ComposterBlock.LEVEL) == 2);
-		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		String paused = mcp.await(ctx, "use", using);
-		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		if (!paused.matches("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT + ", after [1-4] uses? \\| .*")) {
-			throw new AssertionError("a pause should tell how often it was used, but the reply was " + paused);
-		}
+		// Once while a click is on its way to the server, and once when the last one has just been answered.
+		pausesWhileFilling(ctx, server, mcp, 0);
+		pausesWhileFilling(ctx, server, mcp, 1);
 		carry(ctx, server, 0, List.of("pumpkin_pie 2"));
 		place(ctx, server, FLOOR, "air");
 		place(ctx, server, FLOOR, "composter");
 		check("ERR INVALID_ARGUMENT | count must be from 1 to 64", use(ctx, mcp, "pumpkin_pie", FLOOR, 0), "never");
 		check(pies + "2 pos=" + FLOOR_TEXT + " now=composter[level=2] left=0", use(ctx, mcp, "pumpkin_pie", FLOOR, 5), "until none is left");
 		clear(ctx, server);
+	}
+
+	/**
+	 * The error has to account for each pie that the server has used up.
+	 *
+	 * @param later how many ticks to wait between two uses before the pause
+	 */
+	private static void pausesWhileFilling(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int later) {
+		carry(ctx, server, 0, List.of("pumpkin_pie 5"));
+		place(ctx, server, FLOOR, "air");
+		place(ctx, server, FLOOR, "composter");
+		var using = mcp.send("use", target("pumpkin_pie", FLOOR, 5));
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValue(ComposterBlock.LEVEL) == 2);
+		ctx.waitTicks(later);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "use", using);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		Matcher told = PAUSED.matcher(paused);
+		if (!told.matches()) throw new AssertionError("a pause should tell how often it was used, but the reply was " + paused);
+		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$acknowledged() == ((BlockChanges) mc.level).wayfarer$lastSent());
+		int used = 5 - server.computeOnServer(s -> BlockScene.count(BlockScene.player(s), "pumpkin_pie"));
+		if (used != Integer.parseInt(told.group(1)) + (told.group(2) == null ? 0 : 1)) {
+			throw new AssertionError("the server has used up " + used + ", but the reply was " + paused);
+		}
 	}
 
 	private static void goesOnWhileItDoesSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
