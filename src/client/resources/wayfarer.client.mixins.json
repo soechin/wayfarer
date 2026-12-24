@@ -9,6 +9,7 @@
 		"FinishedItemMixin",
 		"FireBlockInvoker",
 		"FurnaceMenuAccessor",
+		"ServerPoseMixin",
 		"UseKeyMixin"
 	],
 	"injectors": {

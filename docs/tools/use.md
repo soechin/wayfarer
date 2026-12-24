@@ -147,6 +147,7 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
 - **For bone meal and ender eyes**, it looks at the block itself, at any point that is in sight.
 - **For an animal**, it looks at any point of its body that is in sight, and follows it in each tick while it walks.
+- The server itself looks from the eyes of the player for what a bucket meets. So before a bucket is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
 - For a bucket on a place it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
 - On a place, the player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
 - A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
@@ -279,6 +280,7 @@ Taken:
 Poured:
 
 - Water beside a chest, which stays closed and dry.
+- Water on the ground 3 blocks away while the client does 3 ticks at once, as at 10 frames a second. It comes to that place and not to the one behind it.
 - Water beside lava, which becomes obsidian.
 - Lava beside water, which becomes obsidian.
 

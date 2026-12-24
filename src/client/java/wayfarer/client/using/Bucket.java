@@ -49,9 +49,13 @@ record Bucket(BucketItem bucket) implements Use {
 		return bucket == Items.BUCKET ? take(player, pos) : pour(player, pos);
 	}
 
-	/** {@inheritDoc} Vanilla: a bucket looks for its target by itself, so the crosshair does not matter. */
+	/**
+	 * {@inheritDoc} Vanilla: a bucket looks for its target by itself, so the crosshair does not matter. The server does so again, and from
+	 * higher eyes it would meet a place farther away.
+	 */
 	@Override
 	public boolean press(LocalPlayer player, BlockPos pos) {
+		if (!SneakInput.lowered(player)) return false;
 		BlockHitResult met = Sight.met(player, bucket.getFluidContext());
 		boolean meets = bucket == Items.BUCKET ? met.getType() == HitResult.Type.BLOCK && met.getBlockPos().equals(pos) : Beside.leadsTo(pos, met);
 		if (meets) ((UseKey) Minecraft.getInstance()).wayfarer$useInHand();

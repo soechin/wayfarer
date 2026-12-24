@@ -19,7 +19,7 @@ public final class SneakInput extends ClientInput {
 	/**
 	 * Derived: a click comes before the player's own changes in a tick, and these reach the server at its end
 	 * ({@code LocalPlayer.sendChanges}). So in the first tick the player starts to sneak, which lowers the eyes, in the second
-	 * they look at the block from there, and from the third on the server knows both.
+	 * they look at the block from there, and from the third on the server hears of a click after both.
 	 */
 	private static final int TICKS_TO_AIM = 2;
 
@@ -53,9 +53,18 @@ public final class SneakInput extends ClientInput {
 		jump = true;
 	}
 
-	/** Whether the server knows that the player sneaks and where they look. */
+	/** Whether the server hears that the player sneaks and where they look before it hears of a click in this tick. */
 	public boolean aimed() {
 		return ticks >= TICKS_TO_AIM;
+	}
+
+	/**
+	 * Whether the server has lowered the eyes of the player, too. It hears of several ticks at once when the client or the server lags, and
+	 * lowers them only after that ({@code Player.updatePlayerPose}). For an item with which the server looks for the target by itself, from
+	 * the eyes of the player, such as a bucket ({@code Item.getPlayerPOVHitResult}). Cost: the click waits for one more answer of the server.
+	 */
+	public static boolean lowered(LocalPlayer player) {
+		return ((ServerPose) player).wayfarer$inPose();
 	}
 
 	@Override

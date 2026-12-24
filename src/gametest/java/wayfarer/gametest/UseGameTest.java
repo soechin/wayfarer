@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import wayfarer.client.PauseControls;
+import wayfarer.client.control.SneakInput;
 import wayfarer.client.world.BlockChanges;
 
 import java.util.ArrayList;
@@ -53,6 +54,8 @@ public class UseGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call use again, or pick another place";
 	/** Shorter than use waits for something in the way (60 ticks), and longer than it takes to use a bucket. */
 	private static final int WAIT_TICKS = 20;
+	/** As many as it takes to sneak, to look and to click. */
+	private static final int TICKS_IN_A_FRAME = 3;
 
 	/** Whether the server lets players use items, as a protected area does not. */
 	private static volatile boolean serverAllows = true;
@@ -76,6 +79,7 @@ public class UseGameTest implements FabricClientGameTest {
 			namesWhatIsInFront(ctx, server, mcp);
 			needsRoomForTheFullBucket(ctx, server, mcp);
 			poursWaterBesideAChest(ctx, server, mcp);
+			poursThereWhenTheGameLags(ctx, server, mcp);
 			makesObsidian(ctx, server, mcp);
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesWhereItMayNotPour(ctx, server, mcp);
@@ -199,6 +203,23 @@ public class UseGameTest implements FabricClientGameTest {
 		}
 		expectCarried(ctx, server, "bucket 1", "after pouring water");
 		fillHoles(ctx, server);
+	}
+
+	/**
+	 * At 10 frames a second, to which vanilla goes down when nobody touches the mouse or keyboard for 10 minutes, the client does several
+	 * ticks in a row, and the server gets all that they send at once. So it hears of the click before it has lowered the eyes of the player
+	 * who sneaks, and looks from there for what the bucket meets.
+	 */
+	private static void poursThereWhenTheGameLags(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos far = FLOOR.south();
+		carry(ctx, server, 0, List.of("water_bucket"));
+		var using = mcp.send("use", target("water_bucket", far));
+		ctx.runOnClient(mc -> {
+			mc.managedBlock(() -> mc.player.input instanceof SneakInput);
+			for (int i = 0; i < TICKS_IN_A_FRAME; i++) mc.tick();
+		});
+		check("OK used=water_bucket pos=" + text(far) + " now=water carry=bucket", mcp.await(ctx, "use", using), "when the game lags");
+		clear(ctx, server);
 	}
 
 	private static void makesObsidian(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
