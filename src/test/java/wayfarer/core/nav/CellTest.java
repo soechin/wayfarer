@@ -3,6 +3,7 @@ package wayfarer.core.nav;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CellTest {
 	@Test
@@ -43,6 +44,25 @@ class CellTest {
 	@Test
 	void aNetherPortalIsToldApartFromWhatIsAlwaysAvoided() {
 		assertEquals(Cell.PORTAL, Cell.of("nether_portal", false, true, 0));
+	}
+
+	@Test
+	void aNetherPortalIsRoomOnTheWayIntoOne() {
+		assertEquals(Cell.OPEN, Cell.intoPortal("nether_portal", "nether_portal"));
+	}
+
+	@Test
+	void anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne() {
+		assertEquals(Cell.Kind.FLOOR, Cell.intoPortal("end_portal", "end_portal").kind());
+		assertEquals(Cell.SOLID, Cell.intoPortal("end_portal", "end_portal_frame"));
+	}
+
+	@Test
+	void everythingElseIsTheSameOnTheWayIntoAPortal() {
+		assertNull(Cell.intoPortal("nether_portal", "end_portal"), "the other kind");
+		assertNull(Cell.intoPortal("end_portal", "nether_portal"), "the other kind");
+		assertNull(Cell.intoPortal("nether_portal", "lava"));
+		assertNull(Cell.intoPortal("end_portal", "lava"));
 	}
 
 	@Test

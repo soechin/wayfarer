@@ -18,6 +18,7 @@ import wayfarer.core.nav.Grid;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
 public final class LevelGrid implements Grid {
@@ -25,9 +26,26 @@ public final class LevelGrid implements Grid {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: a search reads the same few states very often. */
 	private final Map<BlockState, Cell> known = new IdentityHashMap<>();
+	/** What a block is instead of what {@link Cell#of} says, by its id, or null. */
+	private final Function<String, Cell> instead;
 
 	public LevelGrid(ClientLevel level) {
+		this(level, _ -> null);
+	}
+
+	private LevelGrid(ClientLevel level, Function<String, Cell> instead) {
 		this.level = level;
+		this.instead = instead;
+	}
+
+	/** The same blocks for a player who is to get into a portal of this kind. */
+	public static LevelGrid intoPortal(ClientLevel level, BlockState portal) {
+		String kind = id(portal);
+		return new LevelGrid(level, id -> Cell.intoPortal(kind, id));
+	}
+
+	private static String id(BlockState state) {
+		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
 	}
 
 	@Override
@@ -48,12 +66,14 @@ public final class LevelGrid implements Grid {
 
 	/** What a block would be there. */
 	Cell cell(BlockState state, BlockPos pos) {
+		String id = id(state);
+		Cell other = instead.apply(id);
+		if (other != null) return other;
 		VoxelShape shape = state.getCollisionShape(level, pos);
 		// Upside down, their full half is on top: a floor like that of a full block.
 		boolean stairs = state.getBlock() instanceof StairBlock;
 		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
-		Cell cell = Cell.of(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), !state.getFluidState().isEmpty(),
-			shape.isEmpty(), full ? 1 : flatTop(shape));
+		Cell cell = Cell.of(id, !state.getFluidState().isEmpty(), shape.isEmpty(), full ? 1 : flatTop(shape));
 		boolean upright = stairs && state.getValue(StairBlock.HALF) == Half.BOTTOM;
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
 	}

@@ -68,8 +68,7 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - 位置填門框裡任何一個緊鄰門框的空格，例如底框上面那格。
 - 成功時回傳 `now=nether_portal`。如果是 `now=fire`，代表門框沒圍好，或裡面有東西，例如水。
 - 門框旁邊有會燒的東西也沒關係，因為不會真的有火。
-- [goto](goto.zh-TW.md) 不會走進點亮的傳送門。要過去的話，先用 `goto` 走進還沒點亮的門框，再從裡面點火。4 秒後遊戲就會把玩家送到另一邊，`goto` 也能從那邊的傳送門走出來。
-- **傳送門已經點亮時**（例如回程），先挖掉門框上緊鄰傳送門的一塊，傳送門就會熄滅。把那塊放回去，再照上面的方法做。挖黑曜石需要鑽石鎬。
+- 要過去的話，用 [enter_portal](enter_portal.zh-TW.md)。
 - 在終界點不亮，因為原版在那裡沒有這種傳送門。
 
 ## 用骨粉催熟
@@ -95,8 +94,8 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 ```
 
 - 十二個框架各放一顆眼睛，放完最後一顆時會回傳 `opened=end_portal`。
-- [goto](goto.zh-TW.md) 不會走進打開的傳送門。要去終界的話，放最後一顆時就站在框架圍起來的範圍裡，馬上會被送過去。要塞裡那個範圍下面是熔岩，要先放方塊才有地方站。
-- 還不想去的話，就站在框架外面放。
+- 準備好要去終界時，用 [enter_portal](enter_portal.zh-TW.md)。
+- 放最後一顆眼睛時要站在框架外面；站在框架圍起來的範圍裡，馬上就會被送到終界。
 - 不能用來丟出眼睛找要塞。
 
 ## 挑哪一隻動物
@@ -309,7 +308,6 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 石頭上的火，旁邊和上方的木材剛好在燒不到的距離。
 - 同樣點火，但伺服器一確認，玩家就在客戶端的下一個 tick 之前被送到別的維度。
 - 緊鄰木材的地獄傳送門。
-- 已經點亮的傳送門，像回程那樣：玩家挖掉門框的一塊再放回去，走進門框裡點亮。之後玩家會到地獄，`goto` 也能從那邊的傳送門走出來。
 
 不點：
 

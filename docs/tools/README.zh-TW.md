@@ -14,6 +14,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [smelt](smelt.zh-TW.md) | 拿出熔爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
 | [equip](equip.zh-TW.md) | 穿上玩家帶著的裝備，或把它脫下來；伺服器確認後回傳結果，換不了時回傳原因 |
 | [use](use.zh-TW.md) | 用桶子舀起或倒出水和熔岩，點火或點亮地獄傳送門，用骨粉催熟和放終界之眼，還有剪羊毛、擠奶和餵動物；伺服器確認後回傳結果，做不了時回傳原因 |
+| [enter_portal](enter_portal.zh-TW.md) | 走進打開的地獄或終界傳送門；到了另一邊後回傳結果，過不去時回傳原因 |
 | [eat](eat.zh-TW.md) | 吃掉或喝掉玩家帶著的一個東西：食物、牛奶或藥水；伺服器確認後回傳結果，不能吃時回傳原因 |
 | [sleep](sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡，白天則只設定重生點；玩家醒來後回傳結果，不能睡時回傳原因 |
 | [respawn](respawn.zh-TW.md) | 玩家死亡後重生；可以繼續玩時回傳結果，包括現在在哪裡、死在哪裡 |
@@ -33,8 +34,8 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 等玩家開啟世界 |
 | `PAUSED` | 玩家暫停了 AI | 等待，用 get_status 查看何時恢復 |
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
-| `NO_PATH` | goto 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 換個目標，或用 get_surroundings 看看四周 |
-| `STUCK` | goto 或 make_path 還沒到就停下：某一步走太久，或走路、挖掘、放方塊被干擾 | 再呼叫一次 goto，或換個目標 |
+| `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 換個目標，或用 get_surroundings 看看四周 |
+| `STUCK` | goto、make_path 或 enter_portal 還沒到就停下：某一步走太久，或走路、挖掘、放方塊被干擾 | 再呼叫一次 goto，或換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
 | `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊、位置或動物，或那裡沒有工具需要的東西 | 用 goto 走近一點 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |

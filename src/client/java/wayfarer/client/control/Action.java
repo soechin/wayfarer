@@ -42,10 +42,10 @@ public interface Action {
 	int maxTicks();
 
 	/**
-	 * Whether it goes on while the player is dead and when they come back as a new player object, so that {@link Interruption#DIED} and
-	 * {@link Interruption#RESPAWNED} do not end it. Only for coming back to life.
+	 * Whether it goes on although the player has {@link Interruption#DIED} or {@link Interruption#RESPAWNED}, after which there is a new
+	 * player object. Only for an action that is there to bring this about or to end it. The other reasons end every action.
 	 */
-	default boolean outlastsDeath() {
+	default boolean outlasts(Interruption why) {
 		return false;
 	}
 

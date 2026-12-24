@@ -95,7 +95,7 @@ public final class PlayerControl {
 
 	/**
 	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
-	 * for an action that {@link Action#outlastsDeath}.
+	 * for an action that {@link Action#outlasts} death.
 	 *
 	 * @param cancelled is done, on whatever thread, as soon as nobody waits for the action any more. Looked at here and before
 	 *                  every tick of the action, so that it does nothing after that.
@@ -118,11 +118,11 @@ public final class PlayerControl {
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);
-		} else if (mc.player != active.player() && !active.action().outlastsDeath()) {
+		} else if (mc.player != active.player() && !active.action().outlasts(Action.Interruption.RESPAWNED)) {
 			interrupt(Action.Interruption.RESPAWNED);
 		} else if (control.paused()) {
 			interrupt(Action.Interruption.PAUSED);
-		} else if (mc.player.isDeadOrDying() && !active.action().outlastsDeath()) {
+		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
 			ToolResult result;

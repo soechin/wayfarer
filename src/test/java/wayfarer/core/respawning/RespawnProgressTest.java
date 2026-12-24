@@ -52,7 +52,7 @@ class RespawnProgressTest {
 	@Test
 	void aWorldThatDoesNotLoadEndsIt() {
 		dead();
-		for (int i = 0; i < RespawnProgress.LOADING; i++) assertEquals(State.WAITING, loading());
+		for (int i = 0; i < WaitLimits.LOADING; i++) assertEquals(State.WAITING, loading());
 		assertEquals(State.NOT_LOADED, loading());
 	}
 

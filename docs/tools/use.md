@@ -68,8 +68,7 @@ ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works w
 - The position is any empty place in the frame that has a block of the frame beside it, such as one on its bottom.
 - The reply has `now=nether_portal`. With `now=fire` instead, the frame is not complete, or something is in it, such as water.
 - Things that burn beside the frame do not matter, because there is no fire then.
-- [goto](goto.md) does not walk into a portal that is lit. So to go through, `goto` the empty frame first and light it from inside. After 4 seconds the game takes the player to the other side, and `goto` walks out of the portal there.
-- **Through a portal that is lit already**, as on the way back: break a block of the frame that touches the portal, which puts it out. Put the block back, and then do the same. For obsidian that takes a diamond pickaxe.
+- To go through, call [enter_portal](enter_portal.md).
 - It does not work in the End, where vanilla has no such portals.
 
 ## Growing with bone meal
@@ -95,8 +94,8 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 ```
 
 - Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
-- [goto](goto.md) does not walk into the open portal. To go to the End, stand inside the ring when you put in the last eye: the player is taken there at once. In a stronghold there is lava below the ring, so place blocks to stand on first.
-- Who does not want to go yet stands outside the ring.
+- To go to the End, call [enter_portal](enter_portal.md) when you are ready.
+- Stand outside the ring when you put in the last eye: a player inside it is taken to the End at once.
 - Eyes are not thrown to find a stronghold.
 
 ## Which animal
@@ -309,7 +308,6 @@ Lit:
 - Fire on stone, with planks just out of its range to a side and above.
 - The same when the player is taken to another dimension right after the server has confirmed it, before the next tick of the client.
 - A nether portal, with planks right beside it.
-- A lit portal, as on the way back: the player breaks one block of the frame, puts it back, goes into the frame and lights it. They are in the nether soon after, and `goto` walks out of the portal there.
 
 Not lit:
 

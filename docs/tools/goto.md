@@ -76,7 +76,7 @@ Never stood on or walked through:
 Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
-- A player who is already in a nether portal, as after coming through it, walks out of it.
+- To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
 - The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to where the player is on the way, as from the fireball of a blaze.
 - A player who is already on a magma block walks off it.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.

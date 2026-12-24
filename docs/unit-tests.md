@@ -17,6 +17,9 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
 | `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | A nether portal is told apart from other blocks to avoid |
+| `aNetherPortalIsRoomOnTheWayIntoOne` | For a player who is to get into a nether portal, its blocks are open |
+| `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | For a player who is to get into an end portal, it is a floor, and the frames around it are solid |
+| `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
 ### GridTest
@@ -886,6 +889,20 @@ What happens from tick to tick until a dead player can go on.
 | `aServerThatDoesNotAnswerEndsIt` | It ends after 5 seconds without an answer |
 | `dyingAgainWhileTheWorldLoadsEndsIt` | It ends at once when the player dies again before the world has loaded |
 | `aWorldThatDoesNotLoadEndsIt` | It ends when the world around the living player does not load within 31 seconds |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+## Going through portals (`core/portal`)
+
+### PortalProgressTest
+
+What happens from tick to tick once a player has got into a portal.
+
+| Test | What it checks |
+|---|---|
+| `theWorldOnTheOtherSideLoadsBeforeThePlayerGoesOn` | Wait until the player is on the other side, then until the world there has loaded |
+| `leavingThePortalOnThisSideEndsIt` | It ends at once when the player is not in the portal any more |
+| `aPortalThatTakesNobodyAwayEndsIt` | It ends when the portal has not taken the player away within 30 seconds |
+| `aWorldThatDoesNotLoadEndsIt` | It ends when the world on the other side does not load within 31 seconds |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Observation (`core/observe`)

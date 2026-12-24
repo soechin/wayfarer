@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
@@ -79,20 +80,23 @@ public final class Walking {
 	public Started start(Goal goal, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
-		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
+		return control.start(player, to(player, around(player), goal), cancelled);
+	}
+
+	/** A walk to {@code goal} along the route that is found in this world, or why there is none. */
+	public static Ready to(LocalPlayer player, Grid grid, Goal goal) {
 		ToolResult unable = unable(player);
-		if (unable != null) return Started.answered(unable);
-		Grid grid = around(player);
+		if (unable != null) return Ready.answered(unable);
 		Pos start = place(player, grid);
 		if (PathFinder.tooFar(start, goal)) {
-			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
+			return Ready.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
-		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
-		return control.start(player, along(player, grid, goal, start, route.steps()), cancelled);
+		if (!route.found()) return Ready.answered(noPath(player, grid, start, goal, route));
+		return Ready.to(along(player, grid, goal, start, route.steps()));
 	}
 
 	/** Why the player cannot walk at all now, wherever they are and want to go, or null. */
@@ -113,7 +117,12 @@ public final class Walking {
 
 	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
 	public static Grid around(LocalPlayer player) {
-		return new LevelGrid(Minecraft.getInstance().level).leaving(pos(player.blockPosition())).standingOn(ground(player), player.getY());
+		return around(player, new LevelGrid(Minecraft.getInstance().level));
+	}
+
+	/** The same with these blocks. */
+	public static Grid around(LocalPlayer player, Grid blocks) {
+		return blocks.leaving(pos(player.blockPosition())).standingOn(ground(player), player.getY());
 	}
 
 	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
