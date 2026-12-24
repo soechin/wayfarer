@@ -1099,6 +1099,19 @@ What happens from tick to tick until a dead player can go on.
 | `aWorldThatDoesNotLoadEndsIt` | It ends when the world around the living player does not load within 31 seconds |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+### DeathCauseTest
+
+How the key of the message of the death screen becomes the word that the AI is told.
+
+| Test | What it checks |
+|---|---|
+| `theKeyOfTheMessageIsShortened` | Only the damage is left of the key, such as `lava` |
+| `itIsWrittenLikeAnId` | Capital letters become small ones after `_` |
+| `itIsTheSameWhoeverWasInvolvedAndWithWhatever` | The endings for somebody involved, for an item with a name and for an exploding bed are left out |
+| `everyFallIsAFall` | It is `fall` from any height, from whatever, and whoever helped |
+| `anotherMessageDoesNotSayWhatItWas` | There is no word for no key, for a key that is not of a death, and for one with a space, which a reply cannot hold |
+| `theKillerIsKept` | The killer is told as it was given |
+
 ## Going through portals (`core/portal`)
 
 ### PortalProgressTest

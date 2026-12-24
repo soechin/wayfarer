@@ -6,6 +6,8 @@
 		"AttackKeyMixin",
 		"BlockChangesMixin",
 		"BlockItemInvoker",
+		"CauseOfDeathMixin",
+		"DeathMessageMixin",
 		"FinishedItemMixin",
 		"FireBlockInvoker",
 		"FoeOutlineMixin",

@@ -20,7 +20,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
-| [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
+| [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
 
 ## Replies
 

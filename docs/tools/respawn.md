@@ -7,7 +7,7 @@ It takes no arguments.
 ## Reply
 
 ```
-OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60
+OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin
 ```
 
 | Key | Meaning |
@@ -16,6 +16,8 @@ OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=12
 | `pos` | Block position `x,y,z` of the player's feet now |
 | `died_dim` | The dimension the player died in |
 | `died_pos` | Where they died |
+| `died_of` | [What killed them](#what-killed-the-player) |
+| `killer` | The kind of mob that did it, or that they were fighting when something else did, such as lava. `player` for another player, and `self` when they did it themselves, as with their own TNT. Missing when nobody was involved |
 
 ## How it respawns
 
@@ -38,6 +40,26 @@ The server decides, as in vanilla:
 - It fell where the player died, at `died_pos`, together with some of the experience.
 - It disappears after 5 minutes. The time stands still while nobody is near.
 - With the game rule `keep_inventory` the player still has it.
+
+### What killed the player
+
+`died_of` tells whether going back makes sense. It is the key of the message on the death screen in a short form, so there can be others than these:
+
+| `died_of` | What happened |
+|---|---|
+| `mob`, `arrow`, `explosion` | Hit by a mob, shot, or blown up, as by a creeper. The `killer` may still be there |
+| `lava` | In lava, which also burns what falls into it, except for things of netherite |
+| `in_fire`, `on_fire` | In a fire, or burning after it. A fire also burns what falls into it |
+| `fall`, `fly_into_wall` | A fall, from whatever; or against a wall with an elytra |
+| `drown`, `in_wall`, `starve`, `freeze` | No air under water, inside a block, no food, in powder snow |
+| `out_of_world` | Fell out of the world, and what they carried with them |
+| `bad_respawn_point` | Used a bed in the nether or the end, or a respawn anchor elsewhere, which explodes |
+| `generic_kill` | The command `kill` |
+
+It is missing when the server does not tell:
+
+- The game rule `show_death_messages` is off. Then `killer` is missing, too.
+- The player left the world while dead and came back.
 
 ### What it waits for
 
@@ -84,6 +106,7 @@ Every reply is exactly as expected.
 - On the title screen it gives `NOT_IN_WORLD`.
 - When the player is alive it gives `NOT_ALLOWED`.
 - After dying in the nether, `get_status` says `health=0`, and the player comes back at their spawn point in the overworld. No screen is open, and a `goto` right after it arrives.
+- After dying in lava, by a husk that has a name, and by themselves, the reply says so, with the kind of the husk and not its name. Without death messages it says neither `died_of` nor `killer`.
 - Pressing B in the death screen gives `PAUSED`, also when it is pressed again, and the player stays dead. After the player clicked on Respawn, B resumes.
 - When the server does not answer it gives `DEAD`.
 - In a hardcore world it gives `NOT_ALLOWED`, and the player stays dead.
@@ -92,3 +115,4 @@ Every reply is exactly as expected.
 
 - A world that does not load, and dying again while it loads. When it ends is a rule of its own in `RespawnProgressTest`.
 - Pausing a respawn that is under way. `PlayerControlGameTest` checks it for every action that outlasts death.
+- Other causes than these. The test uses the command `damage`, which makes the same message as the real thing. How the words are made is checked by `DeathCauseTest`.
