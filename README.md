@@ -21,11 +21,13 @@ You watch in the same game, and can stop the AI at any time.
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes; shears, milks and feeds animals |
-| [attack](docs/tools/attack.md) | Fights monsters that come near and kills animals for food; warns first when a fight would likely kill the player |
+| [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals for food; warns first when a fight would likely kill the player |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
+
+While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, because the AI needs seconds to answer. The key that pauses the AI stops that, too.
 
 There is no tool yet for using chests.
 
@@ -33,6 +35,7 @@ There is no tool yet for using chests.
 
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
 - `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
+- `attack` kills animals in reach, also yours, unless they are tame, have a name or are on a lead. It cannot tell them from wild ones.
 - You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
 - The launch script needs macOS or Linux, [Claude Code](https://code.claude.com/docs) and `python3`.
 
