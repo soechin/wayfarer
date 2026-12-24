@@ -29,7 +29,8 @@ class UseRulesTest {
 	@Test
 	void knowsWhatIsForPlaces() {
 		assertTrue(UseRules.isOnPlaces("bone_meal"));
-		assertFalse(UseRules.isOnPlaces("shears"));
+		assertTrue(UseRules.isOnPlaces("shears"));
+		assertFalse(UseRules.isOnPlaces("wheat"));
 	}
 
 	@Test

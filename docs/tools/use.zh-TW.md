@@ -24,7 +24,8 @@
 | `ender_eye` | `end_portal_frame` 本身 | 把眼睛放進框架，[第十二顆會打開傳送門](#打開終界傳送門) |
 | 鋤頭 | `dirt`、`grass_block`、`dirt_path`；`coarse_dirt`、`rooted_dirt` | [變成](#改變方塊) `farmland`；變成 `dirt` |
 | 斧頭 | 原木或木塊；生鏽或上了蠟的銅 | 剝皮；刮掉蠟，或刮掉一層鏽 |
-| 鏟子 | `grass_block`、`dirt`、`coarse_dirt`、`rooted_dirt`、`podzol`、`mycelium` | 變成 `dirt_path` |
+| 鏟子 | `grass_block`、`dirt`、`coarse_dirt`、`rooted_dirt`、`podzol`、`mycelium`；燒著的營火 | 變成 `dirt_path`；熄滅 |
+| `shears` | `pumpkin` | 雕成 `carved_pumpkin`，臉朝向玩家那一面，並得到 4 個 `pumpkin_seeds` |
 | `honeycomb` | 還沒上蠟的銅 | 上蠟，之後不會再生鏽 |
 
 ### 用在動物上
@@ -60,7 +61,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
 | `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
 | `left` | 用 `bone_meal`、`ender_eye`、`honeycomb` 和餵食時，玩家還剩幾個 |
-| `drops` | 只有 `shears` 會有：剪下的羊毛，1 到 3 個，掉在 `pos` 附近的地上。用 [goto](goto.zh-TW.md) 走過去撿 |
+| `drops` | 只有 `shears` 會有：剪下的羊毛（1 到 3 個）或種子。如果玩家沒有當場撿到，就掉在 `pos` 附近的地上，用 [goto](goto.zh-TW.md) 走過去撿 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
 
 物品不能用時，錯誤會列出玩家帶著哪些能用的：
@@ -110,6 +111,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - 哪種工具把哪種方塊變成什麼，是伺服器告訴客戶端的，所以資料包改過也不會錯。只有提示裡寫的是原版的規則。
 - 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，並掉出 `hanging_roots`。
 - 鋤頭和鏟子對方塊的底面沒有用。
+- 玩家會潛行，只有對南瓜和營火時站著，因為潛行時它們不會有反應。
 - 銅門、銅製儲物箱等銅製的東西也會變，不會被打開。
 - 工具每用一次，耐久少一。
 
@@ -287,6 +289,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 - 方塊不會變時，不會點下去。
 - 不替告示牌上蠟。
+- 不用剪刀剪正在長的植物，例如藤蔓，也不從蜂箱取蜂巢。
 
 ### 動物
 
@@ -321,7 +324,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NOT_ALLOWED`
   - 那裡不是源頭。
   - 上面不能倒、不能點火，或不能用骨粉和終界之眼的情況之一。
-  - 工具或蜂巢對那個方塊沒有用。提示會說它能用在什麼上，或由原因寫出地面上有什麼。
+  - 工具或蜂巢現在對那個方塊沒有用。提示會說它能用在什麼上，或由原因寫出地面上有什麼。
   - 在地獄或終界丟終界之眼。
   - 物品現在對附近每一隻這種動物都沒有用，原因會寫出各有幾隻。
   - 玩家在旁觀者模式；用在位置上時，還包括正在騎乘和冒險模式。
@@ -415,6 +418,8 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 蜂巢替銅上蠟，用掉一個。
 - `NOT_ALLOWED`：鋤頭用在石頭上、用在長了草的泥土上，鏟子用在水底的泥土上，斧頭用在沒有生鏽的銅上，以及蜂巢用在上過蠟的銅上。
 - `CANNOT_REACH`：鋤頭用在玩家正上方的泥土上。
+- 剪刀雕南瓜，臉朝向玩家，隨後玩家撿到 4 個種子。`NOT_ALLOWED`：再雕一次。
+- 鏟子熄滅營火。`NOT_ALLOWED`：再熄一次。
 
 ### UseOnAnimalsGameTest
 

@@ -9,12 +9,14 @@ import java.util.Map;
 public final class TargetRules {
 	/**
 	 * What the items do that make another block of one, by the last word of their ids, to tell the AI what they are for. Vanilla:
-	 * {@code data/minecraft/block_transformer}. Cost: a data pack can change that, which this does not show.
+	 * {@code data/minecraft/block_transformer}, {@code CampfireBlock} and {@code PumpkinBlock}. Cost: a data pack can change the first,
+	 * which this does not show.
 	 */
 	private static final Map<String, String> TRANSFORMS = Map.of(
 		"hoe", "a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
 		"axe", "an axe strips logs and wood, and takes wax or one step of rust off copper",
-		"shovel", "a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium",
+		"shovel", "a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire that burns",
+		"shears", "shears carve a pumpkin, and take the wool of a sheep",
 		"honeycomb", "honeycomb waxes copper that has no wax yet");
 
 	private TargetRules() {

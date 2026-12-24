@@ -38,7 +38,8 @@ public final class UseTool {
 				+ "ender_eye: goes into the end_portal_frame there. The twelfth opens the portal (opened=end_portal) and takes you to the end "
 				+ "at once if you stand inside the ring; otherwise call enter_portal when you are ready. "
 				+ "A hoe: makes farmland of the dirt, grass_block or dirt_path there, with only air above it, or dirt of coarse_dirt. "
-				+ "An axe: strips the log there, or takes wax or one step of rust off copper. A shovel: makes a dirt_path. honeycomb: waxes copper. "
+				+ "An axe: strips the log there, or takes wax or one step of rust off copper. A shovel: makes a dirt_path, or puts out a campfire. honeycomb: waxes copper. "
+				+ "shears: carve a pumpkin, which gives 4 pumpkin_seeds. "
 				+ "Without a position and an animal: "
 				+ "ender_eye: throws one to find the nearest stronghold, only in the overworld. dir= is the way there, and toward= a point " + EyeFlight.AHEAD
 				+ " blocks that way, for make_path. Then throw a second one some 200 blocks to the side of that way: where the two ways cross is the "

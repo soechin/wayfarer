@@ -4,11 +4,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.SneakInput;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
-/** What a sneaking player does with one kind of item to change a place. Client thread only. */
+/** What the player does with one kind of item to change a place. Client thread only. */
 interface Use {
 	/**
 	 * Where to look to use the item, or why that is not possible.
@@ -33,6 +34,19 @@ interface Use {
 		boolean changed() {
 			return !now.equals(before);
 		}
+	}
+
+	/**
+	 * Whether the player sneaks meanwhile, so that nothing opens that they click on. Vanilla ({@code MultiPlayerGameMode.performUseItemOn}):
+	 * a block does nothing by itself for one who sneaks with something in hand.
+	 */
+	default boolean sneaks() {
+		return true;
+	}
+
+	/** Where the player looks from at the click. */
+	default Vec3 eyes(LocalPlayer player) {
+		return sneaks() ? SneakInput.eyes(player) : player.getEyePosition();
 	}
 
 	/** Where to look to use the item on the place at {@code pos}, or why the player cannot or may not. */

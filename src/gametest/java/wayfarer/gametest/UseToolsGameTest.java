@@ -21,7 +21,7 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
 import static wayfarer.gametest.UseDriver.use;
 
-/** {@code use} with what makes another block of one in a real world: hoes, axes, shovels and honeycomb. */
+/** {@code use} with what makes another block of one in a real world: hoes, axes, shovels, honeycomb and shears. */
 public class UseToolsGameTest implements FabricClientGameTest {
 	/** A block of the floor, with nothing on it. */
 	private static final BlockPos GROUND = FLOOR.below();
@@ -47,6 +47,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 			turnsTheGround(ctx, server, mcp);
 			leavesTheGround(ctx, server, mcp);
 			changesWhatStandsThere(ctx, server, mcp);
+			carvesAPumpkin(ctx, server, mcp);
+			putsOutACampfire(ctx, server, mcp);
 		}
 	}
 
@@ -98,6 +100,29 @@ public class UseToolsGameTest implements FabricClientGameTest {
 			use(ctx, mcp, "honeycomb", FLOOR), "on wax");
 		expectOnServer(server, FLOOR, "waxed_copper_block", "after wax");
 		expectCarried(ctx, server, "honeycomb 1, iron_axe 1, stick 1, stone_hoe 1, wooden_shovel 1", "in the end");
+		clear(ctx, server);
+	}
+
+	/** Vanilla does so only for a player who does not sneak. The one here did right before. */
+	private static void carvesAPumpkin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "shears", "wooden_shovel"));
+		place(ctx, server, FLOOR, "pumpkin");
+		check("OK used=shears pos=" + FLOOR_TEXT + " now=carved_pumpkin[facing=north] drops=pumpkin_seeds", use(ctx, mcp, "shears", FLOOR), "on a pumpkin");
+		expectOnServer(server, FLOOR, "carved_pumpkin", "after shears");
+		// They come out of the side that was clicked on, so the player picks them up at once.
+		ctx.waitFor(mc -> BlockScene.count(mc.player, "pumpkin_seeds") == 4);
+		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=shears carve a pumpkin, and take the wool of a sheep",
+			use(ctx, mcp, "shears", FLOOR), "on a carved pumpkin");
+		clear(ctx, server);
+	}
+
+	private static void putsOutACampfire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "campfire");
+		check("OK used=wooden_shovel pos=" + FLOOR_TEXT + " now=campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]", use(ctx, mcp, "wooden_shovel", FLOOR),
+			"on a campfire");
+		check("ERR NOT_ALLOWED | wooden_shovel does nothing to campfire at " + FLOOR_TEXT
+			+ " | hint=a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire that burns",
+			use(ctx, mcp, "wooden_shovel", FLOOR), "on a campfire that does not burn");
 		clear(ctx, server);
 	}
 }

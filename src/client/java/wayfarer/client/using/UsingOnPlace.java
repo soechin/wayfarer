@@ -19,14 +19,17 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
-/** Using an item on one place, until the server has confirmed it. The player sneaks and stands still. */
+/** Using an item on one place, until the server has confirmed it. The player stands still. */
 final class UsingOnPlace implements Action {
 	private final LocalPlayer player;
 	private final BlockPos pos;
 	private final Item item;
 	private final Use use;
-	private final SneakInput input = new SneakInput();
+	private final SneakInput sneaking = new SneakInput();
+	private final ClientInput standing = new ClientInput();
 	private final ClickProgress progress = new ClickProgress();
+	/** Whether the player has looked at the place for a tick, in which the server heard whether they sneak. */
+	private boolean looked;
 	/** What was in the place before the click, or null before that. */
 	private BlockState before;
 	/** How many of the item the player carried then. */
@@ -46,7 +49,7 @@ final class UsingOnPlace implements Action {
 
 	@Override
 	public ClientInput input() {
-		return input;
+		return use.sneaks() ? sneaking : standing;
 	}
 
 	@Override
@@ -92,8 +95,10 @@ final class UsingOnPlace implements Action {
 		Use.Aim aim = use.aim(player, pos);
 		if (aim.at() == null) return aim.refused();
 		Hand.hold(player, Carried.slot(player, stack -> stack.is(item)));
-		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(aim.at().subtract(SneakInput.eyes(player))));
-		if (!input.aimed() || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(aim.at().subtract(use.eyes(player))));
+		boolean aimed = use.sneaks() ? sneaking.aimed() : looked;
+		looked = true;
+		if (!aimed || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
 		before = player.level().getBlockState(pos);
 		carried = Carried.count(player, item);
 		changes().wayfarer$watch(pos);

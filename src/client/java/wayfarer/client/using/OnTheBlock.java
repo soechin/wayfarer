@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.Sight;
 import wayfarer.core.result.ToolResult;
@@ -18,7 +17,7 @@ interface OnTheBlock extends Use {
 
 	@Override
 	default Aim aim(LocalPlayer player, BlockPos pos) {
-		Sight sight = Sight.of(player, SneakInput.eyes(player), pos);
+		Sight sight = Sight.of(player, eyes(player), pos);
 		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return Aim.no(obstacle);
 		ToolResult refused = refusal(player, pos);

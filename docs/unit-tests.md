@@ -925,7 +925,7 @@ Which blocks an item does something to.
 
 | Test | What it checks |
 |---|---|
-| `saysWhatAToolIsForWhenItDoesNothing` | A hoe or honeycomb that does nothing to a block is refused; the hint says what it is for |
+| `saysWhatAToolIsForWhenItDoesNothing` | A hoe, honeycomb or shears that do nothing to a block are refused; the hint says what it is for |
 | `anotherItemThatDoesNothingIsForAnotherBlock` | The same for an item that the table does not know; the hint says to use it on another block |
 | `namesWhatLiesOnTheGround` | When only what lies on the ground is in the way, the reason names it, and the hint says to break it |
 | `doesNotSendToBreakWhatThePlayerMayNot` | The hint does not say so when the player may not break it, such as water |

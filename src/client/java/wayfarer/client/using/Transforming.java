@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -40,7 +39,7 @@ record Transforming(Item item) implements Use {
 
 	@Override
 	public Aim aim(LocalPlayer player, BlockPos pos) {
-		Vec3 eye = SneakInput.eyes(player);
+		Vec3 eye = eyes(player);
 		Sight sight = Sight.of(player, eye, pos);
 		if (sight.aim() == null && sight.blocker() == null) return Aim.no(Sight.tooFar(player, pos));
 		// Before what hides the block, because that is often what has to go from the ground, such as grass.

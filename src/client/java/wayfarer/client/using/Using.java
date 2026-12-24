@@ -11,6 +11,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
@@ -67,13 +68,14 @@ public final class Using {
 			return impossible != null ? Started.answered(impossible) : control.start(player, action, cancelled);
 		}
 		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
-		Use use = use(item);
+		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
 		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use), cancelled);
 	}
 
-	/** What the player does with an item that is for a place. */
-	private static Use use(Item item) {
+	/** What the player does with an item that is for a place, where {@code there} is now. */
+	private static Use use(Item item, BlockState there) {
+		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
 			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();
 	}

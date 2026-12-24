@@ -13,6 +13,8 @@ class TargetRulesTest {
 			TargetRules.transform("stone_hoe", "stone at 1,2,3", null, false).text());
 		assertEquals("ERR NOT_ALLOWED | honeycomb does nothing to stone at 1,2,3 | hint=honeycomb waxes copper that has no wax yet",
 			TargetRules.transform("honeycomb", "stone at 1,2,3", null, false).text());
+		assertEquals("ERR NOT_ALLOWED | shears does nothing to stone at 1,2,3 | hint=shears carve a pumpkin, and take the wool of a sheep",
+			TargetRules.transform("shears", "stone at 1,2,3", null, false).text());
 	}
 
 	@Test

@@ -925,7 +925,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `saysWhatAToolIsForWhenItDoesNothing` | 鋤頭或蜂巢對方塊沒有用時會拒絕，提示會說它能用在什麼上 |
+| `saysWhatAToolIsForWhenItDoesNothing` | 鋤頭、蜂巢或剪刀對方塊沒有用時會拒絕，提示會說它能用在什麼上 |
 | `anotherItemThatDoesNothingIsForAnotherBlock` | 表裡沒有的物品也一樣，提示會說用在別的方塊上 |
 | `namesWhatLiesOnTheGround` | 只是被地面上的東西擋住時，原因會寫出是什麼，提示會說先破壞它 |
 | `doesNotSendToBreakWhatThePlayerMayNot` | 玩家不能破壞它時，例如水，提示就不會這樣說 |

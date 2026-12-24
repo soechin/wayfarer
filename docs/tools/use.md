@@ -24,7 +24,8 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
 | a hoe | `dirt`, `grass_block` or `dirt_path`; `coarse_dirt` or `rooted_dirt` | [Makes](#changing-a-block) `farmland` of it; `dirt` |
 | an axe | a log or wood; copper with rust or wax | Strips it; takes off the wax, or one step of the rust |
-| a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium` | Makes a `dirt_path` of it |
+| a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium`; a campfire that burns | Makes a `dirt_path` of it; puts it out |
+| `shears` | a `pumpkin` | Carves it into a `carved_pumpkin`, which has the face on the side toward the player, and gives 4 `pumpkin_seeds` |
 | `honeycomb` | copper without wax | Waxes it, so that it does not rust any further |
 
 ### On an animal
@@ -60,7 +61,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
 | `left` | For `bone_meal`, `ender_eye`, `honeycomb` and food: how many the player still carries |
-| `drops` | Only for `shears`: the wool. It lies on the ground near `pos`, 1 to 3 of it. Go there with [goto](goto.md) to pick it up |
+| `drops` | Only for `shears`: the wool or the seeds. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
@@ -110,6 +111,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of a block.
+- The player sneaks, and stands up only for a pumpkin and a campfire, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.
 
@@ -287,6 +289,7 @@ Campfires, candles and tnt are not lit.
 
 - Nothing is clicked on that would stay as it is.
 - Signs are not waxed.
+- Shears do not cut plants that grow, such as vines, and take no honeycomb out of a beehive.
 
 ### Animals
 
@@ -321,7 +324,7 @@ Campfires, candles and tnt are not lit.
 - `NOT_ALLOWED`
   - What is there is no source.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
-  - The tool or the honeycomb does nothing to the block. The hint says what it is for, or the reason names what lies on the ground.
+  - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
   - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
@@ -415,6 +418,8 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - Honeycomb waxes copper. One is used up.
 - `NOT_ALLOWED`: a hoe on stone and on dirt with grass on it, a shovel on dirt under water, an axe on copper without rust, and honeycomb on waxed copper.
 - `CANNOT_REACH`: a hoe on dirt right above the player.
+- Shears carve a pumpkin. Its face is toward the player, who has picked up 4 seeds soon after. `NOT_ALLOWED`: once more.
+- A shovel puts out a campfire. `NOT_ALLOWED`: once more.
 
 ### UseOnAnimalsGameTest
 
