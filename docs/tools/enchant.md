@@ -101,7 +101,6 @@ When it ends for any reason:
 
 - **Which item** of several is enchanted cannot be told, for example by its name.
 - **An offer without an enchantment** makes the look take a second longer, because the tool cannot know that nothing more comes from the server.
-- **The level** of the player is only in the reply of this tool. [get_status](get_status.md) does not list it.
 - **In creative mode** a stopped call only says that the item may be enchanted already, because no lapis lazuli is taken.
 - **An item on the ground**: if the player picks something up meanwhile and the call is stopped before its end, the item can fall on the ground without the reply saying so.
 
