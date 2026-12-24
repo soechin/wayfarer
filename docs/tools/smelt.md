@@ -81,6 +81,7 @@ ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker d
 
 - The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
 - It does not walk there and does not place one.
+- A furnace makes one item after the other. The description tells the AI that a large load is done sooner when it is split over several furnaces, with one call for each; the tool does not split it by itself.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then.
 
