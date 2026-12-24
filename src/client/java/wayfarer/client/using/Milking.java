@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import wayfarer.client.world.Carried;
 import wayfarer.core.result.Kv;
@@ -21,7 +22,7 @@ record Milking() implements OnAnimal {
 
 	@Override
 	public ToolResult refusal(LocalPlayer player) {
-		return Bucket.noRoom(player, Items.MILK_BUCKET);
+		return Taking.noRoom(player, Items.BUCKET, new ItemStack(Items.MILK_BUCKET));
 	}
 
 	@Override

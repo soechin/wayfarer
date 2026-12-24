@@ -82,7 +82,7 @@ public final class Using {
 	private static Use use(Item item, BlockState there) {
 		if (Composting.isAt(there)) return new Composting(item);
 		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
-		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
+		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.GLASS_BOTTLE ? new Bottle() : item == Items.BONE_MEAL ? new BoneMeal()
 			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();
 	}
 

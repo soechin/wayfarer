@@ -20,6 +20,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `bucket` | the water or lava to take | Takes it, and is a `water_bucket` or `lava_bucket` afterwards |
 | `water_bucket` | where the water is to be | Pours it, and is a `bucket` afterwards |
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
+| `glass_bottle` | the water to take | Fills it, and is a `potion` afterwards, which is a bottle of water. The water stays |
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
@@ -60,11 +61,11 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `n` | Only with `count`: how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
 | `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
-| `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
+| `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
-| `left` | For `bone_meal`, `ender_eye`, `honeycomb`, food and what goes into a composter: how many the player still carries |
+| `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
 | `drops` | Only for `shears` and a full composter: the wool, the seeds or the bone meal. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
@@ -243,11 +244,11 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 
 - **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
-- **For bone meal and ender eyes**, it looks at the block itself, at any point that is in sight.
+- **For everything else on a place**, it looks at the block itself, at any point that is in sight. For a hoe and a shovel, that is not on its bottom.
 - **For an animal**, it looks at any point of its body that is in sight, and follows it in each tick while it walks.
-- The server itself looks from the eyes of the player for what a bucket meets. So before a bucket is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
-- For a bucket on a place it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
-- On a place, the player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
+- The server itself looks from the eyes of the player for what a bucket or a bottle meets. So before one is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
+- For these it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
+- On a place, the player sneaks, except for [some blocks](#changing-a-block). So the water comes beside a chest or a slab and not into it, and tnt is not lit.
 - A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
 
 ### What is in hand
@@ -270,7 +271,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 ### Confirmation
 
-The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal counts as used when the block has changed or there is less bone meal.
+The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle only when that is so.
 
 On an animal it is confirmed when the server has shown that the sheep has no wool, or that a bucket or some food was used up.
 
@@ -278,10 +279,10 @@ On an animal it is confirmed when the server has shown that the sheep has no woo
 
 ### Taking
 
-- **What flows** fills no bucket. The error names up to 3 sources that the player sees within 7 blocks of it.
+- **What flows** fills no bucket and no bottle. The error names up to 3 sources that the player sees within 7 blocks of it.
 - **What holds up gravel**, sand or the like is not taken when that would fall on the player or give way under them.
-- **Water in another block**, such as a slab or seagrass, is not taken.
-- **Without room**: one bucket of several needs a free slot for the full one. A single one does not.
+- **Water in another block**, such as a slab, seagrass or a cauldron, is not taken.
+- **Without room**: one bucket or bottle of several needs a free slot for the full one. A single one does not.
 
 ### Pouring
 
@@ -354,7 +355,7 @@ Campfires, candles and tnt are not lit.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
   - Too little but the bottom of the ground is in sight for a hoe or a shovel.
 - `NOT_ALLOWED`
-  - What is there is no source.
+  - What is there is no source, or for a bottle no water.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
   - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
   - The composter does not take the item.
@@ -362,7 +363,7 @@ Campfires, candles and tnt are not lit.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
 - `NOT_USED`
-  - There is no room for the full bucket.
+  - There is no room for the full bucket or bottle.
   - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
@@ -387,6 +388,7 @@ Taken:
 - Lava.
 - Water that is back before the next tick, as between other sources when the game lags.
 - Water with a single bucket and a full inventory.
+- Water with one of four bottles, and with the other three in one call. The water stays.
 
 Poured:
 
@@ -400,7 +402,8 @@ Refused:
 - `NOT_ALLOWED`: water that flows, and stone. The error names the source beside it.
 - `CANNOT_REACH`: water behind a stone, and water behind other water. The error names what is in front. When the stone holds back the water, the hint does not say to break it.
 - `CANNOT_REACH`: water onto snow.
-- `NOT_USED`: one of two buckets, with a full inventory.
+- `NOT_USED`: one of two buckets or bottles, with a full inventory.
+- `NOT_ALLOWED`: lava and water that flows, with a bottle.
 - `NOT_ALLOWED`: lava without water, and lava where the player stands.
 - `NOT_ALLOWED`: water that holds up gravel, which would fall on the player.
 - `NOT_ALLOWED`: water onto a torch, into water, into lava, and in the nether.
@@ -410,7 +413,7 @@ Waiting and stopping:
 
 - Lava waits while a villager is in the place. When the villager stays, the answer is `NOT_USED`; when they go away, there is obsidian.
 - Pressing B while it waits stops it: nothing is poured, and the keyboard input is back.
-- When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near.
+- When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near. The same with a bottle, which only the client shows as full.
 
 ### UseOnBlockGameTest
 

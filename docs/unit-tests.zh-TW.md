@@ -898,12 +898,13 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 ### BucketRulesTest
 
-桶子能舀什麼，水和熔岩能倒在哪裡。
+桶子和瓶子能裝什麼，水和熔岩能倒在哪裡。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatFlowsFillsNoBucket` | 流動的水或熔岩不能舀 |
 | `anythingElseFillsNoBucketEither` | 不是水也不是熔岩的東西也不能 |
+| `aBottleTakesOnlyWater` | 玻璃瓶不裝熔岩，也不裝流動的水 |
 | `namesTheSourcesThatThePlayerSees` | 提示會列出看得到的源頭 |
 | `waterIsNotPouredWhereItEvaporates` | 在地獄不倒水 |
 | `lavaDoesNotEvaporate` | 熔岩不會因此被拒絕 |

@@ -898,12 +898,13 @@ What to do in each game tick of using an item on an animal.
 
 ### BucketRulesTest
 
-What a bucket may take, and where water and lava may be poured.
+What a bucket and a bottle may take, and where water and lava may be poured.
 
 | Test | What it checks |
 |---|---|
 | `whatFlowsFillsNoBucket` | Water or lava that flows is not taken |
 | `anythingElseFillsNoBucketEither` | Neither is anything that is no water or lava |
+| `aBottleTakesOnlyWater` | A glass bottle takes no lava and no water that flows |
 | `namesTheSourcesThatThePlayerSees` | The hint names the sources in sight |
 | `waterIsNotPouredWhereItEvaporates` | No water in the nether |
 | `lavaDoesNotEvaporate` | Lava is not refused for that |

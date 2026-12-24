@@ -16,7 +16,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
@@ -29,21 +28,8 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.BucketRules;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
-
 /** Takes water or lava with a bucket, or pours it. */
 record Bucket(BucketItem bucket) implements Use {
-	/**
-	 * Derived: how far from water that flows its source is looked for. Vanilla: it loses 1 of its {@link FluidState#AMOUNT_FULL} with each
-	 * block to a side, or more ({@code FlowingFluid.getDropOff}). Cost: the source of water that has come down before can be farther.
-	 */
-	private static final int FLOW = FluidState.AMOUNT_FULL - 1;
-	/** Design choice: how many sources an error names, so that there is a choice. Cost: of a lake the AI hears only of this shore. */
-	private static final int SOURCES = 3;
-
 	@Override
 	public Aim aim(LocalPlayer player, BlockPos pos) {
 		return bucket == Items.BUCKET ? take(player, pos) : pour(player, pos);
@@ -55,11 +41,10 @@ record Bucket(BucketItem bucket) implements Use {
 	 */
 	@Override
 	public boolean press(LocalPlayer player, BlockPos pos) {
-		if (!SneakInput.lowered(player)) return false;
-		BlockHitResult met = Sight.met(player, bucket.getFluidContext());
-		boolean meets = bucket == Items.BUCKET ? met.getType() == HitResult.Type.BLOCK && met.getBlockPos().equals(pos) : Beside.leadsTo(pos, met);
-		if (meets) ((UseKey) Minecraft.getInstance()).wayfarer$useInHand();
-		return meets;
+		if (bucket == Items.BUCKET) return Taking.press(player, pos);
+		if (!SneakInput.lowered(player) || !Beside.leadsTo(pos, Sight.met(player, bucket.getFluidContext()))) return false;
+		((UseKey) Minecraft.getInstance()).wayfarer$useInHand();
+		return true;
 	}
 
 	@Override
@@ -78,45 +63,12 @@ record Bucket(BucketItem bucket) implements Use {
 	}
 
 	private Aim take(LocalPlayer player, BlockPos pos) {
-		Vec3 eye = SneakInput.eyes(player);
-		BlockState there = player.level().getBlockState(pos);
-		boolean source = BlockSurroundings.isSource(there);
-		Sight sight = source ? Sight.ofSource(player, eye, pos) : Sight.of(player, eye, pos);
-		ToolResult obstacle = sight.obstacle(player, pos);
-		if (obstacle != null) return Aim.no(obstacle);
-		if (!source) {
-			boolean flows = there.getBlock() instanceof LiquidBlock;
-			return Aim.no(BucketRules.noSource(BlockSurroundings.name(player.level(), pos), flows, sources(player, eye, pos, flows ? there : null)));
-		}
-		if (sight.aim() == null) return Aim.no(Sight.tooFar(player, pos));
+		Aim aim = Taking.aim(player, pos, Items.BUCKET);
+		if (aim.at() == null) return aim;
 		ToolResult refused = Beside.refusal(player, pos, Beside.place(player, pos, false, Blocks.AIR.defaultBlockState(), true));
 		if (refused != null) return Aim.no(refused);
-		ToolResult noRoom = noRoom(player, after(there));
-		return noRoom != null ? Aim.no(noRoom) : new Aim(sight.aim(), null);
-	}
-
-	/** Why the player cannot fill an empty bucket, or null. A single one is changed for the full one, but of a stack, one more slot is needed. */
-	static ToolResult noRoom(LocalPlayer player, Item full) {
-		ItemStack empty = player.getInventory().getItem(Carried.slot(player, stack -> stack.is(Items.BUCKET)));
-		if (empty.getCount() == 1 || Carried.tooMuch(player, Stream.of(new ItemStack(full))) == null) return null;
-		return ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full) + " in the inventory",
-			Carried.MAKE_ROOM);
-	}
-
-	/**
-	 * The sources that the player sees near {@code pos}, nearest to it first.
-	 *
-	 * @param like of the same as this, or null for water and lava
-	 */
-	private static List<String> sources(LocalPlayer player, Vec3 eye, BlockPos pos, BlockState like) {
-		Set<BlockPos> seen = new LinkedHashSet<>();
-		for (BlockPos near : BlockPos.withinBoxByManhattanDistance(pos, FLOW, FLOW, FLOW)) {
-			BlockState state = player.level().getBlockState(near);
-			if (!BlockSurroundings.isSource(state) || like != null && !state.is(like.getBlock())) continue;
-			BlockPos source = Sight.source(player, eye, near);
-			if (source != null && seen.add(source) && seen.size() == SOURCES) break;
-		}
-		return seen.stream().map(source -> BlockSurroundings.name(player.level(), source)).toList();
+		ToolResult noRoom = Taking.noRoom(player, Items.BUCKET, new ItemStack(after(player.level().getBlockState(pos))));
+		return noRoom != null ? Aim.no(noRoom) : aim;
 	}
 
 	private Aim pour(LocalPlayer player, BlockPos pos) {

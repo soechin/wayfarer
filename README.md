@@ -22,7 +22,7 @@ You watch in the same game, and can stop the AI at any time.
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace within reach, and hears when they are done |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
-| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
+| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
 | [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals for food; warns first when a fight would likely kill the player |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |

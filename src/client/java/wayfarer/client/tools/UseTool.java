@@ -17,8 +17,8 @@ public final class UseTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Using using = new Using(control);
 		JsonObject props = new JsonObject();
-		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, flint_and_steel, bone_meal, ender_eye, "
-			+ "honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what animals eat, such as wheat, or a plant for a composter"));
+		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, glass_bottle, flint_and_steel, bone_meal, "
+			+ "ender_eye, honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what animals eat, such as wheat, or a plant for a composter"));
 		props.add("x", Args.integerSchema("block x of the position; east is +x"));
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab or farmland"));
@@ -33,6 +33,7 @@ public final class UseTool {
 				+ "water_bucket: pours water there; you must see the side of a block next to it, as for place_block. It spreads, so take it "
 				+ "back afterwards. Beside or above a lava source it turns that into obsidian at once. "
 				+ "lava_bucket: pours lava there, only where water above it or on one of its four sides turns it into obsidian at once. "
+				+ "glass_bottle: fills it at the water there, which must be a source and stays (carry=potion, a bottle of water). "
 				+ "flint_and_steel: lights a fire there, against such a side, too, but not where it would spread; no campfire, candle or tnt. "
 				+ "In a complete and empty obsidian frame it opens the nether portal (now=nether_portal; now=fire: the frame is wrong). Then "
 				+ "call enter_portal. "
@@ -57,7 +58,7 @@ public final class UseTool {
 				+ "bucket: milks a cow, mooshroom or goat. "
 				+ "What it eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one that eats now. Call it "
 				+ "twice, and the two have a young one if they are near each other. baby=true: a young one ate, and only grows faster. "
-				+ "Answers when done, with now= what is there, carry= what the bucket is now and left= how many you still have, or "
+				+ "Answers when done, with now= what is there, carry= what the bucket or bottle is now and left= how many you still have, or "
 				+ "why it cannot be used, or when the player pauses you. For blocks call place_block, for armor equip, for food and drink eat.",
 			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "count", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
