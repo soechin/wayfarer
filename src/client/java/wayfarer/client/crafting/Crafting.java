@@ -8,12 +8,8 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
-import net.minecraft.world.inventory.AbstractCraftingMenu;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
@@ -22,16 +18,17 @@ import wayfarer.client.control.Station;
 import wayfarer.client.world.Carried;
 import wayfarer.core.crafting.CraftProgress;
 import wayfarer.core.crafting.CraftProgress.Grid;
+import wayfarer.core.crafting.CraftProgress.Taking;
 import wayfarer.core.crafting.Recipe;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.Future;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
+import java.util.stream.Collectors;
 
 /** Crafts items with the recipes in the player's recipe book, one {@link Craft} at a time. Client thread only. */
 public final class Crafting {
@@ -83,9 +80,7 @@ public final class Crafting {
 		private final CraftProgress progress;
 		private final ClientInput input = new ClientInput();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
-		private AbstractCraftingMenu grid;
-		/** What was in each slot of the grid before the server laid out the recipe, such as buckets from the craft before; empty until then. */
-		private List<ItemStack> before = List.of();
+		private OpenGrid grid;
 
 		Craft(LocalPlayer player, Item item, Recipe recipe, BlockPos table, int count) {
 			this.player = player;
@@ -93,7 +88,7 @@ public final class Crafting {
 			this.recipe = recipe;
 			this.table = table == null ? null : new Station<>(player, table, "the crafting table", CraftingScreen.class);
 			this.progress = new CraftProgress(recipe.table(), recipe.makes(), recipe.crafts(count));
-			this.grid = recipe.table() ? null : player.inventoryMenu;
+			this.grid = recipe.table() ? null : new OpenGrid(player, player.inventoryMenu);
 		}
 
 		@Override
@@ -113,19 +108,17 @@ public final class Crafting {
 
 		@Override
 		public ToolResult tick() {
-			Minecraft mc = Minecraft.getInstance();
 			if (table != null) table.remember();
 			boolean clicked = table != null && table.clicked();
-			if (grid == null && table.screen() != null) grid = table.screen().getMenu();
-			return switch (progress.tick(state(), clicked, laidOut(), grid == null ? 0 : grid.getStateId(), Carried.count(player, item))) {
+			if (grid == null && table.screen() != null) grid = new OpenGrid(player, table.screen().getMenu());
+			return switch (progress.tick(state(), clicked, grid != null && grid.isLaidOut(item), grid == null ? Taking.WAITING : grid.taking(),
+				grid == null ? 0 : grid.menu().getStateId(), Carried.count(player, item))) {
 				case OPENING -> {
 					if (table != null) table.open();
 					yield null;
 				}
 				case LAYING -> {
-					before = laid().stream().map(ItemStack::copy).toList();
-					// One craft at a time, not as many as there are materials for.
-					mc.gameMode.handlePlaceRecipe(grid.containerId, new RecipeDisplayId(recipe.id()), false);
+					grid.lay(new RecipeDisplayId(recipe.id()));
 					yield null;
 				}
 				case WAITING -> null;
@@ -134,52 +127,42 @@ public final class Crafting {
 					close();
 					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", Carried.count(player, item)));
 				}
+				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
+					"make room, and pick it up");
 				case BLOCKED -> notCrafted(table == null ? "the player has a screen open" : table.obstacle());
-				case CLOSED -> notCrafted(table == null ? "the player opened something else, such as a chest" : table.closed());
+				case CLOSED -> unsure(notCrafted(table == null ? "the player opened something else, such as a chest" : table.closed()));
 				case TAKEN_BACK -> notCrafted("the server took " + name() + " back; it may not allow crafting it");
-				case UNCONFIRMED -> notCrafted(grid == null ? "the crafting table did not open"
-					: "the server did not answer; it may not allow crafting " + name());
+				case UNCONFIRMED -> unsure(notCrafted(grid == null ? "the crafting table did not open"
+					: "the server did not answer; it may not allow crafting " + name()));
 			};
 		}
 
 		private Grid state() {
 			Screen screen = Minecraft.getInstance().gui.screen();
-			if (table == null) return player.containerMenu != grid ? Grid.GONE : screen == null ? Grid.READY : Grid.BUSY;
+			if (table == null) return player.containerMenu != grid.menu() ? Grid.GONE : screen == null ? Grid.READY : Grid.BUSY;
 			return grid == null ? Grid.BUSY : table.isOpen() ? Grid.READY : Grid.GONE;
 		}
 
-		/**
-		 * Whether the server has laid out the recipe. It sends what it makes at once, and what is in the grid at the end of its tick:
-		 * only then has it sent all changes, so that the next one is the answer to taking it out.
-		 */
-		private boolean laidOut() {
-			if (before.isEmpty() || !grid.getResultSlot().getItem().is(item)) return false;
-			List<ItemStack> now = laid();
-			return IntStream.range(0, now.size()).anyMatch(slot -> !ItemStack.matches(before.get(slot), now.get(slot)));
-		}
-
-		private List<ItemStack> laid() {
-			return grid.getInputGridSlots().stream().map(Slot::getItem).toList();
-		}
-
-		/** Takes out what the recipe makes, as with a shift-click; answers why that is not possible, or null. */
+		/** Takes out what the recipe makes; answers why that is not possible, or null. */
 		private ToolResult take() {
-			Slot result = grid.getResultSlot();
-			// The server leaves some things in the grid, such as the empty bottles of a honey block, and puts them into the inventory later. It
-			// throws what does not fit on the ground (CraftingMenu.quickMoveStack, InventoryMenu.quickMoveStack, Inventory.placeItemBackInInventory).
-			Stream<ItemStack> leaves = laid().stream().map(stack -> stack.getItem().getCraftingRemainder()).filter(Objects::nonNull)
-				.map(ItemStackTemplate::create);
-			ItemStack tooMuch = Carried.tooMuch(player, Stream.concat(Stream.of(result.getItem()), leaves));
+			ItemStack tooMuch = grid.tooMuch();
 			if (tooMuch != null) {
 				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Carried.MAKE_ROOM);
 			}
-			Minecraft.getInstance().gameMode.handleContainerInput(grid.containerId, result.index, 0, ContainerInput.QUICK_MOVE, player);
+			grid.take();
 			return null;
+		}
+
+		/** What has no room, such as {@code 2 oak_planks}. */
+		private String rest() {
+			Map<String, Integer> all = grid.rest().stream()
+				.collect(Collectors.groupingBy(stack -> Carried.id(stack.getItem()), TreeMap::new, Collectors.summingInt(ItemStack::getCount)));
+			return all.entrySet().stream().map(one -> one.getValue() + " " + one.getKey()).collect(Collectors.joining(" and "));
 		}
 
 		/**
 		 * Leaves the grid, and with it the crafting table. Vanilla: the server then puts what is still in the grid back into the
-		 * inventory, such as the empty bucket of a cake ({@code AbstractContainerMenu.clearContainer}). The grid of the inventory is left
+		 * inventory, such as the materials of a craft that has begun ({@code AbstractContainerMenu.clearContainer}). The grid of the inventory is left
 		 * alone while the player has their inventory open, which does the same when they close it. Cost: when they have a chest open, or
 		 * are dead, it stays in the grid. The server would close the chest, or put it into the inventory of the dead player.
 		 */
@@ -189,15 +172,15 @@ public final class Crafting {
 			Screen screen = mc.gui.screen();
 			if (table != null) {
 				table.close();
-			} else if (player.containerMenu == grid && !(screen instanceof InventoryScreen) && player.isAlive()) {
-				player.connection.send(new ServerboundContainerClosePacket(grid.containerId));
+			} else if (player.containerMenu == grid.menu() && !(screen instanceof InventoryScreen) && player.isAlive()) {
+				player.connection.send(new ServerboundContainerClosePacket(grid.menu().containerId));
 			}
 		}
 
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			close();
-			return why.reply(doing(), ErrorCode.NOT_CRAFTED);
+			return unsure(why.reply(doing(), ErrorCode.NOT_CRAFTED));
 		}
 
 		private ToolResult notCrafted(String reason) {
@@ -207,6 +190,12 @@ public final class Crafting {
 		private ToolResult notCrafted(String reason, String hint) {
 			close();
 			return ToolResult.error(ErrorCode.NOT_CRAFTED, reason + (progress.made() == 0 ? "" : "; " + made()), hint);
+		}
+
+		/** Adds to the error how many more the server may have made, so that the AI does not count on what it has not. */
+		private ToolResult unsure(ToolResult error) {
+			int more = progress.unconfirmed();
+			return more == 0 ? error : ToolResult.error(error.code(), error.reason() + "; the server may have made " + more + " more");
 		}
 
 		private String made() {

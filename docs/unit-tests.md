@@ -684,6 +684,10 @@ What to do in each tick while crafting, from what the last tick brought.
 | `anotherContainerEndsTheCraftThatHasBegun` | Without a crafting table, it ends when the player opens a chest during a craft |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | What the player has taken out by then is made |
 | `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | It is not when the player does not carry it |
+| `whatIsStillPutAwayIsWaitedFor` | It waits until nothing lies in the grid or on the mouse, also when the player has what was made |
+| `whatHasNoRoomAnyMoreIsMadeAndEndsIt` | When there is no room for a part of it, it counts as made, and no other craft follows |
+| `whatHasNoRoomAnyMoreIsToldAlsoWhenTheCraftingTableCloses` | The same when the crafting table closes in that moment |
+| `whatTheServerHasNotToldMayBeMade` | What the server was asked for and has not told of is not made, but may be |
 | `whatTheServerTakesBackIsNotMade` | What is still missing a while after the server has answered is not made |
 | `anAnswerToSomethingElseIsWaitedOut` | When the server changes something else first, such as an item picked up, it waits on |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer, and waits longer for every craft |

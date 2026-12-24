@@ -4,8 +4,7 @@ import wayfarer.core.control.WaitLimits;
 
 /**
  * Follows the crafting of one item, one game tick at a time: from opening the crafting table, if it takes one, until the server has
- * confirmed the last craft. Each craft is laid out by the server and taken out before the next one, so that the client, which moves
- * what it takes on its own first, expects the same as the server does.
+ * confirmed the last craft. Each craft is laid out by the server and taken out before the next one.
  */
 public final class CraftProgress {
 	/** What can be done with the grid. */
@@ -16,6 +15,16 @@ public final class CraftProgress {
 		BUSY,
 		/** The crafting table was open and is closed, or without one the player has opened another container, such as a chest. */
 		GONE
+	}
+
+	/** How far the server is with what was taken out, as far as it has told. */
+	public enum Taking {
+		/** It has not done it, or still puts away what came out. */
+		WAITING,
+		/** Nothing lies in the grid or on the mouse any more. */
+		DONE,
+		/** There is no room for what still lies there. */
+		STUCK
 	}
 
 	public enum State {
@@ -29,11 +38,13 @@ public final class CraftProgress {
 		TAKING,
 		/** The server says that everything is made. */
 		DONE,
+		/** The server has made it, but the player has picked up something, and a part of it has no room any more. */
+		NO_ROOM,
 		/** The grid could not be used for a while: something is in the way. */
 		BLOCKED,
 		/** The grid was gone too early. */
 		CLOSED,
-		/** The server took back what was made. */
+		/** The server has answered, but the player does not have what was to be made. */
 		TAKEN_BACK,
 		/** The server did not answer. */
 		UNCONFIRMED
@@ -52,9 +63,9 @@ public final class CraftProgress {
 	private int waited;
 	/** Whether the server has been asked to lay out the craft. */
 	private boolean laid;
-	/** Whether what it makes has been taken out. */
+	/** Whether the server has been asked for what it makes. */
 	private boolean taken;
-	/** The number of the menu's contents when it was taken out. */
+	/** The number of the menu's contents at that moment. */
 	private int contents;
 	/** How many the player has to carry once the server confirms it. */
 	private int expected;
@@ -84,6 +95,11 @@ public final class CraftProgress {
 		return made;
 	}
 
+	/** How many more may be made: the server has been asked for them, and has not told that it has done it. */
+	public int unconfirmed() {
+		return taken ? makes : 0;
+	}
+
 	/** How many of the item are to be made. */
 	public int wanted() {
 		return wanted;
@@ -95,21 +111,25 @@ public final class CraftProgress {
 	 * @param grid     whether the grid can be used
 	 * @param clicked  whether the crafting table has been clicked on
 	 * @param result   whether the server has laid out the recipe, and what it makes can be taken out
+	 * @param taking   what has become of what was taken out last
 	 * @param contents the number that the server gives the contents of the menu, another one whenever it changes them
 	 * @param carried  how many of the item the player carries on the client
 	 */
-	public State tick(Grid grid, boolean clicked, boolean result, int contents, int carried) {
+	public State tick(Grid grid, boolean clicked, boolean result, Taking taking, int contents, int carried) {
 		// Without a crafting table, a container that opens between two crafts only holds up the next one.
 		boolean closed = grid == Grid.GONE && (table || laid);
 		if (taken) {
-			boolean answered = contents != this.contents;
-			// The answer can also be to something else, such as an item picked up, so that the craft is not there yet.
-			if (!closed && (!answered || carried < expected)) return waiting(answered ? State.TAKEN_BACK : State.UNCONFIRMED);
-			// Cost: when the server closed the grid before it heard of the taking, this counts a craft that it has not done.
-			if (carried >= expected) made += makes;
-			taken = false;
-			laid = false;
-			if (made == wanted) return State.DONE;
+			boolean stuck = taking == Taking.STUCK;
+			if (stuck || taking == Taking.DONE && carried >= expected) {
+				made += makes;
+				taken = false;
+				laid = false;
+				if (stuck) return State.NO_ROOM;
+				if (made == wanted) return State.DONE;
+			} else if (!closed) {
+				// The answer can also be to something else, such as an item picked up, so that the craft is not there yet.
+				return waiting(contents == this.contents ? State.UNCONFIRMED : State.TAKEN_BACK);
+			}
 		}
 		if (closed) return State.CLOSED;
 		if (laid) {

@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookType;
@@ -34,6 +35,7 @@ import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec2;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.Carried;
 
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
@@ -41,6 +43,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.build;
@@ -53,6 +58,7 @@ import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
@@ -64,6 +70,8 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
  */
 public class CraftGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call craft again for the rest";
+	/** In a pattern: one craft of slabs that the server was asked for, and has not told that it has done it. */
+	private static final String MAYBE_MORE = "(; the server may have made 6 more)?";
 	private static final String TABLE_TEXT = text(FLOOR);
 	/** Between the player and the crafting table. */
 	private static final BlockPos BETWEEN = FLOOR.north();
@@ -98,6 +106,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			needsRoomForWhatACraftLeaves(ctx, server, mcp);
+			saysWhatFallsOnTheGround(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
 			leavesNothingInTheGridBehindAScreen(ctx, server, mcp);
@@ -249,6 +258,53 @@ public class CraftGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "honey_bottle 4, stone_pickaxe 35", "without room for the empty bottles");
 	}
 
+	/** There is room for everything until the player picks up something, just before the server hears that they take what the recipe makes. */
+	private static void saysWhatFallsOnTheGround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		ItemStack dirt = new ItemStack(Items.DIRT, 64);
+		for (boolean told : new boolean[] {true, false}) {
+			String when = told ? " some time before" : " in the same moment";
+			fallsWhenFound(ctx, server, mcp, "oak_planks", 34, List.of("oak_log 2", "oak_planks 60"), new ItemStack(Items.OAK_PLANKS, 2), told,
+				"2 oak_planks", "oak_log 1, oak_planks 64", "with more planks" + when);
+			fallsWhenFound(ctx, server, mcp, "oak_planks", 33, List.of("oak_log 2", "oak_planks 62"), dirt, told,
+				"2 oak_planks", "dirt 64, oak_log 1, oak_planks 64", "with dirt" + when);
+		}
+		fallsWhenFound(ctx, server, mcp, "honey_block", 33, List.of("honey_block", "honey_bottle 5"), dirt, true,
+			"4 glass_bottle", "dirt 64, honey_block 2, honey_bottle 1", "with dirt in the place of the bottles");
+		place(ctx, server, FLOOR, "crafting_table");
+		fallsWhenFound(ctx, server, mcp, "wooden_pickaxe", 33, List.of("oak_planks 4", "stick 3"), dirt, true,
+			"1 wooden_pickaxe", "dirt 64, oak_planks 1, stick 1", "with dirt at a crafting table");
+		clear(ctx, server);
+	}
+
+	/**
+	 * Crafts the item once while the player finds something.
+	 *
+	 * @param full  how many slots have something else in them
+	 * @param told  whether the client hears of what was found before the server crafts
+	 * @param falls what lies on the ground then
+	 */
+	private static void fallsWhenFound(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String item, int full, List<String> items,
+			ItemStack found, boolean told, String falls, String after, String when) {
+		carry(ctx, server, 0, Stream.concat(items.stream(), Collections.nCopies(full, "stone_pickaxe").stream()).toList());
+		server.runOnServer(_ -> SlowServer.holdFrom(slot -> slot == InventoryMenu.RESULT_SLOT));
+		var crafting = mcp.send("craft", arguments(item));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		server.runOnServer(s -> {
+			player(s).getInventory().add(found.copy());
+			if (!told) SlowServer.goOn();
+		});
+		if (told) {
+			ctx.waitTicks(10);
+			server.runOnServer(_ -> SlowServer.goOn());
+		}
+		check("ERR NOT_CRAFTED | you picked up something, and there is no room any more for " + falls + ", so it falls on the ground; "
+			+ (item.equals("oak_planks") ? "4 of 4" : "1 of 1") + " made | hint=make room, and pick it up", mcp.await(ctx, "craft", crafting), when);
+		expectCarried(ctx, server, after + ", stone_pickaxe " + full, when);
+		check(falls, server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
+			.map(ItemEntity::getItem).collect(Collectors.groupingBy(stack -> Carried.id(stack.getItem()), Collectors.summingInt(ItemStack::getCount))))
+			.entrySet().stream().map(one -> one.getValue() + " " + one.getKey()).collect(Collectors.joining(", ")), "what lies on the ground " + when);
+	}
+
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
 		place(ctx, server, FLOOR, "crafting_table");
@@ -298,13 +354,15 @@ public class CraftGameTest implements FabricClientGameTest {
 			if (crafting.isDone()) throw new AssertionError("craft should not be done before the chest is open");
 			ctx.waitTick();
 		}
-		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?" + AGAIN.replace("|", "\\|"),
+		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?(; the server may have made 4 more)?" + AGAIN.replace("|", "\\|"),
 			mcp.await(ctx, "craft", crafting), "when the player opens a chest");
 		if (ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof ContainerScreen))) throw new AssertionError("the chest should stay open");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(2);
+		int before = ctx.computeOnClient(mc -> count(mc.player, "oak_planks"));
 		String again = craft(ctx, mcp, "oak_planks");
 		int planks = ctx.computeOnClient(mc -> count(mc.player, "oak_planks"));
+		if (planks != before + 4) throw new AssertionError("the log that was left in the grid should not be crafted, too: " + planks + " after " + before);
 		check("OK crafted=oak_planks n=4 carry=" + planks, again, "after the chest");
 		expectCarried(ctx, server, "oak_log " + (16 - planks / 4) + ", oak_planks " + planks, "after the chest");
 	}
@@ -334,13 +392,13 @@ public class CraftGameTest implements FabricClientGameTest {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "craft", crafting);
-		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)"
+		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)" + MAYBE_MORE
 			+ " \\| hint=wait, and call get_status to see when you are resumed", reply, "when paused");
 		// The crafting table is closed by now, and the player still holds the key.
 		PauseGameTest.repeatKey(ctx);
 		expectPaused(ctx, mcp, "while the key is held");
 		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
-		stopped(ctx, server, "after pausing");
+		stopped(ctx, server, reply, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		clear(ctx, server);
@@ -411,9 +469,10 @@ public class CraftGameTest implements FabricClientGameTest {
 	private static void stopsWhenThePlayerClosesTheCraftingTable(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
-		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made"
-			+ AGAIN.replace("|", "\\|"), mcp.await(ctx, "craft", crafting), "when the player closes the crafting table");
-		stopped(ctx, server, "after the player closed the crafting table");
+		String reply = mcp.await(ctx, "craft", crafting);
+		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made" + MAYBE_MORE
+			+ AGAIN.replace("|", "\\|"), reply, "when the player closes the crafting table");
+		stopped(ctx, server, reply, "after the player closed the crafting table");
 		clear(ctx, server);
 	}
 
@@ -428,13 +487,16 @@ public class CraftGameTest implements FabricClientGameTest {
 		return crafting;
 	}
 
-	/** That nothing goes on, and that the planks that are not slabs are back. */
-	private static void stopped(ClientGameTestContext ctx, TestServerContext server, String when) {
+	/** That nothing goes on, that the planks that are not slabs are back, and that the reply says how many slabs there are. */
+	private static void stopped(ClientGameTestContext ctx, TestServerContext server, String reply, String when) {
 		checkKeyboard(ctx, when);
 		checkNoScreen(ctx, true, when);
 		ctx.waitTicks(WAIT_TICKS);
 		int slabs = ctx.computeOnClient(mc -> count(mc.player, "oak_slab"));
 		if (slabs >= 66) throw new AssertionError(when + ": there should be slabs left to make");
+		// The server hears of the closing only after what it was asked for, so that it has made these, too.
+		int told = Pattern.compile("(\\d+) (?:of 66 made|more)").matcher(reply).results().mapToInt(number -> Integer.parseInt(number.group(1))).sum();
+		if (told != slabs) throw new AssertionError(when + ": the reply tells of " + told + " slabs, but there are " + slabs + ": " + reply);
 		expectCarried(ctx, server, "oak_planks " + (33 - slabs / 2) + ", oak_slab " + slabs, when);
 	}
 

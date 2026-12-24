@@ -74,7 +74,7 @@ A larger one needs a crafting table:
 
 ### One craft at a time
 
-For each craft, the server lays out the recipe, and the player takes out what it makes. Only when the server has confirmed that, the next one follows.
+For each craft, the server lays out the recipe, and the player takes out what it makes. Only when the server says that this and what is left in the grid are in the inventory, the next one follows.
 
 A craft takes 4 game ticks, and a crafting table 3 more in all (measured with a server on the same computer). With a server that is far away, each craft takes two round trips.
 
@@ -88,7 +88,7 @@ It waits, for at most 3 seconds in all, while:
 
 When the player opens a screen halfway:
 
-- With their inventory or the chat, the craft that has begun is finished, and the next one waits.
+- With their inventory or the chat, the craft that has begun is finished, and the next one waits. If the player holds something with the mouse, it is only finished once they have put that away.
 - With something else that holds items, such as a chest, the craft that has begun ends in `NOT_CRAFTED`. The server ignores the grid of the inventory from then on.
 
 ### Ending
@@ -96,7 +96,7 @@ When the player opens a screen halfway:
 When it ends for any reason:
 
 - The crafting table closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
-- What is still in the grid goes back into the inventory, such as the empty buckets of a cake. The exceptions are under [Limits](#limits).
+- What is still in the grid goes back into the inventory, such as the materials of a craft that has begun. The exceptions are under [Limits](#limits).
 - The mouse stays free if it was, and the keyboard input comes back. Only when the crafting table is closed by the player or is gone, the game takes the mouse, as in vanilla.
 
 ## Limits
@@ -106,9 +106,10 @@ When it ends for any reason:
 - **Leather armor** is not dyed, because that makes no new item.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
+- **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
-- **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory. When the next craft is of the same item, it also makes one from what was left there, which `n` does not count.
-- **When the crafting table is gone** just after the player took something out, that counts as made, although the server may not have done it.
+- **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory.
+- **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
 
 ## Errors
 
@@ -120,11 +121,12 @@ When it ends for any reason:
 - `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
 - `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
 - `NOT_ALLOWED`: the player is in spectator mode.
-- `NOT_CRAFTED`; the reason ends with how many are made, if any
+- `NOT_CRAFTED`; the reason ends with how many are made, if any, and how many more may be
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the crafting table.
   - The crafting table did not open, or it was closed too early.
   - The player opened something else halfway, such as a chest.
   - There is no room in the inventory.
+  - The player picked something up meanwhile, and there is no room any more for a part of what the server made. It falls on the ground, and counts as made.
   - The server took back what was made, or did not answer. For that it waits 5 seconds in all, and one more for each craft.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -161,12 +163,13 @@ Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
 - With room for a honey block but not for its empty bottles, it makes nothing.
+- When the player picks up planks or dirt before or in the moment when the server crafts, the reply says what falls on the ground, and that is what lies there: two of four planks, the bottles of a honey block, or a pickaxe at a crafting table.
 - Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made. Of two crafting tables, it uses the nearer one.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
 - When the player opens the chat halfway, the empty bottles of the honey blocks are back in the inventory.
-- When the player opens a chest halfway it stops, and the chest stays open. The next call works, and nothing is lost.
+- When the player opens a chest halfway it stops, and the chest stays open. The next call works and makes no more than it says, and nothing is lost.
 - While the player holds up a shield it gives up after 3 seconds.
-- Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back. Holding B does not resume.
+- Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back, and there are as many slabs as the reply says, with those that the server may have made. Holding B does not resume.
 - When the server does not open the crafting table, takes the planks back or does not answer, the reply says so.
 
 The pause key, at a crafting table that the player opened:

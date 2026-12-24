@@ -684,6 +684,10 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `anotherContainerEndsTheCraftThatHasBegun` | 不用工作台時，玩家在做一份的途中打開儲物箱就結束 |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | 在那之前已經拿出來的算做好 |
 | `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | 玩家身上沒有的話就不算 |
+| `whatIsStillPutAwayIsWaitedFor` | 會等到合成格裡和滑鼠上都沒有東西，玩家已經拿到成品時也一樣 |
+| `whatHasNoRoomAnyMoreIsMadeAndEndsIt` | 有一部分放不下時，還是算做好，而且不再做下一份 |
+| `whatHasNoRoomAnyMoreIsToldAlsoWhenTheCraftingTableCloses` | 工作台在那一刻關掉時也一樣 |
+| `whatTheServerHasNotToldMayBeMade` | 已經請伺服器做、但它還沒回報的，不算做好，只算可能做了 |
 | `whatTheServerTakesBackIsNotMade` | 伺服器回應後過一陣子還是沒有的，不算做好 |
 | `anAnswerToSomethingElseIsWaitedOut` | 伺服器先改了別的東西時，例如撿到物品，會繼續等 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束，每多一份就多等一些 |
