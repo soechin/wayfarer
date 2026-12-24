@@ -174,6 +174,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - It does not say what else the break does:
   - Silverfish come out of infested stone.
   - Ice becomes water when there is a block below it.
+  - Adult piglins within 16 blocks attack the player who breaks something of gold, such as gold ore, or a chest, barrel or shulker box, whether they see it or not.
 - It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
 - After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
 - Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so `n` is too low.
