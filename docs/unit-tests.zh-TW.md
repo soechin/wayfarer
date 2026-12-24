@@ -737,6 +737,34 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aLookListsWhatIsInIt` | 只看裡面有什麼時的回傳內容，包括大型儲物箱的另一半，以及空的儲物箱 |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | 放進去和拿出來之後的回傳內容 |
 
+## 附魔（`core/enchanting`）
+
+### EnchantRulesTest
+
+放進附魔台的是哪一件物品、什麼時候不行，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeastWornOneThatIsNotEnchantedYetIsChosen` | 有好幾把劍時，放進去的是沒附魔、磨損最少的，一樣時用第一把 |
+| `aBookComesOutOfTheSmallestStack` | 有兩疊書時，從比較少的那疊拿 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼附魔 |
+| `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | 原因會列出有哪些附魔 |
+| `whatNoTableEnchantsIsRefused` | 不能附魔的物品會拒絕 |
+| `theOffersAreListedWithWhatTheyNeedAndCost` | 回傳內容列出各個選項，沒有的不列 |
+| `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | 選了也沒有作用的選項不列；沒有別的選項時寫 `none=true` |
+
+### EnchantProgressTest
+
+伺服器說完附魔台提供什麼了沒有。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theOffersAreThereOnceEachHasItsEnchantment` | 先等到等級，再等到每個選項的附魔 |
+| `anOfferWithoutAnEnchantmentIsWaitedForOnlyASecond` | 附魔一直沒來時只等一秒 |
+| `anItemThatTheServerPutsBackEndsIt` | 物品不在附魔台裡時結束 |
+| `aServerThatTellsNoOffersEndsIt` | 5 秒都沒有選項時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
 ## 穿脫裝備（`core/equipping`）
 
 ### EquipRulesTest

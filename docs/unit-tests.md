@@ -737,6 +737,34 @@ What is put into a chest or taken out, why it is not, and what the replies say.
 | `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | The reply after putting in and taking out |
 
+## Enchanting (`core/enchanting`)
+
+### EnchantRulesTest
+
+Which item goes into an enchanting table, why none does, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `theLeastWornOneThatIsNotEnchantedYetIsChosen` | Of several swords, the least worn plain one goes in, and of equal ones the first |
+| `aBookComesOutOfTheSmallestStack` | Of two stacks of books, the smaller one gives the book |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells how to enchant what the player wears |
+| `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | The reason lists the enchantments |
+| `whatNoTableEnchantsIsRefused` | An item that cannot be enchanted is refused |
+| `theOffersAreListedWithWhatTheyNeedAndCost` | The reply lists the offers, and leaves out one that is not there |
+| `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | An offer that would do nothing is left out, and without any other the reply says `none=true` |
+
+### EnchantProgressTest
+
+Whether the server has told what the table offers.
+
+| Test | What it checks |
+|---|---|
+| `theOffersAreThereOnceEachHasItsEnchantment` | It waits for the levels, and then for the enchantment of each of them |
+| `anOfferWithoutAnEnchantmentIsWaitedForOnlyASecond` | An enchantment that does not come is waited for a second |
+| `anItemThatTheServerPutsBackEndsIt` | It ends when the item is not in the table any more |
+| `aServerThatTellsNoOffersEndsIt` | It ends after 5 seconds without any offer |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
 ## Equipping (`core/equipping`)
 
 ### EquipRulesTest

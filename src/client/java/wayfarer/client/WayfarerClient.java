@@ -12,6 +12,7 @@ import wayfarer.client.tools.ChestTool;
 import wayfarer.client.tools.CraftTool;
 import wayfarer.client.tools.DropTool;
 import wayfarer.client.tools.EatTool;
+import wayfarer.client.tools.EnchantTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.GetStatusTool;
@@ -94,6 +95,7 @@ public class WayfarerClient implements ClientModInitializer {
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		ChestTool.register(registry, player);
+		EnchantTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);
