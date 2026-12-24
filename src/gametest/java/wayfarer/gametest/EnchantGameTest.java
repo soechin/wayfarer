@@ -135,8 +135,9 @@ public class EnchantGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "enchanting_table");
 		// With a full inventory, too: a book fits back onto its stack.
 		carry(ctx, server, 0, Stream.concat(Stream.of("book 10"), Collections.nCopies(Inventory.INVENTORY_SIZE - 1, "stone_pickaxe").stream()).toList());
-		check(offers(server, "book", 12, 0, 0), look(ctx, mcp, "book"), "for a book");
+		check(offers(server, "book", 12, 0, 0) + "\nevents\n- inventory_full", look(ctx, mcp, "book"), "for a book");
 		expectCarried(ctx, server, "book 10, stone_pickaxe 35", "after looking at the offers for a book");
+		// The slot is empty while the pickaxe lies in the table. That the inventory is full afterwards, as it was before, is no news.
 		check(offers(server, "stone_pickaxe", 12, 0, 0), look(ctx, mcp, "stone_pickaxe"), "with a full inventory");
 		expectCarried(ctx, server, "book 10, stone_pickaxe 35", "after looking at the offers with a full inventory");
 		clear(ctx, server);

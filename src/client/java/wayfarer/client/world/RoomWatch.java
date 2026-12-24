@@ -17,12 +17,15 @@ public final class RoomWatch {
 
 	/**
 	 * Keeps {@code news} up to date every tick, at its start for the reason given at {@link WearWatch#register}. On entering a world or
-	 * another dimension, and after a respawn, the inventory looks empty until the server says what is in it; that does not count.
+	 * another dimension, and after a respawn, the inventory looks empty until the server says what is in it; that does not count. Neither
+	 * does the slot of a thing that lies in a block, such as an enchanting table, while its screen is open: it mostly comes back.
 	 */
 	public static void register(RoomNews news) {
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) news.forget();
-			else if (mc.player.inventoryMenu.getStateId() != NOT_TOLD_YET) news.see(Carried.free(mc.player));
+			else if (mc.player.containerMenu == mc.player.inventoryMenu && mc.player.inventoryMenu.getStateId() != NOT_TOLD_YET) {
+				news.see(Carried.free(mc.player));
+			}
 		});
 	}
 }

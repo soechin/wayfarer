@@ -109,6 +109,7 @@ Time of day and weather, which are those of the overworld:
 
 - Stacks that are not full can still take more of the same item. Armor and the off hand do not count, as with `free` in [get_status](get_status.md#items).
 - It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
+- While the screen of a block is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
 - An inventory that was already full when the player entered the world is not told.
 
 ## Fighting back
