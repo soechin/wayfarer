@@ -102,8 +102,16 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - crafting tables, furnaces, chests, beds
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
+- crops [when they are ripe](#ripe-crops), melons, pumpkins
 
 Everything else, such as stone, dirt and leaves, is left out. With [find_blocks](find_blocks.md) the AI can look for any kind of block, and up to 64 blocks away. [inspect_area](inspect_area.md) tells every block of a small box.
+
+### Ripe crops
+
+`wheat`, `carrots`, `potatoes`, `beetroots`, `nether_wart`, `sweet_berry_bush` and `cocoa` are listed only when they are fully grown. A crop that is broken before gives at most what it was planted with. A `sweet_berry_bush` has some berries already one step earlier, which is not told.
+
+- [break_block](break_block.md) harvests them, and [place_block](place_block.md) plants them again.
+- To see how far a field is, look at one of its plants with [inspect_area](inspect_area.md).
 
 ### How they are counted
 
@@ -149,6 +157,7 @@ Order of the lines:
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
 - Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and all four lists are `none=true`.
+- With wheat, carrots, potatoes, beetroots, nether wart, a sweet berry bush and cocoa that are fully grown, a melon and a pumpkin, each has a line. The same crops one step earlier, which are nearer, have none.
 - With two pigs 3 and 5 blocks east, a husk 4 and a hoglin 6 blocks west, a sheep 64 blocks east, all without AI, and items on the ground, the whole reply is exactly as expected:
   - Left out: an armor stand, the stone, and a chest with a husk and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
   - Left out: a second sheep, 65 blocks away in a straight line and 46 along each axis.
