@@ -17,6 +17,7 @@ import wayfarer.client.tools.EnchantTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.FindBlocksTool;
+import wayfarer.client.tools.FishTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
@@ -113,6 +114,7 @@ public class WayfarerClient implements ClientModInitializer {
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);
 		SwitchBlockTool.register(registry, player);
+		FishTool.register(registry, player);
 		AttackTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);

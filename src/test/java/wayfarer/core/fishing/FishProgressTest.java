@@ -1,0 +1,98 @@
+package wayfarer.core.fishing;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.fishing.FishRules.Choice;
+import wayfarer.core.items.Stack;
+import wayfarer.core.observe.ItemList.Item;
+import wayfarer.core.observe.ItemList.Place;
+import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FishProgressTest {
+	private static final Choice ROD = new Choice(0, null);
+	private static final Choice NONE = FishRules.rod(List.<Stack>of(), 0);
+
+	private final FishProgress progress = new FishProgress(2);
+	private final Catches catches = new Catches();
+
+	@Test
+	void goesOnUntilThereAreEnough() {
+		assertNull(end(1, ROD));
+		catchOne();
+		assertNull(end(1, ROD));
+		catchOne();
+		assertEquals("OK caught=2 uses=62\n- cod n=2", end(1, ROD).text());
+	}
+
+	@Test
+	void enoughIsNotStoppedByAnythingElse() {
+		catchOne();
+		catchOne();
+		pass(FishProgress.LAST_CAST);
+		assertEquals("OK caught=2 uses=62\n- cod n=2", end(0, NONE).text());
+	}
+
+	@Test
+	void castsNoMoreWhenTheTimeIsNearlyUp() {
+		pass(FishProgress.LAST_CAST - 1);
+		assertNull(end(1, ROD));
+		progress.tick();
+		assertEquals("OK caught=0 uses=62 stopped=time_up", end(1, ROD).text());
+	}
+
+	@Test
+	void withoutRoomItDoesNotBegin() {
+		assertEquals("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=drop or place something you carry first", end(0, ROD).text());
+	}
+
+	@Test
+	void norGoOn() {
+		catchOne();
+		assertEquals("OK caught=1 uses=62 stopped=inventory_full\n- cod", end(0, ROD).text());
+	}
+
+	@Test
+	void withoutARodItDoesNotBegin() {
+		assertEquals(NONE.answer(), end(1, NONE));
+	}
+
+	@Test
+	void norGoOnWithoutOne() {
+		catchOne();
+		assertEquals("OK caught=1 uses=62 stopped=no_rod\n- cod", end(1, NONE).text());
+	}
+
+	@Test
+	void theLineComesInWhileThereIsTimeToAnswer() {
+		pass(FishProgress.BRING_IN - 1);
+		assertFalse(progress.late());
+		progress.tick();
+		assertTrue(progress.late());
+	}
+
+	/** 10 seconds less than {@code bin/wayfarer-claude} has the AI wait. */
+	@Test
+	void theLongestCourseEndsWithinTheMostTicks() {
+		assertEquals(140 * 20, FishProgress.MAX_TICKS);
+		assertEquals(FishProgress.BRING_IN, FishProgress.LAST_CAST + CastProgress.CAST_TICKS);
+		assertEquals(FishProgress.MAX_TICKS, FishProgress.BRING_IN + CastProgress.REEL_TICKS + CatchProgress.MAX_TICKS);
+	}
+
+	private void catchOne() {
+		catches.carried(new Item("cod", 1, null, Place.INVENTORY));
+	}
+
+	private void pass(int ticks) {
+		for (int i = 0; i < ticks; i++) progress.tick();
+	}
+
+	private ToolResult end(int free, Choice rod) {
+		return progress.end(catches, free, rod, 62);
+	}
+}

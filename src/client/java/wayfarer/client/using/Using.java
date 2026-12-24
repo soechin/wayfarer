@@ -108,6 +108,6 @@ public final class Using {
 	private static String tool(LocalPlayer player, Item item) {
 		ItemStack stack = new ItemStack(item);
 		return item instanceof BlockItem ? "place_block" : Carried.placeToWear(player, stack) != null ? "equip"
-			: stack.has(DataComponents.CONSUMABLE) ? "eat" : null;
+			: stack.has(DataComponents.CONSUMABLE) ? "eat" : item == Items.FISHING_ROD ? "fish" : null;
 	}
 }

@@ -57,6 +57,8 @@ public enum ErrorCode {
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */
 	NOT_SLEPT("call sleep again, or go on without sleeping"),
+	/** fish stopped before it had caught as many as it was asked for; the reason says what it has caught. */
+	NOT_CAUGHT("call fish again, or fish from another place on the shore"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

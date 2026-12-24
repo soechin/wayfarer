@@ -3,6 +3,8 @@
 	"package": "wayfarer.gametest.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"BiteFate",
+		"CatchFate",
 		"EntityManager",
 		"EntitySections",
 		"EyeFate",

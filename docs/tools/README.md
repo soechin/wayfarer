@@ -20,6 +20,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
 | [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors within reach; answers with the state that the server has confirmed, or why it cannot be done |
+| [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
@@ -61,6 +62,7 @@ ERR CODE | reason | hint=next step
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
+| `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again, or fish from another place on the shore |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |

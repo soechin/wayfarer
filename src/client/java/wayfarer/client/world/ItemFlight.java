@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -25,6 +24,14 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 	private static final double AIR_DRAG = 0.98;
 	/** Vanilla: {@code Entity.getBlockPosBelowThatAffectsMyMovement}. */
 	private static final double GROUND = 0.500001;
+	/**
+	 * Vanilla: deeper than this in water, it does not fall but rises slowly, and loses speed ({@code ItemEntity.setUnderwaterMovement}). Cost: in
+	 * lava it is taken to do the same.
+	 */
+	private static final double FLOATS = 0.1;
+	private static final double BUOYANCY = 5e-4;
+	private static final double RISING = 0.06;
+	private static final double WATER_DRAG = 0.99;
 	/** Vanilla: slower than this it lies still, squared ({@code ItemEntity.tick}). */
 	private static final double STILL = 1e-5;
 	/** Vanilla: how close to the body of the player it has to be for them to pick it up, sideways and up or down ({@code Player.aiStep}). */
@@ -43,7 +50,8 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 
 	/** The same item a tick later. */
 	public ItemFlight next(Level level) {
-		Vec3 falling = speed.add(0, -GRAVITY, 0);
+		Vec3 falling = depth(level) > FLOATS ? new Vec3(speed.x * WATER_DRAG, speed.y + (speed.y < RISING ? BUOYANCY : 0), speed.z * WATER_DRAG)
+			: speed.add(0, -GRAVITY, 0);
 		Vec3 moved = Entity.collideBoundingBox(CollisionContext.empty(), falling, box(), level, List.of());
 		Vec3 there = at.add(moved);
 		boolean lands = falling.y < 0 && moved.y != falling.y;
@@ -59,9 +67,15 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 
 	/** Whether it is in water or lava. */
 	public boolean inFluid(Level level) {
+		return depth(level) > 0;
+	}
+
+	/** How far it is below the surface of water or lava; 0 or less when it is not in any. */
+	private double depth(Level level) {
 		BlockPos pos = BlockPos.containing(at);
-		FluidState fluid = level.getFluidState(pos);
-		return at.y < pos.getY() + fluid.getHeight(level, pos);
+		if (level.getFluidState(pos).isEmpty()) return 0;
+		while (!level.getFluidState(pos.above()).isEmpty()) pos = pos.above();
+		return pos.getY() + level.getFluidState(pos).getHeight(level, pos) - at.y;
 	}
 
 	public AABB box() {
