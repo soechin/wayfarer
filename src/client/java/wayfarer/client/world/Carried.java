@@ -1,6 +1,7 @@
 package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -64,6 +66,12 @@ public final class Carried {
 	 */
 	public static Integer uses(ItemStack stack) {
 		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
+	}
+
+	/** Which potion it holds, such as {@code healing} or {@code water}, or null. That can be an arrow as well as a bottle. */
+	public static String potion(ItemStack stack) {
+		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion()
+			.map(kind -> BuiltInRegistries.POTION.getKey(kind.value()).toShortString()).orElse(null);
 	}
 
 	/** Where the player can wear it, or null: on the body, or in the off hand for a shield. */

@@ -1499,6 +1499,15 @@ AI 要看的範圍。
 | `aKindOfWhichThereIsNoneHasNoLine` | 找了但沒有的種類不會列出 |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | 同一種距離相同的，維持原來的順序 |
 
+### EffectTest
+
+玩家身上的效果還會持續多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsLeftIsToldInWholeSeconds` | 1800 tick 是 `90s`，不滿一秒的四捨五入 |
+| `whatDoesNotEndLastsForever` | 不會結束的是 `forever` |
+
 ### ItemListTest
 
 玩家帶了什麼的那幾行。

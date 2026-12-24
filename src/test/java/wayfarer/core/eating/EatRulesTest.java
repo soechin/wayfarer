@@ -2,8 +2,8 @@ package wayfarer.core.eating;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.eating.EatRules.Choice;
-import wayfarer.core.eating.EatRules.Effect;
 import wayfarer.core.eating.EatRules.Food;
+import wayfarer.core.observe.Effect;
 
 import java.util.List;
 

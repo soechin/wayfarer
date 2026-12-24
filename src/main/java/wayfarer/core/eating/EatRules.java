@@ -1,6 +1,6 @@
 package wayfarer.core.eating;
 
-import wayfarer.core.control.WaitLimits;
+import wayfarer.core.observe.Effect;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -44,15 +44,6 @@ public final class EatRules {
 	 * @param food   null with an answer
 	 */
 	public record Choice(ToolResult answer, Food food) {
-	}
-
-	/**
-	 * An effect on the player.
-	 *
-	 * @param level 0 for the weakest, as vanilla counts
-	 * @param ticks how long it still lasts
-	 */
-	public record Effect(String id, int level, int ticks) {
 	}
 
 	private EatRules() {
@@ -118,7 +109,7 @@ public final class EatRules {
 		String gained = now.stream()
 			.filter(effect -> before.stream().noneMatch(had -> had.id().equals(effect.id()) && had.level() >= effect.level() && had.ticks() >= effect.ticks()))
 			.sorted(Comparator.comparing(Effect::id))
-			.map(effect -> effect.id() + ":" + Math.round((double) effect.ticks() / WaitLimits.SECOND) + "s").collect(Collectors.joining(","));
+			.map(effect -> effect.id() + ":" + effect.lasts()).collect(Collectors.joining(","));
 		return gained.isEmpty() ? null : gained;
 	}
 }

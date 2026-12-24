@@ -1499,6 +1499,15 @@ The lines about what is near.
 | `aKindOfWhichThereIsNoneHasNoLine` | A kind that was looked for in vain is left out |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | Things of a kind at the same distance stay in their order |
 
+### EffectTest
+
+How long an effect on the player still lasts.
+
+| Test | What it checks |
+|---|---|
+| `whatIsLeftIsToldInWholeSeconds` | 1800 ticks are `90s`, and fractions of a second are rounded |
+| `whatDoesNotEndLastsForever` | One without an end is `forever` |
+
 ### ItemListTest
 
 The lines about what the player carries.
