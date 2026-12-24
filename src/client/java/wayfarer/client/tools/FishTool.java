@@ -27,7 +27,8 @@ public final class FishTool {
 				+ "Treasure, such as enchanted_book or name_tag, is only in water at least 5 blocks wide and long and 3 deep; treasure=false: there is none here. "
 				+ "Answers with caught= how many, a line for each kind, and uses= how often the rod can still be used. With pos= a catch did not get to "
 				+ "you and is there, so go and pick it up; lost=true: it is gone. Otherwise says why you cannot fish, such as without water in reach, or "
-				+ "what stopped it and what was caught so far, also when the player pauses you.",
+				+ "what stopped it and what was caught so far, also when the player pauses you. There coming=true means that a catch was still on its "
+				+ "way to you: get_status tells whether you have it.",
 			ToolRegistry.Hints.USE, Args.schema(props, "count"), (args, cancelled) -> {
 				Integer count = Args.optionalInteger(args, "count");
 				return ActionCall.run("fishing", cancelled, stop -> fishing.start(count, stop));

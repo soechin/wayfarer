@@ -1226,6 +1226,7 @@ What the reply and the errors say of the catches.
 | `aRodThatDoesNotWearOutHasNoUses` | `uses` is left out for an unbreakable rod |
 | `theReplySaysWhereThereIsNoTreasure` | `treasure=false` is there only for water without treasure |
 | `anErrorTellsWhatWasCaughtBefore` | An error lists what was caught before it |
+| `itAlsoTellsWhatIsStillOnItsWay` | A catch that the player does not have yet when the call is stopped has `coming=true` |
 | `withoutACatchItStaysAsItIs` | Without a catch it is the plain error |
 
 ### FishProgressTest

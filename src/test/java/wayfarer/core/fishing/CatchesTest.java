@@ -58,6 +58,14 @@ class CatchesTest {
 	}
 
 	@Test
+	void itAlsoTellsWhatIsStillOnItsWay() {
+		catches.carried(item("cod", 1));
+		catches.coming(item("cod", 1));
+		assertEquals("ERR DEAD | you died while fishing; caught so far: cod, cod coming=true | hint=respawn",
+			catches.addTo(ToolResult.error(ErrorCode.DEAD, "you died while fishing", "respawn")).text());
+	}
+
+	@Test
 	void withoutACatchItStaysAsItIs() {
 		ToolResult error = ToolResult.error(ErrorCode.NOT_CAUGHT, "the bobber is gone");
 		assertSame(error, catches.addTo(error));

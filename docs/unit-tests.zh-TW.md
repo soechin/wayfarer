@@ -1226,6 +1226,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aRodThatDoesNotWearOutHasNoUses` | 釣竿不會損壞時省略 `uses` |
 | `theReplySaysWhereThereIsNoTreasure` | 只有在沒有寶藏的水裡才寫 `treasure=false` |
 | `anErrorTellsWhatWasCaughtBefore` | 錯誤會列出之前釣到的東西 |
+| `itAlsoTellsWhatIsStillOnItsWay` | 被打斷時玩家還沒拿到的東西有 `coming=true` |
 | `withoutACatchItStaysAsItIs` | 什麼都沒釣到時，就是原本的錯誤 |
 
 ### FishProgressTest

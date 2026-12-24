@@ -174,7 +174,7 @@ final class FishingTrip implements Action {
 	/** The line stays out, because nothing more is to be done now. Cost: a fish that bites then gets away. */
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		if (haul != null) haul.tell(catches);
+		if (haul != null) haul.tellNow(catches);
 		return catches.addTo(why.reply(doing(), ErrorCode.NOT_CAUGHT));
 	}
 

@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 /** What one call has caught so far. */
 public final class Catches {
 	private final List<ItemList.Item> carried = new ArrayList<>();
-	/** The lines of those that the player does not have. */
+	/** The lines of those that the player does not have, or not yet. */
 	private final List<String> others = new ArrayList<>();
 	private boolean treasure = true;
 
@@ -29,6 +29,11 @@ public final class Catches {
 	/** One that did not get to the player and is at {@code pos}. */
 	public void lies(ItemList.Item item, String pos) {
 		others.add(line(item) + " pos=" + pos);
+	}
+
+	/** One that the call has no time to follow: it flies to the player, or the server has not told yet that they have it. */
+	public void coming(ItemList.Item item) {
+		others.add(line(item) + " coming=true");
 	}
 
 	/** One that is gone, as in lava, and not in the inventory. */

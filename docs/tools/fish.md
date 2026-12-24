@@ -35,6 +35,7 @@ There is one line for each kind that the player has got, written as in [get_stat
 |---|---|
 | `pos` | The catch did not get to the player and is there |
 | `lost=true` | It is gone, for example in lava, or somebody else picked it up |
+| `coming=true` | Only in an error: it was still on its way to the player when the call ended. [get_status](get_status.md) tells whether they have it |
 
 Values of `stopped`. None of them is an error, and `caught` can be 0 with `time_up`:
 
@@ -149,6 +150,7 @@ Stopped:
 
 - `NOT_CAUGHT`: the pond gets a lid of glass while the bobber flies, and a cow appears in front of the bobber. The errors say where they are, and the line is in afterwards. The cow takes 5 of the 6 uses of the rod, which does not break.
 - Pressing B after the first catch: the error tells of it, and the keyboard input is back. The next call uses the line that is still out.
+- Pressing B while a catch flies: the error says `coming=true`, and the player gets it.
 - `NOT_CAUGHT`: the player takes something else in hand, or a screen stays open.
 - When nothing bites, the answer `stopped=time_up` comes in time, and the line is in.
 

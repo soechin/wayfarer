@@ -35,6 +35,7 @@ OK caught=2 uses=5 stopped=no_rod
 |---|---|
 | `pos` | 東西沒有飛到玩家身邊，掉在那裡 |
 | `lost=true` | 東西不見了，例如掉進熔岩，或被別人撿走 |
+| `coming=true` | 只出現在錯誤裡：呼叫結束時，東西還在飛向玩家的途中。有沒有拿到，用 [get_status](get_status.zh-TW.md) 看 |
 
 `stopped` 的值。這些都不是錯誤；`time_up` 時 `caught` 可能是 0：
 
@@ -149,6 +150,7 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
 
 - `NOT_CAUGHT`：浮標還在飛時水池蓋上玻璃，以及浮標前面出現一頭牛。錯誤會說它們在哪裡，之後線已經收回。牛會讓剩 6 次的釣竿消耗 5 次，釣竿不會壞掉。
 - 釣到一次後按 B：錯誤會說釣到了什麼，玩家可以重新用鍵盤控制。下一次呼叫會用還在水裡的線。
+- 東西還在飛的時候按 B：錯誤會寫 `coming=true`，之後玩家會拿到它。
 - `NOT_CAUGHT`：玩家換了手上的東西，或畫面一直開著。
 - 一直沒有魚上鉤時，會及時回傳 `stopped=time_up`，線已經收回。
 

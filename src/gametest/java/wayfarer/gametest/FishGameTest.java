@@ -89,6 +89,7 @@ public class FishGameTest implements FabricClientGameTest {
 			saysWhenTheBobberIsAshore(ctx, server, mcp);
 			saysWhenTheBobberCatchesAnAnimal(ctx, server, mcp);
 			tellsWhatWasCaughtWhenPaused(ctx, server, mcp);
+			tellsWhatIsOnItsWayWhenPaused(ctx, server, mcp);
 			saysWhenThePlayerStopsIt(ctx, server, mcp);
 			answersInTime(ctx, server, mcp);
 		}
@@ -277,6 +278,22 @@ public class FishGameTest implements FabricClientGameTest {
 		if (server.computeOnServer(s -> player(s).fishing.getId()) != line) throw new AssertionError("the line that is out should be used");
 		check("OK caught=1 uses=" + (NEW - 2) + "\n- salmon", awaitBiting(ctx, server, mcp, fishing), "after a pause");
 		expectCarried(ctx, server, "cod 1, fishing_rod 1, salmon 1", "after a pause");
+	}
+
+	/** The catch is with the player some ticks after the answer. */
+	private void tellsWhatIsOnItsWayWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("fishing_rod"));
+		NextCatch.set(new ItemStack(Items.COD));
+		var fishing = send(mcp, 2);
+		while (!fishing.isDone() && ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(20)).isEmpty())) {
+			biteAndTick(ctx, server);
+		}
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod coming=true | hint=wait, and call get_status to see when you are resumed",
+			mcp.await(ctx, "fish", fishing), "when paused while a catch flies");
+		ctx.waitFor(mc -> BlockScene.count(mc.player, "cod") == 1);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
 	}
 
 	private void saysWhenThePlayerStopsIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

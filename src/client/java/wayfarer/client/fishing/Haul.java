@@ -98,6 +98,14 @@ final class Haul {
 		}
 	}
 
+	/** The same when there is no time to wait until it is over. */
+	void tellNow(Catches catches) {
+		switch (seen()) {
+			case MOVING, GONE -> catches.coming(caught);
+			case NOTHING, CARRIED, LYING -> tell(catches);
+		}
+	}
+
 	private static String at(ItemEntity item) {
 		return BlockSurroundings.text(item.blockPosition());
 	}
