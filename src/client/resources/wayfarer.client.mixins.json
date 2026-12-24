@@ -13,6 +13,7 @@
 		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
 		"ServerPoseMixin",
+		"TrapDoorInvoker",
 		"UseKeyMixin"
 	],
 	"injectors": {

@@ -19,6 +19,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers and presses buttons within reach; answers with the state that the server has confirmed, or why it cannot be done |
 | [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
@@ -55,6 +56,7 @@ ERR CODE | reason | hint=next step
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
+| `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again, with state so that it is not switched back |
 | `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until the fight is over, then look around and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |

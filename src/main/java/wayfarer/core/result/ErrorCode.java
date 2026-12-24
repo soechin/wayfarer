@@ -47,6 +47,8 @@ public enum ErrorCode {
 	NOT_DROPPED("call drop again, or call get_status to see what you carry"),
 	/** use stopped before the server confirmed that something has changed. */
 	NOT_USED("call use again, or pick another place"),
+	/** switch_block stopped before the server confirmed the state that the block was to get. */
+	NOT_SWITCHED("call switch_block again, with state so that it is not switched back"),
 	/** A mob attacks the player, or has attacked them since the AI looked last, so that they fight, or have fought, by themselves. */
 	ATTACKED("call get_status until the fight is over, then look around and go on"),
 	/** attack stopped before a mob was dead. */

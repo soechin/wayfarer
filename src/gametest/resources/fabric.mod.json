@@ -38,6 +38,7 @@
 			"wayfarer.gametest.UseOnBlockGameTest",
 			"wayfarer.gametest.UseOnAnimalsGameTest",
 			"wayfarer.gametest.UseToolsGameTest",
+			"wayfarer.gametest.SwitchBlockGameTest",
 			"wayfarer.gametest.FarmingGameTest",
 			"wayfarer.gametest.ThrowEyeGameTest",
 			"wayfarer.gametest.AttackGameTest",

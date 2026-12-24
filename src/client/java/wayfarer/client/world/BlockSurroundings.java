@@ -280,6 +280,17 @@ public final class BlockSurroundings {
 		return null;
 	}
 
+	/**
+	 * What is bad about the fall of the player, or of what they ride, when the trapdoor or gate at {@code pos} opens under them, or null if
+	 * they do not fall or fall safely. Unlike when it breaks, nothing comes off it. Design choice: it counts as gone. Cost: an open trapdoor in
+	 * the upper half of its block can still hold a player who stands right at its hinge, and that is taken for a fall, too.
+	 */
+	public static String fallThrough(LocalPlayer player, BlockPos pos) {
+		Entity carrier = player.getRootVehicle();
+		LevelWith open = new LevelWith(player.level(), Map.of(pos, Blocks.AIR.defaultBlockState()));
+		return stands(player) && !stands(carrier, carrier.getBoundingBox(), open) ? fall(carrier, open) : null;
+	}
+
 	/** Whether a block holds up the player, or what they ride. */
 	public static boolean stands(LocalPlayer player) {
 		Entity carrier = player.getRootVehicle();

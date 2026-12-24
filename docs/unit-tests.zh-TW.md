@@ -1092,6 +1092,29 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeOnTheGroundIsWatchedALittleLonger` | 躺在地上後再看半秒，因為火或仙人掌還可能毀掉它 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最久的情況也不會超過動作宣告的 tick 數 |
 
+## 切換方塊（`core/switching`）
+
+### SwitchRulesTest
+
+點一下會讓門、控制桿或按鈕變成什麼狀態，什麼時候不點，以及怎麼回報。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off |
+| `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |
+| `aLeverAndAButtonNeedNotBeTold` | 控制桿和按鈕寫不寫狀態都可以 |
+| `theStateHasToFitTheBlock` | 別種方塊的狀態會拒絕，提示會說有哪些 |
+| `aButtonCannotBeSwitchedOff` | 按鈕不接受 `off`，因為它會自己彈起來 |
+| `whatTheAiWantsIsTheTarget` | 有寫狀態時，就是要變成那個狀態 |
+| `withoutAWishALeverChangesAndAButtonGoesOn` | 沒有寫時，控制桿會換成另一個狀態；按鈕則要變成 on，已經是 on 也一樣 |
+| `saysWhatThePlayerDoes` | 錯誤和畫面上的狀態列怎麼稱呼這個動作 |
+| `clicksWhenTheStateIsAnotherOne` | 門在另一個狀態時，沒有理由不點 |
+| `doesNotClickWhenTheStateIsRight` | 狀態已經對了就不點，鐵門也一樣 |
+| `anIronDoorDoesNotOpenByHand` | 鐵門會拒絕，提示會說怎麼打開 |
+| `nothingOpensUnderAPlayerWhoWouldGetHurt` | 玩家會掉太深時，腳下的地板門不打開 |
+| `whatClosesDropsNobody` | 要關上的東西不受這條限制 |
+| `tellsTheStateThatTheServerHasConfirmed` | 點下去之後的回傳內容 |
+
 ## 攻擊（`core/attacking`）
 
 ### AttackRulesTest

@@ -50,6 +50,8 @@ public final class ToolRegistry {
 		public static final Hints CRAFT = new Hints(false, true, false, false);
 		/** Uses an item, which can use it up or take something away from the world; asking again does it once more. */
 		public static final Hints USE = new Hints(false, true, false, false);
+		/** Switches a block, which can set off anything that is connected with it; asking again can switch it back. */
+		public static final Hints SWITCH = new Hints(false, true, false, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();

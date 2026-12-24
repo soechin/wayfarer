@@ -1092,6 +1092,29 @@ How long an ender eye is followed.
 | `anEyeOnTheGroundIsWatchedALittleLonger` | One that lies on the ground is watched for half a second, because fire or a cactus can still destroy it |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course ends within the number of ticks that the action states |
 
+## Switching blocks (`core/switching`)
+
+### SwitchRulesTest
+
+Which state a click brings a door, a lever or a button into, when the player does not click, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `eachKindHasItsOwnWords` | A door is open or closed, a lever and a button are on or off |
+| `aDoorHasToBeTold` | A door without a state is refused, and the error says what it is now |
+| `aLeverAndAButtonNeedNotBeTold` | Levers and buttons work with a state and without |
+| `theStateHasToFitTheBlock` | A state of another kind of block is refused, and the hint says which ones there are |
+| `aButtonCannotBeSwitchedOff` | A button does not take `off`, because it goes off by itself |
+| `whatTheAiWantsIsTheTarget` | A state that is given is the one to get |
+| `withoutAWishALeverChangesAndAButtonGoesOn` | Without one, a lever changes, and a button is to be on, also when it is already |
+| `saysWhatThePlayerDoes` | What errors and the HUD call it |
+| `clicksWhenTheStateIsAnotherOne` | Nothing keeps the player from clicking on a door in another state |
+| `doesNotClickWhenTheStateIsRight` | In the right state nothing is clicked, also on an iron door |
+| `anIronDoorDoesNotOpenByHand` | An iron door is refused, and the hint says what opens it |
+| `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
+| `whatClosesDropsNobody` | That does not matter for what closes |
+| `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
+
 ## Attacking (`core/attacking`)
 
 ### AttackRulesTest

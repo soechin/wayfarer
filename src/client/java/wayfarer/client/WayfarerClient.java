@@ -26,6 +26,7 @@ import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
+import wayfarer.client.tools.SwitchBlockTool;
 import wayfarer.client.tools.UseTool;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.client.world.RoomWatch;
@@ -111,6 +112,7 @@ public class WayfarerClient implements ClientModInitializer {
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);
+		SwitchBlockTool.register(registry, player);
 		AttackTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);
