@@ -193,8 +193,8 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `blocksWithNothingAroundMayBeBroken` | 周圍沒有特別的東西，就可以破壞 |
-| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | 少了它玩家會掉得不安全的方塊不破壞，原因會寫出怎麼不安全 |
-| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | 下方的礫石會跟著玩家一起掉時也不破壞，原因會寫出是哪個方塊 |
+| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | 少了它，腳下的礫石之類會跟著玩家一起掉的方塊不破壞，原因會寫出是哪個方塊 |
+| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | 少了它玩家會掉得不安全的方塊也不破壞，原因會寫出怎麼不安全 |
 | `blocksThatHoldBackAFluidStay` | 裡面或旁邊有水或熔岩的不破壞；原因會寫出是哪一種 |
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | 破壞後會有東西掉到玩家身上的不破壞；原因會寫出是什麼 |
 | `whoIsBuriedMayDigAlthoughMoreFalls` | 玩家卡在那個方塊裡時例外：就算會有更多東西掉下來，也可以破壞 |
@@ -499,8 +499,8 @@
 | `aJumpThatIsTooLowIsRefused` | 跳起來也讓不開時拒絕 |
 | `aJumpIntoSomethingIsRefused` | 會跳進上方的東西時拒絕，原因會寫出是什麼 |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | 會落在不該站的方塊上時拒絕 |
-| `aBlockThatWouldHurtThePlayerIsRefused` | 玩家在那一格裡、而方塊會傷到玩家時拒絕，原因會寫出是什麼 |
 | `aBlockThatDoesNotHoldIsRefused` | 放不住的位置不行 |
+| `aBlockThatWouldHurtThePlayerIsRefused` | 玩家在那一格裡、而方塊會傷到玩家時拒絕，原因會寫出是什麼 |
 | `aMobInThePlaceMayGoAway` | 有生物站在那裡，不構成拒絕的原因 |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | 只有從邊緣才看得到的位置可以放 |
 | `leaningOutIntoSomethingIsRefused` | 探出去會碰到別的東西時拒絕，原因會寫出是什麼 |

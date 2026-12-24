@@ -12,14 +12,14 @@ class BreakRulesTest {
 	}
 
 	@Test
-	void blocksWithoutWhichThePlayerWouldFallBadlyStay() {
-		assertEquals("you would fall onto lava at 1,2,3", refusal("onto lava at 1,2,3", null, null));
-	}
-
-	@Test
 	void blocksWithoutWhichThePlayerWouldFallWithOthersStay() {
 		assertEquals("gravel at 1,2,3 would give way under you",
 			BreakRules.refusal(new BreakRules.Block("gravel at 1,2,3", null, false, null, null)));
+	}
+
+	@Test
+	void blocksWithoutWhichThePlayerWouldFallBadlyStay() {
+		assertEquals("you would fall onto lava at 1,2,3", refusal("onto lava at 1,2,3", null, null));
 	}
 
 	@Test

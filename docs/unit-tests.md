@@ -193,8 +193,8 @@ Which blocks may be broken, and the reason when one must stay.
 | Test | What it checks |
 |---|---|
 | `blocksWithNothingAroundMayBeBroken` | A block with nothing special around it may be broken |
-| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | A block stays when the player would fall badly without it; the reason says how |
-| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | So does one below which gravel would fall with the player; the reason names it |
+| `blocksWithoutWhichThePlayerWouldFallWithOthersStay` | A block stays when gravel or the like would fall with the player without it; the reason names it |
+| `blocksWithoutWhichThePlayerWouldFallBadlyStay` | So does one without which the player would fall badly; the reason says how |
 | `blocksThatHoldBackAFluidStay` | So does a block with water or lava in or beside it; the reason says which |
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
 | `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |
@@ -499,8 +499,8 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpThatIsTooLowIsRefused` | So is a jump that does not get them out |
 | `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
-| `aBlockThatWouldHurtThePlayerIsRefused` | Not where the player is in it and it hurts them; the reason names it |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
+| `aBlockThatWouldHurtThePlayerIsRefused` | Not where the player is in it and it hurts them; the reason names it |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |
 | `leaningOutIntoSomethingIsRefused` | It is refused when the body would get into something there; the reason names it |

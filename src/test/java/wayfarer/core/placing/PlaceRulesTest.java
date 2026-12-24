@@ -54,15 +54,15 @@ class PlaceRulesTest {
 	}
 
 	@Test
-	void aBlockThatWouldHurtThePlayerIsRefused() {
-		assertEquals("you are in that place, and wither_rose would hurt you",
-			PlaceRules.refusal(new Place("wither_rose", null, false, true, null, null, "wither_rose", false, null, null)));
-	}
-
-	@Test
 	void aBlockThatDoesNotHoldIsRefused() {
 		assertEquals("torch does not hold there; it may need a certain block below or beside it",
 			PlaceRules.refusal(new Place("torch", null, false, false, null, null, null, false, null, null)));
+	}
+
+	@Test
+	void aBlockThatWouldHurtThePlayerIsRefused() {
+		assertEquals("you are in that place, and wither_rose would hurt you",
+			PlaceRules.refusal(new Place("wither_rose", null, false, true, null, null, "wither_rose", false, null, null)));
 	}
 
 	@Test
