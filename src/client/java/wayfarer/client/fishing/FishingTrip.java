@@ -35,9 +35,7 @@ final class FishingTrip implements Action {
 	private CastProgress cast = new CastProgress();
 	/** Whether the use key was asked for in the last tick. */
 	private boolean pressing;
-	/** Where the rod for the next cast is. */
-	private int rod;
-	/** How to look for it, and where the player stood when that was found, or null. */
+	/** How to look for the next cast, and where the player stood when that was found, or null. */
 	private Vec2 look;
 	private Vec3 from;
 	/** What comes with the line, once it is being reeled in, or null. */
@@ -88,11 +86,9 @@ final class FishingTrip implements Action {
 
 	/** Chooses the rod and the water for the next cast; answers the reply when there is none, or null. */
 	ToolResult prepare() {
-		Choice choice = FishRules.rod(player.getInventory().getNonEquipmentItems().stream().map(Carried::stack).toList(), player.getInventory().getSelectedSlot());
 		ItemStack held = player.getMainHandItem();
-		ToolResult end = progress.end(catches, Carried.free(player), choice, held.is(Items.FISHING_ROD) ? Carried.uses(held) : null);
+		ToolResult end = progress.end(catches, Carried.free(player), rod(), held.is(Items.FISHING_ROD) ? Carried.uses(held) : null);
 		if (end != null) return end;
-		rod = choice.stack();
 		if (look != null && player.position().equals(from)) return null;
 		Waters.Found water = Waters.find(player);
 		look = water.look();
@@ -101,19 +97,30 @@ final class FishingTrip implements Action {
 		return water.answer() == null ? null : catches.addTo(water.answer());
 	}
 
+	private Choice rod() {
+		return FishRules.rod(player.getInventory().getNonEquipmentItems().stream().map(Carried::stack).toList(), player.getInventory().getSelectedSlot());
+	}
+
 	private ToolResult cast() {
 		if (Hand.busy(player) != null) return null;
 		ToolResult end = prepare();
 		if (end != null) return end;
-		Hand.hold(player, rod);
+		Hand.hold(player, rod().stack());
 		player.setXRot(look.x);
 		player.setYRot(look.y);
 		press();
 		return null;
 	}
 
-	/** Vanilla: with a bobber out there, the same key takes it in ({@code FishingRodItem.use}). */
+	/**
+	 * Vanilla: with a bobber out there, the same key takes it in ({@code FishingRodItem.use}). A rod in the off hand keeps it out, whatever is in
+	 * the other one by now ({@code FishingHook.shouldStopFishing}). So the rod is taken in hand again, as for a cast: the key would use anything else.
+	 */
 	private ToolResult reelIn() {
+		if (Hand.busy(player) != null) return null;
+		Choice rod = rod();
+		if (rod.answer() != null) return catches.addTo(rod.answer());
+		Hand.hold(player, rod.stack());
 		haul = new Haul(player);
 		if (cast.strayed()) strayed = stray(player.fishing);
 		press();

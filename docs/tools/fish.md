@@ -68,7 +68,7 @@ Everywhere else there are only fish and things such as leather and string, and t
 - A rod is not used until it breaks: its last 5 uses stay, because a mob that gets in the way takes as many. One with enchantments keeps its last 10 uses for a repair, as with other tools.
 - When a rod is used up, it goes on with the next one.
 - A catch takes one use, or two in water that is one block deep, where the bite pulls the bobber to the bottom. A line that comes in without one takes none, or two when the bobber lies on a block.
-- A rod in the off hand is not used.
+- A rod in the off hand is not used. A line that was cast with it comes in with one from the inventory.
 
 ## How it fishes
 
@@ -76,7 +76,8 @@ Everywhere else there are only fish and things such as leather and string, and t
 - What the player looks at does not matter: no chest opens.
 - A bite takes 6 to 34 seconds, less in rain and with Lure, and more without open sky above the water. The player reels in as soon as the server tells of it.
 - It then waits until the catch is in the inventory, or lies somewhere, before it casts again.
-- When there is a line in the water already, it is used, with the rod in hand, however few uses that has left.
+- When there is a line in the water already, it is used. It comes in with the rod that would be taken for a cast.
+- When the player takes something else in hand, the line is gone. With a rod in the off hand it stays, and to reel in, the tool takes one in hand again.
 - **Time**: a call takes at most 140 seconds, so that the AI gets its answer. After 2 minutes there is no new cast, and a line that is still out comes in 8 seconds later.
 - **When it is stopped**, because the player pauses the AI, a mob attacks or the AI cancels the call, the line stays out, and the next call uses it. In a fight the player takes a weapon in hand, so there it is gone. The error tells what was caught until then:
 
@@ -132,6 +133,7 @@ Caught:
 - With an enchanted rod that has 10 uses left and a plain one that has 6: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
 - With a wall that rises between the player and the water after the cast: the reply says where the catch lies.
+- With a rod in the off hand and an ender pearl that the player takes in hand while the line is out: the line comes in, and the pearl is still there.
 
 Refused:
 

@@ -80,6 +80,7 @@ public class FishGameTest implements FabricClientGameTest {
 			buildPond(ctx, server);
 			catchesAsManyAsAskedFor(ctx, server, mcp);
 			tellsWhereThereIsNoTreasure(ctx, server, mcp);
+			reelsInWithARodAfterThePlayerTookSomethingElse(ctx, server, mcp);
 			waitsForABiteThatChanceBrings(ctx, server, mcp);
 			usesNoRodUntilItBreaks(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
@@ -142,6 +143,19 @@ public class FishGameTest implements FabricClientGameTest {
 		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "in shallow water");
 		if (treasure) throw new AssertionError("the server should have no treasure in shallow water");
 		buildPond(ctx, server);
+	}
+
+	/** Vanilla: a rod in the off hand keeps the line out. What is in the other hand now must not be used. */
+	private void reelsInWithARodAfterThePlayerTookSomethingElse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("fishing_rod", "ender_pearl"));
+		server.runCommand("item replace entity @a weapon.offhand with fishing_rod");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.FISHING_ROD));
+		NextCatch.set(new ItemStack(Items.COD));
+		var fishing = send(mcp, null);
+		awaitFloating(ctx, server, mcp, fishing);
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
+		check("OK caught=1 uses=" + (NEW - 1) + "\n- cod", awaitBiting(ctx, server, mcp, fishing), "with something else in hand");
+		expectCarried(ctx, server, "cod 1, ender_pearl 1, fishing_rod 1", "with something else in hand");
 	}
 
 	/** Vanilla lets something bite after 34 seconds at most, and it holds on for a second or two. */
