@@ -59,6 +59,8 @@ The player does one small thing at a time, and then looks at the world as it is 
 
 Nothing is remembered of what was done, so gravel that has come down is dug like any other block. When something goes wrong, it looks again and finds another way.
 
+The player sees which blocks it is going to dig and to place, see [On the screen](README.md#on-the-screen).
+
 ## The road
 
 ### Steps

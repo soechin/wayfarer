@@ -11,6 +11,7 @@ import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Way.Spot;
 
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -21,7 +22,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * What the player sees in the world of what the AI does, in a place high in the air where there are no other particles: the way of a
- * {@code goto}. It is gone soon after the walk.
+ * {@code goto}, and the blocks that {@code make_path} is going to dig. All of it is gone soon after the action. What is drawn otherwise, such as the blocks to place, is not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
@@ -48,6 +49,7 @@ public class MarksGameTest implements FabricClientGameTest {
 			BlockScene.build(ctx, server);
 			server.runCommand("fill 0 " + Y + " " + ROW + " " + FAR + " " + Y + " " + ROW + " stone");
 			showsTheWay(ctx, server, mcp);
+			showsWhatIsToBeDug(ctx, server, mcp);
 		}
 	}
 
@@ -75,6 +77,29 @@ public class MarksGameTest implements FabricClientGameTest {
 		pause(ctx, mcp, "goto", walk);
 		ctx.waitTicks(GONE);
 		expect(0, particles(ctx), "after the walk");
+	}
+
+	/** Through a wall on the row, which is seen from all sides, while the player still walks up to it. */
+	private static void showsWhatIsToBeDug(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int wall = 8;
+		server.runCommand("fill " + wall + " " + FEET + " " + ROW + " " + wall + " " + (FEET + 3) + " " + ROW + " stone");
+		BlockScene.carry(ctx, server, 0, List.of("wooden_pickaxe"));
+		teleport(ctx, server, 0, FEET, ROW);
+		ctx.waitTicks(GONE);
+		expect(0, particles(ctx), "before the road");
+
+		int end = wall + 4;
+		CompletableFuture<HttpResponse<String>> road = mcp.send("make_path", target(end, FEET, ROW));
+		ctx.waitFor(mc -> mc.player.getX() > 1);
+		ctx.waitTicks(SHOWN / 2);
+		Beam beam = Beam.at(new Spot(end + 0.5, FEET, ROW + 0.5), end);
+		int others = trailAndRing(beam) + beam.motes();
+		int shown = particles(ctx);
+		if (shown <= others) throw new AssertionError("the lights around the opening should be there, but there are only " + shown + ", and " + others + " can be others");
+
+		pause(ctx, mcp, "make_path", road);
+		ctx.waitTicks(GONE);
+		expect(0, particles(ctx), "after the road");
 	}
 
 	/** Pauses the AI, which ends the action, and resumes it. */

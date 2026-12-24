@@ -3,6 +3,7 @@ package wayfarer.client.road;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
@@ -13,8 +14,10 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Way;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
@@ -30,8 +33,10 @@ import wayfarer.core.road.WideningSearch;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Making a road. Again and again the player does one small thing, which is to walk a few steps, or to dig or place one block, and
@@ -86,6 +91,9 @@ final class RoadWork implements Action {
 	private String failedHint;
 	/** How many ticks the player has been in the air without doing anything. */
 	private int airborne;
+	/** What to show of the work in this tick, or null before the first one. */
+	private Way way;
+	private Work work;
 
 	RoadWork(LocalPlayer player, RoadProgress progress) {
 		this.player = player;
@@ -96,6 +104,16 @@ final class RoadWork implements Action {
 	@Override
 	public String doing() {
 		return "making a path to " + text(target());
+	}
+
+	@Override
+	public Way way() {
+		return way;
+	}
+
+	@Override
+	public Work work() {
+		return work;
 	}
 
 	@Override
@@ -110,7 +128,12 @@ final class RoadWork implements Action {
 
 	@Override
 	public ToolResult tick() {
-		boolean last = progress.tick();
+		ToolResult reply = advance(progress.tick());
+		if (reply == null) look();
+		return reply;
+	}
+
+	private ToolResult advance(boolean last) {
 		if (running != null) goOn(last);
 		if (running != null) return null;
 		ToolResult reply = next();
@@ -122,6 +145,17 @@ final class RoadWork implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		return why.reply(doing() + ", at " + here(), ErrorCode.STUCK);
+	}
+
+	/** Looks at what is left to do, only to show it. */
+	private void look() {
+		RoadGround ground = new RoadGround(player, kept);
+		Pos place = Walking.place(player, ground);
+		RoadPlan.Left left = plan.left(ground, place);
+		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream().limit(Trail.STEPS)).map(at -> Way.Spot.of(ground, at)).toList();
+		int all = progress.trip().left(progress.trip().origin());
+		way = new Way(ahead, Way.Spot.of(ground, target()), Math.max(0, all - progress.trip().left(place)), all);
+		work = new Work(left.dig(), left.place(), floorBlock().map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null));
 	}
 
 	/** Goes on with the small thing, and takes note of how it ended if it did. In the {@code last} tick it ends in any case. */
@@ -200,10 +234,14 @@ final class RoadWork implements Action {
 			.orElse(null);
 	}
 
-	/** Begins to place the first of the {@link FloorBlocks} that the player carries. */
+	/** The first of the {@link FloorBlocks} that the player carries, which is the one to place. */
+	private Optional<String> floorBlock() {
+		return FloorBlocks.ALL.stream().filter(block -> Carried.count(player, Carried.item(block)) > 0).findFirst();
+	}
+
+	/** Begins to place the {@link #floorBlock}, which there is by then. */
 	private void place(Pos floor) {
-		String id = FloorBlocks.ALL.stream().filter(block -> Carried.count(player, Carried.item(block)) > 0).findFirst().orElseThrow();
-		begin(Placing.ready(player, pos(floor), new WantedBlock(id, Map.of())), floor, true);
+		begin(Placing.ready(player, pos(floor), new WantedBlock(floorBlock().orElseThrow(), Map.of())), floor, true);
 	}
 
 	/** Begins with one block, or keeps the place as it is, which only the rules for a single block tell for some. */

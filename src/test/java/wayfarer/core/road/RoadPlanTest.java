@@ -157,6 +157,32 @@ class RoadPlanTest {
 	}
 
 	@Test
+	void whatIsLeftToDigIsWhatIsStillThere() {
+		RoadPlan tunnel = new RoadPlan(List.of(step(1), step(2), digging(3), digging(4)), Trip.begin(START, at(20)));
+		assertEquals(new RoadPlan.Left(List.of(at(3).up(1), at(3), at(4).up(1), at(4)), List.of(), List.of(at(1), at(2))), tunnel.left(ground, START));
+		ground.set(at(3).up(1), TestGround.AIR);
+		assertEquals(new RoadPlan.Left(List.of(at(3), at(4).up(1), at(4)), List.of(), List.of(at(2))), tunnel.left(ground, at(1)), "from the middle of the road");
+		assertEquals(new RoadPlan.Left(List.of(at(3), at(4).up(1), at(4)), List.of(), List.of()), tunnel.left(ground, new Pos(1, 1, 1)),
+			"all of it beside the road, but nothing to walk");
+	}
+
+	@Test
+	void whatIsLeftToPlaceIsWhatIsNotThereYetAndEachPlaceOnce() {
+		Pos floor = at(1).down(1);
+		Pos side = floor.offset(0, 0, 1);
+		Pos next = at(2).down(1);
+		RoadPlan bridge = new RoadPlan(List.of(new Step(START, at(1), List.of(), List.of(floor), List.of(side, next), 0, 0),
+			new Step(at(1), at(2), List.of(), List.of(next), List.of(), 0, 0)), Trip.begin(START, at(20)));
+		TestGround air = TestGround.air(20, START);
+		assertEquals(new RoadPlan.Left(List.of(), List.of(floor, side, next), List.of()), bridge.left(air, START));
+		air.set(floor, TestGround.STONE);
+		assertEquals(new RoadPlan.Left(List.of(), List.of(side, next), List.of(at(1))), bridge.left(air, START), "it can walk as far as there is a floor");
+		assertEquals(new RoadPlan.Left(List.of(), List.of(side, next), List.of()), bridge.left(air, at(1)), "the sides are placed from there");
+		air.set(side, TestGround.STONE).set(next, TestGround.STONE);
+		assertEquals(new RoadPlan.Left(List.of(), List.of(), List.of(at(2))), bridge.left(air, at(1)));
+	}
+
+	@Test
 	void knowsThePlaceBefore() {
 		assertEquals(at(1), plan.before(at(2)));
 		assertNull(plan.before(START));
@@ -202,7 +228,17 @@ class RoadPlanTest {
 
 	private static RoadPlan east(int steps, Trip trip) {
 		List<Step> road = new ArrayList<>();
-		for (int x = 0; x < steps; x++) road.add(new Step(at(x), at(x + 1), List.of(), List.of(), List.of(), 0, 0));
+		for (int x = 1; x <= steps; x++) road.add(step(x));
 		return new RoadPlan(road, trip);
+	}
+
+	/** The step to the east that ends at x. */
+	private static Step step(int x) {
+		return new Step(at(x - 1), at(x), List.of(), List.of(), List.of(), 0, 0);
+	}
+
+	/** The same, with the room for the player to dig. */
+	private static Step digging(int x) {
+		return new Step(at(x - 1), at(x), List.of(at(x).up(1), at(x)), List.of(), List.of(), 0, 0);
 	}
 }

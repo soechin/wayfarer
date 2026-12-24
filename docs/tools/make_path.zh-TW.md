@@ -59,6 +59,8 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 
 它不記得做過什麼，所以後來落下的礫石會跟其他方塊一樣挖掉。出了差錯，就重新看一次，找別的路。
 
+玩家看得到它接下來要挖和要放哪些方塊，見[畫面上的顯示](README.zh-TW.md#畫面上的顯示)。
+
 ## 路
 
 ### 每一步

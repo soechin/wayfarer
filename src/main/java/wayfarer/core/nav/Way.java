@@ -3,12 +3,12 @@ package wayfarer.core.nav;
 import java.util.List;
 
 /**
- * How far a walk has come and where it goes next, for the player who watches.
+ * How far a walk or a road has come and where it goes next, for the player who watches.
  *
- * @param ahead the step reached last and some of the next ones, in this order
- * @param goal  where the walk ends
- * @param done  how many steps have been reached
- * @param all   how many steps the walk has
+ * @param ahead the step reached last and some of the next ones, in this order; on a road only those that can be walked to now
+ * @param goal  where it ends
+ * @param done  how many steps have been reached, or for a road, how many steps it is nearer to its goal than at first
+ * @param all   how many steps there are, or for a road, how far away the goal was at first
  */
 public record Way(List<Spot> ahead, Spot goal, int done, int all) {
 	/** The middle of a place to stand, at the height of the feet. */

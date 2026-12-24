@@ -221,6 +221,17 @@ The lights at the target.
 | `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | From the foot to the top the lights get smaller and nearer to the middle |
 | `thereAreFewerLightsTowardTheTop` | Three quarters of the lights are in the lower half |
 
+### OpeningTest
+
+The lights around the blocks to dig, and which sides of these can be seen.
+
+| Test | What it checks |
+|---|---|
+| `theLightsGoAroundAllBlocksLikeADoorFrame` | Two blocks in a wall have lights around both, just before the wall, and none between them |
+| `whereTwoSidesMeetThereIsOneRowOfLights` | An edge between two sides that can be seen has its lights once, before both sides |
+| `whatIsHiddenIsNotShown` | A block behind others has neither sides nor lights |
+| `everySideFacesOutward` | The corners of each side are on that side of the block, and in the order that makes it face outward |
+
 ## Breaking (`core/breaking`)
 
 ### BreakRulesTest
@@ -506,6 +517,8 @@ What to do next for a road that was found.
 | `aWalkStopsWhereTheSidesNeedBlocks` | It stops at the first place with a drop beside it, and places a block there |
 | `placesTheSidesAtTheEndOfTheRoad` | The last place gets its sides, too |
 | `withoutBlocksItWalksOnBesideADrop` | Without blocks it walks past all those places |
+| `whatIsLeftToDigIsWhatIsStillThere` | To show it: the planned blocks that are still there, and the steps before them; beside the road all of the blocks, but no steps |
+| `whatIsLeftToPlaceIsWhatIsNotThereYetAndEachPlaceOnce` | To show it: the planned places without a block, also at the sides of the place where the player is, and the steps up to them |
 | `knowsThePlaceBefore` | It names the place before another one, but none before the start |
 
 ### RoadProgressTest

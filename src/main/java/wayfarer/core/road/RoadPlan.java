@@ -1,10 +1,14 @@
 package wayfarer.core.road;
 
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -38,6 +42,16 @@ public final class RoadPlan {
 		}
 	}
 
+	/**
+	 * What is left of the road in the world as it is now.
+	 *
+	 * @param dig   the blocks to dig, each once
+	 * @param place the places that get a block, each once
+	 * @param route the next places that can be walked to without either
+	 */
+	public record Left(List<Pos> dig, List<Pos> place, List<Pos> route) {
+	}
+
 	private final List<Step> steps;
 
 	/**
@@ -56,6 +70,27 @@ public final class RoadPlan {
 	/** The place on this road before {@code place}, or null; for the search that goes on from there. */
 	public Pos before(Pos place) {
 		return steps.stream().filter(step -> step.to().equals(place)).map(Step::from).findFirst().orElse(null);
+	}
+
+	/** What is left for a player who is in the place {@code player}, to show it to whoever watches. It does not decide anything. */
+	public Left left(Ground ground, Pos player) {
+		int reached = 0;
+		while (reached < steps.size() && !steps.get(reached).from().equals(player)) reached++;
+		// The step before can still need its sides. Beside the road and at its end all steps count: what is done is left out below.
+		int first = reached == steps.size() ? 0 : Math.max(0, reached - 1);
+		// The block beside one floor can be the next floor.
+		Set<Pos> dig = new LinkedHashSet<>();
+		Set<Pos> place = new LinkedHashSet<>();
+		List<Pos> route = new ArrayList<>();
+		Predicate<Pos> isMissing = block -> ground.cell(block).top() != 1;
+		for (int i = first; i < steps.size(); i++) {
+			Step step = steps.get(i);
+			step.dig().stream().filter(block -> ground.cell(block).kind() != Cell.Kind.OPEN).forEach(dig::add);
+			step.floor().stream().filter(isMissing).forEach(place::add);
+			if (i >= reached && dig.isEmpty() && place.isEmpty()) route.add(step.to());
+			step.sides().stream().filter(isMissing).forEach(place::add);
+		}
+		return new Left(List.copyOf(dig), List.copyOf(place), route);
 	}
 
 	/** What to do next for a player who is in the place {@code player}. */

@@ -221,6 +221,17 @@
 | `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | 從底部到頂端，光點越來越小，也越靠近中央 |
 | `thereAreFewerLightsTowardTheTop` | 四分之三的光點在下半部 |
 
+### OpeningTest
+
+要挖的方塊周圍的光點，以及這些方塊有哪些面看得到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLightsGoAroundAllBlocksLikeADoorFrame` | 牆上的兩個方塊，光點繞在兩個的外圍，稍微在牆的前面，兩個之間沒有 |
+| `whereTwoSidesMeetThereIsOneRowOfLights` | 兩個看得到的面相接的那條邊只有一排光點，在兩個面的外側 |
+| `whatIsHiddenIsNotShown` | 被擋住的方塊沒有面，也沒有光點 |
+| `everySideFacesOutward` | 每一面的四個角都在方塊的那一側，順序讓它朝外 |
+
 ## 破壞方塊（`core/breaking`）
 
 ### BreakRulesTest
@@ -506,6 +517,8 @@
 | `aWalkStopsWhereTheSidesNeedBlocks` | 走到第一個旁邊會掉下去的地方就停，在那裡放方塊 |
 | `placesTheSidesAtTheEndOfTheRoad` | 最後一格的旁邊也要放 |
 | `withoutBlocksItWalksOnBesideADrop` | 沒有方塊時直接走過這些地方 |
+| `whatIsLeftToDigIsWhatIsStillThere` | 用來顯示：計畫要挖、現在還在的方塊，以及在它們之前走得到的步數；人在路旁時列出全部的方塊，但沒有步數 |
+| `whatIsLeftToPlaceIsWhatIsNotThereYetAndEachPlaceOnce` | 用來顯示：計畫要放、現在還沒有方塊的地方，包括玩家所在位置的兩側，以及在它們之前走得到的步數 |
 | `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
 
 ### RoadProgressTest

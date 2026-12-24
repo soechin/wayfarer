@@ -152,7 +152,7 @@ The HUD line in the top-left corner:
 
 | Text | When |
 |---|---|
-| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done |
+| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, and `make_path` how many steps of the straight way it is nearer |
 | `AI: get_surroundings` | The AI thinks about its next call; this was the last one |
 | `AI: fighting off zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
@@ -163,10 +163,13 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| Mint-colored particles along the next 10 steps | `goto` and `enter_portal` |
-| A ring of them on the floor of the target, and a beam above it | All of the time with these two tools |
+| Mint-colored particles along the next 10 steps | `goto`, `enter_portal`, and `make_path` as far as nothing has to be dug or placed |
+| A ring of them on the floor of the target, and a beam above it | All of the time with these three tools |
+| Orange particles around the blocks to dig, like a door frame, and a faint orange tint on them | `make_path` |
+| See-through blocks where some will be placed | `make_path` |
 
 - The beam: from 40 blocks away it is 20 blocks high, to show above trees, and 5 blocks from up close. Less than 3 blocks away only the ring is left.
+- `make_path` shows about the next 8 steps of its road. When it finds another way, the marks change with it.
 - What is behind blocks stays hidden.
 - They are gone within a second after the action.
 - F1, which hides the HUD, hides them too. The vanilla setting for fewer particles does not.
@@ -226,6 +229,13 @@ A `goto` to a target 45 blocks away:
 - During the walk there are more than the trail and the ring can have, so the beam is there too, although vanilla shows no particles that far away.
 - With the HUD hidden they go away, and they come back with it.
 - After pausing they are gone.
+
+A `make_path` through a wall:
+
+- While the player walks up to the wall, there are more particles than the way and the target can have, so the ones around the opening are there too.
+- After pausing they are gone.
+
+The tint and the see-through blocks are not checked: no test sees what is drawn. Which blocks they are for is, by unit tests.
 
 ### PlayerControlGameTest
 
