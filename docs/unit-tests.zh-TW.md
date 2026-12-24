@@ -672,20 +672,6 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
 | `whatDoesNotBurnIsNoFuel` | 指定的燃料不能燒時，不打開熔爐就拒絕 |
 
-### SmeltProgressTest
-
-使用熔爐時，依上一個 tick 的結果決定這個 tick 做什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theItemsAreMovedOnceTheFurnaceIsOpen` | 點下去、等它打開、再等一個 tick，然後移動物品 |
-| `theServerGetsATickMoreThanItTookToOpenTheFurnace` | 會等伺服器這麼久，看它有沒有把東西放回去 |
-| `whatTheServerPutsBackIsNotDone` | 東西被放回去時結束 |
-| `aFurnaceThatIsClosedTooEarlyEndsIt` | 熔爐太早關掉時結束 |
-| `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
-| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開熔爐時結束 |
-| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
-
 ### FurnaceNewsTest
 
 AI 什麼時候會知道熔爐燒完或停下。
@@ -1277,6 +1263,20 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `aScreenThatOpensAfterwardsDoesNotMatter` | 提出要求之後才打開的畫面不影響 |
 | `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
 | `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+### StationProgressTest
+
+使用熔爐這類會打開畫面的方塊時，依上一個 tick 的結果決定這個 tick 做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theItemsAreMovedOnceTheBlockIsOpen` | 點下去、等它打開、再等一個 tick，然後移動物品 |
+| `theServerGetsATickMoreThanItTookToOpenTheBlock` | 會等伺服器這麼久，看它有沒有把東西放回去 |
+| `whatTheServerPutsBackIsNotDone` | 東西被放回去時結束 |
+| `aScreenThatIsClosedTooEarlyEndsIt` | 畫面太早關掉時結束 |
+| `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
+| `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開它時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ### ControlTest

@@ -1,13 +1,12 @@
-package wayfarer.core.smelting;
-
-import wayfarer.core.control.WaitLimits;
+package wayfarer.core.control;
 
 /**
- * Follows one use of a furnace, one game tick at a time: from opening it, over moving all items in a single tick, until the server
- * would have put them back. Vanilla: it only answers a click when it does not agree with it ({@code AbstractContainerMenu.broadcastChanges}).
+ * Follows one visit to a block with a screen, such as a furnace, one game tick at a time: from opening it, over moving all items in a
+ * single tick, until the server would have put them back. Vanilla: it only answers a click when it does not agree with it
+ * ({@code AbstractContainerMenu.broadcastChanges}).
  */
-public final class SmeltProgress {
-	/** The furnace on the player's screen. */
+public final class StationProgress {
+	/** The block on the player's screen. */
 	public enum Menu {
 		/** It is not open, or the server has not sent what is in it yet. */
 		CLOSED,
@@ -17,7 +16,7 @@ public final class SmeltProgress {
 	}
 
 	public enum State {
-		/** Open the furnace, or wait until nothing is in the way. */
+		/** Open the block, or wait until nothing is in the way. */
 		OPENING,
 		/** Wait for the server. */
 		WAITING,
@@ -25,9 +24,9 @@ public final class SmeltProgress {
 		MOVING,
 		/** The items are where they belong. */
 		DONE,
-		/** The furnace could not be clicked on for a while: something is in the way. */
+		/** The block could not be clicked on for a while: something is in the way. */
 		BLOCKED,
-		/** The furnace was gone too early. */
+		/** Its screen was gone too early. */
 		CLOSED,
 		/** The server put the items back. */
 		TAKEN_BACK,
@@ -37,19 +36,19 @@ public final class SmeltProgress {
 
 	/**
 	 * Derived: a tick for each state that ends or goes on to the next one, and as long for the server to put items back as it may take
-	 * to open the furnace.
+	 * to open the block.
 	 */
 	public static final int MAX_TICKS = WaitLimits.BLOCKED + 2 * WaitLimits.UNCONFIRMED + 4;
 
 	private int blocked;
-	/** How many ticks the server has taken to open the furnace. */
+	/** How many ticks the server has taken to open the block. */
 	private int answer;
-	/** Whether the furnace was open a tick ago. */
+	/** Whether the block was open a tick ago. */
 	private boolean open;
 	private boolean moved;
 	private int waited;
 
-	/** Whether {@link State#MOVING} has come, by when the server has told everything about the furnace. */
+	/** Whether {@link State#MOVING} has come, by when the server has told everything about the block. */
 	public boolean looked() {
 		return moved;
 	}
@@ -57,7 +56,7 @@ public final class SmeltProgress {
 	/**
 	 * What to do in this tick, from what the last one brought.
 	 *
-	 * @param clicked whether the furnace has been clicked on
+	 * @param clicked whether the block has been clicked on
 	 * @param kept    whether the items are still where they have been moved to
 	 */
 	public State tick(Menu menu, boolean clicked, boolean kept) {
@@ -67,7 +66,7 @@ public final class SmeltProgress {
 			return ++blocked > WaitLimits.BLOCKED ? State.BLOCKED : State.OPENING;
 		}
 		if (!open) {
-			// The server sends how far the furnace is right after what is in it, which can be a tick later here.
+			// The server sends other numbers, such as how far a furnace is, right after what is in it, which can be a tick later here.
 			open = true;
 			return State.WAITING;
 		}

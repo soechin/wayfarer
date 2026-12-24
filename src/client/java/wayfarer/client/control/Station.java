@@ -15,12 +15,12 @@ public final class Station<S extends Screen> {
 	/** What the player calls the block, such as {@code the crafting table}. */
 	private final String name;
 	private final BlockClick click;
-	private final Class<S> kind;
+	private final Class<? extends S> kind;
 	private final MouseHold mouse = new MouseHold();
 	/** What the click has opened, or null before that. */
 	private S screen;
 
-	public Station(LocalPlayer player, BlockPos pos, String name, Class<S> kind) {
+	public Station(LocalPlayer player, BlockPos pos, String name, Class<? extends S> kind) {
 		this.name = name;
 		this.click = new BlockClick(player, pos, name);
 		this.kind = kind;

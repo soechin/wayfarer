@@ -1,16 +1,15 @@
-package wayfarer.core.smelting;
+package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.control.WaitLimits;
-import wayfarer.core.smelting.SmeltProgress.Menu;
-import wayfarer.core.smelting.SmeltProgress.State;
+import wayfarer.core.control.StationProgress.Menu;
+import wayfarer.core.control.StationProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class SmeltProgressTest {
-	private final SmeltProgress progress = new SmeltProgress();
+class StationProgressTest {
+	private final StationProgress progress = new StationProgress();
 
 	private State closed(boolean clicked) {
 		return progress.tick(Menu.CLOSED, clicked, false);
@@ -21,7 +20,7 @@ class SmeltProgressTest {
 	}
 
 	@Test
-	void theItemsAreMovedOnceTheFurnaceIsOpen() {
+	void theItemsAreMovedOnceTheBlockIsOpen() {
 		assertEquals(State.OPENING, closed(false));
 		assertEquals(State.WAITING, closed(true));
 		assertEquals(State.WAITING, open());
@@ -31,7 +30,7 @@ class SmeltProgressTest {
 	}
 
 	@Test
-	void theServerGetsATickMoreThanItTookToOpenTheFurnace() {
+	void theServerGetsATickMoreThanItTookToOpenTheBlock() {
 		for (int i = 0; i < 5; i++) assertEquals(State.WAITING, closed(true));
 		open();
 		open();
@@ -48,7 +47,7 @@ class SmeltProgressTest {
 	}
 
 	@Test
-	void aFurnaceThatIsClosedTooEarlyEndsIt() {
+	void aScreenThatIsClosedTooEarlyEndsIt() {
 		open();
 		assertEquals(State.CLOSED, progress.tick(Menu.GONE, true, true));
 	}
@@ -71,6 +70,6 @@ class SmeltProgressTest {
 		for (int i = 0; i < WaitLimits.BLOCKED; i++, ticks++) closed(false);
 		for (int i = 0; i < WaitLimits.UNCONFIRMED; i++, ticks++) closed(true);
 		while (open() != State.DONE) ticks++;
-		assertEquals(SmeltProgress.MAX_TICKS, ticks);
+		assertEquals(StationProgress.MAX_TICKS, ticks);
 	}
 }

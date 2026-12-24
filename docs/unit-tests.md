@@ -672,20 +672,6 @@ What to put into a furnace, or why nothing is.
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
 | `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |
 
-### SmeltProgressTest
-
-What to do in each tick while a furnace is used, from what the last tick brought.
-
-| Test | What it checks |
-|---|---|
-| `theItemsAreMovedOnceTheFurnaceIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
-| `theServerGetsATickMoreThanItTookToOpenTheFurnace` | It waits that long for the server to put them back |
-| `whatTheServerPutsBackIsNotDone` | It ends when they are back |
-| `aFurnaceThatIsClosedTooEarlyEndsIt` | It ends when the furnace closes too early |
-| `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
-| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the furnace |
-| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
-
 ### FurnaceNewsTest
 
 When the AI hears that a furnace is done or has stopped.
@@ -1277,6 +1263,20 @@ What to do in each tick while items are moved in the inventory, such as by `equi
 | `aScreenThatOpensAfterwardsDoesNotMatter` | Once the server has been asked, a screen does not hold it up |
 | `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
 | `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### StationProgressTest
+
+What to do in each tick during a visit to a block with a screen, such as a furnace, from what the last tick brought.
+
+| Test | What it checks |
+|---|---|
+| `theItemsAreMovedOnceTheBlockIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
+| `theServerGetsATickMoreThanItTookToOpenTheBlock` | It waits that long for the server to put them back |
+| `whatTheServerPutsBackIsNotDone` | It ends when they are back |
+| `aScreenThatIsClosedTooEarlyEndsIt` | It ends when the screen closes too early |
+| `somethingInTheWayEndsIt` | It ends when something is in the way for too long |
+| `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the block |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### ControlTest

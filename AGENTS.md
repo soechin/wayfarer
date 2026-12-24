@@ -27,7 +27,7 @@ Done: 1 to 4, with the rules of 5 for walking, breaking and placing, crafting, s
 
 ## Architecture
 
-- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package, and below 100% of both in `core.breaking`, `core.placing`, `core.crafting`, `core.smelting`, `core.equipping`, `core.dropping`, `core.using`, `core.attacking`, `core.eating`, `core.sleeping` and `core.road`, and for `core.control.ClickProgress` and `core.control.InventoryProgress`.
+- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package, and below 100% of both in `core.breaking`, `core.placing`, `core.crafting`, `core.smelting`, `core.equipping`, `core.dropping`, `core.using`, `core.attacking`, `core.eating`, `core.sleeping` and `core.road`, and for `core.control.ClickProgress`, `core.control.InventoryProgress` and `core.control.StationProgress`.
 - Other `wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
 - Dependencies point downward only: tools → behavior → actions/navigation → world reading → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
 - Client-only code goes in `src/client`; shared code in `src/main`.

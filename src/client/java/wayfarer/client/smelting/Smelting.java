@@ -2,19 +2,17 @@ package wayfarer.client.smelting;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
-import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.level.block.Blocks;
-import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
-import wayfarer.client.control.Station;
-import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.core.result.ErrorCode;
@@ -22,8 +20,6 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.core.smelting.Order;
-import wayfarer.core.smelting.SmeltProgress;
-import wayfarer.core.smelting.SmeltProgress.Menu;
 
 import java.util.concurrent.Future;
 import java.util.stream.Stream;
@@ -75,9 +71,8 @@ public final class Smelting {
 		return BlockClick.impossible(player, pos, "furnace", player.level().getBlockState(pos).is(Blocks.FURNACE));
 	}
 
-	/** One visit to a furnace. The player stands still. */
-	private static final class Smelt implements Action {
-		private final LocalPlayer player;
+	/** One visit to a furnace. */
+	private static final class Smelt extends StationVisit<FurnaceMenu> {
 		private final FurnaceNews news;
 		private final FurnaceNews.Place place;
 		/** What to smelt, or null. */
@@ -85,10 +80,6 @@ public final class Smelting {
 		private final int count;
 		/** What to burn, or null. */
 		private final Item fuel;
-		private final Station<FurnaceScreen> station;
-		private final SmeltProgress progress = new SmeltProgress();
-		private final ClientInput input = new ClientInput();
-		private final String doing;
 		/** Null before it is open. */
 		private OpenFurnace furnace;
 		/** Whether the items have been moved. */
@@ -100,70 +91,30 @@ public final class Smelting {
 		private int fuelAdded;
 
 		Smelt(LocalPlayer player, BlockPos pos, FurnaceNews news, Item item, int count, Item fuel) {
-			this.player = player;
+			super(player, pos, "furnace", FurnaceScreen.class, ErrorCode.NOT_SMELTED);
 			this.news = news;
 			this.place = FurnaceWatch.place(player.level(), pos);
 			this.item = item;
 			this.count = count;
 			this.fuel = fuel;
-			this.station = new Station<>(player, pos, "the furnace", FurnaceScreen.class);
-			this.doing = "using the furnace at " + BlockSurroundings.text(pos);
 		}
 
+		/** Takes out what is done and puts in what is ordered. */
 		@Override
-		public String doing() {
-			return doing;
-		}
-
-		@Override
-		public ClientInput input() {
-			return input;
-		}
-
-		@Override
-		public int maxTicks() {
-			return SmeltProgress.MAX_TICKS;
-		}
-
-		@Override
-		public ToolResult tick() {
-			station.remember();
-			// The number of a menu's contents is 0 until the server has sent them.
-			if (furnace == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) {
-				furnace = new OpenFurnace(player, station.screen().getMenu());
-			}
-			Menu menu = furnace == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
-			return switch (progress.tick(menu, station.clicked(), furnace != null && furnace.kept())) {
-				case OPENING -> {
-					station.open();
-					yield null;
-				}
-				case WAITING -> null;
-				case MOVING -> move();
-				case DONE -> done();
-				case BLOCKED -> notSmelted(station.obstacle());
-				case CLOSED -> notSmelted(station.closed());
-				case TAKEN_BACK -> notSmelted("the server put the items back; it may not allow using this furnace");
-				case UNCONFIRMED -> notSmelted("the furnace did not open");
-			};
-		}
-
-		/** Takes out what is done and puts in what is ordered; answers why that is not possible, or null. Then nothing is moved. */
-		private ToolResult move() {
+		protected ToolResult move(FurnaceMenu menu) {
+			furnace = new OpenFurnace(player, menu);
 			// The player can have used something up since the call began, for example while they had a screen open.
 			Order order = order(player, item, count, fuel);
 			Order.Load load = order.load(furnace.read());
 			ToolResult refused = order.impossible() != null ? order.impossible() : load.refused();
-			if (refused != null) {
-				close();
-				return refused;
-			}
+			if (refused != null) return refused;
 			took = furnace.result().copy();
 			if (load.clearFuel()) fuelBack = furnace.fuel().copy();
 			// Cost: this is before anything is put in, which could make room.
 			ItemStack tooMuch = Carried.tooMuch(player, Stream.of(took.copy(), fuelBack.copy()).filter(stack -> !stack.isEmpty()));
 			if (tooMuch != null) {
-				return notSmelted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Carried.MAKE_ROOM);
+				return ToolResult.error(ErrorCode.NOT_SMELTED, "there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory",
+					Carried.MAKE_ROOM);
 			}
 			fuelAdded = load.fuel();
 			furnace.move(load.clearFuel(), item, count, fuel, fuelAdded);
@@ -171,37 +122,26 @@ public final class Smelting {
 			return null;
 		}
 
+		@Override
+		protected boolean kept() {
+			return furnace.kept();
+		}
+
 		/** Cost: an item that got done while the clicks were on their way is counted in {@code carry}, but not in {@code n}. */
-		private ToolResult done() {
+		@Override
+		protected ToolResult done() {
 			Kv reply = Kv.of("OK");
 			if (!took.isEmpty()) {
 				reply.put("took", Carried.id(took.getItem())).put("n", took.getCount()).put("carry", Carried.count(player, took.getItem()));
 			}
 			reply.put("fuel_back", fuelBack.isEmpty() ? null : Carried.id(fuelBack.getItem())).put("fuel_added", fuelAdded == 0 ? null : fuelAdded);
-			close();
 			return ToolResult.ok(furnace.read().tell(reply));
 		}
 
-		/** Closes the furnace, and remembers what is in it. */
-		private void close() {
-			if (progress.looked()) news.closed(place, furnace.read(), used);
-			station.close();
-		}
-
-		/** Cost: when that is after the click on the furnace and before the server has opened it, it opens and the player has to close it. */
+		/** Remembers what is in it. */
 		@Override
-		public ToolResult interrupted(Interruption why) {
-			close();
-			return why.reply(doing(), ErrorCode.NOT_SMELTED);
-		}
-
-		private ToolResult notSmelted(String reason) {
-			return notSmelted(reason, null);
-		}
-
-		private ToolResult notSmelted(String reason, String hint) {
-			close();
-			return ToolResult.error(ErrorCode.NOT_SMELTED, reason, hint);
+		protected void closing() {
+			news.closed(place, furnace.read(), used);
 		}
 	}
 }

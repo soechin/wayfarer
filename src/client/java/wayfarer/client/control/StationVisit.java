@@ -1,0 +1,107 @@
+package wayfarer.client.control;
+
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.control.StationProgress;
+import wayfarer.core.control.StationProgress.Menu;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+/**
+ * One visit to a block with a screen, such as a furnace: opens it, moves items, waits until the server would have put them back, and closes
+ * it. The player stands still. Client thread only.
+ *
+ * @param <M> the menu of its screen
+ */
+public abstract class StationVisit<M extends AbstractContainerMenu> implements Action {
+	protected final LocalPlayer player;
+	/** What the AI calls such a block, such as {@code furnace}. */
+	private final String kind;
+	/** The error when it stops before the server has confirmed what was moved. */
+	private final ErrorCode unfinished;
+	private final Station<AbstractContainerScreen<? extends M>> station;
+	private final StationProgress progress = new StationProgress();
+	private final ClientInput input = new ClientInput();
+	private final String doing;
+	/** Null before the server has sent what is in it. */
+	private M menu;
+
+	/** @param screen what the server opens for such a block */
+	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
+			ErrorCode unfinished) {
+		this.player = player;
+		this.kind = kind;
+		this.unfinished = unfinished;
+		this.station = new Station<>(player, pos, "the " + kind, screen);
+		this.doing = "using the " + kind + " at " + BlockSurroundings.text(pos);
+	}
+
+	/**
+	 * Looks at what is in it, and moves the items, all in this tick, so that nothing can come in between. Answers why that is not possible, or
+	 * null; with an answer nothing may be moved. This is called once, and before everything below.
+	 */
+	protected abstract ToolResult move(M menu);
+
+	/** Whether the server has not put the items back. */
+	protected abstract boolean kept();
+
+	protected abstract ToolResult done();
+
+	/** Called just before the screen closes, as long as there is something to see in it. */
+	protected void closing() {
+	}
+
+	@Override
+	public final String doing() {
+		return doing;
+	}
+
+	@Override
+	public final ClientInput input() {
+		return input;
+	}
+
+	@Override
+	public final int maxTicks() {
+		return StationProgress.MAX_TICKS;
+	}
+
+	@Override
+	public final ToolResult tick() {
+		station.remember();
+		// The number of a menu's contents is 0 until the server has sent them.
+		if (menu == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) menu = station.screen().getMenu();
+		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
+		ToolResult result = switch (progress.tick(now, station.clicked(), progress.looked() && kept())) {
+			case OPENING -> {
+				station.open();
+				yield null;
+			}
+			case WAITING -> null;
+			case MOVING -> move(menu);
+			case DONE -> done();
+			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
+			case CLOSED -> ToolResult.error(unfinished, station.closed());
+			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
+			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open");
+		};
+		if (result != null) close();
+		return result;
+	}
+
+	private void close() {
+		if (progress.looked()) closing();
+		station.close();
+	}
+
+	/** Cost: when that is after the click on the block and before the server has opened it, it opens and the player has to close it. */
+	@Override
+	public final ToolResult interrupted(Interruption why) {
+		close();
+		return why.reply(doing, unfinished);
+	}
+}
