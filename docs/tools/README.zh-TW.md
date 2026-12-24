@@ -5,7 +5,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | 工具 | 告訴 AI 什麼 |
 |---|---|
 | [get_status](get_status.zh-TW.md) | 是否暫停、是否在世界裡；位置、血量、飢餓、盔甲值、遊戲模式、物品 |
-| [get_surroundings](get_surroundings.zh-TW.md) | 座標、腳下的方塊、時段、天氣、附近的生物、掉在附近的物品，以及附近值得知道的方塊 |
+| [get_surroundings](get_surroundings.zh-TW.md) | 座標、腳下的方塊、時段、天氣、附近的生物、64 格內的動物、掉在附近的物品，以及附近值得知道的方塊 |
 | [goto](goto.zh-TW.md) | 走到某個方塊座標；走到、卡住或被暫停時，才回傳結果 |
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [make_path](make_path.zh-TW.md) | 到某個方塊座標，多遠都可以：走不到的地方就挖穿天然的方塊，遇到空隙、水和熔岩就放方塊；到達、在長路上走完一段，或沒有路時回傳結果 |

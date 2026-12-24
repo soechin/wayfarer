@@ -18,22 +18,23 @@ import java.util.List;
 
 /**
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
- * the air at noon in clear weather, first alone, then with two pigs to the east and a husk (safe in daylight) to the west, all
- * without AI so they stay put, and with items that lie around and a few blocks worth telling about. It names the block that holds
- * the player up, on a slab and at an edge too, and the time and the weather, but only where there is any. Each part of the day
- * begins on the tick when the game itself starts to do what it stands for. The next reply of any tool tells once that the time or
- * the weather has changed.
+ * the air at noon in clear weather, first alone, then with animals, a husk (safe in daylight) and a hoglin, all without AI so they
+ * stay put, and with items that lie around and a few blocks worth telling about. Animals are listed from farther away. It names
+ * the block that holds the player up, on a slab and at an edge too, and the time and the weather, but only where there is any. Each
+ * part of the day begins on the tick when the game itself starts to do what it stands for. The next reply of any tool tells once
+ * that the time or the weather has changed.
  */
 public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int X = 12;
 	private static final int Z = -5;
-	/** High above any terrain, so no other block or mob is within {@link Nearby#RADIUS}. */
+	/** High above any terrain, so no other block or mob is within {@link Nearby#ANIMAL_RADIUS}. */
 	private static final int Y = 250;
 	private static final int PLATFORM_HALF_WIDTH = 6;
 	/** Unequal distances, so the line order does not depend on ties. */
 	private static final int PIG_EAST = 3;
 	private static final int HUSK_WEST = 4;
 	private static final int SECOND_PIG_EAST = 5;
+	private static final int HOGLIN_WEST = 6;
 	private static final int BOOTS_WEST = 2;
 	private static final int TORCHES_SOUTH = 5;
 	private static final int LAST_TORCH_SOUTH = 6;
@@ -42,6 +43,8 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int COAL_DOWN = 3;
 	/** Both east and north, which makes 17 blocks in a straight line. */
 	private static final int FAR_ASIDE = 12;
+	/** The same for animals: 65 blocks in a straight line. */
+	private static final int FAR_ANIMAL_ASIDE = 46;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -69,14 +72,18 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
 			check(first
 				+ "mobs r=" + Nearby.RADIUS + " none=true\n"
+				+ "animals r=" + Nearby.ANIMAL_RADIUS + " none=true\n"
 				+ "drops r=" + Nearby.RADIUS + " none=true\n"
 				+ "blocks r=" + Nearby.RADIUS + " none=true",
 				mcp.call(ctx, "get_surroundings"), "alone on the platform");
 
-			server.runCommand("summon pig " + (X + PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
-			server.runCommand("summon pig " + (X + SECOND_PIG_EAST + 0.5) + " " + feet + " " + (Z + 0.5) + " {NoAI:1b}");
-			server.runCommand("summon husk " + (X - HUSK_WEST + 0.5) + " " + feet + " " + (Z + 0.5)
-				+ " {NoAI:1b,PersistenceRequired:1b}");
+			summon(server, "pig", X + PIG_EAST, feet, Z);
+			summon(server, "pig", X + SECOND_PIG_EAST, feet, Z);
+			summon(server, "husk", X - HUSK_WEST, feet, Z);
+			// Vanilla has it among the animals, too, but it attacks players.
+			summon(server, "hoglin", X - HOGLIN_WEST, feet, Z);
+			summon(server, "sheep", X + Nearby.ANIMAL_RADIUS, feet, Z);
+			summon(server, "sheep", X + FAR_ANIMAL_ASIDE, feet, Z + FAR_ANIMAL_ASIDE);
 			// Not a mob, although vanilla counts it as a living entity.
 			server.runCommand("summon armor_stand " + (X + 0.5) + " " + feet + " " + (Z + 2.5));
 			int coal = feet - COAL_DOWN;
@@ -88,21 +95,24 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			BlockPos chest = new BlockPos(X + FAR_ASIDE, feet, Z - FAR_ASIDE);
 			server.runCommand("setblock " + X + " " + feet + " " + tableZ + " crafting_table");
 			server.runCommand("setblock " + chest.getX() + " " + feet + " " + chest.getZ() + " chest");
-			server.runCommand("summon cow " + (chest.getX() + 0.5) + " " + (feet + 1) + " " + (chest.getZ() + 0.5) + " {NoAI:1b}");
+			summon(server, "husk", chest.getX(), feet + 1, chest.getZ());
 			dropItem(server, "iron_boots", 1, X - BOOTS_WEST, feet, Z);
 			dropItem(server, "torch", 22, X, feet, Z + TORCHES_SOUTH);
 			dropItem(server, "torch", 1, X, feet, Z + LAST_TORCH_SOUTH);
 			dropItem(server, "coal", 1, chest.getX(), feet + 1, chest.getZ());
 			ctx.waitFor(mc -> mc.level.getBlockState(chest).is(Blocks.CHEST)
 				&& mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(Nearby.RADIUS)).size() == 4
-				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(Nearby.RADIUS),
-					e -> !(e instanceof Player)).size() == 5);
+				&& mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(Nearby.ANIMAL_RADIUS),
+					e -> !(e instanceof Player)).size() == 8);
 
 			check(first
 				+ "mobs r=" + Nearby.RADIUS + "\n"
+				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
+				+ "- hoglin pos=" + (X - HOGLIN_WEST) + "," + feet + "," + Z + " dir=w dist=" + HOGLIN_WEST + "\n"
+				+ "animals r=" + Nearby.ANIMAL_RADIUS + "\n"
 				+ "- pig n=2 pos=" + (X + PIG_EAST) + "," + feet + "," + Z + " dir=e dist=" + PIG_EAST
 				+ " others=" + (X + SECOND_PIG_EAST) + "," + feet + "," + Z + "\n"
-				+ "- husk pos=" + (X - HUSK_WEST) + "," + feet + "," + Z + " dir=w dist=" + HUSK_WEST + "\n"
+				+ "- sheep pos=" + (X + Nearby.ANIMAL_RADIUS) + "," + feet + "," + Z + " dir=e dist=" + Nearby.ANIMAL_RADIUS + "\n"
 				+ "drops r=" + Nearby.RADIUS + "\n"
 				+ "- iron_boots pos=" + (X - BOOTS_WEST) + "," + feet + "," + Z + " dir=w dist=" + BOOTS_WEST + "\n"
 				+ "- torch n=23 pos=" + X + "," + feet + "," + (Z + TORCHES_SOUTH) + " dir=s dist=" + TORCHES_SOUTH
@@ -134,6 +144,11 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
 			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
 		}
+	}
+
+	/** Puts a mob into the middle of the block, where it stays, also in the air. */
+	private static void summon(TestServerContext server, String id, int x, int y, int z) {
+		server.runCommand("summon " + id + " " + (x + 0.5) + " " + y + " " + (z + 0.5) + " {NoAI:1b,PersistenceRequired:1b}");
 	}
 
 	/** Lets a pile lie in the middle of the block. Nobody can pick it up, nor does it become one with another pile. */
