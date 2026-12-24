@@ -319,6 +319,11 @@ public class TradeGameTest implements FabricClientGameTest {
 			throw new AssertionError("trade with one behind glass: was <" + behind + ">");
 		}
 		clean(ctx, server);
+		MobScene.summon(ctx, server, "villager", FLOOR.south(), librarian);
+		MobScene.summon(ctx, server, "iron_golem", FLOOR, "NoAI:1b");
+		check("ERR CANNOT_REACH | iron_golem at " + text(FLOOR) + " is in front of the librarian at " + text(FLOOR.south())
+			+ " | hint=go where nothing is between you and it", trade(ctx, mcp, null, null, null), "with one behind a mob");
+		clean(ctx, server);
 	}
 
 	/** So that the AI knows to whom to go. */

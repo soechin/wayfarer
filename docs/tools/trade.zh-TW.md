@@ -37,7 +37,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 | `pos` | 他們站在哪裡 |
 | `offers` | 一個交易項目一行，照商人的順序，先寫會得到什麼 |
 | `n` | 交易一次得到幾個；和 `got` 在一起時是總共得到幾個 |
-| `enchantments`、`kind`、`uses` 等 | 這個物品特別的地方，和 [get_status](get_status.zh-TW.md#物品) 一樣 |
+| `kind`、`enchantments`、`name` | 這個物品特別的地方，和 [get_status](get_status.zh-TW.md#物品) 一樣 |
 | `price` | 現在交易一次要付什麼，一種或兩種東西 |
 | `left` | 這個項目還能交易幾次；賣完了就是 0 |
 | `can_pay` | 用帶著的東西付得起幾次 |
@@ -81,8 +81,9 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 下面的情況會等，最多 3 秒：
 
 - 玩家開著畫面
-- 有東西擋在商人前面
 - 玩家正在使用物品，例如盾牌
+
+擋在商人前面的東西不會等，只是走過去的生物也一樣。錯誤會說是什麼。
 
 ### 結束
 
@@ -113,7 +114,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
   - `count` 不在 1 到 64 之間，或沒寫 `item` 卻寫了 `count` 或 `pay`。
   - 好幾個項目都給這種物品。原因會把它們列出來。
 - `NOT_IN_WORLD`：不在世界裡，或交易到一半離開世界。
-- `CANNOT_REACH`：附近沒有可以交易的人，或最近的太遠、在東西後面。原因會說在哪裡。
+- `CANNOT_REACH`：附近沒有可以交易的人，或最近的太遠、在東西後面。原因會說在哪裡，以及前面擋著什麼。
 - `NO_ITEM`
   - 商人不給這種物品，或不收 `pay`。原因會說他們給什麼。
   - 這個項目賣完了，或不能再交易這麼多次。
@@ -123,7 +124,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
   - 得到的東西放不下。原因會說放得下幾次交易的。
   - 玩家在旁觀者模式。
 - `NOT_TRADED`
-  - 玩家開著畫面、正在使用物品，或有東西擋在商人前面，超過 3 秒。
+  - 玩家開著畫面、正在使用物品，或因為別的原因點不到商人，超過 3 秒。
   - 交易 5 秒內沒有打開，或太早關掉。
   - 商人在這段時間漲價，或取消了這個項目。
   - 伺服器沒有完成全部的交易。
@@ -158,7 +159,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 - `NO_ITEM`：小麥不夠，另外有改過名字的和非慣用手拿著的；有損傷和附魔過的劍；賣完了；快賣完了；以及項目裡沒有的物品或付出的東西。
 - `NOT_ALLOWED`：兩次交易只放得下一次的、小孩、傻子、沒有職業的、正在睡覺的，以及旁觀者模式。
-- `CANNOT_REACH`：那裡沒有人、太遠，以及在玻璃後面。
+- `CANNOT_REACH`：那裡沒有人、太遠、在玻璃後面，以及在生物後面。
 - `INVALID_ARGUMENT`：好幾個項目、不存在的物品、只寫 `count` 或只寫 `pay`、0 和 65。
 
 停下：
@@ -174,5 +175,5 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 ### 沒有在遊戲裡檢查的
 
-- 等待擋著的東西。做法和工作台共用，見 [craft](craft.zh-TW.md#craftgametest)。
+- 玩家開著畫面或正在使用物品時的等待。做法和工作台共用，見 [craft](craft.zh-TW.md#craftgametest)。
 - 對治好過村民的玩家降價。工具讀價錢的方式和村莊英雄一樣。

@@ -37,7 +37,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 | `pos` | Where they stand |
 | `offers` | One line for each offer, in the order of the trader, with what it gives |
 | `n` | How many of it one trade gives; with `got`, how many came in altogether |
-| `enchantments`, `kind`, `uses` and the like | What is special about the item, as in [get_status](get_status.md#items) |
+| `kind`, `enchantments`, `name` | What is special about the item, as in [get_status](get_status.md#items) |
 | `price` | What one trade costs now, one or two things |
 | `left` | How many more times the offer can be taken; 0 when it is sold out |
 | `can_pay` | How many times the player can pay for it with what they carry |
@@ -81,8 +81,9 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 It waits, for at most 3 seconds, while:
 
 - the player has a screen open
-- something is in front of the trader
 - the player uses an item, such as a shield
+
+What is in front of the trader is not waited for, not even a mob that walks past. The error names it.
 
 ### Ending
 
@@ -113,7 +114,7 @@ When it ends for any reason:
   - `count` is not from 1 to 64, or `count` or `pay` is given without `item`.
   - Several offers give the item. The reason lists them.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while trading.
-- `CANNOT_REACH`: nobody to trade with is around, or the nearest is too far away or behind something. The reason says where they are.
+- `CANNOT_REACH`: nobody to trade with is around, or the nearest is too far away or behind something. The reason says where they are, and what is in front.
 - `NO_ITEM`
   - The trader does not give the item, or not for `pay`. The reason says what they give.
   - The offer is sold out, or cannot be taken so often.
@@ -123,7 +124,7 @@ When it ends for any reason:
   - There is no room for everything that comes in. The reason says for how many trades there is.
   - The player is in spectator mode.
 - `NOT_TRADED`
-  - For 3 seconds the player had a screen open or was using an item, or something was in front of the trader.
+  - For 3 seconds the player had a screen open or was using an item, or something else kept them from clicking on the trader.
   - The trade did not open within 5 seconds, or it was closed too early.
   - The trader raised the price or dropped the offer meanwhile.
   - The server did not do all trades.
@@ -158,7 +159,7 @@ Refused, with nothing traded:
 
 - `NO_ITEM`: too little wheat with renamed wheat and wheat in the off hand, a damaged and an enchanted sword, sold out, nearly sold out, and an item or a thing to pay that is not in the offers.
 - `NOT_ALLOWED`: room for one of two trades, a baby, a nitwit, one without a profession, one asleep, and spectator mode.
-- `CANNOT_REACH`: nobody there, one too far away, and one behind glass.
+- `CANNOT_REACH`: nobody there, one too far away, one behind glass, and one behind a mob.
 - `INVALID_ARGUMENT`: several offers, items that do not exist, `count` and `pay` alone, 0 and 65.
 
 Stopped:
@@ -174,5 +175,5 @@ Stopped:
 
 ### Not checked in the game
 
-- Waiting for what is in the way. It works as with a crafting table, see [craft](craft.md#craftgametest).
+- Waiting while the player has a screen open or uses an item. It works as with a crafting table, see [craft](craft.md#craftgametest).
 - A price that falls for a player who has cured the villager. The tool reads the price as with a Hero of the Village.
