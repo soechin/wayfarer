@@ -8,7 +8,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.UseKey;
@@ -23,9 +22,7 @@ import wayfarer.core.using.AnimalProgress;
 import wayfarer.core.using.AnimalRules;
 import wayfarer.core.using.AnimalRules.Unfit;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -33,14 +30,6 @@ import java.util.Set;
  * they look at the best animal where it is then, so it does not matter that animals walk around.
  */
 final class UsingOnAnimal implements Action {
-	/**
-	 * What to click on.
-	 *
-	 * @param refused the reply when there is no animal to click on, otherwise null
-	 */
-	private record Found(Animal animal, Vec3 aim, ToolResult refused) {
-	}
-
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final Item item;
@@ -108,9 +97,9 @@ final class UsingOnAnimal implements Action {
 	}
 
 	private ToolResult triedEnough() {
-		Found next = find();
+		Picked<Animal> next = find();
 		return next.refused() != null ? next.refused() : AnimalRules.triedEnough(Carried.id(item), MobSight.id(kind), unmoved.size(),
-			BlockSurroundings.text(next.animal().blockPosition()));
+			BlockSurroundings.text(next.mob().blockPosition()));
 	}
 
 	/** Takes the item in hand, looks at the best animal and uses it; answers why that is no longer possible, or null. */
@@ -119,28 +108,19 @@ final class UsingOnAnimal implements Action {
 		ToolResult missing = Using.gone(player, item);
 		if (missing == null) missing = use.refusal(player);
 		if (missing != null) return missing;
-		Found found = find();
+		Picked<Animal> found = find();
 		if (found.refused() != null) return found.refused();
 		Hand.hold(player, Carried.slot(player, stack -> stack.is(item)));
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
 		if (!player.getMainHandItem().is(item)) return null;
-		clicked = found.animal();
+		clicked = found.mob();
 		before = Before.of(player, item);
 		((UseKey) Minecraft.getInstance()).wayfarer$use(clicked);
 		return null;
 	}
 
-	private Found find() {
-		List<Animal> animals = Nearby.of(Animal.class, player).stream().filter(animal -> animal.getType() == kind).toList();
-		List<MobSight> sights = animals.stream().map(animal -> MobSight.of(player, animal)).toList();
-		List<AnimalRules.Candidate> candidates = new ArrayList<>();
-		for (int i = 0; i < animals.size(); i++) {
-			Animal animal = animals.get(i);
-			candidates.add(new AnimalRules.Candidate(sights.get(i).seen(animal), animal.isBaby(), unfit(animal)));
-		}
-		AnimalRules.Choice choice = AnimalRules.choose(Carried.id(item), MobSight.id(kind), candidates, player.entityInteractionRange());
-		return choice.refused() != null ? new Found(null, null, choice.refused())
-			: new Found(animals.get(choice.animal()), sights.get(choice.animal()).aim(), null);
+	private Picked<Animal> find() {
+		return Picked.of(player, item, kind, Nearby.of(Animal.class, player).stream().filter(animal -> animal.getType() == kind).toList(), this::unfit);
 	}
 
 	private Unfit unfit(Animal animal) {
