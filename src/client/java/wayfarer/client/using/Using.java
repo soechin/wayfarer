@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -108,6 +109,6 @@ public final class Using {
 	private static String tool(LocalPlayer player, Item item) {
 		ItemStack stack = new ItemStack(item);
 		return item instanceof BlockItem ? "place_block" : Carried.placeToWear(player, stack) != null ? "equip"
-			: stack.has(DataComponents.CONSUMABLE) ? "eat" : item == Items.FISHING_ROD ? "fish" : null;
+			: stack.has(DataComponents.CONSUMABLE) ? "eat" : item == Items.FISHING_ROD ? "fish" : item == PiglinAi.BARTERING_ITEM ? "barter" : null;
 	}
 }

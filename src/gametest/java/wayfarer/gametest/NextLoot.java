@@ -7,14 +7,14 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-/** What the player is going to catch in a scenario. */
-public final class NextCatch {
+/** What the player is going to catch, or a piglin to throw, in a scenario. */
+public final class NextLoot {
 	private static final Queue<ItemStack> NEXT = new ConcurrentLinkedQueue<>();
 
-	private NextCatch() {
+	private NextLoot() {
 	}
 
-	/** From now on these are caught, one after the other, and then what chance brings. */
+	/** From now on it is these, one after the other, and then what chance brings. */
 	static void set(ItemStack... stacks) {
 		NEXT.clear();
 		NEXT.addAll(List.of(stacks));

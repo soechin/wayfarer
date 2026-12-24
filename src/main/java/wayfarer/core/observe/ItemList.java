@@ -25,6 +25,11 @@ public final class ItemList {
 			this(id, count, uses, place, ItemDetails.NONE);
 		}
 
+		/** The same with another number of them. */
+		public Item of(int count) {
+			return new Item(id, count, uses, place, details);
+		}
+
 		public Item with(ItemDetails details) {
 			return new Item(id, count, uses, place, details);
 		}

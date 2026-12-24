@@ -74,9 +74,21 @@ class AnimalRulesTest {
 	}
 
 	@Test
+	void tellsWhyAPiglinTakesNoGold() {
+		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
+		assertEquals(answer.formatted("a piglin_brute", "a piglin_brute never barters, and attacks everybody"), withGold(Unfit.BRUTE));
+		assertEquals(answer.formatted("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds"), withGold(Unfit.ATTACKING));
+		assertEquals(answer.formatted("busy with other gold", "a piglin looks at gold for 6 seconds, so try again then"), withGold(Unfit.BUSY));
+	}
+
+	@Test
 	void namesAnotherOneWhenEnoughWereTried() {
 		assertEquals("ERR NOT_USED | nothing came of using wheat on 5 cow near you | hint=go next to another one, such as the one at 1,2,3",
 			AnimalRules.triedEnough("wheat", "cow", 5, "1,2,3").text());
+	}
+
+	private static String withGold(Unfit why) {
+		return AnimalRules.choose("gold_ingot", "piglin", List.of(unfit(1, why)), REACH).refused().text();
 	}
 
 	private static Candidate near(double distance) {

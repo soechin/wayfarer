@@ -8,6 +8,7 @@ import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
 import wayfarer.client.respawning.DeathWatch;
 import wayfarer.client.tools.AttackTool;
+import wayfarer.client.tools.BarterTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.ChestTool;
 import wayfarer.client.tools.CraftTool;
@@ -115,6 +116,7 @@ public class WayfarerClient implements ClientModInitializer {
 		UseTool.register(registry, player);
 		SwitchBlockTool.register(registry, player);
 		FishTool.register(registry, player);
+		BarterTool.register(registry, player);
 		AttackTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);

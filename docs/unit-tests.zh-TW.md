@@ -993,6 +993,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
+| `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的 |
 | `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
 
 ### AnimalProgressTest
@@ -1007,6 +1008,63 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `onlySomeAnimalsAreTried` | 試過五隻就放棄 |
 | `somethingThatStaysInTheWayEndsIt` | 太久都沒辦法點時會結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
+
+### BarterRulesTest
+
+什麼時候不能和豬布林以物易物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `givesFromOneToAStack` | 1 到 64 個，或沒有寫，都可以；0 和 65 會拒絕 |
+| `needsSomethingThatCalmsPiglins` | 沒有穿黃金裝備會拒絕，提示會寫出可以穿上的，或可以合成的 |
+| `saysThatThereIsNoPiglin` | 附近沒有豬布林或豬布林蠻兵時，會直接說明 |
+| `saysWhatKeepsThePlayerFromClicking` | 原因會寫出玩家在忙什麼，或有東西擋著 |
+| `saysWhyAPiglinCanLeaveTheGold` | 豬布林沒有拿走金錠時，提示會說明只有伺服器才知道的原因 |
+| `saysThatThePiglinKeepsLooking` | 牠一直不把金錠收起來時，原因會說明 |
+
+### GiftProgressTest
+
+從點擊到豬布林看完一個金錠，每一刻要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `isAnsweredOnceThePiglinHasPutTheGoldAway` | 點擊、等待、拿走、在牠拿著時等待，不再拿著時就有結果 |
+| `theServerCanAnswerTheClickBeforeTheNextTick` | 可以馬上就被拿走 |
+| `thePiglinCanBeSeenWithTheGoldALittleLater` | 有半秒的時間，可以等到看見豬布林拿著金錠 |
+| `doesNotClickAgainWhenThePiglinTakesNothing` | 5 秒內沒有拿走就結束，不會再點一次 |
+| `norWhenTheKeyIsNoLongerSeenAsPressed` | 按鍵看起來不再按下時，也不會再點一次 |
+| `somethingThatStaysInTheWayEndsIt` | 3 秒內都沒辦法點就結束 |
+| `doesNotWaitForeverForAPiglinThatKeepsLooking` | 豬布林看的時間到原版的兩倍時就結束 |
+| `saysWhatIsNotKnownYet` | 點擊前沒有；之後是有沒有拿走；再來是會換到什麼 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程，剛好在自己說的最長時間結束 |
+
+### BarterProgressTest
+
+一次 `barter` 什麼時候結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesOnUntilThereAreEnough` | 一直到給完想要的數量 |
+| `enoughIsNotStoppedByAnythingElse` | 給夠了就不寫 `stopped`，就算時間到了、金錠也沒了 |
+| `givesNoMoreWhenTheTimeIsNearlyUp` | 再給一個可能來不及的那一刻起，就是 `stopped=time_up` |
+| `withoutGoldItDoesNotBegin` | 沒有金錠是錯誤，會說怎麼取得 |
+| `norGoOn` | 給了一個之後用完，是 `stopped=no_gold` |
+| `theLastOneIsAnsweredInTime` | 最後一個金錠和換到的東西，都來得及在 140 秒內回傳 |
+
+### BartersTest
+
+回傳內容和錯誤怎麼寫給了幾個金錠、換到什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `listsWhatThePlayerGotAndWhereTheRestIs` | 玩家拿到的每種一行，掉在別處的一行並寫 `pos` |
+| `whatThePlayerGotOnlyAPartOfIsOneAllTheSame` | 一疊只拿到一部分時，拿到的和剩下的各寫一行，但只算換到一樣東西 |
+| `whatBecameOfItCanBeToldAnew` | 之前說過的會清掉，不會重複計算 |
+| `saysHowManyBroughtNothing` | `for_nothing` 是什麼都沒換到的金錠有幾個 |
+| `anErrorBeforeAnythingWasGivenStaysAsItIs` | 還沒給第一個時的錯誤，不會多寫什麼 |
+| `anErrorSaysWhatWasGivenAndThrown` | 之後的錯誤會說給了幾個、換到什麼，還在飛的也算 |
+| `anErrorSaysThatThePiglinStillLooksAtTheLastOne` | 最後一個還可能換到東西時，會說明 |
+| `anErrorSaysThatThePiglinMayHaveTakenOne` | 伺服器還沒說最後一個有沒有被拿走時，會說明；第一個也一樣 |
 
 ### BucketRulesTest
 

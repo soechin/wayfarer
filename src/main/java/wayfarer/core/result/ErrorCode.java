@@ -59,6 +59,8 @@ public enum ErrorCode {
 	NOT_SLEPT("call sleep again, or go on without sleeping"),
 	/** fish stopped before it had caught as many as it was asked for; the reason says what it has caught. */
 	NOT_CAUGHT("call fish again, or fish from another place on the shore"),
+	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
+	NOT_BARTERED("call barter again, or go to another piglin"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

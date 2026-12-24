@@ -993,6 +993,7 @@ Which of several animals an item is used on.
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
+| `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already |
 | `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
 
 ### AnimalProgressTest
@@ -1007,6 +1008,63 @@ What to do in each game tick of using an item on an animal.
 | `onlySomeAnimalsAreTried` | After five of them it gives up |
 | `somethingThatStaysInTheWayEndsIt` | It ends when no click was possible for too long |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
+
+### BarterRulesTest
+
+When the player does not barter with piglins.
+
+| Test | What it checks |
+|---|---|
+| `givesFromOneToAStack` | 1 to 64 ingots, or none said, are fine; 0 and 65 are refused |
+| `needsSomethingThatCalmsPiglins` | Without gold armor it is refused, and the hint names a piece to equip, or one to craft |
+| `saysThatThereIsNoPiglin` | Without a piglin or a brute near, it says so |
+| `saysWhatKeepsThePlayerFromClicking` | The reason names what the player is busy with, or that something is in the way |
+| `saysWhyAPiglinCanLeaveTheGold` | When the piglin does not take the ingot, the hint tells the reasons that only the server knows |
+| `saysThatThePiglinKeepsLooking` | When it never puts the ingot away, the reason says so |
+
+### GiftProgressTest
+
+What to do in each tick with one gold ingot, from the click until the piglin has looked at it.
+
+| Test | What it checks |
+|---|---|
+| `isAnsweredOnceThePiglinHasPutTheGoldAway` | Click, wait, taken, wait while the piglin holds it, and answered when it does not any more |
+| `theServerCanAnswerTheClickBeforeTheNextTick` | It can be taken at once |
+| `thePiglinCanBeSeenWithTheGoldALittleLater` | The piglin has half a second to be seen with the ingot |
+| `doesNotClickAgainWhenThePiglinTakesNothing` | When it is not taken for 5 seconds, it ends without another click |
+| `norWhenTheKeyIsNoLongerSeenAsPressed` | Nor is there another one when the key no longer looks pressed |
+| `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
+| `doesNotWaitForeverForAPiglinThatKeepsLooking` | It ends when the piglin looks for twice as long as in vanilla |
+| `saysWhatIsNotKnownYet` | Nothing before the click, then whether it is taken, then what comes for it |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### BarterProgressTest
+
+When a call to `barter` ends.
+
+| Test | What it checks |
+|---|---|
+| `goesOnUntilThereAreEnough` | It goes on until as many are given as asked for |
+| `enoughIsNotStoppedByAnythingElse` | With enough given, the reply has no `stopped`, also when the time is up and no gold is left |
+| `givesNoMoreWhenTheTimeIsNearlyUp` | `stopped=time_up` from the tick on in which one more could take too long |
+| `withoutGoldItDoesNotBegin` | Without an ingot, it is an error that says how to get one |
+| `norGoOn` | When they run out after the first, it is `stopped=no_gold` |
+| `theLastOneIsAnsweredInTime` | The last ingot and what comes for it fit into the 140 seconds |
+
+### BartersTest
+
+What the reply and the errors say of the ingots and of what came for them.
+
+| Test | What it checks |
+|---|---|
+| `listsWhatThePlayerGotAndWhereTheRestIs` | One line per kind that the player got, and one with `pos` for what lies somewhere |
+| `whatThePlayerGotOnlyAPartOfIsOneAllTheSame` | When the player got a part of a stack, that part and the rest have a line each, but count as one thing that came |
+| `whatBecameOfItCanBeToldAnew` | What was told before is forgotten, and does not count twice |
+| `saysHowManyBroughtNothing` | `for_nothing` counts the ingots for which nothing came |
+| `anErrorBeforeAnythingWasGivenStaysAsItIs` | An error before the first ingot adds nothing |
+| `anErrorSaysWhatWasGivenAndThrown` | One after that tells how many were given and what came, also what still flies |
+| `anErrorSaysThatThePiglinStillLooksAtTheLastOne` | It says when something can still come for the last one |
+| `anErrorSaysThatThePiglinMayHaveTakenOne` | It says when the server has not told yet whether the last one was taken, also when it is the first |
 
 ### BucketRulesTest
 

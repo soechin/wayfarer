@@ -32,11 +32,18 @@ public final class ArrivingItem {
 	private final Predicate<ItemEntity> isNew;
 	/** What the player had before. */
 	private final List<ItemList.Item> before;
-	private final ArrivalProgress progress = new ArrivalProgress();
+	private ArrivalProgress progress = new ArrivalProgress();
 	/** What it is, as it was at first, or null while there is nothing. Vanilla takes away from the item what somebody picks up. */
 	private ItemList.Item what;
 	/** The item in the world that it is, or null when the player had it before the client saw any. */
 	private ItemEntity item;
+	private Seen seen = Seen.NOTHING;
+	/**
+	 * How many of it the player has. Vanilla: when the inventory has room for only some, they get those and the rest stays in the world, but the
+	 * client is not told that it is less now ({@code ItemEntity.playerTouch}, {@code Inventory.add}).
+	 */
+	private int got;
+	private boolean over;
 
 	/**
 	 * @param from   where it starts
@@ -69,50 +76,54 @@ public final class ArrivingItem {
 		return Carried.listed(stack, ItemList.Place.INVENTORY).with(Carried.details(stack));
 	}
 
-	/** Whether it is known what became of it. Asked in every tick from when it starts. */
+	/**
+	 * Whether it is known what became of it. Asked in every tick from when it starts. What lies somewhere is followed again when it goes from
+	 * there: the player picks it up as soon as they have room for it.
+	 */
 	public boolean over() {
-		return progress.over(seen());
-	}
-
-	private Seen seen() {
+		boolean goes = over && (seen == Seen.LYING || seen == Seen.MOVING) && item.isRemoved();
+		if (over && !goes) return true;
+		if (goes) progress = new ArrivalProgress();
 		look();
-		if (what == null) return Seen.NOTHING;
-		if (item == null || item.isRemoved()) return Gain.of(what.id(), before, inventory(player)) > 0 ? Seen.CARRIED : Seen.GONE;
-		return new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround()).lies() ? Seen.LYING : Seen.MOVING;
+		over = progress.over(seen);
+		if (over && seen == Seen.GONE) join();
+		return over;
 	}
 
 	private void look() {
-		if (what != null) return;
-		item = around(player, from, AROUND, isNew).stream().findFirst().orElse(null);
-		what = item == null ? Gain.first(before, inventory(player)) : listed(item.getItem());
+		if (what == null) {
+			item = around(player, from, AROUND, isNew).stream().findFirst().orElse(null);
+			what = item == null ? Gain.first(before, inventory(player)) : listed(item.getItem());
+		}
+		if (what == null) return;
+		got = Math.clamp(Gain.of(what.id(), before, inventory(player)), got, what.count());
+		if (got == what.count()) seen = Seen.CARRIED;
+		else if (item.isRemoved()) seen = Seen.GONE;
+		else seen = new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround()).lies() ? Seen.LYING : Seen.MOVING;
+	}
+
+	/** It has been destroyed, or it has joined another one, which lies there in its place. */
+	private void join() {
+		around(player, item.position(), JOINED, one -> Carried.id(one.getItem().getItem()).equals(what.id())).stream().findFirst().ifPresent(other -> {
+			item = other;
+			seen = Seen.LYING;
+		});
 	}
 
 	/** Adds it to the others, if one came, once it is {@link #over}. */
 	public void tell(Arrivals arrivals) {
-		switch (seen()) {
+		switch (seen) {
 			case NOTHING -> {
 			}
 			case CARRIED -> arrivals.carried(what);
-			case MOVING, LYING -> arrivals.lies(what, at(item));
-			case GONE -> {
-				// It has been destroyed, or it has joined another one.
-				ItemEntity other = around(player, item.position(), JOINED, one -> Carried.id(one.getItem().getItem()).equals(what.id())).stream().findFirst()
-					.orElse(null);
-				if (other == null) arrivals.lost(what);
-				else arrivals.lies(what, at(other));
-			}
+			case MOVING, LYING -> arrivals.lies(what, got, BlockSurroundings.text(item.blockPosition()));
+			case GONE -> arrivals.lost(what, got);
 		}
 	}
 
 	/** The same when there is no time to wait until it is over. */
 	public void tellNow(Arrivals arrivals) {
-		switch (seen()) {
-			case MOVING, GONE -> arrivals.coming(what);
-			case NOTHING, CARRIED, LYING -> tell(arrivals);
-		}
-	}
-
-	private static String at(ItemEntity item) {
-		return BlockSurroundings.text(item.blockPosition());
+		if (!over() && (seen == Seen.MOVING || seen == Seen.GONE)) arrivals.coming(what, got);
+		else tell(arrivals);
 	}
 }

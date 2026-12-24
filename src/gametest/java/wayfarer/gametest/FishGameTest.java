@@ -125,7 +125,7 @@ public class FishGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(CHEST));
 		carry(ctx, server, 0, Stream.concat(Collections.nCopies(9, "dirt").stream(), Stream.of("fishing_rod")).toList());
 		holdMouse(ctx, false);
-		NextCatch.set(new ItemStack(Items.COD), new ItemStack(Items.SALMON), new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD), new ItemStack(Items.SALMON), new ItemStack(Items.COD));
 		String reply = awaitBiting(ctx, server, mcp, send(mcp, 3));
 		check("OK caught=3 uses=" + (NEW - 3) + "\n- cod n=2\n- salmon", reply, "for three");
 		if (!treasure) throw new AssertionError("the server should have treasure in the middle of the pond");
@@ -141,7 +141,7 @@ public class FishGameTest implements FabricClientGameTest {
 		server.runCommand("fill -5 " + (Y - 2) + " 4 5 " + (Y - 1) + " 13 stone");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(5, Y - 1, 13)).is(Blocks.STONE));
 		carry(ctx, server, 0, List.of("fishing_rod"));
-		NextCatch.set(new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD));
 		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "in shallow water");
 		if (treasure) throw new AssertionError("the server should have no treasure in shallow water");
 		buildPond(ctx, server);
@@ -153,7 +153,7 @@ public class FishGameTest implements FabricClientGameTest {
 		server.runCommand("summon oak_boat 0.5 " + FEET + " 8.5");
 		server.runCommand("ride @p mount @e[type=oak_boat,limit=1]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
-		NextCatch.set(new ItemStack(Items.COD), new ItemStack(Items.INK_SAC, 10));
+		NextLoot.set(new ItemStack(Items.COD), new ItemStack(Items.INK_SAC, 10));
 		check("OK caught=2 uses=" + (NEW - 2) + "\n- cod\n- ink_sac n=10", awaitBiting(ctx, server, mcp, send(mcp, 2)), "from a boat");
 		expectCarried(ctx, server, "cod 1, fishing_rod 1, ink_sac 10", "from a boat");
 		server.runCommand("ride @p dismount");
@@ -166,7 +166,7 @@ public class FishGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("fishing_rod", "ender_pearl"));
 		server.runCommand("item replace entity @a weapon.offhand with fishing_rod");
 		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.FISHING_ROD));
-		NextCatch.set(new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD));
 		var fishing = send(mcp, null);
 		awaitFloating(ctx, server, mcp, fishing);
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
@@ -177,14 +177,14 @@ public class FishGameTest implements FabricClientGameTest {
 	/** Vanilla lets something bite after 34 seconds at most, and it holds on for a second or two. */
 	private void waitsForABiteThatChanceBrings(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("fishing_rod"));
-		NextCatch.set(new ItemStack(Items.INK_SAC, 10));
+		NextLoot.set(new ItemStack(Items.INK_SAC, 10));
 		check("OK caught=1 uses=" + (NEW - 1) + "\n- ink_sac n=10", fish(ctx, mcp, null), "for one that comes by chance");
 		expectCarried(ctx, server, "fishing_rod 1, ink_sac 10", "after a bite by chance");
 	}
 
 	private void usesNoRodUntilItBreaks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=58]"));
-		NextCatch.set(new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD));
 		check("OK caught=1 uses=5 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=5 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
 		check("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
 			+ " | hint=repair it, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
@@ -193,7 +193,7 @@ public class FishGameTest implements FabricClientGameTest {
 
 	private void stopsWhenTheInventoryIsFull(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, Stream.concat(Stream.of("fishing_rod"), Collections.nCopies(34, "dirt").stream()).toList());
-		NextCatch.set(new ItemStack(Items.LEATHER));
+		NextLoot.set(new ItemStack(Items.LEATHER));
 		check("OK caught=1 uses=" + (NEW - 1) + " stopped=inventory_full\n- leather\nevents\n- inventory_full", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with one empty slot");
 		check("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=drop or place something you carry first", fish(ctx, mcp, null),
 			"without an empty slot");
@@ -205,7 +205,7 @@ public class FishGameTest implements FabricClientGameTest {
 		var fishing = send(mcp, null);
 		awaitFloating(ctx, server, mcp, fishing);
 		wall(ctx, server, "glass");
-		NextCatch.set(new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD));
 		String reply = awaitBiting(ctx, server, mcp, fishing);
 		String lies = server.computeOnServer(s -> text(items(player(s).level().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(20)))));
 		check("OK caught=1 uses=" + (NEW - 1) + "\n- cod pos=" + lies, reply, "when a wall holds up the catch");
@@ -260,7 +260,7 @@ public class FishGameTest implements FabricClientGameTest {
 
 	private void tellsWhatWasCaughtWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("fishing_rod"));
-		NextCatch.set(new ItemStack(Items.COD), new ItemStack(Items.SALMON));
+		NextLoot.set(new ItemStack(Items.COD), new ItemStack(Items.SALMON));
 		var fishing = send(mcp, 2);
 		while (server.computeOnServer(s -> BlockScene.count(player(s), "cod")) == 0) biteAndTick(ctx, server);
 		awaitFloating(ctx, server, mcp, fishing);
@@ -283,7 +283,7 @@ public class FishGameTest implements FabricClientGameTest {
 	/** The catch is with the player some ticks after the answer. */
 	private void tellsWhatIsOnItsWayWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("fishing_rod"));
-		NextCatch.set(new ItemStack(Items.COD));
+		NextLoot.set(new ItemStack(Items.COD));
 		var fishing = send(mcp, 2);
 		while (!fishing.isDone() && ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(20)).isEmpty())) {
 			biteAndTick(ctx, server);
