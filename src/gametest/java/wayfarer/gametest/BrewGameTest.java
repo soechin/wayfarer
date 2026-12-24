@@ -316,7 +316,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		// Vanilla ignores clicks into a menu that is closed. Before that they would still count, and unlike an anvil it keeps what is in it.
 		while (server.computeOnServer(s -> player(s).hasContainerOpen())) ctx.waitTick();
 		server.runOnServer(_ -> SlowServer.goOn());
-		check("ERR NOT_BREWED | the brewing_stand did not begin to brew; what you put in may still be in it" + AGAIN, silent, "when the server is silent");
+		check("ERR NOT_BREWED | the brewing_stand did not begin to brew; before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed" + AGAIN, silent, "when the server is silent");
 		expectAllThere(ctx, server, false, "when the server is silent");
 
 		putIntoStand(server, 1, AWKWARD);

@@ -30,13 +30,13 @@ public final class BrewTool {
 				+ "bottles that you name, one ingredient for all of them, and a blaze_powder if there is no fuel, which is enough for 20 brews. Answers "
 				+ "at once: brewing takes 20 seconds, so do something else meanwhile. When it is done, the event brew_done comes with the next answer "
 				+ "of any tool, or brew_stopped when the brewing stand is gone or something was taken out of it. Then call it again. Bottles that it "
-				+ "has just brewed can go straight into the next brew with one call. Begin with nether_wart and potion[water], which gives potion[awkward], and brew that with "
-				+ "what makes the effect; nearly everything else makes useless potions of water. potion[water] is a glass_bottle that was filled at "
-				+ "water. With only the position it takes out what is done, and while the stand still brews it only tells what. Puts in all or "
-				+ "nothing. When the ingredient does not change the bottles, the error says which it does change, and when you do not carry them, "
-				+ "which you carry; get_status does not tell potions apart. Renamed items are not put in. The reply has took= what came out; "
-				+ "brewing= the bottles that are changing now, or none, with ingredient=, and makes= what they become; and fuel= for how many more "
-				+ "brews there is fuel. Does not walk there or place a brewing stand.",
+				+ "has just brewed can go straight into the next brew with one call. Begin with nether_wart and potion[water], which gives "
+				+ "potion[awkward], and brew that with what makes the effect; nearly everything else makes useless potions of water. potion[water] "
+				+ "is a glass_bottle that was filled at water. With only the position it takes out what is done, and while the stand still brews it "
+				+ "only tells what. Puts in all or nothing. When the ingredient does not change the bottles, the error says which it does change, and "
+				+ "when you do not carry them, which you carry; get_status does not tell potions apart. Renamed items are not put in. The reply has "
+				+ "took= what came out; brewing= the bottles that are changing now, or none, with ingredient=, and makes= what they become; and "
+				+ "fuel= for how many more brews there is fuel. Does not walk there or place a brewing stand.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "ingredient", "bottles"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String ingredient = Args.optionalText(args, "ingredient");

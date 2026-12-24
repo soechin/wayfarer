@@ -154,7 +154,7 @@ When it ends for any reason:
   - The brewing stand did not open within 5 seconds, or it was closed too early.
   - There is no room in the inventory.
   - The server put the items back.
-  - It did not begin to brew within 5 seconds. What was put in may still be in it.
+  - It did not begin to brew within 5 seconds. The reason says what was moved, which may still be in it.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while using the brewing stand.

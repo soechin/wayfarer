@@ -157,7 +157,7 @@ public final class Brewing {
 		protected ToolResult done() {
 			Stand now = stand.read();
 			if (load.count() > 0 && !now.brews()) {
-				return ToolResult.error(ErrorCode.NOT_BREWED, "the " + STAND + " did not begin to brew; what you put in may still be in it");
+				return ToolResult.error(ErrorCode.NOT_BREWED, "the " + STAND + " did not begin to brew; " + unconfirmed());
 			}
 			return ToolResult.ok(now.tell(Kv.of("OK").put("took", took)));
 		}
