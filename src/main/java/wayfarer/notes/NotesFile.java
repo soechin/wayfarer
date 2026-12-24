@@ -5,10 +5,14 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.Strictness;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import wayfarer.core.notes.Notes;
 import wayfarer.core.result.ToolResult;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.CharacterCodingException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -63,22 +67,31 @@ final class NotesFile {
 		return parse(json);
 	}
 
-	/** Holds what is read to the same rules as what the AI writes, because anybody can change the file, or give away a world with one. */
+	/**
+	 * Holds what is read to the same rules as what the AI writes, because anybody can change the file, or give away a world with one. Nothing is
+	 * skipped, such as a comment or the first of two notes with the same name: the next {@link #save} would remove it without telling.
+	 */
 	private static Notes parse(String json) throws Damaged {
-		JsonElement root;
-		try {
-			root = JsonParser.parseString(json);
-		} catch (JsonParseException _) {
-			throw new Damaged("it is not JSON");
-		}
-		if (!root.isJsonObject()) throw new Damaged("it has no names with texts");
 		Notes notes = Notes.NONE;
-		for (var entry : root.getAsJsonObject().entrySet()) {
-			if (!entry.getValue().isJsonPrimitive()) throw new Damaged("it has something other than names with texts");
-			String text = entry.getValue().getAsString();
-			ToolResult refusal = notes.refusal(entry.getKey(), text);
-			if (refusal != null) throw new Damaged(refusal.reason());
-			notes = notes.with(entry.getKey(), text);
+		try (JsonReader in = new JsonReader(new StringReader(json))) {
+			in.setStrictness(Strictness.STRICT);
+			if (json.isBlank() || in.peek() != JsonToken.BEGIN_OBJECT) throw new Damaged("it has no names with texts");
+			in.beginObject();
+			while (in.hasNext()) {
+				String name = in.nextName();
+				if (notes.texts().containsKey(name)) throw new Damaged("it has more than one note " + name);
+				JsonElement value = JsonParser.parseReader(in);
+				if (!value.isJsonPrimitive()) throw new Damaged("it has something other than names with texts");
+				String text = value.getAsString();
+				ToolResult refusal = notes.refusal(name, text);
+				if (refusal != null) throw new Damaged(refusal.reason());
+				notes = notes.with(name, text);
+			}
+			in.endObject();
+			// Fails when there is more after the end.
+			in.peek();
+		} catch (IOException | JsonParseException _) {
+			throw new Damaged("it is not JSON");
 		}
 		return notes;
 	}

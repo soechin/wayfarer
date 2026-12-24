@@ -1740,7 +1740,7 @@ Reading and writing the file with the notes, in a real folder.
 | `theNotesAreCounted` | None without a file, and no number when the file is damaged or cannot be read |
 | `whatIsRefusedChangesNothing` | A bad name and a text that is too long leave the file as it is, and make no other |
 | `asManyNotesAsAllowedCanBeReadAgain` | A file that is as large as it can get is not taken for a damaged one |
-| `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, other JSON, one that is too large, no text, and names and texts against the rules: each with its reason. Reading and removing do not change it |
+| `aDamagedFileIsToldAndLeftAlone` | Half a file, one with more after its end, an empty one, other JSON, the same name twice, a comment, one that is too large, no text, and names and texts against the rules: each with its reason. Reading and removing do not change it |
 | `writingKeepsACopyOfADamagedFile` | The old file is copied under the next free name, which the reply tells; not when the note itself is refused |
 | `whatACrashLeftUnfinishedIsNotRead` | A half-written new file changes nothing, and the next note replaces it |
 | `whenItCannotBeWrittenTheOldNotesStay` | The error says so, and the notes from before can be read |

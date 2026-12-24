@@ -93,9 +93,13 @@ class NotebookTest {
 	@Test
 	void aDamagedFileIsToldAndLeftAlone() throws Exception {
 		assertDamaged("it is not JSON", "{\"bed\": \"12,64");
+		assertDamaged("it is not JSON", "{\"bed\": \"12,64,-5\"} never kill cows");
 		assertDamaged("it has no names with texts", "");
 		assertDamaged("it has no names with texts", "[1]");
 		assertDamaged("it has something other than names with texts", "{\"bed\": {\"x\": 1}}");
+		// What a parser that is not strict would leave out, so that the next note would remove it from the file.
+		assertDamaged("it has more than one note bed", "{\"bed\": \"12,64,-5\", \"bed\": \"80,70,14\"}");
+		assertDamaged("it is not JSON", "{\n  // never kill cows\n  \"bed\": \"12,64,-5\"\n}");
 		assertDamaged("it is too large", " ".repeat(4 * Notes.MAX_TOTAL) + "{}");
 		assertDamaged("a name has only small letters from a to z, digits and _", "{\"bed text=\\\"x\\\"\\n- died\": \"y\"}");
 		assertDamaged("the text has 501 characters, and at most 500 are allowed", "{\"bed\": \"" + "x".repeat(Notes.MAX_TEXT + 1) + "\"}");

@@ -1740,7 +1740,7 @@ AI 什麼時候會知道有筆記。
 | `theNotesAreCounted` | 沒有檔案時是 0 則；檔案損壞或讀不了時沒有數字 |
 | `whatIsRefusedChangesNothing` | 名稱不對或內容太長時，檔案維持原樣，也不會多出別的檔案 |
 | `asManyNotesAsAllowedCanBeReadAgain` | 檔案大到上限時，不會被當成損壞 |
-| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、其他 JSON、太大、不是文字，以及不符合規則的名稱和內容，各有自己的原因。讀取和刪除都不會改到它 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、結尾後面還有東西的檔案、空的檔案、其他 JSON、同一個名稱出現兩次、有註解、太大、不是文字，以及不符合規則的名稱和內容，各有自己的原因。讀取和刪除都不會改到它 |
 | `writingKeepsACopyOfADamagedFile` | 舊的檔案會用下一個可用的名稱複製一份，並寫在回傳內容裡；筆記本身被拒絕時則不會 |
 | `whatACrashLeftUnfinishedIsNotRead` | 只寫了一半的新檔案沒有影響，下一則筆記會取代它 |
 | `whenItCannotBeWrittenTheOldNotesStay` | 錯誤會說明，之前的筆記都還讀得到 |

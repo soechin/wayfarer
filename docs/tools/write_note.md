@@ -62,13 +62,13 @@ In `wayfarer/notes.json` in the save folder of the world, as a JSON object with 
 
 - They are copied, backed up and deleted together with the world. Whoever gets a copy of the world gets the notes, too, and an AI that plays in a world from somebody else reads theirs.
 - Nothing is written outside that `wayfarer` folder. A name is only a name in the file, never a part of a path.
-- The player can change the file by hand. It has to follow the same rules as what the AI writes.
+- The player can change the file by hand. It has to follow the same rules as what the AI writes, with each name only once and no comments.
 - It is written to `notes.json.tmp` first, which then takes the place of the old file in one step. So a crash leaves the old notes or the new ones.
 - The game does not wait for the disk: only the call does.
 
 ### A damaged file
 
-A file that is not as `write_note` writes it, such as one with a typing mistake, is never lost:
+A file that is not as `write_note` writes it, such as one with a typing mistake, a comment or the same name twice, is never lost:
 
 - [read_notes](read_notes.md), and `write_note` without a text, answer `NOT_READ` and leave it as it is.
 - `write_note` with a text copies it to `notes-damaged-1.json`, or the next number that is free, and begins a new file. `damaged` in the reply says so, and the AI is told to tell the user.
