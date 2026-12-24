@@ -59,6 +59,11 @@ public final class BlockSurroundings {
 			fluid(after, pos), falling(after, body, pos, false));
 	}
 
+	/** Whether {@link BreakRules} let the player break the block. An answer that tells them to break it has to ask this first. */
+	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
+		return BreakRules.refusal(of(player, pos)) == null;
+	}
+
 	/**
 	 * What the rules have to know about the place at {@code pos}.
 	 *

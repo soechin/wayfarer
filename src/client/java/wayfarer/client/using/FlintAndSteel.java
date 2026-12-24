@@ -46,7 +46,7 @@ record FlintAndSteel() implements Use {
 		BlockState lit = lit(player.level(), pos);
 		boolean holds = BaseFireBlock.canBePlacedAt(player.level(), pos, player.getDirection());
 		PlaceRules.Place place = Beside.place(player, pos, !player.level().getBlockState(pos).isAir(), lit, holds);
-		ToolResult refused = Beside.refusal(place);
+		ToolResult refused = Beside.refusal(player, pos, place);
 		if (refused != null) return Aim.no(refused);
 		BlockPos burns = spreadsTo(player.level(), pos);
 		ToolResult rule = FireRules.refusal(BlockSurroundings.id(lit), burns == null ? null : BlockSurroundings.name(player.level(), burns));

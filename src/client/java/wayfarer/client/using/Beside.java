@@ -46,10 +46,10 @@ final class Beside {
 		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, holds ? then : null, false, false, null);
 	}
 
-	/** Why nothing can or may come there, or null. */
-	static ToolResult refusal(PlaceRules.Place place) {
+	/** Why nothing can or may come to the {@code place} at {@code pos}, or null. */
+	static ToolResult refusal(LocalPlayer player, BlockPos pos, PlaceRules.Place place) {
 		String rule = PlaceRules.refusal(place);
-		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule,
-			place.there() == null ? "pick another place" : "name the empty place beside it instead, or break it first");
+		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, place.there() == null ? "pick another place"
+			: "name the empty place beside it instead" + (BlockSurroundings.mayBreak(player, pos) ? ", or break it first" : ""));
 	}
 }

@@ -85,7 +85,7 @@ record Bucket(BucketItem bucket) implements Use {
 			return Aim.no(BucketRules.noSource(BlockSurroundings.name(player.level(), pos), flows, sources(player, eye, pos, flows ? there : null)));
 		}
 		if (sight.aim() == null) return Aim.no(Sight.tooFar(player, pos));
-		ToolResult refused = Beside.refusal(Beside.place(player, pos, false, Blocks.AIR.defaultBlockState(), true));
+		ToolResult refused = Beside.refusal(player, pos, Beside.place(player, pos, false, Blocks.AIR.defaultBlockState(), true));
 		if (refused != null) return Aim.no(refused);
 		ToolResult noRoom = noRoom(player, after(there));
 		return noRoom != null ? Aim.no(noRoom) : new Aim(sight.aim(), null);
@@ -128,7 +128,7 @@ record Bucket(BucketItem bucket) implements Use {
 		BlockState there = player.level().getBlockState(pos);
 		// Vanilla would wash off a torch or a crop, too. Design choice: what a block does not replace, water does not either.
 		PlaceRules.Place place = Beside.place(player, pos, !there.canBeReplaced(), poured.createLegacyBlock(), true);
-		ToolResult refused = Beside.refusal(place);
+		ToolResult refused = Beside.refusal(player, pos, place);
 		if (refused != null) return Aim.no(refused);
 		FluidState now = there.getFluidState();
 		ToolResult rule = BucketRules.pour(fluid, now.isSource() ? BlockSurroundings.name(now) : null, hardens(player.level(), pos));

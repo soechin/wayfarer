@@ -37,7 +37,7 @@ OK pos=1,40,3 left=85 dug=43 placed=21
 Without a way, the error says how near to the target it can get and what it left alone:
 
 ```
-ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that place, then place_block where a floor is missing or break_block what it left alone, or pick another target
+ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that place, then place_block where a floor is missing or break_block what is not natural, or pick another target
 ```
 
 - What it left alone is all that was not dug or placed anywhere in the search. It can be to the side of the way to the target.

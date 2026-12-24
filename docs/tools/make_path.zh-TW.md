@@ -37,7 +37,7 @@ OK pos=1,40,3 left=85 dug=43 placed=21
 沒有路時，錯誤會寫出最近能到哪裡、有哪些東西沒動：
 
 ```
-ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that place, then place_block where a floor is missing or break_block what it left alone, or pick another target
+ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that place, then place_block where a floor is missing or break_block what is not natural, or pick another target
 ```
 
 - 「what it left alone」列的是整個搜尋過程中不能挖、不能放的地方，不一定擋在往目標的路上。

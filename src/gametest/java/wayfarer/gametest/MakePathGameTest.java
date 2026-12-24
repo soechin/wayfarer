@@ -199,7 +199,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, GAP - 1)) + "; what it left alone, not always in the way: blocks that are not natural, places without a"
 			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
-			+ " call make_path again, or break_block what it left alone, or pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
+			+ " call make_path again, or break_block what is not natural, or pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
 		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
 	}
 
@@ -214,7 +214,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, ledge)) + "; what it left alone, not always in the way: blocks that you cannot break; one block could not be"
 			+ " placed: nether_portal at " + text(new BlockPos(0, FEET + 1, ledge)) + " is in front of " + text(new BlockPos(0, Y, ledge - 1))
-			+ " | hint=call make_path to that place, then place_block where a floor is missing or break_block what it left alone, or pick another target",
+			+ " | hint=call make_path to that place, then place_block where a floor is missing or break_block what is not natural, or pick another target",
 			makePath(ctx, mcp, BEHIND_THE_GAP), "out of a portal on a ledge");
 	}
 
@@ -270,7 +270,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		BlockPos outside = new BlockPos(0, FEET, SOUTH);
 		check("ERR NO_PATH | no way to " + text(outside) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural | hint=call make_path to"
-			+ " that place, then place_block where a floor is missing or break_block what it left alone, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks");
+			+ " that place, then place_block where a floor is missing or break_block what is not natural, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks");
 		checkCount(server, Blocks.OAK_PLANKS, planks, "no planks should be broken");
 	}
 

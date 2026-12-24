@@ -243,7 +243,7 @@ Campfires, candles and tnt are not lit.
 - `NO_ITEM`: the player does not carry it, or no longer does; the reason lists what they carry to use.
 - `CANNOT_REACH`
   - The place or the next animal is too far away, or there is no such animal around.
-  - A block, a mob or another source is in front of it; the reason names it.
+  - A block, a mob or another source is in front of it; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
 - `NOT_ALLOWED`
   - What is there is no source.
@@ -285,7 +285,7 @@ Poured:
 Refused:
 
 - `NOT_ALLOWED`: water that flows, and stone. The error names the source beside it.
-- `CANNOT_REACH`: water behind a stone, and water behind other water. The error names what is in front.
+- `CANNOT_REACH`: water behind a stone, and water behind other water. The error names what is in front. When the stone holds back the water, the hint does not say to break it.
 - `CANNOT_REACH`: water onto snow.
 - `NOT_USED`: one of two buckets, with a full inventory.
 - `NOT_ALLOWED`: lava without water, and lava where the player stands.

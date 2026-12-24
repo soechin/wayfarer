@@ -161,8 +161,13 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		if (!inReach(player, pos)) return tooFar(player, pos);
 		if (blocker == null) return null;
 		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), blocker) + " is in front of "
-			+ BlockSurroundings.text(pos), BlockSurroundings.isSource(player.level().getBlockState(blocker))
-				? "take that one instead, or go where you can see the one you want" : "break that first, or go where you can see the block");
+			+ BlockSurroundings.text(pos), wayPast(player));
+	}
+
+	/** What to do about the block in front. */
+	private String wayPast(LocalPlayer player) {
+		if (BlockSurroundings.isSource(player.level().getBlockState(blocker))) return "take that one instead, or go where you can see the one you want";
+		return (BlockSurroundings.mayBreak(player, blocker) ? "break that first, or " : "") + "go where you can see the block";
 	}
 
 	/**

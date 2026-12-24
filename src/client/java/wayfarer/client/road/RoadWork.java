@@ -55,11 +55,11 @@ final class RoadWork implements Action {
 	/** The hint when something went wrong: the next call looks at the world anew, and tries every block again. */
 	private static final String CALL_AGAIN = "call make_path again, or pick another target";
 	/** The hint when there is no way without other means. */
-	private static final String GO_ON_OTHERWISE = "call make_path to that place, then place_block where a floor is missing or break_block what it"
-		+ " left alone, or pick another target";
+	private static final String GO_ON_OTHERWISE = "call make_path to that place, then place_block where a floor is missing or break_block what"
+		+ " is not natural, or pick another target";
 	/** The hint when more blocks could make a way. */
 	private static final String GET_BLOCKS = "get more blocks to place (" + String.join(", ", FloorBlocks.ALL) + ") and call make_path"
-		+ " again, or break_block what it left alone, or pick another target";
+		+ " again, or break_block what is not natural, or pick another target";
 
 	private final LocalPlayer player;
 	private final RoadProgress progress;

@@ -150,12 +150,19 @@ public class UseGameTest implements FabricClientGameTest {
 	}
 
 	private static void namesWhatIsInFront(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("bucket"));
+		carry(ctx, server, 0, List.of("bucket", "water_bucket"));
 		place(ctx, server, HOLE, "water");
 		BlockPos wall = FLOOR.north();
 		place(ctx, server, wall, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of " + HOLE_TEXT
 			+ " | hint=break that first, or go where you can see the block", use(ctx, mcp, "bucket", HOLE), "behind a stone");
+		clear(ctx, server);
+		// To break this one is refused, because the water below would flow out.
+		place(ctx, server, FLOOR, "stone");
+		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT + " | hint=go where you can see the block",
+			use(ctx, mcp, "bucket", HOLE), "below a stone");
+		check("ERR NOT_ALLOWED | stone is already there | hint=name the empty place beside it instead", use(ctx, mcp, "water_bucket", FLOOR),
+			"on a stone beside water");
 		clear(ctx, server);
 		placeAsGenerated(ctx, server, FRONT, "water");
 		placeAsGenerated(ctx, server, FRONT.north(), "water");

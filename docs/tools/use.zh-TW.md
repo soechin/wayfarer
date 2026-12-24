@@ -243,7 +243,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NO_ITEM`：玩家沒有帶著它，或途中沒有了；原因會列出帶著哪些能用的。
 - `CANNOT_REACH`
   - 位置或下一隻動物太遠，或附近沒有這種動物。
-  - 前面有方塊、生物或別的源頭，原因會寫出是什麼。
+  - 前面有方塊、生物或別的源頭，原因會寫出是什麼。只有 `break_block` 不會拒絕時，提示才會說先破壞它；旁邊有水或熔岩的方塊就不會這樣說。
   - 要倒水、倒熔岩或點火時，看不到旁邊任何方塊的側面；或要倒的位置被東西遮住。
 - `NOT_ALLOWED`
   - 那裡不是源頭。
@@ -285,7 +285,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 拒絕的：
 
 - `NOT_ALLOWED`：流動的水，以及石頭。錯誤會寫出旁邊的源頭。
-- `CANNOT_REACH`：石頭後面的水，以及別的水後面的水。錯誤會寫出前面是什麼。
+- `CANNOT_REACH`：石頭後面的水，以及別的水後面的水。錯誤會寫出前面是什麼。石頭擋著水時，提示不會叫它破壞石頭。
 - `CANNOT_REACH`：把水倒在雪上。
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個。
 - `NOT_ALLOWED`：旁邊沒有水的熔岩，以及倒在玩家站的位置的熔岩。
