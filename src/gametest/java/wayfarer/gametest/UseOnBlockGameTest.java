@@ -7,12 +7,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import wayfarer.client.world.BlockChanges;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -28,6 +32,7 @@ import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
+import static wayfarer.gametest.UseDriver.target;
 import static wayfarer.gametest.UseDriver.use;
 
 /** {@code use} with what is clicked on a block in a real world: flint and steel, bone meal and ender eyes. */
@@ -58,6 +63,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			goesThroughTheEndPortal(ctx, server, mcp);
 			carry(ctx, server, 0, List.of("stick", "flint_and_steel"));
 			lightsFire(ctx, server, mcp);
+			lightsFireAndIsTakenAway(ctx, server, mcp);
 			lightsNoFireWhereItMayNot(ctx, server, mcp);
 			lightsNoFireUnderAMob(ctx, server, mcp);
 			lightsNoCampfire(ctx, server, mcp);
@@ -167,6 +173,35 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/**
+	 * As when the last ender eye opens the portal around the player: the server answers and then moves the player to another dimension, and
+	 * the client learns both before its next tick. Here each side handles what the other has sent at once, so that it is so every time.
+	 */
+	private static void lightsFireAndIsTakenAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int before = ctx.computeOnClient(mc -> ((BlockChanges) mc.level).wayfarer$lastSent());
+		var using = mcp.send("use", target("flint_and_steel", FLOOR));
+		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$lastSent() > before);
+		server.runOnServer(s -> {
+			receive(s.packetProcessor(), () -> !s.overworld().isEmptyBlock(FLOOR));
+			s.getPlayerList().getPlayers().getFirst().connection.tick(); // sends the answer
+		});
+		server.runCommand("execute in minecraft:the_nether run tp @a 0.5 " + GotoDriver.ABOVE_THE_NETHER + " 0.5");
+		ctx.runOnClient(mc -> receive(mc.packetProcessor(), () -> mc.player.level().dimension().equals(Level.NETHER)));
+		check(LIT + "fire", mcp.await(ctx, "use", using), "right before a change of dimension");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		clear(ctx, server);
+	}
+
+	/** Handles the packets that arrive until {@code done}, without a tick in between. */
+	private static void receive(PacketProcessor packets, BooleanSupplier done) {
+		long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+		while (!done.getAsBoolean()) {
+			if (System.nanoTime() > end) throw new AssertionError("the packets of the other side did not arrive");
+			packets.processQueuedPackets();
+			Thread.onSpinWait();
+		}
+	}
+
 	private static void lightsNoFireWhereItMayNot(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String away = " | hint=light it at least 3 blocks beside or above what burns, or 6 below it";
 		for (BlockPos near : List.of(FLOOR.south(), FLOOR.east(2), FLOOR.above(5))) {
@@ -200,6 +235,13 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_USED | something is in the way of using flint_and_steel at " + FLOOR_TEXT + ", such as a mob"
 			+ " | hint=call use again, or pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "where a villager stands");
 		expectOnServer(server, FLOOR, "air", "where a villager stands");
+
+		var using = mcp.send("use", target("flint_and_steel", FLOOR));
+		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
+		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
+		check("ERR NOT_USED | you respawned or changed dimension while using flint_and_steel at " + FLOOR_TEXT
+			+ " | hint=call use again, or pick another place", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		removeVillager(ctx, server, FLOOR);
 	}
 
