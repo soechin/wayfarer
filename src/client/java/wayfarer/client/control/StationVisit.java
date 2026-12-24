@@ -12,14 +12,14 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /**
- * One visit to a block with a screen, such as a furnace: opens it, moves items, lets the block work on them if it does so
+ * One visit to a block or a mob with a screen, such as a furnace: opens it, moves items, lets it work on them if it does so
  * at once, waits until the server would have put them back, and closes it. The player stands still. Client thread only.
  *
  * @param <M> the menu of its screen
  */
 public abstract class StationVisit<M extends AbstractContainerMenu> implements Action {
 	protected final LocalPlayer player;
-	/** What the AI calls such a block, such as {@code furnace}. */
+	/** What the AI calls it, such as {@code furnace}. */
 	private final String kind;
 	/** The error when it stops before the server has confirmed what was moved. */
 	private final ErrorCode unfinished;
@@ -33,15 +33,26 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** @param screen what the server opens for such a block */
 	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
 			ErrorCode unfinished) {
-		this.player = player;
-		this.kind = kind;
-		this.unfinished = unfinished;
-		this.station = new Station<>(player, pos, "the " + kind, screen);
-		this.doing = "using the " + kind + " at " + BlockSurroundings.text(pos);
+		this(player, new BlockClick(player, pos, "the " + kind), kind, "using the " + kind + " at " + BlockSurroundings.text(pos), screen, unfinished);
 	}
 
 	/**
-	 * Why the block must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
+	 * @param click  opens it
+	 * @param kind   what the AI calls it, such as {@code furnace}
+	 * @param doing  what the player does meanwhile, such as {@code using the furnace at 1,2,3}
+	 * @param screen what the server opens for it
+	 */
+	protected StationVisit(LocalPlayer player, Click click, String kind, String doing, Class<? extends AbstractContainerScreen<? extends M>> screen,
+			ErrorCode unfinished) {
+		this.player = player;
+		this.kind = kind;
+		this.unfinished = unfinished;
+		this.station = new Station<>(player, click, "the " + kind, screen);
+		this.doing = doing;
+	}
+
+	/**
+	 * Why it must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
 	 * way.
 	 */
 	protected ToolResult refusal() {

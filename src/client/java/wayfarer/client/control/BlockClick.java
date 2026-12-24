@@ -6,8 +6,10 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
+import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
+import wayfarer.core.control.LateScreen;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -15,7 +17,7 @@ import wayfarer.core.result.ToolResult;
  * One click with the use key on a block that does something by itself, such as a crafting table or a bed. One for each action, whose input
  * must press nothing: with something in hand, a sneaking player would use that on the block instead. Client thread only.
  */
-public final class BlockClick {
+public final class BlockClick implements Click {
 	private final LocalPlayer player;
 	private final BlockPos pos;
 	/** What the player calls the block, such as {@code the crafting table}. */
@@ -53,7 +55,7 @@ public final class BlockClick {
 		return spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
 	}
 
-	/** Looks at the block and clicks on it in the coming tick, if nothing is in the way. */
+	@Override
 	public void click() {
 		BlockHitResult spot = spot(player, pos);
 		if (spot == null) return;
@@ -65,14 +67,19 @@ public final class BlockClick {
 		looked = true;
 	}
 
-	/** Whether the server has been sent the click. */
+	@Override
 	public boolean clicked() {
 		return pressed && ((UseKey) Minecraft.getInstance()).wayfarer$used();
 	}
 
-	/** What has kept the player from clicking on it. */
+	@Override
 	public String obstacle() {
 		String busy = Hand.busy(player);
 		return busy != null ? busy : "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
+	}
+
+	@Override
+	public LateScreen lateScreen() {
+		return new LateScreen(((BlockChanges) player.level()).wayfarer$lastSent());
 	}
 }

@@ -23,7 +23,7 @@ public final class LateScreens {
 			if (mc.player != player) return true;
 			mouse.remember();
 			Screen screen = mc.gui.screen();
-			BlockChanges changes = changes(player);
+			BlockChanges changes = (BlockChanges) player.level();
 			return switch (progress.tick(kind.isInstance(screen), changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
 				case WAITING -> false;
 				case CLOSING -> {
@@ -46,15 +46,12 @@ public final class LateScreens {
 	}
 
 	/**
-	 * Closes the screen that comes after the player's last click, once it is there.
+	 * Closes the screen that comes after a click, once it is there.
 	 *
-	 * @param mouse how the mouse was before
+	 * @param mouse    how the mouse was before
+	 * @param progress how long to wait for it
 	 */
-	static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse) {
-		EXPECTED.add(new Expected(player, kind, mouse, new LateScreen(changes(player).wayfarer$lastSent())));
-	}
-
-	private static BlockChanges changes(LocalPlayer player) {
-		return (BlockChanges) player.level();
+	static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, LateScreen progress) {
+		EXPECTED.add(new Expected(player, kind, mouse, progress));
 	}
 }
