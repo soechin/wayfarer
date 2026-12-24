@@ -108,7 +108,8 @@ Everything else, such as stone, dirt and leaves, is left out. The AI does not le
 
 - Blocks hidden behind others are listed as well, such as ore inside the rock; the AI may have to dig to get there.
 - The distance is from the block of the player's feet to the block, at most 16 in a straight line, including up and down.
-- Each block counts: a bed and a large chest are two, and flowing water counts like still water.
+- Each block counts: a bed and a large chest are two.
+- Water and lava that flow count like their sources, and the line does not tell which is which. Only a source fills a bucket or becomes obsidian.
 
 Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` have a line each.
 

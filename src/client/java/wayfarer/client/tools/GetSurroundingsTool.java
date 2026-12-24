@@ -38,8 +38,8 @@ public final class GetSurroundingsTool {
 				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
 				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
 				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
-				+ "counts the items, not the piles) and the logs, ores, water, lava, fire, obsidian, crafting tables, furnaces, chests, beds and "
-				+ "portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
+				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
+				+ "crafting tables, furnaces, chests, beds and portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
 				+ "position, compass direction and distance, and the positions of the next nearest of that kind in others=. When the time or "
 				+ "the weather changes later, the next successful reply of any tool ends with events, and a line time_changed or "
 				+ "weather_changed with what it is now.",
