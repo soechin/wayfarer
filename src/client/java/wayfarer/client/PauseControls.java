@@ -40,7 +40,7 @@ public final class PauseControls {
 	}
 
 	/** Registers the key and the HUD line; {@code running} says whether the MCP server started. */
-	public static KeyMapping register(Control control, BooleanSupplier running, KeyMapping.Category category) {
+	public static void register(Control control, BooleanSupplier running, KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
@@ -52,7 +52,6 @@ public final class PauseControls {
 			Minecraft.getInstance().font,
 			HudLine.text(running.getAsBoolean(), control, key.getTranslatedKeyMessage().getString()),
 			HUD_X, HUD_Y, HUD_COLOR));
-		return key;
 	}
 
 	/** What the pause key does. Holding it counts as one press, so that the AI does not go on again while the player holds it. */
