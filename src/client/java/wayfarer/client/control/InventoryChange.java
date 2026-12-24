@@ -1,11 +1,8 @@
 package wayfarer.client.control;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.HashedStack;
-import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -76,20 +73,13 @@ public abstract class InventoryChange implements Action {
 	}
 
 	/**
-	 * Clicks on a slot of the inventory without moving anything here yet, unlike vanilla. So what the client sees afterwards is what
-	 * the server has done. Cost: it takes a round trip until the player sees it.
-	 *
-	 * <p>Vanilla ({@code ServerGamePacketListenerImpl.handleContainerClick}): the server tells what the first click has changed, as the
-	 * packet does not say that the client knows. That makes the state id of the clicks after it in the same tick an old one, and to
-	 * those the server answers with everything, also with what the mouse holds.
+	 * Clicks on a slot of the inventory without moving anything here yet, see {@link MenuClicks#request}.
 	 *
 	 * @param slot   its number in {@link Inventory}
 	 * @param button the button of the mouse, or what stands for it with this kind of click
 	 */
 	protected final void click(int slot, int button, ContainerInput kind) {
 		InventoryMenu menu = player.inventoryMenu;
-		int index = menu.findSlot(player.getInventory(), slot).orElseThrow();
-		player.connection.send(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(), (short) index, (byte) button, kind,
-			Int2ObjectMaps.emptyMap(), HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
+		new MenuClicks(player, menu).request(menu.findSlot(player.getInventory(), slot).orElseThrow(), button, kind);
 	}
 }

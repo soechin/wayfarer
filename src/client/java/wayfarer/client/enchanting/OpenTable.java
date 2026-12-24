@@ -2,7 +2,6 @@ package wayfarer.client.enchanting;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.EnchantmentMenu;
@@ -10,9 +9,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.client.control.MenuClicks;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Enchantments;
 import wayfarer.core.enchanting.EnchantRules;
 import wayfarer.core.enchanting.EnchantRules.Choice;
 import wayfarer.core.enchanting.EnchantRules.Piece;
@@ -45,16 +44,7 @@ final class OpenTable {
 
 	/** What the rules have to know of a stack. */
 	private static Piece piece(ItemStack stack) {
-		return new Piece(Carried.stack(stack), stack.isEnchantable(), enchantments(stack));
-	}
-
-	/** In alphabetical order, because vanilla has none. */
-	private static List<String> enchantments(ItemStack stack) {
-		return EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet().stream().map(entry -> text(entry.getKey(), entry.getIntValue())).sorted().toList();
-	}
-
-	private static String text(Holder<Enchantment> enchantment, int level) {
-		return enchantment.unwrapKey().orElseThrow().identifier().toShortString() + ":" + level;
+		return new Piece(Carried.stack(stack), stack.isEnchantable(), Enchantments.of(stack));
 	}
 
 	/** What the player has now to pay with. */
@@ -90,7 +80,7 @@ final class OpenTable {
 
 	/** The enchantments of what lies in the table. */
 	List<String> enchantments() {
-		return enchantments(item());
+		return Enchantments.of(item());
 	}
 
 	/** Pays with lapis lazuli and presses the button of the option, all in this tick, so that nothing can come in between. */
@@ -113,16 +103,13 @@ final class OpenTable {
 
 	/** Takes the item out, to where it came from if it still fits there. What finds no room stays in the table. */
 	void takeOut() {
-		ItemStack there = from.getItem();
-		boolean fits = there.isEmpty() || ItemStack.isSameItemSameComponents(there, item()) && there.getCount() < from.getMaxStackSize(there);
-		if (fits) clicks.move(menu.getSlot(ITEM_SLOT), 1, from);
-		else clicks.moveAll(menu.getSlot(ITEM_SLOT));
+		clicks.moveBack(menu.getSlot(ITEM_SLOT), from);
 	}
 
 	/** All three offers, as far as the server has told them. It sends the levels first, then the enchantments, and then the levels of those. */
 	List<Offer> offers() {
 		Registry<Enchantment> enchantments = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		return IntStream.range(0, menu.costs.length).mapToObj(i -> new Offer(i + 1, menu.costs[i], menu.levelClue[i] < 0 ? null
-			: enchantments.get(menu.enchantClue[i]).map(enchantment -> text(enchantment, menu.levelClue[i])).orElse(null))).toList();
+			: enchantments.get(menu.enchantClue[i]).map(enchantment -> Enchantments.text(enchantment, menu.levelClue[i])).orElse(null))).toList();
 	}
 }

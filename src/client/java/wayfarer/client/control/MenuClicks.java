@@ -1,17 +1,21 @@
 package wayfarer.client.control;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.HashedStack;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
 /**
- * The clicks that move items between the player and a block whose screen is open. The client moves them on its own first, and the server
- * may put them back. Client thread only.
+ * The clicks that move items in the player's inventory, and between them and a block whose screen is open. The client moves them on its own
+ * first, and the server may put them back, except for a {@link #request}. Client thread only.
  */
 public final class MenuClicks {
 	private final LocalPlayer player;
@@ -42,6 +46,32 @@ public final class MenuClicks {
 			for (int put = 0; put < count; put++) click(into, AbstractContainerMenu.CONTAINER_CLICK_SECONDARY, ContainerInput.PICKUP);
 			pickUp(from);
 		}
+	}
+
+	/** Moves everything in the slot back to where it came from, or if it does not fit there any more, to the other side. What finds no room stays. */
+	public void moveBack(Slot slot, Slot home) {
+		ItemStack stack = slot.getItem();
+		ItemStack there = home.getItem();
+		boolean fits = there.isEmpty() || ItemStack.isSameItemSameComponents(there, stack)
+			&& there.getCount() + stack.getCount() <= home.getMaxStackSize(there);
+		if (fits) move(slot, stack.getCount(), home);
+		else moveAll(slot);
+	}
+
+	/**
+	 * Clicks on a slot without moving anything here yet, unlike vanilla. So what the client sees afterwards is what the server has done.
+	 * Cost: it takes a round trip until the player sees it.
+	 *
+	 * <p>Vanilla ({@code ServerGamePacketListenerImpl.handleContainerClick}): the server tells what the first click has changed, as the
+	 * packet does not say that the client knows. That makes the state id of the clicks after it in the same tick an old one, and to
+	 * those the server answers with everything, also with what the mouse holds.
+	 *
+	 * @param slot   its number in the menu
+	 * @param button the button of the mouse, or what stands for it with this kind of click
+	 */
+	public void request(int slot, int button, ContainerInput input) {
+		player.connection.send(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(), (short) slot, (byte) button, input,
+			Int2ObjectMaps.emptyMap(), HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
 	}
 
 	/** Picks up what is in the slot, or puts down there what the mouse holds. */
