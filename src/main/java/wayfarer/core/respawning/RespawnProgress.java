@@ -19,14 +19,8 @@ public final class RespawnProgress {
 		UNCONFIRMED
 	}
 
-	/**
-	 * Derived: vanilla lets the player in after 30 seconds, whether the world has loaded or not
-	 * ({@code LevelLoadTracker.CLIENT_WAIT_TIMEOUT_MS}), and one second more leaves room for that. Only a server that never sends the
-	 * world takes longer.
-	 */
-	static final int LOADING = 31 * WaitLimits.SECOND;
 	/** Derived: the most game ticks from the first {@link #tick} to a final state. It asks in the first one, and the last one ends it. */
-	public static final int MAX_TICKS = 1 + WaitLimits.UNCONFIRMED + LOADING + 1;
+	public static final int MAX_TICKS = 1 + WaitLimits.UNCONFIRMED + WaitLimits.LOADING + 1;
 
 	private boolean asked;
 	private int unanswered;
@@ -41,7 +35,7 @@ public final class RespawnProgress {
 	public State tick(boolean alive, boolean loaded) {
 		if (alive) {
 			if (loaded) return State.DONE;
-			return ++loading > LOADING ? State.NOT_LOADED : State.WAITING;
+			return ++loading > WaitLimits.LOADING ? State.NOT_LOADED : State.WAITING;
 		}
 		if (loading > 0) return State.DIED_AGAIN;
 		if (!asked) {

@@ -14,6 +14,12 @@ public final class WaitLimits {
 	 * when the connection is lost, the AI waits this long.
 	 */
 	public static final int UNCONFIRMED = 5 * SECOND;
+	/**
+	 * Derived: vanilla lets the player into a world after 30 seconds, whether it has loaded or not
+	 * ({@code LevelLoadTracker.CLIENT_WAIT_TIMEOUT_MS}), and one second more leaves room for that. Only a server that never sends the
+	 * world takes longer.
+	 */
+	public static final int LOADING = 31 * SECOND;
 
 	private WaitLimits() {
 	}
