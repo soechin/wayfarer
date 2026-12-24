@@ -14,6 +14,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
+| [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once |
 | [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
 | [enchant](enchant.md) | Lists what an enchanting table within reach offers for an item that the player carries, or takes one of the offers; answers when they have the item back, or why it is not enchanted |
 | [anvil](anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with a second one or an enchanted book, or gives it a name; without `apply` only tells what would come out and what that costs |
@@ -51,9 +52,10 @@ ERR CODE | reason | hint=next step
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
-| `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, or a stonecutter does not make it out of that block | get what it is made of, which unlocks most recipes |
+| `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
+| `NOT_BREWED` | brew stopped before the server confirmed what it did with the brewing stand, or there was no room for what comes out of it | call brew with only the position to see what is in the brewing_stand |
 | `NOT_MOVED` | chest stopped before it was open, or before the server confirmed what was moved | call chest with only the position to see what is in it |
 | `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may be, and how to tell. Or there was no room any more for the item | call enchant without option to see what the table offers |
 | `NOT_CHANGED` | anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be, and how to tell. Or there was no room any more for what was put in | call it again without apply to see what would come out |

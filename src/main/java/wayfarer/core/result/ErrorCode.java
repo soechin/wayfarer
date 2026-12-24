@@ -28,12 +28,17 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
-	/** The recipe book has no recipe for the item, this kind of furnace does not smelt it, or a stonecutter does not make it out of that block. */
+	/**
+	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
+	 * ingredient does not change those bottles.
+	 */
 	NO_RECIPE("get what it is made of, which unlocks most recipes"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),
 	/** smelt stopped before the server confirmed what it did with the furnace. */
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
+	/** brew stopped before the server confirmed what it did with the brewing stand, or there was no room for what comes out of it. */
+	NOT_BREWED("call brew with only the position to see what is in the brewing_stand"),
 	/** chest stopped before it was open, or before the server confirmed what was moved. */
 	NOT_MOVED("call chest with only the position to see what is in it"),
 	/**

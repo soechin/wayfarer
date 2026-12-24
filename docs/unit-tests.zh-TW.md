@@ -779,6 +779,53 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aFasterFurnaceIsDoneInHalfTheTime` | 高爐只要一半的時間就算完成 |
 | `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | 太早熄火時，燒好的數量用每個一半的時間算 |
 
+## 釀造（`core/brewing`）
+
+### BrewsTest
+
+釀造台會釀出什麼的表。遊戲測試會拿它和遊戲的配方核對。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anIngredientChangesThePotionAndNotTheBottle` | 地獄疙瘩和熔岩球對藥水、飛濺藥水和滯留藥水的作用都一樣，瓶子的種類不變 |
+| `gunpowderAndDragonBreathChangeTheBottleAndNotThePotion` | 火藥把它變成同一種的飛濺藥水，龍之吐息變成滯留藥水 |
+| `whatAnIngredientDoesNotChangeStaysAsItIs` | 其他瓶子維持原樣，加泥土時全部都是 |
+| `eachBottleBecomesOnlyOneThingWithAnIngredient` | 同一種瓶子加同一種材料，在表裡只出現一次 |
+| `aBottleIsMeantByItsNameOrWithoutThePotion` | 寫 `potion[water]` 或 `potion` 都算是指 `potion[water]`，寫別種藥水或別種瓶子不算 |
+
+### StandTest
+
+回傳內容怎麼寫釀造台的情況。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatBrewsIsToldWithWhatItBecomes` | 寫出瓶子、材料、會變成什麼，以及燃料 |
+| `bottlesThatTheIngredientDoesNotChangeStayAsTheyAre` | 放著不同的瓶子時，只有能改變的會變成別的 |
+| `whenNothingBrewsItSaysSo` | 空的釀造台寫 `brewing=none` |
+| `whatIsStillInItIsTold` | 沒有在釀造時，列出放在裡面的瓶子和材料 |
+| `theBlazePowderThatLiesThereCountsAsFuel` | 放在裡面的烈焰粉，每個多算 20 次 |
+| `eachNameIsCounted` | 每個名稱只寫一次，附上有幾個 |
+
+### OrderTest
+
+要放什麼進釀造台，或為什麼什麼都不放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `takingOutIsAlwaysPossibleAndPutsNothingIn` | 沒有寫材料時不會拒絕，也不放東西進去，正在釀造時也一樣 |
+| `whatIsNoIngredientIsRefused` | 材料寫泥土時，不打開釀造台就拒絕 |
+| `anIngredientThatDoesNotChangeTheBottlesSaysWhichItDoes` | 錯誤會列出它能改變的瓶子；AI 要的那種瓶子裡有的話，就列那一種 |
+| `whatMakesAnotherBottleSaysOfWhichKind` | 火藥和龍之吐息只寫任何釀好的藥水或飛濺藥水，不會全部列出來 |
+| `upToThreeBottlesGoIn` | 有兩個就放兩個，有四個只放三個 |
+| `blazePowderIsAddedOnlyWithoutFuel` | 沒有燃料時才放一個烈焰粉；沒有烈焰粉時，錯誤會寫出怎麼取得 |
+| `theBlazePowderToBrewWithDoesNotBurn` | 沒有燃料時拿烈焰粉當材料，需要兩個 |
+| `aBrewingStandThatBrewsIsNotDisturbed` | 正在釀造時不放東西進去；原因會寫出正在釀什麼 |
+| `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | 錯誤會列出玩家實際帶著的藥水，沒有就不寫 |
+| `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | 寫 `potion` 時選材料唯一能改變的那一種，一種都沒有就拒絕 |
+| `ofSeveralKindsTheAiMustNameOne` | 有兩種這樣的藥水時，錯誤會寫出是哪兩種 |
+| `withoutTheIngredientNothingIsPutIn` | 只有瓶子沒有材料時拒絕 |
+| `anErrorTellsWhatWasMoved` | 寫出拿出了什麼、放進了什麼，有動到的才寫 |
+
 ## 使用儲物箱（`core/storing`）
 
 ### ChestRulesTest

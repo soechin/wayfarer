@@ -779,6 +779,53 @@ When the AI hears that a furnace is done or has stopped.
 | `aFasterFurnaceIsDoneInHalfTheTime` | A blast furnace is done after half the time |
 | `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | Out too early, it has made as many as it can in half the time each |
 
+## Brewing (`core/brewing`)
+
+### BrewsTest
+
+The table of what a brewing stand makes. A game test compares it with the recipes of the game.
+
+| Test | What it checks |
+|---|---|
+| `anIngredientChangesThePotionAndNotTheBottle` | Nether wart and magma cream do the same to a potion, a splash potion and a lingering potion, which each stay what they are |
+| `gunpowderAndDragonBreathChangeTheBottleAndNotThePotion` | Gunpowder makes a splash potion of the same kind, dragon breath a lingering one |
+| `whatAnIngredientDoesNotChangeStaysAsItIs` | Any other bottle stays as it is, and with dirt every one does |
+| `eachBottleBecomesOnlyOneThingWithAnIngredient` | No bottle is in the table twice with the same ingredient |
+| `aBottleIsMeantByItsNameOrWithoutThePotion` | `potion[water]` is meant by that name and by `potion`, not by another potion or another bottle |
+
+### StandTest
+
+What the reply says about a brewing stand.
+
+| Test | What it checks |
+|---|---|
+| `whatBrewsIsToldWithWhatItBecomes` | The bottles, the ingredient, what they become and the fuel |
+| `bottlesThatTheIngredientDoesNotChangeStayAsTheyAre` | Among different bottles, only those that change become something else |
+| `whenNothingBrewsItSaysSo` | An empty one says `brewing=none` |
+| `whatIsStillInItIsTold` | Without brewing, the bottles and the ingredient that lie in it are listed |
+| `theBlazePowderThatLiesThereCountsAsFuel` | Each blaze powder that lies there is 20 brews more |
+| `eachNameIsCounted` | Each name comes once, with how many there are |
+
+### OrderTest
+
+What to put into a brewing stand, or why nothing is.
+
+| Test | What it checks |
+|---|---|
+| `takingOutIsAlwaysPossibleAndPutsNothingIn` | Without an ingredient nothing is refused and nothing goes in, also while it brews |
+| `whatIsNoIngredientIsRefused` | Dirt is refused before the brewing stand is opened |
+| `anIngredientThatDoesNotChangeTheBottlesSaysWhichItDoes` | The error lists the bottles that it does change, of the kind of bottle that was asked for if there are any |
+| `whatMakesAnotherBottleSaysOfWhichKind` | For gunpowder and dragon breath it says any brewed potion or splash potion instead of listing all |
+| `upToThreeBottlesGoIn` | Two of two, and three of four |
+| `blazePowderIsAddedOnlyWithoutFuel` | One blaze powder goes in when there is no fuel; without any, the error says how to get it |
+| `theBlazePowderToBrewWithDoesNotBurn` | To brew with blaze powder without fuel takes two |
+| `aBrewingStandThatBrewsIsNotDisturbed` | While it brews, nothing is put in; the reason says what it makes |
+| `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | The error lists the potions that the player does carry, if any |
+| `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | `potion` picks the only kind that the ingredient changes, and is refused when there is none |
+| `ofSeveralKindsTheAiMustNameOne` | With two such kinds the error names them |
+| `withoutTheIngredientNothingIsPutIn` | Bottles alone are refused |
+| `anErrorTellsWhatWasMoved` | What came out and what went in are named, each only when there was something |
+
 ## Using chests (`core/storing`)
 
 ### ChestRulesTest

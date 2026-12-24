@@ -28,6 +28,7 @@
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
+			"wayfarer.gametest.BrewGameTest",
 			"wayfarer.gametest.ChestGameTest",
 			"wayfarer.gametest.EnchantGameTest",
 			"wayfarer.gametest.AnvilGameTest",

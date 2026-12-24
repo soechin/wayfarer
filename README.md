@@ -20,6 +20,7 @@ You watch in the same game, and can stop the AI at any time.
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
+| [brew](docs/tools/brew.md) | Brews potions in a brewing stand within reach, out of bottles and ingredients that the player carries, and takes them out |
 | [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
 | [enchant](docs/tools/enchant.md) | Enchants an item that the player carries at an enchanting table within reach, or lists what the table offers |
 | [anvil](docs/tools/anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with another one or an enchanted book, or gives it a name; tells first what that costs |

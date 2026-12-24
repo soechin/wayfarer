@@ -10,6 +10,7 @@ import wayfarer.client.respawning.DeathWatch;
 import wayfarer.client.tools.AnvilTool;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
+import wayfarer.client.tools.BrewTool;
 import wayfarer.client.tools.ChestTool;
 import wayfarer.client.tools.CraftTool;
 import wayfarer.client.tools.CutStoneTool;
@@ -106,6 +107,7 @@ public class WayfarerClient implements ClientModInitializer {
 		PlaceBlockTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
+		BrewTool.register(registry, player);
 		ChestTool.register(registry, player);
 		EnchantTool.register(registry, player);
 		AnvilTool.register(registry, player);
