@@ -63,7 +63,7 @@ A mob is counted when it is:
 
 Only entities the client knows about are seen; at 16 blocks that is all of them.
 
-Then come the lines, one per species.
+Then come the lines, one per species. Villagers have one for each profession, which decides what they [trade](trade.md): `villager[farmer]`, `villager[nitwit]`, and `villager` for those without one, such as babies.
 
 ## Animals
 
@@ -133,7 +133,7 @@ Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` ha
 
 | Part | Meaning |
 |---|---|
-| first word | Entity, item or block id without `minecraft:`, e.g. `pig` |
+| first word | Entity, item or block id without `minecraft:`, e.g. `pig`; for a villager also the profession in brackets |
 | `n` | How many of that kind are in range, for drops all piles together; left out when there is one |
 | `pos` | Block position of the nearest one, for drops of the nearest pile |
 | `dir` | Compass point from the player to the nearest one; see below |
@@ -195,6 +195,10 @@ Order of the lines:
 ### BrewGameTest
 
 - A brewing stand and nether wart are listed.
+
+### TradeGameTest
+
+- A farmer, a villager without a profession and a wandering trader each have a line.
 
 ### PauseGameTest
 

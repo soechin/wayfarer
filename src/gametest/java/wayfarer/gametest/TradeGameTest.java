@@ -109,6 +109,7 @@ public class TradeGameTest implements FabricClientGameTest {
 			saysWhatItCannotDo(ctx, server, mcp);
 			tradesOnlyWithThoseWhoDo(ctx, server, mcp);
 			choosesTheNearest(ctx, server, mcp);
+			professionsAreAmongTheSurroundings(ctx, server, mcp);
 			doesNotNameTheVillager(ctx, server, mcp);
 			waitsForASlowServer(ctx, server, mcp);
 			saysWhenTheRoomIsGone(ctx, server, mcp);
@@ -314,6 +315,18 @@ public class TradeGameTest implements FabricClientGameTest {
 		if (!behind.startsWith("ERR CANNOT_REACH | glass at ") || !behind.contains(" is in front of the farmer" + AT)) {
 			throw new AssertionError("trade with one behind glass: was <" + behind + ">");
 		}
+		clean(ctx, server);
+	}
+
+	/** So that the AI knows to whom to go. */
+	private static void professionsAreAmongTheSurroundings(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		farmer(ctx, server, SELL_WHEAT);
+		MobScene.summon(ctx, server, "villager", BESIDE, "NoAI:1b,VillagerData:{profession:none,level:1,type:plains}");
+		MobScene.summon(ctx, server, "wandering_trader", FAR, "NoAI:1b");
+		String around = mcp.call(ctx, "get_surroundings");
+		String mobs = around.substring(around.indexOf("mobs"), around.indexOf("animals"));
+		check("mobs r=16\n- villager[farmer] pos=" + text(FLOOR) + " dir=s dist=2\n- villager pos=" + text(BESIDE) + " dir=se dist=3\n- wandering_trader pos="
+			+ text(FAR) + " dir=s dist=5\n", mobs, "and get_surroundings");
 		clean(ctx, server);
 	}
 

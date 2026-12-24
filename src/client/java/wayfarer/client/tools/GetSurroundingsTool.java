@@ -5,6 +5,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
+import wayfarer.client.world.Professions;
 import wayfarer.client.world.NotableBlocks;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.core.observe.Coords;
@@ -21,6 +22,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +39,7 @@ public final class GetSurroundingsTool {
 			"What is around you: your block position (x,y,z), the block you stand on, the biome, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
 				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
 				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
-				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
+				+ " blocks the other mobs (players are not listed; villagers have their profession in brackets, such as villager[farmer]), the drops (items that lie around, such as what you lost when you died; n= "
 				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
 				+ "crafting tables, furnaces, blast furnaces, smokers, enchanting tables, bookshelves, sugar cane, anvils, grindstones, smithing "
 				+ "tables, stonecutters, brewing stands, nether wart, chests, beds, portals, end portal frames, melons, pumpkins and other crops "
@@ -55,6 +57,12 @@ public final class GetSurroundingsTool {
 		return ToolResult.ok(describe(mc.player, mc.level));
 	}
 
+	/** Its id, and for a villager with a profession that as well, because it decides what they trade. */
+	private static String kind(Mob mob) {
+		String profession = mob instanceof Villager villager ? Professions.of(villager) : null;
+		return MobSight.id(mob.getType()) + (profession == null ? "" : "[" + profession + "]");
+	}
+
 	private static String describe(LocalPlayer player, ClientLevel level) {
 		Sky sky = SkyWatch.sky(level);
 		StringBuilder sb = new StringBuilder();
@@ -69,7 +77,7 @@ public final class GetSurroundingsTool {
 		List<NearbyList.Thing> mobs = new ArrayList<>();
 		List<NearbyList.Thing> animals = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {
-			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(MobSight.id(e.getType()), e.getX(), e.getY(), e.getZ()));
+			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(kind(e), e.getX(), e.getY(), e.getZ()));
 		}
 		list(sb, "mobs", Nearby.RADIUS, NearbyList.lines(at.x, at.y, at.z, mobs));
 		list(sb, "animals", Nearby.ANIMAL_RADIUS, NearbyList.lines(at.x, at.y, at.z, animals));

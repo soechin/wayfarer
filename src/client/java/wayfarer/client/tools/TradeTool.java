@@ -32,7 +32,7 @@ public final class TradeTool {
 				+ "offer is sold out, you carry too little, or there is no room for everything, nothing is traded either and the error has the numbers. "
 				+ "When something stops you in between, such as a mob, the error says how many trades are done, or may be. The reply names the trader, its "
 				+ "level and its position, because another one can be the nearest next time. Never pays with items that are renamed, enchanted or damaged, "
-				+ "that you wear, or that you have in the off hand. Does not walk there.",
+				+ "that you wear, or that you have in the off hand. Does not walk there; get_surroundings tells where villagers are and their professions.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "pay", "count"), (args, cancelled) -> {
 				String item = Args.optionalText(args, "item");
 				String pay = Args.optionalText(args, "pay");
