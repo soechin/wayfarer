@@ -134,7 +134,7 @@ public final class SwitchRules {
 	 * @param fall what is bad about their fall if the block opens under them, such as {@code onto lava at 1,2,3}, or null
 	 */
 	public static ToolResult answer(Block block, String target, String fall) {
-		if (block.state.equals(target)) return reply(block, target, false);
+		if (block.state.equals(target)) return ToolResult.ok(state(block, target).put("changed", false));
 		if (!block.byHand) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, block.name() + " does not open or close by hand",
 				"it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it");
@@ -147,12 +147,13 @@ public final class SwitchRules {
 	 * The answer when the player has clicked, and the server has the block in the state that the AI wanted.
 	 *
 	 * @param block as it was before
+	 * @param you   where the player is now if they are not where they were, as when it opened under them, or null
 	 */
-	public static ToolResult reply(Block block, String target) {
-		return reply(block, target, true);
+	public static ToolResult reply(Block block, String target, String you) {
+		return ToolResult.ok(state(block, target).put("you", you));
 	}
 
-	private static ToolResult reply(Block block, String state, boolean changed) {
-		return ToolResult.ok(Kv.of("OK").put("block", block.id).put("pos", block.pos).put("state", state).put("changed", changed ? null : false));
+	private static Kv state(Block block, String state) {
+		return Kv.of("OK").put("block", block.id).put("pos", block.pos).put("state", state);
 	}
 }

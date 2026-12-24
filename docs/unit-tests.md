@@ -1118,6 +1118,7 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
 | `whatClosesDropsNobody` | That does not matter for what closes |
 | `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
+| `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
 
 ## Attacking (`core/attacking`)

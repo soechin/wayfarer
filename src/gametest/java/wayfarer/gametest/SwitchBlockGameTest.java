@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.level.GameType;
@@ -253,10 +254,21 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		expect(server, UNDERFOOT, BlockStateProperties.OPEN, false, "the trapdoor under the player");
 		BlockPos ground = UNDERFOOT.below(3);
 		place(ctx, server, ground, "stone");
-		check("OK block=oak_trapdoor pos=" + text(UNDERFOOT) + " state=open", call(ctx, mcp, UNDERFOOT, "open"), "above a floor");
-		ctx.waitFor(mc -> mc.player.onGround() && mc.player.blockPosition().equals(ground.above()));
+		opensAndLands(ctx, mcp, ground.above());
+		// The body is beside the open trapdoor for longer, which does not hold it.
+		place(ctx, server, UNDERFOOT, "oak_trapdoor[open=false]");
+		standAt(ctx, server, 0.5, Y + 0.1875, 0.65);
+		server.runCommand("effect give @a slow_falling infinite");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.SLOW_FALLING));
+		opensAndLands(ctx, mcp, ground.above());
+		server.runCommand("effect clear @a");
 		place(ctx, server, UNDERFOOT, "stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	private static void opensAndLands(ClientGameTestContext ctx, McpTestClient mcp, BlockPos feet) {
+		check("OK block=oak_trapdoor pos=" + text(UNDERFOOT) + " state=open you=" + text(feet), call(ctx, mcp, UNDERFOOT, "open"), "above a floor");
+		if (!ctx.computeOnClient(mc -> mc.player.onGround())) throw new AssertionError("switch_block should answer when the player has landed");
 	}
 
 	private static void waitsWhileSomethingIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

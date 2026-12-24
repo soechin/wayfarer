@@ -11,12 +11,14 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
 import wayfarer.core.switching.SwitchRules.Block;
 
+import java.util.List;
 import java.util.concurrent.Future;
 
 /** Opens and closes doors, works levers and buttons, and sets repeaters and the like, one {@link Switch} at a time. Client thread only. */
@@ -61,16 +63,22 @@ public final class Switching {
 	}
 
 	/**
-	 * Clicks on a block until it is in the state that the AI wants, and waits for the server after each click. It does not matter what the
-	 * player has in hand. Vanilla ({@code MultiPlayerGameMode.performUseItemOn} and {@code ServerPlayerGameMode.useItemOn}): for one who does
-	 * not sneak, the block comes first, and the item only when the block does nothing. So an axe takes no rust off a copper door, but a
-	 * block would be placed against an iron one, which {@link SwitchRules} refuse.
+	 * Clicks on a block until it is in the state that the AI wants, and waits for the server after each click. When the player loses the floor
+	 * by it, they land before the answer. It does not matter what they have in hand. Vanilla ({@code MultiPlayerGameMode.performUseItemOn} and
+	 * {@code ServerPlayerGameMode.useItemOn}): for one who does not sneak, the block comes first, and the item only when the block does nothing.
+	 * So an axe takes no rust off a copper door, but a block would be placed against an iron one, which {@link SwitchRules} refuse.
 	 */
 	private static final class Switch implements Action {
 		private final LocalPlayer player;
 		private final BlockPos pos;
 		private final Block block;
 		private final String target;
+		/** Where the player was at the start. */
+		private final BlockPos from;
+		/** Whether they stood on a block then, or what they ride did. */
+		private final boolean stood;
+		/** Follows what comes after the last click. */
+		private final Drops drops = new Drops();
 		private final ClientInput standing = new ClientInput();
 		private BlockClick click;
 		private ClickProgress progress;
@@ -84,6 +92,8 @@ public final class Switching {
 			this.pos = pos;
 			this.block = block;
 			this.target = target;
+			from = player.blockPosition();
+			stood = BlockSurroundings.stands(player);
 			startClick();
 		}
 
@@ -104,7 +114,7 @@ public final class Switching {
 
 		@Override
 		public int maxTicks() {
-			return ClickProgress.MAX_TICKS * block.kind().maxClicks();
+			return ClickProgress.MAX_TICKS * block.kind().maxClicks() + Drops.MAX_TICKS;
 		}
 
 		@Override
@@ -118,12 +128,13 @@ public final class Switching {
 		}
 
 		private ToolResult step() {
+			if (drops.watching()) return watch();
 			return switch (progress()) {
 				case CLICKING -> click();
 				case CONFIRMING -> null;
 				case DONE -> {
 					reached = next;
-					if (reached.equals(target)) yield SwitchRules.reply(block, target);
+					if (reached.equals(target)) yield watch();
 					startClick();
 					yield click();
 				}
@@ -132,6 +143,17 @@ public final class Switching {
 					+ "; it may not allow it");
 				case UNCONFIRMED -> notSwitched("the server did not answer whether " + doing() + " has worked");
 			};
+		}
+
+		/** Answers once the player stands on a block again, or when that takes too long. */
+		private ToolResult watch() {
+			boolean falling = stood && !BlockSurroundings.stands(player);
+			return !falling || drops.watch(List.of(), false, true) ? switched() : null;
+		}
+
+		private ToolResult switched() {
+			BlockPos now = player.blockPosition();
+			return SwitchRules.reply(block, target, now.equals(from) ? null : BlockSurroundings.text(now));
 		}
 
 		private ClickProgress.State progress() {
@@ -153,7 +175,7 @@ public final class Switching {
 		/** Clicks, unless somebody else has switched it meanwhile, which a click would undo. */
 		private ToolResult click() {
 			ToolResult answer = answer(player, pos, target);
-			if (answer != null) return answer.ok() && reached != null ? SwitchRules.reply(block, target) : answer;
+			if (answer != null) return answer.ok() && reached != null ? switched() : answer;
 			next = block.kind().next(Switches.read(player.level().getBlockState(pos), pos).state());
 			changes().wayfarer$watch(pos);
 			click.click();
@@ -167,10 +189,11 @@ public final class Switching {
 		/** What a button does can end the action, such as a trap or a portal. Cost: once the server has been told of the click, it goes on with it. */
 		@Override
 		public ToolResult interrupted(Interruption why) {
+			if (drops.watching()) return switched();
 			ClickProgress.State state = progress();
 			if (state == ClickProgress.State.DONE) {
 				reached = next;
-				if (reached.equals(target)) return SwitchRules.reply(block, target);
+				if (reached.equals(target)) return switched();
 			}
 			boolean unanswered = state == ClickProgress.State.CONFIRMING || state == ClickProgress.State.UNCONFIRMED;
 			return withSoFar(why.reply(doing() + (unanswered ? ", after a click that the server had not confirmed yet" : ""), ErrorCode.NOT_SWITCHED));

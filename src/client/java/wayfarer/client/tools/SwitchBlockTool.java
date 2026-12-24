@@ -28,7 +28,7 @@ public final class SwitchBlockTool {
 				+ "does not matter and is not used. iron_door and iron_trapdoor do not open by hand, but with a button, lever or pressure plate "
 				+ "beside them. A button goes off by itself after about a second. What a lever or button does elsewhere is not told, so look "
 				+ "there, such as with inspect_area. goto walks through an open fence gate, but not through a door. Does not open a trapdoor "
-				+ "under you when the fall would be dangerous. Answers when the server has confirmed it, with state= what it is now, or why it "
+				+ "under you when the fall would be dangerous; after a safe one, you= is where you are. Answers when the server has confirmed it, with state= what it is now, or why it "
 				+ "cannot be done, or when the player pauses you.",
 			ToolRegistry.Hints.SWITCH, Args.schema(props, "state"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));

@@ -297,9 +297,12 @@ public final class BlockSurroundings {
 		return stands(carrier, carrier.getBoundingBox(), player.level());
 	}
 
-	/** Whether a block holds the entity up when its body is there. */
+	/**
+	 * Whether a block holds the entity up when its body is there. Vanilla ({@code Entity.collideWithShapes}): one that reaches higher than its
+	 * feet, such as a trapdoor that opened beside it, does not.
+	 */
 	private static boolean stands(Entity entity, AABB body, CollisionGetter level) {
-		return !level.noBlockCollision(entity, below(body, JUST_BELOW));
+		return Shapes.collide(Direction.Axis.Y, body, level.getBlockCollisions(entity, below(body, JUST_BELOW)), -JUST_BELOW) > -JUST_BELOW;
 	}
 
 	/** Not a part of the body: what that is in already, such as a gate that closed on the player, does not hold it. */

@@ -33,6 +33,7 @@ OK block=lever pos=3,65,8 state=on changed=false
 | `pos` | Where it is |
 | `state` | What it is now, as the server has confirmed it |
 | `changed` | `false` when it was in that state already, and nothing was clicked; left out otherwise |
+| `you` | The block in which the player's feet are now; only there when that has changed, as after a trapdoor opened under them |
 
 ## How it switches
 
@@ -59,7 +60,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 ## What it does not do
 
 - **Iron doors and iron trapdoors** do not open by hand. They take a redstone signal, such as from a button, a lever or a pressure plate beside them. When one is in the wanted state already, that is no error.
-- **It does not drop the player**: a trapdoor or gate under them stays closed when they would fall 4 blocks or more, or into something harmful, by the same rule as for [the block underfoot](break_block.md#the-block-underfoot). A fall that is safe is allowed.
+- **It does not drop the player**: a trapdoor or gate under them stays closed when they would fall 4 blocks or more, or into something harmful, by the same rule as for [the block underfoot](break_block.md#the-block-underfoot). A fall that is safe is allowed, and the reply comes when they have landed, or after 2 seconds if they float.
 - **Other blocks** that a click changes, such as note blocks and bells. For what changes with an item, there is [use](use.md).
 
 ## Limits
@@ -111,7 +112,7 @@ Switched:
 - A button. A lamp beside it, which changes with each signal, is lit, and the button goes off by itself.
 - A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.
 - A repeater to 4 that somebody else sets to 4 after the first click.
-- A trapdoor under the player, 2 blocks above a floor. They come down on it.
+- A trapdoor under the player, 2 blocks above a floor. The reply comes when they stand on it and says where that is, also with Slow Falling.
 
 Left as it is, with `changed=false`:
 

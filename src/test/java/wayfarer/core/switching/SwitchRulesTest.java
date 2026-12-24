@@ -143,7 +143,12 @@ class SwitchRulesTest {
 
 	@Test
 	void tellsTheStateThatTheServerHasConfirmed() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open").text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open", null).text());
+	}
+
+	@Test
+	void tellsWhereThePlayerIsAfterAFall() {
+		assertEquals("OK block=oak_door pos=1,2,3 state=open you=1,0,3", SwitchRules.reply(DOOR, "open", "1,0,3").text());
 	}
 
 	@Test
