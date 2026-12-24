@@ -125,6 +125,12 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
 
 - 熔爐會關掉，伺服器在結束之後才打開它時也一樣。玩家自己把它關掉時，這次使用也會停下。
 - 所有物品都在同一個 tick 裡移動，所以不是全部留在原處，就是全部放好。
+- 東西移動之後、伺服器確認之前就結束時，原因會寫出移動了什麼：
+
+  ```
+  ERR PAUSED | the player paused the AI while using the furnace at 1,64,-3; before that you took out 3 iron_ingot and put in 7 raw_iron and 1 coal as fuel, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
+  ```
+
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。
 
 ## 限制
@@ -137,7 +143,6 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
 - **伺服器變慢或卡住時**，事件可能早到幾秒，剛要點燃的熔爐也可能被當成熄火。再呼叫一次 `smelt` 就會知道實際情況。
 - **熔爐裡有改過名的物品**時，會被當成一般的物品；只有玩家或別的模組會放這種東西進去。再放同一種物品時，兩邊會對調，回傳的數量就不對。
 - **伺服器太晚把東西放回去**，比打開熔爐時還慢的話，回傳的會是 `OK`，但東西其實已經回來了。
-- **東西移動之後才被打斷**，例如生物攻擊或按了暫停鍵：錯誤不會寫出東西已經移動。不寫物品再呼叫一次 `smelt`，就會知道熔爐裡有什麼。
 
 ## 錯誤
 
@@ -154,7 +159,7 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
   - 熔爐還在燒別的東西；原因會寫出是什麼，以及有沒有缺燃料。
   - 物品或燃料在熔爐裡放不下，例如一次放兩把劍。
   - 玩家在旁觀者模式。
-- `NOT_SMELTED`
+- `NOT_SMELTED`；有東西移動過、伺服器也沒有放回去時，原因還會寫出移動了什麼
   - 玩家開著畫面、正在使用物品，或有東西擋在熔爐前面，超過 3 秒。
   - 熔爐 5 秒內沒有打開，或太早關掉。
   - 物品欄放不下。
@@ -208,9 +213,9 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
 停下：
 
 - 伺服器不打開熔爐，或把東西放回去時，會回傳這個原因。
-- 熔爐開著時按 B 會停下，在打開後 0 到 3 個 tick 各試一次，高爐和煙燻爐也各試一次。東西不是全部在物品欄，就是全部在熔爐裡。
+- 熔爐開著時按 B 會停下，在打開後 0 到 3 個 tick 各試一次，高爐和煙燻爐也各試一次。東西不是全部在物品欄，就是全部在熔爐裡，而且只有在熔爐裡時，回傳內容才會說放進去了。
 
 ### 沒有在遊戲裡檢查的
 
 - 等待擋著的東西，以及玩家自己關掉熔爐。打開和關掉的做法和工作台共用，見 [craft](craft.zh-TW.md#craftgametest)。
-- 燃料在各種情況下怎麼算。這在 `OrderTest` 有自己的規則。
+- 燃料在各種情況下怎麼算，以及錯誤怎麼寫出拿了什麼出來。這些在 `OrderTest` 有自己的規則。

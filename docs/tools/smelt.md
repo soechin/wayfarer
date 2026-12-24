@@ -125,6 +125,12 @@ When it ends for any reason:
 
 - The furnace closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - All items are moved in a single tick, so they are either all where they were or all where they belong.
+- When it ends after that and before the server has confirmed it, the reason says what was moved:
+
+  ```
+  ERR PAUSED | the player paused the AI while using the furnace at 1,64,-3; before that you took out 3 iron_ingot and put in 7 raw_iron and 1 coal as fuel, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
+  ```
+
 - The mouse stays free if it was, and the keyboard input comes back.
 
 ## Limits
@@ -137,7 +143,6 @@ When it ends for any reason:
 - **When the server is slow or hangs**, an event can come some seconds early, and a furnace that is not lit yet can count as gone out. Calling `smelt` again tells how it is.
 - **Renamed items in the furnace**, which only a player or another mod puts there, are taken for plain ones. Adding the same item then swaps them, and the reply counts them wrong.
 - **When the server puts items back late**, more slowly than it opened the furnace, the reply is `OK` although they are back.
-- **Stopped after the items were moved**, by a mob or the pause key for example: the error does not say that they were. Calling `smelt` without an item tells what is in the furnace.
 
 ## Errors
 
@@ -154,7 +159,7 @@ When it ends for any reason:
   - Something else is still being smelted; the reason says what, and whether it lacks fuel.
   - The items or the fuel do not fit into the furnace, such as two swords at once.
   - The player is in spectator mode.
-- `NOT_SMELTED`
+- `NOT_SMELTED`; the reason also says what was moved, if anything was and the server has not put it back
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the furnace.
   - The furnace did not open within 5 seconds, or it was closed too early.
   - There is no room in the inventory.
@@ -208,9 +213,9 @@ Not smelted, and nothing is moved:
 Stopping:
 
 - When the server does not open the furnace, or puts the items back, the reply says so.
-- Pressing B while the furnace is open stops it, tried 0 to 3 ticks after it opened, and once each in a blast furnace and a smoker. The items are either all in the inventory or all in the furnace.
+- Pressing B while the furnace is open stops it, tried 0 to 3 ticks after it opened, and once each in a blast furnace and a smoker. The items are either all in the inventory or all in the furnace, and the reply says that they were put in only when they are.
 
 ### Not checked in the game
 
 - Waiting for something in the way, and a furnace that the player closes. Opening and closing it is shared with the crafting table, see [craft](craft.md#craftgametest).
-- How the fuel is counted in all cases. That is a rule of its own in `OrderTest`.
+- How the fuel is counted in all cases, and how an error names what was taken out. Those are rules of their own in `OrderTest`.

@@ -97,6 +97,27 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 		return new Load(null, other, more);
 	}
 
+	/**
+	 * What was moved, for an error that comes before the reply, or null if nothing was.
+	 *
+	 * @param before what was in the furnace until then
+	 */
+	public String unconfirmed(Furnace before, Load load) {
+		String out = both(named(before.result()), load.clearFuel() ? named(before.fuel()) : null);
+		String in = both(item == null ? null : count + " " + item.id(), load.fuel() == 0 ? null : load.fuel() + " " + fuel.id() + " as fuel");
+		String moved = both(out == null ? null : "took out " + out, in == null ? null : "put in " + in);
+		return moved == null ? null : "before that you " + moved + ", which the server has not confirmed";
+	}
+
+	private static String named(Furnace.Stack stack) {
+		return stack == null ? null : stack.count() + " " + stack.id();
+	}
+
+	/** The two of them together, or the one that is not null, or null. */
+	private static String both(String one, String other) {
+		return one == null ? other : other == null ? one : one + " and " + other;
+	}
+
 	/** What is in the furnace already cannot be made fewer. */
 	private String orFewer(String hint) {
 		return count > 1 ? hint + ", or smelt fewer" : hint;

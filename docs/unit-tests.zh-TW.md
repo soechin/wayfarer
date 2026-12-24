@@ -754,6 +754,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `anEmptyFurnaceTakesNoMoreThanAStack` | 空的熔爐也不能一次放兩個不能堆疊的物品 |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
 | `whatDoesNotBurnIsNoFuel` | 指定的燃料不能燒時，不打開熔爐就拒絕 |
+| `anErrorTellsWhatWasMoved` | 寫出拿出了什麼、放進了什麼，有動到的才寫 |
 | `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | 在高爐裡，一個煤炭也是燒 8 個，錯誤裡的數量也這樣算 |
 | `theKindOfFurnaceIsNamed` | 用煙燻爐時，原因寫的是 `smoker` |
 

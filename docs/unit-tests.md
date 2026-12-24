@@ -754,6 +754,7 @@ What to put into a furnace, or why nothing is.
 | `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
 | `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |
+| `anErrorTellsWhatWasMoved` | What came out and what went in are named, each only when there was something |
 | `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | In a blast furnace one coal is for 8 items, too, and the errors count the same way |
 | `theKindOfFurnaceIsNamed` | The reasons say `smoker` for a smoker |
 

@@ -95,7 +95,9 @@ public class SmeltGameTest implements FabricClientGameTest {
 			needsAFurnaceInSight(ctx, server, mcp);
 			saysWhatItCannotSmelt(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
-			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "furnace", "raw_iron", FurnaceScreen.class, ticks);
+			boolean moved = false;
+			for (int ticks = 0; ticks <= 3; ticks++) moved |= losesNothingWhenPaused(ctx, server, mcp, "furnace", "raw_iron", FurnaceScreen.class, ticks);
+			if (!moved) throw new AssertionError("smelt: one of the pauses should come after the items were moved");
 			losesNothingWhenPaused(ctx, server, mcp, "blast_furnace", "raw_iron", BlastFurnaceScreen.class, 1);
 			losesNothingWhenPaused(ctx, server, mcp, "smoker", "beef", SmokerScreen.class, 1);
 		}
@@ -409,8 +411,8 @@ public class SmeltGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	/** B works while the furnace is open. Whenever that is, all items are either still there or moved. */
-	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, String item,
+	/** B works while the furnace is open. Whenever that is, all items are either still there or moved, and the reply says which; answers whether they are moved. */
+	private static boolean losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, String item,
 			Class<? extends Screen> screen, int ticks) {
 		place(ctx, server, FLOOR, kind);
 		carry(ctx, server, 0, List.of(item + " 9", "coal 2"));
@@ -420,17 +422,19 @@ public class SmeltGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "smelt", smelting);
 		String when = "when paused " + ticks + " ticks after the " + kind + " opened";
-		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
-			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
 		checkKeyboard(ctx, when);
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.waitTicks(2);
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, item)) == 2;
+		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
+			+ (moved ? "; before that you put in 7 " + item + " and 1 coal as fuel, which the server has not confirmed" : "")
+			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
 		expectCarried(ctx, server, sorted(moved ? List.of("coal 1", item + " 2") : List.of("coal 2", item + " 9")), when);
 		expectInFurnace(ctx, server, moved ? item + " 7, -, -" : "-, -, -", when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		clear(ctx, server);
+		return moved;
 	}
 
 	/** As {@link BlockScene#expectCarried} has them. */

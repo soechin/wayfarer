@@ -23,6 +23,7 @@ import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.smelting.Furnace;
 import wayfarer.core.smelting.FurnaceKind;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.core.smelting.Order;
@@ -118,6 +119,8 @@ public final class Smelting {
 		private ItemStack fuelBack = ItemStack.EMPTY;
 		/** How many of the fuel were put in. */
 		private int fuelAdded;
+		/** All that was moved, for an error, or null if nothing was. */
+		private String moved;
 
 		Smelt(LocalPlayer player, BlockPos pos, FurnaceKind kind, FurnaceNews news, Item item, int count, Item fuel) {
 			super(player, pos, kind.id(), screen(kind), ErrorCode.NOT_SMELTED);
@@ -135,7 +138,8 @@ public final class Smelting {
 			furnace = new OpenFurnace(player, kind, menu);
 			// The player can have used something up since the call began, for example while they had a screen open.
 			Order order = order(player, kind, item, count, fuel);
-			Order.Load load = order.load(furnace.read());
+			Furnace before = furnace.read();
+			Order.Load load = order.load(before);
 			ToolResult impossible = order.impossible(kind);
 			ToolResult refused = impossible != null ? impossible : load.refused();
 			if (refused != null) return refused;
@@ -149,6 +153,7 @@ public final class Smelting {
 			}
 			fuelAdded = load.fuel();
 			furnace.move(load.clearFuel(), item, count, fuel, fuelAdded);
+			moved = order.unconfirmed(before, load);
 			used = true;
 			return null;
 		}
@@ -156,6 +161,11 @@ public final class Smelting {
 		@Override
 		protected boolean kept() {
 			return furnace.kept();
+		}
+
+		@Override
+		protected String unconfirmed() {
+			return furnace.kept() ? moved : null;
 		}
 
 		/** Cost: an item that got done while the clicks were on their way is counted in {@code carry}, but not in {@code n}. */

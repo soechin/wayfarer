@@ -183,6 +183,21 @@ class OrderTest {
 	}
 
 	@Test
+	void anErrorTellsWhatWasMoved() {
+		String unconfirmed = ", which the server has not confirmed";
+		Order nothing = new Order(null, 0, null, List.of());
+		Order iron = new Order(iron(64), 7, coal(4), List.of(coal(4)));
+		assertNull(nothing.unconfirmed(EMPTY, new Load(null, false, 0)));
+		assertEquals("before that you put in 7 raw_iron and 1 coal as fuel" + unconfirmed, iron.unconfirmed(EMPTY, new Load(null, false, 1)));
+
+		Furnace full = furnace(null, new Stack("oak_planks", 2, WOOD), new Stack("iron_ingot", 3, 0), 0, 0);
+		assertEquals("before that you took out 3 iron_ingot" + unconfirmed, nothing.unconfirmed(full, new Load(null, false, 0)));
+		assertEquals("before that you took out 3 iron_ingot and put in 7 raw_iron" + unconfirmed, iron.unconfirmed(full, new Load(null, false, 0)));
+		assertEquals("before that you took out 3 iron_ingot and 2 oak_planks and put in 7 raw_iron and 1 coal as fuel" + unconfirmed,
+			iron.unconfirmed(full, new Load(null, true, 1)));
+	}
+
+	@Test
 	void aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong() {
 		Furnace blast = new Furnace(FurnaceKind.BLAST_FURNACE, null, null, null, 0, 0);
 		Supply coal = new Supply("coal", 1, 64, COAL / 2);
