@@ -989,11 +989,12 @@ How long an ender eye is followed.
 
 | Test | What it checks |
 |---|---|
-| `anEyeIsFollowedUntilItLies` | It is followed while it flies and falls, until it lies on the ground |
+| `anEyeIsFollowedUntilThePlayerHasItAgain` | It is followed while it flies and falls, until the player has picked it up |
 | `anEyeThatWasThrownCanTakeSecondsToAppear` | When one was used up but is not in sight, it is waited for 5 seconds |
 | `theItemCanTakeSomeTicksToArrive` | When it is gone, the item is waited for half a second |
 | `anEyeThatNeverStopsFlyingIsNotFollowedForever` | One that keeps flying is followed for 9 seconds |
 | `norIsOneThatFallsVeryDeep` | One that keeps falling is followed for 3 seconds |
+| `anEyeOnTheGroundIsWatchedALittleLonger` | One that lies on the ground is watched for half a second, because fire or a cactus can still destroy it |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course ends within the number of ticks that the action states |
 
 ## Attacking (`core/attacking`)

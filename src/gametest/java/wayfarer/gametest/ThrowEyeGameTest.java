@@ -29,6 +29,7 @@ import wayfarer.gametest.mixin.EntitySections;
 import wayfarer.gametest.mixin.EyeFate;
 
 import java.net.http.HttpResponse;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -76,6 +77,8 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			BlockPos stronghold = stronghold(server);
 			String way = way(stronghold);
 			tellsTheWay(ctx, server, mcp, stronghold, way);
+			seesThatTheEyeIsDestroyed(ctx, server, mcp, stronghold, way);
+			tellsWhereAnEyeLiesThatJoinsAnother(ctx, server, mcp, stronghold, way);
 			waitsForAnEyeThatIsHidden(ctx, server, mcp, way);
 			seesThatThePlayerHasItAgain(ctx, server, mcp, way);
 			tellsTheWayWhenPaused(ctx, server, mcp, way);
@@ -111,8 +114,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	/** The crosshair is on the frame of an end portal, where vanilla throws none. The second one breaks, although the first lies there. */
 	private static void tellsTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold, String way) {
 		carry(ctx, server, 0, List.of("stick", "ender_eye 3"));
-		BlockPos landing = BlockPos.containing(toward(stronghold, FLIGHT)).atY(Y);
-		server.runCommand("fill " + text(landing.offset(-5, 0, -5)).replace(',', ' ') + " " + text(landing.offset(5, 0, 5)).replace(',', ' ') + " stone");
+		fillLanding(server, stronghold, Y, "stone");
 		place(ctx, server, FLOOR, "end_portal_frame");
 		ctx.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(FLOOR)));
 		ctx.waitFor(mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(FLOOR));
@@ -125,6 +127,54 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 
 		check(way + " eye=broken left=1", throwEye(ctx, server, mcp, false), "with an eye that breaks");
+	}
+
+	/** What is where the eye comes down. An item flies some way from there by chance. */
+	private static void fillLanding(TestServerContext server, BlockPos stronghold, int y, String block) {
+		BlockPos landing = landing(stronghold).atY(y);
+		server.runCommand("fill " + text(landing.offset(-5, 0, -5)).replace(',', ' ') + " " + text(landing.offset(5, 0, 5)).replace(',', ' ') + " " + block);
+	}
+
+	private static BlockPos landing(BlockPos stronghold) {
+		return BlockPos.containing(toward(stronghold, FLIGHT)).atY(FEET);
+	}
+
+	/** The item falls straight down, so it lies still for some ticks before a cactus has destroyed it. */
+	private static void seesThatTheEyeIsDestroyed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold, String way) {
+		carry(ctx, server, 0, List.of("ender_eye 2"));
+		// Side by side they stay only as long as no block changes.
+		fillLanding(server, stronghold, FEET, "cactus strict");
+		var using = beginToThrow(ctx, server, mcp, true);
+		ctx.waitFor(mc -> !around(mc.player, ItemEntity.class).isEmpty());
+		server.runOnServer(s -> stop(around(player(s), ItemEntity.class).getFirst()));
+		check(way + " eye=broken left=1", mcp.await(ctx, "use", using), "when the eye falls on a cactus");
+		fillLanding(server, stronghold, FEET, "air strict");
+	}
+
+	/** The item is held right above the other one, so the server joins them before it lies on the ground. */
+	private static void tellsWhereAnEyeLiesThatJoinsAnother(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold,
+			String way) {
+		carry(ctx, server, 0, List.of("ender_eye 2"));
+		BlockPos landing = landing(stronghold);
+		Vec3 there = Vec3.atBottomCenterOf(landing);
+		server.runCommand("summon item " + there.x + " " + there.y + " " + there.z + " {Item:{id:ender_eye,count:2}}");
+		ctx.waitFor(mc -> around(mc.player, ItemEntity.class).size() == 1);
+		var using = beginToThrow(ctx, server, mcp, true);
+		ctx.waitFor(mc -> around(mc.player, ItemEntity.class).size() == 2);
+		server.runOnServer(s -> {
+			ItemEntity eye = around(player(s), ItemEntity.class).stream().max(Comparator.comparingInt(Entity::getId)).orElseThrow();
+			eye.setNoGravity(true);
+			eye.setPos(there.add(0, 0.2, 0));
+			stop(eye);
+		});
+		check(way + " eye=" + text(landing) + " left=1", mcp.await(ctx, "use", using), "when the eye joins another one");
+		int items = server.computeOnServer(s -> around(player(s), ItemEntity.class).size());
+		if (items != 1) throw new AssertionError("the eye should have joined the other one, but there are " + items + " items");
+	}
+
+	private static void stop(ItemEntity item) {
+		item.setDeltaMovement(Vec3.ZERO);
+		item.needsSync = true;
 	}
 
 	/** As in a place that has just been loaded: the server has thrown the eye, but does not show it yet. */

@@ -111,7 +111,7 @@ With neither a position nor an animal, one `ender_eye` is thrown into the air. I
 | `toward` | A point 1000 blocks in exactly that direction, at the height of the player |
 | `near` | Only as `near=true`, and without these two: the stronghold begins at most 12 blocks away to the side |
 | `stronghold` | The `x` and `z` where it begins. Only with `near`, or instead of `toward` when [the ways of two eyes cross](#where-two-ways-cross) |
-| `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone, which happens to one in five; `picked_up` when the player has it again |
+| `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone: one in five breaks, and one that falls into lava or fire or on a cactus is destroyed; `picked_up` when the player has it again |
 
 - The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. Or go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
 - With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up. Then about one eye in 1000 that only shows the way is taken for one that is near.
@@ -409,7 +409,7 @@ Refused:
 On the same platform, in a flat world with structures. The test asks the server where the nearest stronghold is, about 1750 blocks away. It decides which eyes break.
 
 - With the crosshair on an end portal frame: the reply points to the stronghold exactly, and `eye` is where the eye lies on the server. One is used up.
-- An eye that breaks where another one lies.
+- An eye that breaks where another one lies, one that a cactus destroys, and one that joins another one on the ground.
 - An eye that the server does not show at first, as in a place that has just been loaded: the tool waits for it.
 - An eye that the player picks up as it falls.
 - Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.

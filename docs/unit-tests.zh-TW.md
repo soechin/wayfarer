@@ -989,11 +989,12 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `anEyeIsFollowedUntilItLies` | 飛行和掉落時都繼續看，直到它躺在地上 |
+| `anEyeIsFollowedUntilThePlayerHasItAgain` | 飛行和掉落時都繼續看，直到玩家撿回來 |
 | `anEyeThatWasThrownCanTakeSecondsToAppear` | 用掉了一顆卻還沒看到時，最多等 5 秒 |
 | `theItemCanTakeSomeTicksToArrive` | 眼睛不見後，等掉落物半秒 |
 | `anEyeThatNeverStopsFlyingIsNotFollowedForever` | 一直在飛的，最多看 9 秒 |
 | `norIsOneThatFallsVeryDeep` | 一直往下掉的，最多看 3 秒 |
+| `anEyeOnTheGroundIsWatchedALittleLonger` | 躺在地上後再看半秒，因為火或仙人掌還可能毀掉它 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最久的情況也不會超過動作宣告的 tick 數 |
 
 ## 攻擊（`core/attacking`）

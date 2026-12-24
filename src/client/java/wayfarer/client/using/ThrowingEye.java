@@ -39,6 +39,11 @@ final class ThrowingEye implements Action {
 	 * the eye takes 15 ticks for the first 3 blocks. Cost: when another player beside this one throws one at the same time, that can be taken for it.
 	 */
 	private static final double AROUND = 3;
+	/**
+	 * Vanilla: an item joins another of its kind that is half a block away ({@code ItemEntity.mergeWithNeighbours}). Design choice: looked for
+	 * within this many blocks, as the client can be a tick behind. Cost: when the eye is destroyed this near to another one, that is taken for it.
+	 */
+	private static final double JOINED = 1;
 	/** Vanilla: slower than this an item on the ground lies still, squared ({@code ItemEntity.tick}). */
 	private static final double STILL = 1e-5;
 
@@ -103,7 +108,7 @@ final class ThrowingEye implements Action {
 		Hand.hold(player, Carried.slot(player, stack -> stack.is(Items.ENDER_EYE)));
 		if (!player.getMainHandItem().is(Items.ENDER_EYE)) return null;
 		player.setXRot(UP);
-		others = around(EyeOfEnder.class, player.position(), _ -> true);
+		others = around(EyeOfEnder.class, player.position(), AROUND, _ -> true);
 		before = Carried.count(player, Items.ENDER_EYE);
 		key().wayfarer$useInHand();
 		return null;
@@ -117,7 +122,7 @@ final class ThrowingEye implements Action {
 	/** Finds the eye once it is there, and sees where it is, and then the item that it has become. */
 	private void look() {
 		if (eye == null && others != null) {
-			eye = around(EyeOfEnder.class, player.position(), one -> !others.contains(one)).stream().findFirst().orElse(null);
+			eye = around(EyeOfEnder.class, player.position(), AROUND, one -> !others.contains(one)).stream().findFirst().orElse(null);
 			from = eye == null ? null : eye.position();
 		}
 		if (eye == null) return;
@@ -126,12 +131,17 @@ final class ThrowingEye implements Action {
 			carried = Carried.count(player, Items.ENDER_EYE);
 		} else if (item == null) {
 			// Vanilla numbers entities in the order in which they come (ServerLevel.getNextEntityId), so one that lay there before has a lower number.
-			item = around(ItemEntity.class, last, one -> one.getItem().is(Items.ENDER_EYE) && one.getId() > eye.getId()).stream().findFirst().orElse(null);
+			item = lying(last, AROUND, one -> one.getId() > eye.getId());
 		}
 	}
 
-	private <E extends Entity> List<E> around(Class<E> type, Vec3 at, Predicate<E> which) {
-		return player.level().getEntitiesOfClass(type, new AABB(at, at).inflate(AROUND), which);
+	/** An ender eye there that is an item, or null. */
+	private ItemEntity lying(Vec3 at, double within, Predicate<ItemEntity> which) {
+		return around(ItemEntity.class, at, within, one -> one.getItem().is(Items.ENDER_EYE) && which.test(one)).stream().findFirst().orElse(null);
+	}
+
+	private <E extends Entity> List<E> around(Class<E> type, Vec3 at, double within, Predicate<E> which) {
+		return player.level().getEntitiesOfClass(type, new AABB(at, at).inflate(within), which);
 	}
 
 	private EyeProgress.Eye seen() {
@@ -139,7 +149,7 @@ final class ThrowingEye implements Action {
 		if (!eye.isRemoved()) return EyeProgress.Eye.FLYING;
 		if (pickedUp()) return EyeProgress.Eye.SETTLED;
 		if (item == null || item.isRemoved()) return EyeProgress.Eye.GONE;
-		return item.onGround() && item.getDeltaMovement().horizontalDistanceSqr() < STILL ? EyeProgress.Eye.SETTLED : EyeProgress.Eye.FALLING;
+		return item.onGround() && item.getDeltaMovement().horizontalDistanceSqr() < STILL ? EyeProgress.Eye.LYING : EyeProgress.Eye.FALLING;
 	}
 
 	private boolean pickedUp() {
@@ -164,7 +174,9 @@ final class ThrowingEye implements Action {
 	/** Where the eye lies, or what else has become of it, or null when that is not known. */
 	private String fate(boolean ended) {
 		if (pickedUp()) return "picked_up";
-		if (item != null) return BlockSurroundings.text(item.blockPosition());
+		// An item that is gone has been destroyed, as by lava, or it has joined another one.
+		ItemEntity there = item != null && item.isRemoved() ? lying(item.position(), JOINED, _ -> true) : item;
+		if (there != null) return BlockSurroundings.text(there.blockPosition());
 		return ended ? "broken" : null;
 	}
 

@@ -11,7 +11,7 @@ class EyeProgressTest {
 	private final EyeProgress progress = new EyeProgress();
 
 	@Test
-	void anEyeIsFollowedUntilItLies() {
+	void anEyeIsFollowedUntilThePlayerHasItAgain() {
 		assertFalse(progress.over(Eye.FLYING));
 		assertFalse(progress.over(Eye.GONE));
 		assertFalse(progress.over(Eye.FALLING));
@@ -41,9 +41,15 @@ class EyeProgressTest {
 	}
 
 	@Test
+	void anEyeOnTheGroundIsWatchedALittleLonger() {
+		progress.over(Eye.FALLING);
+		assertEquals(10, ticksUntilOver(Eye.LYING));
+	}
+
+	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;
-		for (Eye eye : new Eye[] {Eye.UNSEEN, Eye.FLYING, Eye.GONE, Eye.FALLING}) {
+		for (Eye eye : new Eye[] {Eye.UNSEEN, Eye.FLYING, Eye.GONE, Eye.FALLING, Eye.LYING, Eye.GONE}) {
 			EyeProgress alone = new EyeProgress();
 			while (!alone.over(eye)) {
 				assertFalse(progress.over(eye));
