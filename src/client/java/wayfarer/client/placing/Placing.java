@@ -10,11 +10,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec2;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
@@ -167,9 +170,8 @@ public final class Placing {
 			BlockState now = player.level().getBlockState(pos);
 			// Not whether it is the block itself: a sponge becomes a wet one, and a second slab makes a double one of the first.
 			boolean there = comesDown || !now.equals(before);
-			boolean clicked = ((UseKey) Minecraft.getInstance()).wayfarer$used() && placed != null;
 			BlockChanges changes = (BlockChanges) player.level();
-			return switch (progress.tick(clicked, there, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
+			return switch (progress.tick(clicked(), there, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
 				case CLICKING -> aim(now);
 				case CONFIRMING -> null;
 				case DONE -> {
@@ -182,16 +184,26 @@ public final class Placing {
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
 					: "something is in the way of " + name() + ", such as a mob");
 				case TAKEN_BACK -> notPlaced("the server took " + name() + " back; it may not allow placing blocks here");
-				case UNCONFIRMED -> notPlaced("the server did not answer whether " + name() + " is placed");
+				case UNCONFIRMED -> {
+					closeSign();
+					yield notPlaced("the server did not answer whether " + name() + " is placed");
+				}
 			};
+		}
+
+		/** Whether the server has been sent the click. */
+		private boolean clicked() {
+			return ((UseKey) Minecraft.getInstance()).wayfarer$used() && placed != null;
 		}
 
 		/**
 		 * Closes the screen to write on a sign, which would hold up the next block. The server opens it before it confirms the sign,
-		 * and lets others write on the sign only once it is closed.
+		 * and lets others write on the sign only once it is closed. If the server has yet to open it, that is done as soon as it has.
 		 */
 		private void closeSign() {
+			if (!clicked() || !(placed.getBlock() instanceof SignBlock)) return;
 			if (Minecraft.getInstance().gui.screen() instanceof AbstractSignEditScreen sign) mouse.close(sign);
+			else LateScreens.expect(player, AbstractSignEditScreen.class, mouse, new BlockClick(player, pos, name()));
 		}
 
 		/** The server may have turned the block in another way than the client expected, so the reply tells what is there now. */
@@ -256,7 +268,9 @@ public final class Placing {
 
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			return confirmed ? placed() : why.reply(doing(), ErrorCode.NOT_PLACED);
+			if (confirmed) return placed();
+			if (failed == null) closeSign();
+			return why.reply(doing(), ErrorCode.NOT_PLACED);
 		}
 
 		private String name() {

@@ -48,7 +48,7 @@ public final class LateScreens {
 	 *
 	 * @param mouse how the mouse was before
 	 */
-	static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, Click click) {
+	public static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, Click click) {
 		EXPECTED.add(new Expected(player, kind, mouse, click, click.lateScreen()));
 	}
 }

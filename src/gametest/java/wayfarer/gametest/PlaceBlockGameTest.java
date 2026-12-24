@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
@@ -76,6 +77,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			fetchesTheBlockFromTheInventory(ctx, server, mcp);
 			opensNothing(ctx, server, mcp);
 			closesTheScreenOfASign(ctx, server, mcp);
+			closesTheScreenOfASignThatOpensTooLate(ctx, server, mcp);
 			replacesWhatVanillaReplaces(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
@@ -162,6 +164,23 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			ctx.waitTicks(WAIT_TICKS);
 			checkNoScreen(ctx, grabbed, when);
 		}
+		holdMouse(ctx, true);
+		clear(ctx, server);
+	}
+
+	/** The call is over when the server has got the click but has not confirmed the sign. */
+	private static void closesTheScreenOfASignThatOpensTooLate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_sign"));
+		holdMouse(ctx, false);
+		var placing = mcp.send("place_block", target(FLOOR, "oak_sign"));
+		// So far this is only what the client expects.
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).is(Blocks.OAK_SIGN));
+		mcp.cancelLast();
+		ctx.waitTicks(WAIT_TICKS);
+		check("ERR NOT_PLACED | the call was cancelled while placing oak_sign at " + FLOOR_TEXT + AGAIN, mcp.await(ctx, "place_block", placing),
+			"when the call is cancelled");
+		expectOnServer(server, FLOOR, "oak_sign", "after the call was cancelled");
+		checkNoScreen(ctx, false, "a sign after the call was cancelled");
 		holdMouse(ctx, true);
 		clear(ctx, server);
 	}
