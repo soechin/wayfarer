@@ -1,6 +1,6 @@
 # use
 
-Uses an item that the player carries on a place or an animal they can see and reach, and answers when the server has confirmed what it did.
+Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did.
 
 ## Arguments
 
@@ -10,7 +10,7 @@ Uses an item that the player carries on a place or an animal they can see and re
 | `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab or farmland |
 | `entity` | The kind of animal to use it on, such as `sheep`, instead of `x`, `y` and `z`. [The tool picks which one](#which-animal) |
 
-Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which of them the item takes.
+Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `ender_eye`](#finding-a-stronghold). Otherwise the error says which of them the item takes.
 
 ### On a place
 
@@ -31,12 +31,19 @@ Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which
 | `bucket` | `cow`, `mooshroom`, `goat` | Milks it, and is a `milk_bucket` afterwards |
 | what the animal eats | [one of these](#what-animals-eat) | [Feeds it](#having-young) |
 
+### On neither
+
+| Item | What it does |
+|---|---|
+| `ender_eye` | [Shows the way to the nearest stronghold](#finding-a-stronghold) |
+
 ## Reply
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 OK used=shears on=sheep pos=12,64,8 drops=white_wool
 OK used=wheat on=cow pos=14,64,9 left=11
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 
 | Key | Meaning |
@@ -47,6 +54,7 @@ OK used=wheat on=cow pos=14,64,9 left=11
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
+| `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
 | `left` | For `bone_meal`, `ender_eye` and food: how many the player still carries |
 | `drops` | Only for `shears`: the wool. It lies on the ground near `pos`, 1 to 3 of it. Go there with [goto](goto.md) to pick it up |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
@@ -87,6 +95,35 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 
 In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
 
+## Finding a stronghold
+
+```
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
+```
+
+With neither a position nor an animal, one `ender_eye` is thrown into the air. It flies toward the nearest stronghold, and the tool follows it. That takes 4 to 6 seconds, in which the player stands still.
+
+| Key | Meaning |
+|---|---|
+| `dir` | The compass direction of the stronghold |
+| `toward` | A point 1000 blocks in exactly that direction, at the height of the player |
+| `near` | Only as `near=true`, instead of these two: the stronghold begins at most 12 blocks away to the side |
+| `stronghold` | Only with `near`: the `x` and `z` where it begins |
+| `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone, which happens to one in five; `picked_up` when the player has it again |
+
+- The stronghold can be nearer or farther than `toward`. So go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
+- With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up.
+- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. The portal can be more than 100 blocks away from there. [find_blocks](find_blocks.md) finds `end_portal_frame` up to 64 blocks away, also in rock.
+- The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
+- While it still falls after 3 seconds, as down a cliff, `eye` is where it is then.
+- One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way all the same, only without `eye`, unless that is known already, and `stronghold` can be up to 12 blocks off. The next call or an [event](README.md#events) tells what has happened.
+
+No eye is used up where there is no stronghold:
+
+- In the nether and in the end it is refused.
+- In a world made without structures, the eye does not fly.
+
 ## Opening the end portal
 
 ```
@@ -96,7 +133,6 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 - Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
 - To go to the End, call [enter_portal](enter_portal.md) when you are ready.
 - Stand outside the ring when you put in the last eye: a player inside it is taken to the End at once.
-- Eyes are not thrown to find a stronghold.
 
 ## Which animal
 
@@ -216,6 +252,7 @@ Campfires, candles and tnt are not lit.
 - No bone meal on what never grows, is fully grown, or has no room now, such as a `grass_block` with a block on it.
 - No bone meal on the ground under water, where vanilla lets seagrass grow.
 - An ender eye goes only into an `end_portal_frame` that has none.
+- When one is thrown, the player looks straight up, because vanilla throws none while they look at such a frame.
 
 ### Animals
 
@@ -249,6 +286,7 @@ Campfires, candles and tnt are not lit.
 - `NOT_ALLOWED`
   - What is there is no source.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
+  - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
 - `NOT_USED`
@@ -256,6 +294,7 @@ Campfires, candles and tnt are not lit.
   - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
+  - The ender eye did not fly, because there is no stronghold, or it was not in sight for long enough to tell the way.
   - The player respawned or changed dimension before the server had confirmed it. When it was confirmed, the answer is `OK`, as for the last ender eye from inside the ring.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -353,6 +392,21 @@ Refused:
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
 - `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.
+
+### ThrowEyeGameTest
+
+On the same platform, in a flat world with structures. The test asks the server where the nearest stronghold is, about 1750 blocks away. It decides which eyes break.
+
+- With the crosshair on an end portal frame: the reply points to the stronghold exactly, and `eye` is where the eye lies on the server. One is used up.
+- An eye that breaks where another one lies.
+- An eye that the server does not show at first, as in a place that has just been loaded: the tool waits for it.
+- An eye that the player picks up as it falls.
+- Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.
+- Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0.
+- `NOT_USED`: an eye that is gone at once, and a screen that stays open.
+- `NOT_ALLOWED`: in the nether.
+
+`UseOnBlockGameTest`, whose world has no structures, checks that no eye flies there and none is used up.
 
 ### Not checked in the game
 

@@ -15,6 +15,7 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.EyeRules;
 import wayfarer.core.using.UseRules;
 import wayfarer.core.using.UseTarget;
 
@@ -36,7 +37,8 @@ public final class Using {
 	 * @param name id of the item
 	 */
 	public Started start(String name, UseTarget target, Future<?> cancelled) {
-		ToolResult unavailable = target.animal() == null ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
+		boolean onPlace = target.animal() == null && !target.isNothing();
+		ToolResult unavailable = onPlace ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
@@ -48,6 +50,10 @@ public final class Using {
 		String id = Carried.id(item);
 		ToolResult wrong = target.refusal(id, UseRules.isOnPlaces(id), kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
 		if (wrong != null) return Started.answered(wrong);
+		if (target.isNothing()) {
+			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
+			return impossible != null ? Started.answered(impossible) : control.start(player, new ThrowingEye(player), cancelled);
+		}
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
 			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, onAnimal);

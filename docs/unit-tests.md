@@ -837,6 +837,7 @@ Which items `use` works with, and what the AI is told about the others.
 | `whatAnimalsTakeCanBeUsed` | An item that is only for animals is not refused either |
 | `listsWhatAnimalsTakeToo` | The reason names what the player carries for animals, too |
 | `knowsWhatIsForPlaces` | It tells items for a place from others |
+| `knowsWhatIsThrown` | It tells items that can be thrown from others |
 
 ### UseTargetTest
 
@@ -853,6 +854,9 @@ Whether the AI has named one target, and one that the item takes.
 | `anotherKindOfAnimalIsRefused` | So is a kind that the item is not for |
 | `namesTheToolThatDoesSomethingElseWithTheItem` | When another tool uses the item in another way, the hint names it, too |
 | `withoutATargetTheHintNamesAllThatTheItemTakes` | Without a target, the hint names all that the item takes |
+| `whatIsThrownNeedsNoTarget` | An ender eye may be used without a target |
+| `theHintSaysThatItCanBeThrown` | When it is refused for an animal, the hint says that it can be thrown |
+| `anyPartOfATargetIsMoreThanNothing` | One coordinate or an animal is enough for a target, though not for a complete one |
 | `twoTargetsAreRefused` | A position and an animal together are refused, also when the position is incomplete |
 | `aPartOfAPositionIsRefused` | An incomplete position is refused; the reason names what is missing |
 
@@ -927,6 +931,48 @@ Which blocks bone meal and ender eyes may be used on.
 | `anEyeMayBePutIntoAnEmptyFrame` | An ender eye may be put into an end portal frame without one |
 | `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
 | `aFrameTakesOneEye` | Not into a frame that has one |
+
+### EyeRulesTest
+
+When an ender eye that is thrown shows no way.
+
+| Test | What it checks |
+|---|---|
+| `anEyeMayBeThrownInTheOverworld` | One may be thrown in the overworld |
+| `aDimensionOfADataPackCanHaveStrongholds` | It may be tried in a dimension that vanilla does not have |
+| `noEyeIsThrownInTheNetherOrTheEnd` | It is refused in the nether and in the end |
+| `saysThatNoneWasUsedUpWhenNoneFlew` | When none flew, the error says that none was used up, and why that can be |
+| `saysWhenTheEyeWasNotInSightForLongEnough` | When the eye was gone too soon or never seen, the error says that one was thrown |
+
+### EyeFlightTest
+
+What the flight of an ender eye tells of the stronghold.
+
+| Test | What it checks |
+|---|---|
+| `anEyeThatHasHardlyMovedTellsNothing` | Less than a block of flight tells nothing |
+| `afterABlockItTellsTheDirection` | A block is enough |
+| `anEyeThatDivesStraightDownIsClearToo` | So is a block straight down |
+| `namesAPointFarAlongTheWay` | The reply has the compass direction and a point 1000 blocks that way, at the height of the player |
+| `theDirectionIsTheSameAfterTheFirstBlock` | The point is the same after 1 block and after the whole flight |
+| `anEyeThatDivesIsNearTheStronghold` | An eye that dives is near, and the reply has where the stronghold begins |
+| `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | So is one below y=0 that rises more than it flies to the side |
+| `anEyeThatStopsNearerIsNear` | So is one that has stopped less than 9 blocks away, but not one that is on its way |
+| `anEyeThatStopsHigherOrLowerIsNear` | So is one that has stopped higher or lower than those that show the way |
+| `anEyeThatIsSeenLateIsNotNear` | One that shows the way is not taken for near when its first 3 blocks were not seen |
+
+### EyeProgressTest
+
+How long an ender eye is followed.
+
+| Test | What it checks |
+|---|---|
+| `anEyeIsFollowedUntilItLies` | It is followed while it flies and falls, until it lies on the ground |
+| `anEyeThatWasThrownCanTakeSecondsToAppear` | When one was used up but is not in sight, it is waited for 5 seconds |
+| `theItemCanTakeSomeTicksToArrive` | When it is gone, the item is waited for half a second |
+| `anEyeThatNeverStopsFlyingIsNotFollowedForever` | One that keeps flying is followed for 9 seconds |
+| `norIsOneThatFallsVeryDeep` | One that keeps falling is followed for 3 seconds |
+| `theLongestCourseEndsWithinTheMostTicks` | The longest course ends within the number of ticks that the action states |
 
 ## Attacking (`core/attacking`)
 

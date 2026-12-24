@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.using.Using;
+import wayfarer.core.using.EyeFlight;
 import wayfarer.core.using.UseTarget;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -23,7 +24,7 @@ public final class UseTool {
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		props.add("entity", Args.textSchema("kind of animal to use it on, such as sheep, instead of x, y and z"));
 		registry.register("use",
-			"Use an item that you carry on a position (x, y and z) or an animal (entity) within reach. Does not walk there. "
+			"Use an item that you carry on a position (x, y and z) or an animal (entity) within reach, or throw an ender_eye. Does not walk there. "
 				+ "On a position: "
 				+ "bucket: takes the water or lava there, which must be a source. "
 				+ "water_bucket: pours water there; you must see the side of a block next to it, as for place_block. It spreads, so take it "
@@ -36,6 +37,11 @@ public final class UseTool {
 				+ "block is as it was: a sapling grows only by chance, so use it again, but never without room for the tree. "
 				+ "ender_eye: goes into the end_portal_frame there. The twelfth opens the portal (opened=end_portal) and takes you to the end "
 				+ "at once if you stand inside the ring; otherwise call enter_portal when you are ready. "
+				+ "Without a position and an animal: "
+				+ "ender_eye: throws one to find the nearest stronghold, only in the overworld. dir= is the way there, and toward= a point " + EyeFlight.AHEAD
+				+ " blocks that way, for make_path: go a part of the way, some hundred blocks, and throw again there. near=true: the stronghold "
+				+ "begins somewhere below stronghold=x,z, so dig down there and look for end_portal_frame with find_blocks. eye= is where the eye "
+				+ "lies, so go and pick it up, or broken, which one in five is. "
 				+ "On an animal, the nearest within 3 blocks that the item does something to: "
 				+ "shears: on a sheep; drops= is the wool, on the ground at pos, so go there for it. "
 				+ "bucket: milks a cow, mooshroom or goat. "

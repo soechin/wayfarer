@@ -33,6 +33,12 @@ class UseRulesTest {
 	}
 
 	@Test
+	void knowsWhatIsThrown() {
+		assertTrue(UseRules.isThrown("ender_eye"));
+		assertFalse(UseRules.isThrown("bone_meal"));
+	}
+
+	@Test
 	void whatIsNotCarriedCannotBeUsed() {
 		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use something you carry, or get it first",
 			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), List.of(), null).text());

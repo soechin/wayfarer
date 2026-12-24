@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UseTargetTest {
 	private static final List<String> MILKED = List.of("cow", "goat");
@@ -61,6 +63,26 @@ class UseTargetTest {
 	void withoutATargetTheHintNamesAllThatTheItemTakes() {
 		assertEquals("ERR INVALID_ARGUMENT | nothing is named to use bucket on"
 			+ " | hint=give x, y and z of the place that is to change, or entity: cow, goat", NOTHING.refusal("bucket", true, MILKED, null).text());
+	}
+
+	@Test
+	void whatIsThrownNeedsNoTarget() {
+		assertNull(NOTHING.refusal("ender_eye", true, List.of(), null));
+	}
+
+	@Test
+	void theHintSaysThatItCanBeThrown() {
+		assertEquals("ERR INVALID_ARGUMENT | ender_eye is not used on cow | hint=give x, y and z of the place that is to change, or none of them to throw it",
+			COW.refusal("ender_eye", true, List.of(), null).text());
+	}
+
+	@Test
+	void anyPartOfATargetIsMoreThanNothing() {
+		assertTrue(NOTHING.isNothing());
+		assertFalse(COW.isNothing());
+		assertFalse(new UseTarget(1, null, null, null).isNothing());
+		assertFalse(new UseTarget(null, 2, null, null).isNothing());
+		assertFalse(new UseTarget(null, null, 3, null).isNothing());
 	}
 
 	@Test

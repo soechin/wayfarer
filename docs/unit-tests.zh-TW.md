@@ -837,6 +837,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatAnimalsTakeCanBeUsed` | 只能用在動物上的物品，也不會拒絕 |
 | `listsWhatAnimalsTakeToo` | 原因也會列出玩家帶著哪些能用在動物上的 |
 | `knowsWhatIsForPlaces` | 分得出哪些物品能用在位置上 |
+| `knowsWhatIsThrown` | 分得出哪些物品可以丟出去 |
 
 ### UseTargetTest
 
@@ -853,6 +854,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anotherKindOfAnimalIsRefused` | 物品對那種動物沒有用時也會拒絕 |
 | `namesTheToolThatDoesSomethingElseWithTheItem` | 物品還能用別的工具做別的事時，提示也會寫出是哪一個 |
 | `withoutATargetTheHintNamesAllThatTheItemTakes` | 沒有給目標時，提示會列出這個物品能用在什麼上 |
+| `whatIsThrownNeedsNoTarget` | 終界之眼可以不給目標 |
+| `theHintSaysThatItCanBeThrown` | 給它動物而被拒絕時，提示會說它可以丟出去 |
+| `anyPartOfATargetIsMoreThanNothing` | 只要給了一個座標或動物，就算有給目標，但不一定完整 |
 | `twoTargetsAreRefused` | 位置和動物都給會拒絕，位置不完整時也一樣 |
 | `aPartOfAPositionIsRefused` | 位置不完整會拒絕，原因會寫出少了什麼 |
 
@@ -927,6 +931,48 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeMayBePutIntoAnEmptyFrame` | 終界之眼能放進還沒有眼睛的終界傳送門框架 |
 | `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
 | `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
+
+### EyeRulesTest
+
+丟出終界之眼卻看不出方向的情況。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeMayBeThrownInTheOverworld` | 在主世界可以丟 |
+| `aDimensionOfADataPackCanHaveStrongholds` | 在原版沒有的維度可以試試看 |
+| `noEyeIsThrownInTheNetherOrTheEnd` | 在地獄和終界會拒絕 |
+| `saysThatNoneWasUsedUpWhenNoneFlew` | 眼睛沒有飛出去時，錯誤會說沒有用掉，以及可能的原因 |
+| `saysWhenTheEyeWasNotInSightForLongEnough` | 眼睛太早不見或一直沒出現時，錯誤會說已經丟出一顆 |
+
+### EyeFlightTest
+
+從終界之眼的飛行看出要塞在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeThatHasHardlyMovedTellsNothing` | 飛不到 1 格時還看不出什麼 |
+| `afterABlockItTellsTheDirection` | 飛了 1 格就夠 |
+| `anEyeThatDivesStraightDownIsClearToo` | 直直往下 1 格也夠 |
+| `namesAPointFarAlongTheWay` | 回傳方位，以及那個方向 1000 格遠的一點，高度和玩家相同 |
+| `theDirectionIsTheSameAfterTheFirstBlock` | 只飛 1 格和飛完全程，指出的是同一點 |
+| `anEyeThatDivesIsNearTheStronghold` | 往下鑽代表很近，回傳要塞的起點 |
+| `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | 在 y=0 以下，往上飛得比往旁邊多，也代表很近 |
+| `anEyeThatStopsNearerIsNear` | 停在不到 9 格遠也代表很近，還在飛的不算 |
+| `anEyeThatStopsHigherOrLowerIsNear` | 停得比指路的眼睛高或低，也代表很近 |
+| `anEyeThatIsSeenLateIsNotNear` | 指路的眼睛就算前 3 格沒看到，也不會誤認成很近 |
+
+### EyeProgressTest
+
+終界之眼要看多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeIsFollowedUntilItLies` | 飛行和掉落時都繼續看，直到它躺在地上 |
+| `anEyeThatWasThrownCanTakeSecondsToAppear` | 用掉了一顆卻還沒看到時，最多等 5 秒 |
+| `theItemCanTakeSomeTicksToArrive` | 眼睛不見後，等掉落物半秒 |
+| `anEyeThatNeverStopsFlyingIsNotFollowedForever` | 一直在飛的，最多看 9 秒 |
+| `norIsOneThatFallsVeryDeep` | 一直往下掉的，最多看 3 秒 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最久的情況也不會超過動作宣告的 tick 數 |
 
 ## 攻擊（`core/attacking`）
 

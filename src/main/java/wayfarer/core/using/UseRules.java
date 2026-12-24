@@ -12,11 +12,18 @@ public final class UseRules {
 	/** Ids of those for a place, without {@code minecraft:}. What animals take, vanilla knows. */
 	private static final Set<String> ON_PLACES = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel", "bone_meal", "ender_eye");
 
+	/** The one that can also be used on nothing. */
+	private static final String THROWN = "ender_eye";
+
 	private UseRules() {
 	}
 
 	public static boolean isOnPlaces(String item) {
 		return ON_PLACES.contains(item);
+	}
+
+	public static boolean isThrown(String item) {
+		return item.equals(THROWN);
 	}
 
 	/**

@@ -1,6 +1,6 @@
 # use
 
-把玩家帶著的物品用在看得到、搆得到的位置或動物上，伺服器確認後才回傳結果。
+把玩家帶著的物品用在看得到、搆得到的位置或動物上，或丟出終界之眼，伺服器確認後才回傳結果。
 
 ## 參數
 
@@ -10,7 +10,7 @@
 | `x`、`y`、`z` | 整數，要用在哪個位置。玩家的腳在 `get_status` 裡 `pos` 的 `y`，腳下踩的方塊再低一格；如果踩的是半磚、耕地這類不滿一格的方塊，就是同一個 `y` |
 | `entity` | 要用在哪種動物上，例如 `sheep`，代替 `x`、`y`、`z`。[由工具挑是哪一隻](#挑哪一隻動物) |
 
-`x`、`y`、`z` 三個都給，或只給 `entity`。給錯時，錯誤會說這個物品要給哪一種。
+`x`、`y`、`z` 三個都給，或只給 `entity`；[要丟出 `ender_eye`](#找要塞) 時都不給。給錯時，錯誤會說這個物品要給哪一種。
 
 ### 用在位置上
 
@@ -31,12 +31,19 @@
 | `bucket` | `cow`、`mooshroom`、`goat` | 擠奶，變成 `milk_bucket` |
 | 動物吃的東西 | [這些動物](#動物吃什麼) | [餵食](#讓動物生小孩) |
 
+### 兩種都不給
+
+| 物品 | 做什麼 |
+|---|---|
+| `ender_eye` | [指出最近的要塞在哪個方向](#找要塞) |
+
 ## 回傳內容
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 OK used=shears on=sheep pos=12,64,8 drops=white_wool
 OK used=wheat on=cow pos=14,64,9 left=11
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 
 | 鍵 | 意思 |
@@ -47,6 +54,7 @@ OK used=wheat on=cow pos=14,64,9 left=11
 | `carry` | 桶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
 | `changed` | 只有 `bone_meal` 會有，而且只會是 `changed=false`：[骨粉用掉了](#用骨粉催熟)，但那個方塊和原本一樣 |
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
+| `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
 | `left` | 用 `bone_meal`、`ender_eye` 和餵食時，玩家還剩幾個 |
 | `drops` | 只有 `shears` 會有：剪下的羊毛，1 到 3 個，掉在 `pos` 附近的地上。用 [goto](goto.zh-TW.md) 走過去撿 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
@@ -87,6 +95,35 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 
 創造模式不會用掉骨粉，所以在那裡 `changed=false` 也可能是伺服器不允許。
 
+## 找要塞
+
+```
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=10
+```
+
+位置和動物都不給時，會往空中丟出一顆 `ender_eye`。它會朝最近的要塞飛，工具會一直看著它，總共 4 到 6 秒，這段時間玩家站著不動。
+
+| 鍵 | 意思 |
+|---|---|
+| `dir` | 要塞在哪個方位 |
+| `toward` | 正對那個方向 1000 格遠的一點，高度和玩家相同 |
+| `near` | 只會是 `near=true`，這時沒有上面兩個：要塞的起點就在水平 12 格以內 |
+| `stronghold` | 有 `near` 才有：要塞起點的 `x` 和 `z` |
+| `eye` | 眼睛掉在哪裡，用 [goto](goto.zh-TW.md) 走過去撿。碎掉時是 `broken`，機率是五分之一；玩家已經撿回來時是 `picked_up` |
+
+- 要塞可能比 `toward` 近，也可能更遠。所以先走一段，大約幾百格，再丟下一顆。如果下一顆往回飛，要塞就在這兩個地方之間。
+- `near=true` 代表眼睛往下飛向要塞。眼睛一定會飛向 y=0，所以玩家在 y=0 以下時，它也可能往上飛。
+- 眼睛不會告訴你要塞有多深。要塞從一座樓梯開始，離 `stronghold` 不到 8 格。傳送門可能離那裡超過 100 格。[find_blocks](find_blocks.zh-TW.md) 能找到 64 格內的 `end_portal_frame`，在石頭裡也找得到。
+- 眼睛會穿過方塊。在地下或屋頂下丟，它可能會停在石頭裡，所以要在看得到天空的地方丟。
+- 如果過了 3 秒還在往下掉，例如掉下懸崖，`eye` 就是它當時的位置。
+- 一次呼叫只丟一顆。戰鬥、暫停或其他事情打斷時，如果眼睛才飛了不到半秒，錯誤會說已經丟出一顆；再晚一點，還是會回傳方向，只是少了 `eye`，除非已經知道它掉在哪裡；`stronghold` 則可能差到 12 格。發生了什麼事，下一次呼叫或[事件](README.zh-TW.md#事件)會說。
+
+沒有要塞的地方不會用掉眼睛：
+
+- 在地獄和終界會拒絕。
+- 在沒有生成建築的世界，眼睛不會飛出去。
+
 ## 打開終界傳送門
 
 ```
@@ -96,7 +133,6 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 - 十二個框架各放一顆眼睛，放完最後一顆時會回傳 `opened=end_portal`。
 - 準備好要去終界時，用 [enter_portal](enter_portal.zh-TW.md)。
 - 放最後一顆眼睛時要站在框架外面；站在框架圍起來的範圍裡，馬上就會被送到終界。
-- 不能用來丟出眼睛找要塞。
 
 ## 挑哪一隻動物
 
@@ -216,6 +252,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 不會長的、已經成熟的，或現在沒有空間長的，都不用骨粉，例如上面有方塊的 `grass_block`。
 - 不對水底的地面用骨粉，雖然原版會長出海草。
 - 終界之眼只能放進還沒有眼睛的 `end_portal_frame`。
+- 丟出眼睛時，玩家會看向正上方，因為在原版看著這種框架時丟不出去。
 
 ### 動物
 
@@ -249,6 +286,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NOT_ALLOWED`
   - 那裡不是源頭。
   - 上面不能倒、不能點火，或不能用骨粉和終界之眼的情況之一。
+  - 在地獄或終界丟終界之眼。
   - 物品現在對附近每一隻這種動物都沒有用，原因會寫出各有幾隻。
   - 玩家在旁觀者模式；用在位置上時，還包括正在騎乘和冒險模式。
 - `NOT_USED`
@@ -256,6 +294,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
   - 5 隻動物都沒有吃，但還有別隻，提示會說在哪裡。
   - 有東西擋著、玩家開著畫面或正在使用物品，超過 3 秒。
   - 伺服器復原了、沒有用掉骨粉、沒有確認擠到奶，或 5 秒內沒有回應。
+  - 終界之眼沒有飛出去，因為沒有要塞；或看到它的時間太短，看不出方向。
   - 伺服器還沒確認，玩家就重生或換了維度。已經確認過的話會回傳 `OK`，例如站在框架圍起來的範圍裡放最後一顆終界之眼。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或途中死亡。
@@ -353,6 +392,21 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `INVALID_ARGUMENT`：沒有目標、兩種目標都給、位置只給一部分，以及物品用在不對的東西上。提示會列出各要給什麼。
 - `INVALID_ARGUMENT`：用凋零玫瑰和張開的擬目花餵蜜蜂。
 - `NOT_ALLOWED`：在旁觀者模式。
+
+### ThrowEyeGameTest
+
+在同樣的平台上，世界是有建築的超平坦世界。測試會問伺服器最近的要塞在哪裡，大約在 1750 格外。眼睛會不會碎掉由測試決定。
+
+- 準星對著終界傳送門框架時丟：回傳的方向正對要塞，`eye` 和伺服器上眼睛的位置一致，用掉一顆。
+- 地上已經有一顆時，在同一個地方碎掉的眼睛。
+- 伺服器一開始沒有顯示的眼睛，就像剛載入的地方那樣：工具會等它出現。
+- 往下掉時被玩家撿回來的眼睛。
+- 眼睛飛到 2 格外時按 B：還是會回傳方向。一丟出去就按：`PAUSED`。兩種情況都只飛出一顆。
+- 離要塞水平不到 12 格：`near=true` 和正確的位置，從高處和從 y=0 以下各試一次。
+- `NOT_USED`：一出現就不見的眼睛，以及一直開著的畫面。
+- `NOT_ALLOWED`：在地獄。
+
+`UseOnBlockGameTest` 的世界沒有建築，由它檢查眼睛不會飛出去，也不會用掉。
 
 ### 沒有在遊戲裡檢查的
 
