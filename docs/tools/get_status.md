@@ -13,7 +13,7 @@ OK in_world=false
 In a world:
 
 ```
-OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=2 mode=survival
+OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=2 mode=survival difficulty=normal
 items free=33
 - iron_pickaxe uses=112 in_hand=true
 - cobblestone n=87
@@ -24,7 +24,7 @@ items free=33
 While paused, `paused=true` comes first:
 
 ```
-OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=0 mode=survival
+OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=0 mode=survival difficulty=normal
 items free=36
 ```
 
@@ -40,6 +40,7 @@ items free=36
 | `food` | Food level, 0 to 20 | Vanilla food data |
 | `armor` | Armor points, the same as the armor bar on the screen; 0 without armor, 20 is a full bar. Written also when it is 0, although the screen shows no bar then | Vanilla `getArmorValue()` |
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
+| `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
 
 ## Items
 
@@ -73,7 +74,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 ### GetStatusGameTest
 
 - On the title screen the reply is exactly `OK in_world=false`.
-- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and no items.
+- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and difficulty, and no items.
 - With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines, with the armor points of the helmet.
 
 ### PauseGameTest

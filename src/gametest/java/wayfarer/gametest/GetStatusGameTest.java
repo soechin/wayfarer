@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * The AI side can reach the running game over MCP, and {@code get_status} reports what the client sees:
- * nothing on the title screen, and the dimension, position, health, food, armor, mode and items once in a world.
+ * nothing on the title screen, and the dimension, position, health, food, armor, mode, difficulty and items once in a world.
  */
 public class GetStatusGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -52,7 +52,8 @@ public class GetStatusGameTest implements FabricClientGameTest {
 			BlockPos pos = mc.player.blockPosition();
 			return "OK in_world=true dim=minecraft:overworld pos=" + X + "," + pos.getY() + "," + Z
 				+ " health=" + Math.round(mc.player.getMaxHealth()) + " food=" + FoodConstants.MAX_FOOD
-				+ " armor=" + armor + " mode=" + mc.gameMode.getPlayerMode().getName();
+				+ " armor=" + armor + " mode=" + mc.gameMode.getPlayerMode().getName()
+				+ " difficulty=" + mc.level.getDifficulty().getSerializedName();
 		});
 	}
 
