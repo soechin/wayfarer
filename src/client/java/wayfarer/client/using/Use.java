@@ -28,9 +28,9 @@ interface Use {
 	 *
 	 * @param before what was in the place before
 	 * @param now    what was there when the server answered
-	 * @param gone   how many of the item the player carries less than before
+	 * @param usedUp whether the server has used up the item, or nothing tells because the player is in creative mode
 	 */
-	record Result(BlockPos pos, BlockState before, BlockState now, int gone) {
+	record Result(BlockPos pos, BlockState before, BlockState now, boolean usedUp) {
 		boolean changed() {
 			return !now.equals(before);
 		}
@@ -59,7 +59,7 @@ interface Use {
 	boolean press(LocalPlayer player, BlockPos pos);
 
 	/** Whether the server has let the player use the item. */
-	default boolean worked(LocalPlayer player, Result result) {
+	default boolean worked(Result result) {
 		return result.changed();
 	}
 

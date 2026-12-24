@@ -35,11 +35,11 @@ record BoneMeal() implements OnTheBlock {
 
 	/**
 	 * {@inheritDoc} Vanilla ({@code BoneMealItem.growCrop}): it is used up also when by chance nothing grows, and a grass block stays as it
-	 * is while things grow on and around it. In creative mode none is used up, so there is nothing to tell by.
+	 * is while things grow on and around it.
 	 */
 	@Override
-	public boolean worked(LocalPlayer player, Result result) {
-		return OnTheBlock.super.worked(player, result) || result.gone() > 0 || player.hasInfiniteMaterials();
+	public boolean worked(Result result) {
+		return OnTheBlock.super.worked(result) || result.usedUp();
 	}
 
 	/** {@inheritDoc} Vanilla ({@code TreeGrower}): these two have no tree that grows from a single sapling. */

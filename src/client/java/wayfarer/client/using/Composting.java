@@ -46,8 +46,8 @@ record Composting(Item item) implements OnTheBlock {
 
 	/** {@inheritDoc} Vanilla: a plant is used up also when by chance it does not fill the composter any further. */
 	@Override
-	public boolean worked(LocalPlayer player, Result result) {
-		return OnTheBlock.super.worked(player, result) || result.gone() > 0 || player.hasInfiniteMaterials();
+	public boolean worked(Result result) {
+		return OnTheBlock.super.worked(result) || result.usedUp();
 	}
 
 	/** {@inheritDoc} Once it is full, another click would take the bone meal out. */

@@ -34,8 +34,8 @@ final class UsingOnPlace implements Action {
 	private boolean looked;
 	/** What was in the place before the click, or null before that. */
 	private BlockState before;
-	/** How many of the item the player carried then. */
-	private int carried;
+	/** What the player carried then. */
+	private Before hand;
 	/** How often the item has been used. */
 	private int done;
 	/** What was in the place before the first use. */
@@ -98,13 +98,13 @@ final class UsingOnPlace implements Action {
 	/** What the server's answer has brought, or null before that. */
 	private Use.Result result() {
 		BlockState now = changes().wayfarer$answered();
-		return before == null || now == null ? null : new Use.Result(pos, before, now, carried - Carried.count(player, item));
+		return before == null || now == null ? null : new Use.Result(pos, before, now, hand.usedUp());
 	}
 
 	/** How far the click is after the last tick. */
 	private ClickProgress.State progress(Use.Result result) {
 		boolean clicked = before != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
-		boolean worked = result != null && use.worked(player, result);
+		boolean worked = result != null && use.worked(result);
 		return progress.tick(clicked, worked, changes().wayfarer$lastSent(), changes().wayfarer$acknowledged());
 	}
 
@@ -125,14 +125,14 @@ final class UsingOnPlace implements Action {
 		looked = true;
 		if (!aimed || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
 		before = player.level().getBlockState(pos);
-		carried = Carried.count(player, item);
+		hand = Before.of(player, item);
 		changes().wayfarer$watch(pos);
 		return null;
 	}
 
 	private ToolResult used() {
 		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("n", done == 1 ? null : done).put("pos", BlockSurroundings.text(pos));
-		use.tell(reply, player, new Use.Result(pos, first, last.now(), last.gone()));
+		use.tell(reply, player, new Use.Result(pos, first, last.now(), last.usedUp()));
 		return ToolResult.ok(reply);
 	}
 
