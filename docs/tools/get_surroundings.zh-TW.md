@@ -5,7 +5,7 @@
 ## 回傳內容
 
 ```
-OK pos=12,251,-5 under=stone time=day weather=clear
+OK pos=12,251,-5 under=stone biome=plains time=day weather=clear
 mobs r=16
 - husk pos=8,251,-5 dir=w dist=4
 animals r=64
@@ -25,6 +25,7 @@ blocks r=16
 |---|---|---|
 | `pos` | 玩家腳的方塊座標 `x,y,z`，跟 `get_status` 相同 | 玩家的位置，無條件捨去 |
 | `under` | 撐住玩家的方塊 id（不含 `minecraft:`） | 原版 `Entity.getOnPos()` |
+| `biome` | 玩家腳的位置是什麼生態域，寫 id（不含 `minecraft:`），例如 `cherry_grove`、`warped_forest`；由此可知會長什麼、會有哪些生物。幾格外或底下的洞穴裡可能就是另一種。那裡的世界還在載入時省略 | 原版 `getBiome()`，和除錯畫面相同 |
 | `time` | `day`、`dusk`、`night` 或 `dawn`，見下。只在主世界出現，其他維度省略 | 客戶端看到的主世界時鐘 |
 | `weather` | `clear`、`rain` 或 `thunder`。只在主世界出現，其他維度省略 | 客戶端看到的原版 `isThundering()`、`isRaining()` |
 
@@ -156,7 +157,7 @@ blocks r=16
 ### GetSurroundingsGameTest
 
 - 在標題畫面，回傳的內容完全等於 `NOT_IN_WORLD` 錯誤。
-- 正午晴天獨自站在 y=250 的石頭平台上時，`time` 是 `day`，四份清單都是 `none=true`。
+- 正午晴天獨自站在 y=250 的石頭平台上時，`biome` 是 `plains`、`time` 是 `day`，四份清單都是 `none=true`。
 - 完全長成的小麥、胡蘿蔔、馬鈴薯、甜菜根、地獄疙瘩、甜莓灌木和可可，加上西瓜和南瓜，各有一行。同樣的作物差一個階段成熟、而且離得更近時，不列出。
 - 東邊 3 格和 5 格各有一隻豬、64 格有一隻羊，西邊 4 格有一隻屍殼、6 格有一隻 `hoglin`（都沒有 AI），地上還有物品時，整段回傳內容完全等於預期：
   - 不列：盔甲座、石頭，以及兩軸各 12 格、直線距離 17 格的儲物箱和它上面的屍殼與煤炭。
@@ -165,8 +166,9 @@ blocks r=16
   - 列出：鐵靴、兩堆火把（數量加在一起）、包在石頭裡的煤礦、兩格原木，和 16 格外的工作台。
 - 站在半磚上時，`under` 是半磚。
 - 站在平台邊緣、身體中心懸空時，`under` 是 `stone`。
+- 只把玩家腳邊的幾格改成櫻花樹林時，`biome` 是 `cherry_grove`。
 - `day`、`dusk`、`night`、`dawn` 都剛好從遊戲開始照表裡那樣做的那個 tick 算起，早一個 tick 都還不是。
-- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`。
+- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`，`biome` 是 `nether_wastes`。
 
 ### PauseGameTest
 

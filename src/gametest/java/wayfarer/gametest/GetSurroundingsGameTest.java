@@ -10,6 +10,7 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.observe.DayTime;
@@ -21,7 +22,7 @@ import java.util.stream.Stream;
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
  * the air at noon in clear weather, first alone, then with crops, then with animals, a husk (safe in daylight) and a hoglin, all without AI
  * so they stay put, and with items that lie around and a few blocks worth telling about. Animals are listed from farther away. It names
- * the block that holds the player up, on a slab and at an edge too, and the time and the weather, but only where there is any. Each
+ * the block that holds the player up, on a slab and at an edge too, the biome, and the time and the weather, but only where there is any. Each
  * part of the day begins on the tick when the game itself starts to do what it stands for. The next reply of any tool tells once
  * that the time or the weather has changed.
  */
@@ -77,7 +78,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// From a little above, for the reason given at checkUnder.
 			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
-			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
+			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone biome=plains time=day weather=clear\n";
 			check(first
 				+ "mobs r=" + Nearby.RADIUS + " none=true\n"
 				+ "animals r=" + Nearby.ANIMAL_RADIUS + " none=true\n"
@@ -139,6 +140,8 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// The middle of the body is over the drop beside the platform.
 			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
 
+			tellsTheBiomeAtTheFeet(ctx, server, mcp);
+
 			// As they follow from noon on, so that the time changes only at each start.
 			for (DayTime time : List.of(DayTime.DUSK, DayTime.NIGHT, DayTime.DAWN, DayTime.DAY)) checkStart(ctx, server, mcp, time);
 
@@ -151,7 +154,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			checkEvent(ctx, mcp, "weather_changed weather=thunder");
 			checkFirstLine(ctx, mcp, " weather=thunder", "in a thunderstorm");
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
-			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
+			checkFirstLine(ctx, mcp, " under=bedrock biome=nether_wastes", "in the nether, which has no day and no weather");
 		}
 	}
 
@@ -177,6 +180,14 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			+ "blocks r=" + Nearby.RADIUS + lines, mcp.call(ctx, "get_surroundings"), "with crops around");
 		server.runCommand("fill " + (X - Nearby.RADIUS) + " " + feet + " " + Z + " " + (X + Nearby.RADIUS) + " " + feet + " " + Z + " air strict");
 		ctx.waitFor(mc -> BlockPos.betweenClosedStream(X - Nearby.RADIUS, feet, Z, X + Nearby.RADIUS, feet, Z).allMatch(mc.level::isEmptyBlock));
+	}
+
+	/** Only the few blocks around the player's feet are in it; the rest stays as it was. */
+	private static void tellsTheBiomeAtTheFeet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		server.runCommand("fillbiome " + BlockScene.text(feet).replace(',', ' ') + " " + BlockScene.text(feet).replace(',', ' ') + " cherry_grove");
+		ctx.waitFor(mc -> mc.level.getBiome(feet).is(Biomes.CHERRY_GROVE));
+		checkFirstLine(ctx, mcp, " biome=cherry_grove time=day weather=clear", "in another biome");
 	}
 
 	/** Puts a mob into the middle of the block, where it stays, also in the air. */

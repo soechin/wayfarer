@@ -34,7 +34,7 @@ public final class GetSurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("get_surroundings",
-			"What is around you: your block position (x,y,z), the block you stand on, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
+			"What is around you: your block position (x,y,z), the block you stand on, the biome, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
 				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
 				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
 				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
@@ -60,6 +60,7 @@ public final class GetSurroundingsTool {
 		sb.append(Kv.of("OK")
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("under", BlockSurroundings.under(player))
+			.put("biome", BlockSurroundings.biome(player))
 			.put("time", sky == null ? null : sky.time())
 			.put("weather", sky == null ? null : sky.weather()));
 

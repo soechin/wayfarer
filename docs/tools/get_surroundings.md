@@ -5,7 +5,7 @@ What is around the player, in a few short lines.
 ## Reply
 
 ```
-OK pos=12,251,-5 under=stone time=day weather=clear
+OK pos=12,251,-5 under=stone biome=plains time=day weather=clear
 mobs r=16
 - husk pos=8,251,-5 dir=w dist=4
 animals r=64
@@ -25,6 +25,7 @@ blocks r=16
 |---|---|---|
 | `pos` | Block position `x,y,z` of the player's feet, as in `get_status` | The player's position, rounded down |
 | `under` | Block id (without `minecraft:`) of the block that holds the player up | Vanilla `Entity.getOnPos()` |
+| `biome` | Id (without `minecraft:`) of the biome at the player's feet, e.g. `cherry_grove` or `warped_forest`, which says what grows and which mobs to expect. Another one can be a few blocks away, or in a cave below. Left out while the world there is still loading | Vanilla `getBiome()`, as on the debug screen |
 | `time` | `day`, `dusk`, `night` or `dawn`; see below. Only in the overworld; left out elsewhere | The overworld clock as the client sees it |
 | `weather` | `clear`, `rain` or `thunder`. Only in the overworld; left out elsewhere | Vanilla `isThundering()` and `isRaining()` as the client sees them |
 
@@ -156,7 +157,7 @@ Order of the lines:
 ### GetSurroundingsGameTest
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
-- Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and all four lists are `none=true`.
+- Alone on a stone platform at y=250, at noon in clear weather, `biome` is `plains`, `time` is `day` and all four lists are `none=true`.
 - With wheat, carrots, potatoes, beetroots, nether wart, a sweet berry bush and cocoa that are fully grown, a melon and a pumpkin, each has a line. The same crops one step earlier, which are nearer, have none.
 - With two pigs 3 and 5 blocks east, a husk 4 and a hoglin 6 blocks west, a sheep 64 blocks east, all without AI, and items on the ground, the whole reply is exactly as expected:
   - Left out: an armor stand, the stone, and a chest with a husk and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
@@ -165,8 +166,9 @@ Order of the lines:
   - Listed: iron boots, two piles of torches with the number of both together, coal ore enclosed in stone, two logs, and a crafting table 16 blocks away.
 - On a slab `under` is the slab.
 - At the edge of the platform, with the middle of the body over the drop, `under` is `stone`.
+- When only the blocks around the player's feet are made a cherry grove, `biome` is `cherry_grove`.
 - `day`, `dusk`, `night` and `dawn` each begin on the tick when the game starts to do what the table says, and not one tick earlier.
-- In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is neither `time` nor `weather`.
+- In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is neither `time` nor `weather`, and `biome` is `nether_wastes`.
 
 ### PauseGameTest
 

@@ -2,7 +2,7 @@ package wayfarer.client.world;
 
 import net.minecraft.core.Holder;
 
-/** Things that are known by a key in a registry, such as enchantments, which data packs can add. */
+/** Things that are known by a key in a registry, such as enchantments and biomes, which data packs can add. */
 final class Registered {
 	private Registered() {
 	}
