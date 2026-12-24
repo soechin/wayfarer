@@ -94,9 +94,10 @@ public class AnvilGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** The AI has to find an anvil, or a grindstone, before it can use one. */
+	/** The AI has to find an anvil, or another block that makes something out of what it carries, before it can use one. */
 	private static void areListedAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		Map<String, BlockPos> blocks = Map.of("anvil", FLOOR, "chipped_anvil", FLOOR.east(2), "damaged_anvil", FLOOR.west(2), "grindstone", FLOOR.south(2));
+		Map<String, BlockPos> blocks = Map.of("anvil", FLOOR, "chipped_anvil", FLOOR.east(2), "damaged_anvil", FLOOR.west(2), "grindstone", FLOOR.south(2),
+			"smithing_table", FLOOR.east(1), "stonecutter", FLOOR.west(1));
 		blocks.forEach((block, pos) -> place(ctx, server, pos, block));
 		String around = mcp.call(ctx, "get_surroundings");
 		blocks.forEach((block, pos) -> {

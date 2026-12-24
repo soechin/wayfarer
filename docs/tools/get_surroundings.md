@@ -103,6 +103,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - furnaces, blast furnaces and smokers, which [smelt](smelt.md) uses
 - enchanting tables, which [enchant](enchant.md) uses, bookshelves, and sugar cane, of which paper and books are made
 - anvils, also chipped and damaged ones, and grindstones, which [anvil](anvil.md) and [grindstone](grindstone.md) use
+- smithing tables and stonecutters, which [smith](smith.md) and [cut_stone](cut_stone.md) use
 - every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
@@ -177,7 +178,7 @@ Order of the lines:
 
 ### AnvilGameTest
 
-- An anvil, a chipped one, a damaged one and a grindstone are listed.
+- An anvil, a chipped one, a damaged one, a grindstone, a smithing table and a stonecutter are listed.
 
 ### PauseGameTest
 
