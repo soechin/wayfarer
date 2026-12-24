@@ -12,14 +12,18 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.observe.KindNearby;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Looks for some kinds of blocks around a place, seen or not. Of water and lava only sources count, because only those fill a bucket or
- * become obsidian. Passes over the sections of the world that have none of these blocks, as vanilla knows without looking at each block.
+ * become obsidian. Passes over the sections of the world that have none of these blocks, as vanilla knows without looking at each block,
+ * and takes several frames when there are many.
  */
 public final class BlockSearch {
 	/**
@@ -28,19 +32,41 @@ public final class BlockSearch {
 	 */
 	public static final int RADIUS = PathFinder.MAX_DISTANCE;
 
+	private final Level level;
 	private final BlockPos from;
 	private final Map<Block, KindNearby> kinds = new LinkedHashMap<>();
+	/** Those that it has not looked into yet. */
+	private final Deque<ChunkPos> chunks;
 	private boolean partlyLoaded;
 
-	/** Looks for blocks at most {@link #RADIUS} blocks from {@code from}, by the distance from block to block. */
+	/** Begins to look for blocks at most {@link #RADIUS} blocks from {@code from}, by the distance from block to block. */
 	public BlockSearch(Level level, BlockPos from, List<Block> wanted) {
+		this.level = level;
 		this.from = from;
 		for (Block block : wanted) {
 			kinds.put(block, new KindNearby(BlockSurroundings.id(block.defaultBlockState()), from.getX(), from.getY(), from.getZ()));
 		}
-		ChunkPos.rangeClosed(ChunkPos.containing(from.offset(-RADIUS, 0, -RADIUS)), ChunkPos.containing(from.offset(RADIUS, 0, RADIUS)))
+		chunks = ChunkPos.rangeClosed(ChunkPos.containing(from.offset(-RADIUS, 0, -RADIUS)), ChunkPos.containing(from.offset(RADIUS, 0, RADIUS)))
 			.filter(chunk -> near(beside(from.getX(), chunk.x()), 0, beside(from.getZ(), chunk.z())))
-			.forEach(chunk -> search(level.getChunkSource().getChunkNow(chunk.x(), chunk.z())));
+			.collect(Collectors.toCollection(ArrayDeque::new));
+	}
+
+	/**
+	 * Looks into the next chunk, and into more of them until {@code nanos} have passed, on the client thread. Answers whether the search is
+	 * over; before that there is always a next one.
+	 */
+	public boolean goOn(long nanos) {
+		long start = System.nanoTime();
+		do {
+			ChunkPos next = chunks.remove();
+			search(level.getChunkSource().getChunkNow(next.x(), next.z()));
+		} while (!chunks.isEmpty() && System.nanoTime() - start < nanos);
+		return chunks.isEmpty();
+	}
+
+	/** Where it looks around. */
+	public BlockPos from() {
+		return from;
 	}
 
 	/** What there is of each kind, in the order in which they were asked for. */

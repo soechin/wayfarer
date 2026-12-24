@@ -2,7 +2,6 @@ package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSearch;
@@ -22,6 +21,18 @@ import java.util.stream.Collectors;
 
 /** {@code find_blocks}: where the nearest blocks of the kinds are that the AI names. */
 public final class FindBlocksTool {
+	/**
+	 * Design choice: 5 ms, a third of a frame at 60 frames per second, so that nobody sees the game stutter. Measured with a temporary
+	 * game test on an Apple M6, for 8 kinds of rock at y=0, where about a million blocks count: a search took 12 to 14 ms, but the first
+	 * one after a start of the game 43 ms in one run and 26 in another. No part of one took more than 5.7 ms. One for diamond ore took at
+	 * most 4 ms in all. Cost: the answer comes up to about 10 frames later, and what changes meanwhile can be told as it was before.
+	 */
+	private static final long FRAME_NANOS = 5_000_000;
+
+	/** @param answer the reply when nothing is searched, otherwise null */
+	private record Started(ToolResult answer, BlockSearch search) {
+	}
+
 	private FindBlocksTool() {
 	}
 
@@ -36,19 +47,32 @@ public final class FindBlocksTool {
 				+ "positions of the next nearest. A line not_found has the kinds of which there is none: go somewhere else and call "
 				+ "this again. Of water and lava only sources count, which is what a bucket takes. partly_loaded=true means that the game "
 				+ "has not loaded all of that area, so there can be more. Does not walk or dig: goto and make_path take you there.",
-			ToolRegistry.Hints.READ, Args.schema(props), args -> {
-				List<String> ids = BlockIds.parse(Args.text(args, "blocks"));
-				return ClientThread.call(() -> find(ids));
-			});
+			ToolRegistry.Hints.READ, Args.schema(props), args -> find(Args.text(args, "blocks"), FRAME_NANOS));
 	}
 
-	private static ToolResult find(List<String> ids) {
+	/**
+	 * Answers a call, from another thread than that of the client.
+	 *
+	 * @param blocks     the ids as the AI writes them
+	 * @param frameNanos how much of each frame the search takes; with 0 it is one chunk
+	 */
+	public static ToolResult find(String blocks, long frameNanos) throws Exception {
+		List<String> ids = BlockIds.parse(blocks);
+		Started started = ClientThread.call(() -> start(ids));
+		if (started.answer() != null) return started.answer();
+		boolean over = false;
+		// The game draws a frame between two calls, unless it still has other work to do before that. Measured: of 248 parts with one chunk
+		// each, one came in the same frame as the one before.
+		while (!over) over = ClientThread.call(() -> started.search().goOn(frameNanos));
+		return ToolResult.ok(describe(started.search()));
+	}
+
+	private static Started start(List<String> ids) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
+		if (mc.player == null || mc.level == null) return new Started(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"), null);
 		ToolResult refused = BlockIds.refusal(ids.stream().map(FindBlocksTool::asked).toList());
-		if (refused != null) return refused;
-		BlockPos feet = mc.player.blockPosition();
-		return ToolResult.ok(describe(feet, new BlockSearch(mc.level, feet, ids.stream().map(BlockSurroundings::block).toList())));
+		if (refused != null) return new Started(refused, null);
+		return new Started(null, new BlockSearch(mc.level, mc.player.blockPosition(), ids.stream().map(BlockSurroundings::block).toList()));
 	}
 
 	private static BlockIds.Asked asked(String id) {
@@ -56,8 +80,8 @@ public final class FindBlocksTool {
 		return new BlockIds.Asked(id, block != null, block != null && block.defaultBlockState().isAir());
 	}
 
-	private static String describe(BlockPos feet, BlockSearch search) {
-		String found = Section.of(Kv.of("OK").put("pos", BlockSurroundings.text(feet)).put("r", BlockSearch.RADIUS)
+	private static String describe(BlockSearch search) {
+		String found = Section.of(Kv.of("OK").put("pos", BlockSurroundings.text(search.from())).put("r", BlockSearch.RADIUS)
 			.put("partly_loaded", search.partlyLoaded() ? true : null), NearbyList.lines(search.kinds()));
 		String missing = search.kinds().stream().filter(KindNearby::none).map(KindNearby::kind).collect(Collectors.joining(","));
 		return missing.isEmpty() ? found : found + "\n" + Kv.of("not_found").put("blocks", missing);

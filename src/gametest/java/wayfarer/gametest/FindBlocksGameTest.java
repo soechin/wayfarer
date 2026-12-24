@@ -7,7 +7,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.tools.FindBlocksTool;
 import wayfarer.client.world.BlockSearch;
+import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -19,7 +24,7 @@ import static wayfarer.gametest.BlockScene.text;
 /**
  * {@code find_blocks} refuses outside a world, and in one tells where the nearest blocks of the kinds that the AI names are, high in the
  * air where there are no others: also those in the middle of stone, but only the sources of water. It says which kinds there are none of,
- * and when a part of the area is not loaded.
+ * and when a part of the area is not loaded. A search that takes many frames answers the same as one that takes a single one.
  */
 public class FindBlocksGameTest implements FabricClientGameTest {
 	private static final int WATER_WEST = 11;
@@ -65,8 +70,12 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 			String others = "\n- " + OtherModsStone.ID + " pos=" + text(OTHER_STONE) + " dir=n dist=30"
 				+ "\n- nether_bricks pos=" + text(BRICKS) + " dir=here dist=" + BlockSearch.RADIUS
 				+ "\nnot_found blocks=spawner,lava";
-			check(first + water + "\n- clay n=2 pos=" + text(CLAY) + " dir=s dist=20 others=" + text(FAR_CLAY) + others, find(ctx, mcp, ids),
-				"with everything loaded");
+			String everything = first + water + "\n- clay n=2 pos=" + text(CLAY) + " dir=s dist=20 others=" + text(FAR_CLAY) + others;
+			check(everything, find(ctx, mcp, ids), "with everything loaded");
+			check(everything, findSlowly(ctx, ids), "with everything loaded, one chunk in each frame");
+			if (ctx.computeOnClient(mc -> new BlockSearch(mc.level, mc.player.blockPosition(), List.of(Blocks.CLAY)).goOn(0))) {
+				throw new AssertionError("a search should stop after the first chunk when the frame has no more time for it");
+			}
 
 			String floor = find(ctx, mcp, "stone");
 			String start = first + "\n- stone n=" + FLOOR_BLOCKS + " pos=0," + Y + ",0 dir=here dist=1 others=";
@@ -81,8 +90,9 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 			// As when the server does not send it, because the view distance is too short.
 			ctx.runOnClient(mc -> mc.level.getChunkSource().drop(ChunkPos.containing(FAR_CLAY)));
 			ctx.waitFor(mc -> !mc.level.getBlockState(FAR_CLAY).is(Blocks.CLAY));
-			check(first + " partly_loaded=true" + water + "\n- clay pos=" + text(CLAY) + " dir=s dist=20" + others, find(ctx, mcp, ids),
-				"with a chunk that is not loaded");
+			String partly = first + " partly_loaded=true" + water + "\n- clay pos=" + text(CLAY) + " dir=s dist=20" + others;
+			check(partly, find(ctx, mcp, ids), "with a chunk that is not loaded");
+			check(partly, findSlowly(ctx, ids), "with a chunk that is not loaded, one chunk in each frame");
 		}
 	}
 
@@ -90,6 +100,19 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 		JsonObject args = new JsonObject();
 		args.addProperty("blocks", blocks);
 		return mcp.call(ctx, "find_blocks", args);
+	}
+
+	/** The reply when a frame has time for one chunk only. In this scene a search for the AI is over within one frame. */
+	private static String findSlowly(ClientGameTestContext ctx, String blocks) {
+		CompletableFuture<ToolResult> reply = CompletableFuture.supplyAsync(() -> {
+			try {
+				return FindBlocksTool.find(blocks, 0);
+			} catch (Exception e) {
+				throw new AssertionError("find_blocks did not answer", e);
+			}
+		});
+		while (!reply.isDone()) ctx.waitTick();
+		return reply.join().text();
 	}
 
 	private static String corner(BlockPos pos, int out) {
