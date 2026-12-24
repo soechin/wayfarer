@@ -1748,6 +1748,36 @@ AI 什麼時候會知道有筆記。
 | `aWorldThatIsGoneIsNotMadeAnew` | 世界已經刪除時，不會重新建立它的資料夾 |
 | `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
 
+## 告示牌和書（`core/writing`）
+
+### ReadTargetTest
+
+AI 能指定要讀什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWholePositionIsAPlaceAndNoneIsABook` | 有 x、y、z 時是某個地方，三個都沒有時是玩家帶著的書 |
+| `aPartOfAPositionIsRefused` | x、y、z 少了其中一個 |
+| `aBookIsOnlyChosenAmongThoseCarried` | 座標和書一起指定時會拒絕 |
+| `pagesBeginWithOne` | 第一頁是 1，沒有指定時也是；0 會拒絕 |
+
+### ReadingTest
+
+怎麼把告示牌上和書裡的文字告訴 AI。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aSignHasALineForEachSide` | 它的 id、座標、有沒有上蠟，以及每一面的文字；各行接在一起，空的省略 |
+| `aTextCannotPassForAnotherPartOfTheReply` | 告示牌、書頁、書名和作者名稱裡有引號、換行，以及看起來像另一面、事件或錯誤的文字時，都留在原本的位置 |
+| `aBookHasALineForEachPage` | 已經簽名的有書名和作者；從 AI 想要的那一頁開始 |
+| `aBookWithoutPagesIsNoError` | 一行都沒有；要讀第 2 頁時會拒絕 |
+| `aPageThatIsNotThereIsRefused` | 原因會寫出總共有幾頁 |
+| `aLongBookIsToldInParts` | 一次 8000 個字元可以，在 Java 裡占兩個位置的字也算一個；`next_page` 說明從哪裡接著讀 |
+| `aPageThatIsTooLongIsCutAndSaysSo` | 一頁有 8001 個字元時會有 `cut=true` |
+| `theOnlyBookIsReadWithoutSayingWhich` | 只有一本時直接讀，AI 指定的那一本也是 |
+| `severalBooksAreListed` | 每本一行，寫出書名，沒有書名的就寫開頭的 60 個字元 |
+| `aBookThatIsNotCarriedIsRefused` | 一本都沒有時，以及編號太小或太大時 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest

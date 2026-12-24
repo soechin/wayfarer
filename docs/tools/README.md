@@ -8,6 +8,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
+| [read_text](read_text.md) | What stands on a sign, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
@@ -35,7 +36,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text) keeps its spaces, and stands between quotes. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text) and a [text on a sign or in a book](read_text.md#texts-of-others) keep their spaces, and stand between quotes. Some replies add more lines.
 
 An error is one line:
 

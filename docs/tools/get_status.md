@@ -106,7 +106,7 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 
 ### Limits
 
-- Other details are not shown, such as the title of a book, the trim of armor, what a firework does, or the effect of a suspicious stew, which the game does not show either.
+- Other details are not shown, such as the title of a book, which [read_text](read_text.md) tells, the trim of armor, what a firework does, or the effect of a suspicious stew, which the game does not show either.
 - Names that maps and other items have from the game itself are not shown.
 - What is inside a shulker box or a bundle is not shown.
 

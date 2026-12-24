@@ -28,6 +28,7 @@ import wayfarer.client.tools.InspectAreaTool;
 import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.NotesTools;
 import wayfarer.client.tools.PlaceBlockTool;
+import wayfarer.client.tools.ReadTextTool;
 import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
@@ -112,6 +113,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);
+		ReadTextTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);

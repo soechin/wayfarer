@@ -1748,6 +1748,36 @@ Reading and writing the file with the notes, in a real folder.
 | `aWorldThatIsGoneIsNotMadeAnew` | The folder of a world that was deleted is not created again |
 | `notesWrittenAtTheSameTimeAreAllKept` | 20 calls at once write 20 notes |
 
+## Signs and books (`core/writing`)
+
+### ReadTargetTest
+
+What the AI can ask to read.
+
+| Test | What it checks |
+|---|---|
+| `aWholePositionIsAPlaceAndNoneIsABook` | With x, y and z it is a place, without any of them a book that is carried |
+| `aPartOfAPositionIsRefused` | Without one of x, y and z |
+| `aBookIsOnlyChosenAmongThoseCarried` | A position and a book together are refused |
+| `pagesBeginWithOne` | The first page is 1, also when none is named; 0 is refused |
+
+### ReadingTest
+
+How texts on signs and in books are told.
+
+| Test | What it checks |
+|---|---|
+| `aSignHasALineForEachSide` | Its id, position, whether it is waxed, and the lines of each side, joined without the empty ones |
+| `aTextCannotPassForAnotherPartOfTheReply` | On a sign, on a page, in a title and as the name of an author, a text with quotes, line breaks and what looks like another side, an event and an error stays in its place |
+| `aBookHasALineForEachPage` | With title and author when it is signed, and from the page on that the AI wants |
+| `aBookWithoutPagesIsNoError` | It has no lines; asking for its second page is refused |
+| `aPageThatIsNotThereIsRefused` | The reason says how many pages there are |
+| `aLongBookIsToldInParts` | 8000 characters in one reply are fine, also letters that take two in Java; `next_page` says where to go on |
+| `aPageThatIsTooLongIsCutAndSaysSo` | One of 8001 characters has `cut=true` |
+| `theOnlyBookIsReadWithoutSayingWhich` | It is read at once, and so is one that the AI names |
+| `severalBooksAreListed` | One line for each, with its title or the 60 characters that it begins with |
+| `aBookThatIsNotCarriedIsRefused` | Without any book, and with a number below or above those there are |
+
 ## Observation (`core/observe`)
 
 ### CompassTest
