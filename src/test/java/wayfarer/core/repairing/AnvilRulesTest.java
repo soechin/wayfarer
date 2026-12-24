@@ -180,6 +180,13 @@ class AnvilRulesTest {
 	}
 
 	@Test
+	void theNameThatItHasStaysWithoutAnotherOne() {
+		assertEquals("Bessie", AnvilRules.name(NAME, plain("name_tag", 1, "Daisy")));
+		assertEquals("mine", AnvilRules.name(REPAIR, sword("mine", 50)));
+		assertEquals("", AnvilRules.name(REPAIR, SWORD));
+	}
+
+	@Test
 	void whatIsTooExpensiveIsRefusedWithItsCost() {
 		assertEquals("ERR NOT_ALLOWED | it would cost 47 levels, which is too expensive for an anvil"
 			+ " | hint=use a newer iron_sword; each use of an anvil makes the next one for the same thing cost more",

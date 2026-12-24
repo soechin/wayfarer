@@ -100,6 +100,12 @@ public final class AnvilRules {
 		return (piece.worn() + each - 1) / each;
 	}
 
+	/** The name to tell the game, which it gives to whatever comes out: the new one, or the one that it has now; empty for none. */
+	public static String name(AnvilOrder order, Piece before) {
+		if (order.name() != null) return order.name();
+		return before.hasName() ? before.name() : "";
+	}
+
 	private static Choice refused(ErrorCode code, String reason, String hint) {
 		return Choice.refused(ToolResult.error(code, reason, hint));
 	}

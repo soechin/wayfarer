@@ -876,6 +876,7 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `ofTwoBooksBothHaveTheEnchantment` | When two books are joined, the enchantment chooses both |
 | `whatHasNoNameYetIsNamedFirst` | One without a name goes first, and then one with another name; the number of those with the name is told |
 | `whatHasTheNameAlreadyIsRefused` | It is refused when all of them have the name |
+| `theNameThatItHasStaysWithoutAnotherOne` | The game is told the new name, or else the one that the item has, or an empty one for none |
 | `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost |
 | `aNameThatChangesNothingIsRefused` | The name that the item has by itself is refused, and another one is not |
 | `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name; an enchantment or more uses are a change |

@@ -81,7 +81,7 @@ public final class Anvil {
 		private final AnvilOrder order;
 		/** Null before it is open. */
 		private AnvilMenu menu;
-		/** What the block was then. */
+		/** What the block was before it was used. */
 		private BlockState anvil;
 
 		Visit(LocalPlayer player, BlockPos pos, AnvilOrder order, boolean apply) {
@@ -95,12 +95,18 @@ public final class Anvil {
 			return AnvilRules.choose(order, carried);
 		}
 
-		/** Vanilla: the screen itself has just told the server the name that the item has, which this replaces ({@code AnvilScreen.onNameChanged}). */
+		/**
+		 * Tells the server the name. Vanilla: the screen does so by itself, with the one that the item has, when that is put in and when the size of
+		 * the window changes ({@code AnvilScreen.onNameChanged}, {@code resize}).
+		 */
 		@Override
-		void prepare(AnvilMenu open) {
+		boolean prepare(AnvilMenu open, Piece before) {
 			menu = open;
 			anvil = block();
-			if (order.name() != null && menu.setItemName(order.name())) player.connection.send(new ServerboundRenameItemPacket(order.name()));
+			String name = AnvilRules.name(order, before);
+			boolean changes = menu.setItemName(name);
+			if (changes) player.connection.send(new ServerboundRenameItemPacket(name));
+			return changes;
 		}
 
 		@Override

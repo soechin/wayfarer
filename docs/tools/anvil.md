@@ -88,6 +88,7 @@ All of this is vanilla:
 - With `with`, more uses or other enchantments have to come out. A name alone does not count, because the book would be gone for nothing.
 - `done=true` means that the server has given the item. The tool asks for it, and asks then what is in the anvil and in the inventory. It never goes by what the client expects.
 - It asks for it only once, and waits up to 5 seconds until the server has given or refused it. When something else changes meanwhile, such as when the player picks up an item, that does not count as an answer.
+- What the player types meanwhile does not get into the name, and neither does the name that the screen fills in by itself.
 
 ### Something in the way
 
@@ -111,7 +112,7 @@ When it ends for any reason:
 
   The same call without `apply` then tells which it is, and costs nothing. When it is done, it tells another number, or that there is nothing to do any more.
 - The mouse stays free if it was, and the keyboard input comes back.
-- The game puts the cursor into the field for the name by itself. **B** still pauses the AI meanwhile. At an anvil that the player has opened themselves, B is a letter.
+- The game puts the cursor into the field for the name by itself. The tool takes it out when a key is pressed, so **B** still pauses the AI meanwhile. At an anvil that the player has opened themselves, B is a letter, also while the AI waits for them to close it.
 
 ## Limits
 
@@ -166,6 +167,7 @@ Looking and doing:
 - Two swords become one. The renamed one keeps its name, and the enchanted third one is left.
 - A sword with an enchanted book, out of two kinds of books.
 - One of four name tags gets a name with spaces, and a sword one together with a repair.
+- While a key, a letter and Backspace are pressed in every tick, a name tag gets the name that the AI wants, a sword gets none, and the price stays the same. The same name comes out when the size of the window changes meanwhile.
 - In creative mode at level 0, a repair that would be too expensive in survival mode.
 - One anvil is used until it breaks. How often that takes is random; every reply is right, also the last one, when the server closes the screen. The mouse stays free then, too.
 
@@ -183,7 +185,7 @@ Stopped:
 - When dirt takes the only free slot meanwhile, the reply says that something falls on the ground, and the sword lies there.
 - B stops it while the anvil is open, with the cursor in the field for the name, tried 0 to 5 ticks after it opened, and 0 to 8 ticks with `apply`. Everything always comes back, levels and ingots are only spent when the sword is repaired, the client knows of the sword then, the sword gets no name, and the reply never hides a repair.
 - When the anvil is closed right after the server has given the sword, the reply says that it may be done or that it is, and the next call says that the sword is as good as new.
-- At an anvil that the player has opened, B does not pause the AI while the cursor is in the field for the name.
+- At an anvil that the player has opened, B does not pause the AI while the cursor is in the field for the name. While the AI waits to drop something, B becomes a letter of the name, and the AI goes on once the anvil is closed.
 
 ### Not checked in the game
 

@@ -1,6 +1,7 @@
 package wayfarer.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -86,6 +87,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 			for (int ticks = 0; ticks <= 5; ticks++) losesNothingWhenPaused(ctx, server, mcp, ticks);
 			for (int ticks = 0; ticks <= 8; ticks++) saysWhatIsKnownWhenPaused(ctx, server, mcp, ticks);
 			saysThatItMayBeDoneRightAfterTaking(ctx, server, mcp);
+			keepsLettersOutOfTheName(ctx, server, mcp);
+			keepsTheNameWhenTheWindowChanges(ctx, server, mcp);
 			leavesTheNameToThePlayer(ctx, server, mcp);
 			saysHowTheAnvilIs(ctx, server, mcp);
 		}
@@ -407,9 +410,57 @@ public class AnvilGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	/** At an anvil that the player has opened, B is a letter of the name. */
+	/** Vanilla puts the cursor into the name, by itself after a click and also after a key. What the player types meanwhile, such as W, is not for the AI. */
+	private static void keepsLettersOutOfTheName(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (InputType last : List.of(InputType.MOUSE, InputType.KEYBOARD_TAB)) {
+			String when = "while the player types, after " + last;
+			start(ctx, server, "anvil", 12, List.of("name_tag", WORN_SWORD, "iron_ingot 5"));
+			String named = typeWhile(ctx, mcp, last, Map.of("item", "name_tag", "name", "Bessie"), true);
+			check("OK done=true item=name_tag named=true level=11" + anvil(server, "anvil"), named, when);
+			check(List.of("Bessie"), names(server, "name_tag"), "the name of the tag " + when);
+			place(ctx, server, FLOOR, "anvil");
+			check("OK done=false item=iron_sword uses=250 uses_now=50 costs_levels=4 level=11 takes=iron_ingot n=4 carried=5", typeWhile(ctx, mcp, last, REPAIR, false), when);
+			String repaired = typeWhile(ctx, mcp, last, REPAIR, true);
+			check("OK done=true item=iron_sword uses=250 level=7 took=iron_ingot n=4" + anvil(server, "anvil"), repaired, when);
+			check(List.of("none"), names(server, "iron_sword"), "the name of the sword " + when);
+			clear(ctx, server);
+		}
+	}
+
+	/** Vanilla then makes the field for the name anew, and tells the server the name that the item has. */
+	private static void keepsTheNameWhenTheWindowChanges(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String when = "when the size of the window changes";
+		start(ctx, server, "anvil", 12, List.of("name_tag"));
+		server.runOnServer(_ -> SlowServer.holdFrom(_ -> true));
+		var naming = mcp.send("anvil", arguments(Map.of("item", "name_tag", "name", "Bessie"), true));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		ctx.runOnClient(mc -> mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+		server.runOnServer(_ -> SlowServer.goOn());
+		String reply = mcp.await(ctx, "anvil", naming);
+		check("OK done=true item=name_tag named=true level=11" + anvil(server, "anvil"), reply, when);
+		expectCarried(ctx, server, "name_tag 1", when);
+		check(List.of("Bessie"), names(server, "name_tag"), "the name of the tag " + when);
+		clear(ctx, server);
+	}
+
+	private static String typeWhile(ClientGameTestContext ctx, McpTestClient mcp, InputType last, Map<String, Object> wish, boolean apply) {
+		ctx.runOnClient(mc -> mc.setLastInputType(last));
+		var using = mcp.send("anvil", arguments(wish, apply));
+		while (!using.isDone()) {
+			// Some of it comes in every tick.
+			ctx.getInput().typeChar('w');
+			ctx.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+			ctx.getInput().typeChar('w');
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "anvil", using);
+		ctx.waitTicks(2);
+		return reply;
+	}
+
+	/** At an anvil that the player has opened, B is a letter of the name, also while the AI waits until it is closed. */
 	private static void leavesTheNameToThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		start(ctx, server, "anvil", 12, List.of("iron_sword"));
+		start(ctx, server, "anvil", 12, List.of("iron_sword", "dirt"));
 		ctx.getInput().lookAt(FLOOR);
 		ctx.waitTick();
 		ctx.getInput().pressKey(options -> options.keyUse);
@@ -424,7 +475,21 @@ public class AnvilGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		if (!mcp.call(ctx, "get_status").startsWith("OK in_world=true")) throw new AssertionError("typing a name should not pause the AI");
+		JsonObject dirt = new JsonObject();
+		dirt.addProperty("item", "dirt");
+		var dropping = mcp.send("drop", dirt);
+		// It waits up to 3 seconds for the screen to close.
+		ctx.waitTicks(10);
+		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
+		ctx.getInput().typeChar('b');
+		ctx.waitTick();
+		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTicks(2);
+		check("Iron Swordb", server.computeOnServer(s -> player(s).containerMenu.getSlot(AnvilMenu.RESULT_SLOT).getItem().getHoverName().getString()),
+			"the name that the player types while the AI waits");
 		ctx.runOnClient(mc -> mc.player.closeContainer());
+		String dropped = mcp.await(ctx, "drop", dropping);
+		if (!dropped.startsWith("OK ")) throw new AssertionError("typing a name should not pause the AI while it waits, but was <" + dropped + ">");
 		ctx.waitTicks(2);
 		clear(ctx, server);
 	}

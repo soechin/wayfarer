@@ -876,6 +876,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `ofTwoBooksBothHaveTheEnchantment` | 把兩本書合在一起時，兩本都用附魔來選 |
 | `whatHasNoNameYetIsNamedFirst` | 先用沒有名字的，再用叫別的名字的；會算出有幾個已經叫這個名字 |
 | `whatHasTheNameAlreadyIsRefused` | 全部都已經叫這個名字時拒絕 |
+| `theNameThatItHasStaysWithoutAnotherOne` | 告訴遊戲的是新名字，沒有的話是物品現在的名字，都沒有就是空的 |
 | `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級 |
 | `aNameThatChangesNothingIsRefused` | 取的名字和物品原本的名稱一樣時拒絕，不一樣就可以 |
 | `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；多了附魔或次數才算有改變 |

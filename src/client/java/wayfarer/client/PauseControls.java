@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
+import wayfarer.client.control.Station;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
 
@@ -55,7 +56,7 @@ public final class PauseControls {
 	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, Supplier<String> doing,
 		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
-		PauseKey pause = new PauseKey(key, control, () -> doing.get() != null);
+		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			pause.tick();
 			if (!mc.isPaused()) HudLine.tick(control, fighting.get());
@@ -76,15 +77,12 @@ public final class PauseControls {
 	private static final class PauseKey {
 		private final KeyMapping key;
 		private final Control control;
-		/** Whether the player is doing something for the AI. */
-		private final BooleanSupplier busy;
 		/** Whether it is held since it has been pressed. */
 		private boolean held;
 
-		PauseKey(KeyMapping key, Control control, BooleanSupplier busy) {
+		PauseKey(KeyMapping key, Control control) {
 			this.key = key;
 			this.control = control;
-			this.busy = busy;
 		}
 
 		/** Vanilla counts presses while no screen is open, and a key that is held again and again ({@code KeyboardHandler.keyPress}). */
@@ -110,11 +108,14 @@ public final class PauseControls {
 		void listenIn(Screen screen) {
 			// Pressed in the same tick in which the screen opened: vanilla has forgotten that press by now (Gui.setScreen).
 			if (isDown() && !held && !typing(screen)) pause();
+			ScreenKeyboardEvents.beforeKeyPress(screen).register((_, _) -> {
+				if (isAnvilOfAi(screen)) screen.clearFocus();
+			});
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
 				if (key.matches(event) && !typing(screen)) pause();
 			});
 			// Its letter comes after the key, and would stay in the chat that is open in bed.
-			ScreenKeyboardEvents.allowCharType(screen).register((_, _) -> !held);
+			ScreenKeyboardEvents.allowCharType(screen).register((_, _) -> !held && !isAnvilOfAi(screen));
 			ScreenMouseEvents.afterMouseClick(screen).register((_, event, consumed) -> {
 				if (key.matchesMouse(event)) pause();
 				return consumed;
@@ -122,12 +123,17 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Whether the player is writing something: in the search field of the recipe book, in the chat once there is a letter in it, or a name
-		 * at an anvil. While the AI uses an anvil, nobody writes: vanilla puts the cursor into the name by itself ({@code AnvilScreen.slotChanged}).
+		 * Whether what the player types would change a name that is up to the AI, and that the item then gets. Vanilla puts the cursor there by
+		 * itself ({@code AnvilScreen.slotChanged}), so this does not take a click.
 		 */
-		private boolean typing(Screen screen) {
+		private static boolean isAnvilOfAi(Screen screen) {
+			return screen instanceof AnvilScreen && Station.isUsed(screen);
+		}
+
+		/** Whether the player is writing something: in the search field of the recipe book, in the chat once there is a letter in it, or a name at an anvil. */
+		private static boolean typing(Screen screen) {
 			boolean nothingYet = screen instanceof InBedChatScreen && screen.getFocused() instanceof EditBox chat && chat.getValue().isEmpty();
-			return screen.isInputCaptured() && !nothingYet && !(screen instanceof AnvilScreen && busy.getAsBoolean());
+			return screen.isInputCaptured() && !nothingYet;
 		}
 
 		private void pause() {

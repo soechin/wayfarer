@@ -30,6 +30,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	private final boolean apply;
 	private Answer answer = new Answer();
 	/** Null before it is open. */
+	private M menu;
 	private Bench bench;
 	private Choice choice;
 	private Piece before;
@@ -50,8 +51,9 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	/** What to put in, out of what the player carries now. */
 	abstract Choice choose(List<Piece> carried);
 
-	/** Does what else is to be done in the tick in which the things go in. */
-	void prepare(M menu) {
+	/** Tells the server what else it has to know to make the right thing. Answers whether it had to, because it was not told yet, or something else since. */
+	boolean prepare(M menu, Piece before) {
+		return false;
 	}
 
 	/** Why there is no use in what comes out, or null; {@code makes} is null when nothing does. */
@@ -75,13 +77,14 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 
 	@Override
 	protected final ToolResult move(M menu) {
+		this.menu = menu;
 		bench = new Bench(player, menu);
 		List<Piece> carried = bench.carried();
 		choice = choose(carried);
 		if (choice.answer() != null) return choice.answer();
 		before = carried.get(choice.first());
 		bench.putIn(choice);
-		prepare(menu);
+		prepare(menu, before);
 		bench.ask();
 		return null;
 	}
@@ -105,6 +108,11 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	}
 
 	private void look() {
+		if (prepare(menu, before)) {
+			bench.ask();
+			answer = new Answer();
+			return;
+		}
 		makes = bench.result().isEmpty() ? null : Bench.piece(bench.result());
 		reply = useless(before, makes);
 		if (reply == null) reply = apply ? impossible() : offered(choice, before, makes);
