@@ -101,6 +101,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - water, lava, fire, obsidian
 - crafting tables, furnaces, chests, beds
 - nether portals, end portals, end gateways
+- end portal frames, with or without an eye
 
 Everything else, such as stone, dirt and leaves, is left out. The AI does not learn of a block that is missing in the table.
 
