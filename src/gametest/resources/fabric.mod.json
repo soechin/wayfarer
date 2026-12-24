@@ -26,6 +26,7 @@
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.EquipGameTest",
+			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",
 			"wayfarer.gametest.UseGameTest",
 			"wayfarer.gametest.UseOnBlockGameTest",

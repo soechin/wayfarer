@@ -4,6 +4,7 @@ import wayfarer.Wayfarer;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.CraftTool;
+import wayfarer.client.tools.DropTool;
 import wayfarer.client.tools.EatTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
@@ -78,6 +79,7 @@ public class WayfarerClient implements ClientModInitializer {
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		EquipTool.register(registry, player);
+		DropTool.register(registry, player);
 		UseTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);

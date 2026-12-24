@@ -52,17 +52,15 @@ public final class GetStatusTool {
 
 	private static String items(LocalPlayer player) {
 		List<ItemList.Item> items = new ArrayList<>();
-		int free = 0;
 		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
 			ItemStack item = player.getInventory().getItem(slot);
-			if (item.isEmpty()) free++;
-			else items.add(Carried.listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
+			if (!item.isEmpty()) items.add(Carried.listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
 		}
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 			ItemStack item = player.getItemBySlot(slot);
 			if (slot == EquipmentSlot.MAINHAND || item.isEmpty()) continue;
 			items.add(Carried.listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
 		}
-		return Section.of(Kv.of("items").put("free", free), ItemList.lines(items));
+		return Section.of(Kv.of("items").put("free", Carried.free(player)), ItemList.lines(items));
 	}
 }

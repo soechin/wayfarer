@@ -683,6 +683,28 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
 
+## Dropping items (`core/dropping`)
+
+### DropRulesTest
+
+Which stacks are thrown away, and which way.
+
+| Test | What it checks |
+|---|---|
+| `withoutANumberAllOfItGoes` | Without a count every stack of the item goes, and nothing else |
+| `smallStacksGoFirst` | The smallest stack goes first, and only the rest comes from the next one |
+| `theLastStackIsLeftAloneWhenTheOthersAreEnough` | No stack is touched that is not needed |
+| `anEnchantedToolStaysAsLongAsPossible` | A plain tool goes before an enchanted one, even if that is more worn |
+| `ofToolsTheMostWornOneGoesFirst` | Of plain tools, the one with the fewest uses left goes first |
+| `ofEqualStacksTheFirstOneGoes` | Of stacks between which nothing decides, the first one in the inventory goes |
+| `whatIsNotCarriedCannotBeDropped` | It is refused when the player does not carry it |
+| `whenThereAreTooFewNoneGoes` | It is refused when they carry fewer than asked for, and the reason says how many |
+| `itIsThrownAsFarAwayAsPossible` | Without a target the way that ends farthest away is taken |
+| `itIsThrownAsCloseToTheTargetAsPossible` | With a target the way that ends closest to it is taken |
+| `aWayOnWhichItComesBackIsNotTaken` | A way on which the player would pick it up again is not taken, even if it ends farther away |
+| `whereItAlwaysComesBackNothingIsThrown` | It is refused when every way is like that, and the reason says where it would land |
+| `nothingIsThrownTowardATargetTooClose` | The same with a target, which the reason names |
+
 ## Using items (`core/using`)
 
 ### UseRulesTest
@@ -1039,7 +1061,7 @@ What to do in each tick while a click changes a block, as when one is placed, fr
 
 ### InventoryProgressTest
 
-What to do in each tick while items are moved in the inventory, such as by `equip`, from what the last tick brought.
+What to do in each tick while items are moved in the inventory, such as by `equip` and `drop`, from what the last tick brought.
 
 | Test | What it checks |
 |---|---|

@@ -43,6 +43,11 @@ public final class Carried {
 		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
 	}
 
+	/** How many inventory slots are empty. */
+	public static int free(LocalPlayer player) {
+		return (int) player.getInventory().getNonEquipmentItems().stream().filter(ItemStack::isEmpty).count();
+	}
+
 	/** The first inventory slot with such an item, the one in hand if possible, or -1 if there is none. */
 	public static int slot(LocalPlayer player, Predicate<ItemStack> wanted) {
 		Inventory inventory = player.getInventory();

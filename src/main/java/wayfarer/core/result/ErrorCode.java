@@ -36,6 +36,8 @@ public enum ErrorCode {
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
+	/** drop stopped before the server confirmed that the items are thrown away. */
+	NOT_DROPPED("call drop again, or call get_status to see what you carry"),
 	/** use stopped before the server confirmed that something has changed. */
 	NOT_USED("call use again, or pick another place"),
 	/** eat stopped before the server confirmed that something was eaten or drunk. */
