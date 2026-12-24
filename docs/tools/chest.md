@@ -116,6 +116,11 @@ When it ends for any reason:
 - The chest closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - All items are moved in a single tick, so they are either all where they were or all where they belong.
 - The mouse stays free if it was, and the keyboard input comes back.
+- When something ends it after the items were moved, but before the server had time to object, the error says what was moved:
+
+```
+ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fighting it off; before that you put in 20 cobblestone, which the server has not confirmed | hint=call get_status until the fight is over, then look around and go on
+```
 
 ## Limits
 
@@ -180,11 +185,12 @@ Not moved:
 Stopped:
 
 - A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
-- B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest.
+- B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest, and the reply says so when they were moved.
+- The player closes the chest after the items were moved. The reply says what was moved.
 - A chest that the server opens only after the call was cancelled closes, and the next look works. So does one that opens after a zombified piglin has attacked, and the player wins the fight.
 - A chest that the player opens themselves, after a call in which the server did not open it, stays open.
 
 ### Not checked in the game
 
-- Waiting for something in the way, and a chest that the player closes. Opening and closing it is shared with the crafting table, see [craft](craft.md#craftgametest).
+- Waiting for something in the way. That is shared with the crafting table, see [craft](craft.md#craftgametest).
 - That vanilla's piglins do attack. That is read from its code.

@@ -57,6 +57,14 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** Whether the server has not put the items back. */
 	protected abstract boolean kept();
 
+	/**
+	 * What has been moved when it stops before {@link #done}, such as {@code before that you put in 3 dirt}, or null if nothing was. This is
+	 * only called after {@link #move}.
+	 */
+	protected String unconfirmed() {
+		return null;
+	}
+
 	protected abstract ToolResult done();
 
 	/** Called just before the screen closes, as long as there is something to see in it. */
@@ -94,12 +102,18 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 			case MOVING -> move(menu);
 			case DONE -> done();
 			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
-			case CLOSED -> ToolResult.error(unfinished, station.closed());
+			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
 			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
 			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open");
 		};
 		if (result != null) close();
 		return result;
+	}
+
+	/** Adds to the error what has been moved, so that the AI does not move it again. */
+	private ToolResult stopped(ToolResult error) {
+		String moved = progress.looked() ? unconfirmed() : null;
+		return moved == null ? error : ToolResult.error(error.code(), error.reason() + "; " + moved);
 	}
 
 	private void close() {
@@ -109,7 +123,8 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 
 	@Override
 	public final ToolResult interrupted(Interruption why) {
+		ToolResult reply = stopped(why.reply(doing, unfinished));
 		close();
-		return why.reply(doing, unfinished);
+		return reply;
 	}
 }

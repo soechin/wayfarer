@@ -88,6 +88,11 @@ public final class Storing {
 		}
 
 		@Override
+		protected String unconfirmed() {
+			return chest.unconfirmed(order.way());
+		}
+
+		@Override
 		protected ToolResult done() {
 			if (order.way() != null) return ChestRules.moved(order.way(), chest.free(), Carried.free(player), chest.moved());
 			BlockPos other = Chests.otherHalf(player.level(), pos);

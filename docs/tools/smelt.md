@@ -122,6 +122,7 @@ When it ends for any reason:
 - **When the server is slow or hangs**, an event can come some seconds early, and a furnace that is not lit yet can count as gone out. Calling `smelt` again tells how it is.
 - **Renamed items in the furnace**, which only a player or another mod puts there, are taken for plain ones. Adding the same item then swaps them, and the reply counts them wrong.
 - **When the server puts items back late**, more slowly than it opened the furnace, the reply is `OK` although they are back.
+- **Stopped after the items were moved**, by a mob or the pause key for example: the error does not say that they were. Calling `smelt` without an item tells what is in the furnace.
 
 ## Errors
 

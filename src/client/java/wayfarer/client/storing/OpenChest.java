@@ -102,6 +102,11 @@ final class OpenChest {
 		return settled.stream().allMatch(one -> count(from, one.item()) <= one.from() || count(into, one.item()) >= one.into());
 	}
 
+	/** What was moved, as long as the server has neither confirmed it nor put it back, or null if nothing was. */
+	String unconfirmed(Way way) {
+		return kept() ? ChestRules.unconfirmed(way, loads) : null;
+	}
+
 	List<Moved> moved() {
 		return loads.stream().map(load -> new Moved(load.item(), load.count(), count(carried, load.item()))).toList();
 	}

@@ -715,6 +715,7 @@ What is put into a chest or taken out, why it is not, and what the replies say.
 | `whatAChestDoesNotTakeIsNamed` | The reason names the items that may not go in, such as a shulker box into another one |
 | `whatFitsIsNotRefused` | Nothing is wrong when there is room for everything |
 | `withoutRoomTheReasonSaysHowMuchThereIs` | The reason says how many of each item fit into the chest or the inventory, and leaves out those that fit |
+| `anErrorAfterTheMoveSaysWhatWasMoved` | An error that comes before the server has confirmed the move lists what was put in or taken out, and says nothing when nothing was |
 | `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | The reply after putting in and taking out |
 

@@ -123,6 +123,12 @@ public final class ChestRules {
 			.map(one -> Kv.of(one.item).put("n", one.count).put("carry", one.carry).toString()).toList()));
 	}
 
+	/** What was moved, for an error that comes before the server has confirmed it, or null if nothing was. */
+	public static String unconfirmed(Way way, List<Load> loads) {
+		return loads.isEmpty() ? null : "before that you " + (way == Way.PUT ? "put in " : "took out ")
+			+ loads.stream().map(load -> load.count() + " " + load.item).collect(Collectors.joining(", ")) + ", which the server has not confirmed";
+	}
+
 	private static Kv first(int free, int carried) {
 		return Kv.of("OK").put("chest_free", free).put("free", carried);
 	}

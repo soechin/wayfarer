@@ -715,6 +715,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatAChestDoesNotTakeIsNamed` | 原因會寫出不能放進去的物品，例如把界伏盒放進另一個界伏盒 |
 | `whatFitsIsNotRefused` | 全部放得下時沒有問題 |
 | `withoutRoomTheReasonSaysHowMuchThereIs` | 原因會寫出儲物箱或物品欄每種放得下幾個，放得下的不列 |
+| `anErrorAfterTheMoveSaysWhatWasMoved` | 伺服器確認之前就出錯時，會寫出放進去或拿出來了什麼；什麼都沒移動時不寫 |
 | `aLookListsWhatIsInIt` | 只看裡面有什麼時的回傳內容，包括大型儲物箱的另一半，以及空的儲物箱 |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | 放進去和拿出來之後的回傳內容 |
 

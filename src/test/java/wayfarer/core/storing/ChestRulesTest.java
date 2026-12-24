@@ -110,6 +110,16 @@ class ChestRulesTest {
 		assertEquals(ToolResult.ok("OK chest_free=25 free=31\ntook\n- dirt n=12 carry=62\n- bread n=5 carry=0"), ChestRules.moved(Way.TAKE, 25, 31, moved));
 	}
 
+	@Test
+	void anErrorAfterTheMoveSaysWhatWasMoved() {
+		assertEquals("before that you put in 74 dirt, 5 bread, which the server has not confirmed",
+			ChestRules.unconfirmed(Way.PUT, choose(Way.PUT, null, "dirt", "bread").loads()));
+		assertEquals("before that you took out 12 dirt, which the server has not confirmed",
+			ChestRules.unconfirmed(Way.TAKE, choose(Way.TAKE, 12, "dirt").loads()));
+		assertNull(ChestRules.unconfirmed(Way.PUT, List.of()));
+		assertNull(ChestRules.unconfirmed(null, List.of()));
+	}
+
 	private static void assertRefused(String expected, Choice choice) {
 		assertEquals(expected, choice.answer().text());
 		assertEquals(List.of(), choice.loads());

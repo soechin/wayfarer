@@ -31,6 +31,7 @@ public final class ChestTool {
 			"Look into a chest that you see within reach of where you stand, put items in, or take items out. Any chest will do, also one of copper, a "
 				+ "trapped chest, a barrel, a shulker box and an ender chest. With only the position it lists what is in it. put and take move "
 				+ "everything you name, or nothing: if there are too few, or there is no room, the error says how many there are or fit. "
+				+ "When something stops you after they were moved, such as a mob, the error says what you moved: look into the chest before you do it again. "
 				+ "What is in a chest stays there when you die, so keep spare gear and food in one beside your bed before a dangerous trip, and "
 				+ "put away what you do not need on the way. Every ender chest has the same in it, which only you see; a shulker box keeps what "
 				+ "is in it when you break it; opening a trapped chest gives a redstone signal, which can set off a trap. "

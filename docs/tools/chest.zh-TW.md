@@ -116,6 +116,11 @@ ERR NOT_ALLOWED | the chest at 12,64,-5 has room for only 4 of 10 cobblestone, 0
 - 儲物箱會關掉，伺服器在結束之後才打開它時也一樣。玩家自己把它關掉時，這次使用也會停下。
 - 所有物品都在同一個 tick 裡移動，所以不是全部留在原處，就是全部放好。
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。
+- 東西移動之後、伺服器還來不及反對時就結束的話，錯誤會寫出移動了什麼：
+
+```
+ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fighting it off; before that you put in 20 cobblestone, which the server has not confirmed | hint=call get_status until the fight is over, then look around and go on
+```
 
 ## 限制
 
@@ -180,11 +185,12 @@ ERR NOT_ALLOWED | the chest at 12,64,-5 has room for only 4 of 10 cobblestone, 0
 停下：
 
 - 伺服器不打開儲物箱，或把東西放回去時，會回傳這個原因。玩家途中撿到同種物品時，不會誤認成這種情況。
-- 儲物箱開著時按 B 會停下，在打開後 0 到 3 個 tick 各試一次，也試過界伏盒。東西不是全部在物品欄，就是全部在儲物箱裡。
+- 儲物箱開著時按 B 會停下，在打開後 0 到 3 個 tick 各試一次，也試過界伏盒。東西不是全部在物品欄，就是全部在儲物箱裡；已經移動時，回傳內容會寫出來。
+- 東西移動之後，玩家自己關掉儲物箱。回傳內容會寫出移動了什麼。
 - 取消呼叫之後伺服器才打開的儲物箱會關掉，下一次查看也正常。殭屍化豬布林攻擊之後才打開的也會關掉，玩家打贏了。
 - 伺服器沒有打開儲物箱，之後玩家自己打開時，它會一直開著。
 
 ### 沒有在遊戲裡檢查的
 
-- 等待擋著的東西，以及玩家自己關掉儲物箱。打開和關掉的做法和工作台共用，見 [craft](craft.zh-TW.md#craftgametest)。
+- 等待擋著的東西。做法和工作台共用，見 [craft](craft.zh-TW.md#craftgametest)。
 - 原版的豬布林真的會攻擊。這是從原版程式碼看出來的。

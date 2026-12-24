@@ -56,11 +56,13 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class ChestGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call chest with only the position to see what is in it";
 	private static final String CHEST = "chest at " + text(FLOOR);
+	/** What an error says after 7 cobblestone were moved. */
+	private static final String PUT_IN = "; before that you put in 7 cobblestone, which the server has not confirmed";
 	private static final String AFTER_THE_FIGHT = " | hint=call get_status until the fight is over, then look around and go on";
 	/** The other half of the large chest that {@link #placeLargeChest} places. */
 	private static final BlockPos OTHER_HALF = FLOOR.east();
 	private static final int CHEST_SLOTS = 27;
-	/** Long enough for the call to end before the chest opens. */
+	/** Long enough for the call to end before the chest opens, and for the player to close it before the server has confirmed what was moved. */
 	private static final int LATE = 4;
 
 	/** Whether the server lets players use blocks, as a protected area does not. */
@@ -69,7 +71,7 @@ public class ChestGameTest implements FabricClientGameTest {
 	private static volatile boolean opensLate;
 	/** In how many ticks it opens the one that was clicked on; negative without one. */
 	private static volatile int opensIn = -1;
-	/** Whether it has got a click on a block since the last call of {@link #lookUntilClicked}. */
+	/** Whether it has got a click on a block since the last call of {@link #sendUntilClicked}. */
 	private static volatile boolean clicked;
 	/** How many chests have opened on the client since then. */
 	private static int opened;
@@ -109,6 +111,7 @@ public class ChestGameTest implements FabricClientGameTest {
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
 			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "chest", ContainerScreen.class, ticks);
 			losesNothingWhenPaused(ctx, server, mcp, "shulker_box", ShulkerBoxScreen.class, 1);
+			saysWhatWasMovedWhenItIsStopped(ctx, server, mcp);
 			closesAChestThatOpensTooLate(ctx, server, mcp);
 			fightsAlthoughAChestOpensTooLate(ctx, server, mcp);
 		}
@@ -417,16 +420,30 @@ public class ChestGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "chest", putting);
 		String when = "when paused " + ticks + " ticks after the " + kind + " opened";
-		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
-			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
 		checkKeyboard(ctx, when);
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.waitTicks(2);
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, "cobblestone")) == 57;
+		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR) + (moved ? PUT_IN : "")
+			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
 		expectCarried(ctx, server, moved ? "cobblestone 57, dirt 3" : "cobblestone 64, dirt 3", when);
 		expectInChest(server, moved ? "cobblestone 7" : "", when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
+		clear(ctx, server);
+	}
+
+	/** Without that the AI would put them in once more. */
+	private static void saysWhatWasMovedWhenItIsStopped(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		carry(ctx, server, 0, List.of("cobblestone 64"));
+		var putting = sendUntilClicked(ctx, mcp, arguments("put", "cobblestone", 7));
+		ctx.waitFor(mc -> count(mc.player, "cobblestone") == 57);
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		check("ERR NOT_MOVED | the chest was closed; the player did it, or it is out of reach or gone" + PUT_IN + AGAIN, mcp.await(ctx, "chest", putting),
+			"when the player closes it");
+		expectCarried(ctx, server, "cobblestone 57", "after the player closed the chest");
+		expectInChest(server, "cobblestone 7", "after the player closed it");
 		clear(ctx, server);
 	}
 
@@ -435,7 +452,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "chest");
 		carry(ctx, server, 0, List.of("dirt 3"));
 		holdMouse(ctx, false);
-		lookUntilClicked(ctx, mcp);
+		sendUntilClicked(ctx, mcp, target(FLOOR));
 		mcp.cancelLast();
 		ctx.waitTicks(LATE + 5);
 		if (opened != 1) throw new AssertionError("the chest should have opened after the call was cancelled");
@@ -451,7 +468,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		// The mob has no AI, so it does not follow a player who is pushed away from it.
 		server.runCommand("attribute @p knockback_resistance base set 1");
 		MobScene.summon(ctx, server, "zombified_piglin", new BlockPos(1, FEET, -1), "NoAI:1b");
-		var looking = lookUntilClicked(ctx, mcp);
+		var looking = sendUntilClicked(ctx, mcp, target(FLOOR));
 		server.runCommand("damage @p 1 mob_attack by @e[type=zombified_piglin,limit=1]");
 		check("ERR ATTACKED | a mob attacked you while using the " + CHEST + "; you are fighting it off" + AFTER_THE_FIGHT, mcp.await(ctx, "chest", looking),
 			"when a mob attacks");
@@ -464,15 +481,15 @@ public class ChestGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	/** Looks into the chest until the server has got the click, which opens the chest {@link #LATE} ticks after that. */
-	private static CompletableFuture<HttpResponse<String>> lookUntilClicked(ClientGameTestContext ctx, McpTestClient mcp) {
+	/** Calls the tool and waits until the server has got the click, which opens the chest {@link #LATE} ticks after that. */
+	private static CompletableFuture<HttpResponse<String>> sendUntilClicked(ClientGameTestContext ctx, McpTestClient mcp, JsonObject arguments) {
 		clicked = false;
 		opened = 0;
 		opensLate = true;
-		var looking = mcp.send("chest", target(FLOOR));
+		var using = mcp.send("chest", arguments);
 		while (!clicked) ctx.waitTick();
 		opensLate = false;
-		return looking;
+		return using;
 	}
 
 	/** After a call whose chest did not open, the player opens it themselves. */
