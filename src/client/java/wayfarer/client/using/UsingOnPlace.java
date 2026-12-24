@@ -90,7 +90,7 @@ final class UsingOnPlace implements Action {
 
 	/** Takes the item in hand, looks at the place and uses it; answers why that is no longer possible, or null. */
 	private ToolResult aim() {
-		ToolResult missing = Using.refusal(player, item);
+		ToolResult missing = Using.gone(player, item);
 		if (missing != null) return missing;
 		Use.Aim aim = use.aim(player, pos);
 		if (aim.at() == null) return aim.refused();

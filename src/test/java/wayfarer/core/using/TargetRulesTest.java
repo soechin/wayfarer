@@ -43,6 +43,17 @@ class TargetRulesTest {
 	}
 
 	@Test
+	void aComposterTakesPlants() {
+		assertNull(TargetRules.composter("wheat_seeds", "composter at 1,2,3", true));
+	}
+
+	@Test
+	void aComposterTakesNothingElse() {
+		assertEquals("ERR NOT_ALLOWED | stick does nothing to composter at 1,2,3 | hint=a composter takes plants, such as wheat_seeds, saplings and"
+			+ " leaves; once it is full (level=8), any item gets the bone meal out", TargetRules.composter("stick", "composter at 1,2,3", false).text());
+	}
+
+	@Test
 	void boneMealMayBeUsedOnWhatGrows() {
 		assertNull(TargetRules.boneMeal("wheat at 1,2,3", true, true));
 	}

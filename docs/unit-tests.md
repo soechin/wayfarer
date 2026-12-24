@@ -857,6 +857,7 @@ Whether the AI has named one target, and one that the item takes.
 | `whatIsThrownNeedsNoTarget` | An ender eye may be used without a target |
 | `theHintSaysThatItCanBeThrown` | When it is refused for an animal, the hint says that it can be thrown |
 | `anyPartOfATargetIsMoreThanNothing` | One coordinate or an animal is enough for a target, though not for a complete one |
+| `onlyAWholePositionAloneIsAPlace` | A place is all three coordinates and no animal |
 | `twoTargetsAreRefused` | A position and an animal together are refused, also when the position is incomplete |
 | `aPartOfAPositionIsRefused` | An incomplete position is refused; the reason names what is missing |
 
@@ -930,6 +931,8 @@ Which blocks an item does something to.
 | `namesWhatLiesOnTheGround` | When only what lies on the ground is in the way, the reason names it, and the hint says to break it |
 | `doesNotSendToBreakWhatThePlayerMayNot` | The hint does not say so when the player may not break it, such as water |
 | `aToolThatDoesNothingFromBelowNeedsAnotherSide` | When too little but the bottom is in sight, the hint says to go where the top is |
+| `aComposterTakesPlants` | An item may be used on a composter that takes it |
+| `aComposterTakesNothingElse` | Not another item; the hint says what a composter takes, and that a full one is emptied with any item |
 | `boneMealMayBeUsedOnWhatGrows` | Bone meal may be used on a plant that can grow now |
 | `boneMealIsNotUsedOnWhatNeverGrows` | Not on stone; the hint says what it is for |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | Not on a plant that cannot grow now; the hint says what the reason can be |

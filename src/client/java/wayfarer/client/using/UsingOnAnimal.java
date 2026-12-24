@@ -116,7 +116,7 @@ final class UsingOnAnimal implements Action {
 	/** Takes the item in hand, looks at the best animal and uses it; answers why that is no longer possible, or null. */
 	private ToolResult aim() {
 		clicked = null;
-		ToolResult missing = Using.refusal(player, item);
+		ToolResult missing = Using.gone(player, item);
 		if (missing == null) missing = use.refusal(player);
 		if (missing != null) return missing;
 		Found found = find();

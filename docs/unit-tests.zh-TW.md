@@ -857,6 +857,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatIsThrownNeedsNoTarget` | 終界之眼可以不給目標 |
 | `theHintSaysThatItCanBeThrown` | 給它動物而被拒絕時，提示會說它可以丟出去 |
 | `anyPartOfATargetIsMoreThanNothing` | 只要給了一個座標或動物，就算有給目標，但不一定完整 |
+| `onlyAWholePositionAloneIsAPlace` | 三個座標都給、又沒有給動物，才算是一個位置 |
 | `twoTargetsAreRefused` | 位置和動物都給會拒絕，位置不完整時也一樣 |
 | `aPartOfAPositionIsRefused` | 位置不完整會拒絕，原因會寫出少了什麼 |
 
@@ -930,6 +931,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `namesWhatLiesOnTheGround` | 只是被地面上的東西擋住時，原因會寫出是什麼，提示會說先破壞它 |
 | `doesNotSendToBreakWhatThePlayerMayNot` | 玩家不能破壞它時，例如水，提示就不會這樣說 |
 | `aToolThatDoesNothingFromBelowNeedsAnotherSide` | 除了底面幾乎看不到時，提示會說要走到看得到上面的地方 |
+| `aComposterTakesPlants` | 堆肥桶收的物品可以用在上面 |
+| `aComposterTakesNothingElse` | 別的物品不行，提示會說堆肥桶收什麼，以及滿了的可以用任何物品清空 |
 | `boneMealMayBeUsedOnWhatGrows` | 骨粉能用在現在會長的植物上 |
 | `boneMealIsNotUsedOnWhatNeverGrows` | 石頭不行，提示會說骨粉能用在什麼上 |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | 現在不會長的植物不行，提示會說可能的原因 |

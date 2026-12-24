@@ -37,6 +37,16 @@ public final class TargetRules {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, nothing, TRANSFORMS.getOrDefault(item.substring(item.lastIndexOf('_') + 1), "use it on another block"));
 	}
 
+	/**
+	 * Why an item does nothing to a composter, or null.
+	 *
+	 * @param takes whether the composter takes the item, or is full, so that any item gets the bone meal out
+	 */
+	public static ToolResult composter(String item, String block, boolean takes) {
+		return takes ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing to " + block,
+			"a composter takes plants, such as wheat_seeds, saplings and leaves; once it is full (level=8), any item gets the bone meal out");
+	}
+
 	/** The answer when the item works on the block, but not from below, and the player sees too little else of it. */
 	public static ToolResult notFromBelow(String item, String block) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, item + " does nothing to the bottom of " + block + ", and you see too little of its other sides",

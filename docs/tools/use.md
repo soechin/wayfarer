@@ -26,6 +26,8 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | an axe | a log or wood; copper with rust or wax | Strips it; takes off the wax, or one step of the rust |
 | a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium`; a campfire that burns | Makes a `dirt_path` of it; puts it out |
 | `shears` | a `pumpkin` | Carves it into a `carved_pumpkin`, which has the face on the side toward the player, and gives 4 `pumpkin_seeds` |
+| a plant, such as `wheat_seeds` | a `composter` | [Fills it](#making-bone-meal) |
+| any item | a `composter` that is full | Takes the `bone_meal` out; the item itself is not used |
 | `honeycomb` | copper without wax | Waxes it, so that it does not rust any further |
 
 ### On an animal
@@ -57,11 +59,11 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
 | `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
-| `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
+| `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
-| `left` | For `bone_meal`, `ender_eye`, `honeycomb` and food: how many the player still carries |
-| `drops` | Only for `shears`: the wool or the seeds. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
+| `left` | For `bone_meal`, `ender_eye`, `honeycomb`, food and what goes into a composter: how many the player still carries |
+| `drops` | Only for `shears` and a full composter: the wool, the seeds or the bone meal. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
@@ -111,9 +113,21 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of a block.
-- The player sneaks, and stands up only for a pumpkin and a campfire, which do nothing for a player who sneaks.
+- The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.
+
+## Making bone meal
+
+```
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
+```
+
+- Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way.
+- With `level=7` it is full. A second later it is `level=8`, and a click with any item takes out one bone meal. A call in that second waits for it.
+- In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
 
 ## Finding a stronghold
 
@@ -325,6 +339,7 @@ Campfires, candles and tnt are not lit.
   - What is there is no source.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
   - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
+  - The composter does not take the item.
   - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
@@ -420,6 +435,8 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - `CANNOT_REACH`: a hoe on dirt right above the player.
 - Shears carve a pumpkin. Its face is toward the player, who has picked up 4 seeds soon after. `NOT_ALLOWED`: once more.
 - A shovel puts out a campfire. `NOT_ALLOWED`: once more.
+- Seeds go into an empty composter, and then into the same one, where the reply fits what happened. One is used up each time.
+- A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
 
 ### UseOnAnimalsGameTest
 

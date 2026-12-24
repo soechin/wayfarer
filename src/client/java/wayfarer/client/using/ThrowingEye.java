@@ -103,7 +103,7 @@ final class ThrowingEye implements Action {
 
 	/** Takes an eye in hand and throws it; answers why that is no longer possible, or null. */
 	private ToolResult throwIt() {
-		ToolResult missing = Using.refusal(player, Items.ENDER_EYE);
+		ToolResult missing = Using.gone(player, Items.ENDER_EYE);
 		if (missing != null) return missing;
 		Hand.hold(player, Carried.slot(player, stack -> stack.is(Items.ENDER_EYE)));
 		if (!player.getMainHandItem().is(Items.ENDER_EYE)) return null;

@@ -5,7 +5,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
@@ -21,7 +24,7 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
 import static wayfarer.gametest.UseDriver.use;
 
-/** {@code use} with what makes another block of one in a real world: hoes, axes, shovels, honeycomb and shears. */
+/** {@code use} with what makes another block of one in a real world: hoes, axes, shovels, honeycomb and shears. And with a composter. */
 public class UseToolsGameTest implements FabricClientGameTest {
 	/** A block of the floor, with nothing on it. */
 	private static final BlockPos GROUND = FLOOR.below();
@@ -49,6 +52,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 			changesWhatStandsThere(ctx, server, mcp);
 			carvesAPumpkin(ctx, server, mcp);
 			putsOutACampfire(ctx, server, mcp);
+			fillsAComposter(ctx, server, mcp);
 		}
 	}
 
@@ -123,6 +127,31 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | wooden_shovel does nothing to campfire at " + FLOOR_TEXT
 			+ " | hint=a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire that burns",
 			use(ctx, mcp, "wooden_shovel", FLOOR), "on a campfire that does not burn");
+		clear(ctx, server);
+	}
+
+	/** Vanilla: the first plant always fills it by one, and so does each pie. Whether seeds do is up to chance, but the reply has to fit. */
+	private static void fillsAComposter(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "wheat_seeds 3", "pumpkin_pie 2"));
+		place(ctx, server, FLOOR, "composter");
+		check("ERR NOT_ALLOWED | stick does nothing to composter at " + FLOOR_TEXT + " | hint=a composter takes plants, such as wheat_seeds, saplings and"
+			+ " leaves; once it is full (level=8), any item gets the bone meal out", use(ctx, mcp, "stick", FLOOR), "with a stick on an empty composter");
+		String seeds = "OK used=wheat_seeds pos=" + FLOOR_TEXT + " now=composter[level=";
+		check(seeds + "1] left=2", use(ctx, mcp, "wheat_seeds", FLOOR), "on an empty composter");
+		String reply = use(ctx, mcp, "wheat_seeds", FLOOR);
+		int level = server.computeOnServer(s -> s.overworld().getBlockState(FLOOR).getValue(ComposterBlock.LEVEL));
+		check(seeds + level + (level == 1 ? "] changed=false" : "]") + " left=1", reply, "with seeds on a composter");
+		expectCarried(ctx, server, "pumpkin_pie 2, stick 1, wheat_seeds 1", "after seeds");
+
+		place(ctx, server, FLOOR, "air");
+		place(ctx, server, FLOOR, "composter[level=5]");
+		String pie = "OK used=pumpkin_pie pos=" + FLOOR_TEXT + " now=composter[level=";
+		check(pie + "6] left=1", use(ctx, mcp, "pumpkin_pie", FLOOR), "on a composter");
+		check(pie + "7] left=0", use(ctx, mcp, "pumpkin_pie", FLOOR), "on a composter that is nearly full");
+		// It is full only a second later.
+		check("OK used=stick pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "stick", FLOOR), "on a full composter");
+		ctx.waitFor(mc -> BlockScene.count(mc.player, "bone_meal") == 1
+			|| !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FLOOR).inflate(2), drop -> drop.getItem().is(Items.BONE_MEAL)).isEmpty());
 		clear(ctx, server);
 	}
 }

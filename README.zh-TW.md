@@ -22,7 +22,7 @@
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
-| [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、丟出終界之眼找要塞，以及剪羊毛、擠奶和餵動物 |
+| [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、用堆肥桶做骨粉、丟出終界之眼找要塞，以及剪羊毛、擠奶和餵動物 |
 | [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或去獵動物取得食物；很可能會打死玩家時會先警告 |
 | [enter_portal](docs/tools/enter_portal.zh-TW.md) | 穿過打開的地獄或終界傳送門，到另一個維度 |
 | [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |

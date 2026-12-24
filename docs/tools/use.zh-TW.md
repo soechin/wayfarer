@@ -26,6 +26,8 @@
 | 斧頭 | 原木或木塊；生鏽或上了蠟的銅 | 剝皮；刮掉蠟，或刮掉一層鏽 |
 | 鏟子 | `grass_block`、`dirt`、`coarse_dirt`、`rooted_dirt`、`podzol`、`mycelium`；燒著的營火 | 變成 `dirt_path`；熄滅 |
 | `shears` | `pumpkin` | 雕成 `carved_pumpkin`，臉朝向玩家那一面，並得到 4 個 `pumpkin_seeds` |
+| 植物，例如 `wheat_seeds` | `composter` | [放進去](#做骨粉) |
+| 任何物品 | 滿了的 `composter` | 取出 `bone_meal`，手上的物品不會用掉 |
 | `honeycomb` | 還沒上蠟的銅 | 上蠟，之後不會再生鏽 |
 
 ### 用在動物上
@@ -57,11 +59,11 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `on` | 用在哪種動物上。這時的 `pos` 是伺服器確認時牠站的位置 |
 | `now` | 用在位置上才有：伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。除了桶子和點火，都會附上方塊狀態：`wheat[age=5]`。旁邊還有別的水源時，舀走的水很快會再補滿 |
 | `carry` | 桶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
-| `changed` | 只有 `bone_meal` 會有，而且只會是 `changed=false`：[骨粉用掉了](#用骨粉催熟)，但那個方塊和原本一樣 |
+| `changed` | 只有 `bone_meal` 和堆肥桶會有，而且只會是 `changed=false`：[骨粉](#用骨粉催熟)或[植物](#做骨粉)用掉了，但那個方塊和原本一樣 |
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
 | `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
-| `left` | 用 `bone_meal`、`ender_eye`、`honeycomb` 和餵食時，玩家還剩幾個 |
-| `drops` | 只有 `shears` 會有：剪下的羊毛（1 到 3 個）或種子。如果玩家沒有當場撿到，就掉在 `pos` 附近的地上，用 [goto](goto.zh-TW.md) 走過去撿 |
+| `left` | 用 `bone_meal`、`ender_eye`、`honeycomb`、餵食和放進堆肥桶時，玩家還剩幾個 |
+| `drops` | 只有 `shears` 和滿了的堆肥桶會有：剪下的羊毛（1 到 3 個）、種子或骨粉。如果玩家沒有當場撿到，就掉在 `pos` 附近的地上，用 [goto](goto.zh-TW.md) 走過去撿 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
 
 物品不能用時，錯誤會列出玩家帶著哪些能用的：
@@ -111,9 +113,21 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - 哪種工具把哪種方塊變成什麼，是伺服器告訴客戶端的，所以資料包改過也不會錯。只有提示裡寫的是原版的規則。
 - 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，並掉出 `hanging_roots`。
 - 鋤頭和鏟子對方塊的底面沒有用。
-- 玩家會潛行，只有對南瓜和營火時站著，因為潛行時它們不會有反應。
+- 玩家會潛行，只有對南瓜、營火和堆肥桶時站著，因為潛行時它們不會有反應。
 - 銅門、銅製儲物箱等銅製的東西也會變，不會被打開。
 - 工具每用一次，耐久少一。
+
+## 做骨粉
+
+```
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
+```
+
+- 每個植物會讓堆肥桶升一級，但要看運氣：種子、樹苗和樹葉的機會是 30%，小麥是 65%，南瓜派一定會升。空的堆肥桶放進第一個時一定會升。不管有沒有升，植物都會用掉。
+- `level=7` 時就滿了，一秒後變成 `level=8`，這時拿任何物品點它，都會取出一個骨粉。在這一秒內呼叫的話，工具會等。
+- 創造模式不會用掉東西，所以在那裡 `changed=false` 也可能是伺服器不允許。
 
 ## 找要塞
 
@@ -325,6 +339,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
   - 那裡不是源頭。
   - 上面不能倒、不能點火，或不能用骨粉和終界之眼的情況之一。
   - 工具或蜂巢現在對那個方塊沒有用。提示會說它能用在什麼上，或由原因寫出地面上有什麼。
+  - 堆肥桶不收那種物品。
   - 在地獄或終界丟終界之眼。
   - 物品現在對附近每一隻這種動物都沒有用，原因會寫出各有幾隻。
   - 玩家在旁觀者模式；用在位置上時，還包括正在騎乘和冒險模式。
@@ -420,6 +435,8 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `CANNOT_REACH`：鋤頭用在玩家正上方的泥土上。
 - 剪刀雕南瓜，臉朝向玩家，隨後玩家撿到 4 個種子。`NOT_ALLOWED`：再雕一次。
 - 鏟子熄滅營火。`NOT_ALLOWED`：再熄一次。
+- 把種子放進空的堆肥桶，再往同一個堆肥桶放一個，回傳內容要和實際情況一致。每次用掉一個。
+- 用南瓜派裝滿堆肥桶，再用木棒取出骨粉，雖然骨粉要一秒後才會有。`NOT_ALLOWED`：把木棒用在空的堆肥桶上。
 
 ### UseOnAnimalsGameTest
 

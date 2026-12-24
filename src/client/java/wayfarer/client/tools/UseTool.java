@@ -17,7 +17,7 @@ public final class UseTool {
 		Using using = new Using(control);
 		JsonObject props = new JsonObject();
 		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, flint_and_steel, bone_meal, ender_eye, "
-			+ "honeycomb, shears, a hoe, axe or shovel such as stone_hoe, or what animals eat, such as wheat"));
+			+ "honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what animals eat, such as wheat, or a plant for a composter"));
 		props.add("x", Args.integerSchema("block x of the position; east is +x"));
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab or farmland"));
@@ -40,6 +40,8 @@ public final class UseTool {
 				+ "A hoe: makes farmland of the dirt, grass_block or dirt_path there, with only air above it, or dirt of coarse_dirt. "
 				+ "An axe: strips the log there, or takes wax or one step of rust off copper. A shovel: makes a dirt_path, or puts out a campfire. honeycomb: waxes copper. "
 				+ "shears: carve a pumpkin, which gives 4 pumpkin_seeds. "
+				+ "A plant such as wheat_seeds or a sapling, on a composter: fills it, by chance (changed=false: not this time). At level=7 it is full: "
+				+ "use any item once more and it drops bone_meal. "
 				+ "Without a position and an animal: "
 				+ "ender_eye: throws one to find the nearest stronghold, only in the overworld. dir= is the way there, and toward= a point " + EyeFlight.AHEAD
 				+ " blocks that way, for make_path. Then throw a second one some 200 blocks to the side of that way: where the two ways cross is the "

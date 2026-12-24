@@ -50,12 +50,16 @@ public final class Using {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
-		ToolResult refused = refusal(player, item);
+		BlockPos pos = target.isPlace() ? new BlockPos(target.x(), target.y(), target.z()) : null;
+		// What it takes depends on what is in it, not only on the item.
+		boolean onComposter = pos != null && Composting.isAt(player.level().getBlockState(pos));
+		ToolResult refused = refusal(player, item, onComposter);
 		if (refused != null) return Started.answered(refused);
 		OnAnimal onAnimal = OnAnimal.of(item);
 		List<EntityType<?>> kinds = onAnimal == null ? List.of() : onAnimal.kinds();
 		String id = Carried.id(item);
-		ToolResult wrong = target.refusal(id, UseRules.isOnPlaces(id) || Transforming.can(item), kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
+		ToolResult wrong = target.refusal(id, onComposter || UseRules.isOnPlaces(id) || Transforming.can(item),
+			kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
 		if (wrong != null) return Started.answered(wrong);
 		if (target.isNothing()) {
 			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
@@ -67,7 +71,6 @@ public final class Using {
 			ToolResult impossible = action.refusal();
 			return impossible != null ? Started.answered(impossible) : control.start(player, action, cancelled);
 		}
-		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
 		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
 		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use), cancelled);
@@ -75,16 +78,26 @@ public final class Using {
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */
 	private static Use use(Item item, BlockState there) {
+		if (Composting.isAt(there)) return new Composting(item);
 		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
 			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();
 	}
 
-	/** Why the player cannot use the item, whatever it is for, or null. */
-	static ToolResult refusal(LocalPlayer player, Item item) {
+	/** Why the player can no longer use an item that they have begun to use, or null. */
+	static ToolResult gone(LocalPlayer player, Item item) {
+		return refusal(player, item, true);
+	}
+
+	/**
+	 * Why the player cannot use the item, whatever it is for, or null.
+	 *
+	 * @param fits whether there is something to use it on, though it is not for that alone
+	 */
+	private static ToolResult refusal(LocalPlayer player, Item item, boolean fits) {
 		List<Item> carried = player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
-		List<String> marked = Stream.concat(Stream.of(item), carried.stream()).filter(one -> OnAnimal.of(one) != null || Transforming.can(one))
-			.map(Carried::id).toList();
+		List<String> marked = Stream.concat(Stream.of(item), carried.stream())
+			.filter(one -> OnAnimal.of(one) != null || Transforming.can(one) || fits && one == item).map(Carried::id).toList();
 		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), marked, tool(player, item));
 	}
 

@@ -21,6 +21,11 @@ public record UseTarget(Integer x, Integer y, Integer z, String animal) {
 		return x == null && y == null && z == null && animal == null;
 	}
 
+	/** Whether it is a whole position and nothing else. */
+	public boolean isPlace() {
+		return x != null && y != null && z != null && animal == null;
+	}
+
 	/**
 	 * Why this is not one target that the item takes, or null. The hint says what it takes.
 	 *

@@ -86,6 +86,15 @@ class UseTargetTest {
 	}
 
 	@Test
+	void onlyAWholePositionAloneIsAPlace() {
+		assertTrue(new UseTarget(1, 2, 3, null).isPlace());
+		assertFalse(new UseTarget(null, 2, 3, null).isPlace());
+		assertFalse(new UseTarget(1, null, 3, null).isPlace());
+		assertFalse(new UseTarget(1, 2, null, null).isPlace());
+		assertFalse(new UseTarget(1, 2, 3, "cow").isPlace());
+	}
+
+	@Test
 	void twoTargetsAreRefused() {
 		assertEquals("ERR INVALID_ARGUMENT | both a position and an entity are named, but bucket is used on one thing"
 			+ " | hint=give x, y and z of the place that is to change, or entity: cow, goat",
