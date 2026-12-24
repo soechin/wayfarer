@@ -10,10 +10,10 @@ import java.util.stream.Stream;
  * counts as natural, too.
  *
  * <p>Left out although the world makes them: obsidian, which portals are built of; ice, which turns into water; budding
- * amethyst and suspicious sand and gravel, which are lost when broken; infested stone, which lets silverfish out; sculk sensors,
- * shriekers and catalysts; creaking hearts; plants that grow only in or on water; cocoa, which players grow on logs; and most of
- * what players also make to store or build with, such as raw iron blocks, bone blocks, potent sulfur and mossy cobblestone. What is
- * common in the world stays in, such as sandstone and glowstone.
+ * amethyst and suspicious sand and gravel, which are lost when broken; infested stone, which lets silverfish out; nether gold ore,
+ * which makes the piglins around angry when broken; sculk sensors, shriekers and catalysts; creaking hearts; plants that grow only
+ * in or on water; cocoa, which players grow on logs; and most of what players also make to store or build with, such as raw iron
+ * blocks, bone blocks, potent sulfur and mossy cobblestone. What is common in the world stays in, such as sandstone and glowstone.
  */
 public final class NaturalBlocks {
 	private static final Set<String> GROUND = Set.of("dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium", "mud",
@@ -27,7 +27,7 @@ public final class NaturalBlocks {
 		"medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster");
 	private static final Set<String> ORES = Set.of("coal_ore", "deepslate_coal_ore", "iron_ore", "deepslate_iron_ore", "copper_ore",
 		"deepslate_copper_ore", "gold_ore", "deepslate_gold_ore", "redstone_ore", "deepslate_redstone_ore", "lapis_ore",
-		"deepslate_lapis_ore", "diamond_ore", "deepslate_diamond_ore", "emerald_ore", "deepslate_emerald_ore", "nether_gold_ore",
+		"deepslate_lapis_ore", "diamond_ore", "deepslate_diamond_ore", "emerald_ore", "deepslate_emerald_ore",
 		"nether_quartz_ore", "ancient_debris");
 	private static final Set<String> TREES = Set.of("oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log",
 		"mangrove_log", "cherry_log", "pale_oak_log", "poplar_log", "crimson_stem", "warped_stem", "mangrove_roots", "oak_leaves",

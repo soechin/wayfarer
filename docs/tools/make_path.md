@@ -118,7 +118,7 @@ It digs like [break_block](break_block.md#how-it-breaks): the best tool that the
 Only natural blocks, which are those that the world itself makes, with a few exceptions:
 
 - dirt, sand, gravel, clay, snow and the like
-- stone of all kinds, netherrack, basalt, ores
+- stone of all kinds, netherrack, basalt, ores, but not nether gold ore, which makes the piglins around angry
 - logs, leaves, mushrooms, plants
 
 It does not dig cobblestone, planks, glass, obsidian, ice that melts, blocks of other mods, or anything else that a player may have built with. The whole list is in `NaturalBlocks`.
