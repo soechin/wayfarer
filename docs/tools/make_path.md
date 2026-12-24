@@ -192,12 +192,14 @@ When it ends for any reason, the keyboard input comes back.
 - It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
 - It leaves no light behind.
 - It does not get right below where the player stands, 1 or 2 blocks deeper, because it would have to dig away their own floor. 3 blocks deeper is possible.
+- It does not get to a place in the air right above the player either, 1 to 3 blocks up, because the floor there would be in the way where they stand. The error may then ask for blocks, but these do not help. A place beside it is possible, such as the edge of the hole that the player is in, and so is 4 blocks up.
 - To walk back, use `goto`: another `make_path` looks for a way of its own and may dig again.
 
 ### Known problems
 
 - What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does a bridge of dirt or netherrack from an earlier call.
 - It does not see a painting or an item frame on a block that it digs. These drop.
+- It puts blocks into still water on its way, also where it could walk around, because one block takes less time than two turns. So a field, a ditch or a pool that never runs dry can lose its water.
 - It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With plenty of blocks, 1 of 223 roads could not be walked back (measured outside the game).
 - Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
 - Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
