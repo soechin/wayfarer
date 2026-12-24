@@ -77,11 +77,11 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   ```
 
 - Nearly every potion begins with `nether_wart` and `potion[water]`, which makes `potion[awkward]`. The description tells the AI so, because most other ingredients turn water into `potion[mundane]`, which is good for nothing.
-- `potion[water]` is a `glass_bottle` that was filled at water. This tool does not fill bottles.
-- [get_status](get_status.md) calls every potion `potion`. When there are no bottles as the AI has named, the reason lists which ones the player carries, and apart from them those that stay in the brewing stand:
+- [use](use.md) with a `glass_bottle` on water gives `potion[water]`. This tool does not fill bottles.
+- [get_status](get_status.md) tells which potion it is with `kind=`. When there are no bottles as the AI has named, the reason lists which ones the player carries, and apart from them those that stay in the brewing stand:
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water
   ```
 
 All of this is vanilla:
@@ -175,6 +175,7 @@ Numbers from vanilla:
 
 Brewed:
 
+- Three bottles that `use` has just filled at water, with nether wart.
 - Three of four bottles of water with nether wart, and what comes out again with magma cream, in one call. The screen closes, the mouse stays free, and the keyboard input is back. The potions of fire resistance are taken out.
 - A potion of healing with gunpowder, next to a renamed one and renamed blaze powder, which are left alone.
 - An awkward potion with blaze powder in a brewing stand without fuel, which takes two.

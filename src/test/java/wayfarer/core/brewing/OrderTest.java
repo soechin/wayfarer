@@ -111,7 +111,7 @@ class OrderTest {
 
 	@Test
 	void bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo() {
-		String hint = " | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water";
+		String hint = " | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water";
 		expectRefused("ERR NO_ITEM | you carry no potion[water]; you carry potion[awkward]:2,splash_potion[water]:1" + hint,
 			WART.load(EMPTY, carried(List.of("potion[awkward]", "splash_potion[water]", "potion[awkward]"), 1, 1)));
 		expectRefused("ERR NO_ITEM | you carry no potion[water]" + hint, WART.load(EMPTY, carried(List.of(), 1, 1)));
@@ -119,7 +119,7 @@ class OrderTest {
 
 	@Test
 	void whatIsStillInTheBrewingStandIsNotSaidToBeCarried() {
-		String hint = " | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water";
+		String hint = " | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water";
 		List<String> done = List.of("potion[healing]", "potion[healing]", "potion[healing]");
 		expectRefused("ERR NO_ITEM | you carry no potion[water]; you carry potion[awkward]:1; the brewing_stand still holds potion[healing]:3" + hint,
 			WART.load(EMPTY, new Supplies(List.of("potion[awkward]"), done, 1, 1)));

@@ -77,11 +77,11 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   ```
 
 - 幾乎所有藥水都要先用 `nether_wart` 和 `potion[water]` 釀成 `potion[awkward]`。工具的說明會告訴 AI 這件事，因為大部分的其他材料只會把水變成沒有用的 `potion[mundane]`。
-- `potion[water]` 是在水邊裝滿水的 `glass_bottle`。這個工具不會裝水。
-- [get_status](get_status.zh-TW.md) 把所有藥水都叫 `potion`。沒有 AI 指定的瓶子時，原因會列出玩家實際帶著哪幾種，還留在釀造台裡的會分開寫：
+- 用 [use](use.zh-TW.md) 把 `glass_bottle` 用在水上，就會得到 `potion[water]`。這個工具不會裝水。
+- [get_status](get_status.zh-TW.md) 用 `kind=` 說是哪一種藥水。沒有 AI 指定的瓶子時，原因會列出玩家實際帶著哪幾種，還留在釀造台裡的會分開寫：
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water
   ```
 
 下面都是原版的規則：
@@ -175,6 +175,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 釀得成：
 
+- 用 `use` 剛裝好的三瓶水加地獄疙瘩。
 - 四瓶水裡的三瓶加地獄疙瘩，釀好之後在同一次呼叫裡加熔岩球再釀。畫面會關掉，滑鼠繼續釋放，玩家可以重新用鍵盤控制。最後拿出抗火藥水。
 - 治療藥水加火藥，旁邊有改過名的治療藥水和烈焰粉，都不會被拿去用。
 - 在沒有燃料的釀造台裡用 `potion[awkward]` 加烈焰粉，會用掉兩個。

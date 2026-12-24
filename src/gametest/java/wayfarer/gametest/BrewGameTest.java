@@ -86,6 +86,7 @@ public class BrewGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			knowsWhatEverythingMakes(server);
 			areListedAround(ctx, server, mcp);
+			brewsWhatIsJustFilled(ctx, server, mcp);
 			brewsTwiceInARow(ctx, server, mcp);
 			tellsWhenItIsDone(ctx, server, mcp);
 			tellsItFromAfar(ctx, server, mcp);
@@ -127,6 +128,21 @@ public class BrewGameTest implements FabricClientGameTest {
 		for (String line : List.of("brewing_stand pos=" + text(FLOOR), "nether_wart pos=" + text(FLOOR.east(2)))) {
 			if (!around.contains("\n- " + line + " ")) throw new AssertionError("get_surroundings: expected <" + line + "> in <" + around + ">");
 		}
+		clear(ctx, server);
+	}
+
+	/** What use makes of a glass bottle is what this tool calls a bottle of water. */
+	private static void brewsWhatIsJustFilled(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos hole = FLOOR.below().east();
+		place(ctx, server, FLOOR, "brewing_stand");
+		place(ctx, server, hole, "water");
+		carry(ctx, server, 0, List.of("glass_bottle 3", "nether_wart 1", "blaze_powder 1"));
+		JsonObject fill = target(hole);
+		fill.addProperty("item", "glass_bottle");
+		fill.addProperty("count", 3);
+		check("OK used=glass_bottle n=3 pos=" + text(hole) + " now=water carry=potion left=0", mcp.call(ctx, "use", fill), "after filling bottles");
+		check("OK " + FUELS_AND_BREWS_WATER, brew(ctx, mcp, "nether_wart", "potion[water]"), "with bottles that are just filled");
+		place(ctx, server, hole, "stone");
 		clear(ctx, server);
 	}
 
@@ -240,7 +256,7 @@ public class BrewGameTest implements FabricClientGameTest {
 	private static void movesNothingWithoutEverything(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "brewing_stand");
 		putIntoStand(server, 1, AWKWARD);
-		String others = " | hint=name bottles that you carry, or get some first; potion[water] is a glass_bottle that was filled at water";
+		String others = " | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water";
 		String fuel = " | hint=craft blaze_powder out of a blaze_rod";
 		carry(ctx, server, 0, List.of(WATER, "nether_wart 1", "blaze_powder 1"));
 		check("ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1" + others,

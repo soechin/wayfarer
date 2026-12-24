@@ -31,10 +31,10 @@ public final class BrewTool {
 				+ "at once: brewing takes 20 seconds, so do something else meanwhile. When it is done, the event brew_done comes with the next answer "
 				+ "of any tool, or brew_stopped when the brewing stand is gone or something was taken out of it. Then call it again. Bottles that it "
 				+ "has just brewed can go straight into the next brew with one call. Begin with nether_wart and potion[water], which gives "
-				+ "potion[awkward], and brew that with what makes the effect; nearly everything else makes useless potions of water. potion[water] "
-				+ "is a glass_bottle that was filled at water. With only the position it takes out what is done, and while the stand still brews it "
+				+ "potion[awkward], and brew that with what makes the effect; nearly everything else makes useless potions of water. To get "
+				+ "potion[water], use a glass_bottle on water. With only the position it takes out what is done, and while the stand still brews it "
 				+ "only tells what. Puts in all or nothing. When the ingredient does not change the bottles, the error says which it does change, and "
-				+ "when you do not have them, which you carry and which are still in the stand; get_status does not tell potions apart. Renamed items "
+				+ "when you do not have them, which you carry and which are still in the stand; get_status tells which potion it is with kind=. Renamed items "
 				+ "are not put in. The reply has took= what came out; fuel_added= the blaze_powder that was put in as fuel; brewing= the bottles that "
 				+ "are changing now, or none, with ingredient=, and makes= what they become; and fuel= for how many more brews there is fuel. Does not "
 				+ "walk there or place a brewing stand.",
