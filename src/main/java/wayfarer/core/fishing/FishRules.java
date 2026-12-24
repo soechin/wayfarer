@@ -14,8 +14,11 @@ public final class FishRules {
 	/** Design choice: a stack of fish, more than one call has the time for. Cost: none, a call that ends before that is followed by another. */
 	public static final int MAX_COUNT = 64;
 	private static final String ROD = "fishing_rod";
-	/** Vanilla: a catch takes one use ({@code FishingHook.retrieve}). Design choice: the last one is left. Cost: the rod could catch one more. */
-	private static final int LAST_USE = 1;
+	/**
+	 * Vanilla: a catch takes one use, and two when the bobber is on the ground ({@code FishingHook.retrieve}), as where a bite pulls it to the
+	 * bottom of water that is one block deep. Design choice: a rod that could break is left. Cost: in deeper water it could catch one or two more.
+	 */
+	private static final int LAST_USES = 2;
 	private static final String CRAFT = "craft one from 3 stick and 2 string";
 	private static final String ELSEWHERE = "go to another place on the shore, with nothing between you and the water, and call fish again";
 
@@ -55,7 +58,7 @@ public final class FishRules {
 	}
 
 	private static boolean lasts(Stack rod) {
-		return rod.uses() == null || rod.uses() > LAST_USE && !Durability.toRepair(false, rod.enchantments() > 0, rod.uses());
+		return rod.uses() == null || rod.uses() > LAST_USES && !Durability.toRepair(false, rod.enchantments() > 0, rod.uses());
 	}
 
 	/** The answer when there is no empty inventory slot for a catch. */

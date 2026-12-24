@@ -17,7 +17,7 @@ OK caught=3 uses=61
 ```
 
 ```
-OK caught=2 uses=1 stopped=no_rod
+OK caught=2 uses=2 stopped=no_rod
 - cod
 - leather pos=3,62,-8
 ```
@@ -55,9 +55,9 @@ Values of `stopped`. None of them is an error, and `caught` can be 0 with `time_
 ## The rod
 
 - Of the rods that the player carries, it takes the one with the most enchantments. Of equal ones it takes the one in hand, then the first.
-- A rod is never used until it breaks: the last use stays. One with enchantments keeps its last 10 uses for a repair, as with other tools.
+- A rod is not used until it breaks: its last 2 uses stay. One with enchantments keeps its last 10 uses for a repair, as with other tools.
 - When a rod is used up, it goes on with the next one.
-- A catch takes one use. A line that comes in without one takes none.
+- A catch takes one use, or two in water that is one block deep, where the bite pulls the bobber to the bottom. A line that comes in without one takes none, or two when the bobber lies on a block.
 - A rod in the off hand is not used.
 
 ## How it fishes
@@ -78,7 +78,7 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
 
 - **It does not walk**, neither to the water nor to a catch that has `pos`.
 - **It does not look for open water.** Vanilla brings treasure, such as enchanted books, only where the bobber is in the middle of 5 by 5 blocks of still water that is 2 blocks deep, with 2 blocks of air above it.
-- **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes 5 uses, which can break a rod without enchantments that has no more.
+- **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes up to 5 uses, which can break a rod without enchantments.
 - **A slot has to be empty**, also when the player carries a stack of cod that has room.
 - **Somebody else's item** that falls next to the bobber in the moment of a catch can be taken for it.
 
@@ -119,7 +119,7 @@ Caught:
 
 - Three catches of two kinds, with the rod outside the hotbar and a chest in front of the player. No screen opens, the mouse stays free, the line is in afterwards, and the keyboard input is back.
 - 10 ink sacs at once, with a bite that comes when chance brings it.
-- With an enchanted rod that has 10 uses left and a plain one that has 2: the plain one catches one, and the reply says `stopped=no_rod`.
+- With an enchanted rod that has 10 uses left and a plain one that has 3: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
 - With a wall that rises between the player and the water after the cast: the reply says where the catch lies.
 

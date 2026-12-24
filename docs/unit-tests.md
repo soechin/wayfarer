@@ -1137,7 +1137,7 @@ Which rod is used, for how many catches the AI can ask, and what the errors say.
 | `otherwiseTheFirstOne` | When none is in hand, the first one is |
 | `theOneWithTheMostEnchantmentsComesFirst` | The rod with the most enchantments is taken, also when another one is in hand |
 | `anEnchantedOneKeepsItsLastUses` | An enchanted rod with 10 uses left is spared for a repair, and one with 11 is not |
-| `noRodIsUsedUntilItBreaks` | A plain rod with one use left is not used. When all rods are about to break, it is refused |
+| `noRodIsUsedUntilItBreaks` | A plain rod with 2 uses left is not used, because a catch can take both. When all rods are about to break, it is refused |
 | `oneThatDoesNotWearOutIsTaken` | An unbreakable rod can always be used |
 | `saysWhyNoCastIsPossible` | The errors without a place to stand, without water, and with water that a cast does not get into for sure |
 | `saysWhereTheBobberIsInstead` | The errors when the bobber is on a block or has caught a mob |

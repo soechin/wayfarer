@@ -1137,7 +1137,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `otherwiseTheFirstOne` | 手上沒有時，用第一支 |
 | `theOneWithTheMostEnchantmentsComesFirst` | 用附魔最多的，就算手上拿的是另一支 |
 | `anEnchantedOneKeepsItsLastUses` | 有附魔的釣竿剩 10 次時留著等修理，剩 11 次時還能用 |
-| `noRodIsUsedUntilItBreaks` | 普通釣竿剩一次時不用。全部都快壞時會拒絕 |
+| `noRodIsUsedUntilItBreaks` | 普通釣竿剩 2 次時不用，因為釣到一次可能會把這 2 次都用掉。全部都快壞時會拒絕 |
 | `oneThatDoesNotWearOutIsTaken` | 不會損壞的釣竿隨時能用 |
 | `saysWhyNoCastIsPossible` | 沒有站穩、沒有水，以及不一定拋得進水裡時的錯誤 |
 | `saysWhereTheBobberIsInstead` | 浮標落在方塊上或勾到生物時的錯誤 |

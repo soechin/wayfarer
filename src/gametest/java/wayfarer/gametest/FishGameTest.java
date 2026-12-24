@@ -134,9 +134,9 @@ public class FishGameTest implements FabricClientGameTest {
 	}
 
 	private void usesNoRodUntilItBreaks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=62]"));
+		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=61]"));
 		NextCatch.set(new ItemStack(Items.COD));
-		check("OK caught=1 uses=1 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=1 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
+		check("OK caught=1 uses=2 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=2 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
 		check("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
 			+ " | hint=repair it, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
 		expectCarried(ctx, server, "cod 1, fishing_rod 2", "with rods that are about to break");
