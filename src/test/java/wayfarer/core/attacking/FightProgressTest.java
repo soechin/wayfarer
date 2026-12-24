@@ -80,8 +80,13 @@ class FightProgressTest {
 	}
 
 	@Test
+	void beingShotAtWhileOneComesDoesNot() {
+		assertEquals(State.FIGHTING, progress.tick(Click.NONE, false, false, true, true));
+	}
+
+	@Test
 	void beingShotAtWhileOneIsInReachDoesNot() {
-		assertEquals(State.FIGHTING, progress.tick(Click.NONE, false, true, true));
+		assertEquals(State.FIGHTING, progress.tick(Click.NONE, false, true, false, true));
 	}
 
 	@Test
@@ -98,10 +103,10 @@ class FightProgressTest {
 	}
 
 	private State inReach(Click click, boolean reacted) {
-		return progress.tick(click, reacted, true, false);
+		return progress.tick(click, reacted, true, false, false);
 	}
 
 	private State outOfReach(boolean shot) {
-		return progress.tick(Click.NONE, false, false, shot);
+		return progress.tick(Click.NONE, false, false, false, shot);
 	}
 }

@@ -137,7 +137,7 @@ final class Combat {
 		if (source != null && source.getDirectEntity() instanceof Mob mob && MobFacts.mayFight(mob)) angry.add(mob);
 		// Hunger and fire do not come from a mob, and go on wherever the player stands.
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
-		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt(), shot);
+		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt(), angry.stream().anyMatch(this::comesClose), shot);
 		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
 		if (state != FightProgress.State.FIGHTING || steppingBack) return state;
 		List<Mob> threats = threats();
@@ -223,6 +223,6 @@ final class Combat {
 
 	/** Whether to wait for one that is out of reach. One that shoots stays away, and to wait for it would only give it a target. */
 	private boolean comesClose(Mob mob) {
-		return player.distanceTo(mob) <= CLOSE && !MobFacts.shoots(mob);
+		return mob.isAlive() && player.distanceTo(mob) <= CLOSE && !MobFacts.shoots(mob);
 	}
 }

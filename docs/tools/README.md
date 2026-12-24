@@ -261,6 +261,7 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_status` tells of both. After that, `goto` works.
 - Pressing B ends the fight at once and gives the keyboard back.
 - Neither a cactus nor a hoglin that hurts the player ends `break_block`. Its reply ends with the event of the hoglin, with `fought=false`.
+- An arrow that hurts the player while a husk is near does not end the fight.
 - A husk that hits back does not end `attack`.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.

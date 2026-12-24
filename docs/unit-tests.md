@@ -911,6 +911,7 @@ When to hit again, and when to give a fight up.
 | `whenNoneComesItIsGivenUp` | When nothing is in reach for as long as the player waits, it ends |
 | `oneInReachStartsThatWaitAnew` | One in reach starts that wait anew |
 | `beingShotAtEndsTheWait` | An arrow or the like that hurts the player while nothing is in reach ends it at once |
+| `beingShotAtWhileOneComesDoesNot` | While one is on its way to the player it does not, as when it was just pushed away |
 | `beingShotAtWhileOneIsInReachDoesNot` | While one is in reach it does not |
 | `itEndsWithinTheMostTicks` | No fight takes longer than a minute |
 

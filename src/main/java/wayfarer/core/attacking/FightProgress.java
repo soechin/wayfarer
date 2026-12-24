@@ -9,7 +9,7 @@ public final class FightProgress {
 		FIGHTING,
 		/** No mob has come into reach for a while. */
 		NONE_CAME,
-		/** Something like an arrow has hurt the player while no mob was in reach. Standing still would only make it worse. */
+		/** Something like an arrow has hurt the player while no mob was in reach or coming. Standing still would only make it worse. */
 		HURT_FROM_AFAR,
 		/** No click was possible for a while. */
 		BLOCKED,
@@ -66,9 +66,10 @@ public final class FightProgress {
 	 *
 	 * @param reacted whether the mob that was clicked on last shows that it is hurt
 	 * @param inReach whether a mob can be hit now
+	 * @param coming  whether one is near that is on its way to the player, such as one that was just pushed away
 	 * @param shot    whether something like an arrow has hurt the player
 	 */
-	public State tick(Click click, boolean reacted, boolean inReach, boolean shot) {
+	public State tick(Click click, boolean reacted, boolean inReach, boolean coming, boolean shot) {
 		if (++ticks >= MAX_TICKS) return State.TOO_LONG;
 		if (click == Click.MISSED && ++blocked > WaitLimits.BLOCKED) return State.BLOCKED;
 		if (click == Click.SENT) {
@@ -87,7 +88,7 @@ public final class FightProgress {
 			away = 0;
 			return State.FIGHTING;
 		}
-		if (shot) return State.HURT_FROM_AFAR;
+		if (shot && !coming) return State.HURT_FROM_AFAR;
 		return ++away > patience ? State.NONE_CAME : State.FIGHTING;
 	}
 

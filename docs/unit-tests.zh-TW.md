@@ -911,6 +911,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whenNoneComesItIsGivenUp` | 等到時間到都沒有東西進入範圍，就停止 |
 | `oneInReachStartsThatWaitAnew` | 有東西進入範圍，就重新算 |
 | `beingShotAtEndsTheWait` | 搆不到任何目標時中箭，立刻停止 |
+| `beingShotAtWhileOneComesDoesNot` | 有怪物正在過來時中箭，例如剛被推開的，不會停止 |
 | `beingShotAtWhileOneIsInReachDoesNot` | 範圍內有目標時中箭，不會停止 |
 | `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
 

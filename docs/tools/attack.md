@@ -141,7 +141,7 @@ When that is as much as the health of the player or more, it does nothing and an
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
-  - An arrow or the like hurt the player while none was in reach.
+  - An arrow or the like hurt the player while none was in reach or coming.
   - The creeper blew up.
   - The animal got away.
   - 5 hits in a row did nothing.
