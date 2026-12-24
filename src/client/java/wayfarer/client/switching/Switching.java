@@ -19,7 +19,7 @@ import wayfarer.core.switching.SwitchRules.Block;
 
 import java.util.concurrent.Future;
 
-/** Opens and closes doors and the like, and works levers and buttons, one {@link Click} at a time. Client thread only. */
+/** Opens and closes doors, works levers and buttons, and sets repeaters and the like, one {@link Switch} at a time. Client thread only. */
 public final class Switching {
 	private final PlayerControl control;
 
@@ -39,11 +39,13 @@ public final class Switching {
 		ToolResult impossible = impossible(player, pos);
 		if (impossible != null) return Started.answered(impossible);
 		Block block = Switches.read(player.level().getBlockState(pos), pos);
+		ToolResult restricted = block.kind().needsBuilding() ? control.unavailableTo("change") : null;
+		if (restricted != null) return Started.answered(restricted);
 		ToolResult invalid = SwitchRules.invalid(block, state);
 		if (invalid != null) return Started.answered(invalid);
 		String target = SwitchRules.target(block, state);
 		ToolResult answer = answer(player, pos, target);
-		return answer != null ? Started.answered(answer) : control.start(player, new Click(player, pos, block, target), cancelled);
+		return answer != null ? Started.answered(answer) : control.start(player, new Switch(player, pos, block, target), cancelled);
 	}
 
 	/** Why the player cannot click on something to switch there, or null. */
@@ -59,25 +61,35 @@ public final class Switching {
 	}
 
 	/**
-	 * One click on a block that switches. It does not matter what the player has in hand. Vanilla ({@code MultiPlayerGameMode.performUseItemOn}
-	 * and {@code ServerPlayerGameMode.useItemOn}): for one who does not sneak, the block comes first, and the item only when the block does
-	 * nothing. So an axe takes no rust off a copper door, but a block would be placed against an iron one, which {@link SwitchRules} refuse.
+	 * Clicks on a block until it is in the state that the AI wants, and waits for the server after each click. It does not matter what the
+	 * player has in hand. Vanilla ({@code MultiPlayerGameMode.performUseItemOn} and {@code ServerPlayerGameMode.useItemOn}): for one who does
+	 * not sneak, the block comes first, and the item only when the block does nothing. So an axe takes no rust off a copper door, but a
+	 * block would be placed against an iron one, which {@link SwitchRules} refuse.
 	 */
-	private static final class Click implements Action {
+	private static final class Switch implements Action {
 		private final LocalPlayer player;
 		private final BlockPos pos;
 		private final Block block;
 		private final String target;
-		private final BlockClick click;
-		private final ClickProgress progress = new ClickProgress();
 		private final ClientInput standing = new ClientInput();
+		private BlockClick click;
+		private ClickProgress progress;
+		/** The state that this click is to bring, or null before the player has aimed. */
+		private String next;
+		/** The state that the last click has brought, as the server has confirmed it, or null before that. */
+		private String reached;
 
-		Click(LocalPlayer player, BlockPos pos, Block block, String target) {
+		Switch(LocalPlayer player, BlockPos pos, Block block, String target) {
 			this.player = player;
 			this.pos = pos;
 			this.block = block;
 			this.target = target;
-			this.click = new BlockClick(player, pos, block.id());
+			startClick();
+		}
+
+		private void startClick() {
+			click = new BlockClick(player, pos, block.id());
+			progress = new ClickProgress();
 		}
 
 		@Override
@@ -92,15 +104,29 @@ public final class Switching {
 
 		@Override
 		public int maxTicks() {
-			return ClickProgress.MAX_TICKS;
+			return ClickProgress.MAX_TICKS * block.kind().maxClicks();
 		}
 
 		@Override
 		public ToolResult tick() {
+			return withSoFar(step());
+		}
+
+		/** With what the clicks before have done to the block, when it did not get to the state that the AI wants. */
+		private ToolResult withSoFar(ToolResult answer) {
+			return answer == null || reached == null ? answer : answer.adding(SwitchRules.soFar(block, reached));
+		}
+
+		private ToolResult step() {
 			return switch (progress()) {
 				case CLICKING -> click();
 				case CONFIRMING -> null;
-				case DONE -> SwitchRules.reply(answered(), true);
+				case DONE -> {
+					reached = next;
+					if (reached.equals(target)) yield SwitchRules.reply(block, target);
+					startClick();
+					yield click();
+				}
 				case BLOCKED -> notSwitched(click.obstacle());
 				case TAKEN_BACK -> notSwitched("the server has " + BlockSurroundings.described(changes().wayfarer$answered()) + " there after " + doing()
 					+ "; it may not allow it");
@@ -110,7 +136,7 @@ public final class Switching {
 
 		private ClickProgress.State progress() {
 			Block now = answered();
-			return progress.tick(click.clicked(), now != null && now.state().equals(target), changes().wayfarer$lastSent(), changes().wayfarer$acknowledged());
+			return progress.tick(click.clicked(), now != null && now.state().equals(next), changes().wayfarer$lastSent(), changes().wayfarer$acknowledged());
 		}
 
 		/** The block as the server has it since the click, or null before that and when it is gone. */
@@ -127,7 +153,8 @@ public final class Switching {
 		/** Clicks, unless somebody else has switched it meanwhile, which a click would undo. */
 		private ToolResult click() {
 			ToolResult answer = answer(player, pos, target);
-			if (answer != null) return answer;
+			if (answer != null) return answer.ok() && reached != null ? SwitchRules.reply(block, target) : answer;
+			next = block.kind().next(Switches.read(player.level().getBlockState(pos), pos).state());
 			changes().wayfarer$watch(pos);
 			click.click();
 			return null;
@@ -141,9 +168,12 @@ public final class Switching {
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			ClickProgress.State state = progress();
-			if (state == ClickProgress.State.DONE) return SwitchRules.reply(answered(), true);
+			if (state == ClickProgress.State.DONE) {
+				reached = next;
+				if (reached.equals(target)) return SwitchRules.reply(block, target);
+			}
 			boolean unanswered = state == ClickProgress.State.CONFIRMING || state == ClickProgress.State.UNCONFIRMED;
-			return why.reply(doing() + (unanswered ? ", after a click that the server had not confirmed yet" : ""), ErrorCode.NOT_SWITCHED);
+			return withSoFar(why.reply(doing() + (unanswered ? ", after a click that the server had not confirmed yet" : ""), ErrorCode.NOT_SWITCHED));
 		}
 	}
 }

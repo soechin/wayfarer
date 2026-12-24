@@ -2,12 +2,16 @@ package wayfarer.client.switching;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.DaylightDetectorBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 import wayfarer.client.mixin.TrapDoorInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.switching.SwitchRules;
@@ -23,8 +27,8 @@ final class Switches {
 	static Block read(BlockState state, BlockPos pos) {
 		Kind kind = kind(state);
 		if (kind == null) return null;
-		boolean on = state.getValue(kind == Kind.DOOR ? BlockStateProperties.OPEN : BlockStateProperties.POWERED);
-		return new Block(BlockSurroundings.id(state), BlockSurroundings.text(pos), kind, SwitchRules.state(kind, on), byHand(state));
+		String value = BlockSurroundings.properties(state).get(property(kind).getName());
+		return new Block(BlockSurroundings.id(state), BlockSurroundings.text(pos), kind, SwitchRules.state(kind, value), byHand(state));
 	}
 
 	private static Kind kind(BlockState state) {
@@ -32,7 +36,21 @@ final class Switches {
 			case DoorBlock _, TrapDoorBlock _, FenceGateBlock _ -> Kind.DOOR;
 			case LeverBlock _ -> Kind.LEVER;
 			case ButtonBlock _ -> Kind.BUTTON;
+			case RepeaterBlock _ -> Kind.REPEATER;
+			case ComparatorBlock _ -> Kind.COMPARATOR;
+			case DaylightDetectorBlock _ -> Kind.DAYLIGHT_DETECTOR;
 			default -> null;
+		};
+	}
+
+	/** What a click changes about a block of that kind. */
+	private static Property<?> property(Kind kind) {
+		return switch (kind) {
+			case DOOR -> BlockStateProperties.OPEN;
+			case LEVER, BUTTON -> BlockStateProperties.POWERED;
+			case REPEATER -> BlockStateProperties.DELAY;
+			case COMPARATOR -> BlockStateProperties.MODE_COMPARATOR;
+			case DAYLIGHT_DETECTOR -> BlockStateProperties.INVERTED;
 		};
 	}
 

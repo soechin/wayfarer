@@ -49,6 +49,13 @@ class ToolResultTest {
 	}
 
 	@Test
+	void anErrorCanTellMore() {
+		assertEquals(ToolResult.error(ErrorCode.TIMEOUT, "slow; one is done", "wait"), ToolResult.error(ErrorCode.TIMEOUT, "slow", "wait").adding("; one is done"));
+		assertEquals("ERR INVALID_ARGUMENT | bad; one is done", ToolResult.error(ErrorCode.INVALID_ARGUMENT, "bad").adding("; one is done").text());
+		assertEquals("OK", ToolResult.ok("OK").adding("; one is done").text());
+	}
+
+	@Test
 	void errorNeedsAReason() {
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, null));
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, "  "));

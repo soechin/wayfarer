@@ -1,6 +1,6 @@
 # switch_block
 
-Opens and closes doors, trapdoors and fence gates, switches levers and presses buttons that the player can see and reach, and answers when the server has confirmed it.
+Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors that the player can see and reach, and answers when the server has confirmed it.
 
 ## Arguments
 
@@ -14,8 +14,11 @@ Opens and closes doors, trapdoors and fence gates, switches levers and presses b
 | Doors, trapdoors, fence gates | `open` or `closed` | An error, which says what it is now |
 | Levers | `on` or `off` | The lever changes from what it is now |
 | Buttons | `on` | The same as `on` |
+| Repeaters | `1`, `2`, `3` or `4`: the delay, in steps of 2 game ticks | An error, as for a door |
+| Comparators | `compare` or `subtract` | An error, as for a door |
+| Daylight detectors | `day` or `night`: when they give a signal | An error, as for a door |
 
-A door has to be told, because the same call made twice would close it again.
+A door has to be told, because the same call made twice would close it again. The same goes for what has an error in the last column.
 
 ## Reply
 
@@ -38,6 +41,11 @@ OK block=lever pos=3,65,8 state=on changed=false
 - While something is in the way it waits, for at most 3 seconds: a mob in front of the block, a screen that the player has open, or an item in use, such as a shield.
 - Before the click it looks at the block again in every tick. When somebody else has opened the door by then, it does not close it again.
 - The client changes most blocks by itself first, and the server can undo that. So it answers only when the server has.
+
+### Repeaters
+
+- One click makes the delay one step longer, and after 4 comes 1. So it can take up to 3 clicks, and it waits for the server after each.
+- When it is stopped in between, the repeater stays at the delay it has got to. The error then says so, such as `; repeater went from 1 to 2 before that`.
 
 ### Buttons
 
@@ -66,7 +74,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 
 - `INVALID_ARGUMENT`
   - `x`, `y` or `z` is missing or not a whole number, or `state` is not a text.
-  - `state` is missing for a door, trapdoor or fence gate.
+  - `state` is missing, and the block is no lever or button.
   - The block does not take that `state`. The hint says which it takes.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
@@ -75,7 +83,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 - `NOT_ALLOWED`
   - The door or trapdoor does not open by hand.
   - The player would fall.
-  - The player is in spectator mode.
+  - The player is in spectator mode, or in adventure mode for repeaters, comparators and daylight detectors.
 - `NOT_SWITCHED`
   - The player had a screen open or used an item, or something was in the way, such as a mob, for 3 seconds.
   - The server undid it or did not do it. The error says what is there now.
@@ -101,18 +109,20 @@ Switched:
 - A gate in a wall across the platform. `goto` gets through it afterwards.
 - A lever, on and off, without a state.
 - A button. A lamp beside it, which changes with each signal, is lit, and the button goes off by itself.
+- A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.
+- A repeater to 4 that somebody else sets to 4 after the first click.
 - A trapdoor under the player, 2 blocks above a floor. They come down on it.
 
 Left as it is, with `changed=false`:
 
-- A door that is open, a lever and a button that are on, and an iron door that a lever has opened.
+- A door that is open, a lever and a button that are on, a repeater with the right delay, and an iron door that a lever has opened.
 - A door that somebody else opens while a villager is in the way.
 
 Refused:
 
 - `NOT_ALLOWED`: an iron door and an iron trapdoor. The cobblestone in hand is not placed against them.
 - `NOT_ALLOWED`: a trapdoor under the player with nothing below, where the body touches the open trapdoor.
-- `NOT_ALLOWED`: a door in spectator mode.
+- `NOT_ALLOWED`: a door in spectator mode, and a repeater in adventure mode.
 - `INVALID_ARGUMENT`: a door without a state.
 - `CANNOT_REACH`: stone, a trapdoor behind a stone, and a lever that is too far away.
 
@@ -120,6 +130,7 @@ Waiting and stopping:
 
 - `NOT_SWITCHED`: the inventory stays open, or a villager stays in front, for 3 seconds. The door is still closed.
 - `NOT_SWITCHED`: the server undoes it.
+- Pressing B after the first of three clicks on a repeater, or a stone that comes in front of it then. The error says that it went from 1 to 2.
 - Pressing B while a villager is in the way stops it, and the gate stays closed.
 - Pressing B right after the click: the reply either has the new state or says that there was a click. The gate is open on the server, and the keyboard input is back.
 

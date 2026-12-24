@@ -1096,11 +1096,15 @@ How long an ender eye is followed.
 
 ### SwitchRulesTest
 
-Which state a click brings a door, a lever or a button into, when the player does not click, and what the replies say.
+Which state a click brings a door, a lever, a repeater or the like into, when the player does not click, and what the replies say.
 
 | Test | What it checks |
 |---|---|
-| `eachKindHasItsOwnWords` | A door is open or closed, a lever and a button are on or off |
+| `eachKindHasItsOwnWords` | A door is open or closed, a lever and a button are on or off, and so on for the others |
+| `aClickGoesToTheNextState` | A click makes the delay of a repeater one longer, and after 4 comes 1 |
+| `aRepeaterTakesUpToThreeClicks` | How many clicks it takes at most, which the time limit depends on |
+| `onlyWhatIsSetNeedsBuilding` | Adventure mode rules out repeaters, comparators and daylight detectors, and not doors, levers and buttons |
+| `aRepeaterHasToBeTold` | A repeater without a delay, or with one that there is not, is refused |
 | `aDoorHasToBeTold` | A door without a state is refused, and the error says what it is now |
 | `aLeverAndAButtonNeedNotBeTold` | Levers and buttons work with a state and without |
 | `theStateHasToFitTheBlock` | A state of another kind of block is refused, and the hint says which ones there are |
@@ -1114,6 +1118,7 @@ Which state a click brings a door, a lever or a button into, when the player doe
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
 | `whatClosesDropsNobody` | That does not matter for what closes |
 | `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
+| `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
 
 ## Attacking (`core/attacking`)
 
@@ -1746,6 +1751,7 @@ The text of a success or an error.
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
+| `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
 | `errorNeedsAReason` | An error without a reason is refused |
 
 ### ClickProgressTest

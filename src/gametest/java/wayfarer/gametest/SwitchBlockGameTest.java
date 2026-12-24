@@ -6,16 +6,23 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.ComparatorMode;
+import net.minecraft.world.level.block.state.properties.Property;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockChanges;
 
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -54,6 +61,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 			opensAndCloses(ctx, server, mcp);
 			opensTheWayForGoto(ctx, server, mcp);
 			switchesLeversAndButtons(ctx, server, mcp);
+			setsRepeatersAndTheLike(ctx, server, mcp);
+			tellsHowFarARepeaterHasGot(ctx, server, mcp);
 			anIronDoorNeedsASignal(ctx, server, mcp);
 			saysWhyItCannotBeSwitched(ctx, server, mcp);
 			doesNotDropThePlayer(ctx, server, mcp);
@@ -127,6 +136,69 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	private static void setsRepeatersAndTheLike(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String repeater = "OK block=repeater pos=" + FLOOR_TEXT + " state=";
+		place(ctx, server, FLOOR, "repeater");
+		check(repeater + "4", call(ctx, mcp, FLOOR, "4"), "on a repeater, three clicks away");
+		expect(server, FLOOR, BlockStateProperties.DELAY, 4, "the repeater");
+		check(repeater + "1", call(ctx, mcp, FLOOR, "1"), "on a repeater that starts over");
+		expect(server, FLOOR, BlockStateProperties.DELAY, 1, "the repeater");
+		check(repeater + "1 changed=false", call(ctx, mcp, FLOOR, "1"), "on a repeater that is right");
+		gameMode(ctx, server, GameType.ADVENTURE);
+		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode | hint=ask the player, then try again", call(ctx, mcp, FLOOR, "2"),
+			"on a repeater in adventure mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
+		clear(ctx, server);
+		place(ctx, server, FLOOR, "comparator");
+		check("OK block=comparator pos=" + FLOOR_TEXT + " state=subtract", call(ctx, mcp, FLOOR, "subtract"), "on a comparator");
+		expect(server, FLOOR, BlockStateProperties.MODE_COMPARATOR, ComparatorMode.SUBTRACT, "the comparator");
+		clear(ctx, server);
+		place(ctx, server, FLOOR, "daylight_detector");
+		check("OK block=daylight_detector pos=" + FLOOR_TEXT + " state=night", call(ctx, mcp, FLOOR, "night"), "on a daylight detector");
+		expect(server, FLOOR, BlockStateProperties.INVERTED, true, "the daylight detector");
+		expectCarried(ctx, server, "cobblestone 2, iron_axe 1", "after setting blocks with a block in hand");
+		clear(ctx, server);
+	}
+
+	/** What comes between the first and the second of three clicks. A screen that is open puts off the second one. */
+	private static void tellsHowFarARepeaterHasGot(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var setting = clickOnce(ctx, server, mcp);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while switching repeater at " + FLOOR_TEXT + " to 4; repeater went from 1 to 2 before that"
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "switch_block", setting), "when paused after the first click");
+		ctx.setScreen(() -> null);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		expect(server, FLOOR, BlockStateProperties.DELAY, 2, "the repeater after a pause");
+
+		BlockPos between = FRONT.north();
+		setting = clickOnce(ctx, server, mcp);
+		place(ctx, server, between, "stone");
+		check("ERR CANNOT_REACH | stone at " + text(between) + " is in front of " + FLOOR_TEXT + "; repeater went from 1 to 2 before that"
+			+ " | hint=break that first, or go where you can see the block", mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
+		ctx.setScreen(() -> null);
+		clear(ctx, server);
+
+		setting = clickOnce(ctx, server, mcp);
+		place(ctx, server, FLOOR, "repeater[delay=4]");
+		check("OK block=repeater pos=" + FLOOR_TEXT + " state=4", mcp.await(ctx, "switch_block", setting), "when somebody else makes the other clicks");
+		ctx.setScreen(() -> null);
+		clear(ctx, server);
+	}
+
+	/** Has the AI set a repeater from 1 to 4, and answers the call once the server has confirmed the first click and a screen is open. */
+	private static CompletableFuture<HttpResponse<String>> clickOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "air");
+		place(ctx, server, FLOOR, "repeater");
+		var setting = mcp.send("switch_block", target(FLOOR, "4"));
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValueOrElse(BlockStateProperties.DELAY, 1) == 2);
+		ctx.setScreen(() -> {
+			Inventory inventory = Minecraft.getInstance().player.getInventory();
+			return new CraftingScreen(new CraftingMenu(0, inventory), inventory, Component.empty());
+		});
+		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$acknowledged() == ((BlockChanges) mc.level).wayfarer$lastSent());
+		return setting;
+	}
+
 	private static void anIronDoorNeedsASignal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos lever = FLOOR.east();
 		placeDoor(ctx, server, "iron_door", FLOOR);
@@ -156,8 +228,9 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "a door that was not switched");
 		clear(ctx, server);
 		BlockPos ground = FLOOR.below();
-		check("ERR CANNOT_REACH | there is no door, trapdoor, fence gate, lever or button at " + text(ground) + ", but stone | hint=name the position of a"
-			+ " door, trapdoor, fence gate, lever or button, or place one with place_block", call(ctx, mcp, ground, null), "on stone");
+		String kinds = "door, trapdoor, fence gate, lever, button, repeater, comparator or daylight detector";
+		check("ERR CANNOT_REACH | there is no " + kinds + " at " + text(ground) + ", but stone | hint=name the position of a " + kinds
+			+ ", or place one with place_block", call(ctx, mcp, ground, null), "on stone");
 		BlockPos behind = FRONT.south();
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, behind, "oak_trapdoor");
@@ -261,9 +334,9 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		return o;
 	}
 
-	private static void expect(TestServerContext server, BlockPos pos, BooleanProperty property, boolean expected, String what) {
-		boolean found = server.computeOnServer(s -> s.overworld().getBlockState(pos).getValue(property));
-		if (found != expected) throw new AssertionError(what + ": " + property.getName() + " should be " + expected + " on the server");
+	private static <T extends Comparable<T>> void expect(TestServerContext server, BlockPos pos, Property<T> property, T expected, String what) {
+		T found = server.computeOnServer(s -> s.overworld().getBlockState(pos).getValue(property));
+		if (!found.equals(expected)) throw new AssertionError(what + ": " + property.getName() + " should be " + expected + " on the server");
 	}
 
 	private static void check(String expected, String actual, String when) {

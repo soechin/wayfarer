@@ -28,9 +28,17 @@ public record ToolResult(boolean ok, String text, ErrorCode code, String reason)
 		if (reason == null || reason.isBlank()) throw new IllegalArgumentException("reason must not be blank");
 		String h = hint == null ? code.hint() : hint.isBlank() ? null : hint;
 		String why = oneLine(reason);
-		StringBuilder sb = new StringBuilder("ERR ").append(code.name()).append(" | ").append(why);
-		if (h != null) sb.append(" | hint=").append(oneLine(h));
-		return new ToolResult(false, sb.toString(), code, why);
+		return new ToolResult(false, beforeHint(code, why) + (h == null ? "" : " | hint=" + oneLine(h)), code, why);
+	}
+
+	/** The same error with {@code more} at the end of its reason. A success stays as it is. */
+	public ToolResult adding(String more) {
+		if (ok) return this;
+		return new ToolResult(false, beforeHint(code, reason + more) + text.substring(beforeHint(code, reason).length()), code, reason + more);
+	}
+
+	private static String beforeHint(ErrorCode code, String reason) {
+		return "ERR " + code.name() + " | " + reason;
 	}
 
 	private static String oneLine(String s) {

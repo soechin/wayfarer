@@ -1096,11 +1096,15 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 ### SwitchRulesTest
 
-點一下會讓門、控制桿或按鈕變成什麼狀態，什麼時候不點，以及怎麼回報。
+點一下會讓門、控制桿、中繼器之類的方塊變成什麼狀態，什麼時候不點，以及怎麼回報。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off |
+| `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off，其他方塊也各有自己的說法 |
+| `aClickGoesToTheNextState` | 每點一下，中繼器的延遲多一級，4 之後回到 1 |
+| `aRepeaterTakesUpToThreeClicks` | 最多要點幾下，時間上限會用到 |
+| `onlyWhatIsSetNeedsBuilding` | 冒險模式不能設定中繼器、比較器和日光感應器，但可以用門、控制桿和按鈕 |
+| `aRepeaterHasToBeTold` | 中繼器沒有寫延遲，或寫了不存在的延遲，會拒絕 |
 | `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |
 | `aLeverAndAButtonNeedNotBeTold` | 控制桿和按鈕寫不寫狀態都可以 |
 | `theStateHasToFitTheBlock` | 別種方塊的狀態會拒絕，提示會說有哪些 |
@@ -1114,6 +1118,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | 玩家會掉太深時，腳下的地板門不打開 |
 | `whatClosesDropsNobody` | 要關上的東西不受這條限制 |
 | `tellsTheStateThatTheServerHasConfirmed` | 點下去之後的回傳內容 |
+| `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
 
 ## 攻擊（`core/attacking`）
 
@@ -1746,6 +1751,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
+| `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
 ### ClickProgressTest

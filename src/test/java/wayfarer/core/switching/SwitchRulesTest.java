@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.switching.SwitchRules.Block;
 import wayfarer.core.switching.SwitchRules.Kind;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -12,6 +15,7 @@ class SwitchRulesTest {
 	private static final Block IRON = new Block("iron_door", "1,2,3", Kind.DOOR, "closed", false);
 	private static final Block LEVER = new Block("lever", "1,2,3", Kind.LEVER, "off", true);
 	private static final Block BUTTON = button("off");
+	private static final Block REPEATER = new Block("repeater", "1,2,3", Kind.REPEATER, "1", true);
 
 	private static Block door(String state) {
 		return new Block("oak_door", "1,2,3", Kind.DOOR, state, true);
@@ -23,10 +27,40 @@ class SwitchRulesTest {
 
 	@Test
 	void eachKindHasItsOwnWords() {
-		assertEquals("open", SwitchRules.state(Kind.DOOR, true));
-		assertEquals("closed", SwitchRules.state(Kind.DOOR, false));
-		assertEquals("on", SwitchRules.state(Kind.LEVER, true));
-		assertEquals("off", SwitchRules.state(Kind.BUTTON, false));
+		assertEquals("open", SwitchRules.state(Kind.DOOR, "true"));
+		assertEquals("closed", SwitchRules.state(Kind.DOOR, "false"));
+		assertEquals("on", SwitchRules.state(Kind.LEVER, "true"));
+		assertEquals("off", SwitchRules.state(Kind.BUTTON, "false"));
+		assertEquals("night", SwitchRules.state(Kind.DAYLIGHT_DETECTOR, "true"));
+		assertEquals("3", SwitchRules.state(Kind.REPEATER, "3"));
+		assertEquals("subtract", SwitchRules.state(Kind.COMPARATOR, "subtract"));
+	}
+
+	@Test
+	void aClickGoesToTheNextState() {
+		assertEquals("2", Kind.REPEATER.next("1"));
+		assertEquals("1", Kind.REPEATER.next("4"));
+		assertEquals("compare", Kind.COMPARATOR.next("subtract"));
+	}
+
+	@Test
+	void aRepeaterTakesUpToThreeClicks() {
+		assertEquals(3, Kind.REPEATER.maxClicks());
+		assertEquals(1, Kind.DOOR.maxClicks());
+	}
+
+	@Test
+	void onlyWhatIsSetNeedsBuilding() {
+		assertEquals(List.of(Kind.REPEATER, Kind.COMPARATOR, Kind.DAYLIGHT_DETECTOR), Stream.of(Kind.values()).filter(Kind::needsBuilding).toList());
+	}
+
+	@Test
+	void aRepeaterHasToBeTold() {
+		assertEquals("ERR INVALID_ARGUMENT | state is missing for repeater at 1,2,3, which is 1 now | hint=give the state 1 or 2 or 3 or 4",
+			SwitchRules.invalid(REPEATER, null).text());
+		assertEquals("ERR INVALID_ARGUMENT | repeater at 1,2,3 does not take the state 5 | hint=give the state 1 or 2 or 3 or 4",
+			SwitchRules.invalid(REPEATER, "5").text());
+		assertNull(SwitchRules.invalid(REPEATER, "4"));
 	}
 
 	@Test
@@ -109,6 +143,11 @@ class SwitchRulesTest {
 
 	@Test
 	void tellsTheStateThatTheServerHasConfirmed() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(door("open"), true).text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open").text());
+	}
+
+	@Test
+	void anErrorAfterTheFirstClicksTellsWhatTheyHaveDone() {
+		assertEquals("; repeater went from 1 to 3 before that", SwitchRules.soFar(REPEATER, "3"));
 	}
 }

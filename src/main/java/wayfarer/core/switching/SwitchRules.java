@@ -6,7 +6,8 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 
-/** Which state a click brings a block such as a door or a lever into, when the player must not click on it, and what the replies say. */
+/** Which state a click brings a block such as a door or a lever into, when
+ * the player must not click on it, and what the replies say. */
 public final class SwitchRules {
 	/** The kinds of blocks that a click switches, with the words for their states in the order in which clicks go through them. */
 	public enum Kind {
@@ -14,7 +15,13 @@ public final class SwitchRules {
 		DOOR("closed", OPEN),
 		LEVER("off", ON),
 		/** Vanilla: it goes off by itself, and a click on one that is on does nothing ({@code ButtonBlock.useWithoutItem}). */
-		BUTTON("off", ON);
+		BUTTON("off", ON),
+		/** How long it holds up a signal. Vanilla: in steps of 2 game ticks ({@code RepeaterBlock.getDelay}). */
+		REPEATER("1", "2", "3", "4"),
+		/** What it does with the signals from its sides. */
+		COMPARATOR("compare", "subtract"),
+		/** When it gives a signal. */
+		DAYLIGHT_DETECTOR("day", "night");
 
 		private final List<String> states;
 
@@ -27,8 +34,26 @@ public final class SwitchRules {
 			return this == BUTTON ? List.of(ON) : states;
 		}
 
+		/**
+		 * Whether a click does nothing in adventure mode, unlike on a door. Vanilla: {@code mayBuild} in {@code useWithoutItem} of
+		 * {@code RepeaterBlock}, {@code ComparatorBlock} and {@code DaylightDetectorBlock}.
+		 */
+		public boolean needsBuilding() {
+			return this == REPEATER || this == COMPARATOR || this == DAYLIGHT_DETECTOR;
+		}
+
+		/** Whether the AI need not say the state. For the others, a call that is made twice would change them once more. */
+		private boolean mayLeaveOut() {
+			return this == LEVER || this == BUTTON;
+		}
+
+		/** The most clicks from one state to another. */
+		public int maxClicks() {
+			return states.size() - 1;
+		}
+
 		/** What a click makes of a block in this state. */
-		private String next(String state) {
+		public String next(String state) {
 			return this == BUTTON ? ON : states.get((states.indexOf(state) + 1) % states.size());
 		}
 	}
@@ -37,7 +62,7 @@ public final class SwitchRules {
 	private static final String ON = "on";
 
 	/** What the blocks are called altogether, for the error when there is none. */
-	public static final String KINDS = "door, trapdoor, fence gate, lever or button";
+	public static final String KINDS = "door, trapdoor, fence gate, lever, button, repeater, comparator or daylight detector";
 
 	/**
 	 * A block that a click switches, as it is now.
@@ -56,18 +81,26 @@ public final class SwitchRules {
 	private SwitchRules() {
 	}
 
-	/** The state with that name of a kind that is either on or not, such as open. */
-	public static String state(Kind kind, boolean on) {
-		return kind.states.get(on ? 1 : 0);
+	/**
+	 * The word for the state of such a block.
+	 *
+	 * @param value what vanilla calls it, as in commands: {@code true} or {@code false}, such as whether a door is open, or the word itself
+	 */
+	public static String state(Kind kind, String value) {
+		return switch (value) {
+			case "false" -> kind.states.getFirst();
+			case "true" -> kind.states.getLast();
+			default -> value;
+		};
 	}
 
 	/**
-	 * Why the block does not take what the AI has said, or null. A door has to be told, because a call that is made twice would close it again.
+	 * Why the block does not take what the AI has said, or null.
 	 *
 	 * @param wanted the state, or null when it was left out
 	 */
 	public static ToolResult invalid(Block block, String wanted) {
-		boolean mayLeaveOut = block.kind != Kind.DOOR;
+		boolean mayLeaveOut = block.kind.mayLeaveOut();
 		if (wanted == null ? mayLeaveOut : block.kind.wanted().contains(wanted)) return null;
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT,
 			wanted == null ? "state is missing for " + block.name() + ", which is " + block.state + " now" : block.name() + " does not take the state " + wanted,
@@ -86,12 +119,22 @@ public final class SwitchRules {
 	}
 
 	/**
+	 * What an error has to add when the server has confirmed clicks before, but not yet all that it takes.
+	 *
+	 * @param before  the block before the first click
+	 * @param reached the state that it has got to
+	 */
+	public static String soFar(Block before, String reached) {
+		return "; " + before.id + " went from " + before.state + " to " + reached + " before that";
+	}
+
+	/**
 	 * The answer when the player does not click, because there is no need to, or they cannot or must not; otherwise null.
 	 *
 	 * @param fall what is bad about their fall if the block opens under them, such as {@code onto lava at 1,2,3}, or null
 	 */
 	public static ToolResult answer(Block block, String target, String fall) {
-		if (block.state.equals(target)) return reply(block, false);
+		if (block.state.equals(target)) return reply(block, target, false);
 		if (!block.byHand) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, block.name() + " does not open or close by hand",
 				"it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it");
@@ -101,11 +144,15 @@ public final class SwitchRules {
 	}
 
 	/**
-	 * The answer when the block is in the state that the AI wanted.
+	 * The answer when the player has clicked, and the server has the block in the state that the AI wanted.
 	 *
-	 * @param changed whether it was in another one before
+	 * @param block as it was before
 	 */
-	public static ToolResult reply(Block block, boolean changed) {
-		return ToolResult.ok(Kv.of("OK").put("block", block.id).put("pos", block.pos).put("state", block.state).put("changed", changed ? null : false));
+	public static ToolResult reply(Block block, String target) {
+		return reply(block, target, true);
+	}
+
+	private static ToolResult reply(Block block, String state, boolean changed) {
+		return ToolResult.ok(Kv.of("OK").put("block", block.id).put("pos", block.pos).put("state", state).put("changed", changed ? null : false));
 	}
 }
