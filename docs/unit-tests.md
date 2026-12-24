@@ -1145,6 +1145,21 @@ The parts of the day.
 | `countsTheDaysThatAreOver` | A day is over with its last tick |
 | `isWrittenInSmallLetters` | Replies have `dusk`, not `DUSK` |
 
+### BlockIdsTest
+
+The kinds of blocks that the AI looks for.
+
+| Test | What it checks |
+|---|---|
+| `idsAreSeparatedByCommas` | Spaces, `minecraft:` and a comma at the end do not matter |
+| `anIdOfAnotherModKeepsItsNamespace` | `other:stone` is not `stone` |
+| `whatIsNamedTwiceCountsOnce` | The same id with and without `minecraft:` is one kind |
+| `asManyAsAllowedAreFine` | 8 kinds are not refused |
+| `moreAreRefused` | 9 are |
+| `noneIsRefused` | So is a list without any id |
+| `whatIsNoBlockIsNamed` | One id without a block is enough to refuse, and the reason has all of them |
+| `airIsRefused` | Air is refused, whatever else is named |
+
 ### NearbyListTest
 
 The lines about what is near.
@@ -1158,6 +1173,8 @@ The lines about what is near.
 | `heightCountsInTheDistance` | A mob 6 blocks above is farther than one 3 blocks beside |
 | `sameDistanceGoesByName` | Kinds at the same distance go by name |
 | `ofAKindOnlyTheNearestFewAreListed` | Of 7 logs, the 6 nearest have a position, nearest first, and all are counted |
+| `aKindOfWhichThereIsNoneHasNoLine` | A kind that was looked for in vain is left out |
+| `theFirstOfTwoAtTheSameDistanceComesFirst` | Things of a kind at the same distance stay in their order |
 
 ### ItemListTest
 

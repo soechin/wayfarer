@@ -1145,6 +1145,21 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
+### BlockIdsTest
+
+AI 要找的方塊種類。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `idsAreSeparatedByCommas` | 空白、`minecraft:` 和最後多出的逗號都沒關係 |
+| `anIdOfAnotherModKeepsItsNamespace` | `other:stone` 不是 `stone` |
+| `whatIsNamedTwiceCountsOnce` | 同一個 id 有沒有 `minecraft:` 都算同一種 |
+| `asManyAsAllowedAreFine` | 8 種不會被拒絕 |
+| `moreAreRefused` | 9 種會被拒絕 |
+| `noneIsRefused` | 一個 id 都沒有也會被拒絕 |
+| `whatIsNoBlockIsNamed` | 只要有一個 id 不是方塊就拒絕，原因會列出所有這樣的 id |
+| `airIsRefused` | 有空氣就拒絕，不管還有什麼 |
+
 ### NearbyListTest
 
 附近有什麼的那幾行。
@@ -1158,6 +1173,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `heightCountsInTheDistance` | 上方 6 格的生物比旁邊 3 格的遠 |
 | `sameDistanceGoesByName` | 距離相同時照名稱排 |
 | `ofAKindOnlyTheNearestFewAreListed` | 7 格原木只有最近 6 格寫座標，近的在前，數量則全部算 |
+| `aKindOfWhichThereIsNoneHasNoLine` | 找了但沒有的種類不會列出 |
+| `theFirstOfTwoAtTheSameDistanceComesFirst` | 同一種距離相同的，維持原來的順序 |
 
 ### ItemListTest
 

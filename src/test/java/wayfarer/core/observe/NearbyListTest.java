@@ -73,4 +73,19 @@ class NearbyListTest {
 		assertTrue(line.startsWith("oak_log n=" + things.size() + " pos=1,64,0 dir=e dist=1 others=2,64,0;3,64,0;"), line);
 		assertTrue(line.endsWith(";" + NearbyList.MAX_EACH + ",64,0"), line);
 	}
+
+	@Test
+	void aKindOfWhichThereIsNoneHasNoLine() {
+		KindNearby lava = new KindNearby("lava", 0, 64, 0);
+		KindNearby obsidian = new KindNearby("obsidian", 0, 64, 0);
+		obsidian.add(1, 0, 60, 0);
+		assertTrue(lava.none());
+		assertEquals(List.of("obsidian pos=0,60,0 dir=here dist=4"), NearbyList.lines(List.of(lava, obsidian)));
+	}
+
+	@Test
+	void theFirstOfTwoAtTheSameDistanceComesFirst() {
+		String line = NearbyList.lines(0, 64, 0, List.of(new Thing("pig", 3, 64, 0), new Thing("pig", 0, 64, 2), new Thing("pig", -2, 64, 0))).getFirst();
+		assertEquals("pig n=3 pos=0,64,2 dir=s dist=2 others=-2,64,0;3,64,0", line);
+	}
 }

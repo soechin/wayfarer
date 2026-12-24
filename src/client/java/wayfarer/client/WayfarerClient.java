@@ -12,6 +12,7 @@ import wayfarer.client.tools.DropTool;
 import wayfarer.client.tools.EatTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
+import wayfarer.client.tools.FindBlocksTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
@@ -82,6 +83,7 @@ public class WayfarerClient implements ClientModInitializer {
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
+		FindBlocksTool.register(registry);
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);
 		GotoTool.register(registry, player);

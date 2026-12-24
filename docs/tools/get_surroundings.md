@@ -103,14 +103,14 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 
-Everything else, such as stone, dirt and leaves, is left out. The AI does not learn of a block that is missing in the table.
+Everything else, such as stone, dirt and leaves, is left out. With [find_blocks](find_blocks.md) the AI can look for any kind of block, and up to 64 blocks away.
 
 ### How they are counted
 
 - Blocks hidden behind others are listed as well, such as ore inside the rock; the AI may have to dig to get there.
 - The distance is from the block of the player's feet to the block, at most 16 in a straight line, including up and down.
 - Each block counts: a bed and a large chest are two.
-- Water and lava that flow count like their sources, and the line does not tell which is which. Only a source fills a bucket or becomes obsidian.
+- Water and lava that flow count like their sources, and the line does not tell which is which. Only a source fills a bucket or becomes obsidian; `find_blocks` finds only those.
 
 Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` have a line each.
 

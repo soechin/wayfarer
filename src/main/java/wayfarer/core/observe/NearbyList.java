@@ -1,5 +1,6 @@
 package wayfarer.core.observe;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +33,12 @@ public final class NearbyList {
 	public static List<String> lines(double x, double y, double z, List<Thing> things) {
 		Map<String, KindNearby> kinds = new LinkedHashMap<>();
 		for (Thing t : things) kinds.computeIfAbsent(t.kind(), kind -> new KindNearby(kind, x, y, z)).add(t.count(), t.x(), t.y(), t.z());
-		return kinds.values().stream().sorted(Comparator.comparingDouble(KindNearby::distance).thenComparing(KindNearby::kind)).map(KindNearby::line).toList();
+		return lines(kinds.values());
+	}
+
+	/** One line for each of these kinds, but none for one of which there is nothing. */
+	public static List<String> lines(Collection<KindNearby> kinds) {
+		return kinds.stream().filter(kind -> !kind.none())
+			.sorted(Comparator.comparingDouble(KindNearby::distance).thenComparing(KindNearby::kind)).map(KindNearby::line).toList();
 	}
 }

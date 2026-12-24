@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
  * One kind of what is around a place: how many there are, and where the nearest few of them are. It keeps only those few, so that
  * there can be hundreds of thousands, as of a kind of block.
  */
-final class KindNearby {
+public final class KindNearby {
 	/** @param distance squared, which gives the same order */
 	private record Spot(double x, double y, double z, double distance) {
 		String pos() {
@@ -27,7 +27,7 @@ final class KindNearby {
 	private final List<Spot> nearest = new ArrayList<>();
 
 	/** None yet, as seen from (x, y, z). */
-	KindNearby(String kind, double x, double y, double z) {
+	public KindNearby(String kind, double x, double y, double z) {
 		this.kind = kind;
 		this.x = x;
 		this.y = y;
@@ -35,7 +35,7 @@ final class KindNearby {
 	}
 
 	/** Takes in {@code count} of them at one position. Of those at the same distance, the first one stays first. */
-	void add(int count, double x, double y, double z) {
+	public void add(int count, double x, double y, double z) {
 		this.count += count;
 		double dx = x - this.x, dy = y - this.y, dz = z - this.z;
 		double distance = dx * dx + dy * dy + dz * dz;
@@ -46,8 +46,13 @@ final class KindNearby {
 		nearest.add(place, new Spot(x, y, z, distance));
 	}
 
-	String kind() {
+	public String kind() {
 		return kind;
+	}
+
+	/** Whether there is not a single one. */
+	public boolean none() {
+		return nearest.isEmpty();
 	}
 
 	/** How far away the nearest one is, if there is one. */

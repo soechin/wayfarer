@@ -6,6 +6,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.IceBlock;
@@ -185,6 +187,12 @@ public final class BlockSurroundings {
 	/** Whether some part of the body is right above the block, right below it, or in it. */
 	private static boolean inColumn(AABB body, BlockPos pos) {
 		return body.maxX > pos.getX() && body.minX < pos.getX() + 1 && body.maxZ > pos.getZ() && body.minZ < pos.getZ() + 1;
+	}
+
+	/** The block with this id, with or without {@code minecraft:}, or null if there is none. */
+	public static Block block(String id) {
+		Identifier identifier = Identifier.tryParse(id);
+		return identifier == null ? null : BuiltInRegistries.BLOCK.getOptional(identifier).orElse(null);
 	}
 
 	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
