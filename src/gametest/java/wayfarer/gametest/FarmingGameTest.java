@@ -72,7 +72,8 @@ public class FarmingGameTest implements FabricClientGameTest {
 		String ripe = mcp.call(ctx, "get_surroundings");
 		if (!ripe.contains("\n- wheat pos=" + FLOOR_TEXT)) throw new AssertionError("ripe wheat should be listed, but the reply was " + ripe);
 		String harvest = mcp.call(ctx, "break_block", target(FLOOR));
-		if (!harvest.startsWith("OK broke=wheat pos=" + FLOOR_TEXT) || !harvest.contains("\n- wheat ")) {
+		// It has no position when the player has picked it up at once, which depends on where it was thrown.
+		if (!harvest.startsWith("OK broke=wheat pos=" + FLOOR_TEXT) || harvest.lines().noneMatch(line -> line.equals("- wheat") || line.startsWith("- wheat "))) {
 			throw new AssertionError("the wheat should be harvested, but the reply was " + harvest);
 		}
 		expectOnServer(server, GROUND, "farmland", "after the harvest");
