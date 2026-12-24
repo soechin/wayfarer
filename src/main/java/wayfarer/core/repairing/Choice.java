@@ -1,7 +1,11 @@
 package wayfarer.core.repairing;
 
+import wayfarer.core.items.Stack.Part;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * What goes into an anvil or a grindstone.
@@ -30,5 +34,10 @@ public record Choice(ToolResult answer, int first, int second, int count, Sign s
 
 	static Choice refused(ToolResult answer) {
 		return new Choice(answer, -1, -1, 0, null);
+	}
+
+	/** What to take out of which stacks: first what it changes, and then what it uses up. */
+	public List<Part> parts() {
+		return Stream.of(new Part(first, 1), new Part(second, count)).filter(part -> part.stack() >= 0).toList();
 	}
 }

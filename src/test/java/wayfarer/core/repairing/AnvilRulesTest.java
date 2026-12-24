@@ -2,6 +2,7 @@ package wayfarer.core.repairing;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.items.Stack;
+import wayfarer.core.items.Stack.Part;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -102,6 +103,12 @@ class AnvilRulesTest {
 		assertEquals(5, choose(REPAIR, sword(1), ingots(9)).count());
 		assertEquals(3, choose(REPAIR, sword(1), ingots(3)).count());
 		assertEquals(2, choose(new AnvilOrder("iron_sword", "iron_ingot", true, 2, null, null), sword(1), ingots(9)).count());
+	}
+
+	@Test
+	void whatIsChangedGoesInFirst() {
+		assertEquals(List.of(new Part(1, 1), new Part(0, 2)), choose(REPAIR, ingots(2), sword(1)).parts());
+		assertEquals(List.of(new Part(0, 1)), choose(NAME, plain("name_tag", 3, null)).parts());
 	}
 
 	@Test

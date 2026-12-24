@@ -865,6 +865,7 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
 | `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | A new sword with more enchantments is left alone, and so are renamed ingots |
 | `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | As many ingots as quarters are missing, but no more than the stack or `count` has |
+| `whatIsChangedGoesInFirst` | The sword goes in before the ingots, and a name tag alone |
 | `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | Such a thing gets one use for each ingot |
 | `whatIsNotWornIsNotRepaired` | A sword with all its uses is refused |
 | `whatDoesNotFitIsRefused` | Dirt for a sword is refused, and so are two of something that does not wear out |

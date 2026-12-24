@@ -865,6 +865,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
 | `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | 附魔更多但全新的劍不會動，改過名字的鐵錠也不會動 |
 | `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | 缺幾個四分之一就用幾個鐵錠，但不超過那一疊或 `count` 的數量 |
+| `whatIsChangedGoesInFirst` | 先放劍再放鐵錠；命名牌單獨放 |
 | `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | 這種東西一個鐵錠修好一次 |
 | `whatIsNotWornIsNotRepaired` | 次數全滿的劍會拒絕 |
 | `whatDoesNotFitIsRefused` | 拿泥土修劍會拒絕，把兩個不會磨損的東西合在一起也會拒絕 |

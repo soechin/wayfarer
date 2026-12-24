@@ -4,43 +4,48 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.MenuClicks;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Enchantments;
+import wayfarer.core.items.Stack.Part;
 import wayfarer.core.repairing.Choice;
 import wayfarer.core.repairing.Piece;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** An anvil or a grindstone that is open on the player's screen: what lies in it, and what comes out. Client thread only. */
+/** An anvil or the like that is open on the player's screen: what lies in it, and what comes out. Client thread only. */
 final class Bench {
 	private final LocalPlayer player;
 	private final AbstractContainerMenu menu;
 	private final MenuClicks clicks;
+	/** Where things go in, first the one that it changes. */
+	private final List<Slot> inputs;
 	private final Slot input;
-	private final Slot additional;
 	private final Slot result;
-	/** Where the things in it came from; the second is null for none. */
-	private Slot firstHome;
-	private Slot secondHome;
+	/** Where the things in it came from, in the same order, as many as were put in. */
+	private final List<Slot> homes = new ArrayList<>();
 	/** What the client has put in first, before the server has told what lies there. */
 	private ItemStack put;
 	/** What lay there when the server was asked for what comes out. */
 	private ItemStack before;
 
-	/** @param menu that of an anvil or of a grindstone, whose slots have the same numbers in vanilla ({@code AnvilMenu}, {@code GrindstoneMenu}) */
-	Bench(LocalPlayer player, AbstractContainerMenu menu) {
+	/**
+	 * @param result the number of the slot where something comes out
+	 * @param inputs the numbers of those where things go in, in the order of {@link Choice#parts}
+	 */
+	Bench(LocalPlayer player, AbstractContainerMenu menu, int result, int... inputs) {
 		this.player = player;
 		this.menu = menu;
 		this.clicks = new MenuClicks(player, menu);
-		this.input = menu.getSlot(AnvilMenu.INPUT_SLOT);
-		this.additional = menu.getSlot(AnvilMenu.ADDITIONAL_SLOT);
-		this.result = menu.getSlot(AnvilMenu.RESULT_SLOT);
+		this.inputs = Arrays.stream(inputs).mapToObj(menu::getSlot).toList();
+		this.input = this.inputs.getFirst();
+		this.result = menu.getSlot(result);
 	}
 
 	/** What the rules have to know of a stack. */
@@ -59,14 +64,14 @@ final class Bench {
 		return pieces(clicks.inventory().stream().map(Slot::getItem));
 	}
 
-	/** Puts one or two things in, which the client does on its own first, as vanilla does. */
+	/** Puts the things in, which the client does on its own first, as vanilla does. */
 	void putIn(Choice choice) {
 		List<Slot> carried = clicks.inventory();
-		firstHome = carried.get(choice.first());
-		clicks.move(firstHome, 1, input);
-		if (choice.second() < 0) return;
-		secondHome = carried.get(choice.second());
-		clicks.move(secondHome, choice.count(), additional);
+		for (Part part : choice.parts()) {
+			Slot home = carried.get(part.stack());
+			clicks.move(home, part.count(), inputs.get(homes.size()));
+			homes.add(home);
+		}
 	}
 
 	/** Asks the server to tell what is in it now. */
@@ -86,7 +91,7 @@ final class Bench {
 
 	/** Whether everything that was put in lies there. */
 	boolean isFilled() {
-		return input.hasItem() && (secondHome == null || additional.hasItem());
+		return inputs.subList(0, homes.size()).stream().allMatch(Slot::hasItem);
 	}
 
 	/** What comes out; empty if nothing does. */
@@ -96,16 +101,17 @@ final class Bench {
 
 	/**
 	 * Asks the server for what comes out, without taking it here yet, so that nobody takes it for done before the server has done it. It goes to
-	 * where the first thing came from, if that was all there was. The last click picks up what was put in, which is only still there when the
+	 * where the first thing came from, if that was all there was. The last click picks up that thing, which is only still there when the
 	 * server has refused. So there is something to see in both cases, and nothing else that changes meanwhile looks like an answer.
 	 */
 	void take() {
 		before = input.getItem().copy();
-		if (firstHome.hasItem()) {
+		Slot home = homes.getFirst();
+		if (home.hasItem()) {
 			clicks.request(result.index, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE);
 		} else {
 			clicks.request(result.index, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
-			clicks.request(firstHome.index, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+			clicks.request(home.index, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
 		}
 		clicks.askForEverythingAfter(input.index);
 	}
@@ -123,12 +129,13 @@ final class Bench {
 	/** Takes out what was put in, also what the mouse has picked up of it. What finds no room stays. */
 	void giveBack() {
 		if (!menu.getCarried().isEmpty()) clicks.pickUp(input);
-		if (input.hasItem()) clicks.moveBack(input, firstHome);
-		if (additional.hasItem()) clicks.moveBack(additional, secondHome);
+		for (int i = 0; i < homes.size(); i++) {
+			if (inputs.get(i).hasItem()) clicks.moveBack(inputs.get(i), homes.get(i));
+		}
 	}
 
 	/** Whether the inventory has no room for what still lies in it. Vanilla then throws it on the ground when the screen closes. */
 	boolean isStuck() {
-		return player.containerMenu == menu && Carried.tooMuch(player, Stream.of(input, additional).map(slot -> slot.getItem().copy())) != null;
+		return player.containerMenu == menu && Carried.tooMuch(player, inputs.stream().map(slot -> slot.getItem().copy())) != null;
 	}
 }

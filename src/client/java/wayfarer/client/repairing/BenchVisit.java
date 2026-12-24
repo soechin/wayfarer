@@ -4,6 +4,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AnvilMenu;
 import wayfarer.client.control.MenuClicks;
 import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.Carried;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * One visit to a block that makes one thing out of one or two: puts them in, hears from the server what comes out, and takes that if it was
+ * One visit to a block that makes one thing out of several: puts them in, hears from the server what comes out, and takes that if it was
  * asked to, or else what was put in.
  *
  * @param <M> the menu of its screen
@@ -46,6 +47,11 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 		super(player, pos, kind, screen, ErrorCode.NOT_CHANGED);
 		this.kind = kind;
 		this.apply = apply;
+	}
+
+	/** The block once it is open. Vanilla: the slots of an anvil and of a grindstone have the same numbers ({@code AnvilMenu}, {@code GrindstoneMenu}). */
+	Bench bench(M menu) {
+		return new Bench(player, menu, AnvilMenu.RESULT_SLOT, AnvilMenu.INPUT_SLOT, AnvilMenu.ADDITIONAL_SLOT);
 	}
 
 	/** What to put in, out of what the player carries now. */
@@ -78,7 +84,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	@Override
 	protected final ToolResult move(M menu) {
 		this.menu = menu;
-		bench = new Bench(player, menu);
+		bench = bench(menu);
 		List<Piece> carried = bench.carried();
 		choice = choose(carried);
 		if (choice.answer() != null) return choice.answer();

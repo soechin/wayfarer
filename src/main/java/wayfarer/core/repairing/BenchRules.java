@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
-/** What the tools for blocks that make one thing out of one or two have in common: how they find them, and what their replies say. */
+/** What the tools for blocks that make one thing out of several have in common: how they find them, and what their replies say. */
 public final class BenchRules {
 	private BenchRules() {
 	}
