@@ -14,6 +14,12 @@ public final class Catches {
 	private final List<ItemList.Item> carried = new ArrayList<>();
 	/** The lines of those that the player does not have. */
 	private final List<String> others = new ArrayList<>();
+	private boolean treasure = true;
+
+	/** Whether there can be treasure where the next ones come from. */
+	public void treasure(boolean possible) {
+		treasure = possible;
+	}
 
 	/** One that is in the inventory. */
 	public void carried(ItemList.Item item) {
@@ -51,7 +57,8 @@ public final class Catches {
 	 * @param stopped why that was not until there were enough, or null
 	 */
 	ToolResult told(Integer uses, String stopped) {
-		return ToolResult.ok(Section.of(Kv.of("OK").put("caught", count()).put("uses", uses).put("stopped", stopped), lines()));
+		return ToolResult.ok(Section.of(Kv.of("OK").put("caught", count()).put("uses", uses).put("treasure", treasure ? null : false)
+			.put("stopped", stopped), lines()));
 	}
 
 	/** The error with what was caught before it, if there is anything. */

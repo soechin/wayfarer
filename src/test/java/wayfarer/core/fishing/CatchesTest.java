@@ -40,6 +40,14 @@ class CatchesTest {
 	}
 
 	@Test
+	void theReplySaysWhereThereIsNoTreasure() {
+		catches.treasure(false);
+		assertEquals("OK caught=0 uses=64 treasure=false stopped=time_up", catches.told(64, "time_up").text());
+		catches.treasure(true);
+		assertEquals("OK caught=0 uses=64 stopped=time_up", catches.told(64, "time_up").text());
+	}
+
+	@Test
 	void anErrorTellsWhatWasCaughtBefore() {
 		catches.carried(item("cod", 1));
 		catches.carried(item("cod", 1));

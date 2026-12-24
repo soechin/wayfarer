@@ -24,6 +24,7 @@ public final class FishTool {
 				+ "more. It also ends when no inventory slot is empty (stopped=inventory_full) or no rod is left to use (stopped=no_rod): none is "
 				+ "used until it breaks, and one with enchantments keeps its last 10 uses for a repair. A catch is a fish such as cod, which you can eat or "
 				+ "cook, or now and then something else such as leather or string. "
+				+ "Treasure, such as enchanted_book or name_tag, is only in water at least 5 blocks wide and long and 3 deep; treasure=false: there is none here. "
 				+ "Answers with caught= how many, a line for each kind, and uses= how often the rod can still be used. With pos= a catch did not get to "
 				+ "you and is there, so go and pick it up; lost=true: it is gone. Otherwise says why you cannot fish, such as without water in reach, or "
 				+ "what stopped it and what was caught so far, also when the player pauses you.",

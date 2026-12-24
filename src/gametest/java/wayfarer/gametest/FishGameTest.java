@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
+import wayfarer.client.mixin.FishingHookAccessor;
 import wayfarer.core.fishing.FishProgress;
 import wayfarer.gametest.mixin.BiteFate;
 
@@ -49,7 +50,10 @@ public class FishGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call fish again, or fish from another place on the shore";
 	/** Longer than a call lasts. */
 	private static final int NEVER = 2 * FishProgress.MAX_TICKS;
-	/** Vanilla: at least 100 ticks pass until something comes. The bobber dips when it lands, and comes up again before this. */
+	/**
+	 * Vanilla: at least 100 ticks pass until something comes, which takes 20 to 80 more until it bites. The bobber dips when it lands, and comes
+	 * up again before this.
+	 */
 	private static final int SOON = 40;
 	/** Vanilla: the uses of a new rod. */
 	private static final int NEW = 64;
@@ -58,6 +62,8 @@ public class FishGameTest implements FabricClientGameTest {
 
 	/** The bobber that the test has seen to last, by its number. */
 	private int seen = -1;
+	/** Whether the server would have had treasure for the last bite. */
+	private boolean treasure;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -73,6 +79,7 @@ public class FishGameTest implements FabricClientGameTest {
 			saysWhatIsMissing(ctx, server, mcp);
 			buildPond(ctx, server);
 			catchesAsManyAsAskedFor(ctx, server, mcp);
+			tellsWhereThereIsNoTreasure(ctx, server, mcp);
 			waitsForABiteThatChanceBrings(ctx, server, mcp);
 			usesNoRodUntilItBreaks(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
@@ -105,7 +112,7 @@ public class FishGameTest implements FabricClientGameTest {
 	private static void buildPond(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("fill -6 " + (Y - 3) + " 3 6 " + Y + " 14 stone");
 		server.runCommand("fill -5 " + (Y - 2) + " 4 5 " + Y + " 13 water");
-		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(5, Y, 13)).is(Blocks.WATER));
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(5, Y, 13)).is(Blocks.WATER) && mc.level.getBlockState(new BlockPos(5, Y - 2, 13)).is(Blocks.WATER));
 	}
 
 	/** The rod is outside the hotbar, and the crosshair is on a chest. */
@@ -118,11 +125,23 @@ public class FishGameTest implements FabricClientGameTest {
 		NextCatch.set(new ItemStack(Items.COD), new ItemStack(Items.SALMON), new ItemStack(Items.COD));
 		String reply = awaitBiting(ctx, server, mcp, send(mcp, 3));
 		check("OK caught=3 uses=" + (NEW - 3) + "\n- cod n=2\n- salmon", reply, "for three");
+		if (!treasure) throw new AssertionError("the server should have treasure in the middle of the pond");
 		checkNoScreen(ctx, false, "after fishing");
 		expectCarried(ctx, server, "cod 2, dirt 9, fishing_rod 1, salmon 1", "after fishing for three");
 		expectNoLine(ctx, server, "after fishing for three");
 		checkKeyboard(ctx, "after fishing");
 		place(ctx, server, CHEST, "air");
+	}
+
+	/** The pond is only one block deep for a while. */
+	private void tellsWhereThereIsNoTreasure(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -5 " + (Y - 2) + " 4 5 " + (Y - 1) + " 13 stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(5, Y - 1, 13)).is(Blocks.STONE));
+		carry(ctx, server, 0, List.of("fishing_rod"));
+		NextCatch.set(new ItemStack(Items.COD));
+		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "in shallow water");
+		if (treasure) throw new AssertionError("the server should have no treasure in shallow water");
+		buildPond(ctx, server);
 	}
 
 	/** Vanilla lets something bite after 34 seconds at most, and it holds on for a second or two. */
@@ -295,8 +314,9 @@ public class FishGameTest implements FabricClientGameTest {
 	private void biteAndTick(ClientGameTestContext ctx, TestServerContext server) {
 		seen = server.computeOnServer(s -> {
 			FishingHook bobber = player(s).fishing;
+			if (bobber != null && ((FishingHookAccessor) bobber).wayfarer$biting()) treasure = bobber.isOpenWaterFishing();
 			if (bobber == null || bobber.getId() == seen || !bobber.isInWater()) return seen;
-			((BiteFate) bobber).wayfarer$setUntilHooked(SOON);
+			((BiteFate) bobber).wayfarer$setUntilLured(SOON);
 			return bobber.getId();
 		});
 		ctx.waitTick();

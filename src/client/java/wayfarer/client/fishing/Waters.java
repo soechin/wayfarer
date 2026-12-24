@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -20,6 +21,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.DoubleStream;
 
 /** Finds water into which a cast gets from where the player stands. */
@@ -27,10 +29,14 @@ final class Waters {
 	/**
 	 * How the player has to look for the cast.
 	 *
-	 * @param look   how far down and which way, or null if there is no water for it
-	 * @param answer why there is none, or null
+	 * @param look     how far down and which way, or null if there is no water for it
+	 * @param treasure whether treasure can be caught there
+	 * @param answer   why there is no water, or null
 	 */
-	record Found(Vec2 look, ToolResult answer) {
+	record Found(Vec2 look, boolean treasure, ToolResult answer) {
+		private static Found none(ToolResult answer) {
+			return new Found(null, false, answer);
+		}
 	}
 
 	/** Vanilla: the speed at which a catch comes, for each block of the way to the player, and up ({@code FishingHook.retrieve}). */
@@ -48,6 +54,18 @@ final class Waters {
 	 * Cost: none.
 	 */
 	private static final int CATCH_TICKS = 40;
+	/**
+	 * Vanilla: treasure is only where the bobber is in open water, which is 2 blocks to each side of it, 1 below and 2 above
+	 * ({@code FishingHook.calculateOpenWater}).
+	 */
+	private static final int ASIDE = 2;
+	private static final int ABOVE = 2;
+	/**
+	 * Derived: what bites pulls the bobber up to 1 block down before it is reeled in, see {@link #DEPTHS}, and the server looks again in every
+	 * tick. Cost: water that is only 2 blocks deep counts as without treasure, though a server that is near could still bring some. For one that
+	 * hears of the click after more than 0.2 seconds, 3 blocks can be too few.
+	 */
+	private static final int BELOW = 2;
 
 	private final Level level;
 	private final Vec3 eyes;
@@ -62,16 +80,19 @@ final class Waters {
 	}
 
 	/**
-	 * The nearest water that the bobber gets into, whatever chance does to its speed, and from which a catch gets to the player. Measured: of 205
-	 * catches from below banks of up to 5 blocks, with the player at most 5 blocks behind the edge, 202 did. It took 1.5 milliseconds, and 7 at
-	 * most. Cost: there is no fishing from where a catch would only sometimes get past the bank.
+	 * The nearest water that the bobber gets into, whatever chance does to its speed, and from which a catch gets to the player. Where treasure
+	 * can be caught comes first. Measured: of 588 catches from rivers and ponds of 2 to 12 blocks, with the player up to 7 blocks above the water,
+	 * 581 did. It took 1.5 milliseconds, and 11 at most. Cost: there is no fishing from where a catch would only sometimes get past the bank.
 	 */
 	static Found find(LocalPlayer player) {
-		if (!player.isPassenger() && !BlockSurroundings.stands(player) || player.isUnderWater()) return new Found(null, FishRules.noFooting());
+		if (!player.isPassenger() && !BlockSurroundings.stands(player) || player.isUnderWater()) return Found.none(FishRules.noFooting());
 		Waters waters = new Waters(player);
 		List<BlockPos> near = waters.near();
-		return near.stream().map(waters::look).filter(waters::isGood).findFirst().map(look -> new Found(look, null))
-			.orElseGet(() -> new Found(null, near.isEmpty() ? FishRules.noWater() : FishRules.noWay(BlockSurroundings.text(near.getFirst()))));
+		if (near.isEmpty()) return Found.none(FishRules.noWater());
+		return near.stream().filter(waters::hasTreasure).map(waters::look).filter(look -> waters.isGood(look, waters::hasTreasure)).findFirst()
+			.map(look -> new Found(look, true, null))
+			.or(() -> near.stream().map(waters::look).filter(look -> waters.isGood(look, _ -> true)).findFirst().map(look -> new Found(look, false, null)))
+			.orElseGet(() -> Found.none(FishRules.noWay(BlockSurroundings.text(near.getFirst()))));
 	}
 
 	/** All water in reach whose surface is no higher than the eyes, the nearest first. */
@@ -105,8 +126,17 @@ final class Waters {
 		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
-	private boolean isGood(Vec2 look) {
-		return DoubleStream.of(-Bobber.CHANCE, 0, Bobber.CHANCE).mapToObj(chance -> rest(look, chance)).allMatch(rest -> rest != null && brings(rest));
+	/** Whether the player can have treasure from there, when the bobber floats in the block. */
+	private boolean hasTreasure(BlockPos water) {
+		return BlockPos.betweenClosedStream(water.offset(-ASIDE, -BELOW, -ASIDE), water.offset(ASIDE, 0, ASIDE))
+			.allMatch(pos -> level.getFluidState(pos).isSourceOfType(Fluids.WATER) && isOpen(pos))
+			&& BlockPos.betweenClosedStream(water.offset(-ASIDE, 1, -ASIDE), water.offset(ASIDE, ABOVE, ASIDE))
+			.allMatch(pos -> level.isEmptyBlock(pos) || level.getBlockState(pos).is(Blocks.LILY_PAD));
+	}
+
+	private boolean isGood(Vec2 look, Predicate<BlockPos> water) {
+		return DoubleStream.of(-Bobber.CHANCE, 0, Bobber.CHANCE).mapToObj(chance -> rest(look, chance))
+			.allMatch(rest -> rest != null && water.test(BlockPos.containing(rest)) && brings(rest));
 	}
 
 	/** Where the bobber comes to rest in water, or null if it does not. */

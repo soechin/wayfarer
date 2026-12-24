@@ -1208,6 +1208,7 @@ What the reply and the errors say of the catches.
 | `whatThePlayerDoesNotHaveIsToldForEach` | A catch that lies somewhere has `pos`, and one that is gone has `lost=true` |
 | `theReplySaysWhyItEndedEarly` | `stopped` says why there are fewer than asked for |
 | `aRodThatDoesNotWearOutHasNoUses` | `uses` is left out for an unbreakable rod |
+| `theReplySaysWhereThereIsNoTreasure` | `treasure=false` is there only for water without treasure |
 | `anErrorTellsWhatWasCaughtBefore` | An error lists what was caught before it |
 | `withoutACatchItStaysAsItIs` | Without a catch it is the plain error |
 

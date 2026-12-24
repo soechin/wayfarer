@@ -96,6 +96,7 @@ final class FishingTrip implements Action {
 		if (look != null && player.position().equals(from)) return null;
 		Waters.Found water = Waters.find(player);
 		look = water.look();
+		if (look != null) catches.treasure(water.treasure());
 		from = player.position();
 		return water.answer() == null ? null : catches.addTo(water.answer());
 	}

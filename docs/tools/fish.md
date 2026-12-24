@@ -26,6 +26,7 @@ OK caught=2 uses=2 stopped=no_rod
 |---|---|
 | `caught` | How many catches. Several of an item that come at once, such as 10 `ink_sac`, are one |
 | `uses` | How often the rod in hand can still be used; left out when it does not wear out |
+| `treasure` | Only as `treasure=false`: there is no [treasure](#treasure) where the line was last |
 | `stopped` | Why it ended before there were `count` catches; left out otherwise |
 
 There is one line for each kind that the player has got, written as in [get_status](get_status.md#items), also with the enchantments of a book or a bow. What the player has not got has a line of its own:
@@ -47,10 +48,19 @@ Values of `stopped`. None of them is an error, and `caught` can be 0 with `time_
 
 - The player stands on something or rides, with their head above water.
 - The water is at most 12 blocks away, to the side and down, and no higher than their eyes. It is a source, not flowing, with air above it.
-- The nearest water is taken for which both of these hold, whatever chance does to the speed of the cast:
+- The nearest water is taken, with [treasure](#treasure) before any other, for which both of these hold, whatever chance does to the speed of the cast:
   - The bobber gets into it, past everything that is in between.
-  - A catch gets from there to the player. It comes flying in an arc, and a high bank holds it back.
+  - A catch gets from there to the player. It comes flying in an arc, and a high bank holds it back. On level ground, so does one that is more than 9 blocks away.
 - So the best place is right at the edge of the water and not high above it. Two blocks above a pond that is only two blocks wide, there is no such water one step behind the edge.
+
+### Treasure
+
+Treasure, such as an enchanted book, a bow or a `name_tag`, comes up now and then, but only from open water. The bobber has to be in the middle of 5 by 5 blocks
+
+- of still water that is 3 blocks deep. Vanilla asks for 2, but looks again when the bite has pulled the bobber down.
+- with nothing but air or lily pads for 2 blocks above it.
+
+Everywhere else there are only fish and things such as leather and string, and the reply says `treasure=false`. To find treasure, go to a lake, a wide river or the sea.
 
 ## The rod
 
@@ -77,7 +87,6 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
 ## Limits
 
 - **It does not walk**, neither to the water nor to a catch that has `pos`.
-- **It does not look for open water.** Vanilla brings treasure, such as enchanted books, only where the bobber is in the middle of 5 by 5 blocks of still water that is 2 blocks deep, with 2 blocks of air above it.
 - **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes up to 5 uses, which can break a rod without enchantments.
 - **A slot has to be empty**, also when the player carries a stack of cod that has room.
 - **Somebody else's item** that falls next to the bobber in the moment of a catch can be taken for it.
@@ -118,6 +127,7 @@ On a platform at y=250 with a pond four blocks in front of the player, and witho
 Caught:
 
 - Three catches of two kinds, with the rod outside the hotbar and a chest in front of the player. No screen opens, the mouse stays free, the line is in afterwards, and the keyboard input is back.
+- In the same pond when it is one block deep: the reply says `treasure=false`. In both cases the server is asked whether it agrees.
 - 10 ink sacs at once, with a bite that comes when chance brings it.
 - With an enchanted rod that has 10 uses left and a plain one that has 3: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
@@ -143,4 +153,5 @@ Stopped:
 
 - `lost=true`, which only a unit test checks.
 - A mob that attacks while the player fishes.
-- Water at other distances and heights. While the tool was made, 205 catches from rivers of 2 to 12 blocks' width, with banks of up to 5 blocks, were tried once: 202 got to the player, and the reply said of the other 3 where they were.
+- Water at other distances and heights. While the tool was made, 588 catches were tried once, from rivers and ponds of 2 to 12 blocks, with the player up to 7 blocks above the water: 581 got to the player, and the reply said of the other 7 where they were.
+- Treasure that chance brings.

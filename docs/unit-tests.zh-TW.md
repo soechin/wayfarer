@@ -1208,6 +1208,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatThePlayerDoesNotHaveIsToldForEach` | 掉在某處的有 `pos`，不見的有 `lost=true` |
 | `theReplySaysWhyItEndedEarly` | `stopped` 會說為什麼比要求的少 |
 | `aRodThatDoesNotWearOutHasNoUses` | 釣竿不會損壞時省略 `uses` |
+| `theReplySaysWhereThereIsNoTreasure` | 只有在沒有寶藏的水裡才寫 `treasure=false` |
 | `anErrorTellsWhatWasCaughtBefore` | 錯誤會列出之前釣到的東西 |
 | `withoutACatchItStaysAsItIs` | 什麼都沒釣到時，就是原本的錯誤 |
 
