@@ -662,7 +662,7 @@ Which piece is put on, and what may not be put on or taken off.
 | Test | What it checks |
 |---|---|
 | `whatIsAskedForIsPutOn` | The piece of that item is taken, not another one |
-| `itChangesPlacesWithWhatIsWorn` | It is put on although the player wears something else there |
+| `itChangesPlacesWithWhatIsWorn` | It is put on although the player wears something else there, even something better |
 | `ofSeveralTheOneWithTheMostEnchantmentsIsPutOn` | The number of enchantments counts more than the uses left |
 | `ofThoseTheOneThatLastsLongestIsPutOn` | Then the one with the most uses left is taken, then the first; one that does not wear out lasts longest |
 | `whatIsToBeRepairedIsPutOnOnlyWhenThereIsNoOther` | A good piece that is about to break comes last, but is taken when there is no other |
@@ -672,7 +672,7 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatCannotBeTakenOffAgainIsNotPutOn` | One with the curse of binding is refused, or another one is taken |
 | `whatIsCursedStaysOn` | With the curse, what is worn can be neither changed nor taken off |
 | `aStackCannotChangePlacesWithWhatIsWorn` | One of a stack is put on only where nothing is worn |
-| `itIsOnOnceWhatIsWornHasChanged` | Something else is worn than before; of the same item, a better one |
+| `itIsOnOnceWhatIsWornHasChanged` | Another item is worn than before, even a worse one; of the same item, a better one |
 | `whatIsWornCanBeTakenOff` | What is worn may be taken off |
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |

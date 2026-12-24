@@ -662,7 +662,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsAskedForIsPutOn` | 選中指定的物品，不是別的 |
-| `itChangesPlacesWithWhatIsWorn` | 那個位置穿著別的東西時，還是可以穿上 |
+| `itChangesPlacesWithWhatIsWorn` | 那個位置穿著別的東西時，還是可以穿上，就算原本的比較好 |
 | `ofSeveralTheOneWithTheMostEnchantmentsIsPutOn` | 附魔種類多的優先，比剩餘次數重要 |
 | `ofThoseTheOneThatLastsLongestIsPutOn` | 再選剩餘次數最多的，一樣多時選第一件；不會磨損的最耐用 |
 | `whatIsToBeRepairedIsPutOnOnlyWhenThereIsNoOther` | 快壞的好裝備排最後，沒有別件時才穿 |
@@ -672,7 +672,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatCannotBeTakenOffAgainIsNotPutOn` | 有綁定詛咒的會拒絕；有別件時穿別件 |
 | `whatIsCursedStaysOn` | 身上穿的有綁定詛咒時，不能換也不能脫 |
 | `aStackCannotChangePlacesWithWhatIsWorn` | 疊了好幾個時，那個位置沒穿東西才能穿上 |
-| `itIsOnOnceWhatIsWornHasChanged` | 穿著的和原本不同才算穿上；同一種物品時，要比原本的好 |
+| `itIsOnOnceWhatIsWornHasChanged` | 穿著的換成另一種物品就算穿上，就算比原本的差；同一種物品時，要比原本的好 |
 | `whatIsWornCanBeTakenOff` | 身上穿的可以脫下 |
 | `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
 | `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |

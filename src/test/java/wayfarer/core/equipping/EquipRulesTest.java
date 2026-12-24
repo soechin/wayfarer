@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EquipRulesTest {
 	private static final Piece BOOTS = piece("iron_boots", 100);
 	private static final Piece HELMET = helmet(100);
+	private static final Piece BETTER = new Piece("diamond_helmet", 1, 363, true, 0, false);
 	private static final Piece CURSED_HELMET = new Piece("iron_helmet", 1, 165, false, 0, true);
 	private static final Piece PUMPKINS = new Piece("carved_pumpkin", 5, null, false, 0, false);
 
@@ -41,7 +42,7 @@ class EquipRulesTest {
 
 	@Test
 	void itChangesPlacesWithWhatIsWorn() {
-		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), piece("leather_helmet", 55)));
+		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), BETTER));
 	}
 
 	@Test
@@ -108,13 +109,12 @@ class EquipRulesTest {
 
 	@Test
 	void itIsOnOnceWhatIsWornHasChanged() {
-		Piece leather = piece("leather_helmet", 55);
 		assertTrue(EquipRules.isOn("iron_helmet", null, HELMET));
-		assertTrue(EquipRules.isOn("iron_helmet", leather, HELMET));
+		assertTrue(EquipRules.isOn("iron_helmet", BETTER, HELMET));
 		assertTrue(EquipRules.isOn("iron_helmet", HELMET, helmet(101)));
 		assertTrue(EquipRules.isOn("iron_helmet", HELMET, enchanted(20, 1)));
 		assertFalse(EquipRules.isOn("iron_helmet", null, null));
-		assertFalse(EquipRules.isOn("iron_helmet", leather, leather));
+		assertFalse(EquipRules.isOn("iron_helmet", BETTER, BETTER));
 		assertFalse(EquipRules.isOn("iron_helmet", HELMET, helmet(99)), "the one worn before, after a hit");
 	}
 
