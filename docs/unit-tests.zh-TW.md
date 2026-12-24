@@ -1121,6 +1121,7 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `whatIsAboutToBreakIsToldEachTimeItGetsLess` | 剩幾次就壞時通知；次數沒變就不再說，變少時再說 |
 | `onlyWhatIsLeftNowIsTold` | 中間經過的次數不說 |
 | `afterARepairItIsToldAgain` | 次數變多不通知，之後再變少才說 |
+| `aShieldIsInTheOffHand` | 盾牌標示 `offhand=true` |
 | `eachItemHasItsOwnLine` | 手上的和穿著的各一行，並標示出來 |
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | 收起來時不說，原樣拿回來時也不說 |
 | `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |

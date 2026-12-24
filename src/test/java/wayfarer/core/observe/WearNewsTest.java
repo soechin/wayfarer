@@ -55,6 +55,11 @@ class WearNewsTest {
 	}
 
 	@Test
+	void aShieldIsInTheOffHand() {
+		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true"), takeWith(new Item("shield", 1, 4, Place.OFFHAND)));
+	}
+
+	@Test
 	void eachItemHasItsOwnLine() {
 		assertEquals(List.of("wearing_out item=iron_pickaxe uses=3 in_hand=true", "wearing_out item=iron_helmet uses=5 worn=true"),
 			takeWith(pickaxe(3), helmet(5)));

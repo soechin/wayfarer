@@ -29,15 +29,15 @@ public final class WearWatch {
 	}
 
 	/**
-	 * What the player wears, and what is in hand unless it is something to wear, which does not wear out there. What is in the off hand
-	 * is left out, because no tool uses it.
+	 * What the player wears, and what is in hand unless it is something to wear, which does not wear out there. Of what is in the off hand
+	 * only a shield counts, because no tool uses anything else there.
 	 */
 	private static List<ItemList.Item> used(LocalPlayer player) {
 		List<ItemList.Item> items = new ArrayList<>();
 		ItemStack held = player.getMainHandItem();
-		if (Carried.placeOnBody(player, held) == null) items.add(Carried.listed(held, Place.IN_HAND));
+		if (Carried.placeToWear(player, held) == null) items.add(Carried.listed(held, Place.IN_HAND));
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-			if (Carried.isOnBody(slot)) items.add(Carried.listed(player.getItemBySlot(slot), Place.WORN));
+			items.add(Carried.listed(Carried.worn(player, slot), slot == EquipmentSlot.OFFHAND ? Place.OFFHAND : Place.WORN));
 		}
 		return items;
 	}

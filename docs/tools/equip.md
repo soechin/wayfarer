@@ -33,7 +33,8 @@ When the player already wears the best piece of that item, nothing happens, and 
 
 ### What can be worn
 
-Everything that vanilla lets a player wear on the head, the chest, the legs or the feet: armor, elytra, carved pumpkins and heads.
+- Everything that vanilla lets a player wear on the head, the chest, the legs or the feet: armor, elytra, carved pumpkins and heads.
+- A shield, which goes into the off hand. What was there comes into the inventory. The other tools leave it down.
 
 ### Which piece
 
@@ -71,9 +72,8 @@ What has this curse cannot be taken off once it is worn. The AI cannot see encha
 
 ## Limits
 
-- **Shields** are not worn but held in the off hand. No tool puts them there.
 - **Tools and weapons** are not worn either. [break_block](break_block.md) and [place_block](place_block.md) take things in hand by themselves.
-- **What is in the off hand** is not put on, as with the other tools.
+- **What is in the off hand** is not put on, as with the other tools, and only a shield is taken off from there.
 - **Enchantments** are only counted. Neither their level nor what they are good for matters, as when a mob picks up armor in vanilla.
 - **Armor that wears out** stays on until the AI calls the tool again, also when it is about to break. An [event](README.md#events) says so then.
 - **Paused right after the call**, once the server has been asked: the items still move.
@@ -118,13 +118,14 @@ Changed:
 - A helmet taken off.
 - A cursed helmet taken off and put on again in creative mode.
 - One carved pumpkin of a stack. The others are still there.
+- A shield for the torches in the off hand, and taken off again. `place_block` and `eat` work with it there.
 
 Not changed:
 
 - `NO_ITEM`: a helmet that the player does not carry, and boots to take off that they do not wear.
 - `NOT_ALLOWED`: a cursed helmet, and a cursed one on the head, both to change and to take off.
 - `NOT_ALLOWED`: a stack of carved pumpkins with a helmet on, and anything in spectator mode.
-- `INVALID_ARGUMENT`: a shield, horse armor, a stick, an item that does not exist, and a `take_off` that is a text.
+- `INVALID_ARGUMENT`: horse armor, a stick, an item that does not exist, and a `take_off` that is a text.
 - `NOT_EQUIPPED`: a helmet to take off with a full inventory.
 
 Waiting and stopping:

@@ -12,7 +12,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
-| [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
+| [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
 | [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
@@ -77,7 +77,7 @@ events
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
-| `wearing_out` | `item`, how many `uses` it has left, and `worn=true` or `in_hand=true`, as in [get_status](get_status.md#items) |
+| `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.
@@ -89,7 +89,7 @@ Time of day and weather, which are those of the overworld:
 - The first success in a world has none, because there is nothing to compare with.
 - In the nether and the end there are none. Back in the overworld, the next success tells what has changed since the last one there.
 
-`wearing_out` is for what the player wears, and for the tool in their hand. Armor in hand does not wear out:
+`wearing_out` is for what the player wears, the shield in their off hand, and the tool in their hand. Armor in hand does not wear out:
 
 - It comes when there are 10 uses or fewer left, and again whenever there are fewer than the AI was told.
 - When there have been several hits since the last success, there is one line with the uses left now.

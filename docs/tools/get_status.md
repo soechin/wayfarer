@@ -53,7 +53,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 | `n` | How many there are, all stacks together; left out when there is only one |
 | `uses` | How often it can still be used before it breaks; only for what wears out, such as tools, weapons and armor. With the Unbreaking enchantment it lasts longer. When what is worn or the tool in hand has few left, an [event](README.md#events) says so |
 | `in_hand` | `true` when some of them are in the main hand |
-| `offhand` | `true` for what is in the off hand |
+| `offhand` | `true` for what is in the off hand, such as a shield |
 | `worn` | `true` for armor and other things the player wears |
 
 - Tools that wore out more or less have a line each.

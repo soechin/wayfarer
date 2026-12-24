@@ -66,13 +66,19 @@ public final class Carried {
 		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
 	}
 
-	/** Where on the body the player can wear it, or null. What belongs into the off hand, such as a shield, is not worn. */
-	public static EquipmentSlot placeOnBody(LocalPlayer player, ItemStack stack) {
+	/** Where the player can wear it, or null: on the body, or in the off hand for a shield. */
+	public static EquipmentSlot placeToWear(LocalPlayer player, ItemStack stack) {
 		EquipmentSlot place = player.getEquipmentSlotForItem(stack);
-		return isOnBody(place) && player.isEquippableInSlot(stack, place) ? place : null;
+		return (isOnBody(place) || place == EquipmentSlot.OFFHAND) && player.isEquippableInSlot(stack, place) ? place : null;
 	}
 
-	public static boolean isOnBody(EquipmentSlot place) {
+	/** What the player wears there; nothing when they only hold it, such as a torch in the off hand. */
+	public static ItemStack worn(LocalPlayer player, EquipmentSlot place) {
+		ItemStack stack = player.getItemBySlot(place);
+		return isOnBody(place) || placeToWear(player, stack) == place ? stack : ItemStack.EMPTY;
+	}
+
+	private static boolean isOnBody(EquipmentSlot place) {
 		return place.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
 	}
 

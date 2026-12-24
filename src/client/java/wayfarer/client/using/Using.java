@@ -76,7 +76,7 @@ public final class Using {
 	/** The tool that does something else with the item, or null. */
 	private static String tool(LocalPlayer player, Item item) {
 		ItemStack stack = new ItemStack(item);
-		return item instanceof BlockItem ? "place_block" : Carried.placeOnBody(player, stack) != null ? "equip"
+		return item instanceof BlockItem ? "place_block" : Carried.placeToWear(player, stack) != null ? "equip"
 			: stack.has(DataComponents.CONSUMABLE) ? "eat" : null;
 	}
 }

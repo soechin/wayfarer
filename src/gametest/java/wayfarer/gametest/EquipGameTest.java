@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
+import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
@@ -59,6 +61,7 @@ public class EquipGameTest implements FabricClientGameTest {
 			takesOff(ctx, server, mcp);
 			leavesCursedThingsAlone(ctx, server, mcp);
 			putsOnOneOfAStack(ctx, server, mcp);
+			takesAShieldInTheOffHand(ctx, server, mcp);
 			saysWhatCannotBeWorn(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
 			saysWhenTheServerDoesNotDoIt(ctx, server, mcp);
@@ -153,14 +156,41 @@ public class EquipGameTest implements FabricClientGameTest {
 		expectWorn(ctx, server, "iron_helmet", "with a stack and a helmet on");
 	}
 
+	/** The other tools go on with what is in the other hand, and leave the shield down. */
+	private static void takesAShieldInTheOffHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("shield[damage=36]", "dirt", "golden_apple"));
+		server.runCommand("item replace entity @a weapon.offhand with torch 5");
+		awaitOffHand(ctx, "torch");
+		check("OK worn=shield uses=300 took_off=torch", equip(ctx, mcp, "shield"), "with a shield and torches in the off hand");
+		awaitOffHand(ctx, "shield");
+		expectCarried(ctx, server, "dirt 1, golden_apple 1, torch 5", "with a shield in the off hand");
+
+		BlockPos beside = new BlockPos(1, BlockScene.FEET, 1);
+		JsonObject dirt = BlockScene.target(beside);
+		dirt.addProperty("block", "dirt");
+		String placed = mcp.call(ctx, "place_block", dirt);
+		if (!placed.startsWith("OK placed=dirt")) throw new AssertionError("place_block with a shield in the off hand: " + placed);
+		// The player is not hungry.
+		String ate = mcp.call(ctx, "eat", arguments("golden_apple"));
+		if (!ate.startsWith("OK ate=golden_apple")) throw new AssertionError("eat with a shield in the off hand: " + ate);
+		clear(ctx, server);
+
+		check("OK took_off=shield uses=300", takeOff(ctx, mcp, "shield"), "with a shield in the off hand");
+		expectCarried(ctx, server, "shield 1, torch 5", "after taking off the shield");
+	}
+
+	private static void awaitOffHand(ClientGameTestContext ctx, String item) {
+		ctx.waitFor(mc -> isItem(mc.player.getOffhandItem(), item));
+	}
+
 	private static void saysWhatCannotBeWorn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("shield", "iron_boots", "iron_horse_armor"));
-		for (String item : List.of("shield", "iron_horse_armor", "stick")) {
+		for (String item : List.of("iron_horse_armor", "stick")) {
 			check("ERR INVALID_ARGUMENT | " + item + " cannot be worn"
-				+ " | hint=name armor or something else to wear; break_block and place_block take things in hand by themselves", equip(ctx, mcp, item),
+				+ " | hint=name armor, a shield or something else to wear; break_block and place_block take things in hand by themselves", equip(ctx, mcp, item),
 				"with " + item);
 		}
-		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots | hint=wear something you carry, or get it first",
+		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: shield, iron_boots | hint=wear something you carry, or get it first",
 			equip(ctx, mcp, "iron_helmet"), "without the item");
 		check("ERR INVALID_ARGUMENT | there is no item iron_hat" + BlockScene.NO_SUCH_ITEM, equip(ctx, mcp, "iron_hat"), "with a wrong item");
 		JsonObject wrong = arguments("iron_boots");

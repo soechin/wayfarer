@@ -1121,6 +1121,7 @@ When the AI hears that something it uses is about to break.
 | `whatIsAboutToBreakIsToldEachTimeItGetsLess` | It is told with few uses left, not again while they stay the same, and again when there are fewer |
 | `onlyWhatIsLeftNowIsTold` | What came in between is left out |
 | `afterARepairItIsToldAgain` | More uses are no news, but fewer than that are |
+| `aShieldIsInTheOffHand` | A shield is marked with `offhand=true` |
 | `eachItemHasItsOwnLine` | What is in hand and what is worn each have a line, marked as such |
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | Nothing is told without it, nor when it comes back as it was |
 | `whatDoesNotWearOutIsNoNews` | Something without uses is not told |

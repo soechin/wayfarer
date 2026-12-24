@@ -46,9 +46,9 @@ public final class Equipping {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
-		if (!takeOff && Carried.placeOnBody(player, new ItemStack(item)) == null) {
+		if (!takeOff && Carried.placeToWear(player, new ItemStack(item)) == null) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, Carried.id(item) + " cannot be worn",
-				"name armor or something else to wear; break_block and place_block take things in hand by themselves"));
+				"name armor, a shield or something else to wear; break_block and place_block take things in hand by themselves"));
 		}
 		Change change = takeOff ? new TakingOff(player, item) : new PuttingOn(player, item);
 		return control.start(player, change.ready(), cancelled);
@@ -78,9 +78,9 @@ public final class Equipping {
 			click(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, kind);
 		}
 
-		/** The number of the armor slot in {@link Inventory}. */
+		/** The number of the slot in {@link Inventory}. */
 		static int slot(EquipmentSlot place) {
-			return place.getIndex(Inventory.INVENTORY_SIZE);
+			return place == EquipmentSlot.OFFHAND ? Inventory.SLOT_OFFHAND : place.getIndex(Inventory.INVENTORY_SIZE);
 		}
 	}
 
@@ -94,7 +94,7 @@ public final class Equipping {
 
 		PuttingOn(LocalPlayer player, Item item) {
 			super(player, item);
-			this.place = Carried.placeOnBody(player, new ItemStack(item));
+			this.place = Carried.placeToWear(player, new ItemStack(item));
 		}
 
 		@Override
@@ -106,7 +106,7 @@ public final class Equipping {
 		protected ToolResult prepare() {
 			Inventory inventory = player.getInventory();
 			List<Integer> slots = IntStream.range(0, Inventory.INVENTORY_SIZE)
-				.filter(slot -> Carried.placeOnBody(player, inventory.getItem(slot)) != null).boxed().toList();
+				.filter(slot -> Carried.placeToWear(player, inventory.getItem(slot)) != null).boxed().toList();
 			List<Piece> pieces = slots.stream().map(slot -> piece(player, inventory.getItem(slot))).toList();
 			before = worn();
 			EquipRules.Choice choice = EquipRules.putOn(name(), pieces, before);
@@ -155,7 +155,7 @@ public final class Equipping {
 
 		@Override
 		protected ToolResult prepare() {
-			List<EquipmentSlot> places = EquipmentSlot.VALUES.stream().filter(one -> Carried.isOnBody(one) && !player.getItemBySlot(one).isEmpty()).toList();
+			List<EquipmentSlot> places = EquipmentSlot.VALUES.stream().filter(one -> !Carried.worn(player, one).isEmpty()).toList();
 			ToolResult refused = EquipRules.takeOff(name(), places.stream().map(one -> piece(player, player.getItemBySlot(one))).toList());
 			if (refused != null) return refused;
 			place = places.stream().filter(one -> player.getItemBySlot(one).is(item)).findFirst().orElseThrow();

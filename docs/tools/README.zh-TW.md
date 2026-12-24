@@ -12,7 +12,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 | [smelt](smelt.zh-TW.md) | 拿出熔爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
-| [equip](equip.zh-TW.md) | 穿上玩家帶著的裝備，或把它脫下來；伺服器確認後回傳結果，換不了時回傳原因 |
+| [equip](equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來；伺服器確認後回傳結果，換不了時回傳原因 |
 | [drop](drop.zh-TW.md) | 把物品丟到不會又撿回來的地方；伺服器確認後回傳結果，丟不了時回傳原因 |
 | [use](use.zh-TW.md) | 用桶子舀起或倒出水和熔岩，點火或點亮地獄傳送門，用骨粉催熟和放終界之眼，還有剪羊毛、擠奶和餵動物；伺服器確認後回傳結果，做不了時回傳原因 |
 | [attack](attack.zh-TW.md) | 為了自衛或食物攻擊某種生物；牠死了，而且沒有別的生物在追玩家時回傳結果，打不成時回傳原因，很可能會打死玩家時也一樣 |
@@ -77,7 +77,7 @@ events
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 | `attacked` | [攻擊玩家](#自己還手)的生物 |
-| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true` 或 `in_hand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
+| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 
 - 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
@@ -89,7 +89,7 @@ events
 - 進入世界後第一次成功不會說，因為還沒有東西可以比。
 - 在地獄和終界不會說。回到主世界後，下一次成功會說出跟上次在主世界時有什麼不同。
 
-`wearing_out` 說的是玩家穿著的裝備和手上的工具快壞了。裝備拿在手上時不會磨損，所以不算：
+`wearing_out` 說的是玩家穿著的裝備、非慣用手的盾牌和手上的工具快壞了。裝備拿在手上時不會磨損，所以不算：
 
 - 剩 10 次以下時通知，之後只要比上次說的少，就再通知。
 - 上次成功之後被打了好幾下時，只有一行，寫現在剩幾次。

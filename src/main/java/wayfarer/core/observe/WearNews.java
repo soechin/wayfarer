@@ -42,6 +42,7 @@ public final class WearNews implements News {
 			if (item.uses() > Durability.LAST_USES || before != null && before <= item.uses()) continue;
 			lines.add(Kv.of("wearing_out").put("item", item.id()).put("uses", item.uses())
 				.put("in_hand", item.place() == Place.IN_HAND ? true : null)
+				.put("offhand", item.place() == Place.OFFHAND ? true : null)
 				.put("worn", item.place() == Place.WORN ? true : null).toString());
 		}
 		return lines;
