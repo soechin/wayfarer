@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static wayfarer.core.attacking.AttackRules.Trait.ANGRY;
+import static wayfarer.core.attacking.AttackRules.Trait.CUT_OFF;
 import static wayfarer.core.attacking.AttackRules.Trait.HITS_BACK;
 import static wayfarer.core.attacking.AttackRules.Trait.RECOVERING;
 import static wayfarer.core.attacking.AttackRules.Trait.STRUCK;
@@ -98,6 +99,44 @@ class AttackRulesTest {
 	}
 
 	@Test
+	void anAnimalOutOfReachIsPrey() {
+		assertPrey(1, far(9, null, WANTED), far(5, null, WANTED), far(4, null, WANTED, YOUNG), far(3, null, HITS_BACK, ANGRY));
+	}
+
+	@Test
+	void theOneThatWasHitIsFollowed() {
+		assertPrey(1, far(5, null, WANTED), far(9, null, WANTED, STRUCK));
+	}
+
+	@Test
+	void aYoungOneInReachIsLeftForAGrownOne() {
+		assertPrey(1, near(1, WANTED, YOUNG), far(9, null, WANTED));
+	}
+
+	@Test
+	void anotherOneInReachIsNot() {
+		assertHit(0, near(2, WANTED), far(4, null, WANTED));
+	}
+
+	@Test
+	void theFightWithOneThatHitsBackIsNot() {
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(near(1, HITS_BACK, ANGRY, RECOVERING), far(4, null, WANTED)), REACH);
+		assertEquals(0, choice.mob());
+		assertEquals(-1, choice.prey());
+	}
+
+	@Test
+	void oneThatThePlayerHasFoundNoWayToIsPassedOver() {
+		assertPrey(1, far(4, null, WANTED, CUT_OFF), far(9, null, WANTED));
+		assertHit(1, near(1, WANTED, CUT_OFF), near(2, WANTED, YOUNG));
+	}
+
+	@Test
+	void whatHitsBackIsFarAwayOrSparedIsNoPrey() {
+		assertPrey(-1, far(5, null, WANTED, HITS_BACK), far(HuntProgress.FARTHEST + 0.1, null, WANTED), spared(5, Spared.NAMED));
+	}
+
+	@Test
 	void theFightGoesOnWhileOneIsAfterThePlayer() {
 		assertTrue(AttackRules.goesOn(List.of(near(1, WANTED), far(9, null, HITS_BACK, ANGRY))));
 		assertTrue(AttackRules.goesOn(List.of(near(1, HITS_BACK, STRUCK))));
@@ -125,6 +164,13 @@ class AttackRulesTest {
 		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs), REACH);
 		assertNull(choice.refused());
 		assertEquals(expected, choice.mob());
+		assertEquals(-1, choice.prey());
+	}
+
+	private static void assertPrey(int expected, Candidate... mobs) {
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs), REACH);
+		assertEquals(expected, choice.prey());
+		assertEquals(-1, choice.mob());
 	}
 
 	private static String refused(Candidate... mobs) {

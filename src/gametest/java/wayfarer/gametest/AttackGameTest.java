@@ -8,17 +8,20 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
+import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
@@ -48,6 +51,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			allowMonsters(server);
 			takesTheBestWeapon(ctx, server, mcp);
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
+			goesAfterAnAnimal(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
 			doesNotHitWhatIsSpared(ctx, server, mcp);
 			doesNotHitThroughGlass(ctx, server, mcp);
@@ -74,6 +78,31 @@ public class AttackGameTest implements FabricClientGameTest {
 		String reply = attack(ctx, mcp, "zombie", false);
 		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20")) throw new AssertionError("attack on a zombie that comes: " + reply);
 		removeMobs(ctx, server);
+	}
+
+	private static void goesAfterAnAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		// The young one is nearer.
+		summon(ctx, server, "cow", FLOOR.south(1), "NoAI:1b,Age:-24000");
+		summon(ctx, server, "cow", FAR, "NoAI:1b");
+		check("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow that is 5 blocks away");
+		boolean meat = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(2)).stream()
+			.anyMatch(item -> isItem(item.getItem(), "beef")));
+		if (!meat) throw new AssertionError("the cow should have dropped its meat");
+		removeMobs(ctx, server);
+		// Around the cow, so that there is no way to it.
+		for (BlockPos fence : List.of(FAR.north(), FAR.south(), FAR.east(), FAR.west())) place(ctx, server, fence, "oak_fence");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		summon(ctx, server, "cow", FAR, "NoAI:1b");
+		String reply = attack(ctx, mcp, "cow", false);
+		if (!reply.startsWith("ERR NO_PATH | no walking route to " + text(FAR))) throw new AssertionError("attack on a cow in a fence: " + reply);
+		// Farther away than that one.
+		BlockPos free = new BlockPos(-3, FEET, 6);
+		summon(ctx, server, "cow", free, "NoAI:1b");
+		check("OK killed=cow pos=" + text(free) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow in a fence and a free one");
+		removeMobs(ctx, server);
+		clear(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/** A sword also hits what is beside the mob. */
@@ -124,11 +153,11 @@ public class AttackGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no zombie near you | hint=get_surroundings lists the mobs around you", attack(ctx, mcp, "zombie", false), "on nothing");
 		check("ERR INVALID_ARGUMENT | there is no mob dragonfly | hint=write its id, such as zombie; get_surroundings lists the ids of what is around you",
 			attack(ctx, mcp, "dragonfly", false), "on what does not exist");
-		summon(ctx, server, "cow", FAR, "NoAI:1b");
-		String reply = attack(ctx, mcp, "cow", false);
-		if (!reply.startsWith("ERR CANNOT_REACH | the next cow to attack is at " + text(FAR) + ", ")) throw new AssertionError("attack on a cow far away: " + reply);
+		summon(ctx, server, "husk", FAR, "NoAI:1b");
+		String reply = attack(ctx, mcp, "husk", false);
+		if (!reply.startsWith("ERR CANNOT_REACH | the next husk to attack is at " + text(FAR) + ", ")) throw new AssertionError("attack on a husk far away: " + reply);
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot attack in spectator mode | hint=ask the player, then try again", attack(ctx, mcp, "cow", false), "as a spectator");
+		check("ERR NOT_ALLOWED | you cannot attack in spectator mode | hint=ask the player, then try again", attack(ctx, mcp, "husk", false), "as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		removeMobs(ctx, server);
 	}

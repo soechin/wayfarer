@@ -20,16 +20,18 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Attacking a kind of mob until one is dead and no other mob is after the player. */
+/** Attacking a kind of mob until one is dead and no other mob is after the player. They stand still, but go after an animal. */
 final class Fight implements Action {
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final Combat combat;
+	private final Hunt hunt;
 
 	Fight(LocalPlayer player, EntityType<?> kind) {
 		this.player = player;
 		this.kind = kind;
 		combat = new Combat(player, kind, List.of(), FightProgress.COMING);
+		hunt = new Hunt(player);
 	}
 
 	@Override
@@ -39,7 +41,7 @@ final class Fight implements Action {
 
 	@Override
 	public ClientInput input() {
-		return combat.input();
+		return hunt.input() == null ? combat.input() : hunt.input();
 	}
 
 	@Override
@@ -59,8 +61,9 @@ final class Fight implements Action {
 	 * @param anyway whether to attack also when that would likely kill them
 	 */
 	ToolResult refusal(boolean anyway) {
-		ToolResult refused = combat.look().refused();
-		if (refused != null || anyway) return refused;
+		Found found = combat.look(hunt.cutOff());
+		if (found.prey() != null) return null;
+		if (found.refused() != null || anyway) return found.refused();
 		return Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == kind && MobFacts.spared(mob) == null)
 			.min(Comparator.comparing(player::distanceToSqr)).filter(MobFacts::hitsBack).map(this::tooDangerous).orElse(null);
 	}
@@ -72,12 +75,17 @@ final class Fight implements Action {
 
 	@Override
 	public ToolResult tick() {
-		Found found = combat.look();
+		Found found = combat.look(hunt.cutOff());
 		if (!found.more() && combat.place() != null) return won();
-		if (!found.more() && found.refused() != null) return combat.blewUp() ? gone() : found.refused();
+		if (!found.more() && !found.isHunt() && found.refused() != null) {
+			if (combat.blewUp()) return gone();
+			return hunt.noWay() != null ? hunt.noWay() : found.refused();
+		}
 		FightProgress.State state = combat.tick(found);
-		if (state == FightProgress.State.FIGHTING) return null;
-		return combat.place() != null ? won() : gaveUp(state);
+		if (state != FightProgress.State.FIGHTING) return combat.place() != null ? won() : gaveUp(state);
+		if (found.isHunt()) return hunt.tick(found.prey());
+		hunt.rest();
+		return null;
 	}
 
 	private ToolResult won() {

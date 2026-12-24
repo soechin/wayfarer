@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -44,7 +45,9 @@ public final class AttackRules {
 		/** It was hurt so shortly ago that another hit would not count. */
 		RECOVERING,
 		/** It is not grown up. */
-		YOUNG
+		YOUNG,
+		/** The player has found no way to it. */
+		CUT_OFF
 	}
 
 	/**
@@ -57,9 +60,28 @@ public final class AttackRules {
 			return spared == null;
 		}
 
+		/**
+		 * Whether to hit it now. Design choice: one that the player has found no way to is left alone also when they come past it, because it
+		 * may be in the fence of somebody. Cost: the AI has to go next to it and call again when it means that one.
+		 */
+		private boolean isInReach() {
+			return isFair() && mob.inSight() && !traits.contains(Trait.CUT_OFF);
+		}
+
 		/** Whether to wait for it when it is out of reach. An animal that was hit runs away. */
 		private boolean comes() {
 			return isFair() && traits.contains(Trait.HITS_BACK) && (traits.contains(Trait.ANGRY) || traits.contains(Trait.STRUCK));
+		}
+
+		/** Whether the player goes after it. One that hits back is safer to wait for. */
+		private boolean isPrey() {
+			return isFair() && traits.contains(Trait.WANTED) && !traits.contains(Trait.HITS_BACK) && !traits.contains(Trait.CUT_OFF)
+				&& distance() <= HuntProgress.FARTHEST;
+		}
+
+		/** Whether the player rather goes after that one than hits this one, which is in reach. */
+		private boolean isLeftFor(Candidate prey) {
+			return !traits.contains(Trait.HITS_BACK) && prey.turn() < turn();
 		}
 
 		/**
@@ -82,9 +104,10 @@ public final class AttackRules {
 	 * What to hit.
 	 *
 	 * @param refused the reply when none of the kind that was asked for can be hit or is coming, otherwise null
-	 * @param mob     the index of the mob among the candidates; -1 when none can be hit now
+	 * @param mob     the index of the mob to hit among the candidates; -1 when none is in reach, or when there is prey
+	 * @param prey    the same of one to go after, which was asked for and does not hit back; -1 when there is none or a mob to hit
 	 */
-	public record Choice(ToolResult refused, int mob) {
+	public record Choice(ToolResult refused, int mob, int prey) {
 	}
 
 	private AttackRules() {
@@ -95,9 +118,16 @@ public final class AttackRules {
 	 * @param reach how far the player reaches from their eyes, in blocks
 	 */
 	public static Choice choose(String kind, List<Candidate> mobs, double reach) {
-		int best = IntStream.range(0, mobs.size()).filter(i -> mobs.get(i).isFair() && mobs.get(i).mob().inSight()).boxed()
+		ToolResult refused = refusal(kind, mobs.stream().filter(mob -> mob.traits().contains(Trait.WANTED)).toList(), reach);
+		int hit = first(mobs, Candidate::isInReach);
+		int prey = first(mobs, Candidate::isPrey);
+		boolean goes = prey >= 0 && (hit < 0 || mobs.get(hit).isLeftFor(mobs.get(prey)));
+		return goes ? new Choice(refused, -1, prey) : new Choice(refused, hit, -1);
+	}
+
+	private static int first(List<Candidate> mobs, Predicate<Candidate> which) {
+		return IntStream.range(0, mobs.size()).filter(i -> which.test(mobs.get(i))).boxed()
 			.min(Comparator.comparing(mobs::get, Comparator.comparing(Candidate::turn).thenComparing(Candidate::distance))).orElse(-1);
-		return new Choice(refusal(kind, mobs.stream().filter(mob -> mob.traits().contains(Trait.WANTED)).toList(), reach), best);
 	}
 
 	/** Whether one is after the player, so that the fight goes on after a kill. */
@@ -109,7 +139,7 @@ public final class AttackRules {
 		if (wanted.isEmpty()) return SeenMob.none(kind, "mobs");
 		List<Candidate> fair = wanted.stream().filter(Candidate::isFair).toList();
 		if (fair.isEmpty()) return allSpared(kind, wanted);
-		if (fair.stream().anyMatch(mob -> mob.mob().inSight() || mob.comes())) return null;
+		if (fair.stream().anyMatch(mob -> mob.isInReach() || mob.comes())) return null;
 		return fair.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow().mob().outOfReach(kind, "to attack", reach);
 	}
 

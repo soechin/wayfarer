@@ -28,11 +28,10 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 When a mob attacks during another tool or between two calls, the player [fights back by themselves](README.md#fighting-back) in the same way.
 
-The player stands still, looks at the mob and hits it as soon as it is in reach.
+The player stands still, looks at the mob and hits it as soon as it is in reach. Only [after an animal](#hunting) they go.
 
 - In vanilla every hit that counts pushes a mob away, however little it hurts, and the player reaches farther than most mobs. A hit counts again after 10 game ticks. So one hit each time keeps a mob off until it is dead.
 - Several are hit by turns.
-- Animals do not hit back, so the player waits for the full charge, which takes the fewest hits. Grown ones come before young ones.
 - A mob of that kind that is after the player is waited for, for at most 10 seconds.
 - Mobs of other kinds that attack the player are fought, too. They are waited for when they are within 8 blocks and do not shoot.
 - A player who leans out over a drop, as to place a block there, first steps back.
@@ -53,6 +52,19 @@ Measured in the game on normal difficulty, without armor, 6 to 10 fights each:
 
 On easy and hard, only what one hit costs was different.
 
+### Hunting
+
+An animal that does not hit back runs away from the first hit, and does not come by itself. So the player goes after it:
+
+- On the ways that [goto](goto.md) takes, with the same rules for danger. They look for a new way at most once a second, when it has moved.
+- They hit it with the full charge, which takes the fewest hits.
+- One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
+- One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
+- It ends when the animal is more than 16 blocks away from where they began, or after 30 seconds. The reply says where it is.
+- When a mob attacks meanwhile, they stand still and fight it first.
+
+Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first. One call killed 22 of 24 with a stone sword and 17 of 24 with a bare hand. The others got away.
+
 ### The weapon
 
 It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools.
@@ -68,7 +80,7 @@ It takes what kills the mob the soonest, from the whole inventory, as [break_blo
 - Mobs that are tame, have a name or are on a lead.
 - The ender dragon, which cannot be aimed at as a whole.
 
-Everything else can be attacked. An animal of the player in a fence looks like any other, so the description tells the AI to ask.
+Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to ask.
 
 ## When the fight would kill the player
 
@@ -85,7 +97,7 @@ When that is as much as the health of the player or more, it does nothing and an
 
 - **Arrows, fireballs and poison** are not in that number.
 - **A creeper** goes on until it is 7 blocks away, so it explodes although it is pushed. It breaks blocks then.
-- **An animal runs away** when it is hit. The tool does not go after it.
+- **What an animal dropped** stays where it died. The AI goes there with `goto`.
 - **Knockback** can push the player off an edge or into lava.
 - **Enchantments** do not count, neither for the weapon nor for the armor.
 - **Paused right after a click**: that hit still counts.
@@ -96,8 +108,9 @@ When that is as much as the health of the player or more, it does nothing and an
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
   - There is none of the kind near the player.
-  - It is out of reach and not after the player, or has run away.
+  - It is out of reach and not after the player, unless it is an [animal to go after](#hunting).
   - Something is in front of it.
+- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest.
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
   - The fight would likely kill the player, and `anyway` is not `true`.
@@ -106,6 +119,7 @@ When that is as much as the health of the player or more, it does nothing and an
   - None came into reach for 10 seconds.
   - An arrow or the like hurt the player while none was in reach.
   - The creeper blew up.
+  - The animal got away.
   - 5 hits in a row did nothing.
   - The player had a screen open or used an item for 3 seconds.
   - It took more than a minute.
@@ -126,16 +140,20 @@ Killed, with the reply as expected:
 
 - A husk and a cow, with a stone sword from the inventory instead of the cobblestone in hand.
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
+- A cow that is 5 blocks away, and not the calf next to the player. Its meat lies there.
+- A cow that is free, although one in a fence is nearer.
 - A husk beside a villager, without the sword; the villager is unhurt.
 - A hoglin, with `anyway=true`.
 
 Not attacked:
 
 - `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a hoglin without `anyway`, and anything in spectator mode.
-- `CANNOT_REACH`: a husk behind glass, a cow that is too far away, and a kind of which there is none.
+- `CANNOT_REACH`: a husk behind glass, one that is too far away, and a kind of which there is none.
+- `NO_PATH`: a cow in a fence.
 - `INVALID_ARGUMENT`: a mob that does not exist.
 
 ### Not checked in the game
 
+- Animals that run away. In the scenarios they stand still.
 - The numbers above. They were measured once, and depend on chance.
 - The other reasons for `NOT_KILLED`, which the unit tests check. Pausing and leaving the world work as for every action, and `PlayerControlGameTest` checks that.

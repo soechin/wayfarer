@@ -834,6 +834,13 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫是什麼擋住 |
 | `saysWhenThereIsNoneOfTheKind` | 沒有這種生物時會說明，即使有別的生物在攻擊 |
 | `countsWhyNoneMayBeHit` | 全都不能打時，依原因寫出各有幾隻 |
+| `anAnimalOutOfReachIsPrey` | 搆不到時，去追最近的成年動物 |
+| `theOneThatWasHitIsFollowed` | 打過的比更近的優先 |
+| `aYoungOneInReachIsLeftForAGrownOne` | 有成年的可以追時，不打範圍內的幼年動物 |
+| `anotherOneInReachIsNot` | 範圍內有成年的就打，不去追別隻 |
+| `theFightWithOneThatHitsBackIsNot` | 先打會還手的，再去追動物 |
+| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | 找不到路的動物不追，經過時也不打 |
+| `whatHitsBackIsFarAwayOrSparedIsNoPrey` | 會還手的、太遠的和不能打的都不追 |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | 殺死一隻後，附近還有生氣的或打過的，就繼續打 |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | 動物、沒生氣的和不能打的，不會讓戰鬥繼續 |
 
@@ -902,6 +909,20 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
 | `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
 | `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
+### HuntProgressTest
+
+什麼時候重新找路去追動物，什麼時候放棄。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWayIsLookedForAtOnce` | 第一個 tick 就找路，下一個繼續走 |
+| `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | 動物移動後，每秒重新找一次路 |
+| `whenItHasHardlyMovedTheWayIsStillGood` | 移動不超過 2 格時不用重找 |
+| `afterTheWalkANewWayIsLookedFor` | 走到底之後重新找路 |
+| `anAnimalThatIsTooFarAwayIsLeftAlone` | 離起點超過 16 格就放棄 |
+| `itEndsWithinTheMostTicks` | 追了 30 秒也放棄 |
+| `withoutAWaySeveralTimesInARowItIsLeftForAnother` | 連續 3 次找不到路就換一隻，新的那隻也有 3 次機會 |
 
 ### FightNewsTest
 

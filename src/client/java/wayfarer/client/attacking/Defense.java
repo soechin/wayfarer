@@ -13,6 +13,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** The player defends themselves until no mob is after them any more. Nobody waits for the reply, so that is the line of news about it. */
@@ -62,7 +63,7 @@ final class Defense implements Action {
 
 	@Override
 	public ToolResult tick() {
-		Found found = combat.look();
+		Found found = combat.look(Set.of());
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return null;
 		if (state == State.NONE_CAME) return over(combat.blewUp() ? "blew_up" : combat.killed().isEmpty() ? "gone" : null);

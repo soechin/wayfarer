@@ -42,9 +42,14 @@ final class Combat {
 	 *
 	 * @param mob     null when none is in reach
 	 * @param refused the reply when none of the kind that was asked for is in reach or coming, otherwise null
+	 * @param prey    an animal of that kind to go after, or null
 	 * @param more    whether any mob is after the player
 	 */
-	record Found(Mob mob, Vec3 aim, ToolResult refused, boolean more) {
+	record Found(Mob mob, Vec3 aim, ToolResult refused, Mob prey, boolean more) {
+		/** Whether the player goes after an animal now, which they do only while nothing is after them. */
+		boolean isHunt() {
+			return prey != null && !more;
+		}
 	}
 
 	/**
@@ -122,8 +127,8 @@ final class Combat {
 		if (source != null && source.getDirectEntity() instanceof Mob mob && MobFacts.mayFight(mob)) angry.add(mob);
 		// Hunger and fire do not come from a mob, and go on wherever the player stands.
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
-		FightProgress.State state = progress.tick(click, reacted, found.mob() != null, shot);
-		steppingBack = footing.isSteppingBack(player);
+		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt(), shot);
+		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
 		if (state == FightProgress.State.FIGHTING && !steppingBack && found.mob() != null && progress.mayHit() && isReady(found.mob())) hit(found);
 		return state;
 	}
@@ -153,8 +158,12 @@ final class Combat {
 		((AttackKey) Minecraft.getInstance()).wayfarer$attack(clicked);
 	}
 
-	/** Takes note of what the last hit has done, and looks which mob is next. */
-	Found look() {
+	/**
+	 * Takes note of what the last hit has done, and looks which mob is next.
+	 *
+	 * @param cutOff those that the player cannot walk to
+	 */
+	Found look(Set<Mob> cutOff) {
 		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.add(clicked);
 		countKilled();
 		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
@@ -162,12 +171,13 @@ final class Combat {
 		List<MobSight> sights = mobs.stream().map(mob -> MobSight.of(player, mob)).toList();
 		List<Candidate> candidates = mobs.stream().map(mob -> {
 			MobSight sight = sights.get(mobs.indexOf(mob));
-			return new Candidate(sight.seen(mob), MobFacts.spared(mob), traits(mob, sight.aim() != null));
+			return new Candidate(sight.seen(mob), MobFacts.spared(mob), traits(mob, sight.aim() != null, cutOff.contains(mob)));
 		}).toList();
 		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates, player.entityInteractionRange());
 		boolean more = AttackRules.goesOn(candidates);
-		return choice.mob() < 0 ? new Found(null, null, choice.refused(), more)
-			: new Found(mobs.get(choice.mob()), sights.get(choice.mob()).aim(), choice.refused(), more);
+		Mob prey = choice.prey() < 0 ? null : mobs.get(choice.prey());
+		return choice.mob() < 0 ? new Found(null, null, choice.refused(), prey, more)
+			: new Found(mobs.get(choice.mob()), sights.get(choice.mob()).aim(), choice.refused(), prey, more);
 	}
 
 	/** Whether it is after the player: a hostile mob, or one of a kind that has hurt them already, as the others of a pack of wolves. */
@@ -175,7 +185,7 @@ final class Combat {
 		return MobFacts.attacks(mob) || mob.isAggressive() && MobFacts.mayFight(mob) && angry.stream().anyMatch(other -> other.getType() == mob.getType());
 	}
 
-	private Set<Trait> traits(Mob mob, boolean inReach) {
+	private Set<Trait> traits(Mob mob, boolean inReach, boolean cutOff) {
 		Set<Trait> traits = EnumSet.noneOf(Trait.class);
 		if (mob.getType() == wanted) traits.add(Trait.WANTED);
 		if (MobFacts.hitsBack(mob)) traits.add(Trait.HITS_BACK);
@@ -183,6 +193,7 @@ final class Combat {
 		if (struck.contains(mob)) traits.add(Trait.STRUCK);
 		if (mob.hurtTime > 0) traits.add(Trait.RECOVERING);
 		if (mob.isBaby()) traits.add(Trait.YOUNG);
+		if (cutOff) traits.add(Trait.CUT_OFF);
 		return traits;
 	}
 

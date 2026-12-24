@@ -834,6 +834,13 @@ Which mob is hit, and what the AI is told when it is none.
 | `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
 | `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
 | `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
+| `anAnimalOutOfReachIsPrey` | The player goes after the nearest grown animal that is out of reach |
+| `theOneThatWasHitIsFollowed` | One that was hit comes before a nearer one |
+| `aYoungOneInReachIsLeftForAGrownOne` | A young one in reach is not hit when there is a grown one to go after |
+| `anotherOneInReachIsNot` | A grown one in reach is hit, and nobody goes after another |
+| `theFightWithOneThatHitsBackIsNot` | A mob that hits back is fought before the player goes after an animal |
+| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | An animal without a way to it is neither followed nor hit in passing |
+| `whatHitsBackIsFarAwayOrSparedIsNoPrey` | The player does not go after mobs that hit back, that are too far away or that are spared |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | After a kill the fight goes on while an angry one, or one that was hit, is around |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | Animals, calm mobs and spared ones do not keep it going |
 
@@ -902,6 +909,20 @@ How much health a fight will likely cost.
 | `aFightThatThePlayerSurvivesIsNotRefused` | A fight that costs less than the health is not refused |
 | `aFightThatWouldKillThePlayerIsRefused` | One that costs as much or more is refused, with both numbers |
 | `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
+### HuntProgressTest
+
+When the player looks for a new way to an animal, and when they let it go.
+
+| Test | What it checks |
+|---|---|
+| `aWayIsLookedForAtOnce` | The first tick looks for a way, the next goes on |
+| `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | When the animal has moved, a new way is looked for once a second |
+| `whenItHasHardlyMovedTheWayIsStillGood` | When it has moved at most 2 blocks, it is not |
+| `afterTheWalkANewWayIsLookedFor` | At the end of the way, a new one is looked for |
+| `anAnimalThatIsTooFarAwayIsLeftAlone` | More than 16 blocks from the start it is let go |
+| `itEndsWithinTheMostTicks` | So it is after 30 seconds |
+| `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
 
 ### FightNewsTest
 
