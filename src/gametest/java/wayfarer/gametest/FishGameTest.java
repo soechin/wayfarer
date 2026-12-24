@@ -80,6 +80,7 @@ public class FishGameTest implements FabricClientGameTest {
 			buildPond(ctx, server);
 			catchesAsManyAsAskedFor(ctx, server, mcp);
 			tellsWhereThereIsNoTreasure(ctx, server, mcp);
+			catchesFromABoat(ctx, server, mcp);
 			reelsInWithARodAfterThePlayerTookSomethingElse(ctx, server, mcp);
 			waitsForABiteThatChanceBrings(ctx, server, mcp);
 			usesNoRodUntilItBreaks(ctx, server, mcp);
@@ -143,6 +144,20 @@ public class FishGameTest implements FabricClientGameTest {
 		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "in shallow water");
 		if (treasure) throw new AssertionError("the server should have no treasure in shallow water");
 		buildPond(ctx, server);
+	}
+
+	/** Vanilla: a rider picks up what is near the boat, too, so they have the catch in the tick in which it comes. The client never sees it. */
+	private void catchesFromABoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("fishing_rod"));
+		server.runCommand("summon oak_boat 0.5 " + FEET + " 8.5");
+		server.runCommand("ride @p mount @e[type=oak_boat,limit=1]");
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		NextCatch.set(new ItemStack(Items.COD), new ItemStack(Items.INK_SAC, 10));
+		check("OK caught=2 uses=" + (NEW - 2) + "\n- cod\n- ink_sac n=10", awaitBiting(ctx, server, mcp, send(mcp, 2)), "from a boat");
+		expectCarried(ctx, server, "cod 1, fishing_rod 1, ink_sac 10", "from a boat");
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=oak_boat]");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/** Vanilla: a rod in the off hand keeps the line out. What is in the other hand now must not be used. */

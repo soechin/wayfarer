@@ -38,7 +38,7 @@ final class FishingTrip implements Action {
 	/** How to look for the next cast, and where the player stood when that was found, or null. */
 	private Vec2 look;
 	private Vec3 from;
-	/** What comes with the line, once it is being reeled in, or null. */
+	/** What comes with the line, once it is being reeled in, or null. Vanilla: nothing does when the bobber was not in the water. */
 	private Haul haul;
 	private boolean in;
 	/** What the call ends with once the line is in because the bobber was not in the water, or null. */
@@ -121,8 +121,8 @@ final class FishingTrip implements Action {
 		Choice rod = rod();
 		if (rod.answer() != null) return catches.addTo(rod.answer());
 		Hand.hold(player, rod.stack());
-		haul = new Haul(player);
 		if (cast.strayed()) strayed = stray(player.fishing);
+		else haul = new Haul(player);
 		press();
 		return null;
 	}
@@ -134,9 +134,9 @@ final class FishingTrip implements Action {
 
 	/** Waits until it is known what came with the line, and goes on with the next cast. */
 	private ToolResult follow() {
+		if (strayed != null) return catches.addTo(strayed);
 		if (!haul.over()) return null;
 		haul.tell(catches);
-		if (strayed != null) return catches.addTo(strayed);
 		haul = null;
 		in = false;
 		cast = new CastProgress();

@@ -19,7 +19,13 @@ class CatchProgressTest {
 
 	@Test
 	void aLineWithoutACatchIsOverSoon() {
-		assertEquals(2, ticksUntilOver(Seen.NOTHING));
+		assertEquals(10, ticksUntilOver(Seen.NOTHING));
+	}
+
+	@Test
+	void aCatchCanBeInTheInventoryBeforeItIsSeen() {
+		assertFalse(progress.over(Seen.NOTHING));
+		assertTrue(progress.over(Seen.CARRIED));
 	}
 
 	@Test

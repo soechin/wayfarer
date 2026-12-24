@@ -1191,12 +1191,28 @@ How long to follow what came out of the water.
 | Test | What it checks |
 |---|---|
 | `aCatchIsFollowedUntilThePlayerHasIt` | It is over as soon as the catch is in the inventory |
-| `aLineWithoutACatchIsOverSoon` | When nothing comes, it is over after 2 ticks |
+| `aLineWithoutACatchIsOverSoon` | When nothing comes, it is over after half a second |
+| `aCatchCanBeInTheInventoryBeforeItIsSeen` | One that turns up in the inventory in that time counts, though it was never seen to fly |
 | `aCatchThatFloatsIsNotFollowedForever` | A catch that keeps moving is followed for 3 seconds |
 | `oneThatLiesOnTheGroundIsWatchedALittleLonger` | One that lies still is watched for 5 ticks |
 | `oneThatBouncesIsNotFollowedForever` | One that lies and moves in turns does not begin the count anew |
 | `theInventoryCanTakeSomeTicksToFollow` | A catch that is gone has half a second to turn up in the inventory |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### GainTest
+
+What has come into the inventory, for a catch that the client never saw.
+
+| Test | What it checks |
+|---|---|
+| `anItemInAnEmptySlotIsNew` | An item in a slot that was empty |
+| `soIsMoreOfAStack` | One more in a stack, and only that one is told |
+| `whatFillsUpAStackAndBeginsAnotherIsOne` | 10 ink sacs that go into two slots are told as 10 |
+| `itIsToldAsItIsInItsSlot` | A bow beside one that was there before is told with its own enchantments and uses |
+| `aRodThatIsCaughtIsNotTakenForTheOneInHand` | The rod in hand wears out at the same time, but the other one is new |
+| `whatOnlyChangesItsPlaceIsNotNew` | Items that the player moves do not count |
+| `norIsWhatIsUsedUp` | Nor does a stack that gets smaller |
+| `countsHowManyMoreThereAreOfAnItem` | More, fewer or as many of an item, over all slots |
 
 ### CatchesTest
 

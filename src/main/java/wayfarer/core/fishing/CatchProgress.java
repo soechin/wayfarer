@@ -10,10 +10,11 @@ public final class CatchProgress {
 	/** What the player sees of it. */
 	public enum Seen {
 		/**
-		 * There is nothing. Vanilla: the server sends the catch before it takes the bobber away ({@code FishingHook.retrieve}). Design choice: 2
-		 * ticks more, for a connection that delivers the two apart. Cost: a line without a catch is answered that much later.
+		 * There is nothing. Vanilla: the server sends the catch before it takes the bobber away ({@code FishingHook.retrieve}). But a player who
+		 * rides has it in that very tick, because they pick up what is near what they ride, too ({@code Player.aiStep}), and then only the inventory
+		 * shows it, as with {@link #GONE}. Design choice: as long as for that. Cost: a line without a catch is answered half a second later.
 		 */
-		NOTHING(2),
+		NOTHING(WaitLimits.SECOND / 2),
 		/**
 		 * It flies toward the player, or floats. Design choice: 3 seconds. Derived: one from 12 blocks away flies for about one. Cost: with every
 		 * catch that ends up in the water, the player waits that long.

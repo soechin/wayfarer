@@ -75,7 +75,7 @@ Everywhere else there are only fish and things such as leather and string, and t
 - The rod can be anywhere in the inventory. It is swapped with what is in the hand and stays there.
 - What the player looks at does not matter: no chest opens.
 - A bite takes 6 to 34 seconds, less in rain and with Lure, and more without open sky above the water. The player reels in as soon as the server tells of it.
-- It then waits until the catch is in the inventory, or lies somewhere, before it casts again.
+- It then waits until the catch is in the inventory, or lies somewhere, before it casts again. A player who rides has it at once.
 - When there is a line in the water already, it is used. It comes in with the rod that would be taken for a cast.
 - When the player takes something else in hand, the line is gone. With a rod in the off hand it stays, and to reel in, the tool takes one in hand again.
 - **Time**: a call takes at most 140 seconds, so that the AI gets its answer. After 2 minutes there is no new cast, and a line that is still out comes in 8 seconds later.
@@ -90,7 +90,7 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
 - **It does not walk**, neither to the water nor to a catch that has `pos`.
 - **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes up to 5 uses of the rod.
 - **A slot has to be empty**, also when the player carries a stack of cod that has room.
-- **Somebody else's item** that falls next to the bobber in the moment of a catch can be taken for it.
+- **Somebody else's item** that falls next to the bobber in the moment of a catch can be taken for it. So can something else that the player picks up then.
 
 ## Errors
 
@@ -133,6 +133,7 @@ Caught:
 - With an enchanted rod that has 10 uses left and a plain one that has 6: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
 - With a wall that rises between the player and the water after the cast: the reply says where the catch lies.
+- From a boat, in which the client never sees the catch fly.
 - With a rod in the off hand and an ender pearl that the player takes in hand while the line is out: the line comes in, and the pearl is still there.
 
 Refused:
@@ -156,4 +157,5 @@ Stopped:
 - `lost=true`, which only a unit test checks.
 - A mob that attacks while the player fishes.
 - Water at other distances and heights. While the tool was made, 588 catches were tried once, from rivers and ponds of 2 to 12 blocks, with the player up to 7 blocks above the water: 581 got to the player, and the reply said of the other 7 where they were.
+- Riding anything but a boat. 96 catches were tried once, from boats, horses, a strider and a happy ghast: all got to the player.
 - Treasure that chance brings.

@@ -2,6 +2,7 @@ package wayfarer.client.fishing;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -11,10 +12,12 @@ import wayfarer.client.world.ItemFlight;
 import wayfarer.core.fishing.CatchProgress;
 import wayfarer.core.fishing.CatchProgress.Seen;
 import wayfarer.core.fishing.Catches;
+import wayfarer.core.fishing.Gain;
 import wayfarer.core.observe.ItemList;
 
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /** What comes out of the water with one pull at the line, if anything does, and what becomes of it. */
 final class Haul {
@@ -31,19 +34,20 @@ final class Haul {
 	private final Vec3 bobber;
 	/** The items that were there before. */
 	private final List<ItemEntity> others;
+	/** What the player had before. */
+	private final List<ItemList.Item> before;
 	private final CatchProgress progress = new CatchProgress();
-	/** The catch, or null while there is none. */
+	/** What was caught, as it was at first, or null while there is nothing. Vanilla takes away from the item what somebody picks up. */
+	private ItemList.Item caught;
+	/** The item in the world that it is, or null when the player had it before the client saw any. */
 	private ItemEntity item;
-	/** What it was at first. Vanilla takes away from it what somebody picks up. */
-	private ItemStack stack;
-	/** How many of it the player carried before. */
-	private int before;
 
 	/** To be made when the line is about to be reeled in, while the bobber is still there. */
 	Haul(LocalPlayer player) {
 		this.player = player;
 		bobber = player.fishing.position();
 		others = around(bobber, AROUND, _ -> true);
+		before = inventory();
 	}
 
 	/** Whether it is known what became of it. Asked in every tick once the line is in. */
@@ -53,39 +57,48 @@ final class Haul {
 
 	private Seen seen() {
 		look();
-		if (item == null) return Seen.NOTHING;
-		if (item.isRemoved()) return isCarried() ? Seen.CARRIED : Seen.GONE;
+		if (caught == null) return Seen.NOTHING;
+		if (item == null || item.isRemoved()) return Gain.of(caught.id(), before, inventory()) > 0 ? Seen.CARRIED : Seen.GONE;
 		return new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround()).lies() ? Seen.LYING : Seen.MOVING;
 	}
 
 	private void look() {
-		if (item != null) return;
+		if (caught != null) return;
 		item = around(bobber, AROUND, one -> !others.contains(one)).stream().findFirst().orElse(null);
-		if (item == null) return;
-		stack = item.getItem().copy();
-		before = Carried.count(player, stack.getItem());
+		caught = item == null ? Gain.first(before, inventory()) : listed(item.getItem());
 	}
 
-	private boolean isCarried() {
-		return item.isRemoved() && Carried.count(player, stack.getItem()) > before;
+	/** Every slot, also the off hand: vanilla fills up a stack that is there first ({@code Inventory.getSlotWithRemainingSpace}). */
+	private List<ItemList.Item> inventory() {
+		Inventory inventory = player.getInventory();
+		return IntStream.range(0, inventory.getContainerSize()).mapToObj(slot -> listed(inventory.getItem(slot))).toList();
+	}
+
+	private static ItemList.Item listed(ItemStack stack) {
+		return Carried.listed(stack, ItemList.Place.INVENTORY).with(Carried.details(stack));
 	}
 
 	private List<ItemEntity> around(Vec3 at, double within, Predicate<ItemEntity> which) {
 		return player.level().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(within), which);
 	}
 
-	/** Adds it to what was caught, as it is now. */
+	/** Adds it to what was caught, once it is {@link #over}. */
 	void tell(Catches catches) {
-		look();
-		if (item == null) return;
-		ItemList.Item listed = Carried.listed(stack, ItemList.Place.INVENTORY).with(Carried.details(stack));
-		if (isCarried()) {
-			catches.carried(listed);
-			return;
+		switch (seen()) {
+			case NOTHING -> {
+			}
+			case CARRIED -> catches.carried(caught);
+			case MOVING, LYING -> catches.lies(caught, at(item));
+			case GONE -> {
+				// It has been destroyed, or it has joined another one.
+				ItemEntity other = around(item.position(), JOINED, one -> Carried.id(one.getItem().getItem()).equals(caught.id())).stream().findFirst().orElse(null);
+				if (other == null) catches.lost(caught);
+				else catches.lies(caught, at(other));
+			}
 		}
-		// One that is gone has been destroyed, or it has joined another one.
-		ItemEntity there = item.isRemoved() ? around(item.position(), JOINED, one -> one.getItem().is(stack.getItem())).stream().findFirst().orElse(null) : item;
-		if (there == null) catches.lost(listed);
-		else catches.lies(listed, BlockSurroundings.text(there.blockPosition()));
+	}
+
+	private static String at(ItemEntity item) {
+		return BlockSurroundings.text(item.blockPosition());
 	}
 }

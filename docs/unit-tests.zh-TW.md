@@ -1191,12 +1191,28 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | 測試 | 檢查什麼 |
 |---|---|
 | `aCatchIsFollowedUntilThePlayerHasIt` | 東西一進到物品欄就結束 |
-| `aLineWithoutACatchIsOverSoon` | 什麼都沒有時，2 刻後結束 |
+| `aLineWithoutACatchIsOverSoon` | 什麼都沒有時，半秒後結束 |
+| `aCatchCanBeInTheInventoryBeforeItIsSeen` | 這段時間裡出現在物品欄的也算，就算沒有看到它飛過來 |
 | `aCatchThatFloatsIsNotFollowedForever` | 一直在動的東西追蹤 3 秒 |
 | `oneThatLiesOnTheGroundIsWatchedALittleLonger` | 躺著不動的再看 5 刻 |
 | `oneThatBouncesIsNotFollowedForever` | 時而躺著、時而移動的，不會重新計算 |
 | `theInventoryCanTakeSomeTicksToFollow` | 東西消失後，有半秒的時間可以出現在物品欄 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程，剛好在自己說的最長時間結束 |
+
+### GainTest
+
+物品欄多了什麼，用在客戶端沒看到東西飛過來的時候。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemInAnEmptySlotIsNew` | 出現在空格裡的東西 |
+| `soIsMoreOfAStack` | 一疊多了一個，只說多的那一個 |
+| `whatFillsUpAStackAndBeginsAnotherIsOne` | 10 個墨囊分進兩格，會說是 10 個 |
+| `itIsToldAsItIsInItsSlot` | 原本就有一把弓時，新的那把會說它自己的附魔和剩餘次數 |
+| `aRodThatIsCaughtIsNotTakenForTheOneInHand` | 手上的釣竿同時會損耗，但新的是另一支 |
+| `whatOnlyChangesItsPlaceIsNotNew` | 玩家搬動的東西不算 |
+| `norIsWhatIsUsedUp` | 變少的也不算 |
+| `countsHowManyMoreThereAreOfAnItem` | 所有格子合計，某樣東西變多、變少或不變 |
 
 ### CatchesTest
 
