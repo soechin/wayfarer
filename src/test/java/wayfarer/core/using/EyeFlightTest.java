@@ -50,15 +50,34 @@ class EyeFlightTest {
 	}
 
 	@Test
-	void anEyeThatStopsNearerIsNear() {
-		assertTrue(flown(8, 8, 0, true).near());
-		assertFalse(flown(8, 6, 0, false).near(), "it is still on its way");
+	void anEyeThatIsStillOnItsWayTellsTheSamePlace() {
+		assertEquals("OK near=true stronghold=16,-16", told(flown(1.6, -1.8, 1.1, false)));
+		assertEquals("OK near=true stronghold=16,-16", told(flown(6.4, -9, 4.4, true)));
 	}
 
 	@Test
-	void anEyeThatStopsHigherOrLowerIsNear() {
-		assertTrue(flown(11.9, 10.6, 0, true).near());
-		assertTrue(flown(11.9, 4, 0, true).near());
+	void anEyeRightAboveAStrongholdTellsThePlaceToo() {
+		assertEquals("OK near=true stronghold=16,-32", told(new EyeFlight(new Point(16, 65, -32), new Point(16, 64, -32), false)));
+	}
+
+	@Test
+	void anEyeThatRisesToTheCornerOfAChunkIsNear() {
+		assertEquals("OK near=true stronghold=0,-16", told(rising(-60, -2.4, 1.2, 1.1, false)));
+		assertEquals("OK near=true stronghold=0,-16", told(rising(-7, -9.6, 8, 4.4, true)), "also when it stops as high as those that show the way");
+		assertTrue(rising(0.5, -4.8, 0.02, 2.2, false).near(), "it swings around y=0");
+	}
+
+	@Test
+	void anEyeThatPassesACornerElsewhereIsNotNear() {
+		assertFalse(rising(HEIGHT, -2.4, 1.2, 1.1, false).near(), "above y=0 it would dive");
+		assertFalse(rising(-60, 1.6, 1.4, -2.9, false).near(), "it is more than 12 blocks away");
+		assertFalse(rising(-60, 2.4, 1.2, -1.1, false).near(), "it is behind the eye");
+		assertFalse(rising(-60, -2.4, 1.2, 1.12, false).near(), "it is beside the way");
+	}
+
+	@Test
+	void withoutACornerOnItsWayAnEyeThatIsNotAtTheEndTellsOnlyThatItIsNear() {
+		assertEquals("OK near=true dir=e", told(flown(2, -1, 0, false)));
 	}
 
 	@Test
@@ -68,7 +87,12 @@ class EyeFlightTest {
 
 	/** An eye that has flown this far from a place that is not in the middle of the world. */
 	private static EyeFlight flown(double east, double up, double south, boolean ended) {
-		Point from = new Point(9.6, HEIGHT + 0.9, -20.4);
+		return rising(HEIGHT + 0.9, east, up, south, ended);
+	}
+
+	/** The same from any height. A corner of a chunk is 10.6 blocks away toward -9.6 and 4.4, and one 13.2 blocks toward 6.4 and -11.6. */
+	private static EyeFlight rising(double height, double east, double up, double south, boolean ended) {
+		Point from = new Point(9.6, height, -20.4);
 		return new EyeFlight(from, new Point(from.x() + east, from.y() + up, from.z() + south), ended);
 	}
 

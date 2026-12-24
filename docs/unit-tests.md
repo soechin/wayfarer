@@ -957,8 +957,11 @@ What the flight of an ender eye tells of the stronghold.
 | `theDirectionIsTheSameAfterTheFirstBlock` | The point is the same after 1 block and after the whole flight |
 | `anEyeThatDivesIsNearTheStronghold` | An eye that dives is near, and the reply has where the stronghold begins |
 | `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | So is one below y=0 that rises more than it flies to the side |
-| `anEyeThatStopsNearerIsNear` | So is one that has stopped less than 9 blocks away, but not one that is on its way |
-| `anEyeThatStopsHigherOrLowerIsNear` | So is one that has stopped higher or lower than those that show the way |
+| `anEyeThatIsStillOnItsWayTellsTheSamePlace` | The place is the same while the eye flies there and when it has arrived |
+| `anEyeRightAboveAStrongholdTellsThePlaceToo` | Also when it has not flown to the side at all |
+| `anEyeThatRisesToTheCornerOfAChunkIsNear` | One from below y=0 is near when it flies to a corner of a chunk, at any height that it stops |
+| `anEyeThatPassesACornerElsewhereIsNotNear` | Not from above y=0, and not when the corner is more than 12 blocks away, behind the eye or beside its way |
+| `withoutACornerOnItsWayAnEyeThatIsNotAtTheEndTellsOnlyThatItIsNear` | An eye that dives to no corner has `near=true` and the direction, until it is there |
 | `anEyeThatIsSeenLateIsNotNear` | One that shows the way is not taken for near when its first 3 blocks were not seen |
 
 ### EyeWaysTest

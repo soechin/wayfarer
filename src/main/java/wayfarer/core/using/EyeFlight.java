@@ -6,7 +6,8 @@ import wayfarer.core.result.Kv;
 /**
  * What the way of an ender eye that was thrown tells of the nearest stronghold. Vanilla ({@code EyeOfEnder.signalTo}): the eye flies in a
  * straight line toward where the stronghold begins. When that is more than 12 blocks away to the side, the eye rises and stops 12 blocks
- * from the player. Otherwise it goes on to the place itself, always at y=0, so the eye of a player above that dives.
+ * from the player. Otherwise it goes on to the place itself, always at y=0, so the eye of a player above that dives, and that of one below
+ * it rises.
  *
  * @param from  where it was seen first
  * @param to    where it was seen last
@@ -17,17 +18,19 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	public record Point(double x, double y, double z) {
 	}
 
-	/** Vanilla: how far out and up an eye stops when the stronghold is farther away ({@code EyeOfEnder.TOO_FAR_DISTANCE}, {@code TOO_FAR_SIGNAL_HEIGHT}). */
+	/** Vanilla: how far out an eye stops when the stronghold is farther away ({@code EyeOfEnder.TOO_FAR_DISTANCE}). */
 	static final double FAR_OUT = 12;
-	private static final double FAR_UP = 8;
 	/**
-	 * Design choice: an eye that has stopped this much nearer, or higher or lower, has gone to the stronghold itself. Derived: it takes 15 ticks
-	 * for the first 3 blocks to the side, in which it rises by 1.5, so on a connection that lags it may be seen that late. From deep below
-	 * y=0 it rises by up to 10.7 blocks. Cost: from about 6 to 10 blocks below y=0, it looks like any other eye when the stronghold begins
-	 * 9 to 12 blocks away. The direction is right then, too.
+	 * Derived: only an eye that begins below this height can rise to a stronghold that is near. Vanilla: such an eye goes to y=0. One that begins
+	 * less than a block above swings around that height, and can be a little higher than it was at first.
 	 */
-	private static final double NEARER = 3;
-	private static final double HIGHER_OR_LOWER = 2;
+	private static final double LOW = 1;
+	/**
+	 * Design choice: a corner of a chunk that is this near to the way of the eye is on it. Derived: the client knows both ends of the way to
+	 * 1/4096 of a block, so after the first block of the flight a corner 12 blocks away is seen at most 0.005 beside it. Cost: of 1000 eyes
+	 * that are thrown below y=0 far from any stronghold, one passes a corner this near and is taken for one that is near.
+	 */
+	private static final double ON_THE_WAY = 0.01;
 	/**
 	 * Design choice: an eye that has flown this far shows the direction. Derived: the client knows its place to 1/4096 of a block (vanilla
 	 * {@code VecDeltaCodec}), which is less than a tenth of a degree then. Cost: nothing is known in its first 9 ticks.
@@ -46,14 +49,19 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 		return Math.hypot(out(), up()) >= CLEAR;
 	}
 
-	/** Whether the stronghold begins at most 12 blocks away to the side. Derived: only then does the eye rise faster than it flies to the side. */
+	/**
+	 * Whether the stronghold begins at most 12 blocks away to the side. Derived: only then does the eye sink, or rise faster than it flies to
+	 * the side. From below y=0, it flies to one that begins 6 to 12 blocks away as to any other, but a corner of a chunk is on its way. Cost:
+	 * where a data pack lets strongholds begin elsewhere, such a one is not taken for near.
+	 */
 	public boolean near() {
-		return up() < 0 || out() < up() || ended && (out() < FAR_OUT - NEARER || Math.abs(up() - FAR_UP) > HIGHER_OR_LOWER);
+		return up() < 0 || out() < up() || from.y < LOW && corner() != null;
 	}
 
-	/** Adds to the reply where the stronghold is, when it is near. */
+	/** Adds to the reply where the stronghold is, when it is near. Where a data pack lets it begin elsewhere, only the end of the flight tells the place. */
 	void tellPlace(Kv reply) {
-		reply.put("near", true).put("stronghold", Math.round(to.x) + "," + Math.round(to.z));
+		String place = ended ? Math.round(to.x) + "," + Math.round(to.z) : corner();
+		reply.put("near", true).put("dir", place == null ? direction() : null).put("stronghold", place);
 	}
 
 	/**
@@ -63,10 +71,35 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	 * @param height     the {@code y} of the point on the way that is told then
 	 */
 	void tellWay(Kv reply, String stronghold, int height) {
-		reply.put("dir", Compass.toward(to.x - from.x, to.z - from.z)).put("stronghold", stronghold);
+		reply.put("dir", direction()).put("stronghold", stronghold);
 		if (stronghold != null) return;
 		double scale = AHEAD / out();
 		reply.put("toward", Math.round(from.x + (to.x - from.x) * scale) + "," + height + "," + Math.round(from.z + (to.z - from.z) * scale));
+	}
+
+	/** The {@code x} and {@code z} of the corner of a chunk that the eye flies to when the stronghold is near, or null. No other one is so near on the same side. */
+	private String corner() {
+		long west = (long) Math.floor(from.x / EyeCrossing.CHUNK) * EyeCrossing.CHUNK;
+		long north = (long) Math.floor(from.z / EyeCrossing.CHUNK) * EyeCrossing.CHUNK;
+		for (long x = west; x <= west + EyeCrossing.CHUNK; x += EyeCrossing.CHUNK) {
+			for (long z = north; z <= north + EyeCrossing.CHUNK; z += EyeCrossing.CHUNK) {
+				if (Math.hypot(x - from.x, z - from.z) <= FAR_OUT && beside(x, z) <= ON_THE_WAY) return x + "," + z;
+			}
+		}
+		return null;
+	}
+
+	/** How far a place is from the line on which the eye flies, which begins at {@link #from}. */
+	private double beside(double x, double z) {
+		double flownX = to.x - from.x;
+		double flownZ = to.z - from.z;
+		// An eye right above the place has not flown to the side at all, and nothing may be divided by zero.
+		double along = Math.max(0, (x - from.x) * flownX + (z - from.z) * flownZ) / Math.max(out() * out(), Double.MIN_NORMAL);
+		return Math.hypot(x - from.x - flownX * along, z - from.z - flownZ * along);
+	}
+
+	private String direction() {
+		return Compass.toward(to.x - from.x, to.z - from.z);
 	}
 
 	/** How far it has flown to the side. */

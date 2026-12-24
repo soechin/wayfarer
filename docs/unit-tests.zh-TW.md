@@ -957,8 +957,11 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theDirectionIsTheSameAfterTheFirstBlock` | 只飛 1 格和飛完全程，指出的是同一點 |
 | `anEyeThatDivesIsNearTheStronghold` | 往下鑽代表很近，回傳要塞的起點 |
 | `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | 在 y=0 以下，往上飛得比往旁邊多，也代表很近 |
-| `anEyeThatStopsNearerIsNear` | 停在不到 9 格遠也代表很近，還在飛的不算 |
-| `anEyeThatStopsHigherOrLowerIsNear` | 停得比指路的眼睛高或低，也代表很近 |
+| `anEyeThatIsStillOnItsWayTellsTheSamePlace` | 還在飛的時候和飛到之後，說出的是同一個位置 |
+| `anEyeRightAboveAStrongholdTellsThePlaceToo` | 完全沒有往旁邊飛時也一樣 |
+| `anEyeThatRisesToTheCornerOfAChunkIsNear` | 從 y=0 以下飛向區塊的角落，就代表很近，不管停在多高 |
+| `anEyeThatPassesACornerElsewhereIsNotNear` | 從 y=0 以上丟，或角落超過 12 格遠、在眼睛後方、不在路線上，都不算很近 |
+| `withoutACornerOnItsWayAnEyeThatIsNotAtTheEndTellsOnlyThatItIsNear` | 往下鑽卻不是飛向角落時，還沒飛到之前只說 `near=true` 和方向 |
 | `anEyeThatIsSeenLateIsNotNear` | 指路的眼睛就算前 3 格沒看到，也不會誤認成很近 |
 
 ### EyeWaysTest

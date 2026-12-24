@@ -114,11 +114,12 @@ With neither a position nor an animal, one `ender_eye` is thrown into the air. I
 | `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone, which happens to one in five; `picked_up` when the player has it again |
 
 - The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. Or go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
-- With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up.
+- With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up. Then about one eye in 1000 that only shows the way is taken for one that is near.
 - How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. The portal can be more than 100 blocks away from there. [find_blocks](find_blocks.md) finds `end_portal_frame` up to 64 blocks away, also in rock.
 - The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
 - While it still falls after 3 seconds, as down a cliff, `eye` is where it is then.
-- One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way all the same, only without `eye`, unless that is known already, and `stronghold` can be up to 12 blocks off. The next call or an [event](README.md#events) tells what has happened.
+- One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way or the place all the same, only without `eye`, unless that is known already. The next call or an [event](README.md#events) tells what has happened.
+- The place is known before the eye is there, because strongholds begin at the corner of a chunk. A data pack can change that. Then a call that ends early has `dir` with `near=true`, and no `stronghold`.
 
 No eye is used up where there is no stronghold:
 
@@ -413,7 +414,7 @@ On the same platform, in a flat world with structures. The test asks the server 
 - An eye that the player picks up as it falls.
 - Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.
 - 200 blocks to the side of the eyes before: the reply has the exact place of the stronghold.
-- Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0.
+- Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0. Pressing B while the eye is on its way there: the same place, from both heights.
 - `NOT_USED`: an eye that is gone at once, and a screen that stays open.
 - `NOT_ALLOWED`: in the nether.
 

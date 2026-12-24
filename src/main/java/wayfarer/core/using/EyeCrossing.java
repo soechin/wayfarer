@@ -18,7 +18,7 @@ record EyeCrossing(double x, double z, double error) {
 	 */
 	private static final double MAX_ERROR = 2;
 	/** Vanilla: a stronghold begins at the corner of a chunk ({@code StructurePlacement.getLocatePos}). */
-	private static final int CHUNK = 16;
+	static final int CHUNK = 16;
 
 	static EyeCrossing of(EyeFlight one, EyeFlight other) {
 		double oneX = (one.to().x() - one.from().x()) / one.out();

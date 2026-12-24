@@ -84,6 +84,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			waitsForAScreen(ctx, server, mcp);
 			tellsWhereTwoWaysCross(ctx, server, mcp, stronghold);
 			tellsThatTheStrongholdIsNear(ctx, server, mcp, stronghold);
+			tellsThatItIsNearWhenPaused(ctx, server, mcp, stronghold);
 			throwsNoneInTheNether(ctx, server, mcp);
 		}
 	}
@@ -150,14 +151,19 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	}
 
 	private static void tellsTheWayWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String way) {
+		pauseOnTheWay(ctx, server, mcp, way, "when paused after the direction is clear");
+	}
+
+	/** Throws an eye and presses the key once it has flown some way. */
+	private static void pauseOnTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String expected, String when) {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		var using = beginToThrow(ctx, server, mcp, false);
 		ctx.waitFor(mc -> around(mc.player, EyeOfEnder.class).stream().anyMatch(eye -> eye.distanceTo(mc.player) > 2));
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check(way + " left=1", mcp.await(ctx, "use", using), "when paused after the direction is clear");
+		check(expected + " left=1", mcp.await(ctx, "use", using), when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		expectOneThrown(ctx, server, "when paused after the direction is clear");
+		expectOneThrown(ctx, server, when);
 	}
 
 	private static void throwsOnlyOneWhenPausedAtOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -206,6 +212,16 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		check(near + 1, throwEye(ctx, server, mcp, false), "high above a stronghold");
 		standOn(ctx, server, x, GROUND, z);
 		check(near + 0, throwEye(ctx, server, mcp, false), "beside a stronghold, below y=0");
+	}
+
+	/** The place is the same as after the whole flight. From the ground, an eye that flies this far to the side rises like one to a stronghold far away. */
+	private static void tellsThatItIsNearWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold) {
+		int x = stronghold.getX() + 11;
+		String near = "OK used=ender_eye near=true stronghold=" + stronghold.getX() + "," + stronghold.getZ();
+		standOn(ctx, server, x, Y, stronghold.getZ());
+		pauseOnTheWay(ctx, server, mcp, near, "when paused high above a stronghold");
+		standOn(ctx, server, x, GROUND, stronghold.getZ());
+		pauseOnTheWay(ctx, server, mcp, near, "when paused beside a stronghold, below y=0");
 	}
 
 	/** Puts the player on a floor of their own, with nothing around their body. */
