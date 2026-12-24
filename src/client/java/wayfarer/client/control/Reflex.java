@@ -1,6 +1,7 @@
 package wayfarer.client.control;
 
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ToolResult;
 
 /** What the player does by themselves, without a call of the AI. {@link PlayerControl} asks it on the client thread. */
@@ -8,8 +9,10 @@ public interface Reflex {
 	/**
 	 * What the player has to do at once, before anything else, or null. Asked in every tick in which nothing keeps them from it. What it
 	 * answers is started in any case.
+	 *
+	 * @param toward where the player is going now, or null
 	 */
-	Action defend(LocalPlayer player);
+	Action defend(LocalPlayer player, Goal toward);
 
 	/**
 	 * What {@link #defend} answered last is over.

@@ -28,51 +28,40 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 When a mob attacks during another tool or between two calls, the player [fights back by themselves](README.md#fighting-back) in the same way.
 
-The player stands still, looks at the mob and hits it as soon as it is in reach. Only [after an animal](#hunting) they go.
+The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a second ahead. What comes first in this list matters more:
 
-- In vanilla every hit that counts pushes a mob away, however little it hurts, and the player reaches farther than most mobs. A hit counts again after 10 game ticks. So one hit each time keeps a mob off until it is dead.
-- Several are hit by turns.
-- A mob of that kind that is after the player is waited for, for at most 10 seconds.
-- Mobs of other kinds that attack the player are fought, too. They are waited for when they are within 8 blocks and do not shoot.
+1. Not to slide or be pushed into lava, fire or a deep drop.
+2. To hit something in that time, instead of only staying away.
+3. To lose the least health to blows, arrows and explosions.
+4. To hit as soon as possible.
+5. To keep the mobs farther away than they reach.
+6. To get to where they want to be: at the mob, or behind something.
+
+The rest follows from how vanilla works:
+
+- **A mob that hits**: every hit that counts pushes it away, however little it hurts, and counts again after 10 game ticks. The player also reaches farther than most mobs. So they hit it as soon as it is in reach, step back while it recovers if it would get to them, and step up to it when it does not come.
+- **Several**: they hit them by turns, and step to where the others do not surround them.
+- **An archer**, such as a skeleton or a pillager: they run to it and step out of the way of its arrows. When there is no way to it, as to one on a tower, they go where it does not see them.
+- **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range.
+- **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
+
+For all of that:
+
+- They sprint only when they are not too hungry for it, as in vanilla.
+- In water and on a ladder they stay where they are and hit what comes.
+- A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others within 8.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - While the player has a screen open or uses an item, it waits, for at most 3 seconds.
 - The mob that is hit has a red outline, see [On the screen](README.md#on-the-screen).
 
-Measured in the game on normal difficulty, without armor, 6 to 10 fights each:
-
-| Mob | Health it cost |
-|---|---|
-| Zombie, also a young one, two at once or with a wall behind it; vindicator; piglin; piglin brute | 0, even with a bare hand |
-| 4 zombies | 0, once 3 |
-| 8 zombies | 0 to 18 |
-| Spider | 0 or 2 |
-| Creeper | 7; 15 with a wall behind it |
-| Enderman | 0 to 14 with a stone sword, 56 to 63 with a bare hand |
-| Hoglin | 7 to 23 with a stone or an iron sword |
-| Zombie that comes down a stairway one block wide | 0 with a stone sword, 12 to 15 with a stone pickaxe, 27 to 30 with a bare hand |
-
-On easy and hard, only what one hit costs was different.
-
 ### The shield
 
-With a shield in the off hand, where [equip](equip.md) puts it, the player raises it by themselves while a mob attacks them:
+With a shield in the off hand, where [equip](equip.md) puts it, the player raises it by themselves when they stand while a mob attacks them. In vanilla they can hardly walk behind it, so they stand there only where moving is no better, as in a tunnel or on a stairway:
 
 - They face the nearest one. A shield stops only what comes from the front.
 - To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
-- When a mob is near enough to hit them, they wait for its blow and hit after it, for at most 20 ticks. The same goes for a creeper that is about to explode.
+- They do not hit when a blow, an arrow or an explosion could come before that, but wait for it, for at most 20 ticks.
 - An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
-
-Measured like the table above, 6 fights each with a stone sword unless it says otherwise:
-
-| Mob | Without a shield | With a shield |
-|---|---|---|
-| Creeper | 7 | 0 |
-| Creeper with a wall behind it | 15, once 0 | 0, once 15 |
-| Hoglin | 9 to 21 | 0; with a wall behind it 0 to 8 |
-| Enderman | 0 to 14 | 7, once 14 |
-| Zombie that comes down a stairway one block wide, bare hand | 27 to 30 | 6 to 9 |
-| 8 zombies | 0 to 12 | 0 to 12; with a wall behind them 3 to 18 |
-| Skeleton with a bow | 4 after a second | 0 in 10 seconds, but it stays away |
 
 ### Hunting
 
@@ -83,7 +72,7 @@ An animal that does not hit back runs away from the first hit, and does not come
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
 - It ends when the animal is more than 16 blocks away from where they began, or after 30 seconds. The reply says where it is.
-- When a mob attacks meanwhile, they stand still and fight it first.
+- When a mob attacks meanwhile, they fight it first.
 
 Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first. One call killed 22 of 24 with a stone sword and 17 of 24 with a bare hand. The others got away.
 
@@ -109,18 +98,34 @@ Everything else can be attacked. An animal of the player in a fence looks like a
 Before it begins, the tool works out what it will likely cost:
 
 - **What one hit costs**, from the damage of the mob and its weapon, the difficulty, and the armor of the player.
-- **How often it hits**: never when it is pushed away in time, now and then when it is too fast for that, and all the time when it cannot be pushed, because of its resistance or because there is no room, as on a stairway.
+- **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it hits all the time.
+- **How many there are**: each one after the fourth is counted with one hit.
+- **Arrows**: one from each archer, and one more.
+- **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
 - **What a shield stops**, when the player holds one: explosions, and most hits of what is not pushed away, except with an axe.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
-When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
+One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
+
+During a fight the player works that out again every second, with the health that is left. When it is too much, they get away:
+
+- Only when they are faster than all of the mobs. From an enderman or an archer nobody gets away, so they fight on.
+- To a place 20 blocks from all of them, on ways that [goto](goto.md) takes and not past them, rather toward where the player was going before.
+- It is over when nothing is within 16 blocks. The reply is then `ERR NOT_KILLED | you have got away from the mobs`, with the place and the health.
+- With `anyway=true` they fight to the end.
 
 ## Limits
 
-- **Arrows, fireballs and poison** are not in that number.
+- **Not every blow can be avoided.** On open ground, a single mob as a rule costs no health. These still hit now and then:
+  - An archer from close by or in a narrow place, and several of them.
+  - Many mobs at once.
+  - A fast or heavy mob, such as an enderman or a ravager, in a small room or with a wall, a drop or lava behind the player.
+  - A mob that is right beside the player when the fight begins.
+- **Fireballs and poison** are not in that number.
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
-- **A creeper** goes on until it is 7 blocks away, so it explodes although it is pushed. It breaks blocks then.
+- **A creeper** breaks blocks when it explodes.
+- **Mobs that fly** are only hit when they come into reach.
 - **What an animal dropped** stays where it died. The AI goes there with `goto`.
 - **Knockback** can push the player off an edge or into lava.
 - **Enchantments** do not count, neither for the weapon nor for the armor.
@@ -141,7 +146,8 @@ When that is as much as the health of the player or more, it does nothing and an
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
-  - An arrow or the like hurt the player while none was in reach or coming.
+  - An arrow or the like hurt the player, who gets neither to the archer nor behind something.
+  - The player got away, because the fight would have killed them.
   - The creeper blew up.
   - The animal got away.
   - 5 hits in a row did nothing.
@@ -167,18 +173,26 @@ Killed, with the reply as expected:
 - A cow that is 5 blocks away, and not the calf next to the player. Its meat lies there.
 - A cow that is free, although one in a fence is nearer.
 - A husk beside a villager, without the sword; the villager is unhurt.
-- A hoglin, with `anyway=true`.
+- A warden, with `anyway=true`.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
 
 Not attacked:
 
-- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a hoglin without `anyway`, and anything in spectator mode.
+- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, and anything in spectator mode.
 - `CANNOT_REACH`: a husk behind glass, one that is too far away, and a kind of which there is none.
 - `NO_PATH`: a cow in a fence.
 - `INVALID_ARGUMENT`: a mob that does not exist.
 
+### FightMovesGameTest
+
+- A creeper costs no health, whether it is killed or explodes.
+- Neither does a hoglin with 20 health, which a hit hardly pushes, with a stone sword. The fight begins when it comes.
+- When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
+- When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
+- They get more than 16 blocks away from a warden. The event says `stopped=got_away`.
+
 ### Not checked in the game
 
 - Animals that run away. In the scenarios they stand still.
-- The numbers above. They were measured once, and depend on chance.
+- How much health a fight against an archer or several mobs costs. That depends on chance.
 - The other reasons for `NOT_KILLED`, which the unit tests check. Pausing and leaving the world work as for every action, and `PlayerControlGameTest` checks that.

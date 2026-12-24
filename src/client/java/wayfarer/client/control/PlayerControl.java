@@ -130,7 +130,7 @@ public final class PlayerControl {
 	/** Lets the player defend themselves if they have to, in place of what the AI does or while it thinks. */
 	private void defend(LocalPlayer player) {
 		if (player.isDeadOrDying() || active != null && active.action().outlasts(Action.Interruption.ATTACKED)) return;
-		Action defense = reflex.defend(player);
+		Action defense = reflex.defend(player, active == null ? null : active.action().toward());
 		if (defense == null) return;
 		if (active != null) interrupt(Action.Interruption.ATTACKED);
 		handOver(player, defense, new CompletableFuture<>(), true).whenComplete(reflex::ended);

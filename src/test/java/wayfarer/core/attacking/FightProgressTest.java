@@ -10,9 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FightProgressTest {
-	private static final int PATIENCE = 40;
-
-	private final FightProgress progress = new FightProgress(PATIENCE);
+	private final FightProgress progress = new FightProgress();
 
 	@Test
 	void theNextHitWaitsForTheAnswerToTheLast() {
@@ -63,13 +61,13 @@ class FightProgressTest {
 
 	@Test
 	void whenNoneComesItIsGivenUp() {
-		for (int i = 0; i < PATIENCE; i++) assertEquals(State.FIGHTING, outOfReach(false));
+		for (int i = 0; i < FightProgress.COMING; i++) assertEquals(State.FIGHTING, outOfReach(false));
 		assertEquals(State.NONE_CAME, outOfReach(false));
 	}
 
 	@Test
 	void oneInReachStartsThatWaitAnew() {
-		for (int i = 0; i < PATIENCE; i++) outOfReach(false);
+		for (int i = 0; i < FightProgress.COMING; i++) outOfReach(false);
 		inReach(Click.NONE, false);
 		assertEquals(State.FIGHTING, outOfReach(false));
 	}

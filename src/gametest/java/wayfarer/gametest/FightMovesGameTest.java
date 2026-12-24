@@ -1,0 +1,149 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.world.Nearby;
+
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.removeMobs;
+import static wayfarer.gametest.MobScene.summon;
+import static wayfarer.gametest.MobScene.widen;
+
+/** How the player moves in a fight, on a field that is large enough for it. */
+public class FightMovesGameTest implements FabricClientGameTest {
+	private static final BlockPos NEAR = new BlockPos(0, FEET, 3);
+	private static final BlockPos FAR = new BlockPos(0, FEET, -9);
+	/** Longer than any of this takes. */
+	private static final int LONG = 600;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			allowMonsters(server);
+			// The replies tell the health.
+			server.runCommand("gamerule natural_health_regeneration false");
+			// A creeper that explodes leaves the floor as it is.
+			server.runCommand("gamerule mob_griefing false");
+			widen(ctx, server);
+			backsOffFromACreeper(ctx, server, mcp);
+			keepsOffWhatIsHardlyPushed(ctx, server, mcp);
+			goesToAnArcher(ctx, server, mcp);
+			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
+			getsAwayFromWhatWouldKill(ctx, server, mcp);
+		}
+	}
+
+	/**
+	 * The player hits it, gets away from it while it swells, and comes back when it does not any more. If it explodes nevertheless, they are too
+	 * far away for it to hurt them.
+	 */
+	private static void backsOffFromACreeper(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		summon(ctx, server, "creeper", FAR, "PersistenceRequired:1b");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(FAR).inflate(6)).stream().anyMatch(Mob::isAggressive));
+		String reply = attack(ctx, mcp, "creeper");
+		if (!reply.startsWith("OK killed=creeper ") && !reply.startsWith("ERR NOT_KILLED | the creeper has blown up")) {
+			throw new AssertionError("attack on a creeper: " + reply);
+		}
+		if (ctx.computeOnClient(mc -> mc.player.getHealth() < mc.player.getMaxHealth())) throw new AssertionError("the creeper should not have hurt the player");
+		removeMobs(ctx, server);
+	}
+
+	/** Vanilla: a hoglin feels only 0.4 of a push, and comes nearly as fast as the player walks. So they have to go back after each hit. */
+	private static void keepsOffWhatIsHardlyPushed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		summon(ctx, server, "hoglin", FAR, "PersistenceRequired:1b,IsImmuneToZombification:1b,Health:20f");
+		checkFight(ctx, mcp, "- attacked by=hoglin killed=hoglin with=stone_sword health=20");
+		removeMobs(ctx, server);
+	}
+
+	/** It aims at the player from 9 blocks away, which begins the fight, and does not come. How often it hits depends on chance. */
+	private static void goesToAnArcher(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		server.runCommand("attribute @p max_health base set 100");
+		server.runCommand("effect give @a instant_health 1 5 true");
+		summon(ctx, server, "skeleton", FAR, "PersistenceRequired:1b,equipment:{mainhand:{id:bow}}");
+		checkFight(ctx, mcp, "- attacked by=skeleton killed=skeleton with=stone_sword health=\\S+");
+		server.runCommand("attribute @p max_health base reset");
+		removeMobs(ctx, server);
+	}
+
+	/** The archer is on a pillar, and a wall is beside the player. */
+	private static void hidesFromAnArcherItCannotGetTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		BlockPos top = FAR.above(5);
+		server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
+		server.runCommand("fill 2 " + FEET + " -1 5 " + (FEET + 3) + " -1 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(5, FEET + 3, -1)) && !mc.level.isEmptyBlock(top.below()));
+		summon(ctx, server, "skeleton", top, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		server.runCommand("summon arrow 0.5 " + (FEET + 9) + " -5.5 {pickup:0b}");
+		server.runCommand("damage @p 1 arrow by @e[type=arrow,limit=1] from @e[type=skeleton,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(top)).stream().noneMatch(mc.player::hasLineOfSight), LONG);
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look while hiding: " + told);
+		removeMobs(ctx, server);
+		server.runCommand("fill 0 " + FEET + " -9 5 " + (FEET + 4) + " -1 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(top.below()));
+	}
+
+	/** Vanilla: a single hit of a warden costs more health than the player has. */
+	private static void getsAwayFromWhatWouldKill(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		summon(ctx, server, "warden", NEAR, "PersistenceRequired:1b,NoAI:1b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=warden,limit=1]");
+		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=19");
+		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
+		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the warden, but is only " + far + " blocks");
+		removeMobs(ctx, server);
+	}
+
+	/** Puts the player in the middle with full health, and has the AI look, so that they defend themselves. */
+	private static void begin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items) {
+		carry(ctx, server, 0, items);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("effect give @a instant_health 1 5 true");
+		ctx.waitFor(mc -> mc.player.getHealth() == mc.player.getMaxHealth());
+		mcp.call(ctx, "get_status");
+	}
+
+	/**
+	 * Waits until the player has begun to fight by themselves and has ended it.
+	 *
+	 * @param event a pattern of what the AI is told then
+	 */
+	private static void checkFight(ClientGameTestContext ctx, McpTestClient mcp, String event) {
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\n" + event)) throw new AssertionError("a look after the fight should tell " + event + ", but told " + told);
+	}
+
+	private static String attack(ClientGameTestContext ctx, McpTestClient mcp, String entity) {
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", entity);
+		return mcp.call(ctx, "attack", args);
+	}
+}

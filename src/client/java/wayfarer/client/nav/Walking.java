@@ -41,6 +41,11 @@ public final class Walking {
 		}
 
 		@Override
+		public Goal toward() {
+			return goal;
+		}
+
+		@Override
 		public int maxTicks() {
 			return walker.maxTicks();
 		}

@@ -975,8 +975,8 @@ When to hit again, and when to give a fight up.
 | `aClickInBetweenStartsThatWaitAnew` | A click in between starts that wait anew |
 | `whenNoneComesItIsGivenUp` | When nothing is in reach for as long as the player waits, it ends |
 | `oneInReachStartsThatWaitAnew` | One in reach starts that wait anew |
-| `beingShotAtEndsTheWait` | An arrow or the like that hurts the player while nothing is in reach ends it at once |
-| `beingShotAtWhileOneComesDoesNot` | While one is on its way to the player it does not, as when it was just pushed away |
+| `beingShotAtEndsTheWait` | An arrow or the like that hurts the player ends it at once when they get neither to the archer nor behind something |
+| `beingShotAtWhileOneComesDoesNot` | While a mob comes, or the player goes to it or hides from it, it does not |
 | `beingShotAtWhileOneIsInReachDoesNot` | While one is in reach it does not |
 | `itEndsWithinTheMostTicks` | No fight takes longer than a minute |
 
@@ -1013,22 +1013,133 @@ How much health a fight will likely cost.
 |---|---|
 | `whatIsPushedAwayCostsNothing` | A zombie and a vindicator, which are pushed away in time, cost nothing |
 | `aLittleResistanceDoesNotMatter` | Nor does a zombie with the little resistance that some have |
-| `whatIsTooFastHitsNowAndThen` | An angry enderman is too fast, and hits every 40 ticks |
-| `whatIsHardlyPushedHitsAllTheTime` | A hoglin is hardly pushed, and hits every 20 ticks |
-| `withoutRoomNothingIsPushedAway` | So does a zombie where there is no room, as on a stairway |
+| `whatIsFastOrHardlyPushedIsKeptOffAsWell` | Neither do an angry enderman, which is fast, and a hoglin, which is hardly pushed |
+| `whatIsBackBeforeTheNextHitHitsAllTheTime` | An enderman below a low ceiling is back before the next hit, so it hits every 20 ticks |
+| `withoutRoomItHitsAllTheTime` | A zombie hits every 20 ticks where there is no room, as on a stairway |
 | `whereThereIsRoomTheyAllHitAtOnce` | In the open, two that cannot be pushed hit at the same time |
 | `whereThereIsNoRoomTheyComeOneAfterTheOther` | Without room, two come one after the other |
 | `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
-| `aCreeperExplodesUnlessTheFirstHitKillsIt` | A creeper costs its explosion, unless one hit kills it |
-| `aShieldStopsMostOfWhatCannotBeKeptOff` | Behind a shield, a hoglin, an enderman and a zombie on a stairway hit every 60 ticks |
-| `aShieldStopsAnExplosion` | A creeper costs nothing then |
-| `whatIsKeptOffDoesNotHitTheShieldEither` | Nor does what is pushed away anyway |
+| `archersHitOnceEachAndOnceMore` | Archers hit once each, and once more altogether |
+| `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
+| `aShieldStopsAnExplosionAndMostHitsWhereThereIsNoRoom` | Behind a shield an explosion costs nothing there, and a zombie hits every 60 ticks |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
-| `whatCostsAllTheHealthIsNotSurvived` | The player survives a fight that costs less than their health, but not one that costs as much |
-| `aFightThatThePlayerSurvivesIsNotRefused` | A fight that costs less than the health is not refused |
-| `aFightThatWouldKillThePlayerIsRefused` | One that costs as much or more is refused, with both numbers |
+| `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
+| `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman or an archer |
+| `aHungryPlayerGetsAwayFromFewer` | Too hungry to sprint, only from a zombie |
+| `aFightThatThePlayerSurvivesIsNotRefused` | A fight for which the health is enough is not refused |
+| `aFightThatCouldKillThePlayerIsRefused` | Another one is refused, with both numbers |
 | `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
+### PursuitTest
+
+How a mob walks, and flies when it is hit.
+
+| Test | What it checks |
+|---|---|
+| `walksAsFastAsInTheGame` | It walks as far in a tick as was measured in the game |
+| `theFirstTickAfterAHitMovesItAsInTheGame` | So does a zombie, an enderman and a hoglin that was hit |
+| `aHitThrowsItUpAndBackAndItComesAgain` | A hit throws it up and back, and it comes again when it has landed |
+| `belowACeilingItIsThrownLessFar` | Below a low ceiling it lands sooner, and so not as far away |
+| `aSecondHitInTheAirLiftsItNoFurther` | In the air a hit pushes it on, but not up |
+| `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | One that was hit some ticks ago goes on as if that was seen |
+| `stopsAtThePlayer` | It does not run past the player |
+| `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | The push of a sprint goes where the player looks |
+
+### MeleeTest
+
+What a mob that hits does while the player goes one way.
+
+| Test | What it checks |
+|---|---|
+| `onlyACreeperDoesNotHurtByComingClose` | A creeper does not hurt by coming close, others do |
+| `theMiddleOfTheWindowIsHalfwayBetweenBothReaches` | Half of how much farther the player reaches than the mob |
+| `walksToWhereThePlayerWas` | It walks to where the player was a moment ago |
+| `fliesOnWhenItWasHit` | One that was just hit flies on first |
+| `isInReachWithTheNearestPartOfItsBody` | The nearest part of its body counts for whether the player reaches it |
+| `theLongerTheNextHitTakesTheLikelierItGetsThere` | The longer the next hit takes, the likelier it hits the player first |
+| `whatHitsPushesAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
+| `whatIsKeptFromMovingNeitherComesNorIsPushed` | One that is stuck stays, and one without room is not pushed |
+| `doesNotHitAgainAtOnce` | After a blow it does not hit again for 20 ticks |
+| `arrivesWhenItIsNearEnoughForTheTime` | Whether it gets to the player within some ticks |
+| `aShieldThatIsUpInTimeStopsIt` | Only a blow before the shield is up costs anything |
+
+### ShotTest
+
+Whether an arrow hits.
+
+| Test | What it checks |
+|---|---|
+| `oneInTheAirHitsWhoeverStandsInItsWay` | One in the air hits who stands in its way |
+| `oneInTheAirMissesWhoeverGetsOutOfItsWay` | But not who gets out of its way |
+| `oneThatIsPastThePlayerDoesNotMatter` | One that has flown past does not matter |
+| `oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine` | One about to be shot hits who stands or walks along its line |
+| `oneThatWillBeShotMissesWhoeverRunsAcross` | It misses who runs across, if there is time for it |
+| `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | When it is not known when it is shot, each moment is as likely |
+| `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
+| `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
+
+### BlastTest
+
+What the blast of a creeper costs.
+
+| Test | What it checks |
+|---|---|
+| `costsLessTheFartherAwayThePlayerIs` | Less the farther away the player is, and nothing out of its range |
+| `costsLessThePlayerWhoGetsAwayAtOnce` | Less for who gets away at once |
+
+### RefugeTest
+
+Where the player goes in a fight.
+
+| Test | What it checks |
+|---|---|
+| `besideAMobThePlayerReachesIt` | Beside a mob is where the player reaches it |
+| `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | The way there is never estimated too long |
+| `awayIsFarFromAllOfThem` | Away is 20 blocks from all of them |
+| `theWayAwayDoesNotLeadPastThem` | The way there does not lead past them |
+| `awayIsRatherWhereThePlayerWasGoing` | It rather leads where the player was going |
+| `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
+
+### OutlookTest
+
+What comes of it when the player goes one way, and which way is better.
+
+| Test | What it checks |
+|---|---|
+| `whatMattersMoreIsComparedFirst` | The order: danger, only avoiding mobs, health, the time of the next hit, room, the goal |
+| `roundingDoesNotMatter` | Rounding makes no way better |
+| `aHitLandsAsSoonAsTheMobIsInReachAndItCounts` | When the next hit lands |
+| `oneMobIsHitAfterTheOther` | Of two mobs, one is hit after the other |
+| `whoTurnsAwayDoesNotHit` | Who turns away does not hit |
+| `toGetOutOfTheWayOfAnArrowOrABlastIsNoEvasion` | To get out of the way of an arrow or a blast is better than to go on hitting nothing |
+| `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
+| `whatIsNearEnoughToTheGoalIsAsGood` | Near enough to the goal is as good as there |
+| `theMobHadBetterStayInTheMiddleOfTheWindow` | A mob had better stay well out of its reach |
+| `behindAShieldOnlyWhatComesBeforeItIsUpCosts` | A shield stops blows from the front of who stands, as soon as it is up |
+| `aShieldAlsoStopsArrowsAndBlasts` | The same goes for arrows and blasts |
+
+### FootworkTest
+
+Which way the player steps in a fight.
+
+| Test | What it checks |
+|---|---|
+| `standsWhenNothingIsToBeDone` | They stand when nothing is around |
+| `sprintsToWhereThePlayerWantsToBe` | They sprint to where they want to be, and stop near enough |
+| `takesASmallStepToAPlaceNearby` | They also take a small step, when they could go past the place |
+| `walksWhenThePlayerMayNotSprint` | They walk when they may not sprint |
+| `turnsAroundToSprint` | They turn around to sprint |
+| `jumpsOntoAStep` | They jump onto a step |
+| `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
+| `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
+| `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
+| `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |
+| `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
+| `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
+| `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells, until it is far enough |
+| `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |
+| `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | After a sprint they hit only what they have looked at, because the push goes that way |
 
 ### ShieldTimingTest
 
@@ -1036,12 +1147,9 @@ When a player with a shield lowers it to hit.
 
 | Test | What it checks |
 |---|---|
-| `whenNothingIsNearItIsLowered` | Without a mob that can hit, at any time |
-| `afterABlowItIsLoweredUntilTheNextOneIsClose` | After a blow, as long as the shield is up again before the next |
-| `theFirstBlowIsWaitedFor` | Not when a mob is near enough that has not hit yet |
-| `oneThatIsAboutToHitIsEnough` | Nor when one of several is about to hit |
-| `anExplosionIsWaitedFor` | Nor when a creeper explodes before the shield is up again |
-| `whenNoBlowComesItIsLoweredAllTheSame` | After 20 ticks without a blow it is, each time |
+| `thePlayerHitsWhenNothingCanHurtThemMeanwhile` | They hit when nothing can hurt them before the shield blocks again |
+| `whenNoBlowComesTheyHitAllTheSame` | After 20 ticks they do so all the same |
+| `afterAHitTheyWaitAsLongAgain` | After each hit that wait starts anew |
 
 ### HuntProgressTest
 

@@ -21,17 +21,20 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Attacking a kind of mob until one is dead and no other mob is after the player. They stand still, but go after an animal. */
+/** Attacking a kind of mob until one is dead and no other mob is after the player. They go after it. */
 final class Fight implements Action {
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
+	private final boolean anyway;
 	private final Combat combat;
 	private final Hunt hunt;
 
-	Fight(LocalPlayer player, EntityType<?> kind) {
+	/** @param anyway whether to attack also when that would likely kill the player */
+	Fight(LocalPlayer player, EntityType<?> kind, boolean anyway) {
 		this.player = player;
 		this.kind = kind;
-		combat = new Combat(player, kind, List.of(), FightProgress.COMING);
+		this.anyway = anyway;
+		combat = new Combat(player, kind, List.of(), new Course(player, null, !anyway));
 		hunt = new Hunt(player);
 	}
 
@@ -61,12 +64,8 @@ final class Fight implements Action {
 		return why == Interruption.ATTACKED;
 	}
 
-	/**
-	 * Why the player cannot attack any of the kind now, or had better not, or null.
-	 *
-	 * @param anyway whether to attack also when that would likely kill them
-	 */
-	ToolResult refusal(boolean anyway) {
+	/** Why the player cannot attack any of the kind now, or had better not, or null. */
+	ToolResult refusal() {
 		Found found = combat.look(hunt.cutOff());
 		if (found.prey() != null) return null;
 		if (found.refused() != null || anyway) return found.refused();
@@ -83,12 +82,13 @@ final class Fight implements Action {
 	public ToolResult tick() {
 		Found found = combat.look(hunt.cutOff());
 		if (!found.more() && combat.place() != null) return won();
+		if (!found.more() && combat.gotAway()) return gotAway();
 		if (!found.more() && !found.isHunt() && found.refused() != null) {
 			if (combat.blewUp()) return gone();
 			return hunt.noWay() != null ? hunt.noWay() : found.refused();
 		}
 		FightProgress.State state = combat.tick(found);
-		if (state != FightProgress.State.FIGHTING) return combat.place() != null ? won() : gaveUp(state);
+		if (state != FightProgress.State.FIGHTING) return combat.place() != null ? won() : combat.gotAway() ? gotAway() : gaveUp(state);
 		if (found.isHunt()) return hunt.tick(found.prey());
 		hunt.rest();
 		return null;
@@ -104,6 +104,11 @@ final class Fight implements Action {
 
 	private ToolResult gone() {
 		return ToolResult.error(ErrorCode.NOT_KILLED, "the creeper has blown up", "call get_status to see how you are");
+	}
+
+	private ToolResult gotAway() {
+		return ToolResult.error(ErrorCode.NOT_KILLED, "you have got away from the mobs, because they would have killed you; you are at "
+			+ BlockSurroundings.text(player.blockPosition()) + " with health=" + player.getHealth(), "eat or get better equipment first, or keep away from them");
 	}
 
 	private ToolResult gaveUp(FightProgress.State state) {

@@ -8,6 +8,9 @@ import net.minecraft.world.phys.AABB;
 
 /** What the scenarios with mobs that fight share, on the floor of {@link BlockScene}. */
 final class MobScene {
+	/** Where there is floor all around with {@link #widen}, five blocks away from the player. */
+	static final BlockPos BEHIND = new BlockPos(0, BlockScene.FEET, -5);
+
 	private MobScene() {
 	}
 
@@ -17,6 +20,12 @@ final class MobScene {
 		server.runCommand("difficulty normal");
 		server.runCommand("gamerule advance_time false");
 		server.runCommand("time set midnight");
+	}
+
+	/** Lays more floor to the north, so that a mob that the player pushes away there does not fall down, and that they can get away from it. */
+	static void widen(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("fill -12 " + BlockScene.Y + " -30 12 " + BlockScene.Y + " -1 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(-12, BlockScene.Y, -30)) && !mc.level.isEmptyBlock(new BlockPos(12, BlockScene.Y, -1)));
 	}
 
 	/** @param details its data as in the command, such as {@code NoAI:1b} for one that stands still */

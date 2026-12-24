@@ -14,6 +14,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Reflex;
 import wayfarer.core.control.Control;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -31,7 +32,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 	/** Nothing attacks the player here. */
 	private static final Reflex CALM = new Reflex() {
 		@Override
-		public Action defend(LocalPlayer player) {
+		public Action defend(LocalPlayer player, Goal toward) {
 			return null;
 		}
 

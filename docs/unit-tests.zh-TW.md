@@ -975,8 +975,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aClickInBetweenStartsThatWaitAnew` | 中間有點擊成功，就重新算 |
 | `whenNoneComesItIsGivenUp` | 等到時間到都沒有東西進入範圍，就停止 |
 | `oneInReachStartsThatWaitAnew` | 有東西進入範圍，就重新算 |
-| `beingShotAtEndsTheWait` | 搆不到任何目標時中箭，立刻停止 |
-| `beingShotAtWhileOneComesDoesNot` | 有怪物正在過來時中箭，例如剛被推開的，不會停止 |
+| `beingShotAtEndsTheWait` | 走不到弓手那裡、也沒有地方躲時中箭，立刻停止 |
+| `beingShotAtWhileOneComesDoesNot` | 有怪物正在過來，或玩家正走向牠或躲著牠時中箭，不會停止 |
 | `beingShotAtWhileOneIsInReachDoesNot` | 範圍內有目標時中箭，不會停止 |
 | `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
 
@@ -1013,22 +1013,133 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `whatIsPushedAwayCostsNothing` | 殭屍和衛道士來得及推開，不會損血 |
 | `aLittleResistanceDoesNotMatter` | 有些殭屍有一點抗擊退，也一樣 |
-| `whatIsTooFastHitsNowAndThen` | 生氣的終界使者太快，每 40 刻打中一下 |
-| `whatIsHardlyPushedHitsAllTheTime` | 豬布獸幾乎推不動，每 20 刻打中一下 |
-| `withoutRoomNothingIsPushedAway` | 在階梯這種沒有空間的地方，殭屍也一樣 |
+| `whatIsFastOrHardlyPushedIsKeptOffAsWell` | 生氣的終界使者很快、豬布獸不太推得動，也不會損血 |
+| `whatIsBackBeforeTheNextHitHitsAllTheTime` | 天花板很低時，終界使者在下一次打中前就回來了，每 20 刻打中一下 |
+| `withoutRoomItHitsAllTheTime` | 在階梯這種沒有空間的地方，殭屍每 20 刻打中一下 |
 | `whereThereIsRoomTheyAllHitAtOnce` | 在空曠處，兩隻推不開的會同時打 |
 | `whereThereIsNoRoomTheyComeOneAfterTheOther` | 沒有空間時，兩隻會一隻一隻來 |
 | `onlySoManyAreKeptOff` | 最多同時擋住 4 隻，每多一隻多挨一下 |
-| `aCreeperExplodesUnlessTheFirstHitKillsIt` | 苦力怕會爆炸，除非一下就打死 |
-| `aShieldStopsMostOfWhatCannotBeKeptOff` | 有盾時，豬布獸、終界使者和階梯上的殭屍每 60 刻才打中一下 |
-| `aShieldStopsAnExplosion` | 有盾時，苦力怕爆炸不會損血 |
-| `whatIsKeptOffDoesNotHitTheShieldEither` | 本來就推得開的，有盾時也不會損血 |
+| `archersHitOnceEachAndOnceMore` | 每個弓手射中一次，總共再多一次 |
+| `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | 沒有空間時才會被苦力怕炸到，除非一下就打死 |
+| `aShieldStopsAnExplosionAndMostHitsWhereThereIsNoRoom` | 有盾時爆炸不會損血，殭屍每 60 刻才打中一下 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
-| `whatCostsAllTheHealthIsNotSurvived` | 損失比血量少時活得下來，一樣多時活不下來 |
-| `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
-| `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
+| `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |
+| `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者和弓手 |
+| `aHungryPlayerGetsAwayFromFewer` | 太餓不能衝刺時，只跑得過殭屍 |
+| `aFightThatThePlayerSurvivesIsNotRefused` | 血量夠時不會拒絕 |
+| `aFightThatCouldKillThePlayerIsRefused` | 不夠時拒絕，並寫出兩個數字 |
 | `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
+### PursuitTest
+
+生物怎麼走，挨打時怎麼飛。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksAsFastAsInTheGame` | 每一刻走的距離和遊戲裡量到的一樣 |
+| `theFirstTickAfterAHitMovesItAsInTheGame` | 殭屍、終界使者和豬布獸挨打後第一刻的移動也一樣 |
+| `aHitThrowsItUpAndBackAndItComesAgain` | 挨打會往後上方飛，落地後再走過來 |
+| `belowACeilingItIsThrownLessFar` | 天花板很低時比較早落地，所以推得比較近 |
+| `aSecondHitInTheAirLiftsItNoFurther` | 在空中再挨打會被推遠，但不會更高 |
+| `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | 幾刻前挨打的，會接著飛完 |
+| `stopsAtThePlayer` | 不會衝過頭 |
+| `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | 衝刺時會往玩家面向的方向推 |
+
+### MeleeTest
+
+玩家往某個方向走時，近戰的生物會怎樣。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyACreeperDoesNotHurtByComingClose` | 苦力怕靠近本身不會讓人受傷，其他的會 |
+| `theMiddleOfTheWindowIsHalfwayBetweenBothReaches` | 玩家比牠多搆得到的距離的一半 |
+| `walksToWhereThePlayerWas` | 牠走向玩家剛才的位置 |
+| `fliesOnWhenItWasHit` | 剛挨打的會先繼續飛 |
+| `isInReachWithTheNearestPartOfItsBody` | 搆不搆得到，看牠身體最近的地方 |
+| `theLongerTheNextHitTakesTheLikelierItGetsThere` | 下一次打得越晚，越可能先被牠打到 |
+| `whatHitsPushesAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
+| `whatIsKeptFromMovingNeitherComesNorIsPushed` | 被困住的不會過來，沒有空間的推不開 |
+| `doesNotHitAgainAtOnce` | 牠打完後 20 刻內不會再打 |
+| `arrivesWhenItIsNearEnoughForTheTime` | 幾刻內會不會走到玩家身邊 |
+| `aShieldThatIsUpInTimeStopsIt` | 只有盾牌舉好之前的攻擊會損血 |
+
+### ShotTest
+
+箭會不會射中。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `oneInTheAirHitsWhoeverStandsInItsWay` | 飛行中的會射中站在路線上的 |
+| `oneInTheAirMissesWhoeverGetsOutOfItsWay` | 走開就射不中 |
+| `oneThatIsPastThePlayerDoesNotMatter` | 已經飛過去的不算 |
+| `oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine` | 即將射出的會射中站著或沿著射線走的 |
+| `oneThatWillBeShotMissesWhoeverRunsAcross` | 來得及的話，橫著跑就射不中 |
+| `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | 不知道何時射出時，每一刻的機會都一樣 |
+| `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
+| `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
+
+### BlastTest
+
+苦力怕爆炸會損失多少血。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `costsLessTheFartherAwayThePlayerIs` | 離得越遠越少，範圍外不會受傷 |
+| `costsLessThePlayerWhoGetsAwayAtOnce` | 立刻離開的損失比較少 |
+
+### RefugeTest
+
+戰鬥時要走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `besideAMobThePlayerReachesIt` | 走到搆得到生物的地方 |
+| `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | 不會把過去的路估得太長 |
+| `awayIsFarFromAllOfThem` | 離開是離每一隻都有 20 格 |
+| `theWayAwayDoesNotLeadPastThem` | 離開的路不經過牠們旁邊 |
+| `awayIsRatherWhereThePlayerWasGoing` | 盡量往原本要去的方向 |
+| `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
+
+### OutlookTest
+
+往某個方向走會有什麼結果，以及哪個方向比較好。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatMattersMoreIsComparedFirst` | 比較的順序：危險、是不是只在躲、損血、下一次多快打中、距離、目的地 |
+| `roundingDoesNotMatter` | 計算誤差不會影響選擇 |
+| `aHitLandsAsSoonAsTheMobIsInReachAndItCounts` | 下一次什麼時候打中 |
+| `oneMobIsHitAfterTheOther` | 有兩隻時輪流打 |
+| `whoTurnsAwayDoesNotHit` | 轉過身就打不到 |
+| `toGetOutOfTheWayOfAnArrowOrABlastIsNoEvasion` | 閃開箭或爆炸不算只在躲 |
+| `whoLeavesDoesNotCareAboutHits` | 離開時不在乎打不打得到 |
+| `whatIsNearEnoughToTheGoalIsAsGood` | 離目的地夠近就算到了 |
+| `theMobHadBetterStayInTheMiddleOfTheWindow` | 生物離玩家遠一點比較好 |
+| `behindAShieldOnlyWhatComesBeforeItIsUpCosts` | 站著時，盾牌舉好後擋得住正面的攻擊 |
+| `aShieldAlsoStopsArrowsAndBlasts` | 箭和爆炸也一樣 |
+
+### FootworkTest
+
+戰鬥時往哪個方向走。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `standsWhenNothingIsToBeDone` | 周圍沒事時站著 |
+| `sprintsToWhereThePlayerWantsToBe` | 衝刺到目的地，夠近就停 |
+| `takesASmallStepToAPlaceNearby` | 目的地很近、一直走會走過頭時，也會走一小步過去 |
+| `walksWhenThePlayerMayNotSprint` | 不能衝刺時用走的 |
+| `turnsAroundToSprint` | 會轉身衝刺 |
+| `jumpsOntoAStep` | 會跳上階梯 |
+| `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |
+| `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
+| `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
+| `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |
+| `goesOutOfTheWayOfAnArrow` | 往旁邊閃開箭 |
+| `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
+| `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停 |
+| `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打也不掉下去 |
+| `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | 衝刺後只打剛才面向的，因為會往那個方向推 |
 
 ### ShieldTimingTest
 
@@ -1036,12 +1147,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `whenNothingIsNearItIsLowered` | 沒有生物打得到玩家時，隨時可以 |
-| `afterABlowItIsLoweredUntilTheNextOneIsClose` | 牠剛打完，而且來得及在下一擊之前舉回去時可以 |
-| `theFirstBlowIsWaitedFor` | 夠近但還沒出手的，先等牠打 |
-| `oneThatIsAboutToHitIsEnough` | 有好幾隻時，只要一隻快要打了就不行 |
-| `anExplosionIsWaitedFor` | 苦力怕在盾舉回去之前就會爆炸時不行 |
-| `whenNoBlowComesItIsLoweredAllTheSame` | 等了 20 刻都沒有出手，就可以打，之後每次都一樣 |
+| `thePlayerHitsWhenNothingCanHurtThemMeanwhile` | 盾牌重新擋得住之前不會受傷，就可以打 |
+| `whenNoBlowComesTheyHitAllTheSame` | 等了 20 刻就照打 |
+| `afterAHitTheyWaitAsLongAgain` | 每打一次就重新開始等 |
 
 ### HuntProgressTest
 
