@@ -73,6 +73,8 @@ final class Combat {
 	private final Set<Mob> struck = new HashSet<>();
 	/** Those that have been after somebody in this fight. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
 	private final Set<Mob> angry;
+	/** The one to hit or to go after, or the last such one as long as it is alive, or null. */
+	private Mob foe;
 	/** The mob that was clicked on last, or null. */
 	private Mob clicked;
 	/** Whether that was in the last tick. */
@@ -114,6 +116,11 @@ final class Combat {
 
 	boolean blewUp() {
 		return blewUp;
+	}
+
+	/** The one that the player fights now, also while it is out of reach for a moment, or null. */
+	Mob foe() {
+		return foe != null && foe.isAlive() ? foe : null;
 	}
 
 	/** Those that are after the player or were hit, and are still alive. */
@@ -190,8 +197,11 @@ final class Combat {
 		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates, player.entityInteractionRange());
 		boolean more = AttackRules.goesOn(candidates);
 		Mob prey = choice.prey() < 0 ? null : mobs.get(choice.prey());
-		return choice.mob() < 0 ? new Found(null, null, choice.refused(), prey, more)
+		Found found = choice.mob() < 0 ? new Found(null, null, choice.refused(), prey, more)
 			: new Found(mobs.get(choice.mob()), sights.get(choice.mob()).aim(), choice.refused(), prey, more);
+		if (found.mob() != null) foe = found.mob();
+		else if (found.isHunt()) foe = prey;
+		return found;
 	}
 
 	/** Whether it is after the player: a hostile mob, or one of a kind that has hurt them already, as the others of a pack of wolves. */

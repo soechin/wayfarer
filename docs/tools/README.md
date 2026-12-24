@@ -167,10 +167,11 @@ In the world there are marks that only this player sees:
 | A ring of them on the floor of the target, and a beam above it | All of the time with these three tools |
 | Orange particles around the blocks to dig, like a door frame, and a faint orange tint on them | `make_path` |
 | See-through blocks where some will be placed | `make_path` |
+| A red outline around one mob, as vanilla has for glowing ones, also behind blocks | A fight: the mob that is hit, or the animal that is hunted |
 
 - The beam: from 40 blocks away it is 20 blocks high, to show above trees, and 5 blocks from up close. Less than 3 blocks away only the ring is left.
 - `make_path` shows about the next 8 steps of its road. When it finds another way, the marks change with it.
-- What is behind blocks stays hidden.
+- Except for the outline, what is behind blocks stays hidden.
 - They are gone within a second after the action.
 - F1, which hides the HUD, hides them too. The vanilla setting for fewer particles does not.
 
@@ -234,6 +235,10 @@ A `make_path` through a wall:
 
 - While the player walks up to the wall, there are more particles than the way and the target can have, so the ones around the opening are there too.
 - After pausing they are gone.
+
+An `attack` on a husk with a cow beside it:
+
+- During the fight only the husk has the outline; before it and after pausing neither has.
 
 The tint and the see-through blocks are not checked: no test sees what is drawn. Which blocks they are for is, by unit tests.
 

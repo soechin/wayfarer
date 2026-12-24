@@ -36,6 +36,7 @@ The player stands still, looks at the mob and hits it as soon as it is in reach.
 - Mobs of other kinds that attack the player are fought, too. They are waited for when they are within 8 blocks and do not shoot.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - While the player has a screen open or uses an item, it waits, for at most 3 seconds.
+- The mob that is hit has a red outline, see [On the screen](README.md#on-the-screen).
 
 Measured in the game on normal difficulty, without armor, 6 to 10 fights each:
 

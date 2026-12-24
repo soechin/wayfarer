@@ -2,6 +2,7 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import wayfarer.client.attacking.Combat.Found;
@@ -37,6 +38,11 @@ final class Fight implements Action {
 	@Override
 	public String doing() {
 		return "attacking " + MobSight.id(kind);
+	}
+
+	@Override
+	public Entity foe() {
+		return combat.foe();
 	}
 
 	@Override

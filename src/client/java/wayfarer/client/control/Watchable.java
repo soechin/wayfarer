@@ -1,5 +1,6 @@
 package wayfarer.client.control;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -28,6 +29,11 @@ public interface Watchable {
 
 	/** What the player is going to dig and to place. */
 	default Work work() {
+		return null;
+	}
+
+	/** The mob that the player is fighting. */
+	default Entity foe() {
 		return null;
 	}
 }

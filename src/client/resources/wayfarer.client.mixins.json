@@ -8,6 +8,7 @@
 		"BlockItemInvoker",
 		"FinishedItemMixin",
 		"FireBlockInvoker",
+		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
 		"ServerPoseMixin",
 		"UseKeyMixin"

@@ -1,9 +1,13 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Mob;
 import wayfarer.client.PauseControls;
 import wayfarer.client.marks.Marks;
 import wayfarer.core.marks.Beam;
@@ -13,6 +17,7 @@ import wayfarer.core.nav.Way.Spot;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -22,7 +27,8 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * What the player sees in the world of what the AI does, in a place high in the air where there are no other particles: the way of a
- * {@code goto}, and the blocks that {@code make_path} is going to dig. All of it is gone soon after the action. What is drawn otherwise, such as the blocks to place, is not checked.
+ * {@code goto}, the blocks that {@code make_path} is going to dig, and the outline of the mob that {@code attack} hits. All of it is gone
+ * soon after the action. What is drawn otherwise, such as the blocks to place, is not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
@@ -50,6 +56,7 @@ public class MarksGameTest implements FabricClientGameTest {
 			server.runCommand("fill 0 " + Y + " " + ROW + " " + FAR + " " + Y + " " + ROW + " stone");
 			showsTheWay(ctx, server, mcp);
 			showsWhatIsToBeDug(ctx, server, mcp);
+			outlinesTheMobInAFight(ctx, server, mcp);
 		}
 	}
 
@@ -102,6 +109,26 @@ public class MarksGameTest implements FabricClientGameTest {
 		expect(0, particles(ctx), "after the road");
 	}
 
+	/** With a bare hand, so that it takes a while. */
+	private static void outlinesTheMobInAFight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		MobScene.allowMonsters(server);
+		BlockScene.carry(ctx, server, 0, List.of());
+		teleport(ctx, server, 0, FEET, 0);
+		MobScene.summon(ctx, server, "husk", BlockScene.FLOOR, "NoAI:1b");
+		MobScene.summon(ctx, server, "cow", BlockScene.FLOOR.east(2), "NoAI:1b");
+		expect("", ctx.computeOnClient(MarksGameTest::outlined), "before the fight");
+
+		JsonObject husk = new JsonObject();
+		husk.addProperty("entity", "husk");
+		CompletableFuture<HttpResponse<String>> fight = mcp.send("attack", husk);
+		ctx.waitFor(mc -> !outlined(mc).isEmpty());
+		expect("husk", ctx.computeOnClient(MarksGameTest::outlined), "during the fight");
+
+		pause(ctx, mcp, "attack", fight);
+		expect("", ctx.computeOnClient(MarksGameTest::outlined), "after the fight");
+		MobScene.removeMobs(ctx, server);
+	}
+
 	/** Pauses the AI, which ends the action, and resumes it. */
 	private static void pause(ClientGameTestContext ctx, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call) {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -119,6 +146,13 @@ public class MarksGameTest implements FabricClientGameTest {
 		// Vanilla: such as "SINGLE_QUADS: 12 T: 12", the last number of which counts all.
 		String count = ctx.computeOnClient(mc -> mc.particleEngine.countParticles());
 		return Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
+	}
+
+	/** Which mobs around are drawn with an outline. */
+	private static String outlined(Minecraft mc) {
+		return mc.level.getEntitiesOfClass(Mob.class, mc.player.getBoundingBox().inflate(8)).stream()
+			.filter(mob -> mc.getEntityRenderDispatcher().extractEntity(mob, 1).outlineColor != EntityRenderState.NO_OUTLINE)
+			.map(mob -> mob.getType().toShortString()).collect(Collectors.joining(","));
 	}
 
 	private static void expect(Object expected, Object actual, String when) {

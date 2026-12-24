@@ -7,7 +7,7 @@ import wayfarer.client.control.Watchable;
 
 import java.util.function.Supplier;
 
-/** Shows in the world what the player is doing for the AI, only for the player who watches, and only while it goes on. */
+/** Shows in the world what the player is doing for the AI or against mobs, only for the player who watches, and only while it goes on. */
 public final class Marks {
 	/** How many game ticks after the end the last mark is gone. */
 	public static final int LIFETIME = WayMarks.LIFETIME;
@@ -30,6 +30,7 @@ public final class Marks {
 	private void tick(Minecraft mc) {
 		// The key that hides the HUD (F1) hides the marks, too.
 		Watchable now = mc.player == null || mc.gui.hud.isHidden() ? null : watched.get();
+		FoeMark.set(now == null ? null : now.foe());
 		work.show(mc.level, now == null ? null : now.work());
 		// Particles stand still then, and would pile up.
 		if (now == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
