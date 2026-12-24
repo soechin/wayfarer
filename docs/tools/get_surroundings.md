@@ -103,7 +103,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 
-Everything else, such as stone, dirt and leaves, is left out. With [find_blocks](find_blocks.md) the AI can look for any kind of block, and up to 64 blocks away.
+Everything else, such as stone, dirt and leaves, is left out. With [find_blocks](find_blocks.md) the AI can look for any kind of block, and up to 64 blocks away. [inspect_area](inspect_area.md) tells every block of a small box.
 
 ### How they are counted
 

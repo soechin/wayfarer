@@ -1184,6 +1184,47 @@ AI 要找的方塊種類。
 | `whatIsNoBlockIsNamed` | 只要有一個 id 不是方塊就拒絕，原因會列出所有這樣的 id |
 | `airIsRefused` | 有空氣就拒絕，不管還有什麼 |
 
+### BoxTest
+
+AI 要看的範圍。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theCornersComeInAnyOrder` | 每個方向上，哪一個角比較低都可以 |
+| `bothCornersBelongToIt` | 從 -1 到 1 是三格 |
+| `asManyBlocksAsAllowedAreFine` | 1000 格不會被拒絕，不管是立方體還是排成一列 |
+| `moreAreRefusedWithTheLimit` | 1100 格會被拒絕，原因會寫出三邊的長度和上限 |
+| `theLargestThatCanBeAskedForIsRefused` | 從最小到最大的數字圍成的範圍也會被拒絕，雖然格數多到算不出來 |
+| `itsPlacesGoFromTheBottomUp` | 由下往上一層一層，同一層由北到南，同一排由西到東 |
+| `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
+
+### BlockKindTest
+
+方塊和它的狀態怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockWithoutPropertiesIsItsId` | 石頭就是 `stone` |
+| `whatIsNotAsUsualIsTold` | 朝東、打開的門是 `oak_door[facing=east,open=true]` |
+| `whatIsAsUsualIsLeftOut` | 與預設狀態相同的門是 `oak_door` |
+| `theDistanceOfLeavesIsNotTold` | 離原木近的和遠的樹葉都一樣 |
+
+### AreaListTest
+
+哪一格是什麼方塊的那幾行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `ofAirOnlyTheNumberIsTold` | 全是空氣時沒有任何行 |
+| `aSingleBlockHasNoNumber` | 只有一格時只寫座標 |
+| `equalNeighborsAreJoinedInAllDirections` | 整塊石頭是一個範圍，座標是負數也一樣 |
+| `whatDoesNotFitIntoOneBoxTakesMore` | 石頭中間夾著一格泥土時，石頭分成好幾塊 |
+| `noPlaceIsToldTwice` | 兩條交叉的地方只屬於其中一條 |
+| `aBoxGrowsUpOnlyAsAWhole` | 缺一格的那層不會跟下面那層合併 |
+| `kindsComeInTheOrderFromTheBottomUp` | 最低的種類在前，在更高處又出現的還是同一行 |
+| `whatIsUnknownIsNoAirAndComesLast` | 沒有載入或在世界之外的不算空氣，排在方塊後面 |
+| `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 格相鄰的都不同，又離世界中心很遠時，大約 18,000 個字元 |
+
 ### NearbyListTest
 
 附近有什麼的那幾行。

@@ -13,6 +13,7 @@ You watch in the same game, and can stop the AI at any time.
 | [get_status](docs/tools/get_status.md) | Tells where and how the player is, and what they carry |
 | [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs, which items on the ground and which blocks worth knowing about are nearby |
 | [find_blocks](docs/tools/find_blocks.md) | Finds the nearest blocks of the kinds it names, also inside the rock |
+| [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |

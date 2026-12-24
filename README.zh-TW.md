@@ -13,6 +13,7 @@
 | [get_status](docs/tools/get_status.zh-TW.md) | 查看玩家在哪裡、狀況如何、帶了什麼 |
 | [get_surroundings](docs/tools/get_surroundings.zh-TW.md) | 查看附近的生物、掉在地上的物品，以及附近值得知道的方塊 |
 | [find_blocks](docs/tools/find_blocks.zh-TW.md) | 找出最近的指定方塊，包括藏在石頭裡的 |
+| [inspect_area](docs/tools/inspect_area.zh-TW.md) | 查看一個小範圍裡哪一格是什麼方塊，用來規劃要在哪裡蓋、挖和放 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、遠離危險 |
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |

@@ -1,0 +1,66 @@
+package wayfarer.core.observe;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+/** A box of whole blocks, from its lowest corner to its highest one, which both belong to it. A single place is one, too. */
+public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
+	/**
+	 * Design choice: 10 by 10 by 10, enough for a hut or a stretch of a tunnel. Measured with a temporary game test for three shapes of 1000
+	 * to 1024 blocks, at 694 places in random terrain of the overworld and the nether and at 6,966 in and around seven kinds of structures:
+	 * half of the replies had at most 2,000 characters, 99 of 100 at most 7,000, and the longest 9,000. Without any equal neighbors they get
+	 * 18,000 characters long (AreaListTest), unless hundreds of different blocks stand there. Claude Code puts what is over 50,000 characters
+	 * or 25,000 tokens into a file (code.claude.com/docs/en/mcp), which the AI cannot read here. Cost: more takes several calls.
+	 */
+	public static final int MAX_BLOCKS = 1000;
+
+	/** The box between two corners. In each direction either of them can be the lower one. */
+	public static Box between(int x1, int y1, int z1, int x2, int y2, int z2) {
+		return new Box(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
+	}
+
+	/** Why the AI cannot look at all of it at once, or null if it can. */
+	public ToolResult refusal() {
+		// The product can be too large for a long.
+		if ((double) length(x1, x2) * length(y1, y2) * length(z1, z2) <= MAX_BLOCKS) return null;
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "a box of " + length(x1, x2) + " by " + length(y1, y2) + " by " + length(z1, z2)
+			+ " has more than " + MAX_BLOCKS + " blocks", "ask for a smaller box, or for one part after the other");
+	}
+
+	/** How many blocks it has, if it is not refused. */
+	int blocks() {
+		return (int) (length(x1, x2) * length(y1, y2) * length(z1, z2));
+	}
+
+	/** Its places one by one: from the bottom up, there from north to south, and there from west to east. */
+	List<Box> places() {
+		return IntStream.rangeClosed(y1, y2).boxed().flatMap(y -> IntStream.rangeClosed(z1, z2).boxed()
+			.flatMap(z -> IntStream.rangeClosed(x1, x2).mapToObj(x -> new Box(x, y, z, x, y, z)))).toList();
+	}
+
+	/** The places right behind it to the east, up or south: a box that is one block thick. One of the three is 1, the others are 0. */
+	Box beside(int dx, int dy, int dz) {
+		return new Box(dx == 0 ? x1 : x2 + 1, dy == 0 ? y1 : y2 + 1, dz == 0 ? z1 : z2 + 1, x2 + dx, y2 + dy, z2 + dz);
+	}
+
+	/** This one together with the one right {@link #beside} it. */
+	Box with(Box beside) {
+		return new Box(x1, y1, z1, beside.x2, beside.y2, beside.z2);
+	}
+
+	/** As a position, with a range where it is longer than one block: {@code 1..5,64,-3}. */
+	String text() {
+		return range(x1, x2) + "," + range(y1, y2) + "," + range(z1, z2);
+	}
+
+	private static String range(int from, int to) {
+		return from == to ? String.valueOf(from) : from + ".." + to;
+	}
+
+	private static long length(int from, int to) {
+		return (long) to - from + 1;
+	}
+}

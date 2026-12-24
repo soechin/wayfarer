@@ -1184,6 +1184,47 @@ The kinds of blocks that the AI looks for.
 | `whatIsNoBlockIsNamed` | One id without a block is enough to refuse, and the reason has all of them |
 | `airIsRefused` | Air is refused, whatever else is named |
 
+### BoxTest
+
+The box that the AI wants to look into.
+
+| Test | What it checks |
+|---|---|
+| `theCornersComeInAnyOrder` | In each direction either corner can be the lower one |
+| `bothCornersBelongToIt` | From -1 to 1 are three blocks |
+| `asManyBlocksAsAllowedAreFine` | 1000 blocks are not refused, as a cube or in a row |
+| `moreAreRefusedWithTheLimit` | 1100 are, and the reason has the sides and the limit |
+| `theLargestThatCanBeAskedForIsRefused` | So is the box between the lowest and the highest numbers there are, although its blocks are too many to count |
+| `itsPlacesGoFromTheBottomUp` | Layer by layer from the bottom up, there from north to south, and there from west to east |
+| `theLastPlaceThatCanBeAskedForIsOnlyOne` | At the highest number there is, going through the places comes to an end |
+
+### BlockKindTest
+
+How a block with its state is written.
+
+| Test | What it checks |
+|---|---|
+| `aBlockWithoutPropertiesIsItsId` | Stone is `stone` |
+| `whatIsNotAsUsualIsTold` | An open door that faces east is `oak_door[facing=east,open=true]` |
+| `whatIsAsUsualIsLeftOut` | One like the default is `oak_door` |
+| `theDistanceOfLeavesIsNotTold` | Leaves near a log and far from it are the same |
+
+### AreaListTest
+
+The lines about which block is where.
+
+| Test | What it checks |
+|---|---|
+| `ofAirOnlyTheNumberIsTold` | A box of air has no lines |
+| `aSingleBlockHasNoNumber` | One block has only its position |
+| `equalNeighborsAreJoinedInAllDirections` | A box of stone is a single range, also below zero |
+| `whatDoesNotFitIntoOneBoxTakesMore` | Stone around a hole or a block of dirt is told in several boxes |
+| `noPlaceIsToldTwice` | Where two bars cross, the place belongs to only one of them |
+| `aBoxGrowsUpOnlyAsAWhole` | A layer with a hole is not joined with the one below |
+| `kindsComeInTheOrderFromTheBottomUp` | The lowest kind comes first, and one that comes again higher up has one line |
+| `whatIsUnknownIsNoAirAndComesLast` | What is not loaded or outside the world does not count as air, and its lines come after the blocks |
+| `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 blocks without equal neighbors, far away from the middle of the world, take about 18,000 characters |
+
 ### NearbyListTest
 
 The lines about what is near.

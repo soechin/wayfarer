@@ -17,6 +17,7 @@ import wayfarer.client.tools.FindBlocksTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
+import wayfarer.client.tools.InspectAreaTool;
 import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.RespawnTool;
@@ -88,6 +89,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
+		InspectAreaTool.register(registry);
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);
 		GotoTool.register(registry, player);

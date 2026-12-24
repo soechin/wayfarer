@@ -15,6 +15,7 @@
 			"wayfarer.gametest.GetStatusGameTest",
 			"wayfarer.gametest.GetSurroundingsGameTest",
 			"wayfarer.gametest.FindBlocksGameTest",
+			"wayfarer.gametest.InspectAreaGameTest",
 			"wayfarer.gametest.PauseGameTest",
 			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",

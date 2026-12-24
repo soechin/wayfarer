@@ -103,7 +103,7 @@ blocks r=16
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
 
-其他方塊，例如石頭、泥土、樹葉，都不列。AI 可以用 [find_blocks](find_blocks.zh-TW.md) 找任何一種方塊，最遠到 64 格。
+其他方塊，例如石頭、泥土、樹葉，都不列。AI 可以用 [find_blocks](find_blocks.zh-TW.md) 找任何一種方塊，最遠到 64 格。要看一個小範圍裡的每一格，用 [inspect_area](inspect_area.zh-TW.md)。
 
 ### 怎麼算
 
