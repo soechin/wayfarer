@@ -1,6 +1,7 @@
 package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemList;
@@ -23,6 +25,14 @@ import java.util.stream.Stream;
 public final class Carried {
 	/** The next step when the inventory has no room for something. */
 	public static final String MAKE_ROOM = "drop or place something you carry first";
+
+	/**
+	 * What the AI asks for where it has to say which potion it means.
+	 *
+	 * @param name as {@link #name} has it, or only the id for a potion of any kind
+	 */
+	public record Named(Item item, String name) {
+	}
 
 	private Carried() {
 	}
@@ -42,6 +52,20 @@ public final class Carried {
 	/** The id as the AI is told it, without {@code minecraft:}. */
 	public static String id(Item item) {
 		return BuiltInRegistries.ITEM.getKey(item).toShortString();
+	}
+
+	/** What the AI calls it where that matters: its id, and for a potion which one it is as well, such as {@code potion[healing]}. */
+	public static String name(ItemStack stack) {
+		String id = id(stack.getItem());
+		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion()
+			.map(kind -> id + "[" + BuiltInRegistries.POTION.getKey(kind.value()).toShortString() + "]").orElse(id);
+	}
+
+	/** What the AI means with such a name, or null if there is no such item. */
+	public static Named named(String name) {
+		int details = name.indexOf('[');
+		Item item = item(details < 0 ? name : name.substring(0, details));
+		return item == null ? null : new Named(item, id(item) + (details < 0 ? "" : name.substring(details)));
 	}
 
 	public static int count(LocalPlayer player, Item item) {
