@@ -2,6 +2,7 @@ package wayfarer.client;
 
 import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Defending;
+import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
@@ -83,6 +84,7 @@ public class WayfarerClient implements ClientModInitializer {
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
+		LateScreens.register();
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);
 		GotoTool.register(registry, player);

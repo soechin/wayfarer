@@ -1316,6 +1316,18 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開它時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+### LateScreenTest
+
+點下方塊的動作結束後，還要等它的畫面多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsClosedHoweverLateTheServerAnswers` | 伺服器還沒回應這次點擊時，打開的畫面會關掉 |
+| `itIsClosedWhenItOpensALittleAfterTheAnswer` | 回應後的一秒內也一樣 |
+| `aSecondAfterTheAnswerNoneIsExpected` | 過了這一秒就不再等 |
+| `whatOpensAfterTheNextClickStaysOpen` | 回應之後玩家又點了一次時，下一個畫面屬於新的那一次，不會關掉 |
+| `aNextClickBeforeTheAnswerChangesNothing` | 回應之前又點了一次時，和回應一起來的畫面還是會關掉 |
+
 ### ControlTest
 
 哪些工具能執行，以及最近執行的是哪個。

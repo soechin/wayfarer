@@ -107,7 +107,6 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		station.close();
 	}
 
-	/** Cost: when that is after the click on the block and before the server has opened it, it opens and the player has to close it. */
 	@Override
 	public final ToolResult interrupted(Interruption why) {
 		close();

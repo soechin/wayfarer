@@ -1316,6 +1316,18 @@ What to do in each tick during a visit to a block with a screen, such as a furna
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the block |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+### LateScreenTest
+
+How long the screen of a block is still expected after the action that clicked on the block is over.
+
+| Test | What it checks |
+|---|---|
+| `itIsClosedHoweverLateTheServerAnswers` | As long as the server has not answered the click, a screen that opens is closed |
+| `itIsClosedWhenItOpensALittleAfterTheAnswer` | The same for a second after the answer |
+| `aSecondAfterTheAnswerNoneIsExpected` | After that second it is over |
+| `whatOpensAfterTheNextClickStaysOpen` | When the player has clicked again since the answer, the next screen is for that click |
+| `aNextClickBeforeTheAnswerChangesNothing` | When they clicked again before it, the screen that comes with the answer is closed all the same |
+
 ### ControlTest
 
 Which tools may run, and which one ran last.

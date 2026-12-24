@@ -1,14 +1,18 @@
 package wayfarer.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
@@ -20,10 +24,12 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
+import java.net.http.HttpResponse;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -41,6 +47,7 @@ import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -49,12 +56,23 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class ChestGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call chest with only the position to see what is in it";
 	private static final String CHEST = "chest at " + text(FLOOR);
+	private static final String AFTER_THE_FIGHT = " | hint=call get_status until the fight is over, then look around and go on";
 	/** The other half of the large chest that {@link #placeLargeChest} places. */
 	private static final BlockPos OTHER_HALF = FLOOR.east();
 	private static final int CHEST_SLOTS = 27;
+	/** Long enough for the call to end before the chest opens. */
+	private static final int LATE = 4;
 
 	/** Whether the server lets players use blocks, as a protected area does not. */
 	private static volatile boolean serverAllows = true;
+	/** Whether it opens a chest only {@link #LATE} ticks after the click. */
+	private static volatile boolean opensLate;
+	/** In how many ticks it opens the one that was clicked on; negative without one. */
+	private static volatile int opensIn = -1;
+	/** Whether it has got a click on a block since the last call of {@link #lookUntilClicked}. */
+	private static volatile boolean clicked;
+	/** How many chests have opened on the client since then. */
+	private static int opened;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -64,7 +82,13 @@ public class ChestGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() ? InteractionResult.PASS : answer());
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (opensIn >= 0 && opensIn-- == 0) player(s).openMenu(s.overworld().getBlockState(FLOOR).getMenuProvider(s.overworld(), FLOOR));
+		});
+		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
+			if (screen instanceof ContainerScreen) opened++;
+		});
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -85,7 +109,18 @@ public class ChestGameTest implements FabricClientGameTest {
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
 			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "chest", ContainerScreen.class, ticks);
 			losesNothingWhenPaused(ctx, server, mcp, "shulker_box", ShulkerBoxScreen.class, 1);
+			closesAChestThatOpensTooLate(ctx, server, mcp);
+			fightsAlthoughAChestOpensTooLate(ctx, server, mcp);
 		}
+	}
+
+	/** What the server does with a click on a block. */
+	private static InteractionResult answer() {
+		clicked = true;
+		if (!serverAllows) return InteractionResult.FAIL;
+		if (!opensLate) return InteractionResult.PASS;
+		opensIn = LATE;
+		return InteractionResult.SUCCESS;
 	}
 
 	private static void listsWhatIsInIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -334,6 +369,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		} finally {
 			serverAllows = true;
 		}
+		leavesTheChestOfThePlayerOpen(ctx);
 		check("ERR NOT_MOVED | the server put the items back; it may not allow using this chest" + AGAIN, putWhileTheServerSends(ctx, server, mcp, true),
 			"when the server puts it back");
 		clear(ctx, server);
@@ -392,6 +428,64 @@ public class ChestGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		clear(ctx, server);
+	}
+
+	/** The AI cancels the call when the server has got the click but has not opened the chest. */
+	private static void closesAChestThatOpensTooLate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		carry(ctx, server, 0, List.of("dirt 3"));
+		holdMouse(ctx, false);
+		lookUntilClicked(ctx, mcp);
+		mcp.cancelLast();
+		ctx.waitTicks(LATE + 5);
+		if (opened != 1) throw new AssertionError("the chest should have opened after the call was cancelled");
+		checkNoScreen(ctx, false, "a chest that opened after the call was cancelled");
+		check("OK chest_free=27 free=35\nitems none=true", look(ctx, mcp), "after one that opened too late");
+		clear(ctx, server);
+	}
+
+	/** With a screen open the player cannot hit. */
+	private static void fightsAlthoughAChestOpensTooLate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		carry(ctx, server, 0, List.of("iron_sword"));
+		// The mob has no AI, so it does not follow a player who is pushed away from it.
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		MobScene.summon(ctx, server, "zombified_piglin", new BlockPos(1, FEET, -1), "NoAI:1b");
+		var looking = lookUntilClicked(ctx, mcp);
+		server.runCommand("damage @p 1 mob_attack by @e[type=zombified_piglin,limit=1]");
+		check("ERR ATTACKED | a mob attacked you while using the " + CHEST + "; you are fighting it off" + AFTER_THE_FIGHT, mcp.await(ctx, "chest", looking),
+			"when a mob attacks");
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput);
+		if (opened != 1) throw new AssertionError("the chest should have opened during the fight");
+		checkNoScreen(ctx, false, "a chest that opened during a fight");
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("\n- attacked by=zombified_piglin killed=zombified_piglin ")) throw new AssertionError("the player should win the fight: " + told);
+		MobScene.removeMobs(ctx, server);
+		clear(ctx, server);
+	}
+
+	/** Looks into the chest until the server has got the click, which opens the chest {@link #LATE} ticks after that. */
+	private static CompletableFuture<HttpResponse<String>> lookUntilClicked(ClientGameTestContext ctx, McpTestClient mcp) {
+		clicked = false;
+		opened = 0;
+		opensLate = true;
+		var looking = mcp.send("chest", target(FLOOR));
+		while (!clicked) ctx.waitTick();
+		opensLate = false;
+		return looking;
+	}
+
+	/** After a call whose chest did not open, the player opens it themselves. */
+	private static void leavesTheChestOfThePlayerOpen(ClientGameTestContext ctx) {
+		ctx.getInput().lookAt(FLOOR);
+		ctx.waitTick();
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitForScreen(ContainerScreen.class);
+		ctx.waitTicks(5);
+		if (ctx.computeOnClient(mc -> mc.gui.screen() == null)) throw new AssertionError("the chest that the player opened should stay open");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		ctx.waitFor(mc -> mc.gui.screen() == null);
+		ctx.waitTicks(2);
 	}
 
 	private static void placeLargeChest(ClientGameTestContext ctx, TestServerContext server) {

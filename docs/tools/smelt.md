@@ -108,7 +108,7 @@ It waits, for at most 3 seconds, while:
 
 When it ends for any reason:
 
-- The furnace closes. If the player closes it themselves, that ends it too.
+- The furnace closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - All items are moved in a single tick, so they are either all where they were or all where they belong.
 - The mouse stays free if it was, and the keyboard input comes back.
 
@@ -122,7 +122,6 @@ When it ends for any reason:
 - **When the server is slow or hangs**, an event can come some seconds early, and a furnace that is not lit yet can count as gone out. Calling `smelt` again tells how it is.
 - **Renamed items in the furnace**, which only a player or another mod puts there, are taken for plain ones. Adding the same item then swaps them, and the reply counts them wrong.
 - **When the server puts items back late**, more slowly than it opened the furnace, the reply is `OK` although they are back.
-- **Paused right after the click**, before the server has opened the furnace: it still opens, and the player has to close it.
 
 ## Errors
 

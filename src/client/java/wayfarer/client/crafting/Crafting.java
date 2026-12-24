@@ -194,7 +194,6 @@ public final class Crafting {
 			}
 		}
 
-		/** Cost: when that is after the click on the crafting table and before the server has opened it, it opens and the player has to close it. */
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			close();

@@ -95,7 +95,7 @@ When the player opens a screen halfway:
 
 When it ends for any reason:
 
-- The crafting table closes. If the player closes it themselves, that ends it too.
+- The crafting table closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - What is still in the grid goes back into the inventory, such as the empty buckets of a cake. The exceptions are under [Limits](#limits).
 - The mouse stays free if it was, and the keyboard input comes back. Only when the crafting table is closed by the player or is gone, the game takes the mouse, as in vanilla.
 
@@ -109,7 +109,6 @@ When it ends for any reason:
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
 - **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory. When the next craft is of the same item, it also makes one from what was left there, which `n` does not count.
 - **When the crafting table is gone** just after the player took something out, that counts as made, although the server may not have done it.
-- **Paused right after the click** on a crafting table, before the server has opened it: it still opens, and the player has to close it.
 
 ## Errors
 

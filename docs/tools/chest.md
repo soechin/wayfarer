@@ -113,7 +113,7 @@ It waits, for at most 3 seconds, while:
 
 When it ends for any reason:
 
-- The chest closes. If the player closes it themselves, that ends it too.
+- The chest closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - All items are moved in a single tick, so they are either all where they were or all where they belong.
 - The mouse stays free if it was, and the keyboard input comes back.
 
@@ -125,7 +125,6 @@ When it ends for any reason:
 - **Another player** who uses the chest at the same time can make the numbers in the reply differ from what was moved.
 - **When the server puts something back later** than it took to open the chest, the reply says `OK` although the items came back.
 - **A locked chest**, which only commands can make, answers `NOT_MOVED`, as if the server did not allow it.
-- **Paused right after the click** on the chest, before the server has opened it: it opens anyway, and the player has to close it.
 
 ## Errors
 
@@ -182,6 +181,8 @@ Stopped:
 
 - A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
 - B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest.
+- A chest that the server opens only after the call was cancelled closes, and the next look works. So does one that opens after a zombified piglin has attacked, and the player wins the fight.
+- A chest that the player opens themselves, after a call in which the server did not open it, stays open.
 
 ### Not checked in the game
 

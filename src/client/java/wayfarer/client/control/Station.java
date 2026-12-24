@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
  * @param <S> its screen
  */
 public final class Station<S extends Screen> {
+	private final LocalPlayer player;
 	/** What the player calls the block, such as {@code the crafting table}. */
 	private final String name;
 	private final BlockClick click;
@@ -21,6 +22,7 @@ public final class Station<S extends Screen> {
 	private S screen;
 
 	public Station(LocalPlayer player, BlockPos pos, String name, Class<? extends S> kind) {
+		this.player = player;
 		this.name = name;
 		this.click = new BlockClick(player, pos, name);
 		this.kind = kind;
@@ -63,8 +65,9 @@ public final class Station<S extends Screen> {
 		return name + " was closed; the player did it, or it is out of reach or gone";
 	}
 
-	/** Closes its screen as the player would, if it is open. */
+	/** Closes its screen as the player would. If the server has yet to open it, that is done as soon as it has. */
 	public void close() {
 		if (isOpen()) mouse.close(screen);
+		else if (screen == null && clicked()) LateScreens.expect(player, kind, mouse);
 	}
 }
