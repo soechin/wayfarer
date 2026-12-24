@@ -25,6 +25,9 @@ public interface UseKey {
 	/** The same with what is in the off hand, such as a shield. */
 	void wayfarer$useOffHand();
 
+	/** How many clicks on entities were sent to the server until now, also by the player. */
+	int wayfarer$entityClicks();
+
 	/** Whether the last press was made and sent to the server. */
 	boolean wayfarer$used();
 

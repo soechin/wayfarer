@@ -31,6 +31,7 @@ import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
 import wayfarer.client.tools.SmithTool;
+import wayfarer.client.tools.TradeTool;
 import wayfarer.client.tools.UseTool;
 import wayfarer.client.world.BrewWatch;
 import wayfarer.client.world.FurnaceWatch;
@@ -122,6 +123,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GrindstoneTool.register(registry, player);
 		SmithTool.register(registry, player);
 		CutStoneTool.register(registry, player);
+		TradeTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);

@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import wayfarer.client.world.BlockChanges;
 import wayfarer.core.control.LateScreen;
 
 import java.util.ArrayList;
@@ -16,15 +15,14 @@ import java.util.List;
  */
 public final class LateScreens {
 	/** @param kind what the server opens after the click */
-	private record Expected(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, LateScreen progress) {
+	private record Expected(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, Click click, LateScreen progress) {
 		/** Closes it if it is open; answers whether there is nothing more to wait for. */
 		boolean close(Minecraft mc) {
 			// It belonged to the player from before: they left the world, respawned or changed dimension.
 			if (mc.player != player) return true;
 			mouse.remember();
 			Screen screen = mc.gui.screen();
-			BlockChanges changes = (BlockChanges) player.level();
-			return switch (progress.tick(kind.isInstance(screen), changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
+			return switch (progress.tick(kind.isInstance(screen), click.lastSent(), click.acknowledged())) {
 				case WAITING -> false;
 				case CLOSING -> {
 					mouse.close(screen);
@@ -48,10 +46,9 @@ public final class LateScreens {
 	/**
 	 * Closes the screen that comes after a click, once it is there.
 	 *
-	 * @param mouse    how the mouse was before
-	 * @param progress how long to wait for it
+	 * @param mouse how the mouse was before
 	 */
-	static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, LateScreen progress) {
-		EXPECTED.add(new Expected(player, kind, mouse, progress));
+	static void expect(LocalPlayer player, Class<? extends Screen> kind, MouseHold mouse, Click click) {
+		EXPECTED.add(new Expected(player, kind, mouse, click, click.lateScreen()));
 	}
 }

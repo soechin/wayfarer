@@ -19,7 +19,8 @@ public record ItemDetails(String kind, List<String> enchantments, String name) {
 		if (name != null) name = ForeignText.word(name);
 	}
 
-	Kv addTo(Kv line) {
+	/** Adds what there is of it to a line about the item. */
+	public Kv addTo(Kv line) {
 		return line.put("kind", kind).put("enchantments", enchantments.isEmpty() ? null : String.join(",", enchantments)).put("name", name);
 	}
 }

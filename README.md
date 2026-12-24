@@ -27,6 +27,7 @@ You watch in the same game, and can stop the AI at any time.
 | [grindstone](docs/tools/grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones |
 | [smith](docs/tools/smith.md) | Upgrades diamond gear that the player carries to netherite at a smithing table within reach, or puts a trim on armor; tells first what comes out |
 | [cut_stone](docs/tools/cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries into stairs, slabs, walls and more at a stonecutter within reach, or lists what can be made of them |
+| [trade](docs/tools/trade.md) | Buys from and sells to a villager or wandering trader within reach, or lists what they offer, at which price and how often |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |

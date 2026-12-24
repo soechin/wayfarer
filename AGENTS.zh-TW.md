@@ -25,11 +25,11 @@ Wayfarer 讓 AI（Claude Code 或 Codex）透過 MCP 以一般玩家身分玩 Mi
 5. 安全規則跟著對應的工具一起做：走路時遠離危險、破壞方塊時哪些可以破壞，放置、互動、攻擊也一樣。**會改變世界的工具，要有第 3 步和它自己的規則才能上線。**
 6. 複雜玩法（戰鬥、龍、開路、畜牧）最後才做，而且要真的需要。
 
-已完成：第 1 到 4 步，以及第 5 步中走路、破壞和放置方塊的規則，還有合成、熔煉、釀造、使用儲物箱、附魔、使用鐵砧、砂輪、鍛造台和切石機、穿脫裝備、丟東西、使用桶子、瓶子、打火石、骨粉、終界之眼、堆肥桶和能改變方塊的工具，種植，剪羊毛、擠奶和餵動物，攻擊，穿過傳送門，吃喝、睡覺，以及重生；第 6 步的戰鬥會用盾牌、會去獵動物，被怪物攻擊時也會自己還手（`attack`），開路則會走、會挖，也會放方塊（`make_path`）。下一步：看真正的 AI 用這些工具玩的時候缺什麼，再決定。
+已完成：第 1 到 4 步，以及第 5 步中走路、破壞和放置方塊的規則，還有合成、熔煉、釀造、使用儲物箱、附魔、使用鐵砧、砂輪、鍛造台和切石機、和村民交易、穿脫裝備、丟東西、使用桶子、瓶子、打火石、骨粉、終界之眼、堆肥桶和能改變方塊的工具，種植，剪羊毛、擠奶和餵動物，攻擊，穿過傳送門，吃喝、睡覺，以及重生；第 6 步的戰鬥會用盾牌、會去獵動物，被怪物攻擊時也會自己還手（`attack`），開路則會走、會挖，也會放方塊（`make_path`）。下一步：看真正的 AI 用這些工具玩的時候缺什麼，再決定。
 
 ## 架構
 
-- `wayfarer.core`：純邏輯、知識表、結果與錯誤碼。**不引用 `net.minecraft`**，用 JUnit 驗證：每條規則、每個拒絕或停止的原因都有測試。任何類別的行覆蓋率或任何套件的分支覆蓋率低於 90%，建置就失敗；`core.breaking`、`core.placing`、`core.crafting`、`core.smelting`、`core.brewing`、`core.storing`、`core.enchanting`、`core.repairing`、`core.cutting`、`core.equipping`、`core.dropping`、`core.items`、`core.using`、`core.attacking`、`core.eating`、`core.sleeping`、`core.road`、`core.control.Answer`、`core.control.ClickProgress`、`core.control.InventoryProgress` 和 `core.control.StationProgress` 兩者都要 100%。
+- `wayfarer.core`：純邏輯、知識表、結果與錯誤碼。**不引用 `net.minecraft`**，用 JUnit 驗證：每條規則、每個拒絕或停止的原因都有測試。任何類別的行覆蓋率或任何套件的分支覆蓋率低於 90%，建置就失敗；`core.breaking`、`core.placing`、`core.crafting`、`core.smelting`、`core.brewing`、`core.storing`、`core.enchanting`、`core.repairing`、`core.cutting`、`core.trading`、`core.equipping`、`core.dropping`、`core.items`、`core.using`、`core.attacking`、`core.eating`、`core.sleeping`、`core.road`、`core.control.Answer`、`core.control.ClickProgress`、`core.control.InventoryProgress` 和 `core.control.StationProgress` 兩者都要 100%。
 - 其他 `wayfarer` 套件：讀世界、動作、任務、工具，可以用 Minecraft。
 - 只往下引用：工具 → 行為 → 動作/導航 → 讀世界 → `core`。同層套件不互相引用，共用的東西往下放一層。
 - 客戶端專用程式放 `src/client`，共用程式放 `src/main`。

@@ -13,6 +13,12 @@ public interface Click {
 	/** What has kept the player from clicking on it. */
 	String obstacle();
 
-	/** How long its screen is still expected when the action is over before it has opened. */
+	/** For how long its screen is still expected when the action is over before it has opened. */
 	LateScreen lateScreen();
+
+	/** The number of the last such click that the client sent to the server, also of one that the player made. */
+	int lastSent();
+
+	/** The number of the last such click that the server has answered; without a meaning when it answers none. */
+	int acknowledged();
 }

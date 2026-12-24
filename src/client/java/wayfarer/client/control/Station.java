@@ -89,7 +89,7 @@ public final class Station<S extends Screen> {
 	/** Closes its screen as the player would. If the server has yet to open it, that is done as soon as it has. */
 	public void close() {
 		if (isOpen()) mouse.close(screen);
-		else if (screen == null && clicked()) LateScreens.expect(player, kind, mouse, click.lateScreen());
+		else if (screen == null && clicked()) LateScreens.expect(player, kind, mouse, click);
 		used = null;
 	}
 }

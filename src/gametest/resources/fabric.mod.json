@@ -35,6 +35,7 @@
 			"wayfarer.gametest.GrindstoneGameTest",
 			"wayfarer.gametest.SmithGameTest",
 			"wayfarer.gametest.CutStoneGameTest",
+			"wayfarer.gametest.TradeGameTest",
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",

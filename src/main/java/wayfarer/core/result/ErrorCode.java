@@ -24,7 +24,10 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is. */
+	/**
+	 * The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says
+	 * what there is.
+	 */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
@@ -56,6 +59,11 @@ public enum ErrorCode {
 	 * room any more for everything.
 	 */
 	NOT_CUT("call get_status to see what you carry"),
+	/**
+	 * trade stopped before the server had told what is offered, or had confirmed all trades; the reason says how many are done, or may be. Or there
+	 * was no room any more for everything.
+	 */
+	NOT_TRADED("call trade without item to see what is offered"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */

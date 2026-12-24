@@ -52,6 +52,8 @@ public abstract class UseKeyMixin implements UseKey {
 	private InteractionHand wayfarer$hand;
 	@Unique
 	private boolean wayfarer$used;
+	@Unique
+	private int wayfarer$entityClicks;
 	/** Whether the AI holds the key in this tick. */
 	@Unique
 	private boolean wayfarer$held;
@@ -90,6 +92,11 @@ public abstract class UseKeyMixin implements UseKey {
 	@Override
 	public boolean wayfarer$used() {
 		return wayfarer$used;
+	}
+
+	@Override
+	public int wayfarer$entityClicks() {
+		return wayfarer$entityClicks;
 	}
 
 	@Override
@@ -147,6 +154,7 @@ public abstract class UseKeyMixin implements UseKey {
 			+ "Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)"
 			+ "Lnet/minecraft/world/InteractionResult;"))
 	private InteractionResult wayfarer$sent(InteractionResult result) {
+		wayfarer$entityClicks++;
 		if (wayfarer$pressing) wayfarer$used = true;
 		return result;
 	}

@@ -21,6 +21,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [grindstone](grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones, at a grindstone within reach; without `apply` only tells what would come out |
 | [smith](smith.md) | Upgrades diamond gear that the player carries to netherite, or puts a trim on armor, at a smithing table within reach; without `apply` only tells what would come out |
 | [cut_stone](cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries at a stonecutter within reach, all that was ordered or nothing, or lists what can be made of them; answers when the server has confirmed it, or why nothing was cut |
+| [trade](trade.md) | Buys from and sells to a villager or wandering trader within reach, all that was ordered or nothing, or lists what they offer; answers when the server has confirmed it, or why nothing was traded |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
@@ -50,7 +51,7 @@ ERR CODE | reason | hint=next step
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
-| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
+| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
 | `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
@@ -60,6 +61,7 @@ ERR CODE | reason | hint=next step
 | `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may be, and how to tell. Or there was no room any more for the item | call enchant without option to see what the table offers |
 | `NOT_CHANGED` | anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be, and how to tell. Or there was no room any more for what was put in | call it again without apply to see what would come out |
 | `NOT_CUT` | cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no room any more for what was put in, or for a part of what came out | call get_status to see what you carry |
+| `NOT_TRADED` | trade stopped before the server had confirmed all trades; the reason says how many are done, or when they may be. Or there was no room any more for what was put in, or for a part of what came out | call trade without item to see what is offered |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
@@ -118,7 +120,7 @@ Time of day and weather, which are those of the overworld:
 
 - Stacks that are not full can still take more of the same item. Armor and the off hand do not count, as with `free` in [get_status](get_status.md#items).
 - It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
-- While the screen of a block is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
+- While the screen of a block or a trader is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
 - An inventory that was already full when the player entered the world is not told.
 
 ## Fighting back

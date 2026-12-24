@@ -65,6 +65,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	 */
 	protected abstract ToolResult move(M menu);
 
+	/** What there is to say about it when the server has not opened it, such as {@code ; it may be locked}. */
+	protected String whyUnopened() {
+		return "";
+	}
+
 	/** Whether the block has done all that it has to do with the items while its screen is open, such as to enchant one. */
 	protected boolean worked() {
 		return true;
@@ -146,7 +151,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
 			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
 			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
-			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open");
+			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open" + whyUnopened());
 		};
 		if (result != null) close();
 		return result;

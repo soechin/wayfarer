@@ -80,6 +80,16 @@ public final class BlockClick implements Click {
 
 	@Override
 	public LateScreen lateScreen() {
-		return new LateScreen(((BlockChanges) player.level()).wayfarer$lastSent());
+		return new LateScreen(lastSent());
+	}
+
+	@Override
+	public int lastSent() {
+		return ((BlockChanges) player.level()).wayfarer$lastSent();
+	}
+
+	@Override
+	public int acknowledged() {
+		return ((BlockChanges) player.level()).wayfarer$acknowledged();
 	}
 }
