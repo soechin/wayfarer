@@ -100,7 +100,7 @@ Every reply is exactly as expected.
 - On the title screen both tools give `NOT_IN_WORLD`.
 - In a new world there are no notes. After writing three, replacing one and removing one, `read_notes` has the two that are left, with the new text. A line break has become a space.
 - They are in `wayfarer/notes.json` next to `level.dat`.
-- In another world there are none, and in the first one they are still there after it was closed and opened again.
+- In another world there are none, and no event. In the first one they are still there after it was closed and opened again. The first `get_status` there ends with the event, and the second one does not.
 
 ### Not checked in the game
 

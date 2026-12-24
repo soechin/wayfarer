@@ -100,7 +100,7 @@ OK name=bed removed=true n=2 was="80,70,14 in the overworld, next to the mine"
 - 在標題畫面，兩個工具都回傳 `NOT_IN_WORLD`。
 - 新的世界沒有筆記。寫了三則、取代一則、刪除一則之後，`read_notes` 會列出剩下的兩則，內容是新的。換行變成空白。
 - 筆記在 `level.dat` 旁邊的 `wayfarer/notes.json` 裡。
-- 另一個世界裡沒有筆記；第一個世界關閉後再打開，筆記都還在。
+- 另一個世界裡沒有筆記，也沒有事件。第一個世界關閉後再打開，筆記都還在；第一次 `get_status` 最後有事件，第二次就沒有。
 
 ### 沒有在遊戲裡檢查的
 

@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
@@ -55,6 +56,18 @@ class NotebookTest {
 		assertEquals("OK name=bed n=1 was=\"in the cabin\"", notebook.write("bed", "by the mine").text());
 		assertEquals("OK name=bed removed=true n=0 was=\"by the mine\"", notebook.write("bed", null).text());
 		assertEquals("OK n=0", notebook.read().text());
+	}
+
+	@Test
+	void theNotesAreCounted() throws Exception {
+		assertEquals(OptionalInt.of(0), notebook.count());
+		notebook.write("bed", "in the cabin");
+		assertEquals(OptionalInt.of(1), notebook.count());
+		Files.writeString(file, "x");
+		assertEquals(OptionalInt.empty(), notebook.count(), "damaged");
+		Files.delete(file);
+		Files.createDirectory(file);
+		assertEquals(OptionalInt.empty(), notebook.count(), "not a file");
 	}
 
 	@Test

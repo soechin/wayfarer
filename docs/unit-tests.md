@@ -1713,6 +1713,20 @@ What the AI can write down, and how it is told again.
 | `whatIsNotThereCannotBeRemoved` | Removing a note that does not exist is refused |
 | `thereAreNotesOnlyInASingleplayerWorld` | Outside a world and on a server there are none, each with its reason |
 
+### NotesNewsTest
+
+When the AI hears that there are notes.
+
+| Test | What it checks |
+|---|---|
+| `theNotesOfAWorldAreToldOnce` | How many there are, and only once |
+| `aWorldWithoutNotesIsNoNews` | Nothing is told when there are none |
+| `notesThatCannotBeReadAreTold` | Then it says so instead of how many, once |
+| `whatTheAiHasReadIsNotTold` | Nothing is told after `read_notes` |
+| `outsideAWorldNothingIsTold` | Neither before the first world nor after leaving one, also when it was not told yet |
+| `eachWorldIsToldByItself` | After leaving a world and entering one it is told again |
+| `theGameDoesNotWaitWhileTheNotesAreCounted` | The client thread can go on while the file is read |
+
 ### NotebookTest
 
 Reading and writing the file with the notes, in a real folder.
@@ -1722,6 +1736,7 @@ Reading and writing the file with the notes, in a real folder.
 | `withoutAFileThereAreNoNotesAndNothingIsWritten` | Reading, and removing what is not there, make no file |
 | `whatIsWrittenIsThereAfterARestart` | Another notebook reads the same, with signs and Chinese; there is only the one file, and a person can read it |
 | `theReplyHasWhatWasThereBefore` | Replacing and removing tell the old text |
+| `theNotesAreCounted` | None without a file, and no number when the file is damaged or cannot be read |
 | `whatIsRefusedChangesNothing` | A bad name and a text that is too long leave the file as it is, and make no other |
 | `asManyNotesAsAllowedCanBeReadAgain` | A file that is as large as it can get is not taken for a damaged one |
 | `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, other JSON, one that is too large, no text, and names and texts against the rules: each with its reason. Reading and removing do not change it |

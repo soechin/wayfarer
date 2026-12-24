@@ -23,6 +23,20 @@ OK n=0
 | `n` | How many notes there are |
 | a line with `- note` | One for each, in the order of the names, with its `name` and its `text` |
 
+## When to call it
+
+After a restart the AI does not know that it has written notes. So when the player enters a world that has some, the next success of any tool ends with an [event](README.md#events):
+
+```
+OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 ...
+events
+- notes n=2
+```
+
+- `n` is how many there are. In a world without notes nothing is told.
+- `unreadable=true` instead of `n` means that the file cannot be read. This tool says why.
+- It is told once after entering the world, and not when the AI has read the notes before.
+
 ## Text
 
 A note is a text from another time, and the file can be changed by anybody who has the world. So that it cannot look like another part of the reply, or like an [event](README.md#events):

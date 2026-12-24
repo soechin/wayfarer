@@ -39,11 +39,13 @@ import wayfarer.client.world.FurnaceWatch;
 import wayfarer.client.world.RoomWatch;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
+import wayfarer.client.world.WorldNotes;
 import wayfarer.core.attacking.FightNews;
 import wayfarer.core.brewing.BrewNews;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
 import wayfarer.core.nav.Way;
+import wayfarer.core.notes.NotesNews;
 import wayfarer.core.observe.RoomNews;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.observe.WearNews;
@@ -102,8 +104,10 @@ public class WayfarerClient implements ClientModInitializer {
 		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting()));
 		RoomNews room = new RoomNews();
 		RoomWatch.register(room);
+		NotesNews notes = new NotesNews();
+		WorldNotes.register(notes);
 		Defending defending = new Defending(fights);
-		ToolRegistry registry = new ToolRegistry(control, fights, deaths, sky, furnaces, brews, wear, room);
+		ToolRegistry registry = new ToolRegistry(control, fights, deaths, sky, furnaces, brews, wear, room, notes);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
@@ -133,7 +137,7 @@ public class WayfarerClient implements ClientModInitializer {
 		EatTool.register(registry, player);
 		SleepTool.register(registry, player);
 		RespawnTool.register(registry, player, deaths);
-		NotesTools.register(registry);
+		NotesTools.register(registry, notes);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)

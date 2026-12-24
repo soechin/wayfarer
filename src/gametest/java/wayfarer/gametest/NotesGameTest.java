@@ -13,7 +13,7 @@ import java.nio.file.Path;
 
 /**
  * What {@code write_note} writes is in the save folder of the world, and {@code read_notes} tells it again after the world was left and
- * opened again, but not in another world. Outside a world both refuse.
+ * opened again, but not in another world. The first reply after opening it tells that there are notes. Outside a world both refuse.
  */
 public class NotesGameTest implements FabricClientGameTest {
 	private static final String NOTES = "OK n=2\n- note name=bed text=\"12,64,-5 in the overworld, 'home'\"\n- note name=wishes text=\"a cabin by the river\"";
@@ -43,10 +43,19 @@ public class NotesGameTest implements FabricClientGameTest {
 			checkFile(ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT)));
 		}
 		try (TestSingleplayerContext _ = ctx.worldBuilder().create()) {
+			expectEvent(false, mcp.call(ctx, "get_status"), "in another world");
 			check("OK n=0", mcp.call(ctx, "read_notes"), "in another world");
 		}
 		try (TestSingleplayerContext _ = save.open()) {
+			expectEvent(true, mcp.call(ctx, "get_status"), "in the first reply after opening the world again");
+			expectEvent(false, mcp.call(ctx, "get_status"), "in the second reply");
 			check(NOTES, mcp.call(ctx, "read_notes"), "after opening the world again");
+		}
+	}
+
+	private static void expectEvent(boolean expected, String reply, String when) {
+		if (!reply.startsWith("OK in_world=true ") || reply.endsWith("\nevents\n- notes n=2") != expected || reply.contains("- notes") != expected) {
+			throw new AssertionError(when + " there should be " + (expected ? "the event" : "no event") + " about notes, but was <" + reply + ">");
 		}
 	}
 

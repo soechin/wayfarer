@@ -1713,6 +1713,20 @@ AI 能寫下什麼，以及怎麼再告訴它。
 | `whatIsNotThereCannotBeRemoved` | 刪除不存在的筆記會拒絕 |
 | `thereAreNotesOnlyInASingleplayerWorld` | 不在世界裡和在伺服器上都沒有筆記，原因各不相同 |
 
+### NotesNewsTest
+
+AI 什麼時候會知道有筆記。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNotesOfAWorldAreToldOnce` | 說出有幾則，而且只說一次 |
+| `aWorldWithoutNotesIsNoNews` | 沒有筆記時不說 |
+| `notesThatCannotBeReadAreTold` | 讀不了時會說讀不了，不說有幾則，也只說一次 |
+| `whatTheAiHasReadIsNotTold` | 用過 `read_notes` 之後不說 |
+| `outsideAWorldNothingIsTold` | 進入第一個世界之前和離開之後都不說，還沒說過的也一樣 |
+| `eachWorldIsToldByItself` | 離開世界再進入一個，會再說一次 |
+| `theGameDoesNotWaitWhileTheNotesAreCounted` | 讀檔案時，遊戲的執行緒可以繼續 |
+
 ### NotebookTest
 
 在真的資料夾裡讀寫筆記的檔案。
@@ -1722,6 +1736,7 @@ AI 能寫下什麼，以及怎麼再告訴它。
 | `withoutAFileThereAreNoNotesAndNothingIsWritten` | 讀取，以及刪除不存在的筆記，都不會產生檔案 |
 | `whatIsWrittenIsThereAfterARestart` | 重新開啟後讀到的一樣，包括符號和中文；只有一個檔案，而且人也看得懂 |
 | `theReplyHasWhatWasThereBefore` | 取代和刪除時會寫出原本的內容 |
+| `theNotesAreCounted` | 沒有檔案時是 0 則；檔案損壞或讀不了時沒有數字 |
 | `whatIsRefusedChangesNothing` | 名稱不對或內容太長時，檔案維持原樣，也不會多出別的檔案 |
 | `asManyNotesAsAllowedCanBeReadAgain` | 檔案大到上限時，不會被當成損壞 |
 | `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、其他 JSON、太大、不是文字，以及不符合規則的名稱和內容，各有自己的原因。讀取和刪除都不會改到它 |

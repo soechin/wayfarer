@@ -9,6 +9,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.OptionalInt;
 
 /**
  * The notes of one world, which the AI reads and writes. Every call reads the file, so that what is told is what a restart will find. It waits
@@ -35,6 +36,17 @@ public final class Notebook {
 				return damaged(e);
 			} catch (IOException e) {
 				return unreadable(e);
+			}
+		}
+	}
+
+	/** How many notes there are; empty when they cannot be read. */
+	public OptionalInt count() {
+		synchronized (ONE_AT_A_TIME) {
+			try {
+				return OptionalInt.of(file.read().count());
+			} catch (NotesFile.Damaged | IOException _) {
+				return OptionalInt.empty();
 			}
 		}
 	}
