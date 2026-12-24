@@ -1,13 +1,13 @@
 # cut_stone
 
-Cuts blocks of stone or copper that the player carries into something else, such as bricks, stairs or slabs, at a stonecutter within reach. Without `result` it lists what can be made of a block. It cuts everything that was ordered, or nothing. Answers when the player has what comes out.
+Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries into something else, such as stairs, slabs or walls, at a stonecutter within reach. Without `result` it lists what can be made of a block. It cuts everything that was ordered, or nothing. Answers when the player has what comes out.
 
 ## Arguments
 
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Position of the stonecutter, whole numbers |
-| `item` | Id of the block to cut: `stone`, `copper_block`. `minecraft:` in front may be left out, also below |
+| `item` | Id of the block to cut: `stone`, `copper_block`, `white_concrete`. `minecraft:` in front may be left out, also below |
 | `result` | Id of what to make of it: `stone_bricks`, `stone_brick_stairs`. Without it the tool only lists what can be made |
 | `count` | How many blocks to cut, 1 to 64, which is one stack. Without it one. Only with `result` |
 
@@ -60,7 +60,7 @@ OK made=stone_slab n=10 carry=10 cut=stone used=5 left=59
 
 All of this is vanilla:
 
-- What can be made, and how many come out of one block, are the recipes for the stonecutter. The client has them from the server, and they do not have to be unlocked.
+- What can be cut, what can be made of it, and how many come out of one block, are the recipes for the stonecutter. The client has them from the server, and they do not have to be unlocked.
 - Stairs cost one block each, and six blocks for four when they are [crafted](craft.md).
 - It costs no fuel and takes no time.
 
@@ -135,7 +135,7 @@ What the player carries is compared on the server and on the client.
 
 Listing and cutting:
 
-- The lists for stone, and for a copper block that the player does not carry, are the recipes of the game.
+- The lists for stone, and for a copper block, white concrete and packed ice that the player does not carry, are the recipes of the game.
 - Five stone out of a stack of 64 and one of 3 become ten slabs: the small stack goes first, and a renamed stone stays. Then one stone without `count`, and one more into a stack of slabs that is there already.
 - 64 copper blocks out of two stacks become 512 slabs.
 - With every slot taken, three stone become six slabs, because the last stone leaves its slot.

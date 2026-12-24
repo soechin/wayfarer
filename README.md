@@ -25,7 +25,7 @@ You watch in the same game, and can stop the AI at any time.
 | [anvil](docs/tools/anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with another one or an enchanted book, or gives it a name; tells first what that costs |
 | [grindstone](docs/tools/grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones |
 | [smith](docs/tools/smith.md) | Upgrades diamond gear that the player carries to netherite at a smithing table within reach, or puts a trim on armor; tells first what comes out |
-| [cut_stone](docs/tools/cut_stone.md) | Cuts blocks of stone or copper that the player carries into bricks, stairs, slabs and the like at a stonecutter within reach, or lists what can be made of them |
+| [cut_stone](docs/tools/cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries into stairs, slabs, walls and more at a stonecutter within reach, or lists what can be made of them |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes; shears, milks and feeds animals |

@@ -84,6 +84,10 @@ public class CutStoneGameTest implements FabricClientGameTest {
 			+ "\n- stone_stairs n=1", cut(ctx, mcp, "stone", null, null), "without a result");
 		check("OK item=copper_block carried=0\nresults\n- chiseled_copper n=4\n- copper_grate n=4\n- cut_copper n=4\n- cut_copper_slab n=8\n- cut_copper_stairs n=4",
 			cut(ctx, mcp, "minecraft:copper_block", null, null), "without a result, for what the player does not carry");
+		check("OK item=white_concrete carried=0\nresults\n- white_concrete_slab n=2\n- white_concrete_stairs n=1", cut(ctx, mcp, "white_concrete", null, null),
+			"without a result, for concrete");
+		check("OK item=packed_ice carried=0\nresults\n- chiseled_packed_ice n=1\n- packed_ice_brick_slab n=2\n- packed_ice_brick_stairs n=1"
+			+ "\n- packed_ice_brick_wall n=1\n- packed_ice_bricks n=1", cut(ctx, mcp, "packed_ice", null, null), "without a result, for packed ice");
 		expectCarried(ctx, server, "stone 68", "after the lists");
 		clear(ctx, server);
 	}
@@ -142,7 +146,8 @@ public class CutStoneGameTest implements FabricClientGameTest {
 	private static void saysWhatCannotBeCut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "stonecutter");
 		carry(ctx, server, 0, List.of("dirt 5", "stone 5"));
-		String nothing = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt | hint=it cuts blocks of stone and copper; for others use craft";
+		String nothing = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt"
+			+ " | hint=it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft";
 		check(nothing, cut(ctx, mcp, "dirt", null, null), "with a list for dirt");
 		check(nothing, cut(ctx, mcp, "dirt", "stone_slab", 1), "with dirt");
 		check("ERR NO_RECIPE | a stonecutter does not make oak_slab out of stone | hint=call cut_stone without result to see what it makes of stone",

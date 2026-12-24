@@ -17,7 +17,9 @@ public final class CutRules {
 	/** Why a block is not cut like that, whatever the player carries, or null. {@code result} is null when the AI wants to know what can be made of it. */
 	public static ToolResult unfit(String block, String result, List<Cut> cuts) {
 		if (cuts.isEmpty()) {
-			return ToolResult.error(ErrorCode.NO_RECIPE, "a stonecutter makes nothing out of " + block, "it cuts blocks of stone and copper; for others use craft");
+			// Vanilla: the blocks in the stonecutting recipes.
+			return ToolResult.error(ErrorCode.NO_RECIPE, "a stonecutter makes nothing out of " + block,
+				"it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft");
 		}
 		return result == null || cuts.stream().anyMatch(cut -> cut.result().equals(result)) ? null
 			: ToolResult.error(ErrorCode.NO_RECIPE, "a stonecutter does not make " + result + " out of " + block,

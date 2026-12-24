@@ -24,19 +24,19 @@ public final class CutStoneTool {
 		props.add("x", Args.integerSchema("stonecutter x"));
 		props.add("y", Args.integerSchema("stonecutter y"));
 		props.add("z", Args.integerSchema("stonecutter z"));
-		props.add("item", Args.textSchema("id of the block to cut, such as stone, cobblestone or copper_block"));
+		props.add("item", Args.textSchema("id of the block to cut, such as stone, copper_block or white_concrete"));
 		props.add("result", Args.textSchema("id of what to make of it, such as stone_bricks or stone_brick_stairs; if left out you only hear what can "
 			+ "be made of it"));
 		props.add("count", Args.integerSchema("how many blocks to cut, 1 to " + MAX_COUNT + "; 1 if left out. Some results come out several at once"));
 		registry.register("cut_stone",
-			"Cut blocks of stone or copper that you carry into stairs, slabs, walls, bricks and the like, at a stonecutter that you see within reach of "
-				+ "where you stand. Stairs cost fewer blocks here than with craft, and nothing has to be made in between. Without result it only lists "
-				+ "what can be made of the block, with n= how many come out of one, and carried= how many such blocks you carry. With result it cuts "
-				+ "count blocks, all or none, and answers with n= how many were made, carry= how many of that you carry now, used= the blocks that "
-				+ "were cut, and left= those you still carry. When you carry too few, or there is no room for everything, nothing is cut and the "
-				+ "error has the numbers. When something stops you right after taking what comes out, such as a mob, the error says that it may be "
-				+ "done already and how to tell. Never cuts blocks that have a name, or that you have in the off hand. Does not walk there or place "
-				+ "a stonecutter.",
+			"Cut blocks of stone, bricks, copper, concrete, packed ice and the like that you carry into stairs, slabs, walls, bricks and more, at a "
+				+ "stonecutter that you see within reach of where you stand. Stairs cost fewer blocks here than with craft, and nothing has to be made in "
+				+ "between. Without result it only lists what can be made of the block, with n= how many come out of one, and carried= how many such blocks "
+				+ "you carry. With result it cuts count blocks, all or none, and answers with n= how many were made, carry= how many of that you carry now, "
+				+ "used= the blocks that were cut, and left= those you still carry. When you carry too few, or there is no room for everything, nothing is "
+				+ "cut and the error has the numbers. When something stops you right after taking what comes out, such as a mob, the error says that it may "
+				+ "be done already and how to tell. Never cuts blocks that have a name, or that you have in the off hand. Does not walk there or place a "
+				+ "stonecutter.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "result", "count"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.text(args, "item");

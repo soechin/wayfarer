@@ -15,7 +15,8 @@ class CutRulesTest {
 
 	@Test
 	void whatAStonecutterDoesNotCutIsRefused() {
-		String answer = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt | hint=it cuts blocks of stone and copper; for others use craft";
+		String answer = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt"
+			+ " | hint=it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft";
 		assertEquals(answer, CutRules.unfit("dirt", null, List.of()).text());
 		assertEquals(answer, CutRules.unfit("dirt", "stone_slab", List.of()).text());
 	}
