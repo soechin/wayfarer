@@ -14,6 +14,7 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Sight;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
@@ -60,7 +61,8 @@ public final class Breaking {
 		}
 		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
-			new ItemsAround(player.level(), pos), BlockSurroundings.stands(player), tellsDrops, new Drops(), new ClientInput()));
+			new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), tellsDrops,
+			new Drops(), new ClientInput()));
 	}
 
 	/**
