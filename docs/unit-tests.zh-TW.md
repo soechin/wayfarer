@@ -830,6 +830,10 @@ AI 什麼時候會知道熔爐燒完或停下。
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | 能用而且玩家帶著的物品，不會拒絕 |
+| `usesAnItemOnAPlaceSeveralTimes` | 用在位置上時，`count` 可以是 1 到 64 |
+| `needNotBeToldHowOften` | 可以省略 |
+| `refusesToUseItNeverOrTooOften` | 0 和 65 會拒絕 |
+| `usesItOnlyOnceOnAnAnimal` | 沒有給位置時會拒絕 |
 | `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
 | `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |

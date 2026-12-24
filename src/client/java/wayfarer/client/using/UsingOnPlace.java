@@ -19,7 +19,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
-/** Using an item on one place, until the server has confirmed it. The player stands still. */
+/** Using an item on one place, once or several times, until the server has confirmed it. The player stands still. */
 final class UsingOnPlace implements Action {
 	private final LocalPlayer player;
 	private final BlockPos pos;
@@ -27,19 +27,28 @@ final class UsingOnPlace implements Action {
 	private final Use use;
 	private final SneakInput sneaking = new SneakInput();
 	private final ClientInput standing = new ClientInput();
-	private final ClickProgress progress = new ClickProgress();
+	/** How often to use it at most. */
+	private final int times;
+	private ClickProgress progress = new ClickProgress();
 	/** Whether the player has looked at the place for a tick, in which the server heard whether they sneak. */
 	private boolean looked;
 	/** What was in the place before the click, or null before that. */
 	private BlockState before;
 	/** How many of the item the player carried then. */
 	private int carried;
+	/** How often the item has been used. */
+	private int done;
+	/** What was in the place before the first use. */
+	private BlockState first;
+	/** What the last use has brought, or null before that. */
+	private Use.Result last;
 
-	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, Use use) {
+	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, Use use, int times) {
 		this.player = player;
 		this.pos = pos;
 		this.item = item;
 		this.use = use;
+		this.times = times;
 	}
 
 	@Override
@@ -54,20 +63,36 @@ final class UsingOnPlace implements Action {
 
 	@Override
 	public int maxTicks() {
-		return ClickProgress.MAX_TICKS;
+		return ClickProgress.MAX_TICKS * times;
 	}
 
 	@Override
 	public ToolResult tick() {
 		Use.Result result = result();
-		return switch (progress(result)) {
+		ToolResult over = switch (progress(result)) {
 			case CLICKING -> aim();
 			case CONFIRMING -> null;
-			case DONE -> used(result);
+			case DONE -> next(result);
 			case BLOCKED -> notUsed(Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing() + ", such as a mob");
 			case TAKEN_BACK -> use.nothing(doing());
 			case UNCONFIRMED -> notUsed("the server did not answer whether " + doing() + " has worked");
 		};
+		// Why it does not go on, the next call tells. What has been done is what the AI has to know now.
+		return over != null && done > 0 ? used() : over;
+	}
+
+	/** Goes on with the next use, or answers when this was the last one. */
+	private ToolResult next(Use.Result result) {
+		count(result);
+		if (done == times || !use.goesOn(result)) return used();
+		progress = new ClickProgress();
+		before = null;
+		return aim();
+	}
+
+	private void count(Use.Result result) {
+		if (done++ == 0) first = result.before();
+		last = result;
 	}
 
 	/** What the server's answer has brought, or null before that. */
@@ -105,9 +130,9 @@ final class UsingOnPlace implements Action {
 		return null;
 	}
 
-	private ToolResult used(Use.Result result) {
-		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("pos", BlockSurroundings.text(pos));
-		use.tell(reply, player, result);
+	private ToolResult used() {
+		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("n", done == 1 ? null : done).put("pos", BlockSurroundings.text(pos));
+		use.tell(reply, player, new Use.Result(pos, first, last.now(), last.gone()));
 		return ToolResult.ok(reply);
 	}
 
@@ -118,7 +143,11 @@ final class UsingOnPlace implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		Use.Result result = result();
-		return progress(result) == ClickProgress.State.DONE ? used(result) : why.reply(doing(), ErrorCode.NOT_USED);
+		if (progress(result) == ClickProgress.State.DONE) {
+			count(result);
+			return used();
+		}
+		return why.reply(doing() + (done == 0 ? "" : ", after " + done + (done == 1 ? " use" : " uses")), ErrorCode.NOT_USED);
 	}
 
 	private static ToolResult notUsed(String reason) {

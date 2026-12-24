@@ -8,6 +8,7 @@ Uses an item that the player carries on a place or an animal they can see and re
 |---|---|
 | `item` | Id of the item, from the table below. `minecraft:` in front may be left out |
 | `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab or farmland |
+| `count` | Only with a position, and may be left out: how often to use the item there, 1 to 64 times. [It ends earlier](#using-it-several-times) when that does nothing more |
 | `entity` | The kind of animal to use it on, such as `sheep`, instead of `x`, `y` and `z`. [The tool picks which one](#which-animal) |
 
 Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `ender_eye`](#finding-a-stronghold). Otherwise the error says which of them the item takes.
@@ -56,6 +57,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
+| `n` | Only with `count`: how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
 | `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
@@ -71,6 +73,21 @@ With an item that it does not work with, the error lists those that the player c
 ```
 ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works with: bucket | hint=call place_block for it
 ```
+
+## Using it several times
+
+```
+OK used=bone_meal n=3 pos=12,64,-3 now=wheat[age=7] left=8
+OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
+```
+
+With `count`, one call uses the item on the same place again and again. It ends:
+
+- when the item was used that often, or the player has none left
+- when it does nothing more there, for example when a crop is ripe, a tree has grown or copper has no rust left
+- when a composter is full. The next call takes the bone meal out.
+
+Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses.
 
 ## Making obsidian
 
@@ -94,7 +111,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 ```
 
 - A crop such as wheat grows each time, by some steps. It takes several to make it ripe.
-- A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again.
+- A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again, or give a [`count`](#using-it-several-times).
 - A tree also needs room. Without it, bone meal is used up and nothing comes of it.
 - On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
 - A tall flower stays as it is, too. It drops another one.
@@ -125,7 +142,7 @@ OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
 ```
 
-- Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way.
+- Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way, so give a [`count`](#using-it-several-times) to fill it in one call.
 - With `level=7` it is full. A second later it is `level=8`, and a click with any item takes out one bone meal. A call in that second waits for it.
 - In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
 
@@ -325,6 +342,7 @@ Campfires, candles and tnt are not lit.
 
 - `INVALID_ARGUMENT`
   - An argument is missing, not a whole number, or not a text.
+  - `count` is less than 1 or more than 64, or there is no position.
   - There is no target, a part of a position, or both a position and an animal.
   - The item is not for a place, or not for that kind of animal. The hint says what it takes.
   - There is no such item, or `use` does not work with it.
@@ -437,6 +455,8 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - A shovel puts out a campfire. `NOT_ALLOWED`: once more.
 - Seeds go into an empty composter, and then into the same one, where the reply fits what happened. One is used up each time.
 - A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
+- With `count`: pies until the composter is full or none is left, an axe until copper has neither wax nor rust, and bone meal until wheat is ripe. On a full composter it only takes the bone meal out.
+- Pressing B in between: the error says after how many uses.
 
 ### UseOnAnimalsGameTest
 

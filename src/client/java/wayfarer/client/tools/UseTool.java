@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.using.Using;
 import wayfarer.core.using.EyeFlight;
+import wayfarer.core.using.UseRules;
 import wayfarer.core.using.UseTarget;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -22,6 +23,8 @@ public final class UseTool {
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab or farmland"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		props.add("count", Args.integerSchema("how often to use it on the position, at most " + UseRules.MAX_COUNT + "; once if left out. Ends earlier when it "
+			+ "does nothing more there: when a crop is ripe, a composter is full or you have none left"));
 		props.add("entity", Args.textSchema("kind of animal to use it on, such as sheep, instead of x, y and z"));
 		registry.register("use",
 			"Use an item that you carry on a position (x, y and z) or an animal (entity) within reach, or throw an ender_eye. Does not walk there. "
@@ -34,13 +37,13 @@ public final class UseTool {
 				+ "In a complete and empty obsidian frame it opens the nether portal (now=nether_portal; now=fire: the frame is wrong). Then "
 				+ "call enter_portal. "
 				+ "bone_meal: makes the crop or sapling there grow, or grass and flowers around a grass_block. changed=false means that the "
-				+ "block is as it was: a sapling grows only by chance, so use it again, but never without room for the tree. "
+				+ "block is as it was: a sapling grows only by chance, so use it again (count), but never without room for the tree. "
 				+ "ender_eye: goes into the end_portal_frame there. The twelfth opens the portal (opened=end_portal) and takes you to the end "
 				+ "at once if you stand inside the ring; otherwise call enter_portal when you are ready. "
 				+ "A hoe: makes farmland of the dirt, grass_block or dirt_path there, with only air above it, or dirt of coarse_dirt. "
 				+ "An axe: strips the log there, or takes wax or one step of rust off copper. A shovel: makes a dirt_path, or puts out a campfire. honeycomb: waxes copper. "
 				+ "shears: carve a pumpkin, which gives 4 pumpkin_seeds. "
-				+ "A plant such as wheat_seeds or a sapling, on a composter: fills it, by chance (changed=false: not this time). At level=7 it is full: "
+				+ "A plant such as wheat_seeds or a sapling, on a composter: fills it, by chance (changed=false: not this time), so give a count. At level=7 it is full: "
 				+ "use any item once more and it drops bone_meal. "
 				+ "Without a position and an animal: "
 				+ "ender_eye: throws one to find the nearest stronghold, only in the overworld. dir= is the way there, and toward= a point " + EyeFlight.AHEAD
@@ -56,11 +59,12 @@ public final class UseTool {
 				+ "twice, and the two have a young one if they are near each other. baby=true: a young one ate, and only grows faster. "
 				+ "Answers when done, with now= what is there, carry= what the bucket is now and left= how many you still have, or "
 				+ "why it cannot be used, or when the player pauses you. For blocks call place_block, for armor equip, for food and drink eat.",
-			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "entity"), (args, cancelled) -> {
+			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "count", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),
 					Args.optionalText(args, "entity"));
-				return ActionCall.run("using an item", cancelled, stop -> using.start(item, target, stop));
+				Integer count = Args.optionalInteger(args, "count");
+				return ActionCall.run("using an item", cancelled, stop -> using.start(item, target, count, stop));
 			});
 	}
 }

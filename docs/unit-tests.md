@@ -830,6 +830,10 @@ Which items `use` works with, and what the AI is told about the others.
 | Test | What it checks |
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | An item that it works with and that the player carries is not refused |
+| `usesAnItemOnAPlaceSeveralTimes` | `count` may be 1 to 64 with a position |
+| `needNotBeToldHowOften` | It may be left out |
+| `refusesToUseItNeverOrTooOften` | 0 and 65 are refused |
+| `usesItOnlyOnceOnAnAnimal` | It is refused without a position |
 | `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
 | `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |

@@ -41,9 +41,10 @@ public final class Using {
 	/**
 	 * Checks whether the item can be used on the target, and starts using it until {@code cancelled} is done.
 	 *
-	 * @param name id of the item
+	 * @param name  id of the item
+	 * @param count how often to use it on a position at most, or null for once
 	 */
-	public Started start(String name, UseTarget target, Future<?> cancelled) {
+	public Started start(String name, UseTarget target, Integer count, Future<?> cancelled) {
 		boolean onPlace = target.animal() == null && !target.isNothing();
 		ToolResult unavailable = onPlace ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
 		if (unavailable != null) return Started.answered(unavailable);
@@ -60,6 +61,7 @@ public final class Using {
 		String id = Carried.id(item);
 		ToolResult wrong = target.refusal(id, onComposter || UseRules.isOnPlaces(id) || Transforming.can(item),
 			kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
+		if (wrong == null) wrong = UseRules.count(count, onPlace);
 		if (wrong != null) return Started.answered(wrong);
 		if (target.isNothing()) {
 			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
@@ -73,7 +75,7 @@ public final class Using {
 		}
 		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use), cancelled);
+		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count), cancelled);
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */

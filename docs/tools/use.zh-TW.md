@@ -8,6 +8,7 @@
 |---|---|
 | `item` | 物品 id，能用的列在下表。前面的 `minecraft:` 可以省略 |
 | `x`、`y`、`z` | 整數，要用在哪個位置。玩家的腳在 `get_status` 裡 `pos` 的 `y`，腳下踩的方塊再低一格；如果踩的是半磚、耕地這類不滿一格的方塊，就是同一個 `y` |
+| `count` | 只能和位置一起給，可以省略：要在那裡用幾次，1 到 64。沒有作用時會[提早結束](#連續用好幾次) |
 | `entity` | 要用在哪種動物上，例如 `sheep`，代替 `x`、`y`、`z`。[由工具挑是哪一隻](#挑哪一隻動物) |
 
 `x`、`y`、`z` 三個都給，或只給 `entity`；[要丟出 `ender_eye`](#找要塞) 時都不給。給錯時，錯誤會說這個物品要給哪一種。
@@ -56,6 +57,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | 鍵 | 意思 |
 |---|---|
 | `used` | 用了哪個物品 |
+| `n` | 有給 `count` 時才有：用了幾次；只有一次時省略 |
 | `on` | 用在哪種動物上。這時的 `pos` 是伺服器確認時牠站的位置 |
 | `now` | 用在位置上才有：伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。除了桶子和點火，都會附上方塊狀態：`wheat[age=5]`。旁邊還有別的水源時，舀走的水很快會再補滿 |
 | `carry` | 桶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
@@ -71,6 +73,21 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works with: bucket | hint=call place_block for it
 ```
+
+## 連續用好幾次
+
+```
+OK used=bone_meal n=3 pos=12,64,-3 now=wheat[age=7] left=8
+OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
+```
+
+給了 `count`，一次呼叫就會在同一個位置連續使用。遇到下面的情況就結束：
+
+- 用滿了那麼多次，或玩家身上沒有了
+- 再用也沒有作用，例如作物成熟了、樹長出來了，或銅已經沒有鏽
+- 堆肥桶滿了。下一次呼叫才會取出骨粉。
+
+只要用過至少一次，不管為什麼結束，都會回傳 `OK` 和現在的樣子。只有玩家暫停 AI、死亡或受到攻擊時，才會回傳那個錯誤，並說明已經用了幾次。
 
 ## 做黑曜石
 
@@ -94,7 +111,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 ```
 
 - 小麥之類的作物每次都會長大幾個階段，要用好幾次才會成熟。
-- 樹苗、蘑菇和杜鵑叢要看運氣，成功的機會不到一半。不管有沒有長，骨粉都會用掉，所以看到 `changed=false` 就再用一次。
+- 樹苗、蘑菇和杜鵑叢要看運氣，成功的機會不到一半。不管有沒有長，骨粉都會用掉，所以看到 `changed=false` 就再用一次，或給 [`count`](#連續用好幾次)。
 - 樹還需要足夠的空間，空間不夠時骨粉會用掉，但什麼都長不出來。
 - 用在 `grass_block` 上，草和花會長在它上面和周圍，方塊本身不變，所以一定是 `changed=false`。
 - 兩格高的花也不會變，而是多掉一朵。
@@ -125,7 +142,7 @@ OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
 ```
 
-- 每個植物會讓堆肥桶升一級，但要看運氣：種子、樹苗和樹葉的機會是 30%，小麥是 65%，南瓜派一定會升。空的堆肥桶放進第一個時一定會升。不管有沒有升，植物都會用掉。
+- 每個植物會讓堆肥桶升一級，但要看運氣：種子、樹苗和樹葉的機會是 30%，小麥是 65%，南瓜派一定會升。空的堆肥桶放進第一個時一定會升。不管有沒有升，植物都會用掉，所以給 [`count`](#連續用好幾次) 就能一次裝滿。
 - `level=7` 時就滿了，一秒後變成 `level=8`，這時拿任何物品點它，都會取出一個骨粉。在這一秒內呼叫的話，工具會等。
 - 創造模式不會用掉東西，所以在那裡 `changed=false` 也可能是伺服器不允許。
 
@@ -325,6 +342,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 - `INVALID_ARGUMENT`
   - 缺參數、座標不是整數，或 `item`、`entity` 不是文字。
+  - `count` 小於 1 或大於 64，或沒有給位置。
   - 沒有給位置也沒有給動物、位置只給了一部分，或兩種都給了。
   - 物品不能用在位置上，或不能用在那種動物上。提示會說它要給什麼。
   - 沒有這種物品，或 `use` 不能用它。
@@ -437,6 +455,8 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 鏟子熄滅營火。`NOT_ALLOWED`：再熄一次。
 - 把種子放進空的堆肥桶，再往同一個堆肥桶放一個，回傳內容要和實際情況一致。每次用掉一個。
 - 用南瓜派裝滿堆肥桶，再用木棒取出骨粉，雖然骨粉要一秒後才會有。`NOT_ALLOWED`：把木棒用在空的堆肥桶上。
+- 給 `count`：放南瓜派到堆肥桶滿了或用完為止，用斧頭刮到銅沒有蠟也沒有鏽為止，用骨粉到小麥成熟為止。用在滿了的堆肥桶上，只會取出骨粉。
+- 中途按 B：錯誤會說已經用了幾次。
 
 ### UseOnAnimalsGameTest
 

@@ -40,6 +40,29 @@ class UseRulesTest {
 	}
 
 	@Test
+	void usesAnItemOnAPlaceSeveralTimes() {
+		assertNull(UseRules.count(1, true));
+		assertNull(UseRules.count(UseRules.MAX_COUNT, true));
+	}
+
+	@Test
+	void needNotBeToldHowOften() {
+		assertNull(UseRules.count(null, false));
+	}
+
+	@Test
+	void refusesToUseItNeverOrTooOften() {
+		assertEquals("ERR INVALID_ARGUMENT | count must be from 1 to 64", UseRules.count(0, true).text());
+		assertEquals("ERR INVALID_ARGUMENT | count must be from 1 to 64", UseRules.count(UseRules.MAX_COUNT + 1, true).text());
+	}
+
+	@Test
+	void usesItOnlyOnceOnAnAnimal() {
+		assertEquals("ERR INVALID_ARGUMENT | count is only for a position | hint=leave it out; to feed two animals, call use for each of them",
+			UseRules.count(2, false).text());
+	}
+
+	@Test
 	void whatIsNotCarriedCannotBeUsed() {
 		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use something you carry, or get it first",
 			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), List.of(), null).text());

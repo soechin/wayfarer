@@ -18,6 +18,9 @@ public final class UseRules {
 	/** The one that can also be used on nothing. */
 	private static final String THROWN = "ender_eye";
 
+	/** Design choice: how often one call uses an item at most, as often as there are items in a stack. Cost: more takes another call. */
+	public static final int MAX_COUNT = 64;
+
 	private UseRules() {
 	}
 
@@ -27,6 +30,21 @@ public final class UseRules {
 
 	public static boolean isThrown(String item) {
 		return item.equals(THROWN);
+	}
+
+	/**
+	 * Why the item cannot be used that often, or null.
+	 *
+	 * @param count   what the AI has said, or null
+	 * @param onPlace whether it is to be used on a position
+	 */
+	public static ToolResult count(Integer count, boolean onPlace) {
+		if (count == null) return null;
+		if (!onPlace) {
+			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count is only for a position",
+				"leave it out; to feed two animals, call use for each of them");
+		}
+		return count >= 1 && count <= MAX_COUNT ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
 	}
 
 	/**

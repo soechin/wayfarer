@@ -50,11 +50,21 @@ record Composting(Item item) implements OnTheBlock {
 		return OnTheBlock.super.worked(player, result) || result.gone() > 0 || player.hasInfiniteMaterials();
 	}
 
+	/** {@inheritDoc} Once it is full, another click would take the bone meal out. */
+	@Override
+	public boolean goesOn(Result result) {
+		return !emptied(result) && isAt(result.now()) && level(result.now()) < ComposterBlock.MAX_LEVEL;
+	}
+
 	@Override
 	public void tell(Kv reply, LocalPlayer player, Result result) {
-		boolean emptied = level(result.before()) == ComposterBlock.READY;
+		boolean emptied = emptied(result);
 		reply.put("now", BlockSurroundings.described(result.now())).put("changed", result.changed() ? null : false)
 			.put("drops", emptied ? Carried.id(Items.BONE_MEAL) : null).put("left", emptied ? null : Carried.count(player, item));
+	}
+
+	private static boolean emptied(Result result) {
+		return level(result.before()) == ComposterBlock.READY;
 	}
 
 	private static int level(BlockState composter) {

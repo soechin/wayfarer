@@ -9,6 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.phys.AABB;
+import wayfarer.client.PauseControls;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
+import static wayfarer.gametest.UseDriver.target;
 import static wayfarer.gametest.UseDriver.use;
 
 /** {@code use} with what makes another block of one in a real world: hoes, axes, shovels, honeycomb and shears. And with a composter. */
@@ -53,6 +55,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 			carvesAPumpkin(ctx, server, mcp);
 			putsOutACampfire(ctx, server, mcp);
 			fillsAComposter(ctx, server, mcp);
+			fillsAComposterInOneCall(ctx, server, mcp);
+			goesOnWhileItDoesSomething(ctx, server, mcp);
 		}
 	}
 
@@ -152,6 +156,46 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check("OK used=stick pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "stick", FLOOR), "on a full composter");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "bone_meal") == 1
 			|| !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FLOOR).inflate(2), drop -> drop.getItem().is(Items.BONE_MEAL)).isEmpty());
+		clear(ctx, server);
+	}
+
+	private static void fillsAComposterInOneCall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "pumpkin_pie 12"));
+		place(ctx, server, FLOOR, "composter");
+		String pies = "OK used=pumpkin_pie n=";
+		check(pies + "2 pos=" + FLOOR_TEXT + " now=composter[level=2] left=10", use(ctx, mcp, "pumpkin_pie", FLOOR, 2), "twice");
+		check(pies + "5 pos=" + FLOOR_TEXT + " now=composter[level=7] left=5", use(ctx, mcp, "pumpkin_pie", FLOOR, 64), "until it is full");
+		check("OK used=pumpkin_pie pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "pumpkin_pie", FLOOR, 64),
+			"on a full composter, though several times");
+
+		var using = mcp.send("use", target("pumpkin_pie", FLOOR, 5));
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValue(ComposterBlock.LEVEL) == 2);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "use", using);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		if (!paused.matches("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT + ", after [23] uses \\| .*")) {
+			throw new AssertionError("a pause should tell how often it was used, but the reply was " + paused);
+		}
+		carry(ctx, server, 0, List.of("pumpkin_pie 2"));
+		place(ctx, server, FLOOR, "air");
+		place(ctx, server, FLOOR, "composter");
+		check("ERR INVALID_ARGUMENT | count must be from 1 to 64", use(ctx, mcp, "pumpkin_pie", FLOOR, 0), "never");
+		check(pies + "2 pos=" + FLOOR_TEXT + " now=composter[level=2] left=0", use(ctx, mcp, "pumpkin_pie", FLOOR, 5), "until none is left");
+		clear(ctx, server);
+	}
+
+	private static void goesOnWhileItDoesSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("iron_axe", "bone_meal 12"));
+		place(ctx, server, FLOOR, "waxed_oxidized_copper");
+		check("OK used=iron_axe n=4 pos=" + FLOOR_TEXT + " now=copper_block", use(ctx, mcp, "iron_axe", FLOOR, 64), "until the copper is clean");
+		clear(ctx, server);
+		// With bone meal, wheat grows by 2 to 5 of its 7 steps.
+		place(ctx, server, GROUND, "farmland");
+		place(ctx, server, FLOOR, "wheat");
+		String ripe = use(ctx, mcp, "bone_meal", FLOOR, 12);
+		int used = 12 - ctx.computeOnClient(mc -> BlockScene.count(mc.player, "bone_meal"));
+		check("OK used=bone_meal n=" + used + " pos=" + FLOOR_TEXT + " now=wheat[age=7] left=" + (12 - used), ripe, "until the wheat is ripe");
+		if (used < 2 || used > 4) throw new AssertionError("it should take 2 to 4 bone meal, but took " + used);
 		clear(ctx, server);
 	}
 }
