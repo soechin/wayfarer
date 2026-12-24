@@ -41,6 +41,11 @@ public enum ErrorCode {
 	 * be. Or there was no room any more for the item.
 	 */
 	NOT_ENCHANTED("call enchant without option to see what the table offers"),
+	/**
+	 * anvil stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be. Or there was no
+	 * room any more for everything.
+	 */
+	NOT_CHANGED("call it again without apply to see what would come out"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */

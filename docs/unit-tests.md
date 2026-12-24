@@ -840,6 +840,52 @@ Whether the server has told what the table offers, and whether it has enchanted 
 | `aServerThatDoesNotEnchantEndsIt` | It ends 5 seconds after an offer was taken when the item is still not enchanted |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Repairing (`core/repairing`)
+
+### AnswerTest
+
+Waiting for what the server tells when it was asked for something in an anvil.
+
+| Test | What it checks |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | It waits a tick after the first sign of an answer, because the cost comes after the items |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | It ends after 5 seconds without an answer |
+| `anAnswerInTheLastTickStillCounts` | The slowest answer that counts ends exactly at the most ticks it says it can take |
+
+### AnvilRulesTest
+
+What goes into an anvil, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `anOrderNeedsSomethingToDo` | Neither something to use up nor a name is refused; one of them is enough |
+| `aCountBelowOneIsRefused` | 0 is refused, and 1 is not |
+| `onlyABookIsChosenByAnEnchantment` | An enchantment is refused without an enchanted book |
+| `aNameThatTheGameDoesNotAllowIsRefused` | A name with a character that the game leaves out, and one with a character too many, are refused |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | A new sword with more enchantments is left alone, and so are renamed ingots |
+| `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | As many ingots as quarters are missing, but no more than the stack or `count` has |
+| `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | Such a thing gets one use for each ingot |
+| `whatIsNotWornIsNotRepaired` | A sword with all its uses is refused |
+| `whatDoesNotFitIsRefused` | Dirt for a sword is refused, and so are two of something that does not wear out |
+| `whatIsNotCarriedCannotBeUsedUp` | The reason names the ingots, the second sword or the enchantment that is missing; those with a name do not count |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | Of three swords the enchanted one is kept, and the most worn plain one goes |
+| `theOneWithANameIsKept` | A renamed sword is kept even if the other one is better, and two renamed ones are not joined |
+| `theOnlyKindOfBookIsUsed` | Two equal books need no choice, and a renamed one does not count |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books; with the enchantment, also with `minecraft:` in front, the right one goes in |
+| `ofTwoBooksBothHaveTheEnchantment` | When two books are joined, the enchantment chooses both |
+| `whatHasNoNameYetIsNamedFirst` | One without a name goes first, and then one with another name; the number of those with the name is told |
+| `whatHasTheNameAlreadyIsRefused` | It is refused when all of them have the name |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost |
+| `aNameThatChangesNothingIsRefused` | The name that the item has by itself is refused, and another one is not |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name; an enchantment or more uses are a change |
+| `twoBooksMakeABetterOneOrNothing` | The same for two books, which do not wear out |
+| `aLevelThatIsTooLowIsRefused` | Exactly the level it costs is enough, and one less is refused; not in creative mode. The hint names `count` only when several are used up |
+| `theOfferTellsWhatComesOutAndWhatItTakes` | The reply without `apply`, for a repair and for a name |
+| `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | The reply after it, with an anvil that is as before, worse, or broken |
+| `whatComesOutNeedsRoom` | The reason when there is no room |
+| `anErrorAfterTakingItSaysWhatIsKnown` | The reason says that it may be done and with which number it is not, or once it is confirmed, what came out |
+
 ## Equipping (`core/equipping`)
 
 ### EquipRulesTest

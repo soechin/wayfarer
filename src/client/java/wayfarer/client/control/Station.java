@@ -30,7 +30,7 @@ public final class Station<S extends Screen> {
 
 	/** To be called in every tick of the action, before anything else. */
 	public void remember() {
-		mouse.remember();
+		if (screen == null) mouse.remember();
 	}
 
 	/** Looks at the block and clicks on it in the coming tick, if nothing is in the way. */
@@ -63,6 +63,11 @@ public final class Station<S extends Screen> {
 	/** Why its screen is gone before the action is over. */
 	public String closed() {
 		return name + " was closed; the player did it, or it is out of reach or gone";
+	}
+
+	/** Leaves the mouse as it was before the screen opened, when it was the server that closed it. Vanilla then takes the mouse. */
+	public void giveBackMouse() {
+		mouse.restore();
 	}
 
 	/** Closes its screen as the player would. If the server has yet to open it, that is done as soon as it has. */

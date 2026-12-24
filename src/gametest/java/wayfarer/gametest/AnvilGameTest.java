@@ -1,0 +1,454 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.InputType;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.PauseControls;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.checkNoScreen;
+import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.gameMode;
+import static wayfarer.gametest.BlockScene.holdMouse;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+
+/** anvil tells what comes out and what it costs, does it only when told to, and gives everything back whatever happens. */
+public class AnvilGameTest implements FabricClientGameTest {
+	private static final String ANVIL = "anvil at " + text(FLOOR);
+	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
+	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + ANVIL;
+	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	/** What tells the AI whether it is done, when the player had 5 iron ingots. */
+	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5";
+	private static final String WORN_SWORD = "iron_sword[damage=200]";
+	private static final Map<String, Object> REPAIR = Map.of("item", "iron_sword", "with", "iron_ingot");
+	/** Estimate: an anvil that has not broken after so many uses, of which each makes it worse by a chance of 12%, never will. */
+	private static final int USES = 200;
+
+	/** Whether the server lets players use blocks, as a protected area does not. */
+	private static volatile boolean serverAllows = true;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			repairs(ctx, server, mcp);
+			joinsTwo(ctx, server, mcp);
+			usesBooks(ctx, server, mcp);
+			givesNames(ctx, server, mcp);
+			costsNothingInCreativeMode(ctx, server, mcp);
+			saysWhatIsMissing(ctx, server, mcp);
+			saysWhatIsNoUse(ctx, server, mcp);
+			needsAnAnvilInSight(ctx, server, mcp);
+			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
+			saysWhenTheRoomIsGone(ctx, server, mcp);
+			for (int ticks = 0; ticks <= 5; ticks++) losesNothingWhenPaused(ctx, server, mcp, ticks);
+			for (int ticks = 0; ticks <= 8; ticks++) saysWhatIsKnownWhenPaused(ctx, server, mcp, ticks);
+			saysThatItMayBeDoneRightAfterTaking(ctx, server, mcp);
+			leavesTheNameToThePlayer(ctx, server, mcp);
+			saysHowTheAnvilIs(ctx, server, mcp);
+		}
+	}
+
+	private static void repairs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5", "iron_ingot[custom_name=\"mine\"] 3"));
+		holdMouse(ctx, false);
+		String offered = "OK done=false item=iron_sword uses=250 uses_now=50 costs_levels=4 level=12 takes=iron_ingot n=4 carried=5";
+		for (String when : List.of("for the first time", "for the second time")) {
+			check(offered, look(ctx, mcp, Map.of("item", "minecraft:iron_sword", "with", "minecraft:iron_ingot")), when);
+			expectCarried(ctx, server, "iron_ingot 8, iron_sword 1", "after looking " + when);
+			checkLevel(ctx, server, 12, "after looking " + when);
+		}
+		checkKeyboard(ctx, "after looking");
+		checkNoScreen(ctx, false, "looking");
+		// A quarter of 250 uses, rounded down, for each.
+		Map<String, Object> two = Map.of("item", "iron_sword", "with", "iron_ingot", "count", 2);
+		check("OK done=false item=iron_sword uses=174 uses_now=50 costs_levels=2 level=12 takes=iron_ingot n=2 carried=5", look(ctx, mcp, two), "with two");
+		checkDone(ctx, server, mcp, two, "OK done=true item=iron_sword uses=174 level=10 took=iron_ingot n=2", "with two");
+		check(174, server.computeOnServer(s -> uses(player(s).getMainHandItem())), "the uses of the sword in hand");
+		expectCarried(ctx, server, "iron_ingot 6, iron_sword 1", "after repairing");
+		checkLevel(ctx, server, 10, "after repairing");
+		checkKeyboard(ctx, "after repairing");
+		checkNoScreen(ctx, false, "repairing");
+		clear(ctx, server);
+
+		// The most enchanted one goes first, and with too few ingots all that there are.
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_sword[damage=130,enchantments={sharpness:2}]", "iron_ingot"));
+		checkDone(ctx, server, mcp, REPAIR, "OK done=true item=iron_sword uses=182 enchantments=sharpness:2 level=11 took=iron_ingot n=1", "with an enchanted one");
+		expectCarried(ctx, server, "iron_sword 2", "after repairing the enchanted one");
+		clear(ctx, server);
+	}
+
+	private static void joinsTwo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// The renamed one is kept, and stays where it is when there are others.
+		start(ctx, server, "anvil", 12, List.of("iron_sword[damage=200,custom_name=\"mine\"]", "iron_sword[damage=150]", "iron_sword[damage=100,enchantments={sharpness:1}]"));
+		Map<String, Object> swords = Map.of("item", "iron_sword", "with", "iron_sword");
+		// Vanilla adds 12 of 100 of all uses.
+		check("OK done=false item=iron_sword uses=180 uses_now=50 costs_levels=2 level=12 takes=iron_sword n=1 carried=2", look(ctx, mcp, swords), "with two swords");
+		checkDone(ctx, server, mcp, swords, "OK done=true item=iron_sword uses=180 level=10 took=iron_sword n=1", "with two swords");
+		expectCarried(ctx, server, "iron_sword 2", "after joining two swords");
+		check(List.of("mine", "none"), names(server, "iron_sword"), "the names of the swords");
+		checkLevel(ctx, server, 10, "after joining two swords");
+		clear(ctx, server);
+	}
+
+	private static void usesBooks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "chipped_anvil", 12, List.of("iron_sword", "enchanted_book[stored_enchantments={sharpness:3}]", "enchanted_book[stored_enchantments={unbreaking:1}]"));
+		check("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; unbreaking:1"
+			+ " | hint=say which one with enchantment, such as enchantment=mending", look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book")), "with two books");
+		check("OK done=false item=iron_sword uses=250 enchantments=sharpness:3 uses_now=250 costs_levels=3 level=12 takes=enchanted_book n=1 carried=2",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness")), "with one book");
+		checkDone(ctx, server, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "minecraft:sharpness"), "OK done=true item=iron_sword uses=250 enchantments=sharpness:3 level=9 took=enchanted_book n=1", "with one book");
+		expectCarried(ctx, server, "enchanted_book 1, iron_sword 1", "after using a book");
+		clear(ctx, server);
+	}
+
+	private static void givesNames(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, List.of("name_tag 4", WORN_SWORD, "iron_ingot 5"));
+		Map<String, Object> tag = Map.of("item", "name_tag", "name", " Bessie the Cow ");
+		check("OK done=false item=name_tag named=true costs_levels=1 level=12 has_name=0", look(ctx, mcp, tag), "with a name tag");
+		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1, name_tag 4", "after looking at a name tag");
+		check(List.of("none"), names(server, "name_tag"), "the names of the tags before");
+		checkDone(ctx, server, mcp, tag, "OK done=true item=name_tag named=true level=11", "with a name tag");
+		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1, name_tag 4", "after naming one of four");
+		check(List.of("Bessie the Cow", "none"), names(server, "name_tag"), "the names of the tags");
+		check("OK done=false item=name_tag named=true costs_levels=1 level=11 has_name=1", look(ctx, mcp, tag), "with the next name tag");
+
+		// The name comes on top of what else is done.
+		checkDone(ctx, server, mcp, Map.of("item", "iron_sword", "with", "iron_ingot", "count", 2, "name", "Edge"), "OK done=true item=iron_sword uses=174 named=true level=8 took=iron_ingot n=2", "with a name for the sword");
+		check(List.of("Edge"), names(server, "iron_sword"), "the name of the sword");
+		check("ERR NOT_ALLOWED | the iron_sword you carry is called that already | hint=give it another name",
+			look(ctx, mcp, Map.of("item", "iron_sword", "name", "Edge")), "with the same name");
+		clear(ctx, server);
+	}
+
+	private static void costsNothingInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 0, List.of("iron_sword[damage=200,repair_cost=50]", "iron_ingot 5"));
+		gameMode(ctx, server, GameType.CREATIVE);
+		check("OK done=true item=iron_sword uses=250 level=0 took=iron_ingot n=4 anvil=anvil", apply(ctx, mcp, REPAIR), "in creative mode");
+		expectCarried(ctx, server, "iron_ingot 1, iron_sword 1", "after repairing in creative mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
+		clear(ctx, server);
+	}
+
+	private static void saysWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 3, List.of(WORN_SWORD, "iron_ingot 5"));
+		server.runCommand("item replace entity @a armor.head with iron_helmet[damage=50]");
+		server.runCommand("item replace entity @a weapon.offhand with shield[damage=50]");
+		ctx.waitFor(mc -> !mc.player.getOffhandItem().isEmpty());
+		String notCarried = " in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first";
+		check("ERR NO_ITEM | you carry no iron_helmet" + notCarried, look(ctx, mcp, Map.of("item", "iron_helmet", "with", "iron_ingot")), "with a helmet that is worn");
+		check("ERR NO_ITEM | you carry no shield" + notCarried, look(ctx, mcp, Map.of("item", "shield", "with", "oak_planks")), "with a shield in the off hand");
+		check("ERR NO_ITEM | you carry no second iron_sword that may be used up | hint=get one first; one that has a name is never used up",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "iron_sword")), "with one sword");
+		check("OK done=false item=iron_sword uses=250 uses_now=50 costs_levels=4 level=3 takes=iron_ingot n=4 carried=5", look(ctx, mcp, REPAIR), "with too low a level");
+		check("ERR NOT_ALLOWED | its cost in levels is 4, and you have 3 | hint=get experience first, such as from mobs, ores and smelting, or use up less with count",
+			apply(ctx, mcp, REPAIR), "with too low a level");
+		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", "after refusing the level");
+		checkLevel(ctx, server, 3, "after refusing the level");
+		clear(ctx, server);
+
+		// A named one does not fit back onto the others.
+		start(ctx, server, "anvil", 12, Stream.concat(Stream.of("name_tag 2"), Collections.nCopies(Inventory.INVENTORY_SIZE - 1, "stone_pickaxe").stream()).toList());
+		Map<String, Object> tag = Map.of("item", "name_tag", "name", "Bessie");
+		check("OK done=false item=name_tag named=true costs_levels=1 level=12 has_name=0", look(ctx, mcp, tag), "without room");
+		check("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=drop or place something you carry first", apply(ctx, mcp, tag), "without room");
+		expectCarried(ctx, server, "name_tag 2, stone_pickaxe 35", "after refusing without room");
+		check(List.of("none"), names(server, "name_tag"), "the names without room");
+		clear(ctx, server);
+	}
+
+	private static void saysWhatIsNoUse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "damaged_anvil", 60, List.of("iron_sword[damage=200,repair_cost=40]", "iron_pickaxe", "iron_ingot 5", "enchanted_book[stored_enchantments={sharpness:3}]"));
+		String all = "enchanted_book 1, iron_ingot 5, iron_pickaxe 1, iron_sword 1";
+		for (boolean apply : new boolean[]{false, true}) {
+			check("ERR NOT_ALLOWED | it would cost 44 levels, which is too expensive for an anvil"
+				+ " | hint=use a newer iron_sword; each use of an anvil makes the next one for the same thing cost more", call(ctx, mcp, REPAIR, apply), "too often");
+			check("ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_pickaxe"
+				+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
+				call(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "enchanted_book"), apply), "with a book that does not fit");
+			// Without the name, nothing comes out at all; with it, the book would be gone for nothing.
+			check("ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_pickaxe"
+				+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
+				call(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "enchanted_book", "name", "Digger"), apply), "with a book that does not fit, and a name");
+			expectCarried(ctx, server, all, "after refusing what is no use");
+			checkLevel(ctx, server, 60, "after refusing what is no use");
+		}
+		check("ERR NOT_ALLOWED | the iron_pickaxe you carry is as good as new | hint=repair it once it is worn",
+			look(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "iron_ingot")), "with a new pickaxe");
+		check("ERR NOT_ALLOWED | an anvil does nothing with iron_sword and gold_ingot"
+			+ " | hint=use what the item is made of, another one of the same kind that wears out, or an enchanted_book",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "gold_ingot")), "with the wrong material");
+		clear(ctx, server);
+	}
+
+	private static void needsAnAnvilInSight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of(WORN_SWORD, "iron_ingot 5"));
+		check("ERR CANNOT_REACH | there is no anvil at " + text(FLOOR) + ", but air | hint=name the position of an anvil, or place one with place_block",
+			look(ctx, mcp, REPAIR), "without an anvil");
+		place(ctx, server, FLOOR, "anvil");
+		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "sword", "with", "iron_ingot")), "with a wrong item");
+		check("ERR INVALID_ARGUMENT | there is no item iron" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "iron_sword", "with", "iron")), "with a wrong material");
+		check("ERR INVALID_ARGUMENT | say what to repair or join it with, or the name to give it", look(ctx, mcp, Map.of("item", "iron_sword")), "without a wish");
+		check("ERR INVALID_ARGUMENT | the name has 51 characters, and the game allows 50", look(ctx, mcp, Map.of("item", "iron_sword", "name", "x".repeat(51))), "with a long name");
+		check("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one", look(ctx, mcp, Map.of("item", "iron_sword", "name", "\u00a7cRed")),
+			"with a color in the name");
+		gameMode(ctx, server, GameType.SPECTATOR);
+		check("ERR NOT_ALLOWED | you cannot use an anvil in spectator mode | hint=ask the player, then try again", look(ctx, mcp, REPAIR), "in spectator mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
+		clear(ctx, server);
+	}
+
+	private static void saysWhenTheServerDoesNotAllowIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+		serverAllows = false;
+		try {
+			check("ERR NOT_CHANGED | the anvil did not open" + AGAIN, apply(ctx, mcp, REPAIR), "in a protected area");
+		} finally {
+			serverAllows = true;
+		}
+		// The client does not hear of this, so the tool asks for the sword, and the server does not give it.
+		server.runOnServer(s -> player(s).experienceLevel = 0);
+		check("ERR NOT_CHANGED | the server did not do it, so nothing has changed; it may not allow it" + AGAIN, apply(ctx, mcp, REPAIR), "when the server does nothing");
+		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", "after the server did nothing");
+		check(50, server.computeOnServer(s -> uses(player(s).getMainHandItem())), "the uses of the sword that the server did not repair");
+		clear(ctx, server);
+	}
+
+	/** Something takes the only free slot, that of the sword, while the sword lies in the anvil. */
+	private static void saysWhenTheRoomIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, Stream.concat(Stream.of(WORN_SWORD, "iron_ingot 5"), Collections.nCopies(Inventory.INVENTORY_SIZE - 2, "stone_pickaxe").stream()).toList());
+		var looking = mcp.send("anvil", arguments(REPAIR, false));
+		while (!looking.isDone()) {
+			server.runOnServer(s -> {
+				Inventory inventory = player(s).getInventory();
+				if (inventory.getItem(0).isEmpty() && player(s).containerMenu instanceof AnvilMenu) inventory.setItem(0, Items.DIRT.getDefaultInstance());
+			});
+			ctx.waitTick();
+		}
+		check("ERR NOT_CHANGED | you picked up something, and there is no room any more for what you put in, so it falls on the ground | hint=make room, and pick it up",
+			mcp.await(ctx, "anvil", looking), "when the room is gone");
+		ctx.waitTicks(2);
+		expectCarried(ctx, server, "dirt 1, iron_ingot 5, stone_pickaxe 34", "after the room was gone");
+		if (!server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
+			.anyMatch(item -> BlockScene.isItem(item.getItem(), "iron_sword")))) throw new AssertionError("the sword should lie on the ground");
+		clear(ctx, server);
+	}
+
+	/** B works while the anvil is open, although vanilla puts the cursor into the name. Whenever that is, everything comes back. */
+	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int ticks) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+		String reply = pause(ctx, mcp, false, ticks);
+		String when = "when paused " + ticks + " ticks after the anvil opened";
+		check(PAUSED + RESUME, reply, when);
+		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", when);
+		check(List.of("none"), names(server, "iron_sword"), when);
+		checkLevel(ctx, server, 12, when);
+		resume(ctx);
+		clear(ctx, server);
+	}
+
+	/** Whenever that is, nothing is lost, and the reply says so if the sword can be repaired already. */
+	private static void saysWhatIsKnownWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int ticks) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+		String reply = pause(ctx, mcp, true, ticks);
+		String when = "when paused " + ticks + " ticks after the anvil opened to repair";
+		boolean repaired = server.computeOnServer(s -> uses(player(s).getMainHandItem())) == 250;
+		String maybe = PAUSED + MAYBE + RESUME;
+		List<String> possible = repaired ? List.of(maybe, PAUSED + "; before that it was done: iron_sword uses=250" + RESUME,
+			"OK done=true item=iron_sword uses=250 level=8 took=iron_ingot n=4" + anvil(server, "anvil")) : List.of(PAUSED + RESUME, maybe);
+		if (!possible.contains(reply)) throw new AssertionError("anvil " + when + ": expected one of " + possible + " but was <" + reply + ">");
+		expectCarried(ctx, server, "iron_ingot " + (repaired ? 1 : 5) + ", iron_sword 1", when);
+		check(List.of("none"), names(server, "iron_sword"), when);
+		checkLevel(ctx, server, repaired ? 8 : 12, when);
+		resume(ctx);
+		clear(ctx, server);
+	}
+
+	private static String pause(ClientGameTestContext ctx, McpTestClient mcp, boolean apply, int ticks) {
+		// As after a click of the player, who has no keyboard in hand.
+		ctx.runOnClient(mc -> mc.setLastInputType(InputType.MOUSE));
+		var using = mcp.send("anvil", arguments(REPAIR, apply));
+		ctx.waitForScreen(AnvilScreen.class);
+		ctx.waitTicks(ticks);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "anvil", using);
+		checkKeyboard(ctx, "when paused " + ticks + " ticks after the anvil opened");
+		ctx.waitFor(mc -> mc.gui.screen() == null);
+		ctx.waitTicks(2);
+		return reply;
+	}
+
+	private static void resume(ClientGameTestContext ctx) {
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+	}
+
+	private static void saysThatItMayBeDoneRightAfterTaking(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+		var repairing = mcp.send("anvil", arguments(REPAIR, true));
+		// The server has the levels first, and the client closes the anvil before it hears of them.
+		while (server.computeOnServer(s -> player(s).experienceLevel) == 12) ctx.waitTick();
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		String reply = mcp.await(ctx, "anvil", repairing);
+		String when = "when the anvil is closed right after taking the sword";
+		String closed = "ERR NOT_CHANGED | the anvil was closed; the player did it, or it is out of reach or gone";
+		List<String> possible = List.of(closed + MAYBE + AGAIN, closed + "; before that it was done: iron_sword uses=250" + AGAIN,
+			"OK done=true item=iron_sword uses=250 level=8 took=iron_ingot n=4" + anvil(server, "anvil"));
+		if (!possible.contains(reply)) throw new AssertionError("anvil " + when + ": expected one of " + possible + " but was <" + reply + ">");
+		ctx.waitTicks(2);
+		expectCarried(ctx, server, "iron_ingot 1, iron_sword 1", when);
+		checkLevel(ctx, server, 8, when);
+		check("ERR NOT_ALLOWED | the iron_sword you carry is as good as new | hint=repair it once it is worn", look(ctx, mcp, REPAIR), "after that");
+		clear(ctx, server);
+	}
+
+	/** At an anvil that the player has opened, B is a letter of the name. */
+	private static void leavesTheNameToThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 12, List.of("iron_sword"));
+		ctx.getInput().lookAt(FLOOR);
+		ctx.waitTick();
+		ctx.getInput().pressKey(options -> options.keyUse);
+		ctx.waitForScreen(AnvilScreen.class);
+		ctx.runOnClient(mc -> {
+			mc.setLastInputType(InputType.MOUSE);
+			// Vanilla puts the first slot of the hotbar into the anvil with this.
+			int slot = mc.player.containerMenu.slots.size() - Inventory.SELECTION_SIZE;
+			mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.QUICK_MOVE, mc.player);
+		});
+		ctx.waitFor(mc -> mc.gui.screen().isInputCaptured());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		if (!mcp.call(ctx, "get_status").startsWith("OK in_world=true")) throw new AssertionError("typing a name should not pause the AI");
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		ctx.waitTicks(2);
+		clear(ctx, server);
+	}
+
+	/** Uses one until it is gone, and compares every reply with the block that the server has. */
+	private static void saysHowTheAnvilIs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		start(ctx, server, "anvil", 0, List.of("name_tag"));
+		holdMouse(ctx, false);
+		String before = "anvil";
+		int uses = 0;
+		for (; !before.equals("air") && uses < USES; uses++) {
+			level(ctx, server, 1);
+			checkDone(ctx, server, mcp, Map.of("item", "name_tag", "name", "Bessie " + uses), "OK done=true item=name_tag named=true level=0", "for use " + uses);
+			expectCarried(ctx, server, "name_tag 1", "after use " + uses);
+			checkNoScreen(ctx, false, "use " + uses);
+			before = block(server);
+		}
+		check("air", before, "after so many uses the anvil");
+		check(List.of("Bessie " + (uses - 1)), names(server, "name_tag"), "the name after the anvil broke");
+	}
+
+	/** Places the block and gives the player the levels and the items. */
+	private static void start(ClientGameTestContext ctx, TestServerContext server, String block, int level, List<String> items) {
+		place(ctx, server, FLOOR, block);
+		level(ctx, server, level);
+		carry(ctx, server, 0, items);
+	}
+
+	/** Does it, and checks the reply, also what it says about the anvil. */
+	private static void checkDone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Map<String, Object> wish, String expected, String when) {
+		String before = block(server);
+		String reply = apply(ctx, mcp, wish);
+		check(expected + anvil(server, before), reply, when);
+	}
+
+	/** The end of the reply, going by the block that the server has now. */
+	private static String anvil(TestServerContext server, String before) {
+		String now = block(server);
+		return " anvil=" + (now.equals("air") ? "broken" : now) + (now.equals("air") || now.equals(before) ? "" : " damaged=true");
+	}
+
+	private static String block(TestServerContext server) {
+		BlockState state = server.computeOnServer(s -> s.overworld().getBlockState(FLOOR));
+		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+	}
+
+	private static int uses(ItemStack stack) {
+		return stack.getMaxDamage() - stack.getDamageValue();
+	}
+
+	/** The names of all stacks of the item, on the server. */
+	private static List<String> names(TestServerContext server, String item) {
+		return server.computeOnServer(s -> player(s).getInventory().getNonEquipmentItems().stream().filter(stack -> BlockScene.isItem(stack, item))
+			.map(stack -> stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : "none").sorted().toList());
+	}
+
+	private static void checkLevel(ClientGameTestContext ctx, TestServerContext server, int level, String when) {
+		check(level, server.computeOnServer(s -> player(s).experienceLevel), when + ", the level on the server");
+		check(level, ctx.computeOnClient(mc -> mc.player.experienceLevel), when + ", the level on the client");
+	}
+
+	private static void level(ClientGameTestContext ctx, TestServerContext server, int level) {
+		server.runCommand("xp set @a " + level + " levels");
+		ctx.waitFor(mc -> mc.player.experienceLevel == level);
+	}
+
+	private static String look(ClientGameTestContext ctx, McpTestClient mcp, Map<String, Object> wish) {
+		return call(ctx, mcp, wish, false);
+	}
+
+	private static String apply(ClientGameTestContext ctx, McpTestClient mcp, Map<String, Object> wish) {
+		return call(ctx, mcp, wish, true);
+	}
+
+	private static String call(ClientGameTestContext ctx, McpTestClient mcp, Map<String, Object> wish, boolean apply) {
+		String reply = mcp.call(ctx, "anvil", arguments(wish, apply));
+		// Until the server has closed the anvil, it sends what changes in the inventory to a screen that the client no longer has.
+		ctx.waitTicks(2);
+		return reply;
+	}
+
+	private static JsonObject arguments(Map<String, Object> wish, boolean apply) {
+		JsonObject o = target(FLOOR);
+		wish.forEach((key, value) -> {
+			if (value instanceof Integer number) o.addProperty(key, number);
+			else o.addProperty(key, value.toString());
+		});
+		if (apply) o.addProperty("apply", true);
+		return o;
+	}
+
+	private static void check(Object expected, Object actual, String when) {
+		if (!expected.equals(actual)) throw new AssertionError("anvil " + when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+}

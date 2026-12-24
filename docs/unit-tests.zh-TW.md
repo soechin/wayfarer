@@ -840,6 +840,52 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aServerThatDoesNotEnchantEndsIt` | 選了之後 5 秒物品還沒附魔時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+## 修理（`core/repairing`）
+
+### AnswerTest
+
+向伺服器要鐵砧裡的東西之後，等它回應。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | 有回應的第一個跡象之後再等一個 tick，因為要花的等級比物品晚到 |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | 5 秒沒有回應時結束 |
+| `anAnswerInTheLastTickStillCounts` | 還算數的最慢回應，剛好在它說的最多 tick 數結束 |
+
+### AnvilRulesTest
+
+放進鐵砧的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anOrderNeedsSomethingToDo` | 要用掉的東西和名字都沒寫就拒絕，寫了一個就可以 |
+| `aCountBelowOneIsRefused` | 0 會拒絕，1 不會 |
+| `onlyABookIsChosenByAnEnchantment` | 不是用附魔書時寫了附魔就拒絕 |
+| `aNameThatTheGameDoesNotAllowIsRefused` | 名字有遊戲會去掉的字元，或多了一個字元，都會拒絕 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | 附魔更多但全新的劍不會動，改過名字的鐵錠也不會動 |
+| `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | 缺幾個四分之一就用幾個鐵錠，但不超過那一疊或 `count` 的數量 |
+| `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | 這種東西一個鐵錠修好一次 |
+| `whatIsNotWornIsNotRepaired` | 次數全滿的劍會拒絕 |
+| `whatDoesNotFitIsRefused` | 拿泥土修劍會拒絕，把兩個不會磨損的東西合在一起也會拒絕 |
+| `whatIsNotCarriedCannotBeUsedUp` | 原因會說缺的是鐵錠、第二把劍還是哪種附魔；有名字的不算 |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | 三把劍裡留下附魔過的，用掉沒附魔、磨損最多的 |
+| `theOneWithANameIsKept` | 改過名字的劍就算比較差也會留下；兩把都改過名字時不會合在一起 |
+| `theOnlyKindOfBookIsUsed` | 兩本一樣的書不用選，改過名字的書不算 |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |
+| `ofTwoBooksBothHaveTheEnchantment` | 把兩本書合在一起時，兩本都用附魔來選 |
+| `whatHasNoNameYetIsNamedFirst` | 先用沒有名字的，再用叫別的名字的；會算出有幾個已經叫這個名字 |
+| `whatHasTheNameAlreadyIsRefused` | 全部都已經叫這個名字時拒絕 |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級 |
+| `aNameThatChangesNothingIsRefused` | 取的名字和物品原本的名稱一樣時拒絕，不一樣就可以 |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；多了附魔或次數才算有改變 |
+| `twoBooksMakeABetterOneOrNothing` | 兩本書也一樣，書不會磨損 |
+| `aLevelThatIsTooLowIsRefused` | 剛好夠花就可以，少一級就拒絕，創造模式除外。用掉好幾個時，提示才會提到 `count` |
+| `theOfferTellsWhatComesOutAndWhatItTakes` | 不寫 `apply` 的回傳內容，修理和取名字各一個 |
+| `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | 做完之後的回傳內容，鐵砧和之前一樣、變舊，以及壞掉 |
+| `whatComesOutNeedsRoom` | 沒有空位時的原因 |
+| `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了，以及哪個數字表示沒有；已經確認時說做出了什麼 |
+
 ## 穿脫裝備（`core/equipping`）
 
 ### EquipRulesTest

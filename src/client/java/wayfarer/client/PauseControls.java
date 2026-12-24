@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
@@ -53,15 +54,15 @@ public final class PauseControls {
 	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, Supplier<String> doing,
 		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
-		PauseKey pause = new PauseKey(key, control);
+		PauseKey pause = new PauseKey(key, control, () -> doing.get() != null);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			pause.tick();
 			if (!mc.isPaused()) HudLine.tick(control, fighting.get());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
-				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof InBedChatScreen
-				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof AnvilScreen
+				|| screen instanceof InBedChatScreen || screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
 			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
@@ -73,12 +74,15 @@ public final class PauseControls {
 	private static final class PauseKey {
 		private final KeyMapping key;
 		private final Control control;
+		/** Whether the player is doing something for the AI. */
+		private final BooleanSupplier busy;
 		/** Whether it is held since it has been pressed. */
 		private boolean held;
 
-		PauseKey(KeyMapping key, Control control) {
+		PauseKey(KeyMapping key, Control control, BooleanSupplier busy) {
 			this.key = key;
 			this.control = control;
+			this.busy = busy;
 		}
 
 		/** Vanilla counts presses while no screen is open, and a key that is held again and again ({@code KeyboardHandler.keyPress}). */
@@ -96,10 +100,10 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest or
-		 * enchanting table, in bed, and in the death screen and the loading screen after it, through which the AI respawns. It does not resume
-		 * there. Cost: the player has to close such a block that they opened themselves, to get up, or to respawn themselves, before they can
-		 * resume. A chat message that they begin with this letter in bed pauses the AI instead.
+		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest,
+		 * enchanting table or anvil, in bed, and in the death screen and the loading screen after it, through which the AI respawns. It does
+		 * not resume there. Cost: the player has to close such a block that they opened themselves, to get up, or to respawn themselves, before
+		 * they can resume. A chat message that they begin with this letter in bed pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {
 			// Pressed in the same tick in which the screen opened: vanilla has forgotten that press by now (Gui.setScreen).
@@ -115,10 +119,13 @@ public final class PauseControls {
 			});
 		}
 
-		/** Whether the player is writing something: in the search field of the recipe book, or in the chat once there is a letter in it. */
-		private static boolean typing(Screen screen) {
+		/**
+		 * Whether the player is writing something: in the search field of the recipe book, in the chat once there is a letter in it, or a name
+		 * at an anvil. While the AI uses an anvil, nobody writes: vanilla puts the cursor into the name by itself ({@code AnvilScreen.slotChanged}).
+		 */
+		private boolean typing(Screen screen) {
 			boolean nothingYet = screen instanceof InBedChatScreen && screen.getFocused() instanceof EditBox chat && chat.getValue().isEmpty();
-			return screen.isInputCaptured() && !nothingYet;
+			return screen.isInputCaptured() && !nothingYet && !(screen instanceof AnvilScreen && busy.getAsBoolean());
 		}
 
 		private void pause() {

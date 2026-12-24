@@ -30,6 +30,7 @@
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.ChestGameTest",
 			"wayfarer.gametest.EnchantGameTest",
+			"wayfarer.gametest.AnvilGameTest",
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",

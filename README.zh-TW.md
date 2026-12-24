@@ -22,6 +22,7 @@
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
 | [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱、木桶或界伏盒裡有什麼、放東西進去，也能拿出來 |
 | [enchant](docs/tools/enchant.zh-TW.md) | 用搆得到的附魔台給玩家帶著的物品附魔，或列出它提供哪些選項 |
+| [anvil](docs/tools/anvil.zh-TW.md) | 用搆得到的鐵砧修理玩家帶著的物品、把它和另一件或附魔書合在一起，或給它取名字；會先說要花多少 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼，以及剪羊毛、擠奶和餵動物 |

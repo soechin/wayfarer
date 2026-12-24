@@ -68,6 +68,14 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		return 0;
 	}
 
+	/**
+	 * Whether the server has done all that was asked for, so that it does not matter any more when the screen closes. An anvil can break then.
+	 * This is only called after {@link #move}.
+	 */
+	protected boolean mayClose() {
+		return false;
+	}
+
 	/** Whether the server has not put the items back. */
 	protected abstract boolean kept();
 
@@ -83,6 +91,10 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 
 	/** Called just before the screen closes, as long as there is something to see in it. */
 	protected void closing() {
+	}
+
+	/** Called once the screen is closed, whoever did it, if {@link #move} was called. */
+	protected void closed() {
 	}
 
 	@Override
@@ -105,8 +117,8 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		station.remember();
 		// The number of a menu's contents is 0 until the server has sent them.
 		if (menu == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) menu = station.screen().getMenu();
-		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
 		boolean looked = progress.looked();
+		Menu now = menu == null ? Menu.CLOSED : station.isOpen() || looked && mayClose() ? Menu.OPEN : Menu.GONE;
 		ToolResult result = switch (progress.tick(now, station.clicked(), looked && worked(), looked && kept())) {
 			case OPENING -> {
 				ToolResult refused = refusal();
@@ -136,8 +148,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	}
 
 	private void close() {
-		if (progress.looked()) closing();
-		station.close();
+		boolean looked = progress.looked();
+		if (looked) closing();
+		if (looked && mayClose() && !station.isOpen()) station.giveBackMouse();
+		else station.close();
+		if (looked) closed();
 	}
 
 	@Override

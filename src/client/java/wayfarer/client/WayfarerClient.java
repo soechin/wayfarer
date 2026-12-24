@@ -7,6 +7,7 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
 import wayfarer.client.respawning.DeathWatch;
+import wayfarer.client.tools.AnvilTool;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.ChestTool;
@@ -104,6 +105,7 @@ public class WayfarerClient implements ClientModInitializer {
 		SmeltTool.register(registry, player, furnaces);
 		ChestTool.register(registry, player);
 		EnchantTool.register(registry, player);
+		AnvilTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);

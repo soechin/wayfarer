@@ -18,6 +18,11 @@ import java.util.List;
  * first, and the server may put them back, except for a {@link #request}. Client thread only.
  */
 public final class MenuClicks {
+	/** Vanilla: a click on no slot at all, which the server accepts and which moves nothing ({@code AbstractContainerMenu.isValidSlotIndex}, {@code doClick}). */
+	private static final int NO_SLOT = -1;
+	/** Vanilla: no menu has it ({@code AbstractContainerMenu.incrementStateId}). */
+	private static final int NO_STATE = -1;
+
 	private final LocalPlayer player;
 	private final AbstractContainerMenu menu;
 
@@ -70,7 +75,19 @@ public final class MenuClicks {
 	 * @param button the button of the mouse, or what stands for it with this kind of click
 	 */
 	public void request(int slot, int button, ContainerInput input) {
-		player.connection.send(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(), (short) slot, (byte) button, input,
+		request(menu.getStateId(), slot, button, input);
+	}
+
+	/**
+	 * Asks the server to tell everything about the menu, once it has done what was clicked before. Vanilla: it does so whenever a click comes
+	 * with an old state id, see {@link #request}. The menu has another state id once it has told something.
+	 */
+	public void askForEverything() {
+		request(NO_STATE, NO_SLOT, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+	}
+
+	private void request(int state, int slot, int button, ContainerInput input) {
+		player.connection.send(new ServerboundContainerClickPacket(menu.containerId, state, (short) slot, (byte) button, input,
 			Int2ObjectMaps.emptyMap(), HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
 	}
 
