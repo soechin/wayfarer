@@ -39,6 +39,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -68,6 +69,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
+			areListedAround(ctx, server, mcp);
 			listsTheOffers(ctx, server, mcp);
 			choosesTheItem(ctx, server, mcp);
 			saysWhatItCannotEnchant(ctx, server, mcp);
@@ -82,6 +84,19 @@ public class EnchantGameTest implements FabricClientGameTest {
 			for (int ticks = 0; ticks <= 8; ticks++) saysWhatIsKnownWhenPaused(ctx, server, mcp, ticks);
 			saysThatItMayBeEnchantedRightAfterTheButton(ctx, server, mcp);
 		}
+	}
+
+	/** The AI has to find the table, and what makes it better, before it can use them. */
+	private static void areListedAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "enchanting_table");
+		place(ctx, server, FLOOR.east(2), "bookshelf");
+		// It does not grow on stone, but stands there until something beside it changes.
+		placeAsGenerated(ctx, server, FLOOR.west(2), "sugar_cane");
+		String around = mcp.call(ctx, "get_surroundings");
+		for (String line : List.of("enchanting_table pos=" + text(FLOOR), "bookshelf pos=" + text(FLOOR.east(2)), "sugar_cane pos=" + text(FLOOR.west(2)))) {
+			if (!around.contains("\n- " + line + " ")) throw new AssertionError("get_surroundings: expected <" + line + "> in <" + around + ">");
+		}
+		clear(ctx, server);
 	}
 
 	private static void listsTheOffers(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

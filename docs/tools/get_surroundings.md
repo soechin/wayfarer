@@ -101,6 +101,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - water, lava, fire, obsidian
 - crafting tables, beds
 - furnaces, blast furnaces and smokers, which [smelt](smelt.md) uses
+- enchanting tables, which [enchant](enchant.md) uses, bookshelves, and sugar cane, of which paper and books are made
 - every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
@@ -168,6 +169,10 @@ Order of the lines:
 ### SmeltGameTest
 
 - A blast furnace and a smoker are listed.
+
+### EnchantGameTest
+
+- An enchanting table, bookshelves and sugar cane are listed.
 
 ### PauseGameTest
 
