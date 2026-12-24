@@ -26,7 +26,7 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 ## 怎麼打
 
-使用其他工具時被生物攻擊，玩家也會用同樣的打法[自己還手](README.zh-TW.md#自己還手)。
+使用其他工具時，或兩次呼叫之間被生物攻擊，玩家也會用同樣的打法[自己還手](README.zh-TW.md#自己還手)。
 
 玩家站著不動，看著那隻生物，牠一進入攻擊範圍就打。
 

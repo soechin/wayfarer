@@ -98,9 +98,9 @@ Time of day and weather, which are those of the overworld:
 
 ## Fighting back
 
-A mob kills the player within seconds, and the AI needs that long to answer. So when a mob attacks during an action, the player fights back by themselves, in the same way as with [attack](attack.md#how-it-fights):
+A mob kills the player within seconds, and the AI needs that long to answer. So when a mob attacks, the player fights back by themselves, in the same way as with [attack](attack.md#how-it-fights):
 
-1. The action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
+1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
 3. The next success tells it, which only [get_status](get_status.md) and [get_surroundings](get_surroundings.md) can be:
 
@@ -131,8 +131,15 @@ What does not:
 - Mobs that the player has just fought in vain, for 10 seconds. So the AI can get away with `goto`.
 - `attack`, which fights whatever attacks, and `respawn`.
 
+While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:
+
+- The last call or action of the AI was at most 30 seconds ago. In real play it never thought for more than 22.
+- The AI is not paused.
+- Nobody plays by hand: no screen is open, no item is in use, and no key is held to walk, jump or hit.
+
 In the fight:
 
+- The HUD line shows `AI: fighting off zombie (B to stop)`.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - One in the air lands first.
 - It is over when nothing has come into reach for 3 seconds.
@@ -200,6 +207,8 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - A husk that hits back does not end `attack`.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.
+- After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
+- They do nothing while paused, with the inventory open, while a key to walk is held, and 30 seconds after the last call.
 
 ### GetSurroundingsGameTest
 

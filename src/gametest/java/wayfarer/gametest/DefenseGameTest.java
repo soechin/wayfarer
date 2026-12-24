@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.PauseControls;
@@ -27,7 +28,7 @@ import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 
 /**
- * The player fights back by themselves when a mob attacks them while the AI does something. In all but the first scenario the mob has no AI:
+ * The player fights back by themselves when a mob attacks them while the AI does something or thinks. In all but the first scenario the mob has no AI:
  * it does nothing, and the server says when it hurts the player.
  */
 public class DefenseGameTest implements FabricClientGameTest {
@@ -39,6 +40,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 	private static final BlockPos TARGET = new BlockPos(-2, FEET, 0);
 	/** Longer than a fight with these husks takes. */
 	private static final int FIGHT_TICKS = 400;
+	/** Longer than the AI may think. */
+	private static final int THOUGHT_TICKS = 601;
 	private static final String INTERRUPTED = "ERR ATTACKED | a mob attacked you while breaking stone at " + STONE_TEXT + "; you are fighting it off"
 		+ " | hint=call get_status until the fight is over, then look around and go on";
 
@@ -64,6 +67,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
+			fightsWhileTheAiThinks(ctx, server, mcp);
+			leavesThePlayerAlone(ctx, server, mcp);
 		}
 	}
 
@@ -91,10 +96,11 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTicks(2);
 		GotoDriver.checkKeyboard(ctx, "after pausing during a fight");
+		checkEnd("attacked by=husk stopped=paused with=none health=19", mcp.call(ctx, "get_status"), "after pausing during a fight");
+		// Without the husk, which has only just hurt the player, so that they would fight on.
+		reset(ctx, server);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		checkEnd("attacked by=husk stopped=paused with=none health=19", mcp.call(ctx, "get_status"), "after pausing during a fight");
-		reset(ctx, server);
 	}
 
 	/** Neither a cactus nor a mob that the player cannot beat keeps them where they are. */
@@ -150,6 +156,52 @@ public class DefenseGameTest implements FabricClientGameTest {
 		if (!GotoDriver.standsInside(ctx, 0, FEET, 6)) throw new AssertionError("the player should be back on the last block, but is at "
 			+ ctx.computeOnClient(mc -> mc.player.position()));
 		reset(ctx, server);
+	}
+
+	private static void fightsWhileTheAiThinks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+		check("ERR ATTACKED | you have been attacked by husk | hint=call get_status to see how it went, then go on", mcp.call(ctx, "goto", target(TARGET)),
+			"the next call");
+		checkEnd("attacked by=husk killed=husk with=stone_sword health=19", mcp.call(ctx, "get_status"), "a look after that");
+		reset(ctx, server);
+	}
+
+	/** While the AI is paused, or is not there any more, or somebody uses the keyboard, the player does nothing by themselves. */
+	private static void leavesThePlayerAlone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkLeftAlone(ctx, server, "while paused");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		ctx.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+		checkLeftAlone(ctx, server, "with the inventory open");
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		// The player walks against a block.
+		place(ctx, server, new BlockPos(0, FEET, -1), "stone");
+		ctx.getInput().holdKey(options -> options.keyDown);
+		ctx.waitTicks(2);
+		checkLeftAlone(ctx, server, "while a key is held");
+		ctx.getInput().releaseKey(options -> options.keyDown);
+		ctx.waitTicks(THOUGHT_TICKS);
+		checkLeftAlone(ctx, server, "long after the last call");
+		reset(ctx, server);
+	}
+
+	private static void checkLeftAlone(ClientGameTestContext ctx, TestServerContext server, String when) {
+		hurt(ctx, server, "husk");
+		// Longer than a hit counts as an attack.
+		for (int i = 0; i < 25; i++) {
+			ctx.waitTick();
+			GotoDriver.checkKeyboard(ctx, "attacked " + when);
+		}
 	}
 
 	/** Has the player break the stone, and waits until they have begun. */

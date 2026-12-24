@@ -55,7 +55,8 @@ public class WayfarerClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
-		PauseControls.register(control, () -> running, keys);
+		FightNews fights = new FightNews();
+		PauseControls.register(control, () -> running, fights::fighting, keys);
 		MouseKey.register(keys);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
@@ -71,7 +72,6 @@ public class WayfarerClient implements ClientModInitializer {
 		FurnaceWatch.register(furnaces);
 		WearNews wear = new WearNews();
 		WearWatch.register(wear);
-		FightNews fights = new FightNews();
 		Defending defending = new Defending(fights);
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);

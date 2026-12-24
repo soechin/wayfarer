@@ -26,7 +26,7 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 ## How it fights
 
-When a mob attacks during another tool, the player [fights back by themselves](README.md#fighting-back) in the same way.
+When a mob attacks during another tool or between two calls, the player [fights back by themselves](README.md#fighting-back) in the same way.
 
 The player stands still, looks at the mob and hits it as soon as it is in reach.
 

@@ -16,6 +16,7 @@ public final class Control {
 
 	private volatile boolean paused;
 	private volatile String lastTool;
+	private final Playing playing = new Playing();
 
 	public boolean paused() {
 		return paused;
@@ -30,12 +31,18 @@ public final class Control {
 		return lastTool;
 	}
 
+	/** Whether the AI is there, which each tool that was allowed to run shows. */
+	public Playing playing() {
+		return playing;
+	}
+
 	/** Null if the tool may run now, otherwise the error to return instead. */
 	public ToolResult admit(String tool) {
 		if (paused && !ALLOWED_WHILE_PAUSED.contains(tool)) {
 			return ToolResult.error(ErrorCode.PAUSED, "the player paused the AI");
 		}
 		lastTool = tool;
+		playing.called();
 		return null;
 	}
 }

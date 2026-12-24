@@ -1210,6 +1210,19 @@ HUD 的文字。
 | `readyBeforeTheFirstCall` | 還沒呼叫過工具時是 `AI: ready` |
 | `showsTheLastTool` | 顯示最近工具的名稱 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
+| `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
+| `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 `AI: paused` |
+
+### PlayingTest
+
+AI 是不是正在玩，思考時也算。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theAiIsNotThereBeforeItsFirstCall` | 第一次呼叫之前不算在玩 |
+| `afterACallItMayThinkForAWhile` | 呼叫之後 30 秒內還算在玩 |
+| `theTimeBeginsWhenTheActionEnds` | 從呼叫的動作結束時開始算 |
+| `aCallThatIsRefusedDoesNotCount` | 暫停時被拒絕的呼叫不算 |
 
 ## MCP 伺服器（`mcp`）
 

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
 import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
@@ -121,13 +122,23 @@ public final class PlayerControl {
 		return active.done();
 	}
 
-	/** Lets the player defend themselves if they have to, in place of what they are doing. */
+	/** Lets the player defend themselves if they have to, in place of what the AI does or while it thinks. */
 	private void defend(LocalPlayer player) {
-		if (player.isDeadOrDying() || active.action().outlasts(Action.Interruption.ATTACKED)) return;
+		if (player.isDeadOrDying() || active != null && active.action().outlasts(Action.Interruption.ATTACKED)) return;
 		Action defense = reflex.defend(player);
 		if (defense == null) return;
-		interrupt(Action.Interruption.ATTACKED);
+		if (active != null) interrupt(Action.Interruption.ATTACKED);
 		handOver(player, defense, new CompletableFuture<>(), true).whenComplete(reflex::ended);
+	}
+
+	/**
+	 * Whether the AI has only stopped to think, so that nobody else moves the player. Design choice: whoever sits at the keyboard comes first,
+	 * and gets the player with any key that moves them or hits. Cost: mobs hurt the player while such a key is held.
+	 */
+	private boolean isLeftToTheAi(Minecraft mc) {
+		if (!control.playing().goesOn() || control.paused() || mc.gui.screen() != null || mc.player.isUsingItem()) return false;
+		Input keys = mc.player.input.keyPresses;
+		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}
 
 	private void endIfCancelled() {
@@ -136,6 +147,8 @@ public final class PlayerControl {
 
 	private void tick(Minecraft mc) {
 		endIfCancelled();
+		if (!mc.isPaused()) control.playing().tick(active != null && !active.defends());
+		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) defend(mc.player);
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);

@@ -1210,6 +1210,19 @@ The HUD text.
 | `readyBeforeTheFirstCall` | `AI: ready` before the first call |
 | `showsTheLastTool` | The name of the last tool |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
+| `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
+| `pausedComesBeforeAFight` | `AI: paused` also when a fight has not ended yet |
+
+### PlayingTest
+
+Whether the AI is playing, also while it thinks.
+
+| Test | What it checks |
+|---|---|
+| `theAiIsNotThereBeforeItsFirstCall` | It does not play before its first call |
+| `afterACallItMayThinkForAWhile` | It still plays for 30 seconds after a call |
+| `theTimeBeginsWhenTheActionEnds` | That time begins when the action of the call ends |
+| `aCallThatIsRefusedDoesNotCount` | A call that is refused because of the pause does not count |
 
 ## MCP server (`mcp`)
 

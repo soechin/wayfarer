@@ -22,6 +22,7 @@ import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /** The pause key and the HUD line that shows whether the AI can play. */
 public final class PauseControls {
@@ -39,8 +40,13 @@ public final class PauseControls {
 	private PauseControls() {
 	}
 
-	/** Registers the key and the HUD line; {@code running} says whether the MCP server started. */
-	public static void register(Control control, BooleanSupplier running, KeyMapping.Category category) {
+	/**
+	 * Registers the key and the HUD line.
+	 *
+	 * @param running  says whether the MCP server started
+	 * @param fighting says which kinds of mobs the player is fighting off by themselves, or null
+	 */
+	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
@@ -50,7 +56,7 @@ public final class PauseControls {
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
 			Minecraft.getInstance().font,
-			HudLine.text(running.getAsBoolean(), control, key.getTranslatedKeyMessage().getString()),
+			HudLine.text(running.getAsBoolean(), control, fighting.get(), key.getTranslatedKeyMessage().getString()),
 			HUD_X, HUD_Y, HUD_COLOR));
 	}
 
