@@ -137,7 +137,8 @@ events
 
 1. 正在執行的動作以 `ERR ATTACKED` 結束，同一刻就開打。
 2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
-3. 下一次成功時會說明結果，這時只有 [get_status](get_status.zh-TW.md) 和 [get_surroundings](get_surroundings.zh-TW.md) 會成功：
+3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
+4. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
 ```
 - attacked by=zombie fighting=true
@@ -306,6 +307,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 玩家探出地板邊緣時，會退回地板上。
 - 呼叫 `get_status` 之後，玩家會殺死來攻擊的屍殼，下一個 `goto` 回傳 `ERR ATTACKED`。
 - 暫停時、開著物品欄時、按著走路鍵時，以及最後一次呼叫 30 秒之後，玩家都不會自己還手。
+- 戰鬥中，不算動作的工具都會成功，也都會說明正在打；用 `read_text` 讀講台上的書則回傳 `ERR ATTACKED`。打完後 `inspect_area` 會說明結果，玩家死亡時 `respawn` 也會。兩者之後 `goto` 都能用。
 
 ### GetSurroundingsGameTest
 

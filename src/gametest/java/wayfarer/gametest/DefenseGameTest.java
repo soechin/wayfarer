@@ -73,6 +73,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
+			tellsWithEveryReplyThatTakesNoAction(ctx, server, mcp);
+			tellsWhenThePlayerIsBackToLife(ctx, server, mcp);
 		}
 	}
 
@@ -215,6 +217,69 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitTicks(THOUGHT_TICKS);
 		checkLeftAlone(ctx, server, "long after the last call");
 		reset(ctx, server);
+	}
+
+	/** What only looks, or only reads and writes notes, works during a fight and tells of it. Reading at a lectern is an action. */
+	private static void tellsWithEveryReplyThatTakesNoAction(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos sign = FLOOR.east();
+		place(ctx, server, sign, "oak_sign");
+		place(ctx, server, FLOOR, "lectern");
+		carry(ctx, server, 0, List.of("writable_book"));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		String fighting = "attacked by=husk fighting=true";
+		checkEnd(fighting, mcp.call(ctx, "get_surroundings"), "get_surroundings during a fight");
+		checkEnd(fighting, mcp.call(ctx, "find_blocks", texts("blocks", "stone")), "find_blocks during a fight");
+		checkEnd(fighting, mcp.call(ctx, "inspect_area", box(sign)), "inspect_area during a fight");
+		checkEnd(fighting, mcp.call(ctx, "read_text", target(sign)), "read_text at a sign during a fight");
+		checkEnd(fighting, mcp.call(ctx, "read_text"), "read_text in a book during a fight");
+		checkEnd(fighting, mcp.call(ctx, "write_note", texts("name", "husk", "text", "It is here.")), "write_note during a fight");
+		checkEnd(fighting, mcp.call(ctx, "read_notes"), "read_notes during a fight");
+		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
+			mcp.call(ctx, "read_text", target(FLOOR)), "read_text at a lectern during a fight");
+		removeMobs(ctx, server);
+		awaitKeyboard(ctx);
+		checkTold(mcp.call(ctx, "inspect_area", box(sign)), "inspect_area after a fight");
+		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after inspect_area has told of the fight");
+		reset(ctx, server);
+	}
+
+	/** Coming back to life does not wait until the AI has been told of the fight. */
+	private static void tellsWhenThePlayerIsBackToLife(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("spawnpoint @a 0 " + FEET + " 0");
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("kill @a");
+		ctx.waitFor(mc -> mc.player.isDeadOrDying());
+		removeMobs(ctx, server);
+		checkTold(mcp.call(ctx, "respawn"), "respawn after a fight");
+		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after respawn has told of the fight");
+	}
+
+	/** That the reply is a success that ends with how the fight went, whatever that was. */
+	private static void checkTold(String actual, String when) {
+		if (!actual.matches("(?s)OK.*\\nevents\\n- attacked by=husk (killed|stopped)=[^\\n]*")) throw new AssertionError(when + ": expected how it went but was <" + actual + ">");
+	}
+
+	private static JsonObject texts(String... namesAndTexts) {
+		JsonObject args = new JsonObject();
+		for (int i = 0; i < namesAndTexts.length; i += 2) args.addProperty(namesAndTexts[i], namesAndTexts[i + 1]);
+		return args;
+	}
+
+	/** The box of this one block. */
+	private static JsonObject box(BlockPos pos) {
+		JsonObject args = new JsonObject();
+		for (int corner = 1; corner <= 2; corner++) {
+			args.addProperty("x" + corner, pos.getX());
+			args.addProperty("y" + corner, pos.getY());
+			args.addProperty("z" + corner, pos.getZ());
+		}
+		return args;
 	}
 
 	private static void checkLeftAlone(ClientGameTestContext ctx, TestServerContext server, String when) {

@@ -137,7 +137,8 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
-3. The next success tells it, which only [get_status](get_status.md) and [get_surroundings](get_surroundings.md) can be:
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+4. The next success tells how the fight went, whichever of these it is:
 
 ```
 - attacked by=zombie fighting=true
@@ -306,6 +307,7 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - They do nothing while paused, with the inventory open, while a key to walk is held, and 30 seconds after the last call.
+- During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 
 ### GetSurroundingsGameTest
 
