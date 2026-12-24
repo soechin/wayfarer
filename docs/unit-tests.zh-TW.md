@@ -903,12 +903,28 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whereThereIsNoRoomTheyComeOneAfterTheOther` | 沒有空間時，兩隻會一隻一隻來 |
 | `onlySoManyAreKeptOff` | 最多同時擋住 4 隻，每多一隻多挨一下 |
 | `aCreeperExplodesUnlessTheFirstHitKillsIt` | 苦力怕會爆炸，除非一下就打死 |
+| `aShieldStopsMostOfWhatCannotBeKeptOff` | 有盾時，豬布獸、終界使者和階梯上的殭屍每 60 刻才打中一下 |
+| `aShieldStopsAnExplosion` | 有盾時，苦力怕爆炸不會損血 |
+| `whatIsKeptOffDoesNotHitTheShieldEither` | 本來就推得開的，有盾時也不會損血 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
 | `whatCostsAllTheHealthIsNotSurvived` | 損失比血量少時活得下來，一樣多時活不下來 |
 | `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
 | `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
 | `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
+### ShieldTimingTest
+
+有盾時，什麼時候可以放下盾來打。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whenNothingIsNearItIsLowered` | 沒有生物打得到玩家時，隨時可以 |
+| `afterABlowItIsLoweredUntilTheNextOneIsClose` | 牠剛打完，而且來得及在下一擊之前舉回去時可以 |
+| `theFirstBlowIsWaitedFor` | 夠近但還沒出手的，先等牠打 |
+| `oneThatIsAboutToHitIsEnough` | 有好幾隻時，只要一隻快要打了就不行 |
+| `anExplosionIsWaitedFor` | 苦力怕在盾舉回去之前就會爆炸時不行 |
+| `whenNoBlowComesItIsLoweredAllTheSame` | 等了 20 刻都沒有出手，就可以打，之後每次都一樣 |
 
 ### HuntProgressTest
 

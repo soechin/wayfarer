@@ -47,10 +47,31 @@ Measured in the game on normal difficulty, without armor, 6 to 10 fights each:
 | Spider | 0 or 2 |
 | Creeper | 7; 15 with a wall behind it |
 | Enderman | 0 to 14 with a stone sword, 56 to 63 with a bare hand |
-| Hoglin | 11 to 23 with a stone or an iron sword |
+| Hoglin | 7 to 23 with a stone or an iron sword |
 | Zombie that comes down a stairway one block wide | 0 with a stone sword, 12 to 15 with a stone pickaxe, 27 to 30 with a bare hand |
 
 On easy and hard, only what one hit costs was different.
+
+### The shield
+
+With a shield in the off hand, where [equip](equip.md) puts it, the player raises it by themselves while a mob attacks them:
+
+- They face the nearest one. A shield stops only what comes from the front.
+- To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
+- When a mob is near enough to hit them, they wait for its blow and hit after it, for at most 20 ticks. The same goes for a creeper that is about to explode.
+- An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
+
+Measured like the table above, 6 fights each with a stone sword unless it says otherwise:
+
+| Mob | Without a shield | With a shield |
+|---|---|---|
+| Creeper | 7 | 0 |
+| Creeper with a wall behind it | 15, once 0 | 0, once 15 |
+| Hoglin | 9 to 21 | 0; with a wall behind it 0 to 8 |
+| Enderman | 0 to 14 | 7, once 14 |
+| Zombie that comes down a stairway one block wide, bare hand | 27 to 30 | 6 to 9 |
+| 8 zombies | 0 to 12 | 0 to 12; with a wall behind them 3 to 18 |
+| Skeleton with a bow | 4 after a second | 0 in 10 seconds, but it stays away |
 
 ### Hunting
 
@@ -89,6 +110,7 @@ Before it begins, the tool works out what it will likely cost:
 - **What one hit costs**, from the damage of the mob and its weapon, the difficulty, and the armor of the player.
 - **How often it hits**: never when it is pushed away in time, now and then when it is too fast for that, and all the time when it cannot be pushed, because of its resistance or because there is no room, as on a stairway.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
+- **What a shield stops**, when the player holds one: explosions, and most hits of what is not pushed away, except with an axe.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
 When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
@@ -96,6 +118,7 @@ When that is as much as the health of the player or more, it does nothing and an
 ## Limits
 
 - **Arrows, fireballs and poison** are not in that number.
+- **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** goes on until it is 7 blocks away, so it explodes although it is pushed. It breaks blocks then.
 - **What an animal dropped** stays where it died. The AI goes there with `goto`.
 - **Knockback** can push the player off an edge or into lava.
@@ -144,6 +167,7 @@ Killed, with the reply as expected:
 - A cow that is free, although one in a fence is nearer.
 - A husk beside a villager, without the sword; the villager is unhurt.
 - A hoglin, with `anyway=true`.
+- A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
 
 Not attacked:
 

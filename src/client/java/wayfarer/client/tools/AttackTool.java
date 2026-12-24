@@ -25,6 +25,8 @@ public final class AttackTool {
 				+ "When the fight would likely kill you, nothing happens but an answer with about how much health it would cost, for close "
 				+ "combat only, not for arrows and fireballs. A stairway or a narrow place where mobs come from above is bad, because they cannot "
 				+ "be pushed away there. A creeper explodes a few blocks away after the first hit, which costs about 8 health without armor. "
+				+ "With a shield, which equip puts into your off hand, you raise it between two hits by yourself: it stops explosions, arrows and most of "
+				+ "what cannot be pushed away, but not the axe of a vindicator or piglin brute. "
 				+ "Never hits players, villagers, golems, or mobs that are tame, have a name or are on a lead. It leaves out animals that you find no way to, but "
 				+ "any animal in a fence may belong to the player, so ask first. Zombified piglins, wolves and bees call the others of their kind. "
 				+ "Answers when the mob is dead and nothing else is after you, with n= how many of the kind if more than one, pos= where the last one died, so go there for what it "

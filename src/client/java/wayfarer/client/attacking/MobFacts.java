@@ -98,7 +98,9 @@ final class MobFacts {
 		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		return new Foe(Weapons.hits(player, mob), damage(player, mob, room), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, mob instanceof Creeper);
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, mob instanceof Creeper,
+			// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
+			Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0);
 	}
 
 	/** What one hit of it, or its explosion, costs the player with what they wear. */

@@ -34,7 +34,7 @@ When the player already wears the best piece of that item, nothing happens, and 
 ### What can be worn
 
 - Everything that vanilla lets a player wear on the head, the chest, the legs or the feet: armor, elytra, carved pumpkins and heads.
-- A shield, which goes into the off hand. What was there comes into the inventory. The other tools leave it down.
+- A shield, which goes into the off hand. What was there comes into the inventory. The player [raises it in a fight](attack.md#the-shield) by themselves, and the other tools leave it down.
 
 ### Which piece
 

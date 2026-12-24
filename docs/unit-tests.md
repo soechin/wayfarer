@@ -903,12 +903,28 @@ How much health a fight will likely cost.
 | `whereThereIsNoRoomTheyComeOneAfterTheOther` | Without room, two come one after the other |
 | `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
 | `aCreeperExplodesUnlessTheFirstHitKillsIt` | A creeper costs its explosion, unless one hit kills it |
+| `aShieldStopsMostOfWhatCannotBeKeptOff` | Behind a shield, a hoglin, an enderman and a zombie on a stairway hit every 60 ticks |
+| `aShieldStopsAnExplosion` | A creeper costs nothing then |
+| `whatIsKeptOffDoesNotHitTheShieldEither` | Nor does what is pushed away anyway |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
 | `whatCostsAllTheHealthIsNotSurvived` | The player survives a fight that costs less than their health, but not one that costs as much |
 | `aFightThatThePlayerSurvivesIsNotRefused` | A fight that costs less than the health is not refused |
 | `aFightThatWouldKillThePlayerIsRefused` | One that costs as much or more is refused, with both numbers |
 | `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
+### ShieldTimingTest
+
+When a player with a shield lowers it to hit.
+
+| Test | What it checks |
+|---|---|
+| `whenNothingIsNearItIsLowered` | Without a mob that can hit, at any time |
+| `afterABlowItIsLoweredUntilTheNextOneIsClose` | After a blow, as long as the shield is up again before the next |
+| `theFirstBlowIsWaitedFor` | Not when a mob is near enough that has not hit yet |
+| `oneThatIsAboutToHitIsEnough` | Nor when one of several is about to hit |
+| `anExplosionIsWaitedFor` | Nor when a creeper explodes before the shield is up again |
+| `whenNoBlowComesItIsLoweredAllTheSame` | After 20 ticks without a blow it is, each time |
 
 ### HuntProgressTest
 

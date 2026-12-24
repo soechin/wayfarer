@@ -13,21 +13,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The numbers of the mobs are those of vanilla on normal difficulty, for a player without armor. */
 class FightOddsTest {
-	private static final Foe ZOMBIE = new Foe(6, 3, 0.23, 0, true, false);
-	private static final Foe ZOMBIE_ON_STAIRS = new Foe(6, 3, 0.23, 0, false, false);
-	private static final Foe ANGRY_ENDERMAN = new Foe(11, 7, 0.45, 0, true, false);
-	private static final Foe HOGLIN = new Foe(11, 6, 0.3, 0.6, true, false);
+	private static final Foe ZOMBIE = new Foe(6, 3, 0.23, 0, true, false, false);
+	private static final Foe ZOMBIE_ON_STAIRS = new Foe(6, 3, 0.23, 0, false, false, false);
+	private static final Foe ANGRY_ENDERMAN = new Foe(11, 7, 0.45, 0, true, false, false);
+	private static final Foe HOGLIN = new Foe(11, 6, 0.3, 0.6, true, false, false);
 
 	@Test
 	void whatIsPushedAwayCostsNothing() {
 		assertLoss(0, ZOMBIE);
 		// The fastest one that never got to the player when it was measured, a vindicator.
-		assertLoss(0, new Foe(7, 14, 0.35, 0, true, false));
+		assertLoss(0, new Foe(7, 14, 0.35, 0, true, false, false));
 	}
 
 	@Test
 	void aLittleResistanceDoesNotMatter() {
-		assertLoss(0, new Foe(6, 3, 0.23, 0.05, true, false));
+		assertLoss(0, new Foe(6, 3, 0.23, 0.05, true, false, false));
 	}
 
 	@Test
@@ -63,8 +63,25 @@ class FightOddsTest {
 
 	@Test
 	void aCreeperExplodesUnlessTheFirstHitKillsIt() {
-		assertLoss(7.6, new Foe(6, 7.6, 0.25, 0, true, true));
-		assertLoss(0, new Foe(1, 7.6, 0.25, 0, true, true));
+		assertLoss(7.6, new Foe(6, 7.6, 0.25, 0, true, true, false));
+		assertLoss(0, new Foe(1, 7.6, 0.25, 0, true, true, false));
+	}
+
+	@Test
+	void aShieldStopsMostOfWhatCannotBeKeptOff() {
+		assertLoss(11 * 10 / 60.0 * 6, new Foe(11, 6, 0.3, 0.6, true, false, true));
+		assertLoss(11 * 10 / 60.0 * 7, new Foe(11, 7, 0.45, 0, true, false, true));
+		assertLoss(6 * 10 / 60.0 * 3, new Foe(6, 3, 0.23, 0, false, false, true));
+	}
+
+	@Test
+	void aShieldStopsAnExplosion() {
+		assertLoss(0, new Foe(6, 7.6, 0.25, 0, true, true, true));
+	}
+
+	@Test
+	void whatIsKeptOffDoesNotHitTheShieldEither() {
+		assertLoss(0, new Foe(6, 3, 0.23, 0, true, false, true));
 	}
 
 	@Test

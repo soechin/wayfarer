@@ -21,7 +21,8 @@ public final class EquipTool {
 				+ "does not put it on. One piece for each call, so a full set takes four. What you wore in its place goes into the inventory. Of "
 				+ "several pieces of the same item it puts on the one with the most enchantments, then the one with the most uses left; a good "
 				+ "one that is about to break only when there is no other. Never puts on what has the curse of binding, because you could not "
-				+ "take it off again. A shield goes into the off hand. Not for tools and weapons: break_block and place_block take things in hand "
+				+ "take it off again. A shield goes into the off hand, where you raise it by yourself in every fight, "
+				+ "so always hold one when you have it. Not for tools and weapons: break_block and place_block take things in hand "
 				+ "by themselves. get_status marks what you wear with worn=true. Answers when it is done, with worn= what you put on, uses= how "
 				+ "often it can still be used before it breaks, and took_off= what you took off. When a line wearing_out says that armor is about to "
 				+ "break, call this again to change it for a better piece of the same item, if you carry one.",

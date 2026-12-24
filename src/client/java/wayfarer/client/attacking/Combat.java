@@ -23,6 +23,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -64,6 +65,7 @@ final class Combat {
 	private final FightProgress progress;
 	private final Harm harm;
 	private final Footing footing = new Footing();
+	private final Shield shield;
 	/** Presses nothing. */
 	private final ClientInput rest = new ClientInput();
 	private boolean steppingBack;
@@ -93,6 +95,7 @@ final class Combat {
 		angry = new HashSet<>(attackers);
 		progress = new FightProgress(patience);
 		harm = new Harm(player);
+		shield = new Shield(player);
 	}
 
 	ClientInput input() {
@@ -129,8 +132,18 @@ final class Combat {
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
 		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt(), shot);
 		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
-		if (state == FightProgress.State.FIGHTING && !steppingBack && found.mob() != null && progress.mayHit() && isReady(found.mob())) hit(found);
+		if (state != FightProgress.State.FIGHTING || steppingBack) return state;
+		List<Mob> threats = threats();
+		shield.watch(threats);
+		if (found.mob() != null && progress.mayHit() && isReady(found.mob()) && shield.mayLower(threats)) hit(found);
+		else if (!threats.isEmpty()) shield.turnTo(threats.getFirst());
+		if (!threats.isEmpty()) shield.raise();
 		return state;
+	}
+
+	/** The mobs that attack the player and that they see, the nearest first. */
+	private List<Mob> threats() {
+		return alive().stream().filter(mob -> MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)).sorted(Comparator.comparing(player::distanceToSqr)).toList();
 	}
 
 	private void countKilled() {
@@ -151,6 +164,7 @@ final class Combat {
 	}
 
 	private void hit(Found found) {
+		shield.lower();
 		Hand.hold(player, Weapons.best(player, found.mob()));
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
 		clicked = found.mob();

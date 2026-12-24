@@ -21,8 +21,9 @@ public final class FightOdds {
 	 * @param resistance the part of a push that it does not feel, from 0 to 1
 	 * @param room       whether there is room to push it away
 	 * @param explodes   whether it is a creeper
+	 * @param blocked    whether the player has a shield that stops its hits
 	 */
-	public record Foe(int hits, double damage, double speed, double resistance, boolean room, boolean explodes) {
+	public record Foe(int hits, double damage, double speed, double resistance, boolean room, boolean explodes, boolean blocked) {
 		/** How far it walks in a game tick. Derived: input times speed over friction, {@code speed * speed * 0.98 / (1 - 0.6 * 0.91)}. */
 		private double step() {
 			return speed * speed * 0.98 / (1 - 0.6 * 0.91);
@@ -40,6 +41,16 @@ public final class FightOdds {
 		/** Whether it is on the player before the hit lands that is made as soon as it is in reach. */
 		private boolean outruns() {
 			return step() * LAG >= HEAD_START;
+		}
+
+		private boolean isKeptOff() {
+			return pushed() && !outruns();
+		}
+
+		/** How often one hits that is not kept off. */
+		private double ticksPerHit() {
+			if (blocked) return TICKS_PER_HIT_ON_A_SHIELD;
+			return pushed() ? TICKS_PER_HIT_WHEN_PUSHED : TICKS_PER_HIT;
 		}
 	}
 
@@ -60,6 +71,11 @@ public final class FightOdds {
 	private static final double TICKS_PER_HIT = 20;
 	/** Measured: endermen, which are pushed away each time but are back at once, hit no more often than this. */
 	private static final double TICKS_PER_HIT_WHEN_PUSHED = 40;
+	/**
+	 * Measured: how often a hit gets past a shield, at most. Endermen got one or two in, a zombie on a stairway 2 or 3 in 300 ticks, and a hoglin
+	 * none in 10 of 12 fights.
+	 */
+	private static final double TICKS_PER_HIT_ON_A_SHIELD = 60;
 	/** Measured: 4 zombies did not get to the player in 23 of 24 fights; of 6 and 8 zombies the others got in about one hit each. */
 	static final int HELD_AT_ONCE = 4;
 	/**
@@ -96,12 +112,11 @@ public final class FightOdds {
 			double own = (double) foe.hits() * Weapon.RECOVERY;
 			ticks += own;
 			if (foe.explodes()) {
-				loss += foe.hits() > 1 ? foe.damage() : 0;
-			} else if (!foe.pushed()) {
+				// Measured: behind a shield it cost nothing in 11 of 12 fights.
+				loss += foe.hits() > 1 && !foe.blocked() ? foe.damage() : 0;
+			} else if (!foe.isKeptOff()) {
 				// Where there is no room, as on a stairway, they come one after the other.
-				loss += foe.damage() * (foe.room() ? ticks : own) / TICKS_PER_HIT;
-			} else if (foe.outruns()) {
-				loss += foe.damage() * ticks / TICKS_PER_HIT_WHEN_PUSHED;
+				loss += foe.damage() * (foe.room() ? ticks : own) / foe.ticksPerHit();
 			} else if (++held > HELD_AT_ONCE) {
 				loss += foe.damage();
 			}

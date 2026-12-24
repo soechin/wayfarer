@@ -22,6 +22,9 @@ public interface UseKey {
 	 */
 	void wayfarer$useInHand();
 
+	/** The same with what is in the off hand, such as a shield. */
+	void wayfarer$useOffHand();
+
 	/** Whether the last press was made and sent to the server. */
 	boolean wayfarer$used();
 

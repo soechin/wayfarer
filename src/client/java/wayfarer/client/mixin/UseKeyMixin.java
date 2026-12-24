@@ -47,9 +47,9 @@ public abstract class UseKeyMixin implements UseKey {
 	/** The entity to click on in this tick, or null. */
 	@Unique
 	private Entity wayfarer$clickedEntity;
-	/** Whether to use the item in hand in this tick, whatever is in the crosshair. */
+	/** The hand whose item to use in this tick, whatever is in the crosshair, or null. */
 	@Unique
-	private boolean wayfarer$inHand;
+	private InteractionHand wayfarer$hand;
 	@Unique
 	private boolean wayfarer$used;
 	/** Whether the AI holds the key in this tick. */
@@ -77,7 +77,13 @@ public abstract class UseKeyMixin implements UseKey {
 
 	@Override
 	public void wayfarer$useInHand() {
-		wayfarer$inHand = true;
+		wayfarer$hand = InteractionHand.MAIN_HAND;
+		wayfarer$used = false;
+	}
+
+	@Override
+	public void wayfarer$useOffHand() {
+		wayfarer$hand = InteractionHand.OFF_HAND;
 		wayfarer$used = false;
 	}
 
@@ -108,10 +114,10 @@ public abstract class UseKeyMixin implements UseKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleKeybinds", at = @At("TAIL"))
 	private void wayfarer$pressUse(CallbackInfo ci) {
-		if (!wayfarer$inHand && !wayfarer$looksAtClicked() && !wayfarer$looksAtClickedEntity() || player.isUsingItem()) return;
+		if (wayfarer$hand == null && !wayfarer$looksAtClicked() && !wayfarer$looksAtClickedEntity() || player.isUsingItem()) return;
 		HitResult crosshair = hitResult;
 		// Vanilla goes on to the item in hand when the crosshair meets nothing.
-		if (wayfarer$inHand) hitResult = BlockHitResult.miss(player.getEyePosition(), Direction.UP, player.blockPosition());
+		if (wayfarer$hand != null) hitResult = BlockHitResult.miss(player.getEyePosition(), Direction.UP, player.blockPosition());
 		BlockChanges changes = (BlockChanges) level;
 		int before = changes.wayfarer$lastSent();
 		// Vanilla does nothing while the player is breaking a block.
@@ -124,13 +130,14 @@ public abstract class UseKeyMixin implements UseKey {
 
 	/**
 	 * Vanilla goes on to the off hand when the client sees nothing come of what is in the other: bone meal on a sapling would also place the
-	 * torch that the player has there.
+	 * torch that the player has there. And it begins with the main hand, so to raise a shield would eat the bread there instead.
 	 */
 	@SuppressWarnings("unused") // Mixin calls it
 	@ModifyExpressionValue(method = "startUseItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/InteractionHand;values()[Lnet/minecraft/world/InteractionHand;"))
-	private InteractionHand[] wayfarer$onlyMainHand(InteractionHand[] hands) {
-		return wayfarer$pressing ? new InteractionHand[] {InteractionHand.MAIN_HAND} : hands;
+	private InteractionHand[] wayfarer$onlyOneHand(InteractionHand[] hands) {
+		if (!wayfarer$pressing) return hands;
+		return new InteractionHand[] {wayfarer$hand == null ? InteractionHand.MAIN_HAND : wayfarer$hand};
 	}
 
 	/** A click on an entity has no number, unlike the others. */
@@ -160,7 +167,7 @@ public abstract class UseKeyMixin implements UseKey {
 	private void wayfarer$forgetUse(CallbackInfo ci) {
 		wayfarer$clicked = null;
 		wayfarer$clickedEntity = null;
-		wayfarer$inHand = false;
+		wayfarer$hand = null;
 		wayfarer$held = false;
 	}
 }

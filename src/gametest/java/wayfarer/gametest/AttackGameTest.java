@@ -23,6 +23,7 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.allowMonsters;
@@ -51,6 +52,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			allowMonsters(server);
 			takesTheBestWeapon(ctx, server, mcp);
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
+			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
 			doesNotHitWhatIsSpared(ctx, server, mcp);
@@ -77,6 +79,30 @@ public class AttackGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(mc.player.blockPosition()).inflate(8)).stream().anyMatch(Mob::isAggressive));
 		String reply = attack(ctx, mcp, "zombie", false);
 		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20")) throw new AssertionError("attack on a zombie that comes: " + reply);
+		removeMobs(ctx, server);
+	}
+
+	/** The shield also makes the fight one that the player likely survives. */
+	private static void raisesTheShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> isItem(mc.player.getOffhandItem(), "shield"));
+		summon(ctx, server, "hoglin", FLOOR, "NoAI:1b,IsImmuneToZombification:1b");
+		// A blow on the shield moves the player, too, and this hoglin does not follow them.
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "hoglin");
+		var fight = mcp.send("attack", args);
+		// They wait behind the shield for the first blow of a mob that is so near. The server can count it as raised a tick after the client.
+		while (!server.computeOnServer(s -> player(s).isBlocking())) {
+			if (fight.isDone()) throw new AssertionError("the player should raise the shield before the hoglin is dead");
+			ctx.waitTick();
+		}
+		server.runCommand("damage @p 6 mob_attack by @e[type=hoglin,limit=1]");
+		check("OK killed=hoglin pos=" + text(FLOOR) + " with=stone_sword health=20", mcp.await(ctx, "attack", fight), "on a hoglin that hits the shield");
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped the blow");
+		server.runCommand("attribute @p knockback_resistance base reset");
 		removeMobs(ctx, server);
 	}
 
