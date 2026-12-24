@@ -88,6 +88,8 @@ public final class PauseControls {
 		 * resume. A chat message that they begin with this letter in bed pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {
+			// Pressed in the same tick in which the screen opened: vanilla has forgotten that press by now (Gui.setScreen).
+			if (isDown() && !held && !typing(screen)) pause();
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
 				if (key.matches(event) && !typing(screen)) pause();
 			});

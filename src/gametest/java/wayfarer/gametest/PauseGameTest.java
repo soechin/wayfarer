@@ -11,7 +11,8 @@ import wayfarer.client.PauseControls;
 
 /**
  * Pressing the pause key stops every tool but get_status, and get_status says so; pressing it again lets tools run again. Holding it
- * counts as one press. In a loading screen, which comes after respawning, it pauses as well.
+ * counts as one press. In a loading screen, which comes after respawning, it pauses as well, also when it is pressed just before the
+ * screen opens.
  */
 public class PauseGameTest implements FabricClientGameTest {
 	@Override
@@ -55,6 +56,16 @@ public class PauseGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
 			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "after the loading screen");
+
+			ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
+			ctx.runOnClient(mc -> mc.gui.setScreen(new LevelLoadingScreen(new LevelLoadTracker(), LevelLoadingScreen.Reason.OTHER)));
+			ctx.waitTick();
+			ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			expectStart("OK paused=true", mcp.call(ctx, "get_status"), "after pressing it in the tick in which a screen opens");
+			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+			ctx.waitTick();
+			expectStart("OK in_world=true", mcp.call(ctx, "get_status"), "after the second screen");
 		}
 	}
 

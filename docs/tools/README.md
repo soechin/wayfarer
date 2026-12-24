@@ -132,7 +132,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 
 - Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
 - Holding B pauses once, and does not resume.
-- Pressing B in a loading screen pauses.
+- Pressing B in a loading screen pauses, and so does pressing it just before that screen opens.
 - The HUD itself is not checked by a test.
 
 ### PlayerControlGameTest
