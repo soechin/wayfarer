@@ -21,6 +21,7 @@
 			"wayfarer.gametest.GotoSafetyGameTest",
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
+			"wayfarer.gametest.MakePathGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",

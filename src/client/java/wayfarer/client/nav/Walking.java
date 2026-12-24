@@ -81,12 +81,10 @@ public final class Walking {
 		if (unavailable != null) return Started.answered(unavailable);
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player.isSpectator()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER));
-		if (player.isPassenger()) return Started.answered(ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER));
-		Pos feet = pos(player.blockPosition());
-		Grid grid = new LevelGrid(mc.level).leaving(feet);
-		// At the edge of a block the feet are beside it or above a lower floor.
-		Pos start = grid.start(feet, player.getY(), player.mainSupportingBlockPos.map(Walking::pos).orElse(null));
+		ToolResult unable = unable(player);
+		if (unable != null) return Started.answered(unable);
+		Grid grid = around(player);
+		Pos start = place(player, grid);
 		if (PathFinder.tooFar(start, goal)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
@@ -94,8 +92,50 @@ public final class Walking {
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
 		if (!route.found()) return Started.answered(noPath(player, grid, start, goal, route));
-		List<Pos> steps = Walker.stepsFrom(feet, start, route.steps());
-		return control.start(player, new Walk(player, goal, new Walker(grid, start, steps), new WalkInput()), cancelled);
+		return control.start(player, along(player, grid, goal, start, route.steps()), cancelled);
+	}
+
+	/** Why the player cannot walk at all now, wherever they are and want to go, or null. */
+	private static ToolResult unable(LocalPlayer player) {
+		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER);
+		return player.isPassenger() ? ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER) : null;
+	}
+
+	/**
+	 * The answer to a player whose {@link #place} is none to stand in, so that there is nowhere to start from.
+	 *
+	 * @param more what else to say, after the reason
+	 */
+	public static ToolResult notStanding(LocalPlayer player, String more) {
+		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
+			+ " under you is " + BlockSurroundings.under(player) + more, ASK_PLAYER);
+	}
+
+	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
+	public static Grid around(LocalPlayer player) {
+		return new LevelGrid(Minecraft.getInstance().level).leaving(pos(player.blockPosition())).standingOn(ground(player), player.getY());
+	}
+
+	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
+	public static Pos place(LocalPlayer player, Grid grid) {
+		return grid.start(pos(player.blockPosition()), player.getY(), ground(player));
+	}
+
+	/** The block that holds the player up, or null in the air. */
+	private static Pos ground(LocalPlayer player) {
+		return player.mainSupportingBlockPos.map(Walking::pos).orElse(null);
+	}
+
+	/**
+	 * A walk along a route that is known already.
+	 *
+	 * @param goal  what the replies call the end of the route
+	 * @param start the {@link #place} of the player
+	 * @param route the places to step on after the start; none when the player only has to get inside the start
+	 */
+	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
+		List<Pos> steps = Walker.stepsFrom(pos(player.blockPosition()), start, route);
+		return new Walk(player, goal, new Walker(grid, start, steps), new WalkInput());
 	}
 
 	/** The place that belongs to a goal which may be half a block off, as {@link Grid#nearestPlace} says. */
@@ -110,8 +150,7 @@ public final class Walking {
 	private static ToolResult noPath(LocalPlayer player, Grid grid, Pos start, Goal goal, PathFinder.Result result) {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
-			case START_NOT_STANDABLE -> ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
-				+ " under you is " + BlockSurroundings.under(player), ASK_PLAYER);
+			case START_NOT_STANDABLE -> notStanding(player, "");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
 			case GOAL_NOT_STANDABLE -> wrongHeight(player, grid, start, goal);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "

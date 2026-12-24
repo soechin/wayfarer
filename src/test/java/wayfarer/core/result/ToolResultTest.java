@@ -43,6 +43,12 @@ class ToolResultTest {
 	}
 
 	@Test
+	void anErrorKeepsItsReasonToBeSaidInOtherWords() {
+		assertEquals("none found", ToolResult.error(ErrorCode.INTERNAL, " none\nfound ", "look again").reason());
+		assertNull(ToolResult.ok("OK").reason());
+	}
+
+	@Test
 	void errorNeedsAReason() {
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, null));
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, "  "));

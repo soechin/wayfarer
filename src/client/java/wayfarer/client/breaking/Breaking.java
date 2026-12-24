@@ -11,6 +11,7 @@ import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
@@ -23,6 +24,7 @@ import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.concurrent.Future;
 
 /** Breaks blocks the player can see and reach, one {@link Break} at a time. Client thread only. */
@@ -37,29 +39,40 @@ public final class Breaking {
 	public Started start(BlockPos pos, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
-		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
+		LocalPlayer player = Minecraft.getInstance().player;
+		return control.start(player, ready(player, pos, true), cancelled);
+	}
+
+	/**
+	 * Checks whether the block may and can be broken.
+	 *
+	 * @param tellsDrops whether the reply tells what the block drops, which takes until that lies on the ground. Otherwise the action
+	 *                   ends as soon as nothing more comes off or down because of the block.
+	 */
+	public static Ready ready(LocalPlayer player, BlockPos pos, boolean tellsDrops) {
 		ToolResult refused = refusal(player, pos);
-		if (refused != null) return Started.answered(refused);
-		BlockState state = mc.level.getBlockState(pos);
-		int estimate = BreakProgress.ticks(Tools.best(player, state, pos).progress());
-		if (BreakProgress.tooSlow(estimate)) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
+		if (refused != null) return Ready.answered(refused);
+		BlockState state = player.level().getBlockState(pos);
+		OptionalInt ticks = Tools.ticks(player, state, pos);
+		if (ticks.isEmpty()) {
+			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
 				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
 		}
-		return control.start(player, new Break(player, player.blockPosition(), pos, state, new BreakProgress(estimate),
-			new ItemsAround(mc.level, pos), BlockSurroundings.stands(player), new Drops(), new ClientInput()), cancelled);
+		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
+		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
+			new ItemsAround(player.level(), pos), BlockSurroundings.stands(player), tellsDrops, new Drops(), new ClientInput()));
 	}
 
 	/**
 	 * Breaking one block, and then a look at what it drops. The player stands still, or falls when it was the floor: the input
 	 * presses nothing.
 	 *
-	 * @param from  where the player was at the start
-	 * @param stood whether they stood on a block then, or what they ride did
+	 * @param from       where the player was at the start
+	 * @param stood      whether they stood on a block then, or what they ride did
+	 * @param tellsDrops as for {@link #ready}
 	 */
 	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around,
-			boolean stood, Drops drops, ClientInput input) implements Action {
+			boolean stood, boolean tellsDrops, Drops drops, ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -105,7 +118,9 @@ public final class Breaking {
 
 		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
-			return drops.watch(around.items(), around.moreToCome(), stood && !BlockSurroundings.stands(player)) ? broken() : null;
+			boolean falling = stood && !BlockSurroundings.stands(player);
+			if (!tellsDrops && around.alone() && !falling) return broken();
+			return drops.watch(tellsDrops ? around.items() : List.of(), around.moreToCome(), falling) ? broken() : null;
 		}
 
 		private ToolResult broken() {

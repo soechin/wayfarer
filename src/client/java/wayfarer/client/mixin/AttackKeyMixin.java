@@ -53,6 +53,11 @@ public abstract class AttackKeyMixin implements AttackKey {
 	public void wayfarer$attack(BlockPos block) {
 		wayfarer$block = block;
 		wayfarer$before = level.getBlockState(block);
+		wayfarer$forget();
+	}
+
+	@Override
+	public void wayfarer$forget() {
 		wayfarer$attacked = false;
 		wayfarer$broke = false;
 	}
@@ -92,11 +97,6 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void wayfarer$letGo(CallbackInfo ci) {
-		if (wayfarer$block == null) {
-			// So that the next block does not count as broken from the start.
-			wayfarer$attacked = false;
-			wayfarer$broke = false;
-		}
 		wayfarer$block = null;
 	}
 }

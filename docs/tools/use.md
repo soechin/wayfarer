@@ -256,7 +256,7 @@ Campfires, candles and tnt are not lit.
   - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
-  - The player respawned or changed dimension.
+  - The player respawned or changed dimension before the server had confirmed it. When it was confirmed, the answer is `OK`, as for the last ender eye from inside the ring.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
@@ -307,6 +307,7 @@ On the same platform, without a hole.
 Lit:
 
 - Fire on stone, with planks just out of its range to a side and above.
+- The same when the player is taken to another dimension right after the server has confirmed it, before the next tick of the client.
 - A nether portal, with planks right beside it.
 - A lit portal, as on the way back: the player breaks one block of the frame, puts it back, goes into the frame and lights it. They are in the nether soon after, and `goto` walks out of the portal there.
 
@@ -314,7 +315,7 @@ Not lit:
 
 - `NOT_ALLOWED`: with planks or tnt beside the place, 2 blocks to a side, or 5 above, and with planks in a hole beside it.
 - `NOT_ALLOWED`: where the player stands, on a torch, and with nothing below.
-- `NOT_USED`: where a villager stands.
+- `NOT_USED`: where a villager stands, also when the player is taken to another dimension meanwhile.
 - `CANNOT_REACH`: below a campfire when the player sees nothing else to click on. The campfire does not burn afterwards.
 
 Bone meal:

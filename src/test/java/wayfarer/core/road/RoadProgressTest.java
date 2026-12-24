@@ -1,0 +1,55 @@
+package wayfarer.core.road;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Pos;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RoadProgressTest {
+	private static final Pos ORIGIN = new Pos(10, 60, -10);
+
+	private final RoadProgress progress = new RoadProgress(ORIGIN, ORIGIN.offset(300, 0, 0));
+
+	@Test
+	void beginsNothingNewOnceItsTimeIsUp() {
+		for (int i = 1; i < RoadProgress.WORK_TICKS; i++) progress.tick();
+		assertFalse(progress.isOver(ORIGIN));
+		progress.tick();
+		assertTrue(progress.isOver(ORIGIN));
+	}
+
+	@Test
+	void whatIsGoingOnThenHasUntilTheLastTick() {
+		for (int i = 1; i < RoadProgress.MAX_TICKS; i++) assertFalse(progress.tick());
+		assertTrue(progress.tick());
+	}
+
+	@Test
+	void isOverBeforeTheWayBackIsTooLongForAWalk() {
+		assertFalse(progress.isOver(ORIGIN.offset(RoadProgress.MAX_DISTANCE, 0, 0)));
+		assertTrue(progress.isOver(ORIGIN.offset(RoadProgress.MAX_DISTANCE, 0, 11)), "in a straight line");
+		assertFalse(progress.isOver(ORIGIN.up(100)), "the height does not count");
+	}
+
+	@Test
+	void isStuckWhenSeveralThingsWentWrong() {
+		for (int i = 1; i < RoadProgress.MAX_FAILURES; i++) progress.failed();
+		assertFalse(progress.isStuck());
+		progress.failed();
+		assertTrue(progress.isStuck());
+	}
+
+	@Test
+	void onlyGettingNearerThanEverMakesUpForWhatWentWrong() {
+		progress.at(ORIGIN.offset(5, 0, 0));
+		for (int i = 0; i < RoadProgress.MAX_FAILURES; i++) progress.failed();
+		progress.at(ORIGIN);
+		progress.at(ORIGIN.offset(5, 0, 0));
+		assertTrue(progress.isStuck(), "back where it was before");
+		progress.at(ORIGIN.offset(6, 0, 0));
+		assertFalse(progress.isStuck());
+		assertEquals(294, progress.trip().closest());
+	}
+}

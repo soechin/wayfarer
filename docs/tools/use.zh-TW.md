@@ -256,7 +256,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
   - 5 隻動物都沒有吃，但還有別隻，提示會說在哪裡。
   - 有東西擋著、玩家開著畫面或正在使用物品，超過 3 秒。
   - 伺服器復原了、沒有用掉骨粉、沒有確認擠到奶，或 5 秒內沒有回應。
-  - 玩家重生或換了維度。
+  - 伺服器還沒確認，玩家就重生或換了維度。已經確認過的話會回傳 `OK`，例如站在框架圍起來的範圍裡放最後一顆終界之眼。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或途中死亡。
 - `BUSY`：已經有另一個動作在執行。
@@ -307,6 +307,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 點得著：
 
 - 石頭上的火，旁邊和上方的木材剛好在燒不到的距離。
+- 同樣點火，但伺服器一確認，玩家就在客戶端的下一個 tick 之前被送到別的維度。
 - 緊鄰木材的地獄傳送門。
 - 已經點亮的傳送門，像回程那樣：玩家挖掉門框的一塊再放回去，走進門框裡點亮。之後玩家會到地獄，`goto` 也能從那邊的傳送門走出來。
 
@@ -314,7 +315,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 - `NOT_ALLOWED`：木材或 TNT 緊鄰那個位置、在旁邊 2 格，或在上方 5 格；以及木材在旁邊的洞裡。
 - `NOT_ALLOWED`：玩家站的位置、火把的位置，以及下面是空的位置。
-- `NOT_USED`：村民站的位置。
+- `NOT_USED`：村民站的位置，包括玩家等待時被送到別的維度。
 - `CANNOT_REACH`：營火下面，而且玩家看不到別的地方可以點。之後營火也沒有被點燃。
 
 骨粉：

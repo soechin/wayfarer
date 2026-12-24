@@ -14,6 +14,7 @@ You watch in the same game, and can stop the AI at any time.
 | [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs, which items on the ground and which blocks worth knowing about are nearby |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
+| [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace within reach, and hears when they are done |
@@ -28,6 +29,7 @@ There are no tools yet for fighting or using chests.
 ## Before you start
 
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
+- `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
 - You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
 - The launch script needs macOS or Linux, [Claude Code](https://code.claude.com/docs) and `python3`.
 
@@ -88,7 +90,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `goto` answers when the walk ends, which can take more than a minute. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
+- `goto` answers when the walk ends, which can take more than a minute, and `make_path` can take 140 seconds. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
 
 ## Development
 

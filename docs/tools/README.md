@@ -8,6 +8,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, time of day, weather, nearby mobs, items that lie around, and nearby blocks worth knowing about |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
+| [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
@@ -32,8 +33,8 @@ ERR CODE | reason | hint=next step
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
 | `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
-| `NO_PATH` | goto found no walking route | pick another target, or call get_surroundings to look around |
-| `STUCK` | goto stopped before the target: a step took too long, or something disturbed the walk | call goto again, or pick another target |
+| `NO_PATH` | goto found no walking route, or make_path no way by walking, digging and placing | pick another target, or call get_surroundings to look around |
+| `STUCK` | goto or make_path stopped before the target: a step took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
@@ -138,6 +139,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - An action with a bug ends, its caller gets the exception, the keyboard input is back and the next action can start. The game goes on.
 - An action that is cancelled before its start, or before its first tick, does nothing, and the next one can start without waiting for a tick.
 - An action that is cancelled while it runs does nothing more, and the keyboard input is back.
+- An action that changes its input while it runs is given the new one, and the keyboard input is back afterwards.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
 - Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.

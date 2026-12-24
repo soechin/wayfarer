@@ -14,6 +14,7 @@
 | [get_surroundings](docs/tools/get_surroundings.zh-TW.md) | 查看附近的生物、掉在地上的物品，以及附近值得知道的方塊 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、遠離危險 |
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
+| [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
@@ -28,6 +29,7 @@
 ## 開始之前
 
 - `break_block` 什麼方塊都能破壞，包括你蓋的東西。請讓 AI 在專用的世界裡玩，或先備份。
+- `make_path` 只挖天然的方塊，但你用天然方塊蓋的東西也算，例如原木小屋或泥土牆。它也會放 AI 帶著的方塊，主要是鵝卵石，放了就留在那裡。
 - 需要 JDK，版本寫在 [AGENTS.zh-TW.md](AGENTS.zh-TW.md#環境)。
 - 啟動腳本需要 macOS 或 Linux、[Claude Code](https://code.claude.com/docs) 和 `python3`。
 
@@ -88,7 +90,7 @@
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `goto` 走完才回傳結果，可能超過一分鐘。工具呼叫的時間上限要設得夠長，啟動腳本用的是 150 秒。
+- `goto` 走完才回傳結果，可能超過一分鐘；`make_path` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 150 秒。
 
 ## 開發
 

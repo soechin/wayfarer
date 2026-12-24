@@ -1,5 +1,7 @@
 package wayfarer.core.nav;
 
+import java.util.List;
+
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
 @FunctionalInterface
 public interface Grid {
@@ -10,13 +12,33 @@ public interface Grid {
 	}
 
 	/**
-	 * The same world for a player who sets out with the feet in {@code feet}. When that is in a nether portal, they are in it already, so the
-	 * portal is room for their body there, and they can walk out of it. The rest of it stays avoided.
+	 * The same world for a player with the feet in {@code feet}. When they are in a nether portal there, or in something that hurts, such as
+	 * a fire, they are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does what
+	 * hurts below the feet, because at the edge of a pit of lava the middle of the body can be above the lava, and above the head, where a
+	 * jump would get into it.
 	 */
 	default Grid leaving(Pos feet) {
 		return (x, y, z) -> {
 			Cell cell = cell(x, y, z);
-			return x == feet.x() && z == feet.z() && cell.kind() == Cell.Kind.PORTAL ? Cell.OPEN : cell;
+			if (x != feet.x() || z != feet.z()) return cell;
+			boolean inBody = y >= feet.y() && y < feet.y() + Body.HEIGHT;
+			return cell.kind() == Cell.Kind.PORTAL || cell.kind() == Cell.Kind.HARMFUL && inBody ? Cell.OPEN : cell;
+		};
+	}
+
+	/**
+	 * The same world for a player with the feet at the height {@code y} who is held up by the block {@code ground}, or by none if that is
+	 * null. A part of the body is above that block, so they are {@link #leaving} what is there, too, even when only its edge holds them up.
+	 * When it is a full block that hurts, such as a magma block, they are on it already, so it is a floor for them, and they can walk off
+	 * it. In a lower one, such as a campfire, the feet are in the block itself. The others stay avoided.
+	 */
+	default Grid standingOn(Pos ground, double y) {
+		if (ground == null) return this;
+		Grid leaving = leaving(new Pos(ground.x(), (int) Math.floor(y), ground.z()));
+		return (atX, atY, atZ) -> {
+			Cell cell = leaving.cell(atX, atY, atZ);
+			boolean isGround = atX == ground.x() && atY == ground.y() && atZ == ground.z();
+			return isGround && cell.kind() == Cell.Kind.HARMFUL ? Cell.SOLID : cell;
 		};
 	}
 
@@ -31,11 +53,10 @@ public interface Grid {
 		return place == null ? Double.NaN : place.floor();
 	}
 
-	/** Whether a body with its feet at height {@code feet} has room above the floor of {@code place}. */
-	default boolean fits(Place place, double feet) {
-		Pos p = place.pos();
-		for (int y = (int) Math.ceil(place.floor()); y < feet + Body.HEIGHT; y++) {
-			if (cell(p.x(), y, p.z()).kind() != Cell.Kind.OPEN) return false;
+	/** Whether all of these blocks are open, such as the {@link Place#room} for a body. */
+	default boolean open(List<Pos> room) {
+		for (Pos p : room) {
+			if (cell(p).kind() != Cell.Kind.OPEN) return false;
 		}
 		return true;
 	}
@@ -43,7 +64,7 @@ public interface Grid {
 	/** Whether the player can stand with feet in {@code p}: a floor, and room for the body above it. */
 	default boolean standable(Pos p) {
 		Place place = place(p);
-		return place != null && fits(place, place.floor());
+		return place != null && open(place.room(place.floor()));
 	}
 
 	/**

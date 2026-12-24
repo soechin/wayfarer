@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.breaking.BreakRules;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -18,21 +19,14 @@ import java.util.Map;
 
 /** Finds out what goes with a block that changes: what comes down after it, such as sand, and what comes off it, such as a torch. */
 final class Collapse {
-	/**
-	 * Derived: this is looked for so many blocks around the one that changes. A block that can be reached is at most 5 blocks
-	 * from the eyes to a side (vanilla {@code Attributes.BLOCK_INTERACTION_RANGE}: 4.5, in creative mode 0.5 more), so everything
-	 * over the body is nearer than this. Cost: what would start to fall farther away is not seen, such as lava on top of a column
-	 * of gravel higher than this.
-	 */
-	private static final int NEAR = 6;
-
 	private Collapse() {
 	}
 
 	/**
 	 * The world once the block at {@code pos} is {@code changed} and all that goes with it is gone, nearest first. Each of these
 	 * can let more come down, as in a cave ceiling of gravel, which floats until a block beside it changes. What stays can get
-	 * another shape, such as a fence that was connected to the block.
+	 * another shape, such as a fence that was connected to the block. It looks as far as {@link BreakRules#NEAR} in height, too, so lava
+	 * on top of a higher column of gravel is not seen.
 	 */
 	static LevelWith after(Level level, BlockPos pos, BlockState changed) {
 		Map<BlockPos, BlockState> changes = new LinkedHashMap<>(Map.of(pos, changed));
@@ -43,7 +37,7 @@ final class Collapse {
 			for (Direction side : Direction.values()) {
 				BlockPos at = from.relative(side);
 				BlockState now = after.getBlockState(at);
-				if (now.isAir() || at.equals(pos) || at.distChessboard(pos) > NEAR) continue;
+				if (now.isAir() || at.equals(pos) || at.distChessboard(pos) > BreakRules.NEAR) continue;
 				BlockState then = goes(level, after, at) ? Blocks.AIR.defaultBlockState()
 					: now.updateShape(after, level, at, side.getOpposite(), from, after.getBlockState(from), level.getRandom());
 				if (then == now) continue;

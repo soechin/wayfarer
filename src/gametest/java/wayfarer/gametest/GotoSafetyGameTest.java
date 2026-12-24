@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.Optional;
 
@@ -18,7 +19,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} where walking on blindly would hurt: beside lava and a deep drop, on narrow ice in the air, down drops with
- * fire behind the landing, and when the walk is disturbed. Each scenario has its own row.
+ * fire behind the landing, out of a fire and off a magma block, and when the walk is disturbed. Each scenario has its own row.
  */
 public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -58,6 +59,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			// Otherwise a short touch of fire has healed again when a scenario looks.
 			server.runCommand("gamerule natural_health_regeneration false");
 			keepsAwayFromDanger(ctx, server, mcp);
+			startsAtTheEdgeOfAPitOfLava(ctx, server, mcp);
 			stopsAndTurnsOnIce(ctx, server, mcp);
 			brakesBeforeTheFire(ctx, server, mcp);
 			turnsAtAnySpeed(ctx, server, mcp);
@@ -72,6 +74,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
+			walksOutOfAFire(ctx, server, mcp);
+			walksOffAMagmaBlock(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
 		}
@@ -93,6 +97,26 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			}
 			check("OK pos=" + LENGTH + "," + FEET + "," + DANGER_ROW, mcp.await(ctx, "goto", walk), "past a trench of " + danger);
 		}
+	}
+
+	/**
+	 * The straight way leads through the pit, 1 block deep, and the middle of the body is over the lava already. Walls beside it make the
+	 * way around so long that to go down into the pit and up again would be shorter.
+	 */
+	private static void startsAtTheEdgeOfAPitOfLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int x = 3;
+		var edge = Optional.of(new BlockPos(x, Y, DANGER_ROW));
+		row(server, "stone", 0, LENGTH, DANGER_ROW + 1);
+		for (int side : new int[] {DANGER_ROW - 1, DANGER_ROW + 1}) {
+			server.runCommand("fill " + (x - 1) + " " + FEET + " " + side + " " + (x + 3) + " " + (FEET + 1) + " " + side + " stone");
+		}
+		server.runCommand("setblock " + (x + 1) + " " + (Y - 1) + " " + DANGER_ROW + " stone");
+		server.runCommand("setblock " + (x + 1) + " " + Y + " " + DANGER_ROW + " lava");
+		server.runCommand("tp @a " + (x + 1.15) + " " + (FEET + 0.5) + " " + (DANGER_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getBlockX() == x + 1 && mc.player.getY() == FEET && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(edge));
+		arrivesAndStays(ctx, mcp, LENGTH, FEET, DANGER_ROW, "from the edge of a pit of lava");
+		checkUnhurt(ctx, "from the edge of a pit of lava");
 	}
 
 	/** One block wide with nothing beside it: sliding off the row is a fall. */
@@ -302,6 +326,43 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			+ " | hint=call goto again, or pick another target", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when unable to move");
 		checkKeyboard(ctx, "after getting stuck");
 		server.runCommand("attribute @p minecraft:movement_speed base reset");
+	}
+
+	/**
+	 * The fire comes to where the player stands, as from the fireball of a blaze: in the middle of a block, and at the end of the row, where
+	 * the middle of the body is over the drop and only the edge of the block with the fire holds it up.
+	 */
+	private static void walksOutOfAFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("effect give @a fire_resistance infinite");
+		walksOutOfAFire(ctx, server, mcp, 0.5, 0, LENGTH);
+		walksOutOfAFire(ctx, server, mcp, LENGTH + 1.2, LENGTH, 0);
+		server.runCommand("effect clear @a");
+	}
+
+	private static void walksOutOfAFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, double x, int fire, int target) {
+		var ground = new BlockPos(fire, Y, STONE_ROW);
+		server.runCommand("setblock " + fire + " " + Y + " " + STONE_ROW + " netherrack");
+		fallOnto(ctx, server, x, ground);
+		server.runCommand("setblock " + fire + " " + FEET + " " + STONE_ROW + " fire");
+		ctx.waitFor(mc -> mc.level.getBlockState(ground.above()).is(Blocks.FIRE));
+		arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "out of a fire from x=" + x);
+		server.runCommand("setblock " + fire + " " + FEET + " " + STONE_ROW + " air");
+	}
+
+	private static void walksOffAMagmaBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var magma = new BlockPos(0, Y, STONE_ROW);
+		server.runCommand("setblock 0 " + Y + " " + STONE_ROW + " magma_block");
+		ctx.waitFor(mc -> mc.level.getBlockState(magma).is(Blocks.MAGMA_BLOCK));
+		fallOnto(ctx, server, 0.5, magma);
+		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "off a magma block");
+		row(server, "stone", 0, 0, STONE_ROW);
+	}
+
+	/** Because right after a teleport on the ground the client still has the block that held the player up before, or none for a tick. */
+	private static void fallOnto(ClientGameTestContext ctx, TestServerContext server, double x, BlockPos ground) {
+		server.runCommand("tp @a " + x + " " + (FEET + 0.5) + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == FEET && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(ground)));
 	}
 
 	private static void refusesWhenThePlayerCannotWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

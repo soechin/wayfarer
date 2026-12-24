@@ -11,6 +11,12 @@ public interface AttackKey {
 	void wayfarer$attack(BlockPos block);
 
 	/**
+	 * Forgets what the last {@link #wayfarer$attack} did. Otherwise a block that is begun in the same tick in which the one before is
+	 * done would count as broken from the start.
+	 */
+	void wayfarer$forget();
+
+	/**
 	 * Whether the last {@link #wayfarer$attack} met its block; otherwise something was in front of it, a screen was open, or
 	 * the player was using an item.
 	 */

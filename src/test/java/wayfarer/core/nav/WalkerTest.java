@@ -167,6 +167,25 @@ class WalkerTest {
 	}
 
 	@Test
+	void walksOnOutOfAFireThatComesToWhereItIs() {
+		Pos first = new Pos(1, 1, 0);
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(first, new Pos(2, 1, 0)));
+		g.set(0, 1, 0, Cell.HARMFUL);
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state(), "at the start");
+		g.set(1, 1, 0, Cell.HARMFUL);
+		assertEquals(Walker.State.WALKING, w.tick(still(first, 1.5, 0.5)).state(), "in the next step");
+	}
+
+	@Test
+	void endsWhenAFireComesToTheNextStep() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		g.set(1, 1, 0, Cell.HARMFUL);
+		assertEquals(Walker.State.WAY_CHANGED, w.tick(still(START, 0.5, 0.5)).state());
+	}
+
+	@Test
 	void brakesInTheGoalBeforeItsBodySlidesOut() {
 		Pos goal = new Pos(1, 1, 0);
 		double halfAPush = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / 2;

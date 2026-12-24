@@ -69,7 +69,9 @@ public final class Walker {
 	public record Move(State state, float yaw, Keys keys, boolean jump) {
 	}
 
-	private final Grid grid;
+	private final Grid world;
+	/** The world for the player where they are now, so that they walk on out of a fire that comes to that place. */
+	private Grid grid;
 	private final List<Pos> steps;
 	private Pos last;
 	private double lastFloor;
@@ -92,6 +94,7 @@ public final class Walker {
 	 */
 	public Walker(Grid grid, Pos start, List<Pos> steps) {
 		if (steps.isEmpty()) throw new IllegalArgumentException("a route needs a step");
+		world = grid;
 		this.grid = grid;
 		this.steps = List.copyOf(steps);
 		head(start, 0);
@@ -135,9 +138,7 @@ public final class Walker {
 	/** Whether the route goes on in the same direction after the next step. */
 	private boolean goesStraightOn() {
 		if (next == steps.size() - 1) return false;
-		Pos target = steps.get(next);
-		Pos after = steps.get(next + 1);
-		return after.x() - target.x() == target.x() - last.x() && after.z() - target.z() == target.z() - last.z();
+		return steps.get(next).straightOn(last, steps.get(next + 1));
 	}
 
 	/** The same, without a jump or a fall off a ledge. */
@@ -168,7 +169,9 @@ public final class Walker {
 
 	/** Moves on to the next step when this one is reached; answers why the walk has to end, or null. */
 	private State advance(Motion m) {
-		if (next < steps.size() - 1 && reached(m, steps.get(next))) head(steps.get(next), next + 1);
+		Pos ahead = steps.get(next);
+		grid = world.leaving(m.over(ahead) ? ahead : last);
+		if (next < steps.size() - 1 && reached(m, ahead)) head(ahead, next + 1);
 		Pos target = steps.get(next);
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
 		if (wayChanged(m, target)) return State.WAY_CHANGED;

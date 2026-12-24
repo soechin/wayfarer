@@ -36,6 +36,8 @@ public final class PlayerControl {
 
 	private final Control control;
 	private Active active;
+	/** What stands in for the keyboard now. */
+	private ClientInput given;
 
 	/** @param control checked every tick, so pausing stops the action at once */
 	public PlayerControl(Control control) {
@@ -86,6 +88,11 @@ public final class PlayerControl {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot " + what + " in spectator mode", "ask the player, then try again");
 	}
 
+	/** Starts the action as below if there is one, or answers the reply why there is none. */
+	public Started start(LocalPlayer player, Ready ready, Future<?> cancelled) {
+		return ready.action() == null ? Started.answered(ready.answer()) : start(player, ready.action(), cancelled);
+	}
+
 	/**
 	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
 	 * for an action that {@link Action#outlastsDeath}.
@@ -97,7 +104,8 @@ public final class PlayerControl {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
 		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
 		active = new Active(action, player, player.input, new CompletableFuture<>(), cancelled);
-		player.input = action.input();
+		given = action.input();
+		player.input = given;
 		return new Started(null, active.done(), action.maxTicks());
 	}
 
@@ -125,7 +133,12 @@ public final class PlayerControl {
 				end().completeExceptionally(e);
 				return;
 			}
-			if (result != null) end().complete(result);
+			if (result != null) {
+				end().complete(result);
+			} else if (active.player().input == given) {
+				given = active.action().input();
+				active.player().input = given;
+			}
 		}
 	}
 
@@ -138,7 +151,7 @@ public final class PlayerControl {
 	private CompletableFuture<ToolResult> end() {
 		Active ended = active;
 		active = null;
-		if (ended.player().input == ended.action().input()) ended.player().input = ended.keyboard();
+		if (ended.player().input == given) ended.player().input = ended.keyboard();
 		return ended.done();
 	}
 }

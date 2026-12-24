@@ -9,6 +9,7 @@ import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
+import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SleepTool;
@@ -71,6 +72,7 @@ public class WayfarerClient implements ClientModInitializer {
 		PlayerControl player = new PlayerControl(control);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
+		MakePathTool.register(registry, player);
 		PlaceBlockTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);

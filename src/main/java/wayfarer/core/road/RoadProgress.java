@@ -1,0 +1,68 @@
+package wayfarer.core.road;
+
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+
+/** How far one call to make a road has come, and when it has to end although the target is not reached. */
+public final class RoadProgress {
+	/**
+	 * Design choice: after 2 minutes nothing new is begun, so that the AI gets to look around in between. Cost: a far target takes
+	 * several calls.
+	 */
+	static final int WORK_TICKS = 120 * WaitLimits.SECOND;
+	/**
+	 * Design choice: what is still going on 20 seconds after {@link #WORK_TICKS} is stopped, because the reply has to come before the
+	 * AI gives up waiting for it, which it does after 150 seconds when {@code bin/wayfarer-claude} has started it. That is enough for
+	 * all but a block that takes nearly as long as {@code BreakProgress.MAX_SECONDS} allows. Cost: the next call has to begin with such
+	 * a block anew.
+	 */
+	public static final int MAX_TICKS = 140 * WaitLimits.SECOND;
+	/** Derived: a straight line this long and the longest walk after it are still short enough for one {@code goto} back. */
+	public static final int MAX_DISTANCE = PathFinder.MAX_DISTANCE - RoadPlan.STEPS;
+	/**
+	 * Design choice: a walk, a dig or a placement that goes wrong is followed by another look at the world, but not for ever.
+	 * Cost: where the server allows no digging or placing at all, it takes this many blocks to find out.
+	 */
+	static final int MAX_FAILURES = 3;
+
+	private Trip trip;
+	private int ticks;
+	private int failures;
+
+	public RoadProgress(Pos origin, Pos target) {
+		trip = Trip.begin(origin, target);
+	}
+
+	public Trip trip() {
+		return trip;
+	}
+
+	/** Counts one more game tick; whether it is the last one there is. */
+	public boolean tick() {
+		return ++ticks >= MAX_TICKS;
+	}
+
+	/** Takes note of where the player is. Only what brings them nearer to the target than ever makes up for what went wrong. */
+	public void at(Pos place) {
+		Trip now = trip.at(place);
+		if (now.closest() < trip.closest()) failures = 0;
+		trip = now;
+	}
+
+	/** Takes note of a walk, a dig or a placement that went wrong. */
+	public void failed() {
+		failures++;
+	}
+
+	/** Whether so much went wrong that there is no point in going on. */
+	public boolean isStuck() {
+		return failures >= MAX_FAILURES;
+	}
+
+	/** Whether to begin nothing new for a player who has got to {@code place}: the time is up, or the way back gets too long. */
+	public boolean isOver(Pos place) {
+		Pos origin = trip.origin();
+		return ticks >= WORK_TICKS || Math.hypot(place.x() - origin.x(), place.z() - origin.z()) > MAX_DISTANCE;
+	}
+}

@@ -4,7 +4,7 @@ package wayfarer.core.nav;
  * How much more walking away from a place counts when there is danger beside it, so that a route keeps one block away
  * where it can and still goes past where there is no other way.
  */
-final class Danger {
+public final class Danger {
 	/**
 	 * Design choice: rather walk 9 blocks more than pass one block beside something that hurts. Cost: detours around lava.
 	 * Measured together with {@link #DEEP_DROP} in the Nether, caves and mountains: 69% fewer steps beside what hurts, 64%
@@ -22,7 +22,7 @@ final class Danger {
 	}
 
 	/** At least 1, which is no danger; the worst of what is beside a player with the feet in {@code pos}. */
-	static double factor(Grid grid, Pos pos) {
+	public static double factor(Grid grid, Pos pos) {
 		double worst = 1;
 		for (int[] side : AROUND) {
 			worst = Math.max(worst, beside(grid, pos.x() + side[0], pos.y(), pos.z() + side[1]));
@@ -31,8 +31,11 @@ final class Danger {
 		return worst;
 	}
 
-	/** What a body gets into that slips to a side: the first block from the head down that is not open. */
-	private static double beside(Grid grid, int x, int feet, int z) {
+	/**
+	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
+	 * into is the first block from the head down that is not open.
+	 */
+	public static double beside(Grid grid, int x, int feet, int z) {
 		for (int y = feet + 1; y >= feet - Body.MAX_DROP - 1; y--) {
 			Cell.Kind kind = grid.cell(x, y, z).kind();
 			if (kind == Cell.Kind.HARMFUL) return HURTS;

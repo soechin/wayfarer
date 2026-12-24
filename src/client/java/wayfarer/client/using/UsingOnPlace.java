@@ -56,13 +56,9 @@ final class UsingOnPlace implements Action {
 
 	@Override
 	public ToolResult tick() {
-		boolean clicked = before != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
-		BlockChanges changes = (BlockChanges) player.level();
-		BlockState now = changes.wayfarer$answered();
-		Use.Result result = before == null || now == null ? null : new Use.Result(pos, before, now, carried - Carried.count(player, item));
-		boolean worked = result != null && use.worked(player, result);
-		return switch (progress.tick(clicked, worked, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
-			case CLICKING -> aim(changes);
+		Use.Result result = result();
+		return switch (progress(result)) {
+			case CLICKING -> aim();
 			case CONFIRMING -> null;
 			case DONE -> used(result);
 			case BLOCKED -> notUsed(Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing() + ", such as a mob");
@@ -71,8 +67,26 @@ final class UsingOnPlace implements Action {
 		};
 	}
 
+	/** What the server's answer has brought, or null before that. */
+	private Use.Result result() {
+		BlockState now = changes().wayfarer$answered();
+		return before == null || now == null ? null : new Use.Result(pos, before, now, carried - Carried.count(player, item));
+	}
+
+	/** How far the click is after the last tick. */
+	private ClickProgress.State progress(Use.Result result) {
+		boolean clicked = before != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
+		boolean worked = result != null && use.worked(player, result);
+		return progress.tick(clicked, worked, changes().wayfarer$lastSent(), changes().wayfarer$acknowledged());
+	}
+
+	/** Those of the world the click is in, also when the player has left it since. */
+	private BlockChanges changes() {
+		return (BlockChanges) player.level();
+	}
+
 	/** Takes the item in hand, looks at the place and uses it; answers why that is no longer possible, or null. */
-	private ToolResult aim(BlockChanges changes) {
+	private ToolResult aim() {
 		ToolResult missing = Using.refusal(player, item);
 		if (missing != null) return missing;
 		Use.Aim aim = use.aim(player, pos);
@@ -82,7 +96,7 @@ final class UsingOnPlace implements Action {
 		if (!input.aimed() || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
 		before = player.level().getBlockState(pos);
 		carried = Carried.count(player, item);
-		changes.wayfarer$watch(pos);
+		changes().wayfarer$watch(pos);
 		return null;
 	}
 
@@ -92,10 +106,14 @@ final class UsingOnPlace implements Action {
 		return ToolResult.ok(reply);
 	}
 
-	/** Cost: once the server has been told of the click, it goes on with it. */
+	/**
+	 * What was used can take the player to another dimension, as the last ender eye does. The server answers the click first, but the client
+	 * can learn both between two ticks. Cost: once the server has been told of the click, it goes on with it.
+	 */
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		return why.reply(doing(), ErrorCode.NOT_USED);
+		Use.Result result = result();
+		return progress(result) == ClickProgress.State.DONE ? used(result) : why.reply(doing(), ErrorCode.NOT_USED);
 	}
 
 	private static ToolResult notUsed(String reason) {
