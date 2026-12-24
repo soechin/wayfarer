@@ -66,6 +66,11 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 
 		@Override
+		public boolean outlasts(Interruption why) {
+			return outlastsDeath && (why == Interruption.DIED || why == Interruption.RESPAWNED);
+		}
+
+		@Override
 		public ToolResult tick() {
 			ticks.incrementAndGet();
 			return null;

@@ -48,8 +48,8 @@ public final class Respawning {
 		}
 
 		@Override
-		public boolean outlastsDeath() {
-			return true;
+		public boolean outlasts(Interruption why) {
+			return why == Interruption.DIED || why == Interruption.RESPAWNED;
 		}
 
 		@Override
