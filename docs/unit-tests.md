@@ -720,6 +720,21 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
 
+## Choosing between stacks (`core/items`)
+
+### StackTest
+
+Out of which of several stacks an item is taken, for `drop` and others.
+
+| Test | What it checks |
+|---|---|
+| `onlyTheItemItselfIsCounted` | Every stack of the item counts, and nothing else |
+| `smallStacksGoFirstEitherWay` | The smallest stack goes first, and only the rest comes from the next one, whether the player parts with it or gets it |
+| `thePlainestAndMostWornIsMissedLeast` | To part with: fewest enchantments first, then fewest uses left, then the first |
+| `theBestHasTheMostEnchantmentsAndThenTheMostUses` | To get: most enchantments first, then most uses left, then the first |
+| `whatDoesNotWearOutLastsLongest` | One that does not wear out counts as having the most uses |
+| `withTooFewAllOfThemGo` | When there are fewer than asked for, all are taken |
+
 ## Dropping items (`core/dropping`)
 
 ### DropRulesTest

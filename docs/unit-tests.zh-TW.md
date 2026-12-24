@@ -720,6 +720,21 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
 | `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |
 
+## 選擇哪一疊（`core/items`）
+
+### StackTest
+
+同一種物品有好幾疊時從哪一疊拿，`drop` 等工具會用到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyTheItemItselfIsCounted` | 這種物品的每一疊都算進去，其他的不算 |
+| `smallStacksGoFirstEitherWay` | 先拿最少的那疊，不夠的才從下一疊拿；送出去和拿進來都一樣 |
+| `thePlainestAndMostWornIsMissedLeast` | 要送出去時：附魔最少的優先，再來是剩餘次數最少的，再來是排在前面的 |
+| `theBestHasTheMostEnchantmentsAndThenTheMostUses` | 要拿進來時：附魔最多的優先，再來是剩餘次數最多的，再來是排在前面的 |
+| `whatDoesNotWearOutLastsLongest` | 不會磨損的，當作剩餘次數最多 |
+| `withTooFewAllOfThemGo` | 比要的少時，全部拿走 |
+
 ## 丟東西（`core/dropping`）
 
 ### DropRulesTest

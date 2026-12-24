@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -85,6 +86,11 @@ public final class Carried {
 	/** As a line for the AI is made of it. */
 	public static ItemList.Item listed(ItemStack stack, ItemList.Place place) {
 		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack), place);
+	}
+
+	/** What the rules have to know to choose between stacks. */
+	public static Stack stack(ItemStack stack) {
+		return new Stack(id(stack.getItem()), stack.getCount(), stack.getEnchantments().size(), uses(stack));
 	}
 
 	/** Whether it is made of diamond or netherite, which is what it is repaired with. */

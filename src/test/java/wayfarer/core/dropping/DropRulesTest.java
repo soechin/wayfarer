@@ -3,9 +3,9 @@ package wayfarer.core.dropping;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.dropping.DropRules.Choice;
 import wayfarer.core.dropping.DropRules.Landing;
-import wayfarer.core.dropping.DropRules.Part;
-import wayfarer.core.dropping.DropRules.Stack;
 import wayfarer.core.dropping.DropRules.Way;
+import wayfarer.core.items.Stack;
+import wayfarer.core.items.Stack.Part;
 
 import java.util.List;
 
