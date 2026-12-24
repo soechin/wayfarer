@@ -3,6 +3,7 @@ package wayfarer.client.world;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.core.items.Stack;
+import wayfarer.core.observe.ItemDetails;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -56,9 +58,8 @@ public final class Carried {
 
 	/** What the AI calls it where that matters: its id, and for a potion which one it is as well, such as {@code potion[healing]}. */
 	public static String name(ItemStack stack) {
-		String id = id(stack.getItem());
-		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion()
-			.map(kind -> id + "[" + BuiltInRegistries.POTION.getKey(kind.value()).toShortString() + "]").orElse(id);
+		String kind = potion(stack);
+		return id(stack.getItem()) + (kind == null ? "" : "[" + kind + "]");
 	}
 
 	/** What the AI means with such a name, or null if there is no such item. */
@@ -90,6 +91,17 @@ public final class Carried {
 	 */
 	public static Integer uses(ItemStack stack) {
 		return stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : null;
+	}
+
+	/** Which potion it holds, such as {@code healing} or {@code water}, or null. That can be an arrow as well as a bottle. */
+	public static String potion(ItemStack stack) {
+		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(Registered::id).orElse(null);
+	}
+
+	/** What it is beyond its id. The enchantments of an enchanted book are those that an anvil takes from it. */
+	public static ItemDetails details(ItemStack stack) {
+		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		return new ItemDetails(potion(stack), Enchantments.of(stack), name == null ? null : name.getString());
 	}
 
 	/** Where the player can wear it, or null: on the body, or in the off hand for a shield. */

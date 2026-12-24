@@ -3,6 +3,9 @@
 	"package": "wayfarer.gametest.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"EntityManager",
+		"EntitySections",
+		"EyeFate",
 		"FastTicks",
 		"FewShownFrames",
 		"FilteredClicks",

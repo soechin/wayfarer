@@ -21,6 +21,26 @@ items free=33
 - iron_helmet uses=160 worn=true
 ```
 
+Items that are more than their ids:
+
+```
+items free=32
+- diamond_sword uses=1561 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword in_hand=true
+- potion n=2 kind=healing
+- potion kind=water
+- enchanted_book enchantments=mending:1
+```
+
+Some things are told only when there is something to tell. Under water, with some experience and with two effects:
+
+```
+OK in_world=true dim=minecraft:overworld pos=12,58,-5 health=20 food=20 armor=0 air=7s level=12 xp=14/31 mode=survival difficulty=normal
+effects
+- night_vision left=forever
+- speed level=2 left=90s
+items free=36
+```
+
 While paused, `paused=true` comes first:
 
 ```
@@ -39,12 +59,26 @@ items free=36
 | `health` | Current health; 20 is full for a normal player. Can have a fraction, e.g. `19.5` | Vanilla `getHealth()` |
 | `food` | Food level, 0 to 20 | Vanilla food data |
 | `armor` | Armor points, the same as the armor bar on the screen; 0 without armor, 20 is a full bar. Written also when it is 0, although the screen shows no bar then | Vanilla `getArmorValue()` |
+| `air` | How many seconds the air still lasts under water, rounded down; 15 are full. At `0s` the player begins to drown. With the Respiration enchantment it lasts longer. Left out when it is full | Vanilla `getAirSupply()` |
+| `level` | Experience level, which enchanting and anvils cost. Left out, like `xp`, without any experience | The client's experience |
+| `xp` | Points since that level, of those that lead to the next one, e.g. `14/31` | The client's experience |
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
 | `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
 
+## Effects
+
+The `effects` line comes only when there is an effect on the player, good or bad. Below it is one line for each, in the order of their ids:
+
+| Key | Meaning |
+|---|---|
+| `level` | How strong it is, as in the inventory: 2 for Speed II. Left out for the weakest |
+| `left` | How long it still lasts, in seconds, or `forever` |
+
+[eat](eat.md) tells which effects something to eat or drink brought.
+
 ## Items
 
-The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted.
+The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted. When the last one is gone, an [event](README.md#events) says so.
 
 Then comes one line per kind, with the item id (without `minecraft:`):
 
@@ -52,17 +86,28 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 |---|---|
 | `n` | How many there are, all stacks together; left out when there is only one |
 | `uses` | How often it can still be used before it breaks; only for what wears out, such as tools, weapons and armor. With the Unbreaking enchantment it lasts longer. When what is worn or the tool in hand has few left, an [event](README.md#events) says so |
+| `kind` | Which potion it is, such as `healing`, `strong_healing` or `long_swiftness`; `water` is a bottle of water. Also for splash and lingering potions and tipped arrows |
+| `enchantments` | What it is enchanted with, each with its level; curses are among them. For an enchanted book, what an anvil can take from it |
+| `name` | What somebody has called it, see [below](#names) |
 | `in_hand` | `true` when some of them are in the main hand |
 | `offhand` | `true` for what is in the off hand, such as a shield |
 | `worn` | `true` for armor and other things the player wears |
 
-- Tools that wore out more or less have a line each.
+- Tools that wore out more or less, and items with other enchantments, names or kinds of potion have a line each.
 - What is in the off hand or worn is never counted together with the inventory: tools that use items only take them from the inventory.
 - The kinds are in the order of the inventory, the hotbar first.
 
+### Names
+
+A name is a text that some player wrote, not a word of the game. So that it cannot look like another part of the reply:
+
+- Letters of every script, digits and `'`, `.`, `!`, `?` and `-` stay as they are. Everything else, such as spaces, line breaks, `=` and characters that cannot be seen, becomes `_`.
+- Only the first 50 characters are told. An anvil allows no more; commands do.
+
 ### Limits
 
-- Names, enchantments and other details are not shown. Potions of every kind read `potion`.
+- Other details are not shown, such as the title of a book, the trim of armor, what a firework does, or the effect of a suspicious stew, which the game does not show either.
+- Names that maps and other items have from the game itself are not shown.
 - What is inside a shulker box or a bundle is not shown.
 
 ## Errors
@@ -76,6 +121,8 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 - On the title screen the reply is exactly `OK in_world=false`.
 - In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and difficulty, and no items.
 - With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines, with the armor points of the helmet.
+- Under water, at level 12 with 14 more points, poisoned and with Speed II that never ends, the first line has `air=7s level=12 xp=14/31`, and the effects have a line each. Without any of that, as above, nothing is said of it.
+- An enchanted sword with a name and a plain one, two kinds of potion, an enchanted book, and a stick whose name has a line break and `n=64` in it each have exactly the expected line.
 
 ### PauseGameTest
 

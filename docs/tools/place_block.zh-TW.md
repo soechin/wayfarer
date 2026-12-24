@@ -112,6 +112,20 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 新方塊沒辦法站時（伺服器收回、掉下去了，或放的是火把之類），玩家會退回原來那格，整個身體都在上面之後才回傳結果。
 
+### 種植
+
+種下去的東西也是方塊。`block` 填物品的 id，`placed` 是長出來的植物：
+
+| `block` | 位置是 | `placed` |
+|---|---|---|
+| `wheat_seeds`、`carrot`、`potato`、`beetroot_seeds` | `farmland` 上面，用 [use](use.zh-TW.md#改變方塊) 拿鋤頭犁出來 | `wheat`、`carrots`、`potatoes`、`beetroots` |
+| `melon_seeds`、`pumpkin_seeds` | 同上；西瓜或南瓜會長在旁邊有空間的地方 | `melon_stem`、`pumpkin_stem` |
+| `nether_wart` | `soul_sand` 上面 | `nether_wart` |
+| 樹苗、`sweet_berries` | 泥土、`grass_block` 之類的上面 | 那種樹苗、`sweet_berry_bush` |
+| `cocoa_beans` | 叢林原木旁邊 | `cocoa` |
+
+成熟時，[get_surroundings](get_surroundings.zh-TW.md#成熟的作物) 會列出來。
+
 ### 點擊
 
 按一次使用鍵，其餘交給原版，所以伺服器看到的跟一般玩家一樣。
@@ -286,6 +300,14 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 伺服器收回方塊時，會回傳這個原因；在下一個 tick 之前就收回也一樣，離得近的伺服器就是這樣。如果收回的是腳下的方塊，玩家會站回地面；如果是在搭橋，會退回上一格，在藍冰上也一樣。
 - 騎著豬時和冒險模式會拒絕。
 - 創造模式放了不會減少。
+
+### FarmingGameTest
+
+在同樣的平台上：
+
+- 木鋤把 `grass_block` 犁成耕地，再種下 `wheat_seeds`。用骨粉催熟之後，`get_surroundings` 才會列出小麥。用 `break_block` 收成後，耕地還在。
+- [上面表格](#種植)裡的每一種，樹苗用 `oak_sapling`，伺服器上也一樣。
+- `NOT_ALLOWED`：把 `wheat_seeds` 種在沒有犁過的泥土上。
 
 ### 沒有在遊戲裡檢查的
 

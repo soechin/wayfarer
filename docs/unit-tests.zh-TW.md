@@ -1075,6 +1075,12 @@ AI 什麼時候會知道釀造台釀好或停下。
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | 能用而且玩家帶著的物品，不會拒絕 |
+| `usesAnItemOnAPlaceSeveralTimes` | 用在位置上時，`count` 可以是 1 到 64 |
+| `needNotBeToldHowOften` | 可以省略 |
+| `refusesToUseItNeverOrTooOften` | 0 和 65 會拒絕 |
+| `usesItOnlyOnceOnAnAnimal` | 沒有給位置時會拒絕 |
+| `tellsHowOftenItWasUsedBeforeItEndedEarly` | 提早結束時，錯誤會說已經用了幾次；一次都沒用就不提 |
+| `tellsOfAUseThatTheServerMayStillCarryOut` | 伺服器還沒確認的那一次，也會說明 |
 | `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
 | `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
@@ -1082,6 +1088,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `whatAnimalsTakeCanBeUsed` | 只能用在動物上的物品，也不會拒絕 |
 | `listsWhatAnimalsTakeToo` | 原因也會列出玩家帶著哪些能用在動物上的 |
 | `knowsWhatIsForPlaces` | 分得出哪些物品能用在位置上 |
+| `knowsWhatIsThrown` | 分得出哪些物品可以丟出去 |
 
 ### UseTargetTest
 
@@ -1098,6 +1105,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anotherKindOfAnimalIsRefused` | 物品對那種動物沒有用時也會拒絕 |
 | `namesTheToolThatDoesSomethingElseWithTheItem` | 物品還能用別的工具做別的事時，提示也會寫出是哪一個 |
 | `withoutATargetTheHintNamesAllThatTheItemTakes` | 沒有給目標時，提示會列出這個物品能用在什麼上 |
+| `whatIsThrownNeedsNoTarget` | 終界之眼可以不給目標 |
+| `theHintSaysThatItCanBeThrown` | 給它動物而被拒絕時，提示會說它可以丟出去 |
+| `anyPartOfATargetIsMoreThanNothing` | 只要給了一個座標或動物，就算有給目標，但不一定完整 |
+| `onlyAWholePositionAloneIsAPlace` | 三個座標都給、又沒有給動物，才算是一個位置 |
 | `twoTargetsAreRefused` | 位置和動物都給會拒絕，位置不完整時也一樣 |
 | `aPartOfAPositionIsRefused` | 位置不完整會拒絕，原因會寫出少了什麼 |
 
@@ -1134,12 +1145,13 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 ### BucketRulesTest
 
-桶子能舀什麼，水和熔岩能倒在哪裡。
+桶子和瓶子能裝什麼，水和熔岩能倒在哪裡。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatFlowsFillsNoBucket` | 流動的水或熔岩不能舀 |
 | `anythingElseFillsNoBucketEither` | 不是水也不是熔岩的東西也不能 |
+| `aBottleTakesOnlyWater` | 玻璃瓶不裝熔岩，也不裝流動的水 |
 | `namesTheSourcesThatThePlayerSees` | 提示會列出看得到的源頭 |
 | `waterIsNotPouredWhereItEvaporates` | 在地獄不倒水 |
 | `lavaDoesNotEvaporate` | 熔岩不會因此被拒絕 |
@@ -1162,16 +1174,88 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 ### TargetRulesTest
 
-骨粉和終界之眼能用在哪些方塊上。
+物品對哪些方塊有用。
 
 | 測試 | 檢查什麼 |
 |---|---|
+| `saysWhatAToolIsForWhenItDoesNothing` | 鋤頭、蜂巢或剪刀對方塊沒有用時會拒絕，提示會說它能用在什麼上 |
+| `anotherItemThatDoesNothingIsForAnotherBlock` | 表裡沒有的物品也一樣，提示會說用在別的方塊上 |
+| `namesWhatLiesOnTheGround` | 只是被地面上的東西擋住時，原因會寫出是什麼，提示會說先破壞它 |
+| `doesNotSendToBreakWhatThePlayerMayNot` | 玩家不能破壞它時，例如水，提示就不會這樣說 |
+| `aToolThatDoesNothingFromBelowNeedsAnotherSide` | 除了底面幾乎看不到時，提示會說要走到看得到上面的地方 |
+| `aComposterTakesPlants` | 堆肥桶收的物品可以用在上面 |
+| `aComposterTakesNothingElse` | 別的物品不行，提示會說堆肥桶收什麼，以及滿了的可以用任何物品清空 |
 | `boneMealMayBeUsedOnWhatGrows` | 骨粉能用在現在會長的植物上 |
 | `boneMealIsNotUsedOnWhatNeverGrows` | 石頭不行，提示會說骨粉能用在什麼上 |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | 現在不會長的植物不行，提示會說可能的原因 |
 | `anEyeMayBePutIntoAnEmptyFrame` | 終界之眼能放進還沒有眼睛的終界傳送門框架 |
 | `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
 | `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
+
+### EyeRulesTest
+
+丟出終界之眼卻看不出方向的情況。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeMayBeThrownInTheOverworld` | 在主世界可以丟 |
+| `aDimensionOfADataPackCanHaveStrongholds` | 在原版沒有的維度可以試試看 |
+| `noEyeIsThrownInTheNetherOrTheEnd` | 在地獄和終界會拒絕 |
+| `saysThatNoneWasUsedUpWhenNoneFlew` | 眼睛沒有飛出去時，錯誤會說沒有用掉，以及可能的原因 |
+| `saysWhenTheEyeWasNotInSightForLongEnough` | 眼睛太早不見或一直沒出現時，錯誤會說已經丟出一顆 |
+
+### EyeFlightTest
+
+從終界之眼的飛行看出要塞在哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeThatHasHardlyMovedTellsNothing` | 飛不到 1 格時還看不出什麼 |
+| `afterABlockItTellsTheDirection` | 飛了 1 格就夠 |
+| `anEyeThatDivesStraightDownIsClearToo` | 直直往下 1 格也夠 |
+| `namesAPointFarAlongTheWay` | 回傳方位，以及那個方向 1000 格遠的一點，高度和玩家相同 |
+| `theDirectionIsTheSameAfterTheFirstBlock` | 只飛 1 格和飛完全程，指出的是同一點 |
+| `anEyeThatDivesIsNearTheStronghold` | 往下鑽代表很近，回傳要塞的起點 |
+| `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | 在 y=0 以下，往上飛得比往旁邊多，也代表很近 |
+| `anEyeThatIsStillOnItsWayTellsTheSamePlace` | 還在飛的時候和飛到之後，說出的是同一個位置 |
+| `anEyeRightAboveAStrongholdTellsThePlaceToo` | 完全沒有往旁邊飛時也一樣 |
+| `anEyeThatRisesToTheCornerOfAChunkIsNear` | 從 y=0 以下飛向區塊的角落，就代表很近，不管停在多高 |
+| `anEyeThatPassesACornerElsewhereIsNotNear` | 從 y=0 以上丟，或角落超過 12 格遠、在眼睛後方、不在路線上，都不算很近 |
+| `withoutACornerOnItsWayAnEyeThatIsNotAtTheEndTellsOnlyThatItIsNear` | 往下鑽卻不是飛向角落時，還沒飛到之前只說 `near=true` 和方向 |
+| `anEyeThatIsSeenLateIsNotNear` | 指路的眼睛就算前 3 格沒看到，也不會誤認成很近 |
+
+### EyeWaysTest
+
+兩顆終界之眼的路線在哪裡交叉。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFirstEyeTellsOnlyTheWay` | 一顆眼睛只說出方向和路上的一點 |
+| `theSecondFromTheSideTellsWhereTheStrongholdBegins` | 從別的地方再丟一顆，就說出要塞的起點 |
+| `itIsTheExactPlaceAlthoughTheEyesAreSeenALittleBesideTheirWay` | 兩顆看到的位置都偏了量到的最大誤差時，說出的位置還是準確的 |
+| `anEyeFromNearlyTheSameWayTellsOnlyTheWay` | 從同一個地方、從路線前方，或只偏旁邊 30 格丟，都不會說出位置 |
+| `anEyeThatWasNotFollowedFarIsLessExact` | 只看到它飛 1 格時，偏旁邊 80 格也不會說出位置 |
+| `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | 交叉點不在區塊角落時不會說 |
+| `waysThatCrossBehindTheEyesTellOnlyTheWay` | 交叉點在眼睛後方時也不會說 |
+| `anEyeIsComparedWithAllThatWereThrownBefore` | 會和之前每一顆比較，不只是上一顆 |
+| `theMostExactCrossingCounts` | 有兩個交叉點時，說出比較準確的那個 |
+| `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | 忘掉之後，下一顆只說出方向 |
+| `theyAreForgottenInAnotherDimension` | 換了維度也一樣 |
+| `theyAreForgottenWhenAStrongholdIsFound` | 有一顆說很近之後，下一顆也一樣 |
+
+### EyeProgressTest
+
+終界之眼要看多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEyeIsFollowedUntilThePlayerHasItAgain` | 飛行和掉落時都繼續看，直到玩家撿回來 |
+| `anEyeThatWasThrownCanTakeSecondsToAppear` | 用掉了一顆卻還沒看到時，最多等 5 秒 |
+| `theItemCanTakeSomeTicksToArrive` | 眼睛不見後，等掉落物半秒 |
+| `anEyeThatNeverStopsFlyingIsNotFollowedForever` | 一直在飛的，最多看 9 秒 |
+| `norIsOneThatFallsVeryDeep` | 一直往下掉的，最多看 3 秒 |
+| `anEyeOnTheGroundIsWatchedALittleLonger` | 躺在地上後再看半秒，因為火或仙人掌還可能毀掉它 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最久的情況也不會超過動作宣告的 tick 數 |
 
 ## 攻擊（`core/attacking`）
 
@@ -1660,6 +1744,29 @@ AI 要看的範圍。
 | `aKindOfWhichThereIsNoneHasNoLine` | 找了但沒有的種類不會列出 |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | 同一種距離相同的，維持原來的順序 |
 
+### ConditionTest
+
+玩家的哪些狀況只在有得說時才寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fullAirAndNoExperienceAreNotTold` | 空氣是滿的、沒有經驗值時都不提 |
+| `airIsToldInSecondsThatAreCertain` | 比 15 秒少一個 tick 是 `14s`，不到一秒是 `0s` |
+| `belowNothingThereIsNoAirLeft` | 原版會數到 -20，也寫成 `0s` |
+| `experienceIsToldWithWhatTheNextLevelNeeds` | `level=12 xp=14/31` |
+| `eitherALevelOrAPointIsExperience` | 只有等級沒有點數時會寫，還沒到第一級但有點數時也會 |
+
+### EffectTest
+
+玩家身上的效果怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsLeftIsToldInWholeSeconds` | 1800 tick 是 `90s`，不滿一秒的四捨五入 |
+| `whatDoesNotEndLastsForever` | 不會結束的是 `forever` |
+| `eachHasALineByItsId` | 不管原本的順序，都依 id 排 |
+| `onlyAStrongerOneHasALevel` | 速度 II 有 `level=2`，速度 I 沒有 |
+
 ### ItemListTest
 
 玩家帶了什麼的那幾行。
@@ -1670,6 +1777,9 @@ AI 要看的範圍。
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | 剩餘次數相同的鎬共用一行，不同的另外一行 |
 | `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
+| `detailsComeAfterWhatIsLeftOfIt` | 有附魔又有名稱的弓：附魔依 id 排，接著是名稱，最後是在哪裡 |
+| `itemsWithOtherDetailsHaveTheirOwnLines` | 同一種藥水共用一行，不同種或有名稱的另外一行 |
+| `aNameIsOnlyAWord` | 名稱裡有換行和 `worn=true` 時，還是只在自己的值裡 |
 
 ### DurabilityTest
 
@@ -1694,6 +1804,18 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | 收起來時不說，原樣拿回來時也不說 |
 | `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |
 | `anotherWorldBeginsAnew` | 離開世界後沒有東西要說，說過的可以再說 |
+
+### RoomNewsTest
+
+AI 什麼時候會知道物品欄沒有空格了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLastEmptySlotIsToldOnce` | 還有一格時不說，沒有了才說，而且只說一次 |
+| `itIsToldAgainAfterThereHasBeenRoom` | 中間有過一個空格就會再說 |
+| `whatHasPassedByThenIsNotTold` | 已經又有空格時不說 |
+| `anInventoryThatWasFullFromTheStartIsNoNews` | 之前沒有過空格就沒有事件 |
+| `anotherWorldBeginsAnew` | 離開世界後，在那裡有過的空格不算數 |
 
 ### WearWarningTest
 
@@ -1738,6 +1860,21 @@ AI 什麼時候會知道正在用的東西快壞了。
 | 測試 | 檢查什麼 |
 |---|---|
 | `eachThingGetsALineBelowTheHead` | 一份清單是第一行，加上每樣東西各一行 |
+
+### ForeignTextTest
+
+別人寫的文字（例如物品的名稱）怎麼放進回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `spacesBecomeOneUnderscore` | 連續幾個空白換成一個 `_`，頭尾的空白去掉 |
+| `lettersOfEveryScriptStay` | 中文、有重音的字母和印地文的符號照原樣寫出 |
+| `nothingLooksLikeAnotherPartOfTheReply` | 換行、`=`、`\|`、`;` 和 `:` 都換成 `_` |
+| `whatCannotBeSeenIsNotPassedOn` | 沒有寬度的字元、改變書寫方向的字元和半個字元也是 |
+| `neitherAreLettersAndAccentsThatShowNothing` | 空白的字母，以及能藏文字的附加符號，都換成 `_`；整個名稱只有這些時就是 `_` |
+| `nothingThatUnicodeSaysToIgnoreIsPassedOn` | Unicode 說可以忽略的每一個字元也一樣 |
+| `aNameOfWhichNothingCanBeWrittenIsStillOne` | 只有符號或空白的名稱是 `_` |
+| `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
 
 ### ToolResultTest
 

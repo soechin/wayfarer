@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import wayfarer.core.observe.NearbyList;
 
 import java.util.ArrayList;
@@ -27,7 +28,14 @@ public final class NotableBlocks {
 		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
 		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER,
 		Blocks.ENCHANTING_TABLE, Blocks.BOOKSHELF, Blocks.SUGAR_CANE, Blocks.GRINDSTONE, Blocks.SMITHING_TABLE, Blocks.STONECUTTER,
-		Blocks.BREWING_STAND, Blocks.NETHER_WART, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME);
+		Blocks.BREWING_STAND, Blocks.NETHER_WART, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME, Blocks.MELON, Blocks.PUMPKIN);
+	/**
+	 * Those worth a visit only when they are fully grown. Cost: a field that still grows is not listed, but found by {@link BlockSearch}.
+	 * Nether wart is not among them, because a fortress has it freshly planted ({@code NetherFortressPieces.CastleStalkRoom}), and there the
+	 * AI has to find it.
+	 */
+	private static final Set<Block> CROPS = Set.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS, Blocks.SWEET_BERRY_BUSH,
+		Blocks.COCOA);
 
 	private NotableBlocks() {
 	}
@@ -44,6 +52,13 @@ public final class NotableBlocks {
 	}
 
 	private static boolean notable(BlockState state) {
-		return SINGLE.contains(state.getBlock()) || Containers.is(state) || GROUPS.stream().anyMatch(state::is);
+		return SINGLE.contains(state.getBlock()) || Containers.is(state) || GROUPS.stream().anyMatch(state::is)
+			|| CROPS.contains(state.getBlock()) && ripe(state);
+	}
+
+	/** Vanilla: a crop grows until its {@code age} is the highest that this kind has ({@code CropBlock.isMaxAge} and {@code MAX_AGE} of the others). */
+	private static boolean ripe(BlockState state) {
+		Property<?> age = state.getBlock().getStateDefinition().getProperty("age");
+		return state.getValue(age).equals(age.getPossibleValues().getLast());
 	}
 }

@@ -11,20 +11,29 @@ class BucketRulesTest {
 	@Test
 	void whatFlowsFillsNoBucket() {
 		assertEquals("ERR NOT_ALLOWED | water at 1,2,3 flows, and a bucket takes only a source | hint=go to where it comes from, and take it there",
-			BucketRules.noSource("water at 1,2,3", true, List.of()).text());
+			BucketRules.noSource("bucket", "water at 1,2,3", true, List.of()).text());
 	}
 
 	@Test
 	void anythingElseFillsNoBucketEither() {
 		assertEquals("ERR NOT_ALLOWED | air at 1,2,3 is no source of water or lava | hint=get_surroundings tells where water and lava are",
-			BucketRules.noSource("air at 1,2,3", false, List.of()).text());
+			BucketRules.noSource("bucket", "air at 1,2,3", false, List.of()).text());
+	}
+
+	@Test
+	void aBottleTakesOnlyWater() {
+		assertEquals("ERR NOT_ALLOWED | lava at 1,2,3 is no source of water | hint=get_surroundings tells where water is",
+			BucketRules.noSource("glass_bottle", "lava at 1,2,3", false, List.of()).text());
+		assertEquals("ERR NOT_ALLOWED | water at 1,2,3 flows, and a glass_bottle takes only a source"
+			+ " | hint=use the glass_bottle on a source that you see: water at 1,2,5",
+			BucketRules.noSource("glass_bottle", "water at 1,2,3", true, List.of("water at 1,2,5")).text());
 	}
 
 	@Test
 	void namesTheSourcesThatThePlayerSees() {
 		assertEquals("ERR NOT_ALLOWED | lava at 1,2,3 flows, and a bucket takes only a source"
 			+ " | hint=use the bucket on a source that you see: lava at 1,2,5, lava at 1,2,6",
-			BucketRules.noSource("lava at 1,2,3", true, List.of("lava at 1,2,5", "lava at 1,2,6")).text());
+			BucketRules.noSource("bucket", "lava at 1,2,3", true, List.of("lava at 1,2,5", "lava at 1,2,6")).text());
 	}
 
 	@Test

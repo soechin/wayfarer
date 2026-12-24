@@ -141,7 +141,8 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you have room for only 0 of 1 stone_bricks" + ROOM, cut(ctx, mcp, "stone", "stone_bricks", null), "without room");
 		expectCarried(ctx, server, "dirt 2176, stone 3, stone_slab 63", "after refusing for want of room");
 		// The last stone leaves its slot.
-		check("OK made=stone_slab n=6 carry=69 cut=stone used=3 left=0", cut(ctx, mcp, "stone", "stone_slab", 3), "when the blocks make room");
+		check("OK made=stone_slab n=6 carry=69 cut=stone used=3 left=0\nevents\n- inventory_full", cut(ctx, mcp, "stone", "stone_slab", 3),
+			"when the blocks make room");
 		expectCarried(ctx, server, "dirt 2176, stone_slab 69", "when the blocks make room");
 		clear(ctx, server);
 	}

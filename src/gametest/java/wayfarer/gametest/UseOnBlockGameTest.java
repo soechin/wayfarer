@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -58,6 +59,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			growsASapling(ctx, server, mcp);
 			growsNothingElse(ctx, server, mcp);
 			putsEyesIntoFrames(ctx, server, mcp);
+			throwsNoEyeWithoutAStronghold(ctx, server, mcp);
 			goesThroughTheEndPortal(ctx, server, mcp);
 			carry(ctx, server, 0, List.of("stick", "flint_and_steel"));
 			lightsFire(ctx, server, mcp);
@@ -134,6 +136,16 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		check(EYE + " opened=end_portal left=0", use(ctx, mcp, "ender_eye", FLOOR), "on the last frame");
 		expectOnServer(server, FLOOR.south(2), "end_portal", "after the last eye");
 		clear(ctx, server);
+	}
+
+	/** This world is made without structures. Where there are strongholds, it is {@link ThrowEyeGameTest}. */
+	private static void throwsNoEyeWithoutAStronghold(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "ender_eye"));
+		JsonObject eye = new JsonObject();
+		eye.addProperty("item", "ender_eye");
+		check("ERR NOT_USED | the ender_eye did not fly and was not used up: the server knows no stronghold here, or does not allow it"
+			+ " | hint=ask the player; a world made without structures has no strongholds", mcp.call(ctx, "use", eye), "without a stronghold");
+		expectCarried(ctx, server, "ender_eye 1, stick 1", "without a stronghold");
 	}
 
 	/** The only way through, because goto keeps out of a portal that is open. */

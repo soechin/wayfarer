@@ -5,7 +5,7 @@
 ## 回傳內容
 
 ```
-OK pos=12,251,-5 under=stone time=day weather=clear
+OK pos=12,251,-5 under=stone biome=plains time=day weather=clear
 mobs r=16
 - husk pos=8,251,-5 dir=w dist=4
 animals r=64
@@ -25,6 +25,7 @@ blocks r=16
 |---|---|---|
 | `pos` | 玩家腳的方塊座標 `x,y,z`，跟 `get_status` 相同 | 玩家的位置，無條件捨去 |
 | `under` | 撐住玩家的方塊 id（不含 `minecraft:`） | 原版 `Entity.getOnPos()` |
+| `biome` | 玩家腳的位置是什麼生態域，寫 id（不含 `minecraft:`），例如 `cherry_grove`、`warped_forest`；由此可知會長什麼、會有哪些生物。幾格外或底下的洞穴裡可能就是另一種。那裡的世界還在載入時省略 | 原版 `getBiome()`，和除錯畫面相同 |
 | `time` | `day`、`dusk`、`night` 或 `dawn`，見下。只在主世界出現，其他維度省略 | 客戶端看到的主世界時鐘 |
 | `weather` | `clear`、`rain` 或 `thunder`。只在主世界出現，其他維度省略 | 客戶端看到的原版 `isThundering()`、`isRaining()` |
 
@@ -81,7 +82,7 @@ blocks r=16
 - 距離的算法跟生物一樣。
 - 被方塊擋住、在水裡或還在空中的也會列出，寫的是當下的位置。
 - `n` 是物品的個數，不是堆數：兩堆火把共 23 支就是 `n=23`。
-- 不會寫出工具和裝備的附魔與耐久。
+- 不會寫出工具和裝備的附魔與耐久。玩家撿起來之後，[get_status](get_status.zh-TW.md#物品) 會寫。
 - 不會寫出還有多久消失，因為伺服器不會告訴客戶端。原版的物品 5 分鐘後消失，附近有玩家時才計時。
 
 站在死亡地點，16 格足以看到玩家在那裡掉的東西：平地上最遠散到約 7 格，冰上 15.5 格（由原版的速度推算）。被水沖走或掉到深處時，可能更遠。
@@ -104,12 +105,20 @@ blocks r=16
 - [enchant](enchant.zh-TW.md) 使用的附魔台、書櫃，以及用來做紙和書的甘蔗
 - [anvil](anvil.zh-TW.md) 使用的鐵砧，包括變舊的兩種，以及 [grindstone](grindstone.zh-TW.md) 使用的砂輪
 - [smith](smith.zh-TW.md) 使用的鍛造台，以及 [cut_stone](cut_stone.zh-TW.md) 使用的切石機
-- [brew](brew.zh-TW.md) 使用的釀造台，以及幾乎所有藥水都要先用到的地獄疙瘩，不管熟了沒有
+- [brew](brew.zh-TW.md) 使用的釀造台，以及幾乎所有藥水都要先用到的地獄疙瘩，不管熟了沒有：地獄要塞裡的都是剛種下的
 - [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
+- [成熟的作物](#成熟的作物)、西瓜、南瓜
 
 其他方塊，例如石頭、泥土、樹葉，都不列。AI 可以用 [find_blocks](find_blocks.zh-TW.md) 找任何一種方塊，最遠到 64 格。要看一個小範圍裡的每一格，用 [inspect_area](inspect_area.zh-TW.md)。
+
+### 成熟的作物
+
+`wheat`、`carrots`、`potatoes`、`beetroots`、`sweet_berry_bush` 和 `cocoa` 完全長成時才列出。還沒成熟就挖掉，最多只會拿回當初種下的東西。`sweet_berry_bush` 在成熟的前一個階段就有一些莓果，這不會說。
+
+- 用 [break_block](break_block.zh-TW.md) 收成，用 [place_block](place_block.zh-TW.md#種植) 再種回去。
+- 想知道一塊田長到哪裡，用 [inspect_area](inspect_area.zh-TW.md) 看其中一株。
 
 ### 怎麼算
 
@@ -154,7 +163,8 @@ blocks r=16
 ### GetSurroundingsGameTest
 
 - 在標題畫面，回傳的內容完全等於 `NOT_IN_WORLD` 錯誤。
-- 正午晴天獨自站在 y=250 的石頭平台上時，`time` 是 `day`，四份清單都是 `none=true`。
+- 正午晴天獨自站在 y=250 的石頭平台上時，`biome` 是 `plains`、`time` 是 `day`，四份清單都是 `none=true`。
+- 完全長成的小麥、胡蘿蔔、馬鈴薯、甜菜根、甜莓灌木和可可，加上剛種下的地獄疙瘩、西瓜和南瓜，各有一行。同樣的作物差一個階段成熟、而且離得更近時，不列出。
 - 東邊 3 格和 5 格各有一隻豬、64 格有一隻羊，西邊 4 格有一隻屍殼、6 格有一隻 `hoglin`（都沒有 AI），地上還有物品時，整段回傳內容完全等於預期：
   - 不列：盔甲座、石頭，以及兩軸各 12 格、直線距離 17 格的儲物箱和它上面的屍殼與煤炭。
   - 不列：第二隻羊，兩軸各 46 格、直線距離 65 格。
@@ -162,8 +172,9 @@ blocks r=16
   - 列出：鐵靴、兩堆火把（數量加在一起）、包在石頭裡的煤礦、兩格原木，和 16 格外的工作台。
 - 站在半磚上時，`under` 是半磚。
 - 站在平台邊緣、身體中心懸空時，`under` 是 `stone`。
+- 只把玩家腳邊的幾格改成櫻花樹林時，`biome` 是 `cherry_grove`。
 - `day`、`dusk`、`night`、`dawn` 都剛好從遊戲開始照表裡那樣做的那個 tick 算起，早一個 tick 都還不是。
-- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`。
+- 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`，`biome` 是 `nether_wastes`。
 
 ### ChestGameTest
 

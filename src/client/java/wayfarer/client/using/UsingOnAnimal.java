@@ -52,7 +52,7 @@ final class UsingOnAnimal implements Action {
 	/** The animal that the last tick was to click on, or null. */
 	private Animal clicked;
 	/** What the player carried then. */
-	private OnAnimal.Before before;
+	private Before before;
 
 	UsingOnAnimal(LocalPlayer player, EntityType<?> kind, Item item, OnAnimal use) {
 		this.player = player;
@@ -116,7 +116,7 @@ final class UsingOnAnimal implements Action {
 	/** Takes the item in hand, looks at the best animal and uses it; answers why that is no longer possible, or null. */
 	private ToolResult aim() {
 		clicked = null;
-		ToolResult missing = Using.refusal(player, item);
+		ToolResult missing = Using.gone(player, item);
 		if (missing == null) missing = use.refusal(player);
 		if (missing != null) return missing;
 		Found found = find();
@@ -125,7 +125,7 @@ final class UsingOnAnimal implements Action {
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
 		if (!player.getMainHandItem().is(item)) return null;
 		clicked = found.animal();
-		before = OnAnimal.Before.of(player, item);
+		before = Before.of(player, item);
 		((UseKey) Minecraft.getInstance()).wayfarer$use(clicked);
 		return null;
 	}

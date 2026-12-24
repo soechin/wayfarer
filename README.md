@@ -17,7 +17,7 @@ You watch in the same game, and can stop the AI at any time.
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
-| [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
+| [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
 | [brew](docs/tools/brew.md) | Brews potions in a brewing stand within reach, out of bottles and ingredients that the player carries, and hears when they are done |
@@ -29,7 +29,7 @@ You watch in the same game, and can stop the AI at any time.
 | [cut_stone](docs/tools/cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries into stairs, slabs, walls and more at a stonecutter within reach, or lists what can be made of them |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
-| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; lights fire and nether portals; uses bone meal and ender eyes; shears, milks and feeds animals |
+| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
 | [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals for food; warns first when a fight would likely kill the player |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |

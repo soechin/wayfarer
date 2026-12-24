@@ -18,25 +18,38 @@ import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.UseRules;
 
-/** Using an item on one place, until the server has confirmed it. The player sneaks and stands still. */
+/** Using an item on one place, once or several times, until the server has confirmed it. The player stands still. */
 final class UsingOnPlace implements Action {
 	private final LocalPlayer player;
 	private final BlockPos pos;
 	private final Item item;
 	private final Use use;
-	private final SneakInput input = new SneakInput();
-	private final ClickProgress progress = new ClickProgress();
+	private final SneakInput sneaking = new SneakInput();
+	private final ClientInput standing = new ClientInput();
+	/** How often to use it at most. */
+	private final int times;
+	private ClickProgress progress = new ClickProgress();
+	/** Whether the player has looked at the place for a tick, in which the server heard whether they sneak. */
+	private boolean looked;
 	/** What was in the place before the click, or null before that. */
 	private BlockState before;
-	/** How many of the item the player carried then. */
-	private int carried;
+	/** What the player carried then. */
+	private Before hand;
+	/** How often the item has been used. */
+	private int done;
+	/** What was in the place before the first use. */
+	private BlockState first;
+	/** What the last use has brought, or null before that. */
+	private Use.Result last;
 
-	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, Use use) {
+	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, Use use, int times) {
 		this.player = player;
 		this.pos = pos;
 		this.item = item;
 		this.use = use;
+		this.times = times;
 	}
 
 	@Override
@@ -46,37 +59,57 @@ final class UsingOnPlace implements Action {
 
 	@Override
 	public ClientInput input() {
-		return input;
+		return use.sneaks() ? sneaking : standing;
 	}
 
 	@Override
 	public int maxTicks() {
-		return ClickProgress.MAX_TICKS;
+		return ClickProgress.MAX_TICKS * times;
 	}
 
 	@Override
 	public ToolResult tick() {
 		Use.Result result = result();
-		return switch (progress(result)) {
+		ToolResult over = switch (progress(result)) {
 			case CLICKING -> aim();
 			case CONFIRMING -> null;
-			case DONE -> used(result);
+			case DONE -> next(result);
 			case BLOCKED -> notUsed(Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing() + ", such as a mob");
 			case TAKEN_BACK -> use.nothing(doing());
 			case UNCONFIRMED -> notUsed("the server did not answer whether " + doing() + " has worked");
 		};
+		// Why it does not go on, the next call tells. What has been done is what the AI has to know now.
+		return over != null && done > 0 ? used() : over;
+	}
+
+	/** Goes on with the next use, or answers when this was the last one. */
+	private ToolResult next(Use.Result result) {
+		count(result);
+		if (isLast(result)) return used();
+		progress = new ClickProgress();
+		before = null;
+		return aim();
+	}
+
+	private boolean isLast(Use.Result result) {
+		return done == times || !use.goesOn(result);
+	}
+
+	private void count(Use.Result result) {
+		if (done++ == 0) first = result.before();
+		last = result;
 	}
 
 	/** What the server's answer has brought, or null before that. */
 	private Use.Result result() {
 		BlockState now = changes().wayfarer$answered();
-		return before == null || now == null ? null : new Use.Result(pos, before, now, carried - Carried.count(player, item));
+		return before == null || now == null ? null : new Use.Result(pos, before, now, hand.usedUp());
 	}
 
 	/** How far the click is after the last tick. */
 	private ClickProgress.State progress(Use.Result result) {
 		boolean clicked = before != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
-		boolean worked = result != null && use.worked(player, result);
+		boolean worked = result != null && use.worked(result);
 		return progress.tick(clicked, worked, changes().wayfarer$lastSent(), changes().wayfarer$acknowledged());
 	}
 
@@ -87,22 +120,24 @@ final class UsingOnPlace implements Action {
 
 	/** Takes the item in hand, looks at the place and uses it; answers why that is no longer possible, or null. */
 	private ToolResult aim() {
-		ToolResult missing = Using.refusal(player, item);
+		ToolResult missing = Using.gone(player, item);
 		if (missing != null) return missing;
 		Use.Aim aim = use.aim(player, pos);
 		if (aim.at() == null) return aim.refused();
 		Hand.hold(player, Carried.slot(player, stack -> stack.is(item)));
-		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(aim.at().subtract(SneakInput.eyes(player))));
-		if (!input.aimed() || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(aim.at().subtract(use.eyes(player))));
+		boolean aimed = use.sneaks() ? sneaking.aimed() : looked;
+		looked = true;
+		if (!aimed || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
 		before = player.level().getBlockState(pos);
-		carried = Carried.count(player, item);
+		hand = Before.of(player, item);
 		changes().wayfarer$watch(pos);
 		return null;
 	}
 
-	private ToolResult used(Use.Result result) {
-		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("pos", BlockSurroundings.text(pos));
-		use.tell(reply, player, result);
+	private ToolResult used() {
+		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("n", done == 1 ? null : done).put("pos", BlockSurroundings.text(pos));
+		use.tell(reply, player, new Use.Result(pos, first, last.now(), last.usedUp()));
 		return ToolResult.ok(reply);
 	}
 
@@ -113,7 +148,13 @@ final class UsingOnPlace implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		Use.Result result = result();
-		return progress(result) == ClickProgress.State.DONE ? used(result) : why.reply(doing(), ErrorCode.NOT_USED);
+		ClickProgress.State state = progress(result);
+		if (state == ClickProgress.State.DONE) {
+			count(result);
+			if (isLast(result)) return used();
+		}
+		boolean unanswered = state == ClickProgress.State.CONFIRMING || state == ClickProgress.State.UNCONFIRMED;
+		return why.reply(UseRules.soFar(doing(), done, unanswered), ErrorCode.NOT_USED);
 	}
 
 	private static ToolResult notUsed(String reason) {

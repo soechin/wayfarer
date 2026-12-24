@@ -268,7 +268,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		args.addProperty("entity", "cow");
 		check("ERR INVALID_ARGUMENT | both a position and an entity are named, but bucket is used on one thing" + either, mcp.call(ctx, "use", args),
 			"with two targets");
-		check("ERR INVALID_ARGUMENT | shears is not used on cow | hint=give entity: sheep", use(ctx, mcp, "shears", "cow"), "with shears on a cow");
+		check("ERR INVALID_ARGUMENT | shears is not used on cow | hint=give x, y and z of the place that is to change, or entity: sheep", use(ctx, mcp, "shears", "cow"), "with shears on a cow");
 		check("ERR INVALID_ARGUMENT | wheat is not used on pig | hint=give entity: cow, goat, mooshroom, sheep", use(ctx, mcp, "wheat", "pig"),
 			"with wheat on a pig");
 		check("ERR INVALID_ARGUMENT | carrot is used on an animal, and not on a position | hint=give entity: pig, rabbit; or call place_block for it",

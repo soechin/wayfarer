@@ -142,7 +142,7 @@ Offers:
 - For a sword without bookshelves, twice in a row. It is back in hand after that, the screen closes, the mouse stays free, and the keyboard input is back. Renamed lapis lazuli does not count.
 - With 20 bookshelves, and with stone in front of one of them.
 - For a fishing rod, whose first offer does nothing without bookshelves and is not listed.
-- For one of 10 books and for one of 35 pickaxes, with no free slot.
+- For one of 10 books and for one of 35 pickaxes, with no free slot. `inventory_full` comes with the first look and not again with the second, although the slot of the pickaxe is empty while it lies in the table.
 
 Enchanting:
 

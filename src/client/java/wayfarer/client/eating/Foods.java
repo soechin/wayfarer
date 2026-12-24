@@ -2,8 +2,6 @@ package wayfarer.client.eating;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -14,14 +12,14 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.TeleportRandomlyConsumeEffect;
 import wayfarer.client.world.Carried;
-import wayfarer.core.eating.EatRules.Effect;
+import wayfarer.client.world.Effects;
 import wayfarer.core.eating.EatRules.Food;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** What the player carries to eat or drink, and the effects on them, as the rules see it. Client thread only. */
+/** What the player carries to eat or drink, as the rules see it. Client thread only. */
 final class Foods {
 	private Foods() {
 	}
@@ -58,19 +56,9 @@ final class Foods {
 		}
 		potion.getAllEffects().forEach(effects::add);
 		List<String> harm = new ArrayList<>(effects.stream().map(effect -> effect.getEffect().value())
-			.filter(effect -> effect.getCategory() == MobEffectCategory.HARMFUL).map(Foods::id).toList());
+			.filter(effect -> effect.getCategory() == MobEffectCategory.HARMFUL).map(Effects::id).toList());
 		// Vanilla counts it as neutral (OminousBottleAmplifier, MobEffects), but it brings a raid to the next village.
-		if (stack.has(DataComponents.OMINOUS_BOTTLE_AMPLIFIER)) harm.add(id(MobEffects.BAD_OMEN.value()));
+		if (stack.has(DataComponents.OMINOUS_BOTTLE_AMPLIFIER)) harm.add(Effects.id(MobEffects.BAD_OMEN.value()));
 		return harm;
-	}
-
-	/** The effects that are on the player now. */
-	static List<Effect> effects(LocalPlayer player) {
-		return player.getActiveEffects().stream().map(effect -> new Effect(id(effect.getEffect().value()), effect.getAmplifier(), effect.getDuration()))
-			.toList();
-	}
-
-	private static String id(MobEffect effect) {
-		return BuiltInRegistries.MOB_EFFECT.getKey(effect).toShortString();
 	}
 }

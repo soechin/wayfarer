@@ -13,11 +13,12 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Effects;
 import wayfarer.core.eating.EatProgress;
 import wayfarer.core.eating.EatRules;
 import wayfarer.core.eating.EatRules.Choice;
-import wayfarer.core.eating.EatRules.Effect;
 import wayfarer.core.eating.EatRules.Food;
+import wayfarer.core.observe.Effect;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -86,7 +87,7 @@ public final class Eating {
 		private void remember(Food food) {
 			this.food = food;
 			rests = rests();
-			effects = Foods.effects(player);
+			effects = Effects.on(player);
 		}
 
 		private int rests() {
@@ -144,7 +145,7 @@ public final class Eating {
 
 		private ToolResult eaten() {
 			return ToolResult.ok(Kv.of("OK").put("ate", food.name()).put("food", player.getFoodData().getFoodLevel())
-				.put("effects", EatRules.gained(effects, Foods.effects(player))).put("left", Foods.count(player, food))
+				.put("effects", EatRules.gained(effects, Effects.on(player))).put("left", Foods.count(player, food))
 				.put("carry", rests() > rests ? Carried.id(rest) : null));
 		}
 

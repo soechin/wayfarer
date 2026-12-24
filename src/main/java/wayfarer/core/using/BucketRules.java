@@ -5,7 +5,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 
-/** What a bucket may not be used for, besides what holds for every block that is placed ({@code PlaceRules}). */
+/** What a bucket and a glass bottle may not be used for, besides what holds for every block that is placed ({@code PlaceRules}). */
 public final class BucketRules {
 	private static final String WATER = "water";
 	private static final String LAVA = "lava";
@@ -15,16 +15,20 @@ public final class BucketRules {
 	}
 
 	/**
-	 * The answer when an empty bucket is to take what is no source.
+	 * The answer when an empty bucket or bottle is to take what is no source for it.
 	 *
+	 * @param item    {@code bucket}, which takes water and lava, or what takes only water
 	 * @param there   what is there, such as {@code water at 1,2,3}
-	 * @param flows   whether that is water or lava, which flows then
-	 * @param sources what the player sees nearby that a bucket takes, written the same way
+	 * @param flows   whether that is something that the item takes, which flows then
+	 * @param sources what the player sees nearby that the item takes, written the same way
 	 */
-	public static ToolResult noSource(String there, boolean flows, List<String> sources) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, there + (flows ? " flows, and a bucket takes only a source" : " is no source of water or lava"),
-			!sources.isEmpty() ? "use the bucket on a source that you see: " + String.join(", ", sources)
-				: flows ? "go to where it comes from, and take it there" : "get_surroundings tells where water and lava are");
+	public static ToolResult noSource(String item, String there, boolean flows, List<String> sources) {
+		boolean lavaToo = item.equals("bucket");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, there + (flows ? " flows, and a " + item + " takes only a source"
+			: " is no source of water" + (lavaToo ? " or lava" : "")),
+			!sources.isEmpty() ? "use the " + item + " on a source that you see: " + String.join(", ", sources)
+				: flows ? "go to where it comes from, and take it there"
+				: "get_surroundings tells where water " + (lavaToo ? "and lava are" : "is"));
 	}
 
 	/**

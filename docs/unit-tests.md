@@ -1075,6 +1075,12 @@ Which items `use` works with, and what the AI is told about the others.
 | Test | What it checks |
 |---|---|
 | `whatThePlayerCarriesCanBeUsed` | An item that it works with and that the player carries is not refused |
+| `usesAnItemOnAPlaceSeveralTimes` | `count` may be 1 to 64 with a position |
+| `needNotBeToldHowOften` | It may be left out |
+| `refusesToUseItNeverOrTooOften` | 0 and 65 are refused |
+| `usesItOnlyOnceOnAnAnimal` | It is refused without a position |
+| `tellsHowOftenItWasUsedBeforeItEndedEarly` | The error for a call that ends early says after how many uses, or nothing when there was none |
+| `tellsOfAUseThatTheServerMayStillCarryOut` | It also tells of a use that the server has not confirmed yet |
 | `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
 | `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
@@ -1082,6 +1088,7 @@ Which items `use` works with, and what the AI is told about the others.
 | `whatAnimalsTakeCanBeUsed` | An item that is only for animals is not refused either |
 | `listsWhatAnimalsTakeToo` | The reason names what the player carries for animals, too |
 | `knowsWhatIsForPlaces` | It tells items for a place from others |
+| `knowsWhatIsThrown` | It tells items that can be thrown from others |
 
 ### UseTargetTest
 
@@ -1098,6 +1105,10 @@ Whether the AI has named one target, and one that the item takes.
 | `anotherKindOfAnimalIsRefused` | So is a kind that the item is not for |
 | `namesTheToolThatDoesSomethingElseWithTheItem` | When another tool uses the item in another way, the hint names it, too |
 | `withoutATargetTheHintNamesAllThatTheItemTakes` | Without a target, the hint names all that the item takes |
+| `whatIsThrownNeedsNoTarget` | An ender eye may be used without a target |
+| `theHintSaysThatItCanBeThrown` | When it is refused for an animal, the hint says that it can be thrown |
+| `anyPartOfATargetIsMoreThanNothing` | One coordinate or an animal is enough for a target, though not for a complete one |
+| `onlyAWholePositionAloneIsAPlace` | A place is all three coordinates and no animal |
 | `twoTargetsAreRefused` | A position and an animal together are refused, also when the position is incomplete |
 | `aPartOfAPositionIsRefused` | An incomplete position is refused; the reason names what is missing |
 
@@ -1134,12 +1145,13 @@ What to do in each game tick of using an item on an animal.
 
 ### BucketRulesTest
 
-What a bucket may take, and where water and lava may be poured.
+What a bucket and a bottle may take, and where water and lava may be poured.
 
 | Test | What it checks |
 |---|---|
 | `whatFlowsFillsNoBucket` | Water or lava that flows is not taken |
 | `anythingElseFillsNoBucketEither` | Neither is anything that is no water or lava |
+| `aBottleTakesOnlyWater` | A glass bottle takes no lava and no water that flows |
 | `namesTheSourcesThatThePlayerSees` | The hint names the sources in sight |
 | `waterIsNotPouredWhereItEvaporates` | No water in the nether |
 | `lavaDoesNotEvaporate` | Lava is not refused for that |
@@ -1162,16 +1174,88 @@ Where flint and steel may be used.
 
 ### TargetRulesTest
 
-Which blocks bone meal and ender eyes may be used on.
+Which blocks an item does something to.
 
 | Test | What it checks |
 |---|---|
+| `saysWhatAToolIsForWhenItDoesNothing` | A hoe, honeycomb or shears that do nothing to a block are refused; the hint says what it is for |
+| `anotherItemThatDoesNothingIsForAnotherBlock` | The same for an item that the table does not know; the hint says to use it on another block |
+| `namesWhatLiesOnTheGround` | When only what lies on the ground is in the way, the reason names it, and the hint says to break it |
+| `doesNotSendToBreakWhatThePlayerMayNot` | The hint does not say so when the player may not break it, such as water |
+| `aToolThatDoesNothingFromBelowNeedsAnotherSide` | When too little but the bottom is in sight, the hint says to go where the top is |
+| `aComposterTakesPlants` | An item may be used on a composter that takes it |
+| `aComposterTakesNothingElse` | Not another item; the hint says what a composter takes, and that a full one is emptied with any item |
 | `boneMealMayBeUsedOnWhatGrows` | Bone meal may be used on a plant that can grow now |
 | `boneMealIsNotUsedOnWhatNeverGrows` | Not on stone; the hint says what it is for |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | Not on a plant that cannot grow now; the hint says what the reason can be |
 | `anEyeMayBePutIntoAnEmptyFrame` | An ender eye may be put into an end portal frame without one |
 | `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
 | `aFrameTakesOneEye` | Not into a frame that has one |
+
+### EyeRulesTest
+
+When an ender eye that is thrown shows no way.
+
+| Test | What it checks |
+|---|---|
+| `anEyeMayBeThrownInTheOverworld` | One may be thrown in the overworld |
+| `aDimensionOfADataPackCanHaveStrongholds` | It may be tried in a dimension that vanilla does not have |
+| `noEyeIsThrownInTheNetherOrTheEnd` | It is refused in the nether and in the end |
+| `saysThatNoneWasUsedUpWhenNoneFlew` | When none flew, the error says that none was used up, and why that can be |
+| `saysWhenTheEyeWasNotInSightForLongEnough` | When the eye was gone too soon or never seen, the error says that one was thrown |
+
+### EyeFlightTest
+
+What the flight of an ender eye tells of the stronghold.
+
+| Test | What it checks |
+|---|---|
+| `anEyeThatHasHardlyMovedTellsNothing` | Less than a block of flight tells nothing |
+| `afterABlockItTellsTheDirection` | A block is enough |
+| `anEyeThatDivesStraightDownIsClearToo` | So is a block straight down |
+| `namesAPointFarAlongTheWay` | The reply has the compass direction and a point 1000 blocks that way, at the height of the player |
+| `theDirectionIsTheSameAfterTheFirstBlock` | The point is the same after 1 block and after the whole flight |
+| `anEyeThatDivesIsNearTheStronghold` | An eye that dives is near, and the reply has where the stronghold begins |
+| `anEyeThatRisesFasterThanItFliesToTheSideIsNear` | So is one below y=0 that rises more than it flies to the side |
+| `anEyeThatIsStillOnItsWayTellsTheSamePlace` | The place is the same while the eye flies there and when it has arrived |
+| `anEyeRightAboveAStrongholdTellsThePlaceToo` | Also when it has not flown to the side at all |
+| `anEyeThatRisesToTheCornerOfAChunkIsNear` | One from below y=0 is near when it flies to a corner of a chunk, at any height that it stops |
+| `anEyeThatPassesACornerElsewhereIsNotNear` | Not from above y=0, and not when the corner is more than 12 blocks away, behind the eye or beside its way |
+| `withoutACornerOnItsWayAnEyeThatIsNotAtTheEndTellsOnlyThatItIsNear` | An eye that dives to no corner has `near=true` and the direction, until it is there |
+| `anEyeThatIsSeenLateIsNotNear` | One that shows the way is not taken for near when its first 3 blocks were not seen |
+
+### EyeWaysTest
+
+Where the ways of two ender eyes cross.
+
+| Test | What it checks |
+|---|---|
+| `theFirstEyeTellsOnlyTheWay` | One eye tells the direction and a point on the way |
+| `theSecondFromTheSideTellsWhereTheStrongholdBegins` | One from another place tells where the stronghold begins |
+| `itIsTheExactPlaceAlthoughTheEyesAreSeenALittleBesideTheirWay` | The place is exact even when both eyes are seen as far off as was measured |
+| `anEyeFromNearlyTheSameWayTellsOnlyTheWay` | One from the same place, from farther along the way or from 30 blocks beside it does not tell the place |
+| `anEyeThatWasNotFollowedFarIsLessExact` | One that was followed for only a block does not either, 80 blocks to the side |
+| `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | A crossing that is not at the corner of a chunk is not told |
+| `waysThatCrossBehindTheEyesTellOnlyTheWay` | Nor is one behind the eyes |
+| `anEyeIsComparedWithAllThatWereThrownBefore` | An eye is compared with all earlier ones, and not only with the last |
+| `theMostExactCrossingCounts` | Of two crossings, the more exact one is told |
+| `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | After forgetting, an eye tells only the way |
+| `theyAreForgottenInAnotherDimension` | So does one in another dimension |
+| `theyAreForgottenWhenAStrongholdIsFound` | So does the next one after an eye that was near |
+
+### EyeProgressTest
+
+How long an ender eye is followed.
+
+| Test | What it checks |
+|---|---|
+| `anEyeIsFollowedUntilThePlayerHasItAgain` | It is followed while it flies and falls, until the player has picked it up |
+| `anEyeThatWasThrownCanTakeSecondsToAppear` | When one was used up but is not in sight, it is waited for 5 seconds |
+| `theItemCanTakeSomeTicksToArrive` | When it is gone, the item is waited for half a second |
+| `anEyeThatNeverStopsFlyingIsNotFollowedForever` | One that keeps flying is followed for 9 seconds |
+| `norIsOneThatFallsVeryDeep` | One that keeps falling is followed for 3 seconds |
+| `anEyeOnTheGroundIsWatchedALittleLonger` | One that lies on the ground is watched for half a second, because fire or a cactus can still destroy it |
+| `theLongestCourseEndsWithinTheMostTicks` | The longest course ends within the number of ticks that the action states |
 
 ## Attacking (`core/attacking`)
 
@@ -1660,6 +1744,29 @@ The lines about what is near.
 | `aKindOfWhichThereIsNoneHasNoLine` | A kind that was looked for in vain is left out |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | Things of a kind at the same distance stay in their order |
 
+### ConditionTest
+
+What is told of the player only when there is something to tell.
+
+| Test | What it checks |
+|---|---|
+| `fullAirAndNoExperienceAreNotTold` | Neither is mentioned |
+| `airIsToldInSecondsThatAreCertain` | One tick less than 15 seconds are `14s`, and less than one second is `0s` |
+| `belowNothingThereIsNoAirLeft` | Vanilla counts to -20, which is `0s` as well |
+| `experienceIsToldWithWhatTheNextLevelNeeds` | `level=12 xp=14/31` |
+| `eitherALevelOrAPointIsExperience` | A level without points is told, and so are points before the first level |
+
+### EffectTest
+
+How the effects on the player are written.
+
+| Test | What it checks |
+|---|---|
+| `whatIsLeftIsToldInWholeSeconds` | 1800 ticks are `90s`, and fractions of a second are rounded |
+| `whatDoesNotEndLastsForever` | One without an end is `forever` |
+| `eachHasALineByItsId` | In the order of the ids, whatever order they come in |
+| `onlyAStrongerOneHasALevel` | Speed II has `level=2`, Speed I none |
+
 ### ItemListTest
 
 The lines about what the player carries.
@@ -1670,6 +1777,9 @@ The lines about what the player carries.
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | Pickaxes with the same uses left share a line; another one has its own |
 | `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
+| `detailsComeAfterWhatIsLeftOfIt` | An enchanted bow with a name: the enchantments in the order of their ids, then the name, then where it is |
+| `itemsWithOtherDetailsHaveTheirOwnLines` | Potions of the same kind share a line; one of another kind or with a name has its own |
+| `aNameIsOnlyAWord` | A name with a line break and `worn=true` in it stays within its value |
 
 ### DurabilityTest
 
@@ -1694,6 +1804,18 @@ When the AI hears that something it uses is about to break.
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | Nothing is told without it, nor when it comes back as it was |
 | `whatDoesNotWearOutIsNoNews` | Something without uses is not told |
 | `anotherWorldBeginsAnew` | After leaving the world nothing is left to tell, and what was told may be told again |
+
+### RoomNewsTest
+
+When the AI hears that the inventory has no empty slot any more.
+
+| Test | What it checks |
+|---|---|
+| `theLastEmptySlotIsToldOnce` | Not while one is left, and only once when it is gone |
+| `itIsToldAgainAfterThereHasBeenRoom` | One empty slot in between is enough |
+| `whatHasPassedByThenIsNotTold` | Nothing is told when there is an empty slot again |
+| `anInventoryThatWasFullFromTheStartIsNoNews` | Without an empty slot before, there is nothing to tell |
+| `anotherWorldBeginsAnew` | After leaving the world, an empty slot there does not count any more |
 
 ### WearWarningTest
 
@@ -1738,6 +1860,21 @@ How `key=value` pairs are written.
 | Test | What it checks |
 |---|---|
 | `eachThingGetsALineBelowTheHead` | A list is its first line and one line for each thing |
+
+### ForeignTextTest
+
+How text that somebody else wrote, such as the name of an item, gets into a reply.
+
+| Test | What it checks |
+|---|---|
+| `spacesBecomeOneUnderscore` | Several spaces are one `_`, and those at the ends are left out |
+| `lettersOfEveryScriptStay` | Chinese, accents and the marks of Hindi stay as they are |
+| `nothingLooksLikeAnotherPartOfTheReply` | Line breaks, `=`, `\|`, `;` and `:` become `_` |
+| `whatCannotBeSeenIsNotPassedOn` | So do characters without a width, those that turn the direction of writing around, and halves of characters |
+| `neitherAreLettersAndAccentsThatShowNothing` | Blank letters, and accents in which a text can be hidden, become `_`; a name of only these is `_` |
+| `nothingThatUnicodeSaysToIgnoreIsPassedOn` | The same for every character that Unicode calls ignorable |
+| `aNameOfWhichNothingCanBeWrittenIsStillOne` | One of only signs or spaces is `_` |
+| `aLongTextIsCut` | After 50 characters, and never within one |
 
 ### ToolResultTest
 

@@ -78,6 +78,7 @@ public class UseGameTest implements FabricClientGameTest {
 			takesNoWaterThatFlows(ctx, server, mcp);
 			namesWhatIsInFront(ctx, server, mcp);
 			needsRoomForTheFullBucket(ctx, server, mcp);
+			fillsBottles(ctx, server, mcp);
 			poursWaterBesideAChest(ctx, server, mcp);
 			poursThereWhenTheGameLags(ctx, server, mcp);
 			makesObsidian(ctx, server, mcp);
@@ -184,7 +185,35 @@ public class UseGameTest implements FabricClientGameTest {
 			use(ctx, mcp, "bucket", HOLE), "with two buckets and no room");
 		items.set(3, "bucket");
 		carry(ctx, server, 0, items);
-		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket", use(ctx, mcp, "bucket", HOLE), "with one bucket and no room");
+		// The first success since the inventory became full also tells of that.
+		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket\nevents\n- inventory_full", use(ctx, mcp, "bucket", HOLE),
+			"with one bucket and no room");
+	}
+
+	private static void fillsBottles(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String filled = "OK used=glass_bottle pos=" + HOLE_TEXT + " now=water carry=potion left=";
+		place(ctx, server, HOLE, "water");
+		carry(ctx, server, 0, List.of("stick", "glass_bottle 4"));
+		check(filled + 3, use(ctx, mcp, "glass_bottle", HOLE), "with four bottles");
+		check(filled.replace(" pos", " n=3 pos") + 0, use(ctx, mcp, "glass_bottle", HOLE, 5), "until every bottle is full");
+		expectOnServer(server, HOLE, "water", "with bottles");
+		expectCarried(ctx, server, "potion 4, stick 1", "with bottles");
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stone_pickaxe"));
+		items.set(3, "glass_bottle 2");
+		carry(ctx, server, 0, items);
+		check("ERR NOT_USED | there is no room for potion in the inventory | hint=drop or place something you carry first",
+			use(ctx, mcp, "glass_bottle", HOLE), "with two bottles and no room");
+
+		carry(ctx, server, 0, List.of("glass_bottle"));
+		place(ctx, server, HOLE, "lava");
+		check("ERR NOT_ALLOWED | lava at " + HOLE_TEXT + " is no source of water | hint=get_surroundings tells where water is",
+			use(ctx, mcp, "glass_bottle", HOLE), "with a bottle on lava");
+		place(ctx, server, HOLE, "air");
+		place(ctx, server, BESIDE, "water");
+		ctx.waitFor(mc -> !mc.level.getFluidState(HOLE).isEmpty());
+		check("ERR NOT_ALLOWED | water at " + HOLE_TEXT + " flows, and a glass_bottle takes only a source"
+			+ " | hint=use the glass_bottle on a source that you see: water at " + text(BESIDE), use(ctx, mcp, "glass_bottle", HOLE), "with a bottle on water that flows");
+		fillHoles(ctx, server);
 	}
 
 	/** The chest would take the water in, or open. */
@@ -329,6 +358,9 @@ public class UseGameTest implements FabricClientGameTest {
 			check(undone, use(ctx, mcp, "bucket", HOLE), "in a protected area");
 			carry(ctx, server, 0, List.of("bucket"));
 			check(undone, awaitWhileUndone(ctx, mcp, "use", mcp.send("use", target("bucket", HOLE)), HOLE), "in a protected area nearby");
+			// The client fills it by itself first.
+			carry(ctx, server, 0, List.of("glass_bottle"));
+			check(undone.replace("bucket", "glass_bottle"), use(ctx, mcp, "glass_bottle", HOLE), "with a bottle in a protected area");
 		} finally {
 			serverAllows = true;
 		}

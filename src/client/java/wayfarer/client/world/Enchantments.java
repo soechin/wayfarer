@@ -28,6 +28,6 @@ public final class Enchantments {
 	}
 
 	public static String text(Holder<Enchantment> enchantment, int level) {
-		return enchantment.unwrapKey().orElseThrow().identifier().toShortString() + ":" + level;
+		return Registered.id(enchantment) + ":" + level;
 	}
 }

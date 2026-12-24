@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
@@ -218,6 +219,16 @@ public final class BlockSurroundings {
 	 */
 	public static String under(LocalPlayer player) {
 		return id(player.level().getBlockState(player.getOnPos()));
+	}
+
+	/**
+	 * Id of the biome at the player's feet, or null while the world there is not loaded. Vanilla then takes it for plains
+	 * ({@code ClientLevel.getUncachedBiome}).
+	 */
+	public static String biome(LocalPlayer player) {
+		BlockPos feet = player.blockPosition();
+		boolean loaded = player.level().getChunkSource().hasChunk(SectionPos.blockToSectionCoord(feet.getX()), SectionPos.blockToSectionCoord(feet.getZ()));
+		return loaded ? Registered.id(player.level().getBiome(feet)) : null;
 	}
 
 	/** Such as {@code oak_log at 1,2,3}. */

@@ -4,11 +4,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.SneakInput;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
-/** What a sneaking player does with one kind of item to change a place. Client thread only. */
+/** What the player does with one kind of item to change a place. Client thread only. */
 interface Use {
 	/**
 	 * Where to look to use the item, or why that is not possible.
@@ -27,12 +28,25 @@ interface Use {
 	 *
 	 * @param before what was in the place before
 	 * @param now    what was there when the server answered
-	 * @param gone   how many of the item the player carries less than before
+	 * @param usedUp whether the server has used up the item, or nothing tells because the player is in creative mode
 	 */
-	record Result(BlockPos pos, BlockState before, BlockState now, int gone) {
+	record Result(BlockPos pos, BlockState before, BlockState now, boolean usedUp) {
 		boolean changed() {
 			return !now.equals(before);
 		}
+	}
+
+	/**
+	 * Whether the player sneaks meanwhile, so that nothing opens that they click on. Vanilla ({@code MultiPlayerGameMode.performUseItemOn}):
+	 * a block does nothing by itself for one who sneaks with something in hand.
+	 */
+	default boolean sneaks() {
+		return true;
+	}
+
+	/** Where the player looks from at the click. */
+	default Vec3 eyes(LocalPlayer player) {
+		return sneaks() ? SneakInput.eyes(player) : player.getEyePosition();
 	}
 
 	/** Where to look to use the item on the place at {@code pos}, or why the player cannot or may not. */
@@ -45,8 +59,13 @@ interface Use {
 	boolean press(LocalPlayer player, BlockPos pos);
 
 	/** Whether the server has let the player use the item. */
-	default boolean worked(LocalPlayer player, Result result) {
+	default boolean worked(Result result) {
 		return result.changed();
+	}
+
+	/** Whether to use the item once more after this, when the AI wants it used several times. What does nothing any more ends that anyway. */
+	default boolean goesOn(Result result) {
+		return true;
 	}
 
 	/** The answer when it has not {@link #worked}. */
@@ -54,6 +73,6 @@ interface Use {
 		return ToolResult.error(ErrorCode.NOT_USED, "the server undid " + doing + "; it may not allow it here");
 	}
 
-	/** Adds to the reply what has come of it. */
+	/** Adds to the reply what has come of it, from what was there before the first use to what is there after the last. */
 	void tell(Kv reply, LocalPlayer player, Result result);
 }

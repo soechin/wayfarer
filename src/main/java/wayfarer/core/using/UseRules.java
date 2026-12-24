@@ -9,8 +9,18 @@ import java.util.Set;
 
 /** Which items {@code use} works with. */
 public final class UseRules {
-	/** Ids of those for a place, without {@code minecraft:}. What animals take, vanilla knows. */
-	private static final Set<String> ON_PLACES = Set.of("bucket", "water_bucket", "lava_bucket", "flint_and_steel", "bone_meal", "ender_eye");
+	/**
+	 * Ids of those for a place, without {@code minecraft:}. What animals take and what makes another block of one, such as a hoe, vanilla
+	 * marks itself.
+	 */
+	private static final Set<String> ON_PLACES = Set.of("bucket", "water_bucket", "lava_bucket", "glass_bottle", "flint_and_steel", "bone_meal",
+		"ender_eye", "shears");
+
+	/** The one that can also be used on nothing. */
+	private static final String THROWN = "ender_eye";
+
+	/** Design choice: how often one call uses an item at most, as often as there are items in a stack. Cost: more takes another call. */
+	public static final int MAX_COUNT = 64;
 
 	private UseRules() {
 	}
@@ -19,17 +29,49 @@ public final class UseRules {
 		return ON_PLACES.contains(item);
 	}
 
+	public static boolean isThrown(String item) {
+		return item.equals(THROWN);
+	}
+
+	/**
+	 * Why the item cannot be used that often, or null.
+	 *
+	 * @param count   what the AI has said, or null
+	 * @param onPlace whether it is to be used on a position
+	 */
+	public static ToolResult count(Integer count, boolean onPlace) {
+		if (count == null) return null;
+		if (!onPlace) {
+			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count is only for a position",
+				"leave it out; to feed two animals, call use for each of them");
+		}
+		return count >= 1 && count <= MAX_COUNT ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
+	}
+
+	/**
+	 * What the player was doing and how often it was done, for the error when it ends early.
+	 *
+	 * @param doing      such as {@code using bone_meal at 1,2,3}
+	 * @param done       how often the server has confirmed it
+	 * @param unanswered whether the server has been told of one more, which it may carry out or not
+	 */
+	public static String soFar(String doing, int done, boolean unanswered) {
+		String uses = done == 1 ? "1 use" : done + " uses";
+		if (unanswered) return doing + ", after " + (done == 0 ? "one use" : uses + " and one more") + " that the server had not confirmed yet";
+		return done == 0 ? doing : doing + ", after " + uses;
+	}
+
 	/**
 	 * Why the item cannot be used, whatever it is for, or null.
 	 *
-	 * @param carried   ids of all that the player carries
-	 * @param onAnimals ids of those, and of the item, that are for animals
-	 * @param tool      the tool that the item is for instead, or null
+	 * @param carried ids of all that the player carries
+	 * @param marked  ids of those, and of the item, that vanilla marks as something for animals or for blocks
+	 * @param tool    the tool that the item is for instead, or null
 	 */
-	public static ToolResult refusal(String item, Collection<String> carried, Collection<String> onAnimals, String tool) {
-		List<String> usable = carried.stream().filter(one -> isOnPlaces(one) || onAnimals.contains(one)).distinct().toList();
+	public static ToolResult refusal(String item, Collection<String> carried, Collection<String> marked, String tool) {
+		List<String> usable = carried.stream().filter(one -> isOnPlaces(one) || marked.contains(one)).distinct().toList();
 		String list = String.join(", ", usable);
-		if (!isOnPlaces(item) && !onAnimals.contains(item)) {
+		if (!isOnPlaces(item) && !marked.contains(item)) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "use does not work with " + item
 				+ (usable.isEmpty() ? ", nor with anything else you carry" : "; of what you carry it works with: " + list),
 				tool != null ? "call " + tool + " for it" : usable.isEmpty() ? "get an item that use works with first" : "name another item");

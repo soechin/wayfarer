@@ -15,7 +15,7 @@ public final class EatTool {
 		Eating eating = new Eating(control);
 		JsonObject props = new JsonObject();
 		props.add("item", Args.textSchema("id of something to eat or drink that you carry, such as bread, milk_bucket or potion; when you carry "
-			+ "several kinds of potion, with which one, such as potion[healing]"));
+			+ "several kinds of potion, with its kind= from get_status, such as potion[healing]"));
 		registry.register("eat",
 			"Eat or drink one thing that you carry: food, milk_bucket or a potion. You stand still for about 2 seconds, and it does not matter "
 				+ "what you look at. While food in get_status is 18 or more you slowly heal, and at 0 you lose health. Most food can only be eaten "

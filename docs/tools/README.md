@@ -4,8 +4,8 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 | Tool | What it tells the AI |
 |---|---|
-| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items |
-| [get_surroundings](get_surroundings.md) | Position, the block underfoot, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
+| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience and effects |
+| [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
@@ -23,7 +23,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [cut_stone](cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries at a stonecutter within reach, all that was ordered or nothing, or lists what can be made of them; answers when the server has confirmed it, or why nothing was cut |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
-| [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
 | [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
@@ -32,7 +32,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Some replies add more lines.
 
 An error is one line:
 
@@ -83,6 +83,7 @@ events
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
 - wearing_out item=iron_helmet uses=8 worn=true
+- inventory_full
 ```
 
 | Event | Values |
@@ -94,6 +95,7 @@ events
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
+| `inventory_full` | None. The last empty slot of the inventory is gone |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.
@@ -111,6 +113,13 @@ Time of day and weather, which are those of the overworld:
 - When there have been several hits since the last success, there is one line with the uses left now.
 - After a repair, it comes again once the uses get less.
 - What breaks all at once, or before the next success, is not told. It is missing in `get_status`.
+
+`inventory_full` comes in time to [drop](drop.md) or place something before drops stay on the ground:
+
+- Stacks that are not full can still take more of the same item. Armor and the off hand do not count, as with `free` in [get_status](get_status.md#items).
+- It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
+- While the screen of a block is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
+- An inventory that was already full when the player entered the world is not told.
 
 ## Fighting back
 
@@ -293,6 +302,13 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - A helmet with 11 uses left is not told. Once the player is hurt it is, but not again while nothing happens. After being hurt twice more, there is one line with 8 uses.
 - When `equip` changes a helmet that is about to break for a new one, its reply does not tell of the old one, which is in hand then.
 - A stone pickaxe with 3 uses left is told when it is in hand, and again after breaking a block with it. An axe that is not in hand is not told.
+
+### InventoryFullGameTest
+
+- With one empty slot there is no event. When it is filled, the next `get_status` ends with `inventory_full`, and the one after it has none.
+- The reply of a `drop` that makes room has none. When the slot is filled again, the event comes again.
+- With a full inventory there is none after coming to the nether, or when the server says some ticks late what is in it.
+- An event that was not told before the world was left is not told after entering it again with a full inventory.
 
 ### MouseKeyGameTest
 

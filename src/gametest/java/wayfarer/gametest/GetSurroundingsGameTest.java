@@ -10,17 +10,19 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.observe.DayTime;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * {@code get_surroundings} refuses outside a world, and in one describes a fixed scene: the player on a stone platform high in
- * the air at noon in clear weather, first alone, then with animals, a husk (safe in daylight) and a hoglin, all without AI so they
- * stay put, and with items that lie around and a few blocks worth telling about. Animals are listed from farther away. It names
- * the block that holds the player up, on a slab and at an edge too, and the time and the weather, but only where there is any. Each
+ * the air at noon in clear weather, first alone, then with crops, then with animals, a husk (safe in daylight) and a hoglin, all without AI
+ * so they stay put, and with items that lie around and a few blocks worth telling about. Animals are listed from farther away. It names
+ * the block that holds the player up, on a slab and at an edge too, the biome, and the time and the weather, but only where there is any. Each
  * part of the day begins on the tick when the game itself starts to do what it stands for. The next reply of any tool tells once
  * that the time or the weather has changed.
  */
@@ -45,6 +47,11 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	private static final int FAR_ASIDE = 12;
 	/** The same for animals: 65 blocks in a straight line. */
 	private static final int FAR_ANIMAL_ASIDE = 46;
+	/** Each as it is when it is fully grown, and the same one step earlier. */
+	private static final List<String> CROPS = List.of("wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]",
+		"sweet_berry_bush[age=3]", "cocoa[age=2]");
+	private static final List<String> YOUNG_CROPS = List.of("wheat[age=6]", "carrots[age=6]", "potatoes[age=6]", "beetroots[age=2]",
+		"sweet_berry_bush[age=2]", "cocoa[age=1]");
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -63,19 +70,22 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty normal");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
+			// Crops would break where they do not hold.
+			server.runCommand("gamerule random_tick_speed 0");
 			server.runCommand("fill " + (X - PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z - PLATFORM_HALF_WIDTH) + " "
 				+ (X + PLATFORM_HALF_WIDTH) + " " + Y + " " + (Z + PLATFORM_HALF_WIDTH) + " stone");
 			int feet = Y + 1;
 			// From a little above, for the reason given at checkUnder.
 			server.runCommand("tp @a " + (X + 0.5) + " " + (feet + 0.5) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player != null && mc.player.getX() == X + 0.5 && mc.player.getY() == feet && mc.player.onGround());
-			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone time=day weather=clear\n";
+			String first = "OK pos=" + X + "," + feet + "," + Z + " under=stone biome=plains time=day weather=clear\n";
 			check(first
 				+ "mobs r=" + Nearby.RADIUS + " none=true\n"
 				+ "animals r=" + Nearby.ANIMAL_RADIUS + " none=true\n"
 				+ "drops r=" + Nearby.RADIUS + " none=true\n"
 				+ "blocks r=" + Nearby.RADIUS + " none=true",
 				mcp.call(ctx, "get_surroundings"), "alone on the platform");
+			listsCropsThatAreRipe(ctx, server, mcp, first);
 
 			summon(server, "pig", X + PIG_EAST, feet, Z);
 			summon(server, "pig", X + SECOND_PIG_EAST, feet, Z);
@@ -130,6 +140,8 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			// The middle of the body is over the drop beside the platform.
 			checkUnder(ctx, server, mcp, X + PLATFORM_HALF_WIDTH + 1.2, feet, "stone", "at the edge");
 
+			tellsTheBiomeAtTheFeet(ctx, server, mcp);
+
 			// As they follow from noon on, so that the time changes only at each start.
 			for (DayTime time : List.of(DayTime.DUSK, DayTime.NIGHT, DayTime.DAWN, DayTime.DAY)) checkStart(ctx, server, mcp, time);
 
@@ -142,8 +154,41 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			checkEvent(ctx, mcp, "weather_changed weather=thunder");
 			checkFirstLine(ctx, mcp, " weather=thunder", "in a thunderstorm");
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
-			checkFirstLine(ctx, mcp, " under=bedrock", "in the nether, which has no day and no weather");
+			checkFirstLine(ctx, mcp, " under=bedrock biome=nether_wastes", "in the nether, which has no day and no weather");
 		}
+	}
+
+	/**
+	 * Those that still grow are to the west, and nearer than any of the others. Melons and pumpkins are always fully grown. The nether wart is
+	 * freshly planted, as in a fortress, and has a line all the same. None of them would
+	 * hold there, so they stand only as world generation leaves blocks.
+	 */
+	private static void listsCropsThatAreRipe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String first) {
+		int feet = Y + 1;
+		List<String> ripe = Stream.concat(CROPS.stream(), Stream.of("nether_wart", "melon", "pumpkin")).toList();
+		StringBuilder lines = new StringBuilder();
+		for (int i = 0; i < ripe.size(); i++) {
+			BlockPos pos = new BlockPos(X + YOUNG_CROPS.size() + 1 + i, feet, Z);
+			BlockScene.placeAsGenerated(ctx, server, pos, ripe.get(i));
+			lines.append("\n- ").append(BlockScene.withoutDetails(ripe.get(i))).append(" pos=").append(BlockScene.text(pos)).append(" dir=e dist=")
+				.append(pos.getX() - X);
+		}
+		for (int i = 0; i < YOUNG_CROPS.size(); i++) BlockScene.placeAsGenerated(ctx, server, new BlockPos(X - 1 - i, feet, Z), YOUNG_CROPS.get(i));
+		check(first
+			+ "mobs r=" + Nearby.RADIUS + " none=true\n"
+			+ "animals r=" + Nearby.ANIMAL_RADIUS + " none=true\n"
+			+ "drops r=" + Nearby.RADIUS + " none=true\n"
+			+ "blocks r=" + Nearby.RADIUS + lines, mcp.call(ctx, "get_surroundings"), "with crops around");
+		server.runCommand("fill " + (X - Nearby.RADIUS) + " " + feet + " " + Z + " " + (X + Nearby.RADIUS) + " " + feet + " " + Z + " air strict");
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(X - Nearby.RADIUS, feet, Z, X + Nearby.RADIUS, feet, Z).allMatch(mc.level::isEmptyBlock));
+	}
+
+	/** Only the few blocks around the player's feet are in it; the rest stays as it was. */
+	private static void tellsTheBiomeAtTheFeet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		server.runCommand("fillbiome " + BlockScene.text(feet).replace(',', ' ') + " " + BlockScene.text(feet).replace(',', ' ') + " cherry_grove");
+		ctx.waitFor(mc -> mc.level.getBiome(feet).is(Biomes.CHERRY_GROVE));
+		checkFirstLine(ctx, mcp, " biome=cherry_grove time=day weather=clear", "in another biome");
 	}
 
 	/** Puts a mob into the middle of the block, where it stays, also in the air. */

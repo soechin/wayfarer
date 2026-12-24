@@ -29,7 +29,51 @@ class UseRulesTest {
 	@Test
 	void knowsWhatIsForPlaces() {
 		assertTrue(UseRules.isOnPlaces("bone_meal"));
-		assertFalse(UseRules.isOnPlaces("shears"));
+		assertTrue(UseRules.isOnPlaces("shears"));
+		assertFalse(UseRules.isOnPlaces("wheat"));
+	}
+
+	@Test
+	void knowsWhatIsThrown() {
+		assertTrue(UseRules.isThrown("ender_eye"));
+		assertFalse(UseRules.isThrown("bone_meal"));
+	}
+
+	@Test
+	void usesAnItemOnAPlaceSeveralTimes() {
+		assertNull(UseRules.count(1, true));
+		assertNull(UseRules.count(UseRules.MAX_COUNT, true));
+	}
+
+	@Test
+	void needNotBeToldHowOften() {
+		assertNull(UseRules.count(null, false));
+	}
+
+	@Test
+	void refusesToUseItNeverOrTooOften() {
+		assertEquals("ERR INVALID_ARGUMENT | count must be from 1 to 64", UseRules.count(0, true).text());
+		assertEquals("ERR INVALID_ARGUMENT | count must be from 1 to 64", UseRules.count(UseRules.MAX_COUNT + 1, true).text());
+	}
+
+	@Test
+	void usesItOnlyOnceOnAnAnimal() {
+		assertEquals("ERR INVALID_ARGUMENT | count is only for a position | hint=leave it out; to feed two animals, call use for each of them",
+			UseRules.count(2, false).text());
+	}
+
+	@Test
+	void tellsHowOftenItWasUsedBeforeItEndedEarly() {
+		assertEquals("using it", UseRules.soFar("using it", 0, false));
+		assertEquals("using it, after 1 use", UseRules.soFar("using it", 1, false));
+		assertEquals("using it, after 2 uses", UseRules.soFar("using it", 2, false));
+	}
+
+	@Test
+	void tellsOfAUseThatTheServerMayStillCarryOut() {
+		assertEquals("using it, after one use that the server had not confirmed yet", UseRules.soFar("using it", 0, true));
+		assertEquals("using it, after 1 use and one more that the server had not confirmed yet", UseRules.soFar("using it", 1, true));
+		assertEquals("using it, after 2 uses and one more that the server had not confirmed yet", UseRules.soFar("using it", 2, true));
 	}
 
 	@Test

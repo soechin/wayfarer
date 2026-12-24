@@ -1,5 +1,6 @@
 package wayfarer.client.using;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -10,11 +11,14 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.EyeRules;
+import wayfarer.core.using.EyeWays;
 import wayfarer.core.using.UseRules;
 import wayfarer.core.using.UseTarget;
 
@@ -25,52 +29,79 @@ import java.util.stream.Stream;
 /** Uses an item that the player carries on the world. Client thread only. */
 public final class Using {
 	private final PlayerControl control;
+	private final EyeWays ways = new EyeWays();
 
 	public Using(PlayerControl control) {
 		this.control = control;
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			if (mc.player == null) ways.forget();
+		});
 	}
 
 	/**
 	 * Checks whether the item can be used on the target, and starts using it until {@code cancelled} is done.
 	 *
-	 * @param name id of the item
+	 * @param name  id of the item
+	 * @param count how often to use it on a position at most, or null for once
 	 */
-	public Started start(String name, UseTarget target, Future<?> cancelled) {
-		ToolResult unavailable = target.animal() == null ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
+	public Started start(String name, UseTarget target, Integer count, Future<?> cancelled) {
+		boolean onPlace = target.animal() == null && !target.isNothing();
+		ToolResult unavailable = onPlace ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
-		ToolResult refused = refusal(player, item);
+		BlockPos pos = target.isPlace() ? new BlockPos(target.x(), target.y(), target.z()) : null;
+		// What it takes depends on what is in it, not only on the item.
+		boolean onComposter = pos != null && Composting.isAt(player.level().getBlockState(pos));
+		ToolResult refused = refusal(player, item, onComposter);
 		if (refused != null) return Started.answered(refused);
 		OnAnimal onAnimal = OnAnimal.of(item);
 		List<EntityType<?>> kinds = onAnimal == null ? List.of() : onAnimal.kinds();
 		String id = Carried.id(item);
-		ToolResult wrong = target.refusal(id, UseRules.isOnPlaces(id), kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
+		ToolResult wrong = target.refusal(id, onComposter || UseRules.isOnPlaces(id) || Transforming.can(item),
+			kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
+		if (wrong == null) wrong = UseRules.count(count, onPlace);
 		if (wrong != null) return Started.answered(wrong);
+		if (target.isNothing()) {
+			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
+			return impossible != null ? Started.answered(impossible) : control.start(player, new ThrowingEye(player, ways), cancelled);
+		}
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
 			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, onAnimal);
 			ToolResult impossible = action.refusal();
 			return impossible != null ? Started.answered(impossible) : control.start(player, action, cancelled);
 		}
-		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
-		Use use = use(item);
+		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use), cancelled);
+		if (impossible != null) return Started.answered(impossible);
+		return control.start(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count), cancelled);
 	}
 
-	/** What the player does with an item that is for a place. */
-	private static Use use(Item item) {
-		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
-			: item == Items.ENDER_EYE ? new EnderEye() : new FlintAndSteel();
+	/** What the player does with an item that is for a place, where {@code there} is now. */
+	private static Use use(Item item, BlockState there) {
+		if (Composting.isAt(there)) return new Composting(item);
+		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
+		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.GLASS_BOTTLE ? new Bottle() : item == Items.BONE_MEAL ? new BoneMeal()
+			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();
 	}
 
-	/** Why the player cannot use the item, whatever it is for, or null. */
-	static ToolResult refusal(LocalPlayer player, Item item) {
+	/** Why the player can no longer use an item that they have begun to use, or null. */
+	static ToolResult gone(LocalPlayer player, Item item) {
+		return refusal(player, item, true);
+	}
+
+	/**
+	 * Why the player cannot use the item, whatever it is for, or null.
+	 *
+	 * @param fits whether there is something to use it on, though it is not for that alone
+	 */
+	private static ToolResult refusal(LocalPlayer player, Item item, boolean fits) {
 		List<Item> carried = player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
-		List<String> onAnimals = Stream.concat(Stream.of(item), carried.stream()).filter(one -> OnAnimal.of(one) != null).map(Carried::id).toList();
-		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), onAnimals, tool(player, item));
+		List<String> marked = Stream.concat(Stream.of(item), carried.stream())
+			.filter(one -> OnAnimal.of(one) != null || Transforming.can(one) || fits && one == item).map(Carried::id).toList();
+		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), marked, tool(player, item));
 	}
 
 	/** The tool that does something else with the item, or null. */

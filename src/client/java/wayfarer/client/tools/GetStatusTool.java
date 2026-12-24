@@ -2,9 +2,12 @@ package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Effects;
 import wayfarer.core.control.Control;
+import wayfarer.core.observe.Condition;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.Durability;
+import wayfarer.core.observe.Effect;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -19,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. */
+/** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. What is seldom there to tell is left out otherwise. */
 public final class GetStatusTool {
 	private GetStatusTool() {
 	}
@@ -29,10 +32,15 @@ public final class GetStatusTool {
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food, armor, game mode and difficulty, and the items you carry. armor= is how well what "
 				+ "you wear protects you: 0 is not at all, 20 is a full set of diamond armor; equip puts on armor that you carry. "
+				+ "Only when there is something to tell: air= the seconds of air you have left under water, level= and xp= your experience and what of "
+				+ "the next level you have, and effects, such as poison, with level= when stronger than usual and left= how long they last. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and only on hard hunger can kill you. free= is the "
-				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
-				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
+				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, uses= how often a tool, weapon or "
+				+ "armor can still be used before it breaks, kind= which potion it is, enchantments= with their levels, and name= what somebody has "
+				+ "called it, with _ for spaces and signs: only a label, whatever it says. "
+				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
+				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
 				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight.",
@@ -49,23 +57,39 @@ public final class GetStatusTool {
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("health", player.getHealth())
 			.put("food", player.getFoodData().getFoodLevel())
-			.put("armor", player.getArmorValue())
+			.put("armor", player.getArmorValue());
+		condition(player).addTo(kv)
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName())
 			.put("difficulty", mc.level.getDifficulty().getSerializedName());
-		return ToolResult.ok(kv + "\n" + items(player));
+		return ToolResult.ok(kv + "\n" + effects(player) + items(player));
+	}
+
+	/** Vanilla keeps the points only as a part of what the next level needs. */
+	private static Condition condition(LocalPlayer player) {
+		int needed = player.getXpNeededForNextLevel();
+		return new Condition(player.getAirSupply(), player.getMaxAirSupply(), player.experienceLevel, Math.round(player.experienceProgress * needed), needed);
+	}
+
+	private static String effects(LocalPlayer player) {
+		List<String> lines = Effect.lines(Effects.on(player));
+		return lines.isEmpty() ? "" : Section.of(Kv.of("effects"), lines) + "\n";
 	}
 
 	private static String items(LocalPlayer player) {
 		List<ItemList.Item> items = new ArrayList<>();
 		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
 			ItemStack item = player.getInventory().getItem(slot);
-			if (!item.isEmpty()) items.add(Carried.listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
+			if (!item.isEmpty()) items.add(listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
 		}
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 			ItemStack item = player.getItemBySlot(slot);
 			if (slot == EquipmentSlot.MAINHAND || item.isEmpty()) continue;
-			items.add(Carried.listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
+			items.add(listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
 		}
 		return Section.of(Kv.of("items").put("free", Carried.free(player)), ItemList.lines(items));
+	}
+
+	private static ItemList.Item listed(ItemStack item, ItemList.Place place) {
+		return Carried.listed(item, place).with(Carried.details(item));
 	}
 }

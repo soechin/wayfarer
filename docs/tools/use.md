@@ -1,6 +1,6 @@
 # use
 
-Uses an item that the player carries on a place or an animal they can see and reach, and answers when the server has confirmed what it did.
+Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did.
 
 ## Arguments
 
@@ -8,9 +8,10 @@ Uses an item that the player carries on a place or an animal they can see and re
 |---|---|
 | `item` | Id of the item, from the table below. `minecraft:` in front may be left out |
 | `x`, `y`, `z` | Whole numbers: the place to use it on. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab or farmland |
+| `count` | Only with a position, and may be left out: how often to use the item there, 1 to 64 times. [It ends earlier](#using-it-several-times) when that does nothing more |
 | `entity` | The kind of animal to use it on, such as `sheep`, instead of `x`, `y` and `z`. [The tool picks which one](#which-animal) |
 
-Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which of them the item takes.
+Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `ender_eye`](#finding-a-stronghold). Otherwise the error says which of them the item takes.
 
 ### On a place
 
@@ -19,9 +20,17 @@ Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which
 | `bucket` | the water or lava to take | Takes it, and is a `water_bucket` or `lava_bucket` afterwards |
 | `water_bucket` | where the water is to be | Pours it, and is a `bucket` afterwards |
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
+| `glass_bottle` | the water to take | Fills it, and is a `potion` afterwards, which is a bottle of water. The water stays |
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
+| a hoe | `dirt`, `grass_block` or `dirt_path`; `coarse_dirt` or `rooted_dirt` | [Makes](#changing-a-block) `farmland` of it; `dirt` |
+| an axe | a log or wood; copper with rust or wax | Strips it; takes off the wax, or one step of the rust |
+| a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium`; a campfire that burns | Makes a `dirt_path` of it; puts it out |
+| `shears` | a `pumpkin` | Carves it into a `carved_pumpkin`, which has the face on the side toward the player, and gives 4 `pumpkin_seeds` |
+| a plant, such as `wheat_seeds` | a `composter` | [Fills it](#making-bone-meal) |
+| any item | a `composter` that is full | Takes the `bone_meal` out; the item itself is not used |
+| `honeycomb` | copper without wax | Waxes it, so that it does not rust any further |
 
 ### On an animal
 
@@ -31,24 +40,33 @@ Give either all of `x`, `y` and `z`, or `entity`. Otherwise the error says which
 | `bucket` | `cow`, `mooshroom`, `goat` | Milks it, and is a `milk_bucket` afterwards |
 | what the animal eats | [one of these](#what-animals-eat) | [Feeds it](#having-young) |
 
+### On neither
+
+| Item | What it does |
+|---|---|
+| `ender_eye` | [Shows the way to the nearest stronghold](#finding-a-stronghold) |
+
 ## Reply
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
 OK used=shears on=sheep pos=12,64,8 drops=white_wool
 OK used=wheat on=cow pos=14,64,9 left=11
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
+| `n` | Only with `count`: how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
-| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. For `bone_meal` and `ender_eye` with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
-| `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
-| `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
+| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
+| `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
+| `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
-| `left` | For `bone_meal`, `ender_eye` and food: how many the player still carries |
-| `drops` | Only for `shears`: the wool. It lies on the ground near `pos`, 1 to 3 of it. Go there with [goto](goto.md) to pick it up |
+| `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
+| `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
+| `drops` | Only for `shears` and a full composter: the wool, the seeds or the bone meal. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
@@ -56,6 +74,27 @@ With an item that it does not work with, the error lists those that the player c
 ```
 ERR INVALID_ARGUMENT | use does not work with dirt; of what you carry it works with: bucket | hint=call place_block for it
 ```
+
+## Using it several times
+
+```
+OK used=bone_meal n=3 pos=12,64,-3 now=wheat[age=7] left=8
+OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
+```
+
+With `count`, one call uses the item on the same place again and again. It ends:
+
+- when the item was used that often, or the player has none left
+- when it does nothing more there, for example when a crop is ripe, a tree has grown or copper has no rust left
+- when a composter is full. The next call takes the bone meal out.
+
+Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses:
+
+```
+ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=wait, and call get_status to see when you are resumed
+```
+
+One more that is not confirmed was on its way to the server. The server nearly always carries it out, so 3 pies are gone here. [get_status](get_status.md) tells how many are left. Without `count`, the error tells of such a use, too.
 
 ## Making obsidian
 
@@ -79,13 +118,81 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 ```
 
 - A crop such as wheat grows each time, by some steps. It takes several to make it ripe.
-- A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again.
+- A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again, or give a [`count`](#using-it-several-times).
 - A tree also needs room. Without it, bone meal is used up and nothing comes of it.
 - On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
 - A tall flower stays as it is, too. It drops another one.
 - When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
 
 In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
+
+## Changing a block
+
+```
+OK used=stone_hoe pos=12,63,-3 now=farmland[moisture=0]
+OK used=iron_axe pos=12,64,-5 now=exposed_copper
+OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
+```
+
+- Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
+- The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
+- A hoe and a shovel do nothing to the bottom of a block.
+- To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
+- The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
+- Doors, chests and other things of copper change, too. They are not opened.
+- A tool wears out by one use each time.
+
+## Making bone meal
+
+```
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
+```
+
+- Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way, so give a [`count`](#using-it-several-times) to fill it in one call.
+- With `level=7` it is full. A second later it is `level=8`, and a click with any item takes out one bone meal. A call in that second waits for it.
+- In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
+
+## Finding a stronghold
+
+```
+OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
+OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
+```
+
+With neither a position nor an animal, one `ender_eye` is thrown into the air. It flies toward the nearest stronghold, and the tool follows it. That takes 4 to 6 seconds, in which the player stands still.
+
+| Key | Meaning |
+|---|---|
+| `dir` | The compass direction of the stronghold |
+| `toward` | A point 1000 blocks in exactly that direction, at the height of the player |
+| `near` | Only as `near=true`, and without these two: the stronghold begins at most 12 blocks away to the side |
+| `stronghold` | The `x` and `z` where it begins. Only with `near`, or instead of `toward` when [the ways of two eyes cross](#where-two-ways-cross) |
+| `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone: one in five breaks, and one that falls into lava or fire or on a cactus is destroyed; `picked_up` when the player has it again |
+
+- The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. Or go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
+- With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up. Then about one eye in 1000 that only shows the way is taken for one that is near.
+- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. The portal can be more than 100 blocks away from there. [find_blocks](find_blocks.md) finds `end_portal_frame` up to 64 blocks away, also in rock.
+- The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
+- While it still falls after 3 seconds, as down a cliff, `eye` is where it is then.
+- One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way or the place all the same, only without `eye`, unless that is known already. The next call or an [event](README.md#events) tells what has happened.
+- The place is known before the eye is there, because strongholds begin at the corner of a chunk. A data pack can change that. Then a call that ends early has `dir` with `near=true`, and no `stronghold`.
+
+No eye is used up where there is no stronghold:
+
+- In the nether and in the end it is refused.
+- In a world made without structures, the eye does not fly.
+
+### Where two ways cross
+
+The tool remembers the way of each eye. Go some 200 blocks to the side of the first way, and throw a second eye there: the stronghold is where the two ways cross, and the reply has it as `stronghold`.
+
+- That place is exact. Strongholds begin at the corner of a chunk, so the tool tells a crossing only when it is at such a corner.
+- 60 blocks to the side are enough 1700 blocks away from the stronghold, and 150 blocks 2700 away. Nearer to the first way, or farther along it, the reply has `toward` as before.
+- When the second eye flies to another stronghold, the ways cross nowhere in particular, and the reply has `toward`, too. By chance such a crossing can be at a corner, at most once in 20 times. An eye that is thrown there tells: without `near=true`, it was wrong.
+- The ways are forgotten when the player leaves the world, when an eye is thrown in another dimension, and after `near=true`. Going to the nether and back is no matter.
 
 ## Opening the end portal
 
@@ -96,7 +203,6 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 - Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
 - To go to the End, call [enter_portal](enter_portal.md) when you are ready.
 - Stand outside the ring when you put in the last eye: a player inside it is taken to the End at once.
-- Eyes are not thrown to find a stronghold.
 
 ## Which animal
 
@@ -145,11 +251,11 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 
 - **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
-- **For bone meal and ender eyes**, it looks at the block itself, at any point that is in sight.
+- **For everything else on a place**, it looks at the block itself, at any point that is in sight. For a hoe and a shovel, that is not on its bottom.
 - **For an animal**, it looks at any point of its body that is in sight, and follows it in each tick while it walks.
-- The server itself looks from the eyes of the player for what a bucket meets. So before a bucket is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
-- For a bucket on a place it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
-- On a place, the player sneaks. So the water comes beside a chest or a slab and not into it, and tnt is not lit.
+- The server itself looks from the eyes of the player for what a bucket or a bottle meets. So before one is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
+- For these it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
+- On a place, the player sneaks, except for [some blocks](#changing-a-block). So the water comes beside a chest or a slab and not into it, and tnt is not lit.
 - A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
 
 ### What is in hand
@@ -172,7 +278,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 ### Confirmation
 
-The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal counts as used when the block has changed or there is less bone meal.
+The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle only when that is so.
 
 On an animal it is confirmed when the server has shown that the sheep has no wool, or that a bucket or some food was used up.
 
@@ -180,10 +286,10 @@ On an animal it is confirmed when the server has shown that the sheep has no woo
 
 ### Taking
 
-- **What flows** fills no bucket. The error names up to 3 sources that the player sees within 7 blocks of it.
+- **What flows** fills no bucket and no bottle. The error names up to 3 sources that the player sees within 7 blocks of it.
 - **What holds up gravel**, sand or the like is not taken when that would fall on the player or give way under them.
-- **Water in another block**, such as a slab or seagrass, is not taken.
-- **Without room**: one bucket of several needs a free slot for the full one. A single one does not.
+- **Water in another block**, such as a slab, seagrass or a cauldron, is not taken.
+- **Without room**: one bucket or bottle of several needs a free slot for the full one. A single one does not.
 
 ### Pouring
 
@@ -216,6 +322,13 @@ Campfires, candles and tnt are not lit.
 - No bone meal on what never grows, is fully grown, or has no room now, such as a `grass_block` with a block on it.
 - No bone meal on the ground under water, where vanilla lets seagrass grow.
 - An ender eye goes only into an `end_portal_frame` that has none.
+- When one is thrown, the player looks straight up, because vanilla throws none while they look at such a frame.
+
+### Tools and honeycomb
+
+- Nothing is clicked on that would stay as it is.
+- Signs are not waxed.
+- Shears do not cut plants that grow, such as vines, and take no honeycomb out of a beehive.
 
 ### Animals
 
@@ -237,6 +350,7 @@ Campfires, candles and tnt are not lit.
 
 - `INVALID_ARGUMENT`
   - An argument is missing, not a whole number, or not a text.
+  - `count` is less than 1 or more than 64, or there is no position.
   - There is no target, a part of a position, or both a position and an animal.
   - The item is not for a place, or not for that kind of animal. The hint says what it takes.
   - There is no such item, or `use` does not work with it.
@@ -246,16 +360,21 @@ Campfires, candles and tnt are not lit.
   - The place or the next animal is too far away, or there is no such animal around.
   - A block, a mob or another source is in front of it; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
+  - Too little but the bottom of the ground is in sight for a hoe or a shovel.
 - `NOT_ALLOWED`
-  - What is there is no source.
+  - What is there is no source, or for a bottle no water.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
+  - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
+  - The composter does not take the item.
+  - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
 - `NOT_USED`
-  - There is no room for the full bucket.
+  - There is no room for the full bucket or bottle.
   - 5 animals did not eat, and there is another one; the hint says where.
   - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
+  - The ender eye did not fly, because there is no stronghold, or it was not in sight for long enough to tell the way.
   - The player respawned or changed dimension before the server had confirmed it. When it was confirmed, the answer is `OK`, as for the last ender eye from inside the ring.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -276,6 +395,7 @@ Taken:
 - Lava.
 - Water that is back before the next tick, as between other sources when the game lags.
 - Water with a single bucket and a full inventory.
+- Water with one of four bottles, and with the other three in one call. The water stays.
 
 Poured:
 
@@ -289,7 +409,8 @@ Refused:
 - `NOT_ALLOWED`: water that flows, and stone. The error names the source beside it.
 - `CANNOT_REACH`: water behind a stone, and water behind other water. The error names what is in front. When the stone holds back the water, the hint does not say to break it.
 - `CANNOT_REACH`: water onto snow.
-- `NOT_USED`: one of two buckets, with a full inventory.
+- `NOT_USED`: one of two buckets or bottles, with a full inventory.
+- `NOT_ALLOWED`: lava and water that flows, with a bottle.
 - `NOT_ALLOWED`: lava without water, and lava where the player stands.
 - `NOT_ALLOWED`: water that holds up gravel, which would fall on the player.
 - `NOT_ALLOWED`: water onto a torch, into water, into lava, and in the nether.
@@ -299,7 +420,7 @@ Waiting and stopping:
 
 - Lava waits while a villager is in the place. When the villager stays, the answer is `NOT_USED`; when they go away, there is obsidian.
 - Pressing B while it waits stops it: nothing is poured, and the keyboard input is back.
-- When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near.
+- When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near. The same with a bottle, which only the client shows as full.
 
 ### UseOnBlockGameTest
 
@@ -331,6 +452,24 @@ Ender eyes:
 - Into the last of twelve frames, which opens the portal. From inside the ring, the player is in the End soon after.
 - `NOT_ALLOWED`: into a frame that has an eye, and into stone.
 
+### UseToolsGameTest
+
+On the same platform, with a shield in the off hand, with which vanilla does nothing to a block unless the player sneaks.
+
+- A hoe makes farmland of `dirt` and `dirt` of `coarse_dirt`, and wears out by one use each. A shovel makes a path of a `grass_block`.
+- An axe strips a log, which keeps its direction, also from below. It takes the wax off copper and then the rust.
+- Honeycomb waxes copper. One is used up.
+- `NOT_ALLOWED`: a hoe on stone and on dirt with grass on it, a shovel on dirt under water, an axe on copper without rust, and honeycomb on waxed copper.
+- `CANNOT_REACH`: a hoe on dirt right above the player.
+- Shears carve a pumpkin. Its face is toward the player, who has picked up 4 seeds soon after. `NOT_ALLOWED`: once more.
+- A shovel puts out a campfire. `NOT_ALLOWED`: once more.
+- Seeds go into an empty composter, and then into the same one, where the reply fits what happened. One is used up each time.
+- A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
+- With `count`: pies until the composter is full or none is left, an axe until copper has neither wax nor rust, and bone meal until wheat is ripe. On a full composter it only takes the bone meal out.
+- Pressing B in between, once with a use on its way to the server and once right after the server has confirmed one: what the error says fits the number of pies that are gone.
+
+[FarmingGameTest](place_block.md#farminggametest) goes on from the farmland to the harvest.
+
 ### UseOnAnimalsGameTest
 
 On the same platform. The animals have no AI and stand still, unless it says otherwise.
@@ -354,7 +493,24 @@ Refused:
 - `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.
 
+### ThrowEyeGameTest
+
+On the same platform, in a flat world with structures. The test asks the server where the nearest stronghold is, about 1750 blocks away. It decides which eyes break.
+
+- With the crosshair on an end portal frame: the reply points to the stronghold exactly, and `eye` is where the eye lies on the server. One is used up.
+- An eye that breaks where another one lies, one that a cactus destroys, and one that joins another one on the ground.
+- An eye that the server does not show at first, as in a place that has just been loaded: the tool waits for it.
+- An eye that the player picks up as it falls.
+- Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.
+- 200 blocks to the side of the eyes before: the reply has the exact place of the stronghold.
+- Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0. Pressing B while the eye is on its way there: the same place, from both heights.
+- `NOT_USED`: an eye that is gone at once, and a screen that stays open.
+- `NOT_ALLOWED`: in the nether.
+
+`UseOnBlockGameTest`, whose world has no structures, checks that no eye flies there and none is used up.
+
 ### Not checked in the game
 
+- That the ways of ender eyes are forgotten when the player leaves the world: only the unit tests forget them.
 - A server that does not answer. That is a rule of its own in `ClickProgressTest` and `AnimalProgressTest`.
 - Riding, and what the player may do in each game mode. `use` and `place_block` share that, and `PlaceBlockGameTest` checks it.
