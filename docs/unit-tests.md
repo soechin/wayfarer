@@ -102,6 +102,68 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
 
+### KeysTest
+
+Which way the keys to walk lead.
+
+| Test | What it checks |
+|---|---|
+| `leadWhereThePlayerLooksOrToASideOfIt` | Each key leads ahead, back or to a side of where the player looks |
+| `twoTogetherLeadInBetweenAndNoFarther` | Two keys lead in between, and not faster |
+| `noneLeadsNowhere` | Without a key there is no way |
+| `tellWhichOnesToPress` | Which keys belong to a way |
+
+### GroundTest
+
+What is around a player who walks freely, not from block to block.
+
+| Test | What it checks |
+|---|---|
+| `isFreeWhereTheyWalkOrFall` | A flat floor and a drop that does not hurt are free |
+| `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
+| `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
+| `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
+| `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
+| `theBodyRunsIntoWhatIsHigherThanItsFeet` | It runs into a block unless its feet are high enough |
+| `theBodyLandsOnTheHighestFloorBelowIt` | It lands on the highest floor below it |
+| `dangerIsThePartOfTheBodyOverIt` | Danger is how much of the body is over it |
+| `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
+| `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
+
+### StrideTest
+
+Where the player gets to when they hold keys for a while.
+
+| Test | What it checks |
+|---|---|
+| `walksAndSprintsAsFastAsVanilla` | 4.3 blocks a second, and 5.6 in a sprint |
+| `slidesOnWithoutKeys` | Without keys the player slides on |
+| `isStoppedByAWallButSlidesAlongIt` | A wall stops them, but not along it |
+| `getsOutOfAWall` | Who is pressed into a wall gets out of it |
+| `jumpsBeforeAStep` | They jump in front of a step |
+| `aJumpOntoAStepTakesTime` | That takes longer than to walk on flat ground |
+| `walksUpALowStepWithoutAJump` | They walk up a low step such as a slab |
+| `isSlowInTheAirUntilItLands` | In the air the keys do little until they land |
+| `fallsOffAStep` | They fall off a step |
+| `letsGoOfTheKeysBeforeADrop` | They let go of the keys before they would slide over a drop |
+| `tellsOfTheDangerItCannotAvoid` | When they slide into danger whatever they do, it says so |
+| `doesNotMindDangerThatIsThereAlready` | Who is in danger already may walk out of it |
+| `staysOverADeepDrop` | In the air over a deep drop the danger stays |
+| `tellsHowFarAwaySomethingIs` | The distance to a point |
+
+### GuideTest
+
+Where to walk next on a way, without keeping to the middle of the blocks.
+
+| Test | What it checks |
+|---|---|
+| `leadsAsFarAheadAsItIsClear` | Straight to the farthest of the next 6 places to which it is clear |
+| `doesNotCutACornerThatIsInTheWay` | Not across a corner that is in the way |
+| `leadsToTheNextPlaceInAnyCase` | At least to the next place |
+| `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
+| `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
+
 ### EdgeTest
 
 How the player gets over the edge of a block and back.
@@ -140,6 +202,9 @@ Which routes there are and which one is chosen.
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | The top of a stairway next to the target is nearer than its foot |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
+| `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
+| `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
+| `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
 
 ### WalkerTest
 

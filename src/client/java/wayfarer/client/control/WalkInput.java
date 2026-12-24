@@ -1,30 +1,30 @@
-package wayfarer.client.nav;
+package wayfarer.client.control;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
-import wayfarer.core.nav.Walker;
+import wayfarer.core.nav.Keys;
 
 /**
  * Stands in for the keyboard while the AI walks: the player's movement comes from here, and vanilla physics does
  * the rest.
  */
-final class WalkInput extends ClientInput {
-	private Walker.Keys keys = Walker.Keys.NONE;
+public final class WalkInput extends ClientInput {
+	private Keys keys = Keys.NONE;
 	private boolean jump;
+	private boolean sprint;
 
 	/** What to press from the next tick on. */
-	void set(Walker.Keys keys, boolean jump) {
+	public void set(Keys keys, boolean jump, boolean sprint) {
 		this.keys = keys;
 		this.jump = jump;
+		this.sprint = sprint;
 	}
 
 	@Override
 	public void tick() {
-		boolean forward = keys == Walker.Keys.FORWARD;
-		boolean back = keys == Walker.Keys.BACK;
-		keyPresses = new Input(forward, back, false, false, jump, false, false);
-		moveVector = new Vec2(0, forward ? 1 : back ? -1 : 0);
+		keyPresses = new Input(keys.ahead() > 0, keys.ahead() < 0, keys.left() > 0, keys.left() < 0, jump, false, sprint);
+		moveVector = new Vec2(keys.left(), keys.ahead()).normalized();
 	}
 
 	/**
@@ -41,6 +41,6 @@ final class WalkInput extends ClientInput {
 	 */
 	@Override
 	public boolean hasForwardImpulse() {
-		return false;
+		return sprint;
 	}
 }

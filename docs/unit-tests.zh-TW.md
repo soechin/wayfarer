@@ -102,6 +102,68 @@
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
 
+### KeysTest
+
+按住走路鍵時往哪裡走。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leadWhereThePlayerLooksOrToASideOfIt` | 每個鍵各往視線的前、後、左、右 |
+| `twoTogetherLeadInBetweenAndNoFarther` | 同時按兩個鍵往中間走，不會比較快 |
+| `noneLeadsNowhere` | 沒按鍵就不動 |
+| `tellWhichOnesToPress` | 每個方向要按哪些鍵 |
+
+### GroundTest
+
+不照格子走時，玩家周圍是什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `isFreeWhereTheyWalkOrFall` | 平地和不會受傷的落差可以走 |
+| `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
+| `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
+| `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
+| `theBodyTouchesWhatIsWithinHalfItsWidth` | 身體碰得到 0.3 格內的東西 |
+| `theBodyRunsIntoWhatIsHigherThanItsFeet` | 腳不夠高時會撞到方塊 |
+| `theBodyLandsOnTheHighestFloorBelowIt` | 會落在下方最高的地面上 |
+| `dangerIsThePartOfTheBodyOverIt` | 危險程度是身體有多少在上面 |
+| `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
+| `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
+
+### StrideTest
+
+按住按鍵一陣子後會走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksAndSprintsAsFastAsVanilla` | 每秒 4.3 格，衝刺 5.6 格 |
+| `slidesOnWithoutKeys` | 沒按鍵時會繼續滑 |
+| `isStoppedByAWallButSlidesAlongIt` | 牆會擋住，但能沿著牆走 |
+| `getsOutOfAWall` | 貼進牆裡的走得出來 |
+| `jumpsBeforeAStep` | 在階梯前會跳 |
+| `aJumpOntoAStepTakesTime` | 跳上去比走平地久 |
+| `walksUpALowStepWithoutAJump` | 半磚這種低的直接走上去 |
+| `isSlowInTheAirUntilItLands` | 在空中時，按鍵要等落地後才有效果 |
+| `fallsOffAStep` | 會從階梯落下 |
+| `letsGoOfTheKeysBeforeADrop` | 快要滑下落差之前就放開按鍵 |
+| `tellsOfTheDangerItCannotAvoid` | 不管怎麼按都會滑進危險時會說明 |
+| `doesNotMindDangerThatIsThereAlready` | 已經在危險裡的可以走出來 |
+| `staysOverADeepDrop` | 在深落差上空時一直是危險 |
+| `tellsHowFarAwaySomethingIs` | 到某一點的距離 |
+
+### GuideTest
+
+沿著路線走時下一步往哪裡，不必走在格子正中央。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leadsAsFarAheadAsItIsClear` | 直接往後 6 格中走得通的最遠一格 |
+| `doesNotCutACornerThatIsInTheWay` | 不會切過擋路的轉角 |
+| `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
+| `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
+| `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
+
 ### EdgeTest
 
 玩家怎麼探出方塊邊緣，再退回來。
@@ -140,6 +202,9 @@
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | 目標旁邊那段台階的頂端，比台階底端近 |
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
+| `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
+| `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
+| `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
 
 ### WalkerTest
 

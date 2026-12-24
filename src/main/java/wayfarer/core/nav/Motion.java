@@ -7,13 +7,14 @@ package wayfarer.core.nav;
  * @param y        the exact height of the feet
  * @param z        the player's exact z
  * @param vx       the x speed carried into the next tick, in blocks per tick
+ * @param vy       the upward speed carried into the next tick
  * @param vz       the z speed carried into the next tick
  * @param onGround whether the player stands on something
  * @param blocked  whether the player ran into something sideways last tick
  * @param push     the speed one tick of walking keys adds, see {@link Body#push}
  * @param keep     the part of the horizontal speed kept each tick, see {@link Body#keep}
  */
-public record Motion(double x, double y, double z, double vx, double vz, boolean onGround, boolean blocked, double push,
+public record Motion(double x, double y, double z, double vx, double vy, double vz, boolean onGround, boolean blocked, double push,
 	double keep) {
 	/** Whether the middle of the body is in the block's column, at any height. */
 	boolean over(Pos block) {

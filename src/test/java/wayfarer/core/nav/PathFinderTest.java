@@ -175,4 +175,46 @@ class PathFinderTest {
 	private static TestGrid stairway(TestGrid g) {
 		return g.set(0, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.SOLID).set(2, 2, 0, Cell.SOLID);
 	}
+
+	/** A target that is wherever nobody is within three blocks of the start, rather in the west, and that keeps away from the block next to it. */
+	private static final PathFinder.Target FAR_FROM_THE_START = new PathFinder.Target() {
+		@Override
+		public boolean reachedAt(Pos p) {
+			return distance(p) <= 0;
+		}
+
+		@Override
+		public double distance(Pos p) {
+			return 3 - p.stepsToColumn(START);
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return p.x();
+		}
+
+		@Override
+		public double factor(Pos p) {
+			return p.equals(START.offset(-1, 0, 0)) ? 5 : 1;
+		}
+	};
+
+	@Test
+	void searchesForAnyPlaceThatWillDo() {
+		assertEquals(List.of(new Pos(0, 1, -1), new Pos(-1, 1, -1), new Pos(-2, 1, -1)),
+			PathFinder.search(TestGrid.flat(-5, 5, 0), START, FAR_FROM_THE_START, 100).steps());
+	}
+
+	@Test
+	void triesNoMorePlacesThanAllowed() {
+		var r = PathFinder.search(TestGrid.flat(-5, 5, 0), START, FAR_FROM_THE_START, 3);
+		assertEquals(PathFinder.Failure.TOO_FAR_TO_SEARCH, r.failure());
+		assertEquals(1, r.nearest().stepsToColumn(START), "the farthest one that was tried");
+	}
+
+	@Test
+	void searchesOnlyFromAPlaceToStand() {
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE,
+			PathFinder.search(TestGrid.flat(-5, 5, 0), START.up(1), FAR_FROM_THE_START, 100).failure());
+	}
 }
