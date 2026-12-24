@@ -12,7 +12,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
-| [chest](chest.md) | Looks into a chest within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
+| [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |

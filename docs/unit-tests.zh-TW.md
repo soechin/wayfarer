@@ -712,6 +712,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theWorstIsPutInAndTheBestIsTakenOut` | 兩把弓裡，放進去的是較差的，拿出來的是較好的 |
 | `whatIsNotThereIsNamed` | 玩家沒有帶著或儲物箱裡沒有的物品，原因會全部寫出來 |
 | `whenThereAreTooFewNoneGoes` | 不到指定的數量時什麼都不動，原因會寫出有幾個 |
+| `whatAChestDoesNotTakeIsNamed` | 原因會寫出不能放進去的物品，例如把界伏盒放進另一個界伏盒 |
 | `whatFitsIsNotRefused` | 全部放得下時沒有問題 |
 | `withoutRoomTheReasonSaysHowMuchThereIs` | 原因會寫出儲物箱或物品欄每種放得下幾個，放得下的不列 |
 | `aLookListsWhatIsInIt` | 只看裡面有什麼時的回傳內容，包括大型儲物箱的另一半，以及空的儲物箱 |

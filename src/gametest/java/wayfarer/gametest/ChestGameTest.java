@@ -6,7 +6,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +16,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
 import java.util.Collections;
@@ -73,11 +77,14 @@ public class ChestGameTest implements FabricClientGameTest {
 			choosesBetweenTools(ctx, server, mcp);
 			movesNothingWithoutEverything(ctx, server, mcp);
 			opensNoneThatIsKeptShut(ctx, server, mcp);
+			opensNoOtherKindThatIsKeptShut(ctx, server, mcp);
 			doesNotAngerPiglins(ctx, server, mcp);
+			opensEveryKind(ctx, server, mcp);
 			needsAChestInSight(ctx, server, mcp);
 			saysWhatItCannotDo(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
-			losesNothingWhenPaused(ctx, server, mcp);
+			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "chest", ContainerScreen.class, ticks);
+			losesNothingWhenPaused(ctx, server, mcp, "shulker_box", ShulkerBoxScreen.class, 1);
 		}
 	}
 
@@ -226,6 +233,61 @@ public class ChestGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** All but the plain chest: get_surroundings names them, and they are used in the same way. */
+	private static void opensEveryKind(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String kind : List.of("trapped_chest", "copper_chest", "waxed_oxidized_copper_chest", "barrel", "shulker_box", "red_shulker_box", "ender_chest")) {
+			place(ctx, server, FLOOR, kind);
+			carry(ctx, server, 0, List.of("dirt 3"));
+			String line = "\n- " + kind + " pos=" + text(FLOOR) + " dir=s dist=2";
+			String around = mcp.call(ctx, "get_surroundings");
+			if (!around.contains(line)) throw new AssertionError("get_surroundings with " + kind + ": expected <" + line + "> in <" + around + ">");
+			check("OK chest_free=26 free=36\nput\n- dirt n=3 carry=0", put(ctx, mcp, "dirt", null), "with " + kind);
+			check("OK chest_free=26 free=36\nitems\n- dirt n=3", look(ctx, mcp), "with " + kind);
+			check("OK chest_free=27 free=35\ntook\n- dirt n=3 carry=3", take(ctx, mcp, "dirt", null), "with " + kind);
+			expectCarried(ctx, server, "dirt 3", "after using " + kind);
+			clear(ctx, server);
+		}
+
+		place(ctx, server, FLOOR, "shulker_box");
+		carry(ctx, server, 0, List.of("red_shulker_box", "dirt 3"));
+		check("ERR NOT_ALLOWED | the shulker_box at " + text(FLOOR) + " does not take red_shulker_box | hint=put it into another kind of chest",
+			put(ctx, mcp, "dirt,red_shulker_box", null), "with a shulker box for another one");
+		expectCarried(ctx, server, "dirt 3, red_shulker_box 1", "with a shulker box for another one");
+		clear(ctx, server);
+	}
+
+	/** Each kind by its own rule. */
+	private static void opensNoOtherKindThatIsKeptShut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String hint = " shut | hint=get that out of the way first, or use another chest";
+		String empty = "\nitems none=true";
+		carry(ctx, server, 0, List.of());
+		place(ctx, server, FRONT, "stone");
+		place(ctx, server, FLOOR, "barrel");
+		check("OK chest_free=27 free=36" + empty, look(ctx, mcp), "with a barrel below stone");
+		place(ctx, server, FLOOR, "ender_chest");
+		check("ERR NOT_ALLOWED | stone at " + text(FRONT) + " keeps the ender_chest at " + text(FLOOR) + hint, look(ctx, mcp), "with an ender chest below stone");
+		place(ctx, server, FLOOR, "trapped_chest");
+		check("ERR NOT_ALLOWED | stone at " + text(FRONT) + " keeps the trapped_chest at " + text(FLOOR) + hint, look(ctx, mcp),
+			"with a trapped chest below stone");
+
+		String shut = " keeps the shulker_box at " + text(FLOOR) + hint;
+		place(ctx, server, FLOOR, "shulker_box[facing=east]");
+		check("OK chest_free=27 free=36" + empty, look(ctx, mcp), "with a shulker box to the side below stone");
+		// While its lid still goes down, it opens again whatever is beside it.
+		ctx.waitFor(mc -> ((ShulkerBoxBlockEntity) mc.level.getBlockEntity(FLOOR)).getAnimationStatus() == ShulkerBoxBlockEntity.AnimationStatus.CLOSED);
+		place(ctx, server, FLOOR.east(), "glass");
+		check("ERR NOT_ALLOWED | glass at " + text(FLOOR.east()) + shut, look(ctx, mcp), "with a shulker box beside glass");
+		clear(ctx, server);
+		place(ctx, server, FLOOR, "shulker_box");
+		server.runCommand("summon oak_boat 0.5 " + FRONT.getY() + " 2.5 {NoGravity:1b}");
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FRONT)).isEmpty());
+		check("ERR NOT_ALLOWED | something at " + text(FRONT) + shut, look(ctx, mcp), "with a shulker box below a boat");
+		MobScene.removeMobs(ctx, server);
+		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(FRONT)).isEmpty());
+		check("OK chest_free=27 free=36" + empty, look(ctx, mcp), "without the boat");
+		clear(ctx, server);
+	}
+
 	private static void needsAChestInSight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String hint = " | hint=name the position of a chest, or place one with place_block";
 		check("ERR CANNOT_REACH | there is no chest at " + text(FLOOR) + ", but air" + hint, look(ctx, mcp), "without a chest");
@@ -309,27 +371,27 @@ public class ChestGameTest implements FabricClientGameTest {
 	}
 
 	/** B works while the chest is open. Whenever that is, all items are either still there or moved. */
-	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		for (int ticks = 0; ticks <= 3; ticks++) {
-			place(ctx, server, FLOOR, "chest");
-			carry(ctx, server, 0, List.of("cobblestone 64", "dirt 3"));
-			var putting = mcp.send("chest", arguments("put", "cobblestone", 7));
-			ctx.waitForScreen(ContainerScreen.class);
-			ctx.waitTicks(ticks);
-			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-			String reply = mcp.await(ctx, "chest", putting);
-			String when = "when paused " + ticks + " ticks after the chest opened";
-			check("ERR PAUSED | the player paused the AI while using the " + CHEST + " | hint=wait, and call get_status to see when you are resumed", reply, when);
-			checkKeyboard(ctx, when);
-			ctx.waitFor(mc -> mc.gui.screen() == null);
-			ctx.waitTicks(2);
-			boolean moved = ctx.computeOnClient(mc -> count(mc.player, "cobblestone")) == 57;
-			expectCarried(ctx, server, moved ? "cobblestone 57, dirt 3" : "cobblestone 64, dirt 3", when);
-			expectInChest(server, moved ? "cobblestone 7" : "", when);
-			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-			ctx.waitTick();
-			clear(ctx, server);
-		}
+	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind,
+			Class<? extends Screen> screen, int ticks) {
+		place(ctx, server, FLOOR, kind);
+		carry(ctx, server, 0, List.of("cobblestone 64", "dirt 3"));
+		var putting = mcp.send("chest", arguments("put", "cobblestone", 7));
+		ctx.waitForScreen(screen);
+		ctx.waitTicks(ticks);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "chest", putting);
+		String when = "when paused " + ticks + " ticks after the " + kind + " opened";
+		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
+			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
+		checkKeyboard(ctx, when);
+		ctx.waitFor(mc -> mc.gui.screen() == null);
+		ctx.waitTicks(2);
+		boolean moved = ctx.computeOnClient(mc -> count(mc.player, "cobblestone")) == 57;
+		expectCarried(ctx, server, moved ? "cobblestone 57, dirt 3" : "cobblestone 64, dirt 3", when);
+		expectInChest(server, moved ? "cobblestone 7" : "", when);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		clear(ctx, server);
 	}
 
 	private static void placeLargeChest(ClientGameTestContext ctx, TestServerContext server) {

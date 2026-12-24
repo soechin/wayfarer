@@ -18,7 +18,7 @@
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
-| [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱裡有什麼、放東西進去，也能拿出來 |
+| [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱、木桶或界伏盒裡有什麼、放東西進去，也能拿出來 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼，以及剪羊毛、擠奶和餵動物 |

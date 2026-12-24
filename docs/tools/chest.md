@@ -1,6 +1,12 @@
 # chest
 
-Looks into a chest within reach, puts items in, or takes items out, and answers when the server has done it.
+Looks into a chest within reach, puts items in, or takes items out, and answers when the server has done it. The same goes for everything else in which players keep their things; this page calls all of it a chest:
+
+- chests and trapped chests, single and large
+- copper chests, single and large, however weathered and waxed
+- barrels
+- shulker boxes of any color
+- ender chests
 
 ## Arguments
 
@@ -51,6 +57,9 @@ put
 - The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
 - It does not walk there and does not place one.
 - Both halves of a large chest are one, and either position will do.
+- Hoppers, dispensers, minecarts with a chest and everything else that is not in the list above are not opened.
+- An ender chest has the same in it everywhere, and only for this player.
+- Opening a trapped chest gives a redstone signal, which can set off a trap. The tool opens it all the same.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then.
 
@@ -63,6 +72,7 @@ The game does not say who placed a chest, and neither does the tool. The descrip
 When something does not work out, nothing is moved at all:
 
 - The player carries too little of an item, or the chest has too little of it. The error says how many there are.
+- A shulker box does not go into another one.
 - There is no room for everything, in the chest or in the inventory. The error says how many of each item fit:
 
 ```
@@ -78,8 +88,16 @@ ERR NOT_ALLOWED | the chest at 12,64,-5 has room for only 4 of 10 cobblestone, 0
 
 ### What it does not open
 
-- **A chest that cannot open.** A solid block above either half keeps it shut, and so does a cat that sits there. Vanilla then does nothing and does not say so. Glass, slabs and stairs above it do not matter.
-- **A chest that piglins guard.** In vanilla, opening one makes every piglin angry that sees the player within 16 blocks. The error lists them as [get_surroundings](get_surroundings.md) does. Young ones do not attack and do not count, and in peaceful and creative mode there is nothing to fear.
+- **A chest that cannot open.** Vanilla then does nothing and does not say so. The error names what is in the way:
+
+  | Chest | What keeps it shut |
+  |---|---|
+  | Chest, trapped chest, copper chest | A solid block above either half, or a cat that sits there. Glass, slabs and stairs do not matter |
+  | Ender chest | A solid block above it |
+  | Shulker box | Anything that is not empty where its lid goes, half a block to the side that it faces: also glass, or a boat |
+  | Barrel | Nothing |
+
+- **A chest that piglins guard.** In vanilla, opening any of them makes every piglin angry that sees the player within 16 blocks. The error lists them as [get_surroundings](get_surroundings.md) does. Young ones do not attack and do not count, and in peaceful and creative mode there is nothing to fear.
 
 Both are checked again until the click, in case something comes in between.
 
@@ -101,6 +119,7 @@ When it ends for any reason:
 
 ## Limits
 
+- **What is in a shulker box** that lies in the chest is not listed. Place the box and look into it.
 - **Enchantments and names** are not in any reply. Two swords that wore out as much look the same.
 - **Piglins** that are angry already, that run away or that have something better to do would not care. The client does not know that, so they count, too.
 - **Another player** who uses the chest at the same time can make the numbers in the reply differ from what was moved.
@@ -121,6 +140,7 @@ When it ends for any reason:
 - `NOT_ALLOWED`
   - There is no room for everything.
   - Something keeps the chest shut.
+  - A shulker box was to go into another one.
   - Piglins would get angry.
   - The player is in spectator mode.
 - `NOT_MOVED`
@@ -148,18 +168,20 @@ Moved:
 - 6 of 104 cobblestone taken out, 4 of them onto a stack that the player carries, then several items at once.
 - One of three stone pickaxes: the most worn one without an enchantment goes in, and the enchanted one comes out.
 - Below glass, with a piglin behind a wall, and with a young piglin.
+- A trapped chest, two kinds of copper chests, a barrel, two colors of shulker boxes and an ender chest: `get_surroundings` lists each of them, and dirt goes in, is listed and comes out.
+- A barrel below stone, and a shulker box below stone that faces to the side.
 
 Not moved:
 
 - `NO_ITEM`: a helmet that the player wears, bread in the off hand, 11 of 10 cobblestone, and the same out of the chest.
-- `NOT_ALLOWED`: no room in the chest or in the inventory, stone above it or above its other half, a sitting cat, a piglin that sees the player, and anything in spectator mode.
+- `NOT_ALLOWED`: no room in the chest or in the inventory, stone above it or above its other half, a sitting cat, stone above an ender chest and a trapped chest, glass beside a shulker box that faces it, a boat on a shulker box, a shulker box for another one, a piglin that sees the player, and anything in spectator mode.
 - `CANNOT_REACH`: no chest, a furnace there, a chest too far away, and one behind glass.
 - `INVALID_ARGUMENT`: `put` with `take`, a `count` alone, for two items and of 0, a comma at the end, and an item that does not exist.
 
 Stopped:
 
 - A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
-- B stops it while the chest is open, tried 0 to 3 ticks after it opened. All items are either in the inventory or in the chest.
+- B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest.
 
 ### Not checked in the game
 

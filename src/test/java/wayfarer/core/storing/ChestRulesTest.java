@@ -74,6 +74,13 @@ class ChestRulesTest {
 	}
 
 	@Test
+	void whatAChestDoesNotTakeIsNamed() {
+		assertNull(ChestRules.notTaken(CHEST, List.of()));
+		assertEquals("ERR NOT_ALLOWED | the shulker_box at 1,2,3 does not take shulker_box or red_shulker_box | hint=put it into another kind of chest",
+			ChestRules.notTaken("shulker_box at 1,2,3", List.of("shulker_box", "red_shulker_box")).text());
+	}
+
+	@Test
 	void whatFitsIsNotRefused() {
 		assertNull(ChestRules.tooFull(Way.PUT, CHEST, List.of(new Room("dirt", 74, 74), new Room("bread", 5, 5))));
 	}

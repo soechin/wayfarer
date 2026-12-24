@@ -2,12 +2,17 @@ package wayfarer.client.storing;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.observe.NearbyList;
@@ -26,10 +31,6 @@ final class Chests {
 	private Chests() {
 	}
 
-	static boolean is(BlockState state) {
-		return state.is(Blocks.CHEST);
-	}
-
 	/** Why the chest must not be opened now, or null. */
 	static ToolResult refusal(LocalPlayer player, BlockPos pos) {
 		return ChestRules.refusal(BlockSurroundings.name(player.level(), pos), cover(player.level(), pos), piglins(player));
@@ -38,15 +39,40 @@ final class Chests {
 	/** The position of the other half of a large chest, or null. */
 	static BlockPos otherHalf(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		// It can be gone since it has been opened.
-		return is(state) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? ChestBlock.getConnectedBlockPos(pos, state) : null;
+		return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? ChestBlock.getConnectedBlockPos(pos, state) : null;
 	}
 
-	/** What keeps the lid shut, or null. Vanilla: on either half of a large chest it keeps both shut ({@code ChestBlock.combine}). */
+	/** What keeps the lid shut, or null. A barrel has none. */
 	private static String cover(Level level, BlockPos pos) {
-		return Stream.of(pos, otherHalf(level, pos)).filter(Objects::nonNull).filter(half -> ChestBlock.isChestBlockedAt(level, half))
-			.map(BlockPos::above).map(above -> level.getBlockState(above).isRedstoneConductor(level, above) ? BlockSurroundings.name(level, above)
-				: "a sitting cat at " + BlockSurroundings.text(above)).findFirst().orElse(null);
+		BlockState state = level.getBlockState(pos);
+		return switch (state.getBlock()) {
+			// Vanilla: on either half of a large chest it keeps both shut (ChestBlock.combine).
+			case ChestBlock _ -> Stream.of(pos, otherHalf(level, pos)).filter(Objects::nonNull).filter(half -> ChestBlock.isChestBlockedAt(level, half))
+				.map(BlockPos::above).map(above -> isSolid(level, above) ? BlockSurroundings.name(level, above)
+					: "a sitting cat at " + BlockSurroundings.text(above)).findFirst().orElse(null);
+			// Vanilla: a cat does not matter there (EnderChestBlock.useWithoutItem).
+			case EnderChestBlock _ -> isSolid(level, pos.above()) ? BlockSurroundings.name(level, pos.above()) : null;
+			case ShulkerBoxBlock _ -> inFront(level, pos, state.getValue(ShulkerBoxBlock.FACING));
+			default -> null;
+		};
+	}
+
+	private static boolean isSolid(Level level, BlockPos pos) {
+		return level.getBlockState(pos).isRedstoneConductor(level, pos);
+	}
+
+	/**
+	 * What is where the lid of a shulker box would go, or null, by the rule of vanilla ({@code ShulkerBoxBlock.canOpen}): it needs half a block
+	 * that is empty, unless it is open already.
+	 */
+	private static String inFront(Level level, BlockPos pos, Direction side) {
+		if (level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity box
+			&& box.getAnimationStatus() != ShulkerBoxBlockEntity.AnimationStatus.CLOSED) return null;
+		if (level.noCollision(Shulker.getProgressDeltaAabb(1, side, 0, 0.5F, Vec3.atBottomCenterOf(pos)).deflate(1.0E-6))) return null;
+		// A fence below that place reaches into it.
+		BlockPos front = pos.relative(side);
+		return Stream.of(front, front.below()).filter(place -> !place.equals(pos) && !level.getBlockState(place).getCollisionShape(level, place).isEmpty())
+			.findFirst().map(place -> BlockSurroundings.name(level, place)).orElse("something at " + BlockSurroundings.text(front));
 	}
 
 	/**

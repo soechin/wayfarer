@@ -1,9 +1,12 @@
 package wayfarer.client.storing;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.BlockClick;
@@ -12,6 +15,7 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Containers;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.storing.ChestRules;
@@ -39,7 +43,7 @@ public final class Storing {
 		}
 		List<String> items = order.items().stream().map(item -> Carried.id(Carried.item(item))).distinct().toList();
 		BlockState state = player.level().getBlockState(pos);
-		ToolResult impossible = BlockClick.impossible(player, pos, "chest", Chests.is(state));
+		ToolResult impossible = BlockClick.impossible(player, pos, "chest", Containers.is(state));
 		if (impossible != null) return Started.answered(impossible);
 		Visit visit = new Visit(player, pos, state, new Order(order.way(), items, order.count()));
 		ToolResult refused = visit.refusal();
@@ -55,10 +59,14 @@ public final class Storing {
 		private OpenChest chest;
 
 		Visit(LocalPlayer player, BlockPos pos, BlockState state, Order order) {
-			super(player, pos, BlockSurroundings.id(state), ContainerScreen.class, ErrorCode.NOT_MOVED);
+			super(player, pos, BlockSurroundings.id(state), screen(state), ErrorCode.NOT_MOVED);
 			this.pos = pos;
 			this.name = BlockSurroundings.name(player.level(), pos);
 			this.order = order;
+		}
+
+		private static Class<? extends AbstractContainerScreen<? extends AbstractContainerMenu>> screen(BlockState state) {
+			return state.is(BlockTags.SHULKER_BOXES) ? ShulkerBoxScreen.class : ContainerScreen.class;
 		}
 
 		@Override

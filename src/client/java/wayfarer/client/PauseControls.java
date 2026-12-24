@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
 import wayfarer.core.control.Control;
@@ -58,7 +59,8 @@ public final class PauseControls {
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof ContainerScreen
-				|| screen instanceof InBedChatScreen || screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+				|| screen instanceof ShulkerBoxScreen || screen instanceof InBedChatScreen || screen instanceof DeathScreen
+				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
 			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());

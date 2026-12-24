@@ -712,6 +712,7 @@ What is put into a chest or taken out, why it is not, and what the replies say.
 | `theWorstIsPutInAndTheBestIsTakenOut` | Of two bows the worse one goes in, and the better one comes out |
 | `whatIsNotThereIsNamed` | The reason names every item that the player does not carry or that is not in the chest |
 | `whenThereAreTooFewNoneGoes` | With fewer than the count nothing is moved, and the reason says how many there are |
+| `whatAChestDoesNotTakeIsNamed` | The reason names the items that may not go in, such as a shulker box into another one |
 | `whatFitsIsNotRefused` | Nothing is wrong when there is room for everything |
 | `withoutRoomTheReasonSaysHowMuchThereIs` | The reason says how many of each item fit into the chest or the inventory, and leaves out those that fit |
 | `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |

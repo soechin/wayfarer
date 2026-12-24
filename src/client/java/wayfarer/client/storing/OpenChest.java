@@ -61,6 +61,9 @@ final class OpenChest {
 		into = order.way() == Way.PUT ? chest : carried;
 		Choice choice = ChestRules.choose(order.way(), name, order.items(), order.count(), stacks(from));
 		if (choice.answer() != null) return choice.answer();
+		ToolResult notTaken = ChestRules.notTaken(name, choice.loads().stream().filter(load -> load.parts().stream()
+			.anyMatch(part -> !into.getFirst().mayPlace(from.get(part.stack()).getItem()))).map(Load::item).toList());
+		if (notTaken != null) return notTaken;
 		ToolResult tooFull = ChestRules.tooFull(order.way(), name, rooms(choice.loads()));
 		if (tooFull != null) return tooFull;
 		loads = choice.loads();

@@ -87,6 +87,11 @@ public final class ChestRules {
 		return new Choice(ToolResult.error(ErrorCode.NO_ITEM, reason, hint), List.of());
 	}
 
+	/** Why these items may not go into the chest, whatever room there is, or null. */
+	public static ToolResult notTaken(String chest, List<String> items) {
+		return items.isEmpty() ? null : notAllowed("the " + chest + " does not take " + String.join(" or ", items), "put it into another kind of chest");
+	}
+
 	/** Why not everything fits, or null. */
 	public static ToolResult tooFull(Way way, String chest, List<Room> rooms) {
 		String full = rooms.stream().filter(room -> room.fits < room.count).map(room -> room.fits + " of " + room.count + " " + room.item)

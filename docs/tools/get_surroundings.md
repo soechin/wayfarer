@@ -99,7 +99,8 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - logs, crimson and warped stems
 - ores, ancient debris
 - water, lava, fire, obsidian
-- crafting tables, furnaces, chests, beds
+- crafting tables, furnaces, beds
+- every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 
@@ -158,6 +159,10 @@ Order of the lines:
 - At the edge of the platform, with the middle of the body over the drop, `under` is `stone`.
 - `day`, `dusk`, `night` and `dawn` each begin on the tick when the game starts to do what the table says, and not one tick earlier.
 - In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is neither `time` nor `weather`.
+
+### ChestGameTest
+
+- Trapped chests, copper chests, barrels, shulker boxes and ender chests are listed.
 
 ### PauseGameTest
 
