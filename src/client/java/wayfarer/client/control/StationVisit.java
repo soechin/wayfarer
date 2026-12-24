@@ -12,8 +12,8 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /**
- * One visit to a block with a screen, such as a furnace: opens it, moves items, waits until the server would have put them back, and closes
- * it. The player stands still. Client thread only.
+ * One visit to a block with a screen, such as a furnace: opens it, moves items, lets the block work on them if it does so
+ * at once, waits until the server would have put them back, and closes it. The player stands still. Client thread only.
  *
  * @param <M> the menu of its screen
  */
@@ -54,6 +54,20 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	 */
 	protected abstract ToolResult move(M menu);
 
+	/** Whether the block has done all that it has to do with the items while its screen is open, such as to enchant one. */
+	protected boolean worked() {
+		return true;
+	}
+
+	/** Goes on with what the block does with the items. This is called in every tick after {@link #move} until it has {@link #worked}. */
+	protected void goOn() {
+	}
+
+	/** The most game ticks from {@link #move} until it has {@link #worked}. */
+	protected int goOnTicks() {
+		return 0;
+	}
+
 	/** Whether the server has not put the items back. */
 	protected abstract boolean kept();
 
@@ -83,7 +97,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 
 	@Override
 	public final int maxTicks() {
-		return StationProgress.MAX_TICKS;
+		return StationProgress.MAX_TICKS + goOnTicks();
 	}
 
 	@Override
@@ -92,7 +106,8 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		// The number of a menu's contents is 0 until the server has sent them.
 		if (menu == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) menu = station.screen().getMenu();
 		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
-		ToolResult result = switch (progress.tick(now, station.clicked(), progress.looked() && kept())) {
+		boolean looked = progress.looked();
+		ToolResult result = switch (progress.tick(now, station.clicked(), looked && worked(), looked && kept())) {
 			case OPENING -> {
 				ToolResult refused = refusal();
 				if (refused == null) station.open();
@@ -100,6 +115,10 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 			}
 			case WAITING -> null;
 			case MOVING -> move(menu);
+			case WORKING -> {
+				goOn();
+				yield null;
+			}
 			case DONE -> done();
 			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
 			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));

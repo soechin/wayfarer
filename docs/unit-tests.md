@@ -1329,6 +1329,8 @@ What to do in each tick during a visit to a block with a screen, such as a furna
 |---|---|
 | `theItemsAreMovedOnceTheBlockIsOpen` | Click on it, wait until it is open and a tick more, then move the items |
 | `theServerGetsATickMoreThanItTookToOpenTheBlock` | It waits that long for the server to put them back |
+| `theBlockWorksForAsLongAsItNeeds` | What the block does with the items takes as long as it takes, and only then it waits for the server to put them back |
+| `aScreenThatIsClosedWhileTheBlockWorksEndsIt` | It ends when the screen closes while the block still works |
 | `whatTheServerPutsBackIsNotDone` | It ends when they are back |
 | `aScreenThatIsClosedTooEarlyEndsIt` | It ends when the screen closes too early |
 | `somethingInTheWayEndsIt` | It ends when something is in the way for too long |

@@ -12,11 +12,11 @@ class StationProgressTest {
 	private final StationProgress progress = new StationProgress();
 
 	private State closed(boolean clicked) {
-		return progress.tick(Menu.CLOSED, clicked, false);
+		return progress.tick(Menu.CLOSED, clicked, false, false);
 	}
 
 	private State open() {
-		return progress.tick(Menu.OPEN, true, true);
+		return progress.tick(Menu.OPEN, true, true, true);
 	}
 
 	@Test
@@ -39,17 +39,34 @@ class StationProgressTest {
 	}
 
 	@Test
+	void theBlockWorksForAsLongAsItNeeds() {
+		closed(true);
+		open();
+		open();
+		for (int i = 0; i < 100; i++) assertEquals(State.WORKING, progress.tick(Menu.OPEN, true, false, true));
+		for (int i = 0; i < 2; i++) assertEquals(State.WAITING, open());
+		assertEquals(State.DONE, open());
+	}
+
+	@Test
+	void aScreenThatIsClosedWhileTheBlockWorksEndsIt() {
+		open();
+		open();
+		assertEquals(State.CLOSED, progress.tick(Menu.GONE, true, false, true));
+	}
+
+	@Test
 	void whatTheServerPutsBackIsNotDone() {
 		open();
 		open();
 		assertEquals(State.WAITING, open());
-		assertEquals(State.TAKEN_BACK, progress.tick(Menu.OPEN, true, false));
+		assertEquals(State.TAKEN_BACK, progress.tick(Menu.OPEN, true, true, false));
 	}
 
 	@Test
 	void aScreenThatIsClosedTooEarlyEndsIt() {
 		open();
-		assertEquals(State.CLOSED, progress.tick(Menu.GONE, true, true));
+		assertEquals(State.CLOSED, progress.tick(Menu.GONE, true, true, true));
 	}
 
 	@Test

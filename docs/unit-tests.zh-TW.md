@@ -1329,6 +1329,8 @@ AI 什麼時候會知道正在用的東西快壞了。
 |---|---|
 | `theItemsAreMovedOnceTheBlockIsOpen` | 點下去、等它打開、再等一個 tick，然後移動物品 |
 | `theServerGetsATickMoreThanItTookToOpenTheBlock` | 會等伺服器這麼久，看它有沒有把東西放回去 |
+| `theBlockWorksForAsLongAsItNeeds` | 方塊處理物品要多久就等多久，之後才開始等伺服器把東西放回去 |
+| `aScreenThatIsClosedWhileTheBlockWorksEndsIt` | 方塊還在處理時畫面就關掉，就結束 |
 | `whatTheServerPutsBackIsNotDone` | 東西被放回去時結束 |
 | `aScreenThatIsClosedTooEarlyEndsIt` | 畫面太早關掉時結束 |
 | `somethingInTheWayEndsIt` | 有東西擋著太久時結束 |
