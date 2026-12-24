@@ -77,7 +77,7 @@ All of this is vanilla:
 - A second one adds its own uses and 12% of all uses. Its enchantments come along if they fit.
 - Of two equal enchantments the item gets the next level, up to the highest one there is.
 - An enchantment that does not fit the item or another enchantment is left out.
-- Each use makes the next one for the same item cost more. From 40 levels on it is too expensive; only a name is always possible. A [grindstone](grindstone.md) makes an item cheap again, but takes its enchantments off.
+- Each repair and each enchantment makes the next use for the same item cost more; only giving a name does not. From 40 levels on it is too expensive; only a name is always possible. A [grindstone](grindstone.md) makes an item cheap again, but takes its enchantments off.
 - With a chance of 12%, a use makes the anvil worse. The third time it is gone.
 - In creative mode it costs no levels, nothing is too expensive, and the anvil stays as it is. What is used up is gone, too.
 
@@ -166,7 +166,7 @@ Looking and doing:
 - A worn sword with iron ingots, twice in a row without `apply`: nothing is spent. Then with two of them, and out of two worn swords the enchanted one, with one ingot. Renamed ingots stay.
 - Two swords become one. The renamed one keeps its name, and the enchanted third one is left.
 - A sword with an enchanted book, out of two kinds of books. The plainer one of two with the same enchantment, although the richer one comes first, and one of two levels.
-- One of four name tags gets a name with spaces, and a sword one together with a repair.
+- One of four name tags gets a name with spaces, and the next use does not cost more after that. A sword gets a name together with a repair.
 - While a key, a letter and Backspace are pressed in every tick, a name tag gets the name that the AI wants, a sword gets none, and the price stays the same. The same name comes out when the size of the window changes meanwhile.
 - In creative mode at level 0, a repair that would be too expensive in survival mode.
 - One anvil is used until it breaks. How often that takes is random; every reply is right, also the last one, when the server closes the screen. The mouse stays free then, too.

@@ -223,7 +223,7 @@ class AnvilRulesTest {
 	@Test
 	void whatIsTooExpensiveIsRefusedWithItsCost() {
 		assertEquals("ERR NOT_ALLOWED | it would cost 47 levels, which is too expensive for an anvil"
-			+ " | hint=use a newer iron_sword; each use of an anvil makes the next one for the same thing cost more",
+			+ " | hint=use a newer iron_sword; each repair or enchantment at an anvil makes the next use for the same thing cost more",
 			AnvilRules.useless(REPAIR, SWORD, null, 47).text());
 	}
 

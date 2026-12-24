@@ -35,7 +35,7 @@ public final class AnvilTool {
 				+ "is spent then. With apply=true and otherwise the same it does it, and answers done=true with your level= after that, and anvil= what the "
 				+ "anvil is now: one use in eight makes it worse, damaged=true says so, and in the end it is broken. Of several items of "
 				+ "the kind it changes the one with the most enchantments, and to repair, the most worn of those; check it with uses_now=. Each use makes "
-				+ "the next one for the same item cost more, up to too expensive. When something stops you right after taking the item, such as "
+				+ "the next one for the same item cost more, up to too expensive, but not one that only gives a name. When something stops you right after taking the item, such as "
 				+ "a mob, the error says that it may be done already and which number would mean that it is not: call it without apply and "
 				+ "compare before you do it again. Does not take what you wear or have in the off hand, and never uses up anything that has a "
 				+ "name. Does not walk there or place an anvil.",

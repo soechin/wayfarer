@@ -135,7 +135,7 @@ public final class AnvilRules {
 	public static ToolResult useless(AnvilOrder order, Piece before, Piece makes, int cost) {
 		if (makes == null && cost > 0) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would cost " + cost + " levels, which is too expensive for an anvil",
-				"use a newer " + order.item() + "; each use of an anvil makes the next one for the same thing cost more");
+				"use a newer " + order.item() + "; each repair or enchantment at an anvil makes the next use for the same thing cost more");
 		}
 		if (order.with() == null) return makes == null ? sameName(order) : null;
 		boolean changes = makes != null && (makes.worn() < before.worn() || !makes.enchantments().equals(before.enchantments()));

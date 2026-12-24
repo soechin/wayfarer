@@ -182,6 +182,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 		checkDone(ctx, server, mcp, tag, "OK done=true item=name_tag named=true level=11", "with a name tag");
 		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1, name_tag 4", "after naming one of four");
 		check(List.of("Bessie the Cow", "none"), names(server, "name_tag"), "the names of the tags");
+		check(true, server.computeOnServer(s -> player(s).getInventory().getNonEquipmentItems().stream()
+			.allMatch(stack -> stack.getOrDefault(DataComponents.REPAIR_COST, 0) == 0)), "after only giving a name: whether the next use costs no more");
 		check("OK done=false item=name_tag named=true costs_levels=1 level=11 has_name=1", look(ctx, mcp, tag), "with the next name tag");
 
 		// The name comes on top of what else is done.
@@ -233,7 +235,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		String all = "enchanted_book 1, iron_ingot 5, iron_pickaxe 1, iron_sword 1";
 		for (boolean apply : new boolean[]{false, true}) {
 			check("ERR NOT_ALLOWED | it would cost 44 levels, which is too expensive for an anvil"
-				+ " | hint=use a newer iron_sword; each use of an anvil makes the next one for the same thing cost more", call(ctx, mcp, REPAIR, apply), "too often");
+				+ " | hint=use a newer iron_sword; each repair or enchantment at an anvil makes the next use for the same thing cost more", call(ctx, mcp, REPAIR, apply), "too often");
 			check("ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_pickaxe"
 				+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
 				call(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "enchanted_book"), apply), "with a book that does not fit");
