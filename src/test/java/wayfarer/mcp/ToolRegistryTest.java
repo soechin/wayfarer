@@ -14,6 +14,7 @@ import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -74,6 +75,17 @@ class ToolRegistryTest {
 			throw new Args.Invalid("missing x");
 		});
 		assertEquals("ERR INVALID_ARGUMENT | missing x", call("goto").text());
+	}
+
+	@Test
+	void thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall() {
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		registry.register("goto", "d", ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), _ -> ToolResult.error(ErrorCode.STUCK, "stuck", ""));
+		call("get_status");
+		registry.call("goto", new JsonObject(), CompletableFuture.completedFuture(null));
+		assertNull(control.notice().text());
+		call("goto");
+		assertEquals("goto failed: stuck", control.notice().text());
 	}
 
 	@Test

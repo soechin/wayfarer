@@ -18,6 +18,8 @@ public final class HudLine {
 		if (control.paused()) return "AI: paused (" + pauseKey + " to resume)";
 		if (fighting != null) return "AI: fighting off " + fighting + " (" + pauseKey + " to stop)";
 		if (doing == null && !control.playing().goesOn()) return null;
+		String notice = control.notice().text();
+		if (notice != null) return "AI: " + notice;
 		return "AI: " + (doing == null ? control.lastTool() : doing);
 	}
 }

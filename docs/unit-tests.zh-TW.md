@@ -1193,6 +1193,17 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |
 | `anotherWorldBeginsAnew` | 離開世界後沒有東西要說，說過的可以再說 |
 
+### WearWarningTest
+
+什麼時候警告玩家有東西快壞了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsAboutToBreakIsToldOnce` | 剩 10 次時說一次，之後更少也不再說，收起來再拿出來也一樣 |
+| `afterARepairItIsToldAgain` | 曾經回到 10 次以上，之後會再說 |
+| `eachItemIsToldByItself` | 說過一樣東西之後，另一樣還是會說 |
+| `whatDoesNotWearOutIsNotTold` | 沒有使用次數的東西不說 |
+
 ### SkyNewsTest
 
 跟上次回傳時相比，時段和天氣有什麼改變。
@@ -1298,9 +1309,22 @@ HUD 的文字。
 | `nothingWhileTheAiDoesNotPlay` | 第一次呼叫之前，以及最後一次呼叫的 30 秒之後，都不顯示文字 |
 | `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近工具的名稱 |
 | `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具名稱 |
+| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 失敗或警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 `AI: paused` |
+
+### NoticeTest
+
+HUD 短暫顯示的失敗或警告。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsShownForFourSeconds` | 顯示 4 秒，之後消失 |
+| `onlyTheLastOneIsShownAndForItsWholeTime` | 新的會取代舊的，而且一樣顯示滿 4 秒 |
+| `aFailureNamesTheToolAndTheReasonWithoutTheDetails` | 工具名稱，加上第一個分號之前的原因 |
+| `aLongReasonEndsAfterAWholeWord` | 超過 60 個字元的原因會在一個完整的字之後截斷；單一個字就太長時，從字中間截斷 |
+| `whatTheLineTellsByItselfIsLeftOut` | 暫停和被攻擊不算要顯示的失敗 |
 
 ### PlayingTest
 
@@ -1326,6 +1350,7 @@ AI 是不是正在玩，思考時也算。
 | `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
+| `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |
 | `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
 | `timeoutsBecomeTimeoutErrors` | 逾時變成 `TIMEOUT`，附上原本的訊息或預設訊息 |
 | `otherExceptionsBecomeInternalErrors` | 其他例外變成 `INTERNAL`，並附上類型 |

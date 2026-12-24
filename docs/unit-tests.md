@@ -1193,6 +1193,17 @@ When the AI hears that something it uses is about to break.
 | `whatDoesNotWearOutIsNoNews` | Something without uses is not told |
 | `anotherWorldBeginsAnew` | After leaving the world nothing is left to tell, and what was told may be told again |
 
+### WearWarningTest
+
+When the player is warned that something is about to break.
+
+| Test | What it checks |
+|---|---|
+| `whatIsAboutToBreakIsToldOnce` | It is told with 10 uses left, and not again with fewer, nor when it was put away in between |
+| `afterARepairItIsToldAgain` | After it had more than 10 uses it is told again |
+| `eachItemIsToldByItself` | A second item is told although the first one was |
+| `whatDoesNotWearOutIsNotTold` | Something without uses is not told |
+
 ### SkyNewsTest
 
 What has changed in the sky since the last answer.
@@ -1298,9 +1309,22 @@ The HUD text.
 | `nothingWhileTheAiDoesNotPlay` | No text before the first call, nor 30 seconds after the last one |
 | `showsTheLastToolWhileTheAiThinks` | The name of the last tool while no action runs |
 | `showsWhatThePlayerDoes` | What the running action does, instead of the name of the tool |
+| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A failure or warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | `AI: paused` also when a fight has not ended yet |
+
+### NoticeTest
+
+The failure or warning that the HUD shows for a moment.
+
+| Test | What it checks |
+|---|---|
+| `itIsShownForFourSeconds` | It is there for 4 seconds, and gone after them |
+| `onlyTheLastOneIsShownAndForItsWholeTime` | A new one replaces the one before and gets its own 4 seconds |
+| `aFailureNamesTheToolAndTheReasonWithoutTheDetails` | The tool and the reason up to the first semicolon |
+| `aLongReasonEndsAfterAWholeWord` | A reason longer than 60 characters is cut after a whole word, or within one that is too long itself |
+| `whatTheLineTellsByItselfIsLeftOut` | A pause and an attack are no failures to show |
 
 ### PlayingTest
 
@@ -1326,6 +1350,7 @@ Registering tools and running them.
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
 | `callPassesTheArguments` | The tool gets its arguments |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
+| `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |
 | `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
 | `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |

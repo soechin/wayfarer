@@ -76,7 +76,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FurnaceNews furnaces = new FurnaceNews();
 		FurnaceWatch.register(furnaces);
 		WearNews wear = new WearNews();
-		WearWatch.register(wear);
+		WearWatch.register(wear, control.notice());
 		Defending defending = new Defending(fights);
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);

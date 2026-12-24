@@ -17,6 +17,7 @@ public final class Control {
 	private volatile boolean paused;
 	private volatile String lastTool;
 	private final Playing playing = new Playing();
+	private final Notice notice = new Notice();
 
 	public boolean paused() {
 		return paused;
@@ -34,6 +35,11 @@ public final class Control {
 	/** Whether the AI is there, which each tool that was allowed to run shows. */
 	public Playing playing() {
 		return playing;
+	}
+
+	/** What the HUD line shows for a moment. */
+	public Notice notice() {
+		return notice;
 	}
 
 	/** Null if the tool may run now, otherwise the error to return instead. */

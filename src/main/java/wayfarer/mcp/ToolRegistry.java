@@ -136,7 +136,10 @@ public final class ToolRegistry {
 		ToolResult refused = control.admit(name);
 		if (refused != null) return refused;
 		ToolResult result = run(t, args, cancelled);
-		return result.ok() ? withNews(result) : result;
+		if (result.ok()) return withNews(result);
+		// A call that the AI has cancelled itself has not failed.
+		if (!cancelled.toCompletableFuture().isDone()) control.notice().failed(name, result);
+		return result;
 	}
 
 	private static ToolResult run(Tool t, JsonObject args, CompletionStage<Void> cancelled) {

@@ -35,6 +35,16 @@ class HudLineTest {
 	}
 
 	@Test
+	void whatHasJustHappenedComesBeforeWhatThePlayerDoes() {
+		control.notice().tell("goto failed: no way");
+		assertNull(HudLine.text(true, control, null, null, "B"), "while the AI does not play");
+		call("goto");
+		assertEquals("AI: goto failed: no way", HudLine.text(true, control, null, null, "B"));
+		assertEquals("AI: goto failed: no way", HudLine.text(true, control, null, "walking to 1,2,3 (4/9)", "B"));
+		assertEquals("AI: fighting off zombie (B to stop)", HudLine.text(true, control, "zombie", "fighting off zombie", "B"), "but not before a fight");
+	}
+
+	@Test
 	void pausedNamesTheKeyToResume() {
 		control.togglePause();
 		assertEquals("AI: paused (K to resume)", HudLine.text(true, control, null, null, "K"));
