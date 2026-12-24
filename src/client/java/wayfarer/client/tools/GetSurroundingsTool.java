@@ -39,10 +39,10 @@ public final class GetSurroundingsTool {
 				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
 				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
 				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
-				+ "crafting tables, furnaces, chests, beds, portals and end portal frames, even those hidden behind other blocks. One line per "
-				+ "kind, nearest first, with the nearest one's position, compass direction and distance, and the positions of the next nearest "
-				+ "of that kind in others=. When the time or the weather changes later, the next successful reply of any tool ends with "
-				+ "events, and a line time_changed or weather_changed with what it is now.",
+				+ "crafting tables, furnaces, blast furnaces, smokers, chests, beds, portals and end portal frames, even those hidden behind other "
+				+ "blocks. One line per kind, nearest first, with the nearest one's position, compass direction and distance, and the positions "
+				+ "of the next nearest of that kind in others=. When the time or the weather changes later, the next successful reply of any tool ends "
+				+ "with events, and a line time_changed or weather_changed with what it is now.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(GetSurroundingsTool::read));
 	}
 

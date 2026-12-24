@@ -194,6 +194,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 	private static void usesTheFasterFurnaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String hint = " | hint=name the position of one that does, or place one with place_block";
 		place(ctx, server, FLOOR, "blast_furnace");
+		isListedAround(ctx, mcp, "blast_furnace");
 		carry(ctx, server, 0, List.of("coal 4", "raw_iron 11", "beef 1", "oak_log 1"));
 		check("ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker does" + hint, smelt(ctx, mcp, "beef", 1, "coal"),
 			"with food in a blast furnace");
@@ -210,6 +211,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 
 		place(ctx, server, FLOOR, "smoker");
+		isListedAround(ctx, mcp, "smoker");
 		carry(ctx, server, 0, List.of("white_carpet 9", "beef 2", "raw_iron 1"));
 		check("ERR NO_RECIPE | a smoker does not smelt raw_iron, but a furnace or a blast_furnace does" + hint, smelt(ctx, mcp, "raw_iron", 1, null),
 			"with metal in a smoker");
@@ -217,6 +219,13 @@ public class SmeltGameTest implements FabricClientGameTest {
 		smeltsTwoInHalfTheTime(ctx, mcp, "beef", "white_carpet", 7, "cooked_beef");
 		expectCarried(ctx, server, "cooked_beef 2, raw_iron 1, white_carpet 2", "after using a smoker");
 		clear(ctx, server);
+	}
+
+	/** The AI has to find it before it can use it. */
+	private static void isListedAround(ClientGameTestContext ctx, McpTestClient mcp, String kind) {
+		String line = "\n- " + kind + " pos=" + text(FLOOR) + " ";
+		String around = mcp.call(ctx, "get_surroundings");
+		if (!around.contains(line)) throw new AssertionError("get_surroundings with a " + kind + ": expected <" + line + "> in <" + around + ">");
 	}
 
 	private static void smeltsTwoInHalfTheTime(ClientGameTestContext ctx, McpTestClient mcp, String item, String fuel, int fuels, String made) {

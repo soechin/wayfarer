@@ -24,7 +24,8 @@ public final class NotableBlocks {
 	private static final Set<Block> SINGLE = Set.of(Blocks.CRIMSON_STEM, Blocks.WARPED_STEM, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE,
 		Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DIAMOND_ORE,
 		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
-		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME);
+		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER,
+		Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME);
 
 	private NotableBlocks() {
 	}

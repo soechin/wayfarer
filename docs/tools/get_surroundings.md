@@ -99,7 +99,8 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - logs, crimson and warped stems
 - ores, ancient debris
 - water, lava, fire, obsidian
-- crafting tables, furnaces, beds
+- crafting tables, beds
+- furnaces, blast furnaces and smokers, which [smelt](smelt.md) uses
 - every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
@@ -163,6 +164,10 @@ Order of the lines:
 ### ChestGameTest
 
 - Trapped chests, copper chests, barrels, shulker boxes and ender chests are listed.
+
+### SmeltGameTest
+
+- A blast furnace and a smoker are listed.
 
 ### PauseGameTest
 
