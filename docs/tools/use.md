@@ -131,6 +131,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of a block.
+- To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
 - The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.
@@ -460,6 +461,8 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
 - With `count`: pies until the composter is full or none is left, an axe until copper has neither wax nor rust, and bone meal until wheat is ripe. On a full composter it only takes the bone meal out.
 - Pressing B in between: the error says after how many uses.
+
+[FarmingGameTest](place_block.md#farminggametest) goes on from the farmland to the harvest.
 
 ### UseOnAnimalsGameTest
 

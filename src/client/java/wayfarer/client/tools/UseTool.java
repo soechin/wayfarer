@@ -42,6 +42,7 @@ public final class UseTool {
 				+ "ender_eye: goes into the end_portal_frame there. The twelfth opens the portal (opened=end_portal) and takes you to the end "
 				+ "at once if you stand inside the ring; otherwise call enter_portal when you are ready. "
 				+ "A hoe: makes farmland of the dirt, grass_block or dirt_path there, with only air above it, or dirt of coarse_dirt. "
+				+ "Then plant seeds on top of it with place_block. It stays only with a plant on it or water at most 4 blocks beside it. "
 				+ "An axe: strips the log there, or takes wax or one step of rust off copper. A shovel: makes a dirt_path, or puts out a campfire. honeycomb: waxes copper. "
 				+ "shears: carve a pumpkin, which gives 4 pumpkin_seeds. "
 				+ "A plant such as wheat_seeds or a sapling, on a composter: fills it, by chance (changed=false: not this time), so give a count. At level=7 it is full: "

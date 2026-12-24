@@ -17,7 +17,7 @@
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、遠離危險 |
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
-| [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
+| [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |

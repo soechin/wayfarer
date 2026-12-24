@@ -112,6 +112,20 @@ Vanilla does not let a sneaking player walk off an edge. They also stop so early
 
 When the new block is not there to stand on, because the server took it back, because it fell, or because it is a torch or the like, the player walks back until the whole body is on the old one. Then the reply comes.
 
+### Planting
+
+What the player plants is a block as well. `block` is the id of the item, and `placed` is the plant:
+
+| `block` | The place is | `placed` |
+|---|---|---|
+| `wheat_seeds`, `carrot`, `potato`, `beetroot_seeds` | on top of `farmland`, which [use](use.md#changing-a-block) makes with a hoe | `wheat`, `carrots`, `potatoes`, `beetroots` |
+| `melon_seeds`, `pumpkin_seeds` | the same; the melon or pumpkin grows beside it, where there is room | `melon_stem`, `pumpkin_stem` |
+| `nether_wart` | on top of `soul_sand` | `nether_wart` |
+| saplings, `sweet_berries` | on top of dirt, a `grass_block` or the like | the sapling, `sweet_berry_bush` |
+| `cocoa_beans` | beside a jungle log | `cocoa` |
+
+[get_surroundings](get_surroundings.md#ripe-crops) lists them when they are ripe.
+
 ### Clicking
 
 One press of the use key; vanilla does the rest, so the server sees the same as from any player.
@@ -286,6 +300,14 @@ The server and game modes:
 - When the server takes the block back, the reply says so, also when that happens before the next tick, as with a server that is near. When that was the block under the feet, the player stands on the floor again. When it was to go on with a bridge, they are back on the last block, also on blue ice.
 - On a pig and in adventure mode it refuses.
 - In creative mode it places without using up the block.
+
+### FarmingGameTest
+
+On the same platform:
+
+- A wooden hoe makes farmland of a `grass_block`, and `wheat_seeds` are planted on it. `get_surroundings` lists the wheat only when bone meal has made it ripe. `break_block` harvests it, and the farmland is still there.
+- All of the [table above](#planting), with `oak_sapling` for the saplings, on the server, too.
+- `NOT_ALLOWED`: `wheat_seeds` on dirt that is not tilled.
 
 ### Not checked in the game
 

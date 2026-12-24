@@ -110,7 +110,7 @@ blocks r=16
 
 `wheat`、`carrots`、`potatoes`、`beetroots`、`nether_wart`、`sweet_berry_bush` 和 `cocoa` 完全長成時才列出。還沒成熟就挖掉，最多只會拿回當初種下的東西。`sweet_berry_bush` 在成熟的前一個階段就有一些莓果，這不會說。
 
-- 用 [break_block](break_block.zh-TW.md) 收成，用 [place_block](place_block.zh-TW.md) 再種回去。
+- 用 [break_block](break_block.zh-TW.md) 收成，用 [place_block](place_block.zh-TW.md#種植) 再種回去。
 - 想知道一塊田長到哪裡，用 [inspect_area](inspect_area.zh-TW.md) 看其中一株。
 
 ### 怎麼算

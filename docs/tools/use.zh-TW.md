@@ -131,6 +131,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - 哪種工具把哪種方塊變成什麼，是伺服器告訴客戶端的，所以資料包改過也不會錯。只有提示裡寫的是原版的規則。
 - 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，並掉出 `hanging_roots`。
 - 鋤頭和鏟子對方塊的底面沒有用。
+- 要種東西，用 [place_block](place_block.zh-TW.md#種植) 把種子放在 `farmland` 上面。耕地附近沒有水會乾掉，上面又沒有植物的話，過一陣子會變回泥土。水要在往每一邊 4 格以內，高度相同或高一格。在上面跳或掉到上面，也可能把它變回泥土。
 - 玩家會潛行，只有對南瓜、營火和堆肥桶時站著，因為潛行時它們不會有反應。
 - 銅門、銅製儲物箱等銅製的東西也會變，不會被打開。
 - 工具每用一次，耐久少一。
@@ -460,6 +461,8 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 用南瓜派裝滿堆肥桶，再用木棒取出骨粉，雖然骨粉要一秒後才會有。`NOT_ALLOWED`：把木棒用在空的堆肥桶上。
 - 給 `count`：放南瓜派到堆肥桶滿了或用完為止，用斧頭刮到銅沒有蠟也沒有鏽為止，用骨粉到小麥成熟為止。用在滿了的堆肥桶上，只會取出骨粉。
 - 中途按 B：錯誤會說已經用了幾次。
+
+[FarmingGameTest](place_block.zh-TW.md#farminggametest) 接著從耕地做到收成。
 
 ### UseOnAnimalsGameTest
 

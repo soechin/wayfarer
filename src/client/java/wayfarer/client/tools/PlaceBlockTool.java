@@ -22,7 +22,7 @@ public final class PlaceBlockTool {
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
-		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, cobblestone or torch; if it matters which way it "
+		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, cobblestone, torch or wheat_seeds; if it matters which way it "
 			+ "faces, with that as in commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
 		registry.register("place_block",
 			"Place one block that you carry at a position within reach of where you stand. You must see the side of another block "
@@ -30,7 +30,9 @@ public final class PlaceBlockTool {
 				+ "east, south or west and not diagonal: you lean out over the edge and end up on the new block, ready for the next one. "
 				+ "To build yourself up, place one at the y of your feet where you stand: you jump and get it below you. you= is where you "
 				+ "are after that. Grass, water, lava and the like at the position are replaced. Does not walk "
-				+ "there otherwise. Which way a block faces depends on where you stand and what it is placed against: stairs go up away "
+				+ "there otherwise. To plant, till the ground with a hoe (call use), and place wheat_seeds, beetroot_seeds, carrot, potato, melon_seeds "
+				+ "or pumpkin_seeds at the position above the farmland; nether_wart goes above soul_sand, a sapling or sweet_berries above dirt or a "
+				+ "grass_block, and cocoa_beans beside a jungle log. Which way a block faces depends on where you stand and what it is placed against: stairs go up away "
 				+ "from you, a furnace or chest faces you. When the block cannot stand the way you ask for from here, the error lists the "
 				+ "ways it can. Answers when the block is there, with left= how many you "
 				+ "still carry, or why it cannot be placed, or when the player pauses you. If you do not carry that block, the error "

@@ -110,7 +110,7 @@ Everything else, such as stone, dirt and leaves, is left out. With [find_blocks]
 
 `wheat`, `carrots`, `potatoes`, `beetroots`, `nether_wart`, `sweet_berry_bush` and `cocoa` are listed only when they are fully grown. A crop that is broken before gives at most what it was planted with. A `sweet_berry_bush` has some berries already one step earlier, which is not told.
 
-- [break_block](break_block.md) harvests them, and [place_block](place_block.md) plants them again.
+- [break_block](break_block.md) harvests them, and [place_block](place_block.md#planting) plants them again.
 - To see how far a field is, look at one of its plants with [inspect_area](inspect_area.md).
 
 ### How they are counted
