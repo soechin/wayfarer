@@ -47,6 +47,21 @@ class ArgsTest {
 	}
 
 	@Test
+	void readsTextsSeparatedByCommas() throws Exception {
+		assertEquals(List.of("dirt", "iron_ingot"), texts("{\"put\":\"dirt, iron_ingot,dirt\"}"));
+		assertEquals(List.of("dirt"), texts("{\"put\":\"dirt\"}"));
+		assertEquals(List.of(), texts("{}"));
+	}
+
+	@Test
+	void refusesACommaWithNothingBesideIt() {
+		for (String value : List.of("dirt,", ",dirt", "dirt, ,clay", ",")) {
+			String args = "{\"put\":\"" + value + "\"}";
+			assertEquals("put must have something before and after each comma", assertThrows(Args.Invalid.class, () -> texts(args), args).getMessage());
+		}
+	}
+
+	@Test
 	void readsYesOrNo() throws Exception {
 		assertTrue(flag("{\"take_off\":true}"));
 		assertFalse(flag("{\"take_off\":false}"));
@@ -79,6 +94,10 @@ class ArgsTest {
 
 	private static int integer(String args) throws Args.Invalid {
 		return Args.integer(JsonParser.parseString(args).getAsJsonObject(), "x");
+	}
+
+	private static List<String> texts(String args) throws Args.Invalid {
+		return Args.optionalTexts(JsonParser.parseString(args).getAsJsonObject(), "put");
 	}
 
 	private static boolean flag(String args) throws Args.Invalid {

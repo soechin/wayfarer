@@ -18,6 +18,7 @@
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐燒東西，燒好時會收到通知 |
+| [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱裡有什麼、放東西進去，也能拿出來 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼，以及剪羊毛、擠奶和餵動物 |
@@ -29,13 +30,12 @@
 
 AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊會[自己還手](docs/tools/README.zh-TW.md#自己還手)。暫停 AI 的按鍵也會讓戰鬥停下來。
 
-目前還沒有使用箱子的工具。
-
 ## 開始之前
 
 - `break_block` 什麼方塊都能破壞，包括你蓋的東西。請讓 AI 在專用的世界裡玩，或先備份。
 - `make_path` 只挖天然的方塊，但你用天然方塊蓋的東西也算，例如原木小屋或泥土牆。它也會放 AI 帶著的方塊，主要是鵝卵石，放了就留在那裡。
 - `attack` 會殺掉打得到的動物，包括你養的，除非已馴服、有命名或用拴繩牽著。它分不出哪些是野生的。
+- `chest` 分不出儲物箱是誰的。請告訴 AI 哪些可以用。
 - 需要 JDK，版本寫在 [AGENTS.zh-TW.md](AGENTS.zh-TW.md#環境)。
 - 啟動腳本需要 macOS 或 Linux、[Claude Code](https://code.claude.com/docs) 和 `python3`。
 

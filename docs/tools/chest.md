@@ -1,0 +1,167 @@
+# chest
+
+Looks into a chest within reach, puts items in, or takes items out, and answers when the server has done it.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `x`, `y`, `z` | Position of the chest, whole numbers |
+| `put` | Ids of the items to put in, separated by commas: `cobblestone`, `iron_ingot,coal`. `minecraft:` in front may be left out |
+| `take` | Ids of the items to take out, in the same way |
+| `count` | How many of the item to move, at least 1; all there are when left out. Only when `put` or `take` names a single item |
+
+With only the position, it lists what is in the chest. `put` and `take` do not go together in one call.
+
+## Reply
+
+After a look:
+
+```
+OK chest_free=51 free=30 other_half=12,64,-4
+items
+- cobblestone n=74
+- bow uses=84
+```
+
+After moving items:
+
+```
+OK chest_free=24 free=35
+put
+- cobblestone n=74 carry=0
+- bread n=5 carry=0
+```
+
+| Key | Meaning |
+|---|---|
+| `chest_free` | Empty slots in the chest now, in both halves of a large one |
+| `free` | Empty inventory slots now, as in [get_status](get_status.md) |
+| `other_half` | Position of the other half of a large chest; left out for a single one |
+| `items` | What is in the chest, one line per kind as in [get_status](get_status.md); `none=true` if nothing is |
+| `put`, `took` | What was put in or taken out, one line per item |
+| `n` | How many there are, or were moved |
+| `uses` | How often a tool, a weapon or armor can still be used |
+| `carry` | How many of the item the player carries now |
+
+## How it uses the chest
+
+### Which chest
+
+- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
+- It does not walk there and does not place one.
+- Both halves of a large chest are one, and either position will do.
+- The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
+- Its screen is open until the server has had time to object, and closes then.
+
+### Whose chest it is
+
+The game does not say who placed a chest, and neither does the tool. The description tells the AI to go by what the player told it when others play in the world, or when it finds a chest that it did not place.
+
+### All or nothing
+
+When something does not work out, nothing is moved at all:
+
+- The player carries too little of an item, or the chest has too little of it. The error says how many there are.
+- There is no room for everything, in the chest or in the inventory. The error says how many of each item fit:
+
+```
+ERR NOT_ALLOWED | the chest at 12,64,-5 has room for only 4 of 10 cobblestone, 0 of 3 dirt | hint=put in fewer, take something out first, or use another chest
+```
+
+### Which ones
+
+- With `count`, small stacks go first, because that empties the most slots.
+- Of several tools or weapons of a kind, the plainest and then the most worn one goes in first, as with [drop](drop.md#which-ones). The best one comes out first: the one with the most enchantments, then the least worn.
+- They go to where the same item lies already, and then into empty slots.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+
+### What it does not open
+
+- **A chest that cannot open.** A solid block above either half keeps it shut, and so does a cat that sits there. Vanilla then does nothing and does not say so. Glass, slabs and stairs above it do not matter.
+- **A chest that piglins guard.** In vanilla, opening one makes every piglin angry that sees the player within 16 blocks. The error lists them as [get_surroundings](get_surroundings.md) does. Young ones do not attack and do not count, and in peaceful and creative mode there is nothing to fear.
+
+Both are checked again until the click, in case something comes in between.
+
+### Something in the way
+
+It waits, for at most 3 seconds, while:
+
+- the player has a screen open
+- a mob is in front of the chest
+- the player uses an item, such as a shield
+
+### Ending
+
+When it ends for any reason:
+
+- The chest closes. If the player closes it themselves, that ends it too.
+- All items are moved in a single tick, so they are either all where they were or all where they belong.
+- The mouse stays free if it was, and the keyboard input comes back.
+
+## Limits
+
+- **Enchantments and names** are not in any reply. Two swords that wore out as much look the same.
+- **Piglins** that are angry already, that run away or that have something better to do would not care. The client does not know that, so they count, too.
+- **Another player** who uses the chest at the same time can make the numbers in the reply differ from what was moved.
+- **When the server puts something back later** than it took to open the chest, the reply says `OK` although the items came back.
+- **A locked chest**, which only commands can make, answers `NOT_MOVED`, as if the server did not allow it.
+- **Paused right after the click** on the chest, before the server has opened it: it opens anyway, and the player has to close it.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - `x`, `y` or `z` is missing or not a whole number, or `put` or `take` is not a text or has nothing beside a comma.
+  - `put` and `take` are both there.
+  - `count` is not a whole number or less than 1, or there is not exactly one item with it.
+  - There is no such item.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world while using the chest.
+- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no chest.
+- `NO_ITEM`: the player carries none of an item or fewer than `count`, or the chest has none or fewer.
+- `NOT_ALLOWED`
+  - There is no room for everything.
+  - Something keeps the chest shut.
+  - Piglins would get angry.
+  - The player is in spectator mode.
+- `NOT_MOVED`
+  - For 3 seconds the player had a screen open or was using an item, or something was in front of the chest.
+  - The chest did not open within 5 seconds, or it was closed too early.
+  - The server put the items back.
+  - The player respawned or changed dimension.
+  - The AI cancelled the call. It does not see this reply.
+- `DEAD`: the player is dead, or died while using the chest.
+- `BUSY`: another action is already running.
+- `PAUSED`: the player paused the AI, before or while using the chest.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
+
+## Tests
+
+### ChestGameTest
+
+Every reply is exactly as expected. What the player carries is compared on the server and on the client, and what is in the chest on the server.
+
+Moved:
+
+- A look into a chest with nothing in it, and with cobblestone and a worn bow. The screen closes, the mouse stays free, and the keyboard input is back.
+- A large chest from either half, and dirt put into it when only the other half has room.
+- Several items at once, and 20 of 74 cobblestone from two stacks.
+- 6 of 104 cobblestone taken out, 4 of them onto a stack that the player carries, then several items at once.
+- One of three stone pickaxes: the most worn one without an enchantment goes in, and the enchanted one comes out.
+- Below glass, with a piglin behind a wall, and with a young piglin.
+
+Not moved:
+
+- `NO_ITEM`: a helmet that the player wears, bread in the off hand, 11 of 10 cobblestone, and the same out of the chest.
+- `NOT_ALLOWED`: no room in the chest or in the inventory, stone above it or above its other half, a sitting cat, a piglin that sees the player, and anything in spectator mode.
+- `CANNOT_REACH`: no chest, a furnace there, a chest too far away, and one behind glass.
+- `INVALID_ARGUMENT`: `put` with `take`, a `count` alone, for two items and of 0, a comma at the end, and an item that does not exist.
+
+Stopped:
+
+- A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
+- B stops it while the chest is open, tried 0 to 3 ticks after it opened. All items are either in the inventory or in the chest.
+
+### Not checked in the game
+
+- Waiting for something in the way, and a chest that the player closes. Opening and closing it is shared with the crafting table, see [craft](craft.md#craftgametest).
+- That vanilla's piglins do attack. That is read from its code.

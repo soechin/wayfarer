@@ -41,6 +41,14 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	}
 
 	/**
+	 * Why the block must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
+	 * way.
+	 */
+	protected ToolResult refusal() {
+		return null;
+	}
+
+	/**
 	 * Looks at what is in it, and moves the items, all in this tick, so that nothing can come in between. Answers why that is not possible, or
 	 * null; with an answer nothing may be moved. This is called once, and before everything below.
 	 */
@@ -78,8 +86,9 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
 		ToolResult result = switch (progress.tick(now, station.clicked(), progress.looked() && kept())) {
 			case OPENING -> {
-				station.open();
-				yield null;
+				ToolResult refused = refusal();
+				if (refused == null) station.open();
+				yield refused;
 			}
 			case WAITING -> null;
 			case MOVING -> move(menu);

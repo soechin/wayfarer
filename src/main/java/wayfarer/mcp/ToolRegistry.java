@@ -44,6 +44,8 @@ public final class ToolRegistry {
 		public static final Hints BREAK = new Hints(false, true, false, false);
 		/** Adds blocks; asking again can add to what is there, such as a second slab to the first. */
 		public static final Hints PLACE = new Hints(false, false, false, false);
+		/** Moves items between what the player carries and a block; asking again can move more. */
+		public static final Hints STORE = new Hints(false, false, false, false);
 		/** Uses up items to make others; asking again uses up more. */
 		public static final Hints CRAFT = new Hints(false, true, false, false);
 		/** Uses an item, which can use it up or take something away from the world; asking again does it once more. */

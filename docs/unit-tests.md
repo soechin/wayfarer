@@ -696,6 +696,27 @@ When the AI hears that a furnace is done or has stopped.
 | `aFurnaceThatDoesNotBurnIsNoNews` | Without fuel, or without anything to smelt, there is no event |
 | `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the furnaces |
 
+## Using chests (`core/storing`)
+
+### ChestRulesTest
+
+What is put into a chest or taken out, why it is not, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `aChestThatOpensAndThatNobodyGuardsIsNotRefused` | With nothing on it and no piglins it may be opened |
+| `aLidThatCannotOpenIsRefused` | The reason names what keeps it shut |
+| `piglinsThatWouldSeeItAreNamed` | The reason lists the piglins that would get angry |
+| `withoutANumberAllOfEachItemGoes` | Without a count, every stack of each item is moved |
+| `withANumberJustSoManyGo` | With a count, just so many are moved, also when that is all of them |
+| `theWorstIsPutInAndTheBestIsTakenOut` | Of two bows the worse one goes in, and the better one comes out |
+| `whatIsNotThereIsNamed` | The reason names every item that the player does not carry or that is not in the chest |
+| `whenThereAreTooFewNoneGoes` | With fewer than the count nothing is moved, and the reason says how many there are |
+| `whatFitsIsNotRefused` | Nothing is wrong when there is room for everything |
+| `withoutRoomTheReasonSaysHowMuchThereIs` | The reason says how many of each item fit into the chest or the inventory, and leaves out those that fit |
+| `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |
+| `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | The reply after putting in and taking out |
+
 ## Equipping (`core/equipping`)
 
 ### EquipRulesTest
@@ -1386,6 +1407,8 @@ Reading tool arguments.
 | `namesTheMissingArgument` | A missing or null argument is named in the message |
 | `readsText` | Text is read without the spaces around it |
 | `refusesWhatIsNotAText` | Numbers, objects and blank text are refused, and a missing or null argument is named |
+| `readsTextsSeparatedByCommas` | Texts between commas are read without the spaces around them and each once; none when the argument is missing |
+| `refusesACommaWithNothingBesideIt` | A comma at either end, or two with nothing in between, are refused |
 | `readsYesOrNo` | `true` and `false` are read; null reads as `false` |
 | `refusesWhatIsNeitherYesNorNo` | Numbers, text and objects are refused |
 | `anOptionalArgumentMayBeLeftOut` | An optional argument that is missing reads as null, or as `false` for yes or no |

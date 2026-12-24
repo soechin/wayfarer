@@ -24,7 +24,7 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** The player does not carry or wear what the tool was asked for, or not enough of it; the reason lists what they do. */
+	/** The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is. */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
@@ -34,6 +34,8 @@ public enum ErrorCode {
 	NOT_CRAFTED("call craft again for the rest"),
 	/** smelt stopped before the server confirmed what it did with the furnace. */
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
+	/** chest stopped before it was open, or before the server confirmed what was moved. */
+	NOT_MOVED("call chest with only the position to see what is in it"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */
