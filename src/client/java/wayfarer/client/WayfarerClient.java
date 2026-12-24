@@ -4,6 +4,7 @@ import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Defending;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
+import wayfarer.client.marks.Marks;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.CraftTool;
@@ -25,6 +26,7 @@ import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
 import wayfarer.core.attacking.FightNews;
 import wayfarer.core.control.Control;
+import wayfarer.core.nav.Way;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.observe.WearNews;
 import wayfarer.core.smelting.FurnaceNews;
@@ -80,6 +82,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
 		player = new PlayerControl(control, defending);
+		Marks.register(player::watched);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
 		MakePathTool.register(registry, player);
@@ -115,9 +118,11 @@ public class WayfarerClient implements ClientModInitializer {
 		});
 	}
 
-	/** For the HUD line: what the player is doing, or null. */
+	/** For the HUD line: what the player is doing and how far they have come, such as {@code walking to 1,2,3 (4/9)}, or null. */
 	private String doing() {
 		Watchable watched = player == null ? null : player.watched();
-		return watched == null ? null : watched.doing();
+		if (watched == null) return null;
+		Way way = watched.way();
+		return watched.doing() + (way == null ? "" : " (" + way.progress() + ")");
 	}
 }

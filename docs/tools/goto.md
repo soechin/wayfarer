@@ -189,6 +189,8 @@ When the walk ends for any reason, the keyboard input comes back.
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
+The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen).
+
 ## Limits
 
 ### On purpose

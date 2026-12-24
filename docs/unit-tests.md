@@ -149,6 +149,8 @@ What to do in one tick, and when the walk ends.
 |---|---|
 | `facesTheCenterOfTheNextStep` | The facing toward a step to the east, south, west and north |
 | `movesOnWhenStandingInTheStep` | Standing in a step turns to the next one; standing in the last one arrives |
+| `theWayLeadsFromTheStepReachedLastToTheNextOnes` | The way to show begins at the step reached last, has as many of the next ones as asked for, at the height of their floors, and ends at the target |
+| `theWayStaysWhereAFloorHasGone` | A step whose floor has gone is shown where it was |
 | `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
 | `aRouteNeedsAStep` | An empty route is refused |
 | `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, when what is left is only a step, or when blocked on flat ground |
@@ -183,6 +185,41 @@ What to do in one tick, and when the walk ends.
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
 | `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
+
+### WayTest
+
+How far a walk has come.
+
+| Test | What it checks |
+|---|---|
+| `progressIsWhatIsDoneOfAll` | Such as `14/25` |
+| `theDistanceCountsAllDirections` | The distance to a place counts the height as well |
+
+## Marks in the world (`core/marks`)
+
+### TrailTest
+
+The lights along the next steps of a walk.
+
+| Test | What it checks |
+|---|---|
+| `threeLightsForEachStepAfterTheOneReachedLast` | Three to a step, just above the floor, and none in the block that the player is in |
+| `noLightsAtTheGoal` | None in the block of the target, where the beam is |
+| `theyGoAroundACornerInACurve` | At a corner they are nearer to the inside than the middle of the block |
+| `theyRiseBeforeAHigherStepAndSinkAfterIt` | Up and down a step they change their height before the edge or after it, so that none is inside a block |
+| `theLastOnesAreSmallerUnlessTheyEndAtTheGoal` | The last four steps get smaller lights, but not when the target follows |
+
+### BeamTest
+
+The lights at the target.
+
+| Test | What it checks |
+|---|---|
+| `theFartherAwayTheHigherAndWider` | 5 blocks high up close, 20 from 40 blocks away or more, and wider with more lights as it gets higher |
+| `onlyTheRingRightInFrontOfThePlayer` | Less than 3 blocks away there is no beam, but the same ring |
+| `theRingIsOnTheFloorInsideTheBlock` | All lights of the ring are just above the floor and inside the block |
+| `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | From the foot to the top the lights get smaller and nearer to the middle |
+| `thereAreFewerLightsTowardTheTop` | Three quarters of the lights are in the lower half |
 
 ## Breaking (`core/breaking`)
 

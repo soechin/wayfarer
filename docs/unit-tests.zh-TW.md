@@ -149,6 +149,8 @@
 |---|---|
 | `facesTheCenterOfTheNextStep` | 下一步在東、南、西、北時，各面向哪裡 |
 | `movesOnWhenStandingInTheStep` | 站進一步就轉向下一步；站進最後一步就算到達 |
+| `theWayLeadsFromTheStepReachedLastToTheNextOnes` | 要顯示的路線從最近走到的那一步開始，包含指定數量的後續步伐，高度是各自的地面，不會超過目標 |
+| `theWayStaysWhereAFloorHasGone` | 地面消失的那一步，還是顯示在原來的位置 |
 | `aStepIsNotReachedInTheAir` | 在目標那一格裡，還要踩到地面才算到達 |
 | `aRouteNeedsAStep` | 不接受空的路線 |
 | `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | 還沒碰到方塊、在空中、剩下的高度一步就能走上去，或在平地被擋住時都不跳 |
@@ -183,6 +185,41 @@
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
 | `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
+
+### WayTest
+
+走到哪裡了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
+| `theDistanceCountsAllDirections` | 到某個位置的距離也算上高度 |
+
+## 世界裡的標示（`core/marks`）
+
+### TrailTest
+
+接下來幾步路上的光點。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `threeLightsForEachStepAfterTheOneReachedLast` | 每一步三個，稍微高過地面，玩家所在的那一格沒有 |
+| `noLightsAtTheGoal` | 目標那一格沒有，因為光柱在那裡 |
+| `theyGoAroundACornerInACurve` | 轉角的光點比格子中央更靠內側 |
+| `theyRiseBeforeAHigherStepAndSinkAfterIt` | 上下一格時，光點在邊緣之前或之後改變高度，不會跑進方塊裡 |
+| `theLastOnesAreSmallerUnlessTheyEndAtTheGoal` | 最後四步的光點逐漸變小，除非接著就是目標 |
+
+### BeamTest
+
+目標上的光點。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFartherAwayTheHigherAndWider` | 近處 5 格高，40 格以外 20 格高；越高就越寬，光點也越多 |
+| `onlyTheRingRightInFrontOfThePlayer` | 不到 3 格時沒有光柱，地上那一圈不變 |
+| `theRingIsOnTheFloorInsideTheBlock` | 那一圈的光點都稍微高過地面，而且在格子裡 |
+| `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | 從底部到頂端，光點越來越小，也越靠近中央 |
+| `thereAreFewerLightsTowardTheTop` | 四分之三的光點在下半部 |
 
 ## 破壞方塊（`core/breaking`）
 

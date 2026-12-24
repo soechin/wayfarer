@@ -152,12 +152,24 @@ The HUD line in the top-left corner:
 
 | Text | When |
 |---|---|
-| `AI: walking to 120,64,-35` | An action is running |
+| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done |
 | `AI: get_surroundings` | The AI thinks about its next call; this was the last one |
 | `AI: fighting off zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI does not play: it has not called a tool yet, or not for 30 seconds |
+
+In the world there are marks that only this player sees:
+
+| Mark | When |
+|---|---|
+| Mint-colored particles along the next 10 steps | `goto` and `enter_portal` |
+| A ring of them on the floor of the target, and a beam above it | All of the time with these two tools |
+
+- The beam: from 40 blocks away it is 20 blocks high, to show above trees, and 5 blocks from up close. Less than 3 blocks away only the ring is left.
+- What is behind blocks stays hidden.
+- They are gone within a second after the action.
+- F1, which hides the HUD, hides them too. The vanilla setting for fewer particles does not.
 
 ## Pause
 
@@ -203,6 +215,17 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - Holding B pauses once, and does not resume.
 - Pressing B in a loading screen pauses, and so does pressing it just before that screen opens.
 - What the HUD draws is not checked by a game test; its text is, by unit tests.
+
+### MarksGameTest
+
+At y=250, where there are no other particles.
+
+A `goto` to a target 45 blocks away:
+
+- Before the walk there are no particles.
+- During the walk there are more than the trail and the ring can have, so the beam is there too, although vanilla shows no particles that far away.
+- With the HUD hidden they go away, and they come back with it.
+- After pausing they are gone.
 
 ### PlayerControlGameTest
 

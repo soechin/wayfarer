@@ -34,6 +34,25 @@ class WalkerTest {
 	}
 
 	@Test
+	void theWayLeadsFromTheStepReachedLastToTheNextOnes() {
+		TestGrid g = TestGrid.flat(0, 5, 0).set(2, 1, 0, Cell.floor(0.5));
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0)));
+		Way.Spot goal = new Way.Spot(4.5, 1, 0.5);
+		assertEquals(new Way(List.of(new Way.Spot(0.5, 1, 0.5), new Way.Spot(1.5, 1, 0.5), new Way.Spot(2.5, 1.5, 0.5)), goal, 0, 4), w.way(2));
+		w.tick(still(new Pos(1, 1, 0), 1.5, 0.5));
+		assertEquals(new Way(List.of(new Way.Spot(1.5, 1, 0.5), new Way.Spot(2.5, 1.5, 0.5), new Way.Spot(3.5, 1, 0.5), goal), goal, 1, 4),
+			w.way(9), "no farther than the goal");
+	}
+
+	@Test
+	void theWayStaysWhereAFloorHasGone() {
+		TestGrid g = TestGrid.flat(0, 2, 0);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
+		g.set(1, 0, 0, Cell.OPEN);
+		assertEquals(new Way.Spot(1.5, 1, 0.5), w.way(1).goal());
+	}
+
+	@Test
 	void aStepIsNotReachedInTheAir() {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
 		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));

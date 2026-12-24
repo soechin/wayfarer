@@ -66,7 +66,7 @@ The script gives Claude Code only the tools of the mod and [a short instruction]
 | **B** | Pauses the AI, or lets it go on |
 | **Left Alt** | Frees the mouse for other windows, or takes it back; the AI goes on playing |
 
-Both can be changed in the game's key binds, under Wayfarer. The top left corner of the screen shows what the AI is doing.
+Both can be changed in the game's key binds, under Wayfarer. The top left corner of the screen shows what the AI is doing, and marks in the world show where it is walking.
 
 ## In your own game
 

@@ -20,6 +20,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Way;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.portal.PortalProgress;
 import wayfarer.core.result.ErrorCode;
@@ -106,6 +107,11 @@ public final class Entering {
 		@Override
 		public String doing() {
 			return "going into the portal at " + BlockSurroundings.text(pos);
+		}
+
+		@Override
+		public Way way() {
+			return entered ? null : walk.way();
 		}
 
 		@Override

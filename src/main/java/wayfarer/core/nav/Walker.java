@@ -154,6 +154,14 @@ public final class Walker {
 		return steps.size() * STEP_TICKS + 1 + STOP_TICKS;
 	}
 
+	/** How far the walk has come, with at most {@code most} of the next steps. */
+	public Way way(int most) {
+		List<Way.Spot> ahead = new ArrayList<>();
+		ahead.add(Way.Spot.of(grid, last));
+		for (Pos step : steps.subList(next, Math.min(steps.size(), next + most))) ahead.add(Way.Spot.of(grid, step));
+		return new Way(ahead, Way.Spot.of(grid, steps.getLast()), next, steps.size());
+	}
+
 	public Move tick(Motion m) {
 		if (failed == null) failed = advance(m);
 		if (failed != null) return stop(m);

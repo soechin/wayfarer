@@ -10,11 +10,13 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
+import wayfarer.core.nav.Way;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -30,6 +32,11 @@ public final class Walking {
 		@Override
 		public String doing() {
 			return "walking to " + text(goal);
+		}
+
+		@Override
+		public Way way() {
+			return walker.way(Trail.STEPS);
 		}
 
 		@Override

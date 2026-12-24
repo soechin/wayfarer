@@ -31,7 +31,7 @@ class HudLineTest {
 	@Test
 	void showsWhatThePlayerDoes() {
 		call("goto");
-		assertEquals("AI: walking to 1,2,3", HudLine.text(true, control, null, "walking to 1,2,3", "B"));
+		assertEquals("AI: walking to 1,2,3 (4/9)", HudLine.text(true, control, null, "walking to 1,2,3 (4/9)", "B"));
 	}
 
 	@Test
