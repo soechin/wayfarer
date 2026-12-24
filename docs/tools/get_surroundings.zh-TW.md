@@ -107,6 +107,7 @@ blocks r=16
 - [smith](smith.zh-TW.md) 使用的鍛造台，以及 [cut_stone](cut_stone.zh-TW.md) 使用的切石機
 - [brew](brew.zh-TW.md) 使用的釀造台，以及幾乎所有藥水都要先用到的地獄疙瘩，不管熟了沒有：地獄要塞裡的都是剛種下的
 - [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
+- [read_text](read_text.zh-TW.md) 能讀的各種告示牌和講台
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
 - [成熟的作物](#成熟的作物)、西瓜、南瓜
@@ -199,6 +200,10 @@ blocks r=16
 ### TradeGameTest
 
 - 農夫、沒有職業的村民和流浪商人各有一行。
+
+### ReadTextGameTest
+
+- 列出立著的、平貼在牆上的和懸掛式的告示牌，以及講台。
 
 ### PauseGameTest
 

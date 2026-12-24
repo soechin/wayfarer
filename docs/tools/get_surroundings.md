@@ -107,6 +107,7 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - smithing tables and stonecutters, which [smith](smith.md) and [cut_stone](cut_stone.md) use
 - brewing stands, which [brew](brew.md) uses, and nether wart, with which nearly every potion begins, ripe or not: a fortress has it freshly planted
 - every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
+- signs of every kind and lecterns, which [read_text](read_text.md) reads
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 - crops [when they are ripe](#ripe-crops), melons, pumpkins
@@ -199,6 +200,10 @@ Order of the lines:
 ### TradeGameTest
 
 - A farmer, a villager without a profession and a wandering trader each have a line.
+
+### ReadTextGameTest
+
+- A sign that stands, one flat on a wall, one that hangs and a lectern are listed.
 
 ### PauseGameTest
 

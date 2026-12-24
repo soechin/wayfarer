@@ -42,7 +42,7 @@ public final class GetSurroundingsTool {
 				+ " blocks the other mobs (players are not listed; villagers have their profession in brackets, such as villager[farmer]), the drops (items that lie around, such as what you lost when you died; n= "
 				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
 				+ "crafting tables, furnaces, blast furnaces, smokers, enchanting tables, bookshelves, sugar cane, anvils, grindstones, smithing "
-				+ "tables, stonecutters, brewing stands, nether wart, chests, beds, portals, end portal frames, melons, pumpkins and other crops "
+				+ "tables, stonecutters, brewing stands, nether wart, chests, beds, signs and lecterns (read them with read_text), portals, end portal frames, melons, pumpkins and other crops "
 				+ "that are fully grown (harvest them with break_block), even those hidden behind other blocks. One line per kind, nearest first, "
 				+ "with the nearest one's position, compass direction and distance, and the positions of the next nearest of that kind in others=. "
 				+ "To look for any other kind of block, or farther away, call find_blocks; to see every block of a place, call inspect_area. When "

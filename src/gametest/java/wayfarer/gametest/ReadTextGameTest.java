@@ -51,6 +51,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
+			listsWhatCanBeRead(ctx, server, mcp);
 			readsSigns(ctx, server, mcp);
 			readsASignFarAwayBehindABlock(ctx, server, mcp);
 			readsTheBookOnALectern(ctx, server, mcp);
@@ -60,6 +61,21 @@ public class ReadTextGameTest implements FabricClientGameTest {
 			readsTheBooksThatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotRead(ctx, server, mcp);
 		}
+	}
+
+	private static void listsWhatCanBeRead(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "lectern");
+		place(ctx, server, FLOOR.east(), "oak_sign");
+		place(ctx, server, FLOOR.west().south(), "stone");
+		place(ctx, server, FLOOR.west(), "birch_wall_sign[facing=north]");
+		place(ctx, server, FLOOR.above(2), "stone");
+		place(ctx, server, FLOOR.above(), "crimson_hanging_sign");
+		String around = mcp.call(ctx, "get_surroundings");
+		for (String line : List.of("\n- lectern pos=" + text(FLOOR), "\n- oak_sign pos=" + text(FLOOR.east()), "\n- birch_wall_sign pos=" + text(FLOOR.west()),
+			"\n- crimson_hanging_sign pos=" + text(FLOOR.above()))) {
+			if (!around.contains(line)) throw new AssertionError("get_surroundings: expected <" + line + "> in <" + around + ">");
+		}
+		clear(ctx, server);
 	}
 
 	private static void readsSigns(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
