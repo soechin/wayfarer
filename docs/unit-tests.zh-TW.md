@@ -1116,9 +1116,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `doesNotClickWhenTheStateIsRight` | 狀態已經對了就不點，鐵門也一樣 |
 | `anIronDoorDoesNotOpenByHand` | 鐵門會拒絕，提示會說怎麼打開 |
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | 玩家會掉太深時，腳下的地板門不打開 |
-| `whatClosesDropsNobody` | 要關上的東西不受這條限制 |
+| `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | 礫石會因此掉到玩家身上，或讓玩家腳下垮掉時，不打開也不關上 |
 | `tellsTheStateThatTheServerHasConfirmed` | 點下去之後的回傳內容 |
 | `tellsWhereThePlayerIsAfterAFall` | 玩家的位置變了時，回傳內容會說現在在哪裡 |
+| `tellsWhatCameOff` | 回傳內容會列出從方塊上掉下來的東西 |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
 
 ## 攻擊（`core/attacking`）

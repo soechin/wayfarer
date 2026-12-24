@@ -1,7 +1,9 @@
 package wayfarer.core.switching;
 
+import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
+import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -131,16 +133,18 @@ public final class SwitchRules {
 	/**
 	 * The answer when the player does not click, because there is no need to, or they cannot or must not; otherwise null.
 	 *
-	 * @param fall what is bad about their fall if the block opens under them, such as {@code onto lava at 1,2,3}, or null
+	 * @param goes what happens to the player with the click, by the same rules as when the block breaks
 	 */
-	public static ToolResult answer(Block block, String target, String fall) {
+	public static ToolResult answer(Block block, String target, BreakRules.Block goes) {
 		if (block.state.equals(target)) return ToolResult.ok(state(block, target).put("changed", false));
 		if (!block.byHand) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, block.name() + " does not open or close by hand",
 				"it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it");
 		}
-		if (fall == null || !target.equals(OPEN)) return null;
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you would fall " + fall, "step off " + block.name() + " first");
+		String danger = BreakRules.refusal(goes);
+		if (danger == null) return null;
+		boolean floor = goes.givesWay() == null && goes.fall() != null;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, danger, floor ? "step off " + block.name() + " first" : "stand somewhere else first");
 	}
 
 	/**
@@ -148,9 +152,10 @@ public final class SwitchRules {
 	 *
 	 * @param block as it was before
 	 * @param you   where the player is now if they are not where they were, as when it opened under them, or null
+	 * @param drops what came off with it, as in {@link wayfarer.core.breaking.Drops#lines}
 	 */
-	public static ToolResult reply(Block block, String target, String you) {
-		return ToolResult.ok(state(block, target).put("you", you));
+	public static ToolResult reply(Block block, String target, String you, List<String> drops) {
+		return ToolResult.ok(state(block, target).put("you", you) + (drops.isEmpty() ? "" : "\n" + Section.of(Kv.of("drops"), drops)));
 	}
 
 	private static Kv state(Block block, String state) {

@@ -45,6 +45,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class SwitchBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final BlockPos UNDERFOOT = new BlockPos(0, Y, 0);
+	private static final List<String> CARRIED = List.of("cobblestone 2", "iron_axe");
 	private static final String AGAIN = " | hint=call switch_block again, with state so that it is not switched back";
 
 	@Override
@@ -58,7 +59,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
-			carry(ctx, server, 0, List.of("cobblestone 2", "iron_axe"));
+			carry(ctx, server, 0, CARRIED);
 			opensAndCloses(ctx, server, mcp);
 			opensTheWayForGoto(ctx, server, mcp);
 			switchesLeversAndButtons(ctx, server, mcp);
@@ -67,6 +68,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 			anIronDoorNeedsASignal(ctx, server, mcp);
 			saysWhyItCannotBeSwitched(ctx, server, mcp);
 			doesNotDropThePlayer(ctx, server, mcp);
+			tellsWhatComesOff(ctx, server, mcp);
+			letsNothingFallOnThePlayer(ctx, server, mcp);
 			waitsWhileSomethingIsInTheWay(ctx, server, mcp);
 			saysWhenTheServerUndoesIt(ctx, server, mcp);
 			aPauseEndsIt(ctx, server, mcp);
@@ -266,6 +269,34 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
+	/** The items fly off to any side, so where they lie is not checked. */
+	private static void tellsWhatComesOff(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FRONT, "oak_trapdoor");
+		place(ctx, server, FLOOR, "lantern[hanging=true]");
+		checkStart("OK block=oak_trapdoor pos=" + FRONT_TEXT + " state=open\ndrops\n- lantern", call(ctx, mcp, FRONT, "open"), "with a lantern below");
+		expectOnServer(server, FLOOR, "air", "a lantern below an open trapdoor");
+		clear(ctx, server);
+		place(ctx, server, FLOOR, "oak_trapdoor[half=top]");
+		place(ctx, server, FRONT, "torch");
+		checkStart("OK block=oak_trapdoor pos=" + FLOOR_TEXT + " state=open\ndrops\n- torch", call(ctx, mcp, FLOOR, "open"), "with a torch on it");
+		clear(ctx, server);
+		// The player can have picked something up.
+		carry(ctx, server, 0, CARRIED);
+	}
+
+	/** Gravel that floats comes down as soon as a block beside it changes, also when that one closes. */
+	private static void letsNothingFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos above = new BlockPos(0, FEET + 2, 0);
+		String refused = "ERR NOT_ALLOWED | gravel at " + text(above) + " would fall on you | hint=stand somewhere else first";
+		place(ctx, server, above.south(), "oak_trapdoor");
+		BlockScene.placeAsGenerated(ctx, server, above, "gravel");
+		check(refused, call(ctx, mcp, above.south(), "open"), "beside gravel above the head");
+		BlockScene.placeAsGenerated(ctx, server, above.south(), "oak_trapdoor[open=true]");
+		check(refused, call(ctx, mcp, above.south(), "closed"), "on an open trapdoor beside gravel above the head");
+		expectOnServer(server, above, "gravel", "beside a trapdoor that was left alone");
+		clear(ctx, server);
+	}
+
 	private static void opensAndLands(ClientGameTestContext ctx, McpTestClient mcp, BlockPos feet) {
 		check("OK block=oak_trapdoor pos=" + text(UNDERFOOT) + " state=open you=" + text(feet), call(ctx, mcp, UNDERFOOT, "open"), "above a floor");
 		if (!ctx.computeOnClient(mc -> mc.player.onGround())) throw new AssertionError("switch_block should answer when the player has landed");
@@ -349,6 +380,10 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	private static <T extends Comparable<T>> void expect(TestServerContext server, BlockPos pos, Property<T> property, T expected, String what) {
 		T found = server.computeOnServer(s -> s.overworld().getBlockState(pos).getValue(property));
 		if (!found.equals(expected)) throw new AssertionError(what + ": " + property.getName() + " should be " + expected + " on the server");
+	}
+
+	private static void checkStart(String prefix, String actual, String when) {
+		if (!actual.startsWith(prefix)) throw new AssertionError("switch_block " + when + ": expected <" + prefix + "...> but was <" + actual + ">");
 	}
 
 	private static void check(String expected, String actual, String when) {

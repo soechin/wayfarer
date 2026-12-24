@@ -1,6 +1,7 @@
 package wayfarer.core.switching;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.switching.SwitchRules.Block;
 import wayfarer.core.switching.SwitchRules.Kind;
 
@@ -16,6 +17,8 @@ class SwitchRulesTest {
 	private static final Block LEVER = new Block("lever", "1,2,3", Kind.LEVER, "off", true);
 	private static final Block BUTTON = button("off");
 	private static final Block REPEATER = new Block("repeater", "1,2,3", Kind.REPEATER, "1", true);
+
+	private static final BreakRules.Block SAFE = new BreakRules.Block(null, null, false, null, null);
 
 	private static Block door(String state) {
 		return new Block("oak_door", "1,2,3", Kind.DOOR, state, true);
@@ -113,42 +116,51 @@ class SwitchRulesTest {
 
 	@Test
 	void clicksWhenTheStateIsAnotherOne() {
-		assertNull(SwitchRules.answer(DOOR, "open", null));
+		assertNull(SwitchRules.answer(DOOR, "open", SAFE));
 	}
 
 	@Test
 	void doesNotClickWhenTheStateIsRight() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open changed=false", SwitchRules.answer(door("open"), "open", null).text());
-		assertEquals("OK block=iron_door pos=1,2,3 state=closed changed=false", SwitchRules.answer(IRON, "closed", null).text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open changed=false", SwitchRules.answer(door("open"), "open", SAFE).text());
+		assertEquals("OK block=iron_door pos=1,2,3 state=closed changed=false", SwitchRules.answer(IRON, "closed", SAFE).text());
 	}
 
 	@Test
 	void anIronDoorDoesNotOpenByHand() {
 		assertEquals("ERR NOT_ALLOWED | iron_door at 1,2,3 does not open or close by hand"
 			+ " | hint=it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it",
-			SwitchRules.answer(IRON, "open", null).text());
+			SwitchRules.answer(IRON, "open", SAFE).text());
 	}
 
 	@Test
 	void nothingOpensUnderAPlayerWhoWouldGetHurt() {
 		Block trapdoor = new Block("oak_trapdoor", "1,2,3", Kind.DOOR, "closed", true);
 		assertEquals("ERR NOT_ALLOWED | you would fall 4 blocks or more | hint=step off oak_trapdoor at 1,2,3 first",
-			SwitchRules.answer(trapdoor, "open", "4 blocks or more").text());
+			SwitchRules.answer(trapdoor, "open", new BreakRules.Block(null, "4 blocks or more", false, null, null)).text());
 	}
 
 	@Test
-	void whatClosesDropsNobody() {
-		assertNull(SwitchRules.answer(door("open"), "closed", "4 blocks or more"));
+	void nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs() {
+		assertEquals("ERR NOT_ALLOWED | gravel at 1,4,3 would fall on you | hint=stand somewhere else first",
+			SwitchRules.answer(door("open"), "closed", new BreakRules.Block(null, null, false, null, "gravel at 1,4,3")).text());
+		assertEquals("ERR NOT_ALLOWED | gravel at 1,1,3 would give way under you | hint=stand somewhere else first",
+			SwitchRules.answer(DOOR, "open", new BreakRules.Block("gravel at 1,1,3", "4 blocks or more", false, null, null)).text());
 	}
 
 	@Test
 	void tellsTheStateThatTheServerHasConfirmed() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open", null).text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open", null, List.of()).text());
 	}
 
 	@Test
 	void tellsWhereThePlayerIsAfterAFall() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open you=1,0,3", SwitchRules.reply(DOOR, "open", "1,0,3").text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open you=1,0,3", SwitchRules.reply(DOOR, "open", "1,0,3", List.of()).text());
+	}
+
+	@Test
+	void tellsWhatCameOff() {
+		assertEquals("OK block=oak_door pos=1,2,3 state=open\ndrops\n- torch pos=1,3,3",
+			SwitchRules.reply(DOOR, "open", null, List.of("torch pos=1,3,3")).text());
 	}
 
 	@Test

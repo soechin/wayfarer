@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -38,11 +39,12 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.placing.PlaceRules;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads from the world what the rules for breaking and placing have to know about a block. */
+/** Reads from the world what the rules for breaking, switching and placing have to know about a block. */
 public final class BlockSurroundings {
 	/** Design choice: far enough to meet the block that the feet touch, and less than any difference between two floors. */
 	private static final double JUST_BELOW = 0.001;
@@ -51,15 +53,37 @@ public final class BlockSurroundings {
 	}
 
 	public static BreakRules.Block of(LocalPlayer player, BlockPos pos) {
-		AABB body = player.getBoundingBox();
+		LevelWith after = Collapse.after(player.level(), pos, left(player.level(), pos));
+		boolean buries = player.level().getBlockState(pos).isSuffocating(player.level(), pos) && player.getBoundingBox().intersects(new AABB(pos));
+		return of(player, pos, after, buries, fluid(after, pos));
+	}
+
+	/**
+	 * The same for a block that becomes {@code changed} instead of breaking, such as a trapdoor that opens. Design choice: water and lava do not
+	 * count, because the block still keeps them out. Cost: what comes off or down with it can let some out all the same.
+	 */
+	public static BreakRules.Block changing(LocalPlayer player, BlockPos pos, BlockState changed) {
+		return of(player, pos, Collapse.after(player.level(), pos, changed), false, null);
+	}
+
+	private static BreakRules.Block of(LocalPlayer player, BlockPos pos, LevelWith after, boolean buries, String fluid) {
 		// The player falls together with what they ride, and gets hurt with it.
 		Entity carrier = player.getRootVehicle();
-		LevelWith after = Collapse.after(player.level(), pos, left(player.level(), pos));
-		boolean buries = player.level().getBlockState(pos).isSuffocating(player.level(), pos) && body.intersects(new AABB(pos));
 		AABB carried = carrier.getBoundingBox();
-		boolean falls = stands(carrier, carried, player.level()) && !stands(carrier, carried, after);
-		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(carrier, after) : null, buries,
-			fluid(after, pos), falling(after, body, pos, false));
+		LevelWith holding = withoutOpen(after);
+		boolean falls = stands(carrier, carried, player.level()) && !stands(carrier, carried, holding);
+		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(carrier, holding) : null, buries, fluid,
+			falling(after, player.getBoundingBox(), pos, false));
+	}
+
+	/**
+	 * Design choice: a trapdoor or gate that is open once the block has changed counts as gone, because the body falls past it. Cost: an open
+	 * trapdoor in the upper half of its block can still hold a player who stands right at its hinge, and that is taken for a fall, too.
+	 */
+	private static LevelWith withoutOpen(LevelWith after) {
+		Map<BlockPos, BlockState> left = new HashMap<>(after.changes());
+		left.replaceAll((_, state) -> state.getValueOrElse(BlockStateProperties.OPEN, false) ? Blocks.AIR.defaultBlockState() : state);
+		return new LevelWith(after.level(), left);
 	}
 
 	/** Whether {@link BreakRules} let the player break the block. An answer that tells them to break it has to ask this first. */
@@ -280,17 +304,6 @@ public final class BlockSurroundings {
 		return null;
 	}
 
-	/**
-	 * What is bad about the fall of the player, or of what they ride, when the trapdoor or gate at {@code pos} opens under them, or null if
-	 * they do not fall or fall safely. Unlike when it breaks, nothing comes off it. Design choice: it counts as gone. Cost: an open trapdoor in
-	 * the upper half of its block can still hold a player who stands right at its hinge, and that is taken for a fall, too.
-	 */
-	public static String fallThrough(LocalPlayer player, BlockPos pos) {
-		Entity carrier = player.getRootVehicle();
-		LevelWith open = new LevelWith(player.level(), Map.of(pos, Blocks.AIR.defaultBlockState()));
-		return stands(player) && !stands(carrier, carrier.getBoundingBox(), open) ? fall(carrier, open) : null;
-	}
-
 	/** Whether a block holds up the player, or what they ride. */
 	public static boolean stands(LocalPlayer player) {
 		Entity carrier = player.getRootVehicle();
@@ -312,7 +325,12 @@ public final class BlockSurroundings {
 
 	/** The places that become empty when the block breaks: its own, and those of the blocks that come down or off with it. */
 	public static List<BlockPos> goesWith(Level level, BlockPos pos) {
-		return Collapse.after(level, pos, left(level, pos)).emptied();
+		return goesWith(level, pos, left(level, pos));
+	}
+
+	/** The same when it becomes {@code changed} instead of breaking, without its own place. */
+	public static List<BlockPos> goesWith(Level level, BlockPos pos, BlockState changed) {
+		return Collapse.after(level, pos, changed).emptied();
 	}
 
 	/** Whether the block falls when nothing holds it. */

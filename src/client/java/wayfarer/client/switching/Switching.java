@@ -11,6 +11,7 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
@@ -59,14 +60,16 @@ public final class Switching {
 	private static ToolResult answer(LocalPlayer player, BlockPos pos, String target) {
 		ToolResult impossible = impossible(player, pos);
 		if (impossible != null) return impossible;
-		return SwitchRules.answer(Switches.read(player.level().getBlockState(pos), pos), target, BlockSurroundings.fallThrough(player, pos));
+		BlockState state = player.level().getBlockState(pos);
+		return SwitchRules.answer(Switches.read(state, pos), target, BlockSurroundings.changing(player, pos, Switches.clicked(state)));
 	}
 
 	/**
-	 * Clicks on a block until it is in the state that the AI wants, and waits for the server after each click. When the player loses the floor
-	 * by it, they land before the answer. It does not matter what they have in hand. Vanilla ({@code MultiPlayerGameMode.performUseItemOn} and
-	 * {@code ServerPlayerGameMode.useItemOn}): for one who does not sneak, the block comes first, and the item only when the block does nothing.
-	 * So an axe takes no rust off a copper door, but a block would be placed against an iron one, which {@link SwitchRules} refuse.
+	 * Clicks on a block until it is in the state that the AI wants, and waits for the server after each click. Then it waits until a player who
+	 * has lost the floor by it has landed, and what has come off the block lies on the ground. It does not matter what they have in hand.
+	 * Vanilla ({@code MultiPlayerGameMode.performUseItemOn} and {@code ServerPlayerGameMode.useItemOn}): for one who does not sneak, the block
+	 * comes first, and the item only when the block does nothing. So an axe takes no rust off a copper door, but a block would be placed
+	 * against an iron one, which {@link SwitchRules} refuse.
 	 */
 	private static final class Switch implements Action {
 		private final LocalPlayer player;
@@ -77,7 +80,8 @@ public final class Switching {
 		private final BlockPos from;
 		/** Whether they stood on a block then, or what they ride did. */
 		private final boolean stood;
-		/** Follows what comes after the last click. */
+		private final ItemsAround around;
+		/** Follows what comes off with the block, and the player who falls, after the last click. */
 		private final Drops drops = new Drops();
 		private final ClientInput standing = new ClientInput();
 		private BlockClick click;
@@ -94,6 +98,8 @@ public final class Switching {
 			this.target = target;
 			from = player.blockPosition();
 			stood = BlockSurroundings.stands(player);
+			around = new ItemsAround(player.level(), pos,
+				BlockSurroundings.goesWith(player.level(), pos, Switches.clicked(player.level().getBlockState(pos))));
 			startClick();
 		}
 
@@ -145,15 +151,16 @@ public final class Switching {
 			};
 		}
 
-		/** Answers once the player stands on a block again, or when that takes too long. */
+		/** Answers once what came off lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
 			boolean falling = stood && !BlockSurroundings.stands(player);
-			return !falling || drops.watch(List.of(), false, true) ? switched() : null;
+			if (around.alone() && !falling) return switched();
+			return drops.watch(around.alone() ? List.of() : around.items(), around.moreToCome(), falling) ? switched() : null;
 		}
 
 		private ToolResult switched() {
 			BlockPos now = player.blockPosition();
-			return SwitchRules.reply(block, target, now.equals(from) ? null : BlockSurroundings.text(now));
+			return SwitchRules.reply(block, target, now.equals(from) ? null : BlockSurroundings.text(now), drops.lines());
 		}
 
 		private ClickProgress.State progress() {
@@ -178,6 +185,7 @@ public final class Switching {
 			if (answer != null) return answer.ok() && reached != null ? switched() : answer;
 			next = block.kind().next(Switches.read(player.level().getBlockState(pos), pos).state());
 			changes().wayfarer$watch(pos);
+			if (reached == null) drops.before(around.items());
 			click.click();
 			return null;
 		}

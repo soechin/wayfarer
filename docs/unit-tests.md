@@ -1116,9 +1116,10 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `doesNotClickWhenTheStateIsRight` | In the right state nothing is clicked, also on an iron door |
 | `anIronDoorDoesNotOpenByHand` | An iron door is refused, and the hint says what opens it |
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
-| `whatClosesDropsNobody` | That does not matter for what closes |
+| `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | A block is not opened or closed when gravel would then fall on the player or give way under them |
 | `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
 | `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
+| `tellsWhatCameOff` | The reply lists what came off the block |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
 
 ## Attacking (`core/attacking`)

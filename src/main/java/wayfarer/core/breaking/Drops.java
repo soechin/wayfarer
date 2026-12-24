@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Finds out what a block dropped, by comparing the items around it before and after it broke. The amounts are compared, not
+ * Finds out what a block dropped, by comparing the items around it before and after it broke or changed. The amounts are compared, not
  * only which items are new, because vanilla puts items of a kind that lie together into one. Cost: when the player picks up
  * an older item of the same kind at that moment, the drop counts for less, or for nothing.
  */

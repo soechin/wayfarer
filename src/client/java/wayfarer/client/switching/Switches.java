@@ -31,6 +31,11 @@ final class Switches {
 		return new Block(BlockSurroundings.id(state), BlockSurroundings.text(pos), kind, SwitchRules.state(kind, value), byHand(state));
 	}
 
+	/** What a click makes of such a block. A gate can also turn around, which makes no difference to what is around it. */
+	static BlockState clicked(BlockState state) {
+		return state.cycle(property(kind(state)));
+	}
+
 	private static Kind kind(BlockState state) {
 		return switch (state.getBlock()) {
 			case DoorBlock _, TrapDoorBlock _, FenceGateBlock _ -> Kind.DOOR;

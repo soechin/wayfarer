@@ -1,8 +1,8 @@
 package wayfarer.core.breaking;
 
 /**
- * Which blocks the AI must not break because that would put the player in danger; what the block is does not matter. The one
- * place that decides it, before the first hit and again while breaking.
+ * Which blocks the AI must not break or switch because that would put the player in danger; what the block is does not matter. The one
+ * place that decides it, before the first hit or click and again until it is done.
  */
 public final class BreakRules {
 	/**
