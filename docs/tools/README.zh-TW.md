@@ -8,7 +8,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [get_surroundings](get_surroundings.zh-TW.md) | 座標、腳下的方塊、生態域、時段、天氣、附近的生物、64 格內的動物、掉在附近的物品，以及附近值得知道的方塊 |
 | [find_blocks](find_blocks.zh-TW.md) | 它指定的最多 8 種方塊，64 格內最近的在哪裡，以及哪幾種一個都沒有 |
 | [inspect_area](inspect_area.zh-TW.md) | 最多 1000 格的範圍裡，哪一格是什麼方塊，包括小麥長到哪個階段之類的狀態，以及哪些地方沒有載入 |
-| [read_text](read_text.zh-TW.md) | 告示牌上，或玩家帶著的書裡寫了什麼 |
+| [read_text](read_text.zh-TW.md) | 告示牌上、搆得到的講台上的書裡，或玩家帶著的書裡寫了什麼 |
 | [goto](goto.zh-TW.md) | 走到某個方塊座標；走到、卡住或被暫停時，才回傳結果 |
 | [break_block](break_block.zh-TW.md) | 破壞搆得到的一格方塊，不管是哪一種；方塊消失後回傳掉落物，不准破壞或破壞不了時回傳原因 |
 | [make_path](make_path.zh-TW.md) | 到某個方塊座標，多遠都可以：走不到的地方就挖穿天然的方塊，遇到空隙、水和熔岩就放方塊；到達、在長路上走完一段，或沒有路時回傳結果 |
@@ -72,7 +72,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
 | `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep，或不睡覺繼續玩 |
-| `NOT_READ` | 筆記的檔案讀不了，或已經損壞；原因會寫出是哪一種 | 沒有筆記也繼續玩 |
+| `NOT_READ` | 筆記的檔案讀不了，或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次，或不管它繼續玩 |
 | `NOT_SAVED` | write_note 無法寫入檔案；之前的筆記都還在 | 再呼叫一次 write_note，或不記這則繼續玩 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等目前的動作結束 |
 | `TIMEOUT` | 遊戲沒有及時回應 | 再試一次 |

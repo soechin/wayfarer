@@ -78,8 +78,11 @@ public enum ErrorCode {
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */
 	NOT_SLEPT("call sleep again, or go on without sleeping"),
-	/** The file with the notes of the world cannot be read, or it is damaged; the reason says which. */
-	NOT_READ("go on without notes"),
+	/**
+	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
+	 * what is in the book on a lectern.
+	 */
+	NOT_READ("call it again, or go on without it"),
 	/** write_note could not write the file; the notes from before are still there. */
 	NOT_SAVED("call write_note again, or go on without the note"),
 	/** An action such as goto was called while another one was still running. */

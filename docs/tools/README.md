@@ -8,7 +8,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
-| [read_text](read_text.md) | What stands on a sign, or in a book that the player carries |
+| [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
@@ -72,7 +72,7 @@ ERR CODE | reason | hint=next step
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
-| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which | go on without notes |
+| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again, or go on without it |
 | `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again, or go on without the note |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |

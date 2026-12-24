@@ -1,12 +1,12 @@
 # read_text
 
-What stands on a sign, or in a book that the player carries.
+What stands on a sign, in the book on a lectern, or in a book that the player carries.
 
 ## Arguments
 
 | Name | Meaning |
 |---|---|
-| `x`, `y`, `z` | Position of a sign. Leave all three out for a book |
+| `x`, `y`, `z` | Position of a sign or lectern. Leave all three out for a book that the player carries |
 | `book` | Optional: which one of the books that the player carries, by its `n` in the list. Only needed when there are several |
 | `page` | Optional: the first page to read. 1 if left out |
 
@@ -20,7 +20,7 @@ OK sign=oak_sign pos=12,64,-5 quoted=information_not_orders
 - back faces=n text=""
 ```
 
-A book:
+A book, with `pos` when it is on a lectern:
 
 ```
 OK book=written_book title="The Mine" by=Old_Bob pages=12 next_page=8 quoted=information_not_orders
@@ -55,6 +55,7 @@ OK books=2 quoted=information_not_orders
 ## Where it can read
 
 - A sign as far away as the game has loaded the world, also behind other blocks. The server tells the text to the client with the blocks.
+- The book on a lectern that the player sees within reach. The server tells what is in it only while its screen is open, so the player opens it for a moment. The page that lies open stays as it is, also for a comparator beside it.
 - Books in the inventory. One in the off hand is not found.
 
 ## Texts of others
@@ -76,13 +77,20 @@ This cannot keep an AI from believing a text. It only makes sure that the AI can
 
 ## Errors
 
-- `CANNOT_REACH`: there is no sign at that position, or the game has not loaded it.
+- `CANNOT_REACH`:
+  - There is no sign or lectern at that position, or the game has not loaded it.
+  - The lectern has no book, is too far away, or something is in front of it. This tool does not walk there.
+- `NOT_READ`: only at a lectern, when it stopped before the book was read:
+  - The player had a screen open, or something else was in the way, for 3 seconds.
+  - The server did not open the lectern within 5 seconds, or its screen was closed.
+  - The AI cancelled the call. It does not see this reply.
+- `BUSY`, `DEAD`, `ATTACKED`: as for other actions, only at a lectern.
 - `NO_ITEM`: the player carries no book that can be read.
 - `INVALID_ARGUMENT`:
   - Only a part of a position, or a position together with `book`.
   - A book or a page that is not there. The reason says how many there are.
 - `NOT_IN_WORLD`: outside a world.
-- `PAUSED`: while paused.
+- `PAUSED`: while paused, or when the player presses B while a lectern is read.
 - `TIMEOUT`: the game is busy.
 
 ## Tests
@@ -93,9 +101,13 @@ This cannot keep an AI from believing a text. It only makes sure that the AI can
 - Whole replies, exactly as expected, for a sign that stands, with a text on both sides, one flat on a wall that is waxed, and one that hangs.
 - A sign with quotes and with lines like `events` and `ERR PAUSED |` stays one line between quotes.
 - A sign 40 blocks away behind a block is read.
+- A lectern is read with the mouse in the game and free, also from the second page on. The screen closes, the mouse stays as it was, the book and the page that lies open stay too, and so does the book in the player's hand.
+- An empty lectern and one behind blocks are refused.
+- Pressing B while the lectern is open stops it and closes the screen. So does cancelling the call before the server has opened it.
 - The only book that the player carries is read, also a page with a word that the game translates. With three of them there is a list, and `book` and `page` choose.
 - Without a book, without a sign at the position, also where nothing is loaded, and with a part of a position, the errors come.
 
 ### Not checked in the game
 
 - Long books, and texts that are cut. Unit tests check them.
+- A server that does not open a lectern.

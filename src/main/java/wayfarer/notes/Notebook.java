@@ -90,6 +90,7 @@ public final class Notebook {
 
 	private static ToolResult unreadable(IOException why) {
 		LOG.warn("Could not read the notes of the AI", why);
-		return ToolResult.error(ErrorCode.NOT_READ, "the file with the notes cannot be read (" + why.getClass().getSimpleName() + ")");
+		return ToolResult.error(ErrorCode.NOT_READ, "the file with the notes cannot be read (" + why.getClass().getSimpleName() + ")",
+			"go on without notes");
 	}
 }

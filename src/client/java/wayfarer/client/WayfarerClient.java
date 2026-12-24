@@ -113,7 +113,6 @@ public class WayfarerClient implements ClientModInitializer {
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);
-		ReadTextTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, defending);
 		Marks.register(player::watched);
@@ -139,6 +138,7 @@ public class WayfarerClient implements ClientModInitializer {
 		EatTool.register(registry, player);
 		SleepTool.register(registry, player);
 		RespawnTool.register(registry, player, deaths);
+		ReadTextTool.register(registry, player);
 		NotesTools.register(registry, notes);
 
 		String token = McpServer.newToken();
