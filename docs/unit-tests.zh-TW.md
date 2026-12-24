@@ -1693,6 +1693,45 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aWorldThatDoesNotLoadEndsIt` | 另一邊的世界 31 秒內沒有載入就結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
+## 筆記（`core/notes`、`notes`）
+
+### NotesTest
+
+AI 能寫下什麼，以及怎麼再告訴它。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachNoteHasALineInTheOrderOfTheNames` | 先寫有幾則，再每則一行；沒有筆記時只有第一行 |
+| `theSameNameReplacesTheText` | 同一個名稱只會有一則 |
+| `withoutATextTheNoteIsGone` | 其他筆記留著，之前讀到的也不會跟著變 |
+| `aTextCannotPassForAnotherPartOfTheReply` | 內容有引號、換行，以及看起來像另一則筆記或事件的文字時，還是引號裡的一行 |
+| `aNameHasOnlySmallLettersDigitsAndUnderscores` | 大寫、空白、點、斜線、換行和其他文字都會拒絕，所以名稱不可能是路徑 |
+| `aLongNameIsRefused` | 32 個字元可以，33 個不行 |
+| `aLongTextIsRefused` | 500 個字元可以，在 Java 裡占兩個位置的字也算一個；501 個不行。連續的空白只算一個 |
+| `aTextThatShowsNothingIsRefused` | 只有看不見的字元時會拒絕 |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | 回傳內容 8000 個字元可以，8001 個不行；這時仍能取代或刪除其中一則 |
+| `whatIsNotThereCannotBeRemoved` | 刪除不存在的筆記會拒絕 |
+| `thereAreNotesOnlyInASingleplayerWorld` | 不在世界裡和在伺服器上都沒有筆記，原因各不相同 |
+
+### NotebookTest
+
+在真的資料夾裡讀寫筆記的檔案。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAFileThereAreNoNotesAndNothingIsWritten` | 讀取，以及刪除不存在的筆記，都不會產生檔案 |
+| `whatIsWrittenIsThereAfterARestart` | 重新開啟後讀到的一樣，包括符號和中文；只有一個檔案，而且人也看得懂 |
+| `theReplyHasWhatWasThereBefore` | 取代和刪除時會寫出原本的內容 |
+| `whatIsRefusedChangesNothing` | 名稱不對或內容太長時，檔案維持原樣，也不會多出別的檔案 |
+| `asManyNotesAsAllowedCanBeReadAgain` | 檔案大到上限時，不會被當成損壞 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、其他 JSON、太大、不是文字，以及不符合規則的名稱和內容，各有自己的原因。讀取和刪除都不會改到它 |
+| `writingKeepsACopyOfADamagedFile` | 舊的檔案會用下一個可用的名稱複製一份，並寫在回傳內容裡；筆記本身被拒絕時則不會 |
+| `whatACrashLeftUnfinishedIsNotRead` | 只寫了一半的新檔案沒有影響，下一則筆記會取代它 |
+| `whenItCannotBeWrittenTheOldNotesStay` | 錯誤會說明，之前的筆記都還讀得到 |
+| `whenItCannotBeReadNothingIsWritten` | 每次呼叫都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
+| `aWorldThatIsGoneIsNotMadeAnew` | 世界已經刪除時，不會重新建立它的資料夾 |
+| `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest
@@ -1907,6 +1946,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `plainValuesAreWrittenAsIs` | 簡單的文字和整數照原樣寫出 |
 | `nullValuesAreSkipped` | 沒有值的鍵會省略 |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 寫成 `20`，19.34 寫成 `19.3`；很大的數字保留 `.0` |
+| `textWithSpacesStandsBetweenQuotes` | 有空白的文字放在引號裡，裡面的引號和換行都不能讓它提早結束 |
 
 ### SectionTest
 
@@ -1928,6 +1968,9 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `nothingThatUnicodeSaysToIgnoreIsPassedOn` | Unicode 說可以忽略的每一個字元也一樣 |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | 只有符號或空白的名稱是 `_` |
 | `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
+| `aTextThatIsQuotedKeepsItsSigns` | 放在引號裡的文字保留符號和空白，只去掉頭尾的空白 |
+| `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | 各種換行、定位字元和連續的空白都變成一個空白，`"` 換成 `'` |
+| `aTextThatIsQuotedHidesNothing` | 看不見的字元都會去掉，包括 Unicode 說可以忽略的每一個字元 |
 
 ### ToolResultTest
 

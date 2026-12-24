@@ -50,6 +50,8 @@ public final class ToolRegistry {
 		public static final Hints CRAFT = new Hints(false, true, false, false);
 		/** Uses an item, which can use it up or take something away from the world; asking again does it once more. */
 		public static final Hints USE = new Hints(false, true, false, false);
+		/** Replaces or removes what the AI has written before; asking again for the same changes nothing more. */
+		public static final Hints NOTE = new Hints(false, true, true, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();

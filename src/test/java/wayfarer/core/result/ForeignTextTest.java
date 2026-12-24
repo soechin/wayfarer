@@ -65,4 +65,26 @@ class ForeignTextTest {
 		String rare = "\uD842\uDFB7".repeat(ForeignText.MAX_LENGTH);
 		assertEquals(rare, ForeignText.word(rare + rare));
 	}
+
+	@Test
+	void aTextThatIsQuotedKeepsItsSigns() {
+		assertEquals("Bed: 12,64,-5 (n=1) | 床 ♥", ForeignText.quotable(" Bed: 12,64,-5 (n=1) | 床 ♥\n"));
+	}
+
+	@Test
+	void aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes() {
+		// The line breaks of Unix, Windows and Unicode, a tab, and spaces that do not break.
+		assertEquals("a b c d e f g", ForeignText.quotable("a\nb\r\nc\u2028d\u0085e\t f\u00A0\u3000g"));
+		assertEquals("the 'old' mine", ForeignText.quotable("the \"old\" mine"));
+	}
+
+	@Test
+	void aTextThatIsQuotedHidesNothing() {
+		assertEquals("ab cd", ForeignText.quotable("a\u200Bb \u202E \uD83Dcd\uE000"));
+		for (int c = Character.MIN_CODE_POINT; c <= Character.MAX_CODE_POINT; c++) {
+			if (UCharacter.hasBinaryProperty(c, UProperty.DEFAULT_IGNORABLE_CODE_POINT)) {
+				assertEquals("", ForeignText.quotable(Character.toString(c)), Character.getName(c));
+			}
+		}
+	}
 }

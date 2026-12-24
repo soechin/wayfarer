@@ -30,10 +30,12 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
+| [write_note](write_note.md) | Writes, replaces or removes a note that is still there after a restart, in the save folder of a singleplayer world; answers with how many there are, or why it cannot be written |
+| [read_notes](read_notes.md) | Every note that was written in this world, or why they cannot be read |
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text) keeps its spaces, and stands between quotes. Some replies add more lines.
 
 An error is one line:
 
@@ -69,6 +71,8 @@ ERR CODE | reason | hint=next step
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
+| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which | go on without notes |
+| `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again, or go on without the note |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |

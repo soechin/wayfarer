@@ -1693,6 +1693,45 @@ What happens from tick to tick once a player has got into a portal.
 | `aWorldThatDoesNotLoadEndsIt` | It ends when the world on the other side does not load within 31 seconds |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Notes (`core/notes`, `notes`)
+
+### NotesTest
+
+What the AI can write down, and how it is told again.
+
+| Test | What it checks |
+|---|---|
+| `eachNoteHasALineInTheOrderOfTheNames` | How many there are, then one line for each; without any there is only the first line |
+| `theSameNameReplacesTheText` | There is only one note of a name |
+| `withoutATextTheNoteIsGone` | The others stay, and what was read before does not change |
+| `aTextCannotPassForAnotherPartOfTheReply` | A text with quotes, line breaks and what looks like another note and an event stays one line between quotes |
+| `aNameHasOnlySmallLettersDigitsAndUnderscores` | Capitals, spaces, dots, slashes, line breaks and other letters are refused, so a name can be no path |
+| `aLongNameIsRefused` | 32 characters are fine, 33 are not |
+| `aLongTextIsRefused` | 500 characters are fine, also letters that take two in Java, and 501 are not; several spaces count as one |
+| `aTextThatShowsNothingIsRefused` | One of only characters that cannot be seen |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | A reply of 8000 characters is fine, 8001 are not; one note can still be replaced or removed then |
+| `whatIsNotThereCannotBeRemoved` | Removing a note that does not exist is refused |
+| `thereAreNotesOnlyInASingleplayerWorld` | Outside a world and on a server there are none, each with its reason |
+
+### NotebookTest
+
+Reading and writing the file with the notes, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `withoutAFileThereAreNoNotesAndNothingIsWritten` | Reading, and removing what is not there, make no file |
+| `whatIsWrittenIsThereAfterARestart` | Another notebook reads the same, with signs and Chinese; there is only the one file, and a person can read it |
+| `theReplyHasWhatWasThereBefore` | Replacing and removing tell the old text |
+| `whatIsRefusedChangesNothing` | A bad name and a text that is too long leave the file as it is, and make no other |
+| `asManyNotesAsAllowedCanBeReadAgain` | A file that is as large as it can get is not taken for a damaged one |
+| `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, other JSON, one that is too large, no text, and names and texts against the rules: each with its reason. Reading and removing do not change it |
+| `writingKeepsACopyOfADamagedFile` | The old file is copied under the next free name, which the reply tells; not when the note itself is refused |
+| `whatACrashLeftUnfinishedIsNotRead` | A half-written new file changes nothing, and the next note replaces it |
+| `whenItCannotBeWrittenTheOldNotesStay` | The error says so, and the notes from before can be read |
+| `whenItCannotBeReadNothingIsWritten` | Every call gives the error, which does not tell where the folder is on this computer |
+| `aWorldThatIsGoneIsNotMadeAnew` | The folder of a world that was deleted is not created again |
+| `notesWrittenAtTheSameTimeAreAllKept` | 20 calls at once write 20 notes |
+
 ## Observation (`core/observe`)
 
 ### CompassTest
@@ -1907,6 +1946,7 @@ How `key=value` pairs are written.
 | `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written as they are |
 | `nullValuesAreSkipped` | A key without a value is left out |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
+| `textWithSpacesStandsBetweenQuotes` | Quotes and line breaks in it cannot end it |
 
 ### SectionTest
 
@@ -1928,6 +1968,9 @@ How text that somebody else wrote, such as the name of an item, gets into a repl
 | `nothingThatUnicodeSaysToIgnoreIsPassedOn` | The same for every character that Unicode calls ignorable |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | One of only signs or spaces is `_` |
 | `aLongTextIsCut` | After 50 characters, and never within one |
+| `aTextThatIsQuotedKeepsItsSigns` | Text that stands between quotes keeps its signs and spaces, except those at the ends |
+| `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | Every kind of line break, tabs and several spaces become one space, and `"` becomes `'` |
+| `aTextThatIsQuotedHidesNothing` | What cannot be seen is left out, also every character that Unicode calls ignorable |
 
 ### ToolResultTest
 

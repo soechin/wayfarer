@@ -52,7 +52,8 @@
 			"wayfarer.gametest.EnterPortalGameTest",
 			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.SleepGameTest",
-			"wayfarer.gametest.RespawnGameTest"
+			"wayfarer.gametest.RespawnGameTest",
+			"wayfarer.gametest.NotesGameTest"
 		]
 	},
 	"depends": {

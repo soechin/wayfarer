@@ -26,6 +26,7 @@ import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.GrindstoneTool;
 import wayfarer.client.tools.InspectAreaTool;
 import wayfarer.client.tools.MakePathTool;
+import wayfarer.client.tools.NotesTools;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.RespawnTool;
 import wayfarer.client.tools.SleepTool;
@@ -132,6 +133,7 @@ public class WayfarerClient implements ClientModInitializer {
 		EatTool.register(registry, player);
 		SleepTool.register(registry, player);
 		RespawnTool.register(registry, player, deaths);
+		NotesTools.register(registry);
 
 		String token = McpServer.newToken();
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)

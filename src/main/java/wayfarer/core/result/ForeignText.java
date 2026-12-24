@@ -3,8 +3,8 @@ package wayfarer.core.result;
 import java.util.regex.Pattern;
 
 /**
- * Text that somebody else wrote, such as the name of an item, as one word for a {@link Kv}. In it nothing is left that could look like
- * another part of the reply.
+ * Text that somebody else wrote, such as the name of an item, or that the AI wrote at another time, for a {@link Kv}. In it nothing is left
+ * that could look like another part of the reply.
  */
 public final class ForeignText {
 	/**
@@ -26,6 +26,10 @@ public final class ForeignText {
 	 */
 	private static final Pattern OTHER = Pattern.compile("[[^\\p{L}\\p{M}\\p{N}'.!?-]" + UNSEEN + "]+");
 	private static final String GAP = "_";
+	/** Characters that are there but not seen, other than spaces: also those that change the direction of writing, and halves of characters. */
+	private static final Pattern HIDDEN = Pattern.compile("[\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}" + UNSEEN + "]+");
+	/** Also line breaks and other control characters. */
+	private static final Pattern SPACES = Pattern.compile("[\\p{Z}\\p{Cc}]+");
 
 	private ForeignText() {
 	}
@@ -35,5 +39,13 @@ public final class ForeignText {
 		String start = text.substring(0, text.offsetByCodePoints(0, Math.min(MAX_LENGTH, text.codePointCount(0, text.length()))));
 		String word = OTHER.matcher(start.strip()).replaceAll(GAP);
 		return word.isEmpty() ? GAP : word;
+	}
+
+	/**
+	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} becomes {@code '}, and what cannot be seen
+	 * is left out. Can be empty.
+	 */
+	public static String quotable(String text) {
+		return SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip().replace('"', '\'');
 	}
 }
