@@ -51,7 +51,10 @@ public final class PauseControls {
 		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
-		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			pause.tick();
+			if (!mc.isPaused()) HudLine.tick(control, fighting.get());
+		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof InBedChatScreen
 				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);

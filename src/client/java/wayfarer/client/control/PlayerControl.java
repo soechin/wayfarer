@@ -152,10 +152,7 @@ public final class PlayerControl {
 
 	private void tick(Minecraft mc) {
 		endIfCancelled();
-		if (!mc.isPaused()) {
-			control.playing().tick(active != null && !active.defends());
-			control.notice().tick();
-		}
+		if (!mc.isPaused()) control.playing().tick(active != null && !active.defends());
 		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) defend(mc.player);
 		if (active == null) return;
 		if (mc.player == null) {

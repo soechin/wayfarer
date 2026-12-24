@@ -153,8 +153,8 @@ The HUD line in the top-left corner:
 | Text | When |
 |---|---|
 | `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, and `make_path` how many steps of the straight way it is nearer |
-| `AI: goto failed: no way to 120,64,-35` | A call has just failed. It is shown for 4 seconds, without the details of the reason |
-| `AI: iron_pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds |
+| `AI: goto failed: no way to 120,64,-35` | A call has just failed. It is shown for 4 seconds, without the details of the reason. A fight or a pause does not count |
+| `AI: iron_pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
 | `AI: get_surroundings` | The AI thinks about its next call; this was the last one |
 | `AI: fighting off zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |

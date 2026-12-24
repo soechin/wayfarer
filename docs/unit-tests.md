@@ -1203,6 +1203,8 @@ When the player is warned that something is about to break.
 | `whatIsAboutToBreakIsToldOnce` | It is told with 10 uses left, and not again with fewer, nor when it was put away in between |
 | `afterARepairItIsToldAgain` | After it had more than 10 uses it is told again |
 | `eachItemIsToldByItself` | A second item is told although the first one was |
+| `whatThePlayerWouldNotSeeIsToldLater` | While the HUD line has no room for it nothing is told, and it is told once there is; a repair meanwhile counts |
+| `anotherWorldBeginsAnew` | After leaving the world, what was told is told again |
 | `whatDoesNotWearOutIsNotTold` | Something without uses is not told |
 
 ### SkyNewsTest
@@ -1311,6 +1313,8 @@ The HUD text.
 | `showsTheLastToolWhileTheAiThinks` | The name of the last tool while no action runs |
 | `showsWhatThePlayerDoes` | What the running action does, instead of the name of the tool |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A failure or warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
+| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | There is room for a failure or warning exactly when the line shows it: while the AI plays, but not in a fight or a pause |
+| `aNoticeFromRightBeforeAFightIsSeenAfterIt` | A fight and a pause do not use up its 4 seconds |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | `AI: paused` also when a fight has not ended yet |

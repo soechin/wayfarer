@@ -6,6 +6,20 @@ public final class HudLine {
 	}
 
 	/**
+	 * Whether {@link #text} has room for a {@link Notice} now: the AI plays, and neither a pause nor a fight has the line for itself.
+	 *
+	 * @param fighting the kinds of mobs that the player is fighting off by themselves, or null
+	 */
+	public static boolean showsNotice(Control control, String fighting) {
+		return !control.paused() && fighting == null && control.playing().goesOn();
+	}
+
+	/** A game tick has passed. It counts for a notice only when the line shows it, so that one from right before a fight is seen after it. */
+	public static void tick(Control control, String fighting) {
+		if (showsNotice(control, fighting)) control.notice().tick();
+	}
+
+	/**
 	 * The text, or null while the AI does not play, so that nothing is in the way of a player who plays alone.
 	 *
 	 * @param running whether the MCP server started

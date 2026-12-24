@@ -1203,6 +1203,8 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `whatIsAboutToBreakIsToldOnce` | 剩 10 次時說一次，之後更少也不再說，收起來再拿出來也一樣 |
 | `afterARepairItIsToldAgain` | 曾經回到 10 次以上，之後會再說 |
 | `eachItemIsToldByItself` | 說過一樣東西之後，另一樣還是會說 |
+| `whatThePlayerWouldNotSeeIsToldLater` | HUD 沒有位置顯示時先不說，有位置了才說；這段期間修好過也算 |
+| `anotherWorldBeginsAnew` | 離開世界後，說過的會再說 |
 | `whatDoesNotWearOutIsNotTold` | 沒有使用次數的東西不說 |
 
 ### SkyNewsTest
@@ -1311,6 +1313,8 @@ HUD 的文字。
 | `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近工具的名稱 |
 | `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具名稱 |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 失敗或警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
+| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | 判斷能不能顯示失敗或警告的結果，和實際有沒有顯示一致：AI 正在玩時可以，戰鬥或暫停時不行 |
+| `aNoticeFromRightBeforeAFightIsSeenAfterIt` | 戰鬥和暫停的時間不算在它的 4 秒裡 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 `AI: paused` |

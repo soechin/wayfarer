@@ -12,6 +12,7 @@ import wayfarer.core.observe.WearWarning;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /** Watches how what the player wears and holds wears out. Client thread only. */
 public final class WearWatch {
@@ -22,17 +23,20 @@ public final class WearWatch {
 	 * Keeps {@code news} up to date every tick, and tells the player with {@code notice} when something is about to break. To be called
 	 * before a {@code PlayerControl} is made: actions end at the start of a tick, too, and what the AI is told with their reply must not be older than that. Otherwise it would hear of armor that was just changed.
 	 * Cost: {@code get_status} reads the player between two ticks, so an event with it can be one use behind; the next one tells that.
+	 *
+	 * @param shown whether the HUD line shows a notice now, unless the HUD is hidden
 	 */
-	public static void register(WearNews news, Notice notice) {
+	public static void register(WearNews news, Notice notice, BooleanSupplier shown) {
 		WearWarning warning = new WearWarning();
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) {
 				news.forget();
+				warning.forget();
 				return;
 			}
 			List<ItemList.Item> used = used(mc.player);
 			news.see(used);
-			String line = warning.see(used);
+			String line = warning.see(used, shown.getAsBoolean() && !mc.gui.hud.isHidden());
 			if (line != null) notice.tell(line);
 		});
 	}

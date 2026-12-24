@@ -153,8 +153,8 @@ events
 | 文字 | 什麼時候 |
 |---|---|
 | `AI: walking to 120,64,-35 (14/37)` | 正在執行動作。走路時還會顯示走了幾步、總共幾步；`make_path` 顯示的是以直線來算近了幾步 |
-| `AI: goto failed: no way to 120,64,-35` | 剛才的呼叫失敗了。顯示 4 秒，不含原因的細節 |
-| `AI: iron_pickaxe is about to break (uses left: 10)` | 穿戴或拿著的東西只剩 10 次可用。只顯示一次，4 秒 |
+| `AI: goto failed: no way to 120,64,-35` | 剛才的呼叫失敗了。顯示 4 秒，不含原因的細節。戰鬥和暫停的時間不算 |
+| `AI: iron_pickaxe is about to break (uses left: 10)` | 穿戴或拿著的東西只剩 10 次可用。只顯示一次，4 秒；正在戰鬥或暫停時，等結束才顯示 |
 | `AI: get_surroundings` | AI 正在想下一步，這是它最近用的工具 |
 | `AI: fighting off zombie (B to stop)` | 玩家正在[自己還手](#自己還手) |
 | `AI: paused (B to resume)` | 玩家[暫停](#暫停)了 AI |

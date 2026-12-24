@@ -26,6 +26,7 @@ import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
 import wayfarer.core.attacking.FightNews;
 import wayfarer.core.control.Control;
+import wayfarer.core.control.HudLine;
 import wayfarer.core.nav.Way;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.observe.WearNews;
@@ -76,7 +77,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FurnaceNews furnaces = new FurnaceNews();
 		FurnaceWatch.register(furnaces);
 		WearNews wear = new WearNews();
-		WearWatch.register(wear, control.notice());
+		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting()));
 		Defending defending = new Defending(fights);
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);

@@ -45,6 +45,37 @@ class HudLineTest {
 	}
 
 	@Test
+	void aNoticeHasRoomOnlyWhenTheLineShowsIt() {
+		control.notice().tell("about to break");
+		expectNotice(false, null, "while the AI does not play");
+		call("goto");
+		expectNotice(true, null, "while the AI plays");
+		expectNotice(false, "zombie", "in a fight");
+		control.togglePause();
+		expectNotice(false, null, "in a pause");
+	}
+
+	@Test
+	void aNoticeFromRightBeforeAFightIsSeenAfterIt() {
+		call("goto");
+		control.notice().tell("about to break");
+		for (int i = 0; i <= Notice.SHOWN; i++) HudLine.tick(control, "zombie");
+		control.togglePause();
+		for (int i = 0; i <= Notice.SHOWN; i++) HudLine.tick(control, null);
+		control.togglePause();
+		for (int i = 0; i < Notice.SHOWN; i++) {
+			expectNotice(true, null, "tick " + i + " after the fight and the pause");
+			HudLine.tick(control, null);
+		}
+		assertEquals("AI: goto", HudLine.text(true, control, null, null, "B"));
+	}
+
+	private void expectNotice(boolean shown, String fighting, String when) {
+		assertEquals(shown, HudLine.showsNotice(control, fighting), when);
+		assertEquals(shown, "AI: about to break".equals(HudLine.text(true, control, fighting, null, "B")), "the line " + when);
+	}
+
+	@Test
 	void pausedNamesTheKeyToResume() {
 		control.togglePause();
 		assertEquals("AI: paused (K to resume)", HudLine.text(true, control, null, null, "K"));

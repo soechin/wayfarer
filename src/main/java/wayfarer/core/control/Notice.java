@@ -33,8 +33,8 @@ public final class Notice {
 		if (!SHOWN_ANYWAY.contains(error.code())) tell(tool + " failed: " + shortened(error.reason()));
 	}
 
-	/** A game tick has passed. */
-	public synchronized void tick() {
+	/** It has been shown for a game tick, see {@link HudLine#tick}. */
+	synchronized void tick() {
 		if (left > 0) left--;
 	}
 
