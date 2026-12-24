@@ -844,7 +844,7 @@ Whether the server has told what the table offers, and whether it has enchanted 
 
 ### AnswerTest
 
-Waiting for what the server tells when it was asked for something in an anvil or a grindstone.
+Waiting for what the server tells when it was asked for something in an anvil, a grindstone or a smithing table.
 
 | Test | What it checks |
 |---|---|
@@ -910,6 +910,22 @@ What goes into a grindstone, why nothing does, why the player does not take what
 | `theReplyListsWhatIsTakenOffAndWhatStays` | The reply without and with `apply`, for a sword that keeps a curse |
 | `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | The least and the most experience, rounded as in vanilla, and a single number when they are the same |
 | `theReplyTellsWhatBecomesOfTwo` | The reply without and with `apply`, for two swords |
+
+### SmithRulesTest
+
+What goes into a smithing table, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `whatTheTableDoesNotTakeIsNamed` | The reason names the item, the template and the material that do not fit their place, and the hint what goes together |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `whatIsNotCarriedCannotBeUsedUp` | The reason names the template, the material or both; those with a name do not count |
+| `oneOfEachGoesInOutOfTheSmallestStacks` | The item goes in first, then the material and the template; renamed ones stay, and the number of templates is told |
+| `theBestOneIsChanged` | Of several the most enchanted one is changed, and then the least worn; another trim does not matter |
+| `oneThatHasTheTrimAlreadyIsChangedLast` | A better one that has this trim already comes after a plain one |
+| `whatChangesNothingIsRefused` | It is refused when nothing comes out, or the same as before; the reason says when the trim is there already |
+| `theReplyTellsWhatBecomesOfTheTrim` | The reply without and with `apply` for armor with another trim, and the reason after it is confirmed |
+| `theReplyTellsWhatBecomesOfDiamondGear` | The reply without and with `apply` for a sword that becomes netherite |
 
 ## Equipping (`core/equipping`)
 

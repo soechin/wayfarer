@@ -3,6 +3,7 @@ package wayfarer.core.repairing;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -15,6 +16,11 @@ public final class BenchRules {
 	/** The indexes of those that are like this. */
 	static List<Integer> all(List<Piece> carried, Predicate<Piece> like) {
 		return IntStream.range(0, carried.size()).filter(i -> like.test(carried.get(i))).boxed().toList();
+	}
+
+	/** The index of the one that comes first, of equal ones the first; -1 out of none. */
+	static int best(List<Integer> some, List<Piece> carried, Comparator<Piece> first) {
+		return some.stream().min(Comparator.comparing(carried::get, first)).orElse(-1);
 	}
 
 	/** How many items there are in all stacks that are like this. */

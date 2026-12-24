@@ -25,7 +25,7 @@ import java.util.stream.Stream;
  * @param <M> the menu of its screen
  */
 abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<M> {
-	/** What the AI calls the block and the tool. */
+	/** What the AI calls the block. */
 	private final String kind;
 	/** Whether to take what comes out. */
 	private final boolean apply;
@@ -47,6 +47,11 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 		super(player, pos, kind, screen, ErrorCode.NOT_CHANGED);
 		this.kind = kind;
 		this.apply = apply;
+	}
+
+	/** What the AI calls the tool: by its block, if this does not say otherwise. */
+	String tool() {
+		return kind;
 	}
 
 	/** The block once it is open. Vanilla: the slots of an anvil and of a grindstone have the same numbers ({@code AnvilMenu}, {@code GrindstoneMenu}). */
@@ -172,7 +177,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 
 	@Override
 	protected final String unconfirmed() {
-		return !asked ? null : bench.isTaken() ? BenchRules.confirmed(makes) : BenchRules.unconfirmed(kind, choice);
+		return !asked ? null : bench.isTaken() ? BenchRules.confirmed(makes) : BenchRules.unconfirmed(tool(), choice);
 	}
 
 	@Override

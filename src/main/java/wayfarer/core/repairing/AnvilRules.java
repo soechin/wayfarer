@@ -57,9 +57,9 @@ public final class AnvilRules {
 		if (order.repairs() && same.stream().allMatch(i -> carried.get(i).worn() == 0)) {
 			return refused(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is as good as new", "repair it once it is worn");
 		}
-		int first = order.repairs() ? best(BenchRules.all(carried, piece -> piece.is(order.item()) && piece.worn() > 0), carried, TO_REPAIR)
+		int first = order.repairs() ? BenchRules.best(BenchRules.all(carried, piece -> piece.is(order.item()) && piece.worn() > 0), carried, TO_REPAIR)
 			// Of two books, both have to be the one.
-			: best(BenchRules.all(carried, piece -> piece.is(order.item()) && (!order.withItsLike() || order.isTheBook(piece))), carried, TO_KEEP);
+			: BenchRules.best(BenchRules.all(carried, piece -> piece.is(order.item()) && (!order.withItsLike() || order.isTheBook(piece))), carried, TO_KEEP);
 		List<Integer> seconds = BenchRules.all(carried, piece -> usable(order, piece)).stream().filter(i -> i != first).toList();
 		if (seconds.isEmpty()) {
 			return refused(ErrorCode.NO_ITEM, "you carry no " + (order.withItsLike() ? "second " : "") + order.with()
@@ -70,7 +70,7 @@ public final class AnvilRules {
 			return refused(ErrorCode.NOT_ALLOWED, "you carry several kinds of enchanted_book: " + String.join("; ", books),
 				"say which one with enchantment, such as enchantment=mending");
 		}
-		int second = best(seconds, carried, Comparator.comparing(Piece::stack, order.repairs() ? Comparator.comparingInt(stack -> -stack.count())
+		int second = BenchRules.best(seconds, carried, Comparator.comparing(Piece::stack, order.repairs() ? Comparator.comparingInt(stack -> -stack.count())
 			: Stack.LEAST_MISSED_FIRST));
 		int count = order.repairs() ? Math.min(needed(carried.get(first)), Math.min(carried.get(second).stack().count(),
 			order.most() == null ? Integer.MAX_VALUE : order.most())) : 1;
@@ -95,13 +95,8 @@ public final class AnvilRules {
 	private static Choice toName(AnvilOrder order, List<Piece> carried) {
 		List<Integer> others = BenchRules.all(carried, piece -> piece.is(order.item()) && !order.name().equals(piece.name()));
 		if (others.isEmpty()) return Choice.refused(sameName(order));
-		return new Choice(null, best(others, carried, TO_NAME), -1, 0, new Choice.Sign("has_name",
+		return new Choice(null, BenchRules.best(others, carried, TO_NAME), -1, 0, new Choice.Sign("has_name",
 			BenchRules.count(carried, piece -> piece.is(order.item()) && order.name().equals(piece.name()))));
-	}
-
-	/** Of equal ones the first; -1 out of none. */
-	private static int best(List<Integer> some, List<Piece> carried, Comparator<Piece> first) {
-		return some.stream().min(Comparator.comparing(carried::get, first)).orElse(-1);
 	}
 
 	/** How many ingots or the like it takes until it is as good as new. Vanilla rounds the quarter down, so it can take five. */

@@ -16,11 +16,11 @@ class GrindstoneRulesTest {
 	}
 
 	private static Piece sword(String name, int uses, int worth, String... enchantments) {
-		return new Piece(new Stack("iron_sword", 1, enchantments.length, uses), LASTS, name, List.of(enchantments), worth);
+		return new Piece(new Stack("iron_sword", 1, enchantments.length, uses), LASTS, name, List.of(enchantments), worth, null);
 	}
 
 	private static Piece axe(int worth, String... enchantments) {
-		return new Piece(new Stack("iron_axe", 1, enchantments.length, 1), LASTS, null, List.of(enchantments), worth);
+		return new Piece(new Stack("iron_axe", 1, enchantments.length, 1), LASTS, null, List.of(enchantments), worth, null);
 	}
 
 	private static Choice choose(boolean join, Piece... carried) {
@@ -84,7 +84,7 @@ class GrindstoneRulesTest {
 
 	@Test
 	void whatDoesNotWearOutIsNotJoined() {
-		Piece dirt = new Piece(new Stack("dirt", 2, 0, null), null, null, List.of(), 0);
+		Piece dirt = new Piece(new Stack("dirt", 2, 0, null), null, null, List.of(), 0, null);
 		assertRefused("ERR NOT_ALLOWED | dirt does not wear out | hint=join=true is for two worn tools, weapons or pieces of armor",
 			GrindstoneRules.choose("dirt", true, List.of(dirt, dirt)));
 	}

@@ -1,12 +1,14 @@
 package wayfarer.client.repairing;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import wayfarer.client.control.MenuClicks;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Enchantments;
@@ -52,7 +54,17 @@ final class Bench {
 	static Piece piece(ItemStack stack) {
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
 		return new Piece(Carried.stack(stack), stack.isDamageableItem() ? stack.getMaxDamage() : null, name == null ? null : name.getString(),
-			Enchantments.of(stack), Enchantments.worth(stack));
+			Enchantments.of(stack), Enchantments.worth(stack), trim(stack));
+	}
+
+	private static String trim(ItemStack stack) {
+		ArmorTrim trim = stack.get(DataComponents.TRIM);
+		return trim == null ? null : name(trim.pattern()) + ":" + name(trim.material());
+	}
+
+	/** What the AI calls a pattern or a material of a trim. One without an id comes from a command. */
+	static String name(Holder<?> holder) {
+		return holder.unwrapKey().map(key -> key.identifier().toShortString()).orElse("unknown");
 	}
 
 	static List<Piece> pieces(Stream<ItemStack> stacks) {

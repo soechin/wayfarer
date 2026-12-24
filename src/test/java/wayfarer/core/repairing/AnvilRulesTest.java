@@ -24,11 +24,11 @@ class AnvilRulesTest {
 	}
 
 	private static Piece sword(String name, int uses, String... enchantments) {
-		return new Piece(new Stack("iron_sword", 1, enchantments.length, uses), LASTS, name, List.of(enchantments), 0);
+		return new Piece(new Stack("iron_sword", 1, enchantments.length, uses), LASTS, name, List.of(enchantments), 0, null);
 	}
 
 	private static Piece plain(String id, int count, String name) {
-		return new Piece(new Stack(id, count, 0, null), null, name, List.of(), 0);
+		return new Piece(new Stack(id, count, 0, null), null, name, List.of(), 0, null);
 	}
 
 	private static Piece ingots(int count) {
@@ -36,7 +36,7 @@ class AnvilRulesTest {
 	}
 
 	private static Piece book(String name, String... enchantments) {
-		return new Piece(new Stack("enchanted_book", 1, enchantments.length, null), null, name, List.of(enchantments), 0);
+		return new Piece(new Stack("enchanted_book", 1, enchantments.length, null), null, name, List.of(enchantments), 0, null);
 	}
 
 	private static Choice choose(AnvilOrder order, Piece... carried) {
@@ -113,7 +113,7 @@ class AnvilRulesTest {
 
 	@Test
 	void somethingThatLastsLessThanFourUsesIsRepairedOneByOne() {
-		Piece brittle = new Piece(new Stack("iron_sword", 1, 0, 1), 3, null, List.of(), 0);
+		Piece brittle = new Piece(new Stack("iron_sword", 1, 0, 1), 3, null, List.of(), 0, null);
 		assertEquals(2, choose(REPAIR, brittle, ingots(9)).count());
 	}
 

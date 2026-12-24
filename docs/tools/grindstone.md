@@ -36,6 +36,7 @@ OK done=true item=iron_sword uses=142 took=iron_sword n=1
 |---|---|
 | `done` | Whether it was done, or would come out like that |
 | `item`, `uses`, `enchantments` | What comes out: its uses left, and the curses that stay. Left out when it does not wear out or has none |
+| `trim` | The trim on armor, which stays: its pattern and its material, such as `coast:gold`. Left out when it has none |
 | `takes_off`, `took_off` | The enchantments that are gone after that, with their levels |
 | `xp` | How many points of experience that gives, from the least to the most |
 | `enchanted` | How many such items the player carries that have something to take off |

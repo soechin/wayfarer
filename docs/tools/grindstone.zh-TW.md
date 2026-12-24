@@ -36,6 +36,7 @@ OK done=true item=iron_sword uses=142 took=iron_sword n=1
 |---|---|
 | `done` | 已經做了，還是只說做了會怎樣 |
 | `item`、`uses`、`enchantments` | 做出來的東西：還能用幾次、留下哪些詛咒。不會磨損或沒有詛咒時不列 |
+| `trim` | 盔甲上的紋飾，會留著：樣式和材料，例如 `coast:gold`。沒有紋飾時不列 |
 | `takes_off`、`took_off` | 之後會不見的附魔和它們的等級 |
 | `xp` | 會得到多少點經驗，從最少到最多 |
 | `enchanted` | 玩家帶著幾件這種物品有附魔可以去掉 |

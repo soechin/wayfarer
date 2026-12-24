@@ -844,7 +844,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 
 ### AnswerTest
 
-向伺服器要鐵砧或砂輪裡的東西之後，等它回應。
+向伺服器要鐵砧、砂輪或鍛造台裡的東西之後，等它回應。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -910,6 +910,22 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theReplyListsWhatIsTakenOffAndWhatStays` | 沒寫和有寫 `apply` 的回傳內容，用一把會留下詛咒的劍 |
 | `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | 最少和最多的經驗，和原版一樣進位；兩個一樣時只寫一個數字 |
 | `theReplyTellsWhatBecomesOfTwo` | 沒寫和有寫 `apply` 的回傳內容，用兩把劍 |
+
+### SmithRulesTest
+
+放進鍛造台的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatTheTableDoesNotTakeIsNamed` | 原因會寫出放不進去的物品、模板和材料，提示會說哪些東西要放在一起 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `whatIsNotCarriedCannotBeUsedUp` | 原因會寫出少了模板、材料還是兩個都少；有名字的不算 |
+| `oneOfEachGoesInOutOfTheSmallestStacks` | 先放物品，再放材料和模板；改過名字的留著，也會說有幾個模板 |
+| `theBestOneIsChanged` | 有好幾件時改附魔最多的，再來是磨損最少的；有別的紋飾沒關係 |
+| `oneThatHasTheTrimAlreadyIsChangedLast` | 比較好但已經有這種紋飾的，排在普通的後面 |
+| `whatChangesNothingIsRefused` | 什麼都做不出來，或和之前一樣時拒絕；已經有這種紋飾時原因會寫出來 |
+| `theReplyTellsWhatBecomesOfTheTrim` | 沒寫和有寫 `apply` 的回傳內容，用有別種紋飾的盔甲，以及確認之後的原因 |
+| `theReplyTellsWhatBecomesOfDiamondGear` | 沒寫和有寫 `apply` 的回傳內容，用一把變成獄髓的劍 |
 
 ## 穿脫裝備（`core/equipping`）
 

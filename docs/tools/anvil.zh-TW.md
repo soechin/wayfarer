@@ -34,6 +34,7 @@ OK done=true item=iron_sword uses=174 enchantments=sharpness:2 level=10 took=iro
 |---|---|
 | `done` | 已經做了，還是只說做了會怎樣 |
 | `item`、`uses`、`enchantments` | 做出來的東西：還能用幾次、有哪些附魔。不會磨損或沒有附魔時不列 |
+| `trim` | 盔甲上的紋飾：樣式和材料，例如 `coast:gold`。沒有紋飾時不列 |
 | `named` | 有取名字時是 `true` |
 | `uses_now` | 物品現在還能用幾次。有好幾件時可以看出是哪一件 |
 | `costs_levels` | 要花幾級 |

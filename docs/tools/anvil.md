@@ -34,6 +34,7 @@ OK done=true item=iron_sword uses=174 enchantments=sharpness:2 level=10 took=iro
 |---|---|
 | `done` | Whether it was done, or would come out like that |
 | `item`, `uses`, `enchantments` | What comes out: its uses left and all its enchantments. Left out when it does not wear out or has none |
+| `trim` | The trim on armor: its pattern and its material, such as `coast:gold`. Left out when it has none |
 | `named` | `true` when it gets the name |
 | `uses_now` | The uses that the item has left now. This tells which one of several it is |
 | `costs_levels` | How many levels it costs |

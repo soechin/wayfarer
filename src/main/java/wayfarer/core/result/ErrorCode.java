@@ -42,8 +42,8 @@ public enum ErrorCode {
 	 */
 	NOT_ENCHANTED("call enchant without option to see what the table offers"),
 	/**
-	 * anvil or grindstone stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be.
-	 * Or there was no room any more for everything.
+	 * anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it
+	 * may be. Or there was no room any more for everything.
 	 */
 	NOT_CHANGED("call it again without apply to see what would come out"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */

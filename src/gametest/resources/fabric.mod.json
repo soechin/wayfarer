@@ -32,6 +32,7 @@
 			"wayfarer.gametest.EnchantGameTest",
 			"wayfarer.gametest.AnvilGameTest",
 			"wayfarer.gametest.GrindstoneGameTest",
+			"wayfarer.gametest.SmithGameTest",
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",
