@@ -104,6 +104,7 @@ blocks r=16
 - [enchant](enchant.zh-TW.md) 使用的附魔台、書櫃，以及用來做紙和書的甘蔗
 - [anvil](anvil.zh-TW.md) 使用的鐵砧，包括變舊的兩種，以及 [grindstone](grindstone.zh-TW.md) 使用的砂輪
 - [smith](smith.zh-TW.md) 使用的鍛造台，以及 [cut_stone](cut_stone.zh-TW.md) 使用的切石機
+- [brew](brew.zh-TW.md) 使用的釀造台，以及幾乎所有藥水都要先用到的地獄疙瘩，不管熟了沒有
 - [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
@@ -179,6 +180,10 @@ blocks r=16
 ### AnvilGameTest
 
 - 列出鐵砧、變舊的兩種鐵砧、砂輪、鍛造台和切石機。
+
+### BrewGameTest
+
+- 列出釀造台和地獄疙瘩。
 
 ### PauseGameTest
 

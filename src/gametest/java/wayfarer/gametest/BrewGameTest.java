@@ -47,6 +47,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -82,6 +83,7 @@ public class BrewGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			knowsWhatEverythingMakes(server);
+			areListedAround(ctx, server, mcp);
 			brewsTwiceInARow(ctx, server, mcp);
 			tellsWhenItIsDone(ctx, server, mcp);
 			tellsItFromAfar(ctx, server, mcp);
@@ -113,6 +115,17 @@ public class BrewGameTest implements FabricClientGameTest {
 		}
 		List<String> fuels = BuiltInRegistries.ITEM.stream().filter(item -> new ItemStack(item).has(DataComponents.BREWING_FUEL)).map(Carried::id).toList();
 		if (!fuels.equals(List.of(Order.FUEL))) throw new AssertionError("only " + Order.FUEL + " should be a fuel but these are: " + fuels);
+	}
+
+	/** The AI has to find a brewing stand, and what to begin with, before it can brew. */
+	private static void areListedAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "brewing_stand");
+		placeAsGenerated(ctx, server, FLOOR.east(2), "nether_wart");
+		String around = mcp.call(ctx, "get_surroundings");
+		for (String line : List.of("brewing_stand pos=" + text(FLOOR), "nether_wart pos=" + text(FLOOR.east(2)))) {
+			if (!around.contains("\n- " + line + " ")) throw new AssertionError("get_surroundings: expected <" + line + "> in <" + around + ">");
+		}
+		clear(ctx, server);
 	}
 
 	private static void brewsTwiceInARow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

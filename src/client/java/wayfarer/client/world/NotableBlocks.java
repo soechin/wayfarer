@@ -27,7 +27,7 @@ public final class NotableBlocks {
 		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
 		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER,
 		Blocks.ENCHANTING_TABLE, Blocks.BOOKSHELF, Blocks.SUGAR_CANE, Blocks.GRINDSTONE, Blocks.SMITHING_TABLE, Blocks.STONECUTTER,
-		Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME);
+		Blocks.BREWING_STAND, Blocks.NETHER_WART, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME);
 
 	private NotableBlocks() {
 	}
