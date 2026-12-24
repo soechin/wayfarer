@@ -76,6 +76,12 @@ class CraftProgressTest {
 	}
 
 	@Test
+	void aCraftingTableThatClosesBeforeTheRecipeIsLaidOutEndsIt() {
+		nothing(atTable);
+		assertEquals(State.CLOSED, atTable.tick(Grid.GONE, true, false, BEFORE, 0));
+	}
+
+	@Test
 	void anotherContainerEndsTheCraftThatHasBegun() {
 		ready(byHand);
 		assertEquals(State.CLOSED, byHand.tick(Grid.GONE, false, false, BEFORE, 0));

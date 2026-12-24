@@ -151,6 +151,15 @@ class WalkerTest {
 	}
 
 	@Test
+	void endsWhenThereIsNoLongerRoomToJumpOntoTheNextStep() {
+		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
+		Walker w = new Walker(g, START, List.of(new Pos(1, 2, 0)));
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
+		g.set(0, 3, 0, Cell.SOLID);
+		assertEquals(Walker.State.WAY_CHANGED, w.tick(still(START, 0.5, 0.5)).state());
+	}
+
+	@Test
 	void endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp() {
 		TestGrid g = TestGrid.flat(-5, 5, 0);
 		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));

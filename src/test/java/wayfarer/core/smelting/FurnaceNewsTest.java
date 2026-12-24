@@ -84,6 +84,14 @@ class FurnaceNewsTest {
 	}
 
 	@Test
+	void aFurnaceThatIsGoneWhenItWouldBeDoneHasStoppedToo() {
+		close(FIVE);
+		pass(990, Look.BURNING);
+		pass(21, Look.GONE);
+		assertEquals(List.of("smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=1 reason=gone"), news.take());
+	}
+
+	@Test
 	void aFurnaceThatTheServerPutsBackIsNotGone() {
 		close(FIVE);
 		pass(990, Look.BURNING);
@@ -109,6 +117,14 @@ class FurnaceNewsTest {
 		pass(5000, Look.FAR);
 		pass(21, Look.OUT);
 		assertEquals(List.of(DONE), news.take());
+	}
+
+	@Test
+	void aFurnaceThatIsGoneWhenThePlayerComesBackHasStopped() {
+		close(FIVE);
+		pass(5000, Look.FAR);
+		pass(21, Look.GONE);
+		assertEquals(List.of("smelt_stopped pos=1,64,-3 smelting=raw_iron made=0 left=5 reason=gone"), news.take());
 	}
 
 	@Test

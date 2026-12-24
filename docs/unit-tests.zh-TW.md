@@ -121,6 +121,7 @@
 |---|---|
 | `walksStraightOnFlatGround` | 平地上的路線就是到目標為止的每一格 |
 | `standingOnTheGoalIsAnEmptyRoute` | 已經站在目標上時，路線是空的 |
+| `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | 目標的位置上下有好幾層地面時，會走到指定高度的那一層 |
 | `goesAroundAWallTooHighToClimb` | 2 格高的牆會繞過去，不會穿過去 |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | 同樣是 3 步時，選平的那條 |
 | `walksAroundADipWhenThatIsFaster` | 會選平走四步，不選「掉下去再爬上來」；後者步數少但比較慢 |
@@ -177,6 +178,7 @@
 | `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | 往下半格時，路線直走就繼續走；要轉彎或到目標前，就先放開按鍵 |
 | `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | 人在土徑上方、但還被前一格撐著時，不算到達 |
 | `endsWhenTheNextStepCanNoLongerBeMade` | 下一步腳下的方塊不見了，走路就結束 |
+| `endsWhenThereIsNoLongerRoomToJumpOntoTheNextStep` | 要往上跳時，頭上多了一塊方塊也一樣 |
 | `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | 玩家已經在那一格裡、但還被後面那格撐著時也一樣 |
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
@@ -420,6 +422,7 @@
 | `getsRightAboveAndBelowTheStart` | 起點正上方和正下方 3 格的地方都有路 |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 站在完整方塊上時，到不了正下方 2 格；站在靈魂砂上就可以，因為地面高了一格 |
 | `turnsBeforeItIsRightBelowTheTarget` | 目標在前方 4 格、往上 5 格時不會一直直走，那樣會挖掉目標的地面 |
+| `doesNotGoOnFromWhereTheTargetNeedsTheFloorForItsRoom` | 目標在前方 1 格、往下 2 格，而且一側是木板時，會從另一側找到路，不會從目標正上方那一格走過去，因為那一格的地面要挖掉，目標才站得下 |
 | `findsOnlyTheNextPartOfALongRoad` | 目標很遠時，找到近了 24 步的地方就結束 |
 | `onADetourItGoesOnPastTheClosestPlaceSoFar` | 玩家之前到過更近的地方時，24 步從那裡算起 |
 | `staysInTheCorridor` | 要往旁邊 6 格才繞得過的牆，範圍加寬才找得到路 |
@@ -561,6 +564,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `aGridThatCannotBeUsedEndsIt` | 被畫面或別的東西擋著，總共太久就結束，兩份之間的等待也算 |
 | `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | 玩家打開畫面時，已經開始的那一份會做完，下一份再等；儲物箱也一樣 |
 | `aClosedCraftingTableEndsIt` | 工作台太早關掉就結束 |
+| `aCraftingTableThatClosesBeforeTheRecipeIsLaidOutEndsIt` | 配方還沒擺上去就關掉也一樣 |
 | `anotherContainerEndsTheCraftThatHasBegun` | 不用工作台時，玩家在做一份的途中打開儲物箱就結束 |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | 在那之前已經拿出來的算做好 |
 | `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | 玩家身上沒有的話就不算 |
@@ -643,9 +647,11 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aFurnaceCanBeOutForAMoment` | 剛開始或快結束時短暫沒有火，不算停下 |
 | `whenTheFuelIsUsedUpItHasStopped` | 燃料只夠燒一部分時，燒完那些就算停下 |
 | `aFurnaceThatIsGoneHasStopped` | 熔爐不見超過一秒算停下 |
+| `aFurnaceThatIsGoneWhenItWouldBeDoneHasStoppedToo` | 等的這段時間剛好該燒完了也一樣，不會算完成 |
 | `aFurnaceThatTheServerPutsBackIsNotGone` | 在那之前又回來的不算 |
 | `farAwayItStandsStill` | 玩家離得很遠的時間不算 |
 | `aFurnaceThatIsOutWhenThePlayerComesBackIsDone` | 可能有別的玩家在附近讓它繼續燒，所以算完成 |
+| `aFurnaceThatIsGoneWhenThePlayerComesBackHasStopped` | 不見的不會算完成 |
 | `usingTheFurnaceAgainReplacesWhatThereWasToTell` | 再次使用時，取消原本的事件或推算，重新計算 |
 | `whatTheAiDidNotTakeOutStaysToBeTold` | 回傳錯誤之後，事件還是會說 |
 | `aFurnaceThatWasBusyIsFollowedToo` | 回傳錯誤之後，還在燒的熔爐也會追蹤 |

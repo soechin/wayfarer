@@ -28,6 +28,13 @@ class PathFinderTest {
 	}
 
 	@Test
+	void ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal() {
+		TestGrid stairs = TestGrid.flat(-5, 5, 0).set(1, 1, 1, Cell.SOLID).set(1, 2, 0, Cell.SOLID).set(0, 3, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(0, 1, 1), new Pos(1, 2, 1), new Pos(1, 3, 0), new Pos(0, 4, 0)),
+			PathFinder.find(stairs, START, new Goal(0, 4, 0)).steps());
+	}
+
+	@Test
 	void goesAroundAWallTooHighToClimb() {
 		TestGrid g = TestGrid.flat(-5, 5, 0);
 		for (int z = -2; z <= 2; z++) g.column(1, 1, z, 2);

@@ -121,6 +121,7 @@ Which routes there are and which one is chosen.
 |---|---|
 | `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
 | `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
+| `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | With floors above each other at the target, it goes up to the one at the given height |
 | `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
@@ -177,6 +178,7 @@ What to do in one tick, and when the walk ends.
 | `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | Half a block down it walks on when the route goes straight on, and lets go of the keys before a turn or the target |
 | `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | Over a dirt path but still held up by the block before is not an arrival |
 | `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
+| `endsWhenThereIsNoLongerRoomToJumpOntoTheNextStep` | The same when a block comes above the head of a player who has to jump up |
 | `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | The same when the player is in that step already, but still held up by the block behind |
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
@@ -420,6 +422,7 @@ Which road is chosen, and why there is none.
 | `getsRightAboveAndBelowTheStart` | 3 blocks right above and right below the start there is a way |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 2 blocks below there is none from a full block, but there is one from soul sand, whose floor is a block higher |
 | `turnsBeforeItIsRightBelowTheTarget` | To a target 4 blocks ahead and 5 up it does not go straight on, which would take the floor from the target |
+| `doesNotGoOnFromWhereTheTargetNeedsTheFloorForItsRoom` | To a target 1 block ahead and 2 down, with planks on one side, it finds the way from another side, and not over the place above it, whose floor has to be dug away for the target |
 | `findsOnlyTheNextPartOfALongRoad` | A search for a far target ends 24 steps nearer to it |
 | `onADetourItGoesOnPastTheClosestPlaceSoFar` | When the player has been nearer before, the 24 steps count from there |
 | `staysInTheCorridor` | A way around a wall 6 blocks to the side is found only in a wider corridor |
@@ -561,6 +564,7 @@ What to do in each tick while crafting, from what the last tick brought.
 | `aGridThatCannotBeUsedEndsIt` | It ends when a screen or something else is in the way for too long in all, also between two crafts |
 | `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | When the player opens a screen, the craft that has begun is finished, and the next one waits, also for a chest |
 | `aClosedCraftingTableEndsIt` | It ends when the crafting table closes too early |
+| `aCraftingTableThatClosesBeforeTheRecipeIsLaidOutEndsIt` | The same before the recipe is laid out |
 | `anotherContainerEndsTheCraftThatHasBegun` | Without a crafting table, it ends when the player opens a chest during a craft |
 | `whatWasTakenBeforeTheCraftingTableClosedCounts` | What the player has taken out by then is made |
 | `whatIsNotThereWhenTheCraftingTableClosesDoesNotCount` | It is not when the player does not carry it |
@@ -643,9 +647,11 @@ When the AI hears that a furnace is done or has stopped.
 | `aFurnaceCanBeOutForAMoment` | Out for a moment at the start or at the end is no stop |
 | `whenTheFuelIsUsedUpItHasStopped` | With fuel for some only, it has stopped after those |
 | `aFurnaceThatIsGoneHasStopped` | A furnace that is gone for more than a second has stopped |
+| `aFurnaceThatIsGoneWhenItWouldBeDoneHasStoppedToo` | The same when the time would be up meanwhile: it does not count as done |
 | `aFurnaceThatTheServerPutsBackIsNotGone` | One that is back before that has not |
 | `farAwayItStandsStill` | The time that the player is far away does not count |
 | `aFurnaceThatIsOutWhenThePlayerComesBackIsDone` | It can have gone on for another player, so it counts as done |
+| `aFurnaceThatIsGoneWhenThePlayerComesBackHasStopped` | One that is gone does not count as done |
 | `usingTheFurnaceAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew |
 | `whatTheAiDidNotTakeOutStaysToBeTold` | After an error the event is still told |
 | `aFurnaceThatWasBusyIsFollowedToo` | After an error, one that burns is followed |

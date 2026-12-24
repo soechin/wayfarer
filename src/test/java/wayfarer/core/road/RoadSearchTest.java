@@ -170,6 +170,12 @@ class RoadSearchTest {
 	}
 
 	@Test
+	void doesNotGoOnFromWhereTheTargetNeedsTheFloorForItsRoom() {
+		TestGround rock = TestGround.rock(9, START).fill(new Pos(1, -1, -1), new Pos(1, 0, -1), TestGround.PLANKS);
+		assertTrue(search(rock, new Pos(1, -1, 0)).found(), "from another side than from right above");
+	}
+
+	@Test
 	void findsOnlyTheNextPartOfALongRoad() {
 		Pos target = new Pos(100, 1, 0);
 		assertEquals(100 - RoadSearch.AHEAD, Trip.begin(START, target).left(places(search(TestGround.flat(40), target)).getLast()));
