@@ -1769,6 +1769,7 @@ How texts on signs and in books are told.
 |---|---|
 | `aSignHasALineForEachSide` | Its id, position, whether it is waxed, and the lines of each side, joined without the empty ones |
 | `aTextCannotPassForAnotherPartOfTheReply` | On a sign, on a page, in a title and as the name of an author, a text with quotes, line breaks and what looks like another side, an event and an error stays in its place |
+| `norCanOneThatEndsWithABackslash` | On a sign, and on a page of which the rest is cut off, it becomes `/`, so that the quotes end there |
 | `aBookHasALineForEachPage` | With title and author when it is signed, and from the page on that the AI wants |
 | `aBookWithoutPagesIsNoError` | It has no lines; asking for its second page is refused |
 | `aPageThatIsNotThereIsRefused` | The reason says how many pages there are |
@@ -2102,6 +2103,7 @@ How text that somebody else wrote, such as the name of an item, gets into a repl
 | `aTextThatIsQuotedKeepsItsSigns` | Text that stands between quotes keeps its signs and spaces, except those at the ends |
 | `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | Every kind of line break, tabs and several spaces become one space, and `"` becomes `'` |
 | `norCanWhatLooksLikeQuotes` | Everything that Unicode calls easy to confuse with `"` becomes `'`, but for a letter of Yiddish; so do low and Chinese quotation marks |
+| `norCanABackslashAtTheEndMakeThemAPartOfTheText` | Backslashes at the end, and those that Unicode calls the same, become one `/`; all others stay |
 | `aTextThatIsQuotedHidesNothing` | What cannot be seen is left out, also every character that Unicode calls ignorable |
 
 ### ToolResultTest

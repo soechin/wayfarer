@@ -39,6 +39,13 @@ public final class ForeignText {
 	private static final Pattern QUOTES = Pattern.compile("[\"\\x{2BA}\\x{2DD}\\x{2EE}\\x{2F6}\\x{5F4}\\x{1CD3}\\x{201C}-\\x{201F}\\x{2033}\\x{2036}"
 		+ "\\x{275D}\\x{275E}\\x{3003}\\x{301D}-\\x{301F}\\x{FF02}]");
 
+	/**
+	 * Backslashes at the end, with those that Unicode calls the same (NFKC). In many languages {@code \"} is a quotation mark within a text, so an
+	 * AI could take the text to go on up to the next one. Cost: the last sign of such a text is another one. All others stay, because no quotation
+	 * mark comes after them.
+	 */
+	private static final Pattern LAST_BACKSLASHES = Pattern.compile("[\\\\\\x{FE68}\\x{FF3C}]+\\z");
+
 	private ForeignText() {
 	}
 
@@ -50,10 +57,11 @@ public final class ForeignText {
 	}
 
 	/**
-	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} and what looks like it become {@code '}, and
-	 * what cannot be seen is left out. Can be empty.
+	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} and what looks like it become {@code '},
+	 * backslashes at the end become {@code /}, and what cannot be seen is left out. Can be empty.
 	 */
 	public static String quotable(String text) {
-		return QUOTES.matcher(SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip()).replaceAll("'");
+		String line = SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip();
+		return LAST_BACKSLASHES.matcher(QUOTES.matcher(line).replaceAll("'")).replaceAll("/");
 	}
 }

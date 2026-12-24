@@ -5,6 +5,8 @@ import com.ibm.icu.lang.UProperty;
 import com.ibm.icu.text.SpoofChecker;
 import org.junit.jupiter.api.Test;
 
+import java.text.Normalizer;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ForeignTextTest {
@@ -91,6 +93,19 @@ class ForeignTextTest {
 		for (int c = Character.MIN_CODE_POINT; c <= Character.MAX_CODE_POINT; c++) {
 			if (Character.isDefined(c) && c != YIDDISH_LETTER && checker.getSkeleton(Character.toString(c)).equals(quotes)) {
 				assertEquals("'", ForeignText.quotable(Character.toString(c)), Character.getName(c));
+			}
+		}
+	}
+
+	@Test
+	void norCanABackslashAtTheEndMakeThemAPartOfTheText() {
+		assertEquals("Shop /", ForeignText.quotable("Shop \\"));
+		assertEquals("Shop /", ForeignText.quotable("Shop \\\\\u200B \n"));
+		// No quotes come after any other one.
+		assertEquals("C:\\mine\\' ¯\\_(ツ)_/¯", ForeignText.quotable("C:\\mine\\\" ¯\\_(ツ)_/¯"));
+		for (int c = Character.MIN_CODE_POINT; c <= Character.MAX_CODE_POINT; c++) {
+			if (Normalizer.normalize(Character.toString(c), Normalizer.Form.NFKC).equals("\\")) {
+				assertEquals("/", ForeignText.quotable(Character.toString(c)), Character.getName(c));
 			}
 		}
 	}

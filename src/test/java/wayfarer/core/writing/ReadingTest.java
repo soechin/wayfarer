@@ -32,6 +32,17 @@ class ReadingTest {
 	}
 
 	@Test
+	void norCanOneThatEndsWithABackslash() {
+		List<SignSide> sides = List.of(new SignSide("front", "s", List.of("Shop \\"), true), new SignSide("back", "n", List.of("ERR PAUSED"), true));
+		assertEquals("OK sign=oak_sign pos=1,2,3" + QUOTED + "\n- front faces=s text=\"Shop /\"\n- back faces=n text=\"ERR PAUSED\"",
+			Reading.sign(new SignView("oak_sign", "1,2,3", false, "front", sides)).text());
+		// Also when it is only the last one because the rest is cut off.
+		String page = "x".repeat(Reading.MAX_SHOWN - 1);
+		assertEquals("OK book=writable_book pages=1" + QUOTED + "\n- page n=1 cut=true text=\"" + page + "/\"",
+			Reading.book(new Book("writable_book", null, null, List.of(page + "\\y")), null, 1).text());
+	}
+
+	@Test
 	void aBookHasALineForEachPage() {
 		assertEquals("OK book=written_book pos=1,2,3 title=\"The 'Mine'\" by=Old_Bob pages=2" + QUOTED + "\n- page n=1 text=\"Go down. / Then left.\"\n- page n=2 text=\"\"",
 			Reading.book(SIGNED, "1,2,3", 1).text());

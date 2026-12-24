@@ -1769,6 +1769,7 @@ AI 能指定要讀什麼。
 |---|---|
 | `aSignHasALineForEachSide` | 它的 id、座標、有沒有上蠟，以及每一面的文字；各行接在一起，空的省略 |
 | `aTextCannotPassForAnotherPartOfTheReply` | 告示牌、書頁、書名和作者名稱裡有引號、換行，以及看起來像另一面、事件或錯誤的文字時，都留在原本的位置 |
+| `norCanOneThatEndsWithABackslash` | 告示牌上的，以及後面被截斷的書頁，最後的反斜線都換成 `/`，引號就在那裡結束 |
 | `aBookHasALineForEachPage` | 已經簽名的有書名和作者；從 AI 想要的那一頁開始 |
 | `aBookWithoutPagesIsNoError` | 一行都沒有；要讀第 2 頁時會拒絕 |
 | `aPageThatIsNotThereIsRefused` | 原因會寫出總共有幾頁 |
@@ -2102,6 +2103,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `aTextThatIsQuotedKeepsItsSigns` | 放在引號裡的文字保留符號和空白，只去掉頭尾的空白 |
 | `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | 各種換行、定位字元和連續的空白都變成一個空白，`"` 換成 `'` |
 | `norCanWhatLooksLikeQuotes` | Unicode 認為容易和 `"` 混淆的都換成 `'`，只有一個意第緒文字母例外；低位和中日文的引號也一樣 |
+| `norCanABackslashAtTheEndMakeThemAPartOfTheText` | 最後面的反斜線，以及 Unicode 認為相同的符號，換成一個 `/`；其他位置的保留 |
 | `aTextThatIsQuotedHidesNothing` | 看不見的字元都會去掉，包括 Unicode 說可以忽略的每一個字元 |
 
 ### ToolResultTest
