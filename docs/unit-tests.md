@@ -1846,6 +1846,7 @@ Which book is written in, and what the replies say.
 | `nobodyWritesInASignedBook` | Also not with `replace`; without a `writable_book` the AI hears how to get one |
 | `aBookIsSignedAsItIs` | The one with a text, not a blank one |
 | `whatIsThereAlreadyIsNotWrittenAgain` | `already=true` for a book with this text and title; not when the AI names another book, or when only the title is new |
+| `onlyTheBookThatWasChosenIsWrittenIn` | When another book, or none, is in its place by then, it is refused |
 | `itIsWrittenOnceTheServerHasAnotherBookThere` | A signed book counts only when it is to be signed |
 | `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
 

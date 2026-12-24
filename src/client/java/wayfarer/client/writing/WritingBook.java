@@ -34,6 +34,7 @@ final class WritingBook extends InventoryChange {
 	private final List<String> wanted;
 	/** Where it is, and from the packet on, where it is to be. */
 	private int slot;
+	/** The one that was chosen when the call began, as it was then. */
 	private Book book;
 	/** What was in that slot before the packet, or null before it. */
 	private ItemStack before;
@@ -66,6 +67,7 @@ final class WritingBook extends InventoryChange {
 
 	@Override
 	protected ToolResult prepare() {
+		if (book != null) return BookRules.refusal(Books.of(player.getInventory().getItem(slot)), book);
 		List<Book> books = Books.carried(player);
 		BookRules.Choice choice = BookRules.choose(books, order, wanted);
 		if (choice.answer() != null) return choice.answer();

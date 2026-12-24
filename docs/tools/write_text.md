@@ -58,6 +58,7 @@ In a book:
 
 - A blank `writable_book` is taken first, wherever it is in the inventory. One in the off hand is not found.
 - When there is no blank one, it is the one with a text, and only with `replace=true`. All its pages go then. When there are several, the AI says which with `book`.
+- It is chosen when the call begins. When the player has moved it before anything is written, such as in their open inventory, nothing is written: a text in another book must not go in its place.
 - To add to a book, read it, and write all of it again.
 - When one of the books has exactly this text and this title already, nothing is done, so that a call that is made again does not use up a second book. With `book`, only that one is looked at.
 - The server takes a text only for a book in the hotbar. One that is elsewhere changes places with something there.
@@ -91,6 +92,7 @@ In a book:
   - Adventure or spectator mode; in adventure mode a book is fine.
 - `NOT_WRITTEN`: it stopped before the server had confirmed the text:
   - The player had a screen open, or something else was in the way, for 3 seconds.
+  - Something moved the book before the text could be written.
   - The server did not open the sign. Another player is writing on it, or the place is protected. The server does not say which.
   - The server did not tell the new text within 5 seconds.
   - The AI cancelled the call. It does not see this reply.
@@ -130,6 +132,7 @@ When it stops after the text was sent, the reason of `PAUSED` and the like says 
 - 400 words fill pages of exactly 14 lines, in which not one word more has room, and no word is lost. A line with `---` begins a page.
 - A book is signed as it is, and together with a text. After that nobody can write in it. A title of 16 characters is refused.
 - A text that is there stays without `replace` and goes with it. With two such books the AI has to say which, and only that one changes.
+- When the player changes the places of two books while the tool waits for their inventory to close, both keep their text.
 - Without a `writable_book`, without a text, and as a spectator, it is refused.
 
 ### Not checked in the game

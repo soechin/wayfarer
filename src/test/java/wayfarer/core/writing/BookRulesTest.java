@@ -84,6 +84,15 @@ class BookRulesTest {
 	}
 
 	@Test
+	void onlyTheBookThatWasChosenIsWrittenIn() {
+		assertNull(BookRules.refusal(new Book("writable_book", null, null, List.of("Day 1")), DIARY));
+		String moved = "ERR NOT_WRITTEN | the book was moved before the text could be written | hint=call read_text to see which you carry, then try again";
+		assertEquals(moved, BookRules.refusal(BLANK, DIARY).text());
+		assertEquals(moved, BookRules.refusal(DIARY, BLANK).text());
+		assertEquals(moved, BookRules.refusal(null, DIARY).text());
+	}
+
+	@Test
 	void itIsWrittenOnceTheServerHasAnotherBookThere() {
 		WriteOrder open = order(null, null, false);
 		assertFalse(BookRules.isWritten(null, BLANK, open));

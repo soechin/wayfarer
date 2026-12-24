@@ -1846,6 +1846,7 @@ AI 能要求寫什麼。
 | `nobodyWritesInASignedBook` | 有 `replace` 也不行；沒有 `writable_book` 時會告訴 AI 怎麼做一本 |
 | `aBookIsSignedAsItIs` | 簽有字的那一本，不簽空白的 |
 | `whatIsThereAlreadyIsNotWrittenAgain` | 文字和書名都一樣的書回傳 `already=true`；AI 指定另一本，或只有書名不同時，照樣寫 |
+| `onlyTheBookThatWasChosenIsWrittenIn` | 到時候那個位置是另一本書，或沒有書了，就拒絕 |
 | `itIsWrittenOnceTheServerHasAnotherBookThere` | 要簽名時，簽了名的書才算 |
 | `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
 

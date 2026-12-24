@@ -5,10 +5,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -36,6 +41,8 @@ import static wayfarer.gametest.BlockScene.player;
 public class WriteBookGameTest implements FabricClientGameTest {
 	private static final String DIARY = "writable_book[writable_book_content={pages:[\"Day 1\"]}]";
 	private static final String SIGNED = "written_book[written_book_content={title:\"The Mine\",author:\"Bob\",pages:[\"Go down.\"]}]";
+	private static final String MOVED = "ERR NOT_WRITTEN | the book was moved before the text could be written"
+		+ " | hint=call read_text to see which you carry, then try again";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -53,6 +60,7 @@ public class WriteBookGameTest implements FabricClientGameTest {
 			fillsThePages(ctx, server, mcp);
 			signsABook(ctx, server, mcp);
 			replacesATextOnlyWhenToldTo(ctx, server, mcp);
+			replacesNoOtherTextThanTheOneItWasToldTo(ctx, server, mcp);
 			refusesWhatItCannotWriteIn(ctx, server, mcp);
 		}
 	}
@@ -137,6 +145,21 @@ public class WriteBookGameTest implements FabricClientGameTest {
 		check("[Day 2]", pages(server, 1), "of the second book");
 	}
 
+	/** The player sorts their books while the call waits for their screen to close. */
+	private static void replacesNoOtherTextThanTheOneItWasToldTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of(DIARY, "writable_book[writable_book_content={pages:[\"Secret plan\"]}]"));
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		var writing = mcp.send("write_text", arguments(Map.of("text", "Day 2", "replace", true, "book", 1)));
+		// From then on the AI has the player instead of the keyboard.
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		swap(ctx, server, 0, 1);
+		ctx.setScreen(() -> null);
+		String reply = mcp.await(ctx, "write_text", writing);
+		check("[Secret plan]", pages(server, 0), "after the player has sorted: the other book");
+		check("[Day 1]", pages(server, 1), "after the player has sorted");
+		check(MOVED, reply, "after the player has sorted");
+	}
+
 	private static void refusesWhatItCannotWriteIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("book", SIGNED));
 		check("ERR NO_ITEM | you carry no writable_book | hint=craft one out of a book, an ink_sac and a feather", write(ctx, mcp, Map.of("text", "Day 1")),
@@ -157,6 +180,23 @@ public class WriteBookGameTest implements FabricClientGameTest {
 	/** What the server has in the book in that slot of the inventory. */
 	private static String pages(TestServerContext server, int slot) {
 		return server.computeOnServer(s -> texts(player(s).getInventory().getItem(slot)).toString());
+	}
+
+	/** Changes the places of two books, as the player does in their inventory. */
+	private static void swap(ClientGameTestContext ctx, TestServerContext server, int one, int other) {
+		String start = ctx.computeOnClient(mc -> start(mc.player, one));
+		server.runOnServer(s -> {
+			Inventory inventory = player(s).getInventory();
+			ItemStack first = inventory.getItem(one);
+			inventory.setItem(one, inventory.getItem(other));
+			inventory.setItem(other, first);
+		});
+		ctx.waitFor(mc -> start.equals(start(mc.player, other)));
+	}
+
+	/** How the book in that slot begins. */
+	private static String start(Player player, int slot) {
+		return texts(player.getInventory().getItem(slot)).stream().findFirst().orElse("");
 	}
 
 	private static List<String> texts(ItemStack book) {

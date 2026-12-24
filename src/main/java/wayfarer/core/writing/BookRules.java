@@ -75,6 +75,17 @@ public final class BookRules {
 	}
 
 	/**
+	 * Why nothing can be written in the book that was chosen when the call began, or null. The player can have sorted their books since then, so
+	 * that another one has its number, and only the text of this one may go.
+	 *
+	 * @param now what is in its place now, or null if it is no book
+	 */
+	public static ToolResult refusal(Book now, Book chosen) {
+		return chosen.equals(now) ? null : ToolResult.error(ErrorCode.NOT_WRITTEN, "the book was moved before the text could be written",
+			"call read_text to see which you carry, then try again");
+	}
+
+	/**
 	 * Whether the server has written in the book.
 	 *
 	 * @param now    what is in its place now, or null if it is no book
