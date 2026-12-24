@@ -78,7 +78,7 @@ Everywhere else there are only fish and things such as leather and string, and t
 - It then waits until the catch is in the inventory, or lies somewhere, before it casts again.
 - When there is a line in the water already, it is used, with the rod in hand, however few uses that has left.
 - **Time**: a call takes at most 140 seconds, so that the AI gets its answer. After 2 minutes there is no new cast, and a line that is still out comes in 8 seconds later.
-- **When it is stopped**, because the player pauses the AI, a mob attacks or the AI cancels the call, the line stays out. The next call uses it. The error tells what was caught until then:
+- **When it is stopped**, because the player pauses the AI, a mob attacks or the AI cancels the call, the line stays out, and the next call uses it. In a fight the player takes a weapon in hand, so there it is gone. The error tells what was caught until then:
 
 ```
 ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon | hint=wait, and call get_status to see when you are resumed

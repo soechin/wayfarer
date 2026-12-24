@@ -78,7 +78,7 @@ OK caught=2 uses=2 stopped=no_rod
 - 接著會等東西進到物品欄，或確定它掉在哪裡，才再拋一次。
 - 如果線已經在水裡，就直接用，連同手上那支釣竿，不管它還剩幾次。
 - **時間**：一次呼叫最多 140 秒，AI 才收得到結果。過了 2 分鐘就不再拋，還在水裡的線會在 8 秒後收回來。
-- **被打斷時**，不論是玩家暫停 AI、被怪物攻擊，還是 AI 取消呼叫，線都會留在水裡，下一次呼叫會接著用。錯誤會說到那時為止釣到了什麼：
+- **被打斷時**，不論是玩家暫停 AI、被怪物攻擊，還是 AI 取消呼叫，線都會留在水裡，下一次呼叫會接著用。不過還手時玩家會換拿武器，線就沒了。錯誤會說到那時為止釣到了什麼：
 
 ```
 ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon | hint=wait, and call get_status to see when you are resumed
