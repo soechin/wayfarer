@@ -1,0 +1,52 @@
+package wayfarer.gametest;
+
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntPredicate;
+
+/** What the server does with clicks into a menu while a test makes it slow or strict. Server thread only. */
+public final class SlowServer {
+	/** With which click it begins, by the number of its slot, or null for a server as usual. */
+	private static IntPredicate first;
+	/** Whether it answers those clicks at once with everything as it was, and does nothing with them. */
+	private static boolean refuses;
+	private static final List<Runnable> HELD = new ArrayList<>();
+
+	private SlowServer() {
+	}
+
+	/** From such a click on, it hears of none until {@link #goOn}, as over a slow connection. */
+	static void holdFrom(IntPredicate slot) {
+		first = slot;
+		refuses = false;
+	}
+
+	/** It takes back every click, as a server that protects a place does. */
+	static void refuseAll() {
+		first = _ -> true;
+		refuses = true;
+	}
+
+	/** Whether there are clicks that it has not heard of yet. */
+	static boolean holds() {
+		return !HELD.isEmpty();
+	}
+
+	/** Hears of them now, all in this tick, and is as usual after that. */
+	static void goOn() {
+		first = null;
+		List<Runnable> clicks = List.copyOf(HELD);
+		HELD.clear();
+		clicks.forEach(Runnable::run);
+	}
+
+	/** Called in place of a click that has arrived; answers whether the server does nothing with it by itself. */
+	public static boolean takes(ServerPlayer player, int slot, Runnable click) {
+		if (first == null || HELD.isEmpty() && !first.test(slot)) return false;
+		if (refuses) player.containerMenu.sendAllDataToRemote();
+		else HELD.add(click);
+		return true;
+	}
+}

@@ -19,7 +19,7 @@ public final class Answer {
 	private int waited;
 	private boolean answered;
 
-	/** @param answers whether the server has told something since it was asked */
+	/** @param answers whether the server has told what it was asked for */
 	public State tick(boolean answers) {
 		// The server sends numbers, such as the levels it costs, right after what is in the slots, which can be a tick later here.
 		if (answered) return State.TOLD;

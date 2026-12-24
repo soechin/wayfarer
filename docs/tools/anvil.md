@@ -87,7 +87,7 @@ All of this is vanilla:
 - It takes that only with `apply`, and when it changes something, the levels are enough and there is room. Otherwise it takes everything back, and nothing is spent.
 - With `with`, more uses or other enchantments have to come out. A name alone does not count, because the book would be gone for nothing.
 - `done=true` means that the server has given the item. The tool asks for it, and asks then what is in the anvil and in the inventory. It never goes by what the client expects.
-- It asks for it only once.
+- It asks for it only once, and waits up to 5 seconds until the server has given or refused it. When something else changes meanwhile, such as when the player picks up an item, that does not count as an answer.
 
 ### Something in the way
 
@@ -144,7 +144,8 @@ When it ends for any reason:
 - `NOT_CHANGED`
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the anvil.
   - The anvil did not open within 5 seconds, or it was closed too early.
-  - The server put the items back, did not give what comes out, or did not answer within 5 seconds.
+  - The server did not give what comes out.
+  - The server had not answered after 5 seconds, or had put the items back. When it was asked for what comes out by then, the reason says that it may be done.
   - The player picked something up meanwhile, and there is no room any more for what was put in. It falls on the ground.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -177,7 +178,8 @@ Refused, with nothing spent and everything back:
 
 Stopped:
 
-- A server that does not open the anvil, and one that does not give the sword, are named as the reason. The sword is as worn as before.
+- A server that does not open the anvil, and one that does not give the sword, are named as the reason. The sword is as worn as before. So are one that puts the items back at once, one that never answers, and one that stops answering when it is asked for the sword; then the reply says that it may be done.
+- When the server hears of the clicks half a second late and the player picks up dirt meanwhile, the tool waits for it and tells what the server did, looking as well as repairing.
 - When dirt takes the only free slot meanwhile, the reply says that something falls on the ground, and the sword lies there.
 - B stops it while the anvil is open, with the cursor in the field for the name, tried 0 to 5 ticks after it opened, and 0 to 8 ticks with `apply`. Everything always comes back, levels and ingots are only spent when the sword is repaired, the client knows of the sword then, the sword gets no name, and the reply never hides a repair.
 - When the anvil is closed right after the server has given the sword, the reply says that it may be done or that it is, and the next call says that the sword is as good as new.
@@ -186,4 +188,3 @@ Stopped:
 ### Not checked in the game
 
 - Waiting for what is in the way, and an anvil that opens too late. Both work as with a crafting table and a chest, see [craft](craft.md#craftgametest) and [chest](chest.md#chestgametest).
-- A server that puts the items back at once, and one that does not answer at all.

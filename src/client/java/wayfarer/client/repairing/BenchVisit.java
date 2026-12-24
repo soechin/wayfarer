@@ -34,7 +34,7 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	private Choice choice;
 	private Piece before;
 	private Piece makes;
-	/** Whether the server was asked for what comes out, and has not refused it. */
+	/** Whether the server was asked for what comes out, and is not known to have refused it. */
 	private boolean asked;
 	/** Whether it has given it. */
 	private boolean done;
@@ -93,25 +93,21 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 
 	@Override
 	protected final void goOn() {
-		switch (answer.tick(bench.isTold())) {
+		switch (answer.tick(asked ? bench.isTaken() || bench.isRefused() : bench.isTold())) {
 			case WAITING -> {
 			}
 			case TOLD -> {
 				if (asked) finish();
 				else look();
 			}
-			case SILENT -> reply = notChanged("the server did not answer; it may not allow using this " + kind);
+			case SILENT -> reply = notChanged("the server " + (bench.isFilled() ? "did not answer" : "put the items back") + "; it may not allow using this " + kind);
 		}
 	}
 
 	private void look() {
-		if (bench.isFilled()) {
-			makes = bench.result().isEmpty() ? null : Bench.piece(bench.result());
-			reply = useless(before, makes);
-			if (reply == null) reply = apply ? impossible() : offered(choice, before, makes);
-		} else {
-			reply = notChanged("the server put the items back; it may not allow using this " + kind);
-		}
+		makes = bench.result().isEmpty() ? null : Bench.piece(bench.result());
+		reply = useless(before, makes);
+		if (reply == null) reply = apply ? impossible() : offered(choice, before, makes);
 		if (reply == null) {
 			bench.take();
 			asked = true;

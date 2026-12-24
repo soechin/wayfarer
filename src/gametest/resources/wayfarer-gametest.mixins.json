@@ -5,6 +5,7 @@
 	"client": [
 		"FastTicks",
 		"FewShownFrames",
+		"FilteredClicks",
 		"NoSound",
 		"OneTickPerFrame",
 		"UncappedFrames"

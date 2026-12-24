@@ -80,10 +80,15 @@ public final class MenuClicks {
 
 	/**
 	 * Asks the server to tell everything about the menu, once it has done what was clicked before. Vanilla: it does so whenever a click comes
-	 * with an old state id, see {@link #request}. The menu has another state id once it has told something.
+	 * with an old state id, see {@link #request}.
 	 */
 	public void askForEverything() {
-		request(NO_STATE, NO_SLOT, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+		askForEverythingAfter(NO_SLOT);
+	}
+
+	/** The same, once the mouse has picked up what is in the slot with that number, or has put down there what it holds. Here nothing moves yet. */
+	public void askForEverythingAfter(int slot) {
+		request(NO_STATE, slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
 	}
 
 	private void request(int state, int slot, int button, ContainerInput input) {
@@ -92,7 +97,7 @@ public final class MenuClicks {
 	}
 
 	/** Picks up what is in the slot, or puts down there what the mouse holds. */
-	private void pickUp(Slot slot) {
+	public void pickUp(Slot slot) {
 		click(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
 	}
 

@@ -25,6 +25,7 @@ import wayfarer.client.PauseControls;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntPredicate;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -80,6 +81,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 			needsAnAnvilInSight(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
 			saysWhenTheRoomIsGone(ctx, server, mcp);
+			waitsForASlowServer(ctx, server, mcp);
+			saysWhenTheServerIsSilentOrRefuses(ctx, server, mcp);
 			for (int ticks = 0; ticks <= 5; ticks++) losesNothingWhenPaused(ctx, server, mcp, ticks);
 			for (int ticks = 0; ticks <= 8; ticks++) saysWhatIsKnownWhenPaused(ctx, server, mcp, ticks);
 			saysThatItMayBeDoneRightAfterTaking(ctx, server, mcp);
@@ -283,6 +286,57 @@ public class AnvilGameTest implements FabricClientGameTest {
 		if (!server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
 			.anyMatch(item -> BlockScene.isItem(item.getItem(), "iron_sword")))) throw new AssertionError("the sword should lie on the ground");
 		clear(ctx, server);
+	}
+
+	/** Over a slow connection, the client hears of dirt that the player picks up before the server has done what was asked for. That is no answer. */
+	private static void waitsForASlowServer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String looking = "when it takes long until the sword is in the anvil";
+		String offered = pickUpMeanwhile(ctx, server, mcp, false, _ -> true, looking);
+		check("OK done=false item=iron_sword uses=250 uses_now=50 costs_levels=4 level=12 takes=iron_ingot n=4 carried=5", offered, looking);
+		expectCarried(ctx, server, "dirt 1, iron_ingot 5, iron_sword 1", looking);
+		checkLevel(ctx, server, 12, looking);
+		clear(ctx, server);
+
+		String taking = "when it takes long to get the sword";
+		String done = pickUpMeanwhile(ctx, server, mcp, true, slot -> slot == AnvilMenu.RESULT_SLOT, taking);
+		check("OK done=true item=iron_sword uses=250 level=8 took=iron_ingot n=4" + anvil(server, "anvil"), done, taking);
+		expectCarried(ctx, server, "dirt 1, iron_ingot 1, iron_sword 1", taking);
+		checkLevel(ctx, server, 8, taking);
+		clear(ctx, server);
+	}
+
+	/** The reply when the server hears of the clicks from that one on only after the player has picked up something. */
+	private static String pickUpMeanwhile(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean apply, IntPredicate first, String when) {
+		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+		server.runOnServer(_ -> SlowServer.holdFrom(first));
+		var using = mcp.send("anvil", arguments(REPAIR, apply));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		server.runOnServer(s -> player(s).getInventory().add(Items.DIRT.getDefaultInstance()));
+		// Half a second. The client knows of the dirt after a tick.
+		ctx.waitTicks(10);
+		boolean early = using.isDone();
+		server.runOnServer(_ -> SlowServer.goOn());
+		String reply = mcp.await(ctx, "anvil", using);
+		if (early) throw new AssertionError("anvil " + when + ": it should not have answered before the server, but did with <" + reply + ">");
+		return reply;
+	}
+
+	private static void saysWhenTheServerIsSilentOrRefuses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String silent = "ERR NOT_CHANGED | the server did not answer; it may not allow using this anvil";
+		Map<Runnable, String> servers = Map.of(() -> SlowServer.holdFrom(_ -> true), silent + AGAIN,
+			() -> SlowServer.holdFrom(slot -> slot == AnvilMenu.RESULT_SLOT), silent + MAYBE + AGAIN,
+			SlowServer::refuseAll, "ERR NOT_CHANGED | the server put the items back; it may not allow using this anvil" + AGAIN);
+		servers.forEach((strict, expected) -> {
+			start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
+			server.runOnServer(_ -> strict.run());
+			String reply = apply(ctx, mcp, REPAIR);
+			// Vanilla ignores clicks into a menu that is closed by now.
+			server.runOnServer(_ -> SlowServer.goOn());
+			check(expected, reply, "when the server is silent or refuses");
+			expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", "after <" + expected + ">");
+			checkLevel(ctx, server, 12, "after <" + expected + ">");
+			clear(ctx, server);
+		});
 	}
 
 	/** B works while the anvil is open, although vanilla puts the cursor into the name. Whenever that is, everything comes back. */

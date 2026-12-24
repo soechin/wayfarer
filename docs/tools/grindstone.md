@@ -73,7 +73,8 @@ All of this is vanilla:
 - The tool puts the things in, and the server tells what comes out.
 - It takes that only with `apply`, and when an enchantment goes or the uses are more than the better one of the two has. Otherwise it takes everything back.
 - `done=true` means that the server has given the item. The tool asks for it, and asks then what is in the grindstone and in the inventory. It never goes by what the client expects.
-- It asks for it only once. It cannot be undone.
+- It asks for it only once, and waits up to 5 seconds until the server has given or refused it. When something else changes meanwhile, such as when the player picks up an item, that does not count as an answer.
+- It cannot be undone.
 
 ### Something in the way
 
@@ -119,7 +120,8 @@ When it ends for any reason:
 - `NOT_CHANGED`
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the grindstone.
   - The grindstone did not open within 5 seconds, or it was closed too early.
-  - The server put the items back, did not give what comes out, or did not answer within 5 seconds.
+  - The server did not give what comes out.
+  - The server had not answered after 5 seconds, or had put the items back. When it was asked for what comes out by then, the reason says that it may be done.
   - The player picked something up meanwhile, and there is no room any more for what was put in. It falls on the ground.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -155,5 +157,5 @@ Stopped:
 
 ### Not checked in the game
 
-- A server that does not give what comes out, and having no room for something that was picked up. Both work as with an anvil, see [anvil](anvil.md#anvilgametest).
+- A server that does not give what comes out, that does not answer or that is slow, and having no room for something that was picked up. All of that works as with an anvil, see [anvil](anvil.md#anvilgametest).
 - Waiting for what is in the way, and a grindstone that opens too late. Both work as with a crafting table and a chest, see [craft](craft.md#craftgametest) and [chest](chest.md#chestgametest).
