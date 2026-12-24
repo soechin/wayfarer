@@ -35,8 +35,9 @@ public final class BrewTool {
 				+ "is a glass_bottle that was filled at water. With only the position it takes out what is done, and while the stand still brews it "
 				+ "only tells what. Puts in all or nothing. When the ingredient does not change the bottles, the error says which it does change, and "
 				+ "when you do not have them, which you carry and which are still in the stand; get_status does not tell potions apart. Renamed items "
-				+ "are not put in. The reply has took= what came out; brewing= the bottles that are changing now, or none, with ingredient=, and "
-				+ "makes= what they become; and fuel= for how many more brews there is fuel. Does not walk there or place a brewing stand.",
+				+ "are not put in. The reply has took= what came out; fuel_added= the blaze_powder that was put in as fuel; brewing= the bottles that "
+				+ "are changing now, or none, with ingredient=, and makes= what they become; and fuel= for how many more brews there is fuel. Does not "
+				+ "walk there or place a brewing stand.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "ingredient", "bottles"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String ingredient = Args.optionalText(args, "ingredient");

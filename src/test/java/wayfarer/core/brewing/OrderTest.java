@@ -83,6 +83,16 @@ class OrderTest {
 	}
 
 	@Test
+	void theBlazePowderThatBurnsIsTold() {
+		assertEquals("blaze_powder:1", new Load(null, "potion[water]", 3, 1).fuel());
+		assertNull(new Load(null, "potion[water]", 3, 0).fuel());
+		assertEquals("before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed",
+			WART.unconfirmed(null, new Load(null, "potion[water]", 3, 1)));
+		assertEquals("before that you took out potion[healing]:1 and put in potion[awkward]:1,blaze_powder:1 and blaze_powder:1 as fuel, which the server has not "
+			+ "confirmed", new Order("blaze_powder", "potion").unconfirmed("potion[healing]:1", new Load(null, "potion[awkward]", 1, 1)));
+	}
+
+	@Test
 	void theBlazePowderToBrewWithDoesNotBurn() {
 		Order strength = new Order("blaze_powder", "potion[awkward]");
 		List<String> bottles = List.of("potion[awkward]");
@@ -147,7 +157,7 @@ class OrderTest {
 
 	@Test
 	void anErrorTellsWhatWasMoved() {
-		Load load = new Load(null, "potion[water]", 3, 1);
+		Load load = new Load(null, "potion[water]", 3, 0);
 		assertEquals("before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed", WART.unconfirmed(null, load));
 		assertEquals("before that you took out potion[healing]:1 and put in potion[water]:3,nether_wart:1, which the server has not confirmed",
 			WART.unconfirmed("potion[healing]:1", load));

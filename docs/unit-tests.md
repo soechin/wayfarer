@@ -819,6 +819,7 @@ What to put into a brewing stand, or why nothing is.
 | `whatMakesAnotherBottleSaysOfWhichKind` | For gunpowder and dragon breath it says any brewed potion or splash potion instead of listing all |
 | `upToThreeBottlesGoIn` | Two of two, and three of four |
 | `blazePowderIsAddedOnlyWithoutFuel` | One blaze powder goes in when there is no fuel; without any, the error says how to get it |
+| `theBlazePowderThatBurnsIsTold` | The blaze powder that goes in as fuel is named, also in an error, and apart from the one to brew with |
 | `theBlazePowderToBrewWithDoesNotBurn` | To brew with blaze powder without fuel takes two |
 | `aBrewingStandThatBrewsIsNotDisturbed` | While it brews, nothing is put in; the reason says what it makes |
 | `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | The error lists the potions that the player does carry, if any |

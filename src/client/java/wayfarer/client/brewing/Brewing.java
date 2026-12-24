@@ -159,7 +159,7 @@ public final class Brewing {
 			if (load.count() > 0 && !now.brews()) {
 				return ToolResult.error(ErrorCode.NOT_BREWED, "the " + STAND + " did not begin to brew; " + unconfirmed());
 			}
-			return ToolResult.ok(now.tell(Kv.of("OK").put("took", took)));
+			return ToolResult.ok(now.tell(Kv.of("OK").put("took", took).put("fuel_added", load.fuel())));
 		}
 	}
 }

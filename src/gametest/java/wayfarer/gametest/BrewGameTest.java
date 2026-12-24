@@ -59,6 +59,8 @@ public class BrewGameTest implements FabricClientGameTest {
 	private static final String WATER = "potion[potion_contents=water]";
 	private static final String AWKWARD = "potion[potion_contents=awkward]";
 	private static final String BREWS_WATER = "brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19";
+	/** With a blaze powder that was put in as well. */
+	private static final String FUELS_AND_BREWS_WATER = "fuel_added=blaze_powder:1 " + BREWS_WATER;
 	private static final String AT = " pos=" + text(FLOOR) + " ";
 	private static final String DONE = "brew_done" + AT + "made=potion[awkward]:3";
 	private static final String STOPPED = "brew_stopped" + AT + "brewing=potion[water]:3 ingredient=nether_wart reason=";
@@ -132,7 +134,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "brewing_stand");
 		carry(ctx, server, 0, List.of(WATER, WATER, WATER, WATER, "nether_wart 2", "magma_cream 1", "blaze_powder 2"));
 		holdMouse(ctx, false);
-		check("OK " + BREWS_WATER, brew(ctx, mcp, "minecraft:nether_wart", "minecraft:potion[water]"), "with bottles of water");
+		check("OK " + FUELS_AND_BREWS_WATER, brew(ctx, mcp, "minecraft:nether_wart", "minecraft:potion[water]"), "with bottles of water");
 		expectCarried(ctx, server, "blaze_powder 1, magma_cream 1, nether_wart 1, potion 1", "after putting in water");
 		checkKeyboard(ctx, "after using a brewing stand");
 		checkNoScreen(ctx, false, "using a brewing stand");
@@ -188,7 +190,7 @@ public class BrewGameTest implements FabricClientGameTest {
 	private static void brewWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "brewing_stand");
 		carry(ctx, server, 0, THREE);
-		check("OK " + BREWS_WATER, brew(ctx, mcp, "nether_wart", "potion[water]"), "with a new brewing stand");
+		check("OK " + FUELS_AND_BREWS_WATER, brew(ctx, mcp, "nether_wart", "potion[water]"), "with a new brewing stand");
 	}
 
 	private static void takesOutWhateverIsInIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -219,8 +221,8 @@ public class BrewGameTest implements FabricClientGameTest {
 			"splash_potion[potion_contents=healing]", "gunpowder 1", "blaze_powder[custom_name=\"mine\"]", "blaze_powder 1"));
 		check("ERR INVALID_ARGUMENT | gunpowder changes several kinds of potion: you carry potion[healing]:1,potion[mundane]:1"
 			+ " | hint=give one of these as bottles", brew(ctx, mcp, "gunpowder", "potion"), "with two kinds of potions");
-		check("OK brewing=potion[healing]:1 ingredient=gunpowder:1 makes=splash_potion[healing]:1 fuel=19", brew(ctx, mcp, "gunpowder", "potion[healing]"),
-			"with a renamed potion");
+		check("OK fuel_added=blaze_powder:1 brewing=potion[healing]:1 ingredient=gunpowder:1 makes=splash_potion[healing]:1 fuel=19",
+			brew(ctx, mcp, "gunpowder", "potion[healing]"), "with a renamed potion");
 		expectCarried(ctx, server, "blaze_powder 1, potion 2, splash_potion 1", "with a renamed potion");
 		boolean kept = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(0).has(DataComponents.CUSTOM_NAME)
 			&& mc.player.getInventory().getItem(5).has(DataComponents.CUSTOM_NAME));
@@ -229,8 +231,8 @@ public class BrewGameTest implements FabricClientGameTest {
 
 		place(ctx, server, FLOOR, "brewing_stand");
 		carry(ctx, server, 0, List.of(AWKWARD, "blaze_powder 2"));
-		check("OK brewing=potion[awkward]:1 ingredient=blaze_powder:1 makes=potion[strength]:1 fuel=19", brew(ctx, mcp, "blaze_powder", "potion"),
-			"with blaze powder to brew with");
+		check("OK fuel_added=blaze_powder:1 brewing=potion[awkward]:1 ingredient=blaze_powder:1 makes=potion[strength]:1 fuel=19",
+			brew(ctx, mcp, "blaze_powder", "potion"), "with blaze powder to brew with");
 		expectCarried(ctx, server, "", "with blaze powder to brew with");
 		takeAway(ctx, server, mcp);
 	}
@@ -316,7 +318,8 @@ public class BrewGameTest implements FabricClientGameTest {
 		// Vanilla ignores clicks into a menu that is closed. Before that they would still count, and unlike an anvil it keeps what is in it.
 		while (server.computeOnServer(s -> player(s).hasContainerOpen())) ctx.waitTick();
 		server.runOnServer(_ -> SlowServer.goOn());
-		check("ERR NOT_BREWED | the brewing_stand did not begin to brew; before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed" + AGAIN, silent, "when the server is silent");
+		check("ERR NOT_BREWED | the brewing_stand did not begin to brew; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, "
+			+ "which the server has not confirmed" + AGAIN, silent, "when the server is silent");
 		expectAllThere(ctx, server, false, "when the server is silent");
 
 		putIntoStand(server, 1, AWKWARD);
@@ -340,7 +343,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		server.runOnServer(_ -> SlowServer.goOn());
 		String reply = mcp.await(ctx, "brew", brewing);
 		if (early) throw new AssertionError("brew should not have answered before the server, but did with <" + reply + ">");
-		check("OK " + BREWS_WATER, reply, "with a slow server");
+		check("OK " + FUELS_AND_BREWS_WATER, reply, "with a slow server");
 		expectAllThere(ctx, server, true, "with a slow server");
 		takeAway(ctx, server, mcp);
 	}
@@ -360,9 +363,9 @@ public class BrewGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		boolean moved = server.computeOnServer(s -> !stand(s.overworld().getBlockEntity(FLOOR)).getItem(0).isEmpty());
 		String paused = "ERR PAUSED | the player paused the AI while using the brewing_stand at " + text(FLOOR)
-			+ (moved ? "; before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed" : "")
+			+ (moved ? "; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed" : "")
 			+ " | hint=wait, and call get_status to see when you are resumed";
-		if (!(moved && reply.equals("OK " + BREWS_WATER))) check(paused, reply, when);
+		if (!(moved && reply.equals("OK " + FUELS_AND_BREWS_WATER))) check(paused, reply, when);
 		expectAllThere(ctx, server, moved, when);
 		// Otherwise the pause came after the end.
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

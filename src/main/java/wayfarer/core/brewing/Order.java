@@ -51,6 +51,10 @@ public record Order(String ingredient, String bottles) {
 	 * @param powder  how much blaze powder to put in
 	 */
 	public record Load(ToolResult refused, String bottle, int count, int powder) {
+		/** What is put in to burn, as {@link Stand#counted} has it, or null for nothing. It is used up at once, so the brewing stand does not show it. */
+		public String fuel() {
+			return powder == 0 ? null : FUEL + ":" + powder;
+		}
 	}
 
 	/** Why no brewing stand does it, whatever the player carries, or null. */
@@ -99,7 +103,8 @@ public record Order(String ingredient, String bottles) {
 	 */
 	public String unconfirmed(String took, Load load) {
 		String put = load.count == 0 ? null : "put in " + load.bottle + ":" + load.count + "," + ingredient + ":1";
-		String moved = Stream.of(took == null ? null : "took out " + took, put).filter(Objects::nonNull).collect(Collectors.joining(" and "));
+		String burn = load.fuel() == null ? null : load.fuel() + " as fuel";
+		String moved = Stream.of(took == null ? null : "took out " + took, put, burn).filter(Objects::nonNull).collect(Collectors.joining(" and "));
 		return moved.isEmpty() ? null : "before that you " + moved + ", which the server has not confirmed";
 	}
 

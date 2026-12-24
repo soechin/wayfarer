@@ -22,7 +22,7 @@
 ## 回傳內容
 
 ```
-OK brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19
+OK fuel_added=blaze_powder:1 brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19
 ```
 
 ```
@@ -32,6 +32,7 @@ OK took=potion[fire_resistance]:3 brewing=none fuel=18
 | 鍵 | 意思 |
 |---|---|
 | `took` | 拿出了什麼，各有幾個；什麼都沒拿時省略 |
+| `fuel_added` | 放了多少烈焰粉當燃料；沒有放時省略。烈焰粉一放進去就用掉，只看 `fuel` 看不出來 |
 | `brewing` | 正在改變的瓶子，沒有就是 `none` |
 | `bottles` | 放在裡面但沒有在改變的瓶子；沒有時省略 |
 | `ingredient` | 用什麼材料釀，裡面還有幾個 |
@@ -100,7 +101,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 ### 會用掉什麼
 
-- 沒有燃料時才會放燃料，而且只放一個烈焰粉。在沒有燃料的釀造台裡拿烈焰粉當材料，需要兩個。
+- 沒有燃料時才會放燃料，而且只放一個烈焰粉，回傳內容會寫成 `fuel_added`。在沒有燃料的釀造台裡拿烈焰粉當材料，需要兩個。
 - 改過名的藥水、材料和烈焰粉不會用掉，非慣用手的東西也不會。
 
 ### 有東西擋著
@@ -120,7 +121,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 - 如果在移動之後、伺服器確認之前結束，原因會寫出移動了什麼：
 
   ```
-  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
+  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
   ```
 
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。

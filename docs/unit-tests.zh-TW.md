@@ -819,6 +819,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whatMakesAnotherBottleSaysOfWhichKind` | 火藥和龍之吐息只寫任何釀好的藥水或飛濺藥水，不會全部列出來 |
 | `upToThreeBottlesGoIn` | 有兩個就放兩個，有四個只放三個 |
 | `blazePowderIsAddedOnlyWithoutFuel` | 沒有燃料時才放一個烈焰粉；沒有烈焰粉時，錯誤會寫出怎麼取得 |
+| `theBlazePowderThatBurnsIsTold` | 寫出放進去當燃料的烈焰粉，錯誤裡也會寫，並和當材料的那個分開 |
 | `theBlazePowderToBrewWithDoesNotBurn` | 沒有燃料時拿烈焰粉當材料，需要兩個 |
 | `aBrewingStandThatBrewsIsNotDisturbed` | 正在釀造時不放東西進去；原因會寫出正在釀什麼 |
 | `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | 錯誤會列出玩家實際帶著的藥水，沒有就不寫 |

@@ -22,7 +22,7 @@ What has just come out can go in again in the same call: awkward potions that ar
 ## Reply
 
 ```
-OK brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19
+OK fuel_added=blaze_powder:1 brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19
 ```
 
 ```
@@ -32,6 +32,7 @@ OK took=potion[fire_resistance]:3 brewing=none fuel=18
 | Key | Meaning |
 |---|---|
 | `took` | What came out, each with how many; left out when nothing did |
+| `fuel_added` | The blaze powder that was put in as fuel; left out when none was. `fuel` alone does not tell, because it is used up at once |
 | `brewing` | The bottles that are changing now, or `none` |
 | `bottles` | Bottles that are in it without changing; left out when there are none |
 | `ingredient` | What they are brewed with, and how many of it lie there |
@@ -100,7 +101,7 @@ With fewer than three bottles it brews those that there are.
 
 ### What it uses up
 
-- Fuel only when there is none, and one blaze powder then. To brew with blaze powder in a brewing stand without fuel takes two.
+- Fuel only when there is none, and one blaze powder then, which the reply tells as `fuel_added`. To brew with blaze powder in a brewing stand without fuel takes two.
 - Renamed potions, ingredients and blaze powder are left alone, and so is what is in the off hand.
 
 ### Something in the way
@@ -120,7 +121,7 @@ When it ends for any reason:
 - When it ends after that and before the server has confirmed it, the reason says what was moved:
 
   ```
-  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
+  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
   ```
 
 - The mouse stays free if it was, and the keyboard input comes back.
