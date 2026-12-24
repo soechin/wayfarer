@@ -131,6 +131,7 @@ A plant in front of a block, such as a vine or tall grass, is dug first. So is o
 - What would let gravel or the like fall on the player, or go away under them.
 - What nothing the player carries can break, or not within 30 seconds.
 - What `break_block` would refuse for another reason, such as a vine with water beside it that comes off with the block.
+- What holds something that is not natural and would come off or down with it, such as a torch, a ladder, a rail or a door.
 - What could not be dug in this call, for example because a mob stood in front.
 
 The road leads around these.
@@ -196,6 +197,7 @@ When it ends for any reason, the keyboard input comes back.
 ### Known problems
 
 - What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does a bridge of dirt or netherrack from an earlier call.
+- It does not see a painting or an item frame on a block that it digs. These drop.
 - It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With plenty of blocks, 1 of 223 roads could not be walked back (measured outside the game).
 - Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
 - Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
@@ -243,6 +245,7 @@ Arriving:
 - The same while the server confirms every block before the next tick, as one that is near does.
 - Through a wall with lava in the middle of the straight way. The lava is still there and has not flowed.
 - Through a wall in which one block straight ahead comes back each time that it is dug.
+- Through a wall in which one block straight ahead has a torch on its far side. The torch is still there.
 - Through a wall that is covered with vines.
 - Out of a nether portal, with rock right in front of it.
 - On from a fire that comes to where the player is on the way, in the same call.

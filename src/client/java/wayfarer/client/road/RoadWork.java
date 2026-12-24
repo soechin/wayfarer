@@ -184,10 +184,20 @@ final class RoadWork implements Action {
 
 	/** Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. */
 	private void dig(RoadGround ground, Pos dig) {
-		BlockPos pos = pos(dig);
-		BlockPos front = Sight.of(player, pos).blocker();
-		Ready ready = Breaking.ready(player, front != null && ground.isPlant(pos(front)) ? front : pos, false);
-		begin(ready, dig, false);
+		BlockPos front = Sight.of(player, pos(dig)).blocker();
+		BlockPos pos = front != null && ground.isPlant(pos(front)) ? front : pos(dig);
+		ToolResult refused = holdsWhatIsNotNatural(ground, pos);
+		begin(refused == null ? Breaking.ready(player, pos, false) : Ready.answered(refused), dig, false);
+	}
+
+	/**
+	 * Why the block has to stay although it is natural itself: a player may have put something on it, such as a torch or a door. Only
+	 * here and not in the search, for which it would take too long to look around every block.
+	 */
+	private ToolResult holdsWhatIsNotNatural(RoadGround ground, BlockPos pos) {
+		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !ground.material(pos(at)).natural()).findFirst()
+			.map(at -> ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.name(player.level(), at) + " would come off or down with it"))
+			.orElse(null);
 	}
 
 	/** Begins to place the first of the {@link FloorBlocks} that the player carries. */

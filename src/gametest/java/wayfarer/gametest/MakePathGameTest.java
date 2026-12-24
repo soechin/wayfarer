@@ -29,7 +29,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
- * and blocks that do not break, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
+ * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
  * over a lake of lava, says when there are no blocks for one, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
@@ -70,6 +70,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			digsWithTheServerNearby(ctx, server, mcp);
 			goesAroundLavaInTheRock(ctx, server, mcp);
 			goesAroundABlockThatDoesNotBreak(ctx, server, mcp);
+			goesAroundABlockWithATorchOnIt(ctx, server, mcp);
 			digsThePlantInFrontFirst(ctx, server, mcp);
 			setsOutFromAPortal(ctx, server, mcp);
 			walksOnOutOfAFire(ctx, server, mcp);
@@ -130,6 +131,20 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		BlockPos behind = new BlockPos(0, FEET, wall + 3);
 		checkArrived(behind, awaitWhileUndone(ctx, mcp, "make_path", mcp.send("make_path", target(behind)), kept), "past a block that comes back");
+	}
+
+	/** Straight on through a wall, where the block at the height of the head has a torch on its far side, as at a room with light. */
+	private static void goesAroundABlockWithATorchOnIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int wall = 3;
+		BlockPos torch = new BlockPos(0, FEET + 1, wall + 1);
+		fill(server, new BlockPos(-SIDE, FEET, wall), new BlockPos(SIDE, Y + ABOVE, wall), "stone");
+		BlockScene.place(ctx, server, torch, "wall_torch[facing=south]");
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		BlockPos behind = new BlockPos(0, FEET, wall + 3);
+		checkArrived(behind, makePath(ctx, mcp, behind), "past a block with a torch on it");
+		expectOnServer(server, torch, "wall_torch", "on the block that holds it");
 	}
 
 	/**
