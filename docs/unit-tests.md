@@ -519,6 +519,7 @@ What to do next for a road that was found.
 | `withoutBlocksItWalksOnBesideADrop` | Without blocks it walks past all those places |
 | `whatIsLeftToDigIsWhatIsStillThere` | To show it: the planned blocks that are still there, and the steps before them; beside the road all of the blocks, but no steps |
 | `whatIsLeftToPlaceIsWhatIsNotThereYetAndEachPlaceOnce` | To show it: the planned places without a block, also at the sides of the place where the player is, and the steps up to them |
+| `sidesThatWillNotBePlacedAreNotLeft` | To show it: no block at a side where none can be placed, and at no side without blocks; the steps go on past them |
 | `knowsThePlaceBefore` | It names the place before another one, but none before the start |
 
 ### RoadProgressTest

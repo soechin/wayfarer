@@ -173,13 +173,25 @@ class RoadPlanTest {
 		Pos next = at(2).down(1);
 		RoadPlan bridge = new RoadPlan(List.of(new Step(START, at(1), List.of(), List.of(floor), List.of(side, next), 0, 0),
 			new Step(at(1), at(2), List.of(), List.of(next), List.of(), 0, 0)), Trip.begin(START, at(20)));
-		TestGround air = TestGround.air(20, START);
+		TestGround air = TestGround.air(20, START).carrying(100);
 		assertEquals(new RoadPlan.Left(List.of(), List.of(floor, side, next), List.of()), bridge.left(air, START));
 		air.set(floor, TestGround.STONE);
 		assertEquals(new RoadPlan.Left(List.of(), List.of(side, next), List.of(at(1))), bridge.left(air, START), "it can walk as far as there is a floor");
 		assertEquals(new RoadPlan.Left(List.of(), List.of(side, next), List.of()), bridge.left(air, at(1)), "the sides are placed from there");
 		air.set(side, TestGround.STONE).set(next, TestGround.STONE);
 		assertEquals(new RoadPlan.Left(List.of(), List.of(), List.of(at(2))), bridge.left(air, at(1)));
+	}
+
+	@Test
+	void sidesThatWillNotBePlacedAreNotLeft() {
+		Pos north = at(1).offset(0, -1, -1);
+		Pos south = at(1).offset(0, -1, 1);
+		RoadPlan road = new RoadPlan(List.of(new Step(START, at(1), List.of(), List.of(), List.of(north, south), 0, 0), step(2)), Trip.begin(START, at(20)));
+		TestGround ridge = TestGround.air(20, START).fill(at(1).down(1), at(2).down(1), TestGround.STONE).carrying(100);
+		assertEquals(new RoadPlan.Left(List.of(), List.of(north, south), List.of(at(1))), road.left(ridge, START));
+		ridge.set(north, TestGround.TORCH);
+		assertEquals(new RoadPlan.Left(List.of(), List.of(south), List.of(at(1))), road.left(ridge, START), "where no block can be placed");
+		assertEquals(new RoadPlan.Left(List.of(), List.of(), List.of(at(1), at(2))), road.left(ridge.carrying(0), START), "without blocks the road goes on");
 	}
 
 	@Test

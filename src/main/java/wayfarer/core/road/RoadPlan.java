@@ -8,7 +8,6 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -82,13 +81,13 @@ public final class RoadPlan {
 		Set<Pos> dig = new LinkedHashSet<>();
 		Set<Pos> place = new LinkedHashSet<>();
 		List<Pos> route = new ArrayList<>();
-		Predicate<Pos> isMissing = block -> ground.cell(block).top() != 1;
 		for (int i = first; i < steps.size(); i++) {
 			Step step = steps.get(i);
 			step.dig().stream().filter(block -> ground.cell(block).kind() != Cell.Kind.OPEN).forEach(dig::add);
-			step.floor().stream().filter(isMissing).forEach(place::add);
+			step.floor().stream().filter(block -> ground.cell(block).top() != 1).forEach(place::add);
 			if (i >= reached && dig.isEmpty() && place.isEmpty()) route.add(step.to());
-			step.sides().stream().filter(isMissing).forEach(place::add);
+			// The road goes on without those that cannot be placed any more, see Paving.sides.
+			if (ground.blocks() > 0) step.sides().stream().filter(side -> ground.material(side).free()).forEach(place::add);
 		}
 		return new Left(List.copyOf(dig), List.copyOf(place), route);
 	}

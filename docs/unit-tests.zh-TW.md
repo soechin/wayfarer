@@ -519,6 +519,7 @@
 | `withoutBlocksItWalksOnBesideADrop` | 沒有方塊時直接走過這些地方 |
 | `whatIsLeftToDigIsWhatIsStillThere` | 用來顯示：計畫要挖、現在還在的方塊，以及在它們之前走得到的步數；人在路旁時列出全部的方塊，但沒有步數 |
 | `whatIsLeftToPlaceIsWhatIsNotThereYetAndEachPlaceOnce` | 用來顯示：計畫要放、現在還沒有方塊的地方，包括玩家所在位置的兩側，以及在它們之前走得到的步數 |
+| `sidesThatWillNotBePlacedAreNotLeft` | 用來顯示：旁邊放不了方塊的地方不列出，身上沒有方塊時全都不列出；走得到的步數不會因此中斷 |
 | `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
 
 ### RoadProgressTest
