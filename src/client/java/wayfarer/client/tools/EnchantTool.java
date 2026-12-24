@@ -28,8 +28,9 @@ public final class EnchantTool {
 				+ "needs_level= the level you need, costs_levels= and costs_lapis= what it takes, and shows= one enchantment that the item gets; "
 				+ "there can be more, which the game does not tell. The offers stay the same until you enchant something or the bookshelves change. "
 				+ "With option it takes that offer, and the reply has enchantments= everything that the item got; a book becomes an enchanted_book. "
-				+ "When something stops you right after that, such as a mob, the error says that the item may be enchanted already: call "
-				+ "enchant without option before you do it again. "
+				+ "When something stops you right after that, such as a mob, the error says that the item may be enchanted already, and which "
+				+ "lapis= would mean that it is not: call enchant without option and compare before you do it again, because the next call takes "
+				+ "another one if you carry several. "
 				+ "bookshelves= is how many count for the table: each raises the levels, up to 15 for level 30, when it is two blocks away to the "
 				+ "side, as high as the table or one higher, with nothing in between. Does not take what you wear or have in the off hand, "
 				+ "or what is enchanted already. Does not walk there or place a table. The reply also has level= and lapis= what you have.",

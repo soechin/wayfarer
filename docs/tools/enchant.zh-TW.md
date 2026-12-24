@@ -88,7 +88,13 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - 附魔台會關掉，伺服器在結束之後才打開它時也一樣。玩家自己把它關掉時，這次使用也會停下。
 - 物品會回來。提早結束時由伺服器放回，這時可能在別的格子。
-- 按下按鈕之後才停下時，原因會說物品可能已經附魔，或得到了哪些附魔。之後不寫 `option` 再呼叫一次就知道是哪一種，而且不花東西。
+- 按下按鈕之後才停下時，原因會說物品得到了哪些附魔，或可能已經附魔：
+
+  ```
+  ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
+  ```
+
+  之後不寫 `option` 再呼叫一次就知道是哪一種，而且不花東西：青金石和之前一樣多，就是沒有附魔。只看到有選項不能這樣判斷，因為那可能是給玩家帶著的另一件同種物品的。
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。
 
 ## 限制
@@ -96,6 +102,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 - **用哪一件**沒辦法指定，例如用名稱來選。
 - **沒有附魔的選項**會讓這次查看多花一秒，因為工具不知道伺服器不會再送東西來。
 - **玩家的等級**只有這個工具會回傳，[get_status](get_status.zh-TW.md) 不會列出。
+- **創造模式**中途停下時，只會說物品可能已經附魔，因為不會花掉青金石。
 - **物品掉在地上**：玩家在這段時間撿到東西，而且呼叫提早停下時，物品可能掉在地上，回傳內容不會提到。
 
 ## 錯誤
@@ -153,10 +160,10 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 停下：
 
 - 伺服器不打開附魔台、把物品放回去，或不說有哪些選項時，會回傳這個原因。
-- 伺服器不附魔時也會回傳這個原因。劍和青金石都會回來。
+- 伺服器不附魔時也會回傳這個原因。劍和青金石都會回來，下一次呼叫列出的青金石和之前一樣多。
 - 泥土在這段時間佔走最後一個空格時，回傳內容會說劍掉在地上，劍也真的在那裡。
 - 附魔台開著時按 B 會停下，在打開後 0 到 5 個 tick 各試一次，寫了選項時是 0 到 8 個 tick。劍每次都會回來，只有真的附魔了才會花掉等級和青金石，回傳內容也不會隱瞞這件事。
-- 按下按鈕後附魔台馬上被關掉時，回傳內容會說劍可能已經附魔，下一次呼叫會說它附魔過了。
+- 按下按鈕後附魔台馬上被關掉時，回傳內容會說劍可能已經附魔，下一次呼叫會說它附魔過了。換成三本書裡的一本時，下一次呼叫會列出第二本書的選項，青金石少一個。
 
 ### 沒有在遊戲裡檢查的
 

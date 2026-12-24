@@ -40,7 +40,7 @@ public enum ErrorCode {
 	 * enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may
 	 * be. Or there was no room any more for the item.
 	 */
-	NOT_ENCHANTED("call enchant without option, which tells what the table offers, or that the item is enchanted already"),
+	NOT_ENCHANTED("call enchant without option to see what the table offers"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */

@@ -758,7 +758,8 @@ Which item goes into an enchanting table, why none does, why an offer is not tak
 | `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | The reason lists the offers there are, or says that there are none |
 | `inCreativeModeItCostsNothingAndNeedsNoLevel` | Without level and lapis lazuli, an offer is taken in creative mode |
 | `theReplyNamesEveryEnchantmentAndWhatIsLeft` | The reply lists the enchantments, the level and the lapis lazuli |
-| `anErrorAfterTheButtonSaysWhatIsKnown` | The reason says that the item may be enchanted, or once that is confirmed, with what |
+| `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | The reason says only that the item may be enchanted, because creative mode takes no lapis lazuli |
+| `anErrorAfterTheButtonSaysWhatIsKnown` | The reason says that the item may be enchanted and with how much lapis lazuli it is not, or once it is confirmed, with what |
 
 ### EnchantProgressTest
 

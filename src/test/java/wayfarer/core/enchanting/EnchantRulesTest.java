@@ -134,8 +134,14 @@ class EnchantRulesTest {
 	}
 
 	@Test
+	void inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted() {
+		assertEquals("you took option 2, so the iron_sword may be enchanted already", EnchantRules.unconfirmed("iron_sword", 2, new Purse(12, 5, true)));
+	}
+
+	@Test
 	void anErrorAfterTheButtonSaysWhatIsKnown() {
-		assertEquals("you took option 2, so the iron_sword may be enchanted already", EnchantRules.unconfirmed("iron_sword", 2));
+		assertEquals("you took option 2, so the iron_sword may be enchanted already; it is not if enchant without option still says lapis=5",
+			EnchantRules.unconfirmed("iron_sword", 2, PURSE));
 		assertEquals("before that the iron_sword was enchanted: sharpness:2,unbreaking:1",
 			EnchantRules.confirmed("iron_sword", List.of("sharpness:2", "unbreaking:1")));
 	}

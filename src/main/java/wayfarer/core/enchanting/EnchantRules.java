@@ -118,9 +118,15 @@ public final class EnchantRules {
 		return ToolResult.ok(told(item, purse).put("enchantments", String.join(",", enchantments)));
 	}
 
-	/** For an error that comes before the server has confirmed it. */
-	public static String unconfirmed(String item, int option) {
-		return "you took option " + option + ", so the " + item + " may be enchanted already";
+	/**
+	 * For an error that comes before the server has confirmed it. What the table offers after that does not tell whether it happened, because it
+	 * can be for another one of the kind. The lapis lazuli does, except in creative mode; the level can have come back with some experience.
+	 *
+	 * @param before what the player had just before they took the offer
+	 */
+	public static String unconfirmed(String item, int option, Purse before) {
+		return "you took option " + option + ", so the " + item + " may be enchanted already"
+			+ (before.unlimited ? "" : "; it is not if enchant without option still says lapis=" + before.lapis);
 	}
 
 	/** For an error that comes after that. */

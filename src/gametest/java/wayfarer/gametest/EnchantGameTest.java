@@ -48,8 +48,10 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 /** enchant lists what an enchanting table offers for an item, takes one of the offers, and gives the item back whatever happens. */
 public class EnchantGameTest implements FabricClientGameTest {
 	private static final String TABLE = "enchanting_table at " + text(FLOOR);
-	private static final String AGAIN = " | hint=call enchant without option, which tells what the table offers, or that the item is enchanted already";
+	private static final String AGAIN = " | hint=call enchant without option to see what the table offers";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + TABLE;
+	/** What tells the AI whether the server has enchanted the item, when the player had 5 lapis lazuli. */
+	private static final String UNLESS = "; it is not if enchant without option still says lapis=5";
 	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
 	/** One column on each side of the table, five long and two high. */
 	private static final int SHELVES = 20;
@@ -311,9 +313,11 @@ public class EnchantGameTest implements FabricClientGameTest {
 		// The client does not hear of this, so the tool presses the button, and the server does nothing.
 		server.runOnServer(s -> player(s).experienceLevel = 0);
 		check("ERR NOT_ENCHANTED | the server did not answer, and may not allow enchanting; you took option 1, so the iron_sword may be enchanted already"
-			+ AGAIN, take(ctx, mcp, "iron_sword", 1), "when the server does nothing");
+			+ UNLESS + AGAIN, take(ctx, mcp, "iron_sword", 1), "when the server does nothing");
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 5", "after the server did nothing");
 		check("", enchantments(server, "iron_sword"), "when the server does nothing, on the server");
+		String after = look(ctx, mcp, "iron_sword");
+		if (!after.contains(" lapis=5 ")) throw new AssertionError("enchant should still say lapis=5 after the server did nothing: " + after);
 		clear(ctx, server);
 	}
 
@@ -355,7 +359,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		String got = enchantments(server, "iron_sword");
 		boolean enchanted = !got.isEmpty();
-		String maybe = PAUSED + "; you took option 1, so the iron_sword may be enchanted already" + RESUME;
+		String maybe = PAUSED + "; you took option 1, so the iron_sword may be enchanted already" + UNLESS + RESUME;
 		List<String> possible = enchanted ? List.of(maybe, PAUSED + "; before that the iron_sword was enchanted: " + got + RESUME,
 			"OK item=iron_sword level=11 lapis=4 enchantments=" + got) : List.of(PAUSED + RESUME, maybe);
 		if (!possible.contains(reply)) throw new AssertionError("enchant " + when + ": expected one of " + possible + " but was <" + reply + ">");
@@ -370,18 +374,33 @@ public class EnchantGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "enchanting_table");
 		level(ctx, server, 12);
 		carry(ctx, server, 0, List.of("iron_sword", "lapis_lazuli 5"));
-		var enchanting = mcp.send("enchant", arguments("iron_sword", 1));
-		// The lapis lazuli goes into the table in the tick of the button.
-		ctx.waitFor(mc -> mc.player.containerMenu instanceof EnchantmentMenu menu && menu.getSlot(1).hasItem());
-		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String when = "when the table is closed right after the button";
-		check("ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the iron_sword may be enchanted already" + AGAIN,
-			mcp.await(ctx, "enchant", enchanting), when);
+		check(closedAfterTheButton("iron_sword"), closeAfterTheButton(ctx, mcp, "iron_sword"), when);
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 4", when);
 		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=enchant something else",
 			look(ctx, mcp, "iron_sword"), "after that");
 		checkLevel(ctx, server, 11, when);
+
+		// The table makes offers for the next book then, as if nothing had happened. Only the lapis lazuli tells.
+		level(ctx, server, 12);
+		carry(ctx, server, 0, List.of("book 3", "lapis_lazuli 5"));
+		check(closedAfterTheButton("book"), closeAfterTheButton(ctx, mcp, "book"), when + " with more books");
+		expectCarried(ctx, server, "book 2, enchanted_book 1, lapis_lazuli 4", when + " with more books");
+		check(offers(server, "book", 11, 4, 0), look(ctx, mcp, "book"), "for the next book");
 		clear(ctx, server);
+	}
+
+	private static String closeAfterTheButton(ClientGameTestContext ctx, McpTestClient mcp, String item) {
+		var enchanting = mcp.send("enchant", arguments(item, 1));
+		// The lapis lazuli goes into the table in the tick of the button.
+		ctx.waitFor(mc -> mc.player.containerMenu instanceof EnchantmentMenu menu && menu.getSlot(1).hasItem());
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		return mcp.await(ctx, "enchant", enchanting);
+	}
+
+	private static String closedAfterTheButton(String item) {
+		return "ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the "
+			+ item + " may be enchanted already" + UNLESS + AGAIN;
 	}
 
 	/** That the reply names exactly what the item on the server has, among it what the table showed. */

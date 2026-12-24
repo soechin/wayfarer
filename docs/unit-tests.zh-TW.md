@@ -758,7 +758,8 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | 原因會列出有哪些選項，或說都沒有 |
 | `inCreativeModeItCostsNothingAndNeedsNoLevel` | 創造模式沒有等級和青金石也可以選 |
 | `theReplyNamesEveryEnchantmentAndWhatIsLeft` | 回傳內容列出附魔、等級和青金石 |
-| `anErrorAfterTheButtonSaysWhatIsKnown` | 原因會說物品可能附魔了；已經確認時說得到了哪些 |
+| `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | 創造模式不花青金石，所以原因只說物品可能附魔了 |
+| `anErrorAfterTheButtonSaysWhatIsKnown` | 原因會說物品可能附魔了，以及青金石有幾個時表示沒有；已經確認時說得到了哪些 |
 
 ### EnchantProgressTest
 

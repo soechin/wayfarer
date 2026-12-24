@@ -68,8 +68,8 @@ public final class Enchanting {
 		private final EnchantProgress progress = new EnchantProgress();
 		/** Null before it is open. */
 		private OpenTable table;
-		/** Whether the offer has been taken. */
-		private boolean taken;
+		/** What the player had just before they took the offer, or null before that. */
+		private Purse before;
 		/** The enchantments that the item got, and what it is since then; null before that. */
 		private List<String> enchantments;
 		private String enchanted;
@@ -109,7 +109,7 @@ public final class Enchanting {
 					ToolResult answer = option == null ? EnchantRules.offered(item, shelves(), offers, purse) : EnchantRules.refusal(item, option, offers, purse);
 					if (answer == null) {
 						table.take(option);
-						taken = true;
+						before = purse;
 					} else {
 						table.takeOut();
 					}
@@ -140,15 +140,15 @@ public final class Enchanting {
 
 		@Override
 		protected String unconfirmed() {
-			return enchantments != null ? EnchantRules.confirmed(item, enchantments) : taken ? EnchantRules.unconfirmed(item, option) : null;
+			return enchantments != null ? EnchantRules.confirmed(item, enchantments) : before != null ? EnchantRules.unconfirmed(item, option, before) : null;
 		}
 
 		@Override
 		protected ToolResult done() {
 			if (table.isStuck()) {
-				String before = unconfirmed();
+				String known = unconfirmed();
 				return ToolResult.error(ErrorCode.NOT_ENCHANTED, "you picked up something, and there is no room for the " + item
-					+ " any more, so it falls on the ground" + (before == null ? "" : "; " + before), "make room, and pick it up");
+					+ " any more, so it falls on the ground" + (known == null ? "" : "; " + known), "make room, and pick it up");
 			}
 			return enchantments == null ? reply : EnchantRules.enchanted(enchanted, enchantments, OpenTable.purse(player));
 		}

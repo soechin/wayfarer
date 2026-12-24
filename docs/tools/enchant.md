@@ -88,7 +88,13 @@ When it ends for any reason:
 
 - The table closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
 - The item comes back. When it ends early, the server does that, and it can be in another slot then.
-- When that happens after the button, the reason says that the item may be enchanted already, or which enchantments it got. `enchant` without `option` then tells which it is, and costs nothing.
+- When that happens after the button, the reason says which enchantments the item got, or that it may be enchanted already:
+
+  ```
+  ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
+  ```
+
+  `enchant` without `option` then tells which it is, and costs nothing: with as much lapis lazuli as before nothing has happened. Offers alone do not mean that, because they can be for another item of the kind that the player carries.
 - The mouse stays free if it was, and the keyboard input comes back.
 
 ## Limits
@@ -96,6 +102,7 @@ When it ends for any reason:
 - **Which item** of several is enchanted cannot be told, for example by its name.
 - **An offer without an enchantment** makes the look take a second longer, because the tool cannot know that nothing more comes from the server.
 - **The level** of the player is only in the reply of this tool. [get_status](get_status.md) does not list it.
+- **In creative mode** a stopped call only says that the item may be enchanted already, because no lapis lazuli is taken.
 - **An item on the ground**: if the player picks something up meanwhile and the call is stopped before its end, the item can fall on the ground without the reply saying so.
 
 ## Errors
@@ -153,10 +160,10 @@ Refused, with nothing spent and the item back:
 Stopped:
 
 - A server that does not open the table, one that gives the item back, and one that tells no offers are named as the reason.
-- A server that does not enchant is named, too. The sword and the lapis lazuli come back.
+- A server that does not enchant is named, too. The sword and the lapis lazuli come back, and the next call lists as much lapis lazuli as before.
 - When dirt takes the last free slot meanwhile, the reply says that the sword falls on the ground, and it lies there.
 - B stops it while the table is open, tried 0 to 5 ticks after it opened, and 0 to 8 ticks with an option. The sword always comes back, level and lapis lazuli are only spent when it is enchanted, and the reply never hides that.
-- When the table is closed right after the button, the reply says that the sword may be enchanted already, and the next call says that it is.
+- When the table is closed right after the button, the reply says that the sword may be enchanted already, and the next call says that it is. With one of three books, the next call has offers for the second book, and one lapis lazuli less.
 
 ### Not checked in the game
 
