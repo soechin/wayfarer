@@ -54,8 +54,6 @@ The terminal shows the same in short, for the user who watches, so judge from th
 - a line of its own for each error, without its hint, and for each answer of a tool that is used less often, such as `smelt`
 - `event`: an event at the end of an answer
 
-Its `usage` has only the percentages, not whether a limit is still `allowed`.
-
 Speak like a player, in the language of the user: say what you want, not which tool to call, nor what to do about an error. What the AI does by itself is the result. Begin with the goal of the whole playthrough, then go from stage to stage:
 
 | Stage | Reached when |
@@ -77,7 +75,6 @@ Stop when one of these is true:
 - The dragon is dead, or the user says so or presses Ctrl-C.
 - The next stage needs something no tool can do.
 - The same thing stopped the AI three turns in a row.
-- `five_hour` usage has reached 80%, or any limit is no longer `allowed`. The rest belongs to the user's own work.
 
 If you started the game, end it with `kill` and the `pid` from `runtime.json`. It saves the world first; wait until the process is gone. Gradle then reports a failed build, which is normal here. Leave a game alone that was already running.
 
