@@ -22,6 +22,10 @@
 | `flint_and_steel` | 火要出現的位置，或地獄傳送門框裡的空格 | 點火，但只點在[不會蔓延的地方](#哪裡能點火)；在門框裡會[點亮傳送門](#點亮地獄傳送門) |
 | `bone_meal` | 作物、樹苗等植物本身，或 `grass_block` | [催熟](#用骨粉催熟) |
 | `ender_eye` | `end_portal_frame` 本身 | 把眼睛放進框架，[第十二顆會打開傳送門](#打開終界傳送門) |
+| 鋤頭 | `dirt`、`grass_block`、`dirt_path`；`coarse_dirt`、`rooted_dirt` | [變成](#改變方塊) `farmland`；變成 `dirt` |
+| 斧頭 | 原木或木塊；生鏽或上了蠟的銅 | 剝皮；刮掉蠟，或刮掉一層鏽 |
+| 鏟子 | `grass_block`、`dirt`、`coarse_dirt`、`rooted_dirt`、`podzol`、`mycelium` | 變成 `dirt_path` |
+| `honeycomb` | 還沒上蠟的銅 | 上蠟，之後不會再生鏽 |
 
 ### 用在動物上
 
@@ -50,12 +54,12 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 |---|---|
 | `used` | 用了哪個物品 |
 | `on` | 用在哪種動物上。這時的 `pos` 是伺服器確認時牠站的位置 |
-| `now` | 用在位置上才有：伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。用 `bone_meal` 和 `ender_eye` 時會附上方塊狀態：`wheat[age=5]`。旁邊還有別的水源時，舀走的水很快會再補滿 |
+| `now` | 用在位置上才有：伺服器確認時 `pos` 有什麼：`air`、`water`、`obsidian`、`fire`、`nether_portal`。除了桶子和點火，都會附上方塊狀態：`wheat[age=5]`。旁邊還有別的水源時，舀走的水很快會再補滿 |
 | `carry` | 桶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
 | `changed` | 只有 `bone_meal` 會有，而且只會是 `changed=false`：[骨粉用掉了](#用骨粉催熟)，但那個方塊和原本一樣 |
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
 | `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
-| `left` | 用 `bone_meal`、`ender_eye` 和餵食時，玩家還剩幾個 |
+| `left` | 用 `bone_meal`、`ender_eye`、`honeycomb` 和餵食時，玩家還剩幾個 |
 | `drops` | 只有 `shears` 會有：剪下的羊毛，1 到 3 個，掉在 `pos` 附近的地上。用 [goto](goto.zh-TW.md) 走過去撿 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
 
@@ -94,6 +98,20 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - 伺服器沒有用掉骨粉時，回傳 `NOT_USED`。例如只有一棵黑橡木樹苗時就會這樣，它要四棵排成正方形才會長。
 
 創造模式不會用掉骨粉，所以在那裡 `changed=false` 也可能是伺服器不允許。
+
+## 改變方塊
+
+```
+OK used=stone_hoe pos=12,63,-3 now=farmland[moisture=0]
+OK used=iron_axe pos=12,64,-5 now=exposed_copper
+OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
+```
+
+- 哪種工具把哪種方塊變成什麼，是伺服器告訴客戶端的，所以資料包改過也不會錯。只有提示裡寫的是原版的規則。
+- 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，並掉出 `hanging_roots`。
+- 鋤頭和鏟子對方塊的底面沒有用。
+- 銅門、銅製儲物箱等銅製的東西也會變，不會被打開。
+- 工具每用一次，耐久少一。
 
 ## 找要塞
 
@@ -265,6 +283,11 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 終界之眼只能放進還沒有眼睛的 `end_portal_frame`。
 - 丟出眼睛時，玩家會看向正上方，因為在原版看著這種框架時丟不出去。
 
+### 工具和蜂巢
+
+- 方塊不會變時，不會點下去。
+- 不替告示牌上蠟。
+
 ### 動物
 
 - 不會自己走到動物旁邊。
@@ -294,9 +317,11 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
   - 位置或下一隻動物太遠，或附近沒有這種動物。
   - 前面有方塊、生物或別的源頭，原因會寫出是什麼。只有 `break_block` 不會拒絕時，提示才會說先破壞它；旁邊有水或熔岩的方塊就不會這樣說。
   - 要倒水、倒熔岩或點火時，看不到旁邊任何方塊的側面；或要倒的位置被東西遮住。
+  - 要用鋤頭或鏟子時，除了底面，幾乎看不到那個方塊。
 - `NOT_ALLOWED`
   - 那裡不是源頭。
   - 上面不能倒、不能點火，或不能用骨粉和終界之眼的情況之一。
+  - 工具或蜂巢對那個方塊沒有用。提示會說它能用在什麼上，或由原因寫出地面上有什麼。
   - 在地獄或終界丟終界之眼。
   - 物品現在對附近每一隻這種動物都沒有用，原因會寫出各有幾隻。
   - 玩家在旁觀者模式；用在位置上時，還包括正在騎乘和冒險模式。
@@ -380,6 +405,16 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 放進框架，用掉一顆。
 - 放進十二個框架的最後一個，傳送門打開。站在框架圍起來的範圍裡放，之後玩家會到終界。
 - `NOT_ALLOWED`：已經有眼睛的框架和石頭。
+
+### UseToolsGameTest
+
+在同樣的平台上，副手拿著盾牌。在原版，這時不潛行就改變不了方塊。
+
+- 鋤頭把 `dirt` 變成耕地、把 `coarse_dirt` 變成 `dirt`，每次耐久少一。鏟子把 `grass_block` 變成小徑。
+- 斧頭替原木剝皮，方向不變，從下面也可以。也會先刮掉銅的蠟，再刮掉鏽。
+- 蜂巢替銅上蠟，用掉一個。
+- `NOT_ALLOWED`：鋤頭用在石頭上、用在長了草的泥土上，鏟子用在水底的泥土上，斧頭用在沒有生鏽的銅上，以及蜂巢用在上過蠟的銅上。
+- `CANNOT_REACH`：鋤頭用在玩家正上方的泥土上。
 
 ### UseOnAnimalsGameTest
 

@@ -3,9 +3,42 @@ package wayfarer.core.using;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-/** Which blocks bone meal and ender eyes do something to. */
+import java.util.Map;
+
+/** Which blocks an item does something to. */
 public final class TargetRules {
+	/**
+	 * What the items do that make another block of one, by the last word of their ids, to tell the AI what they are for. Vanilla:
+	 * {@code data/minecraft/block_transformer}. Cost: a data pack can change that, which this does not show.
+	 */
+	private static final Map<String, String> TRANSFORMS = Map.of(
+		"hoe", "a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
+		"axe", "an axe strips logs and wood, and takes wax or one step of rust off copper",
+		"shovel", "a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium",
+		"honeycomb", "honeycomb waxes copper that has no wax yet");
+
 	private TargetRules() {
+	}
+
+	/**
+	 * Why an item makes no other block of one, which it does not.
+	 *
+	 * @param block     such as {@code stone at 1,2,3}
+	 * @param cover     what lies on the block and alone keeps the item from working, written the same way, or null
+	 * @param breakable whether the player may break that
+	 */
+	public static ToolResult transform(String item, String block, String cover, boolean breakable) {
+		String nothing = item + " does nothing to " + block;
+		if (cover != null) {
+			return ToolResult.error(ErrorCode.NOT_ALLOWED, nothing + " with " + cover + " on it", (breakable ? "break that first, or " : "") + "pick another block");
+		}
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, nothing, TRANSFORMS.getOrDefault(item.substring(item.lastIndexOf('_') + 1), "use it on another block"));
+	}
+
+	/** The answer when the item works on the block, but not from below, and the player sees too little else of it. */
+	public static ToolResult notFromBelow(String item, String block) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, item + " does nothing to the bottom of " + block + ", and you see too little of its other sides",
+			"go where you see its top");
 	}
 
 	/**

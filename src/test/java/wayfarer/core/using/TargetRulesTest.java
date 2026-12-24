@@ -7,6 +7,40 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class TargetRulesTest {
 	@Test
+	void saysWhatAToolIsForWhenItDoesNothing() {
+		assertEquals("ERR NOT_ALLOWED | stone_hoe does nothing to stone at 1,2,3"
+			+ " | hint=a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
+			TargetRules.transform("stone_hoe", "stone at 1,2,3", null, false).text());
+		assertEquals("ERR NOT_ALLOWED | honeycomb does nothing to stone at 1,2,3 | hint=honeycomb waxes copper that has no wax yet",
+			TargetRules.transform("honeycomb", "stone at 1,2,3", null, false).text());
+	}
+
+	@Test
+	void anotherItemThatDoesNothingIsForAnotherBlock() {
+		assertEquals("ERR NOT_ALLOWED | sandpaper does nothing to stone at 1,2,3 | hint=use it on another block",
+			TargetRules.transform("sandpaper", "stone at 1,2,3", null, false).text());
+	}
+
+	@Test
+	void namesWhatLiesOnTheGround() {
+		assertEquals("ERR NOT_ALLOWED | stone_hoe does nothing to dirt at 1,2,3 with short_grass at 1,3,3 on it"
+			+ " | hint=break that first, or pick another block",
+			TargetRules.transform("stone_hoe", "dirt at 1,2,3", "short_grass at 1,3,3", true).text());
+	}
+
+	@Test
+	void doesNotSendToBreakWhatThePlayerMayNot() {
+		assertEquals("ERR NOT_ALLOWED | stone_hoe does nothing to dirt at 1,2,3 with water at 1,3,3 on it | hint=pick another block",
+			TargetRules.transform("stone_hoe", "dirt at 1,2,3", "water at 1,3,3", false).text());
+	}
+
+	@Test
+	void aToolThatDoesNothingFromBelowNeedsAnotherSide() {
+		assertEquals("ERR CANNOT_REACH | stone_hoe does nothing to the bottom of dirt at 1,2,3, and you see too little of its other sides"
+			+ " | hint=go where you see its top", TargetRules.notFromBelow("stone_hoe", "dirt at 1,2,3").text());
+	}
+
+	@Test
 	void boneMealMayBeUsedOnWhatGrows() {
 		assertNull(TargetRules.boneMeal("wheat at 1,2,3", true, true));
 	}

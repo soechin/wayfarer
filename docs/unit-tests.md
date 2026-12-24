@@ -921,10 +921,15 @@ Where flint and steel may be used.
 
 ### TargetRulesTest
 
-Which blocks bone meal and ender eyes may be used on.
+Which blocks an item does something to.
 
 | Test | What it checks |
 |---|---|
+| `saysWhatAToolIsForWhenItDoesNothing` | A hoe or honeycomb that does nothing to a block is refused; the hint says what it is for |
+| `anotherItemThatDoesNothingIsForAnotherBlock` | The same for an item that the table does not know; the hint says to use it on another block |
+| `namesWhatLiesOnTheGround` | When only what lies on the ground is in the way, the reason names it, and the hint says to break it |
+| `doesNotSendToBreakWhatThePlayerMayNot` | The hint does not say so when the player may not break it, such as water |
+| `aToolThatDoesNothingFromBelowNeedsAnotherSide` | When too little but the bottom is in sight, the hint says to go where the top is |
 | `boneMealMayBeUsedOnWhatGrows` | Bone meal may be used on a plant that can grow now |
 | `boneMealIsNotUsedOnWhatNeverGrows` | Not on stone; the hint says what it is for |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | Not on a plant that cannot grow now; the hint says what the reason can be |

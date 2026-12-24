@@ -54,7 +54,7 @@ public final class Using {
 		OnAnimal onAnimal = OnAnimal.of(item);
 		List<EntityType<?>> kinds = onAnimal == null ? List.of() : onAnimal.kinds();
 		String id = Carried.id(item);
-		ToolResult wrong = target.refusal(id, UseRules.isOnPlaces(id), kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
+		ToolResult wrong = target.refusal(id, UseRules.isOnPlaces(id) || Transforming.can(item), kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
 		if (wrong != null) return Started.answered(wrong);
 		if (target.isNothing()) {
 			ToolResult impossible = EyeRules.refusal(player.level().dimension().identifier().toString());
@@ -75,14 +75,15 @@ public final class Using {
 	/** What the player does with an item that is for a place. */
 	private static Use use(Item item) {
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.BONE_MEAL ? new BoneMeal()
-			: item == Items.ENDER_EYE ? new EnderEye() : new FlintAndSteel();
+			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();
 	}
 
 	/** Why the player cannot use the item, whatever it is for, or null. */
 	static ToolResult refusal(LocalPlayer player, Item item) {
 		List<Item> carried = player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
-		List<String> onAnimals = Stream.concat(Stream.of(item), carried.stream()).filter(one -> OnAnimal.of(one) != null).map(Carried::id).toList();
-		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), onAnimals, tool(player, item));
+		List<String> marked = Stream.concat(Stream.of(item), carried.stream()).filter(one -> OnAnimal.of(one) != null || Transforming.can(one))
+			.map(Carried::id).toList();
+		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), marked, tool(player, item));
 	}
 
 	/** The tool that does something else with the item, or null. */

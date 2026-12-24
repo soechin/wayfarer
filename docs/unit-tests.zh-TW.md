@@ -921,10 +921,15 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 ### TargetRulesTest
 
-骨粉和終界之眼能用在哪些方塊上。
+物品對哪些方塊有用。
 
 | 測試 | 檢查什麼 |
 |---|---|
+| `saysWhatAToolIsForWhenItDoesNothing` | 鋤頭或蜂巢對方塊沒有用時會拒絕，提示會說它能用在什麼上 |
+| `anotherItemThatDoesNothingIsForAnotherBlock` | 表裡沒有的物品也一樣，提示會說用在別的方塊上 |
+| `namesWhatLiesOnTheGround` | 只是被地面上的東西擋住時，原因會寫出是什麼，提示會說先破壞它 |
+| `doesNotSendToBreakWhatThePlayerMayNot` | 玩家不能破壞它時，例如水，提示就不會這樣說 |
+| `aToolThatDoesNothingFromBelowNeedsAnotherSide` | 除了底面幾乎看不到時，提示會說要走到看得到上面的地方 |
 | `boneMealMayBeUsedOnWhatGrows` | 骨粉能用在現在會長的植物上 |
 | `boneMealIsNotUsedOnWhatNeverGrows` | 石頭不行，提示會說骨粉能用在什麼上 |
 | `boneMealIsNotUsedOnWhatDoesNotGrowNow` | 現在不會長的植物不行，提示會說可能的原因 |

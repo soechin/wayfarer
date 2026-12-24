@@ -22,6 +22,10 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
+| a hoe | `dirt`, `grass_block` or `dirt_path`; `coarse_dirt` or `rooted_dirt` | [Makes](#changing-a-block) `farmland` of it; `dirt` |
+| an axe | a log or wood; copper with rust or wax | Strips it; takes off the wax, or one step of the rust |
+| a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium` | Makes a `dirt_path` of it |
+| `honeycomb` | copper without wax | Waxes it, so that it does not rust any further |
 
 ### On an animal
 
@@ -50,12 +54,12 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 |---|---|
 | `used` | The item that was used |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
-| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. For `bone_meal` and `ender_eye` with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
+| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal`, and only as `changed=false`: the block is as it was, [though the bone meal is used up](#growing-with-bone-meal) |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
-| `left` | For `bone_meal`, `ender_eye` and food: how many the player still carries |
+| `left` | For `bone_meal`, `ender_eye`, `honeycomb` and food: how many the player still carries |
 | `drops` | Only for `shears`: the wool. It lies on the ground near `pos`, 1 to 3 of it. Go there with [goto](goto.md) to pick it up |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 
@@ -94,6 +98,20 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
 
 In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
+
+## Changing a block
+
+```
+OK used=stone_hoe pos=12,63,-3 now=farmland[moisture=0]
+OK used=iron_axe pos=12,64,-5 now=exposed_copper
+OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
+```
+
+- Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
+- The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
+- A hoe and a shovel do nothing to the bottom of a block.
+- Doors, chests and other things of copper change, too. They are not opened.
+- A tool wears out by one use each time.
 
 ## Finding a stronghold
 
@@ -265,6 +283,11 @@ Campfires, candles and tnt are not lit.
 - An ender eye goes only into an `end_portal_frame` that has none.
 - When one is thrown, the player looks straight up, because vanilla throws none while they look at such a frame.
 
+### Tools and honeycomb
+
+- Nothing is clicked on that would stay as it is.
+- Signs are not waxed.
+
 ### Animals
 
 - It does not walk to them.
@@ -294,9 +317,11 @@ Campfires, candles and tnt are not lit.
   - The place or the next animal is too far away, or there is no such animal around.
   - A block, a mob or another source is in front of it; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
+  - Too little but the bottom of the ground is in sight for a hoe or a shovel.
 - `NOT_ALLOWED`
   - What is there is no source.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
+  - The tool or the honeycomb does nothing to the block. The hint says what it is for, or the reason names what lies on the ground.
   - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
@@ -380,6 +405,16 @@ Ender eyes:
 - Into a frame. One is used up.
 - Into the last of twelve frames, which opens the portal. From inside the ring, the player is in the End soon after.
 - `NOT_ALLOWED`: into a frame that has an eye, and into stone.
+
+### UseToolsGameTest
+
+On the same platform, with a shield in the off hand, with which vanilla does nothing to a block unless the player sneaks.
+
+- A hoe makes farmland of `dirt` and `dirt` of `coarse_dirt`, and wears out by one use each. A shovel makes a path of a `grass_block`.
+- An axe strips a log, which keeps its direction, also from below. It takes the wax off copper and then the rust.
+- Honeycomb waxes copper. One is used up.
+- `NOT_ALLOWED`: a hoe on stone and on dirt with grass on it, a shovel on dirt under water, an axe on copper without rust, and honeycomb on waxed copper.
+- `CANNOT_REACH`: a hoe on dirt right above the player.
 
 ### UseOnAnimalsGameTest
 
