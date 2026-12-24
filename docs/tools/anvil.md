@@ -10,7 +10,7 @@ Repairs an item that the player carries, joins it with a second one of its kind 
 | `item` | Id of the item to change: `iron_pickaxe`, `name_tag`. `minecraft:` in front may be left out, here and below |
 | `with` | Id of what to use up for that: what the item is made of, the same id as `item` for a second one, or `enchanted_book`. Without it the item only gets a name |
 | `count` | With what the item is made of: how many of that to use up at most. Without it as many as it takes |
-| `enchantment` | With `enchanted_book`: one enchantment that the book must have, such as `mending`. Only needed when the player carries several kinds of books |
+| `enchantment` | With `enchanted_book`: what the book must hold, such as `mending`, with the level `sharpness:5`, or several with commas in between: `looting:2,mending:1`. Only needed when the player carries several kinds of books |
 | `name` | Name to give the item, up to 50 characters |
 | `apply` | `true` to do it. Without it nothing is spent |
 
@@ -64,7 +64,7 @@ It changes one item, out of the inventory:
 It uses up:
 
 - What the item is made of out of the largest stack.
-- Of second ones and books the one with the fewest enchantments, and then the most worn.
+- Of second ones and books the one with the fewest enchantments, and then the most worn. When there are several kinds of books, the AI has to name an enchantment. When several kinds that hold it are as plain, such as `sharpness:3` and `sharpness:5`, the tool refuses and lists them.
 - Never something that has a name.
 
 What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
@@ -119,7 +119,7 @@ When it ends for any reason:
 - **Which item** of several is changed cannot be told. `uses_now` tells which one it is.
 - **The name** that something has is not in any reply, and neither is the name that it gets. `named=true` says that it was given.
 - **A name cannot be taken off.**
-- **Which one is used up** cannot be told, except for a book by one of its enchantments. To keep one of several, put it into a chest first.
+- **Which one is used up** cannot be told, except for a book by what it holds. To keep one of several, put it into a chest first.
 - **An item on the ground**: if the player picks something up meanwhile and the call is stopped before its end, what was put in can fall on the ground without the reply saying so.
 
 ## Errors
@@ -138,7 +138,7 @@ When it ends for any reason:
   - The item is not worn, or has the name already.
   - What comes out would be no better, for example because the enchantment does not fit the item.
   - It is too expensive. The reason says how many levels it would cost.
-  - The player carries several kinds of enchanted books. The reason lists them.
+  - The player carries several kinds of enchanted books that can be meant. The reason lists them, and what it says about one can be given as `enchantment`.
   - The level is too low. This is only an error with `apply`.
   - There is no room for what comes out. This is only an error with `apply`.
   - The player is in spectator mode.
@@ -165,7 +165,7 @@ Looking and doing:
 
 - A worn sword with iron ingots, twice in a row without `apply`: nothing is spent. Then with two of them, and out of two worn swords the enchanted one, with one ingot. Renamed ingots stay.
 - Two swords become one. The renamed one keeps its name, and the enchanted third one is left.
-- A sword with an enchanted book, out of two kinds of books.
+- A sword with an enchanted book, out of two kinds of books. The plainer one of two with the same enchantment, although the richer one comes first, and one of two levels.
 - One of four name tags gets a name with spaces, and a sword one together with a repair.
 - While a key, a letter and Backspace are pressed in every tick, a name tag gets the name that the AI wants, a sword gets none, and the price stays the same. The same name comes out when the size of the window changes meanwhile.
 - In creative mode at level 0, a repair that would be too expensive in survival mode.

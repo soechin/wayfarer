@@ -873,6 +873,9 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theOneWithANameIsKept` | 改過名字的劍就算比較差也會留下；兩把都改過名字時不會合在一起 |
 | `theOnlyKindOfBookIsUsed` | 兩本一樣的書不用選，改過名字的書不算 |
 | `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |
+| `ofBooksWithTheEnchantmentThePlainestIsUsed` | 三本都有這種附魔的書裡，放進去的是沒有別的附魔的那本 |
+| `ofBooksThatAreAsPlainTheAiHasToSayWhich` | 同一種附魔有兩種等級時會拒絕並列出來；寫了等級就放進對的那本，沒有書是那個等級時拒絕 |
+| `aBookCanBeNamedByAllThatItHolds` | 只寫一種附魔分不出是哪本書時，用逗號寫好幾種就可以 |
 | `ofTwoBooksBothHaveTheEnchantment` | 把兩本書合在一起時，兩本都用附魔來選 |
 | `whatHasNoNameYetIsNamedFirst` | 先用沒有名字的，再用叫別的名字的；會算出有幾個已經叫這個名字 |
 | `whatHasTheNameAlreadyIsRefused` | 全部都已經叫這個名字時拒絕 |

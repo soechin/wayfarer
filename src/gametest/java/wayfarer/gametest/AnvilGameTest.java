@@ -157,6 +157,20 @@ public class AnvilGameTest implements FabricClientGameTest {
 		checkDone(ctx, server, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "minecraft:sharpness"), "OK done=true item=iron_sword uses=250 enchantments=sharpness:3 level=9 took=enchanted_book n=1", "with one book");
 		expectCarried(ctx, server, "enchanted_book 1, iron_sword 1", "after using a book");
 		clear(ctx, server);
+
+		// The plain one goes, although the richer one comes first, and of two that are as plain the AI has to say which.
+		start(ctx, server, "anvil", 12, List.of("iron_sword", "enchanted_book[stored_enchantments={mending:1,unbreaking:3,sharpness:1}]",
+			"enchanted_book[stored_enchantments={sharpness:1}]"));
+		check("OK done=false item=iron_sword uses=250 enchantments=sharpness:1 uses_now=250 costs_levels=1 level=12 takes=enchanted_book n=1 carried=2",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness")), "with a richer book before the plain one");
+		clear(ctx, server);
+		start(ctx, server, "anvil", 12, List.of("iron_sword", "enchanted_book[stored_enchantments={sharpness:3}]", "enchanted_book[stored_enchantments={sharpness:5}]"));
+		check("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; sharpness:5"
+			+ " | hint=say which one with enchantment, such as enchantment=mending",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness")), "with two levels");
+		check("OK done=false item=iron_sword uses=250 enchantments=sharpness:5 uses_now=250 costs_levels=5 level=12 takes=enchanted_book n=1 carried=2",
+			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness:5")), "with the level");
+		clear(ctx, server);
 	}
 
 	private static void givesNames(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

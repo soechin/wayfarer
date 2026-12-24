@@ -23,7 +23,8 @@ public final class AnvilTool {
 		props.add("with", Args.textSchema("id of what to use up for it: what it is made of, such as iron_ingot, to repair it; the same id as item for a "
 			+ "second one of its kind; or enchanted_book. Leave it out to only give it a name"));
 		props.add("count", Args.integerSchema("with what it is made of: how many of that to use up at most; as many as it takes if left out"));
-		props.add("enchantment", Args.textSchema("with enchanted_book, when you carry several kinds: one enchantment that the book must have, such as mending"));
+		props.add("enchantment", Args.textSchema("with enchanted_book, when you carry several kinds: what the book must hold, such as mending, with the "
+			+ "level sharpness:5, or several with commas in between. Of those the plainest one is used up"));
 		props.add("name", Args.textSchema("name to give the item, up to " + AnvilMenu.MAX_NAME_LENGTH + " characters"));
 		props.add("apply", Args.flagSchema("true to do it; if left out you only hear what would come out, which costs nothing"));
 		registry.register("anvil",

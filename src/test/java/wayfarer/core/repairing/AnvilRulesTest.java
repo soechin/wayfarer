@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.items.Stack;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -159,6 +160,39 @@ class AnvilRulesTest {
 			assertChosen(0, 2, 1, "carried=2", choose(new AnvilOrder("iron_sword", "enchanted_book", false, null, enchantment, null), SWORD,
 				book(null, "sharpness:1"), book(null, "looting:2", "mending:1")));
 		}
+	}
+
+	private static Choice chooseBook(String enchantment, Piece... books) {
+		return choose(new AnvilOrder("iron_sword", "enchanted_book", false, null, enchantment, null),
+			Stream.concat(Stream.of(SWORD), Stream.of(books)).toArray(Piece[]::new));
+	}
+
+	@Test
+	void ofBooksWithTheEnchantmentThePlainestIsUsed() {
+		assertChosen(0, 2, 1, "carried=3", chooseBook("sharpness", book(null, "mending:1", "sharpness:5", "unbreaking:3"), book(null, "sharpness:1"),
+			book(null, "looting:2", "sharpness:1")));
+	}
+
+	@Test
+	void ofBooksThatAreAsPlainTheAiHasToSayWhich() {
+		Piece three = book(null, "sharpness:3");
+		Piece five = book(null, "sharpness:5");
+		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; sharpness:5"
+			+ " | hint=say which one with enchantment, such as enchantment=mending", chooseBook("sharpness", three, five, book(null, "looting:2", "sharpness:1")));
+		assertChosen(0, 2, 1, "carried=2", chooseBook("sharpness:5", three, five));
+		assertChosen(0, 2, 1, "carried=2", chooseBook("minecraft:sharpness:5", three, five));
+		assertRefused("ERR NO_ITEM | you carry no enchanted_book with sharpness:4 that may be used up"
+			+ " | hint=get one first; one that has a name is never used up", chooseBook("sharpness:4", three, five));
+	}
+
+	/** No single enchantment tells these apart, but what the refusal lists does. */
+	@Test
+	void aBookCanBeNamedByAllThatItHolds() {
+		Piece[] books = {book(null, "looting:2", "mending:1"), book(null, "looting:2", "sharpness:1"), book(null, "mending:1", "sharpness:1")};
+		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: looting:2,mending:1; looting:2,sharpness:1"
+			+ " | hint=say which one with enchantment, such as enchantment=mending", chooseBook("looting", books));
+		assertChosen(0, 2, 1, "carried=3", chooseBook("looting:2,sharpness:1", books));
+		assertChosen(0, 3, 1, "carried=3", chooseBook("sharpness, minecraft:mending", books));
 	}
 
 	@Test

@@ -42,7 +42,7 @@ public final class Anvil {
 	 * @param item        id of what to change
 	 * @param with        id of what to use up for that, or null
 	 * @param most        how many of that at most, or null
-	 * @param enchantment one that the enchanted book must have, or null
+	 * @param enchantment what the enchanted book must hold, or null
 	 * @param name        the name to give it, or null
 	 * @param apply       whether to do it, and not only to look
 	 */

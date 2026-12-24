@@ -873,6 +873,9 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `theOneWithANameIsKept` | A renamed sword is kept even if the other one is better, and two renamed ones are not joined |
 | `theOnlyKindOfBookIsUsed` | Two equal books need no choice, and a renamed one does not count |
 | `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books; with the enchantment, also with `minecraft:` in front, the right one goes in |
+| `ofBooksWithTheEnchantmentThePlainestIsUsed` | Of three books with the enchantment the one that holds nothing else goes in |
+| `ofBooksThatAreAsPlainTheAiHasToSayWhich` | Two levels of one enchantment are refused and listed; with the level the right one goes in, and a level that no book has is refused |
+| `aBookCanBeNamedByAllThatItHolds` | When no single enchantment tells the books apart, several with commas in between do |
 | `ofTwoBooksBothHaveTheEnchantment` | When two books are joined, the enchantment chooses both |
 | `whatHasNoNameYetIsNamedFirst` | One without a name goes first, and then one with another name; the number of those with the name is told |
 | `whatHasTheNameAlreadyIsRefused` | It is refused when all of them have the name |

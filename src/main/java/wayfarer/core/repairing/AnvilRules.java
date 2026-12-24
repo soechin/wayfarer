@@ -65,8 +65,8 @@ public final class AnvilRules {
 			return refused(ErrorCode.NO_ITEM, "you carry no " + (order.withItsLike() ? "second " : "") + order.with()
 				+ (order.enchantment() == null ? "" : " with " + order.enchantment()) + " that may be used up", "get one first; one that has a name is never used up");
 		}
-		List<String> books = seconds.stream().map(i -> String.join(",", carried.get(i).enchantments())).distinct().toList();
-		if (order.withBook() && order.enchantment() == null && books.size() > 1) {
+		List<String> books = kinds(order, seconds.stream().map(carried::get).toList());
+		if (order.withBook() && books.size() > 1) {
 			return refused(ErrorCode.NOT_ALLOWED, "you carry several kinds of enchanted_book: " + String.join("; ", books),
 				"say which one with enchantment, such as enchantment=mending");
 		}
@@ -80,6 +80,16 @@ public final class AnvilRules {
 
 	private static boolean usable(AnvilOrder order, Piece piece) {
 		return piece.is(order.with()) && !piece.hasName() && order.isTheBook(piece);
+	}
+
+	/**
+	 * The different books that can be meant, by what they hold. Of those with the enchantment that the AI asks for, only the ones that hold the
+	 * least besides it: it can tell each of the others by something else.
+	 */
+	private static List<String> kinds(AnvilOrder order, List<Piece> books) {
+		int fewest = books.stream().mapToInt(book -> book.enchantments().size()).min().orElseThrow();
+		return books.stream().map(Piece::enchantments).filter(held -> order.enchantment() == null || held.size() == fewest)
+			.map(held -> String.join(",", held)).distinct().toList();
 	}
 
 	private static Choice toName(AnvilOrder order, List<Piece> carried) {
