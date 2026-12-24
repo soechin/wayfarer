@@ -1,16 +1,13 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import wayfarer.client.world.BlockChanges;
 
@@ -21,8 +18,9 @@ import java.util.function.BooleanSupplier;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
-import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.buildFrame;
+import static wayfarer.gametest.BlockScene.buildRing;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
@@ -68,7 +66,6 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			lightsNoFireUnderAMob(ctx, server, mcp);
 			lightsNoCampfire(ctx, server, mcp);
 			lightsAPortal(ctx, server, mcp);
-			goesThroughALitPortal(ctx, server, mcp);
 		}
 	}
 
@@ -149,18 +146,6 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.END), GotoDriver.NETHER_TICKS);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		clear(ctx, server);
-	}
-
-	/** Twelve frames of an end portal around a middle of three by three, all with an eye but the one on the floor in front of the player. */
-	private static void buildRing(ClientGameTestContext ctx, TestServerContext server) {
-		String level = " " + FEET + " ";
-		server.runCommand("fill -1" + level + "2 1" + level + "2 end_portal_frame[facing=south,eye=true]");
-		server.runCommand("fill -1" + level + "6 1" + level + "6 end_portal_frame[facing=north,eye=true]");
-		server.runCommand("fill -2" + level + "3 -2" + level + "5 end_portal_frame[facing=east,eye=true]");
-		server.runCommand("fill 2" + level + "3 2" + level + "5 end_portal_frame[facing=west,eye=true]");
-		server.runCommand("setblock 0" + level + "2 end_portal_frame[facing=south]");
-		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).equals(Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
-			Direction.SOUTH)) && mc.level.getBlockState(FLOOR.south(3).west(2)).is(Blocks.END_PORTAL_FRAME));
 	}
 
 	/** The planks are just out of its range. */
@@ -266,51 +251,5 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.south(), "oak_planks");
 		check(LIT + "nether_portal", use(ctx, mcp, "flint_and_steel", FLOOR), "in a portal frame");
 		expectOnServer(server, FLOOR.east().above(2), "nether_portal", "in a portal frame");
-	}
-
-	/** What an AI has to do on the way back, because goto keeps out of a portal that is lit. Then out of the portal on the other side. */
-	private static void goesThroughALitPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("diamond_pickaxe", "obsidian", "flint_and_steel"));
-		BlockPos side = FLOOR.west();
-		succeeds("break_block", mcp.call(ctx, "break_block", BlockScene.target(side)));
-		expectOnServer(server, FLOOR, "air", "in a frame without one block");
-		JsonObject obsidian = BlockScene.target(side);
-		obsidian.addProperty("block", "obsidian");
-		succeeds("place_block", mcp.call(ctx, "place_block", obsidian));
-		succeeds("goto", mcp.call(ctx, "goto", BlockScene.target(FLOOR)));
-		check(LIT + "nether_portal", use(ctx, mcp, "flint_and_steel", FLOOR), "in the frame the player stands in");
-		// Vanilla does not move the player before the client has loaded the world around them.
-		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER) && mc.player.connection.hasClientLoaded(),
-			GotoDriver.NETHER_TICKS);
-
-		BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
-		boolean alongX = server.computeOnServer(s -> s.getLevel(Level.NETHER).getBlockState(feet).getValue(BlockStateProperties.HORIZONTAL_AXIS))
-			== Direction.Axis.X;
-		Direction out = alongX ? Direction.SOUTH : Direction.EAST;
-		Direction aside = out.getClockWise();
-		BlockPos goal = feet.relative(out, 2);
-		// A passage of its own, whatever is there.
-		String inNether = "execute in minecraft:the_nether run fill ";
-		server.runCommand(inNether + corners(feet.relative(out).relative(aside).below(), feet.relative(out, 3).relative(aside, -1).above(2)) + " stone");
-		server.runCommand(inNether + corners(feet.relative(out), goal.above()) + " air");
-		ctx.waitFor(mc -> mc.level.getBlockState(goal).isAir() && mc.level.getBlockState(goal.above(2)).is(Blocks.STONE));
-		String walked = mcp.call(ctx, "goto", BlockScene.target(goal));
-		if (!walked.equals("OK pos=" + text(goal))) throw new AssertionError("goto out of the portal: was <" + walked + ">");
-	}
-
-	private static String corners(BlockPos from, BlockPos to) {
-		return from.getX() + " " + from.getY() + " " + from.getZ() + " " + to.getX() + " " + to.getY() + " " + to.getZ();
-	}
-
-	private static void succeeds(String tool, String reply) {
-		if (!reply.startsWith("OK")) throw new AssertionError(tool + ": was <" + reply + ">");
-	}
-
-	/** A frame of obsidian around the empty place on the floor in front of the player, two wide and three high. */
-	private static void buildFrame(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("fill -1 " + Y + " 2 2 " + (FEET + 3) + " 2 obsidian");
-		server.runCommand("fill 0 " + FEET + " 2 1 " + (FEET + 2) + " 2 air");
-		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(2, FEET + 3, 2)).is(Blocks.OBSIDIAN)
-			&& BlockPos.betweenClosedStream(0, FEET, 2, 1, FEET + 2, 2).allMatch(mc.level::isEmptyBlock));
 	}
 }

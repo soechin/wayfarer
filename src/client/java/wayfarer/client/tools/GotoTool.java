@@ -24,8 +24,8 @@ public final class GotoTool {
 		registry.register("goto",
 			"Walk to a block position (where your feet will be, as pos in get_status). Walks around obstacles, "
 				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
-				+ "and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
-				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
+				+ "does not walk into portals (enter_portal does), and stands only on stairs and blocks with a flat top. The target must be "
+				+ "at most " + PathFinder.MAX_DISTANCE + " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("walking", cancelled, stop -> walking.start(goal, stop));

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -14,7 +15,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockChanges;
 
@@ -177,6 +180,26 @@ final class BlockScene {
 		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
 		Identifier id = Identifier.parse(withoutDetails(block));
 		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).equals(id));
+	}
+
+	/** A frame of obsidian around the empty place on the floor in front of the player, two wide and three high. */
+	static void buildFrame(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("fill -1 " + Y + " 2 2 " + (FEET + 3) + " 2 obsidian");
+		server.runCommand("fill 0 " + FEET + " 2 1 " + (FEET + 2) + " 2 air");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(2, FEET + 3, 2)).is(Blocks.OBSIDIAN)
+			&& BlockPos.betweenClosedStream(0, FEET, 2, 1, FEET + 2, 2).allMatch(mc.level::isEmptyBlock));
+	}
+
+	/** Twelve frames of an end portal around a middle of three by three, all with an eye but the one on the floor in front of the player. */
+	static void buildRing(ClientGameTestContext ctx, TestServerContext server) {
+		String level = " " + FEET + " ";
+		server.runCommand("fill -1" + level + "2 1" + level + "2 end_portal_frame[facing=south,eye=true]");
+		server.runCommand("fill -1" + level + "6 1" + level + "6 end_portal_frame[facing=north,eye=true]");
+		server.runCommand("fill -2" + level + "3 -2" + level + "5 end_portal_frame[facing=east,eye=true]");
+		server.runCommand("fill 2" + level + "3 2" + level + "5 end_portal_frame[facing=west,eye=true]");
+		server.runCommand("setblock 0" + level + "2 end_portal_frame[facing=south]");
+		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).equals(Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
+			Direction.SOUTH)) && mc.level.getBlockState(FLOOR.south(3).west(2)).is(Blocks.END_PORTAL_FRAME));
 	}
 
 	/** Takes away everything above the floor, and waits until the client knows it. */

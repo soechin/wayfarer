@@ -62,6 +62,9 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	/** Vanilla: whoever stands in it is taken to another dimension, but only after 4 seconds, and comes out in one there. */
 	private static final String NETHER_PORTAL = "nether_portal";
 
+	/** Vanilla: how high an end portal reaches in its block ({@code EndPortalBlock.SHAPE}). */
+	private static final double END_PORTAL_TOP = 0.75;
+
 	/** A floor {@code top} above the bottom of its block. */
 	static Cell floor(double top) {
 		return new Cell(Kind.FLOOR, top, 0, 0);
@@ -91,5 +94,22 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		if (flatTop == 0 || flatTop > 1) return AVOID;
 		if (id.equals("farmland")) return new Cell(Kind.FARMLAND, flatTop, 0, 0);
 		return flatTop == 1 ? SOLID : floor(flatTop);
+	}
+
+	/**
+	 * What a block is instead for a player who is to get into a portal, or null if it is the same for them. A nether portal is room for the
+	 * body. An end portal is a floor to come down on, and the player is gone when they touch it. The frame around it holds them up in the
+	 * middle as a full block does, on the eye in it: an open portal has one in each frame. The other kind of portal stays avoided.
+	 *
+	 * @param portal the id of the portal to get into
+	 * @param id     the id of the block
+	 */
+	public static Cell intoPortal(String portal, String id) {
+		if (portal.equals(NETHER_PORTAL)) return id.equals(NETHER_PORTAL) ? OPEN : null;
+		return switch (id) {
+			case "end_portal" -> floor(END_PORTAL_TOP);
+			case "end_portal_frame" -> SOLID;
+			default -> null;
+		};
 	}
 }

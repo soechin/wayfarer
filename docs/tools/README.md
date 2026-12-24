@@ -14,6 +14,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
@@ -33,8 +34,8 @@ ERR CODE | reason | hint=next step
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
 | `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
-| `NO_PATH` | goto found no walking route, or make_path no way by walking, digging and placing | pick another target, or call get_surroundings to look around |
-| `STUCK` | goto or make_path stopped before the target: a step took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
+| `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | pick another target, or call get_surroundings to look around |
+| `STUCK` | goto, make_path or enter_portal stopped before the target: a step took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |

@@ -1,0 +1,169 @@
+package wayfarer.client.portal;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.control.Action;
+import wayfarer.client.control.PlayerControl;
+import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
+import wayfarer.client.nav.Walking;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.observe.Coords;
+import wayfarer.core.portal.PortalProgress;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+
+import java.util.concurrent.Future;
+
+/** Walks into portals that are open and waits until they have taken the player away, one {@link Passage} at a time. Client thread only. */
+public final class Entering {
+	private static final String CALL_AGAIN = "call enter_portal again";
+
+	private final PlayerControl control;
+
+	public Entering(PlayerControl control) {
+		this.control = control;
+	}
+
+	/** Checks whether {@code pos} is in an open portal that the player can walk into, and starts that until {@code cancelled} is done. */
+	public Started start(BlockPos pos, Future<?> cancelled) {
+		ToolResult unavailable = control.unavailable();
+		if (unavailable != null) return Started.answered(unavailable);
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		BlockState portal = mc.level.getBlockState(pos);
+		Grid grid = Walking.around(player, LevelGrid.intoPortal(mc.level, portal));
+		boolean open = portal.is(Blocks.NETHER_PORTAL) || portal.is(Blocks.END_PORTAL);
+		// A place that is not loaded has no blocks yet. That there is no route to it says so.
+		if (!open && grid.cell(pos.getX(), pos.getY(), pos.getZ()).kind() != Cell.Kind.UNLOADED) return Started.answered(noPortal(mc.level, pos));
+		// Vanilla: whoever came through a portal has to be out of it for half a second first (Player.getDimensionChangingDelay). The client is
+		// not told of that (Entity.portalCooldown).
+		if (inNetherPortal(player)) {
+			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are in a portal already", "if you have just come through it,"
+				+ " goto out of it first, then call enter_portal; otherwise it takes you away after 4 seconds, so call get_status then"));
+		}
+		BlockPos floor = lowest(mc.level, pos);
+		Ready walk = Walking.to(player, grid, new Goal(floor.getX(), floor.getY(), floor.getZ()));
+		return walk.action() == null ? Started.answered(walk.answer()) : control.start(player, new Passage(player, pos, walk.action()), cancelled);
+	}
+
+	private static ToolResult noPortal(Level level, BlockPos pos) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.name(level, pos) + " is no open nether_portal"
+			+ " or end_portal", "get_surroundings lists the portals near you; flint_and_steel opens an obsidian frame"
+			+ " and ender_eye an end_portal_frame, both with use");
+	}
+
+	/** The block of a nether portal that the player stands in, in the same column; an end portal is only one block high. */
+	private static BlockPos lowest(Level level, BlockPos pos) {
+		BlockPos lowest = pos;
+		while (level.getBlockState(lowest.below()).is(Blocks.NETHER_PORTAL)) lowest = lowest.below();
+		return lowest;
+	}
+
+	private static boolean inNetherPortal(LocalPlayer player) {
+		return player.getInBlockState().is(Blocks.NETHER_PORTAL);
+	}
+
+	/** Whether the player has touched an end portal. Before that they stand over it for a moment, on the edge of what is around it. */
+	private static boolean inEndPortal(LocalPlayer player) {
+		BlockPos feet = player.blockPosition();
+		BlockState state = player.level().getBlockState(feet);
+		return state.is(Blocks.END_PORTAL) && player.getY() - feet.getY() < state.getShape(player.level(), feet).max(Direction.Axis.Y);
+	}
+
+	/** One way through a portal. On the other side there is a new player object. */
+	private static final class Passage implements Action {
+		private final LocalPlayer player;
+		private final BlockPos pos;
+		private final Action walk;
+		private final PortalProgress progress = new PortalProgress();
+		/** Presses nothing. */
+		private final ClientInput rest = new ClientInput();
+		/** Whether the player is through with the walk, because they are in the portal. */
+		private boolean entered;
+		/** Whether that is an end portal, which they fall through while the server answers. */
+		private boolean falls;
+
+		Passage(LocalPlayer player, BlockPos pos, Action walk) {
+			this.player = player;
+			this.pos = pos;
+			this.walk = walk;
+		}
+
+		@Override
+		public String doing() {
+			return "going into the portal at " + BlockSurroundings.text(pos);
+		}
+
+		@Override
+		public ClientInput input() {
+			return entered ? rest : walk.input();
+		}
+
+		@Override
+		public int maxTicks() {
+			return walk.maxTicks() + PortalProgress.MAX_TICKS;
+		}
+
+		@Override
+		public boolean outlasts(Interruption why) {
+			return why == Interruption.RESPAWNED;
+		}
+
+		@Override
+		public ToolResult tick() {
+			Minecraft mc = Minecraft.getInstance();
+			// Vanilla: when a player leaves the end for the first time, the server waits until they close the credits (ServerPlayer.showEndCredits).
+			if (mc.gui.screen() instanceof WinScreen credits) credits.onClose();
+			boolean away = mc.player != player;
+			if (!away && !entered) {
+				ToolResult stopped = walkOn();
+				if (!entered) return stopped;
+			}
+			return switch (progress.tick(away, mc.player.connection.hasClientLoaded(), falls || inNetherPortal(player))) {
+				case WAITING -> null;
+				case THROUGH -> ToolResult.ok(Kv.of("OK").put("dim", mc.player.level().dimension().identifier()).put("pos", here(mc.player)));
+				case NOT_LOADED -> ToolResult.error(ErrorCode.TIMEOUT, "the portal took you away, but the world around you has not loaded",
+					"wait, then call get_status");
+				case OUTSIDE -> ToolResult.error(ErrorCode.STUCK, "something moved you out of the portal, or it is gone; stopped at " + here(player),
+					CALL_AGAIN);
+				case NOT_TAKEN -> ToolResult.error(ErrorCode.TIMEOUT, "the portal did not take you away in "
+					+ PortalProgress.TAKING / WaitLimits.SECOND + " seconds; this server may not allow it", "goto out of it and call enter_portal again,"
+					+ " or ask the player");
+			};
+		}
+
+		/** Walks until the player is in the portal; answers why the walk ended before, or null. */
+		private ToolResult walkOn() {
+			falls = inEndPortal(player);
+			entered = falls;
+			if (entered) return null;
+			ToolResult walked = walk.tick();
+			if (walked == null) return null;
+			entered = walked.ok();
+			return entered ? null : ToolResult.error(ErrorCode.STUCK, walked.reason(), CALL_AGAIN);
+		}
+
+		@Override
+		public ToolResult interrupted(Interruption why) {
+			return why.reply(doing(), ErrorCode.STUCK);
+		}
+
+		private static String here(LocalPlayer player) {
+			return Coords.block(player.getX(), player.getY(), player.getZ());
+		}
+	}
+}

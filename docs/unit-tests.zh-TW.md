@@ -17,6 +17,9 @@
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
 | `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | 地獄傳送門跟其他要避開的方塊分得開 |
+| `aNetherPortalIsRoomOnTheWayIntoOne` | 玩家要走進地獄傳送門時，傳送門的方塊可以穿過 |
+| `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | 玩家要走進終界傳送門時，傳送門是地面，周圍的框架是實心 |
+| `everythingElseIsTheSameOnTheWayIntoAPortal` | 另一種傳送門和熔岩維持原本的意思 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
 
 ### GridTest
@@ -886,6 +889,20 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aServerThatDoesNotAnswerEndsIt` | 5 秒沒有回應就結束 |
 | `dyingAgainWhileTheWorldLoadsEndsIt` | 世界載入前又死一次，就馬上結束 |
 | `aWorldThatDoesNotLoadEndsIt` | 玩家已經復活，但周圍的世界 31 秒內沒有載入就結束 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
+
+## 穿過傳送門（`core/portal`）
+
+### PortalProgressTest
+
+玩家走進傳送門後，每個 tick 該做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theWorldOnTheOtherSideLoadsBeforeThePlayerGoesOn` | 先等玩家到另一邊，再等那邊的世界載入 |
+| `leavingThePortalOnThisSideEndsIt` | 玩家離開傳送門就馬上結束 |
+| `aPortalThatTakesNobodyAwayEndsIt` | 傳送門 30 秒內沒有把玩家送走就結束 |
+| `aWorldThatDoesNotLoadEndsIt` | 另一邊的世界 31 秒內沒有載入就結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ## 觀察（`core/observe`）

@@ -11,9 +11,12 @@ public enum ErrorCode {
 	PAUSED("wait, and call get_status to see when you are resumed"),
 	/** An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back. */
 	DEAD("call respawn"),
-	/** goto found no walking route, or make_path no way for a road. */
+	/** goto or enter_portal found no walking route, or make_path no way for a road. */
 	NO_PATH("pick another target, or call get_surroundings to look around"),
-	/** goto or make_path stopped before the target: a step took too long, or something disturbed the walk, the digging or the placing. */
+	/**
+	 * goto, make_path or enter_portal stopped before the target: a step took too long, or something disturbed the walk, the digging or the
+	 * placing.
+	 */
 	STUCK("call goto again, or pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
