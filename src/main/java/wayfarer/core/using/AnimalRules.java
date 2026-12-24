@@ -1,21 +1,18 @@
 package wayfarer.core.using;
 
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.observe.Unsuited;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /** Which of several animals of a kind an item is used on, and what to say when it is none of them. */
 public final class AnimalRules {
 	/** Why an item is not used on an animal now. */
-	public enum Unfit {
+	public enum Unfit implements Unsuited.Reason {
 		YOUNG("too young", null),
 		SHEARED("sheared already", "the wool comes back when a sheep eats grass"),
 		ON_A_LEAD("on a lead", "a click would only take the lead off"),
@@ -26,12 +23,21 @@ public final class AnimalRules {
 		UNMOVED("no reaction", "the server may not allow it here");
 
 		private final String text;
-		/** What helps to know about it, or null. */
 		private final String note;
 
 		Unfit(String text, String note) {
 			this.text = text;
 			this.note = note;
+		}
+
+		@Override
+		public String text() {
+			return text;
+		}
+
+		@Override
+		public String note() {
+			return note;
 		}
 	}
 
@@ -89,12 +95,9 @@ public final class AnimalRules {
 	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
 	private static ToolResult none(String item, String kind, List<Candidate> animals) {
 		if (animals.isEmpty()) return SeenMob.none(kind, "animals");
-		Map<Unfit, Long> reasons = animals.stream()
-			.collect(Collectors.groupingBy(Candidate::unfit, () -> new EnumMap<>(Unfit.class), Collectors.counting()));
-		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
-		Stream<String> notes = reasons.keySet().stream().flatMap(unfit -> Stream.ofNullable(unfit.note));
+		List<Unfit> reasons = animals.stream().map(Candidate::unfit).toList();
 		Candidate nearest = animals.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + why + "); the nearest is at "
-			+ nearest.mob().pos(), Stream.concat(Stream.of("look for others farther away"), notes).collect(Collectors.joining("; ")));
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + Unsuited.counted(reasons)
+			+ "); the nearest is at " + nearest.mob().pos(), Unsuited.hint(reasons));
 	}
 }
