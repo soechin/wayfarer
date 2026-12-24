@@ -7,8 +7,10 @@ What is around the player, in a few short lines.
 ```
 OK pos=12,251,-5 under=stone time=day weather=clear
 mobs r=16
-- pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
 - husk pos=8,251,-5 dir=w dist=4
+animals r=64
+- pig n=3 pos=15,251,-5 dir=e dist=3 others=16,251,-7;12,251,1
+- sheep pos=55,248,-17 dir=e dist=45
 drops r=16
 - iron_boots pos=10,251,-5 dir=w dist=2
 - torch n=23 pos=12,251,0 dir=s dist=5 others=12,251,1
@@ -54,12 +56,23 @@ The `mobs` line gives the radius `r` (16 blocks). It ends with `none=true` when 
 A mob is counted when it is:
 
 - a vanilla `Mob`, so not a player, an armor stand or a mannequin
+- not one of the [animals](#animals), which have a list of their own
 - alive
 - at most 16 blocks away in a straight line from the player's feet, including up and down
 
 Only entities the client knows about are seen; at 16 blocks that is all of them.
 
 Then come the lines, one per species.
+
+## Animals
+
+The `animals` line is the same for animals, but with a radius of 64 blocks: as far as one [goto](goto.md) goes, so that the AI finds food and wool that are worth a walk.
+
+- They are what vanilla calls an `Animal`, such as cows, sheep, pigs, chickens, horses, wolves and bees.
+- The hostile ones of them, such as the `hoglin`, are among the `mobs` instead.
+- Villagers, golems, fish and squid are no `Animal` either, so they are among the `mobs`.
+- Animals behind hills or in caves are listed as well. How to get there is up to `goto` or [make_path](make_path.md).
+- The server tells the client of every kind of animal at 128 blocks and more. With a view distance of less than 4 chunks it is less.
 
 ## Drops
 
@@ -133,9 +146,11 @@ Order of the lines:
 ### GetSurroundingsGameTest
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
-- Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and all three lists are `none=true`.
-- With two pigs 3 and 5 blocks east, a husk 4 blocks west, all without AI, and items on the ground, the whole reply is exactly as expected:
-  - Left out: an armor stand, the stone, and a chest with a cow and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
+- Alone on a stone platform at y=250, at noon in clear weather, `time` is `day` and all four lists are `none=true`.
+- With two pigs 3 and 5 blocks east, a husk 4 and a hoglin 6 blocks west, a sheep 64 blocks east, all without AI, and items on the ground, the whole reply is exactly as expected:
+  - Left out: an armor stand, the stone, and a chest with a husk and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
+  - Left out: a second sheep, 65 blocks away in a straight line and 46 along each axis.
+  - The hoglin is among the mobs, the pigs and the sheep are among the animals.
   - Listed: iron boots, two piles of torches with the number of both together, coal ore enclosed in stone, two logs, and a crafting table 16 blocks away.
 - On a slab `under` is the slab.
 - At the edge of the platform, with the middle of the body over the drop, `under` is `stone`.

@@ -36,8 +36,8 @@ public final class GetSurroundingsTool {
 		registry.register("get_surroundings",
 			"What is around you: your block position (x,y,z), the block you stand on, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
 				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
-				+ "weather, and within " + Nearby.RADIUS
-				+ " blocks the mobs (other players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
+				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
+				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
 				+ "counts the items, not the piles) and the logs, ores, water, lava, fire, obsidian, crafting tables, furnaces, chests, beds and "
 				+ "portals, even those hidden behind other blocks. One line per kind, nearest first, with the nearest one's "
 				+ "position, compass direction and distance, and the positions of the next nearest of that kind in others=. When the time or "
@@ -63,22 +63,24 @@ public final class GetSurroundingsTool {
 
 		Vec3 at = player.position();
 		List<NearbyList.Thing> mobs = new ArrayList<>();
+		List<NearbyList.Thing> animals = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {
-			mobs.add(new NearbyList.Thing(MobSight.id(e.getType()), e.getX(), e.getY(), e.getZ()));
+			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(MobSight.id(e.getType()), e.getX(), e.getY(), e.getZ()));
 		}
-		list(sb, "mobs", NearbyList.lines(at.x, at.y, at.z, mobs));
+		list(sb, "mobs", Nearby.RADIUS, NearbyList.lines(at.x, at.y, at.z, mobs));
+		list(sb, "animals", Nearby.ANIMAL_RADIUS, NearbyList.lines(at.x, at.y, at.z, animals));
 		List<NearbyList.Thing> drops = new ArrayList<>();
 		for (ItemEntity e : Nearby.of(ItemEntity.class, player)) {
 			ItemStack pile = e.getItem();
 			drops.add(new NearbyList.Thing(Carried.id(pile.getItem()), pile.getCount(), e.getX(), e.getY(), e.getZ()));
 		}
-		list(sb, "drops", NearbyList.lines(at.x, at.y, at.z, drops));
+		list(sb, "drops", Nearby.RADIUS, NearbyList.lines(at.x, at.y, at.z, drops));
 		BlockPos feet = player.blockPosition();
-		list(sb, "blocks", NearbyList.lines(feet.getX(), feet.getY(), feet.getZ(), NotableBlocks.near(level, feet, Nearby.RADIUS)));
+		list(sb, "blocks", Nearby.RADIUS, NearbyList.lines(feet.getX(), feet.getY(), feet.getZ(), NotableBlocks.near(level, feet, Nearby.RADIUS)));
 		return sb.toString();
 	}
 
-	private static void list(StringBuilder sb, String what, List<String> lines) {
-		sb.append('\n').append(Section.of(Kv.of(what).put("r", Nearby.RADIUS).put("none", lines.isEmpty() ? true : null), lines));
+	private static void list(StringBuilder sb, String what, int radius, List<String> lines) {
+		sb.append('\n').append(Section.of(Kv.of(what).put("r", radius).put("none", lines.isEmpty() ? true : null), lines));
 	}
 }

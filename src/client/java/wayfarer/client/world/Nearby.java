@@ -2,6 +2,8 @@ package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Animal;
+import wayfarer.core.nav.PathFinder;
 
 import java.util.List;
 
@@ -9,15 +11,27 @@ import java.util.List;
 public final class Nearby {
 	/**
 	 * Design choice: close enough to matter for the next few moves, far enough to see a mob before it reaches you.
-	 * Cost: mobs, items and blocks farther away are not listed.
+	 * Cost: mobs, items and blocks farther away are not listed. For animals there is {@link #ANIMAL_RADIUS}.
 	 */
 	public static final int RADIUS = 16;
+	/**
+	 * Design choice: as far as one goto goes, because animals are worth a walk and stay about where they are. The client knows all of them
+	 * there, because the server tells it of every kind at least 128 blocks away (vanilla {@code EntityType.clientTrackingRange}), unless
+	 * the view distance is less than 4 chunks. Cost: a longer reply, with a line for each kind.
+	 */
+	public static final int ANIMAL_RADIUS = PathFinder.MAX_DISTANCE;
 
 	private Nearby() {
 	}
 
+	/** Those of a type that are alive and near enough to be told of. */
 	public static <E extends Entity> List<E> of(Class<E> type, LocalPlayer player) {
-		return player.level().getEntitiesOfClass(type, player.getBoundingBox().inflate(RADIUS),
-			e -> e.isAlive() && e.position().distanceTo(player.position()) <= RADIUS);
+		return player.level().getEntitiesOfClass(type, player.getBoundingBox().inflate(ANIMAL_RADIUS),
+			e -> e.isAlive() && e.position().distanceTo(player.position()) <= (isAnimal(e) ? ANIMAL_RADIUS : RADIUS));
+	}
+
+	/** Whether it is an animal to look for. Vanilla has hostile ones as well, such as the hoglin: those are mobs to keep away from. */
+	public static boolean isAnimal(Entity entity) {
+		return entity instanceof Animal && entity.getType().getCategory().isFriendly();
 	}
 }
