@@ -47,13 +47,10 @@ public final class Smelting {
 	 * @param burn  id of the item to burn, or null
 	 */
 	public Started start(BlockPos pos, String input, int count, String burn, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailable();
+		// Vanilla: the server ignores the clicks of a spectator into a menu (ServerGamePacketListenerImpl.handleContainerClick).
+		ToolResult unavailable = control.unavailableToSpectators("use a furnace");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		// Vanilla: the server ignores clicks into a menu then (ServerGamePacketListenerImpl.handleContainerClick).
-		if (player.isSpectator()) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot use a furnace in spectator mode", "ask the player, then try again"));
-		}
 		Item item = input == null ? null : Carried.item(input);
 		Item fuel = burn == null ? null : Carried.item(burn);
 		if (input != null && item == null) return Started.answered(Carried.noItem(input));

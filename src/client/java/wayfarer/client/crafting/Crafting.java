@@ -48,13 +48,10 @@ public final class Crafting {
 	 * @param count how many to make at least
 	 */
 	public Started start(String name, int count, Future<?> cancelled) {
-		ToolResult unavailable = control.unavailable();
+		// Vanilla: the server ignores the recipe of a spectator (ServerGamePacketListenerImpl.handlePlaceRecipe).
+		ToolResult unavailable = control.unavailableToSpectators("craft");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		// Vanilla: the server ignores the recipe then (ServerGamePacketListenerImpl.handlePlaceRecipe).
-		if (player.isSpectator()) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot craft in spectator mode", "ask the player, then try again"));
-		}
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
