@@ -1778,6 +1778,57 @@ AI 能指定要讀什麼。
 | `severalBooksAreListed` | 每本一行，寫出書名，沒有書名的就寫開頭的 60 個字元 |
 | `aBookThatIsNotCarriedIsRefused` | 一本都沒有時，以及編號太小或太大時 |
 
+### SignOrderTest
+
+AI 想在告示牌上寫什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theSideIsFrontOrBackOrLeftOut` | 其他的面都會拒絕 |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | 各種換行都變成同一種，定位字元變成空格 |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | 例如用來改變顏色的字元 |
+
+### LinesTest
+
+文字怎麼排進告示牌的四行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachLineOfTheTextIsOneOfTheSign` | 空的行也算；頭尾的空格去掉，剩下的行留空 |
+| `aLineThatIsTooWideGoesOnAfterASpace` | 剛好放得下的一行不會斷開 |
+| `aWordThatIsTooWideIsBroken` | 在 Java 裡占兩個位置的字不會從中間斷開 |
+| `aLetterThatIsWiderThanTheSignStillGetsALine` | 這樣才排得完 |
+| `moreThanFourLinesAreRefused` | 文字本身的行和斷開後多出來的行都算；原因會寫出有幾行、放得下多少 |
+| `aLineThatTheServerDoesNotTakeIsRefused` | 超過 384 個字元，不管多窄 |
+
+### SignRulesTest
+
+玩家能不能在告示牌上寫字，以及回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theSideIsTheOneThatThePlayerStandsBefore` | AI 沒有指定時；指定同一面也可以 |
+| `theOtherSideIsOutOfReach` | 原因會寫出要往哪個方向走 |
+| `aSignOnAWallHasOnlyAFront` | 從後面搆不到，寫背面會拒絕 |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | 沒有 `replace` 就拒絕 |
+| `aTextThatIsThereAlreadyIsNotWrittenAgain` | 回傳 `already=true`，上了蠟的告示牌和另一面也是 |
+| `nobodyWritesOnAWaxedSign` | 有 `replace` 也不行 |
+| `whatOnlyCommandsMakeStays` | 有 `replace` 也一樣 |
+| `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
+
+### SignProgressTest
+
+在告示牌上寫字的每一刻。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theTextIsWrittenOnceTheScreenIsOpen` | 點下去、等待、寫字、等伺服器、完成 |
+| `anotherTextBeforeItIsWrittenIsNotTheOwnOne` | 寫字之前的改變不算 |
+| `somethingStaysInTheWay` | 3 秒內點不到就放棄 |
+| `theServerAnswersWithoutOpeningTheScreen` | 伺服器回應後過 1 秒就放棄 |
+| `theServerDoesNotAnswerTheClick` | 5 秒後放棄 |
+| `theServerDoesNotConfirmTheTextAndThatIsTheLongest` | 寫完 5 秒後放棄，而且不會超過它說的時間 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest

@@ -31,6 +31,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
+| [write_text](write_text.md) | Writes on a sign within reach; answers when the server has the text, or why the player cannot write there |
 | [write_note](write_note.md) | Writes, replaces or removes a note that is still there after a restart, in the save folder of a singleplayer world; answers with how many there are, or why it cannot be written |
 | [read_notes](read_notes.md) | Every note that was written in this world, or why they cannot be read |
 
@@ -74,6 +75,7 @@ ERR CODE | reason | hint=next step
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
 | `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again, or go on without it |
 | `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again, or go on without the note |
+| `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |
@@ -224,7 +226,7 @@ While paused:
 
 While a screen is open, B does nothing, as in vanilla. There are three exceptions, where B pauses, but does not resume:
 
-- The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, or a name at an anvil that they have opened, B is a letter like any other.
+- The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, a name at an anvil that they have opened, or on a sign, B is a letter like any other.
 - The chat that vanilla opens in bed, for [sleep](sleep.md#keys-in-bed), as long as nothing is written in it.
 - The death screen and the loading screen, because `respawn` goes through them.
 

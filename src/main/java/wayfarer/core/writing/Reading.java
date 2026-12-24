@@ -32,16 +32,10 @@ public final class Reading {
 	private Reading() {
 	}
 
-	/**
-	 * What stands on a sign.
-	 *
-	 * @param kind  its id, such as {@code oak_sign}
-	 * @param waxed whether nobody can write on it any more
-	 * @param sides those that can be seen
-	 */
-	public static ToolResult sign(String kind, String pos, boolean waxed, List<SignSide> sides) {
-		Kv head = Kv.of("OK").put("sign", kind).put("pos", pos).put("waxed", waxed ? true : null).put("quoted", QUOTED);
-		return ToolResult.ok(Section.of(head, sides.stream()
+	/** What stands on a sign. */
+	public static ToolResult sign(SignView sign) {
+		Kv head = Kv.of("OK").put("sign", sign.kind()).put("pos", sign.pos()).put("waxed", sign.waxed() ? true : null).put("quoted", QUOTED);
+		return ToolResult.ok(Section.of(head, sign.sides().stream()
 			.map(side -> line(Kv.of(side.name()).put("faces", side.faces()), String.join("\n", side.lines()))).toList()));
 	}
 
@@ -100,7 +94,8 @@ public final class Reading {
 		return kv.put("cut", shown.equals(whole) ? null : true).quote("text", shown).toString();
 	}
 
-	private static String inOneLine(String text) {
+	/** Its lines without the empty ones, as they can stand between quotes. */
+	static String inOneLine(String text) {
 		return text.lines().map(ForeignText::quotable).filter(line -> !line.isEmpty()).collect(Collectors.joining(BREAK));
 	}
 

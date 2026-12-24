@@ -37,6 +37,7 @@
 | [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
+| [write_text](docs/tools/write_text.zh-TW.md) | 在搆得到的告示牌上寫字；AI 明說可以蓋掉時，才會蓋掉原本的字 |
 | [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；只能在單人世界使用 |
 | [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 

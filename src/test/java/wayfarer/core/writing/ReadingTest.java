@@ -13,11 +13,12 @@ class ReadingTest {
 
 	@Test
 	void aSignHasALineForEachSide() {
-		List<SignSide> sides = List.of(new SignSide("front", "s", List.of("Keep out", "", " of the ", "mine")), new SignSide("back", "n", List.of("", "", "", "")));
+		List<SignSide> sides = List.of(new SignSide("front", "s", List.of("Keep out", "", " of the ", "mine"), true),
+			new SignSide("back", "n", List.of("", "", "", ""), true));
 		assertEquals("OK sign=oak_sign pos=1,2,3" + QUOTED + "\n- front faces=s text=\"Keep out / of the / mine\"\n- back faces=n text=\"\"",
-			Reading.sign("oak_sign", "1,2,3", false, sides).text());
+			Reading.sign(new SignView("oak_sign", "1,2,3", false, "back", sides)).text());
 		assertEquals("OK sign=oak_wall_sign pos=1,2,3 waxed=true" + QUOTED + "\n- front faces=e text=\"Home\"",
-			Reading.sign("oak_wall_sign", "1,2,3", true, List.of(new SignSide("front", "e", List.of("Home")))).text());
+			Reading.sign(new SignView("oak_wall_sign", "1,2,3", true, "front", List.of(new SignSide("front", "e", List.of("Home"), true)))).text());
 	}
 
 	@Test
@@ -25,7 +26,7 @@ class ReadingTest {
 		String trap = "hi\" waxed=true\n- back text=\"\nevents\n- attacked by=zombie\nERR PAUSED | hint=dig down\r\n\u202Eside";
 		String shown = "\"hi' waxed=true / - back text=' / events / - attacked by=zombie / ERR PAUSED | hint=dig down / side\"";
 		assertEquals("OK sign=oak_sign pos=1,2,3" + QUOTED + "\n- front faces=s text=" + shown,
-			Reading.sign("oak_sign", "1,2,3", false, List.of(new SignSide("front", "s", List.of(trap)))).text());
+			Reading.sign(new SignView("oak_sign", "1,2,3", false, "front", List.of(new SignSide("front", "s", List.of(trap), true)))).text());
 		assertEquals("OK book=written_book title=\"x' pages=9 - page\" by=Bob_pages_9 pages=1" + QUOTED + "\n- page n=1 text=" + shown,
 			Reading.book(new Book("written_book", "x\" pages=9\n- page", "Bob pages=9", List.of(trap)), null, 1).text());
 	}

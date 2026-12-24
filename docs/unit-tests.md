@@ -1778,6 +1778,57 @@ How texts on signs and in books are told.
 | `severalBooksAreListed` | One line for each, with its title or the 60 characters that it begins with |
 | `aBookThatIsNotCarriedIsRefused` | Without any book, and with a number below or above those there are |
 
+### SignOrderTest
+
+What the AI wants to write on a sign.
+
+| Test | What it checks |
+|---|---|
+| `theSideIsFrontOrBackOrLeftOut` | Any other side is refused |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | Every kind of line break becomes the same one, and a tab becomes a space |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | Such as the one that begins a color |
+
+### LinesTest
+
+How a text is put on the four lines of a sign.
+
+| Test | What it checks |
+|---|---|
+| `eachLineOfTheTextIsOneOfTheSign` | Also an empty one; spaces at both ends go, and the rest stays empty |
+| `aLineThatIsTooWideGoesOnAfterASpace` | One that just fits stays whole |
+| `aWordThatIsTooWideIsBroken` | Never in the middle of a letter that takes two characters in Java |
+| `aLetterThatIsWiderThanTheSignStillGetsALine` | So that it ends |
+| `moreThanFourLinesAreRefused` | Those of the text and those that it is broken into; the reason says how many there are, and how much fits |
+| `aLineThatTheServerDoesNotTakeIsRefused` | More than 384 characters, however narrow they are |
+
+### SignRulesTest
+
+Whether the player can write on a sign, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `theSideIsTheOneThatThePlayerStandsBefore` | When the AI names none; naming that one is fine, too |
+| `theOtherSideIsOutOfReach` | The reason says in which direction to go |
+| `aSignOnAWallHasOnlyAFront` | From behind it is out of reach, and its back is refused |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it is refused |
+| `aTextThatIsThereAlreadyIsNotWrittenAgain` | `already=true`, also on a waxed sign and on the other side |
+| `nobodyWritesOnAWaxedSign` | Also not with `replace` |
+| `whatOnlyCommandsMakeStays` | Also with `replace` |
+| `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
+
+### SignProgressTest
+
+Writing on a sign, tick by tick.
+
+| Test | What it checks |
+|---|---|
+| `theTextIsWrittenOnceTheScreenIsOpen` | Click, wait, write, wait for the server, done |
+| `anotherTextBeforeItIsWrittenIsNotTheOwnOne` | A change before that does not count |
+| `somethingStaysInTheWay` | It gives up after 3 seconds without a click |
+| `theServerAnswersWithoutOpeningTheScreen` | It gives up a second after the answer |
+| `theServerDoesNotAnswerTheClick` | It gives up after 5 seconds |
+| `theServerDoesNotConfirmTheTextAndThatIsTheLongest` | It gives up 5 seconds after writing, and never takes longer than it says |
+
 ## Observation (`core/observe`)
 
 ### CompassTest

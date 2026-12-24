@@ -35,6 +35,7 @@ import wayfarer.client.tools.SmeltTool;
 import wayfarer.client.tools.SmithTool;
 import wayfarer.client.tools.TradeTool;
 import wayfarer.client.tools.UseTool;
+import wayfarer.client.tools.WriteTextTool;
 import wayfarer.client.world.BrewWatch;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.client.world.RoomWatch;
@@ -139,6 +140,7 @@ public class WayfarerClient implements ClientModInitializer {
 		SleepTool.register(registry, player);
 		RespawnTool.register(registry, player, deaths);
 		ReadTextTool.register(registry, player);
+		WriteTextTool.register(registry, player);
 		NotesTools.register(registry, notes);
 
 		String token = McpServer.newToken();

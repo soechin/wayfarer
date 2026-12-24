@@ -85,6 +85,8 @@ public enum ErrorCode {
 	NOT_READ("call it again, or go on without it"),
 	/** write_note could not write the file; the notes from before are still there. */
 	NOT_SAVED("call write_note again, or go on without the note"),
+	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
+	NOT_WRITTEN("call read_text to see what is there now"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

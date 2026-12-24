@@ -3,6 +3,7 @@ package wayfarer.client.writing;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
@@ -13,10 +14,11 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.ReadTarget;
 import wayfarer.core.writing.Reading;
+import wayfarer.core.writing.SignOrder;
 
 import java.util.concurrent.Future;
 
-/** Reads what stands on signs and in books. Client thread only. */
+/** Reads what stands on signs and in books, and writes there. Client thread only. */
 public final class Texts {
 	private final PlayerControl control;
 
@@ -32,11 +34,21 @@ public final class Texts {
 		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
 		if (ReadingLectern.isLectern(player.level().getBlockState(pos))) return open(player, new ReadingLectern(player, pos, target.from()), cancelled);
 		SignBlockEntity sign = Signs.at(player.level(), pos);
-		if (sign != null) {
-			return Started.answered(Reading.sign(BlockSurroundings.id(sign.getBlockState()), BlockSurroundings.text(pos), sign.isWaxed(), Signs.sides(sign)));
-		}
+		if (sign != null) return Started.answered(Reading.sign(Signs.view(player, sign)));
 		return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, "there is no sign or lectern at " + BlockSurroundings.text(pos)
 			+ " as far as you know the world from here", "call find_blocks to look for one, or go closer with goto"));
+	}
+
+	/** Checks whether the player can write that on the sign there, and starts it until {@code cancelled} is done. */
+	public Started write(BlockPos pos, SignOrder order, Future<?> cancelled) {
+		ToolResult unavailable = control.unavailableTo("change");
+		if (unavailable != null) return Started.answered(unavailable);
+		ToolResult refused = order.refusal(StringUtil.filterText(order.text(), true));
+		if (refused != null) return Started.answered(refused);
+		LocalPlayer player = Minecraft.getInstance().player;
+		WritingSign writing = new WritingSign(player, pos, order);
+		ToolResult answer = writing.answer();
+		return answer != null ? Started.answered(answer) : control.start(player, writing, cancelled);
 	}
 
 	private Started open(LocalPlayer player, ReadingLectern lectern, Future<?> cancelled) {

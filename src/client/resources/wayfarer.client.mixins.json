@@ -14,6 +14,7 @@
 		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
 		"ServerPoseMixin",
+		"SignScreenAccessor",
 		"UseKeyMixin"
 	],
 	"injectors": {
