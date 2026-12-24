@@ -15,10 +15,11 @@ public final class FishRules {
 	public static final int MAX_COUNT = 64;
 	private static final String ROD = "fishing_rod";
 	/**
-	 * Vanilla: a catch takes one use, and two when the bobber is on the ground ({@code FishingHook.retrieve}), as where a bite pulls it to the
-	 * bottom of water that is one block deep. Design choice: a rod that could break is left. Cost: in deeper water it could catch one or two more.
+	 * Vanilla: a catch takes one use, and two when the bobber is on the ground, as where a bite pulls it to the bottom of water that is one block
+	 * deep. A mob that gets in the way takes the most, five ({@code FishingHook.retrieve}). Design choice: a rod that could break is left. Cost: a
+	 * plain one catches up to five fewer than it could.
 	 */
-	private static final int LAST_USES = 2;
+	private static final int LAST_USES = 5;
 	private static final String CRAFT = "craft one from 3 stick and 2 string";
 	private static final String ELSEWHERE = "go to another place on the shore, with nothing between you and the water, and call fish again";
 

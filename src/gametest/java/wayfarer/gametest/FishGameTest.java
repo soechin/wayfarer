@@ -153,9 +153,9 @@ public class FishGameTest implements FabricClientGameTest {
 	}
 
 	private void usesNoRodUntilItBreaks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=61]"));
+		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=58]"));
 		NextCatch.set(new ItemStack(Items.COD));
-		check("OK caught=1 uses=2 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=2 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
+		check("OK caught=1 uses=5 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=5 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
 		check("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
 			+ " | hint=repair it, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
 		expectCarried(ctx, server, "cod 1, fishing_rod 2", "with rods that are about to break");
@@ -212,15 +212,17 @@ public class FishGameTest implements FabricClientGameTest {
 		buildPond(ctx, server);
 	}
 
-	/** A cow appears right in front of the bobber. It hangs in the air and does not move. */
+	/** A cow appears right in front of the bobber. It hangs in the air and does not move. The rod is as worn as one that is used can be. */
 	private void saysWhenTheBobberCatchesAnAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("fishing_rod"));
+		carry(ctx, server, 0, List.of("fishing_rod[damage=58]"));
 		var fishing = send(mcp, null);
 		awaitLine(ctx, mcp, fishing);
 		BlockPos cow = server.computeOnServer(s -> BlockPos.containing(player(s).fishing.position().add(0, -1, 1.5)));
 		server.runCommand("summon cow " + (cow.getX() + 0.5) + " " + cow.getY() + " " + (cow.getZ() + 0.5) + " {NoAI:1b,NoGravity:1b}");
 		check("ERR NOT_CAUGHT | the bobber did not get into the water, but caught this at " + text(cow) + ": cow"
-			+ " | hint=wait until it is out of the way, or fish from another place on the shore", mcp.await(ctx, "fish", fishing), "when a cow is in the way");
+			+ " | hint=wait until it is out of the way, or fish from another place on the shore", withoutEvents(mcp.await(ctx, "fish", fishing)),
+			"when a cow is in the way");
+		expectCarried(ctx, server, "fishing_rod 1", "when a cow is in the way");
 		expectNoLine(ctx, server, "when a cow is in the way");
 		server.runCommand("kill @e[type=cow]");
 		server.runCommand("kill @e[type=item]");
@@ -324,6 +326,10 @@ public class FishGameTest implements FabricClientGameTest {
 
 	private static String fish(ClientGameTestContext ctx, McpTestClient mcp, Integer count) {
 		return mcp.await(ctx, "fish", send(mcp, count));
+	}
+
+	private static String withoutEvents(String reply) {
+		return reply.split("\nevents\n")[0];
 	}
 
 	private static CompletableFuture<HttpResponse<String>> send(McpTestClient mcp, Integer count) {

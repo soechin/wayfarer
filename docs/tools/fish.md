@@ -17,7 +17,7 @@ OK caught=3 uses=61
 ```
 
 ```
-OK caught=2 uses=2 stopped=no_rod
+OK caught=2 uses=5 stopped=no_rod
 - cod
 - leather pos=3,62,-8
 ```
@@ -65,7 +65,7 @@ Everywhere else there are only fish and things such as leather and string, and t
 ## The rod
 
 - Of the rods that the player carries, it takes the one with the most enchantments. Of equal ones it takes the one in hand, then the first.
-- A rod is not used until it breaks: its last 2 uses stay. One with enchantments keeps its last 10 uses for a repair, as with other tools.
+- A rod is not used until it breaks: its last 5 uses stay, because a mob that gets in the way takes as many. One with enchantments keeps its last 10 uses for a repair, as with other tools.
 - When a rod is used up, it goes on with the next one.
 - A catch takes one use, or two in water that is one block deep, where the bite pulls the bobber to the bottom. A line that comes in without one takes none, or two when the bobber lies on a block.
 - A rod in the off hand is not used.
@@ -87,7 +87,7 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
 ## Limits
 
 - **It does not walk**, neither to the water nor to a catch that has `pos`.
-- **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes up to 5 uses, which can break a rod without enchantments.
+- **Mobs in the way** are not seen before the cast. When the bobber catches one, the line comes in and the call ends. That takes up to 5 uses of the rod.
 - **A slot has to be empty**, also when the player carries a stack of cod that has room.
 - **Somebody else's item** that falls next to the bobber in the moment of a catch can be taken for it.
 
@@ -129,7 +129,7 @@ Caught:
 - Three catches of two kinds, with the rod outside the hotbar and a chest in front of the player. No screen opens, the mouse stays free, the line is in afterwards, and the keyboard input is back.
 - In the same pond when it is one block deep: the reply says `treasure=false`. In both cases the server is asked whether it agrees.
 - 10 ink sacs at once, with a bite that comes when chance brings it.
-- With an enchanted rod that has 10 uses left and a plain one that has 3: the plain one catches one, and the reply says `stopped=no_rod`.
+- With an enchanted rod that has 10 uses left and a plain one that has 6: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
 - With a wall that rises between the player and the water after the cast: the reply says where the catch lies.
 
@@ -144,7 +144,7 @@ Refused:
 
 Stopped:
 
-- `NOT_CAUGHT`: the pond gets a lid of glass while the bobber flies, and a cow appears in front of the bobber. The errors say where they are, and the line is in afterwards.
+- `NOT_CAUGHT`: the pond gets a lid of glass while the bobber flies, and a cow appears in front of the bobber. The errors say where they are, and the line is in afterwards. The cow takes 5 of the 6 uses of the rod, which does not break.
 - Pressing B after the first catch: the error tells of it, and the keyboard input is back. The next call uses the line that is still out.
 - `NOT_CAUGHT`: the player takes something else in hand, or a screen stays open.
 - When nothing bites, the answer `stopped=time_up` comes in time, and the line is in.

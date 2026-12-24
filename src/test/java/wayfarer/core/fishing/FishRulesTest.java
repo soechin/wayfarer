@@ -32,12 +32,12 @@ class FishRulesTest {
 
 	@Test
 	void theRodInHandIsTaken() {
-		assertRod(2, 2, DIRT, rod(0, 64), rod(0, 5));
+		assertRod(2, 2, DIRT, rod(0, 64), rod(0, 6));
 	}
 
 	@Test
 	void otherwiseTheFirstOne() {
-		assertRod(1, 0, DIRT, rod(0, 5), rod(0, 64));
+		assertRod(1, 0, DIRT, rod(0, 6), rod(0, 64));
 	}
 
 	@Test
@@ -53,9 +53,9 @@ class FishRulesTest {
 
 	@Test
 	void noRodIsUsedUntilItBreaks() {
-		assertRod(1, 0, rod(0, 2), rod(0, 3));
+		assertRod(1, 0, rod(0, 5), rod(0, 6));
 		assertRefused("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
-			+ " | hint=repair it, or craft one from 3 stick and 2 string", rod(0, 2), rod(1, 10));
+			+ " | hint=repair it, or craft one from 3 stick and 2 string", rod(0, 5), rod(1, 10));
 	}
 
 	@Test
