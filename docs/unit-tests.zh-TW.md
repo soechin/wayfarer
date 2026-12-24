@@ -102,6 +102,68 @@
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
 
+### KeysTest
+
+按住走路鍵時往哪裡走。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leadWhereThePlayerLooksOrToASideOfIt` | 每個鍵各往視線的前、後、左、右 |
+| `twoTogetherLeadInBetweenAndNoFarther` | 同時按兩個鍵往中間走，不會比較快 |
+| `noneLeadsNowhere` | 沒按鍵就不動 |
+| `tellWhichOnesToPress` | 每個方向要按哪些鍵 |
+
+### GroundTest
+
+不照格子走時，玩家周圍是什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `isFreeWhereTheyWalkOrFall` | 平地和不會受傷的落差可以走 |
+| `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
+| `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
+| `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
+| `theBodyTouchesWhatIsWithinHalfItsWidth` | 身體碰得到 0.3 格內的東西 |
+| `theBodyRunsIntoWhatIsHigherThanItsFeet` | 腳不夠高時會撞到方塊 |
+| `theBodyLandsOnTheHighestFloorBelowIt` | 會落在下方最高的地面上 |
+| `dangerIsThePartOfTheBodyOverIt` | 危險程度是身體有多少在上面 |
+| `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
+| `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
+
+### StrideTest
+
+按住按鍵一陣子後會走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksAndSprintsAsFastAsVanilla` | 每秒 4.3 格，衝刺 5.6 格 |
+| `slidesOnWithoutKeys` | 沒按鍵時會繼續滑 |
+| `isStoppedByAWallButSlidesAlongIt` | 牆會擋住，但能沿著牆走 |
+| `getsOutOfAWall` | 貼進牆裡的走得出來 |
+| `jumpsBeforeAStep` | 在階梯前會跳 |
+| `aJumpOntoAStepTakesTime` | 跳上去比走平地久 |
+| `walksUpALowStepWithoutAJump` | 半磚這種低的直接走上去 |
+| `isSlowInTheAirUntilItLands` | 在空中時，按鍵要等落地後才有效果 |
+| `fallsOffAStep` | 會從階梯落下 |
+| `letsGoOfTheKeysBeforeADrop` | 快要滑下落差之前就放開按鍵 |
+| `tellsOfTheDangerItCannotAvoid` | 不管怎麼按都會滑進危險時會說明 |
+| `doesNotMindDangerThatIsThereAlready` | 已經在危險裡的可以走出來 |
+| `staysOverADeepDrop` | 在深落差上空時一直是危險 |
+| `tellsHowFarAwaySomethingIs` | 到某一點的距離 |
+
+### GuideTest
+
+沿著路線走時下一步往哪裡，不必走在格子正中央。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leadsAsFarAheadAsItIsClear` | 直接往後 6 格中走得通的最遠一格 |
+| `doesNotCutACornerThatIsInTheWay` | 不會切過擋路的轉角 |
+| `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
+| `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
+| `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
+
 ### EdgeTest
 
 玩家怎麼探出方塊邊緣，再退回來。
@@ -140,6 +202,9 @@
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | 目標旁邊那段台階的頂端，比台階底端近 |
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
+| `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
+| `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
+| `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
 
 ### WalkerTest
 
@@ -990,7 +1055,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aClickInBetweenStartsThatWaitAnew` | 中間有點擊成功，就重新算 |
 | `whenNoneComesItIsGivenUp` | 等到時間到都沒有東西進入範圍，就停止 |
 | `oneInReachStartsThatWaitAnew` | 有東西進入範圍，就重新算 |
-| `beingShotAtEndsTheWait` | 搆不到任何目標時中箭，立刻停止 |
+| `beingShotAtEndsTheWait` | 走不到弓手那裡、也沒有地方躲時中箭，立刻停止 |
+| `beingShotAtWhileOneComesDoesNot` | 有怪物正在過來，或玩家正走向牠或躲著牠時中箭，不會停止 |
 | `beingShotAtWhileOneIsInReachDoesNot` | 範圍內有目標時中箭，不會停止 |
 | `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
 
@@ -1027,22 +1093,133 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `whatIsPushedAwayCostsNothing` | 殭屍和衛道士來得及推開，不會損血 |
 | `aLittleResistanceDoesNotMatter` | 有些殭屍有一點抗擊退，也一樣 |
-| `whatIsTooFastHitsNowAndThen` | 生氣的終界使者太快，每 40 刻打中一下 |
-| `whatIsHardlyPushedHitsAllTheTime` | 豬布獸幾乎推不動，每 20 刻打中一下 |
-| `withoutRoomNothingIsPushedAway` | 在階梯這種沒有空間的地方，殭屍也一樣 |
+| `whatIsFastOrHardlyPushedIsKeptOffAsWell` | 生氣的終界使者很快、豬布獸不太推得動，也不會損血 |
+| `whatIsBackBeforeTheNextHitHitsAllTheTime` | 天花板很低時，終界使者在下一次打中前就回來了，每 20 刻打中一下 |
+| `withoutRoomItHitsAllTheTime` | 在階梯這種沒有空間的地方，殭屍每 20 刻打中一下 |
 | `whereThereIsRoomTheyAllHitAtOnce` | 在空曠處，兩隻推不開的會同時打 |
 | `whereThereIsNoRoomTheyComeOneAfterTheOther` | 沒有空間時，兩隻會一隻一隻來 |
 | `onlySoManyAreKeptOff` | 最多同時擋住 4 隻，每多一隻多挨一下 |
-| `aCreeperExplodesUnlessTheFirstHitKillsIt` | 苦力怕會爆炸，除非一下就打死 |
-| `aShieldStopsMostOfWhatCannotBeKeptOff` | 有盾時，豬布獸、終界使者和階梯上的殭屍每 60 刻才打中一下 |
-| `aShieldStopsAnExplosion` | 有盾時，苦力怕爆炸不會損血 |
-| `whatIsKeptOffDoesNotHitTheShieldEither` | 本來就推得開的，有盾時也不會損血 |
+| `archersHitOnceEachAndOnceMore` | 每個弓手射中一次，總共再多一次 |
+| `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | 沒有空間時才會被苦力怕炸到，除非一下就打死 |
+| `aShieldStopsAnExplosionAndMostHitsWhereThereIsNoRoom` | 有盾時爆炸不會損血，殭屍每 60 刻才打中一下 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
-| `whatCostsAllTheHealthIsNotSurvived` | 損失比血量少時活得下來，一樣多時活不下來 |
-| `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
-| `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
+| `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |
+| `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者和弓手 |
+| `aHungryPlayerGetsAwayFromFewer` | 太餓不能衝刺時，只跑得過殭屍 |
+| `aFightThatThePlayerSurvivesIsNotRefused` | 血量夠時不會拒絕 |
+| `aFightThatCouldKillThePlayerIsRefused` | 不夠時拒絕，並寫出兩個數字 |
 | `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
+### PursuitTest
+
+生物怎麼走，挨打時怎麼飛。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `walksAsFastAsInTheGame` | 每一刻走的距離和遊戲裡量到的一樣 |
+| `theFirstTickAfterAHitMovesItAsInTheGame` | 殭屍、終界使者和豬布獸挨打後第一刻的移動也一樣 |
+| `aHitThrowsItUpAndBackAndItComesAgain` | 挨打會往後上方飛，落地後再走過來 |
+| `belowACeilingItIsThrownLessFar` | 天花板很低時比較早落地，所以推得比較近 |
+| `aSecondHitInTheAirLiftsItNoFurther` | 在空中再挨打會被推遠，但不會更高 |
+| `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | 幾刻前挨打的，會接著飛完 |
+| `stopsAtThePlayer` | 不會衝過頭 |
+| `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | 衝刺時會往玩家面向的方向推 |
+
+### MeleeTest
+
+玩家往某個方向走時，近戰的生物會怎樣。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyACreeperDoesNotHurtByComingClose` | 苦力怕靠近本身不會讓人受傷，其他的會 |
+| `theMiddleOfTheWindowIsHalfwayBetweenBothReaches` | 玩家比牠多搆得到的距離的一半 |
+| `walksToWhereThePlayerWas` | 牠走向玩家剛才的位置 |
+| `fliesOnWhenItWasHit` | 剛挨打的會先繼續飛 |
+| `isInReachWithTheNearestPartOfItsBody` | 搆不搆得到，看牠身體最近的地方 |
+| `theLongerTheNextHitTakesTheLikelierItGetsThere` | 下一次打得越晚，越可能先被牠打到 |
+| `whatHitsPushesAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
+| `whatIsKeptFromMovingNeitherComesNorIsPushed` | 被困住的不會過來，沒有空間的推不開 |
+| `doesNotHitAgainAtOnce` | 牠打完後 20 刻內不會再打 |
+| `arrivesWhenItIsNearEnoughForTheTime` | 幾刻內會不會走到玩家身邊 |
+| `aShieldThatIsUpInTimeStopsIt` | 只有盾牌舉好之前的攻擊會損血 |
+
+### ShotTest
+
+箭會不會射中。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `oneInTheAirHitsWhoeverStandsInItsWay` | 飛行中的會射中站在路線上的 |
+| `oneInTheAirMissesWhoeverGetsOutOfItsWay` | 走開就射不中 |
+| `oneThatIsPastThePlayerDoesNotMatter` | 已經飛過去的不算 |
+| `oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine` | 即將射出的會射中站著或沿著射線走的 |
+| `oneThatWillBeShotMissesWhoeverRunsAcross` | 來得及的話，橫著跑就射不中 |
+| `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | 不知道何時射出時，每一刻的機會都一樣 |
+| `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
+| `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
+
+### BlastTest
+
+苦力怕爆炸會損失多少血。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `costsLessTheFartherAwayThePlayerIs` | 離得越遠越少，範圍外不會受傷 |
+| `costsLessThePlayerWhoGetsAwayAtOnce` | 立刻離開的損失比較少 |
+
+### RefugeTest
+
+戰鬥時要走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `besideAMobThePlayerReachesIt` | 走到搆得到生物的地方 |
+| `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | 不會把過去的路估得太長 |
+| `awayIsFarFromAllOfThem` | 離開是離每一隻都有 20 格 |
+| `theWayAwayDoesNotLeadPastThem` | 離開的路不經過牠們旁邊 |
+| `awayIsRatherWhereThePlayerWasGoing` | 盡量往原本要去的方向 |
+| `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
+
+### OutlookTest
+
+往某個方向走會有什麼結果，以及哪個方向比較好。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatMattersMoreIsComparedFirst` | 比較的順序：危險、是不是只在躲、損血、下一次多快打中、距離、目的地 |
+| `roundingDoesNotMatter` | 計算誤差不會影響選擇 |
+| `aHitLandsAsSoonAsTheMobIsInReachAndItCounts` | 下一次什麼時候打中 |
+| `oneMobIsHitAfterTheOther` | 有兩隻時輪流打 |
+| `whoTurnsAwayDoesNotHit` | 轉過身就打不到 |
+| `toGetOutOfTheWayOfAnArrowOrABlastIsNoEvasion` | 閃開箭或爆炸不算只在躲 |
+| `whoLeavesDoesNotCareAboutHits` | 離開時不在乎打不打得到 |
+| `whatIsNearEnoughToTheGoalIsAsGood` | 離目的地夠近就算到了 |
+| `theMobHadBetterStayInTheMiddleOfTheWindow` | 生物離玩家遠一點比較好 |
+| `behindAShieldOnlyWhatComesBeforeItIsUpCosts` | 站著時，盾牌舉好後擋得住正面的攻擊 |
+| `aShieldAlsoStopsArrowsAndBlasts` | 箭和爆炸也一樣 |
+
+### FootworkTest
+
+戰鬥時往哪個方向走。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `standsWhenNothingIsToBeDone` | 周圍沒事時站著 |
+| `sprintsToWhereThePlayerWantsToBe` | 衝刺到目的地，夠近就停 |
+| `takesASmallStepToAPlaceNearby` | 目的地很近、一直走會走過頭時，也會走一小步過去 |
+| `walksWhenThePlayerMayNotSprint` | 不能衝刺時用走的 |
+| `turnsAroundToSprint` | 會轉身衝刺 |
+| `jumpsOntoAStep` | 會跳上階梯 |
+| `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |
+| `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
+| `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
+| `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |
+| `goesOutOfTheWayOfAnArrow` | 往旁邊閃開箭 |
+| `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
+| `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停 |
+| `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打也不掉下去 |
+| `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | 衝刺後只打剛才面向的，因為會往那個方向推 |
 
 ### ShieldTimingTest
 
@@ -1050,12 +1227,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `whenNothingIsNearItIsLowered` | 沒有生物打得到玩家時，隨時可以 |
-| `afterABlowItIsLoweredUntilTheNextOneIsClose` | 牠剛打完，而且來得及在下一擊之前舉回去時可以 |
-| `theFirstBlowIsWaitedFor` | 夠近但還沒出手的，先等牠打 |
-| `oneThatIsAboutToHitIsEnough` | 有好幾隻時，只要一隻快要打了就不行 |
-| `anExplosionIsWaitedFor` | 苦力怕在盾舉回去之前就會爆炸時不行 |
-| `whenNoBlowComesItIsLoweredAllTheSame` | 等了 20 刻都沒有出手，就可以打，之後每次都一樣 |
+| `thePlayerHitsWhenNothingCanHurtThemMeanwhile` | 盾牌重新擋得住之前不會受傷，就可以打 |
+| `whenNoBlowComesTheyHitAllTheSame` | 等了 20 刻就照打 |
+| `afterAHitTheyWaitAsLongAgain` | 每打一次就重新開始等 |
 
 ### HuntProgressTest
 
@@ -1179,6 +1353,30 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aWorldThatDoesNotLoadEndsIt` | 玩家已經復活，但周圍的世界 31 秒內沒有載入就結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
+### DeathCauseTest
+
+死亡畫面那則訊息的鍵，怎麼變成告訴 AI 的詞。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theKeyOfTheMessageIsShortened` | 鍵只留下傷害的部分，例如 `lava` |
+| `itIsWrittenLikeAnId` | 大寫字母改成 `_` 加小寫 |
+| `itIsTheSameWhoeverWasInvolvedAndWithWhatever` | 有誰牽涉、用了有名字的物品，以及床爆炸，這些結尾都去掉 |
+| `everyFallIsAFall` | 不論多高、從哪裡摔、是誰害的，都是 `fall` |
+| `anotherMessageDoesNotSayWhatItWas` | 沒有鍵、鍵與死亡無關，或鍵裡有空格（回傳內容不能有空格）時，不說死因 |
+| `theKillerIsKept` | 兇手照給的說 |
+
+### DeathNewsTest
+
+`respawn` 沒有說過的死亡，什麼時候告訴 AI。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aDeathIsToldOnce` | 說一行，有死因、兇手和地點，下一次就沒有 |
+| `itIsAlsoToldWithoutACause` | 不知道死因時，只說地點 |
+| `onlyTheLastOfSeveralIsTold` | 死了兩次，只說第二次 |
+| `nothingIsToldOnceItIsForgotten` | `respawn` 說過，或玩家離開世界之後，就不再說 |
+
 ## 穿過傳送門（`core/portal`）
 
 ### PortalProgressTest
@@ -1225,6 +1423,62 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
+### BlockIdsTest
+
+AI 要找的方塊種類。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `idsAreSeparatedByCommas` | 空白、`minecraft:` 和最後多出的逗號都沒關係 |
+| `anIdOfAnotherModKeepsItsNamespace` | `other:stone` 不是 `stone` |
+| `whatIsNamedTwiceCountsOnce` | 同一個 id 有沒有 `minecraft:` 都算同一種 |
+| `asManyAsAllowedAreFine` | 8 種不會被拒絕 |
+| `moreAreRefused` | 9 種會被拒絕 |
+| `noneIsRefused` | 一個 id 都沒有也會被拒絕 |
+| `whatIsNoBlockIsNamed` | 只要有一個 id 不是方塊就拒絕，原因會列出所有這樣的 id |
+| `airIsRefused` | 有空氣就拒絕，不管還有什麼 |
+
+### BoxTest
+
+AI 要看的範圍。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theCornersComeInAnyOrder` | 每個方向上，哪一個角比較低都可以 |
+| `bothCornersBelongToIt` | 從 -1 到 1 是三格 |
+| `asManyBlocksAsAllowedAreFine` | 1000 格不會被拒絕，不管是立方體還是排成一列 |
+| `moreAreRefusedWithTheLimit` | 1100 格會被拒絕，原因會寫出三邊的長度和上限 |
+| `theLargestThatCanBeAskedForIsRefused` | 從最小到最大的數字圍成的範圍也會被拒絕，雖然格數多到算不出來 |
+| `itsPlacesGoFromTheBottomUp` | 由下往上一層一層，同一層由北到南，同一排由西到東 |
+| `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
+
+### BlockKindTest
+
+方塊和它的狀態怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockWithoutPropertiesIsItsId` | 石頭就是 `stone` |
+| `whatIsNotAsUsualIsTold` | 朝東、打開的門是 `oak_door[facing=east,open=true]` |
+| `whatIsAsUsualIsLeftOut` | 與預設狀態相同的門是 `oak_door` |
+| `theDistanceOfLeavesIsNotTold` | 離原木近的和遠的樹葉都一樣 |
+
+### AreaListTest
+
+哪一格是什麼方塊的那幾行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `ofAirOnlyTheNumberIsTold` | 全是空氣時沒有任何行 |
+| `aSingleBlockHasNoNumber` | 只有一格時只寫座標 |
+| `equalNeighborsAreJoinedInAllDirections` | 整塊石頭是一個範圍，座標是負數也一樣 |
+| `whatDoesNotFitIntoOneBoxTakesMore` | 石頭中間夾著一格泥土時，石頭分成好幾塊 |
+| `noPlaceIsToldTwice` | 兩條交叉的地方只屬於其中一條 |
+| `aBoxGrowsUpOnlyAsAWhole` | 缺一格的那層不會跟下面那層合併 |
+| `kindsComeInTheOrderFromTheBottomUp` | 最低的種類在前，在更高處又出現的還是同一行 |
+| `whatIsUnknownIsNoAirAndComesLast` | 沒有載入或在世界之外的不算空氣，排在方塊後面 |
+| `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 格相鄰的都不同，又離世界中心很遠時，大約 18,000 個字元 |
+
 ### NearbyListTest
 
 附近有什麼的那幾行。
@@ -1238,6 +1492,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `heightCountsInTheDistance` | 上方 6 格的生物比旁邊 3 格的遠 |
 | `sameDistanceGoesByName` | 距離相同時照名稱排 |
 | `ofAKindOnlyTheNearestFewAreListed` | 7 格原木只有最近 6 格寫座標，近的在前，數量則全部算 |
+| `aKindOfWhichThereIsNoneHasNoLine` | 找了但沒有的種類不會列出 |
+| `theFirstOfTwoAtTheSameDistanceComesFirst` | 同一種距離相同的，維持原來的順序 |
 
 ### ItemListTest
 

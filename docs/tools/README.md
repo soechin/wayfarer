@@ -6,6 +6,8 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 |---|---|
 | [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items |
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
+| [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
+| [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
@@ -21,7 +23,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
-| [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are and where they died |
+| [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
 
 ## Replies
 
@@ -81,6 +83,7 @@ events
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
+| `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
@@ -118,21 +121,20 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `by` | The kinds of mobs with which it began |
 | `fighting` | `true` while the fight goes on |
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
-| `stopped` | Why it ended without that: `gone` when nothing is near any more, `blew_up` for a creeper, `paused` or `died`, or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `stopped` | Why it ended otherwise: `gone` when nothing is near any more, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused` or `died`, or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
 | `fought` | `false` when the player did not fight and the action went on |
-| `cost` | About how much health the fight would have cost, when that is why |
 
 What begins a fight:
 
-- A hostile or neutral mob has hurt the player in close combat.
-- A hostile mob is after the player, in sight and in reach, although it has not hit yet. Beside a drop or lava the first push would be too late.
+- A hostile or neutral mob has hurt the player, also with an arrow.
+- A hostile mob in sight is about to hurt the player: it is after them and nearly in reach, a creeper swells, or an archer aims at them. After the first blow it would be too late to step out of the way. A neutral mob counts when it has hurt the player before or they have hit it.
 
 What does not:
 
-- Arrows, fire, a fall and the like. No mob is there to hit.
-- Mobs that [attack does not hit](attack.md#what-it-does-not-hit), and those that would [likely kill the player](attack.md#when-the-fight-would-kill-the-player). The action goes on, which may get the player away, and the event says `fought=false`, once for each mob.
-- Mobs that the player has just fought in vain, for 10 seconds. So the AI can get away with `goto`.
+- Fire, a fall and the like. No mob is there to hit.
+- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob.
+- Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
 - `attack`, which fights whatever attacks, and `respawn`.
 
 While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:
@@ -146,7 +148,8 @@ In the fight:
 - The HUD line shows `AI: fighting off zombie (B to stop)`.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - One in the air lands first.
-- It is over when nothing has come into reach for 3 seconds.
+- When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
+- It is over when nothing has come into reach for 10 seconds.
 
 ## On the screen
 
@@ -175,7 +178,7 @@ In the world there are marks that only this player sees:
 | A ring of them on the floor of the target, and a beam above it | All of the time with these three tools |
 | Orange particles around the blocks to dig, like a door frame, and a faint orange tint on them | `make_path` |
 | See-through blocks where some will be placed | `make_path` |
-| A red outline around one mob, as vanilla has for glowing ones, also behind blocks | A fight: the mob that is hit, or the animal that is hunted |
+| A red outline around one mob, as vanilla has for glowing ones, also behind blocks | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 
 - The beam: from 40 blocks away it is 20 blocks high, to show above trees, and 5 blocks from up close. Less than 3 blocks away only the ring is left.
 - `make_path` shows about the next 8 steps of its road. When it finds another way, the marks change with it.
@@ -264,7 +267,8 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 
 - When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_status` tells of both. After that, `goto` works.
 - Pressing B ends the fight at once and gives the keyboard back.
-- Neither a cactus nor a hoglin that hurts the player ends `break_block`. Its reply ends with the event of the hoglin, with `fought=false`.
+- Neither a cactus nor an iron golem that hurts the player ends `break_block`. Its reply ends with the event of the golem, with `fought=false`.
+- An arrow that hurts the player while a husk is near does not end the fight.
 - A husk that hits back does not end `attack`.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.

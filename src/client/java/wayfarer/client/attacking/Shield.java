@@ -2,7 +2,6 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
@@ -10,6 +9,8 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.UseKey;
+import wayfarer.core.attacking.Footwork;
+import wayfarer.core.attacking.Melee;
 import wayfarer.core.attacking.ShieldTiming;
 
 import java.util.Collection;
@@ -32,12 +33,9 @@ final class Shield {
 	private static final int SWOLLEN = FUSE - 2;
 
 	/** Vanilla: how far from its body a mob hits as a rule ({@code Mob.DEFAULT_ATTACK_REACH}). */
-	private static final double MOB_REACH = Math.sqrt(2.04) - 0.6;
-	/**
-	 * Design choice: a mob can be this much nearer than the client knows, because the server tells it only every 3 ticks ({@code
-	 * EntityType.updateInterval}). Cost: the player waits for the blow of some that stand too far away.
-	 */
-	private static final double NEARER = 0.5;
+	static final double MOB_REACH = Math.sqrt(2.04) - 0.6;
+	/** Derived: the client sees a blow a tick after it, and the server hears of what the player does then in the next one. */
+	private static final int SEEN_LATE = 2;
 
 	private final LocalPlayer player;
 	private final ShieldTiming timing = new ShieldTiming();
@@ -62,29 +60,35 @@ final class Shield {
 		return mob.isSwinging() || mob instanceof HoglinBase hoglin && hoglin.getAttackAnimationRemainingTicks() > 0;
 	}
 
-	/** Whether the player may hit now, in which they are open to these mobs for a moment. */
-	boolean mayLower(Collection<Mob> mobs) {
-		if (!isUp()) return true;
-		long now = player.level().getGameTime();
-		int untilBlast = mobs.stream().filter(mob -> mob instanceof Creeper creeper && creeper.getSwellDir() > 0)
-			.mapToInt(mob -> FUSE - Math.round(((Creeper) mob).getSwelling(1) * SWOLLEN)).min().orElse(FUSE);
-		return timing.mayLower(mobs.stream().filter(this::isAtPlayer).map(mob -> blows.containsKey(mob) ? (int) (now - blows.get(mob)) : ShieldTiming.NEVER)
-			.toList(), untilBlast);
+	/** For how many ticks the mob cannot hit, because the player has just seen it hit. */
+	int quiet(Mob mob) {
+		return blows.containsKey(mob) ? (int) Math.max(0, blows.get(mob) + Melee.BETWEEN_BLOWS - SEEN_LATE - player.level().getGameTime()) : 0;
 	}
 
-	private boolean isAtPlayer(Mob mob) {
-		return mob.getBoundingBox().inflate(MOB_REACH + NEARER, NEARER, MOB_REACH + NEARER).intersects(player.getBoundingBox());
+	/**
+	 * Whether the player may hit now, for which they are open for a moment.
+	 *
+	 * @param danger whether something can hurt them meanwhile
+	 */
+	boolean mayHit(boolean danger) {
+		return !isUp() || timing.mayHit(danger);
+	}
+
+	/** In how many ticks it blocks when the player stands behind it from now on, or {@link Footwork#UNGUARDED}. */
+	int untilUp() {
+		if (isUp()) return Math.max(0, ShieldTiming.OPEN - player.getTicksUsingItem());
+		return isReady(player) ? ShieldTiming.OPEN : Footwork.UNGUARDED;
+	}
+
+	/** In how many ticks a creeper that swells explodes. */
+	static int untilBlast(Creeper creeper) {
+		return FUSE - Math.round(creeper.getSwelling(1) * SWOLLEN);
 	}
 
 	/** Whether the player holds one that can be raised. Vanilla: after the hit of an axe it cannot for 5 seconds. */
 	static boolean isReady(LocalPlayer player) {
 		ItemStack held = player.getOffhandItem();
 		return held.has(DataComponents.BLOCKS_ATTACKS) && !player.getCooldowns().isOnCooldown(held);
-	}
-
-	/** Turns it toward the mob. Vanilla: an enderman does not come as long as the player looks into its eyes ({@code Enderman.isBeingStaredBy}). */
-	void turnTo(Mob mob) {
-		if (isReady(player)) player.lookAt(EntityAnchorArgument.Anchor.EYES, mob.position());
 	}
 
 	/** Raises it in the coming tick, or keeps it raised, unless the player uses something else. */

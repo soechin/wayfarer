@@ -7,7 +7,7 @@
 ## 回傳內容
 
 ```
-OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60
+OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin
 ```
 
 | 鍵 | 意思 |
@@ -16,6 +16,8 @@ OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=12
 | `pos` | 玩家現在腳所在的方塊座標 `x,y,z` |
 | `died_dim` | 玩家死在哪個維度 |
 | `died_pos` | 玩家死在哪裡 |
+| `died_of` | [死因](#死因) |
+| `killer` | 殺死玩家的生物種類；死於熔岩之類的其他原因時，是玩家當時正在對付的生物。`player` 是別的玩家，`self` 是玩家自己造成的，例如自己點的 TNT。沒有牽涉到誰時不會出現，例如被掉下來的鐵砧砸死，或被發射器的箭射死 |
 
 ## 怎麼重生
 
@@ -38,6 +40,40 @@ AI 從這些地方知道玩家死了：
 - 掉在玩家死亡的地方，也就是 `died_pos`，還有一部分經驗值。
 - 5 分鐘後消失。附近沒有人時，時間不會前進。
 - 遊戲規則 `keep_inventory` 開啟時，東西還在玩家身上。
+
+### 死因
+
+`died_of` 可以用來判斷值不值得回去撿東西。它是死亡畫面那則訊息的鍵的簡短寫法，所以可能出現下表以外的值：
+
+| `died_of` | 發生什麼事 |
+|---|---|
+| `mob`、`arrow`、`explosion` | 被生物打死、射死，或炸死，例如苦力怕。`killer` 可能還在那裡 |
+| `lava` | 死在熔岩裡。掉進熔岩的東西也會燒掉，獄髓製的除外 |
+| `in_fire`、`on_fire` | 死在火裡，或離開火以後燒死。掉進火裡的東西也會燒掉 |
+| `fall`、`fly_into_wall` | 摔死，不論從哪裡摔下來；或用鞘翅撞牆 |
+| `drown`、`in_wall`、`starve`、`freeze` | 溺水、卡在方塊裡窒息、餓死、在粉雪裡凍死 |
+| `out_of_world` | 掉出世界，身上的東西也一起掉出去 |
+| `bad_respawn_point` | 在地獄或終界使用床，或在其他地方使用重生錨，因而爆炸 |
+| `generic_kill` | 指令 `kill` |
+
+伺服器沒有說的時候不會出現：
+
+- 遊戲規則 `show_death_messages` 關閉時。這時也沒有 `killer`。
+- 玩家死後離開世界，再回來時。
+
+### 沒有用這個工具就重生
+
+AI 呼叫之前，玩家可能就已經重生：自己按了「重生」，或遊戲規則 `immediate_respawn` 開啟，這時不會出現死亡畫面。這個工具會回傳 `NOT_ALLOWED`，而任何工具下一次成功時，最後會多一個[事件](README.zh-TW.md#事件)。玩家還沒重生時，[get_status](get_status.zh-TW.md) 也是這樣說出死因：
+
+```
+OK in_world=true dim=minecraft:overworld pos=8,70,-3 health=20 ...
+events
+- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60
+```
+
+- `of` 和 `killer` 就是回傳內容裡的 `died_of` 和 `killer`，`dim` 和 `pos` 是玩家死在哪裡。
+- 只說一次，而且只說最後一次死亡。`respawn` 的回傳內容說過的，就不會再有事件。
+- `immediate_respawn` 開啟時，正在執行的動作通常還是以 `ERR DEAD` 結束。如果玩家在同一個 tick 內就重生，則以該動作「玩家重生了」的錯誤結束。
 
 ### 等什麼
 
@@ -63,7 +99,7 @@ AI 從這些地方知道玩家死了：
 
 - `NOT_IN_WORLD`：玩家不在世界裡，或重生到一半離開世界。
 - `NOT_ALLOWED`
-  - 玩家沒有死。可能已經自己重生了。
+  - 玩家沒有死。可能[沒有用這個工具就重生了](#沒有用這個工具就重生)。
   - 這是極限模式的世界。
 - `DEAD`
   - 伺服器 5 秒沒有回應。
@@ -84,6 +120,9 @@ AI 從這些地方知道玩家死了：
 - 在標題畫面回傳 `NOT_IN_WORLD`。
 - 玩家活著時回傳 `NOT_ALLOWED`。
 - 死在地獄後，`get_status` 顯示 `health=0`，玩家回到主世界的重生點。沒有打開任何畫面，接著馬上呼叫的 `goto` 也走得到。
+- 死於熔岩、有名字的屍殼、玩家自己，以及掉下來的鐵砧之後，回傳的內容都說得出來；屍殼說的是種類，不是名字，鐵砧則不算 `killer`。關閉死亡訊息時，`died_of` 和 `killer` 都沒有。
+- 玩家還沒重生時，`get_status` 會說出這次死亡，但只說一次；玩家自己重生之後也會說。`respawn` 說出死因時就沒有事件，不論是在同一個回傳內容，還是接下來的 `get_status`。
+- 在立即重生的世界，`respawn` 回傳 `NOT_ALLOWED`，下一次 `get_status` 說出這次死亡，再下一次就沒有。
 - 在死亡畫面按 B 後回傳 `PAUSED`，再按一次也一樣，玩家不會重生。玩家自己按下「重生」後，再按 B 就會恢復。
 - 伺服器沒有回應時回傳 `DEAD`。
 - 在極限模式的世界回傳 `NOT_ALLOWED`，玩家不會重生。
@@ -92,3 +131,4 @@ AI 從這些地方知道玩家死了：
 
 - 世界沒有載入，以及載入時又死一次的情形。什麼時候結束是獨立的規則，由 `RespawnProgressTest` 檢查。
 - 重生到一半暫停。`PlayerControlGameTest` 對所有不受死亡影響的動作一起檢查。
+- 其他的死因。除了真的掉下來的鐵砧，測試用的是指令 `damage`，產生的訊息和真的發生時一樣。用詞怎麼來的由 `DeathCauseTest` 檢查。

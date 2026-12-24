@@ -55,11 +55,6 @@ public final class Walker {
 		WAY_CHANGED
 	}
 
-	/** Which of the two walking keys to press. */
-	public enum Keys {
-		NONE, FORWARD, BACK
-	}
-
 	/**
 	 * What to do this tick.
 	 *

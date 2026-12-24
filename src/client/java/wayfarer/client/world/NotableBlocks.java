@@ -15,7 +15,8 @@ import java.util.Set;
 
 /**
  * Finds the blocks worth telling the AI about: what it may want to gather, use or keep away from. Everything else, such as
- * stone, dirt and leaves, would only bury them. Cost: the AI does not learn of a block that is missing here.
+ * stone, dirt and leaves, would only bury them. Cost: of a block that is missing here the AI learns only when it looks for it
+ * with {@link BlockSearch}.
  */
 public final class NotableBlocks {
 	private static final List<TagKey<Block>> GROUPS = List.of(BlockTags.OVERWORLD_NATURAL_LOGS, BlockTags.IRON_ORES,

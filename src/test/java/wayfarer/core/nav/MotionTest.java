@@ -84,15 +84,15 @@ class MotionTest {
 
 	/** @param x how far east of the block's west side, and z how far south of its north side */
 	private static Motion standing(double x, double z) {
-		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + z, 0, 0, true, false, 0.1, 0.5);
+		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + z, 0, 0, 0, true, false, 0.1, 0.5);
 	}
 
 	/** Going east. */
 	private static Motion slidingIn(double x, double vx) {
-		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + 0.5, vx, 0, true, false, 0.1, 0.5);
+		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + 0.5, vx, 0, 0, true, false, 0.1, 0.5);
 	}
 
 	private static Motion sliding(double vx, double vz) {
-		return new Motion(BLOCK.x() + 0.5, BLOCK.y(), BLOCK.z() + 0.5, vx, vz, true, false, 0.1, 0.5);
+		return new Motion(BLOCK.x() + 0.5, BLOCK.y(), BLOCK.z() + 0.5, vx, 0, vz, true, false, 0.1, 0.5);
 	}
 }

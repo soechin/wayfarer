@@ -14,6 +14,8 @@
 		"fabric-client-gametest": [
 			"wayfarer.gametest.GetStatusGameTest",
 			"wayfarer.gametest.GetSurroundingsGameTest",
+			"wayfarer.gametest.FindBlocksGameTest",
+			"wayfarer.gametest.InspectAreaGameTest",
 			"wayfarer.gametest.PauseGameTest",
 			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",
@@ -36,6 +38,7 @@
 			"wayfarer.gametest.UseOnAnimalsGameTest",
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
+			"wayfarer.gametest.FightMovesGameTest",
 			"wayfarer.gametest.EnterPortalGameTest",
 			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.SleepGameTest",

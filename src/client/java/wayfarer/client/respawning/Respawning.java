@@ -7,6 +7,8 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.respawning.DeathCause;
+import wayfarer.core.respawning.DeathNews;
 import wayfarer.core.respawning.RespawnProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -17,9 +19,12 @@ import java.util.concurrent.Future;
 /** Brings a dead player back to life. Client thread only. */
 public final class Respawning {
 	private final PlayerControl control;
+	private final DeathNews deaths;
 
-	public Respawning(PlayerControl control) {
+	/** @param deaths forgets a death when the reply tells of it */
+	public Respawning(PlayerControl control, DeathNews deaths) {
 		this.control = control;
+		this.deaths = deaths;
 	}
 
 	/** Checks whether the player is dead and may come back, and starts it until {@code cancelled} is done. */
@@ -36,12 +41,17 @@ public final class Respawning {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot come back to life in a hardcore world",
 				"ask the player what to do"));
 		}
+		DeathCause cause = ((CauseOfDeath) mc.player).wayfarer$causeOfDeath();
 		// The dead do not move, so the keyboard stays.
-		return control.start(mc.player, new Respawn(mc.player.input, new RespawnProgress()), cancelled);
+		return control.start(mc.player, new Respawn(mc.player.input, new RespawnProgress(), cause, deaths), cancelled);
 	}
 
-	/** Coming back to life. The game makes a new player object for it, so the player is looked up in every tick. */
-	private record Respawn(ClientInput input, RespawnProgress progress) implements Action {
+	/**
+	 * Coming back to life. The game makes a new player object for it, so the player is looked up in every tick.
+	 *
+	 * @param cause what killed the player, or null if the server has not told
+	 */
+	private record Respawn(ClientInput input, RespawnProgress progress, DeathCause cause, DeathNews deaths) implements Action {
 		@Override
 		public String doing() {
 			return "respawning";
@@ -81,13 +91,15 @@ public final class Respawning {
 			return why.reply(doing(), ErrorCode.DEAD);
 		}
 
-		private static ToolResult respawned(LocalPlayer player) {
+		private ToolResult respawned(LocalPlayer player) {
+			deaths.forget();
 			Kv reply = Kv.of("OK")
 				.put("dim", player.level().dimension().identifier())
 				.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()));
 			player.getLastDeathLocation().ifPresent(died -> reply
 				.put("died_dim", died.dimension().identifier())
 				.put("died_pos", Coords.block(died.pos().getX(), died.pos().getY(), died.pos().getZ())));
+			if (cause != null) reply.put("died_of", cause.of()).put("killer", cause.killer());
 			return ToolResult.ok(reply);
 		}
 	}

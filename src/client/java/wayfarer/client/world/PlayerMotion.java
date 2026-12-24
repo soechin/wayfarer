@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Motion;
+import wayfarer.core.nav.Stride;
 
 /** Reads how the player is moving. */
 public final class PlayerMotion {
@@ -13,7 +14,9 @@ public final class PlayerMotion {
 	public static Motion of(LocalPlayer player) {
 		Vec3 v = player.getDeltaMovement();
 		double friction = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
-		return new Motion(player.getX(), player.getY(), player.getZ(), v.x, v.z, player.onGround(), player.horizontalCollision,
-			Body.push(player.onGround(), player.getSpeed(), friction), Body.keep(player.onGround(), friction));
+		// Vanilla: Player.getSpeed is faster while they sprint, but how the player goes on is still open.
+		double speed = player.getSpeed() / (player.isSprinting() ? Stride.SPRINT : 1);
+		return new Motion(player.getX(), player.getY(), player.getZ(), v.x, v.y, v.z, player.onGround(), player.horizontalCollision,
+			Body.push(player.onGround(), speed, friction), Body.keep(player.onGround(), friction));
 	}
 }

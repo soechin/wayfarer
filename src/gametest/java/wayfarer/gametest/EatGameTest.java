@@ -227,9 +227,14 @@ public class EatGameTest implements FabricClientGameTest {
 		return eating;
 	}
 
-	/** That the player has stopped eating the bread that {@link #sendAndEat} began, with 10 food points, and does not go on. */
+	/**
+	 * That the player has stopped eating the bread that {@link #sendAndEat} began, with 10 food points, and does not go on.
+	 *
+	 * <p>Vanilla ({@code LocalPlayer.onSyncedDataUpdated}): when the server tells only after the key was let go that the player had begun,
+	 * they seem to eat again until it tells that they have stopped. If the key was still held behind a screen, the bread would get eaten.
+	 */
 	private static void expectNothingEaten(ClientGameTestContext ctx, TestServerContext server, String when) {
-		if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("eat " + when + ": the player should have let go of the key");
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		ctx.waitTicks(ANOTHER_MEAL);
 		if (server.computeOnServer(s -> player(s).isUsingItem())) throw new AssertionError("eat " + when + ": the player should not eat on the server");
 		expectCarried(ctx, server, "bread 2", when);
