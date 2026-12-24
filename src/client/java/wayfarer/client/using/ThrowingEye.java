@@ -114,7 +114,10 @@ final class ThrowingEye implements Action {
 		return null;
 	}
 
-	/** Vanilla: the server tells how many are left before it answers the click ({@code ServerPlayerGameMode.useItem}). In creative, none is used up. */
+	/**
+	 * Vanilla: the server tells how many are left ({@code ServerPlayer.tick}) before it answers the click ({@code ServerGamePacketListenerImpl.tick}),
+	 * because {@code MinecraftServer.tickChildren} comes to the worlds before the connections. In creative, none is used up.
+	 */
 	private boolean thrown() {
 		return eye != null || Carried.count(player, Items.ENDER_EYE) < before;
 	}
