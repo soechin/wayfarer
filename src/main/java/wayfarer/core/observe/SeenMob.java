@@ -1,0 +1,34 @@
+package wayfarer.core.observe;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+/**
+ * A mob around the player, as seen from where they stand.
+ *
+ * @param pos      the position of its feet, such as {@code 1,2,3}
+ * @param distance how far it is from the player's eyes, in blocks
+ * @param inSight  whether the player can click on it from here
+ * @param blocker  what is in front of it when it is near enough, such as {@code oak_fence at 1,2,3}; otherwise null
+ */
+public record SeenMob(String pos, double distance, boolean inSight, String blocker) {
+	/** What to say when there is none of a kind around. */
+	public static ToolResult none(String kind) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the animals around you");
+	}
+
+	/**
+	 * What to say when the player cannot click on it from here.
+	 *
+	 * @param purpose what for, such as {@code to use wheat on}
+	 * @param reach   how far the player reaches from their eyes, in blocks
+	 */
+	public ToolResult outOfReach(String kind, String purpose, double reach) {
+		if (blocker != null) {
+			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos, "go where nothing is between you and it");
+		}
+		// Rounded up, so that it never looks as if it were in reach.
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "the next " + kind + " " + purpose + " is at " + pos + ", " + Math.ceil(distance * 10) / 10
+			+ " blocks away; you reach " + reach + " blocks from your eyes");
+	}
+}

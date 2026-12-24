@@ -1,6 +1,7 @@
 package wayfarer.core.using;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.observe.SeenMob;
 import wayfarer.core.using.AnimalRules.Candidate;
 import wayfarer.core.using.AnimalRules.Unfit;
 
@@ -24,30 +25,30 @@ class AnimalRulesTest {
 
 	@Test
 	void oneThatThePlayerCannotClickOnIsPassedOver() {
-		assertChosen(1, new Candidate("1,2,3", 1, false, null, false, "stone at 4,5,6"), near(2));
+		assertChosen(1, new Candidate(new SeenMob("1,2,3", 1, false, "stone at 4,5,6"), false, null), near(2));
 	}
 
 	@Test
 	void aGrownOneComesBeforeAYoungOne() {
-		assertChosen(1, new Candidate("1,2,3", 1, true, null, true, null), near(2));
+		assertChosen(1, new Candidate(new SeenMob("1,2,3", 1, true, null), true, null), near(2));
 	}
 
 	@Test
 	void aYoungOneIsTakenWhenThereIsNoOther() {
-		assertChosen(1, unfit(1, Unfit.NOT_HUNGRY), new Candidate("1,2,3", 2, true, null, true, null));
+		assertChosen(1, unfit(1, Unfit.NOT_HUNGRY), new Candidate(new SeenMob("1,2,3", 2, true, null), true, null));
 	}
 
 	@Test
 	void saysHowFarTheNextOneIs() {
 		assertEquals("ERR CANNOT_REACH | the next cow to use wheat on is at 1,2,3, 7.3 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto", refused(new Candidate("7,8,9", 9, false, null, false, null), new Candidate("1,2,3", 7.21, false, null, false, null),
+			+ " | hint=go closer with goto", refused(new Candidate(new SeenMob("7,8,9", 9, false, null), false, null), new Candidate(new SeenMob("1,2,3", 7.21, false, null), false, null),
 			unfit(1, Unfit.NOT_HUNGRY)));
 	}
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
 		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3 | hint=go where nothing is between you and it",
-			refused(new Candidate("1,2,3", 2, false, null, false, "oak_planks at 4,5,6")));
+			refused(new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null)));
 	}
 
 	@Test
@@ -59,7 +60,7 @@ class AnimalRulesTest {
 	void countsWhyItDoesNothingToAny() {
 		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (too young: 1, not hungry: 2); the nearest is at 1,2,3"
 			+ " | hint=look for others farther away; an animal eats again within 5 minutes after it was fed or had young",
-			refused(new Candidate("4,5,6", 2, true, Unfit.YOUNG, true, null), unfit(1, Unfit.NOT_HUNGRY), unfit(3, Unfit.NOT_HUNGRY)));
+			refused(new Candidate(new SeenMob("4,5,6", 2, true, null), true, Unfit.YOUNG), unfit(1, Unfit.NOT_HUNGRY), unfit(3, Unfit.NOT_HUNGRY)));
 	}
 
 	@Test
@@ -79,11 +80,11 @@ class AnimalRulesTest {
 	}
 
 	private static Candidate near(double distance) {
-		return new Candidate("1,2,3", distance, false, null, true, null);
+		return new Candidate(new SeenMob("1,2,3", distance, true, null), false, null);
 	}
 
 	private static Candidate unfit(double distance, Unfit why) {
-		return new Candidate("1,2,3", distance, false, why, true, null);
+		return new Candidate(new SeenMob("1,2,3", distance, true, null), false, why);
 	}
 
 	private static void assertChosen(int expected, Candidate... animals) {

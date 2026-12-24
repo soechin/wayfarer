@@ -12,6 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.core.observe.SeenMob;
 
 import java.util.stream.Stream;
 
@@ -46,6 +47,11 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 				: BlockSurroundings.name(player.level(), block.getBlockPos());
 		}
 		return new MobSight(null, distance, blocker);
+	}
+
+	/** The same for the rules, which do not need to know where to aim. */
+	public SeenMob seen(Entity mob) {
+		return new SeenMob(BlockSurroundings.text(mob.blockPosition()), distance, aim != null, blocker);
 	}
 
 	/** The id of a kind of mob as the AI is told it, without {@code minecraft:}. */

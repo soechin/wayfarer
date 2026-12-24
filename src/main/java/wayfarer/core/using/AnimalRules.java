@@ -1,5 +1,6 @@
 package wayfarer.core.using;
 
+import wayfarer.core.observe.SeenMob;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -37,16 +38,16 @@ public final class AnimalRules {
 	/**
 	 * An animal of the kind that was asked for.
 	 *
-	 * @param pos      the position of its feet, such as {@code 1,2,3}
-	 * @param distance how far it is from the player's eyes, in blocks
-	 * @param young    whether it is not grown up
-	 * @param unfit    why the item is not used on it now, or null
-	 * @param inSight  whether the player can click on it from here
-	 * @param blocker  what is in front of it when it is near enough, such as {@code oak_fence at 1,2,3}; otherwise null
+	 * @param young whether it is not grown up
+	 * @param unfit why the item is not used on it now, or null
 	 */
-	public record Candidate(String pos, double distance, boolean young, Unfit unfit, boolean inSight, String blocker) {
+	public record Candidate(SeenMob mob, boolean young, Unfit unfit) {
 		/** Design choice: a young one that is fed only grows faster, and nothing is bred. Cost: a grown one is taken even if it does not eat now. */
 		private static final Comparator<Candidate> GROWN_THEN_NEAR = Comparator.comparing(Candidate::young).thenComparing(Candidate::distance);
+
+		private double distance() {
+			return mob.distance();
+		}
 	}
 
 	/**
@@ -70,8 +71,9 @@ public final class AnimalRules {
 	public static Choice choose(String item, String kind, List<Candidate> animals, double reach) {
 		List<Integer> fit = IntStream.range(0, animals.size()).filter(i -> animals.get(i).unfit() == null).boxed()
 			.sorted(Comparator.comparing(animals::get, Candidate.GROWN_THEN_NEAR)).toList();
-		return fit.stream().filter(i -> animals.get(i).inSight()).findFirst().map(i -> new Choice(null, i))
-			.orElseGet(() -> new Choice(fit.isEmpty() ? none(item, kind, animals) : outOfReach(item, kind, animals.get(fit.getFirst()), reach), -1));
+		return fit.stream().filter(i -> animals.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i))
+			.orElseGet(() -> new Choice(fit.isEmpty() ? none(item, kind, animals)
+				: animals.get(fit.getFirst()).mob().outOfReach(kind, "to use " + item + " on", reach), -1));
 	}
 
 	/**
@@ -84,27 +86,15 @@ public final class AnimalRules {
 			"go next to another one, such as the one at " + next);
 	}
 
-	private static ToolResult outOfReach(String item, String kind, Candidate next, double reach) {
-		if (next.blocker() != null) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, next.blocker() + " is in front of the " + kind + " at " + next.pos(),
-				"go where nothing is between you and it");
-		}
-		// Rounded up, so that it never looks as if it were in reach.
-		return ToolResult.error(ErrorCode.CANNOT_REACH, "the next " + kind + " to use " + item + " on is at " + next.pos() + ", "
-			+ Math.ceil(next.distance() * 10) / 10 + " blocks away; you reach " + reach + " blocks from your eyes");
-	}
-
 	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
 	private static ToolResult none(String item, String kind, List<Candidate> animals) {
-		if (animals.isEmpty()) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the animals around you");
-		}
+		if (animals.isEmpty()) return SeenMob.none(kind);
 		Map<Unfit, Long> reasons = animals.stream()
 			.collect(Collectors.groupingBy(Candidate::unfit, () -> new EnumMap<>(Unfit.class), Collectors.counting()));
 		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
 		Stream<String> notes = reasons.keySet().stream().flatMap(unfit -> Stream.ofNullable(unfit.note));
 		Candidate nearest = animals.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + why + "); the nearest is at "
-			+ nearest.pos(), Stream.concat(Stream.of("look for others farther away"), notes).collect(Collectors.joining("; ")));
+			+ nearest.mob().pos(), Stream.concat(Stream.of("look for others farther away"), notes).collect(Collectors.joining("; ")));
 	}
 }

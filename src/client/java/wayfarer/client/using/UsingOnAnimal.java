@@ -136,9 +136,7 @@ final class UsingOnAnimal implements Action {
 		List<AnimalRules.Candidate> candidates = new ArrayList<>();
 		for (int i = 0; i < animals.size(); i++) {
 			Animal animal = animals.get(i);
-			MobSight sight = sights.get(i);
-			candidates.add(new AnimalRules.Candidate(BlockSurroundings.text(animal.blockPosition()), sight.distance(), animal.isBaby(), unfit(animal),
-				sight.aim() != null, sight.blocker()));
+			candidates.add(new AnimalRules.Candidate(sights.get(i).seen(animal), animal.isBaby(), unfit(animal)));
 		}
 		AnimalRules.Choice choice = AnimalRules.choose(Carried.id(item), MobSight.id(kind), candidates, player.entityInteractionRange());
 		return choice.refused() != null ? new Found(null, null, choice.refused())
