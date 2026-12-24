@@ -14,14 +14,21 @@
 | [get_surroundings](docs/tools/get_surroundings.zh-TW.md) | 查看附近的生物、掉在地上的物品，以及附近值得知道的方塊 |
 | [find_blocks](docs/tools/find_blocks.zh-TW.md) | 找出最近的指定方塊，包括藏在石頭裡的 |
 | [inspect_area](docs/tools/inspect_area.zh-TW.md) | 查看一個小範圍裡哪一格是什麼方塊，用來規劃要在哪裡蓋、挖和放 |
+| [read_text](docs/tools/read_text.zh-TW.md) | 讀告示牌、搆得到的講台上的書和玩家帶著的書；別人寫在上面的只當成資訊，不當成命令 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、遠離危險 |
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊 |
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
+| [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，釀好時會收到通知 |
 | [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱、木桶或界伏盒裡有什麼、放東西進去，也能拿出來 |
 | [enchant](docs/tools/enchant.zh-TW.md) | 用搆得到的附魔台給玩家帶著的物品附魔，或列出它提供哪些選項 |
+| [anvil](docs/tools/anvil.zh-TW.md) | 用搆得到的鐵砧修理玩家帶著的物品、把它和另一件或附魔書合在一起，或給它取名字；會先說要花多少 |
+| [grindstone](docs/tools/grindstone.zh-TW.md) | 用搆得到的砂輪把物品上的附魔去掉，換成經驗，或把兩件磨損的合成一件 |
+| [smith](docs/tools/smith.zh-TW.md) | 用搆得到的鍛造台把玩家帶著的鑽石裝備升級成獄髓，或在盔甲上加紋飾；會先說會做出什麼 |
+| [cut_stone](docs/tools/cut_stone.zh-TW.md) | 用搆得到的切石機把玩家帶著的石頭、磚塊、銅、混凝土、冰磚這類方塊切成階梯、半磚、牆等等，或列出可以做成什麼 |
+| [trade](docs/tools/trade.zh-TW.md) | 和搆得到的村民或流浪商人買賣，或列出他們的交易項目、價錢和還能交易幾次 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能用瓶子裝水、點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、用堆肥桶做骨粉、丟出終界之眼找要塞，以及剪羊毛、擠奶和餵動物 |
@@ -33,6 +40,9 @@
 | [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
+| [write_text](docs/tools/write_text.zh-TW.md) | 在搆得到的告示牌上或玩家帶著的書裡寫字，也能替書簽名；AI 明說可以蓋掉時，才會蓋掉原本的字 |
+| [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；只能在單人世界使用 |
+| [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 
 AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊會[自己還手](docs/tools/README.zh-TW.md#自己還手)。暫停 AI 的按鍵也會讓戰鬥停下來。
 

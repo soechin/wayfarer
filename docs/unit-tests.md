@@ -779,6 +779,76 @@ When the AI hears that a furnace is done or has stopped.
 | `aFasterFurnaceIsDoneInHalfTheTime` | A blast furnace is done after half the time |
 | `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | Out too early, it has made as many as it can in half the time each |
 
+## Brewing (`core/brewing`)
+
+### BrewsTest
+
+The table of what a brewing stand makes. A game test compares it with the recipes of the game.
+
+| Test | What it checks |
+|---|---|
+| `anIngredientChangesThePotionAndNotTheBottle` | Nether wart and magma cream do the same to a potion, a splash potion and a lingering potion, which each stay what they are |
+| `gunpowderAndDragonBreathChangeTheBottleAndNotThePotion` | Gunpowder makes a splash potion of the same kind, dragon breath a lingering one |
+| `whatAnIngredientDoesNotChangeStaysAsItIs` | Any other bottle stays as it is, and with dirt every one does |
+| `eachBottleBecomesOnlyOneThingWithAnIngredient` | No bottle is in the table twice with the same ingredient |
+| `aBottleIsMeantByItsNameOrWithoutThePotion` | `potion[water]` is meant by that name and by `potion`, not by another potion or another bottle |
+
+### StandTest
+
+What the reply says about a brewing stand.
+
+| Test | What it checks |
+|---|---|
+| `whatBrewsIsToldWithWhatItBecomes` | The bottles, the ingredient, what they become and the fuel |
+| `bottlesThatTheIngredientDoesNotChangeStayAsTheyAre` | Among different bottles, only those that change become something else |
+| `whenNothingBrewsItSaysSo` | An empty one says `brewing=none` |
+| `whatIsStillInItIsTold` | Without brewing, the bottles and the ingredient that lie in it are listed |
+| `theBlazePowderThatLiesThereCountsAsFuel` | Each blaze powder that lies there is 20 brews more |
+| `whatWasJustPutInCountsAsBrewing` | Before the server says that it brews, it is told as if it did |
+| `eachNameIsCounted` | Each name comes once, with how many there are |
+
+### OrderTest
+
+What to put into a brewing stand, or why nothing is.
+
+| Test | What it checks |
+|---|---|
+| `takingOutIsAlwaysPossibleAndPutsNothingIn` | Without an ingredient nothing is refused and nothing goes in, also while it brews |
+| `whatIsNoIngredientIsRefused` | Dirt is refused before the brewing stand is opened |
+| `anIngredientThatDoesNotChangeTheBottlesSaysWhichItDoes` | The error lists the bottles that it does change, of the kind of bottle that was asked for if there are any |
+| `whatMakesAnotherBottleSaysOfWhichKind` | For gunpowder and dragon breath it says any brewed potion or splash potion instead of listing all |
+| `upToThreeBottlesGoIn` | Two of two, and three of four |
+| `blazePowderIsAddedOnlyWithoutFuel` | One blaze powder goes in when there is no fuel; without any, the error says how to get it |
+| `theBlazePowderThatBurnsIsTold` | The blaze powder that goes in as fuel is named, also in an error, and apart from the one to brew with |
+| `theBlazePowderToBrewWithDoesNotBurn` | To brew with blaze powder without fuel takes two |
+| `aBrewingStandThatBrewsIsNotDisturbed` | While it brews, nothing is put in; the reason says what it makes |
+| `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | The error lists the potions that the player does carry, if any |
+| `whatIsStillInTheBrewingStandIsNotSaidToBeCarried` | The errors about bottles tell what the player carries apart from what is still in the brewing stand |
+| `whatComesOutCanGoInAgain` | Bottles from the brewing stand count together with those that the player carries |
+| `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | `potion` picks the only kind that the ingredient changes, and is refused when there is none |
+| `ofSeveralKindsTheAiMustNameOne` | With two such kinds the error names them |
+| `withoutTheIngredientNothingIsPutIn` | Bottles alone are refused |
+| `anErrorTellsWhatWasMoved` | What came out and what went in are named, each only when there was something |
+
+### BrewNewsTest
+
+When the AI hears that a brewing stand is done or has stopped.
+
+| Test | What it checks |
+|---|---|
+| `whenThePlayerHearsItThatIsToldOnce` | Done when the player hears it, also a moment late, and told once |
+| `aBrewingStandThatIsNotHeardInTimeHasStopped` | Not heard for 5 seconds after its time, something was taken out |
+| `whereItIsNotHeardItIsReckoned` | Too far away to be heard, it is done after its time |
+| `whenThePlayerMayHaveMissedItItIsReckonedToo` | The same once the player has been that far away |
+| `farAwayItStandsStill` | The time that the player is too far away for it to go on does not count |
+| `aBrewingStandThatIsGoneHasStopped` | One that is gone for more than a second has stopped |
+| `oneThatTheServerPutsBackIsNotGone` | One that is back before that has not |
+| `usingItAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew |
+| `whatTheAiWasNotToldStaysToBeTold` | After an error the event is still told |
+| `aBrewingStandThatWasBusyIsFollowedToo` | After an error, one that brews is followed |
+| `eachBrewingStandHasItsOwnNews` | Several brewing stands each have their event |
+| `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the brewing stands |
+
 ## Using chests (`core/storing`)
 
 ### ChestRulesTest
@@ -839,6 +909,154 @@ Whether the server has told what the table offers, and whether it has enchanted 
 | `theOffersComeOnlyOnceSoThatNoneIsTakenTwice` | After the offers it only waits until the item is enchanted, whatever the table shows |
 | `aServerThatDoesNotEnchantEndsIt` | It ends 5 seconds after an offer was taken when the item is still not enchanted |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+## Repairing (`core/repairing`)
+
+### AnvilRulesTest
+
+What goes into an anvil, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `anOrderNeedsSomethingToDo` | Neither something to use up nor a name is refused; one of them is enough |
+| `aCountBelowOneIsRefused` | 0 is refused, and 1 is not |
+| `onlyABookIsChosenByAnEnchantment` | An enchantment is refused without an enchanted book |
+| `aNameThatTheGameDoesNotAllowIsRefused` | A name with a character that the game leaves out, and one with a character too many, are refused |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | A new sword with more enchantments is left alone, and so are renamed ingots |
+| `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | As many ingots as quarters are missing, but no more than the stack or `count` has |
+| `whatIsChangedGoesInFirst` | The sword goes in before the ingots, and a name tag alone |
+| `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | Such a thing gets one use for each ingot |
+| `whatIsNotWornIsNotRepaired` | A sword with all its uses is refused |
+| `whatDoesNotFitIsRefused` | Dirt for a sword is refused, and so are two of something that does not wear out |
+| `whatIsNotCarriedCannotBeUsedUp` | The reason names the ingots, the second sword or the enchantment that is missing; those with a name do not count |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | Of three swords the enchanted one is kept, and the most worn plain one goes |
+| `theOneWithANameIsKept` | A renamed sword is kept even if the other one is better, and two renamed ones are not joined |
+| `theOnlyKindOfBookIsUsed` | Two equal books need no choice, and a renamed one does not count |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books; with the enchantment, also with `minecraft:` in front, the right one goes in |
+| `ofBooksWithTheEnchantmentThePlainestIsUsed` | Of three books with the enchantment the one that holds nothing else goes in |
+| `ofBooksThatAreAsPlainTheAiHasToSayWhich` | Two levels of one enchantment are refused and listed; with the level the right one goes in, and a level that no book has is refused |
+| `aBookCanBeNamedByAllThatItHolds` | When no single enchantment tells the books apart, several with commas in between do |
+| `ofTwoBooksBothHaveTheEnchantment` | When two books are joined, the enchantment chooses both |
+| `whatHasNoNameYetIsNamedFirst` | One without a name goes first, and then one with another name; the number of those with the name is told |
+| `whatHasTheNameAlreadyIsRefused` | It is refused when all of them have the name |
+| `theNameThatItHasStaysWithoutAnotherOne` | The game is told the new name, or else the one that the item has, or an empty one for none |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost |
+| `aNameThatChangesNothingIsRefused` | The name that the item has by itself is refused, and another one is not |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name; an enchantment or more uses are a change |
+| `twoBooksMakeABetterOneOrNothing` | The same for two books, which do not wear out |
+| `aLevelThatIsTooLowIsRefused` | Exactly the level it costs is enough, and one less is refused; not in creative mode. The hint names `count` only when several are used up |
+| `theOfferTellsWhatComesOutAndWhatItTakes` | The reply without `apply`, for a repair and for a name |
+| `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | The reply after it, with an anvil that is as before, worse, or broken |
+| `whatComesOutNeedsRoom` | The reason when there is no room |
+| `anErrorAfterTakingItSaysWhatIsKnown` | The reason says that it may be done and with which number it is not, or once it is confirmed, what came out |
+
+### GrindstoneRulesTest
+
+What goes into a grindstone, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `theOneThatIsMissedLeastLosesItsEnchantments` | Of several enchanted swords the one with the fewest enchantments and the most wear goes in; a plain, a renamed and a cursed one and another tool stay |
+| `betweenEqualOnesTheLowerLevelsAreMissedLess` | Of three that differ in nothing else, the one whose enchantment has the lowest level goes in |
+| `oneWithANameLosesThemOnlyWhenThereIsNoOther` | A renamed sword goes in when only that has enchantments |
+| `withoutEnchantmentsThereIsNothingToTakeOff` | The reason says whether there are no enchantments or only curses |
+| `theTwoMostWornPlainOnesAreJoined` | The better one of the two is kept; an enchanted and a renamed one and another tool stay |
+| `joiningNeedsTwoPlainOnes` | An enchanted and a renamed one do not count |
+| `whatDoesNotWearOutIsNotJoined` | Two stacks of dirt are refused |
+| `joiningHasToGiveMoreUsesThanTheBetterOneHas` | One more use is enough; as many as before, or nothing at all, is refused |
+| `anEnchantmentHasToBeGone` | It is refused when all of them stay, or when nothing comes out |
+| `theReplyListsWhatIsTakenOffAndWhatStays` | The reply without and with `apply`, for a sword that keeps a curse |
+| `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | The least and the most experience, rounded as in vanilla, and a single number when they are the same |
+| `theReplyTellsWhatBecomesOfTwo` | The reply without and with `apply`, for two swords |
+
+### SmithRulesTest
+
+What goes into a smithing table, why nothing does, why the player does not take what comes out, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `whatTheTableDoesNotTakeIsNamed` | The reason names the item, the template and the material that do not fit their place, and the hint what goes together |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
+| `whatIsNotCarriedCannotBeUsedUp` | The reason names the template, the material or both; those with a name do not count |
+| `oneOfEachGoesInOutOfTheSmallestStacks` | The item goes in first, then the material and the template; renamed ones stay, and the number of templates is told |
+| `theBestOneIsChanged` | Of several the most enchanted one is changed, and then the least worn; another trim does not matter |
+| `oneThatHasTheTrimAlreadyIsChangedLast` | A better one that has this trim already comes after a plain one |
+| `whatChangesNothingIsRefused` | It is refused when nothing comes out, or the same as before; the reason says when the trim is there already |
+| `theReplyTellsWhatBecomesOfTheTrim` | The reply without and with `apply` for armor with another trim, and the reason after it is confirmed |
+| `theReplyTellsWhatBecomesOfDiamondGear` | The reply without and with `apply` for a sword that becomes netherite |
+
+## Cutting stone (`core/cutting`)
+
+### CutRulesTest
+
+What a stonecutter makes of a block, why nothing is cut, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `whatAStonecutterDoesNotCutIsRefused` | Dirt is refused, with and without a result |
+| `whatItDoesNotMakeOfTheBlockIsRefused` | An oak slab out of stone is refused; a stone slab and the list are not |
+| `theListIsInOrderAndTellsHowManyComeOutOfOne` | What can be made is listed by id, with how many come out of one block |
+| `fewerBlocksThanOrderedAreRefused` | The reason says how many of them there are; exactly enough is no problem |
+| `everythingThatComesOutNeedsRoom` | The reason says for how many there is room; exactly enough is no problem |
+| `theReplyTellsWhatWasMadeAndWhatIsLeft` | The reply after ten slabs out of five stone |
+| `whatTheServerHasNotCutIsTold` | The reason when nothing is cut, and when it is only a part |
+| `whatFellOnTheGroundIsTold` | What came out and the player has not got is counted, and is none when they have as many or more; the reason says how many fell |
+| `anErrorAfterTakingItSaysWhatIsKnown` | The reason says that it may be done and how to tell that it is not, or once it is confirmed, what was cut and what of it fell on the ground |
+
+## Trading (`core/trading`)
+
+### OfferTest
+
+What a trader offers and how often it can be taken.
+
+| Test | What it checks |
+|---|---|
+| `whatAPotionHoldsAndTheEnchantmentsAreInBrackets` | A potion is named with its effect and a book with its enchantments; anything else is only the id |
+| `theIdOrOneOfTheEnchantmentsIsEnoughToNameIt` | The id alone, the full name and one of several enchantments mean the book; another enchantment does not |
+| `whatRunsOutFirstLimitsHowOftenItCanBePaid` | With two things to pay, the one that runs out first counts |
+| `theSlotsLimitHowManyTradesAreDoneAtOnce` | No more at once than one slot holds of each thing to pay, and the mouse of what comes out |
+| `oneTradeIsAlwaysDone` | One trade is done even when it gives more than a stack |
+| `itIsAsGoodAsBeforeUnlessItCostsMoreOrIsAnotherOne` | A lower price is fine; a higher one, something else to pay or something else to get is not |
+
+### TraderRulesTest
+
+Whom the player trades with.
+
+| Test | What it checks |
+|---|---|
+| `theNearestThatTradesIsTaken` | The nearest is taken, and one that does not trade is passed over |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | One behind something or out of reach is passed over for one farther away that can be clicked on |
+| `saysHowFarTheNextOneIs` | The reason when the nearest is out of reach |
+| `saysWhatIsInFrontOfIt` | The reason when something is in front of it |
+| `saysWhenThereIsNone` | The reason when nobody is around |
+| `countsWhyNoneTrades` | The reason counts the babies, nitwits, those without a profession and those asleep |
+| `tellsWhatHelpsToKnowAboutEachReason` | The hint says that a nitwit never trades, and how a villager gets a profession |
+
+### TradeRulesTest
+
+Which offer is taken, why nothing is traded, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `theListIsInTheOrderOfTheTrader` | The list of offers, with the price, how often it can be taken and paid for, and the enchantments |
+| `aWanderingTraderHasNoLevel` | Its replies have no level |
+| `theOfferIsFoundByWhatItGives` | The offer that gives the item is taken |
+| `whatItDoesNotGiveIsRefused` | The reason names all that the trader gives, each once |
+| `severalWaysToGetItAreListedAndNoneIsTaken` | With other things to pay or other enchantments, the reason lists the offers and the hint says how to tell them apart |
+| `whatIsPaidTellsThemApart` | `pay` picks one of them, also by the second thing to pay |
+| `whatItDoesNotTakeIsRefused` | The reason says what can be paid instead |
+| `thePlainOneIsMeantWhenThereIsAnEnchantedOneAsWell` | The id alone means the plain one when there are both |
+| `ofThoseThatDifferOnlyInTheNumbersTheCheapestIsTaken` | The cheapest is taken, or a dearer one when only that can be taken so often |
+| `whatIsSoldOutIsRefused` | The reason says that it is sold out, or how often it can still be taken |
+| `tooLittleToPayWithIsRefused` | The reason says how much of what is lacking; exactly enough is no problem |
+| `everythingThatComesOutNeedsRoom` | The reason says for how many trades there is room; exactly enough is no problem |
+| `theReplyTellsWhatCameInAndWhatWasPaid` | The reply after five trades, and after one for two things |
+| `whatWasPaidIsNotReckonedFromThePrice` | When the price fell in between, the reply has what was really paid |
+| `whyOnlyAPartWasTradedIsTold` | The reasons when the server refuses, the room is gone or the offer has changed, before the first trade and after some |
+| `whatFallsOnTheGroundIsTold` | The reason when there is no room any more, before the first trade and after some |
+| `anErrorInBetweenSaysWhatIsKnown` | The reason says how many trades are done, which may be, and how to tell that they are not |
 
 ## Equipping (`core/equipping`)
 
@@ -1686,6 +1904,177 @@ What happens from tick to tick once a player has got into a portal.
 | `aWorldThatDoesNotLoadEndsIt` | It ends when the world on the other side does not load within 31 seconds |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+## Notes (`core/notes`, `notes`)
+
+### NotesTest
+
+What the AI can write down, and how it is told again.
+
+| Test | What it checks |
+|---|---|
+| `eachNoteHasALineInTheOrderOfTheNames` | How many there are, then one line for each; without any there is only the first line |
+| `theSameNameReplacesTheText` | There is only one note of a name |
+| `withoutATextTheNoteIsGone` | The others stay, and what was read before does not change |
+| `aTextCannotPassForAnotherPartOfTheReply` | A text with quotes, line breaks and what looks like another note and an event stays one line between quotes |
+| `aNameHasOnlySmallLettersDigitsAndUnderscores` | Capitals, spaces, dots, slashes, line breaks and other letters are refused, so a name can be no path |
+| `aLongNameIsRefused` | 32 characters are fine, 33 are not |
+| `aLongTextIsRefused` | 500 characters are fine, also letters that take two in Java, and 501 are not; several spaces count as one |
+| `aTextThatShowsNothingIsRefused` | One of only characters that cannot be seen |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | A reply of 8000 characters is fine, 8001 are not; one note can still be replaced or removed then |
+| `whatIsNotThereCannotBeRemoved` | Removing a note that does not exist is refused |
+| `thereAreNotesOnlyInASingleplayerWorld` | Outside a world and on a server there are none, each with its reason |
+
+### NotesNewsTest
+
+When the AI hears that there are notes.
+
+| Test | What it checks |
+|---|---|
+| `theNotesOfAWorldAreToldOnce` | How many there are, and only once |
+| `aWorldWithoutNotesIsNoNews` | Nothing is told when there are none |
+| `notesThatCannotBeReadAreTold` | Then it says so instead of how many, once |
+| `whatTheAiHasReadIsNotTold` | Nothing is told after `read_notes` |
+| `anAiThatConnectsLaterIsToldToo` | It is told once more, although the one before it has read them |
+| `outsideAWorldNothingIsTold` | Neither before the first world nor after leaving one, also when it was not told yet |
+| `eachWorldIsToldByItself` | After leaving a world and entering one it is told again |
+| `theGameDoesNotWaitWhileTheNotesAreCounted` | The client thread can go on while the file is read |
+
+### NotebookTest
+
+Reading and writing the file with the notes, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `withoutAFileThereAreNoNotesAndNothingIsWritten` | Reading, and removing what is not there, make no file |
+| `whatIsWrittenIsThereAfterARestart` | Another notebook reads the same, with signs and Chinese; there is only the one file, and a person can read it |
+| `theReplyHasWhatWasThereBefore` | Replacing and removing tell the old text |
+| `theNotesAreCounted` | None without a file, and no number when the file is damaged or cannot be read |
+| `whatIsRefusedChangesNothing` | A bad name and a text that is too long leave the file as it is, and make no other |
+| `asManyNotesAsAllowedCanBeReadAgain` | A file that is as large as it can get is not taken for a damaged one |
+| `aDamagedFileIsToldAndLeftAlone` | Half a file, one with more after its end, an empty one, other JSON, the same name twice, a comment, one that is too large, no text, and names and texts against the rules: each with its reason. Reading and removing do not change it |
+| `writingKeepsACopyOfADamagedFile` | The old file is copied under the next free name, which the reply tells; not when the note itself is refused |
+| `whatACrashLeftUnfinishedIsNotRead` | A half-written new file changes nothing, and the next note replaces it |
+| `whenItCannotBeWrittenTheOldNotesStay` | The error says so, and the notes from before can be read |
+| `whenItCannotBeReadNothingIsWritten` | Every call gives the error, which does not tell where the folder is on this computer |
+| `aWorldThatIsGoneIsNotMadeAnew` | The folder of a world that was deleted is not created again |
+| `notesWrittenAtTheSameTimeAreAllKept` | 20 calls at once write 20 notes |
+
+## Signs and books (`core/writing`)
+
+### ReadTargetTest
+
+What the AI can ask to read.
+
+| Test | What it checks |
+|---|---|
+| `aWholePositionIsAPlaceAndNoneIsABook` | With x, y and z it is a place, without any of them a book that is carried |
+| `aPartOfAPositionIsRefused` | Without one of x, y and z |
+| `aBookIsOnlyChosenAmongThoseCarried` | A position and a book together are refused |
+| `pagesBeginWithOne` | The first page is 1, also when none is named; 0 is refused |
+
+### ReadingTest
+
+How texts on signs and in books are told.
+
+| Test | What it checks |
+|---|---|
+| `aSignHasALineForEachSide` | Its id, position, whether it is waxed, and the lines of each side, joined without the empty ones |
+| `aTextCannotPassForAnotherPartOfTheReply` | On a sign, on a page, in a title and as the name of an author, a text with quotes, line breaks and what looks like another side, an event and an error stays in its place |
+| `norCanOneThatEndsWithABackslash` | On a sign, and on a page of which the rest is cut off, it becomes `/`, so that the quotes end there |
+| `aBookHasALineForEachPage` | With title and author when it is signed, and from the page on that the AI wants |
+| `aBookWithoutPagesIsNoError` | It has no lines; asking for its second page is refused |
+| `aPageThatIsNotThereIsRefused` | The reason says how many pages there are |
+| `aLongBookIsToldInParts` | 8000 characters in one reply are fine, also letters that take two in Java; `next_page` says where to go on |
+| `aPageThatIsTooLongIsCutAndSaysSo` | One of 8001 characters has `cut=true` |
+| `theOnlyBookIsReadWithoutSayingWhich` | It is read at once, and so is one that the AI names |
+| `severalBooksAreListed` | One line for each, with its title or the 60 characters that it begins with |
+| `aBookThatIsNotCarriedIsRefused` | Without any book, and with a number below or above those there are |
+
+### WriteOrderTest
+
+What the AI can ask to write.
+
+| Test | What it checks |
+|---|---|
+| `theSideIsFrontOrBackOrLeftOut` | Any other side is refused |
+| `aSignNeedsATextAndHasNoTitle` | Without a text, and with a title |
+| `aBookNeedsATextOrATitleAndHasNoSide` | One of the two is enough |
+| `aTitleThatNoPlayerCanTypeIsRefused` | 15 characters are fine, 16 are not |
+| `whereItIsComesFirst` | A part of a position is refused before anything else |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | Every kind of line break becomes the same one, and a tab becomes a space; in a title a line break does, too |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | Such as the one that begins a color, in a text and in a title |
+
+### LinesTest
+
+How a text is put on the four lines of a sign.
+
+| Test | What it checks |
+|---|---|
+| `eachLineOfTheTextIsOneOfTheSign` | Also an empty one; spaces at both ends go, and the rest stays empty |
+| `aLineThatIsTooWideGoesOnAfterASpace` | One that just fits stays whole |
+| `aWordThatIsTooWideIsBroken` | Never in the middle of a letter that takes two characters in Java |
+| `aLetterThatIsWiderThanTheSignStillGetsALine` | So that it ends |
+| `moreThanFourLinesAreRefused` | Those of the text and those that it is broken into; the reason says how many there are, and how much fits |
+| `aLineThatTheServerDoesNotTakeIsRefused` | More than 384 characters, however narrow they are |
+
+### SignRulesTest
+
+Whether the player can write on a sign, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `theSideIsTheOneThatThePlayerStandsBefore` | When the AI names none; naming that one is fine, too |
+| `theOtherSideIsOutOfReach` | The reason says in which direction to go |
+| `aSignOnAWallHasOnlyAFront` | From behind it is out of reach, and its back is refused |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it is refused |
+| `aTextThatIsThereAlreadyIsNotWrittenAgain` | `already=true`, also on a waxed sign and on the other side |
+| `nobodyWritesOnAWaxedSign` | Also not with `replace` |
+| `whatOnlyCommandsMakeStays` | Also with `replace` |
+| `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
+
+### PagesTest
+
+How a text is put on the pages of a book.
+
+| Test | What it checks |
+|---|---|
+| `aShortTextIsOnePage` | With an empty line in it |
+| `theTextGoesOnWhereThePageIsFull` | A text that just fills a page stays on it |
+| `emptyLinesAtTheTopAndAtTheBottomAreLeftOut` | Also where one page ends and the next begins |
+| `threeDashesBeginAPage` | Only when nothing else is in the line; two such lines in a row make no empty page |
+| `aTextWithoutAnythingIsRefused` | Only such lines and empty ones |
+| `aBookHasAHundredPages` | One more is refused, and the reason says how many there are |
+| `aPageThatTheServerDoesNotTakeIsRefused` | More than 1024 characters, however narrow they are |
+
+### BookRulesTest
+
+Which book is written in, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `aBlankBookIsTakenFirst` | Also one that only has empty pages, and also with `replace` |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it is refused, also when the AI says which book |
+| `theAiSaysWhichOfSeveralItMeans` | With two that have a text it has to; a number that there is not is refused |
+| `nobodyWritesInASignedBook` | Also not with `replace`; without a `writable_book` the AI hears how to get one |
+| `aBookIsSignedAsItIs` | The one with a text, not a blank one |
+| `whatIsThereAlreadyIsNotWrittenAgain` | `already=true` for a book with this text and title; not when the AI names another book, or when only the title is new |
+| `onlyTheBookThatWasChosenIsWrittenIn` | When another book, or none, is in its place by then, it is refused |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | A signed book counts only when it is to be signed |
+| `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
+
+### SignProgressTest
+
+Writing on a sign, tick by tick.
+
+| Test | What it checks |
+|---|---|
+| `theTextIsWrittenOnceTheScreenIsOpen` | Click, wait, write, wait for the server, done |
+| `anotherTextBeforeItIsWrittenIsNotTheOwnOne` | A change before that does not count |
+| `somethingStaysInTheWay` | It gives up after 3 seconds without a click |
+| `theServerAnswersWithoutOpeningTheScreen` | It gives up a second after the answer |
+| `theServerDoesNotAnswerTheClick` | It gives up after 5 seconds |
+| `theServerDoesNotConfirmTheTextAndThatIsTheLongest` | It gives up 5 seconds after writing, and never takes longer than it says |
+
 ## Observation (`core/observe`)
 
 ### CompassTest
@@ -1900,6 +2289,7 @@ How `key=value` pairs are written.
 | `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written as they are |
 | `nullValuesAreSkipped` | A key without a value is left out |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
+| `textWithSpacesStandsBetweenQuotes` | Quotes and line breaks in it cannot end it |
 
 ### SectionTest
 
@@ -1921,6 +2311,11 @@ How text that somebody else wrote, such as the name of an item, gets into a repl
 | `nothingThatUnicodeSaysToIgnoreIsPassedOn` | The same for every character that Unicode calls ignorable |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | One of only signs or spaces is `_` |
 | `aLongTextIsCut` | After 50 characters, and never within one |
+| `aTextThatIsQuotedKeepsItsSigns` | Text that stands between quotes keeps its signs and spaces, except those at the ends |
+| `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | Every kind of line break, tabs and several spaces become one space, and `"` becomes `'` |
+| `norCanWhatLooksLikeQuotes` | Everything that Unicode calls easy to confuse with `"` becomes `'`, but for a letter of Yiddish; so do low and Chinese quotation marks |
+| `norCanABackslashAtTheEndMakeThemAPartOfTheText` | Backslashes at the end, and those that Unicode calls the same, become one `/`; all others stay |
+| `aTextThatIsQuotedHidesNothing` | What cannot be seen is left out, also every character that Unicode calls ignorable |
 
 ### ToolResultTest
 
@@ -1980,9 +2375,19 @@ What to do in each tick during a visit to a block with a screen, such as a furna
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not open the block |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
+### AnswerTest
+
+Waiting for what the server tells when it was asked for something in a block with a screen, such as an anvil.
+
+| Test | What it checks |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | It waits a tick after the first sign of an answer, because the cost comes after the items |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | It ends after 5 seconds without an answer |
+| `anAnswerInTheLastTickStillCounts` | The slowest answer that counts ends exactly at the most ticks it says it can take |
+
 ### LateScreenTest
 
-How long the screen of a block is still expected after the action that clicked on the block is over.
+How long the screen of a block or a mob is still expected after the action that clicked on it is over.
 
 | Test | What it checks |
 |---|---|
@@ -1991,6 +2396,9 @@ How long the screen of a block is still expected after the action that clicked o
 | `aSecondAfterTheAnswerNoneIsExpected` | After that second it is over |
 | `whatOpensAfterTheNextClickStaysOpen` | When the player has clicked again since the answer, the next screen is for that click |
 | `aNextClickBeforeTheAnswerChangesNothing` | When they clicked again before it, the screen that comes with the answer is closed all the same |
+| `afterAClickThatIsNeverAnsweredItIsClosedForFiveSeconds` | The server never answers a click on a mob; a screen that opens within five seconds is closed |
+| `fiveSecondsAfterAClickThatIsNeverAnsweredNoneIsExpected` | After these five seconds it is over |
+| `whatOpensAfterTheClickThatFollowsOneThatIsNeverAnsweredStaysOpen` | When the player has clicked on a mob again, the next screen is for that click |
 
 ### ControlTest
 
@@ -2114,6 +2522,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
 | `cancellingStopsTheCallWithThatIdOnly` | A cancellation reaches the running call with that id; one with an unknown id is ignored |
 | `aCallWithTheIdOfARunningOneIsRefused` | A second call with the id of a running one gets error -32600; the first can still be cancelled, and its id is free once it is over |
+| `anAiThatConnectsHearsOfTheNotes` | After each `initialize`, the first success ends with the event about notes, and the second one does not |
 | `aNewSessionStopsTheCallsOfTheOldOne` | A new `initialize` cancels a call that is still running |
 | `aNewSessionStopsACallThatIsJustStarting` | A call that passed the session check just before a new `initialize` is cancelled as well |
 | `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |

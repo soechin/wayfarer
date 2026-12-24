@@ -14,14 +14,21 @@ You watch in the same game, and can stop the AI at any time.
 | [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs, which items on the ground and which blocks worth knowing about are nearby |
 | [find_blocks](docs/tools/find_blocks.md) | Finds the nearest blocks of the kinds it names, also inside the rock |
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
+| [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
+| [brew](docs/tools/brew.md) | Brews potions in a brewing stand within reach, out of bottles and ingredients that the player carries, and hears when they are done |
 | [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
 | [enchant](docs/tools/enchant.md) | Enchants an item that the player carries at an enchanting table within reach, or lists what the table offers |
+| [anvil](docs/tools/anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with another one or an enchanted book, or gives it a name; tells first what that costs |
+| [grindstone](docs/tools/grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones |
+| [smith](docs/tools/smith.md) | Upgrades diamond gear that the player carries to netherite at a smithing table within reach, or puts a trim on armor; tells first what comes out |
+| [cut_stone](docs/tools/cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries into stairs, slabs, walls and more at a stonecutter within reach, or lists what can be made of them |
+| [trade](docs/tools/trade.md) | Buys from and sells to a villager or wandering trader within reach, or lists what they offer, at which price and how often |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
@@ -33,6 +40,9 @@ You watch in the same game, and can stop the AI at any time.
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
+| [write_text](docs/tools/write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; replaces a text that is there only when it says so |
+| [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; only in singleplayer worlds |
+| [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 
 While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, because the AI needs seconds to answer. The key that pauses the AI stops that, too.
 

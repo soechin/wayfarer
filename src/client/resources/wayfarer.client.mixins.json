@@ -6,6 +6,7 @@
 		"AttackKeyMixin",
 		"BlockChangesMixin",
 		"BlockItemInvoker",
+		"BrewSoundsMixin",
 		"CauseOfDeathMixin",
 		"DeathMessageMixin",
 		"FinishedItemMixin",
@@ -14,6 +15,7 @@
 		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
 		"ServerPoseMixin",
+		"SignScreenAccessor",
 		"TrapDoorInvoker",
 		"UseKeyMixin"
 	],

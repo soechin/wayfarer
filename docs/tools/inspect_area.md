@@ -63,7 +63,7 @@ Never told is `distance`, by which the game decides whether leaves decay and whe
 
 - Blocks hidden behind others are told as well, such as ore inside the rock.
 - All kinds of air are the same, also those of caves.
-- Not told: what is in a chest, what is written on a sign, and mobs or items in the box.
+- Not told: what is in a chest, what is written on a sign, which [read_text](read_text.md) tells, and mobs or items in the box.
 
 ## Why at most 1000 blocks
 

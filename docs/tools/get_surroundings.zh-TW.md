@@ -63,7 +63,7 @@ blocks r=16
 
 只看得到客戶端知道的實體；16 格內的都看得到。
 
-接著是清單，每種生物一行。
+接著是清單，每種生物一行。村民每種職業一行，因為職業決定他們[交易](trade.zh-TW.md)什麼：`villager[farmer]`、`villager[nitwit]`，沒有職業的（例如小孩）是 `villager`。
 
 ## 動物
 
@@ -103,7 +103,11 @@ blocks r=16
 - 工作台、床
 - 熔爐、高爐和煙燻爐，也就是 [smelt](smelt.zh-TW.md) 能用的
 - [enchant](enchant.zh-TW.md) 使用的附魔台、書櫃，以及用來做紙和書的甘蔗
+- [anvil](anvil.zh-TW.md) 使用的鐵砧，包括變舊的兩種，以及 [grindstone](grindstone.zh-TW.md) 使用的砂輪
+- [smith](smith.zh-TW.md) 使用的鍛造台，以及 [cut_stone](cut_stone.zh-TW.md) 使用的切石機
+- [brew](brew.zh-TW.md) 使用的釀造台，以及幾乎所有藥水都要先用到的地獄疙瘩，不管熟了沒有：地獄要塞裡的都是剛種下的
 - [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
+- [read_text](read_text.zh-TW.md) 能讀的各種告示牌和講台
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
 - [成熟的作物](#成熟的作物)、西瓜、南瓜
@@ -112,7 +116,7 @@ blocks r=16
 
 ### 成熟的作物
 
-`wheat`、`carrots`、`potatoes`、`beetroots`、`nether_wart`、`sweet_berry_bush` 和 `cocoa` 完全長成時才列出。還沒成熟就挖掉，最多只會拿回當初種下的東西。`sweet_berry_bush` 在成熟的前一個階段就有一些莓果，這不會說。
+`wheat`、`carrots`、`potatoes`、`beetroots`、`sweet_berry_bush` 和 `cocoa` 完全長成時才列出。還沒成熟就挖掉，最多只會拿回當初種下的東西。`sweet_berry_bush` 在成熟的前一個階段就有一些莓果，這不會說。
 
 - 用 [break_block](break_block.zh-TW.md) 收成，用 [place_block](place_block.zh-TW.md#種植) 再種回去。
 - 想知道一塊田長到哪裡，用 [inspect_area](inspect_area.zh-TW.md) 看其中一株。
@@ -130,7 +134,7 @@ blocks r=16
 
 | 部分 | 意思 |
 |---|---|
-| 第一個字 | 實體、物品或方塊的 id，不含 `minecraft:`，例如 `pig` |
+| 第一個字 | 實體、物品或方塊的 id，不含 `minecraft:`，例如 `pig`；村民會在方括號裡加上職業 |
 | `n` | 範圍內這一種有幾個，掉落物是各堆加起來；只有一個時省略 |
 | `pos` | 最近那一個的方塊座標，掉落物是最近那一堆 |
 | `dir` | 從玩家看最近那一個的方位；見下 |
@@ -161,7 +165,7 @@ blocks r=16
 
 - 在標題畫面，回傳的內容完全等於 `NOT_IN_WORLD` 錯誤。
 - 正午晴天獨自站在 y=250 的石頭平台上時，`biome` 是 `plains`、`time` 是 `day`，四份清單都是 `none=true`。
-- 完全長成的小麥、胡蘿蔔、馬鈴薯、甜菜根、地獄疙瘩、甜莓灌木和可可，加上西瓜和南瓜，各有一行。同樣的作物差一個階段成熟、而且離得更近時，不列出。
+- 完全長成的小麥、胡蘿蔔、馬鈴薯、甜菜根、甜莓灌木和可可，加上剛種下的地獄疙瘩、西瓜和南瓜，各有一行。同樣的作物差一個階段成熟、而且離得更近時，不列出。
 - 東邊 3 格和 5 格各有一隻豬、64 格有一隻羊，西邊 4 格有一隻屍殼、6 格有一隻 `hoglin`（都沒有 AI），地上還有物品時，整段回傳內容完全等於預期：
   - 不列：盔甲座、石頭，以及兩軸各 12 格、直線距離 17 格的儲物箱和它上面的屍殼與煤炭。
   - 不列：第二隻羊，兩軸各 46 格、直線距離 65 格。
@@ -184,6 +188,22 @@ blocks r=16
 ### EnchantGameTest
 
 - 列出附魔台、書櫃和甘蔗。
+
+### AnvilGameTest
+
+- 列出鐵砧、變舊的兩種鐵砧、砂輪、鍛造台和切石機。
+
+### BrewGameTest
+
+- 列出釀造台和地獄疙瘩。
+
+### TradeGameTest
+
+- 農夫、沒有職業的村民和流浪商人各有一行。
+
+### ReadTextGameTest
+
+- 列出立著的、平貼在牆上的和懸掛式的告示牌，以及講台。
 
 ### PauseGameTest
 

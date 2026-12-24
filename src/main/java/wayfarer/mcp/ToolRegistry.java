@@ -52,6 +52,8 @@ public final class ToolRegistry {
 		public static final Hints USE = new Hints(false, true, false, false);
 		/** Switches a block, which can set off anything that is connected with it; asking again can switch it back. */
 		public static final Hints SWITCH = new Hints(false, true, false, false);
+		/** Replaces or removes what the AI has written before; asking again for the same changes nothing more. */
+		public static final Hints NOTE = new Hints(false, true, true, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();
@@ -123,6 +125,11 @@ public final class ToolRegistry {
 			arr.add(o);
 		}
 		return arr;
+	}
+
+	/** An AI has connected, which can be another one than before. */
+	public void connected() {
+		news.forEach(News::connected);
 	}
 
 	/**

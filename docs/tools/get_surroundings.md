@@ -63,7 +63,7 @@ A mob is counted when it is:
 
 Only entities the client knows about are seen; at 16 blocks that is all of them.
 
-Then come the lines, one per species.
+Then come the lines, one per species. Villagers have one for each profession, which decides what they [trade](trade.md): `villager[farmer]`, `villager[nitwit]`, and `villager` for those without one, such as babies.
 
 ## Animals
 
@@ -103,7 +103,11 @@ Only blocks that the AI may want to gather, use or keep away from are listed (`N
 - crafting tables, beds
 - furnaces, blast furnaces and smokers, which [smelt](smelt.md) uses
 - enchanting tables, which [enchant](enchant.md) uses, bookshelves, and sugar cane, of which paper and books are made
+- anvils, also chipped and damaged ones, and grindstones, which [anvil](anvil.md) and [grindstone](grindstone.md) use
+- smithing tables and stonecutters, which [smith](smith.md) and [cut_stone](cut_stone.md) use
+- brewing stands, which [brew](brew.md) uses, and nether wart, with which nearly every potion begins, ripe or not: a fortress has it freshly planted
 - every kind of chest that [chest](chest.md) opens, also barrels and shulker boxes
+- signs of every kind and lecterns, which [read_text](read_text.md) reads
 - nether portals, end portals, end gateways
 - end portal frames, with or without an eye
 - crops [when they are ripe](#ripe-crops), melons, pumpkins
@@ -112,7 +116,7 @@ Everything else, such as stone, dirt and leaves, is left out. With [find_blocks]
 
 ### Ripe crops
 
-`wheat`, `carrots`, `potatoes`, `beetroots`, `nether_wart`, `sweet_berry_bush` and `cocoa` are listed only when they are fully grown. A crop that is broken before gives at most what it was planted with. A `sweet_berry_bush` has some berries already one step earlier, which is not told.
+`wheat`, `carrots`, `potatoes`, `beetroots`, `sweet_berry_bush` and `cocoa` are listed only when they are fully grown. A crop that is broken before gives at most what it was planted with. A `sweet_berry_bush` has some berries already one step earlier, which is not told.
 
 - [break_block](break_block.md) harvests them, and [place_block](place_block.md#planting) plants them again.
 - To see how far a field is, look at one of its plants with [inspect_area](inspect_area.md).
@@ -130,7 +134,7 @@ Then come the lines, one per block id, so `coal_ore` and `deepslate_coal_ore` ha
 
 | Part | Meaning |
 |---|---|
-| first word | Entity, item or block id without `minecraft:`, e.g. `pig` |
+| first word | Entity, item or block id without `minecraft:`, e.g. `pig`; for a villager also the profession in brackets |
 | `n` | How many of that kind are in range, for drops all piles together; left out when there is one |
 | `pos` | Block position of the nearest one, for drops of the nearest pile |
 | `dir` | Compass point from the player to the nearest one; see below |
@@ -161,7 +165,7 @@ Order of the lines:
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
 - Alone on a stone platform at y=250, at noon in clear weather, `biome` is `plains`, `time` is `day` and all four lists are `none=true`.
-- With wheat, carrots, potatoes, beetroots, nether wart, a sweet berry bush and cocoa that are fully grown, a melon and a pumpkin, each has a line. The same crops one step earlier, which are nearer, have none.
+- With wheat, carrots, potatoes, beetroots, a sweet berry bush and cocoa that are fully grown, freshly planted nether wart, a melon and a pumpkin, each has a line. The crops one step earlier, which are nearer, have none.
 - With two pigs 3 and 5 blocks east, a husk 4 and a hoglin 6 blocks west, a sheep 64 blocks east, all without AI, and items on the ground, the whole reply is exactly as expected:
   - Left out: an armor stand, the stone, and a chest with a husk and a piece of coal above it, 17 blocks away in a straight line and 12 along each axis.
   - Left out: a second sheep, 65 blocks away in a straight line and 46 along each axis.
@@ -184,6 +188,22 @@ Order of the lines:
 ### EnchantGameTest
 
 - An enchanting table, bookshelves and sugar cane are listed.
+
+### AnvilGameTest
+
+- An anvil, a chipped one, a damaged one, a grindstone, a smithing table and a stonecutter are listed.
+
+### BrewGameTest
+
+- A brewing stand and nether wart are listed.
+
+### TradeGameTest
+
+- A farmer, a villager without a profession and a wandering trader each have a line.
+
+### ReadTextGameTest
+
+- A sign that stands, one flat on a wall, one that hangs and a lectern are listed.
 
 ### PauseGameTest
 

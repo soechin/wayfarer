@@ -19,8 +19,6 @@ import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -29,6 +27,14 @@ import java.util.stream.Stream;
 public final class Carried {
 	/** The next step when the inventory has no room for something. */
 	public static final String MAKE_ROOM = "drop or place something you carry first";
+
+	/**
+	 * What the AI asks for where it has to say which potion it means.
+	 *
+	 * @param name as {@link #name} has it, or only the id for a potion of any kind
+	 */
+	public record Named(Item item, String name) {
+	}
 
 	private Carried() {
 	}
@@ -48,6 +54,19 @@ public final class Carried {
 	/** The id as the AI is told it, without {@code minecraft:}. */
 	public static String id(Item item) {
 		return BuiltInRegistries.ITEM.getKey(item).toShortString();
+	}
+
+	/** What the AI calls it where that matters: its id, and for a potion which one it is as well, such as {@code potion[healing]}. */
+	public static String name(ItemStack stack) {
+		String kind = potion(stack);
+		return id(stack.getItem()) + (kind == null ? "" : "[" + kind + "]");
+	}
+
+	/** What the AI means with such a name, or null if there is no such item. */
+	public static Named named(String name) {
+		int details = name.indexOf('[');
+		Item item = item(details < 0 ? name : name.substring(0, details));
+		return item == null ? null : new Named(item, id(item) + (details < 0 ? "" : name.substring(details)));
 	}
 
 	public static int count(LocalPlayer player, Item item) {
@@ -81,11 +100,8 @@ public final class Carried {
 
 	/** What it is beyond its id. The enchantments of an enchanted book are those that an anvil takes from it. */
 	public static ItemDetails details(ItemStack stack) {
-		Map<String, Integer> enchantments = new HashMap<>();
-		EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()
-			.forEach(enchantment -> enchantments.put(Registered.id(enchantment.getKey()), enchantment.getIntValue()));
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
-		return new ItemDetails(potion(stack), enchantments, name == null ? null : name.getString());
+		return new ItemDetails(potion(stack), Enchantments.of(stack), name == null ? null : name.getString());
 	}
 
 	/** Where the player can wear it, or null: on the body, or in the off hand for a shield. */
@@ -109,9 +125,17 @@ public final class Carried {
 		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack), place);
 	}
 
-	/** What the rules have to know to choose between stacks. */
+	/** What the rules have to know to choose between stacks. Of an enchanted book, the enchantments are those that it holds. */
 	public static Stack stack(ItemStack stack) {
-		return new Stack(id(stack.getItem()), stack.getCount(), stack.getEnchantments().size(), uses(stack));
+		return new Stack(id(stack.getItem()), stack.getCount(), EnchantmentHelper.getEnchantmentsForCrafting(stack).size(), uses(stack));
+	}
+
+	/**
+	 * Whether it is as it was made. Design choice: a block that uses things up by the number, such as a furnace, only gets such ones, so that
+	 * nothing damaged, enchanted or renamed is lost. Cost: that counts as missing, and worn out iron tools cannot be smelted into nuggets.
+	 */
+	public static boolean asMade(ItemStack stack) {
+		return stack.getComponentsPatch().isEmpty();
 	}
 
 	/** Whether it is made of diamond or netherite, which is what it is repaired with. */

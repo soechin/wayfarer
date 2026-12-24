@@ -30,7 +30,7 @@ public final class RuntimeFile {
 
 	/**
 	 * The folder set by {@code -Dwayfarer.home}, or empty when it is not set.
-	 * There is no default, so nothing is written outside a folder the user chose.
+	 * There is no default, so the token is never written to a folder that the user did not choose.
 	 */
 	public static Optional<Path> home() {
 		String home = System.getProperty(HOME_PROPERTY);

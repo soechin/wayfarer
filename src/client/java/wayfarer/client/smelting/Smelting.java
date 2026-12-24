@@ -16,9 +16,10 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.StationVisit;
+import wayfarer.client.world.BlockPlaces;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.client.world.FurnaceWatch;
+import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -102,7 +103,7 @@ public final class Smelting {
 	private static final class Smelt extends StationVisit<AbstractFurnaceMenu> {
 		private final FurnaceKind kind;
 		private final FurnaceNews news;
-		private final FurnaceNews.Place place;
+		private final BlockPlace place;
 		/** What to smelt, or null. */
 		private final Item item;
 		private final int count;
@@ -122,7 +123,7 @@ public final class Smelting {
 			super(player, pos, kind.id(), screen(kind), ErrorCode.NOT_SMELTED);
 			this.kind = kind;
 			this.news = news;
-			this.place = FurnaceWatch.place(player.level(), pos);
+			this.place = BlockPlaces.of(player.level(), pos);
 			this.item = item;
 			this.count = count;
 			this.fuel = fuel;

@@ -90,7 +90,7 @@ final class OpenFurnace {
 		for (Slot slot : clicks.inventory()) {
 			ItemStack stack = slot.getItem();
 			if (more == 0) return;
-			if (!stack.is(item) || !Supplies.usable(stack)) continue;
+			if (!stack.is(item) || !Carried.asMade(stack)) continue;
 			int some = Math.min(stack.getCount(), more);
 			clicks.move(slot, some, menu.getSlot(into));
 			more -= some;

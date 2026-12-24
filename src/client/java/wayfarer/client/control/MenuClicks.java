@@ -1,19 +1,28 @@
 package wayfarer.client.control;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.HashedStack;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
 /**
- * The clicks that move items between the player and a block whose screen is open. The client moves them on its own first, and the server
- * may put them back. Client thread only.
+ * The clicks that move items in the player's inventory, and between them and a block whose screen is open. The client moves them on its own
+ * first, and the server may put them back, except for a {@link #request}. Client thread only.
  */
 public final class MenuClicks {
+	/** Vanilla: a click on no slot at all, which the server accepts and which moves nothing ({@code AbstractContainerMenu.isValidSlotIndex}, {@code doClick}). */
+	private static final int NO_SLOT = -1;
+	/** Vanilla: no menu has it ({@code AbstractContainerMenu.incrementStateId}). */
+	private static final int NO_STATE = -1;
+
 	private final LocalPlayer player;
 	private final AbstractContainerMenu menu;
 
@@ -44,8 +53,51 @@ public final class MenuClicks {
 		}
 	}
 
+	/** Moves everything in the slot back to where it came from, or if it does not fit there any more, to the other side. What finds no room stays. */
+	public void moveBack(Slot slot, Slot home) {
+		ItemStack stack = slot.getItem();
+		ItemStack there = home.getItem();
+		boolean fits = there.isEmpty() || ItemStack.isSameItemSameComponents(there, stack)
+			&& there.getCount() + stack.getCount() <= home.getMaxStackSize(there);
+		if (fits) move(slot, stack.getCount(), home);
+		else moveAll(slot);
+	}
+
+	/**
+	 * Clicks on a slot without moving anything here yet, unlike vanilla. So what the client sees afterwards is what the server has done.
+	 * Cost: it takes a round trip until the player sees it.
+	 *
+	 * <p>Vanilla ({@code ServerGamePacketListenerImpl.handleContainerClick}): the server tells what the first click has changed, as the
+	 * packet does not say that the client knows. That makes the state id of the clicks after it in the same tick an old one, and to
+	 * those the server answers with everything, also with what the mouse holds.
+	 *
+	 * @param slot   its number in the menu
+	 * @param button the button of the mouse, or what stands for it with this kind of click
+	 */
+	public void request(int slot, int button, ContainerInput input) {
+		request(menu.getStateId(), slot, button, input);
+	}
+
+	/**
+	 * Asks the server to tell everything about the menu, once it has done what was clicked before. Vanilla: it does so whenever a click comes
+	 * with an old state id, see {@link #request}.
+	 */
+	public void askForEverything() {
+		askForEverythingAfter(NO_SLOT);
+	}
+
+	/** The same, once the mouse has picked up what is in the slot with that number, or has put down there what it holds. Here nothing moves yet. */
+	public void askForEverythingAfter(int slot) {
+		request(NO_STATE, slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+	}
+
+	private void request(int state, int slot, int button, ContainerInput input) {
+		player.connection.send(new ServerboundContainerClickPacket(menu.containerId, state, (short) slot, (byte) button, input,
+			Int2ObjectMaps.emptyMap(), HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
+	}
+
 	/** Picks up what is in the slot, or puts down there what the mouse holds. */
-	private void pickUp(Slot slot) {
+	public void pickUp(Slot slot) {
 		click(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
 	}
 

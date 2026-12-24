@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * Builds one line of space-separated {@code key=value} pairs.
- * Values are written as they are: numbers, ids, positions and single words, never text with spaces.
+ * Values are written as they are: numbers, ids, positions and single words. Text with spaces only stands between quotes, see {@link #quote}.
  * Null values are skipped so callers do not have to check optional fields.
  */
 public final class Kv {
@@ -30,6 +30,11 @@ public final class Kv {
 		if (value == null) return this;
 		sb.append(' ').append(key).append('=').append(value(value));
 		return this;
+	}
+
+	/** Text of several words, such as {@code text="north of the river"}. Nothing in it can end the quotes or the line. */
+	public Kv quote(String key, String text) {
+		return put(key, text == null ? null : '"' + ForeignText.quotable(text) + '"');
 	}
 
 	@Override

@@ -6,4 +6,8 @@ import java.util.List;
 public interface News {
 	/** A line for each thing that is new since the last call. Called on any thread. */
 	List<String> take();
+
+	/** An AI has connected, which knows nothing of what the one before it was told. Most news is only of what happens from now on. */
+	default void connected() {
+	}
 }

@@ -3,8 +3,8 @@ package wayfarer.core.result;
 import java.util.regex.Pattern;
 
 /**
- * Text that somebody else wrote, such as the name of an item, as one word for a {@link Kv}. In it nothing is left that could look like
- * another part of the reply.
+ * Text that somebody else wrote, such as the name of an item, or that the AI wrote at another time, for a {@link Kv}. In it nothing is left
+ * that could look like another part of the reply.
  */
 public final class ForeignText {
 	/**
@@ -26,6 +26,25 @@ public final class ForeignText {
 	 */
 	private static final Pattern OTHER = Pattern.compile("[[^\\p{L}\\p{M}\\p{N}'.!?-]" + UNSEEN + "]+");
 	private static final String GAP = "_";
+	/** Characters that are there but not seen, other than spaces: also those that change the direction of writing, and halves of characters. */
+	private static final Pattern HIDDEN = Pattern.compile("[\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}" + UNSEEN + "]+");
+	/** Also line breaks and other control characters. */
+	private static final Pattern SPACES = Pattern.compile("[\\p{Z}\\p{Cc}]+");
+
+	/**
+	 * Quotation marks, and what an AI could take for one. From Unicode: what it calls easy to confuse with {@code "} (confusables.txt) but for a
+	 * letter of Yiddish (U+5F2), and by their names the low one, three of Chinese and Japanese, and two ornaments. Cost: a text that somebody
+	 * has set with care loses them.
+	 */
+	private static final Pattern QUOTES = Pattern.compile("[\"\\x{2BA}\\x{2DD}\\x{2EE}\\x{2F6}\\x{5F4}\\x{1CD3}\\x{201C}-\\x{201F}\\x{2033}\\x{2036}"
+		+ "\\x{275D}\\x{275E}\\x{3003}\\x{301D}-\\x{301F}\\x{FF02}]");
+
+	/**
+	 * Backslashes at the end, with those that Unicode calls the same (NFKC). In many languages {@code \"} is a quotation mark within a text, so an
+	 * AI could take the text to go on up to the next one. Cost: the last sign of such a text is another one. All others stay, because no quotation
+	 * mark comes after them.
+	 */
+	private static final Pattern LAST_BACKSLASHES = Pattern.compile("[\\\\\\x{FE68}\\x{FF3C}]+\\z");
 
 	private ForeignText() {
 	}
@@ -35,5 +54,14 @@ public final class ForeignText {
 		String start = text.substring(0, text.offsetByCodePoints(0, Math.min(MAX_LENGTH, text.codePointCount(0, text.length()))));
 		String word = OTHER.matcher(start.strip()).replaceAll(GAP);
 		return word.isEmpty() ? GAP : word;
+	}
+
+	/**
+	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} and what looks like it become {@code '},
+	 * backslashes at the end become {@code /}, and what cannot be seen is left out. Can be empty.
+	 */
+	public static String quotable(String text) {
+		String line = SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip();
+		return LAST_BACKSLASHES.matcher(QUOTES.matcher(line).replaceAll("'")).replaceAll("/");
 	}
 }

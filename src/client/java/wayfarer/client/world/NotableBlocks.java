@@ -21,17 +21,23 @@ import java.util.Set;
  */
 public final class NotableBlocks {
 	private static final List<TagKey<Block>> GROUPS = List.of(BlockTags.OVERWORLD_NATURAL_LOGS, BlockTags.IRON_ORES,
-		BlockTags.COPPER_ORES, BlockTags.GOLD_ORES, BlockTags.FIRE, BlockTags.BEDS, BlockTags.PORTALS);
+		BlockTags.COPPER_ORES, BlockTags.GOLD_ORES, BlockTags.FIRE, BlockTags.BEDS, BlockTags.ANVIL, BlockTags.PORTALS,
+		BlockTags.ALL_SIGNS);
 	/** Those that vanilla has no group for, or no name for the group in {@link BlockTags}. */
 	private static final Set<Block> SINGLE = Set.of(Blocks.CRIMSON_STEM, Blocks.WARPED_STEM, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE,
 		Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DIAMOND_ORE,
 		Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS,
 		Blocks.WATER, Blocks.LAVA, Blocks.OBSIDIAN, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER,
-		Blocks.ENCHANTING_TABLE, Blocks.BOOKSHELF, Blocks.SUGAR_CANE, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME,
-		Blocks.MELON, Blocks.PUMPKIN);
-	/** Those worth a visit only when they are fully grown. Cost: a field that still grows is not listed, but found by {@link BlockSearch}. */
-	private static final Set<Block> CROPS = Set.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS, Blocks.NETHER_WART,
-		Blocks.SWEET_BERRY_BUSH, Blocks.COCOA);
+		Blocks.ENCHANTING_TABLE, Blocks.BOOKSHELF, Blocks.SUGAR_CANE, Blocks.GRINDSTONE, Blocks.SMITHING_TABLE, Blocks.STONECUTTER,
+		Blocks.BREWING_STAND, Blocks.NETHER_WART, Blocks.STRAW_BED, Blocks.END_PORTAL_FRAME, Blocks.MELON, Blocks.PUMPKIN,
+		Blocks.LECTERN);
+	/**
+	 * Those worth a visit only when they are fully grown. Cost: a field that still grows is not listed, but found by {@link BlockSearch}.
+	 * Nether wart is not among them, because a fortress has it freshly planted ({@code NetherFortressPieces.CastleStalkRoom}), and there the
+	 * AI has to find it.
+	 */
+	private static final Set<Block> CROPS = Set.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS, Blocks.SWEET_BERRY_BUSH,
+		Blocks.COCOA);
 
 	private NotableBlocks() {
 	}

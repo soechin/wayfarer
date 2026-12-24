@@ -101,7 +101,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 
 ## 限制
 
-- **特殊配方**不在配方手冊裡，所以不能做：火藥球、加了火藥球或兩個以上火藥的煙火、複製旗幟或書、修理物品。
+- **特殊配方**不在配方手冊裡，所以不能做：火藥球、加了火藥球或兩個以上火藥的煙火、複製旗幟或書、修理物品。修理要用 [anvil](anvil.zh-TW.md) 或 [grindstone](grindstone.zh-TW.md)。
 - **要用熔爐燒的東西**，例如木炭，或用鐵原礦燒鐵錠，要用 [smelt](smelt.zh-TW.md)。
 - **皮革裝備**不能染色，因為那不會做出新的物品。
 - **複製地圖**要有八張空白地圖，因為配方手冊一定會擺這麼多。

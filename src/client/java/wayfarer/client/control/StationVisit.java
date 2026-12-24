@@ -12,14 +12,14 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /**
- * One visit to a block with a screen, such as a furnace: opens it, moves items, lets the block work on them if it does so
+ * One visit to a block or a mob with a screen, such as a furnace: opens it, moves items, lets it work on them if it does so
  * at once, waits until the server would have put them back, and closes it. The player stands still. Client thread only.
  *
  * @param <M> the menu of its screen
  */
 public abstract class StationVisit<M extends AbstractContainerMenu> implements Action {
 	protected final LocalPlayer player;
-	/** What the AI calls such a block, such as {@code furnace}. */
+	/** What the AI calls it, such as {@code furnace}. */
 	private final String kind;
 	/** The error when it stops before the server has confirmed what was moved. */
 	private final ErrorCode unfinished;
@@ -33,15 +33,26 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** @param screen what the server opens for such a block */
 	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
 			ErrorCode unfinished) {
-		this.player = player;
-		this.kind = kind;
-		this.unfinished = unfinished;
-		this.station = new Station<>(player, pos, "the " + kind, screen);
-		this.doing = "using the " + kind + " at " + BlockSurroundings.text(pos);
+		this(player, new BlockClick(player, pos, "the " + kind), kind, "using the " + kind + " at " + BlockSurroundings.text(pos), screen, unfinished);
 	}
 
 	/**
-	 * Why the block must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
+	 * @param click  opens it
+	 * @param kind   what the AI calls it, such as {@code furnace}
+	 * @param doing  what the player does meanwhile, such as {@code using the furnace at 1,2,3}
+	 * @param screen what the server opens for it
+	 */
+	protected StationVisit(LocalPlayer player, Click click, String kind, String doing, Class<? extends AbstractContainerScreen<? extends M>> screen,
+			ErrorCode unfinished) {
+		this.player = player;
+		this.kind = kind;
+		this.unfinished = unfinished;
+		this.station = new Station<>(player, click, "the " + kind, screen);
+		this.doing = doing;
+	}
+
+	/**
+	 * Why it must not be clicked on now, or null. This is asked until the click, because the world can change while something is in the
 	 * way.
 	 */
 	protected ToolResult refusal() {
@@ -53,6 +64,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	 * null; with an answer nothing may be moved. This is called once, and before everything below.
 	 */
 	protected abstract ToolResult move(M menu);
+
+	/** What there is to say about it when the server has not opened it, such as {@code ; it may be locked}. */
+	protected String whyUnopened() {
+		return "";
+	}
 
 	/** Whether the block has done all that it has to do with the items while its screen is open, such as to enchant one. */
 	protected boolean worked() {
@@ -66,6 +82,14 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** The most game ticks from {@link #move} until it has {@link #worked}. */
 	protected int goOnTicks() {
 		return 0;
+	}
+
+	/**
+	 * Whether the server has done all that was asked for, so that it does not matter any more when the screen closes. An anvil can break then.
+	 * This is only called after {@link #move}.
+	 */
+	protected boolean mayClose() {
+		return false;
 	}
 
 	/** Whether the server has not put the items back. */
@@ -83,6 +107,10 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 
 	/** Called just before the screen closes, as long as there is something to see in it. */
 	protected void closing() {
+	}
+
+	/** Called once the screen is closed, whoever did it, if {@link #move} was called. */
+	protected void closed() {
 	}
 
 	@Override
@@ -105,8 +133,8 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		station.remember();
 		// The number of a menu's contents is 0 until the server has sent them.
 		if (menu == null && station.screen() != null && station.screen().getMenu().getStateId() != 0) menu = station.screen().getMenu();
-		Menu now = menu == null ? Menu.CLOSED : station.isOpen() ? Menu.OPEN : Menu.GONE;
 		boolean looked = progress.looked();
+		Menu now = menu == null ? Menu.CLOSED : station.isOpen() || looked && mayClose() ? Menu.OPEN : Menu.GONE;
 		ToolResult result = switch (progress.tick(now, station.clicked(), looked && worked(), looked && kept())) {
 			case OPENING -> {
 				ToolResult refused = refusal();
@@ -123,10 +151,26 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
 			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
 			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
-			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open");
+			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open" + whyUnopened());
 		};
 		if (result != null) close();
 		return result;
+	}
+
+	/**
+	 * Asks what the player carries now, for a block that gives out something. When the server does that while the screen closes, it tells only the
+	 * screen, which is gone here, and then takes it for told ({@code ServerPlayer.doCloseContainer}). So the client would not know that the player
+	 * has it.
+	 */
+	protected final void askWhatIsCarried() {
+		new MenuClicks(player, player.inventoryMenu).askForEverything();
+	}
+
+	/** The reply when the inventory has no room any more for what still lies in it. Vanilla throws it on the ground when the screen closes. */
+	protected final ToolResult falls() {
+		String known = unconfirmed();
+		return ToolResult.error(unfinished, "you picked up something, and there is no room any more for what you put in, so it falls on the ground"
+			+ (known == null ? "" : "; " + known), "make room, and pick it up");
 	}
 
 	/** Adds to the error what has been moved, so that the AI does not move it again. */
@@ -136,8 +180,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	}
 
 	private void close() {
-		if (progress.looked()) closing();
-		station.close();
+		boolean looked = progress.looked();
+		if (looked) closing();
+		if (looked && mayClose() && !station.isOpen()) station.giveBackMouse();
+		else station.close();
+		if (looked) closed();
 	}
 
 	@Override

@@ -779,6 +779,76 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `aFasterFurnaceIsDoneInHalfTheTime` | 高爐只要一半的時間就算完成 |
 | `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | 太早熄火時，燒好的數量用每個一半的時間算 |
 
+## 釀造（`core/brewing`）
+
+### BrewsTest
+
+釀造台會釀出什麼的表。遊戲測試會拿它和遊戲的配方核對。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anIngredientChangesThePotionAndNotTheBottle` | 地獄疙瘩和熔岩球對藥水、飛濺藥水和滯留藥水的作用都一樣，瓶子的種類不變 |
+| `gunpowderAndDragonBreathChangeTheBottleAndNotThePotion` | 火藥把它變成同一種的飛濺藥水，龍之吐息變成滯留藥水 |
+| `whatAnIngredientDoesNotChangeStaysAsItIs` | 其他瓶子維持原樣，加泥土時全部都是 |
+| `eachBottleBecomesOnlyOneThingWithAnIngredient` | 同一種瓶子加同一種材料，在表裡只出現一次 |
+| `aBottleIsMeantByItsNameOrWithoutThePotion` | 寫 `potion[water]` 或 `potion` 都算是指 `potion[water]`，寫別種藥水或別種瓶子不算 |
+
+### StandTest
+
+回傳內容怎麼寫釀造台的情況。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatBrewsIsToldWithWhatItBecomes` | 寫出瓶子、材料、會變成什麼，以及燃料 |
+| `bottlesThatTheIngredientDoesNotChangeStayAsTheyAre` | 放著不同的瓶子時，只有能改變的會變成別的 |
+| `whenNothingBrewsItSaysSo` | 空的釀造台寫 `brewing=none` |
+| `whatIsStillInItIsTold` | 沒有在釀造時，列出放在裡面的瓶子和材料 |
+| `theBlazePowderThatLiesThereCountsAsFuel` | 放在裡面的烈焰粉，每個多算 20 次 |
+| `whatWasJustPutInCountsAsBrewing` | 伺服器還沒說開始釀造之前，就當作已經在釀造 |
+| `eachNameIsCounted` | 每個名稱只寫一次，附上有幾個 |
+
+### OrderTest
+
+要放什麼進釀造台，或為什麼什麼都不放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `takingOutIsAlwaysPossibleAndPutsNothingIn` | 沒有寫材料時不會拒絕，也不放東西進去，正在釀造時也一樣 |
+| `whatIsNoIngredientIsRefused` | 材料寫泥土時，不打開釀造台就拒絕 |
+| `anIngredientThatDoesNotChangeTheBottlesSaysWhichItDoes` | 錯誤會列出它能改變的瓶子；AI 要的那種瓶子裡有的話，就列那一種 |
+| `whatMakesAnotherBottleSaysOfWhichKind` | 火藥和龍之吐息只寫任何釀好的藥水或飛濺藥水，不會全部列出來 |
+| `upToThreeBottlesGoIn` | 有兩個就放兩個，有四個只放三個 |
+| `blazePowderIsAddedOnlyWithoutFuel` | 沒有燃料時才放一個烈焰粉；沒有烈焰粉時，錯誤會寫出怎麼取得 |
+| `theBlazePowderThatBurnsIsTold` | 寫出放進去當燃料的烈焰粉，錯誤裡也會寫，並和當材料的那個分開 |
+| `theBlazePowderToBrewWithDoesNotBurn` | 沒有燃料時拿烈焰粉當材料，需要兩個 |
+| `aBrewingStandThatBrewsIsNotDisturbed` | 正在釀造時不放東西進去；原因會寫出正在釀什麼 |
+| `bottlesThatThePlayerDoesNotCarryAreNamedWithThoseTheyDo` | 錯誤會列出玩家實際帶著的藥水，沒有就不寫 |
+| `whatIsStillInTheBrewingStandIsNotSaidToBeCarried` | 關於瓶子的錯誤會把玩家帶著的和還在釀造台裡的分開寫 |
+| `whatComesOutCanGoInAgain` | 釀造台裡的瓶子和玩家帶著的一起算 |
+| `withoutThePotionTheOneKindThatTheIngredientChangesIsMeant` | 寫 `potion` 時選材料唯一能改變的那一種，一種都沒有就拒絕 |
+| `ofSeveralKindsTheAiMustNameOne` | 有兩種這樣的藥水時，錯誤會寫出是哪兩種 |
+| `withoutTheIngredientNothingIsPutIn` | 只有瓶子沒有材料時拒絕 |
+| `anErrorTellsWhatWasMoved` | 寫出拿出了什麼、放進了什麼，有動到的才寫 |
+
+### BrewNewsTest
+
+AI 什麼時候會知道釀造台釀好或停下。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whenThePlayerHearsItThatIsToldOnce` | 玩家聽到聲音就算釀好，晚一點也一樣，只說一次 |
+| `aBrewingStandThatIsNotHeardInTimeHasStopped` | 時間到了之後 5 秒都沒聽到，就是有東西被拿走了 |
+| `whereItIsNotHeardItIsReckoned` | 遠到聽不到時，過了需要的時間就算釀好 |
+| `whenThePlayerMayHaveMissedItItIsReckonedToo` | 玩家曾經離那麼遠時也一樣 |
+| `farAwayItStandsStill` | 遠到釀造台會停住的那段時間不算 |
+| `aBrewingStandThatIsGoneHasStopped` | 不見超過一秒就算停下 |
+| `oneThatTheServerPutsBackIsNotGone` | 一秒內又出現就不算 |
+| `usingItAgainReplacesWhatThereWasToTell` | 再用一次時，事件或原本的推算會取消，重新開始 |
+| `whatTheAiWasNotToldStaysToBeTold` | 回傳錯誤之後，事件還是會說 |
+| `aBrewingStandThatWasBusyIsFollowedToo` | 回傳錯誤時，正在釀造的也會追蹤 |
+| `eachBrewingStandHasItsOwnNews` | 好幾座釀造台各有自己的事件 |
+| `anotherWorldBeginsWithoutNews` | 離開世界時，事件和追蹤的釀造台都會取消 |
+
 ## 使用儲物箱（`core/storing`）
 
 ### ChestRulesTest
@@ -839,6 +909,154 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `theOffersComeOnlyOnceSoThatNoneIsTakenTwice` | 有了選項之後就只等物品附魔，不管附魔台顯示什麼 |
 | `aServerThatDoesNotEnchantEndsIt` | 選了之後 5 秒物品還沒附魔時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+
+## 修理（`core/repairing`）
+
+### AnvilRulesTest
+
+放進鐵砧的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anOrderNeedsSomethingToDo` | 要用掉的東西和名字都沒寫就拒絕，寫了一個就可以 |
+| `aCountBelowOneIsRefused` | 0 會拒絕，1 不會 |
+| `onlyABookIsChosenByAnEnchantment` | 不是用附魔書時寫了附魔就拒絕 |
+| `aNameThatTheGameDoesNotAllowIsRefused` | 名字有遊戲會去掉的字元，或多了一個字元，都會拒絕 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | 附魔更多但全新的劍不會動，改過名字的鐵錠也不會動 |
+| `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | 缺幾個四分之一就用幾個鐵錠，但不超過那一疊或 `count` 的數量 |
+| `whatIsChangedGoesInFirst` | 先放劍再放鐵錠；命名牌單獨放 |
+| `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | 這種東西一個鐵錠修好一次 |
+| `whatIsNotWornIsNotRepaired` | 次數全滿的劍會拒絕 |
+| `whatDoesNotFitIsRefused` | 拿泥土修劍會拒絕，把兩個不會磨損的東西合在一起也會拒絕 |
+| `whatIsNotCarriedCannotBeUsedUp` | 原因會說缺的是鐵錠、第二把劍還是哪種附魔；有名字的不算 |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | 三把劍裡留下附魔過的，用掉沒附魔、磨損最多的 |
+| `theOneWithANameIsKept` | 改過名字的劍就算比較差也會留下；兩把都改過名字時不會合在一起 |
+| `theOnlyKindOfBookIsUsed` | 兩本一樣的書不用選，改過名字的書不算 |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |
+| `ofBooksWithTheEnchantmentThePlainestIsUsed` | 三本都有這種附魔的書裡，放進去的是沒有別的附魔的那本 |
+| `ofBooksThatAreAsPlainTheAiHasToSayWhich` | 同一種附魔有兩種等級時會拒絕並列出來；寫了等級就放進對的那本，沒有書是那個等級時拒絕 |
+| `aBookCanBeNamedByAllThatItHolds` | 只寫一種附魔分不出是哪本書時，用逗號寫好幾種就可以 |
+| `ofTwoBooksBothHaveTheEnchantment` | 把兩本書合在一起時，兩本都用附魔來選 |
+| `whatHasNoNameYetIsNamedFirst` | 先用沒有名字的，再用叫別的名字的；會算出有幾個已經叫這個名字 |
+| `whatHasTheNameAlreadyIsRefused` | 全部都已經叫這個名字時拒絕 |
+| `theNameThatItHasStaysWithoutAnotherOne` | 告訴遊戲的是新名字，沒有的話是物品現在的名字，都沒有就是空的 |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級 |
+| `aNameThatChangesNothingIsRefused` | 取的名字和物品原本的名稱一樣時拒絕，不一樣就可以 |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；多了附魔或次數才算有改變 |
+| `twoBooksMakeABetterOneOrNothing` | 兩本書也一樣，書不會磨損 |
+| `aLevelThatIsTooLowIsRefused` | 剛好夠花就可以，少一級就拒絕，創造模式除外。用掉好幾個時，提示才會提到 `count` |
+| `theOfferTellsWhatComesOutAndWhatItTakes` | 不寫 `apply` 的回傳內容，修理和取名字各一個 |
+| `theReplyTellsWhatWasDoneAndHowTheAnvilIs` | 做完之後的回傳內容，鐵砧和之前一樣、變舊，以及壞掉 |
+| `whatComesOutNeedsRoom` | 沒有空位時的原因 |
+| `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了，以及哪個數字表示沒有；已經確認時說做出了什麼 |
+
+### GrindstoneRulesTest
+
+放進砂輪的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `theOneThatIsMissedLeastLosesItsEnchantments` | 有好幾把附魔過的劍時，放進去的是附魔最少、磨損最多的；沒附魔的、改過名字的、只有詛咒的和別種工具都不會動 |
+| `betweenEqualOnesTheLowerLevelsAreMissedLess` | 三把劍其他都一樣時，放進去的是附魔等級最低的 |
+| `oneWithANameLosesThemOnlyWhenThereIsNoOther` | 只有改過名字的劍有附魔時，才會放它進去 |
+| `withoutEnchantmentsThereIsNothingToTakeOff` | 原因會說是沒有附魔，還是只有詛咒 |
+| `theTwoMostWornPlainOnesAreJoined` | 兩把之中留下比較好的；附魔過的、改過名字的和別種工具都不會動 |
+| `joiningNeedsTwoPlainOnes` | 附魔過的和改過名字的不算 |
+| `whatDoesNotWearOutIsNotJoined` | 兩疊泥土會拒絕 |
+| `joiningHasToGiveMoreUsesThanTheBetterOneHas` | 多一次就可以；和之前一樣多，或什麼都做不出來時拒絕 |
+| `anEnchantmentHasToBeGone` | 附魔都還在，或什麼都做不出來時拒絕 |
+| `theReplyListsWhatIsTakenOffAndWhatStays` | 沒寫和有寫 `apply` 的回傳內容，用一把會留下詛咒的劍 |
+| `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | 最少和最多的經驗，和原版一樣進位；兩個一樣時只寫一個數字 |
+| `theReplyTellsWhatBecomesOfTwo` | 沒寫和有寫 `apply` 的回傳內容，用兩把劍 |
+
+### SmithRulesTest
+
+放進鍛造台的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatTheTableDoesNotTakeIsNamed` | 原因會寫出放不進去的物品、模板和材料，提示會說哪些東西要放在一起 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
+| `whatIsNotCarriedCannotBeUsedUp` | 原因會寫出少了模板、材料還是兩個都少；有名字的不算 |
+| `oneOfEachGoesInOutOfTheSmallestStacks` | 先放物品，再放材料和模板；改過名字的留著，也會說有幾個模板 |
+| `theBestOneIsChanged` | 有好幾件時改附魔最多的，再來是磨損最少的；有別的紋飾沒關係 |
+| `oneThatHasTheTrimAlreadyIsChangedLast` | 比較好但已經有這種紋飾的，排在普通的後面 |
+| `whatChangesNothingIsRefused` | 什麼都做不出來，或和之前一樣時拒絕；已經有這種紋飾時原因會寫出來 |
+| `theReplyTellsWhatBecomesOfTheTrim` | 沒寫和有寫 `apply` 的回傳內容，用有別種紋飾的盔甲，以及確認之後的原因 |
+| `theReplyTellsWhatBecomesOfDiamondGear` | 沒寫和有寫 `apply` 的回傳內容，用一把變成獄髓的劍 |
+
+## 切石頭（`core/cutting`）
+
+### CutRulesTest
+
+切石機能用一種方塊做什麼、什麼時候不切，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatAStonecutterDoesNotCutIsRefused` | 泥土會拒絕，有寫和沒寫要做成什麼都一樣 |
+| `whatItDoesNotMakeOfTheBlockIsRefused` | 用石頭做橡木半磚會拒絕；石半磚和只看清單不會 |
+| `theListIsInOrderAndTellsHowManyComeOutOfOne` | 可以做的東西照 id 排列，並寫出一個方塊能做幾個 |
+| `fewerBlocksThanOrderedAreRefused` | 原因會說有幾個；剛好夠就沒問題 |
+| `everythingThatComesOutNeedsRoom` | 原因會說放得下幾個；剛好放得下就沒問題 |
+| `theReplyTellsWhatWasMadeAndWhatIsLeft` | 用五個石頭做出十個半磚後的回傳內容 |
+| `whatTheServerHasNotCutIsTold` | 一個也沒切，和只切了一部分時的原因 |
+| `whatFellOnTheGroundIsTold` | 算出做出來的東西玩家少拿到幾個，拿到一樣多或更多時是零個；原因會說掉了幾個 |
+| `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了、怎麼看出沒有做；確認之後則說切了什麼、有幾個掉在地上 |
+
+## 交易（`core/trading`）
+
+### OfferTest
+
+商人的交易項目，以及可以交易幾次。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatAPotionHoldsAndTheEnchantmentsAreInBrackets` | 藥水的名稱帶有效果，附魔書帶有附魔；其他的只有 id |
+| `theIdOrOneOfTheEnchantmentsIsEnoughToNameIt` | 只寫 id、寫完整名稱，或寫好幾種附魔的其中一種，都是指這本書；寫別的附魔就不是 |
+| `whatRunsOutFirstLimitsHowOftenItCanBePaid` | 要付兩種東西時，以先用完的為準 |
+| `theSlotsLimitHowManyTradesAreDoneAtOnce` | 一次做的次數，不超過一格放得下的每種付出的東西，也不超過滑鼠拿得住的得到的東西 |
+| `oneTradeIsAlwaysDone` | 交易一次得到的超過一疊時，還是會做一次 |
+| `itIsAsGoodAsBeforeUnlessItCostsMoreOrIsAnotherOne` | 降價沒關係；漲價、要付別的東西或得到別的東西就不行 |
+
+### TraderRulesTest
+
+玩家和誰交易。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNearestThatTradesIsTaken` | 選最近的，略過不交易的 |
+| `oneThatThePlayerCannotClickOnIsPassedOver` | 在東西後面或搆不到的會略過，改選遠一點但點得到的 |
+| `saysHowFarTheNextOneIs` | 最近的搆不到時的原因 |
+| `saysWhatIsInFrontOfIt` | 前面有東西擋著時的原因 |
+| `saysWhenThereIsNone` | 附近沒有人時的原因 |
+| `countsWhyNoneTrades` | 原因會寫出小孩、傻子、沒有職業的和正在睡覺的各有幾個 |
+| `tellsWhatHelpsToKnowAboutEachReason` | 提示會說傻子永遠不交易，以及村民怎麼得到職業 |
+
+### TradeRulesTest
+
+選哪一個交易項目、什麼時候不交易，以及回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theListIsInTheOrderOfTheTrader` | 交易項目的清單，有價錢、還能交易幾次、付得起幾次和附魔 |
+| `aWanderingTraderHasNoLevel` | 流浪商人的回傳內容沒有等級 |
+| `theOfferIsFoundByWhatItGives` | 選給這種物品的項目 |
+| `whatItDoesNotGiveIsRefused` | 原因會列出商人給的所有東西，每種只寫一次 |
+| `severalWaysToGetItAreListedAndNoneIsTaken` | 要付的東西不同或附魔不同時，原因會列出這些項目，提示會說怎麼區分 |
+| `whatIsPaidTellsThemApart` | 用 `pay` 選出其中一個，寫第二種要付的東西也可以 |
+| `whatItDoesNotTakeIsRefused` | 原因會說可以改付什麼 |
+| `thePlainOneIsMeantWhenThereIsAnEnchantedOneAsWell` | 普通的和附魔過的都有時，只寫 id 是指普通的 |
+| `ofThoseThatDifferOnlyInTheNumbersTheCheapestIsTaken` | 選最便宜的；只有比較貴的還能交易這麼多次時，選比較貴的 |
+| `whatIsSoldOutIsRefused` | 原因會說賣完了，或還能交易幾次 |
+| `tooLittleToPayWithIsRefused` | 原因會說缺的東西有幾個；剛好夠就沒問題 |
+| `everythingThatComesOutNeedsRoom` | 原因會說放得下幾次交易的；剛好放得下就沒問題 |
+| `theReplyTellsWhatCameInAndWhatWasPaid` | 交易五次後的回傳內容，以及付兩種東西交易一次後的 |
+| `whatWasPaidIsNotReckonedFromThePrice` | 中間降價時，回傳內容寫的是真正付掉的數量 |
+| `whyOnlyAPartWasTradedIsTold` | 伺服器拒絕、空位沒了或項目變了的原因，在第一次交易之前和做了幾次之後都試 |
+| `whatFallsOnTheGroundIsTold` | 沒有空位可放的原因，在第一次交易之前和做了幾次之後都試 |
+| `anErrorInBetweenSaysWhatIsKnown` | 原因會說完成了幾次、哪些可能已經完成，以及怎麼看出沒有完成 |
 
 ## 穿脫裝備（`core/equipping`）
 
@@ -1686,6 +1904,177 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aWorldThatDoesNotLoadEndsIt` | 另一邊的世界 31 秒內沒有載入就結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
+## 筆記（`core/notes`、`notes`）
+
+### NotesTest
+
+AI 能寫下什麼，以及怎麼再告訴它。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachNoteHasALineInTheOrderOfTheNames` | 先寫有幾則，再每則一行；沒有筆記時只有第一行 |
+| `theSameNameReplacesTheText` | 同一個名稱只會有一則 |
+| `withoutATextTheNoteIsGone` | 其他筆記留著，之前讀到的也不會跟著變 |
+| `aTextCannotPassForAnotherPartOfTheReply` | 內容有引號、換行，以及看起來像另一則筆記或事件的文字時，還是引號裡的一行 |
+| `aNameHasOnlySmallLettersDigitsAndUnderscores` | 大寫、空白、點、斜線、換行和其他文字都會拒絕，所以名稱不可能是路徑 |
+| `aLongNameIsRefused` | 32 個字元可以，33 個不行 |
+| `aLongTextIsRefused` | 500 個字元可以，在 Java 裡占兩個位置的字也算一個；501 個不行。連續的空白只算一個 |
+| `aTextThatShowsNothingIsRefused` | 只有看不見的字元時會拒絕 |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | 回傳內容 8000 個字元可以，8001 個不行；這時仍能取代或刪除其中一則 |
+| `whatIsNotThereCannotBeRemoved` | 刪除不存在的筆記會拒絕 |
+| `thereAreNotesOnlyInASingleplayerWorld` | 不在世界裡和在伺服器上都沒有筆記，原因各不相同 |
+
+### NotesNewsTest
+
+AI 什麼時候會知道有筆記。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNotesOfAWorldAreToldOnce` | 說出有幾則，而且只說一次 |
+| `aWorldWithoutNotesIsNoNews` | 沒有筆記時不說 |
+| `notesThatCannotBeReadAreTold` | 讀不了時會說讀不了，不說有幾則，也只說一次 |
+| `whatTheAiHasReadIsNotTold` | 用過 `read_notes` 之後不說 |
+| `anAiThatConnectsLaterIsToldToo` | 會再說一次，雖然之前的 AI 已經讀過 |
+| `outsideAWorldNothingIsTold` | 進入第一個世界之前和離開之後都不說，還沒說過的也一樣 |
+| `eachWorldIsToldByItself` | 離開世界再進入一個，會再說一次 |
+| `theGameDoesNotWaitWhileTheNotesAreCounted` | 讀檔案時，遊戲的執行緒可以繼續 |
+
+### NotebookTest
+
+在真的資料夾裡讀寫筆記的檔案。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAFileThereAreNoNotesAndNothingIsWritten` | 讀取，以及刪除不存在的筆記，都不會產生檔案 |
+| `whatIsWrittenIsThereAfterARestart` | 重新開啟後讀到的一樣，包括符號和中文；只有一個檔案，而且人也看得懂 |
+| `theReplyHasWhatWasThereBefore` | 取代和刪除時會寫出原本的內容 |
+| `theNotesAreCounted` | 沒有檔案時是 0 則；檔案損壞或讀不了時沒有數字 |
+| `whatIsRefusedChangesNothing` | 名稱不對或內容太長時，檔案維持原樣，也不會多出別的檔案 |
+| `asManyNotesAsAllowedCanBeReadAgain` | 檔案大到上限時，不會被當成損壞 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、結尾後面還有東西的檔案、空的檔案、其他 JSON、同一個名稱出現兩次、有註解、太大、不是文字，以及不符合規則的名稱和內容，各有自己的原因。讀取和刪除都不會改到它 |
+| `writingKeepsACopyOfADamagedFile` | 舊的檔案會用下一個可用的名稱複製一份，並寫在回傳內容裡；筆記本身被拒絕時則不會 |
+| `whatACrashLeftUnfinishedIsNotRead` | 只寫了一半的新檔案沒有影響，下一則筆記會取代它 |
+| `whenItCannotBeWrittenTheOldNotesStay` | 錯誤會說明，之前的筆記都還讀得到 |
+| `whenItCannotBeReadNothingIsWritten` | 每次呼叫都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
+| `aWorldThatIsGoneIsNotMadeAnew` | 世界已經刪除時，不會重新建立它的資料夾 |
+| `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
+
+## 告示牌和書（`core/writing`）
+
+### ReadTargetTest
+
+AI 能指定要讀什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWholePositionIsAPlaceAndNoneIsABook` | 有 x、y、z 時是某個地方，三個都沒有時是玩家帶著的書 |
+| `aPartOfAPositionIsRefused` | x、y、z 少了其中一個 |
+| `aBookIsOnlyChosenAmongThoseCarried` | 座標和書一起指定時會拒絕 |
+| `pagesBeginWithOne` | 第一頁是 1，沒有指定時也是；0 會拒絕 |
+
+### ReadingTest
+
+怎麼把告示牌上和書裡的文字告訴 AI。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aSignHasALineForEachSide` | 它的 id、座標、有沒有上蠟，以及每一面的文字；各行接在一起，空的省略 |
+| `aTextCannotPassForAnotherPartOfTheReply` | 告示牌、書頁、書名和作者名稱裡有引號、換行，以及看起來像另一面、事件或錯誤的文字時，都留在原本的位置 |
+| `norCanOneThatEndsWithABackslash` | 告示牌上的，以及後面被截斷的書頁，最後的反斜線都換成 `/`，引號就在那裡結束 |
+| `aBookHasALineForEachPage` | 已經簽名的有書名和作者；從 AI 想要的那一頁開始 |
+| `aBookWithoutPagesIsNoError` | 一行都沒有；要讀第 2 頁時會拒絕 |
+| `aPageThatIsNotThereIsRefused` | 原因會寫出總共有幾頁 |
+| `aLongBookIsToldInParts` | 一次 8000 個字元可以，在 Java 裡占兩個位置的字也算一個；`next_page` 說明從哪裡接著讀 |
+| `aPageThatIsTooLongIsCutAndSaysSo` | 一頁有 8001 個字元時會有 `cut=true` |
+| `theOnlyBookIsReadWithoutSayingWhich` | 只有一本時直接讀，AI 指定的那一本也是 |
+| `severalBooksAreListed` | 每本一行，寫出書名，沒有書名的就寫開頭的 60 個字元 |
+| `aBookThatIsNotCarriedIsRefused` | 一本都沒有時，以及編號太小或太大時 |
+
+### WriteOrderTest
+
+AI 能要求寫什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theSideIsFrontOrBackOrLeftOut` | 其他的面都會拒絕 |
+| `aSignNeedsATextAndHasNoTitle` | 沒有文字，或寫了書名 |
+| `aBookNeedsATextOrATitleAndHasNoSide` | 文字和書名有一個就夠 |
+| `aTitleThatNoPlayerCanTypeIsRefused` | 15 個字元可以，16 個不行 |
+| `whereItIsComesFirst` | 座標只寫一部分時，最先拒絕 |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | 各種換行都變成同一種，定位字元變成空格；書名裡的換行也變成空格 |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | 文字或書名裡有這種字元時，例如用來改變顏色的 |
+
+### LinesTest
+
+文字怎麼排進告示牌的四行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachLineOfTheTextIsOneOfTheSign` | 空的行也算；頭尾的空格去掉，剩下的行留空 |
+| `aLineThatIsTooWideGoesOnAfterASpace` | 剛好放得下的一行不會斷開 |
+| `aWordThatIsTooWideIsBroken` | 在 Java 裡占兩個位置的字不會從中間斷開 |
+| `aLetterThatIsWiderThanTheSignStillGetsALine` | 這樣才排得完 |
+| `moreThanFourLinesAreRefused` | 文字本身的行和斷開後多出來的行都算；原因會寫出有幾行、放得下多少 |
+| `aLineThatTheServerDoesNotTakeIsRefused` | 超過 384 個字元，不管多窄 |
+
+### SignRulesTest
+
+玩家能不能在告示牌上寫字，以及回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theSideIsTheOneThatThePlayerStandsBefore` | AI 沒有指定時；指定同一面也可以 |
+| `theOtherSideIsOutOfReach` | 原因會寫出要往哪個方向走 |
+| `aSignOnAWallHasOnlyAFront` | 從後面搆不到，寫背面會拒絕 |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | 沒有 `replace` 就拒絕 |
+| `aTextThatIsThereAlreadyIsNotWrittenAgain` | 回傳 `already=true`，上了蠟的告示牌和另一面也是 |
+| `nobodyWritesOnAWaxedSign` | 有 `replace` 也不行 |
+| `whatOnlyCommandsMakeStays` | 有 `replace` 也一樣 |
+| `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
+
+### PagesTest
+
+文字怎麼排進書頁。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aShortTextIsOnePage` | 中間有一個空行 |
+| `theTextGoesOnWhereThePageIsFull` | 剛好填滿一頁的文字不會多出一頁 |
+| `emptyLinesAtTheTopAndAtTheBottomAreLeftOut` | 兩頁交接的地方也一樣 |
+| `threeDashesBeginAPage` | 那一行沒有別的字時才算；連續兩行不會多出空白頁 |
+| `aTextWithoutAnythingIsRefused` | 只有這種行和空行 |
+| `aBookHasAHundredPages` | 多一頁就拒絕，原因會寫出需要幾頁 |
+| `aPageThatTheServerDoesNotTakeIsRefused` | 超過 1024 個字元，不管多窄 |
+
+### BookRulesTest
+
+寫在哪一本書，以及回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlankBookIsTakenFirst` | 只有空白頁的也算空白，有 `replace` 時也一樣 |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | 沒有 `replace` 就拒絕，AI 說了是哪一本也一樣 |
+| `theAiSaysWhichOfSeveralItMeans` | 有兩本都有字時一定要說；沒有那個編號時會拒絕 |
+| `nobodyWritesInASignedBook` | 有 `replace` 也不行；沒有 `writable_book` 時會告訴 AI 怎麼做一本 |
+| `aBookIsSignedAsItIs` | 簽有字的那一本，不簽空白的 |
+| `whatIsThereAlreadyIsNotWrittenAgain` | 文字和書名都一樣的書回傳 `already=true`；AI 指定另一本，或只有書名不同時，照樣寫 |
+| `onlyTheBookThatWasChosenIsWrittenIn` | 到時候那個位置是另一本書，或沒有書了，就拒絕 |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | 要簽名時，簽了名的書才算 |
+| `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
+
+### SignProgressTest
+
+在告示牌上寫字的每一刻。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theTextIsWrittenOnceTheScreenIsOpen` | 點下去、等待、寫字、等伺服器、完成 |
+| `anotherTextBeforeItIsWrittenIsNotTheOwnOne` | 寫字之前的改變不算 |
+| `somethingStaysInTheWay` | 3 秒內點不到就放棄 |
+| `theServerAnswersWithoutOpeningTheScreen` | 伺服器回應後過 1 秒就放棄 |
+| `theServerDoesNotAnswerTheClick` | 5 秒後放棄 |
+| `theServerDoesNotConfirmTheTextAndThatIsTheLongest` | 寫完 5 秒後放棄，而且不會超過它說的時間 |
+
 ## 觀察（`core/observe`）
 
 ### CompassTest
@@ -1900,6 +2289,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `plainValuesAreWrittenAsIs` | 簡單的文字和整數照原樣寫出 |
 | `nullValuesAreSkipped` | 沒有值的鍵會省略 |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 寫成 `20`，19.34 寫成 `19.3`；很大的數字保留 `.0` |
+| `textWithSpacesStandsBetweenQuotes` | 有空白的文字放在引號裡，裡面的引號和換行都不能讓它提早結束 |
 
 ### SectionTest
 
@@ -1921,6 +2311,11 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `nothingThatUnicodeSaysToIgnoreIsPassedOn` | Unicode 說可以忽略的每一個字元也一樣 |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | 只有符號或空白的名稱是 `_` |
 | `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
+| `aTextThatIsQuotedKeepsItsSigns` | 放在引號裡的文字保留符號和空白，只去掉頭尾的空白 |
+| `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | 各種換行、定位字元和連續的空白都變成一個空白，`"` 換成 `'` |
+| `norCanWhatLooksLikeQuotes` | Unicode 認為容易和 `"` 混淆的都換成 `'`，只有一個意第緒文字母例外；低位和中日文的引號也一樣 |
+| `norCanABackslashAtTheEndMakeThemAPartOfTheText` | 最後面的反斜線，以及 Unicode 認為相同的符號，換成一個 `/`；其他位置的保留 |
+| `aTextThatIsQuotedHidesNothing` | 看不見的字元都會去掉，包括 Unicode 說可以忽略的每一個字元 |
 
 ### ToolResultTest
 
@@ -1980,9 +2375,19 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有打開它時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
+### AnswerTest
+
+向伺服器要鐵砧這類有畫面的方塊裡的東西之後，等它回應。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNumbersGetATickMoreThanTheItems` | 有回應的第一個跡象之後再等一個 tick，因為要花的等級比物品晚到 |
+| `aServerThatDoesNotAnswerIsNotWaitedForAnyLonger` | 5 秒沒有回應時結束 |
+| `anAnswerInTheLastTickStillCounts` | 還算數的最慢回應，剛好在它說的最多 tick 數結束 |
+
 ### LateScreenTest
 
-點下方塊的動作結束後，還要等它的畫面多久。
+點下方塊或生物的動作結束後，還要等它的畫面多久。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -1991,6 +2396,9 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `aSecondAfterTheAnswerNoneIsExpected` | 過了這一秒就不再等 |
 | `whatOpensAfterTheNextClickStaysOpen` | 回應之後玩家又點了一次時，下一個畫面屬於新的那一次，不會關掉 |
 | `aNextClickBeforeTheAnswerChangesNothing` | 回應之前又點了一次時，和回應一起來的畫面還是會關掉 |
+| `afterAClickThatIsNeverAnsweredItIsClosedForFiveSeconds` | 伺服器不會回應點在生物上的點擊；五秒內打開的畫面會關掉 |
+| `fiveSecondsAfterAClickThatIsNeverAnsweredNoneIsExpected` | 過了這五秒就不再等 |
+| `whatOpensAfterTheClickThatFollowsOneThatIsNeverAnsweredStaysOpen` | 玩家又點了一次生物時，下一個畫面屬於新的那一次，不會關掉 |
 
 ### ControlTest
 
@@ -2114,6 +2522,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `aLongCallDoesNotBlockOthers` | 一個呼叫還在執行時，另一個呼叫照樣得到結果 |
 | `cancellingStopsTheCallWithThatIdOnly` | 取消會送到編號相符、還在執行的呼叫；編號不明的取消會被忽略 |
 | `aCallWithTheIdOfARunningOneIsRefused` | id 和執行中的呼叫相同時，回傳錯誤 -32600；原本的呼叫仍可取消，結束後 id 可以再用 |
+| `anAiThatConnectsHearsOfTheNotes` | 每次 `initialize` 之後，第一次成功最後有筆記的事件，第二次就沒有 |
 | `aNewSessionStopsTheCallsOfTheOldOne` | 新的 `initialize` 會取消還在執行的呼叫 |
 | `aNewSessionStopsACallThatIsJustStarting` | 新的 `initialize` 之前剛通過 session 檢查的呼叫，也會取消 |
 | `endingTheSessionStopsItsCalls` | DELETE 會取消還在執行的呼叫 |

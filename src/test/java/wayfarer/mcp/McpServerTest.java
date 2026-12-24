@@ -1,6 +1,7 @@
 package wayfarer.mcp;
 
 import wayfarer.core.control.Control;
+import wayfarer.core.notes.NotesNews;
 import wayfarer.core.observe.SkyNews;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -23,6 +24,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -43,6 +45,7 @@ class McpServerTest {
 	private final HttpClient http = HttpClient.newHttpClient();
 	private final CountDownLatch blocked = new CountDownLatch(1);
 	private final CountDownLatch release = new CountDownLatch(1);
+	private final NotesNews notes = new NotesNews();
 	private ToolRegistry registry;
 	private McpServer server;
 	private String token;
@@ -51,7 +54,7 @@ class McpServerTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		registry = new ToolRegistry(new Control(), new SkyNews());
+		registry = new ToolRegistry(new Control(), new SkyNews(), notes);
 		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("echo:" + a));
 		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
 			_ -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
@@ -313,6 +316,16 @@ class McpServerTest {
 		cancel(sid, "3");
 		assertEquals("stopped", text(call.get(5, TimeUnit.SECONDS).getAsJsonObject("result")), "the first one can still be cancelled");
 		assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")), "once it is over, its id is free");
+	}
+
+	@Test
+	void anAiThatConnectsHearsOfTheNotes() throws Exception {
+		notes.enter(() -> OptionalInt.of(3));
+		for (int ai = 0; ai < 2; ai++) {
+			String sid = initialize();
+			assertEquals("echo:{}\nevents\n- notes n=3", text(call(sid, "echo").getAsJsonObject("result")));
+			assertEquals("echo:{}", text(call(sid, "echo").getAsJsonObject("result")));
+		}
 	}
 
 	@Test

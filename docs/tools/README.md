@@ -8,14 +8,21 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
+| [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
+| [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once, and an event tells when it is done |
 | [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
 | [enchant](enchant.md) | Lists what an enchanting table within reach offers for an item that the player carries, or takes one of the offers; answers when they have the item back, or why it is not enchanted |
+| [anvil](anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with a second one or an enchanted book, or gives it a name; without `apply` only tells what would come out and what that costs |
+| [grindstone](grindstone.md) | Takes the enchantments off an item that the player carries, for experience, or makes one out of two worn ones, at a grindstone within reach; without `apply` only tells what would come out |
+| [smith](smith.md) | Upgrades diamond gear that the player carries to netherite, or puts a trim on armor, at a smithing table within reach; without `apply` only tells what would come out |
+| [cut_stone](cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries at a stonecutter within reach, all that was ordered or nothing, or lists what can be made of them; answers when the server has confirmed it, or why nothing was cut |
+| [trade](trade.md) | Buys from and sells to a villager or wandering trader within reach, all that was ordered or nothing, or lists what they offer; answers when the server has confirmed it, or why nothing was traded |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
@@ -27,10 +34,13 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
+| [write_text](write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; answers when the server has the text, or why the player cannot write there |
+| [write_note](write_note.md) | Writes, replaces or removes a note that is still there after a restart, in the save folder of a singleplayer world; answers with how many there are, or why it cannot be written |
+| [read_notes](read_notes.md) | Every note that was written in this world, or why they cannot be read |
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text) and a [text on a sign or in a book](read_text.md#texts-of-others) keep their spaces, and stand between quotes. Some replies add more lines.
 
 An error is one line:
 
@@ -48,13 +58,17 @@ ERR CODE | reason | hint=next step
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
-| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
+| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
-| `NO_RECIPE` | The recipe book has no recipe for the item, or this kind of furnace does not smelt it | get what it is made of, which unlocks most recipes |
+| `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
+| `NOT_BREWED` | brew stopped before the server confirmed what it did with the brewing stand, or there was no room for what comes out of it | call brew with only the position to see what is in the brewing_stand |
 | `NOT_MOVED` | chest stopped before it was open, or before the server confirmed what was moved | call chest with only the position to see what is in it |
 | `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may be, and how to tell. Or there was no room any more for the item | call enchant without option to see what the table offers |
+| `NOT_CHANGED` | anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be, and how to tell. Or there was no room any more for what was put in | call it again without apply to see what would come out |
+| `NOT_CUT` | cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no room any more for what was put in, or for a part of what came out | call get_status to see what you carry |
+| `NOT_TRADED` | trade stopped before the server had confirmed all trades; the reason says how many are done, or when they may be. Or there was no room any more for what was put in, or for a part of what came out | call trade without item to see what is offered |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
@@ -65,6 +79,9 @@ ERR CODE | reason | hint=next step
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again, or fish from another place on the shore |
 | `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again, or go to another piglin |
+| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again, or go on without it |
+| `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again, or go on without the note |
+| `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
 | `TIMEOUT` | The game did not answer in time | try again |
 | `INVALID_ARGUMENT` | Bad argument | — |
@@ -89,10 +106,12 @@ events
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
+| `brew_done`, `brew_stopped` | a brewing stand that was used with [brew](brew.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 | `inventory_full` | None. The last empty slot of the inventory is gone |
+| `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.
@@ -115,7 +134,7 @@ Time of day and weather, which are those of the overworld:
 
 - Stacks that are not full can still take more of the same item. Armor and the off hand do not count, as with `free` in [get_status](get_status.md#items).
 - It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
-- While the screen of a block is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
+- While the screen of a block or a trader is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
 - An inventory that was already full when the player entered the world is not told.
 
 ## Fighting back
@@ -213,7 +232,7 @@ While paused:
 
 While a screen is open, B does nothing, as in vanilla. There are three exceptions, where B pauses, but does not resume:
 
-- The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, B is a letter like any other.
+- The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, a name at an anvil that they have opened, or on a sign, B is a letter like any other.
 - The chat that vanilla opens in bed, for [sleep](sleep.md#keys-in-bed), as long as nothing is written in it.
 - The death screen and the loading screen, because `respawn` goes through them.
 

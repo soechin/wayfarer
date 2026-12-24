@@ -19,14 +19,6 @@ public final class Supplies {
 	private Supplies() {
 	}
 
-	/**
-	 * Whether the AI may put it into a furnace. Design choice: only what is as it was made, so that a damaged, enchanted or renamed item
-	 * never burns. Cost: worn out iron tools cannot be smelted into nuggets.
-	 */
-	static boolean usable(ItemStack stack) {
-		return stack.getComponentsPatch().isEmpty();
-	}
-
 	/** So many of the item as the player carries, for a furnace of this kind. */
 	static Supply of(LocalPlayer player, Item item, FurnaceKind kind) {
 		int carried = carried(player).filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
@@ -38,7 +30,7 @@ public final class Supplies {
 	}
 
 	private static Stream<ItemStack> carried(LocalPlayer player) {
-		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty() && usable(stack));
+		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty() && Carried.asMade(stack));
 	}
 
 	/** Game ticks that one of them burns in a furnace of this kind; 0 if it is no fuel, or if vanilla does not have this time. */

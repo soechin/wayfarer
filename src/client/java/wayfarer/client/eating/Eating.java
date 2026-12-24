@@ -48,13 +48,11 @@ public final class Eating {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "in creative mode you do not get hungry, and nothing you eat is used up",
 				"go on without eating"));
 		}
-		int details = name.indexOf('[');
-		Item item = Carried.item(details < 0 ? name : name.substring(0, details));
-		if (item == null) return Started.answered(Carried.noItem(name));
-		String wanted = Carried.id(item) + (details < 0 ? "" : name.substring(details));
-		Choice choice = choose(player, item, wanted);
+		Carried.Named wanted = Carried.named(name);
+		if (wanted == null) return Started.answered(Carried.noItem(name));
+		Choice choice = choose(player, wanted.item(), wanted.name());
 		return choice.answer() != null ? Started.answered(choice.answer())
-			: control.start(player, new Meal(player, item, wanted, choice.food()), cancelled);
+			: control.start(player, new Meal(player, wanted.item(), wanted.name(), choice.food()), cancelled);
 	}
 
 	private static Choice choose(LocalPlayer player, Item item, String wanted) {

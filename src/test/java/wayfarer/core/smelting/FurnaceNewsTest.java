@@ -1,16 +1,16 @@
 package wayfarer.core.smelting;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.smelting.Furnace.Stack;
 import wayfarer.core.smelting.FurnaceNews.Look;
-import wayfarer.core.smelting.FurnaceNews.Place;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class FurnaceNewsTest {
-	private static final Place HERE = new Place("overworld", 1, 64, -3);
+	private static final BlockPlace HERE = new BlockPlace("overworld", 1, 64, -3);
 	/** Smelting 5 with fuel for 8, which takes 1000 ticks. */
 	private static final Furnace FIVE = furnace(new Stack("raw_iron", 5, 0), null, null, 1601, 0);
 	private static final String DONE = "smelt_done pos=1,64,-3 smelted=raw_iron n=5";
@@ -165,11 +165,11 @@ class FurnaceNewsTest {
 
 	@Test
 	void eachFurnaceHasItsOwnNews() {
-		Place there = new Place("overworld", 5, 64, -3);
+		BlockPlace there = new BlockPlace("overworld", 5, 64, -3);
 		close(FIVE);
 		news.closed(there, FIVE, true);
 		pass(1000, Look.BURNING);
-		news.closed(new Place("overworld", 9, 64, -3), FIVE, true);
+		news.closed(new BlockPlace("overworld", 9, 64, -3), FIVE, true);
 		assertEquals(List.of(DONE, "smelt_done pos=5,64,-3 smelted=raw_iron n=5"), news.take());
 	}
 

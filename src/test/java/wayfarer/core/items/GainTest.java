@@ -6,7 +6,6 @@ import wayfarer.core.observe.ItemList.Item;
 import wayfarer.core.observe.ItemList.Place;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,7 +30,7 @@ class GainTest {
 
 	@Test
 	void itIsToldAsItIsInItsSlot() {
-		Item bow = new Item("bow", 1, 80, Place.INVENTORY, new ItemDetails(null, Map.of("power", 3), null));
+		Item bow = new Item("bow", 1, 80, Place.INVENTORY, new ItemDetails(null, List.of("power:3"), null));
 		assertEquals(bow, Gain.first(List.of(item("bow", 1, 300), EMPTY), List.of(item("bow", 1, 300), bow)));
 	}
 

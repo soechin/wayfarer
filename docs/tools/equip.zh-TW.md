@@ -43,7 +43,7 @@ OK took_off=iron_helmet uses=165
 
 同一種物品有好幾件時，照下面的順序選最好的：
 
-1. 還沒快壞的。鑽石、獄髓或附魔的裝備只剩 10 次以下時會留著修，和 `break_block` 選工具一樣。
+1. 還沒快壞的。鑽石、獄髓或附魔的裝備只剩 10 次以下時會留著，等用 [anvil](anvil.zh-TW.md) 修好，和 `break_block` 選工具一樣。
 2. 附魔種類最多的，詛咒不算。
 3. 剩餘 `uses` 最多的，也就是 [get_status](get_status.zh-TW.md) 列出的數字。
 

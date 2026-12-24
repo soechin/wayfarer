@@ -48,10 +48,10 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	/** The same for animals: 65 blocks in a straight line. */
 	private static final int FAR_ANIMAL_ASIDE = 46;
 	/** Each as it is when it is fully grown, and the same one step earlier. */
-	private static final List<String> CROPS = List.of("wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]", "nether_wart[age=3]",
+	private static final List<String> CROPS = List.of("wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]",
 		"sweet_berry_bush[age=3]", "cocoa[age=2]");
 	private static final List<String> YOUNG_CROPS = List.of("wheat[age=6]", "carrots[age=6]", "potatoes[age=6]", "beetroots[age=2]",
-		"nether_wart[age=2]", "sweet_berry_bush[age=2]", "cocoa[age=1]");
+		"sweet_berry_bush[age=2]", "cocoa[age=1]");
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -159,12 +159,13 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Those that still grow are to the west, and nearer than any of the others. Melons and pumpkins are always fully grown. None of them would
+	 * Those that still grow are to the west, and nearer than any of the others. Melons and pumpkins are always fully grown. The nether wart is
+	 * freshly planted, as in a fortress, and has a line all the same. None of them would
 	 * hold there, so they stand only as world generation leaves blocks.
 	 */
 	private static void listsCropsThatAreRipe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String first) {
 		int feet = Y + 1;
-		List<String> ripe = Stream.concat(CROPS.stream(), Stream.of("melon", "pumpkin")).toList();
+		List<String> ripe = Stream.concat(CROPS.stream(), Stream.of("nether_wart", "melon", "pumpkin")).toList();
 		StringBuilder lines = new StringBuilder();
 		for (int i = 0; i < ripe.size(); i++) {
 			BlockPos pos = new BlockPos(X + YOUNG_CROPS.size() + 1 + i, feet, Z);

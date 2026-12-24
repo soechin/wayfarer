@@ -24,16 +24,24 @@ public enum ErrorCode {
 	CANNOT_REACH("go closer with goto"),
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
-	/** The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is. */
+	/**
+	 * The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says
+	 * what there is.
+	 */
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
-	/** The recipe book has no recipe for the item, or this kind of furnace does not smelt it. */
+	/**
+	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
+	 * ingredient does not change those bottles.
+	 */
 	NO_RECIPE("get what it is made of, which unlocks most recipes"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),
 	/** smelt stopped before the server confirmed what it did with the furnace. */
 	NOT_SMELTED("call smelt again without an item to see what is in the furnace"),
+	/** brew stopped before the server confirmed what it did with the brewing stand, or there was no room for what comes out of it. */
+	NOT_BREWED("call brew with only the position to see what is in the brewing_stand"),
 	/** chest stopped before it was open, or before the server confirmed what was moved. */
 	NOT_MOVED("call chest with only the position to see what is in it"),
 	/**
@@ -41,6 +49,21 @@ public enum ErrorCode {
 	 * be. Or there was no room any more for the item.
 	 */
 	NOT_ENCHANTED("call enchant without option to see what the table offers"),
+	/**
+	 * anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it
+	 * may be. Or there was no room any more for everything.
+	 */
+	NOT_CHANGED("call it again without apply to see what would come out"),
+	/**
+	 * cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no
+	 * room any more for everything.
+	 */
+	NOT_CUT("call get_status to see what you carry"),
+	/**
+	 * trade stopped before the server had told what is offered, or had confirmed all trades; the reason says how many are done, or may be. Or there
+	 * was no room any more for everything.
+	 */
+	NOT_TRADED("call trade without item to see what is offered"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */
@@ -61,6 +84,15 @@ public enum ErrorCode {
 	NOT_CAUGHT("call fish again, or fish from another place on the shore"),
 	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
 	NOT_BARTERED("call barter again, or go to another piglin"),
+	/**
+	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
+	 * what is in the book on a lectern.
+	 */
+	NOT_READ("call it again, or go on without it"),
+	/** write_note could not write the file; the notes from before are still there. */
+	NOT_SAVED("call write_note again, or go on without the note"),
+	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
+	NOT_WRITTEN("call read_text to see what is there now"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("wait for the current action to finish"),
 	/** The game did not answer in time. */

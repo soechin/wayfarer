@@ -40,11 +40,9 @@ final class Foods {
 		if (consumable == null) return null;
 		String id = Carried.id(stack.getItem());
 		PotionContents potion = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-		String kind = Carried.potion(stack);
-		String name = kind == null ? id : id + "[" + kind + "]";
 		// Vanilla: only what fills the player up depends on whether they are hungry (Consumable.canConsume).
 		FoodProperties food = stack.get(DataComponents.FOOD);
-		return new Food(id, name, food == null || food.canAlwaysEat(), harm(stack, consumable, potion),
+		return new Food(id, Carried.name(stack), food == null || food.canAlwaysEat(), harm(stack, consumable, potion),
 			consumable.onConsumeEffects().stream().anyMatch(TeleportRandomlyConsumeEffect.class::isInstance),
 			// Vanilla: its tooltip lists them only in creative mode (SuspiciousStewEffects.addToTooltip).
 			stack.has(DataComponents.SUSPICIOUS_STEW_EFFECTS));

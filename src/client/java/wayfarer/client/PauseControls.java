@@ -15,12 +15,21 @@ import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
+import net.minecraft.client.gui.screens.inventory.LecternScreen;
+import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
+import wayfarer.client.control.OwnScreens;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
 
@@ -60,8 +69,11 @@ public final class PauseControls {
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
-				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof InBedChatScreen
-				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof AnvilScreen
+				|| screen instanceof GrindstoneScreen || screen instanceof SmithingScreen || screen instanceof StonecutterScreen
+				|| screen instanceof BrewingStandScreen || screen instanceof MerchantScreen || screen instanceof LecternScreen
+				|| screen instanceof AbstractSignEditScreen || screen instanceof InBedChatScreen || screen instanceof DeathScreen
+				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
 			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
@@ -96,27 +108,44 @@ public final class PauseControls {
 		}
 
 		/**
-		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest or
-		 * enchanting table, in bed, and in the death screen and the loading screen after it, through which the AI respawns. It does not resume
-		 * there. Cost: the player has to close such a block that they opened themselves, to get up, or to respawn themselves, before they can
-		 * resume. A chat message that they begin with this letter in bed pauses the AI instead.
+		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest,
+		 * enchanting table, anvil, grindstone, smithing table, stonecutter, brewing stand, villager, lectern or sign, in bed, and in the death screen
+		 * and the loading screen after it, through which the AI respawns. It does not resume there. Cost: the player has to close such a screen that they
+		 * opened themselves, to get up, or to respawn themselves, before they can resume. A chat message that they begin with this letter in bed
+		 * pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {
 			// Pressed in the same tick in which the screen opened: vanilla has forgotten that press by now (Gui.setScreen).
 			if (isDown() && !held && !typing(screen)) pause();
+			ScreenKeyboardEvents.beforeKeyPress(screen).register((_, _) -> {
+				if (isWrittenByAi(screen)) screen.clearFocus();
+			});
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, event) -> {
 				if (key.matches(event) && !typing(screen)) pause();
 			});
 			// Its letter comes after the key, and would stay in the chat that is open in bed.
-			ScreenKeyboardEvents.allowCharType(screen).register((_, _) -> !held);
+			ScreenKeyboardEvents.allowCharType(screen).register((_, _) -> !held && !isWrittenByAi(screen));
 			ScreenMouseEvents.afterMouseClick(screen).register((_, event, consumed) -> {
 				if (key.matchesMouse(event)) pause();
 				return consumed;
 			});
 		}
 
-		/** Whether the player is writing something: in the search field of the recipe book, or in the chat once there is a letter in it. */
+		/**
+		 * Whether what the player types would change a text that is up to the AI: a name that an item then gets, or what is on a sign. Vanilla
+		 * puts the cursor there by itself ({@code AnvilScreen.slotChanged}, {@code AbstractSignEditScreen.setInitialFocus}), so this does not
+		 * take a click.
+		 */
+		private static boolean isWrittenByAi(Screen screen) {
+			return (screen instanceof AnvilScreen || screen instanceof AbstractSignEditScreen) && OwnScreens.contains(screen);
+		}
+
+		/**
+		 * Whether the player is writing something: in the search field of the recipe book, in the chat once there is a letter in it, a name at an
+		 * anvil, or on a sign. Vanilla: that screen says so also without a cursor ({@code AbstractSignEditScreen.isInputCaptured}).
+		 */
 		private static boolean typing(Screen screen) {
+			if (isWrittenByAi(screen)) return false;
 			boolean nothingYet = screen instanceof InBedChatScreen && screen.getFocused() instanceof EditBox chat && chat.getValue().isEmpty();
 			return screen.isInputCaptured() && !nothingYet;
 		}
