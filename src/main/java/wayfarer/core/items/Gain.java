@@ -1,4 +1,4 @@
-package wayfarer.core.fishing;
+package wayfarer.core.items;
 
 import wayfarer.core.observe.ItemList.Item;
 

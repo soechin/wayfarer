@@ -2,6 +2,7 @@ package wayfarer.core.fishing;
 
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.fishing.FishRules.Choice;
+import wayfarer.core.items.ArrivalProgress;
 import wayfarer.core.result.ToolResult;
 
 /** How long one call goes on fishing. */
@@ -12,7 +13,7 @@ public final class FishProgress {
 	 */
 	public static final int MAX_TICKS = 140 * WaitLimits.SECOND;
 	/** Derived: when the line is reeled in now, whatever is on it, and what comes out of the water is followed, the reply comes in time. */
-	static final int BRING_IN = MAX_TICKS - CastProgress.REEL_TICKS - CatchProgress.MAX_TICKS;
+	static final int BRING_IN = MAX_TICKS - CastProgress.REEL_TICKS - ArrivalProgress.MAX_TICKS;
 	/**
 	 * Derived: a cast that begins now is out by {@link #BRING_IN}, however long the player and the server take. Vanilla: without an enchantment no
 	 * fish bites in the first 6 seconds ({@code FishingHook.catchingFish}: at least 100 ticks until one comes, and 20 until it bites), so one
@@ -45,10 +46,10 @@ public final class FishProgress {
 	 * @param uses how often the rod in hand can still be used, or null
 	 */
 	public ToolResult end(Catches catches, int free, Choice rod, Integer uses) {
-		if (catches.count() >= count) return catches.told(uses, null);
+		if (catches.items().count() >= count) return catches.told(uses, null);
 		if (ticks >= LAST_CAST) return catches.told(uses, "time_up");
-		if (free == 0) return catches.count() == 0 ? FishRules.noRoom() : catches.told(uses, "inventory_full");
-		if (rod.answer() != null) return catches.count() == 0 ? rod.answer() : catches.told(uses, "no_rod");
+		if (free == 0) return catches.items().count() == 0 ? FishRules.noRoom() : catches.told(uses, "inventory_full");
+		if (rod.answer() != null) return catches.items().count() == 0 ? rod.answer() : catches.told(uses, "no_rod");
 		return null;
 	}
 }

@@ -1,12 +1,12 @@
-package wayfarer.core.fishing;
+package wayfarer.core.items;
 
 import wayfarer.core.control.WaitLimits;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Follows what came out of the water, one game tick at a time, until it is known where it is. */
-public final class CatchProgress {
+/** Follows an item that comes to the player, such as a catch, one game tick at a time, until it is known where it is. */
+public final class ArrivalProgress {
 	/** What the player sees of it. */
 	public enum Seen {
 		/**
@@ -16,15 +16,15 @@ public final class CatchProgress {
 		 */
 		NOTHING(WaitLimits.SECOND / 2),
 		/**
-		 * It flies toward the player, or floats. Design choice: 3 seconds. Derived: one from 12 blocks away flies for about one. Cost: with every
-		 * catch that ends up in the water, the player waits that long.
+		 * It flies toward the player, or floats. Design choice: 3 seconds. Derived: a catch from 12 blocks away flies for about one. Cost: with
+		 * every item that ends up in water, the player waits that long.
 		 */
 		MOVING(WaitLimits.BLOCKED),
 		/** It lies on the ground. Design choice: watched for some ticks more, because the player can still pick it up. Cost: as many ticks. */
 		LYING(5),
 		/**
 		 * It is gone. Vanilla: the server tells of the inventory in its next tick ({@code ServerPlayer.tick}). Design choice: half a second is enough
-		 * for that. Cost: when it takes longer, the catch counts as lost.
+		 * for that. Cost: when it takes longer, the item counts as lost.
 		 */
 		GONE(WaitLimits.SECOND / 2),
 		/** The player has it. */
@@ -39,9 +39,9 @@ public final class CatchProgress {
 	}
 
 	/** Derived: the most game ticks from the first {@link #over} until it is. */
-	static final int MAX_TICKS = Seen.NOTHING.most + Seen.MOVING.most + Seen.LYING.most + Seen.GONE.most + 1;
+	public static final int MAX_TICKS = Seen.NOTHING.most + Seen.MOVING.most + Seen.LYING.most + Seen.GONE.most + 1;
 
-	/** How long each was seen in all: a catch can lie for a moment and go on. */
+	/** How long each was seen in all: an item can lie for a moment and go on. */
 	private final Map<Seen, Integer> ticks = new EnumMap<>(Seen.class);
 
 	/** Whether there is nothing more to wait for, from what the player sees in this tick. */

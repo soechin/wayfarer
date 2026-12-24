@@ -2,6 +2,7 @@ package wayfarer.core.fishing;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.fishing.FishRules.Choice;
+import wayfarer.core.items.ArrivalProgress;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemList.Item;
 import wayfarer.core.observe.ItemList.Place;
@@ -81,11 +82,11 @@ class FishProgressTest {
 	void theLongestCourseEndsWithinTheMostTicks() {
 		assertEquals(140 * 20, FishProgress.MAX_TICKS);
 		assertEquals(FishProgress.BRING_IN, FishProgress.LAST_CAST + CastProgress.CAST_TICKS);
-		assertEquals(FishProgress.MAX_TICKS, FishProgress.BRING_IN + CastProgress.REEL_TICKS + CatchProgress.MAX_TICKS);
+		assertEquals(FishProgress.MAX_TICKS, FishProgress.BRING_IN + CastProgress.REEL_TICKS + ArrivalProgress.MAX_TICKS);
 	}
 
 	private void catchOne() {
-		catches.carried(new Item("cod", 1, null, Place.INVENTORY));
+		catches.items().carried(new Item("cod", 1, null, Place.INVENTORY));
 	}
 
 	private void pass(int ticks) {

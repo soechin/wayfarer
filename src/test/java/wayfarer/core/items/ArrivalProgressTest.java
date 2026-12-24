@@ -1,14 +1,14 @@
-package wayfarer.core.fishing;
+package wayfarer.core.items;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.fishing.CatchProgress.Seen;
+import wayfarer.core.items.ArrivalProgress.Seen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CatchProgressTest {
-	private final CatchProgress progress = new CatchProgress();
+class ArrivalProgressTest {
+	private final ArrivalProgress progress = new ArrivalProgress();
 
 	@Test
 	void aCatchIsFollowedUntilThePlayerHasIt() {
@@ -56,13 +56,13 @@ class CatchProgressTest {
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;
 		for (Seen seen : Seen.values()) {
-			CatchProgress alone = new CatchProgress();
+			ArrivalProgress alone = new ArrivalProgress();
 			while (!alone.over(seen)) {
 				assertFalse(progress.over(seen));
 				ticks++;
 			}
 		}
-		assertEquals(CatchProgress.MAX_TICKS, ticks + 1);
+		assertEquals(ArrivalProgress.MAX_TICKS, ticks + 1);
 	}
 
 	/** How many ticks it is waited for. */

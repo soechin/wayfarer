@@ -14,18 +14,18 @@ class CatchesTest {
 
 	@Test
 	void catchesOfAKindAreCountedTogether() {
-		catches.carried(item("cod", 1));
-		catches.carried(item("ink_sac", 10));
-		catches.carried(item("cod", 1));
+		catches.items().carried(item("cod", 1));
+		catches.items().carried(item("ink_sac", 10));
+		catches.items().carried(item("cod", 1));
 		assertEquals("OK caught=3 uses=61\n- cod n=2\n- ink_sac n=10", catches.told(61, null).text());
 	}
 
 	@Test
 	void whatThePlayerDoesNotHaveIsToldForEach() {
-		catches.lies(item("cod", 1), "1,2,3");
-		catches.carried(item("cod", 1));
-		catches.lost(item("salmon", 1));
-		catches.lies(item("ink_sac", 10), "1,2,4");
+		catches.items().lies(item("cod", 1), "1,2,3");
+		catches.items().carried(item("cod", 1));
+		catches.items().lost(item("salmon", 1));
+		catches.items().lies(item("ink_sac", 10), "1,2,4");
 		assertEquals("OK caught=4 uses=60\n- cod\n- cod pos=1,2,3\n- salmon lost=true\n- ink_sac n=10 pos=1,2,4", catches.told(60, null).text());
 	}
 
@@ -49,9 +49,9 @@ class CatchesTest {
 
 	@Test
 	void anErrorTellsWhatWasCaughtBefore() {
-		catches.carried(item("cod", 1));
-		catches.carried(item("cod", 1));
-		catches.lies(item("salmon", 1), "1,2,3");
+		catches.items().carried(item("cod", 1));
+		catches.items().carried(item("cod", 1));
+		catches.items().lies(item("salmon", 1), "1,2,3");
 		assertEquals("ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon pos=1,2,3"
 			+ " | hint=wait, and call get_status to see when you are resumed",
 			catches.addTo(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while fishing")).text());
@@ -59,8 +59,8 @@ class CatchesTest {
 
 	@Test
 	void itAlsoTellsWhatIsStillOnItsWay() {
-		catches.carried(item("cod", 1));
-		catches.coming(item("cod", 1));
+		catches.items().carried(item("cod", 1));
+		catches.items().coming(item("cod", 1));
 		assertEquals("ERR DEAD | you died while fishing; caught so far: cod, cod coming=true | hint=respawn",
 			catches.addTo(ToolResult.error(ErrorCode.DEAD, "you died while fishing", "respawn")).text());
 	}

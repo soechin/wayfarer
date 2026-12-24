@@ -1,4 +1,4 @@
-package wayfarer.core.fishing;
+package wayfarer.core.items;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.ItemDetails;

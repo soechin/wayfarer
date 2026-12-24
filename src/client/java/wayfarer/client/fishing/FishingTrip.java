@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,6 +15,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.mixin.FishingHookAccessor;
+import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
@@ -25,6 +27,8 @@ import wayfarer.core.fishing.FishRules;
 import wayfarer.core.fishing.FishRules.Choice;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+
+import java.util.List;
 
 /** Casts and reels in from one place until there are enough catches, or it is time to answer. The player stands still. */
 final class FishingTrip implements Action {
@@ -39,7 +43,7 @@ final class FishingTrip implements Action {
 	private Vec2 look;
 	private Vec3 from;
 	/** What comes with the line, once it is being reeled in, or null. Vanilla: nothing does when the bobber was not in the water. */
-	private Haul haul;
+	private ArrivingItem haul;
 	private boolean in;
 	/** What the call ends with once the line is in because the bobber was not in the water, or null. */
 	private ToolResult strayed;
@@ -122,9 +126,16 @@ final class FishingTrip implements Action {
 		if (rod.answer() != null) return catches.addTo(rod.answer());
 		Hand.hold(player, rod.stack());
 		if (cast.strayed()) strayed = stray(player.fishing);
-		else haul = new Haul(player);
+		else haul = haul();
 		press();
 		return null;
+	}
+
+	/** What comes with the line that is about to come in, while the bobber is still there. */
+	private ArrivingItem haul() {
+		Vec3 bobber = player.fishing.position();
+		List<ItemEntity> others = ArrivingItem.around(player, bobber);
+		return new ArrivingItem(player, bobber, item -> !others.contains(item), ArrivingItem.inventory(player));
 	}
 
 	private void press() {
@@ -136,7 +147,7 @@ final class FishingTrip implements Action {
 	private ToolResult follow() {
 		if (strayed != null) return catches.addTo(strayed);
 		if (!haul.over()) return null;
-		haul.tell(catches);
+		haul.tell(catches.items());
 		haul = null;
 		in = false;
 		cast = new CastProgress();
@@ -174,7 +185,7 @@ final class FishingTrip implements Action {
 	/** The line stays out, because nothing more is to be done now. Cost: a fish that bites then gets away. */
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		if (haul != null) haul.tellNow(catches);
+		if (haul != null) haul.tellNow(catches.items());
 		return catches.addTo(why.reply(doing(), ErrorCode.NOT_CAUGHT));
 	}
 
