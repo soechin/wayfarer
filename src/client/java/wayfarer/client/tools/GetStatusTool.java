@@ -2,9 +2,12 @@ package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Effects;
 import wayfarer.core.control.Control;
+import wayfarer.core.observe.Condition;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.Durability;
+import wayfarer.core.observe.Effect;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -19,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. */
+/** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. What is seldom there to tell is left out otherwise. */
 public final class GetStatusTool {
 	private GetStatusTool() {
 	}
@@ -29,6 +32,8 @@ public final class GetStatusTool {
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food, armor, game mode and difficulty, and the items you carry. armor= is how well what "
 				+ "you wear protects you: 0 is not at all, 20 is a full set of diamond armor; equip puts on armor that you carry. "
+				+ "Only when there is something to tell: air= the seconds of air you have left under water, level= and xp= your experience and what of "
+				+ "the next level you have, and effects, such as poison, with level= when stronger than usual and left= how long they last. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and only on hard hunger can kill you. free= is the "
 				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
 				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
@@ -49,10 +54,22 @@ public final class GetStatusTool {
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ()))
 			.put("health", player.getHealth())
 			.put("food", player.getFoodData().getFoodLevel())
-			.put("armor", player.getArmorValue())
+			.put("armor", player.getArmorValue());
+		condition(player).addTo(kv)
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName())
 			.put("difficulty", mc.level.getDifficulty().getSerializedName());
-		return ToolResult.ok(kv + "\n" + items(player));
+		return ToolResult.ok(kv + "\n" + effects(player) + items(player));
+	}
+
+	/** Vanilla keeps the points only as a part of what the next level needs. */
+	private static Condition condition(LocalPlayer player) {
+		int needed = player.getXpNeededForNextLevel();
+		return new Condition(player.getAirSupply(), player.getMaxAirSupply(), player.experienceLevel, Math.round(player.experienceProgress * needed), needed);
+	}
+
+	private static String effects(LocalPlayer player) {
+		List<String> lines = Effect.lines(Effects.on(player));
+		return lines.isEmpty() ? "" : Section.of(Kv.of("effects"), lines) + "\n";
 	}
 
 	private static String items(LocalPlayer player) {

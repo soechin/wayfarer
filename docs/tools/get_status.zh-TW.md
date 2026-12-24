@@ -21,6 +21,16 @@ items free=33
 - iron_helmet uses=160 worn=true
 ```
 
+有些事只在有得說的時候才寫。例如在水裡、有經驗值、身上有兩種效果時：
+
+```
+OK in_world=true dim=minecraft:overworld pos=12,58,-5 health=20 food=20 armor=0 air=7s level=12 xp=14/31 mode=survival difficulty=normal
+effects
+- night_vision left=forever
+- speed level=2 left=90s
+items free=36
+```
+
 暫停時，最前面多一個 `paused=true`：
 
 ```
@@ -39,8 +49,22 @@ items free=36
 | `health` | 目前血量；一般玩家 20 是滿的。可能有小數，例如 `19.5` | 原版 `getHealth()` |
 | `food` | 飢餓值，0 到 20 | 原版的飢餓資料 |
 | `armor` | 盔甲值，和畫面上的盔甲條一樣；沒穿盔甲是 0，整條滿是 20。是 0 時畫面上沒有盔甲條，但這裡還是會寫 | 原版 `getArmorValue()` |
+| `air` | 在水裡還能撐幾秒，無條件捨去；滿的是 15。到 `0s` 就開始溺水。有「水中呼吸」附魔時能撐更久。空氣是滿的時省略 | 原版 `getAirSupply()` |
+| `level` | 經驗等級，附魔和用鐵砧時會消耗。完全沒有經驗值時，和 `xp` 一起省略 | 客戶端的經驗值 |
+| `xp` | 升到這一級之後拿到的點數，和到下一級總共需要的點數，例如 `14/31` | 客戶端的經驗值 |
 | `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式 |
 | `difficulty` | `peaceful`、`easy`、`normal` 或 `hard`。越高時生物打得越痛；只有 `hard` 會餓死 | 客戶端世界的難度 |
+
+## 效果
+
+玩家身上有效果時才有 `effects` 這行，好的壞的都算。下面每種效果一行，依 id 排序：
+
+| 鍵 | 意思 |
+|---|---|
+| `level` | 有多強，和物品欄裡顯示的一樣：速度 II 是 2。最弱的省略 |
+| `left` | 還持續幾秒，或 `forever`（不會結束） |
+
+吃下或喝下的東西帶來什麼效果，由 [eat](eat.zh-TW.md) 說明。
 
 ## 物品
 
@@ -76,6 +100,7 @@ items free=36
 - 在標題畫面，回傳內容完全等於 `OK in_world=false`。
 - 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、沒有盔甲、客戶端的遊戲模式和難度，沒有物品。
 - 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期，盔甲值就是那頂頭盔的。
+- 在水裡、12 級又多 14 點、中毒、還有不會結束的速度 II 時，第一行有 `air=7s level=12 xp=14/31`，每種效果各一行。沒有這些時（如上面幾項）完全不提。
 
 ### PauseGameTest
 

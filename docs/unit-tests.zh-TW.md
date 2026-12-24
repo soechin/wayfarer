@@ -1499,14 +1499,28 @@ AI 要看的範圍。
 | `aKindOfWhichThereIsNoneHasNoLine` | 找了但沒有的種類不會列出 |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | 同一種距離相同的，維持原來的順序 |
 
+### ConditionTest
+
+玩家的哪些狀況只在有得說時才寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fullAirAndNoExperienceAreNotTold` | 空氣是滿的、沒有經驗值時都不提 |
+| `airIsToldInSecondsThatAreCertain` | 比 15 秒少一個 tick 是 `14s`，不到一秒是 `0s` |
+| `belowNothingThereIsNoAirLeft` | 原版會數到 -20，也寫成 `0s` |
+| `experienceIsToldWithWhatTheNextLevelNeeds` | `level=12 xp=14/31` |
+| `eitherALevelOrAPointIsExperience` | 只有等級沒有點數時會寫，還沒到第一級但有點數時也會 |
+
 ### EffectTest
 
-玩家身上的效果還會持續多久。
+玩家身上的效果怎麼寫。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsLeftIsToldInWholeSeconds` | 1800 tick 是 `90s`，不滿一秒的四捨五入 |
 | `whatDoesNotEndLastsForever` | 不會結束的是 `forever` |
+| `eachHasALineByItsId` | 不管原本的順序，都依 id 排 |
+| `onlyAStrongerOneHasALevel` | 速度 II 有 `level=2`，速度 I 沒有 |
 
 ### ItemListTest
 

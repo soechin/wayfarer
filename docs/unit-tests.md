@@ -1499,14 +1499,28 @@ The lines about what is near.
 | `aKindOfWhichThereIsNoneHasNoLine` | A kind that was looked for in vain is left out |
 | `theFirstOfTwoAtTheSameDistanceComesFirst` | Things of a kind at the same distance stay in their order |
 
+### ConditionTest
+
+What is told of the player only when there is something to tell.
+
+| Test | What it checks |
+|---|---|
+| `fullAirAndNoExperienceAreNotTold` | Neither is mentioned |
+| `airIsToldInSecondsThatAreCertain` | One tick less than 15 seconds are `14s`, and less than one second is `0s` |
+| `belowNothingThereIsNoAirLeft` | Vanilla counts to -20, which is `0s` as well |
+| `experienceIsToldWithWhatTheNextLevelNeeds` | `level=12 xp=14/31` |
+| `eitherALevelOrAPointIsExperience` | A level without points is told, and so are points before the first level |
+
 ### EffectTest
 
-How long an effect on the player still lasts.
+How the effects on the player are written.
 
 | Test | What it checks |
 |---|---|
 | `whatIsLeftIsToldInWholeSeconds` | 1800 ticks are `90s`, and fractions of a second are rounded |
 | `whatDoesNotEndLastsForever` | One without an end is `forever` |
+| `eachHasALineByItsId` | In the order of the ids, whatever order they come in |
+| `onlyAStrongerOneHasALevel` | Speed II has `level=2`, Speed I none |
 
 ### ItemListTest
 

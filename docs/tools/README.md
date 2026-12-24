@@ -4,7 +4,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 | Tool | What it tells the AI |
 |---|---|
-| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items |
+| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience and effects |
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |

@@ -4,7 +4,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 
 | 工具 | 告訴 AI 什麼 |
 |---|---|
-| [get_status](get_status.zh-TW.md) | 是否暫停、是否在世界裡；位置、血量、飢餓、盔甲值、遊戲模式、難度、物品 |
+| [get_status](get_status.zh-TW.md) | 是否暫停、是否在世界裡；位置、血量、飢餓、盔甲值、遊戲模式、難度、物品，有得說時還有空氣、經驗值和效果 |
 | [get_surroundings](get_surroundings.zh-TW.md) | 座標、腳下的方塊、時段、天氣、附近的生物、64 格內的動物、掉在附近的物品，以及附近值得知道的方塊 |
 | [find_blocks](find_blocks.zh-TW.md) | 它指定的最多 8 種方塊，64 格內最近的在哪裡，以及哪幾種一個都沒有 |
 | [inspect_area](inspect_area.zh-TW.md) | 最多 1000 格的範圍裡，哪一格是什麼方塊，包括小麥長到哪個階段之類的狀態，以及哪些地方沒有載入 |
