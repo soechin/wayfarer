@@ -13,7 +13,6 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
-import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.build;
@@ -23,6 +22,9 @@ import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.removeMobs;
+import static wayfarer.gametest.MobScene.summon;
 
 /** {@code attack} in a real world. Where the scene does not need the mobs to move, they have no AI and stand still. */
 public class AttackGameTest implements FabricClientGameTest {
@@ -43,12 +45,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
-			// On peaceful there are no monsters; those of the world stay away.
-			server.runCommand("gamerule spawn_mobs false");
-			server.runCommand("difficulty normal");
-			// A zombie burns by day.
-			server.runCommand("gamerule advance_time false");
-			server.runCommand("time set midnight");
+			allowMonsters(server);
 			takesTheBestWeapon(ctx, server, mcp);
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
@@ -134,18 +131,6 @@ public class AttackGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you cannot attack in spectator mode | hint=ask the player, then try again", attack(ctx, mcp, "cow", false), "as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		removeMobs(ctx, server);
-	}
-
-	private static void summon(ClientGameTestContext ctx, TestServerContext server, String kind, BlockPos pos, String details) {
-		server.runCommand("summon " + kind + " " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5) + " {" + details + "}");
-		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(Mob.class, new AABB(pos)).isEmpty());
-	}
-
-	/** Also what they have dropped, which the player would pick up. */
-	private static void removeMobs(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("tp @e[type=!player] 0.5 -200 0.5");
-		server.runCommand("kill @e[type=!player]");
-		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(0, FEET, 0)).inflate(8)).isEmpty());
 	}
 
 	private static String attack(ClientGameTestContext ctx, McpTestClient mcp, String entity, boolean anyway) {

@@ -850,10 +850,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `onlyHitsInARowCount` | 有一下打中，就重新算 |
 | `somethingThatStaysInTheWayEndsIt` | 3 秒都無法點擊就停止 |
 | `aClickInBetweenStartsThatWaitAnew` | 中間有點擊成功，就重新算 |
-| `whenNoneComesItIsGivenUp` | 10 秒都沒有東西進入範圍就停止 |
+| `whenNoneComesItIsGivenUp` | 等到時間到都沒有東西進入範圍，就停止 |
 | `oneInReachStartsThatWaitAnew` | 有東西進入範圍，就重新算 |
-| `beingShotAtEndsTheWait` | 搆不到任何目標時受傷，立刻停止 |
-| `beingHurtWhileOneIsInReachIsPartOfTheFight` | 範圍內有目標時受傷，不會停止 |
+| `beingShotAtEndsTheWait` | 搆不到任何目標時中箭，立刻停止 |
+| `beingShotAtWhileOneIsInReachDoesNot` | 範圍內有目標時中箭，不會停止 |
 | `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
 
 ### WeaponTest
@@ -898,9 +898,24 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aCreeperExplodesUnlessTheFirstHitKillsIt` | 苦力怕會爆炸，除非一下就打死 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
+| `whatCostsAllTheHealthIsNotSurvived` | 損失比血量少時活得下來，一樣多時活不下來 |
 | `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
 | `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
 | `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
+### FightNewsTest
+
+不是 AI 發動的戰鬥，要告訴它什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAnAttackNothingIsToldOrRefused` | 沒被攻擊時沒有消息，動作也能開始 |
+| `duringAFightNoActionStarts` | 戰鬥中拒絕所有動作，原因會寫是哪些生物 |
+| `aFightThatGoesOnIsToldEachTime` | 還沒打完時，每次都說 |
+| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
+| `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
+| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
+| `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
 
 ## 吃喝（`core/eating`）
 

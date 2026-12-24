@@ -49,6 +49,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_EQUIPPED` | 伺服器還沒確認穿上或脫下，equip 就停了 | 再呼叫一次 equip，或用 get_status 查看身上穿了什麼 |
 | `NOT_DROPPED` | 伺服器還沒確認東西丟掉了，drop 就停了 | 再呼叫一次 drop，或用 get_status 查看帶著什麼 |
 | `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use，或換一個位置 |
+| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status 直到打完，看看四周再繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
 | `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep，或不睡覺繼續玩 |
@@ -75,9 +76,10 @@ events
 | `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
+| `attacked` | [攻擊玩家](#自己還手)的生物 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true` 或 `in_hand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 
-- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說。
+- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
 
 時段和天氣，說的都是主世界：
@@ -94,6 +96,47 @@ events
 - 修好之後，次數再變少時才又通知。
 - 一下就壞掉，或在下一次成功之前就壞掉的不會說。`get_status` 裡會少了那一件。
 
+## 自己還手
+
+生物幾秒內就能打死玩家，AI 光是回應就要這麼久。所以動作進行中被生物攻擊時，玩家會自己還手，打法和 [attack](attack.zh-TW.md#怎麼打) 一樣：
+
+1. 動作以 `ERR ATTACKED` 結束，同一刻就開打。
+2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
+3. 下一次成功時會說明結果，這時只有 [get_status](get_status.zh-TW.md) 和 [get_surroundings](get_surroundings.zh-TW.md) 會成功：
+
+```
+- attacked by=zombie fighting=true
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17
+```
+
+| 鍵 | 意思 |
+|---|---|
+| `by` | 一開始是哪些種類的生物 |
+| `fighting` | 還在打時是 `true` |
+| `killed`、`n` | 殺死的種類；總共超過一隻時寫幾隻 |
+| `stopped` | 沒有正常打完的原因：附近已經沒有了是 `gone`，苦力怕爆炸是 `blew_up`，還有 `paused`、`died`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
+| `with`、`health` | 和 attack 的回傳內容相同 |
+| `fought` | 沒有還手、原本的動作繼續時是 `false` |
+| `cost` | 因為太危險而沒打時，估計會損失多少血 |
+
+什麼時候會開打：
+
+- 敵對或中立生物近身打傷玩家。
+- 敵對生物正在追玩家，看得到也搆得到，即使還沒打中。在懸崖或熔岩旁邊，等第一下就太遲了。
+
+什麼時候不會：
+
+- 箭、火、摔落等等，因為沒有對象可以打。
+- [attack 不打的](attack.zh-TW.md#不打哪些)，以及[很可能會打死玩家的](attack.zh-TW.md#會打死玩家的戰鬥)。原本的動作會繼續，也許就能離開；事件會寫 `fought=false`，每隻只說一次。
+- 剛才打不贏的生物，10 秒內不再還手，讓 AI 能用 `goto` 離開。
+- 正在執行 `attack` 時，因為它本來就會打所有來攻擊的；還有 `respawn`。
+
+打的時候：
+
+- 玩家正探出懸崖邊時（例如在放方塊），會先退回來。
+- 在空中時，等落地再打。
+- 3 秒都沒有東西進入攻擊範圍，就算打完。
+
 ## 暫停
 
 玩家按 **B** 暫停或恢復 AI，按住不放只算一次。可以在「按鍵設定」的 Wayfarer 分類改按鍵。
@@ -101,7 +144,7 @@ events
 暫停時：
 
 - 除了 `get_status` 以外的工具都回傳 `ERR PAUSED`，什麼都不做。
-- 正在執行的動作（例如 `goto`）會在原地停下。
+- 正在執行的動作（例如 `goto`）會在原地停下，戰鬥也一樣。
 - 左上角的 HUD 顯示 `AI: paused (B to resume)`。
 
 開著畫面時，B 沒有作用，和原版的按鍵一樣。有三個例外，在那裡按 B 可以暫停，但不能恢復：
@@ -148,6 +191,15 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 玩家換維度或離開世界時，動作會結束，並回傳這個原因。
 - 只有不受死亡影響的動作，例如 `respawn`，在玩家死亡和重生時會繼續。這段時間不能開始別的動作，暫停時它也會結束。
 - 遊戲停住不動時，`get_status` 和走到一半的 `goto` 都回傳 `ERR TIMEOUT`，之後也不會繼續走。
+
+### DefenseGameTest
+
+- 玩家挖方塊時有屍殼過來，`break_block` 以 `ERR ATTACKED` 結束；戰鬥中和打完後呼叫 `goto` 也一樣。兩次 `get_status` 都會說明，之後 `goto` 就能用。
+- 按 B 會立刻停止戰鬥，玩家可以重新用鍵盤控制。
+- 仙人掌和豬布獸打傷玩家時，`break_block` 都不會中斷；回傳內容最後有豬布獸的事件，寫著 `fought=false`。
+- 屍殼還手時，`attack` 不會中斷。
+- 打不傷無敵的屍殼之後，即使牠再打傷玩家，`goto` 也走得掉。
+- 玩家探出地板邊緣時，會退回地板上。
 
 ### GetSurroundingsGameTest
 

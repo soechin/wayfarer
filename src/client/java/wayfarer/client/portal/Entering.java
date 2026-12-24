@@ -118,9 +118,10 @@ public final class Entering {
 			return walk.maxTicks() + PortalProgress.MAX_TICKS;
 		}
 
+		/** On the other side it is over in a moment, and then it has worked. */
 		@Override
 		public boolean outlasts(Interruption why) {
-			return why == Interruption.RESPAWNED;
+			return why == Interruption.RESPAWNED || why == Interruption.ATTACKED && Minecraft.getInstance().player != player;
 		}
 
 		@Override

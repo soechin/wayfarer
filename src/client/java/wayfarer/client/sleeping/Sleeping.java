@@ -174,7 +174,7 @@ public final class Sleeping {
 		/** Cost: before the server has answered the click, the player lies down for a moment all the same, and then the game takes the mouse. */
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			boolean stops = why == Interruption.PAUSED || why == Interruption.CANCELLED;
+			boolean stops = why == Interruption.PAUSED || why == Interruption.CANCELLED || why == Interruption.ATTACKED;
 			if (stops && click.clicked() && Minecraft.getInstance().player == player) getUp();
 			return why.reply(doing(), ErrorCode.NOT_SLEPT);
 		}

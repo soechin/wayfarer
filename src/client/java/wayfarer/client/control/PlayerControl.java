@@ -30,18 +30,24 @@ public final class PlayerControl {
 		}
 	}
 
+	/** @param defends whether the player does it by themselves, and not for a call of the AI */
 	private record Active(Action action, LocalPlayer player, ClientInput keyboard, CompletableFuture<ToolResult> done,
-		Future<?> cancelled) {
+		Future<?> cancelled, boolean defends) {
 	}
 
 	private final Control control;
+	private final Reflex reflex;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
 
-	/** @param control checked every tick, so pausing stops the action at once */
-	public PlayerControl(Control control) {
+	/**
+	 * @param control checked every tick, so pausing stops the action at once
+	 * @param reflex  asked every tick, so that the player defends themselves at once
+	 */
+	public PlayerControl(Control control, Reflex reflex) {
 		this.control = control;
+		this.reflex = reflex;
 		// At the start of a tick, so that this tick plays what the action decided: a mouse movement since the last one does not
 		// turn the player away from what the action looks at.
 		ClientTickEvents.START_CLIENT_TICK.register(this::tick);
@@ -52,8 +58,10 @@ public final class PlayerControl {
 		endIfCancelled();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
-		if (active != null) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
-		return mc.player.isDeadOrDying() ? ToolResult.error(ErrorCode.DEAD, "you are dead") : null;
+		// The next tick would end it.
+		if (active != null && active.defends() && mc.player.isDeadOrDying()) interrupt(Action.Interruption.DIED);
+		if (active != null && !active.defends()) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
+		return mc.player.isDeadOrDying() ? ToolResult.error(ErrorCode.DEAD, "you are dead") : reflex.untold();
 	}
 
 	/**
@@ -103,10 +111,23 @@ public final class PlayerControl {
 	public Started start(LocalPlayer player, Action action, Future<?> cancelled) {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
 		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
-		active = new Active(action, player, player.input, new CompletableFuture<>(), cancelled);
+		return new Started(null, handOver(player, action, cancelled, false), action.maxTicks());
+	}
+
+	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean defends) {
+		active = new Active(action, player, player.input, new CompletableFuture<>(), cancelled, defends);
 		given = action.input();
 		player.input = given;
-		return new Started(null, active.done(), action.maxTicks());
+		return active.done();
+	}
+
+	/** Lets the player defend themselves if they have to, in place of what they are doing. */
+	private void defend(LocalPlayer player) {
+		if (player.isDeadOrDying() || active.action().outlasts(Action.Interruption.ATTACKED)) return;
+		Action defense = reflex.defend(player);
+		if (defense == null) return;
+		interrupt(Action.Interruption.ATTACKED);
+		handOver(player, defense, new CompletableFuture<>(), true).whenComplete(reflex::ended);
 	}
 
 	private void endIfCancelled() {
@@ -125,6 +146,7 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
+			defend(mc.player);
 			ToolResult result;
 			try {
 				result = active.action().tick();

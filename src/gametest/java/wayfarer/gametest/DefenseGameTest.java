@@ -1,0 +1,202 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
+import wayfarer.client.PauseControls;
+
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.standAt;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.removeMobs;
+import static wayfarer.gametest.MobScene.summon;
+
+/**
+ * The player fights back by themselves when a mob attacks them while the AI does something. In all but the first scenario the mob has no AI:
+ * it does nothing, and the server says when it hurts the player.
+ */
+public class DefenseGameTest implements FabricClientGameTest {
+	/** Beside the player and away from the mobs. It takes a bare hand more than 7 seconds to break stone, so a fight comes in between. */
+	private static final BlockPos STONE = new BlockPos(2, FEET + 1, 0);
+	private static final String STONE_TEXT = text(STONE);
+	/** Where nothing is in reach, but close enough to be waited for. */
+	private static final BlockPos AWAY = FLOOR.south(3);
+	private static final BlockPos TARGET = new BlockPos(-2, FEET, 0);
+	/** Longer than a fight with these husks takes. */
+	private static final int FIGHT_TICKS = 400;
+	private static final String INTERRUPTED = "ERR ATTACKED | a mob attacked you while breaking stone at " + STONE_TEXT + "; you are fighting it off"
+		+ " | hint=call get_status until the fight is over, then look around and go on";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			allowMonsters(server);
+			// The replies tell the health.
+			server.runCommand("gamerule natural_health_regeneration false");
+			fightsAndTellsTheAi(ctx, server, mcp);
+			// A mob without AI does not follow a player who is pushed away from it.
+			server.runCommand("attribute @p knockback_resistance base set 1");
+			stopsWhenPaused(ctx, server, mcp);
+			goesOnWhenNoMobAttacks(ctx, server, mcp);
+			goesOnWithAnAttack(ctx, server, mcp);
+			letsTheAiGetAway(ctx, server, mcp);
+			stepsBackFromTheEdge(ctx, server, mcp);
+		}
+	}
+
+	private static void fightsAndTellsTheAi(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of("cobblestone", "stone_sword"));
+		summon(ctx, server, "husk", AWAY, "IsBaby:0b");
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk comes");
+		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
+			mcp.call(ctx, "goto", target(TARGET)), "a call during the fight");
+		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_status"), "a look during the fight");
+		awaitKeyboard(ctx);
+		check("ERR ATTACKED | you have been attacked by husk | hint=call get_status to see how it went, then go on", mcp.call(ctx, "goto", target(TARGET)),
+			"a call after the fight");
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\n- attacked by=husk killed=husk with=stone_sword health=\\S+")) throw new AssertionError("a look after the fight: " + told);
+		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after that");
+		reset(ctx, server);
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of());
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk hurts the player");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTicks(2);
+		GotoDriver.checkKeyboard(ctx, "after pausing during a fight");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkEnd("attacked by=husk stopped=paused with=none health=19", mcp.call(ctx, "get_status"), "after pausing during a fight");
+		reset(ctx, server);
+	}
+
+	/** Neither a cactus nor a mob that the player cannot beat keeps them where they are. */
+	private static void goesOnWhenNoMobAttacks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of());
+		server.runCommand("damage @p 1 cactus");
+		ctx.waitTicks(20);
+		summon(ctx, server, "hoglin", AWAY, "NoAI:1b,IsImmuneToZombification:1b");
+		hurt(ctx, server, "hoglin");
+		String broken = mcp.await(ctx, "break_block", digging);
+		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("a call during which a hoglin attacks: " + broken);
+		// Vanilla: a hoglin has 40 health and hits for 6 on normal difficulty.
+		checkEnd("attacked by=hoglin fought=false cost=120", broken, "a call during which a hoglin attacks");
+		reset(ctx, server);
+	}
+
+	private static void goesOnWithAnAttack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		var attacking = mcp.send("attack", husk());
+		awaitAction(ctx, mcp, "attack", attacking);
+		hurt(ctx, server, "husk");
+		check("OK killed=husk pos=" + text(FLOOR) + " with=stone_sword health=19", mcp.await(ctx, "attack", attacking), "an attack during which the husk hits back");
+		reset(ctx, server);
+	}
+
+	private static void letsTheAiGetAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of());
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Invulnerable:1b");
+		hurt(ctx, server, "husk");
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which an invulnerable husk attacks");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "after hitting it in vain");
+		var walking = mcp.send("goto", target(TARGET));
+		awaitAction(ctx, mcp, "goto", walking);
+		hurt(ctx, server, "husk");
+		check("OK pos=" + text(TARGET), mcp.await(ctx, "goto", walking), "getting away from it");
+		reset(ctx, server);
+	}
+
+	/** The floor ends at z=7, and the player leans out over it as when they place a block there. */
+	private static void stepsBackFromTheEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos beside = new BlockPos(2, FEET + 1, 6);
+		place(ctx, server, beside, "stone");
+		carry(ctx, server, 0, List.of());
+		standAt(ctx, server, 0.5, FEET, 7.15);
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		var digging = mcp.send("break_block", target(beside));
+		awaitAction(ctx, mcp, "break_block", digging);
+		hurt(ctx, server, "husk");
+		mcp.await(ctx, "break_block", digging);
+		ctx.waitTicks(20);
+		if (!GotoDriver.standsInside(ctx, 0, FEET, 6)) throw new AssertionError("the player should be back on the last block, but is at "
+			+ ctx.computeOnClient(mc -> mc.player.position()));
+		reset(ctx, server);
+	}
+
+	/** Has the player break the stone, and waits until they have begun. */
+	private static CompletableFuture<HttpResponse<String>> dig(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items) {
+		place(ctx, server, STONE, "stone");
+		carry(ctx, server, 0, items);
+		var digging = mcp.send("break_block", target(STONE));
+		awaitAction(ctx, mcp, "break_block", digging);
+		return digging;
+	}
+
+	private static JsonObject husk() {
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "husk");
+		return args;
+	}
+
+	/** Has the server say that the mob has hurt the player. */
+	private static void hurt(ClientGameTestContext ctx, TestServerContext server, String kind) {
+		server.runCommand("damage @p 1 mob_attack by @e[type=" + kind + ",limit=1]");
+		ctx.waitFor(mc -> mc.player.hurtTime > 0);
+	}
+
+	/** Waits until the call has begun to move the player. */
+	private static void awaitAction(ClientGameTestContext ctx, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call) {
+		ctx.waitFor(mc -> call.isDone() || !(mc.player.input instanceof KeyboardInput));
+		if (call.isDone()) throw new AssertionError(tool + " should have begun, but was: " + mcp.await(ctx, tool, call));
+	}
+
+	private static void awaitKeyboard(ClientGameTestContext ctx) {
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, FIGHT_TICKS);
+	}
+
+	private static void reset(ClientGameTestContext ctx, TestServerContext server) {
+		removeMobs(ctx, server);
+		clear(ctx, server);
+		server.runCommand("effect give @a instant_health 1 5 true");
+		ctx.waitFor(mc -> mc.player.getHealth() == mc.player.getMaxHealth());
+		standAt(ctx, server, 0.5, FEET, 0.5);
+	}
+
+	private static void check(String expected, String actual, String when) {
+		if (!expected.equals(actual)) throw new AssertionError(when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+
+	/** That the reply is a success that ends with this event and no other. */
+	private static void checkEnd(String event, String actual, String when) {
+		if (!actual.startsWith("OK") || !actual.endsWith("\nevents\n- " + event)) throw new AssertionError(when + ": expected the event <" + event + "> but was <" + actual + ">");
+	}
+}

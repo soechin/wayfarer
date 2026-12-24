@@ -61,6 +61,7 @@ public final class Walking {
 				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI; stopped at " + here(player));
 				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while walking at " + here(player));
 				case CANCELLED -> ToolResult.error(ErrorCode.STUCK, "the call was cancelled; stopped at " + here(player));
+				case ATTACKED -> why.reply("walking at " + here(player), ErrorCode.STUCK);
 			};
 		}
 	}

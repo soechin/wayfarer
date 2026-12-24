@@ -1,0 +1,193 @@
+package wayfarer.client.attacking;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.AttackKey;
+import wayfarer.client.control.Hand;
+import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Nearby;
+import wayfarer.core.attacking.AttackRules;
+import wayfarer.core.attacking.AttackRules.Candidate;
+import wayfarer.core.attacking.AttackRules.Trait;
+import wayfarer.core.attacking.FightProgress;
+import wayfarer.core.attacking.FightProgress.Click;
+import wayfarer.core.result.ToolResult;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * How the player fights, whether the AI has asked for it or not: they stand still and hit what comes into reach, by turns when there are
+ * several.
+ *
+ * <p>Vanilla: a hit pushes a mob away, however little it hurts ({@code LivingEntity.dealDefaultKnockback}), and the player reaches farther
+ * than most mobs. So hitting each time it counts keeps them off.
+ */
+final class Combat {
+	/**
+	 * What to hit now.
+	 *
+	 * @param mob     null when none is in reach
+	 * @param refused the reply when none of the kind that was asked for is in reach or coming, otherwise null
+	 * @param more    whether any mob is after the player
+	 */
+	record Found(Mob mob, Vec3 aim, ToolResult refused, boolean more) {
+	}
+
+	/**
+	 * Design choice: from this far away a zombie needs 3 seconds, and a hit pushes a mob less far. Cost: the fight is over although one
+	 * farther away is still coming, and begins anew when it is there.
+	 */
+	private static final double CLOSE = 8;
+
+	private final LocalPlayer player;
+	/** The kind that the AI wants to be attacked, or null when the player only defends themselves. */
+	private final EntityType<?> wanted;
+	private final FightProgress progress;
+	private final Harm harm;
+	private final Footing footing = new Footing();
+	/** Presses nothing. */
+	private final ClientInput rest = new ClientInput();
+	private boolean steppingBack;
+	/** Those that the player has hit and that were alive in the last tick. */
+	private final Set<Mob> struck = new HashSet<>();
+	/** Those that have been after somebody in this fight. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
+	private final Set<Mob> angry;
+	/** The mob that was clicked on last, or null. */
+	private Mob clicked;
+	/** Whether that was in the last tick. */
+	private boolean justClicked;
+	/** The kinds of those that the player has killed, one for each. */
+	private final List<EntityType<?>> killed = new ArrayList<>();
+	/** Where the last one of the wanted kind died, or null. */
+	private BlockPos place;
+	/** Whether a creeper that the player has hit has blown up. */
+	private boolean blewUp;
+
+	/**
+	 * @param wanted    the kind to attack also when it does not attack the player, or null
+	 * @param attackers those that are after the player already, as far as that is known
+	 * @param patience  how many game ticks to wait for a mob to come into reach
+	 */
+	Combat(LocalPlayer player, EntityType<?> wanted, Collection<Mob> attackers, int patience) {
+		this.player = player;
+		this.wanted = wanted;
+		angry = new HashSet<>(attackers);
+		progress = new FightProgress(patience);
+		harm = new Harm(player);
+	}
+
+	ClientInput input() {
+		return steppingBack ? footing.input() : rest;
+	}
+
+	/** The kinds of those that the player has killed, one for each. */
+	List<EntityType<?>> killed() {
+		return killed;
+	}
+
+	/** Where the last one of the wanted kind died, or null. */
+	BlockPos place() {
+		return place;
+	}
+
+	boolean blewUp() {
+		return blewUp;
+	}
+
+	/** Those that are after the player or were hit, and are still alive. */
+	List<Mob> alive() {
+		return Stream.concat(angry.stream(), struck.stream()).filter(Mob::isAlive).distinct().toList();
+	}
+
+	/** Goes on with what {@link #look} has found. */
+	FightProgress.State tick(Found found) {
+		Click click = !justClicked ? Click.NONE : ((AttackKey) Minecraft.getInstance()).wayfarer$attacked() ? Click.SENT : Click.MISSED;
+		justClicked = false;
+		boolean reacted = clicked != null && (clicked.hurtTime > 0 || clicked.isDeadOrDying());
+		DamageSource source = harm.take(player);
+		if (source != null && source.getDirectEntity() instanceof Mob mob && MobFacts.mayFight(mob)) angry.add(mob);
+		// Hunger and fire do not come from a mob, and go on wherever the player stands.
+		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
+		FightProgress.State state = progress.tick(click, reacted, found.mob() != null, shot);
+		steppingBack = footing.isSteppingBack(player);
+		if (state == FightProgress.State.FIGHTING && !steppingBack && found.mob() != null && progress.mayHit() && isReady(found.mob())) hit(found);
+		return state;
+	}
+
+	private void countKilled() {
+		for (Mob mob : struck) {
+			if (mob.isDeadOrDying()) {
+				killed.add(mob.getType());
+				if (mob.getType() == wanted) place = mob.blockPosition();
+			} else if (mob.isRemoved() && mob instanceof Creeper) {
+				blewUp = true;
+			}
+		}
+		struck.removeIf(mob -> !mob.isAlive());
+	}
+
+	/** A mob that hits back is hit as soon as that counts, to push it away; for any other the player waits for the full charge. */
+	private boolean isReady(Mob mob) {
+		return mob.hurtTime == 0 && (MobFacts.hitsBack(mob) || player.getAttackStrengthScale(0) >= 1);
+	}
+
+	private void hit(Found found) {
+		Hand.hold(player, Weapons.best(player, found.mob()));
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
+		clicked = found.mob();
+		justClicked = true;
+		((AttackKey) Minecraft.getInstance()).wayfarer$attack(clicked);
+	}
+
+	/** Takes note of what the last hit has done, and looks which mob is next. */
+	Found look() {
+		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.add(clicked);
+		countKilled();
+		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
+		List<Mob> mobs = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)).toList();
+		List<MobSight> sights = mobs.stream().map(mob -> MobSight.of(player, mob)).toList();
+		List<Candidate> candidates = mobs.stream().map(mob -> {
+			MobSight sight = sights.get(mobs.indexOf(mob));
+			return new Candidate(sight.seen(mob), MobFacts.spared(mob), traits(mob, sight.aim() != null));
+		}).toList();
+		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates, player.entityInteractionRange());
+		boolean more = AttackRules.goesOn(candidates);
+		return choice.mob() < 0 ? new Found(null, null, choice.refused(), more)
+			: new Found(mobs.get(choice.mob()), sights.get(choice.mob()).aim(), choice.refused(), more);
+	}
+
+	/** Whether it is after the player: a hostile mob, or one of a kind that has hurt them already, as the others of a pack of wolves. */
+	private boolean isAngry(Mob mob) {
+		return MobFacts.attacks(mob) || mob.isAggressive() && MobFacts.mayFight(mob) && angry.stream().anyMatch(other -> other.getType() == mob.getType());
+	}
+
+	private Set<Trait> traits(Mob mob, boolean inReach) {
+		Set<Trait> traits = EnumSet.noneOf(Trait.class);
+		if (mob.getType() == wanted) traits.add(Trait.WANTED);
+		if (MobFacts.hitsBack(mob)) traits.add(Trait.HITS_BACK);
+		if (angry.contains(mob) && (mob.getType() == wanted || inReach || comesClose(mob))) traits.add(Trait.ANGRY);
+		if (struck.contains(mob)) traits.add(Trait.STRUCK);
+		if (mob.hurtTime > 0) traits.add(Trait.RECOVERING);
+		if (mob.isBaby()) traits.add(Trait.YOUNG);
+		return traits;
+	}
+
+	/** Whether to wait for one that is out of reach. One that shoots stays away, and to wait for it would only give it a target. */
+	private boolean comesClose(Mob mob) {
+		return player.distanceTo(mob) <= CLOSE && !MobFacts.shoots(mob);
+	}
+}

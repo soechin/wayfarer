@@ -47,9 +47,10 @@ public final class Respawning {
 			return "respawning";
 		}
 
+		/** A mob that attacks at once has to wait until the player can move. */
 		@Override
 		public boolean outlasts(Interruption why) {
-			return why == Interruption.DIED || why == Interruption.RESPAWNED;
+			return why == Interruption.DIED || why == Interruption.RESPAWNED || why == Interruption.ATTACKED;
 		}
 
 		@Override

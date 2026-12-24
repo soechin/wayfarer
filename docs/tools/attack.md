@@ -26,14 +26,17 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 ## How it fights
 
+When a mob attacks during another tool, the player [fights back by themselves](README.md#fighting-back) in the same way.
+
 The player stands still, looks at the mob and hits it as soon as it is in reach.
 
 - In vanilla every hit that counts pushes a mob away, however little it hurts, and the player reaches farther than most mobs. A hit counts again after 10 game ticks. So one hit each time keeps a mob off until it is dead.
 - Several are hit by turns.
 - Animals do not hit back, so the player waits for the full charge, which takes the fewest hits. Grown ones come before young ones.
-- A mob that is after the player is waited for, for at most 10 seconds.
-- Hostile mobs of other kinds that are after the player are fought, too.
-- While the player has a screen open or uses an item it waits, for at most 3 seconds.
+- A mob of that kind that is after the player is waited for, for at most 10 seconds.
+- Mobs of other kinds that attack the player are fought, too. They are waited for when they are within 8 blocks and do not shoot.
+- A player who leans out over a drop, as to place a block there, first steps back.
+- While the player has a screen open or uses an item, it waits, for at most 3 seconds.
 
 Measured in the game on normal difficulty, without armor, 6 to 10 fights each:
 
@@ -101,7 +104,7 @@ When that is as much as the health of the player or more, it does nothing and an
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
-  - Something hurt the player while none was in reach, such as an arrow.
+  - An arrow or the like hurt the player while none was in reach.
   - The creeper blew up.
   - 5 hits in a row did nothing.
   - The player had a screen open or used an item for 3 seconds.

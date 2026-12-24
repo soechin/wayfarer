@@ -7,10 +7,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.control.Reflex;
 import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -25,6 +27,24 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class PlayerControlGameTest implements FabricClientGameTest {
 	private static final ToolResult CANCELLED = ToolResult.error(ErrorCode.NOT_BROKEN, "the call was cancelled while waiting");
+
+	/** Nothing attacks the player here. */
+	private static final Reflex CALM = new Reflex() {
+		@Override
+		public Action defend(LocalPlayer player) {
+			return null;
+		}
+
+		@Override
+		public void ended(ToolResult reply, Throwable bug) {
+			throw new AssertionError("nothing began");
+		}
+
+		@Override
+		public ToolResult untold() {
+			return null;
+		}
+	};
 
 	/** An action that fails in its first tick. */
 	private record Broken(ClientInput input) implements Action {
@@ -122,7 +142,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		Control pause = new Control();
-		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(pause));
+		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(pause, CALM));
 		CompletableFuture<ToolResult> left;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());

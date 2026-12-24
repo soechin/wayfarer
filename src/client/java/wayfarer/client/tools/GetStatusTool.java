@@ -32,7 +32,10 @@ public final class GetStatusTool {
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and only on hard hunger can kill you. free= is the "
 				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
 				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
-				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less.",
+				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
+				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
+				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise; or fought=false when you did not fight, with cost= about how much "
+				+ "health that would have cost, if you had better get away.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 

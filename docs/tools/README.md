@@ -49,6 +49,7 @@ ERR CODE | reason | hint=next step
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
+| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until the fight is over, then look around and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
@@ -75,9 +76,10 @@ events
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
+| `attacked` | a mob that has [attacked the player](#fighting-back) |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true` or `in_hand=true`, as in [get_status](get_status.md#items) |
 
-- Each event is told once. Only `wearing_out` comes again, with fewer uses.
+- Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.
 
 Time of day and weather, which are those of the overworld:
@@ -94,6 +96,47 @@ Time of day and weather, which are those of the overworld:
 - After a repair, it comes again once the uses get less.
 - What breaks all at once, or before the next success, is not told. It is missing in `get_status`.
 
+## Fighting back
+
+A mob kills the player within seconds, and the AI needs that long to answer. So when a mob attacks during an action, the player fights back by themselves, in the same way as with [attack](attack.md#how-it-fights):
+
+1. The action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
+2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
+3. The next success tells it, which only [get_status](get_status.md) and [get_surroundings](get_surroundings.md) can be:
+
+```
+- attacked by=zombie fighting=true
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17
+```
+
+| Key | Meaning |
+|---|---|
+| `by` | The kinds of mobs with which it began |
+| `fighting` | `true` while the fight goes on |
+| `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
+| `stopped` | Why it ended without that: `gone` when nothing is near any more, `blew_up` for a creeper, `paused` or `died`, or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `with`, `health` | As in the reply of attack |
+| `fought` | `false` when the player did not fight and the action went on |
+| `cost` | About how much health the fight would have cost, when that is why |
+
+What begins a fight:
+
+- A hostile or neutral mob has hurt the player in close combat.
+- A hostile mob is after the player, in sight and in reach, although it has not hit yet. Beside a drop or lava the first push would be too late.
+
+What does not:
+
+- Arrows, fire, a fall and the like. No mob is there to hit.
+- Mobs that [attack does not hit](attack.md#what-it-does-not-hit), and those that would [likely kill the player](attack.md#when-the-fight-would-kill-the-player). The action goes on, which may get the player away, and the event says `fought=false`, once for each mob.
+- Mobs that the player has just fought in vain, for 10 seconds. So the AI can get away with `goto`.
+- `attack`, which fights whatever attacks, and `respawn`.
+
+In the fight:
+
+- A player who leans out over a drop, as to place a block there, first steps back.
+- One in the air lands first.
+- It is over when nothing has come into reach for 3 seconds.
+
 ## Pause
 
 The player presses **B** to pause or resume the AI. Holding it counts as one press. The key can be changed under Controls > Wayfarer.
@@ -101,7 +144,7 @@ The player presses **B** to pause or resume the AI. Holding it counts as one pre
 While paused:
 
 - Every tool except `get_status` answers `ERR PAUSED` and does nothing.
-- A running action, such as a `goto`, stops where it is.
+- A running action, such as a `goto`, stops where it is, and so does a fight.
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
 While a screen is open, B does nothing, as in vanilla. There are three exceptions, where B pauses, but does not resume:
@@ -148,6 +191,15 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
 - Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
+
+### DefenseGameTest
+
+- When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_status` tells of both. After that, `goto` works.
+- Pressing B ends the fight at once and gives the keyboard back.
+- Neither a cactus nor a hoglin that hurts the player ends `break_block`. Its reply ends with the event of the hoglin, with `fought=false`.
+- A husk that hits back does not end `attack`.
+- After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
+- A player who leans out over the edge of the floor steps back onto it.
 
 ### GetSurroundingsGameTest
 

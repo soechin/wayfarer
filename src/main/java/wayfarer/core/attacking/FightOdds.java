@@ -109,17 +109,20 @@ public final class FightOdds {
 		return loss;
 	}
 
+	/** Whether the player likely survives a fight against all of them. Design choice: that is enough. Cost: they can be left with hardly any health. */
+	public static boolean survives(List<Foe> foes, double health) {
+		return loss(foes) < health;
+	}
+
 	/**
-	 * Why the player had better not fight, or null. Design choice: a fight that they likely survive is not questioned. Cost: they can be left
-	 * with hardly any health.
+	 * Why the player had better not fight, or null.
 	 *
 	 * @param weapon the id of what they would hit with, or none
 	 */
 	public static ToolResult refusal(String kind, String weapon, List<Foe> foes, double health) {
-		double loss = loss(foes);
-		if (loss < health) return null;
+		if (survives(foes, health)) return null;
 		String others = foes.size() > 1 ? " and the " + (foes.size() - 1) + " other mobs that are after you" : "";
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "fighting the " + kind + others + " with " + (weapon.equals("none") ? "your bare hand" : weapon)
-			+ " would cost you about " + Math.round(loss) + " health, and you have " + (int) Math.ceil(health), "get away, or call again with anyway=true");
+			+ " would cost you about " + Math.round(loss(foes)) + " health, and you have " + (int) Math.ceil(health), "get away, or call again with anyway=true");
 	}
 }

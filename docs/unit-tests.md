@@ -850,10 +850,10 @@ When to hit again, and when to give a fight up.
 | `onlyHitsInARowCount` | A hit that works starts that count anew |
 | `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
 | `aClickInBetweenStartsThatWaitAnew` | A click in between starts that wait anew |
-| `whenNoneComesItIsGivenUp` | When nothing is in reach for 10 seconds, it ends |
+| `whenNoneComesItIsGivenUp` | When nothing is in reach for as long as the player waits, it ends |
 | `oneInReachStartsThatWaitAnew` | One in reach starts that wait anew |
-| `beingShotAtEndsTheWait` | Being hurt while nothing is in reach ends it at once |
-| `beingHurtWhileOneIsInReachIsPartOfTheFight` | Being hurt while one is in reach does not end it |
+| `beingShotAtEndsTheWait` | An arrow or the like that hurts the player while nothing is in reach ends it at once |
+| `beingShotAtWhileOneIsInReachDoesNot` | While one is in reach it does not |
 | `itEndsWithinTheMostTicks` | No fight takes longer than a minute |
 
 ### WeaponTest
@@ -898,9 +898,24 @@ How much health a fight will likely cost.
 | `aCreeperExplodesUnlessTheFirstHitKillsIt` | A creeper costs its explosion, unless one hit kills it |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
+| `whatCostsAllTheHealthIsNotSurvived` | The player survives a fight that costs less than their health, but not one that costs as much |
 | `aFightThatThePlayerSurvivesIsNotRefused` | A fight that costs less than the health is not refused |
 | `aFightThatWouldKillThePlayerIsRefused` | One that costs as much or more is refused, with both numbers |
 | `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
+### FightNewsTest
+
+What the AI is told of fights that it did not begin.
+
+| Test | What it checks |
+|---|---|
+| `withoutAnAttackNothingIsToldOrRefused` | Without an attack there is no news, and actions can start |
+| `duringAFightNoActionStarts` | During a fight every action is refused, and the reason names the mobs |
+| `aFightThatGoesOnIsToldEachTime` | A fight that is not over is told again each time |
+| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
+| `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
+| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
+| `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
 
 ## Eating (`core/eating`)
 

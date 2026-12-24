@@ -13,7 +13,9 @@ public interface Action {
 		RESPAWNED,
 		PAUSED,
 		DIED,
-		CANCELLED;
+		CANCELLED,
+		/** A mob attacks the player, who defends themselves now, see {@link Reflex}. */
+		ATTACKED;
 
 		/**
 		 * The reply for an action that ends where it is.
@@ -28,6 +30,7 @@ public interface Action {
 				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while " + doing);
 				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing);
 				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);
+				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");
 			};
 		}
 	}
@@ -43,7 +46,8 @@ public interface Action {
 
 	/**
 	 * Whether it goes on although the player has {@link Interruption#DIED} or {@link Interruption#RESPAWNED}, after which there is a new
-	 * player object. Only for an action that is there to bring this about or to end it. The other reasons end every action.
+	 * player object, or is {@link Interruption#ATTACKED}. Only for an action that is there to bring this about or to end it. The other
+	 * reasons end every action.
 	 */
 	default boolean outlasts(Interruption why) {
 		return false;

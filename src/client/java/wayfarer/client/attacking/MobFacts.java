@@ -17,7 +17,12 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
@@ -63,22 +68,33 @@ final class MobFacts {
 		return usual(mob).hasAttribute(Attributes.ATTACK_DAMAGE);
 	}
 
+	/** Whether the player hits back when it hurts them. A goat or a llama does so only once, and may belong to somebody. */
+	static boolean mayFight(Mob mob) {
+		return (mob instanceof Enemy || mob instanceof NeutralMob) && hitsBack(mob) && spared(mob) == null;
+	}
+
+	/** Whether it attacks from afar, and so stays away. Vanilla: a drowned comes close without a trident, and a skeleton without a bow. */
+	static boolean shoots(Mob mob) {
+		ItemStack held = mob.getMainHandItem();
+		return mob instanceof Witch || mob instanceof RangedAttackMob && (held.getItem() instanceof ProjectileWeaponItem || held.is(Items.TRIDENT));
+	}
+
 	/** Whether it is a hostile mob that is after somebody now, which near the player is as a rule the player. */
 	static boolean attacks(Mob mob) {
 		return mob instanceof Enemy && mob.isAggressive() && hitsBack(mob) && spared(mob) == null;
 	}
 
-	/** The mobs to reckon with when the player attacks this one: those that attack them already, and those that it calls. */
-	static List<Mob> opponents(LocalPlayer player, Mob mob) {
+	/** What matters about the mobs to reckon with when the player fights this one: it, those that attack them already, and those that it calls. */
+	static List<Foe> foes(LocalPlayer player, Mob mob) {
 		// Vanilla: when a neutral mob is hurt, the others of its kind get angry, too (HurtByTargetGoal.setAlertOthers); only endermen fight alone.
 		boolean calls = mob instanceof NeutralMob && !(mob instanceof Enderman);
 		Stream<Mob> others = Nearby.of(Mob.class, player).stream()
 			.filter(other -> other != mob && (attacks(other) || calls && other.getType() == mob.getType() && spared(other) == null));
-		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).toList();
+		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).map(one -> foe(player, one)).toList();
 	}
 
 	/** What matters about a mob that hits back for how the fight ends. */
-	static Foe foe(LocalPlayer player, Mob mob) {
+	private static Foe foe(LocalPlayer player, Mob mob) {
 		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		return new Foe(Weapons.hits(player, mob), damage(player, mob, room), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),

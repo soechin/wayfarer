@@ -27,7 +27,9 @@ public final class AttackTool {
 				+ "Never hits players, villagers, golems, or mobs that are tame, have a name or are on a lead; in a fence there may be "
 				+ "animals of the player, so ask first. Zombified piglins, wolves and bees call the others of their kind. Answers when the mob is dead "
 				+ "and nothing else is after you, with n= how many of the kind if more than one, pos= where the last one died, so go there for what it "
-				+ "dropped, also= other kinds that you killed, with= the weapon, and your health, or why it stopped, or when the player pauses you.",
+				+ "dropped, also= other kinds that you killed, with= the weapon, and your health, or why it stopped, or when the player pauses you. "
+				+ "When a mob attacks you during another tool, you fight back by yourself: that tool answers ERR ATTACKED, and so does every other "
+				+ "action until get_status has told you in an event how it went.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");

@@ -1,6 +1,7 @@
 package wayfarer.client;
 
 import wayfarer.Wayfarer;
+import wayfarer.client.attacking.Defending;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
@@ -21,6 +22,7 @@ import wayfarer.client.tools.UseTool;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
+import wayfarer.core.attacking.FightNews;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.observe.WearNews;
@@ -69,10 +71,12 @@ public class WayfarerClient implements ClientModInitializer {
 		FurnaceWatch.register(furnaces);
 		WearNews wear = new WearNews();
 		WearWatch.register(wear);
-		ToolRegistry registry = new ToolRegistry(control, sky, furnaces, wear);
+		FightNews fights = new FightNews();
+		Defending defending = new Defending(fights);
+		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
-		PlayerControl player = new PlayerControl(control);
+		PlayerControl player = new PlayerControl(control, defending);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
 		MakePathTool.register(registry, player);

@@ -7,7 +7,9 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The numbers of the mobs are those of vanilla on normal difficulty, for a player without armor. */
 class FightOddsTest {
@@ -74,6 +76,13 @@ class FightOddsTest {
 	@Test
 	void farEnoughAwayAnExplosionDoesNextToNothing() {
 		assertEquals(1, FightOdds.blast(2, true));
+	}
+
+	@Test
+	void whatCostsAllTheHealthIsNotSurvived() {
+		double loss = FightOdds.loss(List.of(HOGLIN));
+		assertTrue(FightOdds.survives(List.of(HOGLIN), loss + 0.1));
+		assertFalse(FightOdds.survives(List.of(HOGLIN), loss));
 	}
 
 	@Test
