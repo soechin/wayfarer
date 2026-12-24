@@ -328,6 +328,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_SWITCHED | the server has oak_fence_gate[facing=north,in_wall=false,open=false,powered=false] there after switching oak_fence_gate at "
 			+ FRONT_TEXT + " to open; it may not allow it" + AGAIN, BlockScene.awaitWhileUndone(ctx, mcp, "switch_block", opening, FRONT),
 			"when the server undoes it");
+		// Only the client was told that it is undone. A click that reaches the server after the gate is gone would place the cobblestone in hand there.
+		while (!server.computeOnServer(s -> s.overworld().getBlockState(FRONT).getValue(BlockStateProperties.OPEN))) ctx.waitTick();
 		clear(ctx, server);
 	}
 
