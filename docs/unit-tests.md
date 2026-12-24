@@ -633,7 +633,20 @@ How long a fuel burns, from the name of its time in vanilla.
 | Test | What it checks |
 |---|---|
 | `aTimeIsFoundByItsName` | Coal burns for 8 items |
+| `aFasterFurnaceBurnsAFuelInHalfTheTimeRoundedDown` | In a blast furnace and a smoker it is half the time, rounded down |
 | `aTimeOfADataPackIsNotKnown` | Another name has no time |
+
+### FurnaceKindTest
+
+What a furnace, a blast furnace and a smoker have to themselves.
+
+| Test | What it checks |
+|---|---|
+| `aKindIsFoundByItsBlock` | Each of the three has its block id, and other blocks are no furnace |
+| `anItemTakesTenSecondsInAFurnaceAndFiveInTheOthers` | How long each item takes |
+| `whatAKindTakesIsNotRefused` | An item that the kind takes is no error |
+| `whatOnlyAnotherKindTakesIsRefusedWithThatKind` | Food in a blast furnace is refused, and the reason names every kind that does take it |
+| `whatNoKindTakesIsRefusedAsWell` | For an item that cannot be smelted at all, no kind is named |
 
 ### FurnaceTest
 
@@ -647,6 +660,7 @@ What a reply tells about a furnace, and how long it still burns.
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | A half smelted item needs fuel for the other half only, and the last tick of a fuel does not count |
 | `anEmptyFurnaceSmeltsNothing` | Without anything to smelt it says `none`, also when it burns |
 | `whatIsDoneAndStillInItIsTold` | What got done and is still in it is told, with or without more to smelt |
+| `aFasterFurnaceTakesHalfTheTime` | In a smoker, the work, the items that have fuel and the time left go by half the time |
 
 ### OrderTest
 
@@ -671,6 +685,8 @@ What to put into a furnace, or why nothing is.
 | `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
 | `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |
+| `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | In a blast furnace one coal is for 8 items, too, and the errors count the same way |
+| `theKindOfFurnaceIsNamed` | The reasons say `smoker` for a smoker |
 
 ### FurnaceNewsTest
 
@@ -695,6 +711,8 @@ When the AI hears that a furnace is done or has stopped.
 | `eachFurnaceHasItsOwnNews` | Several furnaces each have their event |
 | `aFurnaceThatDoesNotBurnIsNoNews` | Without fuel, or without anything to smelt, there is no event |
 | `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the furnaces |
+| `aFasterFurnaceIsDoneInHalfTheTime` | A blast furnace is done after half the time |
+| `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | Out too early, it has made as many as it can in half the time each |
 
 ## Using chests (`core/storing`)
 

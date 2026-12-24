@@ -11,7 +11,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
-| [smelt](smelt.md) | Takes out of a furnace what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
+| [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
@@ -44,7 +44,7 @@ ERR CODE | reason | hint=next step
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
-| `NO_RECIPE` | The recipe book has no recipe for the item, or a furnace does not smelt it | get what it is made of, which unlocks most recipes |
+| `NO_RECIPE` | The recipe book has no recipe for the item, or this kind of furnace does not smelt it | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `NOT_MOVED` | chest stopped before it was open, or before the server confirmed what was moved | call chest with only the position to see what is in it |

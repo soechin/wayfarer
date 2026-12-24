@@ -6,25 +6,36 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.SmokerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import wayfarer.client.PauseControls;
 import wayfarer.client.smelting.Supplies;
 import wayfarer.core.smelting.Furnace;
+import wayfarer.core.smelting.FurnaceKind;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
@@ -47,8 +58,8 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /**
- * smelt puts items and just enough fuel into a furnace, takes out what is done, and tells when a furnace is done or has stopped. It
- * moves nothing when it cannot move everything.
+ * smelt puts items and just enough fuel into a furnace, a blast furnace or a smoker, takes out what is done, and tells when it is done or
+ * has stopped. It moves nothing when it cannot move everything.
  */
 public class SmeltGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call smelt again without an item to see what is in the furnace";
@@ -73,6 +84,8 @@ public class SmeltGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			knowsHowLongEverythingTakes(ctx, server);
 			smeltsAndTakesOut(ctx, server, mcp);
+			usesTheFasterFurnaces(ctx, server, mcp);
+			saysWhenABlastFurnaceStops(ctx, server, mcp);
 			standsStillWhileThePlayerIsAway(ctx, server, mcp);
 			saysWhenTheFurnaceStops(ctx, server, mcp);
 			takesFromSeveralStacks(ctx, server, mcp);
@@ -82,24 +95,43 @@ public class SmeltGameTest implements FabricClientGameTest {
 			needsAFurnaceInSight(ctx, server, mcp);
 			saysWhatItCannotSmelt(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
-			losesNothingWhenPaused(ctx, server, mcp);
+			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "furnace", "raw_iron", FurnaceScreen.class, ticks);
+			losesNothingWhenPaused(ctx, server, mcp, "blast_furnace", "raw_iron", BlastFurnaceScreen.class, 1);
+			losesNothingWhenPaused(ctx, server, mcp, "smoker", "beef", SmokerScreen.class, 1);
 		}
 	}
 
-	/** The server does not send how long a fuel burns, so the client has the times of vanilla in a table. */
+	/** The server does not send how long a fuel burns, nor how much faster it makes some furnaces, so the client has the times of vanilla in tables. */
 	private static void knowsHowLongEverythingTakes(ClientGameTestContext ctx, TestServerContext server) {
+		knowsHowLongEverythingTakes(ctx, server, FurnaceKind.FURNACE, BlockEntityTypes.FURNACE, Blocks.FURNACE, RecipeType.SMELTING);
+		knowsHowLongEverythingTakes(ctx, server, FurnaceKind.BLAST_FURNACE, BlockEntityTypes.BLAST_FURNACE, Blocks.BLAST_FURNACE, RecipeType.BLASTING);
+		knowsHowLongEverythingTakes(ctx, server, FurnaceKind.SMOKER, BlockEntityTypes.SMOKER, Blocks.SMOKER, RecipeType.SMOKING);
+	}
+
+	private static void knowsHowLongEverythingTakes(ClientGameTestContext ctx, TestServerContext server, FurnaceKind kind, BlockEntityType<?> type,
+			Block block, RecipeType<? extends AbstractCookingRecipe> recipes) {
 		Map<String, Integer> onServer = server.computeOnServer(s -> {
-			BurnTime time = new BurnTime();
-			time.setLevel(s.overworld());
-			return burnTimes(stack -> time.of(s.overworld(), stack));
+			VanillaFurnace furnace = new VanillaFurnace(type, block, recipes);
+			furnace.setLevel(s.overworld());
+			return burnTimes(stack -> furnace.burns(s.overworld(), stack));
 		});
-		Map<String, Integer> onClient = ctx.computeOnClient(_ -> burnTimes(Supplies::burns));
+		Map<String, Integer> onClient = ctx.computeOnClient(_ -> burnTimes(stack -> Supplies.burns(stack, kind)));
 		if (onServer.isEmpty() || !onServer.equals(onClient)) {
-			throw new AssertionError("the fuels should burn as long as on the server: <" + onServer + "> but was <" + onClient + ">");
+			throw new AssertionError("the fuels should burn as long as on the server in a " + kind.id() + ": <" + onServer + "> but was <" + onClient + ">");
 		}
-		boolean same = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.value().getType() == RecipeType.SMELTING)
-			.allMatch(recipe -> ((AbstractCookingRecipe) recipe.value()).cookingTime() == Furnace.ITEM_TICKS));
-		if (!same) throw new AssertionError("everything should take " + Furnace.ITEM_TICKS + " ticks to smelt");
+		Set<Integer> times = server.computeOnServer(s -> {
+			VanillaFurnace furnace = new VanillaFurnace(type, block, recipes);
+			furnace.setLevel(s.overworld());
+			Set<Float> speeds = BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> furnace.burns(s.overworld(), stack) > 0)
+				.map(stack -> furnace.speed(s.overworld(), stack)).collect(Collectors.toSet());
+			// By the rule of vanilla (AbstractFurnaceBlockEntity.getTotalCookTime).
+			return s.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.value().getType() == recipes)
+				.map(recipe -> ((AbstractCookingRecipe) recipe.value()).cookingTime())
+				.flatMap(time -> speeds.stream().map(speed -> Mth.ceil(time / speed))).collect(Collectors.toSet());
+		});
+		if (!times.equals(Set.of(kind.itemTicks()))) {
+			throw new AssertionError("everything should take " + kind.itemTicks() + " ticks in a " + kind.id() + " but takes " + times);
+		}
 	}
 
 	private static Map<String, Integer> burnTimes(ToIntFunction<ItemStack> ticks) {
@@ -111,14 +143,28 @@ public class SmeltGameTest implements FabricClientGameTest {
 		return times;
 	}
 
-	/** Asks vanilla how long something burns in a furnace. */
-	private static final class BurnTime extends FurnaceBlockEntity {
-		BurnTime() {
-			super(BlockPos.ZERO, Blocks.FURNACE.defaultBlockState());
+	/** Asks vanilla how long something burns in a furnace, and how fast it makes it. */
+	private static final class VanillaFurnace extends AbstractFurnaceBlockEntity {
+		VanillaFurnace(BlockEntityType<?> type, Block block, RecipeType<? extends AbstractCookingRecipe> recipes) {
+			super(type, BlockPos.ZERO, block.defaultBlockState(), recipes);
 		}
 
-		int of(ServerLevel level, ItemStack stack) {
+		int burns(ServerLevel level, ItemStack stack) {
 			return getBurnDuration(level, stack);
+		}
+
+		float speed(ServerLevel level, ItemStack stack) {
+			return getSpeedMultiplier(level, stack);
+		}
+
+		@Override
+		protected Component getDefaultName() {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+			throw new UnsupportedOperationException();
 		}
 	}
 
@@ -141,6 +187,57 @@ public class SmeltGameTest implements FabricClientGameTest {
 		check("smelt_done" + AT + "smelted=raw_iron n=2", done, "at the end");
 		check("OK took=iron_ingot n=2 carry=5 smelting=none", smelt(ctx, mcp, null, null, null), "when it is done");
 		expectCarried(ctx, server, "coal 3, iron_ingot 5", "after taking out what is done");
+		clear(ctx, server);
+	}
+
+	/** A blast furnace and a smoker take half the time, and only some of the items. */
+	private static void usesTheFasterFurnaces(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String hint = " | hint=name the position of one that does, or place one with place_block";
+		place(ctx, server, FLOOR, "blast_furnace");
+		carry(ctx, server, 0, List.of("coal 4", "raw_iron 11", "beef 1", "oak_log 1"));
+		check("ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker does" + hint, smelt(ctx, mcp, "beef", 1, "coal"),
+			"with food in a blast furnace");
+		check("ERR NO_RECIPE | a blast_furnace does not smelt oak_log, but a furnace does" + hint, smelt(ctx, mcp, "oak_log", 1, "coal"),
+			"with wood in a blast furnace");
+		expectInFurnace(ctx, server, "-, -, -", "with what a blast furnace does not take");
+		check("OK fuel_added=2 smelting=raw_iron left=9", smelt(ctx, mcp, "raw_iron", 9, "coal"), "with a blast furnace");
+		expectCarried(ctx, server, "beef 1, coal 2, oak_log 1, raw_iron 2", "after filling a blast furnace");
+
+		place(ctx, server, FLOOR, "air");
+		place(ctx, server, FLOOR, "blast_furnace");
+		mcp.call(ctx, "get_status");
+		smeltsTwoInHalfTheTime(ctx, mcp, "raw_iron", "coal", 1, "iron_ingot");
+		clear(ctx, server);
+
+		place(ctx, server, FLOOR, "smoker");
+		carry(ctx, server, 0, List.of("white_carpet 9", "beef 2", "raw_iron 1"));
+		check("ERR NO_RECIPE | a smoker does not smelt raw_iron, but a furnace or a blast_furnace does" + hint, smelt(ctx, mcp, "raw_iron", 1, null),
+			"with metal in a smoker");
+		// A carpet burns for 67 ticks, but there only for 33 and not for half a tick more: four for each item, and not three.
+		smeltsTwoInHalfTheTime(ctx, mcp, "beef", "white_carpet", 7, "cooked_beef");
+		expectCarried(ctx, server, "cooked_beef 2, raw_iron 1, white_carpet 2", "after using a smoker");
+		clear(ctx, server);
+	}
+
+	private static void smeltsTwoInHalfTheTime(ClientGameTestContext ctx, McpTestClient mcp, String item, String fuel, int fuels, String made) {
+		long start = ctx.computeOnClient(mc -> mc.level.getGameTime());
+		check("OK fuel_added=" + fuels + " smelting=" + item + " left=2", smelt(ctx, mcp, item, 2, fuel), "with a faster furnace");
+		check("smelt_done" + AT + "smelted=" + item + " n=2", awaitEvent(ctx, mcp), "at the end in a faster furnace");
+		long took = ctx.computeOnClient(mc -> mc.level.getGameTime()) - start;
+		// Less than the two take in a plain furnace.
+		if (took >= 2 * Furnace.ITEM_TICKS) throw new AssertionError("two " + item + " should be done sooner than after " + took + " ticks");
+		check("OK took=" + made + " n=2 carry=2 smelting=none", smelt(ctx, mcp, null, null, null), "when a faster furnace is done");
+	}
+
+	private static void saysWhenABlastFurnaceStops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "blast_furnace");
+		carry(ctx, server, 0, List.of("raw_iron 3", "coal 1"));
+		check("OK fuel_added=1 smelting=raw_iron left=3", smelt(ctx, mcp, "raw_iron", 3, "coal"), "with three items in a blast furnace");
+		// Two items take as long there as one in a plain furnace.
+		ctx.waitTicks(Furnace.ITEM_TICKS + 20);
+		server.runCommand("data merge block " + text(FLOOR).replace(',', ' ') + " {lit_time_remaining:1s}");
+		check("smelt_stopped" + AT + "smelting=raw_iron made=2 left=1 reason=went_out", awaitEvent(ctx, mcp), "in a blast furnace");
+		check("OK took=iron_ingot n=2 carry=2 smelting=raw_iron left=1 fuel_for=0", smelt(ctx, mcp, null, null, null), "in a blast furnace without fuel");
 		clear(ctx, server);
 	}
 
@@ -250,9 +347,9 @@ public class SmeltGameTest implements FabricClientGameTest {
 		place(ctx, server, far, "furnace");
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
 			mcp.call(ctx, "smelt", target(far)), "too far from a furnace");
-		place(ctx, server, FLOOR, "blast_furnace");
-		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but blast_furnace" + hint, smelt(ctx, mcp, null, null, null),
-			"with a blast furnace");
+		place(ctx, server, FLOOR, "campfire");
+		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but campfire" + hint, smelt(ctx, mcp, null, null, null),
+			"with a campfire");
 		place(ctx, server, FLOOR, "furnace");
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
@@ -304,28 +401,32 @@ public class SmeltGameTest implements FabricClientGameTest {
 	}
 
 	/** B works while the furnace is open. Whenever that is, all items are either still there or moved. */
-	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		for (int ticks = 0; ticks <= 3; ticks++) {
-			place(ctx, server, FLOOR, "furnace");
-			carry(ctx, server, 0, List.of("raw_iron 9", "coal 2"));
-			var smelting = mcp.send("smelt", arguments("raw_iron", 7, "coal"));
-			ctx.waitForScreen(FurnaceScreen.class);
-			ctx.waitTicks(ticks);
-			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-			String reply = mcp.await(ctx, "smelt", smelting);
-			String when = "when paused " + ticks + " ticks after the furnace opened";
-			check("ERR PAUSED | the player paused the AI while using the furnace at " + text(FLOOR)
-				+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
-			checkKeyboard(ctx, when);
-			ctx.waitFor(mc -> mc.gui.screen() == null);
-			ctx.waitTicks(2);
-			boolean moved = ctx.computeOnClient(mc -> count(mc.player, "raw_iron")) == 2;
-			expectCarried(ctx, server, moved ? "coal 1, raw_iron 2" : "coal 2, raw_iron 9", when);
-			expectInFurnace(ctx, server, moved ? "raw_iron 7, -, -" : "-, -, -", when);
-			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-			ctx.waitTick();
-			clear(ctx, server);
-		}
+	private static void losesNothingWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, String item,
+			Class<? extends Screen> screen, int ticks) {
+		place(ctx, server, FLOOR, kind);
+		carry(ctx, server, 0, List.of(item + " 9", "coal 2"));
+		var smelting = mcp.send("smelt", arguments(item, 7, "coal"));
+		ctx.waitForScreen(screen);
+		ctx.waitTicks(ticks);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "smelt", smelting);
+		String when = "when paused " + ticks + " ticks after the " + kind + " opened";
+		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
+			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
+		checkKeyboard(ctx, when);
+		ctx.waitFor(mc -> mc.gui.screen() == null);
+		ctx.waitTicks(2);
+		boolean moved = ctx.computeOnClient(mc -> count(mc.player, item)) == 2;
+		expectCarried(ctx, server, sorted(moved ? List.of("coal 1", item + " 2") : List.of("coal 2", item + " 9")), when);
+		expectInFurnace(ctx, server, moved ? item + " 7, -, -" : "-, -, -", when);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		clear(ctx, server);
+	}
+
+	/** As {@link BlockScene#expectCarried} has them. */
+	private static String sorted(List<String> items) {
+		return items.stream().sorted().collect(Collectors.joining(", "));
 	}
 
 	/** The event at the end of the next reply that has one. */
@@ -351,7 +452,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		// Until the server has closed the furnace, it sends what changes in the inventory to a screen that the client no longer has.
 		ctx.waitTicks(2);
 		String found = server.computeOnServer(s -> {
-			FurnaceBlockEntity furnace = (FurnaceBlockEntity) s.overworld().getBlockEntity(FLOOR);
+			AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) s.overworld().getBlockEntity(FLOOR);
 			return IntStream.range(0, furnace.getContainerSize()).mapToObj(furnace::getItem)
 				.map(stack -> stack.isEmpty() ? "-" : stack.getItem().toString().replace("minecraft:", "") + " " + stack.getCount())
 				.collect(Collectors.joining(", "));

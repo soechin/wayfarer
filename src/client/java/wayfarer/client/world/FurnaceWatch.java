@@ -6,9 +6,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.smelting.FurnaceKind;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.core.smelting.FurnaceNews.Look;
 import wayfarer.core.smelting.FurnaceNews.Place;
@@ -34,8 +34,8 @@ public final class FurnaceWatch {
 		BlockPos pos = new BlockPos(place.x(), place.y(), place.z());
 		if (!place.equals(place(level, pos)) || !burnsOn(level, player, pos)) return Look.FAR;
 		BlockState state = level.getBlockState(pos);
-		if (!state.is(Blocks.FURNACE)) return Look.GONE;
-		return state.getValue(FurnaceBlock.LIT) ? Look.BURNING : Look.OUT;
+		if (FurnaceKind.of(BlockSurroundings.id(state)) == null) return Look.GONE;
+		return state.getValue(AbstractFurnaceBlock.LIT) ? Look.BURNING : Look.OUT;
 	}
 
 	/**

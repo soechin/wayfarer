@@ -11,6 +11,7 @@ import wayfarer.client.control.MenuClicks;
 import wayfarer.client.mixin.FurnaceMenuAccessor;
 import wayfarer.client.world.Carried;
 import wayfarer.core.smelting.Furnace;
+import wayfarer.core.smelting.FurnaceKind;
 
 import java.util.HashMap;
 import java.util.List;
@@ -30,12 +31,14 @@ final class OpenFurnace {
 	}
 
 	private final LocalPlayer player;
+	private final FurnaceKind kind;
 	private final AbstractFurnaceMenu menu;
 	private final MenuClicks clicks;
 	private List<Moved> moved = List.of();
 
-	OpenFurnace(LocalPlayer player, AbstractFurnaceMenu menu) {
+	OpenFurnace(LocalPlayer player, FurnaceKind kind, AbstractFurnaceMenu menu) {
 		this.player = player;
+		this.kind = kind;
 		this.menu = menu;
 		this.clicks = new MenuClicks(player, menu);
 	}
@@ -43,13 +46,13 @@ final class OpenFurnace {
 	/** What is in it, as far as the server has told. */
 	Furnace read() {
 		ContainerData data = ((FurnaceMenuAccessor) menu).wayfarer$data();
-		return new Furnace(stack(AbstractFurnaceMenu.INGREDIENT_SLOT), stack(AbstractFurnaceMenu.FUEL_SLOT), stack(AbstractFurnaceMenu.RESULT_SLOT),
+		return new Furnace(kind, stack(AbstractFurnaceMenu.INGREDIENT_SLOT), stack(AbstractFurnaceMenu.FUEL_SLOT), stack(AbstractFurnaceMenu.RESULT_SLOT),
 			data.get(AbstractFurnaceBlockEntity.DATA_LIT_TIME), data.get(AbstractFurnaceBlockEntity.DATA_COOKING_PROGRESS));
 	}
 
 	private Furnace.Stack stack(int slot) {
 		ItemStack stack = menu.getSlot(slot).getItem();
-		return stack.isEmpty() ? null : new Furnace.Stack(Carried.id(stack.getItem()), stack.getCount(), Supplies.burns(stack));
+		return stack.isEmpty() ? null : new Furnace.Stack(Carried.id(stack.getItem()), stack.getCount(), Supplies.burns(stack, kind));
 	}
 
 	/** What is done. */

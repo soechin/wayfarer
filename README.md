@@ -17,7 +17,7 @@ You watch in the same game, and can stop the AI at any time.
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge or to go up |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
-| [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace within reach, and hears when they are done |
+| [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
 | [chest](docs/tools/chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in and takes them out |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |

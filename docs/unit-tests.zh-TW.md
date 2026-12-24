@@ -633,7 +633,20 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `aTimeIsFoundByItsName` | 煤炭能燒 8 個 |
+| `aFasterFurnaceBurnsAFuelInHalfTheTimeRoundedDown` | 在高爐和煙燻爐裡是一半的時間，零頭捨去 |
 | `aTimeOfADataPackIsNotKnown` | 其他名稱查不到時間 |
+
+### FurnaceKindTest
+
+熔爐、高爐和煙燻爐各自的差別。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aKindIsFoundByItsBlock` | 三種各有自己的方塊 id，其他方塊都不是熔爐 |
+| `anItemTakesTenSecondsInAFurnaceAndFiveInTheOthers` | 每個物品要燒多久 |
+| `whatAKindTakesIsNotRefused` | 這種熔爐能燒的物品不算錯誤 |
+| `whatOnlyAnotherKindTakesIsRefusedWithThatKind` | 高爐不能燒食物；原因會寫出所有能燒的種類 |
+| `whatNoKindTakesIsRefusedAsWell` | 完全不能燒的物品，不會寫出任何種類 |
 
 ### FurnaceTest
 
@@ -647,6 +660,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | 燒到一半的物品只需要另一半的燃料；燃料的最後一個 tick 不算 |
 | `anEmptyFurnaceSmeltsNothing` | 沒有東西要燒時寫 `none`，就算火還沒熄 |
 | `whatIsDoneAndStillInItIsTold` | 燒好還留在裡面的會寫出來，不管還有沒有東西要燒 |
+| `aFasterFurnaceTakesHalfTheTime` | 在煙燻爐裡，要燒多久、燃料夠燒幾個和剩餘時間都用一半的時間算 |
 
 ### OrderTest
 
@@ -671,6 +685,8 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `anEmptyFurnaceTakesNoMoreThanAStack` | 空的熔爐也不能一次放兩個不能堆疊的物品 |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
 | `whatDoesNotBurnIsNoFuel` | 指定的燃料不能燒時，不打開熔爐就拒絕 |
+| `aFasterFurnaceTakesAsManyOfAFuelThatBurnsHalfAsLong` | 在高爐裡，一個煤炭也是燒 8 個，錯誤裡的數量也這樣算 |
+| `theKindOfFurnaceIsNamed` | 用煙燻爐時，原因寫的是 `smoker` |
 
 ### FurnaceNewsTest
 
@@ -695,6 +711,8 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `eachFurnaceHasItsOwnNews` | 好幾座熔爐各有自己的事件 |
 | `aFurnaceThatDoesNotBurnIsNoNews` | 沒有燃料或沒有東西要燒時，沒有事件 |
 | `anotherWorldBeginsWithoutNews` | 離開世界後，事件和熔爐都不再記得 |
+| `aFasterFurnaceIsDoneInHalfTheTime` | 高爐只要一半的時間就算完成 |
+| `aFasterFurnaceThatGoesOutHasMadeTwiceAsMany` | 太早熄火時，燒好的數量用每個一半的時間算 |
 
 ## 使用儲物箱（`core/storing`）
 

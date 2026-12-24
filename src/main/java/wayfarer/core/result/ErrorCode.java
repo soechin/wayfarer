@@ -28,7 +28,7 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
-	/** The recipe book has no recipe for the item, or a furnace does not smelt it. */
+	/** The recipe book has no recipe for the item, or this kind of furnace does not smelt it. */
 	NO_RECIPE("get what it is made of, which unlocks most recipes"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),

@@ -1,6 +1,8 @@
 # smelt
 
-Uses a furnace within reach: takes out what is done, puts in what is to be smelted with just enough fuel, and answers while it burns. An event tells the AI when it is done.
+Uses a furnace, blast furnace or smoker within reach: takes out what is done, puts in what is to be smelted with just enough fuel, and answers while it burns. An event tells the AI when it is done.
+
+All three are used in the same way, and this page calls each of them a furnace.
 
 ## Arguments
 
@@ -65,9 +67,20 @@ smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out
 
 ### Which furnace
 
+| Block | What it takes | Time for each item |
+|---|---|---|
+| `furnace` | Everything that can be smelted | 10 seconds |
+| `blast_furnace` | Ores, ancient debris, raw metal, and tools and armor of iron, gold and copper | 5 seconds |
+| `smoker` | Food and kelp | 5 seconds |
+
+What a kind takes comes from the recipes of the server. For anything else, the error names the kinds that do take it:
+
+```
+ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker does | hint=name the position of one that does, or place one with place_block
+```
+
 - The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
 - It does not walk there and does not place one.
-- Blast furnaces and smokers are not used.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then.
 
@@ -83,6 +96,7 @@ When something does not work out, nothing is moved at all:
 
 - The AI chooses the fuel, and the tool counts how many it takes. It adds what is missing for everything in the furnace, and no more.
 - What still burns and what lies in the furnace are counted in.
+- In a blast furnace and a smoker a fuel burns half as long, which is enough for as many items. Only carpets, whose time vanilla rounds down, are enough for fewer: each item takes 4 of them there, and 3 in a plain furnace.
 - Another fuel in the furnace is burned first if it is enough. If not, it comes back into the inventory, and `fuel` takes its place.
 
 With too little fuel, or without any, the error lists what the player carries and for how many items each is enough:
@@ -116,7 +130,7 @@ When it ends for any reason:
 
 - **Events are reckoned.** The server only says what is in a furnace while it is open. From afar the player just sees whether it burns, so what another player puts in or takes out is not noticed.
 - **Far away a furnace stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, a furnace can be done earlier than the AI hears.
-- **Data packs**: a fuel that one adds is not known as a fuel, and all recipes are taken to need 10 seconds, as in vanilla.
+- **Data packs**: a fuel that one adds is not known as a fuel, and all recipes and fuels are taken to be as fast as in vanilla.
 - **A full inventory** stops it before anything is moved, even if putting something in would make room.
 - **A furnace that burns with nothing in it** or with the last item nearly done, may get one fuel more than it needs, because it burns for nothing until the server hears of the new items.
 - **When the server is slow or hangs**, an event can come some seconds early, and a furnace that is not lit yet can count as gone out. Calling `smelt` again tells how it is.
@@ -133,7 +147,7 @@ When it ends for any reason:
   - `fuel` does not burn.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the furnace.
 - `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no furnace.
-- `NO_RECIPE`: a furnace does not smelt the item.
+- `NO_RECIPE`: this kind of furnace does not smelt the item. If another kind does, the reason names it.
 - `NO_ITEM`: the player carries too little of the item or of the fuel, or the furnace needs fuel and none was given.
 - `NOT_ALLOWED`
   - Something else is still being smelted; the reason says what, and whether it lacks fuel.
@@ -159,8 +173,8 @@ On a platform at y=250, with nearly every reply exactly as expected. What the pl
 
 Numbers from vanilla:
 
-- Every item burns as long as on the server, or not at all.
-- Every recipe for a furnace takes 10 seconds.
+- Every item burns as long as on the server in each of the three kinds, or not at all.
+- Every recipe takes 10 seconds in a furnace, and 5 seconds in a blast furnace or a smoker, with every fuel.
 
 Smelted:
 
@@ -170,12 +184,15 @@ Smelted:
 - Beef in a furnace with planks as fuel, which come back.
 - Beef with a lava bucket. The empty bucket comes back.
 - Raw iron with a renamed stack in front of it, which is left alone.
+- Raw iron in a blast furnace with coal, of which 9 items use two.
+- Raw iron in a blast furnace and beef in a smoker, two of each. `smelt_done` comes in less than the time of a plain furnace, and both are done then. The smoker burns 7 carpets, where a furnace would need 6.
 
 Events:
 
 - While the player is far away there is none. After they are back, `smelt_done` comes.
 - A furnace that goes out after one of two items gives `smelt_stopped` with `went_out`, also after a call that ends in an error. With only `fuel` it goes on.
 - A furnace that is removed gives `smelt_stopped` with `gone`.
+- A blast furnace that goes out after two of three items says so, in the time in which a plain one makes one.
 
 Not smelted, and nothing is moved:
 
@@ -183,14 +200,14 @@ Not smelted, and nothing is moved:
 - `NO_ITEM`: too little fuel.
 - `NOT_ALLOWED`: something else in the furnace, and spectator mode.
 - `NOT_SMELTED`: a full inventory.
-- `CANNOT_REACH`: no furnace, a blast furnace, one out of reach, and one behind glass.
-- `NO_RECIPE`: dirt.
+- `CANNOT_REACH`: no furnace, a campfire, one out of reach, and one behind glass.
+- `NO_RECIPE`: dirt, beef and a log in a blast furnace, and raw iron in a smoker.
 - `INVALID_ARGUMENT`: dirt as fuel, an item and a fuel that do not exist, a `count` without `item`, and a `count` of 0 and 65.
 
 Stopping:
 
 - When the server does not open the furnace, or puts the items back, the reply says so.
-- Pressing B while the furnace is open stops it, tried 0 to 3 ticks after it opened. The items are either all in the inventory or all in the furnace.
+- Pressing B while the furnace is open stops it, tried 0 to 3 ticks after it opened, and once each in a blast furnace and a smoker. The items are either all in the inventory or all in the furnace.
 
 ### Not checked in the game
 

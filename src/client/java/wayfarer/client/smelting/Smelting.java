@@ -1,27 +1,34 @@
 package wayfarer.client.smelting;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.SmokerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipePropertySet;
-import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.StationVisit;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.FurnaceWatch;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.smelting.FurnaceKind;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.core.smelting.Order;
 
+import java.util.Set;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Takes out of a furnace what is done, and puts in what is to be smelted, one {@link Smelt} at a time. Client thread only. */
@@ -51,28 +58,49 @@ public final class Smelting {
 		Item fuel = burn == null ? null : Carried.item(burn);
 		if (input != null && item == null) return Started.answered(Carried.noItem(input));
 		if (burn != null && fuel == null) return Started.answered(Carried.noItem(burn));
-		ToolResult outOfReach = outOfReach(player, pos);
+		FurnaceKind kind = FurnaceKind.of(BlockSurroundings.id(player.level().getBlockState(pos)));
+		ToolResult outOfReach = BlockClick.impossible(player, pos, "furnace", kind != null);
 		if (outOfReach != null) return Started.answered(outOfReach);
-		if (item != null && !player.level().recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(new ItemStack(item))) {
-			return Started.answered(ToolResult.error(ErrorCode.NO_RECIPE, "a furnace does not smelt " + Carried.id(item), "name another item"));
-		}
-		ToolResult impossible = order(player, item, count, fuel).impossible();
-		return impossible != null ? Started.answered(impossible) : control.start(player, new Smelt(player, pos, news, item, count, fuel), cancelled);
+		ToolResult refused = item == null ? null : kind.refusal(Carried.id(item), takes(player, item));
+		if (refused != null) return Started.answered(refused);
+		ToolResult impossible = order(player, kind, item, count, fuel).impossible(kind);
+		return impossible != null ? Started.answered(impossible)
+			: control.start(player, new Smelt(player, pos, kind, news, item, count, fuel), cancelled);
 	}
 
-	/** What to put in, with what the player carries now. */
-	private static Order order(LocalPlayer player, Item item, int count, Item fuel) {
-		return new Order(item == null ? null : Supplies.of(player, item), count, fuel == null ? null : Supplies.of(player, fuel), Supplies.fuels(player));
+	/** The kinds of furnaces that smelt the item. */
+	private static Set<FurnaceKind> takes(LocalPlayer player, Item item) {
+		return Stream.of(FurnaceKind.values()).filter(kind -> player.level().recipeAccess().propertySet(inputs(kind)).test(new ItemStack(item)))
+			.collect(Collectors.toSet());
 	}
 
-	/** Why the player cannot click on a furnace there, or null. */
-	private static ToolResult outOfReach(LocalPlayer player, BlockPos pos) {
-		// Vanilla: a blast furnace and a smoker take other items, and open another menu.
-		return BlockClick.impossible(player, pos, "furnace", player.level().getBlockState(pos).is(Blocks.FURNACE));
+	/** Where vanilla has the items that such a furnace takes. */
+	private static ResourceKey<RecipePropertySet> inputs(FurnaceKind kind) {
+		return switch (kind) {
+			case FURNACE -> RecipePropertySet.FURNACE_INPUT;
+			case BLAST_FURNACE -> RecipePropertySet.BLAST_FURNACE_INPUT;
+			case SMOKER -> RecipePropertySet.SMOKER_INPUT;
+		};
+	}
+
+	/** What the server opens for such a furnace. */
+	private static Class<? extends AbstractFurnaceScreen<? extends AbstractFurnaceMenu>> screen(FurnaceKind kind) {
+		return switch (kind) {
+			case FURNACE -> FurnaceScreen.class;
+			case BLAST_FURNACE -> BlastFurnaceScreen.class;
+			case SMOKER -> SmokerScreen.class;
+		};
+	}
+
+	/** What to put into such a furnace, with what the player carries now. */
+	private static Order order(LocalPlayer player, FurnaceKind kind, Item item, int count, Item fuel) {
+		return new Order(item == null ? null : Supplies.of(player, item, kind), count, fuel == null ? null : Supplies.of(player, fuel, kind),
+			Supplies.fuels(player, kind));
 	}
 
 	/** One visit to a furnace. */
-	private static final class Smelt extends StationVisit<FurnaceMenu> {
+	private static final class Smelt extends StationVisit<AbstractFurnaceMenu> {
+		private final FurnaceKind kind;
 		private final FurnaceNews news;
 		private final FurnaceNews.Place place;
 		/** What to smelt, or null. */
@@ -90,8 +118,9 @@ public final class Smelting {
 		/** How many of the fuel were put in. */
 		private int fuelAdded;
 
-		Smelt(LocalPlayer player, BlockPos pos, FurnaceNews news, Item item, int count, Item fuel) {
-			super(player, pos, "furnace", FurnaceScreen.class, ErrorCode.NOT_SMELTED);
+		Smelt(LocalPlayer player, BlockPos pos, FurnaceKind kind, FurnaceNews news, Item item, int count, Item fuel) {
+			super(player, pos, kind.id(), screen(kind), ErrorCode.NOT_SMELTED);
+			this.kind = kind;
 			this.news = news;
 			this.place = FurnaceWatch.place(player.level(), pos);
 			this.item = item;
@@ -101,12 +130,13 @@ public final class Smelting {
 
 		/** Takes out what is done and puts in what is ordered. */
 		@Override
-		protected ToolResult move(FurnaceMenu menu) {
-			furnace = new OpenFurnace(player, menu);
+		protected ToolResult move(AbstractFurnaceMenu menu) {
+			furnace = new OpenFurnace(player, kind, menu);
 			// The player can have used something up since the call began, for example while they had a screen open.
-			Order order = order(player, item, count, fuel);
+			Order order = order(player, kind, item, count, fuel);
 			Order.Load load = order.load(furnace.read());
-			ToolResult refused = order.impossible() != null ? order.impossible() : load.refused();
+			ToolResult impossible = order.impossible(kind);
+			ToolResult refused = impossible != null ? impossible : load.refused();
 			if (refused != null) return refused;
 			took = furnace.result().copy();
 			if (load.clearFuel()) fuelBack = furnace.fuel().copy();
