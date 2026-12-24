@@ -54,6 +54,11 @@ public final class PlayerControl {
 		ClientTickEvents.START_CLIENT_TICK.register(this::tick);
 	}
 
+	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
+	public Watchable watched() {
+		return active == null ? null : active.action();
+	}
+
 	/** Why no action can start now, or null if the player is alive in a world and free. */
 	public ToolResult unavailable() {
 		endIfCancelled();

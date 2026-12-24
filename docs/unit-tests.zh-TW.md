@@ -1245,8 +1245,9 @@ HUD 的文字。
 | 測試 | 檢查什麼 |
 |---|---|
 | `offWhenTheServerDidNotStart` | 伺服器沒啟動時是 `AI: off`，暫停中也一樣 |
-| `readyBeforeTheFirstCall` | 還沒呼叫過工具時是 `AI: ready` |
-| `showsTheLastTool` | 顯示最近工具的名稱 |
+| `nothingWhileTheAiDoesNotPlay` | 第一次呼叫之前，以及最後一次呼叫的 30 秒之後，都不顯示文字 |
+| `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近工具的名稱 |
+| `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具名稱 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 `AI: paused` |

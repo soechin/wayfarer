@@ -5,7 +5,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /** Something the player does for the AI over several ticks, such as a walk. {@link PlayerControl} runs it on the client thread. */
-public interface Action {
+public interface Action extends Watchable {
 	/** Why an action ended before it was over by itself. */
 	enum Interruption {
 		LEFT_WORLD,
@@ -20,7 +20,7 @@ public interface Action {
 		/**
 		 * The reply for an action that ends where it is.
 		 *
-		 * @param doing      what the player was doing, see {@link Action#doing}
+		 * @param doing      what the player was doing, see {@link Watchable#doing}
 		 * @param unfinished the error of this action when it stops too early
 		 */
 		public ToolResult reply(String doing, ErrorCode unfinished) {
@@ -34,9 +34,6 @@ public interface Action {
 			};
 		}
 	}
-
-	/** What the player is doing, for a call that has to wait, such as {@code walking to 1,2,3}. */
-	String doing();
 
 	/** Stands in for the keyboard while the action runs. Asked for again after every tick, so an action can change it on the way. */
 	ClientInput input();

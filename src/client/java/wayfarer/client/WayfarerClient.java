@@ -3,6 +3,7 @@ package wayfarer.client;
 import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Defending;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.control.Watchable;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.CraftTool;
@@ -51,12 +52,14 @@ public class WayfarerClient implements ClientModInitializer {
 	/** Runs as long as the game; CLIENT_STOPPING closes it. */
 	private McpServer server;
 	private volatile boolean running;
+	/** Null without a folder for the connection info: then there are no tools. */
+	private PlayerControl player;
 
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
 		FightNews fights = new FightNews();
-		PauseControls.register(control, () -> running, fights::fighting, keys);
+		PauseControls.register(control, () -> running, fights::fighting, this::doing, keys);
 		MouseKey.register(keys);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
@@ -76,7 +79,7 @@ public class WayfarerClient implements ClientModInitializer {
 		ToolRegistry registry = new ToolRegistry(control, fights, sky, furnaces, wear);
 		GetStatusTool.register(registry, control);
 		GetSurroundingsTool.register(registry);
-		PlayerControl player = new PlayerControl(control, defending);
+		player = new PlayerControl(control, defending);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
 		MakePathTool.register(registry, player);
@@ -110,5 +113,11 @@ public class WayfarerClient implements ClientModInitializer {
 			server.close();
 			RuntimeFile.delete(home, token);
 		});
+	}
+
+	/** For the HUD line: what the player is doing, or null. */
+	private String doing() {
+		Watchable watched = player == null ? null : player.watched();
+		return watched == null ? null : watched.doing();
 	}
 }

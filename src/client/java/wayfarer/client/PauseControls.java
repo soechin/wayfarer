@@ -24,7 +24,7 @@ import wayfarer.core.control.HudLine;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
-/** The pause key and the HUD line that shows whether the AI can play. */
+/** The pause key and the HUD line that shows what the AI does and whether it can play. */
 public final class PauseControls {
 	/**
 	 * Design choice: B is unbound in vanilla 26.4.1 and sits next to WASD, so the player can stop the AI without
@@ -45,8 +45,10 @@ public final class PauseControls {
 	 *
 	 * @param running  says whether the MCP server started
 	 * @param fighting says which kinds of mobs the player is fighting off by themselves, or null
+	 * @param doing    says what the player is doing for the AI, or null
 	 */
-	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, KeyMapping.Category category) {
+	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, Supplier<String> doing,
+		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> pause.tick());
@@ -54,10 +56,10 @@ public final class PauseControls {
 			if (screen instanceof CraftingScreen || screen instanceof FurnaceScreen || screen instanceof InBedChatScreen
 				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> g.text(
-			Minecraft.getInstance().font,
-			HudLine.text(running.getAsBoolean(), control, fighting.get(), key.getTranslatedKeyMessage().getString()),
-			HUD_X, HUD_Y, HUD_COLOR));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
+			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
+			if (text != null) g.text(Minecraft.getInstance().font, text, HUD_X, HUD_Y, HUD_COLOR);
+		});
 	}
 
 	/** What the pause key does. Holding it counts as one press, so that the AI does not go on again while the player holds it. */

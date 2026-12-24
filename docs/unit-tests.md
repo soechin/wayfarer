@@ -1245,8 +1245,9 @@ The HUD text.
 | Test | What it checks |
 |---|---|
 | `offWhenTheServerDidNotStart` | `AI: off` when the server is not running, even while paused |
-| `readyBeforeTheFirstCall` | `AI: ready` before the first call |
-| `showsTheLastTool` | The name of the last tool |
+| `nothingWhileTheAiDoesNotPlay` | No text before the first call, nor 30 seconds after the last one |
+| `showsTheLastToolWhileTheAiThinks` | The name of the last tool while no action runs |
+| `showsWhatThePlayerDoes` | What the running action does, instead of the name of the tool |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | `AI: paused` also when a fight has not ended yet |

@@ -144,6 +144,21 @@ In the fight:
 - One in the air lands first.
 - It is over when nothing has come into reach for 3 seconds.
 
+## On the screen
+
+What the player sees of the AI. It needs nothing from the AI, only what the mod itself is doing.
+
+The HUD line in the top-left corner:
+
+| Text | When |
+|---|---|
+| `AI: walking to 120,64,-35` | An action is running |
+| `AI: get_surroundings` | The AI thinks about its next call; this was the last one |
+| `AI: fighting off zombie (B to stop)` | The player [fights back](#fighting-back) |
+| `AI: paused (B to resume)` | The player [paused](#pause) the AI |
+| `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
+| Nothing | The AI does not play: it has not called a tool yet, or not for 30 seconds |
+
 ## Pause
 
 The player presses **B** to pause or resume the AI. Holding it counts as one press. The key can be changed under Controls > Wayfarer.
@@ -187,7 +202,7 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
 - Holding B pauses once, and does not resume.
 - Pressing B in a loading screen pauses, and so does pressing it just before that screen opens.
-- The HUD itself is not checked by a test.
+- What the HUD draws is not checked by a game test; its text is, by unit tests.
 
 ### PlayerControlGameTest
 
