@@ -1723,6 +1723,7 @@ AI 什麼時候會知道有筆記。
 | `aWorldWithoutNotesIsNoNews` | 沒有筆記時不說 |
 | `notesThatCannotBeReadAreTold` | 讀不了時會說讀不了，不說有幾則，也只說一次 |
 | `whatTheAiHasReadIsNotTold` | 用過 `read_notes` 之後不說 |
+| `anAiThatConnectsLaterIsToldToo` | 會再說一次，雖然之前的 AI 已經讀過 |
 | `outsideAWorldNothingIsTold` | 進入第一個世界之前和離開之後都不說，還沒說過的也一樣 |
 | `eachWorldIsToldByItself` | 離開世界再進入一個，會再說一次 |
 | `theGameDoesNotWaitWhileTheNotesAreCounted` | 讀檔案時，遊戲的執行緒可以繼續 |
@@ -2191,6 +2192,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `aLongCallDoesNotBlockOthers` | 一個呼叫還在執行時，另一個呼叫照樣得到結果 |
 | `cancellingStopsTheCallWithThatIdOnly` | 取消會送到編號相符、還在執行的呼叫；編號不明的取消會被忽略 |
 | `aCallWithTheIdOfARunningOneIsRefused` | id 和執行中的呼叫相同時，回傳錯誤 -32600；原本的呼叫仍可取消，結束後 id 可以再用 |
+| `anAiThatConnectsHearsOfTheNotes` | 每次 `initialize` 之後，第一次成功最後有筆記的事件，第二次就沒有 |
 | `aNewSessionStopsTheCallsOfTheOldOne` | 新的 `initialize` 會取消還在執行的呼叫 |
 | `aNewSessionStopsACallThatIsJustStarting` | 新的 `initialize` 之前剛通過 session 檢查的呼叫，也會取消 |
 | `endingTheSessionStopsItsCalls` | DELETE 會取消還在執行的呼叫 |

@@ -42,6 +42,12 @@ public final class NotesNews implements News {
 		told = true;
 	}
 
+	/** {@inheritDoc} It has to hear of the notes, too, although the player has not entered the world anew. */
+	@Override
+	public synchronized void connected() {
+		told = false;
+	}
+
 	/** {@inheritDoc} There is none in a world without notes. */
 	@Override
 	public List<String> take() {

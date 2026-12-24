@@ -102,7 +102,7 @@ events
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 | `inventory_full` | 沒有值。物品欄的最後一個空格沒了 |
-| `notes` | `n` 是玩家剛進入的世界裡有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true` |
+| `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 
 - 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。

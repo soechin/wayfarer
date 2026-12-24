@@ -1723,6 +1723,7 @@ When the AI hears that there are notes.
 | `aWorldWithoutNotesIsNoNews` | Nothing is told when there are none |
 | `notesThatCannotBeReadAreTold` | Then it says so instead of how many, once |
 | `whatTheAiHasReadIsNotTold` | Nothing is told after `read_notes` |
+| `anAiThatConnectsLaterIsToldToo` | It is told once more, although the one before it has read them |
 | `outsideAWorldNothingIsTold` | Neither before the first world nor after leaving one, also when it was not told yet |
 | `eachWorldIsToldByItself` | After leaving a world and entering one it is told again |
 | `theGameDoesNotWaitWhileTheNotesAreCounted` | The client thread can go on while the file is read |
@@ -2191,6 +2192,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |
 | `cancellingStopsTheCallWithThatIdOnly` | A cancellation reaches the running call with that id; one with an unknown id is ignored |
 | `aCallWithTheIdOfARunningOneIsRefused` | A second call with the id of a running one gets error -32600; the first can still be cancelled, and its id is free once it is over |
+| `anAiThatConnectsHearsOfTheNotes` | After each `initialize`, the first success ends with the event about notes, and the second one does not |
 | `aNewSessionStopsTheCallsOfTheOldOne` | A new `initialize` cancels a call that is still running |
 | `aNewSessionStopsACallThatIsJustStarting` | A call that passed the session check just before a new `initialize` is cancelled as well |
 | `endingTheSessionStopsItsCalls` | DELETE cancels a call that is still running |

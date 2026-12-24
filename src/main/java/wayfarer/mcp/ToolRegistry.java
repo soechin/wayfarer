@@ -125,6 +125,11 @@ public final class ToolRegistry {
 		return arr;
 	}
 
+	/** An AI has connected, which can be another one than before. */
+	public void connected() {
+		news.forEach(News::connected);
+	}
+
 	/**
 	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
 	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success.

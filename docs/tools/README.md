@@ -102,7 +102,7 @@ events
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 | `inventory_full` | None. The last empty slot of the inventory is gone |
-| `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are in the world that the player has entered, or `unreadable=true` |
+| `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.

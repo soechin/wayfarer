@@ -289,6 +289,7 @@ public final class McpServer implements AutoCloseable {
 		String version = requested != null && SUPPORTED_PROTOCOLS.contains(requested) ? requested : SUPPORTED_PROTOCOLS.getFirst();
 		String newSid = newToken();
 		cancelCalls(session.getAndSet(newSid)); // A new initialize replaces the old session.
+		registry.connected();
 
 		JsonObject result = new JsonObject();
 		result.addProperty("protocolVersion", version);

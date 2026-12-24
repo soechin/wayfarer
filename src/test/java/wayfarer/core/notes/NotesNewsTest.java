@@ -48,6 +48,15 @@ class NotesNewsTest {
 	}
 
 	@Test
+	void anAiThatConnectsLaterIsToldToo() {
+		enterWith(3);
+		news.told();
+		news.connected();
+		assertEquals(THREE, news.take());
+		assertEquals(List.of(), news.take());
+	}
+
+	@Test
 	void outsideAWorldNothingIsTold() {
 		assertFalse(news.inWorld());
 		assertEquals(List.of(), news.take());

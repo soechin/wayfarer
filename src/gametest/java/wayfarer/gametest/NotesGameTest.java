@@ -13,19 +13,15 @@ import java.nio.file.Path;
 
 /**
  * What {@code write_note} writes is in the save folder of the world, and {@code read_notes} tells it again after the world was left and
- * opened again, but not in another world. The first reply after opening it tells that there are notes. Outside a world both refuse.
+ * opened again, but not in another world. The first reply after opening it tells that there are notes, and so does the first one to an AI
+ * that connects later. Outside a world both refuse.
  */
 public class NotesGameTest implements FabricClientGameTest {
 	private static final String NOTES = "OK n=2\n- note name=bed text=\"12,64,-5 in the overworld, 'home'\"\n- note name=wishes text=\"a cabin by the river\"";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		McpTestClient mcp;
-		try {
-			mcp = McpTestClient.connect();
-		} catch (Exception e) {
-			throw new AssertionError("cannot connect to the MCP server", e);
-		}
+		McpTestClient mcp = connect();
 		String outside = "ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world";
 		check(outside, mcp.call(ctx, "read_notes"), "reading on the title screen");
 		check(outside, write(ctx, mcp, "bed", "x"), "writing on the title screen");
@@ -50,6 +46,17 @@ public class NotesGameTest implements FabricClientGameTest {
 			expectEvent(true, mcp.call(ctx, "get_status"), "in the first reply after opening the world again");
 			expectEvent(false, mcp.call(ctx, "get_status"), "in the second reply");
 			check(NOTES, mcp.call(ctx, "read_notes"), "after opening the world again");
+			McpTestClient next = connect();
+			expectEvent(true, next.call(ctx, "get_status"), "in the first reply to an AI that has just connected");
+			expectEvent(false, next.call(ctx, "get_status"), "in the second reply to it");
+		}
+	}
+
+	private static McpTestClient connect() {
+		try {
+			return McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 	}
 

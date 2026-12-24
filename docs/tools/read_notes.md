@@ -25,7 +25,7 @@ OK n=0
 
 ## When to call it
 
-After a restart the AI does not know that it has written notes. So when the player enters a world that has some, the next success of any tool ends with an [event](README.md#events):
+After a restart the AI does not know that it has written notes. So when there are some, the first success of any tool ends with an [event](README.md#events), both after the player has entered the world and after an AI has connected, which can happen while the game goes on:
 
 ```
 OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 ...
@@ -35,7 +35,7 @@ events
 
 - `n` is how many there are. In a world without notes nothing is told.
 - `unreadable=true` instead of `n` means that the file cannot be read. This tool says why.
-- It is told once after entering the world, and not when the AI has read the notes before.
+- It is told once each time, and not when the AI has read the notes before. An AI that only lost its connection hears it again.
 
 ## Text
 
