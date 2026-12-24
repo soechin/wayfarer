@@ -63,9 +63,22 @@ class CutRulesTest {
 	}
 
 	@Test
+	void whatFellOnTheGroundIsTold() {
+		assertEquals(1, CutRules.fallen(ORDER, 5, 9));
+		assertEquals(2, CutRules.fallen(ORDER, 3, 4));
+		assertEquals(0, CutRules.fallen(ORDER, 5, 10));
+		assertEquals(0, CutRules.fallen(ORDER, 5, 11));
+		assertEquals("ERR NOT_CUT | 5 stone became 10 stone_slab, but you picked up something and there was no room any more for 1 of them, "
+			+ "which fell on the ground | hint=make room, and pick it up", CutRules.fell(ORDER, 1).text());
+		assertNull(CutRules.fell(ORDER, 0));
+	}
+
+	@Test
 	void anErrorAfterTakingItSaysWhatIsKnown() {
 		assertEquals("you took the stone_slab, so it may be done already; it is not if you still carry 64 stone", CutRules.unconfirmed(ORDER, 64));
-		assertEquals("before that 5 stone became 10 stone_slab", CutRules.confirmed(ORDER, 5));
-		assertNull(CutRules.confirmed(ORDER, 0));
+		assertEquals("before that 5 stone became 10 stone_slab", CutRules.confirmed(ORDER, 5, 0));
+		assertEquals("before that 5 stone became 10 stone_slab, but you picked up something and there was no room any more for 1 of them, "
+			+ "which fell on the ground", CutRules.confirmed(ORDER, 5, 1));
+		assertNull(CutRules.confirmed(ORDER, 0, 0));
 	}
 }

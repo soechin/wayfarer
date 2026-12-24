@@ -65,13 +65,33 @@ public final class CutRules {
 				"make room, then cut the rest");
 	}
 
+	/**
+	 * How many of what came out of the blocks the player has not got. Vanilla: when the room ends in the middle of what comes out of a block, the
+	 * rest falls on the ground ({@code StonecutterMenu.quickMoveStack}).
+	 *
+	 * @param got how many more of it the player carries than just before that
+	 */
+	public static int fallen(CutOrder order, int cut, int got) {
+		return Math.max(0, cut * order.cut().each() - got);
+	}
+
+	/** The error when everything was cut, but so many of what came out fell on the ground, or null when none did. */
+	public static ToolResult fell(CutOrder order, int fallen) {
+		return fallen == 0 ? null : ToolResult.error(ErrorCode.NOT_CUT, became(order, order.count(), fallen), "make room, and pick it up");
+	}
+
 	/** For an error that comes after the result was taken, and before the server has confirmed it. */
 	public static String unconfirmed(CutOrder order, int carried) {
 		return "you took the " + order.cut().result() + ", so it may be done already; it is not if you still carry " + carried + " " + order.block();
 	}
 
 	/** For an error that comes after that, or null if nothing was cut. */
-	public static String confirmed(CutOrder order, int cut) {
-		return cut == 0 ? null : "before that " + cut + " " + order.block() + " became " + order.makes(cut);
+	public static String confirmed(CutOrder order, int cut, int fallen) {
+		return cut == 0 ? null : "before that " + became(order, cut, fallen);
+	}
+
+	private static String became(CutOrder order, int cut, int fallen) {
+		return cut + " " + order.block() + " became " + order.makes(cut) + (fallen == 0 ? ""
+			: ", but you picked up something and there was no room any more for " + fallen + " of them, which fell on the ground");
 	}
 }

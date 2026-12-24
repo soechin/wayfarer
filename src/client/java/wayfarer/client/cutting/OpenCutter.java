@@ -60,7 +60,12 @@ final class OpenCutter {
 	 * tells everything, the client gets a new stack for each slot, even for one that stays the same ({@code ClientPacketListener.handleContainerContent}).
 	 */
 	boolean isReady(int blocks, ItemStack makes) {
-		return input.getItem() != put && input.getItem().getCount() == blocks && menu.getCarried().isEmpty() && ItemStack.matches(result.getItem(), makes);
+		return input.getItem() != put && blocks() == blocks && menu.getCarried().isEmpty() && ItemStack.matches(result.getItem(), makes);
+	}
+
+	/** How many blocks are left in it. */
+	int blocks() {
+		return input.getItem().getCount();
 	}
 
 	/** Whether there is something left in it. */

@@ -932,7 +932,8 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `everythingThatComesOutNeedsRoom` | 原因會說放得下幾個；剛好放得下就沒問題 |
 | `theReplyTellsWhatWasMadeAndWhatIsLeft` | 用五個石頭做出十個半磚後的回傳內容 |
 | `whatTheServerHasNotCutIsTold` | 一個也沒切，和只切了一部分時的原因 |
-| `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了、怎麼看出沒有做；確認之後則說切了什麼 |
+| `whatFellOnTheGroundIsTold` | 算出做出來的東西玩家少拿到幾個，拿到一樣多或更多時是零個；原因會說掉了幾個 |
+| `anErrorAfterTakingItSaysWhatIsKnown` | 原因會說可能已經做了、怎麼看出沒有做；確認之後則說切了什麼、有幾個掉在地上 |
 
 ## 穿脫裝備（`core/equipping`）
 

@@ -98,10 +98,14 @@ public final class Stonecutter {
 		private OpenCutter cutter;
 		/** How many such blocks the player carried before, also those that may not be cut. */
 		private int before;
+		/** How many of the result they carried, as far as the client knows, before the server cut the first block. */
+		private int had;
 		/** Whether the server was asked to cut them. */
 		private boolean asked;
 		/** How many it has cut, or null before it has told. */
 		private Integer cut;
+		/** How many of what came out fell on the ground. */
+		private int fallen;
 		/** Why it did not work out, or null. */
 		private ToolResult reply;
 
@@ -154,6 +158,8 @@ public final class Stonecutter {
 
 		@Override
 		protected void goOn() {
+			// The player can pick up more of it until the server cuts.
+			if (cutter.blocks() == order.count()) had = made();
 			switch (answer.tick(asked ? !cutter.isFilled() : cutter.isReady(order.count(), makes))) {
 				case WAITING -> {
 				}
@@ -182,9 +188,18 @@ public final class Stonecutter {
 
 		private void finish() {
 			cut = order.count() - cutter.uncut();
-			if (cut == order.count()) return;
-			reply = CutRules.partly(order, cut);
-			cutter.giveBack();
+			fallen = CutRules.fallen(order, cut, made() - had);
+			if (cut == order.count()) {
+				reply = CutRules.fell(order, fallen);
+			} else {
+				reply = CutRules.partly(order, cut);
+				cutter.giveBack();
+			}
+		}
+
+		/** How many of the result the player carries. */
+		private int made() {
+			return Carried.count(player, makes.getItem());
 		}
 
 		@Override
@@ -210,13 +225,13 @@ public final class Stonecutter {
 
 		@Override
 		protected String unconfirmed() {
-			return cut != null ? CutRules.confirmed(order, cut) : asked ? CutRules.unconfirmed(order, before) : null;
+			return cut != null ? CutRules.confirmed(order, cut, fallen) : asked ? CutRules.unconfirmed(order, before) : null;
 		}
 
 		@Override
 		protected ToolResult done() {
 			if (cutter.isStuck()) return falls();
-			return reply != null ? reply : CutRules.done(order, Carried.count(player, makes.getItem()), Stack.count(stacks(inventory(player)), order.block()));
+			return reply != null ? reply : CutRules.done(order, made(), Stack.count(stacks(inventory(player)), order.block()));
 		}
 	}
 }

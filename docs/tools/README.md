@@ -57,7 +57,7 @@ ERR CODE | reason | hint=next step
 | `NOT_MOVED` | chest stopped before it was open, or before the server confirmed what was moved | call chest with only the position to see what is in it |
 | `NOT_ENCHANTED` | enchant stopped before the server had told what the table offers, or had confirmed that the item is enchanted; the reason says when it may be, and how to tell. Or there was no room any more for the item | call enchant without option to see what the table offers |
 | `NOT_CHANGED` | anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be, and how to tell. Or there was no room any more for what was put in | call it again without apply to see what would come out |
-| `NOT_CUT` | cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no room any more for what was put in | call get_status to see what you carry |
+| `NOT_CUT` | cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no room any more for what was put in, or for a part of what came out | call get_status to see what you carry |
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |

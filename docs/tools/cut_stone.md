@@ -68,7 +68,7 @@ All of this is vanilla:
 
 - With too few blocks, or no room for everything that comes out, nothing is cut, and the reason has the numbers. The slots that the blocks leave empty count as room.
 - The tool puts the blocks in and picks the result. The server tells what comes out, and the tool looks at the room once more before it takes it.
-- `OK` means that the server has cut everything. The tool asks for it, and asks then what is in the stonecutter and in the inventory. It never goes by what the client expects.
+- `OK` means that the server has cut everything, and that the player has all that came out. The tool asks for it, and asks then what is in the stonecutter and in the inventory. It never goes by what the client expects.
 - It asks for it only once, and waits up to 5 seconds until the server has done or refused it. When something else changes meanwhile, such as when the player picks up an item, that does not count as an answer.
 - It cannot be undone.
 
@@ -98,7 +98,7 @@ When it ends for any reason:
 
 - **More than 64 blocks** take several calls. A stonecutter holds one stack.
 - **From which blocks something can be cut** is not listed, only what can be made of one.
-- **An item on the ground**: if the player picks something up in the moment when the server cuts, a part of what comes out can fall on the ground. `carry` is lower than expected then.
+- **An item on the ground**: if the player picks something up in the moment when the server cuts, a part of what comes out can fall on the ground. The reason says how much. Only when they pick up more of the same in that very moment, the number can be too low, or the reply can be `OK`.
 
 ## Errors
 
@@ -119,6 +119,7 @@ When it ends for any reason:
   - The server did not cut anything.
   - The server cut only a part, because the player picked something up meanwhile. The reason says how many blocks are cut, and into what.
   - The server had not answered after 5 seconds, or had put the blocks back. When it was asked for what comes out by then, the reason says that it may be done.
+  - The server cut everything, but the player picked something up meanwhile, and there was no room any more for a part of what came out. The reason says how much of it fell on the ground.
   - The player picked something up meanwhile, and there is no room any more for the blocks that were put in. They fall on the ground.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -153,6 +154,7 @@ Stopped:
 - A server that does not open the stonecutter, one that puts the blocks back at once, one that never answers, and one that stops answering when it is asked for the slabs, are named as the reason. With the last one the reply says that it may be done.
 - When the server hears of the clicks half a second late and the player picks up dirt meanwhile, the tool waits for it.
 - When dirt takes the only free slot meanwhile, two of five stone are cut, the reply says so, and the other three come back. When there is no room left at all, nothing is cut and everything comes back.
+- When dirt, or one more slab, takes the room for the last one of ten slabs meanwhile, all five stone are cut, the reply says that one slab fell on the ground, and it lies there.
 - B stops it while the stonecutter is open, tried 0 to 8 ticks after it opened. Either everything comes back or everything is cut, the client knows which, and the reply never hides that it is cut.
 - When the stonecutter is closed right after the server has cut the stone, the reply says that it may be done or that it is.
 

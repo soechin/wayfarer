@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,6 +18,7 @@ import wayfarer.client.PauseControls;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -69,6 +71,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 			needsAStonecutter(ctx, server, mcp);
 			waitsForASlowServer(ctx, server, mcp);
 			saysHowMuchIsCutWhenTheRoomIsGone(ctx, server, mcp);
+			saysWhatFellOnTheGround(ctx, server, mcp);
 			saysWhenTheServerIsSilentOrRefuses(ctx, server, mcp);
 			for (int ticks = 0; ticks <= 8; ticks++) saysWhatIsKnownWhenPaused(ctx, server, mcp, ticks);
 			saysThatItMayBeDoneRightAfterTaking(ctx, server, mcp);
@@ -200,6 +203,29 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		String none = pickUpMeanwhile(ctx, server, mcp, Stream.concat(Stream.of("stone 7", "stone_slab 64"), full.stream()).toList(), new ItemStack(Items.DIRT, 64));
 		check("ERR NOT_CUT | the server did not do it, so nothing is cut; it may not allow it" + LOOK, none, "when there is no room at all any more");
 		expectCarried(ctx, server, "dirt 2176, stone 7, stone_slab 64", "when there is no room at all any more");
+		clear(ctx, server);
+	}
+
+	/** The room ends in the middle of what comes out of the last block, so all of them are cut, and one slab falls on the ground. */
+	private static void saysWhatFellOnTheGround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String fell = "ERR NOT_CUT | 5 stone became 10 stone_slab, but you picked up something and there was no room any more for 1 of them, "
+			+ "which fell on the ground | hint=make room, and pick it up";
+		// The dirt takes the last free slot, and there is room for nine slabs.
+		List<String> dirt = Collections.nCopies(33, "dirt 64");
+		check(fell, pickUpMeanwhile(ctx, server, mcp, Stream.concat(Stream.of("stone 7", "stone_slab 55"), dirt.stream()).toList(), new ItemStack(Items.DIRT, 64)),
+			"when the room for one slab is gone meanwhile");
+		expectOneSlabOnTheGround(ctx, server, "when the room for one slab is gone meanwhile");
+		// One slab more takes that room, too. It is none of those that were cut.
+		List<String> full = Collections.nCopies(34, "dirt 64");
+		check(fell, pickUpMeanwhile(ctx, server, mcp, Stream.concat(Stream.of("stone 7", "stone_slab 54"), full.stream()).toList(), new ItemStack(Items.STONE_SLAB)),
+			"when the player picks up a slab meanwhile");
+		expectOneSlabOnTheGround(ctx, server, "when the player picks up a slab meanwhile");
+	}
+
+	private static void expectOneSlabOnTheGround(ClientGameTestContext ctx, TestServerContext server, String when) {
+		expectCarried(ctx, server, "dirt 2176, stone 2, stone_slab 64", when);
+		check("1 minecraft:stone_slab", server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
+			.map(item -> item.getItem().toString()).collect(Collectors.joining(", "))), "what lies on the ground " + when);
 		clear(ctx, server);
 	}
 
