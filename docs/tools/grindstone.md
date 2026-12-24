@@ -54,7 +54,7 @@ OK done=true item=iron_sword uses=142 took=iron_sword n=1
 
 ### Which item
 
-- **To take enchantments off**: one that has some besides curses. Of several the one that is missed least: without a name, then with the fewest enchantments, and then the most worn.
+- **To take enchantments off**: one that has some besides curses. Of several the one that is missed least: without a name, then with the fewest enchantments, then the most worn, and then with the lowest levels.
 - **To join**: the two most worn ones without enchantments and without a name. A grindstone would take the enchantments off both, and the name of the second would be lost.
 - What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
 
@@ -137,7 +137,7 @@ What the player carries is compared on the server and on the client.
 Looking and doing:
 
 - A sword with an enchantment and a curse, twice in a row without `apply`: it stays as it is. Then it loses the enchantment and keeps the curse, a renamed enchanted sword stays, and the player gets as much experience as the reply said.
-- An enchanted book becomes a book, and goes onto the others.
+- An enchanted book becomes a book, and goes onto the others. Of three enchanted books it is the one with the fewest enchantments and the lowest level, although it comes last.
 - Two swords become one, out of five. The better, the enchanted and the renamed one stay, and what earlier uses of an anvil had added to its price is gone.
 
 Refused, with and without `apply`, with everything back:

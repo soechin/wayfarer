@@ -100,6 +100,14 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		check("OK done=true item=book took_off=sharpness:1,unbreaking:1 xp=3-5", call(ctx, mcp, "enchanted_book", false, true), "with a book");
 		expectCarried(ctx, server, "book 4", "after a book");
 		clear(ctx, server);
+
+		// The player would miss the first one more.
+		place(ctx, server, FLOOR, "grindstone");
+		carry(ctx, server, 0, List.of("enchanted_book[stored_enchantments={mending:1,unbreaking:3,sharpness:5}]", "enchanted_book[stored_enchantments={sharpness:3}]",
+			"enchanted_book[stored_enchantments={sharpness:1}]"));
+		check("OK done=true item=book took_off=sharpness:1 xp=1", call(ctx, mcp, "enchanted_book", false, true), "with several books");
+		expectCarried(ctx, server, "book 1, enchanted_book 2", "after one of several books");
+		clear(ctx, server);
 	}
 
 	private static void joinsTwo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

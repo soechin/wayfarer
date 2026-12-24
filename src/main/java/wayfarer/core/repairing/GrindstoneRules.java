@@ -10,8 +10,9 @@ import java.util.List;
 
 /** What goes into a grindstone, why nothing does, and what the replies say. */
 public final class GrindstoneRules {
-	/** To take the enchantments off: what has a name may have them for a reason. */
-	private static final Comparator<Piece> TO_CLEAN = Comparator.comparing(Piece::hasName).thenComparing(Piece::stack, Stack.LEAST_MISSED_FIRST);
+	/** To take the enchantments off: what has a name may have them for a reason. Between equal ones, such as two books, the levels decide. */
+	private static final Comparator<Piece> TO_CLEAN = Comparator.comparing(Piece::hasName).thenComparing(Piece::stack, Stack.LEAST_MISSED_FIRST)
+		.thenComparingInt(Piece::worth);
 
 	private GrindstoneRules() {
 	}

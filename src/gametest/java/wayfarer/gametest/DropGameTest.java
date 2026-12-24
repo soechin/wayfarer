@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -129,6 +130,11 @@ public class DropGameTest implements FabricClientGameTest {
 		List<Integer> damage = server.computeOnServer(s -> player(s).getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty())
 			.map(stack -> stack.getDamageValue()).toList());
 		if (!damage.equals(List.of(9, 90))) throw new AssertionError("drop should throw away the most worn plain pickaxe, but these are left: " + damage);
+
+		carry(ctx, server, 0, List.of("enchanted_book[stored_enchantments={mending:1,unbreaking:3}]", "enchanted_book[stored_enchantments={unbreaking:1}]"));
+		check("OK dropped=enchanted_book n=1 left=1 free=35", withoutPos(drop(ctx, mcp, arguments("enchanted_book", 1))), "with two books");
+		int held = server.computeOnServer(s -> EnchantmentHelper.getEnchantmentsForCrafting(player(s).getMainHandItem()).size());
+		if (held != 2) throw new AssertionError("drop should throw away the plainer book, and the one in hand should still hold 2 enchantments, not " + held);
 	}
 
 	private static void saysWhatCannotBeDropped(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

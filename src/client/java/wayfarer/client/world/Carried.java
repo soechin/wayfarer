@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
@@ -88,9 +89,9 @@ public final class Carried {
 		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack), place);
 	}
 
-	/** What the rules have to know to choose between stacks. */
+	/** What the rules have to know to choose between stacks. Of an enchanted book, the enchantments are those that it holds. */
 	public static Stack stack(ItemStack stack) {
-		return new Stack(id(stack.getItem()), stack.getCount(), stack.getEnchantments().size(), uses(stack));
+		return new Stack(id(stack.getItem()), stack.getCount(), EnchantmentHelper.getEnchantmentsForCrafting(stack).size(), uses(stack));
 	}
 
 	/** Whether it is made of diamond or netherite, which is what it is repaired with. */

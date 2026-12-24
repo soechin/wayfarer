@@ -52,6 +52,12 @@ class GrindstoneRulesTest {
 	}
 
 	@Test
+	void betweenEqualOnesTheLowerLevelsAreMissedLess() {
+		assertChosen(1, -1, 0, "enchanted=3", choose(false, sword(null, 10, 45, "sharpness:5"), sword(null, 10, 1, "sharpness:1"),
+			sword(null, 10, 23, "sharpness:3")));
+	}
+
+	@Test
 	void oneWithANameLosesThemOnlyWhenThereIsNoOther() {
 		assertChosen(1, -1, 0, "enchanted=1", choose(false, plain(5), sword("mine", 5, 5, "sharpness:1")));
 	}

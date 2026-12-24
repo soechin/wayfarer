@@ -32,7 +32,7 @@ OK dropped=cobblestone n=80 pos=10,251,3 left=58 free=34
 
 - It takes as many as asked for, or none when the player carries fewer.
 - Small stacks go first, because that empties the most slots.
-- Of several tools, the one with the fewest enchantments goes first, then the most worn one.
+- Of several tools or enchanted books, the one with the fewest enchantments goes first, then the most worn one.
 - What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
 
 ### Which way
@@ -90,7 +90,7 @@ Dropped:
 - In a tunnel one block wide, facing its closed end: 80 of 138 cobblestone in three stacks, then the rest. After 3 seconds they still lie within 1.5 blocks of `pos`, and the player has picked up none. The keyboard input is back.
 - At the foot of a stairway in the stone, cobblestone onto the second step. Whether it stays there is left to chance, so that is not checked.
 - Toward lava three blocks away: it burns.
-- One of three stone pickaxes: the most worn one without an enchantment.
+- One of three stone pickaxes: the most worn one without an enchantment. One of two enchanted books: the one that holds fewer enchantments.
 
 Not dropped:
 

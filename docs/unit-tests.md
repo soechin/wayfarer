@@ -894,6 +894,7 @@ What goes into a grindstone, why nothing does, why the player does not take what
 |---|---|
 | `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
 | `theOneThatIsMissedLeastLosesItsEnchantments` | Of several enchanted swords the one with the fewest enchantments and the most wear goes in; a plain, a renamed and a cursed one and another tool stay |
+| `betweenEqualOnesTheLowerLevelsAreMissedLess` | Of three that differ in nothing else, the one whose enchantment has the lowest level goes in |
 | `oneWithANameLosesThemOnlyWhenThereIsNoOther` | A renamed sword goes in when only that has enchantments |
 | `withoutEnchantmentsThereIsNothingToTakeOff` | The reason says whether there are no enchantments or only curses |
 | `theTwoMostWornPlainOnesAreJoined` | The better one of the two is kept; an enchanted and a renamed one and another tool stay |

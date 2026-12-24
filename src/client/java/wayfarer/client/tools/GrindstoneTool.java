@@ -28,7 +28,7 @@ public final class GrindstoneTool {
 				+ "xp= about how much experience that gives, or for join uses_now= of the better one of the two. Nothing is lost then. With "
 				+ "apply=true and otherwise the same it does it, and answers done=true; that cannot be undone. The experience comes as orbs, which fly to you. "
 				+ "Curses stay on the item, and an enchanted_book becomes a book. Of several items of the kind it takes the one that you would miss "
-				+ "least: without a name, with the fewest enchantments, and the most worn; check uses= and takes_off= before you apply. join only uses "
+				+ "least: without a name, with the fewest enchantments, the most worn, and with the lowest levels; check uses= and takes_off= before you apply. join only uses "
 				+ "items without enchantments and without a name. When something stops you right after taking the item, such as a mob, the error "
 				+ "says that it may be done already and which number would mean that it is not: call it without apply and compare before you do it "
 				+ "again. Does not take what you wear or have in the off hand. Does not walk there or place a grindstone.",

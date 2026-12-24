@@ -894,6 +894,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 |---|---|
 | `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
 | `theOneThatIsMissedLeastLosesItsEnchantments` | 有好幾把附魔過的劍時，放進去的是附魔最少、磨損最多的；沒附魔的、改過名字的、只有詛咒的和別種工具都不會動 |
+| `betweenEqualOnesTheLowerLevelsAreMissedLess` | 三把劍其他都一樣時，放進去的是附魔等級最低的 |
 | `oneWithANameLosesThemOnlyWhenThereIsNoOther` | 只有改過名字的劍有附魔時，才會放它進去 |
 | `withoutEnchantmentsThereIsNothingToTakeOff` | 原因會說是沒有附魔，還是只有詛咒 |
 | `theTwoMostWornPlainOnesAreJoined` | 兩把之中留下比較好的；附魔過的、改過名字的和別種工具都不會動 |
