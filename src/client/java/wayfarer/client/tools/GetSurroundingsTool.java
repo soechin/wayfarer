@@ -39,8 +39,8 @@ public final class GetSurroundingsTool {
 				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
 				+ " blocks the other mobs (players are not listed), the drops (items that lie around, such as what you lost when you died; n= "
 				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
-				+ "crafting tables, furnaces, chests, beds, portals, end portal frames, melons, pumpkins and crops that are fully grown, which "
-				+ "break_block harvests, even those hidden behind other blocks. One line per "
+				+ "crafting tables, furnaces, chests, beds, portals, end portal frames, melons, pumpkins and crops that are fully grown (harvest "
+				+ "them with break_block), even those hidden behind other blocks. One line per "
 				+ "kind, nearest first, with the nearest one's position, compass direction and distance, and the positions of the next nearest "
 				+ "of that kind in others=. To look for any other kind of block, or farther away, call find_blocks; to see every block of a "
 				+ "place, call inspect_area. When the time or the weather changes later, the next successful reply of any tool ends with "
