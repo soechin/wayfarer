@@ -28,7 +28,7 @@ class WalkerTest {
 		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
 		Walker.Move m = w.tick(still(new Pos(1, 1, 0), 1.5, 0.5));
 		assertEquals(Walker.State.WALKING, m.state());
-		assertEquals(Walker.Keys.FORWARD, m.keys());
+		assertEquals(Keys.FORWARD, m.keys());
 		assertEquals(0f, m.yaw(), 1e-3, "now heading south to the second step");
 		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 1), 1.5, 1.5)).state());
 	}
@@ -72,7 +72,7 @@ class WalkerTest {
 		assertFalse(up.tick(motion(START, 0.6, 0.5, 0, 0, true, false)).jump(), "not blocked yet");
 		assertTrue(up.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump());
 		assertFalse(up.tick(motion(START, 0.7, 0.5, 0, 0, false, true)).jump(), "already in the air");
-		assertFalse(up.tick(new Motion(0.7, 1.5, 0.5, 0, 0, true, true, 0.098, 0.546)).jump(), "high enough to step up the rest");
+		assertFalse(up.tick(new Motion(0.7, 1.5, 0.5, 0, 0, 0, true, true, 0.098, 0.546)).jump(), "high enough to step up the rest");
 		Walker level = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		assertFalse(level.tick(motion(START, 0.7, 0.5, 0, 0, true, true)).jump(), "blocked on flat ground is no reason to jump");
 	}
@@ -89,7 +89,7 @@ class WalkerTest {
 		TestGrid g = TestGrid.flat(0, 2, 0).column(0, 1, 0, 3);
 		Walker w = new Walker(g, new Pos(0, 4, 0), List.of(new Pos(1, 1, 0)));
 		Walker.Move m = w.tick(motion(new Pos(1, 3, 0), 1.35, 0.5, 0.12, 0, false, false));
-		assertEquals(Walker.Keys.BACK, m.keys());
+		assertEquals(Keys.BACK, m.keys());
 		assertEquals(-90f, m.yaw(), 1e-3, "facing the way it moves, so back slows it down");
 	}
 
@@ -97,10 +97,10 @@ class WalkerTest {
 	void slidesSlowlyOffALedgeBeforeADrop() {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.SOLID);
 		Walker w = new Walker(g, new Pos(0, 2, 0), List.of(new Pos(1, 1, 0)));
-		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.118, 0, true, false)).keys(), "not at the edge yet");
-		assertEquals(Walker.Keys.NONE, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.118, 0, true, false)).keys(), "0.26 blocks of slide are enough");
-		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.2, 0.5)).keys(), "stopped on the ledge");
-		assertEquals(Walker.Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.7, 0.5)).keys(), "held up by something behind the landing");
+		assertEquals(Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.118, 0, true, false)).keys(), "not at the edge yet");
+		assertEquals(Keys.NONE, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.118, 0, true, false)).keys(), "0.26 blocks of slide are enough");
+		assertEquals(Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.2, 0.5)).keys(), "stopped on the ledge");
+		assertEquals(Keys.FORWARD, w.tick(still(new Pos(1, 2, 0), 1.7, 0.5)).keys(), "held up by something behind the landing");
 	}
 
 	@Test
@@ -155,7 +155,7 @@ class WalkerTest {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0)));
 		Walker.Move m = w.tick(motion(new Pos(0, 1, 1), 0.5, 1.5, 0, 0.3, true, false));
 		assertEquals(Walker.State.WALKING, m.state());
-		assertEquals(Walker.Keys.BACK, m.keys());
+		assertEquals(Keys.BACK, m.keys());
 		assertEquals(0f, m.yaw(), 1e-3, "facing south, the way it slides");
 		assertEquals(Walker.State.OFF_ROUTE, w.tick(still(START, 0.5, 0.5)).state(), "back on the route is too late");
 	}
@@ -219,12 +219,12 @@ class WalkerTest {
 		double halfAPush = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / 2;
 		Walker w = new Walker(flat, START, List.of(goal));
 		Walker.Move faster = w.tick(motion(goal, 1.65, 0.5, halfAPush + 0.001, 0, true, false));
-		assertEquals(Walker.Keys.BACK, faster.keys());
+		assertEquals(Keys.BACK, faster.keys());
 		assertEquals(-90f, faster.yaw(), 1e-3, "facing the way it slides");
 		Walker.Move slower = w.tick(motion(goal, 1.65, 0.5, halfAPush - 0.001, 0, true, false));
 		assertEquals(90f, slower.yaw(), 1e-3, "back would push it the other way, so it walks to the middle");
 		Walker.Move stays = w.tick(motion(goal, 1.5, 0.5, halfAPush + 0.001, 0, true, false));
-		assertEquals(Walker.Keys.NONE, stays.keys(), "it comes to rest inside by itself");
+		assertEquals(Keys.NONE, stays.keys(), "it comes to rest inside by itself");
 		assertEquals(Walker.State.WALKING, stays.state(), "but has not yet");
 	}
 
@@ -233,28 +233,28 @@ class WalkerTest {
 		Pos next = new Pos(1, 1, 0);
 		Pos below = new Pos(1, 0, 0);
 		Motion fast = onIce(0.5, 0.2);
-		assertEquals(Walker.Keys.BACK, new Walker(flat, START, List.of(next)).tick(fast).keys(), "the goal");
-		assertEquals(Walker.Keys.BACK, new Walker(flat, START, List.of(next, new Pos(1, 1, 1))).tick(fast).keys(), "a turn");
+		assertEquals(Keys.BACK, new Walker(flat, START, List.of(next)).tick(fast).keys(), "the goal");
+		assertEquals(Keys.BACK, new Walker(flat, START, List.of(next, new Pos(1, 1, 1))).tick(fast).keys(), "a turn");
 		TestGrid drop = TestGrid.flat(-5, 5, -1);
 		drop.set(0, 0, 0, Cell.SOLID);
-		assertEquals(Walker.Keys.BACK, new Walker(drop, START, List.of(below, new Pos(2, 0, 0))).tick(fast).keys(), "a landing");
-		assertEquals(Walker.Keys.FORWARD, new Walker(flat, START, List.of(next, new Pos(2, 1, 0))).tick(fast).keys(), "straight on");
-		assertEquals(Walker.Keys.FORWARD, new Walker(flat, START, List.of(next)).tick(onIce(0.5, 0.1)).keys(), "slow enough");
+		assertEquals(Keys.BACK, new Walker(drop, START, List.of(below, new Pos(2, 0, 0))).tick(fast).keys(), "a landing");
+		assertEquals(Keys.FORWARD, new Walker(flat, START, List.of(next, new Pos(2, 1, 0))).tick(fast).keys(), "straight on");
+		assertEquals(Keys.FORWARD, new Walker(flat, START, List.of(next)).tick(onIce(0.5, 0.1)).keys(), "slow enough");
 	}
 
 	@Test
 	void brakesInAJumpOnlyOnceItIsOverTheBlock() {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 1, 0, Cell.SOLID);
 		Walker w = new Walker(g, START, List.of(new Pos(1, 2, 0)));
-		assertEquals(Walker.Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.15, 0, false, false)).keys());
-		assertEquals(Walker.Keys.BACK, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.15, 0, false, false)).keys());
+		assertEquals(Keys.FORWARD, w.tick(motion(new Pos(0, 2, 0), 0.9, 0.5, 0.15, 0, false, false)).keys());
+		assertEquals(Keys.BACK, w.tick(motion(new Pos(1, 2, 0), 1.1, 0.5, 0.15, 0, false, false)).keys());
 	}
 
 	@Test
 	void brakesInTheAirOnTheWayDown() {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 0, Cell.floor(0.5));
 		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)));
-		assertEquals(Walker.Keys.BACK, w.tick(motion(START, 0.95, 0.5, 0.15, 0, false, false)).keys());
+		assertEquals(Keys.BACK, w.tick(motion(START, 0.95, 0.5, 0.15, 0, false, false)).keys());
 	}
 
 	@Test
@@ -278,10 +278,10 @@ class WalkerTest {
 	@Test
 	void brakesBeforeSlidingOffTheSideOfTheRoute() {
 		Walker.Move south = new Walker(flat, START, List.of(new Pos(1, 1, 0))).tick(motion(START, 0.5, 0.6, 0, 0.1, true, false));
-		assertEquals(Walker.Keys.BACK, south.keys(), "going east, sliding south");
+		assertEquals(Keys.BACK, south.keys(), "going east, sliding south");
 		assertEquals(0f, south.yaw(), 1e-3, "facing south");
 		Walker.Move east = new Walker(flat, START, List.of(new Pos(0, 1, 1))).tick(motion(START, 0.6, 0.5, 0.1, 0, true, false));
-		assertEquals(Walker.Keys.BACK, east.keys(), "going south, sliding east");
+		assertEquals(Keys.BACK, east.keys(), "going south, sliding east");
 		assertEquals(-90f, east.yaw(), 1e-3, "facing east");
 	}
 
@@ -308,7 +308,7 @@ class WalkerTest {
 	void goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp() {
 		Walker w = new Walker(ledge(), START, List.of(START, new Pos(0, 1, 1)));
 		Walker.Move back = w.tick(still(new Pos(1, 1, 0), 1.2, 0.5));
-		assertEquals(Walker.Keys.FORWARD, back.keys());
+		assertEquals(Keys.FORWARD, back.keys());
 		assertEquals(90f, back.yaw(), 1e-3, "west, to the middle of the start");
 		assertEquals(0f, w.tick(still(START, 0.5, 0.5)).yaw(), 1e-3, "south, to the next step");
 	}
@@ -346,10 +346,10 @@ class WalkerTest {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(0, 1, 1, Cell.floor(0.5));
 		Pos start = new Pos(0, 1, 1);
 		Pos down = new Pos(1, 1, 1);
-		Motion half = new Motion(1.1, 1.5, 1.5, 0.118, 0, true, false, 0.098, 0.546);
-		assertEquals(Walker.Keys.FORWARD, new Walker(g, start, List.of(down, new Pos(2, 1, 1))).tick(half).keys(), "straight on");
-		assertEquals(Walker.Keys.NONE, new Walker(g, start, List.of(down, new Pos(1, 1, 2))).tick(half).keys(), "a turn");
-		assertEquals(Walker.Keys.NONE, new Walker(g, start, List.of(down)).tick(half).keys(), "the goal");
+		Motion half = new Motion(1.1, 1.5, 1.5, 0.118, 0, 0, true, false, 0.098, 0.546);
+		assertEquals(Keys.FORWARD, new Walker(g, start, List.of(down, new Pos(2, 1, 1))).tick(half).keys(), "straight on");
+		assertEquals(Keys.NONE, new Walker(g, start, List.of(down, new Pos(1, 1, 2))).tick(half).keys(), "a turn");
+		assertEquals(Keys.NONE, new Walker(g, start, List.of(down)).tick(half).keys(), "the goal");
 	}
 
 	@Test
@@ -357,7 +357,7 @@ class WalkerTest {
 		TestGrid g = TestGrid.flat(0, 2, 0).set(1, 0, 0, Cell.floor(0.9375));
 		Walker w = new Walker(g, START, List.of(new Pos(1, 0, 0)));
 		assertEquals(Walker.State.WALKING, w.tick(still(new Pos(1, 1, 0), 1.1, 0.5)).state(), "held up by the block before");
-		assertEquals(Walker.State.ARRIVED, w.tick(new Motion(1.5, 0.9375, 0.5, 0, 0, true, false, 0.098, 0.546)).state());
+		assertEquals(Walker.State.ARRIVED, w.tick(new Motion(1.5, 0.9375, 0.5, 0, 0, 0, true, false, 0.098, 0.546)).state());
 	}
 
 	/** Flat ground that ends right to the east of the start. */
@@ -374,7 +374,7 @@ class WalkerTest {
 	/** On the start, going east on blue ice, where the player slides on for ten times its speed. */
 	private static Motion onIce(double x, double vx) {
 		double friction = 0.989;
-		return new Motion(x, 1, 0.5, vx, 0, true, false, Body.push(true, Body.MOVEMENT_SPEED, friction), Body.keep(true, friction));
+		return new Motion(x, 1, 0.5, vx, 0, 0, true, false, Body.push(true, Body.MOVEMENT_SPEED, friction), Body.keep(true, friction));
 	}
 
 	private static Motion still(Pos feet, double x, double z) {
@@ -383,7 +383,7 @@ class WalkerTest {
 
 	/** On ordinary ground, or in the air. */
 	private static Motion motion(Pos feet, double x, double z, double vx, double vz, boolean onGround, boolean blocked) {
-		return new Motion(x, feet.y(), z, vx, vz, onGround, blocked, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION),
+		return new Motion(x, feet.y(), z, vx, 0, vz, onGround, blocked, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION),
 			Body.keep(onGround, Body.FRICTION));
 	}
 }

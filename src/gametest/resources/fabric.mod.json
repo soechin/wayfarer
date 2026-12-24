@@ -36,6 +36,7 @@
 			"wayfarer.gametest.UseOnAnimalsGameTest",
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
+			"wayfarer.gametest.FightMovesGameTest",
 			"wayfarer.gametest.EnterPortalGameTest",
 			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.SleepGameTest",

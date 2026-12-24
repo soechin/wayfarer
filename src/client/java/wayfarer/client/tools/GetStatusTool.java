@@ -34,8 +34,8 @@ public final class GetStatusTool {
 				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
-				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise; or fought=false when you did not fight, with cost= about how much "
-				+ "health that would have cost, if you had better get away.",
+				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise, such as got_away when the fight "
+				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 

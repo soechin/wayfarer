@@ -26,15 +26,17 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
+import static wayfarer.gametest.MobScene.widen;
 
 /** {@code attack} in a real world. Where the scene does not need the mobs to move, they have no AI and stand still. */
 public class AttackGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final BlockPos BESIDE = FLOOR.east();
-	/** As far away as there is floor, so that a zombie has to come. */
+	/** Out of reach. */
 	private static final BlockPos FAR = FLOOR.south(3);
 	private static final String AWAY = " | hint=look for others farther away";
 
@@ -50,6 +52,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			allowMonsters(server);
+			widen(ctx, server);
 			takesTheBestWeapon(ctx, server, mcp);
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
 			raisesTheShield(ctx, server, mcp);
@@ -66,23 +69,23 @@ public class AttackGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("cobblestone", "stone_pickaxe", "stone_sword"));
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		check("OK killed=husk pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "husk", false), "on a husk");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		summon(ctx, server, "cow", FLOOR, "NoAI:1b");
 		check("OK killed=cow pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 	}
 
 	/** The way the fight works: each hit pushes the zombie away before it is near enough to hit. */
 	private static void keepsAZombieOffWithABareHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
-		summon(ctx, server, "zombie", FAR, "IsBaby:0b");
+		// It would take 22 hits to kill a healthy one, which pushes it farther than there is floor.
+		summon(ctx, server, "zombie", BEHIND, "IsBaby:0b,Health:6f");
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(mc.player.blockPosition()).inflate(8)).stream().anyMatch(Mob::isAggressive));
 		String reply = attack(ctx, mcp, "zombie", false);
 		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20")) throw new AssertionError("attack on a zombie that comes: " + reply);
-		removeMobs(ctx, server);
+		reset(ctx, server);
 	}
 
-	/** The shield also makes the fight one that the player likely survives. */
 	private static void raisesTheShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		server.runCommand("item replace entity @a weapon.offhand with shield");
@@ -103,7 +106,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped the blow");
 		server.runCommand("attribute @p knockback_resistance base reset");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 	}
 
 	private static void goesAfterAnAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -115,7 +118,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		boolean meat = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(2)).stream()
 			.anyMatch(item -> isItem(item.getItem(), "beef")));
 		if (!meat) throw new AssertionError("the cow should have dropped its meat");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		// Around the cow, so that there is no way to it.
 		for (BlockPos fence : List.of(FAR.north(), FAR.south(), FAR.east(), FAR.west())) place(ctx, server, fence, "oak_fence");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
@@ -126,7 +129,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		BlockPos free = new BlockPos(-3, FEET, 6);
 		summon(ctx, server, "cow", free, "NoAI:1b");
 		check("OK killed=cow pos=" + text(free) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow in a fence and a free one");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
@@ -140,20 +143,20 @@ public class AttackGameTest implements FabricClientGameTest {
 		boolean unhurt = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(LivingEntity.class, new AABB(BESIDE)).stream()
 			.anyMatch(villager -> villager.getHealth() == villager.getMaxHealth()));
 		if (!unhurt) throw new AssertionError("the villager should be unhurt");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 	}
 
 	private static void doesNotHitWhatIsSpared(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		summonVillager(ctx, server, FLOOR);
 		check("ERR NOT_ALLOWED | attack does not hit the villager near you (belongs to a village: 1)" + AWAY, attack(ctx, mcp, "villager", true), "on a villager");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		summon(ctx, server, "cow", FLOOR, "NoAI:1b,CustomName:'Bella'");
 		check("ERR NOT_ALLOWED | attack does not hit the cow near you (has a name: 1)" + AWAY, attack(ctx, mcp, "cow", true), "on a cow with a name");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		summon(ctx, server, "horse", FLOOR, "NoAI:1b,Tame:1b");
 		check("ERR NOT_ALLOWED | attack does not hit the horse near you (tame: 1)" + AWAY, attack(ctx, mcp, "horse", true), "on a tame horse");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 	}
 
 	private static void doesNotHitThroughGlass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -162,17 +165,18 @@ public class AttackGameTest implements FabricClientGameTest {
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		check("ERR CANNOT_REACH | glass at " + text(FRONT.north()) + " is in front of the husk at " + FLOOR_TEXT
 			+ " | hint=go where nothing is between you and it", attack(ctx, mcp, "husk", false), "on a husk behind glass");
-		removeMobs(ctx, server);
+		reset(ctx, server);
 		clear(ctx, server);
 	}
 
 	private static void asksBeforeAFightThatWouldKill(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("stone_sword"));
-		summon(ctx, server, "hoglin", FLOOR, "NoAI:1b,IsImmuneToZombification:1b");
-		check("ERR NOT_ALLOWED | fighting the hoglin with stone_sword would cost you about 33 health, and you have 20 | hint=get away, or call again "
-			+ "with anyway=true", attack(ctx, mcp, "hoglin", false), "on a hoglin");
-		check("OK killed=hoglin pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "hoglin", true), "on a hoglin anyway");
-		removeMobs(ctx, server);
+		carry(ctx, server, 0, List.of());
+		summon(ctx, server, "warden", FLOOR, "NoAI:1b,Health:1f");
+		// Vanilla: a single hit of a warden costs 30 health on normal difficulty.
+		check("ERR NOT_ALLOWED | fighting the warden with your bare hand could cost you 30 health, and you have 20 | hint=get away, or call again "
+			+ "with anyway=true", attack(ctx, mcp, "warden", false), "on a warden");
+		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", true), "on a warden anyway");
+		reset(ctx, server);
 	}
 
 	private static void reachesNoMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -185,7 +189,13 @@ public class AttackGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.SPECTATOR);
 		check("ERR NOT_ALLOWED | you cannot attack in spectator mode | hint=ask the player, then try again", attack(ctx, mcp, "husk", false), "as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);
+		reset(ctx, server);
+	}
+
+	/** Also puts the player back, who moves in a fight. */
+	private static void reset(ClientGameTestContext ctx, TestServerContext server) {
 		removeMobs(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	private static String attack(ClientGameTestContext ctx, McpTestClient mcp, String entity, boolean anyway) {

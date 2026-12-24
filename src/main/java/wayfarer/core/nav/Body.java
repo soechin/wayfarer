@@ -14,15 +14,15 @@ public final class Body {
 	/** Vanilla: the default of {@code Attributes.JUMP_STRENGTH} (0.41999998688697815), the upward speed of a jump. */
 	static final double JUMP_STRENGTH = 0.41999998688697815;
 	/** Vanilla: the default of {@code Attributes.GRAVITY}, subtracted from the upward speed each tick. */
-	static final double GRAVITY = 0.08;
+	public static final double GRAVITY = 0.08;
 	/** Vanilla: {@code LivingEntity.travelInAir} multiplies the upward speed by 0.98f each tick, after gravity. */
-	static final double VERTICAL_DRAG = 0.98;
+	public static final double VERTICAL_DRAG = 0.98;
 	/** Vanilla: {@code Player.createAttributes} sets {@code MOVEMENT_SPEED} to 0.1; walking, not sprinting. */
-	static final double MOVEMENT_SPEED = 0.1;
+	public static final double MOVEMENT_SPEED = 0.1;
 	/** Vanilla: {@code LocalPlayer.modifyInput} scales the movement input by 0.98f. */
 	static final double INPUT_SCALE = 0.98;
 	/** Vanilla: the default block friction, {@code BlockBehaviour.Properties.friction} (0.6f). Ice has 0.98f. */
-	static final double FRICTION = 0.6;
+	public static final double FRICTION = 0.6;
 	/**
 	 * Vanilla: {@code LivingEntity.travelInAir} multiplies the horizontal speed by 0.91f each tick, and on the ground
 	 * also by the friction of the block below.

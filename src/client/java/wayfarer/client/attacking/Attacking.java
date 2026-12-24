@@ -36,8 +36,8 @@ public final class Attacking {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no mob " + name,
 				"write its id, such as zombie; get_surroundings lists the ids of what is around you"));
 		}
-		Fight fight = new Fight(player, kind);
-		ToolResult refused = fight.refusal(anyway);
+		Fight fight = new Fight(player, kind, anyway);
+		ToolResult refused = fight.refusal();
 		return refused != null ? Started.answered(refused) : control.start(player, fight, cancelled);
 	}
 }

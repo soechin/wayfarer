@@ -9,7 +9,7 @@ public final class FightProgress {
 		FIGHTING,
 		/** No mob has come into reach for a while. */
 		NONE_CAME,
-		/** Something like an arrow has hurt the player while no mob was in reach. Standing still would only make it worse. */
+		/** Something like an arrow has hurt the player, who gets neither to where it came from nor behind something. */
 		HURT_FROM_AFAR,
 		/** No click was possible for a while. */
 		BLOCKED,
@@ -29,15 +29,11 @@ public final class FightProgress {
 	}
 
 	/**
-	 * Design choice: a zombie walks about 23 blocks in this time (derived from its speed of 2.3 blocks a second), so one that is after the
-	 * player and near enough to be told of gets there. Cost: the player waits this long for one that cannot reach them.
+	 * How long to wait for a mob to come into reach. Design choice: a zombie walks about 23 blocks in this time (derived from its speed of 2.3
+	 * blocks a second), so one that is after the player and near enough to be told of gets there. Cost: the player waits this long for one that
+	 * cannot reach them.
 	 */
-	public static final int COMING = 10 * WaitLimits.SECOND;
-	/**
-	 * Design choice: a zombie that was pushed away is back within a second (derived: 1.9 blocks at 2.3 blocks a second), and one that begins to
-	 * come closer 8 blocks away takes about this long. Cost: the AI waits this long when a mob is near that cannot get to the player.
-	 */
-	public static final int COMING_BACK = 3 * WaitLimits.SECOND;
+	static final int COMING = 10 * WaitLimits.SECOND;
 	/**
 	 * Design choice: the answer to a hit takes one round trip, estimated well below a second on a server that can be played on. Cost: when
 	 * it takes longer, the player hits less often.
@@ -48,7 +44,6 @@ public final class FightProgress {
 	/** Design choice: a mob that takes longer has far more health than the weapon is good for. Cost: such a fight needs another call. */
 	public static final int MAX_TICKS = 60 * WaitLimits.SECOND;
 
-	private final int patience;
 	private int ticks;
 	private int blocked;
 	private int away;
@@ -56,19 +51,15 @@ public final class FightProgress {
 	private int waited;
 	private int withoutEffect;
 
-	/** @param patience how many game ticks to wait for a mob to come into reach */
-	public FightProgress(int patience) {
-		this.patience = patience;
-	}
-
 	/**
 	 * What to do in this tick, from what the last one brought.
 	 *
 	 * @param reacted whether the mob that was clicked on last shows that it is hurt
 	 * @param inReach whether a mob can be hit now
+	 * @param coming  whether to reckon with one that is out of reach, because it comes, or the player goes to it or gets away from it
 	 * @param shot    whether something like an arrow has hurt the player
 	 */
-	public State tick(Click click, boolean reacted, boolean inReach, boolean shot) {
+	public State tick(Click click, boolean reacted, boolean inReach, boolean coming, boolean shot) {
 		if (++ticks >= MAX_TICKS) return State.TOO_LONG;
 		if (click == Click.MISSED && ++blocked > WaitLimits.BLOCKED) return State.BLOCKED;
 		if (click == Click.SENT) {
@@ -87,8 +78,8 @@ public final class FightProgress {
 			away = 0;
 			return State.FIGHTING;
 		}
-		if (shot) return State.HURT_FROM_AFAR;
-		return ++away > patience ? State.NONE_CAME : State.FIGHTING;
+		if (shot && !coming) return State.HURT_FROM_AFAR;
+		return ++away > COMING ? State.NONE_CAME : State.FIGHTING;
 	}
 
 	/** Whether the last hit has been answered, so that the next one is not wasted. */

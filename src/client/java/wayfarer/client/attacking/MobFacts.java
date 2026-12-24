@@ -1,6 +1,8 @@
 package wayfarer.client.attacking;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,16 +22,22 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.AttackRules.Spared;
 import wayfarer.core.attacking.Difficulty;
 import wayfarer.core.attacking.FightOdds;
+import wayfarer.core.attacking.Footwork;
+import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.nav.Body;
 
 import java.util.Comparator;
 import java.util.List;
@@ -50,6 +58,9 @@ final class MobFacts {
 	/** Vanilla: how far beside a mob a sword also hits, and how far from the player ({@code Player.doSweepAttack}). */
 	private static final AABB SWEEP = new AABB(-1, -0.25, -1, 1, 0.25, 1);
 	private static final double SWEEP_REACH = 3;
+
+	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
+	private static final double ARROW = 4;
 
 	private MobFacts() {
 	}
@@ -79,9 +90,30 @@ final class MobFacts {
 		return mob instanceof Witch || mob instanceof RangedAttackMob && (held.getItem() instanceof ProjectileWeaponItem || held.is(Items.TRIDENT));
 	}
 
-	/** Whether it is a hostile mob that is after somebody now, which near the player is as a rule the player. */
+	/** Whether it is a creeper that is about to explode. Vanilla: it does not look angry meanwhile, because it stops going after the player. */
+	static boolean swells(Mob mob) {
+		return mob instanceof Creeper creeper && creeper.getSwellDir() > 0;
+	}
+
+	/**
+	 * Whether it is a hostile mob that is after somebody now, which near the player is as a rule the player. Vanilla: one with a crossbow does not look
+	 * angry ({@code RangedCrossbowAttackGoal}).
+	 */
 	static boolean attacks(Mob mob) {
-		return mob instanceof Enemy && mob.isAggressive() && hitsBack(mob) && spared(mob) == null;
+		return mob instanceof Enemy && (mob.isAggressive() || swells(mob) || aims(mob)) && hitsBack(mob) && spared(mob) == null;
+	}
+
+	/** Whether it is about to shoot, as far as that is seen. */
+	private static boolean aims(Mob mob) {
+		return mob.isUsingItem() && mob.getUseItem().getItem() instanceof ProjectileWeaponItem || CrossbowItem.isCharged(mob.getMainHandItem());
+	}
+
+	/** Whether it can hurt the player before they could step out of its way: it aims at them, or is nearly there. */
+	static boolean isAboutToHurt(LocalPlayer player, Mob mob) {
+		if (shoots(mob)) return aims(mob) && player.hasLineOfSight(mob);
+		MobSight sight = MobSight.of(player, mob);
+		double soon = player.entityInteractionRange() + Footwork.HEAD_START * foe(player, mob).step();
+		return sight.aim() != null || sight.blocker() == null && sight.distance() < soon && player.hasLineOfSight(mob);
 	}
 
 	/** What matters about the mobs to reckon with when the player fights this one: it, those that attack them already, and those that it calls. */
@@ -94,20 +126,26 @@ final class MobFacts {
 	}
 
 	/** What matters about a mob that hits back for how the fight ends. */
-	private static Foe foe(LocalPlayer player, Mob mob) {
+	static Foe foe(LocalPlayer player, Mob mob) {
 		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		return new Foe(Weapons.hits(player, mob), damage(player, mob, room), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, mob instanceof Creeper,
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS,
 			// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
 			Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0);
 	}
 
-	/** What one hit of it, or its explosion, costs the player with what they wear. */
+	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
+		if (shoots(mob)) return arrow(player, mob);
 		double damage = mob instanceof Creeper creeper ? FightOdds.blast(creeper.isPowered() ? BLAST_RADIUS * TIMES_WHEN_CHARGED : BLAST_RADIUS, room)
 			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
 		return Weapons.afterArmor(player, Difficulty.valueOf(player.level().getDifficulty().name()).scale(damage), player.damageSources().mobAttack(mob));
+	}
+
+	/** What an arrow or the like costs the player with what they wear, whoever has shot it. */
+	static double arrow(LocalPlayer player, Entity shooter) {
+		return Weapons.afterArmor(player, Difficulty.valueOf(player.level().getDifficulty().name()).scale(ARROW), player.damageSources().thrown(shooter, shooter));
 	}
 
 	/** What every one of its kind begins with, because the server does not tell all of what this one has. */
@@ -116,11 +154,19 @@ final class MobFacts {
 		return DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) mob.getType());
 	}
 
-	/** Whether nothing keeps the mob from being pushed away when it stands before the player, such as the steps of a stairway that it comes down. */
+	/**
+	 * Whether nothing keeps the mob from being pushed away when it stands before the player, such as the steps of a stairway that it comes down.
+	 */
 	private static boolean hasRoom(LocalPlayer player, Mob mob, int blocks) {
 		Vec3 way = mob.position().subtract(player.position()).horizontal().normalize();
 		return way.lengthSqr() > 0 && IntStream.rangeClosed(1, blocks)
 			.allMatch(far -> player.level().noCollision(player, player.getBoundingBox().move(way.scale(far))));
+	}
+
+	/** How much room is above the mob, up to the height of a jump, because no push lifts it higher. */
+	private static double above(Mob mob) {
+		AABB body = mob.getBoundingBox();
+		return Shapes.collide(Direction.Axis.Y, body, mob.level().getBlockCollisions(mob, body.expandTowards(0, Body.JUMP_HEIGHT, 0)), Body.JUMP_HEIGHT);
 	}
 
 	/** Whether a sword would also hit something beside the mob that is not to be hit. */

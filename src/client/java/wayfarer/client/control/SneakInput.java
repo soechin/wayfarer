@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import wayfarer.core.nav.Walker;
+import wayfarer.core.nav.Keys;
 
 /**
  * Stands in for the keyboard while the AI places a block or pours water: the player sneaks, and otherwise stands still, jumps on
@@ -24,7 +24,7 @@ public final class SneakInput extends ClientInput {
 	private static final int TICKS_TO_AIM = 2;
 
 	private int ticks;
-	private Walker.Keys keys = Walker.Keys.NONE;
+	private Keys keys = Keys.NONE;
 	private boolean jump;
 
 	/** The eyes of the player when sneaking, before and while they do. */
@@ -39,12 +39,12 @@ public final class SneakInput extends ClientInput {
 
 	/** To press nothing else from the next tick on. */
 	public void rest() {
-		keys = Walker.Keys.NONE;
+		keys = Keys.NONE;
 		jump = false;
 	}
 
 	/** To press these keys as well from the next tick on. */
-	public void walk(Walker.Keys keys) {
+	public void walk(Keys keys) {
 		this.keys = keys;
 	}
 
@@ -69,8 +69,8 @@ public final class SneakInput extends ClientInput {
 
 	@Override
 	public void tick() {
-		boolean forward = keys == Walker.Keys.FORWARD;
-		boolean back = keys == Walker.Keys.BACK;
+		boolean forward = keys == Keys.FORWARD;
+		boolean back = keys == Keys.BACK;
 		keyPresses = new Input(forward, back, false, false, jump, true, false);
 		moveVector = new Vec2(0, forward ? 1 : back ? -1 : 0);
 		ticks++;

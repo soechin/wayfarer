@@ -1,8 +1,10 @@
 package wayfarer.client.attacking;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -12,9 +14,8 @@ import wayfarer.client.control.Reflex;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightNews;
-import wayfarer.core.attacking.FightOdds;
-import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
@@ -25,8 +26,8 @@ import java.util.WeakHashMap;
 import java.util.stream.Stream;
 
 /**
- * Lets the player hit back by themselves, because an AI needs seconds to answer, in which a mob kills. They begin when a mob has hurt them in
- * close combat, or when a hostile one is in reach, which is before it can hurt them. Client thread only.
+ * Lets the player fight by themselves, because an AI needs seconds to answer, in which a mob kills. They begin when a mob has hurt them, also with
+ * an arrow, or when a hostile one is in reach, which is before it can hurt them. Client thread only.
  */
 public final class Defending implements Reflex {
 	/**
@@ -45,11 +46,13 @@ public final class Defending implements Reflex {
 	/** The player that this is about; there is a new object after respawning. */
 	private LocalPlayer watched;
 	private int ticks;
-	/** The mob that has hurt the player last in close combat, or null. */
+	/** The mob that has hurt the player last, or null. */
 	private Mob attacker;
 	private int attackedAt;
 	/** The last fight. */
 	private Defense defense;
+	/** Those that have hurt the player, or that the player has hit: a neutral mob of these that looks angry is after them, not after somebody else. */
+	private final Set<Mob> known = Collections.newSetFromMap(new WeakHashMap<>());
 	/** Those that it did not beat, and until when they are left alone. */
 	private List<Mob> undefeated = List.of();
 	private int leftAloneUntil;
@@ -60,6 +63,11 @@ public final class Defending implements Reflex {
 	public Defending(FightNews news) {
 		this.news = news;
 		ClientTickEvents.START_CLIENT_TICK.register(this::watch);
+		AttackEntityCallback.EVENT.register((_, level, _, entity, _) -> {
+			// The server of a world on this computer tells of the same hit, in its own thread.
+			if (level.isClientSide() && entity instanceof Mob mob) known.add(mob);
+			return InteractionResult.PASS;
+		});
 	}
 
 	private void watch(Minecraft mc) {
@@ -72,25 +80,24 @@ public final class Defending implements Reflex {
 		}
 		if (watched == null) return;
 		DamageSource source = harm.take(watched);
-		if (source != null && source.getDirectEntity() instanceof Mob mob) {
+		if (source != null && source.getEntity() instanceof Mob mob) {
 			attacker = mob;
 			attackedAt = ticks;
+			known.add(mob);
 		}
 	}
 
 	@Override
-	public Action defend(LocalPlayer player) {
+	public Action defend(LocalPlayer player, Goal toward) {
 		List<Mob> attackers = attackers(player);
 		// A push in the air throws the player farther, and one who jumps over a gap has to get to the other side first.
 		if (attackers.isEmpty() || !player.onGround() && !player.isInWater() && !player.onClimbable()) return null;
 		Mob first = attackers.getFirst();
-		List<Foe> foes = MobFacts.foes(player, first);
-		if (!MobFacts.mayFight(first) || !FightOdds.survives(foes, player.getHealth())) {
-			Object cost = MobFacts.mayFight(first) ? Math.round(FightOdds.loss(foes)) : null;
-			if (told.add(first)) news.tell(Kv.of("attacked").put("by", MobSight.id(first.getType())).put("fought", false).put("cost", cost).toString());
+		if (!MobFacts.mayFight(first)) {
+			if (told.add(first)) news.tell(Kv.of("attacked").put("by", MobSight.id(first.getType())).put("fought", false).toString());
 			return null;
 		}
-		defense = new Defense(player, attackers);
+		defense = new Defense(player, attackers, toward);
 		news.begin(defense.by());
 		return defense;
 	}
@@ -111,9 +118,8 @@ public final class Defending implements Reflex {
 	/** The one that has just hurt the player, and those that are about to. */
 	private List<Mob> attackers(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
-		// Neutral mobs can be after somebody else, so they have to hurt the player first.
-		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> !(mob instanceof NeutralMob) && MobFacts.attacks(mob)
-			&& MobSight.of(player, mob).aim() != null);
+		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(mob)
+			&& MobFacts.isAboutToHurt(player, mob));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
 			.filter(mob -> ticks > leftAloneUntil || !undefeated.contains(mob)).toList();
 	}

@@ -40,7 +40,7 @@ public final class PathFinder {
 		NO_ROUTE,
 		/** Every place that can be reached was tried, and none is at the edge of the loaded area: there is no way out. */
 		NO_WAY_OUT,
-		/** {@link #MAX_VISITED} places were tried. */
+		/** As many places as allowed were tried. */
 		TOO_FAR_TO_SEARCH
 	}
 
@@ -60,6 +60,25 @@ public final class PathFinder {
 		}
 	}
 
+	/** What a search looks for. */
+	public interface Target {
+		boolean reachedAt(Pos p);
+
+		/** How far that place is from the target, in blocks, to tell which one is the nearest when there is no way. */
+		double distance(Pos p);
+
+		/**
+		 * What to add to the ticks of a way that has come that far, so that the most promising one is tried first. The way that is found is the
+		 * shortest when this is never more than what is left of it.
+		 */
+		double estimate(Pos p);
+
+		/** How many times as long the moves away from that place count, which is 1 as a rule. */
+		default double factor(Pos p) {
+			return 1;
+		}
+	}
+
 	private record Node(Pos pos, double cost, double estimate, long order) {
 	}
 
@@ -76,13 +95,23 @@ public final class PathFinder {
 		int y = goal.y() == null ? start.y() : goal.y(); // an area is loaded at every height or at none
 		if (grid.cell(goal.x(), y, goal.z()).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
 		if (goal.y() != null && !grid.standable(new Pos(goal.x(), y, goal.z()))) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
+		return search(grid, start, goal, MAX_VISITED);
+	}
+
+	/**
+	 * Like {@link #find}, for a target that is not one certain place.
+	 *
+	 * @param most how many places to try, at most {@link #MAX_VISITED}
+	 */
+	public static Result search(Grid grid, Pos start, Target goal, int most) {
+		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
 		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
 			.thenComparingDouble(Node::estimate).thenComparingLong(Node::order));
 		Map<Pos, Double> best = new HashMap<>();
 		Map<Pos, Pos> cameFrom = new HashMap<>();
 		long order = 0;
-		open.add(new Node(start, 0, estimate(start, goal), order++));
+		open.add(new Node(start, 0, goal.estimate(start), order++));
 		best.put(start, 0.0);
 		int visited = 0;
 		Pos nearest = start;
@@ -90,27 +119,22 @@ public final class PathFinder {
 			Node n = open.poll();
 			if (n.cost() > best.get(n.pos())) continue;
 			if (goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
-			if (++visited > MAX_VISITED) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
+			if (++visited > most) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (goal.distance(n.pos()) < goal.distance(nearest)) nearest = n.pos();
 			// Once for each place and not for each move, because it reads about as many blocks as all four moves together.
-			double danger = Danger.factor(grid, n.pos());
+			double factor = Danger.factor(grid, n.pos()) * goal.factor(n.pos());
 			for (Moves.Move move : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
-				double cost = n.cost() + Moves.ticks(move.step()) * danger;
+				double cost = n.cost() + Moves.ticks(move.step()) * factor;
 				Double known = best.get(next);
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);
 				cameFrom.put(next, n.pos());
-				open.add(new Node(next, cost, estimate(next, goal), order++));
+				open.add(new Node(next, cost, goal.estimate(next), order++));
 			}
 		}
 		boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
 		return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
-	}
-
-	/** Every move covers one block horizontally and costs at least one block of walking, so this never overestimates. */
-	private static double estimate(Pos p, Goal goal) {
-		return (Math.abs(goal.x() - p.x()) + Math.abs(goal.z() - p.z())) * Moves.ticks(0);
 	}
 
 	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos end) {

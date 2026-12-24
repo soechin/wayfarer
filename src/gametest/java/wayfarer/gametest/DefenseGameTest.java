@@ -23,9 +23,11 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
+import static wayfarer.gametest.MobScene.widen;
 
 /**
  * The player fights back by themselves when a mob attacks them while the AI does something or thinks. In all but the first scenario the mob has no AI:
@@ -57,6 +59,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			allowMonsters(server);
+			widen(ctx, server);
 			// The replies tell the health.
 			server.runCommand("gamerule natural_health_regeneration false");
 			fightsAndTellsTheAi(ctx, server, mcp);
@@ -64,6 +67,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			server.runCommand("attribute @p knockback_resistance base set 1");
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnWhenNoMobAttacks(ctx, server, mcp);
+			goesOnAlthoughAnArrowHits(ctx, server, mcp);
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
@@ -74,7 +78,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 
 	private static void fightsAndTellsTheAi(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var digging = dig(ctx, server, mcp, List.of("cobblestone", "stone_sword"));
-		summon(ctx, server, "husk", AWAY, "IsBaby:0b");
+		summon(ctx, server, "husk", BEHIND, "IsBaby:0b");
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk comes");
 		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
 			mcp.call(ctx, "goto", target(TARGET)), "a call during the fight");
@@ -103,18 +107,35 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 	}
 
-	/** Neither a cactus nor a mob that the player cannot beat keeps them where they are. */
+	/** Neither a cactus nor a mob that they do not fight keeps the player from what they do. */
 	private static void goesOnWhenNoMobAttacks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var digging = dig(ctx, server, mcp, List.of());
 		server.runCommand("damage @p 1 cactus");
 		ctx.waitTicks(20);
-		summon(ctx, server, "hoglin", AWAY, "NoAI:1b,IsImmuneToZombification:1b");
-		hurt(ctx, server, "hoglin");
+		summon(ctx, server, "iron_golem", AWAY, "NoAI:1b");
+		hurt(ctx, server, "iron_golem");
 		String broken = mcp.await(ctx, "break_block", digging);
-		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("a call during which a hoglin attacks: " + broken);
-		// Vanilla: a hoglin has 40 health and hits for 6 on normal difficulty.
-		checkEnd("attacked by=hoglin fought=false cost=120", broken, "a call during which a hoglin attacks");
+		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("a call during which a golem attacks: " + broken);
+		checkEnd("attacked by=iron_golem fought=false", broken, "a call during which a golem attacks");
 		reset(ctx, server);
+	}
+
+	/** The husk is out of reach, but near enough to be waited for, as one that was pushed away. */
+	private static void goesOnAlthoughAnArrowHits(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of());
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk hurts the player");
+		server.runCommand("summon arrow 2.5 " + FEET + " 5.5");
+		// Vanilla: for half a second after a hit, another one as weak does nothing.
+		ctx.waitTicks(20);
+		server.runCommand("damage @p 1 arrow by @e[type=arrow,limit=1] from @e[type=husk,limit=1]");
+		ctx.waitFor(mc -> mc.player.getHealth() == mc.player.getMaxHealth() - 2);
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) throw new AssertionError("the fight should go on although an arrow hits");
+		reset(ctx, server);
+		awaitKeyboard(ctx);
+		mcp.call(ctx, "get_status");
 	}
 
 	private static void goesOnWithAnAttack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -153,8 +174,9 @@ public class DefenseGameTest implements FabricClientGameTest {
 		hurt(ctx, server, "husk");
 		mcp.await(ctx, "break_block", digging);
 		ctx.waitTicks(20);
-		if (!GotoDriver.standsInside(ctx, 0, FEET, 6)) throw new AssertionError("the player should be back on the last block, but is at "
-			+ ctx.computeOnClient(mc -> mc.player.position()));
+		// From the last block they go on to the husk.
+		if (ctx.computeOnClient(mc -> !mc.player.onGround() || mc.player.getZ() > 6.7)) throw new AssertionError("the player should be back on the floor, "
+			+ "but is at " + ctx.computeOnClient(mc -> mc.player.position()));
 		reset(ctx, server);
 	}
 

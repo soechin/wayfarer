@@ -9,6 +9,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.State;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
@@ -25,11 +26,14 @@ final class Defense implements Action {
 	/** Whether the player had to stop although a mob was still there. */
 	private boolean gaveUp;
 
-	/** @param attackers at least one */
-	Defense(LocalPlayer player, List<Mob> attackers) {
+	/**
+	 * @param attackers at least one
+	 * @param toward    where the player was going, or null
+	 */
+	Defense(LocalPlayer player, List<Mob> attackers, Goal toward) {
 		this.player = player;
 		by = attackers.stream().map(mob -> MobSight.id(mob.getType())).distinct().collect(Collectors.joining(","));
-		combat = new Combat(player, null, attackers, FightProgress.COMING_BACK);
+		combat = new Combat(player, null, attackers, new Course(player, toward, true));
 	}
 
 	/** The kinds of mobs with which it began. */
@@ -37,9 +41,9 @@ final class Defense implements Action {
 		return by;
 	}
 
-	/** Those that the player has fought in vain, which is none as a rule. */
+	/** Those that the player has fought in vain, or that shoot and that they have not got to. */
 	List<Mob> undefeated() {
-		return gaveUp ? combat.alive() : List.of();
+		return gaveUp ? combat.alive() : combat.archers();
 	}
 
 	@Override
@@ -72,9 +76,10 @@ final class Defense implements Action {
 		Found found = combat.look(Set.of());
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return null;
-		if (state == State.NONE_CAME) return over(combat.blewUp() ? "blew_up" : combat.killed().isEmpty() ? "gone" : null);
-		gaveUp = true;
-		return over(state.name().toLowerCase(Locale.ROOT));
+		gaveUp = state != State.NONE_CAME;
+		if (gaveUp) return over(state.name().toLowerCase(Locale.ROOT));
+		boolean stillThere = found.more() || !combat.archers().isEmpty();
+		return over(combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up" : stillThere ? "out_of_reach" : combat.killed().isEmpty() ? "gone" : null);
 	}
 
 	/** Cost: a click that was sent still counts. */

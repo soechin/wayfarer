@@ -1,6 +1,7 @@
 package wayfarer.client.control;
 
 import net.minecraft.client.player.ClientInput;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -33,6 +34,11 @@ public interface Action extends Watchable {
 				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");
 			};
 		}
+	}
+
+	/** Where the player is going, or null when that is not what the action is about. */
+	default Goal toward() {
+		return null;
 	}
 
 	/** Stands in for the keyboard while the action runs. Asked for again after every tick, so an action can change it on the way. */

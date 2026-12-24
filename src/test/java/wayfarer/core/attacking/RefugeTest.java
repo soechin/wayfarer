@@ -1,0 +1,68 @@
+package wayfarer.core.attacking;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Moves;
+import wayfarer.core.nav.PathFinder.Target;
+import wayfarer.core.nav.Pos;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RefugeTest {
+	private static final Pos MOB = new Pos(0, 64, 0);
+	private static final Pos OTHER = new Pos(10, 64, 0);
+
+	@Test
+	void besideAMobThePlayerReachesIt() {
+		Target beside = Refuge.beside(MOB);
+		assertTrue(beside.reachedAt(new Pos(1, 66, 1)));
+		assertTrue(beside.reachedAt(new Pos(0, 62, 2)));
+		assertFalse(beside.reachedAt(new Pos(1, 64, 2)), "too far");
+		assertFalse(beside.reachedAt(new Pos(1, 67, 0)), "too high");
+		assertFalse(beside.reachedAt(new Pos(1, 61, 0)), "too low");
+	}
+
+	@Test
+	void theWayToAMobIsAtLeastTheStepsUntilItIsInReach() {
+		Target beside = Refuge.beside(MOB);
+		assertEquals(5, beside.distance(new Pos(2, 64, 3)));
+		assertEquals(3 * Moves.ticks(0), beside.estimate(new Pos(2, 64, 3)));
+		assertEquals(0, beside.estimate(new Pos(1, 70, 0)));
+		assertEquals(1, beside.factor(new Pos(1, 64, 0)), "it is there to be near");
+	}
+
+	@Test
+	void awayIsFarFromAllOfThem() {
+		Target away = Refuge.awayFrom(List.of(MOB, OTHER), null);
+		assertTrue(away.reachedAt(new Pos(-20, 64, 0)));
+		assertFalse(away.reachedAt(new Pos(-19, 64, 0)));
+		assertFalse(away.reachedAt(new Pos(29, 64, 0)), "near the other one");
+		assertEquals(4, away.distance(new Pos(-16, 64, 0)));
+	}
+
+	@Test
+	void theWayAwayDoesNotLeadPastThem() {
+		Target away = Refuge.awayFrom(List.of(MOB, OTHER), null);
+		assertEquals(5, away.factor(new Pos(11, 64, 0)));
+		assertEquals(1, away.factor(new Pos(5, 64, 0)));
+	}
+
+	@Test
+	void awayIsRatherWhereThePlayerWasGoing() {
+		assertEquals(0, Refuge.awayFrom(List.of(MOB), null).estimate(OTHER));
+		assertEquals(5 * Moves.ticks(0), Refuge.awayFrom(List.of(MOB), Goal.at(OTHER)).estimate(MOB));
+	}
+
+	@Test
+	void hiddenIsWhereNobodySeesThem() {
+		Target hidden = Refuge.hidden(MOB::equals);
+		assertFalse(hidden.reachedAt(MOB));
+		assertTrue(hidden.reachedAt(OTHER));
+		assertEquals(0, hidden.distance(MOB));
+		assertEquals(0, hidden.estimate(MOB));
+	}
+}

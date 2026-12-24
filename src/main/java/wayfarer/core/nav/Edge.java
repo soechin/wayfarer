@@ -2,7 +2,7 @@ package wayfarer.core.nav;
 
 /**
  * Takes a sneaking player out over the edge of the block they stand on, as far as they need to see its side, and back onto it.
- * They look back at the block all the time, so that {@link Walker.Keys#BACK} leads out and {@link Walker.Keys#FORWARD} back.
+ * They look back at the block all the time, so that {@link Keys#BACK} leads out and {@link Keys#FORWARD} back.
  */
 public final class Edge {
 	/** Design choice: with the eyes this far past the edge, the whole side below shows. Cost: at most a tick more to walk. */
@@ -20,15 +20,15 @@ public final class Edge {
 	}
 
 	/** The key to press in this tick on the way out, from {@code block} toward its neighbor {@code beyond}. */
-	public static Walker.Keys out(Motion m, Pos block, Pos beyond) {
+	public static Keys out(Motion m, Pos block, Pos beyond) {
 		double rest = m.restDepth(block, beyond);
-		if (rest < NEAR) return Walker.Keys.BACK;
-		return rest > FAR ? Walker.Keys.FORWARD : Walker.Keys.NONE;
+		if (rest < NEAR) return Keys.BACK;
+		return rest > FAR ? Keys.FORWARD : Keys.NONE;
 	}
 
 	/** The key to press in this tick on the way back, until {@link #isBack}. */
-	public static Walker.Keys back(Motion m, Pos block, Pos beyond) {
-		return m.restDepth(block, beyond) > -Body.HALF_WIDTH ? Walker.Keys.FORWARD : Walker.Keys.NONE;
+	public static Keys back(Motion m, Pos block, Pos beyond) {
+		return m.restDepth(block, beyond) > -Body.HALF_WIDTH ? Keys.FORWARD : Keys.NONE;
 	}
 
 	/** Whether no part of the body is past the edge any more. Vanilla stops a very slow player early, short of where they slide to. */

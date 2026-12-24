@@ -7,6 +7,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
@@ -40,6 +41,11 @@ public final class Walking {
 		}
 
 		@Override
+		public Goal toward() {
+			return goal;
+		}
+
+		@Override
 		public int maxTicks() {
 			return walker.maxTicks();
 		}
@@ -54,7 +60,7 @@ public final class Walking {
 				case WAY_CHANGED -> ToolResult.error(ErrorCode.STUCK, "the blocks on the way changed; stopped at " + here(player));
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
-					input.set(move.keys(), move.jump());
+					input.set(move.keys(), move.jump(), false);
 					yield null;
 				}
 			};
