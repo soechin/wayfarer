@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
-/** Puts the text of the AI on lines. */
+/** Puts the text of the AI on the lines of a sign. */
 public final class Lines {
 	/** Vanilla: {@code SignText.LINES}. */
 	public static final int ON_SIGN = 4;
@@ -27,15 +27,6 @@ public final class Lines {
 	/** With one kind of line break, and spaces for tabs, which the game does not take. */
 	static String plain(String text) {
 		return text.replace("\r\n", "\n").replace('\r', '\n').replace('\t', ' ');
-	}
-
-	/**
-	 * Why the text cannot be written, or null.
-	 *
-	 * @param allowed the text without the characters that the game does not take
-	 */
-	static ToolResult notAllowed(String text, String allowed) {
-		return text.equals(allowed) ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "the text has a character that the game does not allow in one");
 	}
 
 	/**

@@ -20,10 +20,10 @@ import wayfarer.client.world.Signs;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.Lines;
-import wayfarer.core.writing.SignOrder;
 import wayfarer.core.writing.SignProgress;
 import wayfarer.core.writing.SignRules;
 import wayfarer.core.writing.SignView;
+import wayfarer.core.writing.WriteOrder;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ import java.util.List;
 final class WritingSign implements Action {
 	private final LocalPlayer player;
 	private final BlockPos pos;
-	private final SignOrder order;
+	private final WriteOrder order;
 	private final Station<AbstractSignEditScreen> station;
 	private final SignProgress progress = new SignProgress();
 	private final ClientInput input = new ClientInput();
@@ -46,7 +46,7 @@ final class WritingSign implements Action {
 	/** The number of the click, or -1 before it. */
 	private int sent = -1;
 
-	WritingSign(LocalPlayer player, BlockPos pos, SignOrder order) {
+	WritingSign(LocalPlayer player, BlockPos pos, WriteOrder order) {
 		this.player = player;
 		this.pos = pos;
 		this.order = order;

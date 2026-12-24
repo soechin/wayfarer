@@ -1778,15 +1778,19 @@ How texts on signs and in books are told.
 | `severalBooksAreListed` | One line for each, with its title or the 60 characters that it begins with |
 | `aBookThatIsNotCarriedIsRefused` | Without any book, and with a number below or above those there are |
 
-### SignOrderTest
+### WriteOrderTest
 
-What the AI wants to write on a sign.
+What the AI can ask to write.
 
 | Test | What it checks |
 |---|---|
 | `theSideIsFrontOrBackOrLeftOut` | Any other side is refused |
-| `lineBreaksAndTabsAreAsTheGameTakesThem` | Every kind of line break becomes the same one, and a tab becomes a space |
-| `aCharacterThatTheGameDoesNotAllowIsRefused` | Such as the one that begins a color |
+| `aSignNeedsATextAndHasNoTitle` | Without a text, and with a title |
+| `aBookNeedsATextOrATitleAndHasNoSide` | One of the two is enough |
+| `aTitleThatNoPlayerCanTypeIsRefused` | 15 characters are fine, 16 are not |
+| `whereItIsComesFirst` | A part of a position is refused before anything else |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | Every kind of line break becomes the same one, and a tab becomes a space; in a title a line break does, too |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | Such as the one that begins a color, in a text and in a title |
 
 ### LinesTest
 
@@ -1814,6 +1818,35 @@ Whether the player can write on a sign, and what the replies say.
 | `aTextThatIsThereAlreadyIsNotWrittenAgain` | `already=true`, also on a waxed sign and on the other side |
 | `nobodyWritesOnAWaxedSign` | Also not with `replace` |
 | `whatOnlyCommandsMakeStays` | Also with `replace` |
+| `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
+
+### PagesTest
+
+How a text is put on the pages of a book.
+
+| Test | What it checks |
+|---|---|
+| `aShortTextIsOnePage` | With an empty line in it |
+| `theTextGoesOnWhereThePageIsFull` | A text that just fills a page stays on it |
+| `emptyLinesAtTheTopAndAtTheBottomAreLeftOut` | Also where one page ends and the next begins |
+| `threeDashesBeginAPage` | Only when nothing else is in the line; two such lines in a row make no empty page |
+| `aTextWithoutAnythingIsRefused` | Only such lines and empty ones |
+| `aBookHasAHundredPages` | One more is refused, and the reason says how many there are |
+| `aPageThatTheServerDoesNotTakeIsRefused` | More than 1024 characters, however narrow they are |
+
+### BookRulesTest
+
+Which book is written in, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `aBlankBookIsTakenFirst` | Also one that only has empty pages, and also with `replace` |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it is refused, also when the AI says which book |
+| `theAiSaysWhichOfSeveralItMeans` | With two that have a text it has to; a number that there is not is refused |
+| `nobodyWritesInASignedBook` | Also not with `replace`; without a `writable_book` the AI hears how to get one |
+| `aBookIsSignedAsItIs` | The one with a text, not a blank one |
+| `whatIsThereAlreadyIsNotWrittenAgain` | `already=true` for a book with this text and title; not when the AI names another book, or when only the title is new |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | A signed book counts only when it is to be signed |
 | `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
 
 ### SignProgressTest

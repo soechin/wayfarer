@@ -24,8 +24,8 @@ class SignRulesTest {
 		return new SignView("oak_sign", "1,2,3", false, facing, List.of(sides));
 	}
 
-	private static SignOrder order(String side, boolean replace) {
-		return new SignOrder("Keep\nout", side, replace);
+	private static WriteOrder order(String side, boolean replace) {
+		return new WriteOrder(new ReadTarget(1, 2, 3, null, null), "Keep\nout", side, null, replace);
 	}
 
 	private static String answer(SignView sign, String side, boolean replace) {

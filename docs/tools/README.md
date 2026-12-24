@@ -31,7 +31,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
-| [write_text](write_text.md) | Writes on a sign within reach; answers when the server has the text, or why the player cannot write there |
+| [write_text](write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; answers when the server has the text, or why the player cannot write there |
 | [write_note](write_note.md) | Writes, replaces or removes a note that is still there after a restart, in the save folder of a singleplayer world; answers with how many there are, or why it cannot be written |
 | [read_notes](read_notes.md) | Every note that was written in this world, or why they cannot be read |
 

@@ -37,7 +37,7 @@ You watch in the same game, and can stop the AI at any time.
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
-| [write_text](docs/tools/write_text.md) | Writes on a sign within reach; replaces a text that is there only when it says so |
+| [write_text](docs/tools/write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; replaces a text that is there only when it says so |
 | [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; only in singleplayer worlds |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 

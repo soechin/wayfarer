@@ -1,6 +1,6 @@
 # read_text
 
-What stands on a sign, in the book on a lectern, or in a book that the player carries. [write_text](write_text.md) writes there.
+What stands on a sign, in the book on a lectern, or in a book that the player carries. [write_text](write_text.md) writes on signs and in books.
 
 ## Arguments
 

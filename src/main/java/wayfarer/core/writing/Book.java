@@ -10,4 +10,13 @@ import java.util.List;
  * @param author the same
  */
 public record Book(String kind, String title, String author, List<String> pages) {
+	/** Whether nobody can change it any more. */
+	boolean isSigned() {
+		return title != null;
+	}
+
+	/** Whether it can be written in without losing a text. */
+	boolean isBlank() {
+		return !isSigned() && pages.stream().allMatch(String::isBlank);
+	}
 }

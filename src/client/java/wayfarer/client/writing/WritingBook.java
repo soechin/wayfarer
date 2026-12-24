@@ -1,0 +1,101 @@
+package wayfarer.client.writing;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.inventory.BookEditScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import wayfarer.client.control.InventoryChange;
+import wayfarer.client.control.Ready;
+import wayfarer.client.world.Books;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+import wayfarer.core.writing.Book;
+import wayfarer.core.writing.BookRules;
+import wayfarer.core.writing.Pages;
+import wayfarer.core.writing.WriteOrder;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Writes in a writable_book that the player carries, and signs it when there is a title. Vanilla: the screen of the book only sends its pages at
+ * the end ({@code BookEditScreen.saveChanges}, {@code BookSignScreen.saveChanges}), so it does not have to open. The server takes them for a
+ * book in the hotbar ({@code ServerGamePacketListenerImpl.handleEditBook}). Client thread only.
+ */
+final class WritingBook extends InventoryChange {
+	private final WriteOrder order;
+	/** What is to be in it, or null to sign it as it is. */
+	private final List<String> wanted;
+	/** Where it is, and from the packet on, where it is to be. */
+	private int slot;
+	private Book book;
+	/** What was in that slot before the packet, or null before it. */
+	private ItemStack before;
+
+	private WritingBook(LocalPlayer player, WriteOrder order, List<String> wanted) {
+		super(player, ErrorCode.NOT_WRITTEN);
+		this.order = order;
+		this.wanted = wanted;
+	}
+
+	static Ready ready(LocalPlayer player, WriteOrder order) {
+		if (order.text() == null) return new WritingBook(player, order, null).ready();
+		Font font = Minecraft.getInstance().font;
+		// Vanilla: BookEditScreen.init.
+		Pages.Layout layout = Pages.of(order.text(), BookEditScreen.TEXT_HEIGHT / font.lineHeight, text -> lines(font, text));
+		return layout.refused() != null ? Ready.answered(layout.refused()) : new WritingBook(player, order, layout.pages()).ready();
+	}
+
+	/** Where the lines begin, broken as in the field in which a player types them ({@code MultilineTextField.reflowDisplayLines}). */
+	private static List<Integer> lines(Font font, String text) {
+		List<Integer> starts = new ArrayList<>();
+		font.getSplitter().splitLines(text, BookEditScreen.TEXT_WIDTH, Style.EMPTY, false, (_, from, _) -> starts.add(from));
+		return starts;
+	}
+
+	@Override
+	public String doing() {
+		return before == null ? "writing in a book" : "writing in a book, which may be done by now";
+	}
+
+	@Override
+	protected ToolResult prepare() {
+		List<Book> books = Books.carried(player);
+		BookRules.Choice choice = BookRules.choose(books, order, wanted);
+		if (choice.answer() != null) return choice.answer();
+		slot = Books.slots(player).get(choice.book());
+		book = books.get(choice.book());
+		return null;
+	}
+
+	/** Moves nothing here yet, so what the client has in the slot afterwards is what the server has done. */
+	@Override
+	protected void move() {
+		Inventory inventory = player.getInventory();
+		if (!Inventory.isHotbarSlot(slot)) {
+			int hotbar = inventory.getSuitableHotbarSlot();
+			click(slot, hotbar, ContainerInput.SWAP);
+			slot = hotbar;
+		}
+		before = inventory.getItem(slot).copy();
+		player.connection.send(new ServerboundEditBookPacket(slot, wanted == null ? book.pages() : wanted, Optional.ofNullable(order.title())));
+	}
+
+	@Override
+	protected boolean moved() {
+		ItemStack now = player.getInventory().getItem(slot);
+		if (before == null || ItemStack.matches(now, before)) return false;
+		return BookRules.isWritten(Books.of(now), book, order);
+	}
+
+	@Override
+	protected ToolResult done() {
+		return BookRules.written(Books.carried(player), Books.slots(player).indexOf(slot), wanted == null ? book.pages() : wanted);
+	}
+}

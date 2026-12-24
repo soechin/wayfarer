@@ -12,7 +12,7 @@ public final class SignRules {
 	}
 
 	/** The name of the side to write on: the one that the AI asks for, or the one that the player stands before, if it can be seen. */
-	public static String side(SignView sign, SignOrder order) {
+	public static String side(SignView sign, WriteOrder order) {
 		if (order.side() != null) return order.side();
 		return sign.side(sign.facing()) == null ? sign.sides().getFirst().name() : sign.facing();
 	}
@@ -22,7 +22,7 @@ public final class SignRules {
 	 *
 	 * @param lines those that are to be there
 	 */
-	public static ToolResult answer(SignView sign, SignOrder order, List<String> lines) {
+	public static ToolResult answer(SignView sign, WriteOrder order, List<String> lines) {
 		String name = side(sign, order);
 		String its = "the " + name + " of the " + sign.kind() + " at " + sign.pos();
 		SignSide side = sign.side(name);

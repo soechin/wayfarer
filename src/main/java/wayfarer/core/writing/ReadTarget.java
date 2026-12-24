@@ -7,10 +7,10 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * What the AI wants to read: what stands at a position, or without one a book that it carries. What it has left out is null.
+ * What the AI wants to read or write on: what is at a position, or without one a book that it carries. What it has left out is null.
  *
  * @param book which one of the books that it carries, from 1
- * @param page the first page that it wants to read, from 1
+ * @param page the first page that it wants to read, from 1; null for writing
  */
 public record ReadTarget(Integer x, Integer y, Integer z, Integer book, Integer page) {
 	public boolean isPlace() {

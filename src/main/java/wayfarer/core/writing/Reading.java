@@ -70,12 +70,16 @@ public final class Reading {
 		if (books.isEmpty()) {
 			return ToolResult.error(ErrorCode.NO_ITEM, "you carry no written_book or writable_book", "give x, y and z to read a sign, or a book on a lectern");
 		}
-		if (which != null && (which < 1 || which > books.size())) {
-			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no book " + which + ", you carry " + books.size(), "leave book out to see which there are");
-		}
+		ToolResult refused = which == null ? null : notCarried(books, which, "leave book out to see which there are");
+		if (refused != null) return refused;
 		if (which != null || books.size() == 1) return book(books.get(which == null ? 0 : which - 1), null, from);
 		return ToolResult.ok(Section.of(Kv.of("OK").put("books", books.size()).put("quoted", QUOTED),
 			IntStream.range(0, books.size()).mapToObj(i -> listed(i + 1, books.get(i))).toList()));
+	}
+
+	/** Why the AI cannot mean the book with this number, from 1, or null. */
+	static ToolResult notCarried(List<Book> books, int which, String hint) {
+		return which >= 1 && which <= books.size() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no book " + which + ", you carry " + books.size(), hint);
 	}
 
 	/** A book in the list, by its title, or by how it begins. */
@@ -84,7 +88,8 @@ public final class Reading {
 		return head(Kv.of("book").put("n", number).put("kind", book.kind()), book).quote("starts", start).toString();
 	}
 
-	private static Kv head(Kv kv, Book book) {
+	/** Adds what one sees of a book before one opens it. */
+	static Kv head(Kv kv, Book book) {
 		return kv.quote("title", book.title()).put("by", book.author() == null ? null : ForeignText.word(book.author())).put("pages", book.pages().size());
 	}
 

@@ -55,6 +55,7 @@
 			"wayfarer.gametest.RespawnGameTest",
 			"wayfarer.gametest.ReadTextGameTest",
 			"wayfarer.gametest.WriteTextGameTest",
+			"wayfarer.gametest.WriteBookGameTest",
 			"wayfarer.gametest.NotesGameTest"
 		]
 	},

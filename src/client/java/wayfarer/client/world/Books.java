@@ -5,12 +5,13 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
 import wayfarer.core.writing.Book;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.stream.IntStream;
 
 /** What is in books, as the player would read it. Client thread only. */
 public final class Books {
@@ -28,6 +29,11 @@ public final class Books {
 
 	/** Those in the inventory, in the order of its slots, which begin with the hotbar. */
 	public static List<Book> carried(LocalPlayer player) {
-		return player.getInventory().getNonEquipmentItems().stream().map(Books::of).filter(Objects::nonNull).toList();
+		return slots(player).stream().map(slot -> of(player.getInventory().getItem(slot))).toList();
+	}
+
+	/** The slots of the inventory in which these are. */
+	public static List<Integer> slots(LocalPlayer player) {
+		return IntStream.range(0, Inventory.INVENTORY_SIZE).filter(slot -> of(player.getInventory().getItem(slot)) != null).boxed().toList();
 	}
 }

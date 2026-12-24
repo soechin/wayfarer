@@ -1778,15 +1778,19 @@ AI 能指定要讀什麼。
 | `severalBooksAreListed` | 每本一行，寫出書名，沒有書名的就寫開頭的 60 個字元 |
 | `aBookThatIsNotCarriedIsRefused` | 一本都沒有時，以及編號太小或太大時 |
 
-### SignOrderTest
+### WriteOrderTest
 
-AI 想在告示牌上寫什麼。
+AI 能要求寫什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `theSideIsFrontOrBackOrLeftOut` | 其他的面都會拒絕 |
-| `lineBreaksAndTabsAreAsTheGameTakesThem` | 各種換行都變成同一種，定位字元變成空格 |
-| `aCharacterThatTheGameDoesNotAllowIsRefused` | 例如用來改變顏色的字元 |
+| `aSignNeedsATextAndHasNoTitle` | 沒有文字，或寫了書名 |
+| `aBookNeedsATextOrATitleAndHasNoSide` | 文字和書名有一個就夠 |
+| `aTitleThatNoPlayerCanTypeIsRefused` | 15 個字元可以，16 個不行 |
+| `whereItIsComesFirst` | 座標只寫一部分時，最先拒絕 |
+| `lineBreaksAndTabsAreAsTheGameTakesThem` | 各種換行都變成同一種，定位字元變成空格；書名裡的換行也變成空格 |
+| `aCharacterThatTheGameDoesNotAllowIsRefused` | 文字或書名裡有這種字元時，例如用來改變顏色的 |
 
 ### LinesTest
 
@@ -1814,6 +1818,35 @@ AI 想在告示牌上寫什麼。
 | `aTextThatIsThereAlreadyIsNotWrittenAgain` | 回傳 `already=true`，上了蠟的告示牌和另一面也是 |
 | `nobodyWritesOnAWaxedSign` | 有 `replace` 也不行 |
 | `whatOnlyCommandsMakeStays` | 有 `replace` 也一樣 |
+| `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
+
+### PagesTest
+
+文字怎麼排進書頁。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aShortTextIsOnePage` | 中間有一個空行 |
+| `theTextGoesOnWhereThePageIsFull` | 剛好填滿一頁的文字不會多出一頁 |
+| `emptyLinesAtTheTopAndAtTheBottomAreLeftOut` | 兩頁交接的地方也一樣 |
+| `threeDashesBeginAPage` | 那一行沒有別的字時才算；連續兩行不會多出空白頁 |
+| `aTextWithoutAnythingIsRefused` | 只有這種行和空行 |
+| `aBookHasAHundredPages` | 多一頁就拒絕，原因會寫出需要幾頁 |
+| `aPageThatTheServerDoesNotTakeIsRefused` | 超過 1024 個字元，不管多窄 |
+
+### BookRulesTest
+
+寫在哪一本書，以及回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlankBookIsTakenFirst` | 只有空白頁的也算空白，有 `replace` 時也一樣 |
+| `aTextIsOnlyReplacedWhenTheAiSaysSo` | 沒有 `replace` 就拒絕，AI 說了是哪一本也一樣 |
+| `theAiSaysWhichOfSeveralItMeans` | 有兩本都有字時一定要說；沒有那個編號時會拒絕 |
+| `nobodyWritesInASignedBook` | 有 `replace` 也不行；沒有 `writable_book` 時會告訴 AI 怎麼做一本 |
+| `aBookIsSignedAsItIs` | 簽有字的那一本，不簽空白的 |
+| `whatIsThereAlreadyIsNotWrittenAgain` | 文字和書名都一樣的書回傳 `already=true`；AI 指定另一本，或只有書名不同時，照樣寫 |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | 要簽名時，簽了名的書才算 |
 | `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
 
 ### SignProgressTest
