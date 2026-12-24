@@ -1626,6 +1626,8 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `lettersOfEveryScriptStay` | 中文、有重音的字母和印地文的符號照原樣寫出 |
 | `nothingLooksLikeAnotherPartOfTheReply` | 換行、`=`、`\|`、`;` 和 `:` 都換成 `_` |
 | `whatCannotBeSeenIsNotPassedOn` | 沒有寬度的字元、改變書寫方向的字元和半個字元也是 |
+| `neitherAreLettersAndAccentsThatShowNothing` | 空白的字母，以及能藏文字的附加符號，都換成 `_`；整個名稱只有這些時就是 `_` |
+| `nothingThatUnicodeSaysToIgnoreIsPassedOn` | Unicode 說可以忽略的每一個字元也一樣 |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | 只有符號或空白的名稱是 `_` |
 | `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
 

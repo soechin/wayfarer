@@ -1626,6 +1626,8 @@ How text that somebody else wrote, such as the name of an item, gets into a repl
 | `lettersOfEveryScriptStay` | Chinese, accents and the marks of Hindi stay as they are |
 | `nothingLooksLikeAnotherPartOfTheReply` | Line breaks, `=`, `\|`, `;` and `:` become `_` |
 | `whatCannotBeSeenIsNotPassedOn` | So do characters without a width, those that turn the direction of writing around, and halves of characters |
+| `neitherAreLettersAndAccentsThatShowNothing` | Blank letters, and accents in which a text can be hidden, become `_`; a name of only these is `_` |
+| `nothingThatUnicodeSaysToIgnoreIsPassedOn` | The same for every character that Unicode calls ignorable |
 | `aNameOfWhichNothingCanBeWrittenIsStillOne` | One of only signs or spaces is `_` |
 | `aLongTextIsCut` | After 50 characters, and never within one |
 

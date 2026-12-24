@@ -101,7 +101,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 
 A name is a text that some player wrote, not a word of the game. So that it cannot look like another part of the reply:
 
-- Letters of every script, digits and `'`, `.`, `!`, `?` and `-` stay as they are. Everything else, such as spaces, line breaks and `=`, becomes `_`.
+- Letters of every script, digits and `'`, `.`, `!`, `?` and `-` stay as they are. Everything else, such as spaces, line breaks, `=` and characters that cannot be seen, becomes `_`.
 - Only the first 50 characters are told. An anvil allows no more; commands do.
 
 ### Limits

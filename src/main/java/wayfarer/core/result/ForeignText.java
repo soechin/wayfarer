@@ -13,10 +13,18 @@ public final class ForeignText {
 	 */
 	static final int MAX_LENGTH = 50;
 	/**
+	 * What counts as a letter or an accent but shows nothing, so that a name could look empty or carry a text that only the AI reads. From
+	 * Unicode: those that are to be ignored where they cannot be drawn (Default_Ignorable_Code_Point), and by their names two blank
+	 * hieroglyphs and the filler of the Khitan script (U+13441, U+13442, U+16FE4). Cost: a letter for which such a character picks a rare form
+	 * is followed by {@code _}.
+	 */
+	private static final String UNSEEN = "\\x{34F}\\x{115F}\\x{1160}\\x{17B4}\\x{17B5}\\x{180B}-\\x{180F}\\x{3164}\\x{FE00}-\\x{FE0F}\\x{FFA0}"
+		+ "\\x{13441}\\x{13442}\\x{16FE4}\\x{E0100}-\\x{E01EF}";
+	/**
 	 * Design choice: letters of every script with their accents, digits, and the marks that names often have stay as they are. Spaces, line
 	 * breaks, signs such as {@code =}, and what cannot be seen do not. Cost: names that differ only in these read the same.
 	 */
-	private static final Pattern OTHER = Pattern.compile("[^\\p{L}\\p{M}\\p{N}'.!?-]+");
+	private static final Pattern OTHER = Pattern.compile("[[^\\p{L}\\p{M}\\p{N}'.!?-]" + UNSEEN + "]+");
 	private static final String GAP = "_";
 
 	private ForeignText() {
