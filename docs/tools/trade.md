@@ -72,7 +72,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 - When the offer is sold out, the player carries too little, or there is no room for everything that comes in, nothing is traded, and the reason has the numbers. Slots that what is paid leaves empty count as room.
 - The tool puts in what the trades cost. The server tells what lies there, and the tool looks at the offer and the room once more before it takes what comes out. It does as many trades at once as fit into the slots, usually a whole stack of what is paid.
-- `OK` means that the server has done every trade, and that the player has all that came out. The tool asks for it, and asks then what is there. It never goes by what the client expects.
+- `OK` means that the server has done every trade and has put all that came out into the inventory. The tool asks for the trades first and to put that away after it, and waits each time until the server has told what is there. It never goes by what the client expects.
 - For each question it waits up to 5 seconds.
 - A trade cannot be undone.
 
@@ -104,7 +104,7 @@ When it ends for any reason:
 - **Why a trade does not open** the client is not told. Someone else can be trading there, the villager can have no offers, or the server does not allow it. The reason names all three, after 5 seconds.
 - **Sold out**: a villager makes its offers again at its workstation, up to twice a day. A wandering trader never does.
 - **Special things to pay**: some offers of a data pack ask for an item with a certain property. The tool pays only with one that has that property and nothing else.
-- **An item on the ground**: if the player picks something up in the moment when the server trades, a part of what comes out can fall on the ground. The reason says so. If it is one of the things to pay, `paid` can be too low.
+- **An item on the ground**: if the player picks something up in the moment when the server trades, a part of what comes out can fall on the ground. The reason says so. If it is one of the things to pay, `paid` can be too low. When the offer also runs out or gets cheaper in that moment, and there is no room for what is not paid after all, the reason only says that the server did not answer, and that the trades may be done.
 
 ## Errors
 
@@ -166,7 +166,7 @@ Stopped:
 - One that trades with someone else does not open, and the next call right after that works.
 - A server that takes the items back, one that never answers, and one that stops answering when it is asked to trade, are named as the reason. With the last one the reply says that the trades may be done.
 - When the server hears of the clicks half a second late and the player picks up dirt meanwhile, the tool waits for it.
-- When dirt takes the room before or while trading, the reply says so, what does not fit lies on the ground, and the rest comes back.
+- When dirt takes the room before or while trading, or just before the server puts away what came out or what is not paid after all, the reply says so, what does not fit lies on the ground, and the rest comes back.
 - When the price rises meanwhile, nothing is traded. When the offer runs out meanwhile, two of three trades are done, and the reply says so.
 - B stops it while the trade is open, tried 0 to 8 ticks after it opened. Either everything comes back or everything is traded, and the reply never hides that it is traded.
 - When the trade is closed right after the server has traded, the reply says that it may be done or that it is.

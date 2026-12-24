@@ -93,7 +93,11 @@ public final class Trading {
 			/** To take in what the next trades cost. */
 			PAYING,
 			/** To do them. */
-			TAKING
+			TAKING,
+			/** To put what they gave into the inventory. */
+			STORING,
+			/** To put back there what is not paid after all. */
+			RETURNING
 		}
 
 		private final AbstractVillager mob;
@@ -115,6 +119,8 @@ public final class Trading {
 		private Offer now;
 		/** How many of the first thing to pay the player carried before them. */
 		private int before;
+		/** Why it ends before all trades are done, or null as long as it does not. */
+		private Stop why;
 		/** The reply, or null while there is more to do. */
 		private ToolResult reply;
 
@@ -167,6 +173,7 @@ public final class Trading {
 						case LOOKING -> look();
 						case PAYING -> take();
 						case TAKING -> count();
+						case STORING, RETURNING -> next();
 					}
 				}
 				case SILENT -> {
@@ -181,6 +188,8 @@ public final class Trading {
 				case LOOKING -> !trade.offers().isEmpty();
 				case PAYING -> trade.isPaid(asked);
 				case TAKING -> !trade.isFilled();
+				case STORING -> trade.isPutAway();
+				case RETURNING -> trade.isGivenBack();
 			};
 		}
 
@@ -213,25 +222,31 @@ public final class Trading {
 
 		/** Looks at the offer and the room once more: the price can rise, and the player can pick up something until the server has told what lies there. */
 		private void take() {
-			if (isWorse()) {
-				stop(Stop.CHANGED);
-			} else if (!trade.hasRoom(asked)) {
-				stop(Stop.NO_ROOM);
-			} else {
+			why = isWorse() ? Stop.CHANGED : trade.hasRoom(asked) ? null : Stop.NO_ROOM;
+			if (why == null) {
 				trade.take(asked);
 				step = Step.TAKING;
+			} else {
+				trade.giveBack();
+				step = Step.RETURNING;
 			}
 		}
 
 		private void count() {
 			int taken = trade.taken();
 			made = made(made.trades() + taken);
-			step = Step.PAYING;
+			if (taken < asked) why = Stop.REFUSED;
 			trade.putAway();
-			if (trade.isFilled()) reply = TradeRules.falls(deal, made);
-			else if (taken < asked) stop(Stop.REFUSED);
-			else if (made.trades() == deal.times()) reply = TradeRules.done(trader(), deal, made, trade.carries());
-			else if (isWorse()) stop(Stop.CHANGED);
+			step = Step.STORING;
+		}
+
+		/** Goes on when the player has everything that the server has given, or else ends. */
+		private void next() {
+			boolean all = made.trades() == deal.times();
+			if (why == null && !all && isWorse()) why = Stop.CHANGED;
+			if (trade.isStuck()) reply = TradeRules.falls(deal, made);
+			else if (why != null) reply = TradeRules.partly(deal, made, why);
+			else if (all) reply = TradeRules.done(trader(), deal, made, trade.carries());
 			else pay();
 		}
 
@@ -246,15 +261,10 @@ public final class Trading {
 			return offer == null || !offer.isAsGoodAs(deal.offer());
 		}
 
-		private void stop(Stop why) {
-			trade.takeBack();
-			reply = trade.isFilled() ? TradeRules.falls(deal, made) : TradeRules.partly(deal, made, why);
-		}
-
-		/** Derived: for each trade the server is asked twice, and once for the offers. */
+		/** Derived: for each trade the server is asked three times, and once for the offers. */
 		@Override
 		protected int goOnTicks() {
-			return (1 + 2 * (wish == null ? 0 : wish.times())) * Answer.MAX_TICKS;
+			return (1 + 3 * (wish == null ? 0 : wish.times())) * Answer.MAX_TICKS;
 		}
 
 		@Override

@@ -149,7 +149,9 @@ final class OpenTrade {
 		menu.setSelectionHint(index);
 		menu.tryMoveItems(index);
 		player.connection.send(new ServerboundSelectTradePacket(index));
-		takeBack();
+		for (Slot slot : List.of(first, second)) {
+			if (slot.hasItem()) clicks.moveAll(slot);
+		}
 	}
 
 	/** Puts in exactly what so many trades cost now, and asks the server to tell what is in it then. */
@@ -198,18 +200,37 @@ final class OpenTrade {
 		return menu.getCarried().getCount() / offer.getResult().getCount();
 	}
 
-	/** Puts what the mouse holds into the inventory, to where vanilla puts it. What finds no room stays. */
+	/**
+	 * Asks the server to put what the mouse holds into the inventory, to where vanilla puts it, without doing it here yet: the player can pick up
+	 * something first that takes the room. What finds no room goes into the second slot. So there is something to see in every case.
+	 */
 	void putAway() {
-		if (menu.getCarried().isEmpty()) return;
-		clicks.pickUp(first);
-		clicks.moveAll(first);
+		clicks.request(FIRST, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+		clicks.request(FIRST, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE);
+		clicks.request(FIRST, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+		clicks.askForEverythingAfter(SECOND);
 	}
 
-	/** Takes out what lies there to pay. What finds no room stays. */
-	void takeBack() {
-		for (Slot slot : List.of(first, second)) {
-			if (slot.hasItem()) clicks.moveAll(slot);
-		}
+	/** Whether the server has done that. */
+	boolean isPutAway() {
+		return menu.getCarried().isEmpty() && !first.hasItem();
+	}
+
+	/** Asks the server in the same way to put back what lies there to pay. What finds no room stays, and the mouse holds what is left of the first. */
+	void giveBack() {
+		clicks.request(SECOND, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE);
+		clicks.request(FIRST, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE);
+		clicks.askForEverythingAfter(FIRST);
+	}
+
+	/** Whether the server has done that: the first slot is the last that it empties. */
+	boolean isGivenBack() {
+		return !first.hasItem();
+	}
+
+	/** Whether there was no room for a part of it, after either of them. Vanilla throws that on the ground when the screen closes, if there still is none then. */
+	boolean isStuck() {
+		return isFilled() || !menu.getCarried().isEmpty();
 	}
 
 	/** How many the player carries of each thing to pay, also of those that may not be given away. */

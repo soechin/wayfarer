@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.IntPredicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -360,7 +361,7 @@ public class TradeGameTest implements FabricClientGameTest {
 
 	/** Over a slow connection, the client hears of dirt that the player picks up before the server has traded. That is no answer. */
 	private static void waitsForASlowServer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String reply = meanwhile(ctx, server, mcp, WHEAT, TAKING, s -> player(s).getInventory().add(Items.DIRT.getDefaultInstance()));
+		String reply = meanwhile(ctx, server, mcp, WHEAT, new Event(TAKING, s -> player(s).getInventory().add(Items.DIRT.getDefaultInstance())));
 		check(DONE, reply, "when it takes long to trade");
 		expectCarried(ctx, server, "dirt 1, emerald 3, wheat 5", "when it takes long to trade");
 		clean(ctx, server);
@@ -371,13 +372,21 @@ public class TradeGameTest implements FabricClientGameTest {
 		Consumer<MinecraftServer> dirt = s -> player(s).getInventory().add(new ItemStack(Items.DIRT, 64));
 		String fall = "ERR NOT_TRADED | you picked up something, and there is no room any more for everything, so a part of it falls on the ground";
 		// The dirt takes the slot of the wheat, before the player takes the emeralds, or after that.
-		check(fall + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, PAYING, dirt), "when the room is gone before trading");
+		check(fall + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, dirt)), "when the room is gone before trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before trading");
-		check(fall + KNOWN + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, TAKING, dirt), "when the room is gone while trading");
+		check(fall + KNOWN + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, dirt)), "when the room is gone while trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone while trading");
+		// It takes the slot after the client has heard of the emeralds, and before the server puts them there.
+		check(fall + KNOWN + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, _ -> {
+		}), new Event(NEXT, dirt)), "when the room is gone after trading");
+		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone after trading");
+		// The same with the wheat, which comes back because the price has risen.
+		check(fall + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, TradeGameTest::raisePrice), new Event(NEXT, dirt)),
+			"when the room is gone before the wheat comes back");
+		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before the wheat comes back");
 		// Now there is room for the wheat, but not for the emeralds.
 		check("ERR NOT_TRADED | you picked up something, and there is no room any more, so nothing is traded | hint=make room, then trade the rest",
-			meanwhile(ctx, server, mcp, wheatAfterDirt(34), PAYING, dirt), "when there is no room for the emeralds");
+			meanwhile(ctx, server, mcp, wheatAfterDirt(34), new Event(PAYING, dirt)), "when there is no room for the emeralds");
 		expectCarried(ctx, server, "dirt 2240, wheat 64", "when there is no room for the emeralds");
 		clean(ctx, server);
 	}
@@ -398,41 +407,56 @@ public class TradeGameTest implements FabricClientGameTest {
 	}
 
 	private static void saysWhenTheOfferIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String dearer = meanwhile(ctx, server, mcp, wheatAfterDirt(9), PAYING, s -> {
-			trader(s).getOffers().getFirst().setSpecialPriceDiff(1);
-			player(s).sendMerchantOffers(player(s).containerMenu.containerId, trader(s).getOffers(), 2, 0, true, true);
-		});
+		String dearer = meanwhile(ctx, server, mcp, wheatAfterDirt(9), new Event(PAYING, TradeGameTest::raisePrice));
 		check("ERR NOT_TRADED | the trader has changed its offers meanwhile, so nothing is traded | hint=call trade without item to see the offers now", dearer,
 			"when the price rises meanwhile");
 		expectCarried(ctx, server, "dirt 576, wheat 64", "when the price rises meanwhile");
 		clean(ctx, server);
-		String soldOut = meanwhile(ctx, server, mcp, WHEAT, TAKING, s -> uses(trader(s).getOffers().getFirst(), 14));
+		String soldOut = meanwhile(ctx, server, mcp, WHEAT, new Event(TAKING, s -> uses(trader(s).getOffers().getFirst(), 14)));
 		check("ERR NOT_TRADED | the server did not do more; it may not allow it, so you made only 2 of 3 trades: emerald:2 for wheat:40" + LOOK, soldOut,
 			"when the offer is nearly sold out meanwhile");
 		expectCarried(ctx, server, "emerald 2, wheat 25", "when the offer is nearly sold out meanwhile");
 		clean(ctx, server);
 	}
 
+	private static void raisePrice(MinecraftServer server) {
+		trader(server).getOffers().getFirst().setSpecialPriceDiff(1);
+		player(server).sendMerchantOffers(player(server).containerMenu.containerId, trader(server).getOffers(), 2, 0, true, true);
+	}
+
 	private static void uses(MerchantOffer offer, int uses) {
 		for (int i = 0; i < uses; i++) offer.increaseUses();
 	}
 
-	/** With which click the server becomes slow: the one that asks what lies there to pay, or the one that takes what comes out. */
-	private static final int PAYING = -1;
-	private static final int TAKING = 2;
+	/** With which click the server becomes slow: the one that asks what lies there to pay, the one that takes what comes out, or the next, whichever that is. */
+	private static final IntPredicate PAYING = slot -> slot == -1;
+	private static final IntPredicate TAKING = slot -> slot == 2;
+	private static final IntPredicate NEXT = _ -> true;
 
-	/** The reply for three emeralds out of wheat when something happens on the server before it hears of such a click. */
-	private static String meanwhile(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items, int click, Consumer<MinecraftServer> what) {
+	/** What happens on the server before it hears of such a click and of those after it. */
+	private record Event(IntPredicate click, Consumer<MinecraftServer> what) {
+	}
+
+	/** The reply for three emeralds out of wheat when this happens meanwhile, one after the other. */
+	private static String meanwhile(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items, Event... events) {
 		farmer(ctx, server, SELL_WHEAT);
 		carry(ctx, server, 0, items);
-		server.runOnServer(_ -> SlowServer.holdFrom(slot -> slot == click));
+		server.runOnServer(_ -> SlowServer.holdFrom(events[0].click));
 		var trading = mcp.send("trade", arguments("emerald", null, 3));
-		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
-		server.runOnServer(what::accept);
-		// Half a second. The client knows of it after a tick.
-		ctx.waitTicks(10);
-		boolean early = trading.isDone();
-		server.runOnServer(_ -> SlowServer.goOn());
+		boolean early = false;
+		for (int i = 0; i < events.length; i++) {
+			Event event = events[i];
+			IntPredicate next = i + 1 < events.length ? events[i + 1].click : null;
+			while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+			server.runOnServer(event.what::accept);
+			// Half a second. The client knows of it after a tick.
+			ctx.waitTicks(10);
+			early |= trading.isDone();
+			server.runOnServer(_ -> {
+				SlowServer.goOn();
+				if (next != null) SlowServer.holdFrom(next);
+			});
+		}
 		String reply = mcp.await(ctx, "trade", trading);
 		if (early) throw new AssertionError("trade should not have answered before the server, but did with <" + reply + ">");
 		return reply;
@@ -440,7 +464,7 @@ public class TradeGameTest implements FabricClientGameTest {
 
 	private static void saysWhenTheServerIsSilentOrRefuses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String silent = "ERR NOT_TRADED | the server did not answer, or put the items back; it may not allow trading here";
-		Map<Runnable, String> servers = Map.of(() -> SlowServer.holdFrom(_ -> true), silent + LOOK, () -> SlowServer.holdFrom(slot -> slot == TAKING), silent + MAYBE + LOOK,
+		Map<Runnable, String> servers = Map.of(() -> SlowServer.holdFrom(_ -> true), silent + LOOK, () -> SlowServer.holdFrom(TAKING), silent + MAYBE + LOOK,
 			SlowServer::refuseAll, silent + LOOK);
 		servers.forEach((strict, expected) -> {
 			farmer(ctx, server, SELL_WHEAT);
