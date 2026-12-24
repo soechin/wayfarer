@@ -163,7 +163,7 @@ public final class Smelting {
 			// Cost: this is before anything is put in, which could make room.
 			ItemStack tooMuch = Carried.tooMuch(player, Stream.of(took.copy(), fuelBack.copy()).filter(stack -> !stack.isEmpty()));
 			if (tooMuch != null) {
-				return notSmelted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", "place or use up something you carry first");
+				return notSmelted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Carried.MAKE_ROOM);
 			}
 			fuelAdded = load.fuel();
 			furnace.move(load.clearFuel(), item, count, fuel, fuelAdded);

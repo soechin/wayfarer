@@ -89,7 +89,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		expectWorn(ctx, server, "iron_helmet", "with another helmet on");
 		expectCarried(ctx, server, "leather_helmet 1, stone_pickaxe 35", "with another helmet on");
 
-		check("ERR NOT_EQUIPPED | there is no room for iron_helmet in the inventory | hint=place or use up something you carry first",
+		check("ERR NOT_EQUIPPED | there is no room for iron_helmet in the inventory | hint=drop or place something you carry first",
 			takeOff(ctx, mcp, "iron_helmet"), "without room");
 		expectWorn(ctx, server, "iron_helmet", "without room");
 	}

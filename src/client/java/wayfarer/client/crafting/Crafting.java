@@ -171,7 +171,7 @@ public final class Crafting {
 				.map(ItemStackTemplate::create);
 			ItemStack tooMuch = Carried.tooMuch(player, Stream.concat(Stream.of(result.getItem()), leaves));
 			if (tooMuch != null) {
-				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", "place or use up something you carry first");
+				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Carried.MAKE_ROOM);
 			}
 			Minecraft.getInstance().gameMode.handleContainerInput(grid.containerId, result.index, 0, ContainerInput.QUICK_MOVE, player);
 			return null;

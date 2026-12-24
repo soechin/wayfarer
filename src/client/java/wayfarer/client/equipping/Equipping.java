@@ -162,7 +162,7 @@ public final class Equipping {
 			ItemStack worn = player.getItemBySlot(place);
 			uses = Carried.uses(worn);
 			return Carried.tooMuch(player, Stream.of(worn.copy())) == null ? null : ToolResult.error(ErrorCode.NOT_EQUIPPED,
-				"there is no room for " + name() + " in the inventory", "place or use up something you carry first");
+				"there is no room for " + name() + " in the inventory", Carried.MAKE_ROOM);
 		}
 
 		@Override

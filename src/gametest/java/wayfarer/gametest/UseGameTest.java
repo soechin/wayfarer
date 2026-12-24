@@ -180,7 +180,7 @@ public class UseGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(36, "stone_pickaxe"));
 		items.set(3, "bucket 2");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_USED | there is no room for water_bucket in the inventory | hint=place or use up something you carry first",
+		check("ERR NOT_USED | there is no room for water_bucket in the inventory | hint=drop or place something you carry first",
 			use(ctx, mcp, "bucket", HOLE), "with two buckets and no room");
 		items.set(3, "bucket");
 		carry(ctx, server, 0, items);

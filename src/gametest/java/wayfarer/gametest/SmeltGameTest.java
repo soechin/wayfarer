@@ -237,7 +237,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		expectInFurnace(ctx, server, "beef 2, -, iron_ingot 3", "with something else in it");
 
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
-		check("ERR NOT_SMELTED | there is no room for iron_ingot in the inventory | hint=place or use up something you carry first",
+		check("ERR NOT_SMELTED | there is no room for iron_ingot in the inventory | hint=drop or place something you carry first",
 			smelt(ctx, mcp, null, null, null), "without room");
 		expectInFurnace(ctx, server, "beef 2, -, iron_ingot 3", "without room");
 		clear(ctx, server);

@@ -19,6 +19,9 @@ import java.util.stream.Stream;
 
 /** Items by their ids, and what of them is in the player's inventory, without the off hand and what they wear. Client thread only. */
 public final class Carried {
+	/** The next step when the inventory has no room for something. */
+	public static final String MAKE_ROOM = "drop or place something you carry first";
+
 	private Carried() {
 	}
 

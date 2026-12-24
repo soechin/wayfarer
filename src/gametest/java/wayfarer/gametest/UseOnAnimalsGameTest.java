@@ -138,7 +138,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
 		items.set(1, "bucket 2");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_USED | there is no room for milk_bucket in the inventory | hint=place or use up something you carry first",
+		check("ERR NOT_USED | there is no room for milk_bucket in the inventory | hint=drop or place something you carry first",
 			use(ctx, mcp, "bucket", "cow"), "with two buckets and no room");
 		removeAnimals(ctx, server);
 	}

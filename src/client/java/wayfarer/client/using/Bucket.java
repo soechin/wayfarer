@@ -100,7 +100,7 @@ record Bucket(BucketItem bucket) implements Use {
 		ItemStack empty = player.getInventory().getItem(Carried.slot(player, stack -> stack.is(Items.BUCKET)));
 		if (empty.getCount() == 1 || Carried.tooMuch(player, Stream.of(new ItemStack(full))) == null) return null;
 		return ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full) + " in the inventory",
-			"place or use up something you carry first");
+			Carried.MAKE_ROOM);
 	}
 
 	/**

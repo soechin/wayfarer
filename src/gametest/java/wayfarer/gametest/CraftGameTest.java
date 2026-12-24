@@ -233,7 +233,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(34, "stone_pickaxe"));
 		items.addAll(List.of("oak_log 3", "oak_planks 60"));
 		carry(ctx, server, 0, items);
-		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=place or use up something you carry first",
+		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=drop or place something you carry first",
 			craft(ctx, mcp, "oak_planks", 8), "without room");
 		expectCarried(ctx, server, "oak_log 2, oak_planks 64, stone_pickaxe 34", "without room");
 	}
@@ -244,7 +244,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
 		items.add("honey_bottle 4");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=place or use up something you carry first",
+		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=drop or place something you carry first",
 			craft(ctx, mcp, "honey_block"), "without room for the empty bottles");
 		expectCarried(ctx, server, "honey_bottle 4, stone_pickaxe 35", "without room for the empty bottles");
 	}
