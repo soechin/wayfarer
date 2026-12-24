@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Lists the items a player carries, one line per kind, in the order they are given. Stacks of a kind are counted together, but
  * not with worn items and those in the off hand, which are of no use to a tool that takes items from the inventory, nor with
- * those that wore out more or less.
+ * those that wore out more or less or have other details.
  */
 public final class ItemList {
 	/** Where the player carries an item. */
@@ -19,13 +19,21 @@ public final class ItemList {
 	}
 
 	/** @param uses how often it can still be used before it breaks, or null if it does not wear out */
-	public record Item(String id, int count, Integer uses, Place place) {
+	public record Item(String id, int count, Integer uses, Place place, ItemDetails details) {
+		/** One of which the id is all that matters. */
+		public Item(String id, int count, Integer uses, Place place) {
+			this(id, count, uses, place, ItemDetails.NONE);
+		}
+
+		public Item with(ItemDetails details) {
+			return new Item(id, count, uses, place, details);
+		}
 	}
 
-	private record Kind(String id, Integer uses, Place place) {
+	private record Kind(String id, Integer uses, Place place, ItemDetails details) {
 		/** What is in hand is a part of the inventory. */
 		static Kind of(Item item) {
-			return new Kind(item.id(), item.uses(), item.place() == Place.IN_HAND ? Place.INVENTORY : item.place());
+			return new Kind(item.id(), item.uses(), item.place() == Place.IN_HAND ? Place.INVENTORY : item.place(), item.details());
 		}
 	}
 
@@ -38,9 +46,7 @@ public final class ItemList {
 		List<String> lines = new ArrayList<>();
 		kinds.forEach((kind, same) -> {
 			int n = same.stream().mapToInt(Item::count).sum();
-			lines.add(Kv.of(kind.id())
-				.put("n", n > 1 ? n : null)
-				.put("uses", kind.uses())
+			lines.add(kind.details().addTo(Kv.of(kind.id()).put("n", n > 1 ? n : null).put("uses", kind.uses()))
 				.put("in_hand", same.stream().anyMatch(item -> item.place() == Place.IN_HAND) ? true : null)
 				.put("offhand", kind.place() == Place.OFFHAND ? true : null)
 				.put("worn", kind.place() == Place.WORN ? true : null).toString());

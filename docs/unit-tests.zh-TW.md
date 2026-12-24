@@ -1532,6 +1532,9 @@ AI 要看的範圍。
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | 剩餘次數相同的鎬共用一行，不同的另外一行 |
 | `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
+| `detailsComeAfterWhatIsLeftOfIt` | 有附魔又有名稱的弓：附魔依 id 排，接著是名稱，最後是在哪裡 |
+| `itemsWithOtherDetailsHaveTheirOwnLines` | 同一種藥水共用一行，不同種或有名稱的另外一行 |
+| `aNameIsOnlyAWord` | 名稱裡有換行和 `worn=true` 時，還是只在自己的值裡 |
 
 ### DurabilityTest
 
@@ -1600,6 +1603,19 @@ AI 什麼時候會知道正在用的東西快壞了。
 | 測試 | 檢查什麼 |
 |---|---|
 | `eachThingGetsALineBelowTheHead` | 一份清單是第一行，加上每樣東西各一行 |
+
+### ForeignTextTest
+
+別人寫的文字（例如物品的名稱）怎麼放進回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `spacesBecomeOneUnderscore` | 連續幾個空白換成一個 `_`，頭尾的空白去掉 |
+| `lettersOfEveryScriptStay` | 中文、有重音的字母和印地文的符號照原樣寫出 |
+| `nothingLooksLikeAnotherPartOfTheReply` | 換行、`=`、`\|`、`;` 和 `:` 都換成 `_` |
+| `whatCannotBeSeenIsNotPassedOn` | 沒有寬度的字元、改變書寫方向的字元和半個字元也是 |
+| `aNameOfWhichNothingCanBeWrittenIsStillOne` | 只有符號或空白的名稱是 `_` |
+| `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
 
 ### ToolResultTest
 

@@ -8,7 +8,7 @@
 |---|---|
 | `item` | 要吃或喝的物品 id：`bread`、`milk_bucket`。前面的 `minecraft:` 可以省略 |
 
-`get_status` 把每種藥水都寫成 `potion`。帶著好幾種時，錯誤會列出有哪些，再用 `item` 指定是哪一種：`potion[healing]`。
+[get_status](get_status.zh-TW.md#物品) 用 `kind` 寫出帶著哪些藥水。帶著好幾種時，要用 `item` 指定是哪一種：`kind=healing` 就寫 `potion[healing]`。沒有指定時，錯誤會列出有哪些。
 
 ```
 ERR INVALID_ARGUMENT | you carry several kinds of potion: potion[fire_resistance], potion[healing] | hint=give one of these as item

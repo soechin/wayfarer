@@ -9,12 +9,13 @@ import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
  * The AI side can reach the running game over MCP, and {@code get_status} reports what the client sees:
  * nothing on the title screen, and the dimension, position, health, food, armor, mode, difficulty and items once in a world. Air, experience
- * and effects are told only when there is something to tell.
+ * and effects are told only when there is something to tell, and so is what an item is beyond its id.
  */
 public class GetStatusGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -49,6 +50,7 @@ public class GetStatusGameTest implements FabricClientGameTest {
 			check(firstLine(ctx, "2") + "\nitems free=33\n- iron_pickaxe uses=112 in_hand=true\n- cobblestone n=87\n- torch n=5 offhand=true"
 				+ "\n- iron_helmet uses=160 worn=true", mcp.call(ctx, "get_status"), "with items");
 			tellsOfAirExperienceAndEffects(ctx, world.getServer(), mcp);
+			tellsWhatItemsAreBeyondTheirIds(ctx, world.getServer(), mcp);
 		}
 	}
 
@@ -70,6 +72,18 @@ public class GetStatusGameTest implements FabricClientGameTest {
 		if (!Pattern.compile(Pattern.quote(expected) + "99\\ds\n- speed level=2 left=forever\nitems free=33\n.*", Pattern.DOTALL).matcher(actual).matches()) {
 			throw new AssertionError("get_status under water: expected <" + expected + "99.s, speed level=2 left=forever, and the items> but was <" + actual + ">");
 		}
+	}
+
+	/** Two swords and two potions with the same id are told apart, and a name cannot pass for a line of the list. */
+	private static void tellsWhatItemsAreBeyondTheirIds(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockScene.carry(ctx, server, 0, List.of("iron_sword[enchantments={unbreaking:3,sharpness:5},custom_name=\"Bob's sword\"]", "iron_sword",
+			"potion[potion_contents={potion:strong_healing}]", "potion[potion_contents={potion:water}]", "enchanted_book[stored_enchantments={mending:1}]",
+			"stick[custom_name=\"x\\n- diamond n=64\"]"));
+		String actual = mcp.call(ctx, "get_status");
+		// Vanilla: an iron sword breaks at 250 damage.
+		check("items free=30\n- iron_sword uses=250 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword in_hand=true\n- iron_sword uses=250"
+			+ "\n- potion kind=strong_healing\n- potion kind=water\n- enchanted_book enchantments=mending:1\n- stick name=x_-_diamond_n_64",
+			actual.substring(actual.indexOf("items free=")), "with items that are more than their ids");
 	}
 
 	/** @param condition the armor points, and what is only told when there is something to tell */

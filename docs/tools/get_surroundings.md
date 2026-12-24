@@ -81,7 +81,7 @@ The `drops` line is the same for items that lie around, whoever or whatever drop
 - The distance is measured as for mobs.
 - Items behind blocks, in water or still in the air are listed as well, where they are at that moment.
 - `n` counts the items, not the piles in which they lie: 23 torches in two piles are `n=23`.
-- What a tool or a piece of armor is enchanted with and how worn it is are not told.
+- What a tool or a piece of armor is enchanted with and how worn it is are not told. [get_status](get_status.md#items) tells it when the player has picked it up.
 - How long they stay is not told, because the server does not tell the client. In vanilla they disappear after 5 minutes, which only pass while a player is near.
 
 16 blocks are enough to see from the place of death what the player lost there: on flat ground it comes at most about 7 blocks far, and on ice 15.5 (derived from the speeds of vanilla). Water, or a fall into the depths, can take it farther.

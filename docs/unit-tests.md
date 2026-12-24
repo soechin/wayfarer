@@ -1532,6 +1532,9 @@ The lines about what the player carries.
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | Pickaxes with the same uses left share a line; another one has its own |
 | `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
 | `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
+| `detailsComeAfterWhatIsLeftOfIt` | An enchanted bow with a name: the enchantments in the order of their ids, then the name, then where it is |
+| `itemsWithOtherDetailsHaveTheirOwnLines` | Potions of the same kind share a line; one of another kind or with a name has its own |
+| `aNameIsOnlyAWord` | A name with a line break and `worn=true` in it stays within its value |
 
 ### DurabilityTest
 
@@ -1600,6 +1603,19 @@ How `key=value` pairs are written.
 | Test | What it checks |
 |---|---|
 | `eachThingGetsALineBelowTheHead` | A list is its first line and one line for each thing |
+
+### ForeignTextTest
+
+How text that somebody else wrote, such as the name of an item, gets into a reply.
+
+| Test | What it checks |
+|---|---|
+| `spacesBecomeOneUnderscore` | Several spaces are one `_`, and those at the ends are left out |
+| `lettersOfEveryScriptStay` | Chinese, accents and the marks of Hindi stay as they are |
+| `nothingLooksLikeAnotherPartOfTheReply` | Line breaks, `=`, `\|`, `;` and `:` become `_` |
+| `whatCannotBeSeenIsNotPassedOn` | So do characters without a width, those that turn the direction of writing around, and halves of characters |
+| `aNameOfWhichNothingCanBeWrittenIsStillOne` | One of only signs or spaces is `_` |
+| `aLongTextIsCut` | After 50 characters, and never within one |
 
 ### ToolResultTest
 

@@ -8,7 +8,7 @@ Eats or drinks one thing that the player carries, and answers when the server ha
 |---|---|
 | `item` | Id of what to eat or drink: `bread`, `milk_bucket`. `minecraft:` in front may be left out |
 
-`get_status` lists potions of every kind as `potion`. When the player carries several kinds, the error names them, and `item` says which one: `potion[healing]`.
+Which potions the player carries is what [get_status](get_status.md#items) tells with `kind`. When they carry several kinds, `item` has to say which one: `potion[healing]` for `kind=healing`. Without that, the error names them.
 
 ```
 ERR INVALID_ARGUMENT | you carry several kinds of potion: potion[fire_resistance], potion[healing] | hint=give one of these as item

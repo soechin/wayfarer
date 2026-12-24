@@ -56,7 +56,7 @@ When the items would come back whichever way they are thrown, it throws nothing,
 - **Water** carries items on, also back to the player. The tool does not work out where.
 - **Walking over them** picks them up again, as long as they lie there. [get_surroundings](get_surroundings.md#drops) lists them.
 - **Lava** is not avoided. What is thrown away may land in it and burn.
-- **Enchantments and names** are not in any reply. When the last tool of a kind is a good one, it goes when asked for.
+- **Enchantments and names** are not in the reply; [get_status](get_status.md#items) lists them. The tool cannot be told which of several to drop, and when the last one of a kind is a good one, it goes when asked for.
 - **Paused right after the call**, once the server has been asked: the items are still thrown.
 
 ## Errors

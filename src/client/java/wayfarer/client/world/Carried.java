@@ -3,6 +3,7 @@ package wayfarer.client.world;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -11,10 +12,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import wayfarer.core.observe.ItemDetails;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -70,8 +75,16 @@ public final class Carried {
 
 	/** Which potion it holds, such as {@code healing} or {@code water}, or null. That can be an arrow as well as a bottle. */
 	public static String potion(ItemStack stack) {
-		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion()
-			.map(kind -> BuiltInRegistries.POTION.getKey(kind.value()).toShortString()).orElse(null);
+		return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(Registered::id).orElse(null);
+	}
+
+	/** What it is beyond its id. The enchantments of an enchanted book are those that an anvil takes from it. */
+	public static ItemDetails details(ItemStack stack) {
+		Map<String, Integer> enchantments = new HashMap<>();
+		EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()
+			.forEach(enchantment -> enchantments.put(Registered.id(enchantment.getKey()), enchantment.getIntValue()));
+		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		return new ItemDetails(potion(stack), enchantments, name == null ? null : name.getString());
 	}
 
 	/** Where the player can wear it, or null: on the body, or in the off hand for a shield. */

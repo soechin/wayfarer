@@ -25,7 +25,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Some replies add more lines.
 
 An error is one line:
 

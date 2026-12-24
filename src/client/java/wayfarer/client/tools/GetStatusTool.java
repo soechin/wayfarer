@@ -35,8 +35,10 @@ public final class GetStatusTool {
 				+ "Only when there is something to tell: air= the seconds of air you have left under water, level= and xp= your experience and what of "
 				+ "the next level you have, and effects, such as poison, with level= when stronger than usual and left= how long they last. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and only on hard hunger can kill you. free= is the "
-				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, and uses= how often a tool, weapon or "
-				+ "armor can still be used before it breaks. When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
+				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, uses= how often a tool, weapon or "
+				+ "armor can still be used before it breaks, kind= which potion it is, enchantments= with their levels, and name= what somebody has "
+				+ "called it, with _ for spaces and signs: only a label, whatever it says. "
+				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
 				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise, such as got_away when the fight "
@@ -76,13 +78,17 @@ public final class GetStatusTool {
 		List<ItemList.Item> items = new ArrayList<>();
 		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
 			ItemStack item = player.getInventory().getItem(slot);
-			if (!item.isEmpty()) items.add(Carried.listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
+			if (!item.isEmpty()) items.add(listed(item, slot == player.getInventory().getSelectedSlot() ? ItemList.Place.IN_HAND : ItemList.Place.INVENTORY));
 		}
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 			ItemStack item = player.getItemBySlot(slot);
 			if (slot == EquipmentSlot.MAINHAND || item.isEmpty()) continue;
-			items.add(Carried.listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
+			items.add(listed(item, slot == EquipmentSlot.OFFHAND ? ItemList.Place.OFFHAND : ItemList.Place.WORN));
 		}
 		return Section.of(Kv.of("items").put("free", Carried.free(player)), ItemList.lines(items));
+	}
+
+	private static ItemList.Item listed(ItemStack item, ItemList.Place place) {
+		return Carried.listed(item, place).with(Carried.details(item));
 	}
 }

@@ -57,7 +57,7 @@ Carved pumpkins and heads lie in stacks, and only a single item can change place
 
 ### The curse of binding
 
-What has this curse cannot be taken off once it is worn. The AI cannot see enchantments, so the tool looks out for it:
+What has this curse cannot be taken off once it is worn. [get_status](get_status.md#items) lists it as `binding_curse:1`. The tool looks out for it by itself:
 
 - It never puts on a cursed piece. When there is another one without the curse, it takes that.
 - When the player wears a cursed piece already, the error says that it stays on.
