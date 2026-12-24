@@ -28,13 +28,15 @@ public interface Grid {
 
 	/**
 	 * The same world for a player with the feet at the height {@code y} who is held up by the block {@code ground}, or by none if that is
-	 * null. When it is a full block that hurts, such as a magma block, they are on it already, so it is a floor for them, and they can walk
-	 * off it. The others stay avoided.
+	 * null. A part of the body is above that block, so they are {@link #leaving} what is there, too, even when only its edge holds them up.
+	 * When it is a full block that hurts, such as a magma block, they are on it already, so it is a floor for them, and they can walk off
+	 * it. In a lower one, such as a campfire, the feet are in the block itself. The others stay avoided.
 	 */
 	default Grid standingOn(Pos ground, double y) {
-		if (ground == null || y != ground.y() + 1) return this;
+		if (ground == null) return this;
+		Grid leaving = leaving(new Pos(ground.x(), (int) Math.floor(y), ground.z()));
 		return (atX, atY, atZ) -> {
-			Cell cell = cell(atX, atY, atZ);
+			Cell cell = leaving.cell(atX, atY, atZ);
 			boolean isGround = atX == ground.x() && atY == ground.y() && atZ == ground.z();
 			return isGround && cell.kind() == Cell.Kind.HARMFUL ? Cell.SOLID : cell;
 		};

@@ -31,6 +31,7 @@ Where the feet are, and what room the body needs there.
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
+| `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | Whoever is held up by a block is in the fire on it, wherever the middle of the body is, and can walk out |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | A lower block that hurts, or one that does not hold the player up, is no floor |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |

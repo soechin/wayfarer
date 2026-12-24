@@ -65,6 +65,12 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire() {
+		grid.set(0, 0, 0, Cell.SOLID).set(0, 1, 0, Cell.HARMFUL);
+		assertTrue(grid.standingOn(IN, 1).standable(ABOVE));
+	}
+
+	@Test
 	void whatHurtsAndIsNoFullBlockIsNoFloor() {
 		grid.set(0, 0, 0, Cell.HARMFUL);
 		assertFalse(grid.standingOn(IN, 0.4375).standable(ABOVE), "on a campfire");

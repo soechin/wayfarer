@@ -328,24 +328,41 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		server.runCommand("attribute @p minecraft:movement_speed base reset");
 	}
 
-	/** The fire comes to where the player stands, as from the fireball of a blaze. */
+	/**
+	 * The fire comes to where the player stands, as from the fireball of a blaze: in the middle of a block, and at the end of the row, where
+	 * the middle of the body is over the drop and only the edge of the block with the fire holds it up.
+	 */
 	private static void walksOutOfAFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		var feet = new BlockPos(0, FEET, STONE_ROW);
-		teleport(ctx, server, 0, FEET, STONE_ROW);
-		server.runCommand("setblock 0 " + Y + " " + STONE_ROW + " netherrack");
-		server.runCommand("setblock 0 " + FEET + " " + STONE_ROW + " fire");
-		ctx.waitFor(mc -> mc.level.getBlockState(feet).is(Blocks.FIRE));
-		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "out of a fire");
-		server.runCommand("setblock 0 " + FEET + " " + STONE_ROW + " air");
+		server.runCommand("effect give @a fire_resistance infinite");
+		walksOutOfAFire(ctx, server, mcp, 0.5, 0, LENGTH);
+		walksOutOfAFire(ctx, server, mcp, LENGTH + 1.2, LENGTH, 0);
+		server.runCommand("effect clear @a");
+	}
+
+	private static void walksOutOfAFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, double x, int fire, int target) {
+		var ground = new BlockPos(fire, Y, STONE_ROW);
+		server.runCommand("setblock " + fire + " " + Y + " " + STONE_ROW + " netherrack");
+		fallOnto(ctx, server, x, ground);
+		server.runCommand("setblock " + fire + " " + FEET + " " + STONE_ROW + " fire");
+		ctx.waitFor(mc -> mc.level.getBlockState(ground.above()).is(Blocks.FIRE));
+		arrivesAndStays(ctx, mcp, target, FEET, STONE_ROW, "out of a fire from x=" + x);
+		server.runCommand("setblock " + fire + " " + FEET + " " + STONE_ROW + " air");
 	}
 
 	private static void walksOffAMagmaBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		teleport(ctx, server, 0, FEET, STONE_ROW);
+		var magma = new BlockPos(0, Y, STONE_ROW);
 		server.runCommand("setblock 0 " + Y + " " + STONE_ROW + " magma_block");
-		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, STONE_ROW)).is(Blocks.MAGMA_BLOCK)
-			&& mc.player.mainSupportingBlockPos.equals(Optional.of(new BlockPos(0, Y, STONE_ROW))));
+		ctx.waitFor(mc -> mc.level.getBlockState(magma).is(Blocks.MAGMA_BLOCK));
+		fallOnto(ctx, server, 0.5, magma);
 		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "off a magma block");
 		row(server, "stone", 0, 0, STONE_ROW);
+	}
+
+	/** Because right after a teleport on the ground the client still has the block that held the player up before, or none for a tick. */
+	private static void fallOnto(ClientGameTestContext ctx, TestServerContext server, double x, BlockPos ground) {
+		server.runCommand("tp @a " + x + " " + (FEET + 0.5) + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == FEET && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(ground)));
 	}
 
 	private static void refusesWhenThePlayerCannotWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -31,6 +31,7 @@
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | 比腳低（例如坑裡的熔岩）和比頭高的，還是要避開 |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | 已經站在岩漿塊上的玩家算是站在那裡，所以走得下來；旁邊的岩漿塊還是要避開 |
+| `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | 被方塊撐著的玩家，不管身體中心在哪裡，都算在那塊上面的火裡，所以走得出來 |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | 會傷人、但比較矮或沒有撐住玩家的方塊，不算地面 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |

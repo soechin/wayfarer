@@ -290,7 +290,7 @@ On rows one block wide:
 - From the edge of a full block down to the slab beside it, with Speed II and a fire right behind the slab, the player is unhurt.
 - From the side of stairs, held up by their lower half, the player walks to the other end of the row.
 - To the block it is in, but reaching over the side of, the player moves inside.
-- Out of a fire that was lit where the player stands, to the other end of the row. The same off a magma block.
+- Out of a fire that was lit where the player stands, to the other end of the row. The same from the end of the row, with the middle of the body over the drop and the fire on the block that holds it up, and off a magma block.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 
 Errors:
