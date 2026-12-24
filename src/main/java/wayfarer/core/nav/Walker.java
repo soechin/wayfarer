@@ -15,7 +15,7 @@ public final class Walker {
 	/**
 	 * Design choice: a bit more than the slowest step, which is on blue ice with a turn and a drop behind it: 44 ticks
 	 * (simulated), because the player brakes early and slides until the whole body is in the block. Others take 14 at most
-	 * ({@link PathFinder#ticks}). Cost: the player may push against something for 2.5 seconds before the walk gives up.
+	 * ({@link Moves#ticks}). Cost: the player may push against something for 2.5 seconds before the walk gives up.
 	 */
 	public static final int STEP_TICKS = 50;
 	/**
