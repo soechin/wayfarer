@@ -15,7 +15,7 @@ public abstract class InventoryChange implements Action {
 	protected final LocalPlayer player;
 	/** The error when it stops before the server has done it. */
 	private final ErrorCode unfinished;
-	private final InventoryProgress progress = new InventoryProgress();
+	private InventoryProgress progress = new InventoryProgress();
 	private final ClientInput input = new ClientInput();
 
 	protected InventoryChange(LocalPlayer player, ErrorCode unfinished) {
@@ -32,6 +32,7 @@ public abstract class InventoryChange implements Action {
 	/** Whether the server has moved it. */
 	protected abstract boolean moved();
 
+	/** The reply, or null when there is more to ask for now that it is there. That begins again with {@link #prepare}. */
 	protected abstract ToolResult done();
 
 	/** Whether it can be started now. */
@@ -45,8 +46,9 @@ public abstract class InventoryChange implements Action {
 		return input;
 	}
 
+	/** With nothing more to ask for, see {@link #done}. */
 	@Override
-	public final int maxTicks() {
+	public int maxTicks() {
 		return InventoryProgress.MAX_TICKS;
 	}
 
@@ -55,12 +57,16 @@ public abstract class InventoryChange implements Action {
 		return switch (progress.tick(Minecraft.getInstance().gui.screen() != null, moved())) {
 			case WAITING -> null;
 			case MOVING -> {
-				// The player can have moved items since the call began, while they had a screen open.
+				// The player can have moved items since the last look, while they had a screen open.
 				ToolResult answer = prepare();
 				if (answer == null) move();
 				yield answer;
 			}
-			case DONE -> done();
+			case DONE -> {
+				ToolResult reply = done();
+				if (reply == null) progress = new InventoryProgress();
+				yield reply;
+			}
 			case BLOCKED -> ToolResult.error(unfinished, "the player has a screen open");
 			case UNCONFIRMED -> ToolResult.error(unfinished, "the server did not confirm " + doing() + "; it may not allow it");
 		};

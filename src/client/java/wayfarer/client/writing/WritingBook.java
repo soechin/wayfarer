@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.InventoryChange;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.Books;
@@ -25,19 +24,22 @@ import java.util.Optional;
 
 /**
  * Writes in a writable_book that the player carries, and signs it when there is a title. Vanilla: the screen of the book only sends its pages at
- * the end ({@code BookEditScreen.saveChanges}, {@code BookSignScreen.saveChanges}), so it does not have to open. The server takes them for a
- * book in the hotbar ({@code ServerGamePacketListenerImpl.handleEditBook}). Client thread only.
+ * the end ({@code BookEditScreen.saveChanges}, {@code BookSignScreen.saveChanges}), so it does not have to open.
+ *
+ * <p>The server takes them only for a book in the hotbar ({@code ServerGamePacketListenerImpl.handleEditBook}), and at once, while it leaves a
+ * click for its next tick ({@code PacketUtils.ensureRunningOnSameThread}). So a book from elsewhere is brought there first, and the pages are
+ * sent once the server has told that it is there: before, they would go into whatever book is in its place. Client thread only.
  */
 final class WritingBook extends InventoryChange {
 	private final WriteOrder order;
 	/** What is to be in it, or null to sign it as it is. */
 	private final List<String> wanted;
-	/** Where it is, and from the packet on, where it is to be. */
+	/** Where it is, and from the click on, where it is to be. */
 	private int slot;
 	/** The one that was chosen when the call began, as it was then. */
 	private Book book;
-	/** What was in that slot before the packet, or null before it. */
-	private ItemStack before;
+	/** Whether the pages have been sent. */
+	private boolean sent;
 
 	private WritingBook(LocalPlayer player, WriteOrder order, List<String> wanted) {
 		super(player, ErrorCode.NOT_WRITTEN);
@@ -62,12 +64,18 @@ final class WritingBook extends InventoryChange {
 
 	@Override
 	public String doing() {
-		return before == null ? "writing in a book" : "writing in a book, which may be done by now";
+		return sent ? "writing in a book, which may be done by now" : "writing in a book";
+	}
+
+	/** Derived: once to bring the book into the hotbar, and once to write in it. */
+	@Override
+	public int maxTicks() {
+		return 2 * super.maxTicks();
 	}
 
 	@Override
 	protected ToolResult prepare() {
-		if (book != null) return BookRules.refusal(Books.of(player.getInventory().getItem(slot)), book);
+		if (book != null) return BookRules.refusal(there(slot), book);
 		List<Book> books = Books.carried(player);
 		BookRules.Choice choice = BookRules.choose(books, order, wanted);
 		if (choice.answer() != null) return choice.answer();
@@ -76,28 +84,33 @@ final class WritingBook extends InventoryChange {
 		return null;
 	}
 
-	/** Moves nothing here yet, so what the client has in the slot afterwards is what the server has done. */
+	/** What is in the book in that slot, or null if there is none. */
+	private Book there(int slot) {
+		return Books.of(player.getInventory().getItem(slot));
+	}
+
+	/** Changes nothing here yet, so what the client has in the slot afterwards is what the server has done. */
 	@Override
 	protected void move() {
-		Inventory inventory = player.getInventory();
-		if (!Inventory.isHotbarSlot(slot)) {
-			int hotbar = inventory.getSuitableHotbarSlot();
-			click(slot, hotbar, ContainerInput.SWAP);
-			slot = hotbar;
+		if (Inventory.isHotbarSlot(slot)) {
+			player.connection.send(new ServerboundEditBookPacket(slot, wanted == null ? book.pages() : wanted, Optional.ofNullable(order.title())));
+			sent = true;
+			return;
 		}
-		before = inventory.getItem(slot).copy();
-		player.connection.send(new ServerboundEditBookPacket(slot, wanted == null ? book.pages() : wanted, Optional.ofNullable(order.title())));
+		int hotbar = player.getInventory().getSuitableHotbarSlot();
+		// When there is one with the same in it, that one does as well, and one could not see whether they have changed places.
+		if (!book.equals(there(hotbar))) click(slot, hotbar, ContainerInput.SWAP);
+		slot = hotbar;
 	}
 
 	@Override
 	protected boolean moved() {
-		ItemStack now = player.getInventory().getItem(slot);
-		if (before == null || ItemStack.matches(now, before)) return false;
-		return BookRules.isWritten(Books.of(now), book, order);
+		return sent ? BookRules.isWritten(there(slot), book, order) : book.equals(there(slot));
 	}
 
 	@Override
 	protected ToolResult done() {
+		if (!sent) return null;
 		return BookRules.written(Books.carried(player), Books.slots(player).indexOf(slot), wanted == null ? book.pages() : wanted);
 	}
 }

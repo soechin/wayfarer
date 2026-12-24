@@ -61,7 +61,7 @@ In a book:
 - It is chosen when the call begins. When the player has moved it before anything is written, such as in their open inventory, nothing is written: a text in another book must not go in its place.
 - To add to a book, read it, and write all of it again.
 - When one of the books has exactly this text and this title already, nothing is done, so that a call that is made again does not use up a second book. With `book`, only that one is looked at.
-- The server takes a text only for a book in the hotbar. One that is elsewhere changes places with something there.
+- The server takes a text only for a book in the hotbar. One that is elsewhere changes places with something there first. The text is only sent once the server has confirmed that, because until then it could go into another book that is in that place. When a book with the same text is in that place already, that one is written in.
 - The book does not open, so the player sees nothing of it.
 
 ## Which sign
@@ -94,7 +94,7 @@ In a book:
   - The player had a screen open, or something else was in the way, for 3 seconds.
   - Something moved the book before the text could be written.
   - The server did not open the sign. Another player is writing on it, or the place is protected. The server does not say which.
-  - The server did not tell the new text within 5 seconds.
+  - The server did not move the book into the hotbar within 5 seconds, or did not tell the new text within 5 seconds.
   - The AI cancelled the call. It does not see this reply.
 - `INVALID_ARGUMENT`:
   - A text or title that does not fit, or one with a character that the game does not take, such as `§`.
@@ -129,6 +129,8 @@ When it stops after the text was sent, the reason of `PAUSED` and the like says 
 
 - With a blank book, a signed one and one with a text, the blank one is written in, with the mouse in the game and free. No screen stays open, the other books stay as they are, and read_text tells the text. The same call once more changes nothing.
 - A book outside a full hotbar is written in and signed. The signed book that it changes places with does not pass for it.
+- While the server takes long to bring the book into the hotbar, no text is sent, and the diary in that place keeps its own. The same is so when the server refuses, and when the player puts the book back before it is written in.
+- When a book with the same text is in that place, nothing has to move.
 - 400 words fill pages of exactly 14 lines, in which not one word more has room, and no word is lost. A line with `---` begins a page.
 - A book is signed as it is, and together with a text. After that nobody can write in it. A title of 16 characters is refused.
 - A text that is there stays without `replace` and goes with it. With two such books the AI has to say which, and only that one changes.

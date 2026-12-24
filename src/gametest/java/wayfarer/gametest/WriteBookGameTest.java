@@ -19,10 +19,12 @@ import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.GameType;
 
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -41,6 +43,7 @@ import static wayfarer.gametest.BlockScene.player;
 public class WriteBookGameTest implements FabricClientGameTest {
 	private static final String DIARY = "writable_book[writable_book_content={pages:[\"Day 1\"]}]";
 	private static final String SIGNED = "written_book[written_book_content={title:\"The Mine\",author:\"Bob\",pages:[\"Go down.\"]}]";
+	private static final String AGAIN = " | hint=call read_text to see what is there now";
 	private static final String MOVED = "ERR NOT_WRITTEN | the book was moved before the text could be written"
 		+ " | hint=call read_text to see which you carry, then try again";
 
@@ -57,6 +60,8 @@ public class WriteBookGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			writesInABlankBook(ctx, server, mcp);
 			writesInABookOutsideTheHotbar(ctx, server, mcp);
+			writesInNoBookButThisOne(ctx, server, mcp);
+			takesTheSameBookFromTheHotbar(ctx, server, mcp);
 			fillsThePages(ctx, server, mcp);
 			signsABook(ctx, server, mcp);
 			replacesATextOnlyWhenToldTo(ctx, server, mcp);
@@ -92,6 +97,74 @@ public class WriteBookGameTest implements FabricClientGameTest {
 		check("[Coal]", pages(server, 0), "outside the hotbar");
 		check("[Go down.]", pages(server, 11), "of the book that was in its place");
 		expectCarried(ctx, server, "dirt 10, written_book 2", "outside the hotbar");
+	}
+
+	/**
+	 * Vanilla: the server moves items at the start of its next tick, but takes the text of a book while it waits for that tick. So a text that is
+	 * sent before the book is in the hotbar can go into the one that is there still. Here the server hears of the click much later.
+	 */
+	private static void writesInNoBookButThisOne(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String title : new String[] {null, "Ores"}) {
+			String when = "with a diary in hand, " + (title == null ? "open" : "signed");
+			var writing = fetchSlowly(ctx, server, mcp, title == null ? Map.of("text", "Coal") : Map.of("text", "Coal", "title", title));
+			// The text would have come by then.
+			ctx.waitTicks(10);
+			check("[Day 1]", pages(server, 0), when + ": the diary before the book is there");
+			check("[]", pages(server, 11), when + ": the book before it is there");
+			server.runOnServer(_ -> SlowServer.goOn());
+			check(title == null ? "OK book=writable_book n=1 pages=1" : "OK book=written_book n=1 title=\"Ores\" by=" + name(server) + " pages=1",
+				mcp.await(ctx, "write_text", writing), when);
+			check("[Coal]", pages(server, 0), when);
+			check("[Day 1]", pages(server, 11), when + ": the diary");
+		}
+		var writing = fetchSlowly(ctx, server, mcp, Map.of("text", "Coal"));
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		server.runOnServer(_ -> SlowServer.goOn());
+		ctx.waitFor(mc -> "Day 1".equals(start(mc.player, 11)));
+		swap(ctx, server, 0, 11);
+		ctx.setScreen(() -> null);
+		check(MOVED, mcp.await(ctx, "write_text", writing), "when the player puts it back");
+		check("[Day 1]", pages(server, 0), "when the player puts it back: the diary");
+		check("[]", pages(server, 11), "when the player puts it back");
+		fill(ctx, server);
+		server.runOnServer(_ -> SlowServer.refuseAll());
+		String reply = write(ctx, mcp, Map.of("text", "Coal"));
+		server.runOnServer(_ -> SlowServer.goOn());
+		check("ERR NOT_WRITTEN | the server did not confirm writing in a book; it may not allow it" + AGAIN, reply, "when the server moves nothing");
+		check("[Day 1]", pages(server, 0), "when the server moves nothing: the diary");
+		check("[]", pages(server, 11), "when the server moves nothing");
+	}
+
+	/** One like it is in the hotbar, so nothing has to move, and the server is not asked to. */
+	private static void takesTheSameBookFromTheHotbar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(12, "dirt"));
+		items.set(0, DIARY);
+		items.set(11, DIARY);
+		carry(ctx, server, 0, items);
+		server.runOnServer(_ -> SlowServer.holdFrom(_ -> true));
+		String reply = write(ctx, mcp, Map.of("text", "Day 2", "replace", true, "book", 2));
+		server.runOnServer(_ -> SlowServer.goOn());
+		check("OK book=writable_book n=1 pages=1", reply, "with the same book in hand");
+		check("[Day 2]", pages(server, 0), "with the same book in hand");
+		check("[Day 1]", pages(server, 11), "with the same book in hand: the other one");
+	}
+
+	/** Starts to write in the blank book outside the hotbar, on a server that has not heard yet that it is to move it there. */
+	private static CompletableFuture<HttpResponse<String>> fetchSlowly(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp,
+			Map<String, Object> wish) {
+		fill(ctx, server);
+		server.runOnServer(_ -> SlowServer.holdFrom(_ -> true));
+		var writing = mcp.send("write_text", arguments(wish));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		return writing;
+	}
+
+	/** A full hotbar with a diary in hand, and a blank book outside it. */
+	private static void fill(ClientGameTestContext ctx, TestServerContext server) {
+		List<String> items = new ArrayList<>(Collections.nCopies(12, "dirt"));
+		items.set(0, DIARY);
+		items.set(11, "writable_book");
+		carry(ctx, server, 0, items);
 	}
 
 	private static void fillsThePages(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
