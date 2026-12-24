@@ -2,7 +2,10 @@ package wayfarer.core.observe;
 
 /** When something that wears out has only a few uses left. */
 public final class Durability {
-	/** Design choice: enough to get home and repair it. Cost: {@link #toRepair good things} keep these uses until nothing else will do. */
+	/**
+	 * Design choice: enough to get to an anvil and repair it there with the tool {@code anvil}. Cost: {@link #toRepair good things} keep these
+	 * uses until nothing else will do.
+	 */
 	public static final int LAST_USES = 10;
 
 	private Durability() {

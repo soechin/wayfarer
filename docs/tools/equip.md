@@ -43,7 +43,7 @@ When the player already wears the best piece of that item, nothing happens, and 
 
 Of several pieces of that item, the best is the first by this order:
 
-1. One that is not about to break. Diamond, netherite and enchanted pieces with 10 uses or fewer left are kept for a repair, as `break_block` does with tools.
+1. One that is not about to break. Diamond, netherite and enchanted pieces with 10 uses or fewer left are kept until they are repaired, which [anvil](anvil.md) does, as `break_block` keeps such tools.
 2. The one with the most enchantments. Curses do not count.
 3. The one with the most `uses` left, as [get_status](get_status.md) lists them.
 
