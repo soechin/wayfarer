@@ -35,7 +35,7 @@ not_found blocks=spawner
 - The distance is from the block of the player's feet to the block, at most 64 in a straight line, including up and down. So every one of them is near enough for one `goto`.
 - Each block counts: a bed and a large chest are two.
 - Of water and lava only sources count. What flows does not fill a bucket or become obsidian. Water inside other blocks, such as kelp or a waterlogged slab, is not found.
-- Only blocks that the server has sent are known. With a view distance of 4 chunks or more that is the whole area. With less, or right after going to another place, it is a part of it, and `partly_loaded` says so.
+- Only blocks that the server has sent are known. With a view distance of 3 chunks or more that is the whole area. With 2, the least there can be, or right after going to another place, it is a part of it, and `partly_loaded` says so.
 
 ### How long it takes
 

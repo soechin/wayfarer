@@ -27,8 +27,10 @@ import java.util.stream.Collectors;
  */
 public final class BlockSearch {
 	/**
-	 * Design choice: whatever is found is near enough for one goto. Derived from vanilla {@code ChunkTrackingView.isWithinDistance}: the
-	 * server sends all of that area with a view distance of 4 chunks or more. Cost: with less only a part of it is searched.
+	 * Design choice: whatever is found is near enough for one goto. Derived from vanilla {@code ChunkTrackingView.isWithinDistance}, which
+	 * takes 2 chunks off the distance along each axis; the server sends what is then less than the view distance away. 64 blocks reach at
+	 * most 4 chunks far along each axis, and (4 - 2)² + (4 - 2)² = 8 is less than 3², so a view distance of 3 chunks is enough for all of
+	 * the area. Cost: with 2, the least there can be, only a part of it is searched.
 	 */
 	public static final int RADIUS = PathFinder.MAX_DISTANCE;
 
