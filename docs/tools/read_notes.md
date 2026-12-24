@@ -41,7 +41,7 @@ events
 
 A note is a text from another time, and the file can be changed by anybody who has the world. So that it cannot look like another part of the reply, or like an [event](README.md#events):
 
-- It stands between quotes, and `"` in it becomes `'`.
+- It stands between quotes, and `"` and signs that look like it, such as `”`, become `'`.
 - It is one line. Line breaks, tabs and several spaces in a row become one space.
 - Characters that cannot be seen are left out, such as those without a width, and those that turn the direction of writing around.
 - Everything else stays as it is, in every script.

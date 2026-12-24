@@ -2100,6 +2100,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `aLongTextIsCut` | 只留 50 個字元，而且不會切在一個字元中間 |
 | `aTextThatIsQuotedKeepsItsSigns` | 放在引號裡的文字保留符號和空白，只去掉頭尾的空白 |
 | `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | 各種換行、定位字元和連續的空白都變成一個空白，`"` 換成 `'` |
+| `norCanWhatLooksLikeQuotes` | Unicode 認為容易和 `"` 混淆的都換成 `'`，只有一個意第緒文字母例外；低位和中日文的引號也一樣 |
 | `aTextThatIsQuotedHidesNothing` | 看不見的字元都會去掉，包括 Unicode 說可以忽略的每一個字元 |
 
 ### ToolResultTest

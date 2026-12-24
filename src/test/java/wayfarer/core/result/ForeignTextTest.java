@@ -2,11 +2,15 @@ package wayfarer.core.result;
 
 import com.ibm.icu.lang.UCharacter;
 import com.ibm.icu.lang.UProperty;
+import com.ibm.icu.text.SpoofChecker;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ForeignTextTest {
+	/** Two short strokes, but a letter, which has to stay one. */
+	private static final int YIDDISH_LETTER = 0x5F2;
+
 	@Test
 	void spacesBecomeOneUnderscore() {
 		assertEquals("Bob's_sword", ForeignText.word(" Bob's  sword "));
@@ -76,6 +80,19 @@ class ForeignTextTest {
 		// The line breaks of Unix, Windows and Unicode, a tab, and spaces that do not break.
 		assertEquals("a b c d e f g", ForeignText.quotable("a\nb\r\nc\u2028d\u0085e\t f\u00A0\u3000g"));
 		assertEquals("the 'old' mine", ForeignText.quotable("the \"old\" mine"));
+	}
+
+	@Test
+	void norCanWhatLooksLikeQuotes() {
+		assertEquals("x' waxed=true", ForeignText.quotable("x\u201D waxed=true"));
+		assertEquals("'a' 'b' 'c'", ForeignText.quotable("\u201Ea\u201C \u301Db\u301E \uFF02c\uFF02"));
+		SpoofChecker checker = new SpoofChecker.Builder().build();
+		String quotes = checker.getSkeleton("\"");
+		for (int c = Character.MIN_CODE_POINT; c <= Character.MAX_CODE_POINT; c++) {
+			if (Character.isDefined(c) && c != YIDDISH_LETTER && checker.getSkeleton(Character.toString(c)).equals(quotes)) {
+				assertEquals("'", ForeignText.quotable(Character.toString(c)), Character.getName(c));
+			}
+		}
 	}
 
 	@Test

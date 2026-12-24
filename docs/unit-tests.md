@@ -2100,6 +2100,7 @@ How text that somebody else wrote, such as the name of an item, gets into a repl
 | `aLongTextIsCut` | After 50 characters, and never within one |
 | `aTextThatIsQuotedKeepsItsSigns` | Text that stands between quotes keeps its signs and spaces, except those at the ends |
 | `aTextThatIsQuotedIsOneLineAndCannotEndTheQuotes` | Every kind of line break, tabs and several spaces become one space, and `"` becomes `'` |
+| `norCanWhatLooksLikeQuotes` | Everything that Unicode calls easy to confuse with `"` becomes `'`, but for a letter of Yiddish; so do low and Chinese quotation marks |
 | `aTextThatIsQuotedHidesNothing` | What cannot be seen is left out, also every character that Unicode calls ignorable |
 
 ### ToolResultTest

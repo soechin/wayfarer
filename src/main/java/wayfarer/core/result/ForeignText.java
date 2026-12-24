@@ -31,6 +31,14 @@ public final class ForeignText {
 	/** Also line breaks and other control characters. */
 	private static final Pattern SPACES = Pattern.compile("[\\p{Z}\\p{Cc}]+");
 
+	/**
+	 * Quotation marks, and what an AI could take for one. From Unicode: what it calls easy to confuse with {@code "} (confusables.txt) but for a
+	 * letter of Yiddish (U+5F2), and by their names the low one, three of Chinese and Japanese, and two ornaments. Cost: a text that somebody
+	 * has set with care loses them.
+	 */
+	private static final Pattern QUOTES = Pattern.compile("[\"\\x{2BA}\\x{2DD}\\x{2EE}\\x{2F6}\\x{5F4}\\x{1CD3}\\x{201C}-\\x{201F}\\x{2033}\\x{2036}"
+		+ "\\x{275D}\\x{275E}\\x{3003}\\x{301D}-\\x{301F}\\x{FF02}]");
+
 	private ForeignText() {
 	}
 
@@ -42,10 +50,10 @@ public final class ForeignText {
 	}
 
 	/**
-	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} becomes {@code '}, and what cannot be seen
-	 * is left out. Can be empty.
+	 * The same text in one line, fit to stand between quotes: line breaks become spaces, {@code "} and what looks like it become {@code '}, and
+	 * what cannot be seen is left out. Can be empty.
 	 */
 	public static String quotable(String text) {
-		return SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip().replace('"', '\'');
+		return QUOTES.matcher(SPACES.matcher(HIDDEN.matcher(text).replaceAll("")).replaceAll(" ").strip()).replaceAll("'");
 	}
 }
