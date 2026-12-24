@@ -14,7 +14,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 | [smelt](smelt.zh-TW.md) | 拿出熔爐、高爐或煙燻爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
-| [brew](brew.zh-TW.md) | 拿出釀造台裡釀好的東西，再放進最多三個瓶子和材料，沒有燃料時加烈焰粉；馬上回傳結果 |
+| [brew](brew.zh-TW.md) | 拿出釀造台裡釀好的東西，再放進最多三個瓶子和材料，沒有燃料時加烈焰粉；馬上回傳結果，釀好時有事件通知 |
 | [chest](chest.zh-TW.md) | 看搆得到的儲物箱、木桶或界伏盒裡有什麼、放東西進去或拿出來；伺服器確認後回傳結果，動不了時回傳原因 |
 | [enchant](enchant.zh-TW.md) | 列出搆得到的附魔台對玩家帶著的物品提供哪些選項，或選其中一個來附魔；物品拿回來後回傳結果，沒有附魔時回傳原因 |
 | [anvil](anvil.zh-TW.md) | 用搆得到的鐵砧修理玩家帶著的物品、把它和另一件同種物品或附魔書合在一起，或給它取名字；不寫 `apply` 時只說會做出什麼、要花多少 |
@@ -90,6 +90,7 @@ events
 | `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
+| `brew_done`、`brew_stopped` | 用 [brew](brew.zh-TW.md#事件) 開過的釀造台 |
 | `attacked` | [攻擊玩家](#自己還手)的生物 |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |

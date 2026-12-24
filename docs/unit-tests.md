@@ -804,6 +804,7 @@ What the reply says about a brewing stand.
 | `whenNothingBrewsItSaysSo` | An empty one says `brewing=none` |
 | `whatIsStillInItIsTold` | Without brewing, the bottles and the ingredient that lie in it are listed |
 | `theBlazePowderThatLiesThereCountsAsFuel` | Each blaze powder that lies there is 20 brews more |
+| `whatWasJustPutInCountsAsBrewing` | Before the server says that it brews, it is told as if it did |
 | `eachNameIsCounted` | Each name comes once, with how many there are |
 
 ### OrderTest
@@ -825,6 +826,25 @@ What to put into a brewing stand, or why nothing is.
 | `ofSeveralKindsTheAiMustNameOne` | With two such kinds the error names them |
 | `withoutTheIngredientNothingIsPutIn` | Bottles alone are refused |
 | `anErrorTellsWhatWasMoved` | What came out and what went in are named, each only when there was something |
+
+### BrewNewsTest
+
+When the AI hears that a brewing stand is done or has stopped.
+
+| Test | What it checks |
+|---|---|
+| `whenThePlayerHearsItThatIsToldOnce` | Done when the player hears it, also a moment late, and told once |
+| `aBrewingStandThatIsNotHeardInTimeHasStopped` | Not heard for 5 seconds after its time, something was taken out |
+| `whereItIsNotHeardItIsReckoned` | Too far away to be heard, it is done after its time |
+| `whenThePlayerMayHaveMissedItItIsReckonedToo` | The same once the player has been that far away |
+| `farAwayItStandsStill` | The time that the player is too far away for it to go on does not count |
+| `aBrewingStandThatIsGoneHasStopped` | One that is gone for more than a second has stopped |
+| `oneThatTheServerPutsBackIsNotGone` | One that is back before that has not |
+| `usingItAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew |
+| `whatTheAiWasNotToldStaysToBeTold` | After an error the event is still told |
+| `aBrewingStandThatWasBusyIsFollowedToo` | After an error, one that brews is followed |
+| `eachBrewingStandHasItsOwnNews` | Several brewing stands each have their event |
+| `anotherWorldBeginsWithoutNews` | Leaving the world drops the events and the brewing stands |
 
 ## Using chests (`core/storing`)
 

@@ -42,6 +42,12 @@ class StandTest {
 	}
 
 	@Test
+	void whatWasJustPutInCountsAsBrewing() {
+		assertEquals("OK brewing=potion[awkward]:1 ingredient=sugar:1 makes=potion[swiftness]:1 fuel=5",
+			told(new Stand(List.of("potion[awkward]"), "sugar", 1, 5, 0, 0).begun(400)));
+	}
+
+	@Test
 	void eachNameIsCounted() {
 		assertEquals("nether_wart:1,potion[awkward]:2", Stand.counted(List.of("potion[awkward]", "nether_wart", "potion[awkward]")));
 		assertNull(Stand.counted(List.of()));

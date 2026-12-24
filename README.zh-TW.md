@@ -20,7 +20,7 @@
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋或墊高 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
-| [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，也會拿出釀好的 |
+| [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，釀好時會收到通知 |
 | [chest](docs/tools/chest.zh-TW.md) | 看搆得到的儲物箱、木桶或界伏盒裡有什麼、放東西進去，也能拿出來 |
 | [enchant](docs/tools/enchant.zh-TW.md) | 用搆得到的附魔台給玩家帶著的物品附魔，或列出它提供哪些選項 |
 | [anvil](docs/tools/anvil.zh-TW.md) | 用搆得到的鐵砧修理玩家帶著的物品、把它和另一件或附魔書合在一起，或給它取名字；會先說要花多少 |

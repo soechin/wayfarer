@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.brewing.Brewing;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.core.brewing.BrewNews;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
@@ -14,8 +15,8 @@ public final class BrewTool {
 	private BrewTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Brewing brewing = new Brewing(control);
+	public static void register(ToolRegistry registry, PlayerControl control, BrewNews news) {
+		Brewing brewing = new Brewing(control, news);
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("brewing stand x"));
 		props.add("y", Args.integerSchema("brewing stand y"));
@@ -27,8 +28,9 @@ public final class BrewTool {
 		registry.register("brew",
 			"Brew potions in a brewing stand that you see within reach of where you stand. First takes out what is in it, then puts in up to 3 of the "
 				+ "bottles that you name, one ingredient for all of them, and a blaze_powder if there is no fuel, which is enough for 20 brews. Answers "
-				+ "at once: brewing takes 20 seconds, so do something else meanwhile, and then call it again. Bottles that it has just brewed can go "
-				+ "straight into the next brew with one call. Begin with nether_wart and potion[water], which gives potion[awkward], and brew that with "
+				+ "at once: brewing takes 20 seconds, so do something else meanwhile. When it is done, the event brew_done comes with the next answer "
+				+ "of any tool, or brew_stopped when the brewing stand is gone or something was taken out of it. Then call it again. Bottles that it "
+				+ "has just brewed can go straight into the next brew with one call. Begin with nether_wart and potion[water], which gives potion[awkward], and brew that with "
 				+ "what makes the effect; nearly everything else makes useless potions of water. potion[water] is a glass_bottle that was filled at "
 				+ "water. With only the position it takes out what is done, and while the stand still brews it only tells what. Puts in all or "
 				+ "nothing. When the ingredient does not change the bottles, the error says which it does change, and when you do not carry them, "

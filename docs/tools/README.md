@@ -14,7 +14,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
-| [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once |
+| [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once, and an event tells when it is done |
 | [chest](chest.md) | Looks into a chest, barrel or shulker box within reach, puts items in or takes them out; answers when the server has confirmed it, or says why nothing was moved |
 | [enchant](enchant.md) | Lists what an enchanting table within reach offers for an item that the player carries, or takes one of the offers; answers when they have the item back, or why it is not enchanted |
 | [anvil](anvil.md) | Repairs an item that the player carries at an anvil within reach, joins it with a second one or an enchanted book, or gives it a name; without `apply` only tells what would come out and what that costs |
@@ -90,6 +90,7 @@ events
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
+| `brew_done`, `brew_stopped` | a brewing stand that was used with [brew](brew.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |

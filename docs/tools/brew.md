@@ -1,6 +1,6 @@
 # brew
 
-Uses a brewing stand within reach: takes out what is in it, puts in up to three bottles, what to brew them with and blaze powder when there is no fuel, and answers while it brews.
+Uses a brewing stand within reach: takes out what is in it, puts in up to three bottles, what to brew them with and blaze powder when there is no fuel, and answers while it brews. An event tells the AI when it is done.
 
 ## Arguments
 
@@ -38,7 +38,24 @@ OK took=potion[fire_resistance]:3 brewing=none fuel=18
 | `makes` | What the bottles become. Those that the ingredient does not change stay as they are |
 | `fuel` | For how many more brews there is fuel |
 
-No reply says how long it still takes, so that the AI does something else meanwhile.
+## Events
+
+The call does not wait for the brewing stand, and no reply says how long it still takes, so that the AI does something else meanwhile. When it has ended, the next success of any tool says so, see [Events](README.md#events):
+
+```
+brew_done pos=1,64,-3 made=potion[awkward]:3
+brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=gone
+```
+
+| Event | When |
+|---|---|
+| `brew_done` | The bottles are done, and still in the brewing stand |
+| `brew_stopped` | There is no brewing stand any more (`reason=gone`), or something was taken out of it, so that it stopped (`reason=taken`) |
+
+- The player hears a brewing stand that is done from less than 64 blocks away. That is what `brew_done` goes by. When it is not heard within 5 seconds after its time, something was taken out.
+- Further away, or once the player has been there meanwhile, the end is reckoned.
+- Each brewing stand has one event at most. Using it again with `brew` drops what there was to tell, because the reply says how it is. After an error that moved nothing, it is still told.
+- Only brewing stands that `brew` has opened are followed, also one that was busy. Leaving the world ends that.
 
 ## How it uses the brewing stand
 
@@ -110,6 +127,9 @@ When it ends for any reason:
 
 ## Limits
 
+- **Out of hearing**, the events are reckoned: a brewing stand from which something was taken out counts as done.
+- **Far away a brewing stand stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, it can be done earlier than the AI hears.
+- **When someone takes out only some of the bottles**, `made` still counts them.
 - **Data packs**: recipes that one adds or changes are not known. The tool refuses new ones.
 - **A full inventory** stops it before anything is moved, even if putting something in would make room.
 - **Three bottles at most**, all of the same kind, and one ingredient. That is one brew.
@@ -160,6 +180,12 @@ Brewed:
 - An awkward potion in a brewing stand in which sugar lies. The sugar comes out.
 - Two bottles and spider eyes come out of a brewing stand without fuel.
 
+Events:
+
+- `brew_done` comes when three bottles are done, and they are then in the brewing stand.
+- When the nether wart is taken out, `brew_stopped` comes with `taken`, and when the brewing stand is removed, with `gone`.
+- While the player is 1000 blocks away there is none. 80 blocks above the brewing stand, where they do not hear it, `brew_done` comes.
+
 Not brewed, and nothing is moved:
 
 - `NO_ITEM`: no such bottles, no ingredient, no fuel, and only one blaze powder to brew with.
@@ -173,7 +199,7 @@ Stopping:
 
 - When the server does not open the brewing stand, puts the items back, or does not answer, the reply says so.
 - When the server hears of the clicks half a second late, the tool waits for it.
-- Pressing B while the brewing stand is open stops it, tried 0 to 5 ticks after it opened. The items are either all in the inventory or all in the brewing stand, and the reply says which.
+- Pressing B while the brewing stand is open stops it, tried 0 to 5 ticks after it opened. The items are either all in the inventory or all in the brewing stand, and the reply says which. When they are in the brewing stand, `brew_done` still comes.
 
 ### Not checked in the game
 

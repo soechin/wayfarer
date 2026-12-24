@@ -28,6 +28,11 @@ public record Stand(List<String> bottles, String ingredient, int count, int uses
 		return ticks > 0;
 	}
 
+	/** The same when the server has not said yet that it brews. */
+	public Stand begun(int ticks) {
+		return new Stand(bottles, ingredient, count, uses, powder, ticks);
+	}
+
 	/** For how many more brews there is fuel. */
 	int fuel() {
 		return uses + powder * USES;
@@ -35,7 +40,7 @@ public record Stand(List<String> bottles, String ingredient, int count, int uses
 
 	/**
 	 * Adds to a reply what it is doing, and what is in it. Not how long it takes, because an AI that sees the time run down waits for the end
-	 * instead of doing something else.
+	 * instead of doing something else; {@link BrewNews} tells when it is done.
 	 */
 	public Kv tell(Kv reply) {
 		reply.put("brewing", brews() ? counted(bottles) : "none").put("bottles", brews() ? null : counted(bottles))

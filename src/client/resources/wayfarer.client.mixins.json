@@ -6,6 +6,7 @@
 		"AttackKeyMixin",
 		"BlockChangesMixin",
 		"BlockItemInvoker",
+		"BrewSoundsMixin",
 		"CauseOfDeathMixin",
 		"DeathMessageMixin",
 		"FinishedItemMixin",

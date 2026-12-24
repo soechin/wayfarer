@@ -804,6 +804,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `whenNothingBrewsItSaysSo` | 空的釀造台寫 `brewing=none` |
 | `whatIsStillInItIsTold` | 沒有在釀造時，列出放在裡面的瓶子和材料 |
 | `theBlazePowderThatLiesThereCountsAsFuel` | 放在裡面的烈焰粉，每個多算 20 次 |
+| `whatWasJustPutInCountsAsBrewing` | 伺服器還沒說開始釀造之前，就當作已經在釀造 |
 | `eachNameIsCounted` | 每個名稱只寫一次，附上有幾個 |
 
 ### OrderTest
@@ -825,6 +826,25 @@ AI 什麼時候會知道熔爐燒完或停下。
 | `ofSeveralKindsTheAiMustNameOne` | 有兩種這樣的藥水時，錯誤會寫出是哪兩種 |
 | `withoutTheIngredientNothingIsPutIn` | 只有瓶子沒有材料時拒絕 |
 | `anErrorTellsWhatWasMoved` | 寫出拿出了什麼、放進了什麼，有動到的才寫 |
+
+### BrewNewsTest
+
+AI 什麼時候會知道釀造台釀好或停下。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whenThePlayerHearsItThatIsToldOnce` | 玩家聽到聲音就算釀好，晚一點也一樣，只說一次 |
+| `aBrewingStandThatIsNotHeardInTimeHasStopped` | 時間到了之後 5 秒都沒聽到，就是有東西被拿走了 |
+| `whereItIsNotHeardItIsReckoned` | 遠到聽不到時，過了需要的時間就算釀好 |
+| `whenThePlayerMayHaveMissedItItIsReckonedToo` | 玩家曾經離那麼遠時也一樣 |
+| `farAwayItStandsStill` | 遠到釀造台會停住的那段時間不算 |
+| `aBrewingStandThatIsGoneHasStopped` | 不見超過一秒就算停下 |
+| `oneThatTheServerPutsBackIsNotGone` | 一秒內又出現就不算 |
+| `usingItAgainReplacesWhatThereWasToTell` | 再用一次時，事件或原本的推算會取消，重新開始 |
+| `whatTheAiWasNotToldStaysToBeTold` | 回傳錯誤之後，事件還是會說 |
+| `aBrewingStandThatWasBusyIsFollowedToo` | 回傳錯誤時，正在釀造的也會追蹤 |
+| `eachBrewingStandHasItsOwnNews` | 好幾座釀造台各有自己的事件 |
+| `anotherWorldBeginsWithoutNews` | 離開世界時，事件和追蹤的釀造台都會取消 |
 
 ## 使用儲物箱（`core/storing`）
 

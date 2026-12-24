@@ -58,7 +58,12 @@ public class BrewGameTest implements FabricClientGameTest {
 	private static final String WATER = "potion[potion_contents=water]";
 	private static final String AWKWARD = "potion[potion_contents=awkward]";
 	private static final String BREWS_WATER = "brewing=potion[water]:3 ingredient=nether_wart:1 makes=potion[awkward]:3 fuel=19";
-	/** What the player carries, and the client knows, in the scenarios in which something goes wrong. */
+	private static final String AT = " pos=" + text(FLOOR) + " ";
+	private static final String DONE = "brew_done" + AT + "made=potion[awkward]:3";
+	private static final String STOPPED = "brew_stopped" + AT + "brewing=potion[water]:3 ingredient=nether_wart reason=";
+	/** Vanilla: how many game ticks a brew takes. */
+	private static final int BREW = BrewingStandBlockEntity.BREWING_TIME_SECONDS * WaitLimits.SECOND;
+	/** Enough for one brew of three bottles, and some more. */
 	private static final List<String> THREE = List.of(WATER, WATER, WATER, "nether_wart 2", "blaze_powder 2");
 
 	/** Whether the server lets players use blocks, as a protected area does not. */
@@ -78,6 +83,8 @@ public class BrewGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			knowsWhatEverythingMakes(server);
 			brewsTwiceInARow(ctx, server, mcp);
+			tellsWhenItIsDone(ctx, server, mcp);
+			tellsItFromAfar(ctx, server, mcp);
 			takesOutWhateverIsInIt(ctx, server, mcp);
 			usesTheRightBottles(ctx, server, mcp);
 			movesNothingWithoutEverything(ctx, server, mcp);
@@ -131,6 +138,46 @@ public class BrewGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	private static void tellsWhenItIsDone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		brewWater(ctx, server, mcp);
+		check(DONE, awaitEvent(ctx, mcp), "at the end");
+		expectInStand(ctx, server, "potion[awkward], potion[awkward], potion[awkward], -, -", "at the end");
+		check("OK took=potion[awkward]:3 brewing=none fuel=19", brew(ctx, mcp, null, null), "after the event");
+		clear(ctx, server);
+
+		brewWater(ctx, server, mcp);
+		putIntoStand(server, 3, "air");
+		check(STOPPED + "taken", awaitEvent(ctx, mcp), "when someone takes out the nether wart");
+		clear(ctx, server);
+		brewWater(ctx, server, mcp);
+		place(ctx, server, FLOOR, "air");
+		check(STOPPED + "gone", awaitEvent(ctx, mcp), "when it is gone");
+	}
+
+	private static void tellsItFromAfar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		brewWater(ctx, server, mcp);
+		gameMode(ctx, server, GameType.SPECTATOR);
+		server.runCommand("tp @a 1000 " + FEET + " 0");
+		ctx.waitFor(mc -> mc.player.getBlockX() == 1000);
+		ctx.waitTicks(2 * BREW);
+		expectNoEvent(ctx, mcp, "while the player is too far away for it to go on");
+		// Above it, where it goes on but the player does not hear it.
+		server.runCommand("tp @a 0 " + (FEET + 80) + " 0");
+		ctx.waitFor(mc -> mc.player.getBlockX() == 0);
+		check(DONE, awaitEvent(ctx, mcp), "where the player does not hear it");
+		gameMode(ctx, server, GameType.SURVIVAL);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		check("OK took=potion[awkward]:3 brewing=none fuel=19", brew(ctx, mcp, null, null), "after coming back");
+		clear(ctx, server);
+	}
+
+	/** Puts down a brewing stand and brews with three bottles of water. */
+	private static void brewWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "brewing_stand");
+		carry(ctx, server, 0, THREE);
+		check("OK " + BREWS_WATER, brew(ctx, mcp, "nether_wart", "potion[water]"), "with a new brewing stand");
+	}
+
 	private static void takesOutWhateverIsInIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "brewing_stand");
 		// Without fuel it does not brew.
@@ -150,7 +197,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		check("OK took=sugar:1 brewing=potion[awkward]:1 ingredient=spider_eye:1 makes=potion[poison]:1 fuel=39",
 			brew(ctx, mcp, "spider_eye", "potion[awkward]"), "with something else to brew with in it");
 		expectCarried(ctx, server, "potion 1, spider_eye 3, sugar 1", "after changing what to brew with");
-		clear(ctx, server);
+		takeAway(ctx, server, mcp);
 	}
 
 	private static void usesTheRightBottles(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -165,14 +212,14 @@ public class BrewGameTest implements FabricClientGameTest {
 		boolean kept = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(0).has(DataComponents.CUSTOM_NAME)
 			&& mc.player.getInventory().getItem(5).has(DataComponents.CUSTOM_NAME));
 		if (!kept) throw new AssertionError("brew should not take what is renamed");
-		clear(ctx, server);
+		takeAway(ctx, server, mcp);
 
 		place(ctx, server, FLOOR, "brewing_stand");
 		carry(ctx, server, 0, List.of(AWKWARD, "blaze_powder 2"));
 		check("OK brewing=potion[awkward]:1 ingredient=blaze_powder:1 makes=potion[strength]:1 fuel=19", brew(ctx, mcp, "blaze_powder", "potion"),
 			"with blaze powder to brew with");
 		expectCarried(ctx, server, "", "with blaze powder to brew with");
-		clear(ctx, server);
+		takeAway(ctx, server, mcp);
 	}
 
 	private static void movesNothingWithoutEverything(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -265,7 +312,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		server.runOnServer(_ -> SlowServer.goOn());
 		check(back, kept, "when the server does not give it out");
 		expectInStand(ctx, server, "-, potion[awkward], -, -, -", "when the server does not give it out");
-		clear(ctx, server);
+		takeAway(ctx, server, mcp);
 	}
 
 	private static void waitsForASlowServer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -282,7 +329,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		if (early) throw new AssertionError("brew should not have answered before the server, but did with <" + reply + ">");
 		check("OK " + BREWS_WATER, reply, "with a slow server");
 		expectAllThere(ctx, server, true, "with a slow server");
-		clear(ctx, server);
+		takeAway(ctx, server, mcp);
 	}
 
 	/** B works while the brewing stand is open. Whenever that is, everything is either still there or put in, and the reply says so. */
@@ -307,6 +354,11 @@ public class BrewGameTest implements FabricClientGameTest {
 		// Otherwise the pause came after the end.
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
+		if (moved) {
+			// Only so that it does not take so long.
+			server.runCommand("data merge block " + text(FLOOR).replace(',', ' ') + " {BrewTime:1s}");
+			check(DONE, awaitEvent(ctx, mcp), when + ", at the end");
+		}
 		clear(ctx, server);
 	}
 
@@ -316,9 +368,31 @@ public class BrewGameTest implements FabricClientGameTest {
 		expectInStand(ctx, server, moved ? "potion[water], potion[water], potion[water], nether_wart, -" : "-, -, -, -, -", when);
 	}
 
+	/** Takes away the brewing stand, and has the AI told that, so that no later reply does. */
+	private static void takeAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		clear(ctx, server);
+		// It counts as gone after a second.
+		ctx.waitTicks(2 * WaitLimits.SECOND);
+		mcp.call(ctx, "get_status");
+	}
+
+	/** What the next events are, which come with the reply of any tool. */
+	private static String awaitEvent(ClientGameTestContext ctx, McpTestClient mcp) {
+		for (int i = 0; i < 2 * BREW; i++) {
+			String reply = mcp.call(ctx, "get_status");
+			if (reply.contains("\nevents\n- ")) return reply.substring(reply.indexOf("\nevents\n- ") + "\nevents\n- ".length());
+		}
+		throw new AssertionError("brew: there should be an event");
+	}
+
+	private static void expectNoEvent(ClientGameTestContext ctx, McpTestClient mcp, String when) {
+		String reply = mcp.call(ctx, "get_status");
+		if (reply.contains("\nevents")) throw new AssertionError("brew " + when + ": there should be no event but was <" + reply + ">");
+	}
+
 	/** Waits as long as a brew takes, from the server's side. */
 	private static void waitUntilDone(ClientGameTestContext ctx, TestServerContext server) {
-		ctx.waitTicks(BrewingStandBlockEntity.BREWING_TIME_SECONDS * WaitLimits.SECOND);
+		ctx.waitTicks(BREW);
 		while (server.computeOnServer(s -> !stand(s.overworld().getBlockEntity(FLOOR)).getItem(3).isEmpty())) ctx.waitTick();
 	}
 
