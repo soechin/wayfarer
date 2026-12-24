@@ -88,7 +88,9 @@ public class EquipGameTest implements FabricClientGameTest {
 		items.set(Inventory.INVENTORY_SIZE - 1, "iron_helmet");
 		carry(ctx, server, 0, items);
 		wear(ctx, server, "leather_helmet");
-		check("OK worn=iron_helmet uses=165 took_off=leather_helmet", equip(ctx, mcp, "iron_helmet"), "with another helmet on");
+		// The first success since the inventory became full also tells of that.
+		check("OK worn=iron_helmet uses=165 took_off=leather_helmet\nevents\n- inventory_full", equip(ctx, mcp, "iron_helmet"),
+			"with another helmet on");
 		expectWorn(ctx, server, "iron_helmet", "with another helmet on");
 		expectCarried(ctx, server, "leather_helmet 1, stone_pickaxe 35", "with another helmet on");
 

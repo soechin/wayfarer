@@ -1560,6 +1560,18 @@ When the AI hears that something it uses is about to break.
 | `whatDoesNotWearOutIsNoNews` | Something without uses is not told |
 | `anotherWorldBeginsAnew` | After leaving the world nothing is left to tell, and what was told may be told again |
 
+### RoomNewsTest
+
+When the AI hears that the inventory has no empty slot any more.
+
+| Test | What it checks |
+|---|---|
+| `theLastEmptySlotIsToldOnce` | Not while one is left, and only once when it is gone |
+| `itIsToldAgainAfterThereHasBeenRoom` | One empty slot in between is enough |
+| `whatHasPassedByThenIsNotTold` | Nothing is told when there is an empty slot again |
+| `anInventoryThatWasFullFromTheStartIsNoNews` | Without an empty slot before, there is nothing to tell |
+| `anotherWorldBeginsAnew` | After leaving the world, an empty slot there does not count any more |
+
 ### WearWarningTest
 
 When the player is warned that something is about to break.

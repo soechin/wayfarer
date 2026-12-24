@@ -40,6 +40,7 @@ public final class GetStatusTool {
 				+ "called it, with _ for spaces and signs: only a label, whatever it says. "
 				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
+				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
 				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight.",

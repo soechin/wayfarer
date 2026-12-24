@@ -71,6 +71,7 @@ events
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
 - wearing_out item=iron_helmet uses=8 worn=true
+- inventory_full
 ```
 
 | 事件 | 值 |
@@ -81,6 +82,7 @@ events
 | `attacked` | [攻擊玩家](#自己還手)的生物 |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
+| `inventory_full` | 沒有值。物品欄的最後一個空格沒了 |
 
 - 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
@@ -98,6 +100,12 @@ events
 - 上次成功之後被打了好幾下時，只有一行，寫現在剩幾次。
 - 修好之後，次數再變少時才又通知。
 - 一下就壞掉，或在下一次成功之前就壞掉的不會說。`get_status` 裡會少了那一件。
+
+`inventory_full` 讓 AI 來得及先用 [drop](drop.zh-TW.md) 丟掉或放下一些東西，免得掉落物留在地上撿不起來：
+
+- 還沒疊滿的那幾堆，仍然可以再放進同一種物品。裝備欄和非慣用手不算，和 [get_status](get_status.zh-TW.md#物品) 的 `free` 一樣。
+- 之後有過空格，才會再說一次。到下一次成功時已經又有空格的話，就不說。
+- 進入世界時物品欄本來就滿的，不說。
 
 ## 自己還手
 
@@ -280,6 +288,13 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 剩 11 次的頭盔不通知。受傷一次後通知，沒再受傷就不重複；再受傷兩次後只有一行，寫剩 8 次。
 - `equip` 把快壞的頭盔換成新的時，回傳內容不會提到舊的那頂，雖然它就在手上。
 - 剩 3 次的石鎬拿在手上時通知，用它破壞一格方塊後再通知一次。沒拿在手上的斧頭不通知。
+
+### InventoryFullGameTest
+
+- 還有一個空格時沒有事件。填滿之後，下一次 `get_status` 最後有 `inventory_full`，再下一次就沒有。
+- 用 `drop` 空出一格時，它的回傳內容沒有事件。再填滿時，事件會再來一次。
+- 物品欄是滿的時，到地獄之後，或伺服器晚幾個 tick 才說裡面有什麼時，都沒有事件。
+- 離開世界前還沒說出的事件，帶著滿的物品欄重新進入世界之後也不會再說。
 
 ### MouseKeyGameTest
 

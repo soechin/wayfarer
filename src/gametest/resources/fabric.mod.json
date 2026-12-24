@@ -31,6 +31,7 @@
 			"wayfarer.gametest.EquipGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",
+			"wayfarer.gametest.InventoryFullGameTest",
 			"wayfarer.gametest.UseGameTest",
 			"wayfarer.gametest.UseOnBlockGameTest",
 			"wayfarer.gametest.UseOnAnimalsGameTest",

@@ -71,6 +71,7 @@ events
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
 - wearing_out item=iron_helmet uses=8 worn=true
+- inventory_full
 ```
 
 | Event | Values |
@@ -81,6 +82,7 @@ events
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
+| `inventory_full` | None. The last empty slot of the inventory is gone |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
 - An error stays one line. The events wait for the next success.
@@ -98,6 +100,12 @@ Time of day and weather, which are those of the overworld:
 - When there have been several hits since the last success, there is one line with the uses left now.
 - After a repair, it comes again once the uses get less.
 - What breaks all at once, or before the next success, is not told. It is missing in `get_status`.
+
+`inventory_full` comes in time to [drop](drop.md) or place something before drops stay on the ground:
+
+- Stacks that are not full can still take more of the same item. Armor and the off hand do not count, as with `free` in [get_status](get_status.md#items).
+- It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
+- An inventory that was already full when the player entered the world is not told.
 
 ## Fighting back
 
@@ -280,6 +288,13 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - A helmet with 11 uses left is not told. Once the player is hurt it is, but not again while nothing happens. After being hurt twice more, there is one line with 8 uses.
 - When `equip` changes a helmet that is about to break for a new one, its reply does not tell of the old one, which is in hand then.
 - A stone pickaxe with 3 uses left is told when it is in hand, and again after breaking a block with it. An axe that is not in hand is not told.
+
+### InventoryFullGameTest
+
+- With one empty slot there is no event. When it is filled, the next `get_status` ends with `inventory_full`, and the one after it has none.
+- The reply of a `drop` that makes room has none. When the slot is filled again, the event comes again.
+- With a full inventory there is none after coming to the nether, or when the server says some ticks late what is in it.
+- An event that was not told before the world was left is not told after entering it again with a full inventory.
 
 ### MouseKeyGameTest
 

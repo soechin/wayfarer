@@ -185,7 +185,9 @@ public class UseGameTest implements FabricClientGameTest {
 			use(ctx, mcp, "bucket", HOLE), "with two buckets and no room");
 		items.set(3, "bucket");
 		carry(ctx, server, 0, items);
-		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket", use(ctx, mcp, "bucket", HOLE), "with one bucket and no room");
+		// The first success since the inventory became full also tells of that.
+		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket\nevents\n- inventory_full", use(ctx, mcp, "bucket", HOLE),
+			"with one bucket and no room");
 	}
 
 	private static void fillsBottles(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

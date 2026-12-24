@@ -1560,6 +1560,18 @@ AI 什麼時候會知道正在用的東西快壞了。
 | `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |
 | `anotherWorldBeginsAnew` | 離開世界後沒有東西要說，說過的可以再說 |
 
+### RoomNewsTest
+
+AI 什麼時候會知道物品欄沒有空格了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLastEmptySlotIsToldOnce` | 還有一格時不說，沒有了才說，而且只說一次 |
+| `itIsToldAgainAfterThereHasBeenRoom` | 中間有過一個空格就會再說 |
+| `whatHasPassedByThenIsNotTold` | 已經又有空格時不說 |
+| `anInventoryThatWasFullFromTheStartIsNoNews` | 之前沒有過空格就沒有事件 |
+| `anotherWorldBeginsAnew` | 離開世界後，在那裡有過的空格不算數 |
+
 ### WearWarningTest
 
 什麼時候警告玩家有東西快壞了。

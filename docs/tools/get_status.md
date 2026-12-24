@@ -78,7 +78,7 @@ The `effects` line comes only when there is an effect on the player, good or bad
 
 ## Items
 
-The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted.
+The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted. When the last one is gone, an [event](README.md#events) says so.
 
 Then comes one line per kind, with the item id (without `minecraft:`):
 
