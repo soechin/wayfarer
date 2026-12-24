@@ -187,7 +187,7 @@ Stopped:
 - A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
 - B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest, and the reply says so when they were moved.
 - The player closes the chest after the items were moved. The reply says what was moved.
-- A chest that the server opens only after the call was cancelled closes, and the next look works. So does one that opens after a zombified piglin has attacked, and the player wins the fight.
+- A chest that the server opens only after the call was cancelled closes, and the next look works. So does one that opens after a zombified piglin has attacked, and the player wins the fight. An apple that the player picks up in the moment in which such a chest closes is known to the client.
 - A chest that the player opens themselves, after a call in which the server did not open it, stays open.
 
 ### Not checked in the game

@@ -279,11 +279,6 @@ public final class Trading {
 		}
 
 		@Override
-		protected void closed() {
-			askWhatIsCarried();
-		}
-
-		@Override
 		protected String unconfirmed() {
 			if (deal == null) return null;
 			return step == Step.TAKING ? TradeRules.unconfirmed(deal, made, now, asked, before) : TradeRules.confirmed(deal, made);

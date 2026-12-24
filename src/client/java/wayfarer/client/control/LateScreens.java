@@ -26,6 +26,7 @@ public final class LateScreens {
 				case WAITING -> false;
 				case CLOSING -> {
 					mouse.close(screen);
+					MenuClicks.askWhatIsCarried(player, screen);
 					yield true;
 				}
 				case OVER -> true;

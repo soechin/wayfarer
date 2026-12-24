@@ -166,11 +166,6 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 	}
 
 	@Override
-	protected final void closed() {
-		askWhatIsCarried();
-	}
-
-	@Override
 	protected final String unconfirmed() {
 		return !asked ? null : bench.isTaken() ? BenchRules.confirmed(makes) : BenchRules.unconfirmed(tool(), choice);
 	}

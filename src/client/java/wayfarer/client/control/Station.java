@@ -70,16 +70,21 @@ public final class Station<S extends Screen> {
 		return name + " was closed; the player did it, or it is out of reach or gone";
 	}
 
-	/** Leaves the mouse as it was before the screen opened, when it was the server that closed it. Vanilla then takes the mouse. */
+	/** For when the server has closed its screen: leaves the mouse as it was before that opened. Vanilla then takes the mouse. */
 	public void giveBackMouse() {
-		OwnScreens.forget();
 		mouse.restore();
+		end();
 	}
 
 	/** Closes its screen as the player would. If the server has yet to open it, that is done as soon as it has. */
 	public void close() {
 		if (isOpen()) mouse.close(screen);
 		else if (screen == null && clicked()) LateScreens.expect(player, kind, mouse, click);
+		end();
+	}
+
+	private void end() {
 		OwnScreens.forget();
+		MenuClicks.askWhatIsCarried(player, screen);
 	}
 }

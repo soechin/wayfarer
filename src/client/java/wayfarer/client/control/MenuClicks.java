@@ -2,6 +2,8 @@ package wayfarer.client.control;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -29,6 +31,17 @@ public final class MenuClicks {
 	public MenuClicks(LocalPlayer player, AbstractContainerMenu menu) {
 		this.player = player;
 		this.menu = menu;
+	}
+
+	/**
+	 * Asks the server what the player carries, now that a screen is closed, whoever closed it. Until the server hears of that, it tells what changes,
+	 * such as an item that the player picks up or gets back, only to the screen, which is gone here, and then takes it for told
+	 * ({@code ServerPlayer.doCloseContainer}). So the client would not know that the player has it.
+	 *
+	 * @param closed the screen, or null if there was none; only one that shows the inventory matters
+	 */
+	static void askWhatIsCarried(LocalPlayer player, Screen closed) {
+		if (closed instanceof AbstractContainerScreen<?>) new MenuClicks(player, player.inventoryMenu).askForEverything();
 	}
 
 	/** The slots of the player's inventory. What they wear and have in the off hand is in none of them. */

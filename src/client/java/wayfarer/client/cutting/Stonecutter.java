@@ -219,11 +219,6 @@ public final class Stonecutter {
 		}
 
 		@Override
-		protected void closed() {
-			askWhatIsCarried();
-		}
-
-		@Override
 		protected String unconfirmed() {
 			return cut != null ? CutRules.confirmed(order, cut, fallen) : asked ? CutRules.unconfirmed(order, before) : null;
 		}

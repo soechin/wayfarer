@@ -291,6 +291,10 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
 
+### ClosedScreenGameTest
+
+- The player picks up an apple in the moment in which the client has closed a chest, a crafting table, a furnace or an enchanting table, and the server has not heard of that. The client knows of the apple afterwards, and so does the AI.
+
 ### DefenseGameTest
 
 - When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_status` tells of both. After that, `goto` works.

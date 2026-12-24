@@ -18,6 +18,7 @@
 			"wayfarer.gametest.InspectAreaGameTest",
 			"wayfarer.gametest.PauseGameTest",
 			"wayfarer.gametest.PlayerControlGameTest",
+			"wayfarer.gametest.ClosedScreenGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",

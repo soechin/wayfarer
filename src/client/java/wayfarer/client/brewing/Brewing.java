@@ -142,12 +142,6 @@ public final class Brewing {
 			news.closed(place, used && load.count() > 0 && !now.brews() && isFilled() ? now.begun(TICKS) : now, used);
 		}
 
-		/** The client moves everything on its own first, and the server may not have done the same. */
-		@Override
-		protected void closed() {
-			askWhatIsCarried();
-		}
-
 		@Override
 		protected String unconfirmed() {
 			return order.unconfirmed(took, load);

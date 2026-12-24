@@ -18,6 +18,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
@@ -113,6 +114,7 @@ public class ChestGameTest implements FabricClientGameTest {
 			losesNothingWhenPaused(ctx, server, mcp, "shulker_box", ShulkerBoxScreen.class, 1);
 			saysWhatWasMovedWhenItIsStopped(ctx, server, mcp);
 			closesAChestThatOpensTooLate(ctx, server, mcp);
+			knowsWhatWasFoundMeanwhile(ctx, server, mcp);
 			fightsAlthoughAChestOpensTooLate(ctx, server, mcp);
 		}
 	}
@@ -458,6 +460,18 @@ public class ChestGameTest implements FabricClientGameTest {
 		if (opened != 1) throw new AssertionError("the chest should have opened after the call was cancelled");
 		checkNoScreen(ctx, false, "a chest that opened after the call was cancelled");
 		check("OK chest_free=27 free=35\nitems none=true", look(ctx, mcp), "after one that opened too late");
+		clear(ctx, server);
+	}
+
+	/** The client hears of what the player picks up in the moment in which a chest closes, also when that has opened only after the call. */
+	private static void knowsWhatWasFoundMeanwhile(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		carry(ctx, server, 0, List.of("dirt 3"));
+		server.runOnServer(_ -> SlowServer.findWhenClosing(Items.APPLE.getDefaultInstance()));
+		sendUntilClicked(ctx, mcp, target(FLOOR));
+		mcp.cancelLast();
+		ctx.waitTicks(LATE + 5);
+		expectCarried(ctx, server, "apple 1, dirt 3", "after picking up an apple while a chest closed that opened too late");
 		clear(ctx, server);
 	}
 

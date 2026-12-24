@@ -1,18 +1,20 @@
 package wayfarer.gametest;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-/** What the server does with clicks into a menu while a test makes it slow or strict. Server thread only. */
+/** What the server does with clicks into a menu while a test makes it slow or strict, and what the player finds while one closes. Server thread only. */
 public final class SlowServer {
 	/** With which click it begins, by the number of its slot, or null for a server as usual. */
 	private static IntPredicate first;
 	/** Whether it answers those clicks at once with everything as it was, and does nothing with them. */
 	private static boolean refuses;
 	private static final List<Runnable> HELD = new ArrayList<>();
+	private static ItemStack found = ItemStack.EMPTY;
 
 	private SlowServer() {
 	}
@@ -48,5 +50,19 @@ public final class SlowServer {
 		if (refuses) player.containerMenu.sendAllDataToRemote();
 		else HELD.add(click);
 		return true;
+	}
+
+	/** The player picks this up in the moment in which they close the next screen: the client has closed it, and the server has not heard of that. */
+	static void findWhenClosing(ItemStack item) {
+		found = item;
+	}
+
+	/** Called when it hears that the player has closed a screen, before it does anything. */
+	public static void closes(ServerPlayer player) {
+		if (found.isEmpty()) return;
+		player.getInventory().add(found);
+		found = ItemStack.EMPTY;
+		// Vanilla does so in every tick (ServerPlayer.tick), and tells it to the screen that it takes for open.
+		player.containerMenu.broadcastChanges();
 	}
 }

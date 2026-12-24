@@ -109,10 +109,6 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	protected void closing() {
 	}
 
-	/** Called once the screen is closed, whoever did it, if {@link #move} was called. */
-	protected void closed() {
-	}
-
 	@Override
 	public final String doing() {
 		return doing;
@@ -157,15 +153,6 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		return result;
 	}
 
-	/**
-	 * Asks what the player carries now, for a block that gives out something. When the server does that while the screen closes, it tells only the
-	 * screen, which is gone here, and then takes it for told ({@code ServerPlayer.doCloseContainer}). So the client would not know that the player
-	 * has it.
-	 */
-	protected final void askWhatIsCarried() {
-		new MenuClicks(player, player.inventoryMenu).askForEverything();
-	}
-
 	/** The reply when the inventory has no room any more for what still lies in it. Vanilla throws it on the ground when the screen closes. */
 	protected final ToolResult falls() {
 		String known = unconfirmed();
@@ -184,7 +171,6 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		if (looked) closing();
 		if (looked && mayClose() && !station.isOpen()) station.giveBackMouse();
 		else station.close();
-		if (looked) closed();
 	}
 
 	@Override

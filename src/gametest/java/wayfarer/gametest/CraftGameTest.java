@@ -482,7 +482,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		check("OK crafted=oak_planks n=4 carry=4", craft(ctx, mcp, "oak_planks"), "in creative mode");
 	}
 
-	private static void unlock(ClientGameTestContext ctx, TestServerContext server, String recipe) {
+	static void unlock(ClientGameTestContext ctx, TestServerContext server, String recipe) {
 		server.runCommand("recipe give @a " + recipe);
 		awaitRecipe(ctx, recipe);
 	}
