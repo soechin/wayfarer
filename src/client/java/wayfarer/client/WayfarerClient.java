@@ -12,6 +12,7 @@ import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BreakBlockTool;
 import wayfarer.client.tools.ChestTool;
 import wayfarer.client.tools.CraftTool;
+import wayfarer.client.tools.CutStoneTool;
 import wayfarer.client.tools.DropTool;
 import wayfarer.client.tools.EatTool;
 import wayfarer.client.tools.EnchantTool;
@@ -110,6 +111,7 @@ public class WayfarerClient implements ClientModInitializer {
 		AnvilTool.register(registry, player);
 		GrindstoneTool.register(registry, player);
 		SmithTool.register(registry, player);
+		CutStoneTool.register(registry, player);
 		EquipTool.register(registry, player);
 		DropTool.register(registry, player);
 		UseTool.register(registry, player);

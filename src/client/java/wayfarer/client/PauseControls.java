@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.Station;
@@ -65,8 +66,8 @@ public final class PauseControls {
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
 				|| screen instanceof ShulkerBoxScreen || screen instanceof EnchantmentScreen || screen instanceof AnvilScreen
-				|| screen instanceof GrindstoneScreen || screen instanceof SmithingScreen || screen instanceof InBedChatScreen
-				|| screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
+				|| screen instanceof GrindstoneScreen || screen instanceof SmithingScreen || screen instanceof StonecutterScreen
+				|| screen instanceof InBedChatScreen || screen instanceof DeathScreen || screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
 			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
@@ -102,9 +103,9 @@ public final class PauseControls {
 
 		/**
 		 * Lets the key pause the AI in a screen that is open while the AI does something: in that of a crafting table, furnace, chest,
-		 * enchanting table, anvil, grindstone or smithing table, in bed, and in the death screen and the loading screen after it, through which the
-		 * AI respawns. It does not resume there. Cost: the player has to close such a block that they opened themselves, to get up, or to respawn
-		 * themselves, before they can resume. A chat message that they begin with this letter in bed pauses the AI instead.
+		 * enchanting table, anvil, grindstone, smithing table or stonecutter, in bed, and in the death screen and the loading screen after it,
+		 * through which the AI respawns. It does not resume there. Cost: the player has to close such a block that they opened themselves, to get
+		 * up, or to respawn themselves, before they can resume. A chat message that they begin with this letter in bed pauses the AI instead.
 		 */
 		void listenIn(Screen screen) {
 			// Pressed in the same tick in which the screen opened: vanilla has forgotten that press by now (Gui.setScreen).

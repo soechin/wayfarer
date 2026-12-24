@@ -28,7 +28,7 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry, or get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again, or pick another place"),
-	/** The recipe book has no recipe for the item, or this kind of furnace does not smelt it. */
+	/** The recipe book has no recipe for the item, this kind of furnace does not smelt it, or a stonecutter does not make it out of that block. */
 	NO_RECIPE("get what it is made of, which unlocks most recipes"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),
@@ -46,6 +46,11 @@ public enum ErrorCode {
 	 * may be. Or there was no room any more for everything.
 	 */
 	NOT_CHANGED("call it again without apply to see what would come out"),
+	/**
+	 * cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no
+	 * room any more for everything.
+	 */
+	NOT_CUT("call get_status to see what you carry"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
 	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
 	/** drop stopped before the server confirmed that the items are thrown away. */
