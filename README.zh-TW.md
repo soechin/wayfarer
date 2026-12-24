@@ -21,12 +21,13 @@
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備，或把它脫下來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能點火、點亮地獄傳送門、用骨粉催熟、放終界之眼，以及剪羊毛、擠奶和餵動物 |
+| [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或殺動物取得食物；很可能會打死玩家時會先警告 |
 | [enter_portal](docs/tools/enter_portal.zh-TW.md) | 穿過打開的地獄或終界傳送門，到另一個維度 |
 | [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 
-目前還沒有戰鬥和使用箱子的工具。
+目前還沒有使用箱子的工具。
 
 ## 開始之前
 

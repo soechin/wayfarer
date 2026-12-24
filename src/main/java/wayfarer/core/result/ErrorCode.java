@@ -40,6 +40,8 @@ public enum ErrorCode {
 	NOT_DROPPED("call drop again, or call get_status to see what you carry"),
 	/** use stopped before the server confirmed that something has changed. */
 	NOT_USED("call use again, or pick another place"),
+	/** attack stopped before a mob was dead. */
+	NOT_KILLED("call get_surroundings to see what is around you"),
 	/** eat stopped before the server confirmed that something was eaten or drunk. */
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */

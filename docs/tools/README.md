@@ -15,6 +15,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [equip](equip.md) | Puts on armor that the player carries, or takes it off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, lights fire or a nether portal, uses bone meal and ender eyes, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
@@ -48,6 +49,7 @@ ERR CODE | reason | hint=next step
 | `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
+| `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
 | `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |

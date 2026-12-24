@@ -1,0 +1,121 @@
+package wayfarer.client.attacking;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.world.Nearby;
+import wayfarer.core.attacking.AttackRules.Spared;
+import wayfarer.core.attacking.Difficulty;
+import wayfarer.core.attacking.FightOdds;
+import wayfarer.core.attacking.FightOdds.Foe;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/** What the client knows about a mob that matters in a fight. Client thread only. */
+final class MobFacts {
+	/** Derived: an enderman gets one and a half times as fast when it is angry ({@code Enderman.SPEED_MODIFIER_ATTACKING}), the others less. */
+	private static final double FASTER_WHEN_ANGRY = 1.5;
+	/** Vanilla: what a charged creeper adds to {@code Creeper.explosionRadius}, which is 3 as a rule ({@code Creeper.explodeCreeper}). */
+	private static final int BLAST_RADIUS = 3;
+	private static final int TIMES_WHEN_CHARGED = 2;
+	/** Measured: zombies were kept off as well with a wall 3.5 blocks away from the player as without one. */
+	private static final int ROOM = 3;
+	/** Measured: with that wall, a creeper explodes closer to the player. Derived: without one it is pushed to 4.5 blocks. */
+	private static final int ROOM_FOR_A_CREEPER = 5;
+	/** Vanilla: how far beside a mob a sword also hits, and how far from the player ({@code Player.doSweepAttack}). */
+	private static final AABB SWEEP = new AABB(-1, -0.25, -1, 1, 0.25, 1);
+	private static final double SWEEP_REACH = 3;
+
+	private MobFacts() {
+	}
+
+	/** Why the player does not attack the mob, or null. */
+	static Spared spared(Mob mob) {
+		if (mob instanceof AbstractVillager || mob instanceof AbstractGolem && !(mob instanceof Enemy) || mob instanceof Allay) return Spared.OF_A_VILLAGE;
+		if (mob instanceof TamableAnimal animal && animal.isTame() || mob instanceof AbstractHorse horse && horse.isTamed()) return Spared.TAME;
+		if (mob.hasCustomName()) return Spared.NAMED;
+		if (mob.isLeashed()) return Spared.ON_A_LEAD;
+		return mob instanceof EnderDragon ? Spared.IN_PARTS : null;
+	}
+
+	/** Whether it can hurt the player in close combat. */
+	static boolean hitsBack(LivingEntity mob) {
+		return usual(mob).hasAttribute(Attributes.ATTACK_DAMAGE);
+	}
+
+	/** Whether it is a hostile mob that is after somebody now, which near the player is as a rule the player. */
+	static boolean attacks(Mob mob) {
+		return mob instanceof Enemy && mob.isAggressive() && hitsBack(mob) && spared(mob) == null;
+	}
+
+	/** The mobs to reckon with when the player attacks this one: those that attack them already, and those that it calls. */
+	static List<Mob> opponents(LocalPlayer player, Mob mob) {
+		// Vanilla: when a neutral mob is hurt, the others of its kind get angry, too (HurtByTargetGoal.setAlertOthers); only endermen fight alone.
+		boolean calls = mob instanceof NeutralMob && !(mob instanceof Enderman);
+		Stream<Mob> others = Nearby.of(Mob.class, player).stream()
+			.filter(other -> other != mob && (attacks(other) || calls && other.getType() == mob.getType() && spared(other) == null));
+		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).toList();
+	}
+
+	/** What matters about a mob that hits back for how the fight ends. */
+	static Foe foe(LocalPlayer player, Mob mob) {
+		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
+		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
+		return new Foe(Weapons.hits(player, mob), damage(player, mob, room), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, mob instanceof Creeper);
+	}
+
+	/** What one hit of it, or its explosion, costs the player with what they wear. */
+	private static double damage(LocalPlayer player, Mob mob, boolean room) {
+		double damage = mob instanceof Creeper creeper ? FightOdds.blast(creeper.isPowered() ? BLAST_RADIUS * TIMES_WHEN_CHARGED : BLAST_RADIUS, room)
+			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
+		return Weapons.afterArmor(player, Difficulty.valueOf(player.level().getDifficulty().name()).scale(damage), player.damageSources().mobAttack(mob));
+	}
+
+	/** What every one of its kind begins with, because the server does not tell all of what this one has. */
+	@SuppressWarnings("unchecked") // the type of a living entity is one of a living entity
+	private static AttributeSupplier usual(LivingEntity mob) {
+		return DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) mob.getType());
+	}
+
+	/** Whether nothing keeps the mob from being pushed away when it stands before the player, such as the steps of a stairway that it comes down. */
+	private static boolean hasRoom(LocalPlayer player, Mob mob, int blocks) {
+		Vec3 way = mob.position().subtract(player.position()).horizontal().normalize();
+		return way.lengthSqr() > 0 && IntStream.rangeClosed(1, blocks)
+			.allMatch(far -> player.level().noCollision(player, player.getBoundingBox().move(way.scale(far))));
+	}
+
+	/** Whether a sword would also hit something beside the mob that is not to be hit. */
+	static boolean hasBystander(LocalPlayer player, Mob mob) {
+		AABB swept = mob.getBoundingBox();
+		swept = new AABB(swept.minX + SWEEP.minX, swept.minY + SWEEP.minY, swept.minZ + SWEEP.minZ, swept.maxX + SWEEP.maxX, swept.maxY + SWEEP.maxY,
+			swept.maxZ + SWEEP.maxZ);
+		return !player.level().getEntitiesOfClass(LivingEntity.class, swept, beside -> beside != player && beside != mob && beside.isAlive()
+			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(beside, mob.getType())).isEmpty();
+	}
+
+	private static boolean mayBeHit(LivingEntity beside, EntityType<?> kind) {
+		if (!(beside instanceof Mob mob) || spared(mob) != null) return false;
+		return mob.getType() == kind || mob instanceof Enemy && !(mob instanceof NeutralMob) || attacks(mob);
+	}
+}

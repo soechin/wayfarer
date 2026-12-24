@@ -1,0 +1,133 @@
+package wayfarer.core.attacking;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.AttackRules.Candidate;
+import wayfarer.core.attacking.AttackRules.Spared;
+import wayfarer.core.attacking.AttackRules.Trait;
+import wayfarer.core.observe.SeenMob;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static wayfarer.core.attacking.AttackRules.Trait.ANGRY;
+import static wayfarer.core.attacking.AttackRules.Trait.HITS_BACK;
+import static wayfarer.core.attacking.AttackRules.Trait.RECOVERING;
+import static wayfarer.core.attacking.AttackRules.Trait.STRUCK;
+import static wayfarer.core.attacking.AttackRules.Trait.WANTED;
+import static wayfarer.core.attacking.AttackRules.Trait.YOUNG;
+
+class AttackRulesTest {
+	private static final double REACH = 3;
+
+	@Test
+	void theNearestIsHit() {
+		assertHit(1, near(2.5, WANTED), near(1, WANTED), near(2, WANTED));
+	}
+
+	@Test
+	void oneThatCannotBeClickedOnIsPassedOver() {
+		assertHit(1, far(1, "stone at 4,5,6", WANTED), near(2, WANTED));
+	}
+
+	@Test
+	void oneThatIsSparedIsPassedOver() {
+		assertHit(1, spared(1, Spared.TAME), near(2, WANTED));
+	}
+
+	@Test
+	void ofTwoThatHitBackTheOneThatIsNotHurtYetIsHit() {
+		assertHit(1, near(1, WANTED, HITS_BACK, RECOVERING), near(2, WANTED, HITS_BACK));
+	}
+
+	@Test
+	void oneThatHitsBackComesBeforeAnAnimal() {
+		assertHit(1, near(1, WANTED, STRUCK), near(2, HITS_BACK, ANGRY));
+	}
+
+	@Test
+	void anAnimalThatWasHitIsFinishedFirst() {
+		assertHit(1, near(1, WANTED), near(2, WANTED, STRUCK, RECOVERING));
+	}
+
+	@Test
+	void aGrownAnimalComesBeforeAYoungOne() {
+		assertHit(1, near(1, WANTED, YOUNG), near(2, WANTED));
+	}
+
+	@Test
+	void oneThatIsAngryIsWaitedFor() {
+		assertHit(-1, far(9, null, WANTED, HITS_BACK, ANGRY));
+	}
+
+	@Test
+	void oneThatWasPushedAwayIsWaitedFor() {
+		assertHit(-1, far(4, null, WANTED, HITS_BACK, STRUCK));
+	}
+
+	@Test
+	void oneThatDoesNotComeIsOutOfReach() {
+		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 5.0 blocks away; you reach 3.0 blocks from your eyes"
+			+ " | hint=go closer with goto", refused(far(9, null, WANTED, HITS_BACK), far(5, null, WANTED, HITS_BACK)));
+	}
+
+	@Test
+	void anAnimalThatRunsAwayIsNotWaitedFor() {
+		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 4.0 blocks away; you reach 3.0 blocks from your eyes"
+			+ " | hint=go closer with goto", refused(far(4, null, WANTED, STRUCK)));
+	}
+
+	@Test
+	void saysWhatIsInFrontOfIt() {
+		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=go where nothing is between you and it",
+			refused(far(2, "glass at 4,5,6", WANTED, HITS_BACK)));
+	}
+
+	@Test
+	void saysWhenThereIsNoneOfTheKind() {
+		assertEquals("ERR CANNOT_REACH | there is no zombie near you | hint=get_surroundings lists the mobs around you", refused(near(1, HITS_BACK, ANGRY)));
+	}
+
+	@Test
+	void countsWhyNoneMayBeHit() {
+		assertEquals("ERR NOT_ALLOWED | attack does not hit the zombie near you (tame: 1, has a name: 2) | hint=look for others farther away",
+			refused(spared(1, Spared.NAMED), spared(1, Spared.TAME), spared(2, Spared.NAMED)));
+	}
+
+	@Test
+	void theFightGoesOnWhileOneIsAfterThePlayer() {
+		assertTrue(AttackRules.goesOn(List.of(near(1, WANTED), far(9, null, HITS_BACK, ANGRY))));
+		assertTrue(AttackRules.goesOn(List.of(near(1, HITS_BACK, STRUCK))));
+	}
+
+	@Test
+	void theFightIsOverWhenNoneIsAfterThePlayer() {
+		assertFalse(AttackRules.goesOn(List.of(near(1, WANTED, STRUCK), near(1, HITS_BACK),
+			new Candidate(new SeenMob("1,2,3", 1, true, null), Spared.NAMED, Set.of(HITS_BACK, ANGRY)))));
+	}
+
+	private static Candidate near(double distance, Trait... traits) {
+		return new Candidate(new SeenMob("1,2,3", distance, true, null), null, Set.of(traits));
+	}
+
+	private static Candidate far(double distance, String blocker, Trait... traits) {
+		return new Candidate(new SeenMob("1,2,3", distance, false, blocker), null, Set.of(traits));
+	}
+
+	private static Candidate spared(double distance, Spared why) {
+		return new Candidate(new SeenMob("1,2,3", distance, true, null), why, Set.of(WANTED));
+	}
+
+	private static void assertHit(int expected, Candidate... mobs) {
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs), REACH);
+		assertNull(choice.refused());
+		assertEquals(expected, choice.mob());
+	}
+
+	private static String refused(Candidate... mobs) {
+		return AttackRules.choose("zombie", List.of(mobs), REACH).refused().text();
+	}
+}

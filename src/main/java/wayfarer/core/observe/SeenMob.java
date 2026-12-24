@@ -12,9 +12,13 @@ import wayfarer.core.result.ToolResult;
  * @param blocker  what is in front of it when it is near enough, such as {@code oak_fence at 1,2,3}; otherwise null
  */
 public record SeenMob(String pos, double distance, boolean inSight, String blocker) {
-	/** What to say when there is none of a kind around. */
-	public static ToolResult none(String kind) {
-		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the animals around you");
+	/**
+	 * What to say when there is none of a kind around.
+	 *
+	 * @param listed what to look for instead, such as {@code animals}
+	 */
+	public static ToolResult none(String kind, String listed) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the " + listed + " around you");
 	}
 
 	/**

@@ -88,7 +88,7 @@ public final class AnimalRules {
 
 	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
 	private static ToolResult none(String item, String kind, List<Candidate> animals) {
-		if (animals.isEmpty()) return SeenMob.none(kind);
+		if (animals.isEmpty()) return SeenMob.none(kind, "animals");
 		Map<Unfit, Long> reasons = animals.stream()
 			.collect(Collectors.groupingBy(Candidate::unfit, () -> new EnumMap<>(Unfit.class), Collectors.counting()));
 		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));

@@ -1,0 +1,37 @@
+package wayfarer.client.tools;
+
+import com.google.gson.JsonObject;
+import wayfarer.client.attacking.Attacking;
+import wayfarer.client.control.PlayerControl;
+import wayfarer.mcp.Args;
+import wayfarer.mcp.ToolRegistry;
+
+/** {@code attack}: fight a kind of mob and answer when one is dead. */
+public final class AttackTool {
+	private AttackTool() {
+	}
+
+	public static void register(ToolRegistry registry, PlayerControl control) {
+		Attacking attacking = new Attacking(control);
+		JsonObject props = new JsonObject();
+		props.add("entity", Args.textSchema("kind of mob to attack, such as zombie or cow"));
+		props.add("anyway", Args.flagSchema("true to fight even if that would likely kill you; leave it out at first"));
+		registry.register("attack",
+			"Kill a mob of a kind, to defend yourself or for food. You stand still and hit the nearest one within 3 blocks with the best weapon that "
+				+ "you carry. Each hit pushes a mob away, so most never get to you, even with a bare hand: do not run from a zombie or spider, but "
+				+ "attack it as soon as it comes. A mob that is after you may still be on its way; you wait for it. Others that attack you "
+				+ "meanwhile are fought, too. For an animal go next to it first; it runs away when it is hit, so go after it and call this again. "
+				+ "When the fight would likely kill you, nothing happens but an answer with about how much health it would cost, for close "
+				+ "combat only, not for arrows and fireballs. A stairway or a narrow place where mobs come from above is bad, because they cannot "
+				+ "be pushed away there. A creeper explodes a few blocks away after the first hit, which costs about 8 health without armor. "
+				+ "Never hits players, villagers, golems, or mobs that are tame, have a name or are on a lead; in a fence there may be "
+				+ "animals of the player, so ask first. Zombified piglins, wolves and bees call the others of their kind. Answers when the mob is dead "
+				+ "and nothing else is after you, with n= how many of the kind if more than one, pos= where the last one died, so go there for what it "
+				+ "dropped, also= other kinds that you killed, with= the weapon, and your health, or why it stopped, or when the player pauses you.",
+			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
+			String entity = Args.text(args, "entity");
+			boolean anyway = Args.flag(args, "anyway");
+			return ActionCall.run("attacking", cancelled, stop -> attacking.start(entity, anyway, stop));
+		});
+	}
+}

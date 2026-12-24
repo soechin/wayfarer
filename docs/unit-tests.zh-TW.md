@@ -812,6 +812,96 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeGoesOnlyIntoAFrame` | 別的方塊不行，提示會說框架在哪裡 |
 | `aFrameTakesOneEye` | 已經有眼睛的框架不行 |
 
+## 攻擊（`core/attacking`）
+
+### AttackRulesTest
+
+打哪一隻，以及不能打時告訴 AI 什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNearestIsHit` | 打最近的 |
+| `oneThatCannotBeClickedOnIsPassedOver` | 跳過看不到或搆不到的 |
+| `oneThatIsSparedIsPassedOver` | 也跳過不能打的，例如已馴服的 |
+| `ofTwoThatHitBackTheOneThatIsNotHurtYetIsHit` | 兩隻都會還手時，打現在推得開的那隻，即使牠比較遠 |
+| `oneThatHitsBackComesBeforeAnAnimal` | 會還手的比已經打過的動物優先 |
+| `anAnimalThatWasHitIsFinishedFirst` | 先殺死打過的動物，再打下一隻 |
+| `aGrownAnimalComesBeforeAYoungOne` | 先打成年的，即使幼年的比較近 |
+| `oneThatIsAngryIsWaitedFor` | 正在追玩家的還搆不到時，等牠過來 |
+| `oneThatWasPushedAwayIsWaitedFor` | 被推開的也等牠回來 |
+| `oneThatDoesNotComeIsOutOfReach` | 沒在追玩家的就是搆不到；原因會寫最近的在哪裡、有多遠 |
+| `anAnimalThatRunsAwayIsNotWaitedFor` | 被打後逃走的動物不等 |
+| `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫是什麼擋住 |
+| `saysWhenThereIsNoneOfTheKind` | 沒有這種生物時會說明，即使有別的生物在攻擊 |
+| `countsWhyNoneMayBeHit` | 全都不能打時，依原因寫出各有幾隻 |
+| `theFightGoesOnWhileOneIsAfterThePlayer` | 殺死一隻後，附近還有生氣的或打過的，就繼續打 |
+| `theFightIsOverWhenNoneIsAfterThePlayer` | 動物、沒生氣的和不能打的，不會讓戰鬥繼續 |
+
+### FightProgressTest
+
+什麼時候再打，什麼時候放棄。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theNextHitWaitsForTheAnswerToTheLast` | 點擊後，等生物出現受傷反應才再打 |
+| `theAnswerCanComeBeforeTheNextTick` | 反應可能在下一刻就到 |
+| `withoutAnAnswerItIsTriedAgain` | 一秒內沒反應就再試 |
+| `severalHitsWithoutAnEffectEndIt` | 連續 5 下沒反應就停止 |
+| `onlyHitsInARowCount` | 有一下打中，就重新算 |
+| `somethingThatStaysInTheWayEndsIt` | 3 秒都無法點擊就停止 |
+| `aClickInBetweenStartsThatWaitAnew` | 中間有點擊成功，就重新算 |
+| `whenNoneComesItIsGivenUp` | 10 秒都沒有東西進入範圍就停止 |
+| `oneInReachStartsThatWaitAnew` | 有東西進入範圍，就重新算 |
+| `beingShotAtEndsTheWait` | 搆不到任何目標時受傷，立刻停止 |
+| `beingHurtWhileOneIsInReachIsPartOfTheFight` | 範圍內有目標時受傷，不會停止 |
+| `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
+
+### WeaponTest
+
+武器的效果，以及要用哪一件。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aHitBeforeTheFullChargeDoesLess` | 沒蓄滿時傷害較少，和原版一樣 |
+| `mobsThatHitBackAreHitAsSoonAsItCounts` | 會還手的每 10 刻打一下，其他的等蓄滿 |
+| `countsTheHitsUntilTheMobIsDead` | 要打幾下由血量、傷害和盔甲算出 |
+| `theOneThatKillsTheSoonestIsTaken` | 用最快能殺死的武器 |
+| `aSwordIsNotTakenWhenSomethingStandsBesideTheMob` | 旁邊有不能打的時不用劍 |
+| `whatIsToBeRepairedComesLast` | 快壞掉的珍貴武器最後才用 |
+| `whatHitsNothingIsNotTaken` | 不用長矛，因為它打的不是點擊的目標 |
+| `ofEqualOnesWhatDoesNotWearOutIsTaken` | 條件一樣時，用不會損耗的 |
+| `ofEqualOnesTheOneInHandIsTakenThenTheFirst` | 再來是手上的，最後是排在最前面的 |
+
+### DifficultyTest
+
+各種難度下每一下的傷害。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aHitDependsOnTheDifficulty` | 3 點傷害從和平到困難分別是 0、2.5、3、4.5 |
+| `aSmallHitIsNotRaisedWhenItIsEasy` | 簡單模式下，很小的傷害不會變得比普通高 |
+
+### FightOddsTest
+
+一場戰鬥大約會損失多少血。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsPushedAwayCostsNothing` | 殭屍和衛道士來得及推開，不會損血 |
+| `aLittleResistanceDoesNotMatter` | 有些殭屍有一點抗擊退，也一樣 |
+| `whatIsTooFastHitsNowAndThen` | 生氣的終界使者太快，每 40 刻打中一下 |
+| `whatIsHardlyPushedHitsAllTheTime` | 豬布獸幾乎推不動，每 20 刻打中一下 |
+| `withoutRoomNothingIsPushedAway` | 在階梯這種沒有空間的地方，殭屍也一樣 |
+| `whereThereIsRoomTheyAllHitAtOnce` | 在空曠處，兩隻推不開的會同時打 |
+| `whereThereIsNoRoomTheyComeOneAfterTheOther` | 沒有空間時，兩隻會一隻一隻來 |
+| `onlySoManyAreKeptOff` | 最多同時擋住 4 隻，每多一隻多挨一下 |
+| `aCreeperExplodesUnlessTheFirstHitKillsIt` | 苦力怕會爆炸，除非一下就打死 |
+| `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
+| `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
+| `aFightThatThePlayerSurvivesIsNotRefused` | 損失比血量少時不會拒絕 |
+| `aFightThatWouldKillThePlayerIsRefused` | 一樣多或更多時拒絕，並寫出兩個數字 |
+| `namesTheBareHandAndHowManyOthersThereAre` | 原因會寫空手，以及還有幾隻在攻擊 |
+
 ## 吃喝（`core/eating`）
 
 ### EatRulesTest

@@ -812,6 +812,96 @@ Which blocks bone meal and ender eyes may be used on.
 | `anEyeGoesOnlyIntoAFrame` | Not into another block; the hint says where frames are |
 | `aFrameTakesOneEye` | Not into a frame that has one |
 
+## Attacking (`core/attacking`)
+
+### AttackRulesTest
+
+Which mob is hit, and what the AI is told when it is none.
+
+| Test | What it checks |
+|---|---|
+| `theNearestIsHit` | The nearest one is hit |
+| `oneThatCannotBeClickedOnIsPassedOver` | One that the player cannot see or reach is passed over |
+| `oneThatIsSparedIsPassedOver` | So is one that is spared, such as a tame one |
+| `ofTwoThatHitBackTheOneThatIsNotHurtYetIsHit` | Of two that hit back, the one that a hit pushes away now is taken, even if it is farther away |
+| `oneThatHitsBackComesBeforeAnAnimal` | One that hits back comes before an animal that was hit already |
+| `anAnimalThatWasHitIsFinishedFirst` | An animal that was hit is killed before another one is begun |
+| `aGrownAnimalComesBeforeAYoungOne` | A grown animal is taken before a young one that is nearer |
+| `oneThatIsAngryIsWaitedFor` | One that is after the player is waited for when it is out of reach |
+| `oneThatWasPushedAwayIsWaitedFor` | So is one that a hit has pushed away |
+| `oneThatDoesNotComeIsOutOfReach` | One that is not after the player is out of reach; the reason says where and how far away the nearest is |
+| `anAnimalThatRunsAwayIsNotWaitedFor` | An animal that was hit and runs away is not waited for |
+| `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
+| `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
+| `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
+| `theFightGoesOnWhileOneIsAfterThePlayer` | After a kill the fight goes on while an angry one, or one that was hit, is around |
+| `theFightIsOverWhenNoneIsAfterThePlayer` | Animals, calm mobs and spared ones do not keep it going |
+
+### FightProgressTest
+
+When to hit again, and when to give a fight up.
+
+| Test | What it checks |
+|---|---|
+| `theNextHitWaitsForTheAnswerToTheLast` | After a click, the next one waits until the mob shows that it is hurt |
+| `theAnswerCanComeBeforeTheNextTick` | That can be in the very next tick |
+| `withoutAnAnswerItIsTriedAgain` | Without a reaction for a second, it is tried again |
+| `severalHitsWithoutAnEffectEndIt` | 5 hits in a row without a reaction end the fight |
+| `onlyHitsInARowCount` | A hit that works starts that count anew |
+| `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
+| `aClickInBetweenStartsThatWaitAnew` | A click in between starts that wait anew |
+| `whenNoneComesItIsGivenUp` | When nothing is in reach for 10 seconds, it ends |
+| `oneInReachStartsThatWaitAnew` | One in reach starts that wait anew |
+| `beingShotAtEndsTheWait` | Being hurt while nothing is in reach ends it at once |
+| `beingHurtWhileOneIsInReachIsPartOfTheFight` | Being hurt while one is in reach does not end it |
+| `itEndsWithinTheMostTicks` | No fight takes longer than a minute |
+
+### WeaponTest
+
+What a weapon does, and which one is taken.
+
+| Test | What it checks |
+|---|---|
+| `aHitBeforeTheFullChargeDoesLess` | A hit before the full charge does less, as in vanilla |
+| `mobsThatHitBackAreHitAsSoonAsItCounts` | Mobs that hit back are hit every 10 ticks, others at full charge |
+| `countsTheHitsUntilTheMobIsDead` | The number of hits follows from health, damage and armor |
+| `theOneThatKillsTheSoonestIsTaken` | The weapon that kills the soonest is taken |
+| `aSwordIsNotTakenWhenSomethingStandsBesideTheMob` | No sword when something beside the mob must not be hit |
+| `whatIsToBeRepairedComesLast` | A precious weapon that is about to break comes last |
+| `whatHitsNothingIsNotTaken` | A spear, which does not hit what is clicked on, is not taken |
+| `ofEqualOnesWhatDoesNotWearOutIsTaken` | Of equal ones, what does not wear out is taken |
+| `ofEqualOnesTheOneInHandIsTakenThenTheFirst` | Then the one in hand, then the first one |
+
+### DifficultyTest
+
+What a hit does on each difficulty.
+
+| Test | What it checks |
+|---|---|
+| `aHitDependsOnTheDifficulty` | A hit of 3 does 0, 2.5, 3 and 4.5 from peaceful to hard |
+| `aSmallHitIsNotRaisedWhenItIsEasy` | On easy a small hit does not do more than on normal |
+
+### FightOddsTest
+
+How much health a fight will likely cost.
+
+| Test | What it checks |
+|---|---|
+| `whatIsPushedAwayCostsNothing` | A zombie and a vindicator, which are pushed away in time, cost nothing |
+| `aLittleResistanceDoesNotMatter` | Nor does a zombie with the little resistance that some have |
+| `whatIsTooFastHitsNowAndThen` | An angry enderman is too fast, and hits every 40 ticks |
+| `whatIsHardlyPushedHitsAllTheTime` | A hoglin is hardly pushed, and hits every 20 ticks |
+| `withoutRoomNothingIsPushedAway` | So does a zombie where there is no room, as on a stairway |
+| `whereThereIsRoomTheyAllHitAtOnce` | In the open, two that cannot be pushed hit at the same time |
+| `whereThereIsNoRoomTheyComeOneAfterTheOther` | Without room, two come one after the other |
+| `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
+| `aCreeperExplodesUnlessTheFirstHitKillsIt` | A creeper costs its explosion, unless one hit kills it |
+| `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
+| `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
+| `aFightThatThePlayerSurvivesIsNotRefused` | A fight that costs less than the health is not refused |
+| `aFightThatWouldKillThePlayerIsRefused` | One that costs as much or more is refused, with both numbers |
+| `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
 ## Eating (`core/eating`)
 
 ### EatRulesTest

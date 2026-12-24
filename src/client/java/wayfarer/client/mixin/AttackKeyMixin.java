@@ -5,8 +5,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wayfarer.client.control.AttackKey;
 
 /**
- * Lets the AI press and hold the attack key. Vanilla breaks a block only while the key is down and the game has the mouse
+ * Lets the AI press and hold the attack key. Vanilla hits only while the key is down and the game has the mouse
  * ({@code Minecraft.handleKeybinds}), but the player may use the mouse elsewhere while the AI plays. Everything after that
  * decision is vanilla's, so the server gets the same packets as from a player.
  */
@@ -37,7 +39,10 @@ public abstract class AttackKeyMixin implements AttackKey {
 	/** The block to attack in this tick, or null to leave the key to the player. */
 	@Unique
 	private BlockPos wayfarer$block;
-	/** What it was before the attack. */
+	/** The entity to attack in this tick, or null. */
+	@Unique
+	private Entity wayfarer$entity;
+	/** What the block was before the attack. */
 	@Unique
 	private BlockState wayfarer$before;
 	@Unique
@@ -53,6 +58,12 @@ public abstract class AttackKeyMixin implements AttackKey {
 	public void wayfarer$attack(BlockPos block) {
 		wayfarer$block = block;
 		wayfarer$before = level.getBlockState(block);
+		wayfarer$forget();
+	}
+
+	@Override
+	public void wayfarer$attack(Entity entity) {
+		wayfarer$entity = entity;
 		wayfarer$forget();
 	}
 
@@ -75,6 +86,15 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@ModifyVariable(method = "continueAttack", at = @At("HEAD"), argsOnly = true)
 	private boolean wayfarer$holdKey(boolean heldByPlayer) {
+		if (wayfarer$entity != null) {
+			wayfarer$attacked = !player.isUsingItem() && hitResult instanceof EntityHitResult hit && hit.getEntity() == wayfarer$entity;
+			if (wayfarer$attacked) {
+				missTime = 0;
+				startAttack();
+			}
+			// Vanilla: a key that stays down would go on with the block behind it, once the entity is out of the crosshair.
+			return false;
+		}
 		if (wayfarer$block == null) return heldByPlayer;
 		// Vanilla ignores the attack key while the player uses an item, such as a shield.
 		wayfarer$attacked = !player.isUsingItem() && hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
@@ -98,5 +118,6 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void wayfarer$letGo(CallbackInfo ci) {
 		wayfarer$block = null;
+		wayfarer$entity = null;
 	}
 }

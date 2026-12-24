@@ -154,8 +154,8 @@ tasks.register('gameTestCoverage', JacocoReport) {
 // What "covered" means for wayfarer.core in AGENTS.md. Other packages only get the report.
 // Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
 // class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking, core.placing,
-// core.crafting, core.smelting, core.equipping, core.dropping, core.using, core.eating, core.sleeping, core.road, ClickProgress and
-// InventoryProgress, where the rules for changing the world, what the player carries and their spawn are.
+// core.crafting, core.smelting, core.equipping, core.dropping, core.using, core.attacking, core.eating, core.sleeping, core.road,
+// ClickProgress and InventoryProgress, where the rules for changing the world, what the player carries and their spawn are.
 jacocoTestCoverageVerification {
 	dependsOn test
 	violationRules {
@@ -179,7 +179,7 @@ jacocoTestCoverageVerification {
 			element = 'CLASS'
 			includes = ['wayfarer.core.breaking.*', 'wayfarer.core.placing.*', 'wayfarer.core.crafting.*', 'wayfarer.core.smelting.*',
 				'wayfarer.core.equipping.*', 'wayfarer.core.using.*', 'wayfarer.core.eating.*', 'wayfarer.core.sleeping.*', 'wayfarer.core.road.*',
-				'wayfarer.core.dropping.*', 'wayfarer.core.control.ClickProgress*', 'wayfarer.core.control.InventoryProgress*']
+				'wayfarer.core.dropping.*', 'wayfarer.core.attacking.*', 'wayfarer.core.control.ClickProgress*', 'wayfarer.core.control.InventoryProgress*']
 			limit {
 				counter = 'LINE'
 				minimum = 1.00
