@@ -102,6 +102,7 @@ blocks r=16
 - 工作台、床
 - 熔爐、高爐和煙燻爐，也就是 [smelt](smelt.zh-TW.md) 能用的
 - [enchant](enchant.zh-TW.md) 使用的附魔台、書櫃，以及用來做紙和書的甘蔗
+- [anvil](anvil.zh-TW.md) 使用的鐵砧，包括變舊的兩種，以及 [grindstone](grindstone.zh-TW.md) 使用的砂輪
 - [chest](chest.zh-TW.md) 能打開的每一種儲物箱，包括木桶和界伏盒
 - 地獄傳送門、終界傳送門、終界折躍門
 - 終界傳送門框架，不管有沒有放終界之眼
@@ -173,6 +174,10 @@ blocks r=16
 ### EnchantGameTest
 
 - 列出附魔台、書櫃和甘蔗。
+
+### AnvilGameTest
+
+- 列出鐵砧、變舊的兩種鐵砧，以及砂輪。
 
 ### PauseGameTest
 

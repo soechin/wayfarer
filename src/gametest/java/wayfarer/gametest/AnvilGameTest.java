@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.InputType;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
@@ -68,6 +69,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
+			areListedAround(ctx, server, mcp);
 			repairs(ctx, server, mcp);
 			joinsTwo(ctx, server, mcp);
 			usesBooks(ctx, server, mcp);
@@ -84,6 +86,18 @@ public class AnvilGameTest implements FabricClientGameTest {
 			leavesTheNameToThePlayer(ctx, server, mcp);
 			saysHowTheAnvilIs(ctx, server, mcp);
 		}
+	}
+
+	/** The AI has to find an anvil, or a grindstone, before it can use one. */
+	private static void areListedAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		Map<String, BlockPos> blocks = Map.of("anvil", FLOOR, "chipped_anvil", FLOOR.east(2), "damaged_anvil", FLOOR.west(2), "grindstone", FLOOR.south(2));
+		blocks.forEach((block, pos) -> place(ctx, server, pos, block));
+		String around = mcp.call(ctx, "get_surroundings");
+		blocks.forEach((block, pos) -> {
+			String line = "\n- " + block + " pos=" + text(pos) + " ";
+			if (!around.contains(line)) throw new AssertionError("get_surroundings: expected <" + line + "> in <" + around + ">");
+		});
+		clear(ctx, server);
 	}
 
 	private static void repairs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
