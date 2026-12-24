@@ -1,9 +1,8 @@
 package wayfarer.core.smelting;
 
 import wayfarer.core.control.WaitLimits;
-import wayfarer.core.observe.Coords;
+import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.observe.News;
-import wayfarer.core.result.Kv;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,10 +17,6 @@ import java.util.function.Function;
  * in or takes out is not noticed. The client thread does the reckoning, and the MCP threads take the news when they answer.
  */
 public final class FurnaceNews implements News {
-	/** Where a furnace is. */
-	public record Place(String dimension, int x, int y, int z) {
-	}
-
 	/** What the player sees of a furnace that is closed. */
 	public enum Look {
 		BURNING,
@@ -55,8 +50,8 @@ public final class FurnaceNews implements News {
 		}
 	}
 
-	private final Map<Place, Burning> burning = new LinkedHashMap<>();
-	private final Map<Place, String> news = new LinkedHashMap<>();
+	private final Map<BlockPlace, Burning> burning = new LinkedHashMap<>();
+	private final Map<BlockPlace, String> news = new LinkedHashMap<>();
 	private long time;
 
 	/**
@@ -64,7 +59,7 @@ public final class FurnaceNews implements News {
 	 *
 	 * @param used whether it has taken out what was done. If not, the error does not tell of that, so what there was to tell stays.
 	 */
-	public synchronized void closed(Place place, Furnace furnace, boolean used) {
+	public synchronized void closed(BlockPlace place, Furnace furnace, boolean used) {
 		if (!used && furnace.ticks() == 0) return;
 		news.remove(place);
 		burning.remove(place);
@@ -84,11 +79,11 @@ public final class FurnaceNews implements News {
 	 *             until then, so that an event can come too early, or a furnace that is not lit yet can count as out.
 	 * @param look what the player sees of a furnace
 	 */
-	public synchronized void see(long now, Function<Place, Look> look) {
+	public synchronized void see(long now, Function<BlockPlace, Look> look) {
 		long passed = now - time;
 		time = now;
-		for (Iterator<Map.Entry<Place, Burning>> all = burning.entrySet().iterator(); all.hasNext();) {
-			Map.Entry<Place, Burning> one = all.next();
+		for (Iterator<Map.Entry<BlockPlace, Burning>> all = burning.entrySet().iterator(); all.hasNext();) {
+			Map.Entry<BlockPlace, Burning> one = all.next();
 			String line = see(one.getKey(), one.getValue(), passed, look.apply(one.getKey()));
 			if (line == null) continue;
 			news.put(one.getKey(), line);
@@ -97,7 +92,7 @@ public final class FurnaceNews implements News {
 	}
 
 	/** What there is to tell about the furnace now, or null. */
-	private static String see(Place place, Burning furnace, long passed, Look look) {
+	private static String see(BlockPlace place, Burning furnace, long passed, Look look) {
 		if (look == Look.FAR) {
 			furnace.near = false;
 			return null;
@@ -114,17 +109,13 @@ public final class FurnaceNews implements News {
 			furnace.ticks = 0;
 		}
 		return furnace.start.fueled() < furnace.start.left() ? stopped(place, furnace, "went_out")
-			: line("smelt_done", place).put("smelted", furnace.start.input().id()).put("n", ready(furnace) + furnace.start.left()).toString();
+			: place.event("smelt_done").put("smelted", furnace.start.input().id()).put("n", ready(furnace) + furnace.start.left()).toString();
 	}
 
-	private static String stopped(Place place, Burning furnace, String reason) {
+	private static String stopped(BlockPlace place, Burning furnace, String reason) {
 		int made = furnace.start.fueled() - Math.toIntExact(Math.ceilDiv(Math.max(0, furnace.ticks), furnace.start.kind().itemTicks()));
-		return line("smelt_stopped", place).put("smelting", furnace.start.input().id()).put("made", ready(furnace) + made)
+		return place.event("smelt_stopped").put("smelting", furnace.start.input().id()).put("made", ready(furnace) + made)
 			.put("left", furnace.start.left() - made).put("reason", reason).toString();
-	}
-
-	private static Kv line(String event, Place place) {
-		return Kv.of(event).put("pos", Coords.block(place.x(), place.y(), place.z()));
 	}
 
 	/** How many were done already when the AI closed the furnace. */
