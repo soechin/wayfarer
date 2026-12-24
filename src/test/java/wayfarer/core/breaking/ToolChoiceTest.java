@@ -18,7 +18,8 @@ class ToolChoiceTest {
 
 	@Test
 	void theFastestIsTaken() {
-		assertEquals(2, ToolChoice.best(List.of(HAND, SLOW_TOOL, FAST_TOOL), 0));
+		Slot slower = new Slot(0.3f, true, Wear.ORDINARY);
+		assertEquals(2, ToolChoice.best(List.of(HAND, slower, FAST_TOOL), 0));
 	}
 
 	@Test
