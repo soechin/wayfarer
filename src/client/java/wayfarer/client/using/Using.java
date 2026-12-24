@@ -75,7 +75,8 @@ public final class Using {
 		}
 		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Started.answered(impossible) : control.start(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count), cancelled);
+		if (impossible != null) return Started.answered(impossible);
+		return control.start(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count), cancelled);
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */

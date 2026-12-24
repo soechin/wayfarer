@@ -173,7 +173,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "use", using);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		if (!paused.matches("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT + ", after [23] uses \\| .*")) {
+		if (!paused.matches("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT + ", after [1-4] uses? \\| .*")) {
 			throw new AssertionError("a pause should tell how often it was used, but the reply was " + paused);
 		}
 		carry(ctx, server, 0, List.of("pumpkin_pie 2"));

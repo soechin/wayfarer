@@ -84,10 +84,14 @@ final class UsingOnPlace implements Action {
 	/** Goes on with the next use, or answers when this was the last one. */
 	private ToolResult next(Use.Result result) {
 		count(result);
-		if (done == times || !use.goesOn(result)) return used();
+		if (isLast(result)) return used();
 		progress = new ClickProgress();
 		before = null;
 		return aim();
+	}
+
+	private boolean isLast(Use.Result result) {
+		return done == times || !use.goesOn(result);
 	}
 
 	private void count(Use.Result result) {
@@ -145,7 +149,7 @@ final class UsingOnPlace implements Action {
 		Use.Result result = result();
 		if (progress(result) == ClickProgress.State.DONE) {
 			count(result);
-			return used();
+			if (isLast(result)) return used();
 		}
 		return why.reply(doing() + (done == 0 ? "" : ", after " + done + (done == 1 ? " use" : " uses")), ErrorCode.NOT_USED);
 	}
