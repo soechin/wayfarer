@@ -254,7 +254,7 @@ final class RoadWork implements Action {
 		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
 	}
 
-	/** Begins to place the {@link #floorBlock}, which there is by then. */
+	/** Begins to place the block that {@link RoadBlocks#first} answers, which there is by then. */
 	private void place(Pos floor) {
 		begin(Placing.ready(player, BlockSurroundings.at(floor), new WantedBlock(RoadBlocks.first(player).orElseThrow(), Map.of())), floor, true);
 	}
