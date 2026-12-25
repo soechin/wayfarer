@@ -13,8 +13,13 @@ public final class Edge {
 	 * longer sneak. Cost: a push of 0.1 blocks does it then.
 	 */
 	private static final double FAR = 0.2;
-	/** Derived: where the middle of the body, and so the eyes, comes to rest past the edge. */
-	public static final double OUT = (NEAR + FAR) / 2;
+	/** Vanilla: the default of {@code Attributes.SNEAKING_SPEED}, the part of the speed that is left to a player who sneaks. */
+	private static final double SNEAKING = 0.3;
+	/**
+	 * Derived: how far past the edge the middle of the body, and so the eyes, comes to rest on average. The last tick of sneaking takes it past {@link #NEAR}
+	 * by up to all that such a tick adds, which is 0.0294 / (1 - 0.546) = 0.065 blocks.
+	 */
+	public static final double OUT = NEAR + SNEAKING * Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / (1 - Body.keep(true, Body.FRICTION)) / 2;
 
 	private Edge() {
 	}

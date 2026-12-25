@@ -225,6 +225,7 @@
 | `brakesBeforeItSlidesOffTheEdge` | 會滑到方塊撐不住的地方時，先煞車 |
 | `walksBackUntilTheWholeBodyIsOnTheBlock` | 往回走，直到整個身體都在方塊上，或滑得到那裡 |
 | `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | 整個身體真的都在方塊上，才算退回來了 |
+| `comesToRestAboutAsFarOutAsItSays` | 不管從哪裡出發，停下的位置和預估探出去的位置最多差 0.035 格 |
 
 ### PathFinderTest
 

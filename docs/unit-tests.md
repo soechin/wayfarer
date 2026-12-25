@@ -225,6 +225,7 @@ How the player gets over the edge of a block and back.
 | `brakesBeforeItSlidesOffTheEdge` | When it would slide further than the block holds it up, it brakes |
 | `walksBackUntilTheWholeBodyIsOnTheBlock` | It walks back until the whole body is on the block, or slides there |
 | `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | It is back only once the whole body is there |
+| `comesToRestAboutAsFarOutAsItSays` | From wherever it sets out, it comes to rest at most 0.035 blocks from where a body past the edge is taken to be |
 
 ### PathFinderTest
 
