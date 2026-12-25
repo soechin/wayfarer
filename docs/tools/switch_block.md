@@ -73,7 +73,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 
 ## What it does not do
 
-- **Iron doors and iron trapdoors** do not open by hand. They take a redstone signal, such as from a button, a lever or a pressure plate beside them. When one is in the wanted state already, that is no error.
+- **Iron doors and iron trapdoors** do not open by hand. They take a redstone signal, such as from a button, a lever or a pressure plate beside them. When one is in the wanted state already, that is no error. The hint names what gets the AI through: [goto](goto.md#pressure-plates) over a pressure plate of wood or stone right in front of the door, otherwise a lever, which it can place itself. A button is off again before the next call of the AI.
 - **It does not drop the player**: a trapdoor or gate under them stays closed when they would fall 4 blocks or more, or into something harmful, by the same rule as for [the block underfoot](break_block.md#the-block-underfoot). A fall that is safe is allowed, and the reply comes when they have landed, or after 2 seconds if they float.
 - **It lets nothing fall on the player**: a block stays as it is when gravel, sand or the like floats beside it and would come down on them, or give way under them, by the same rules as for [break_block](break_block.md#what-it-leaves-alone). Closing is no different from opening.
 - **Other blocks** that a click changes, such as note blocks and bells. For what changes with an item, there is [use](use.md).

@@ -150,7 +150,8 @@ public final class SwitchRules {
 		if (block.state.equals(target)) return ToolResult.ok(state(block, target) + UNCHANGED);
 		if (!block.byHand) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, block.name() + " does not open or close by hand",
-				"it takes a redstone signal: call switch_block for the button or lever beside it, or step on the pressure plate beside it with goto");
+				"call goto to walk through a door that has a pressure plate of wood or stone right in front of it; otherwise switch the lever beside it with "
+					+ "switch_block, or place one there with place_block first");
 		}
 		String danger = BreakRules.refusal(goes);
 		if (danger == null) return null;

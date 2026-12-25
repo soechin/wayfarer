@@ -140,7 +140,8 @@ class SwitchRulesTest {
 	@Test
 	void anIronDoorDoesNotOpenByHand() {
 		assertEquals("ERR NOT_ALLOWED | iron_door at 1,2,3 does not open or close by hand"
-			+ " | hint=it takes a redstone signal: call switch_block for the button or lever beside it, or step on the pressure plate beside it with goto",
+			+ " | hint=call goto to walk through a door that has a pressure plate of wood or stone right in front of it; otherwise switch the lever beside it with"
+			+ " switch_block, or place one there with place_block first",
 			SwitchRules.answer(IRON, "open", SAFE).text());
 	}
 

@@ -49,6 +49,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final BlockPos UNDERFOOT = new BlockPos(0, Y, 0);
 	private static final List<String> CARRIED = List.of("cobblestone 2", "iron_axe");
+	private static final String THROUGH_IRON = " does not open or close by hand | hint=call goto to walk through a door that has a pressure plate of wood or"
+		+ " stone right in front of it; otherwise switch the lever beside it with switch_block, or place one there with place_block first";
 	private static final String AGAIN = " | hint=call switch_block again and give state, so that it stays when it has changed already";
 
 	@Override
@@ -224,15 +226,13 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		BlockPos lever = FLOOR.east();
 		placeDoor(ctx, server, FLOOR, "iron_door", "");
 		place(ctx, server, lever, "lever[face=floor]");
-		check("ERR NOT_ALLOWED | iron_door at " + FLOOR_TEXT + " does not open or close by hand | hint=it takes a redstone signal: call switch_block for"
-			+ " the button or lever beside it, or step on the pressure plate beside it with goto", call(ctx, mcp, FLOOR, "open"), "on an iron door");
+		check("ERR NOT_ALLOWED | iron_door at " + FLOOR_TEXT + THROUGH_IRON, call(ctx, mcp, FLOOR, "open"), "on an iron door");
 		check("OK block=lever pos=" + text(lever) + " state=on", call(ctx, mcp, lever, "on"), "on a lever beside an iron door");
 		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValue(BlockStateProperties.OPEN));
 		check("OK block=iron_door pos=" + FLOOR_TEXT + " state=open changed=false", call(ctx, mcp, FLOOR, "open"), "on an open iron door");
 		clear(ctx, server);
 		place(ctx, server, FRONT, "iron_trapdoor");
-		check("ERR NOT_ALLOWED | iron_trapdoor at " + FRONT_TEXT + " does not open or close by hand | hint=it takes a redstone signal: call switch_block for"
-			+ " the button or lever beside it, or step on the pressure plate beside it with goto", call(ctx, mcp, FRONT, "open"), "on an iron trapdoor");
+		check("ERR NOT_ALLOWED | iron_trapdoor at " + FRONT_TEXT + THROUGH_IRON, call(ctx, mcp, FRONT, "open"), "on an iron trapdoor");
 		// A click on iron would place the cobblestone.
 		expectCarried(ctx, server, "cobblestone 2, iron_axe 1", "after iron");
 		clear(ctx, server);
