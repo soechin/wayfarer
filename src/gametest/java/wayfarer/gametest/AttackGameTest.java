@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -128,8 +130,12 @@ public class AttackGameTest implements FabricClientGameTest {
 		ItemEntity beef = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(3)).stream()
 			.filter(item -> isItem(item.getItem(), "beef")).findFirst().orElseThrow());
 		int count = beef.getItem().getCount();
-		String line = "\n- beef " + (count > 1 ? "n=" + count + " " : "") + "pos=" + text(beef.blockPosition());
-		if (!(killed + "\n").contains(line + "\n")) throw new AssertionError("the reply should tell of the meat with " + line + ", but was " + killed);
+		BlockPos lies = beef.blockPosition();
+		String line = "\n- beef " + (count > 1 ? "n=" + count + " " : "") + "pos=";
+		// It still slides a little after it has landed, which can take it over the edge of a block.
+		boolean told = Stream.concat(Stream.of(lies), Direction.Plane.HORIZONTAL.stream().map(lies::relative))
+			.anyMatch(pos -> (killed + "\n").contains(line + text(pos) + "\n"));
+		if (!told) throw new AssertionError("the reply should tell of the meat with " + line + text(lies) + ", but was " + killed);
 		reset(ctx, server);
 		// Around the cow, so that there is no way to it.
 		for (BlockPos fence : List.of(FAR.north(), FAR.south(), FAR.east(), FAR.west())) place(ctx, server, fence, "oak_fence");
