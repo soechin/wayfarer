@@ -230,8 +230,9 @@ public class BarterGameTest implements FabricClientGameTest {
 		NextLoot.set(new ItemStack(Items.STRING, 4), new ItemStack(Items.STRING, 5));
 		check("OK given=2 left=1\n- string n=9", barter(ctx, mcp, 2), "in creative mode");
 		expectCarried(ctx, server, "gold_ingot 1, string 9", "in creative mode");
-		gameMode(ctx, server, GameType.SURVIVAL);
+		// Before the player can be attacked: without gold armor, the piglin would sometimes hit them at once.
 		removeMobs(ctx, server);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	private static void doesNotTryAgainWhenItIsNotTaken(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
