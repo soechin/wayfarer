@@ -20,7 +20,7 @@ public final class FishTool {
 		registry.register("fish",
 			"Fish with a fishing_rod that you carry: casts into water, waits for a bite, reels in, and goes on until there are count catches. Does not "
 				+ "walk there: stand on the shore, with still water at most " + Bobber.REACH + " blocks away, no higher than your eyes, and nothing in "
-				+ "between. A bite takes 6 to 35 seconds, so a call can take long. It ends after about 2 minutes (stopped=time_up); call it again for "
+				+ "between. A bite takes 6 to 34 seconds, so a call can take long. It ends after about 2 minutes (stopped=time_up); call it again for "
 				+ "more. It also ends when no inventory slot is empty (stopped=inventory_full) or no rod is left to use (stopped=no_rod): none is "
 				+ "used until it breaks, and one with enchantments keeps its last 10 uses for a repair. A catch is a fish such as cod, which you can eat or "
 				+ "cook, or now and then something else such as leather or string. "
