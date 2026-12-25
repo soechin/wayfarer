@@ -26,12 +26,14 @@ public final class DropTool {
 		props.add("z", Args.integerSchema("z of that block"));
 		registry.register("drop",
 			"Throws away any item from your inventory. Use it for any purpose, for example to make room, to burn something in lava or to give "
-				+ "something to another player. One call is for one kind of item: all of it, or count of it. It uses what is in your inventory. To throw "
-				+ "away what you wear, or the shield in your off hand, take it off with equip first. It throws the items where they land farthest from you, "
-				+ "or toward x, y and z. You pick them up again when you walk over them later. Call it where there is open floor around you: in a narrow "
-				+ "place, for example a hole that you have dug, they would come back to you, and the error says so. Of several tools of the same kind, the "
-				+ "one with the fewest enchantments goes first, then the most worn one. The reply has n= how many you threw away, pos= about where they lie, "
-				+ "left= how many you still carry, and free= the number of empty inventory slots.",
+				+ "something to another player. For another player, ask the user first for the x, y and z where that player stands, because get_surroundings "
+				+ "does not list players. One call is for one kind of item: all of it, or count of it. It uses what is in your inventory. To throw away what you wear, or "
+				+ "the shield in your off hand, take it off with equip first. It throws the items where they land farthest from you, or toward x, y and z. "
+				+ "You pick them up again when you walk over them later. Call it wherever you are, also in a tunnel. When the items would land so close that "
+				+ "you pick them up again, for example in a hole that is closed all around, it throws nothing, and the hint of the error names the next step. "
+				+ "Small stacks go first, which makes the most room: of 138 cobblestone in stacks of 64, 64 and 10, count=10 frees a slot. Of several tools "
+				+ "of the same kind, the one with the fewest enchantments goes first, then the most worn one. The reply has n= how many you threw away, pos= "
+				+ "about where they lie, left= how many you still carry, and free= the number of empty inventory slots.",
 			ToolRegistry.Hints.USE, Args.schema(props, "count", "x", "y", "z"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");

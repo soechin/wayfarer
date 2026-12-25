@@ -76,7 +76,7 @@ public final class DropRules {
 		String back = "it would land at " + landings.get(ways.getFirst()).pos() + ", where you would pick it up again";
 		return new Way(target == null
 			? ToolResult.error(ErrorCode.NOT_ALLOWED, "there is too little room around you: " + back,
-				"go with goto to where there is more room, then call drop again")
+				"go to where there is more room, with goto or out of a hole with make_path, then call drop again")
 			: ToolResult.error(ErrorCode.NOT_ALLOWED, "thrown toward " + target + ", " + back, "leave out x, y and z, or name a place farther away"), -1);
 	}
 }

@@ -80,7 +80,7 @@ class DropRulesTest {
 	void whereItAlwaysComesBackNothingIsThrown() {
 		Way way = DropRules.way(List.of(comesBack("0,64,0", 1), comesBack("1,64,1", 2)), null);
 		assertEquals("ERR NOT_ALLOWED | there is too little room around you: it would land at 1,64,1, where you would pick it up again"
-			+ " | hint=go with goto to where there is more room, then call drop again", way.answer().text());
+			+ " | hint=go to where there is more room, with goto or out of a hole with make_path, then call drop again", way.answer().text());
 		assertEquals(-1, way.landing());
 	}
 
