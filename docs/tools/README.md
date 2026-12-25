@@ -227,12 +227,12 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 |---|---|
 | `escaping` | `true` while the player is still on the way |
 | `out` | `true` when they are out |
-| `stopped` | Why they are not: `no_shore`, `stuck` after 5 tries, `paused`, `died`, or `other_dimension` when a portal took them away |
+| `stopped` | Why they are not: `no_shore` when there is no shore any more, `stuck` after 5 tries, `paused`, `died`, or `other_dimension` when a portal took them away |
 | `pos`, `health` | Where they are then, left out after `other_dimension`, and their health |
 | `burning` | `true` when they are still on fire, and it hurts them |
 | `poured` | Where the water still is that they have poured, when they could not take it back |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
-| `way_out` | `false` when there is no shore. The action went on then |
+| `way_out` | `false` when there was [no shore](#without-a-shore) from the beginning. The action went on then |
 
 What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
 
@@ -251,10 +251,15 @@ What is left of 20 health when the fire is out, without armor, for a player who 
 
 So a `water_bucket` is worth carrying wherever there is lava. In the nether water evaporates, and only the food helps.
 
-- **Without a shore**, as in a pit whose edge is a block higher than the lava, the player stays at the surface, and the AI can act, which helps only one with a potion of Fire Resistance. They look for a way again after 10 seconds.
 - While no action is running, it needs the same as fighting back: the AI has called something in the last 30 seconds, is not paused, and nobody plays by hand.
 - It does nothing for a player who rides or flies.
-- A player who does not burn, as with that potion or in creative mode, gets out as well: `goto` does not lead out of lava.
+- A player who does not burn, as with a potion of Fire Resistance or in creative mode, gets out as well: `goto` does not lead out of lava.
+
+### Without a shore
+
+In a pit whose edge is a block higher than the lava there is no shore. The player stays at the surface, and the AI can act: `get_status` tells it to [drink](eat.md) a potion of Fire Resistance if there is one, and to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
+
+Without armor and without such a potion that comes too late, because the lava kills within the 3 seconds from above.
 
 ## On the screen
 
@@ -481,6 +486,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Pressing B on the way ends it at once and gives the keyboard back.
 - They do nothing while paused, and while a key to walk is held.
 - In a pool with an edge that is too high, the event says `way_out=false`, the player stays at the surface, and `goto` does not end with `ERR IN_LAVA`.
+- In that pool the player drinks a potion of Fire Resistance with `eat`. After `break_block` on the edge they get out by themselves.
 
 ### LostFocusGameTest
 

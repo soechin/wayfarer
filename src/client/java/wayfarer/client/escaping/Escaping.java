@@ -21,7 +21,7 @@ public final class Escaping implements Reflex {
 	 * Design choice: how long after trying in vain the player does not try again, so that an AI with a potion against fire can do something about
 	 * it. Cost: a way out that opens meanwhile is not taken before that.
 	 */
-	private static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
+	public static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
 
 	private final ReflexNews news;
 	/** Whether the player has tried since they got into the lava, or looked for a way in vain. */

@@ -1,10 +1,12 @@
 package wayfarer.client.tools;
 
 import wayfarer.client.ClientThread;
+import wayfarer.client.escaping.Escaping;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.ReflexNews;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.observe.Condition;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.Durability;
@@ -46,11 +48,14 @@ public final class GetStatusTool {
 				+ "fight goes on, so call get_status again. fought=false means that this is a mob that you do not fight, and that what you were doing went "
 				+ "on; when it keeps hurting you, go away from it with goto. stopped= is why the fight ended otherwise, for example got_away when it would "
 				+ "have killed you, or out_of_reach when the mob is still there. in_lava: out=true means that you are out, at pos=, and stopped= is why you "
-				+ "are not. escaping=true means that you are still on the way, so call get_status again. burning=true means that you are still on fire after "
-				+ "you have used what you carry against it; ate= is what you ate for that. poured= is where your water still lies: take it back by calling "
-				+ "use with bucket there. way_out=false means that there is no shore that you can climb: lower the edge to the height of the lava with "
-				+ "break_block. The next successful reply of any tool ends with a line wearing_out when what you wear or hold has " + Durability.LAST_USES + " "
-				+ "uses or fewer left, and again whenever it gets less: replace that item=, or repair it with anvil. It ends with a line inventory_full when "
+				+ "are not. escaping=true means that you are still on the way, so call get_status again. way_out=false and stopped=no_shore mean that there "
+				+ "is no shore that you can climb. When you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance] at once. Then lower "
+				+ "the edge to the height of the lava with break_block. As long as you are in lava, you try again by yourself every "
+				+ Escaping.LEFT_ALONE / WaitLimits.SECOND + " seconds, so call get_status until a line in_lava says out=true. burning=true means that you are "
+				+ "still on fire. You put the fire out by yourself with a water_bucket from your inventory or in water nearby, and otherwise eat against it: "
+				+ "where there is lava, carry a water_bucket, and in the Nether, where water evaporates, food such as golden_apple. ate= is what you ate for "
+				+ "that. poured= is where your water still lies: take it back by calling use with bucket there. The next successful reply of any tool ends "
+				+ "with a line wearing_out when what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, and again whenever it gets less: replace that item=, or repair it with anvil. It ends with a line inventory_full when "
 				+ "the last empty slot is gone: make room with drop, chest or place_block before you gather more. The items: free= is the number of empty "
 				+ "inventory slots. Each kind has a line: n= is how many when there is more than one, uses= how often it can still be used before it breaks, "
 				+ "kind= which potion it is, enchantments= what is on it with the levels, in_hand=true, offhand=true or worn=true where you have it, and "

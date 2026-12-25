@@ -9,6 +9,7 @@ import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
+import wayfarer.client.escaping.Escaping;
 
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -74,6 +75,7 @@ public class LavaGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			saysWhenThereIsNoShore(ctx, server, mcp);
+			getsOutOnceTheEdgeIsLowered(ctx, server, mcp);
 			tellsWhenThePlayerIsInAnotherDimension(ctx, server, mcp);
 			keepsTheWaterInTheNether(ctx, server, mcp);
 		}
@@ -264,6 +266,24 @@ public class LavaGameTest implements FabricClientGameTest {
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
 		if (mcp.call(ctx, "goto", target(TARGET)).startsWith("ERR IN_LAVA")) throw new AssertionError("without a shore the AI should be able to act");
 		stand(ctx, server);
+	}
+
+	/** In the pool from before. What get_status and goto tell the AI to do there helps: the player looks for a way again and swims ashore. */
+	private static void getsOutOnceTheEdgeIsLowered(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("diamond_pickaxe", "potion[potion_contents=fire_resistance]"));
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 1, Y);
+		JsonObject potion = new JsonObject();
+		potion.addProperty("item", "potion[fire_resistance]");
+		String drunk = mcp.call(ctx, "eat", potion);
+		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !drunk.endsWith("\n- in_lava way_out=false")) throw new AssertionError("to drink in the lava: " + drunk);
+		String broken = mcp.call(ctx, "break_block", target(new BlockPos(POOL + 1, FEET, 0)));
+		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("the edge from within the lava: " + broken);
+		// A second more than they wait before they look again.
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput), Escaping.LEFT_ALONE + 20);
+		checkEvent("in_lava out=true ", mcp.call(ctx, "get_status"), "after lowering the edge");
+		server.runCommand("effect clear @p");
+		carry(ctx, server, 0, List.of());
 	}
 
 	/** The place in the lava is not told, because the player is in the nether by then. */
