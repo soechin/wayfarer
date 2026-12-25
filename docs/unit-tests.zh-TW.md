@@ -397,6 +397,8 @@
 | `aDoorWhoseLeafIsNotInTheWayStaysClosed` | 從沒有門板的那一側離開門口時，不用開門 |
 | `aDoorThatIsOpenIsOnlyADoorway` | 打開的門不用再開，但那個門口還是不能拿來停下 |
 | `behindDoorwaysThatFollowOneAnother` | 兩個門口緊接著時，門後的第一格是兩個都過了之後那一格 |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | 三個門口緊接著、在第三個轉彎時，前兩扇門從那裡關，第三扇過去之後再關 |
+| `whoSetsOutInADoorwayLeavesItFirst` | 新路線從門口裡出發時，之前打開的門要先離開門口才關 |
 | `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：接下來的幾格、終點，以及走了多少 |

@@ -188,6 +188,7 @@ When somebody closes the door on the way, the walk ends because the blocks chang
 
 - The player stops in front of the door and opens it as [switch_block](switch_block.md) does, by the same rules. In a doorway, they open the next door from there.
 - They walk through and stop at the first place behind it that is in no doorway. There they turn round and close it the same way.
+- Where doorways follow one another and the way turns in one of them, they close the doors behind them from there. From behind the corner, the wall can hide a door.
 - A door that is open when they come stays open, also when somebody else or a pressure plate has just opened it.
 - Of a double door, only the leaf on the route is opened.
 
@@ -383,6 +384,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 
 - Through a closed oak door into a closed room and out again, with the leaf on either side of the block and the hinge on either side: the door is closed behind the player.
 - Through an oak door and a copper door, there and back, with room between them and right behind each other: both are closed afterwards.
+- Through three doors right behind each other, with a turn to the side in the last doorway: all three are closed afterwards.
 - Over a step with a closed door on it, and back.
 - Out of the doorway of a closed door: to the side of the leaf it is opened and closed, to the other side it stays closed.
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.

@@ -61,6 +61,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			goesIntoAClosedRoomAndOut(ctx, server, mcp);
 			goesThroughOneDoorAfterTheOther(ctx, server, mcp);
+			closesTheDoorsBeforeACorner(ctx, server, mcp);
 			goesOverAStepWithADoorOnIt(ctx, server, mcp);
 			setsOutInTheDoorway(ctx, server, mcp);
 			leavesADoorOpenThatWasOpen(ctx, server, mcp);
@@ -104,6 +105,23 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 				expectDoor(server, second, false, "the second of two doors");
 			}
 		}
+		clear(ctx, server);
+	}
+
+	/** Three right behind each other. The way turns to the side in the last doorway, and from behind the corner the wall hides the first door. */
+	private static void closesTheDoorsBeforeACorner(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos second = FLOOR.south();
+		BlockPos third = second.south();
+		wall(ctx, server, FLOOR);
+		row(ctx, server, second.getZ());
+		placeDoor(ctx, server, second, "oak_door", "facing=south");
+		// Open, its leaf is to the west.
+		placeDoor(ctx, server, third, "oak_door", "facing=south,hinge=right");
+		place(ctx, server, third.south(), "stone");
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		BlockPos end = new BlockPos(1, FEET, 6);
+		goes(ctx, mcp, end, "OK pos=" + text(end), "through three doors and around the corner");
+		for (BlockPos door : List.of(FLOOR, second, third)) expectDoor(server, door, false, "the door at " + text(door) + " before a corner");
 		clear(ctx, server);
 	}
 

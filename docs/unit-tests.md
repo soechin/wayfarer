@@ -397,6 +397,8 @@ A route with the doors on it.
 | `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
 | `aDoorThatIsOpenIsOnlyADoorway` | An open door is not to be opened, but its doorway is no place to stop in |
 | `behindDoorwaysThatFollowOneAnother` | The first place behind two doorways in a row is the one after both |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | With a turn in the third of three doorways, the first two doors are closed from there, and the third from behind it |
+| `whoSetsOutInADoorwayLeavesItFirst` | A door from an earlier route is not closed from the doorway in which the new one begins |
 | `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: the next places, where it ends and how much is done |

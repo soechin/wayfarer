@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
 import wayfarer.core.nav.Way;
@@ -57,6 +58,26 @@ class RouteTest {
 		assertEquals(4, route.beyond(2));
 		assertEquals(0, route.beyond(-1), "the start is in none");
 		assertEquals(route.last(), route.beyond(route.last()));
+	}
+
+	/** From behind the corner, the wall beside the second door can hide the first one. */
+	@Test
+	void whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere() {
+		Pos start = new Pos(0, 1, -1);
+		DoorScene scene = DoorScene.of(DOOR, DoorScene.door(0, 1), DoorScene.door(0, 2));
+		// Past the third door only to the east, because its open leaf is to the west.
+		scene.world.set(1, 1, 2, Cell.OPEN).set(1, 2, 2, Cell.OPEN).column(0, 1, 3, 3);
+		Route route = scene.find(new RouteSearch(), start, new Pos(1, 1, 3)).route();
+		assertEquals(List.of(start, new Pos(0, 1, 0), new Pos(0, 1, 1), new Pos(0, 1, 2), new Pos(1, 1, 2), new Pos(1, 1, 3)), route.places());
+		assertEquals(3, route.beyond(1), "the first door");
+		assertEquals(3, route.beyond(2), "the second one");
+		assertEquals(4, route.beyond(3), "the one where it turns");
+	}
+
+	@Test
+	void whoSetsOutInADoorwayLeavesItFirst() {
+		Route route = route(DoorScene.of(DOOR).open(DOOR), 0, 2);
+		assertEquals(1, route.beyond(-1));
 	}
 
 	@Test

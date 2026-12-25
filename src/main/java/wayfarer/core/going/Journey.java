@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
- * front of each door to open it, and close it from the first place behind it that is no doorway. It comes to an end, because each door is on a
- * route only once, and each new route has one door less that opens.
+ * front of each door to open it, and close it behind them, see {@link Route#beyond}. It comes to an end, because each door is on a route only
+ * once, and each new route has one door less that opens.
  */
 public final class Journey {
 	/** What the player does next. */

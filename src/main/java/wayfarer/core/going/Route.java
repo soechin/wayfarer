@@ -51,11 +51,19 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		return places.size() - 1;
 	}
 
-	/** The index of the first place after that one which is in no doorway, or else of the end. */
+	/**
+	 * The index of the place from which the player closes a door that they have come through: the first one after that one which is in no doorway.
+	 * Where the way turns in a doorway before that, it is there, because the wall can hide the door from behind the corner. Or else it is the end.
+	 */
 	int beyond(int index) {
 		int beyond = index + 1;
-		while (beyond < last() && doorways.contains(beyond)) beyond++;
+		while (beyond < last() && doorways.contains(beyond) && goesStraightOn(beyond)) beyond++;
 		return Math.min(beyond, last());
+	}
+
+	/** Whether the way does not turn in that place, which is not the end. It cannot turn at the start. */
+	private boolean goesStraightOn(int index) {
+		return index == 0 || places.get(index).straightOn(places.get(index - 1), places.get(index + 1));
 	}
 
 	/**
