@@ -144,7 +144,8 @@ events
 1. 正在執行的動作以 `ERR ATTACKED` 結束，同一刻就開打。
 2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
 3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
-4. 其中任何一個下一次成功時，都會說明戰鬥的結果：
+4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中)，因為這時 AI 做不了別的事。其他的馬上回傳。
+5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
 ```
 - attacked by=zombie fighting=true
@@ -351,12 +352,12 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 
 ### DefenseGameTest
 
-- 玩家挖方塊時有屍殼過來，`break_block` 以 `ERR ATTACKED` 結束；戰鬥中和打完後呼叫 `goto` 也一樣。兩次 `get_status` 都會說明，之後 `goto` 就能用。
+- 玩家挖方塊時有屍殼過來，`break_block` 以 `ERR ATTACKED` 結束；戰鬥中和打完後呼叫 `goto` 也一樣。戰鬥中 `get_surroundings` 會說正在打，打完後 `get_status` 會說結果，之後 `goto` 就能用。
 - 按 B 會立刻停止戰鬥，玩家可以重新用鍵盤控制。
 - 仙人掌和鐵傀儡打傷玩家時，`break_block` 都不會中斷；回傳內容最後有鐵傀儡的事件，寫著 `fought=false`。
 - 屍殼在附近時中箭，戰鬥不會停止。
 - 屍殼還手時，`attack` 不會中斷。
-- 對手是有 1000 點生命值的屍殼時，超過一分鐘玩家還是繼續打。
+- 對手是有 1000 點生命值的屍殼時，超過一分鐘玩家還是繼續打。這時呼叫的 `get_status`，等屍殼死了才回傳。
 - 打不傷無敵的屍殼之後，即使牠再打傷玩家，`goto` 也走得掉。
 - 玩家探出地板邊緣時，會退回地板上。
 - 呼叫 `get_status` 之後，玩家會殺死來攻擊的屍殼，下一個 `goto` 回傳 `ERR ATTACKED`。

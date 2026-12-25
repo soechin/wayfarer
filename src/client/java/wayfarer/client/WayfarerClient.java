@@ -117,7 +117,7 @@ public class WayfarerClient implements ClientModInitializer {
 		WorldNotes.register(notes);
 		Defending defending = new Defending(fights);
 		ToolRegistry registry = new ToolRegistry(control, fights, deaths, sky, furnaces, brews, wear, room, notes);
-		GetStatusTool.register(registry, control);
+		GetStatusTool.register(registry, control, fights);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);

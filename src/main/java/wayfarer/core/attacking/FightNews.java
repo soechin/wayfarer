@@ -7,6 +7,11 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * What the player has done by themselves against mobs that attacked them. Until the AI has been told, it may not start an action, because
@@ -18,10 +23,31 @@ public final class FightNews implements News {
 	/** Those of the fights that are over and that the AI does not know of yet, or null. */
 	private String fought;
 	private final List<String> lines = new ArrayList<>();
+	/** Completes when the fight that goes on is over. */
+	private CompletableFuture<Void> end = CompletableFuture.completedFuture(null);
 
 	/** @param by the kinds of mobs that attack */
 	public synchronized void begin(String by) {
 		fighting = by;
+		end = new CompletableFuture<>();
+	}
+
+	/**
+	 * Waits until the player is not fighting by themselves any more. Not on the client thread, which has to go on with the fight.
+	 *
+	 * @param most      the milliseconds after which it does not wait any longer
+	 * @param cancelled ends the wait as well when it completes
+	 */
+	public void awaitEnd(long most, CompletionStage<Void> cancelled) throws InterruptedException, ExecutionException {
+		CompletableFuture<Void> over;
+		synchronized (this) {
+			over = end;
+		}
+		try {
+			CompletableFuture.anyOf(over, cancelled.toCompletableFuture()).get(most, TimeUnit.MILLISECONDS);
+		} catch (TimeoutException _) {
+			// The fight goes on, which take() tells.
+		}
 	}
 
 	/** The fight is over; {@code line} tells how it went. */
@@ -29,6 +55,7 @@ public final class FightNews implements News {
 		fought = fighting;
 		fighting = null;
 		lines.add(line);
+		end.complete(null);
 	}
 
 	/** Tells of something that does not keep the AI from going on. */
@@ -52,6 +79,7 @@ public final class FightNews implements News {
 		fighting = null;
 		fought = null;
 		lines.clear();
+		end.complete(null);
 	}
 
 	/** {@inheritDoc} A fight that is not over yet is told each time. */

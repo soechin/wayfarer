@@ -144,7 +144,8 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
 3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
-4. The next success tells how the fight went, whichever of these it is:
+4. `get_status` [waits until the fight is over](get_status.md#during-a-fight), because the AI can do nothing else meanwhile. The others answer at once.
+5. The next success tells how the fight went, whichever of these it is:
 
 ```
 - attacked by=zombie fighting=true
@@ -351,12 +352,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 
 ### DefenseGameTest
 
-- When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_status` tells of both. After that, `goto` works.
+- When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_surroundings` tells of the fight while it goes on, and `get_status` of how it went. After that, `goto` works.
 - Pressing B ends the fight at once and gives the keyboard back.
 - Neither a cactus nor an iron golem that hurts the player ends `break_block`. Its reply ends with the event of the golem, with `fought=false`.
 - An arrow that hurts the player while a husk is near does not end the fight.
 - A husk that hits back does not end `attack`.
-- Against a husk with 1000 health the player fights on after more than a minute.
+- Against a husk with 1000 health the player fights on after more than a minute. A `get_status` that is called meanwhile answers when the husk is dead.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.

@@ -2110,6 +2110,10 @@ What the AI is told of fights that it did not begin.
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
 | `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
+| `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
+| `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |
+| `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
+| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
 | `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
 
 ## Eating (`core/eating`)

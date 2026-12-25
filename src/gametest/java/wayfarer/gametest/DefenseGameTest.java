@@ -101,7 +101,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk comes");
 		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
 			mcp.call(ctx, "goto", target(TARGET)), "a call during the fight");
-		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_status"), "a look during the fight");
+		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_surroundings"), "a look during the fight");
 		awaitKeyboard(ctx);
 		check("ERR ATTACKED | you have been attacked by husk | hint=call get_status to see how it went, then go on", mcp.call(ctx, "goto", target(TARGET)),
 			"a call after the fight");
@@ -167,7 +167,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** Longer than {@code attack} would go on. */
+	/** Longer than {@code attack} would go on. {@code get_status} waits for the end meanwhile. */
 	private static void goesOnUntilItIsOver(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
 		mcp.call(ctx, "get_status");
@@ -176,9 +176,11 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		ctx.waitTicks(FightProgress.MAX_TICKS + 1);
 		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_surroundings"), "a look after more than a minute");
+		var status = mcp.send("get_status", new JsonObject());
+		ctx.waitTicks(20);
+		if (status.isDone()) throw new AssertionError("get_status should wait for the end of the fight, but answered " + mcp.await(ctx, "get_status", status));
 		server.runCommand("kill @e[type=husk]");
-		awaitKeyboard(ctx);
-		checkEnd("attacked by=husk killed=husk with=none health=19", mcp.call(ctx, "get_status"), "a look after that fight");
+		checkEnd("attacked by=husk killed=husk with=none health=19", mcp.await(ctx, "get_status", status), "a status that was asked for during the fight");
 		reset(ctx, server);
 	}
 

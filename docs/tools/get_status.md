@@ -48,6 +48,14 @@ OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food
 items free=36
 ```
 
+## During a fight
+
+While the player [fights back by themselves](README.md#fighting-back), the AI can do nothing but look. So `get_status` waits until the fight is over and tells how it went, instead of being called again and again: in real play that was more than a third of all calls.
+
+- It waits for at most 20 seconds. Then it answers with `fighting=true`, and the AI calls it again.
+- It answers at once when the player pauses the AI or leaves the world, because that ends the fight.
+- [get_surroundings](get_surroundings.md) does not wait, for an AI that wants to know what is going on.
+
 ## First line
 
 | Key | Meaning | Where it comes from |

@@ -2110,6 +2110,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
 | `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
+| `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
+| `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |
+| `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
+| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
 | `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
 
 ## 吃喝（`core/eating`）

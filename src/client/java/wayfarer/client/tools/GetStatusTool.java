@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
+import wayfarer.core.attacking.FightNews;
 import wayfarer.core.control.Control;
 import wayfarer.core.observe.Condition;
 import wayfarer.core.observe.Coords;
@@ -24,10 +25,17 @@ import java.util.List;
 
 /** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. What is seldom there to tell is left out otherwise. */
 public final class GetStatusTool {
+	/**
+	 * Design choice, in milliseconds: in a fight that the player has begun by themselves the AI can do nothing but look, and in real play it did so
+	 * more than once a second. Shorter than the 30 seconds for which it counts as playing after a call, and than the 60 after which Claude Code gives up on
+	 * a tool. Cost: somebody who asks the AI something meanwhile waits this long.
+	 */
+	private static final long LONGEST_FIGHT = 20_000;
+
 	private GetStatusTool() {
 	}
 
-	public static void register(ToolRegistry registry, Control control) {
+	public static void register(ToolRegistry registry, Control control, FightNews fights) {
 		registry.register("get_status",
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food, armor, game mode and difficulty, and the items you carry. armor= is how well what "
@@ -41,11 +49,15 @@ public final class GetStatusTool {
 				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
 				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
-				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
+				+ "When a mob has attacked you, you fight back by yourself, and this waits until that is over, for at most " + LONGEST_FIGHT / 1000
+				+ " seconds, so one call at a time is enough. Then a line attacked says by= which kind, and fighting=true if you are still fighting, "
 				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
 				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up.",
-			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
+			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
+				fights.awaitEnd(LONGEST_FIGHT, cancelled);
+				return ClientThread.call(() -> read(control));
+			});
 	}
 
 	private static ToolResult read(Control control) {
