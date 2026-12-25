@@ -234,7 +234,7 @@ final class Combat {
 		sinceClick++;
 		List<Mob> mobs = foes(found);
 		shield.watch(mobs);
-		steps.watch(Stream.concat(mobs.stream(), alive().stream()).distinct().toList());
+		steps.watch(around(found));
 		if (mobs.isEmpty() && found.mob() != null) hitNow(found);
 		else if (!found.isHunt()) step(mobs, found);
 		// Also in the tick of a hit, after which vanilla handles the use key.
@@ -243,10 +243,14 @@ final class Combat {
 		return state;
 	}
 
-	/** Those that can hurt the player and are to be reckoned with, the nearest first. */
+	/** All that the player has to do with now: those that are after them or were hit, and the one that they can hit, such as an animal. */
+	private List<Mob> around(Found found) {
+		return Stream.concat(alive().stream(), Stream.ofNullable(found.mob())).distinct().toList();
+	}
+
+	/** Those of them that can hurt the player and are to be reckoned with, the nearest first. */
 	private List<Mob> foes(Found found) {
-		Stream<Mob> mobs = Stream.concat(alive().stream(), Stream.ofNullable(found.mob())).distinct();
-		return mobs.filter(mob -> MobFacts.hitsBack(mob) && (mob.getType() == wanted || comes(mob)))
+		return around(found).stream().filter(mob -> MobFacts.hitsBack(mob) && (mob.getType() == wanted || comes(mob)))
 			.sorted(Comparator.comparing(mob -> mob.position().subtract(player.position()).horizontalDistanceSqr())).toList();
 	}
 

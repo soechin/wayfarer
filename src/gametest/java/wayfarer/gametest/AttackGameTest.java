@@ -29,6 +29,7 @@ import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.anger;
 import static wayfarer.gametest.MobScene.attackAsItComes;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
@@ -172,6 +173,13 @@ public class AttackGameTest implements FabricClientGameTest {
 		String reply = mcp.await(ctx, "attack", hunt);
 		if (!reply.startsWith("OK killed=cow pos=" + FLOOR_TEXT + " with=iron_sword")) throw new AssertionError("attack on a cow with a husk in a cage nearby: " + reply);
 		server.runCommand("attribute @p knockback_resistance base reset");
+		reset(ctx, server);
+		// The other way around: the husk is after the player before they have hit the cow.
+		summon(ctx, server, "husk", cage, "NoAI:1b");
+		anger(ctx, server, cage);
+		summon(ctx, server, "cow", FLOOR, "NoAI:1b");
+		String second = attack(ctx, mcp, "cow", false);
+		if (!second.startsWith("OK killed=cow pos=" + FLOOR_TEXT + " with=iron_sword")) throw new AssertionError("attack on a cow with an angry husk in a cage nearby: " + second);
 		reset(ctx, server);
 		clear(ctx, server);
 	}

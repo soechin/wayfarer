@@ -191,7 +191,7 @@ Killed, with the reply as expected:
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
 - A cow that is 5 blocks away, and not the calf next to the player. The reply tells how much meat lies where.
 - A cow that is free, although one in a fence is nearer.
-- A cow in reach, although a husk in a cage nearby has hurt the player.
+- A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
 - A warden, with `anyway=true`.

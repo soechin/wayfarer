@@ -56,6 +56,12 @@ final class MobScene {
 		return mcp.await(ctx, "attack", fight);
 	}
 
+	/** Has the mobs in that block look angry, which those without their own will do not by themselves. */
+	static void anger(ClientGameTestContext ctx, TestServerContext server, BlockPos pos) {
+		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class, new AABB(pos)).forEach(mob -> mob.setAggressive(true)));
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(pos)).stream().allMatch(Mob::isAggressive));
+	}
+
 	/** Also what they have dropped, which the player would pick up. */
 	static void removeMobs(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("tp @e[type=!player] 0.5 -200 0.5");

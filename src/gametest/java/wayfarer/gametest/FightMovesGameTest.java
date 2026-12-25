@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
@@ -21,6 +20,7 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.anger;
 import static wayfarer.gametest.MobScene.attackAsItComes;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
@@ -128,7 +128,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		begin(ctx, server, mcp, List.of("stone_sword"));
 		standAt(ctx, server, 0.5, FEET, 6.5);
 		server.runCommand("summon husk 0.5 " + FEET + " 10.65 {NoAI:1b,IsBaby:0b}");
-		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Husk.class, new AABB(beyond)).forEach(husk -> husk.setAggressive(true)));
+		anger(ctx, server, beyond);
 		checkFight(ctx, mcp, "- attacked by=husk stopped=out_of_reach with=stone_sword health=20");
 		// Less than the 10 seconds for which it is left alone.
 		for (int i = 0; i < 100; i++) {
