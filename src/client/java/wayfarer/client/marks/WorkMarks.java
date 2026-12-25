@@ -7,12 +7,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,8 +35,6 @@ final class WorkMarks {
 	private static final int BEHIND = 0x48FFFFFF;
 	/** Design choice: what is added where nothing is before them. Both together are see-through enough not to be taken for a block that is there. ARGB. */
 	private static final int IN_SIGHT = 0x48FFFFFF;
-	/** Vanilla draws names behind walls with it. The texture is that of all blocks together ({@code TextureAtlas.LOCATION_BLOCKS}, which is deprecated). */
-	private static final RenderType THROUGH_WALLS = RenderTypes.textSeeThrough(Identifier.withDefaultNamespace("textures/atlas/blocks.png"));
 	/** Design choice: a bit smaller than a block, so that it does not flicker where it touches others. */
 	private static final float GHOST_SIZE = 0.98F;
 
@@ -73,7 +69,7 @@ final class WorkMarks {
 			poses.translate(ghost.place().x() + 0.5 - eyes.x, ghost.place().y() + 0.5 - eyes.y, ghost.place().z() + 0.5 - eyes.z);
 			poses.scale(GHOST_SIZE, GHOST_SIZE, GHOST_SIZE);
 			poses.translate(-0.5, -0.5, -0.5);
-			context.submitNodeCollector().submitCustomGeometry(poses, THROUGH_WALLS, (pose, buffer) -> ghost(parts, BEHIND, ghost.light(), pose, buffer));
+			Quads.throughWalls(context, RenderTypes.translucentMovingBlock(), (pose, buffer) -> ghost(parts, BEHIND, ghost.light(), pose, buffer));
 			context.submitNodeCollector().submitCustomGeometry(poses, RenderTypes.translucentMovingBlock(),
 				(pose, buffer) -> ghost(parts, IN_SIGHT, ghost.light(), pose, buffer));
 			poses.popPose();

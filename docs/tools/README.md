@@ -314,6 +314,7 @@ A `goto` to a target 45 blocks away:
 
 - Before the walk nothing is mint-colored.
 - During the walk the line is on the floor, and the target is marked above it, at the horizon.
+- The line can be seen behind a wall, also after a step that turns its back to the player, and with improved transparency on in the video settings.
 - With the HUD hidden they go away, and they come back with it.
 - After pausing they are gone.
 
@@ -326,7 +327,7 @@ An `attack` on a husk with a cow beside it:
 
 - During the fight only the husk has the outline; before it and after pausing neither has.
 
-Neither the see-through blocks nor what can be seen through blocks is checked. That the line on the floor moves along without a jump is, by unit tests.
+The see-through blocks are not checked. That the line on the floor moves along without a jump is, by unit tests.
 
 ### PlayerControlGameTest
 

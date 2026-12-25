@@ -29,12 +29,14 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * What the player sees in the world of what the AI does, in a place high in the air with nothing but stone and the sky: the way of a
- * {@code goto} and its goal, the blocks that {@code make_path} is going to dig, both by their colors on screenshots, and the outline of the
- * mob that {@code attack} hits. All of it is gone after the action. The blocks to place are not checked.
+ * {@code goto} and its goal, also behind a wall, the blocks that {@code make_path} is going to dig, all by their colors on screenshots, and the
+ * outline of the mob that {@code attack} hits. All of it is gone after the action. The blocks to place are not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
 	private static final int ROW = 20;
+	/** The middle of a floor with a wall across it. */
+	private static final int WALL_ROW = 40;
 	/** So far that the glowing line around the goal is higher on the screen than anything of the line on the floor. */
 	private static final int FAR = 45;
 	/** Vanilla: {@code Direction.EAST.toYRot()}. */
@@ -79,6 +81,11 @@ public class MarksGameTest implements FabricClientGameTest {
 		static final Part HORIZON = new Part(48, 52);
 		/** Derived: the floor from 11 to 4 blocks away, as 1.6 / 11 / (2 * tan 35°) is 10 hundredths and 1.6 / 4 / (2 * tan 35°) is 29. */
 		static final Part FLOOR = new Part(60, 80);
+		/**
+		 * Derived: the floor from 11 to 8 blocks away, as 1.6 / 11 / (2 * tan 35°) is 10 hundredths and 1.6 / 8 / (2 * tan 35°) is 14. That is
+		 * behind a wall from 4 to 9 blocks away.
+		 */
+		static final Part BEHIND_THE_WALL = new Part(60, 64);
 		/** Above the hearts and the hotbar. */
 		static final Part ALL = new Part(10, 80);
 	}
@@ -101,6 +108,8 @@ public class MarksGameTest implements FabricClientGameTest {
 			BlockScene.build(ctx, server);
 			server.runCommand("fill 0 " + Y + " " + ROW + " " + FAR + " " + Y + " " + ROW + " stone");
 			showsTheWay(ctx, server, mcp);
+			showsTheWayBehindAWall(ctx, server, mcp, false);
+			showsTheWayBehindAWall(ctx, server, mcp, true);
 			showsWhatIsToBeDug(ctx, server, mcp);
 			outlinesTheMobInAFight(ctx, server, mcp);
 		}
@@ -125,6 +134,33 @@ public class MarksGameTest implements FabricClientGameTest {
 
 		pause(ctx, mcp, "goto", walk);
 		expectNone(ctx, Hue.MINT, "after the walk");
+	}
+
+	/**
+	 * The way leads around the right end of a wall, over a step there, and back behind the wall. Computed: from where the player looks, the line
+	 * shows them its back after that step, which not every kind of shape has.
+	 *
+	 * @param improved whether the video setting for better transparency is on: vanilla then draws what can be seen through in another way, for
+	 *                 which not every kind of shape is made either
+	 */
+	private static void showsTheWayBehindAWall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean improved) {
+		boolean before = ctx.computeOnClient(mc -> mc.options.improvedTransparency().get());
+		ctx.runOnClient(mc -> mc.options.improvedTransparency().set(improved));
+		int left = WALL_ROW - 8;
+		int right = WALL_ROW + 6;
+		server.runCommand("fill 0 " + Y + " " + left + " 18 " + Y + " " + right + " stone");
+		server.runCommand("fill 5 " + FEET + " " + left + " 9 " + (FEET + 3) + " " + (WALL_ROW + 1) + " stone");
+		server.runCommand("fill 5 " + FEET + " " + (WALL_ROW + 2) + " 6 " + FEET + " " + right + " stone");
+		teleport(ctx, server, 0, FEET, WALL_ROW);
+
+		CompletableFuture<HttpResponse<String>> walk = mcp.send("goto", target(15, FEET, WALL_ROW - 4));
+		ctx.waitFor(mc -> mc.player.getX() > 1);
+		// The way around the wall turns the player to one side.
+		ctx.runOnClient(mc -> mc.player.setYRot(EAST));
+		expectSome(ctx, Hue.MINT, Part.BEHIND_THE_WALL, "the line behind the wall, with improved transparency " + improved + ",");
+
+		pause(ctx, mcp, "goto", walk);
+		ctx.runOnClient(mc -> mc.options.improvedTransparency().set(before));
 	}
 
 	/** Through a wall on the row, while the player still walks up to it. */

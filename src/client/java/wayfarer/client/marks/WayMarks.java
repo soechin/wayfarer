@@ -19,12 +19,12 @@ final class WayMarks {
 	/** Design choice: a pale mint, which neither grass, stone, sand nor snow has. RGB. */
 	private static final int COLOR = 0xA0FFE4;
 	/** Design choice: how opaque the line is where it is strongest and behind blocks. Of 255. */
-	private static final int BEHIND = 0x90;
+	private static final int BEHIND = 0xA8;
 	/**
 	 * Design choice: what is added where nothing is before it, so that the player can tell which part is behind a hill. Derived: together they
-	 * cover 1 - (1 - 0x90 / 255) * (1 - 0x50 / 255) = 70% of the floor, which does not glare at night.
+	 * cover 1 - (1 - 0xA8 / 255) * (1 - 0x40 / 255) = 74% of the floor, which does not glare at night.
 	 */
-	private static final int IN_SIGHT = 0x50;
+	private static final int IN_SIGHT = 0x40;
 	private static final Collection<Opening.Face> BLOCK = new Opening(List.of(new Pos(0, 0, 0))).faces();
 
 	private List<Corner> behind = List.of();
