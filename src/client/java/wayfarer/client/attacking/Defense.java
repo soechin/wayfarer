@@ -8,9 +8,7 @@ import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
-import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.State;
-import wayfarer.core.breaking.Drops;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
@@ -79,9 +77,10 @@ final class Defense implements Action {
 		return combat.input();
 	}
 
+	/** It has no end of its own, and nobody waits for it. */
 	@Override
 	public int maxTicks() {
-		return FightProgress.MAX_TICKS + Drops.MAX_TICKS;
+		return Integer.MAX_VALUE;
 	}
 
 	@Override

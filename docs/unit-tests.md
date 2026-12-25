@@ -1789,7 +1789,8 @@ When to hit again, and when to give a fight up.
 | `beingShotAtEndsTheWait` | An arrow or the like that hurts the player ends it at once when they get neither to the archer nor behind something |
 | `beingShotAtWhileOneComesDoesNot` | While a mob comes, or the player goes to it or hides from it, it does not |
 | `beingShotAtWhileOneIsInReachDoesNot` | While one is in reach it does not |
-| `itEndsWithinTheMostTicks` | No fight takes longer than a minute |
+| `itEndsWithinTheMostTicks` | A fight that the AI has asked for takes no longer than a minute |
+| `selfDefenseDoesNot` | One in which the player defends themselves goes on for as long as it takes |
 
 ### WeaponTest
 

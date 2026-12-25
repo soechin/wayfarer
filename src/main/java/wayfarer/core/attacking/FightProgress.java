@@ -41,15 +41,27 @@ public final class FightProgress {
 	static final int REACTION = WaitLimits.SECOND;
 	/** Design choice: a hit can miss when the mob moves at that moment, but not so often in a row. Cost: 5 seconds against a mob that nothing hurts. */
 	static final int MOST_WITHOUT_EFFECT = 5;
-	/** Design choice: a mob that takes longer has far more health than the weapon is good for. Cost: such a fight needs another call. */
+	/**
+	 * Design choice: a mob that takes longer has far more health than the weapon is good for. Cost: such a fight needs another call. Only for a fight
+	 * that the AI has asked for and waits for.
+	 */
 	public static final int MAX_TICKS = 60 * WaitLimits.SECOND;
 
+	private final boolean mayEnd;
 	private int ticks;
 	private int blocked;
 	private int away;
 	private boolean waiting;
 	private int waited;
 	private int withoutEffect;
+
+	/**
+	 * @param mayEnd whether it is {@link State#TOO_LONG} after {@link #MAX_TICKS}. Not when the player defends themselves: whoever stops among mobs that
+	 *               are still after them stands there and dies.
+	 */
+	public FightProgress(boolean mayEnd) {
+		this.mayEnd = mayEnd;
+	}
 
 	/**
 	 * What to do in this tick, from what the last one brought.
@@ -60,7 +72,7 @@ public final class FightProgress {
 	 * @param shot    whether something like an arrow has hurt the player
 	 */
 	public State tick(Click click, boolean reacted, boolean inReach, boolean coming, boolean shot) {
-		if (++ticks >= MAX_TICKS) return State.TOO_LONG;
+		if (mayEnd && ++ticks >= MAX_TICKS) return State.TOO_LONG;
 		if (click == Click.MISSED && ++blocked > WaitLimits.BLOCKED) return State.BLOCKED;
 		if (click == Click.SENT) {
 			blocked = 0;

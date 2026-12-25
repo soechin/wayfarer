@@ -170,7 +170,7 @@ During a fight the player works that out again every second, with the health tha
   - The animal got away.
   - 5 hits in a row did nothing.
   - The player used an item for 3 seconds.
-  - It took more than a minute.
+  - It took more than a minute. If mobs are still after the player, they [fight on by themselves](README.md#fighting-back).
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.

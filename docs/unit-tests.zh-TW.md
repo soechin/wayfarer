@@ -1789,7 +1789,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `beingShotAtEndsTheWait` | 走不到弓手那裡、也沒有地方躲時中箭，立刻停止 |
 | `beingShotAtWhileOneComesDoesNot` | 有怪物正在過來，或玩家正走向牠或躲著牠時中箭，不會停止 |
 | `beingShotAtWhileOneIsInReachDoesNot` | 範圍內有目標時中箭，不會停止 |
-| `itEndsWithinTheMostTicks` | 任何戰鬥都不超過一分鐘 |
+| `itEndsWithinTheMostTicks` | AI 要求的戰鬥不超過一分鐘 |
+| `selfDefenseDoesNot` | 玩家自己還手時沒有這個限制 |
 
 ### WeaponTest
 

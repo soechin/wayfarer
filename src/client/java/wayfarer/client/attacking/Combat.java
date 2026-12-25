@@ -82,7 +82,7 @@ final class Combat {
 	private final LocalPlayer player;
 	/** The kind that the AI wants to be attacked, or null when the player only defends themselves. */
 	private final EntityType<?> wanted;
-	private final FightProgress progress = new FightProgress();
+	private final FightProgress progress;
 	private final Harm harm;
 	private final Footing footing = new Footing();
 	private final Course course;
@@ -130,6 +130,7 @@ final class Combat {
 	Combat(LocalPlayer player, EntityType<?> wanted, Collection<Mob> attackers, Course course) {
 		this.player = player;
 		this.wanted = wanted;
+		progress = new FightProgress(wanted != null);
 		angry = new HashSet<>(attackers);
 		harm = new Harm(player);
 		shield = new Shield(player);

@@ -16,6 +16,7 @@ import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.core.attacking.FightProgress;
 
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -80,6 +81,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnAlthoughAnArrowHits(ctx, server, mcp);
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
+			goesOnUntilItIsOver(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
@@ -162,6 +164,21 @@ public class DefenseGameTest implements FabricClientGameTest {
 		awaitAction(ctx, mcp, "attack", attacking);
 		hurt(ctx, server, "husk");
 		check("OK killed=husk pos=" + text(FLOOR) + " with=stone_sword health=19", mcp.await(ctx, "attack", attacking), "an attack during which the husk hits back");
+		reset(ctx, server);
+	}
+
+	/** Longer than {@code attack} would go on. */
+	private static void goesOnUntilItIsOver(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitTicks(FightProgress.MAX_TICKS + 1);
+		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_surroundings"), "a look after more than a minute");
+		server.runCommand("kill @e[type=husk]");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk killed=husk with=none health=19", mcp.call(ctx, "get_status"), "a look after that fight");
 		reset(ctx, server);
 	}
 

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FightProgressTest {
-	private final FightProgress progress = new FightProgress();
+	private final FightProgress progress = new FightProgress(true);
 
 	@Test
 	void theNextHitWaitsForTheAnswerToTheLast() {
@@ -91,6 +91,12 @@ class FightProgressTest {
 	void itEndsWithinTheMostTicks() {
 		for (int i = 1; i < FightProgress.MAX_TICKS; i++) assertEquals(State.FIGHTING, inReach(Click.NONE, false));
 		assertEquals(State.TOO_LONG, inReach(Click.NONE, false));
+	}
+
+	@Test
+	void selfDefenseDoesNot() {
+		FightProgress defense = new FightProgress(false);
+		for (int i = 0; i < 2 * FightProgress.MAX_TICKS; i++) assertEquals(State.FIGHTING, defense.tick(Click.NONE, false, true, false, false));
 	}
 
 	/** Hits, and waits as long as it takes until the wait for the answer is over. */

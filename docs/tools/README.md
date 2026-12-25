@@ -188,7 +188,7 @@ In the fight:
 - A player who leans out over a drop, as to place a block there, first steps back.
 - One in the air lands first.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
-- It is over when nothing has come into reach for 10 seconds.
+- It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
 ## On the screen
 
@@ -356,6 +356,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Neither a cactus nor an iron golem that hurts the player ends `break_block`. Its reply ends with the event of the golem, with `fought=false`.
 - An arrow that hurts the player while a husk is near does not end the fight.
 - A husk that hits back does not end `attack`.
+- Against a husk with 1000 health the player fights on after more than a minute.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
