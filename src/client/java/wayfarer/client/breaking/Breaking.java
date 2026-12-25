@@ -61,7 +61,7 @@ public final class Breaking {
 		OptionalInt ticks = Tools.ticks(player, state, pos);
 		if (ticks.isEmpty()) {
 			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
-				+ " seconds with the best tool you carry", "get a better tool, and stand on the ground with your head out of water"));
+				+ " seconds with the best tool you carry", "when you are in water or in the air, stand on a floor with your head above water and call it again; otherwise get a better tool first"));
 		}
 		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
@@ -192,7 +192,8 @@ public final class Breaking {
 		BlockState state = player.level().getBlockState(pos);
 		if (BlockSurroundings.nothing(player.level(), pos)) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + BlockSurroundings.text(pos)
-				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
+				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)),
+				"call inspect_area around it to see which block is where");
 		}
 		ToolResult untouchable = sight.untouchable(player, pos);
 		if (untouchable != null) return untouchable;
@@ -202,7 +203,7 @@ public final class Breaking {
 			// Vanilla: what has a negative destroy speed, such as bedrock, never breaks (BlockBehaviour.getDestroyProgress).
 			boolean never = state.getDestroySpeed(player.level(), pos) < 0;
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "nothing you carry can break " + BlockSurroundings.id(state),
-				never ? null : "ask the player to empty an inventory slot");
+				never ? null : "call drop with one kind of item that you can spare, so that an inventory slot is empty, then call it again");
 		}
 		return null;
 	}

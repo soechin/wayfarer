@@ -1025,6 +1025,7 @@
 | `aPlaceOutsideTheWorldIsRefused` | 世界外面不行 |
 | `aBlockGoesWhereThePlayerStandsOnceTheyJump` | 玩家站的那一格，跳起來能讓開就可以放 |
 | `aPlaceThatThePlayerIsOnlyPartlyInIsRefused` | 身體中心不在那一格上方時拒絕 |
+| `theHintLeadsOutOfAPlaceThatThePlayerIsPartlyInAndElseToAnother` | 這時的提示是用 goto 走出那一格；其他原因的提示都是換一個位置 |
 | `aJumpThatIsTooLowIsRefused` | 跳起來也讓不開時拒絕 |
 | `aJumpIntoSomethingIsRefused` | 會跳進上方的東西時拒絕，原因會寫出是什麼 |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | 會落在不該站的方塊上時拒絕 |

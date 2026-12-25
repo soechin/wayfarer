@@ -1025,6 +1025,7 @@ Where a block may be placed, and the reason when it may not.
 | `aPlaceOutsideTheWorldIsRefused` | Not outside the world |
 | `aBlockGoesWhereThePlayerStandsOnceTheyJump` | A place with the player in it is allowed when a jump gets them out |
 | `aPlaceThatThePlayerIsOnlyPartlyInIsRefused` | It is refused when the middle of the body is not over the place |
+| `theHintLeadsOutOfAPlaceThatThePlayerIsPartlyInAndElseToAnother` | The hint for that is to step out of it with goto; for any other reason it is another place |
 | `aJumpThatIsTooLowIsRefused` | So is a jump that does not get them out |
 | `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |

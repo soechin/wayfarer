@@ -250,7 +250,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	/** The player looks to the south at a place with a floor below, a wall behind and a wall to the east. */
 	private static void placesAsTheAiWants(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
-		String elsewhere = " | hint=go to another side of the place, or put a block beside, below or above it to place this one against";
+		String elsewhere = " | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then"
+			+ " call it again";
 		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom" + elsewhere,
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=south,half=top]"), "upside down with only a floor");
 		carry(ctx, server, 0, List.of("torch", "chest", "oak_door 2"));
@@ -488,7 +489,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.JUMP_BOOST));
 		clear(ctx, server);
 		standAt(ctx, server, 1.1, FEET, 0.5);
-		refuses(ctx, mcp, feet, "dirt", "you are partly in that place; goto the block you stand in takes you out of it");
+		check("ERR NOT_ALLOWED | you are partly in that place | hint=call goto with the pos= of get_status, which takes you out of it, then call it again",
+			placeBlock(ctx, mcp, feet, "dirt"), "partly in the place");
 		standAt(ctx, server, 0.5, FEET, 0.5);
 
 		check("OK placed=dirt pos=" + text(feet) + " you=" + text(feet.above()) + " left=2", placeBlock(ctx, mcp, feet, "dirt"), "under the feet");

@@ -18,25 +18,28 @@ public final class PlaceBlockTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Placing placing = new Placing(control);
 		JsonObject props = new JsonObject();
-		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
+		props.add("x", Args.integerSchema("block x, such as 12; east is +x"));
+		props.add("y", Args.integerSchema("block y, such as 64; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab"));
-		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
-		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, cobblestone, torch or wheat_seeds; if it matters which way it "
-			+ "faces, with that as in commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
+		props.add("z", Args.integerSchema("block z, such as -5; south is +z, north is -z"));
+		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, torch or wheat_seeds. To choose which way it stands, add that as in "
+			+ "commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
 		registry.register("place_block",
-			"Place one block that you carry at a position within reach of where you stand. You must see the side of another block "
-				+ "next to that position, which it is placed against. To build a bridge, place a block beside the one you stand on, north, "
-				+ "east, south or west and not diagonal: you lean out over the edge and end up on the new block, ready for the next one. "
-				+ "To build yourself up, place one at the y of your feet where you stand: you jump and get it below you. you= is where you "
-				+ "are after that. Grass, water, lava and the like at the position are replaced. Does not walk "
-				+ "there otherwise. To plant, till the ground with a hoe (call use), and place wheat_seeds, beetroot_seeds, carrot, potato, melon_seeds "
-				+ "or pumpkin_seeds at the position above the farmland; nether_wart goes above soul_sand, a sapling or sweet_berries above dirt or a "
-				+ "grass_block, and cocoa_beans beside a jungle log. Which way a block faces depends on where you stand and what it is placed against: stairs go up away "
-				+ "from you, a furnace or chest faces you. When the block cannot stand the way you ask for from here, the error lists the "
-				+ "ways it can. Answers when the block is there, with left= how many you "
-				+ "still carry, or why it cannot be placed, or when the player pauses you. If you do not carry that block, the error "
-				+ "lists the blocks you do carry.",
+			"Places one block of any kind that you carry, for example a building block, a torch, a crafting_table, a bed, a sign, seeds or a sapling. "
+				+ "To get over a gap, up a height or to another place, call make_path, which places many blocks by itself. For water, lava and fire, call use with "
+				+ "water_bucket, lava_bucket or flint_and_steel. "
+				+ "Stand within reach of the position: at most 4 blocks away, and in sight of the side of a block next to it, which the new block is placed "
+				+ "against. Call goto first when you are farther away. What gives way to a block, such as short_grass, water or lava, is replaced. "
+				+ "To build a bridge from blocks of your choice, place one beside the one you stand on, to the north, east, south or west: you lean "
+				+ "out over the edge and end up on the new block, ready for the next one. To get higher on the spot, for example to a high log, place one "
+				+ "at the y of your feet where you stand: you jump and get it below you, 1 block higher each time. "
+				+ "To plant, first till the ground with a hoe (call use). Then place wheat_seeds, beetroot_seeds, carrot, potato, melon_seeds or pumpkin_seeds "
+				+ "at the position above the farmland. nether_wart goes above soul_sand, a sapling or sweet_berries above dirt or a grass_block, and cocoa_beans "
+				+ "beside a jungle log. "
+				+ "Which way a block faces depends on where you stand and what it is placed against: stairs go up away from you, a furnace or chest faces you. "
+				+ "When it cannot stand from here as you ask, the error lists the ways it can. "
+				+ "The reply comes when the block is there: left= is how many of it you still carry, you= where you are when you have moved. falls=true means that it "
+				+ "has come down from there, as sand does with nothing below it: call inspect_area to see where it lies. To write on a sign, call write_text next.",
 			ToolRegistry.Hints.PLACE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				WantedBlock block = WantedBlock.parse(Args.text(args, "block"));

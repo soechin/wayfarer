@@ -335,7 +335,7 @@ public final class Placing {
 		if (hidden != null) return hidden;
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
-		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, "pick another place");
+		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(rule));
 		return spot.placed() == null || spot.isAs(block) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
 	}
 
@@ -346,6 +346,6 @@ public final class Placing {
 			.flatMap(entry -> entry.getKey().getStateDefinition().getProperties().stream()).map(Property::getName).distinct().sorted().toList());
 		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
 		return ToolResult.error(ErrorCode.CANNOT_REACH, block.instead(ways),
-			"go to another side of the place, or put a block beside, below or above it to place this one against");
+			"call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again");
 	}
 }

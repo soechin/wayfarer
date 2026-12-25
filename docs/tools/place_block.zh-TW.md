@@ -71,7 +71,7 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 - 都不符合時，錯誤會列出從這裡能放成哪些樣子：
 
 ```
-ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=go to another side of the place, or put a block beside, below or above it to place this one against
+ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again
 ```
 
 玩家真的會看著點下去的位置，不會告訴伺服器別的方向。
@@ -162,7 +162,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 1. **位置被占了**：那裡有原版不會取代的方塊。
 2. **在世界外面**：太高、太低，或超出世界邊界。
 3. **玩家站在那裡，跳起來也沒用**：
-   - 只有一部分身體在那個位置，例如站在隔壁方塊的邊緣。跳起來只會落在新方塊的邊邊上。
+   - 只有一部分身體在那個位置，例如站在隔壁方塊的邊緣。跳起來只會落在新方塊的邊邊上。這時的提示是用 [goto](goto.zh-TW.md) 走出那一格。
    - 跳不了（在空中或水裡），或跳得不夠高。腳最多離地 1.25 格，所以站在半磚上時，上面放不了一整格方塊；再疊一片半磚就可以。
    - 跳起來或之後站在上面時，會碰到上方的東西：方塊、熔岩、水之類。上方要比玩家的身高再多一格空間，有跳躍提升時要更多。
    - 會落在 goto 不會站的方塊上，例如岩漿塊、柵欄、儲物箱。

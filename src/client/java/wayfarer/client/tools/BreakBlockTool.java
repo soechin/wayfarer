@@ -15,17 +15,21 @@ public final class BreakBlockTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Breaking breaking = new Breaking(control);
 		JsonObject props = new JsonObject();
-		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y; the block you stand on is one below your feet, or at your feet if it is a partial one such as a slab"));
-		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		props.add("x", Args.integerSchema("block x, such as 12; east is +x"));
+		props.add("y", Args.integerSchema("block y, such as 63; the block you stand on is one below your feet, or at your feet if it is a partial one such as a slab"));
+		props.add("z", Args.integerSchema("block z, such as -5; south is +z, north is -z"));
 		registry.register("break_block",
-			"Break one block that you can see and reach from where you stand, with the best tool you carry. Breaks any kind of block, "
-				+ "also what a player built, and even if nothing drops, as from stone without a pickaxe. Does not walk there or pick up "
-				+ "what drops; for ore and trees, mine does. You can dig down: the block you stand on breaks when you fall less than 4 "
-				+ "blocks, onto something you can stand on; you= is where you are then. Refuses, to keep you safe, blocks without which you would fall deeper or onto "
-				+ "something bad, that hold back water or lava, or that keep something such as gravel from falling on you. Answers "
-				+ "when the block is gone, with the items it dropped and where they lie, or when it cannot be broken, or the player "
-				+ "pauses you.",
+			"Breaks one block of any kind with the best tool you carry: natural ones and those that a player has built or placed. Use it for example to take "
+				+ "stone, sand or a ripe crop, to open a wall, to dig down, or to take a crafting_table with you. "
+				+ "For ore and trees, call mine, which takes all of them and picks up what drops. To dig a way to a place, call make_path. "
+				+ "Stand within reach of the block: at most 4 blocks away and in sight of it. Call goto first when you are farther away. "
+				+ "Carry the right tool first: the block breaks also with a wrong one, but then it can drop nothing, as stone, ore and obsidian do. "
+				+ "To dig down, break the block you stand on: you land on the floor below, when that is less than 4 blocks down. "
+				+ "To keep you safe, a block stays when you would fall deeper or onto something that hurts, when water or lava would flow out, or when "
+				+ "something such as gravel would fall on you. The error says which it is; pick another block then. "
+				+ "The reply comes when the block is gone. The lines under drops are what it has dropped, and pos= and others= where that lies: go there with goto "
+				+ "to pick it up. A line without pos= lies there no more, for example because you have picked it up. none=true means that nothing dropped. you= is where "
+				+ "you are now, when you have fallen.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("breaking a block", cancelled, stop -> breaking.start(pos, stop));

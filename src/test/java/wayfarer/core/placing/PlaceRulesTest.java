@@ -35,7 +35,14 @@ class PlaceRulesTest {
 
 	@Test
 	void aPlaceThatThePlayerIsOnlyPartlyInIsRefused() {
-		assertEquals("you are partly in that place; goto the block you stand in takes you out of it", afterAJump(new Jump(false, true, null, null)));
+		assertEquals("you are partly in that place", afterAJump(new Jump(false, true, null, null)));
+	}
+
+	@Test
+	void theHintLeadsOutOfAPlaceThatThePlayerIsPartlyInAndElseToAnother() {
+		assertEquals("call goto with the pos= of get_status, which takes you out of it, then call it again",
+			PlaceRules.hint(afterAJump(new Jump(false, true, null, null))));
+		assertEquals("pick another place", PlaceRules.hint(afterAJump(new Jump(true, false, null, null))));
 	}
 
 	@Test

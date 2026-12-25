@@ -44,7 +44,14 @@ public final class PlaceRules {
 	public record Lean(String into, boolean bodyInWay) {
 	}
 
+	private static final String PARTLY_IN = "you are partly in that place";
+
 	private PlaceRules() {
+	}
+
+	/** The next step after this {@link #refusal}. A few steps take the player out of a place that they are only partly in, so that it can still be used. */
+	public static String hint(String refusal) {
+		return refusal.equals(PARTLY_IN) ? "call goto with the pos= of get_status, which takes you out of it, then call it again" : "pick another place";
 	}
 
 	/** Why the block cannot go there, or null if it can, at least once a mob in the place is gone. */
@@ -75,7 +82,7 @@ public final class PlaceRules {
 	}
 
 	private static String refusal(Jump jump) {
-		if (!jump.over()) return "you are partly in that place; goto the block you stand in takes you out of it";
+		if (!jump.over()) return PARTLY_IN;
 		if (!jump.highEnough()) return "you are in that place, and a jump does not get you out of it";
 		if (jump.ceiling() != null) return "you are in that place, and would jump into " + jump.ceiling();
 		if (jump.badFloor() != null) return "you are in that place, and would come down on " + jump.badFloor();

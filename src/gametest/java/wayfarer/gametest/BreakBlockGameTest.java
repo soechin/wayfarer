@@ -55,6 +55,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
 	/** The floor under the player, with nothing below it. */
+	private static final String LOOK = " | hint=call inspect_area around it to see which block is where";
 	private static final BlockPos UNDER = new BlockPos(0, Y, 0);
 	private static final int AXE_SLOT = 3;
 	/** Shorter than break_block waits for something in the way (60 ticks). */
@@ -108,7 +109,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void refusesWhatItCannotReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + " | hint=pick another block", breakBlock(ctx, mcp, FRONT), "in the air");
+		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + LOOK, breakBlock(ctx, mcp, FRONT), "in the air");
 		BlockPos far = FRONT.south(4);
 		place(ctx, server, far, "oak_log");
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
@@ -131,7 +132,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		// It does not flow.
 		placeAsGenerated(ctx, server, FRONT, "water");
-		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + ", only water | hint=pick another block", breakBlock(ctx, mcp, FRONT),
+		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + ", only water" + LOOK, breakBlock(ctx, mcp, FRONT),
 			"in water");
 		clear(ctx, server);
 		// In an inner corner: the middle of the block is empty, and what there is of it is at the far sides.
@@ -453,7 +454,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	private static void refusesWithoutAGoodTool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "stone");
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "iron_spear"));
-		check("ERR NOT_ALLOWED | nothing you carry can break stone | hint=ask the player to empty an inventory slot",
+		check("ERR NOT_ALLOWED | nothing you carry can break stone | hint=call drop with one kind of item that you can spare, so that an inventory slot"
+			+ " is empty, then call it again",
 			breakBlock(ctx, mcp, FRONT), "with nothing but spears");
 		// Nothing drops then, but the block is out of the way.
 		carry(ctx, server, 0, List.of());
@@ -462,8 +464,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT, "oak_log");
 		server.runCommand("effect give @a mining_fatigue infinite 3");
 		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.MINING_FATIGUE));
-		check("ERR NOT_ALLOWED | it would take longer than 30 seconds with the best tool you carry | hint=get a better tool, and stand on"
-			+ " the ground with your head out of water", breakBlock(ctx, mcp, FRONT), "a log with mining fatigue");
+		check("ERR NOT_ALLOWED | it would take longer than 30 seconds with the best tool you carry | hint=when you are in water or in"
+			+ " the air, stand on a floor with your head above water and call it again; otherwise get a better tool first", breakBlock(ctx, mcp, FRONT), "a log with mining fatigue");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
 	}

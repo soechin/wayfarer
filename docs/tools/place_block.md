@@ -71,7 +71,7 @@ Vanilla decides that by where the player looks and what they click on. Some exam
 - When there is none, the error lists what can be had from there:
 
 ```
-ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=go to another side of the place, or put a block beside, below or above it to place this one against
+ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again
 ```
 
 The player really looks where they click. The server is never told another direction.
@@ -162,7 +162,7 @@ The first one that applies is the reason in the reply:
 1. **The place is taken**: there is a block that vanilla does not replace.
 2. **Outside the world**: above, below or beyond its border.
 3. **Where the player stands**, when a jump does not help:
-   - They are only partly in the place, as at the edge of a block beside it. They would come down on the edge of the new one.
+   - They are only partly in the place, as at the edge of a block beside it. They would come down on the edge of the new one. The hint then is to step out of it with [goto](goto.md).
    - They cannot jump, as in the air or in water, or not high enough. A jump gets the feet 1.25 blocks up, so a whole block cannot be placed above the slab they stand on; a second slab can.
    - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player, and more with Jump Boost.
    - They would come down on something goto does not stand on, such as magma, a fence or a chest.
