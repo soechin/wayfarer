@@ -99,7 +99,7 @@ Also:
 - Farmland is walked on, but never dropped onto, nor stepped down onto from a slab or stairs half a block above it: a fall of more than half a block can trample the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
 - The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
-- A player who is already on a magma block walks off it, and one who is in a cobweb out of it, at a quarter of the speed. In a cobweb above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time.
+- A player who is already on a magma block walks off it, and one who is in a cobweb out of it, at a quarter of the speed. In a cobweb above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time. The error then says where the cobweb is, and to break it with `break_block`, unless the fall would not be safe.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
 - It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
 - Unloaded areas count as blocked, and so does everything beyond the border of the world. A player who is beyond it already can walk back.
@@ -358,7 +358,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does.
+  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -491,6 +491,7 @@ Errors:
 - A hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons.
 - With Slowness VI, a row of 64 blocks takes longer than 140 seconds: the reply is `STUCK` with the hint to go on, and the same goto, without the effect, then arrives.
 - Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down.
+- A player who hangs in a cobweb above the ground gets the `NO_PATH` error that names it. After `break_block` there, the same goto arrives.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 
 Keyboard:

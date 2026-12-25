@@ -241,7 +241,7 @@ When it ends for any reason, the keyboard input comes back.
   - There is no way, or none was found within the search limit. It neither digs nor walks beyond the border of the world.
   - The target is beyond that border.
   - The player is in water without a [shore](goto.md#out-of-water) to swim to.
-  - The player is not in a place to stand, or still in the air after 3 seconds. The reason then names the block under them.
+  - The player is not in a place to stand, or still in the air after 3 seconds. The reason then names the block under them, or the cobweb in which they hang.
   - The player is in a doorway. `goto` leads out of it.
 - `STUCK`: the reason says why.
   - A walk, a dig or placing a block went wrong 3 times, for example because a mob stands in the way, or because the server does not allow changing blocks there. It names the last reason.

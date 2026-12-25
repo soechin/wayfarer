@@ -2,6 +2,7 @@ package wayfarer.client.nav;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.WalkInput;
@@ -118,6 +119,9 @@ public final class Walking {
 	 * @param more what else to say, after the reason
 	 */
 	public static ToolResult notStanding(LocalPlayer player, String more) {
+		BlockPos web = BlockSurroundings.cobweb(player);
+		if (web != null) return ToolResult.error(ErrorCode.NO_PATH, "you hang in a cobweb at " + BlockSurroundings.text(web) + more,
+			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then try again" : ASK_PLAYER);
 		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
 			+ " under you is " + BlockSurroundings.under(player) + more, ASK_PLAYER);
 	}

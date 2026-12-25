@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Walker;
@@ -86,6 +87,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			walksOffAMagmaBlock(ctx, server, mcp);
 			staysWithinTheBorder(ctx, server, mcp);
 			walksOutOfACobweb(ctx, server, mcp);
+			tellsTheWayOutOfACobwebAboveTheGround(ctx, server, mcp);
 			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
@@ -416,6 +418,23 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			arrivesAndStays(ctx, mcp, LENGTH - block, FEET, STONE_ROW, "out of a cobweb from x=" + x);
 			server.runCommand("fill " + block + web + block + web.replace("" + FEET, "" + (FEET + 1)) + "air");
 		}
+	}
+
+	/** The player sinks too slowly to come down in time. */
+	private static void tellsTheWayOutOfACobwebAboveTheGround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var web = new BlockPos(0, FEET + 2, STONE_ROW);
+		String at = web.getX() + "," + web.getY() + "," + web.getZ();
+		server.runCommand("item replace entity @a hotbar.0 with iron_sword");
+		server.runCommand("setblock " + at.replace(',', ' ') + " cobweb");
+		ctx.waitFor(mc -> mc.level.getBlockState(web).is(Blocks.COBWEB) && mc.player.getInventory().getItem(0).is(Items.IRON_SWORD));
+		server.runCommand("tp @a 0.5 " + (web.getY() + 0.5) + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getInBlockState().is(Blocks.COBWEB));
+		check("ERR NO_PATH | you hang in a cobweb at " + at + " | hint=call break_block there, then try again", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)),
+			"in a cobweb above the ground");
+		String broke = mcp.call(ctx, "break_block", target(web.getX(), web.getY(), web.getZ()));
+		if (!broke.startsWith("OK broke=cobweb pos=" + at + " ")) throw new AssertionError("breaking the cobweb around the player: " + broke);
+		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "once the cobweb is gone");
+		server.runCommand("clear @a");
 	}
 
 	/** Because right after a teleport on the ground the client still has the block that held the player up before, or none for a tick. */
