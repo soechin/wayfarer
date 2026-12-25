@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.observe.NearbyList;
 
 /** Follows a player who goes after an animal, one game tick at a time, and tells when to find a new way to it and when to let it go. */
 public final class HuntProgress {
@@ -17,7 +18,7 @@ public final class HuntProgress {
 	 * Design choice: as far as the AI is told of other mobs, so that the player stays where it knows its way around. Cost: an animal that runs
 	 * farther needs another call. Measured: of 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first, 9 did.
 	 */
-	static final double FARTHEST = 16;
+	public static final int FARTHEST = NearbyList.RADIUS;
 	/** Design choice: enough to walk 16 blocks three times over (derived: 4 seconds each). Cost: the AI waits this long for one that keeps running. */
 	static final int MAX_TICKS = 30 * WaitLimits.SECOND;
 	/** Design choice: to look for a way takes a part of a tick, and the reach makes up for what an animal walks meanwhile. Cost: detours. */

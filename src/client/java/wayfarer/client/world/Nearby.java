@@ -4,16 +4,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import wayfarer.core.nav.PathFinder;
+import wayfarer.core.observe.NearbyList;
 
 import java.util.List;
 
 /** The mobs and items around the player that the AI is told of. */
 public final class Nearby {
-	/**
-	 * Design choice: close enough to matter for the next few moves, far enough to see a mob before it reaches you.
-	 * Cost: mobs, items and blocks farther away are not listed. For animals there is {@link #ANIMAL_RADIUS}.
-	 */
-	public static final int RADIUS = 16;
+	/** For mobs, items and blocks. For animals there is {@link #ANIMAL_RADIUS}. */
+	public static final int RADIUS = NearbyList.RADIUS;
 	/**
 	 * Design choice: as far as one goto goes, because animals are worth a walk and stay about where they are. The client knows all of them
 	 * there, because the server tells it of every kind at least 128 blocks away (vanilla {@code EntityType.clientTrackingRange}), unless
