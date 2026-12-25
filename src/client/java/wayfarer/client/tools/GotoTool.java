@@ -22,8 +22,8 @@ public final class GotoTool {
 			+ "go to the place at x,z that is reached soonest, whatever its height"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
 		registry.register("goto",
-			"Walk to a block position (where your feet will be, as pos in get_status). Walks around obstacles, "
-				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not dig, place, swim or jump over gaps, "
+			"Walk to a block position (where your feet will be, as pos in get_status). Walks around obstacles and through open doors, "
+				+ "climbs " + Body.CLIMB + " block and drops up to " + Body.MAX_DROP + "; does not open doors, dig, place, swim or jump over gaps, "
 				+ "does not walk into portals (enter_portal does), and stands only on stairs and blocks with a flat top. The target must be "
 				+ "at most " + PathFinder.MAX_DISTANCE + " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {

@@ -63,12 +63,13 @@ Calculated from vanilla physics, in ticks.
 | Kind | Blocks |
 |---|---|
 | Free | Blocks with nothing to bump into, such as air or grass |
+| Free but for the leaf | [Doors](#doors) |
 | Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors |
 
 Never stood on or walked through:
 
 - liquids
-- blocks without such a top, such as doors, fences, walls and chests
+- blocks without such a top, such as fences, walls and chests
 - beds, scaffolding and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
@@ -81,6 +82,16 @@ Also:
 - A player who is already on a magma block walks off it.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.
 - Unloaded areas count as blocked.
+
+### Doors
+
+A door is a leaf on one side of its block, as high and as wide as the block and 3/16 thick. The rest of the block is room for the body, whether the door is open or closed and whatever it is made of.
+
+- The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
+- `goto` opens no doors. [switch_block](switch_block.md) does.
+- An open door whose leaf is across the way bars it. The route then leads around, as for a closed one.
+- A doorway is a place to stand like any other: the player can set out in one and stop in one, also beside the leaf of a closed door.
+- The route does not drop into a doorway, because the player could land on the leaf.
 
 ### Keeping away from danger
 
@@ -140,7 +151,7 @@ Over open ground the player walks in a straight line at any angle. Each tick it 
 
 When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more. A straight way goes on to the middle of its last step, so on open ground the player does not turn to a side right before the target.
 
-Everywhere else, such as on stairs and slabs, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
+Everywhere else, such as on stairs and slabs, through a doorway, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
 
 Measured in the game, on a stone platform and on natural ground (windswept hills, forest and meadow):
 
@@ -152,6 +163,16 @@ Measured in the game, on a stone platform and on natural ground (windswept hills
 | 67 walks of about 40 blocks on natural ground | 21,173 ticks | 18,959 ticks |
 
 The 67 are all the walks that arrived both times. The generated ground was not quite the same in the two runs. In 61 of the walks the route had as many steps and height changes both times: they took 19,104 and 17,216 ticks, and none was slower. Of the other 6, one was slower, on a longer route.
+
+### Doorways
+
+The leaf of a door leaves 0.8125 blocks, and the body is 0.6 wide. In the middle of the block it would have only 0.0125 blocks to spare. So the player
+
+- heads for the middle of what the leaf leaves free, with 0.1 blocks to spare on each side
+- lines up for that in the block before, and does not go on while the body would touch the leaf
+- brakes a slide to a side that would end at the leaf
+
+When somebody closes the door on the way, the walk ends because the blocks changed.
 
 ### Stairs and steps down
 
@@ -231,6 +252,8 @@ The player sees the way and the target as particles, see [On the screen](README.
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
+- After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
+- Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
 
 ## Errors
 
@@ -298,6 +321,16 @@ Pausing and cancelling:
 - The same holds after connecting again during a walk.
 - When the player changes dimension or leaves the world during a walk, the reply is the exact error for that.
 
+### GotoDoorwayGameTest
+
+On a platform at y=250, with a wall across it and a door in the wall.
+
+- For doors that face each way, with the hinge on each side, open and closed, the leaf is read on the right side of the block.
+- Through an open oak door with the hinge on either side, and through an open iron door, the player walks both ways. They come from one side of the door and go to the other, and run into nothing on the way.
+- The player sets out in a doorway, walks into it and stops there, and goes on from there to the other side.
+- Up a step with an open door on it, down behind it, and back.
+- An open door with its leaf across the way, and a closed iron door: the error says that the player cannot walk out of the area. With a gap in the wall, the player walks around through that.
+
 ### GotoSafetyGameTest
 
 At y=250.
@@ -347,7 +380,7 @@ The player walks 45 legs between named places. On each leg:
 All legs are walked, then every problem is reported at once.
 
 - **Cellar**
-  - A labyrinth whose shortcuts are a door, a fence, a chest, brittle ice about to break and a gap one block high.
+  - A labyrinth whose shortcuts are a closed door, a fence, a chest, brittle ice about to break and a gap one block high.
   - A causeway over lava past a gap, magma and water.
   - A low ceiling past a step it leaves no room to climb.
 - **Garden**

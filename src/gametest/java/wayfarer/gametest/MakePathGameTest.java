@@ -22,6 +22,7 @@ import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -281,12 +282,15 @@ public class MakePathGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-2, Y, -2), new BlockPos(2, Y + 4, 2), "oak_planks hollow");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, 0)).is(Blocks.OAK_PLANKS));
 		carry(ctx, server, 0, List.of("iron_axe", "iron_pickaxe", "cobblestone 64"));
+		placeDoor(ctx, server, new BlockPos(0, FEET, 2), "oak_door", "facing=south,open=true");
 		int planks = count(server, Blocks.OAK_PLANKS);
 		BlockPos outside = new BlockPos(0, FEET, SOUTH);
 		check("ERR NO_PATH | no way to " + text(outside) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural | hint=call make_path to"
-			+ " that place, then place_block where a floor is missing or break_block what is not natural, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks");
+			+ " that place, then place_block where a floor is missing or break_block what is not natural, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks with an open door");
 		checkCount(server, Blocks.OAK_PLANKS, planks, "no planks should be broken");
+		teleport(ctx, server, 0, FEET, 2);
+		check("ERR NO_PATH | you are in a doorway, and make_path leads around doors | hint=leave it with goto first", makePath(ctx, mcp, outside), "from a doorway");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

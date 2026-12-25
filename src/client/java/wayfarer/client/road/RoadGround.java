@@ -11,6 +11,8 @@ import wayfarer.client.world.Carried;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.Ground;
 import wayfarer.core.road.Material;
@@ -22,7 +24,8 @@ import java.util.Set;
 
 /**
  * The blocks the client knows, as somebody sees them who makes a road with what the player carries. One for each look at the world,
- * because how long a block takes changes with the tools and with effects on the player. Client thread only.
+ * because how long a block takes changes with the tools and with effects on the player. Design choice: it leads around doors, open or not, so that
+ * nothing is dug or placed at one. Cost: longer roads, and none that begins in a doorway. Client thread only.
  */
 final class RoadGround implements Ground {
 	private final LocalPlayer player;
@@ -37,8 +40,19 @@ final class RoadGround implements Ground {
 	RoadGround(LocalPlayer player, Set<Pos> kept) {
 		this.player = player;
 		this.kept = kept;
-		grid = Walking.around(player);
+		grid = Walking.around(player).withoutDoorways();
 		blocks = FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
+	}
+
+	/**
+	 * Why no road begins where the player is: in a doorway, or nowhere that {@code goto} could begin either.
+	 *
+	 * @param more what else to say, after the reason
+	 */
+	static ToolResult noStart(LocalPlayer player, String more) {
+		Grid blocks = Walking.around(player);
+		if (!blocks.standable(Walking.place(player, blocks))) return Walking.notStanding(player, more);
+		return ToolResult.error(ErrorCode.NO_PATH, "you are in a doorway, and make_path leads around doors" + more, "leave it with goto first");
 	}
 
 	@Override

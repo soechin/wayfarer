@@ -32,7 +32,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 ## How it gets there
 
-- It walks like [goto](goto.md), with the same limits: at most 64 blocks, without digging or placing. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
+- It walks like [goto](goto.md), with the same limits: at most 64 blocks, without digging, placing or opening doors. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
 - In a nether portal it goes to the lowest block of the column that was asked for, and stands there.
 - Into an end portal it walks over the frames around it. In a stronghold there is lava below the portal, but the player is gone before they fall into it.
 - A portal of the other kind stays avoided on the way.
@@ -84,7 +84,7 @@ On a platform high up, 2 blocks in front of the portal.
 
 Through:
 
-- Into a lit nether portal, by a block that is not its lowest. Out of the one on the other side with `goto`, and back through it into the first one.
+- Into a lit nether portal behind an open door, by a block that is not its lowest. Out of the one on the other side with `goto`, and back through it into the first one.
 - Into an end portal from outside its frames, with lava below it as in a stronghold. The player does not catch fire.
 - Through an end portal in the End, for the first time, so with the credits. The player is at their spawn point.
 - Each time the reply says where the player is, no screen is open, and the keyboard input is back.

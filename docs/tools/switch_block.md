@@ -81,7 +81,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 ## Limits
 
 - **It does not walk** to the block. Use [goto](goto.md) first.
-- **Going through**: [goto](goto.md) walks through an open fence gate, but not through a door, open or not.
+- **Going through**: [goto](goto.md#doors) walks through an open door or fence gate, but opens none.
 - **What a lever or button sets off** is not checked before, such as a trap.
 - **Water and lava**: that something comes off the block and lets them flow is not checked before.
 - **Right at the hinge** of a trapdoor in the upper half of its block, the open trapdoor would still hold the player. It counts as a fall all the same.
@@ -123,7 +123,7 @@ Switched:
 - A door, opened at its lower half and closed at its upper one. Both halves change.
 - A trapdoor and a fence gate, opened and closed.
 - All of these with cobblestone in hand, which is still there afterwards, and a rusty copper door with an axe in hand, which leaves the rust on it.
-- A gate in a wall across the platform. `goto` gets through it afterwards.
+- A gate in a wall across the platform, and then a door. `goto` gets through each of them afterwards.
 - A lever, on and off, without a state.
 - A button. A lamp beside it, which changes with each signal, is lit, and the button goes off by itself.
 - A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.
