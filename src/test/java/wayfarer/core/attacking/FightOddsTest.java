@@ -91,6 +91,13 @@ class FightOddsTest {
 		assertLoss(0, foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, true));
 	}
 
+	/** An archer does not come near, so it does not belong to those that are held off. */
+	@Test
+	void archersDoNotMakeTheOthersCostMore() {
+		assertLoss(4 + 4, ZOMBIE, ZOMBIE, ZOMBIE, ZOMBIE, SKELETON);
+		assertLoss(5 * 4 + 4, SKELETON, SKELETON, SKELETON, SKELETON, SKELETON);
+	}
+
 	/** Its blow does not come alone: the player hits each right after its own blow, and the others strike whenever they do. */
 	@Test
 	void theMoreMobsStrikeTheFewerGapsThereAreForAHit() {

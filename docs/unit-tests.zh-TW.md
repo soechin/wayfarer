@@ -1627,6 +1627,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `archersHitOnceEachAndOnceMore` | 每個弓手射中一次，總共再多一次 |
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | 沒有空間時才會被苦力怕炸到，除非一下就打死 |
 | `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | 有盾時，爆炸和單獨一隻殭屍都不會損血 |
+| `archersDoNotMakeTheOthersCostMore` | 弓手不算在要擋在外面的裡面 |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | 三隻以內總找得到放下盾來打的空檔，越多隻越難找 |
 | `howLikelyThereIsNoGap` | 有幾隻時，沒有空檔的機會各是多少 |
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | 像史萊姆這樣一直在攻擊的，每打牠一下就挨一下 |

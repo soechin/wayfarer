@@ -1627,6 +1627,7 @@ How much health a fight will likely cost.
 | `archersHitOnceEachAndOnceMore` | Archers hit once each, and once more altogether |
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
 | `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield neither an explosion nor a single zombie costs anything there |
+| `archersDoNotMakeTheOthersCostMore` | Archers do not count among those that are kept off |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | Up to three that strike leave a gap in which to hit from behind a shield, more leave one less often |
 | `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | What strikes all the time, as a slime does, gets in a blow with each hit |

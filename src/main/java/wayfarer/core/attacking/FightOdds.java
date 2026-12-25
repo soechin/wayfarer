@@ -80,6 +80,11 @@ public final class FightOdds {
 			return attack() == Attack.HITS && !isKeptOff();
 		}
 
+		/** Whether it would do so if the player did not keep it off. */
+		private boolean isHeld() {
+			return attack() == Attack.HITS && isKeptOff();
+		}
+
 		/** The part of a push that it feels. */
 		double felt() {
 			return room ? 1 - resistance : 0;
@@ -159,7 +164,7 @@ public final class FightOdds {
 				// Measured: with room the player gets away from it in time, in 31 of 32 fights. On a stairway one of 16 cost 16 health, and behind a
 				// shield none of 8 in a tunnel or on flat ground cost anything.
 				loss += foe.hits() > 1 && !foe.room() && !foe.blocked() ? foe.damage() : 0;
-			} else if (foe.isKeptOff() && ++held > HELD_AT_ONCE) {
+			} else if (foe.isHeld() && ++held > HELD_AT_ONCE) {
 				loss += foe.damage();
 			}
 			// Where there is no room, as on a stairway, they come one after the other.
