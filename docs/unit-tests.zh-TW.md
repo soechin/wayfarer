@@ -299,6 +299,8 @@
 | `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |
 | `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | 往前一步後，就朝新看得到的那一步走 |
 | `brakesAtTheEndOfAStraightWay` | 到目標時，快要滑出去就煞車；整個身體在格內才算到達 |
+| `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | 在藍冰上會滑過目標時，提早好幾格就煞車 |
+| `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | 只是直線結束、路線還往同一個方向走時，不煞車 |
 
 ### WayTest
 

@@ -246,6 +246,23 @@ class WalkerStraightTest {
 		assertEquals(Walker.State.ARRIVED, w.tick(at(3.6, 3.6)).state());
 	}
 
+	/** The player slides on for ten times its speed. */
+	@Test
+	void brakesEarlyOnIceBeforeTheEndOfAStraightWay() {
+		Walker w = walker(ROW);
+		assertEquals(Keys.FORWARD, w.tick(onIce(3.5, 0.3)).keys(), "it comes to rest in the last step");
+		assertEquals(Keys.BACK, w.tick(onIce(3.5, 0.35)).keys(), "it would slide past it");
+	}
+
+	@Test
+	void doesNotBrakeOnIceWhereTheRouteGoesStraightOn() {
+		ground.set(4, 1, 0, Cell.floor(0.5));
+		Walker w = walker(ROW);
+		w.tick(onIce(0.5, 0));
+		w.tick(onIce(2.6, 0));
+		assertEquals(Keys.FORWARD, w.tick(onIce(2.9, 0.15)).keys(), "it would slide past the last step before the slab");
+	}
+
 	private Walker walker(List<Pos> steps) {
 		return new Walker(ground, START, steps, false);
 	}
@@ -276,6 +293,12 @@ class WalkerStraightTest {
 
 	private static Motion at(double x, double z) {
 		return moving(x, z, 0, 0);
+	}
+
+	/** In the middle of the row to the east on blue ice. */
+	private static Motion onIce(double x, double vx) {
+		double friction = 0.989;
+		return new Motion(x, 1, 0.5, vx, 0, 0, true, false, Body.push(true, Body.MOVEMENT_SPEED, friction), Body.keep(true, friction));
 	}
 
 	/** On ordinary ground. */

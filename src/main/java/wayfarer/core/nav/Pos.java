@@ -23,13 +23,9 @@ public record Pos(int x, int y, int z) {
 		return Math.abs(other.x - x) + Math.abs(other.z - z);
 	}
 
-	/**
-	 * Whether the way over this block to the neighbor {@code after} is straight, seen from above.
-	 *
-	 * @param before where it comes from: the neighbor on the other side or a block behind that
-	 */
+	/** Whether the way from the neighbor {@code before} over this block to the neighbor {@code after} is straight, seen from above. */
 	public boolean straightOn(Pos before, Pos after) {
-		return after.x - x == Integer.signum(x - before.x) && after.z - z == Integer.signum(z - before.z);
+		return after.x - x == x - before.x && after.z - z == z - before.z;
 	}
 
 	/** The neighbors to the north, east, south and west. */

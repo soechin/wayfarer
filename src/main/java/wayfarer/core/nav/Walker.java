@@ -153,9 +153,9 @@ public final class Walker {
 		return Moves.step(grid, last, target);
 	}
 
-	/** Whether the route goes on in the same direction after the step that the player heads for. */
+	/** Whether the route goes on in the same direction after the next step. */
 	private boolean goesStraightOn() {
-		return ahead < steps.size() - 1 && steps.get(ahead).straightOn(last, steps.get(ahead + 1));
+		return next < steps.size() - 1 && steps.get(next).straightOn(last, steps.get(next + 1));
 	}
 
 	/** The same, without a jump or a fall off a ledge. */
@@ -239,7 +239,7 @@ public final class Walker {
 		floor = grid.floor(target);
 		climbs = false;
 		lands = false;
-		staysIn = !goesStraightOn();
+		staysIn = index > next || !goesStraightOn();
 		slidesAside = !way.isOpen(target, m.coastAside(target));
 		return true;
 	}

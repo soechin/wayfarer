@@ -299,6 +299,8 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | The way to show begins at the step passed last, also when the player is beside it |
 | `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | One step on, it heads for the step that comes into reach |
 | `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
+| `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
+| `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | It does not when only the straight way ends, and the route goes on in the same direction |
 
 ### WayTest
 
