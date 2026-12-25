@@ -18,7 +18,7 @@ public final class TradeRules {
 	/** Why the trades end before all of them are done. */
 	public enum Stop {
 		REFUSED("the server did not do more; it may not allow it", null),
-		NO_ROOM("you picked up something, and there is no room any more", "make room, then trade the rest"),
+		NO_ROOM("you picked up something, and there is no room any more", "make room with drop, then call trade for the rest"),
 		CHANGED("the trader has changed its offers meanwhile", "call trade without item to see the offers now");
 
 		private final String text;

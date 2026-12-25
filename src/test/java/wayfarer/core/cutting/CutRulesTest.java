@@ -59,7 +59,7 @@ class CutRulesTest {
 		assertEquals("ERR NOT_CUT | the server did not do it, so nothing is cut; it may not allow it | hint=call get_status to see what you carry",
 			CutRules.partly(ORDER, 0).text());
 		assertEquals("ERR NOT_CUT | only 3 of 5 stone are cut, into 6 stone_slab, because you picked up something and there was no room any more; "
-			+ "some of it may lie on the ground | hint=make room, then cut the rest", CutRules.partly(ORDER, 3).text());
+			+ "some of it may lie on the ground | hint=make room with drop, then call cut_stone for the rest", CutRules.partly(ORDER, 3).text());
 	}
 
 	@Test

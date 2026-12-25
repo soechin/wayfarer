@@ -400,7 +400,7 @@ public class TradeGameTest implements FabricClientGameTest {
 			"when the room is gone before the wheat comes back");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before the wheat comes back");
 		// Now there is room for the wheat, but not for the emeralds.
-		check("ERR NOT_TRADED | you picked up something, and there is no room any more, so nothing is traded | hint=make room, then trade the rest",
+		check("ERR NOT_TRADED | you picked up something, and there is no room any more, so nothing is traded | hint=make room with drop, then call trade for the rest",
 			meanwhile(ctx, server, mcp, wheatAfterDirt(34), new Event(PAYING, dirt)), "when there is no room for the emeralds");
 		expectCarried(ctx, server, "dirt 2240, wheat 64", "when there is no room for the emeralds");
 		clean(ctx, server);

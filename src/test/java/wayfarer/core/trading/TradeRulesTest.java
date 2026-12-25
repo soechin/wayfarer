@@ -134,7 +134,7 @@ class TradeRulesTest {
 		assertEquals("ERR NOT_TRADED | the server did not do more; it may not allow it, so nothing is traded | hint=call trade without item to see what is offered",
 			TradeRules.partly(DEAL, NOTHING, Stop.REFUSED).text());
 		assertEquals("ERR NOT_TRADED | you picked up something, and there is no room any more, so you made only 2 of 5 trades: bread:12 for emerald:2"
-			+ " | hint=make room, then trade the rest", TradeRules.partly(DEAL, TWO, Stop.NO_ROOM).text());
+			+ " | hint=make room with drop, then call trade for the rest", TradeRules.partly(DEAL, TWO, Stop.NO_ROOM).text());
 		assertEquals("ERR NOT_TRADED | the trader has changed its offers meanwhile, so you made only 4 of 5 trades: bread:24 for emerald:4"
 			+ " | hint=call trade without item to see the offers now", TradeRules.partly(DEAL, new Made(4, List.of(4)), Stop.CHANGED).text());
 	}

@@ -63,7 +63,7 @@ public final class CutRules {
 		return cut == 0 ? ToolResult.error(ErrorCode.NOT_CUT, "the server did not do it, so nothing is cut; it may not allow it")
 			: ToolResult.error(ErrorCode.NOT_CUT, "only " + cut + " of " + order.count() + " " + order.block() + " are cut, into " + order.makes(cut)
 				+ ", because you picked up something and there was no room any more; some of it may lie on the ground",
-				"make room, then cut the rest");
+				"make room with drop, then call cut_stone for the rest");
 	}
 
 	/**

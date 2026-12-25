@@ -198,7 +198,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		// The dirt takes the last free slot, and there is room for four slabs.
 		String partly = pickUpMeanwhile(ctx, server, mcp, Stream.concat(Stream.of("stone 7", "stone_slab 60"), full.stream()).toList(), new ItemStack(Items.DIRT, 64));
 		check("ERR NOT_CUT | only 2 of 5 stone are cut, into 4 stone_slab, because you picked up something and there was no room any more; "
-			+ "some of it may lie on the ground | hint=make room, then cut the rest", partly, "when the room is gone meanwhile");
+			+ "some of it may lie on the ground | hint=make room with drop, then call cut_stone for the rest", partly, "when the room is gone meanwhile");
 		expectCarried(ctx, server, "dirt 2176, stone 5, stone_slab 64", "when the room is gone meanwhile");
 		clear(ctx, server);
 
