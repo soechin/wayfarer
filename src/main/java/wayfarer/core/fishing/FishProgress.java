@@ -12,9 +12,9 @@ public final class FishProgress {
 	/** Derived: when the line is reeled in now, whatever is on it, and what comes out of the water is followed, the reply comes in time. */
 	static final int BRING_IN = MAX_TICKS - CastProgress.REEL_TICKS - ArrivalProgress.MAX_TICKS;
 	/**
-	 * Derived: a cast that begins now is out by {@link #BRING_IN}, however long the player and the server take. Vanilla: without an enchantment no
-	 * fish bites in the first 6 seconds ({@code FishingHook.catchingFish}: at least 100 ticks until one comes, and 20 until it bites), so one
-	 * that begins later would be in vain, too.
+	 * Derived: a cast that begins now is out by {@link #BRING_IN}, however long the player and the server take. Vanilla: without an enchantment and
+	 * without rain no fish bites in the first 6 seconds ({@code FishingHook.catchingFish}: at least 100 ticks until one comes, and 20 until it
+	 * bites), so one that begins later would be in vain, too. Cost: with either, a catch can be missed at the very end of a call.
 	 */
 	static final int LAST_CAST = BRING_IN - CastProgress.CAST_TICKS;
 

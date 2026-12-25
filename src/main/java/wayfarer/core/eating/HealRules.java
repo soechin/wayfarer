@@ -12,8 +12,9 @@ public final class HealRules {
 	/** Vanilla: with so many food points the player is not hungry ({@code FoodData.needsFood}), and heals fastest ({@code FoodData.tick}). */
 	private static final int FULL = 20;
 	/**
-	 * Derived: how much saturation 1 health costs. Vanilla: each adds 6 exhaustion, and 4 of that take 1 saturation ({@code FoodData.tick}). It comes
-	 * every 10 ticks, which is twice as fast as fire hurts. Cost: where the game rule for it is off, the player counts on health that does not come.
+	 * Derived: how much saturation 1 health costs. Vanilla: each adds 6 exhaustion, and 4 of that take 1 saturation ({@code FoodData.tick}). With 6
+	 * saturation or more it comes every 10 ticks, which is twice as fast as fire hurts, and with less, only a part of it. Cost: the last health comes more
+	 * slowly than fire hurts, and where the game rule for it is off, the player counts on health that does not come.
 	 */
 	private static final double SATURATION = 6 / 4.0;
 	/** Design choice: how much health is to be left. Derived: that is what fire takes in the 1.6 seconds of a meal. Cost: now and then a golden apple more. */

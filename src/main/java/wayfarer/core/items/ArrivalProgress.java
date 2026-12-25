@@ -16,8 +16,8 @@ public final class ArrivalProgress {
 		 */
 		NOTHING(WaitLimits.SECOND / 2),
 		/**
-		 * It flies toward the player, or floats. Design choice: 3 seconds. Derived: a catch from 12 blocks away flies for about one. Cost: with
-		 * every item that ends up in water, the player waits that long.
+		 * It flies toward the player, or floats. Design choice: 3 seconds. Derived: a catch from 12 blocks away flies for about half a second, with a
+		 * tenth of the way in the first tick ({@code FishingHook.retrieve}). Cost: with every item that ends up in water, the player waits that long.
 		 */
 		MOVING(WaitLimits.BLOCKED),
 		/** It lies on the ground. Design choice: watched for some ticks more, because the player can still pick it up. Cost: as many ticks. */
