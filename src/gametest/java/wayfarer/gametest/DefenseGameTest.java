@@ -52,6 +52,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 	/** Where nothing is in reach, but close enough to be waited for. */
 	private static final BlockPos AWAY = FLOOR.south(3);
 	private static final BlockPos TARGET = new BlockPos(-2, FEET, 0);
+	/** What the player takes many minutes to kill, so that the fight goes on. */
+	private static final String STURDY = "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]";
 	/** Longer than a fight with these husks takes. */
 	private static final int FIGHT_TICKS = 400;
 	/** Longer than the AI may think. */
@@ -173,7 +175,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 	private static void goesOnUntilItIsOver(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
 		mcp.call(ctx, "get_status");
-		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]");
+		summon(ctx, server, "husk", FLOOR, STURDY);
 		hurt(ctx, server, "husk");
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		ctx.waitTicks(FightProgress.MAX_TICKS + 1);
@@ -359,7 +361,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "lectern");
 		carry(ctx, server, 0, List.of("writable_book"));
 		mcp.call(ctx, "get_status");
-		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		summon(ctx, server, "husk", FLOOR.west(), STURDY);
 		hurt(ctx, server, "husk");
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		String fighting = "attacked by=husk fighting=true";
