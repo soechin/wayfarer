@@ -76,7 +76,8 @@ class NotesTest {
 		for (int i = 10; i < 25; i++) full = full.with("n" + i, "x".repeat(Notes.MAX_TEXT));
 		int left = Notes.MAX_TOTAL - full.with("n25", "x").describe().length() + 1;
 		assertNull(full.refusal("n25", "x".repeat(left)));
-		assertRefused(ErrorCode.NOT_ALLOWED, "all notes together would have 8001 characters, and at most 8000 are allowed | hint=shorten or remove others first",
+		assertRefused(ErrorCode.NOT_ALLOWED, "all notes together would have 8001 characters, and at most 8000 are allowed"
+				+ " | hint=shorten or remove other notes with write_note, then call it again",
 			full.refusal("n25", "x".repeat(left + 1)));
 		full = full.with("n25", "x".repeat(left));
 		assertNull(full.refusal("n10", "y".repeat(Notes.MAX_TEXT)), "a text of the same length can take the place of another");

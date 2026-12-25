@@ -65,7 +65,8 @@ public final class Notes {
 		}
 		int total = length(with(name, text).describe());
 		return total <= MAX_TOTAL ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"all notes together would have " + total + " characters, and at most " + MAX_TOTAL + " are allowed", "shorten or remove others first");
+			"all notes together would have " + total + " characters, and at most " + MAX_TOTAL + " are allowed",
+			"shorten or remove other notes with write_note, then call it again");
 	}
 
 	/**

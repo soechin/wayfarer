@@ -180,7 +180,7 @@ class NotebookTest {
 		friend.write("bed", "in the cabin");
 		Files.writeString(folder.resolve("notes/lan-1/notes.json"), "first");
 		assertEquals("ERR NOT_READ | the file with the notes is damaged: it is not JSON | hint=tell the user, who can repair "
-			+ "wayfarer/notes/lan-1/notes.json in the folder of the game; write_note keeps a copy of it and begins a new one", friend.read().text());
+			+ "wayfarer/notes/lan-1/notes.json in the folder of the game; then go on: write_note with a text keeps a copy of it and begins a new one", friend.read().text());
 		assertEquals("OK name=bed n=1 damaged=notes-damaged-1.json", friend.write("bed", "by the mine").text());
 		assertEquals("first", Files.readString(folder.resolve("notes/lan-1/notes-damaged-1.json")));
 	}
@@ -206,7 +206,7 @@ class NotebookTest {
 	/** Reading and removing leave the file as it is. */
 	private void assertDamaged(String why) throws IOException {
 		String expected = "ERR NOT_READ | the file with the notes is damaged: " + why + " | hint=tell the user, who can repair wayfarer/notes.json in the "
-			+ "save folder of this world; write_note keeps a copy of it and begins a new one";
+			+ "save folder of this world; then go on: write_note with a text keeps a copy of it and begins a new one";
 		assertEquals(expected, notebook.read().text());
 		assertEquals(expected, notebook.write("bed", null).text());
 		assertEquals(List.of("wayfarer", "wayfarer/notes.json"), in(world));

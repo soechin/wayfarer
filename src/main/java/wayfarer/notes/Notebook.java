@@ -106,7 +106,7 @@ public final class Notebook {
 
 	private ToolResult damaged(NotesFile.Damaged why) {
 		return ToolResult.error(ErrorCode.NOT_READ, "the file with the notes is damaged: " + why.getMessage(), "tell the user, who can repair "
-			+ where + "; write_note keeps a copy of it and begins a new one");
+			+ where + "; then go on: write_note with a text keeps a copy of it and begins a new one");
 	}
 
 	private static ToolResult unreadable(IOException why) {
