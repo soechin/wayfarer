@@ -2,6 +2,7 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
@@ -89,6 +90,8 @@ final class MobFacts {
 	/** Vanilla: the same for the young of hoglins and zoglins ({@code HoglinAi}, {@code Zoglin}). */
 	private static final int EVERY_WHEN_YOUNG = 15;
 
+	/** Vanilla: the name of what an angry {@code Enderman} or {@code ZombifiedPiglin} has added to its movement speed ({@code SPEED_MODIFIER_ATTACKING_ID}). */
+	private static final Identifier ANGER = Identifier.withDefaultNamespace("attacking");
 	/** Derived: halfway between how wide a shulker opens to peep, 0.3, and to shoot, 1 (vanilla: {@code ShulkerPeekGoal} and {@code ShulkerAttackGoal}). */
 	private static final float OPEN = 0.65F;
 
@@ -180,7 +183,8 @@ final class MobFacts {
 	/** What matters about a mob for how the fight ends, also when it does not hit back. */
 	static Foe foe(LocalPlayer player, Mob mob) {
 		boolean hitsBack = hitsBack(mob);
-		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
+		// Vanilla: an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
+		boolean angry = mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
 		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;

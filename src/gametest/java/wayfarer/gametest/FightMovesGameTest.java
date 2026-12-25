@@ -62,6 +62,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
 			getsAwayFromWhatWouldKill(ctx, server, mcp);
 			getsAwayBeforeAWardenStrikes(ctx, server, mcp);
+			getsAwayFromAnAngryPiglin(ctx, server, mcp);
 			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 			fightsInADoorway(ctx, server, mcp);
 			goesThroughADoorway(ctx, server, mcp);
@@ -166,6 +167,22 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Warden.class, new AABB(NEAR)).getFirst()
 			.increaseAngerAt(player(s), AngerLevel.ANGRY.getMinimumAnger() + 20, false));
 		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=20");
+		removeMobs(ctx, server);
+	}
+
+	/**
+	 * Vanilla: once angry, a zombified piglin has something added to its movement speed, and it does not look angry for half a second after each blow. The
+	 * player is faster, as long as the anger counts only once. A blow of this one with its sword would kill them.
+	 */
+	private static void getsAwayFromAnAngryPiglin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("attribute @p max_health base set 8");
+		ctx.waitFor(mc -> mc.player.getHealth() == 8);
+		summon(ctx, server, "zombified_piglin", NEAR, "NoAI:1b,IsBaby:0b,equipment:{mainhand:{id:golden_sword}}");
+		server.runCommand("attribute @e[type=zombified_piglin,limit=1] movement_speed modifier add attacking 0.05 add_value");
+		server.runCommand("damage @p 1 mob_attack by @e[type=zombified_piglin,limit=1]");
+		checkFight(ctx, mcp, "- attacked by=zombified_piglin stopped=got_away with=none health=7");
+		server.runCommand("attribute @p max_health base reset");
 		removeMobs(ctx, server);
 	}
 

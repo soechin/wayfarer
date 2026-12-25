@@ -92,7 +92,7 @@ public record MobKind(String id, boolean young, int size) {
 	 * By how much to multiply its movement speed for how fast it comes at the player.
 	 *
 	 * @param shoots whether it attacks from afar, for which all have a modifier of 1 (vanilla: {@code RangedBowAttackGoal} and the like)
-	 * @param angry  whether it is after somebody already, so that its movement speed says so
+	 * @param angry  whether its movement speed has the anger in it already
 	 */
 	public double pace(boolean shoots, boolean angry) {
 		Pace pace = PACES.getOrDefault(id, USUAL);

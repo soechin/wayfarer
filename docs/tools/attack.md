@@ -215,6 +215,7 @@ Not attacked:
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
 - They get more than 16 blocks away from a warden. The event says `stopped=got_away`. When it gets angry beside them, they do so before it strikes.
+- They get away in the same way from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment.
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
 - When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
 - They go through an open door to such a husk, with the hinge on either side.
