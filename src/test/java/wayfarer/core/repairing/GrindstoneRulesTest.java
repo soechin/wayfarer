@@ -78,7 +78,8 @@ class GrindstoneRulesTest {
 	@Test
 	void joiningNeedsTwoPlainOnes() {
 		assertRefused("ERR NO_ITEM | you carry fewer than two iron_sword without enchantments and without a name"
-			+ " | hint=get another one that has neither, or call grindstone without join first, which takes the enchantments off one",
+			+ " | hint=get another one that has neither; or, when you carry two, call anvil with item=iron_sword and with=iron_sword, "
+			+ "which costs levels and keeps the enchantments",
 			choose(true, plain(200), sword(null, 5, 5, "sharpness:1"), sword("mine", 5, 0)));
 	}
 

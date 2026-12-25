@@ -137,7 +137,8 @@ class AnvilRulesTest {
 
 	@Test
 	void whatDoesNotFitIsRefused() {
-		String hint = " | hint=give as with the material of the item, such as iron_ingot for iron_pickaxe, or enchanted_book, or the same id as item when that wears out";
+		String hint = " | hint=give with= the material of the item, such as iron_ingot for iron_pickaxe; or with=enchanted_book; or, for an item that wears out, "
+			+ "with= the same id as item";
 		assertRefused("ERR NOT_ALLOWED | an anvil does nothing with iron_sword and dirt" + hint,
 			choose(new AnvilOrder("iron_sword", "dirt", false, null, null, null), SWORD, plain("dirt", 1, null)));
 		assertRefused("ERR NOT_ALLOWED | an anvil does nothing with dirt and dirt" + hint,
@@ -174,7 +175,8 @@ class AnvilRulesTest {
 	@Test
 	void ofSeveralKindsOfBooksTheAiHasToSayWhich() {
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:1; looting:2,mending:1"
-			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:1",
+			+ " | hint=choose the book that you want, and call it again with enchantment= what that one holds, written as in this list, "
+			+ "for example enchantment=sharpness:1",
 			choose(BOOK, SWORD, book(null, "sharpness:1"), book(null, "looting:2", "mending:1")));
 		for (String enchantment : List.of("mending", "minecraft:mending")) {
 			assertChosen(0, 2, 1, "carried=2", choose(new AnvilOrder("iron_sword", "enchanted_book", false, null, enchantment, null), SWORD,
@@ -198,7 +200,8 @@ class AnvilRulesTest {
 		Piece three = book(null, "sharpness:3");
 		Piece five = book(null, "sharpness:5");
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; sharpness:5"
-			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:3", chooseBook("sharpness", three, five, book(null, "looting:2", "sharpness:1")));
+			+ " | hint=choose the book that you want, and call it again with enchantment= what that one holds, written as in this list, "
+			+ "for example enchantment=sharpness:3", chooseBook("sharpness", three, five, book(null, "looting:2", "sharpness:1")));
 		assertChosen(0, 2, 1, "carried=2", chooseBook("sharpness:5", three, five));
 		assertChosen(0, 2, 1, "carried=2", chooseBook("minecraft:sharpness:5", three, five));
 		assertRefused("ERR NO_ITEM | you carry no enchanted_book with sharpness:4 that may be used up"
@@ -210,7 +213,8 @@ class AnvilRulesTest {
 	void aBookCanBeNamedByAllThatItHolds() {
 		Piece[] books = {book(null, "looting:2", "mending:1"), book(null, "looting:2", "sharpness:1"), book(null, "mending:1", "sharpness:1")};
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: looting:2,mending:1; looting:2,sharpness:1"
-			+ " | hint=call it again with one of these as enchantment, such as enchantment=looting:2,mending:1", chooseBook("looting", books));
+			+ " | hint=choose the book that you want, and call it again with enchantment= what that one holds, written as in this list, "
+			+ "for example enchantment=looting:2,mending:1", chooseBook("looting", books));
 		assertChosen(0, 2, 1, "carried=3", chooseBook("looting:2,sharpness:1", books));
 		assertChosen(0, 3, 1, "carried=3", chooseBook("sharpness, minecraft:mending", books));
 	}
@@ -243,7 +247,8 @@ class AnvilRulesTest {
 	@Test
 	void whatIsTooExpensiveIsRefusedWithItsCost() {
 		assertEquals("ERR NOT_ALLOWED | it would cost 47 levels, which is too expensive for an anvil"
-			+ " | hint=use a newer iron_sword, and put this one into a chest first; each repair and each enchantment at an anvil makes the next one for the same item cost more",
+			+ " | hint=put this iron_sword into a chest first, then call it again for another one that was never repaired or enchanted at an anvil, for example "
+			+ "a newly crafted one; each repair and each enchantment at an anvil makes the next one for the same item cost more",
 			AnvilRules.useless(REPAIR, SWORD, null, 47).text());
 	}
 
@@ -257,7 +262,8 @@ class AnvilRulesTest {
 	@Test
 	void onlyMoreUsesOrOtherEnchantmentsAreAChange() {
 		String nothing = "ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_sword"
-			+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has";
+			+ " | hint=use a book with an enchantment that fits the item and goes with its other enchantments, and that the item lacks, has at a lower level, "
+			+ "or has at the same level, which gives the next level up to the highest";
 		assertEquals(nothing, AnvilRules.useless(BOOK, SWORD, null, 0).text());
 		assertEquals(nothing, AnvilRules.useless(BOOK, SWORD, sword("Edge", 50), 3).text());
 		assertNull(AnvilRules.useless(BOOK, SWORD, sword(50, "sharpness:1"), 3));
@@ -271,7 +277,8 @@ class AnvilRulesTest {
 		AnvilOrder order = new AnvilOrder("enchanted_book", "enchanted_book", false, null, null, null);
 		assertNull(AnvilRules.useless(order, book(null, "sharpness:1"), book(null, "sharpness:2"), 2));
 		assertEquals("ERR NOT_ALLOWED | enchanted_book would change nothing about the enchanted_book"
-			+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has",
+			+ " | hint=use a book with an enchantment that fits the item and goes with its other enchantments, and that the item lacks, has at a lower level, "
+			+ "or has at the same level, which gives the next level up to the highest",
 			AnvilRules.useless(order, book(null, "mending:1"), book(null, "mending:1"), 2).text());
 	}
 

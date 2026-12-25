@@ -53,7 +53,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - One that can be enchanted and is not enchanted yet. Of several, the least worn one.
 - One book out of a stack. To enchant it, there has to be a free slot, unless it is the only one.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and a shield from the off hand.
 - It goes back to where it was. If something else lies there by then, it goes to another free slot.
 
 ### The offers
@@ -94,7 +94,7 @@ When it ends for any reason:
   ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
   ```
 
-  `enchant` without `option` then tells which it is, and costs nothing: with as much lapis lazuli as before nothing has happened. Offers alone do not mean that, because they can be for another item of the kind that the player carries.
+  `enchant` without `option` then tells which it is, and costs nothing: with as much lapis lazuli as before nothing has happened. With less it is done, and also when the reply says that the item is enchanted already or, after the only book, that there is none. Offers alone do not mean that nothing has happened, because they can be for another item of the kind that the player carries.
 - The mouse stays free if it was, and the keyboard input comes back.
 
 ## Limits

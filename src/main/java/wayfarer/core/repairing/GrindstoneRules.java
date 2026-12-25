@@ -43,7 +43,8 @@ public final class GrindstoneRules {
 			.sorted(Comparator.comparing(i -> carried.get(i).stack(), Stack.LEAST_MISSED_FIRST)).toList();
 		if (plain.size() < 2) {
 			return refused(ErrorCode.NO_ITEM, "you carry fewer than two " + item + " without enchantments and without a name",
-				"get another one that has neither, or call grindstone without join first, which takes the enchantments off one");
+				"get another one that has neither; or, when you carry two, call anvil with item=" + item + " and with=" + item + ", which costs levels and keeps "
+					+ "the enchantments");
 		}
 		return new Choice(null, plain.get(1), plain.getFirst(), 1, new Choice.Sign("carried", plain.size()));
 	}

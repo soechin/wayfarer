@@ -29,20 +29,20 @@ public final class EnchantTool {
 		props.add("option", Args.integerSchema("number of the offer to take, 1 to " + Enchanting.OPTIONS + "; leave it out to only see the offers"));
 		registry.register("enchant",
 			"Enchants an item at an enchanting_table, for levels of your experience and lapis_lazuli. It takes tools, weapons, armor and books, for "
-				+ "example iron_pickaxe, bow, fishing_rod, diamond_chestplate or book; a book becomes an enchanted_book. It takes only items that have no "
-				+ "enchantment yet. To add an enchantment to an item that has one, or to shears, a shield or an elytra, call anvil with an "
-				+ "enchanted_book. " + BenchText.reach("enchanting_table") + BenchText.INVENTORY
+				+ "example iron_pickaxe, bow or diamond_chestplate; a book becomes an enchanted_book. It takes only items that have no "
+				+ "enchantment yet. To add an enchantment to an item that has one, or to one that the table refuses, for example shears, flint_and_steel, a "
+				+ "shield or an elytra, call anvil and give with=enchanted_book. " + BenchText.reach("enchanting_table") + BenchText.INVENTORY
 				+ "Call it without option first: it lists what the table offers for the item, and nothing is spent. When you want one of the offers, call "
-				+ "it with the same arguments and option= the number of that offer. "
-				+ "Each offer has option= its number, needs_level= the level that you need for it, costs_levels= and costs_lapis= what it takes from you, "
-				+ "and shows= one enchantment that the item gets; it can get more. The reply also has level= and lapis= what you have, and bookshelves= "
-				+ "how many bookshelves count for the table. With option it has enchantments= every enchantment that the item got. "
-				+ "The same item gets the same offers until you enchant something or the bookshelves change. To get better offers, place up to "
-				+ MOST_SHELVES + " blocks of bookshelf around the table, with which the last offer needs level " + HIGHEST_LEVEL + ": two blocks away from the table "
-				+ "to the side, as high as the table or one block higher, and with air in the blocks between. "
-				+ "When an error says that the item may be enchanted already, call enchant without option and compare lapis= with the number that the "
-				+ "error names, before you do it again. When lapis= is lower, one is enchanted, and another call with option would enchant the next one "
-				+ "of its kind.",
+				+ "it with the same arguments and the option= of that offer. "
+				+ "Each offer has needs_level= the level that you need, costs_levels= and costs_lapis= what it takes from you, and shows= one enchantment "
+				+ "that the item gets; it can get more. The reply also has level= and lapis= what you have, and bookshelves= how many count for the "
+				+ "table. With option it has enchantments= every enchantment that the item got. "
+				+ "Of several of the kind it takes the least worn one. " + BenchText.ANOTHER
+				+ "The same item gets the same offers until you enchant something or the bookshelves change. When you want stronger enchantments, place "
+				+ "up to " + MOST_SHELVES + " blocks of bookshelf: they raise needs_level= of the offers, which is " + HIGHEST_LEVEL + " for the last one with all "
+				+ MOST_SHELVES + ". A bookshelf counts two blocks away from the table to the side, as high as the table or one block higher, with air in between. "
+				+ "When an error says that the item may be enchanted already, call enchant without option. When that still tells the lapis= in the error, "
+				+ "call it with option again. A lower lapis=, or an error that the item is enchanted already or that you carry none, means that it is done.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "option"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.text(args, "item");

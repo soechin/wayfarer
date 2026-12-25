@@ -153,10 +153,11 @@ public class EnchantGameTest implements FabricClientGameTest {
 		check("ERR NO_ITEM | you carry no iron_helmet" + notCarried, look(ctx, mcp, "iron_helmet"), "with a helmet that is worn");
 		check("ERR NO_ITEM | you carry no book" + notCarried, look(ctx, mcp, "book"), "with a book in the off hand");
 		check("ERR NOT_ALLOWED | an enchanting table does not enchant dirt"
-			+ " | hint=name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book", look(ctx, mcp, "dirt"), "with dirt");
-		check("ERR NOT_ALLOWED | the iron_axe you carry is enchanted already: efficiency:2,unbreaking:1 | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
+			+ " | hint=name a tool, a weapon, armor or a book; for something else that wears out, for example shears, flint_and_steel, "
+			+ "a shield or an elytra, call anvil and give with=enchanted_book", look(ctx, mcp, "dirt"), "with dirt");
+		check("ERR NOT_ALLOWED | the iron_axe you carry is enchanted already: efficiency:2,unbreaking:1 | hint=use it as it is; to add an enchantment, call anvil and give with=enchanted_book",
 			look(ctx, mcp, "iron_axe"), "with an enchanted axe");
-		check("ERR NOT_ALLOWED | the enchanted_book you carry is enchanted already: mending:1 | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
+		check("ERR NOT_ALLOWED | the enchanted_book you carry is enchanted already: mending:1 | hint=use it as it is; to add an enchantment, call anvil and give with=enchanted_book",
 			look(ctx, mcp, "enchanted_book"), "with an enchanted book");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, "sword"), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | missing item", call(ctx, mcp, target(FLOOR)), "without an item");
@@ -253,7 +254,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		checkNoScreen(ctx, false, "enchanting");
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 10", "after enchanting");
 		if (!ctx.computeOnClient(mc -> mc.player.getMainHandItem().is(Items.IRON_SWORD))) throw new AssertionError("the enchanted sword should be back in hand");
-		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
+		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil and give with=enchanted_book",
 			take(ctx, mcp, "iron_sword", 1), "for the second time");
 
 		// In creative mode vanilla asks for neither.
@@ -379,7 +380,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		String when = "when the table is closed right after the button";
 		check(closedAfterTheButton("iron_sword"), closeAfterTheButton(ctx, mcp, "iron_sword"), when);
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 4", when);
-		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
+		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil and give with=enchanted_book",
 			look(ctx, mcp, "iron_sword"), "after that");
 		checkLevel(ctx, server, 11, when);
 

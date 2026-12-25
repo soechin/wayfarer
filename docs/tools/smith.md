@@ -58,7 +58,7 @@ It changes one item, out of the inventory:
 
 - One that does not have this trim yet. Then the one with the most enchantments, and then the least worn.
 - The template and the material come out of the smallest stack. Something that has a name is never used up.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and a shield from the off hand.
 
 ### What comes out
 

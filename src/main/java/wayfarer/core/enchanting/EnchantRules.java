@@ -44,8 +44,9 @@ public final class EnchantRules {
 	public record Purse(int level, int lapis, boolean unlimited) {
 	}
 
-	/** How the table offers more. Vanilla: {@code EnchantingTableBlock.isValidBookShelf}. */
-	private static final String SHELVES = "place bookshelves around the table, two blocks away from it and with air in between";
+	/** How the table offers more. Vanilla: {@code BOOKSHELF_OFFSETS} and {@code isValidBookShelf} of {@code EnchantingTableBlock}. */
+	private static final String SHELVES = "place bookshelves two blocks away from the table to the side, as high as the table or one block higher, with air in "
+		+ "between";
 
 	private EnchantRules() {
 	}
@@ -71,9 +72,10 @@ public final class EnchantRules {
 		String enchantments = String.join(",", same.getFirst().enchantments);
 		return new Choice(enchantments.isEmpty()
 			? ToolResult.error(ErrorCode.NOT_ALLOWED, "an enchanting table does not enchant " + item,
-				"name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book")
+				"name a tool, a weapon, armor or a book; for something else that wears out, for example shears, flint_and_steel, a shield or an elytra, call "
+					+ "anvil and give with=enchanted_book")
 			: ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + item + " you carry is enchanted already: " + enchantments,
-				"use it as it is; to add an enchantment, call anvil with an enchanted_book"), -1);
+				"use it as it is; to add an enchantment, call anvil and give with=enchanted_book"), -1);
 	}
 
 	/** Why the offer cannot be taken, whatever it is, or null. */

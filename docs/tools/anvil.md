@@ -68,7 +68,7 @@ It uses up:
 - Of second ones and books the one with the fewest enchantments, and then the most worn. When there are several kinds of books, the AI has to name an enchantment. When several kinds that hold it are as plain, such as `sharpness:3` and `sharpness:5`, the tool refuses and lists them.
 - Never something that has a name.
 
-What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and a shield from the off hand.
 
 ### What comes out
 

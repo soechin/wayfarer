@@ -53,7 +53,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - 能附魔、而且還沒附魔的。有好幾件時用磨損最少的。
 - 書只從一疊裡拿一本。要附魔時得有一個空格，除非只有這一本。
-- 穿著的和非慣用手拿著的不會動。要脫下裝備就用 [equip](equip.zh-TW.md)。
+- 穿著的和非慣用手拿著的不會動。要脫下裝備，或收起非慣用手的盾牌，就用 [equip](equip.zh-TW.md)。
 - 物品會放回原來的格子。那一格已經有別的東西時，就放到其他空格。
 
 ### 選項
@@ -94,7 +94,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
   ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
   ```
 
-  之後不寫 `option` 再呼叫一次就知道是哪一種，而且不花東西：青金石和之前一樣多，就是沒有附魔。只看到有選項不能這樣判斷，因為那可能是給玩家帶著的另一件同種物品的。
+  之後不寫 `option` 再呼叫一次就知道是哪一種，而且不花東西：青金石和之前一樣多，就是沒有附魔；變少了，就是已經附魔。回傳內容說物品已經附魔過，或唯一的一本書不見了，也是已經附魔。只看到有選項，不能當成沒有附魔，因為那可能是給玩家帶著的另一件同種物品的。
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。
 
 ## 限制

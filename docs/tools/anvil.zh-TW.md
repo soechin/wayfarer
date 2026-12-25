@@ -68,7 +68,7 @@ OK done=true item=iron_sword uses=174 enchantments=sharpness:2 level=10 took=iro
 - 另一件同種物品和書，用附魔最少的，再來是磨損最多的。帶著好幾種書時，AI 要說是哪一種附魔。有這種附魔的書裡，附魔一樣少的還有好幾種時，例如 `sharpness:3` 和 `sharpness:5`，就會拒絕並列出來。
 - 有名字的東西絕對不會用掉。
 
-穿著的和非慣用手拿著的不會動。要脫下裝備就用 [equip](equip.zh-TW.md)。
+穿著的和非慣用手拿著的不會動。要脫下裝備，或收起非慣用手的盾牌，就用 [equip](equip.zh-TW.md)。
 
 ### 會做出什麼
 

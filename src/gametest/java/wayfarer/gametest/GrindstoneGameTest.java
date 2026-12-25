@@ -145,7 +145,8 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 			check("ERR NOT_ALLOWED | a grindstone would not make the iron_axe any better | hint=keep both, and join them when they are worn",
 				call(ctx, mcp, "iron_axe", true, apply), "with two new axes");
 			check("ERR NO_ITEM | you carry fewer than two stone_pickaxe without enchantments and without a name"
-				+ " | hint=get another one that has neither, or call grindstone without join first, which takes the enchantments off one", call(ctx, mcp, "stone_pickaxe", true, apply), "with one pickaxe");
+				+ " | hint=get another one that has neither; or, when you carry two, call anvil with item=stone_pickaxe and with=stone_pickaxe, "
+				+ "which costs levels and keeps the enchantments", call(ctx, mcp, "stone_pickaxe", true, apply), "with one pickaxe");
 			check("ERR NOT_ALLOWED | dirt does not wear out | hint=name a tool, a weapon or a piece of armor that you carry twice", call(ctx, mcp, "dirt", true, apply), "with dirt");
 			expectCarried(ctx, server, all, "after refusing");
 		}

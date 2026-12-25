@@ -62,14 +62,15 @@ class EnchantRulesTest {
 	@Test
 	void whatIsEnchantedAlreadyIsRefusedWithItsEnchantments() {
 		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: sharpness:2,unbreaking:1"
-			+ " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
+			+ " | hint=use it as it is; to add an enchantment, call anvil and give with=enchanted_book",
 			look("iron_sword", List.of(enchanted("iron_sword", 250, "sharpness:2", "unbreaking:1"))));
 	}
 
 	@Test
 	void whatNoTableEnchantsIsRefused() {
 		assertRefused("ERR NOT_ALLOWED | an enchanting table does not enchant dirt"
-			+ " | hint=name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book",
+			+ " | hint=name a tool, a weapon, armor or a book; for something else that wears out, for example shears, flint_and_steel, "
+			+ "a shield or an elytra, call anvil and give with=enchanted_book",
 			look("dirt", List.of(new Piece(new Stack("dirt", 3, 0, null), false, List.of()))));
 	}
 
@@ -116,9 +117,10 @@ class EnchantRulesTest {
 
 	@Test
 	void anOfferThatIsNotThereIsRefusedWithThoseThatAre() {
+		String shelves = "place bookshelves two blocks away from the table to the side, as high as the table or one block higher, with air in between";
 		assertEquals("ERR NOT_ALLOWED | the table does not offer option 3 for iron_sword, only 1 and 2"
-			+ " | hint=take one of these, or place bookshelves around the table, two blocks away from it and with air in between", EnchantRules.refusal("iron_sword", 3, OFFERS, PURSE).text());
-		assertEquals("ERR NOT_ALLOWED | the table offers nothing for fishing_rod | hint=place bookshelves around the table, two blocks away from it and with air in between",
+			+ " | hint=take one of these, or " + shelves, EnchantRules.refusal("iron_sword", 3, OFFERS, PURSE).text());
+		assertEquals("ERR NOT_ALLOWED | the table offers nothing for fishing_rod | hint=" + shelves,
 			EnchantRules.refusal("fishing_rod", 1, List.of(new Offer(1, 1, null), new Offer(2, 0, null), new Offer(3, 0, null)), PURSE).text());
 	}
 

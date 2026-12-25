@@ -8,16 +8,15 @@ final class BenchText {
 	private static final int REACH = (int) Player.DEFAULT_BLOCK_INTERACTION_RANGE;
 
 	/** What goes in. */
-	static final String INVENTORY = "It uses what is in your inventory. To use what you wear or have in the off hand, take it off with equip first. ";
+	static final String INVENTORY = "It uses what is in your inventory. To use what you wear, or a shield in the off hand, take it off with equip first. ";
 	/** For {@code apply}. */
 	static final String PREVIEW = "Call it without apply first: it answers done=false and tells what would come out, and nothing is spent. When that is "
 		+ "what you want, call it with the same arguments and apply=true. ";
 	/** After the sentence that says which one of several it changes, and how the reply shows that. */
 	static final String ANOTHER = "When you want another one, first put the others of its kind into a chest. ";
-	static final String NAMELESS = "It uses up only things that have no name. ";
-	/** The last one. */
-	static final String STOPPED = "When an error says that it may be done already, call the tool without apply and compare the numbers that the error "
-		+ "names, before you do it again.";
+	/** The last one. Once it is done, there is often nothing left to do, and the call without {@code apply} answers with an error. */
+	static final String STOPPED = "When an error says that it may be done already, call it again without apply. When that still tells the number in the "
+		+ "error, call it with apply=true again. Another number, or an error about the item or what it takes, means that it is done.";
 	/** For the argument {@code apply}. */
 	static final String APPLY = "true to do it; leave it out to only see what would come out";
 

@@ -14,6 +14,9 @@ import java.util.List;
 public final class AnvilRules {
 	/** Vanilla: one ingot or the like repairs this part of all uses ({@code AnvilMenu.createResult}). */
 	private static final int QUARTERS = 4;
+	/** Vanilla: two equal levels make the next one, and of two others the higher one stays ({@code AnvilMenu.createResult}). */
+	private static final String BETTER_BOOK = "use a book with an enchantment that fits the item and goes with its other enchantments, and that the item lacks, "
+		+ "has at a lower level, or has at the same level, which gives the next level up to the highest";
 
 	/** To repair: the one that would be missed most, and then the one that needs it most. */
 	private static final Comparator<Piece> TO_REPAIR = Comparator.comparingInt((Piece piece) -> -piece.enchantments().size())
@@ -61,7 +64,8 @@ public final class AnvilRules {
 		boolean joins = order.withItsLike() && carried.get(same.getFirst()).lasts() != null;
 		if (!order.repairs() && !order.withBook() && !joins) {
 			return refused(ErrorCode.NOT_ALLOWED, "an anvil does nothing with " + order.item() + " and " + order.with(),
-				"give as with the material of the item, such as iron_ingot for iron_pickaxe, or enchanted_book, or the same id as item when that wears out");
+				"give with= the material of the item, such as iron_ingot for iron_pickaxe; or with=enchanted_book; or, for an item that wears out, with= the same "
+					+ "id as item");
 		}
 		if (order.repairs() && same.stream().allMatch(i -> carried.get(i).worn() == 0)) {
 			return refused(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is as good as new", "use it as it is");
@@ -77,7 +81,8 @@ public final class AnvilRules {
 		List<String> books = kinds(order, seconds.stream().map(carried::get).toList());
 		if (order.withBook() && books.size() > 1) {
 			return refused(ErrorCode.NOT_ALLOWED, "you carry several kinds of enchanted_book: " + String.join("; ", books),
-				"call it again with one of these as enchantment, such as enchantment=" + books.getFirst());
+				"choose the book that you want, and call it again with enchantment= what that one holds, written as in this list, for example enchantment="
+					+ books.getFirst());
 		}
 		int second = BenchRules.best(seconds, carried, Comparator.comparing(Piece::stack, order.repairs() ? Comparator.comparingInt(stack -> -stack.count())
 			: Stack.LEAST_MISSED_FIRST));
@@ -139,13 +144,13 @@ public final class AnvilRules {
 	public static ToolResult useless(AnvilOrder order, Piece before, Piece makes, int cost) {
 		if (makes == null && cost > 0) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would cost " + cost + " levels, which is too expensive for an anvil",
-				"use a newer " + order.item() + ", and put this one into a chest first; each repair and each enchantment at an anvil makes the next one for the "
-					+ "same item cost more");
+				"put this " + order.item() + " into a chest first, then call it again for another one that was never repaired or enchanted at an anvil, for example "
+					+ "a newly crafted one; each repair and each enchantment at an anvil makes the next one for the same item cost more");
 		}
 		if (order.with() == null) return makes == null ? sameName(order) : null;
 		boolean changes = makes != null && (makes.worn() < before.worn() || !makes.enchantments().equals(before.enchantments()));
 		return changes ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, order.with() + " would change nothing about the " + order.item(),
-			order.withBook() ? "use a book with an enchantment that is new to the item, fits it and goes with those that it has" : BenchRules.LATER);
+			order.withBook() ? BETTER_BOOK : BenchRules.LATER);
 	}
 
 	/**

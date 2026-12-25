@@ -1318,7 +1318,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `anOfferThatCostsTooMuchLapisLazuliIsRefused` | 青金石剛好夠就接受，少一個就拒絕；附魔台打開後才變少的也一樣 |
 | `aBookOutOfAStackNeedsAFreeSlotOnceItIsEnchanted` | 好幾本書裡的一本需要空格，只有一本時不用 |
 | `anOfferThatIsThereIsTakenFromItsLevelOn` | 剛好到需要的等級就可以，少一級就拒絕 |
-| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | 原因會列出有哪些選項，或說都沒有 |
+| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | 原因會列出有哪些選項，或說都沒有；提示會說書櫃放在哪裡才算 |
 | `inCreativeModeItCostsNothingAndNeedsNoLevel` | 創造模式沒有等級和青金石也可以選 |
 | `theReplyNamesEveryEnchantmentAndWhatIsLeft` | 回傳內容列出附魔、等級和青金石 |
 | `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | 創造模式不花青金石，所以原因只說物品可能附魔了 |
@@ -1370,7 +1370,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `whatHasNoNameYetIsNamedFirst` | 先用沒有名字的，再用叫別的名字的；會算出有幾個已經叫這個名字 |
 | `whatHasTheNameAlreadyIsRefused` | 全部都已經叫這個名字時拒絕 |
 | `theNameThatItHasStaysWithoutAnotherOne` | 告訴遊戲的是新名字，沒有的話是物品現在的名字，都沒有就是空的 |
-| `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級 |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級，提示會說怎麼改用另一件同種物品 |
 | `aNameThatChangesNothingIsRefused` | 取的名字和物品原本的名稱一樣時拒絕，不一樣就可以 |
 | `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；劍還是全新的時，合上另一把也會拒絕；多了附魔或次數才算有改變 |
 | `twoBooksMakeABetterOneOrNothing` | 兩本書也一樣，書不會磨損 |
@@ -1392,7 +1392,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `oneWithANameLosesThemOnlyWhenThereIsNoOther` | 只有改過名字的劍有附魔時，才會放它進去 |
 | `withoutEnchantmentsThereIsNothingToTakeOff` | 原因會說是沒有附魔，還是只有詛咒 |
 | `theTwoMostWornPlainOnesAreJoined` | 兩把之中留下比較好的；附魔過的、改過名字的和別種工具都不會動 |
-| `joiningNeedsTwoPlainOnes` | 附魔過的和改過名字的不算 |
+| `joiningNeedsTwoPlainOnes` | 附魔過的和改過名字的不算，提示會說可以改用鐵砧，附魔會留著 |
 | `whatDoesNotWearOutIsNotJoined` | 兩疊泥土會拒絕 |
 | `joiningHasToGiveMoreUsesThanTheBetterOneHas` | 多一次就可以；和之前一樣多，或什麼都做不出來時拒絕 |
 | `anEnchantmentHasToBeGone` | 附魔都還在，或什麼都做不出來時拒絕 |

@@ -57,7 +57,7 @@ OK done=true item=iron_sword uses=142 took=iron_sword n=1
 
 - **To take enchantments off**: one that has some besides curses. Of several the one that is missed least: without a name, then with the fewest enchantments, then the most worn, and then with the lowest levels.
 - **To join**: the two most worn ones without enchantments and without a name. A grindstone would take the enchantments off both, and the name of the second would be lost.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and a shield from the off hand.
 
 ### What comes out
 

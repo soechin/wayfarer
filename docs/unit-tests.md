@@ -1318,7 +1318,7 @@ Which item goes into an enchanting table, why none does, why an offer is not tak
 | `anOfferThatCostsTooMuchLapisLazuliIsRefused` | Exactly enough lapis lazuli is accepted and one too few refused, also when it went missing only after the table opened |
 | `aBookOutOfAStackNeedsAFreeSlotOnceItIsEnchanted` | One of several books needs a free slot, and a single one does not |
 | `anOfferThatIsThereIsTakenFromItsLevelOn` | Exactly the level it needs is enough, and one less is refused |
-| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | The reason lists the offers there are, or says that there are none |
+| `anOfferThatIsNotThereIsRefusedWithThoseThatAre` | The reason lists the offers there are, or says that there are none, and the hint tells where a bookshelf counts |
 | `inCreativeModeItCostsNothingAndNeedsNoLevel` | Without level and lapis lazuli, an offer is taken in creative mode |
 | `theReplyNamesEveryEnchantmentAndWhatIsLeft` | The reply lists the enchantments, the level and the lapis lazuli |
 | `inCreativeModeTheLapisLazuliDoesNotTellWhetherItIsEnchanted` | The reason says only that the item may be enchanted, because creative mode takes no lapis lazuli |
@@ -1370,7 +1370,7 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `whatHasNoNameYetIsNamedFirst` | One without a name goes first, and then one with another name; the number of those with the name is told |
 | `whatHasTheNameAlreadyIsRefused` | It is refused when all of them have the name |
 | `theNameThatItHasStaysWithoutAnotherOne` | The game is told the new name, or else the one that the item has, or an empty one for none |
-| `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost |
+| `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost, and the hint how to go on with another item of the kind |
 | `aNameThatChangesNothingIsRefused` | The name that the item has by itself is refused, and another one is not |
 | `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name, and so is a second sword for a new one; an enchantment or more uses are a change |
 | `twoBooksMakeABetterOneOrNothing` | The same for two books, which do not wear out |
@@ -1392,7 +1392,7 @@ What goes into a grindstone, why nothing does, why the player does not take what
 | `oneWithANameLosesThemOnlyWhenThereIsNoOther` | A renamed sword goes in when only that has enchantments |
 | `withoutEnchantmentsThereIsNothingToTakeOff` | The reason says whether there are no enchantments or only curses |
 | `theTwoMostWornPlainOnesAreJoined` | The better one of the two is kept; an enchanted and a renamed one and another tool stay |
-| `joiningNeedsTwoPlainOnes` | An enchanted and a renamed one do not count |
+| `joiningNeedsTwoPlainOnes` | An enchanted and a renamed one do not count, and the hint names the anvil, which keeps the enchantments |
 | `whatDoesNotWearOutIsNotJoined` | Two stacks of dirt are refused |
 | `joiningHasToGiveMoreUsesThanTheBetterOneHas` | One more use is enough; as many as before, or nothing at all, is refused |
 | `anEnchantmentHasToBeGone` | It is refused when all of them stay, or when nothing comes out |

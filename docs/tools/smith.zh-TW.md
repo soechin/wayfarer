@@ -58,7 +58,7 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 
 - 先用還沒有這種紋飾的。再來是附魔最多的，然後是磨損最少的。
 - 模板和材料從最小的那疊拿。有名字的絕對不會用掉。
-- 穿著的和非慣用手拿著的不會動。要脫下裝備就用 [equip](equip.zh-TW.md)。
+- 穿著的和非慣用手拿著的不會動。要脫下裝備，或收起非慣用手的盾牌，就用 [equip](equip.zh-TW.md)。
 
 ### 會做出什麼
 

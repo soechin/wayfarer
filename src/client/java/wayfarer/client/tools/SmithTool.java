@@ -32,8 +32,9 @@ public final class SmithTool {
 				+ "The reply has item=, uses= how often it can still be used, enchantments= and trim= of what comes out, uses_now= and trim_now= what the "
 				+ "item has now, takes= what is used up, and templates= how many of these templates you carry. With apply=true it has done=true, and "
 				+ "took= what was used up. "
-				+ "Of several items of the kind it changes one that does not have this trim first, then the one with the most enchantments, then the least "
-				+ "worn. uses_now= shows which one it is. " + BenchText.ANOTHER + BenchText.NAMELESS + BenchText.STOPPED,
+				+ "Of several of the kind it changes one that does not have this trim first, then the one with the most enchantments, then the least "
+				+ "worn. uses_now= shows which one it is. " + BenchText.ANOTHER + "It uses up only things that have no name. "
+				+ BenchText.STOPPED,
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "apply"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				SmithingTable.Wish wish = new SmithingTable.Wish(Args.text(args, "item"), Args.text(args, "template"), Args.text(args, "material"),
