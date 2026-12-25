@@ -252,7 +252,8 @@ public class LavaGameTest implements FabricClientGameTest {
 	/** The edge is one block higher than a swimmer gets. The player stays at the surface, and the AI can act, as with a potion against fire. */
 	private static void saysWhenThereIsNoShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		int edge = POOL + 1;
-		server.runCommand("fill -" + edge + " " + FEET + " -" + edge + " " + edge + " " + FEET + " " + edge + " stone outline");
+		server.runCommand("fill -" + edge + " " + FEET + " -" + edge + " " + edge + " " + FEET + " " + edge + " stone");
+		server.runCommand("fill -" + POOL + " " + FEET + " -" + POOL + " " + POOL + " " + FEET + " " + POOL + " air");
 		stand(ctx, server);
 		mcp.call(ctx, "get_status");
 		into(ctx, server, 0, Y);
