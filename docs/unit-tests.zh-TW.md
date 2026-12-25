@@ -3114,7 +3114,7 @@ AI 是不是正在玩，思考時也算。
 | `theirTextsHaveTheSamePlaces` | 每段文字裡放名稱和數字的位置，數量和英文一樣，順序可以不同 |
 | `thereIsATextForEverythingThatTheLineSays` | HUD 的每一種文字都在語言檔裡，也沒有多餘的 |
 | `thereIsATextForEveryToolAndNoOther` | 模組的每個工具也一樣 |
-| `thereIsATextForEveryErrorThatIsShown` | 每種錯誤也一樣，暫停和被攻擊除外 |
+| `thereIsATextForEveryErrorThatIsShown` | 每種錯誤也一樣，暫停、被攻擊和碰到熔岩除外 |
 | `severalThingsAreListed` | 只有一樣時單獨寫，多樣時照順序列出 |
 
 ## MCP 伺服器（`mcp`）
