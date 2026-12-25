@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -27,6 +28,11 @@ class WalkerStraightTest {
 	void looksSixStepsAheadAtMost() {
 		List<Pos> longer = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(3, 1, 1), new Pos(3, 1, 2), new Pos(3, 1, 3), new Pos(3, 1, 4));
 		assertEquals(SOUTH_EAST, firstYaw(longer));
+	}
+
+	@Test
+	void setsOutFromTheSideOfItsBlock() {
+		assertEquals(yaw(3, 3.4), walker(CORNER).tick(at(0.5, 0.1)).yaw(), 1e-3, "not to the middle first");
 	}
 
 	/** Two blocks to the east for each one to the south. */
@@ -87,6 +93,13 @@ class WalkerStraightTest {
 		assertEquals(yaw(3, 2), m.yaw(), 1e-3, "farther away from the wall");
 	}
 
+	/** The body would pass 0.09 blocks beside the wall. */
+	@Test
+	void setsOutOnlyWithSomeRoomToSpare() {
+		ground.column(0, 1, 2, 2);
+		assertEquals(yaw(3.2, 1.8), walker(CORNER).tick(at(0.3, 0.7)).yaw(), 1e-3, "farther away from the wall");
+	}
+
 	@Test
 	void brakesASlideTowardWhatIsBesideTheStraightWay() {
 		Walker w = walker(CORNER);
@@ -114,6 +127,30 @@ class WalkerStraightTest {
 		Walker.Move m = w.tick(at(0.7, 0.7));
 		assertEquals(Walker.State.WALKING, m.state());
 		assertEquals(yaw(3.5 - 0.7, 1.5 - 0.7), m.yaw(), 1e-3, "to the last step that it gets straight to now");
+	}
+
+	@Test
+	void goesOnFromStepToStepWhenTheStraightWayEndsOverOne() {
+		Walker w = walker(CORNER);
+		w.tick(at(0.5, 0.5));
+		for (int x = 0; x <= 3; x++) ground.set(x, 1, 1, Cell.HARMFUL);
+		Walker.Move slides = w.tick(moving(1.2, 0.5, 0.1, 0.06));
+		assertEquals(Keys.BACK, slides.keys(), "it stops its slide to a side, toward the fire");
+		assertEquals(0, slides.yaw(), 1e-3, "facing south");
+		assertEquals("1/6", w.way(1).progress(), "it is in the first step already");
+		assertEquals(yaw(0.3, 0.25), w.tick(at(1.2, 0.25)).yaw(), 1e-3, "to the middle of the step, as at the side of any");
+		assertEquals(EAST, w.tick(at(1.5, 0.5)).yaw(), 1e-3, "to the next step");
+		assertEquals(Keys.FORWARD, w.tick(moving(1.5, 0.5, 0.1, 0.06)).keys(), "from now on, a slide may go on inside of the row");
+	}
+
+	@Test
+	void doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs() {
+		ground.set(2, 1, 0, Cell.SOLID);
+		Walker w = walker(List.of(new Pos(1, 1, 0), new Pos(2, 2, 0), new Pos(3, 1, 0), new Pos(3, 1, 1), new Pos(3, 1, 2), new Pos(3, 1, 3)));
+		assertEquals(SOUTH_EAST, w.tick(at(0.5, 0.5)).yaw(), 1e-3);
+		Walker.Move m = w.tick(new Motion(1.1, 1, 1.1, 0, 0, 0, true, true, 0.098, 0.546));
+		assertEquals("1/6", w.way(1).progress());
+		assertEquals(new Walker.Move(Walker.State.WALKING, SOUTH_EAST, Keys.FORWARD, false), m, "although something blocks it");
 	}
 
 	@Test
@@ -163,7 +200,7 @@ class WalkerStraightTest {
 	@Test
 	void goesOnWhenItIsPushedIntoTheAirAboveOpenGround() {
 		Motion inTheAir = new Motion(0.5, 1.4, 2.5, 0, 0, 0, false, false, 0.026, 0.91);
-		assertEquals(Walker.State.WALKING, walker(CORNER).tick(inTheAir).state());
+		assertEquals(new Walker.Move(Walker.State.WALKING, yaw(1, -2), Keys.FORWARD, false), walker(CORNER).tick(inTheAir), "to the first step");
 	}
 
 	/** Beside the fire, the way straight back has 0.05 blocks of room, and the player still slides 0.09 blocks toward the fire. */
@@ -246,6 +283,15 @@ class WalkerStraightTest {
 		assertEquals(Walker.State.ARRIVED, w.tick(at(3.6, 3.6)).state());
 	}
 
+	/** The way to the seventh step is open, but not to one before it. */
+	@Test
+	void endsWhereOnlyAStepFartherAheadThanItLooksIsInReach() {
+		ground.set(6, 1, 1, Cell.HARMFUL);
+		List<Pos> longer = new ArrayList<>(ROW);
+		longer.add(new Pos(7, 1, 0));
+		assertEquals(Walker.State.OFF_ROUTE, walker(longer).tick(at(7.5, 2.5)).state());
+	}
+
 	/** The player slides on for ten times its speed. */
 	@Test
 	void brakesEarlyOnIceBeforeTheEndOfAStraightWay() {
@@ -284,7 +330,9 @@ class WalkerStraightTest {
 	private static void assertOffRoute(String where, UnaryOperator<TestGrid> change, Pos feet) {
 		TestGrid grid = change.apply(TestGrid.flat(-12, 14, 0));
 		Motion m = new Motion(feet.x() + 0.5, feet.y(), feet.z() + 0.5, 0, 0, 0, true, false, 0.098, 0.546);
-		assertEquals(Walker.State.OFF_ROUTE, new Walker(grid, START, CORNER, false).tick(m).state(), where);
+		Walker w = new Walker(grid, START, CORNER, false);
+		assertEquals(Walker.State.WALKING, w.tick(at(0.5, 0.5)).state(), where);
+		assertEquals(Walker.State.OFF_ROUTE, w.tick(m).state(), where);
 	}
 
 	private static float yaw(double dx, double dz) {

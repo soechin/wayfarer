@@ -274,6 +274,7 @@
 |---|---|
 | `goesStraightAcrossOpenGround` | 在空曠的地方直直朝路線終點走 |
 | `looksSixStepsAheadAtMost` | 最多朝第六步走 |
+| `setsOutFromTheSideOfItsBlock` | 站在格子側邊時，不必先走到中間 |
 | `facesTheSameWayUpToTheTarget` | 斜率 2:1 時，到目標之前每個位置都面向同一個方向 |
 | `goesOnStraightFromWhereverItIs` | 走在路線旁邊時，照樣直直往前 |
 | `keepsToTheStepsWhenItHasTo` | 必須照著格子走時（例如鋪路），不會走直線 |
@@ -281,9 +282,12 @@
 | `theGroundIsOpenWhereItIsHardlyLower` | 經過土徑時照樣走直線 |
 | `keepsABlockAwayFromDangerBesideTheStraightWay` | 直線旁邊有深落差或火時，只朝「離它一格遠也走得到」的那一步走 |
 | `setsOutOnlyWhereItsSlideHasRoom` | 正往牆滑時，會選離牆遠一點的直線 |
+| `setsOutOnlyWithSomeRoomToSpare` | 就算站著不動，身體會從牆邊不到 0.1 格的地方經過時，也不走那條直線 |
 | `brakesASlideTowardWhatIsBesideTheStraightWay` | 走直線時往旁邊滑，那邊有東西才煞車 |
 | `doesNotGoStraightWhileItBounces` | 被史萊姆方塊彈起來時，一格一格走 |
 | `goesPastWhatAppearsOnTheStraightWay` | 直線上出現牆時，改朝還能直直走到的最遠一步走 |
+| `goesOnFromStepToStepWhenTheStraightWayEndsOverOne` | 路邊起火、玩家剛好在某一步上時，先停下往旁邊的滑動（只做一次），再一格一格走 |
+| `doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs` | 走直線經過路線上高一格的那一步時，不會因此跳起來 |
 | `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | 在路線旁邊時身旁出現火，就走回最近的一步 |
 | `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | 整條路線的地面都不見時，走路結束，原因是方塊變了 |
 | `endsWhenAWallComesBetweenItAndTheRoute` | 被牆和路線隔開時也一樣 |
@@ -293,7 +297,8 @@
 | `goesBackWhereItsSlideHasRoom` | 走回路線時，跳過走不到的那幾步，也跳過會滑進路邊火裡的那一步 |
 | `brakesFirstWhenNoWayBackHasRoomForItsSlide` | 沒有別的選擇時，先停下滑動再走回去 |
 | `endsRatherThanGoBackThroughTheCornerOfAFire` | 每條回去的直線都會讓身體一角碰到火時，走路結束 |
-| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | 被推到比較高的地方、低一格的地方、深落差上方、太遠的地方或牆後面時，走路結束 |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | 被推到比較高的地方、低一格的地方、深落差上方、太遠的地方或牆後面時，走路結束，直線走到一半時也一樣 |
+| `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | 不會走回第七步 |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | 走直線時動不了，也是 50 tick 後算卡住 |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | 每經過一步就重新計時 |
 | `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |

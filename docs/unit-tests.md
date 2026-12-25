@@ -274,6 +274,7 @@ When the player leaves the steps to walk straight over open ground, and when not
 |---|---|
 | `goesStraightAcrossOpenGround` | Over open ground it heads straight for the end of the route |
 | `looksSixStepsAheadAtMost` | It heads for the sixth step at most |
+| `setsOutFromTheSideOfItsBlock` | At the side of its block, it does not go to the middle first |
 | `facesTheSameWayUpToTheTarget` | At a slope of 2:1, it faces the same way at every place up to the target |
 | `goesOnStraightFromWhereverItIs` | Beside the route it goes on straight |
 | `keepsToTheStepsWhenItHasTo` | A walk that has to keep to the steps, as on a road, never goes straight |
@@ -281,9 +282,12 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `theGroundIsOpenWhereItIsHardlyLower` | It goes straight across a dirt path |
 | `keepsABlockAwayFromDangerBesideTheStraightWay` | With a deep drop or fire beside the straight way, it heads only for a step whose way stays a block away from it |
 | `setsOutOnlyWhereItsSlideHasRoom` | Sliding toward a wall, it sets out on a way farther from it |
+| `setsOutOnlyWithSomeRoomToSpare` | At rest, too, it does not set out where the body would pass less than 0.1 blocks beside a wall |
 | `brakesASlideTowardWhatIsBesideTheStraightWay` | On a straight way it brakes a slide to a side only when there is something |
 | `doesNotGoStraightWhileItBounces` | On slime that throws it up again, it goes from step to step |
 | `goesPastWhatAppearsOnTheStraightWay` | When a wall appears on the straight way, it heads for the last step that it still gets straight to |
+| `goesOnFromStepToStepWhenTheStraightWayEndsOverOne` | When fires appear beside the way and it is over a step, it stops its slide to a side once, and goes on from step to step |
+| `doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs` | A step up that it passes on a straight way is no reason to jump |
 | `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | When a fire appears next to it beside the route, it goes to the nearest step |
 | `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | When the floor of the whole route goes, the walk ends because the blocks changed |
 | `endsWhenAWallComesBetweenItAndTheRoute` | The same when a wall shuts it off from the route |
@@ -293,7 +297,8 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `goesBackWhereItsSlideHasRoom` | Back to the route, it skips steps that it does not get to, and one where it would slide into a fire beside the way |
 | `brakesFirstWhenNoWayBackHasRoomForItsSlide` | When there is no other, it stops its slide first and then goes back |
 | `endsRatherThanGoBackThroughTheCornerOfAFire` | The walk ends when each way back would take a corner of the body through a fire |
-| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall, also in the middle of a straight way |
+| `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | It does not go back to the seventh step |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |
 | `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | The way to show begins at the step passed last, also when the player is beside it |
