@@ -14,9 +14,4 @@ class WayTest {
 	void progressIsWhatIsDoneOfAll() {
 		assertEquals("14/25", new Way(List.of(SPOT), SPOT, 14, 25).progress());
 	}
-
-	@Test
-	void theDistanceCountsAllDirections() {
-		assertEquals(7, SPOT.distance(1.5 + 2, 64 - 3, 2.5 + 6), 1e-9);
-	}
 }

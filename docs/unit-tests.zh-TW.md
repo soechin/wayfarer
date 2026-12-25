@@ -434,7 +434,6 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
-| `theDistanceCountsAllDirections` | 到某個位置的距離也算上高度 |
 
 ## 穿過門（`core/going`）
 

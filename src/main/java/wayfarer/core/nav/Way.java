@@ -18,10 +18,6 @@ public record Way(List<Spot> ahead, Spot goal, int done, int all) {
 			double height = grid.floor(place);
 			return new Spot(place.x() + 0.5, Double.isNaN(height) ? place.y() : height, place.z() + 0.5);
 		}
-
-		public double distance(double toX, double toY, double toZ) {
-			return Math.hypot(Math.hypot(toX - x, toZ - z), toY - y);
-		}
 	}
 
 	/** Such as {@code 14/25}. */

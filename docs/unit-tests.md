@@ -434,7 +434,6 @@ How far a walk has come.
 | Test | What it checks |
 |---|---|
 | `progressIsWhatIsDoneOfAll` | Such as `14/25` |
-| `theDistanceCountsAllDirections` | The distance to a place counts the height as well |
 
 ## Going through doors (`core/going`)
 
