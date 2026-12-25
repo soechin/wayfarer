@@ -156,7 +156,8 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `by` | The kinds of mobs with which it began |
 | `fighting` | `true` while the fight goes on |
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
-| `stopped` | Why it ended otherwise: `gone` when nothing is near any more, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused` or `died`, or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `died` | The kinds that died of something else, such as the sun, a fall or another mob |
+| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
 | `fought` | `false` when the player did not fight and the action went on |
 
@@ -312,6 +313,7 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
+- When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`.
 - They do nothing while paused, with the inventory open, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 

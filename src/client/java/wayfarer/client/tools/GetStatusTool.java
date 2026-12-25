@@ -42,7 +42,7 @@ public final class GetStatusTool {
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
 				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
-				+ "so call this again; or killed= what you killed, or stopped= why it ended otherwise, such as got_away when the fight "
+				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}

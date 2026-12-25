@@ -79,7 +79,7 @@ final class Defense implements Action {
 		gaveUp = state != State.NONE_CAME;
 		if (gaveUp) return over(state.name().toLowerCase(Locale.ROOT));
 		boolean stillThere = found.more() || !combat.archers().isEmpty();
-		return over(combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up" : stillThere ? "out_of_reach" : combat.killed().isEmpty() ? "gone" : null);
+		return over(combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up" : stillThere ? "out_of_reach" : combat.isGone() ? "gone" : null);
 	}
 
 	/** Cost: a click that was sent still counts. */
@@ -92,7 +92,9 @@ final class Defense implements Action {
 	private ToolResult over(String stopped) {
 		String killed = combat.killed().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
 		int count = combat.killed().size();
+		String died = combat.died().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
 		return ToolResult.ok(Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
+			.put("died", died.isEmpty() ? null : died)
 			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
 	}
 }

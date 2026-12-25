@@ -88,8 +88,14 @@ final class Combat {
 	private final List<EntityType<?>> killed = new ArrayList<>();
 	/** Where the last one of the wanted kind died, or null. */
 	private BlockPos place;
-	/** Whether a creeper that the player has hit has blown up. */
+	/** Whether a creeper has blown up. */
 	private boolean blewUp;
+	/** The kinds of those that have died of something else meanwhile, one for each. */
+	private final List<EntityType<?>> died = new ArrayList<>();
+	/** Whether one has gone away. */
+	private boolean gone;
+	/** Those of which one of these is noted already. */
+	private final Set<Mob> over = new HashSet<>();
 
 	/**
 	 * @param wanted    the kind to attack also when it does not attack the player, or null
@@ -120,8 +126,18 @@ final class Combat {
 		return place;
 	}
 
+	/** The kinds of those that have died of something else meanwhile, as in the sun, one for each. */
+	List<EntityType<?>> died() {
+		return died;
+	}
+
 	boolean blewUp() {
 		return blewUp;
+	}
+
+	/** Whether one has gone away, or nothing is known of what became of any. */
+	boolean isGone() {
+		return gone || killed.isEmpty() && died.isEmpty() && !blewUp;
 	}
 
 	/** The one that the player fights now, also while it is out of reach for a moment, or else the one to which they go, or null. */
@@ -129,9 +145,9 @@ final class Combat {
 		return foe != null && foe.isAlive() ? foe : course.mob();
 	}
 
-	/** Whether the player has not fought to the end but got away, or is about to. */
+	/** Whether the player has not fought to the end but got away, or is about to. When none is left there was nothing to get away from. */
 	boolean gotAway() {
-		return course.isLeaving();
+		return course.isLeaving() && (gone || !alive().isEmpty());
 	}
 
 	/** Those that are after the player or were hit, and are still alive. */
@@ -192,16 +208,19 @@ final class Combat {
 		return alive().stream().filter(mob -> MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)).sorted(Comparator.comparing(player::distanceToSqr)).toList();
 	}
 
-	private void countKilled() {
-		for (Mob mob : struck) {
+	/** Takes note of those that are not there any more, and why. */
+	private void countOver() {
+		for (Mob mob : Stream.concat(angry.stream(), struck.stream()).filter(mob -> !mob.isAlive() && over.add(mob)).distinct().toList()) {
 			if (mob.isDeadOrDying()) {
-				killed.add(mob.getType());
+				DamageSource source = mob.getLastDamageSource();
+				(source != null && source.getEntity() == player ? killed : died).add(mob.getType());
 				if (mob.getType() == wanted) place = mob.blockPosition();
-			} else if (mob.isRemoved() && mob instanceof Creeper) {
+			} else if (mob instanceof Creeper creeper && creeper.getSwelling(1) > 0) {
 				blewUp = true;
+			} else {
+				gone = true;
 			}
 		}
-		struck.removeIf(mob -> !mob.isAlive());
 	}
 
 	/** A mob that hits back is hit as soon as that counts, to push it away; for any other the player waits for the full charge. */
@@ -225,7 +244,7 @@ final class Combat {
 	 */
 	Found look(Set<Mob> cutOff) {
 		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.add(clicked);
-		countKilled();
+		countOver();
 		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
 		List<Mob> mobs = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)).toList();
 		List<MobSight> sights = mobs.stream().map(mob -> MobSight.of(player, mob)).toList();

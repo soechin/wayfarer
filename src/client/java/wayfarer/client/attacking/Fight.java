@@ -97,7 +97,7 @@ final class Fight implements Action {
 	private ToolResult won() {
 		long count = combat.killed().stream().filter(one -> one == kind).count();
 		String others = combat.killed().stream().filter(one -> one != kind).map(MobSight::id).distinct().collect(Collectors.joining(","));
-		return ToolResult.ok(Kv.of("OK").put("killed", MobSight.id(kind)).put("n", count > 1 ? count : null)
+		return ToolResult.ok(Kv.of("OK").put(count > 0 ? "killed" : "died", MobSight.id(kind)).put("n", count > 1 ? count : null)
 			.put("pos", BlockSurroundings.text(combat.place())).put("also", others.isEmpty() ? null : others)
 			.put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
 	}

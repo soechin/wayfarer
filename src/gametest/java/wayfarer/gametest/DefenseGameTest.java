@@ -72,6 +72,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			letsTheAiGetAway(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
+			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			tellsWithEveryReplyThatTakesNoAction(ctx, server, mcp);
 			tellsWhenThePlayerIsBackToLife(ctx, server, mcp);
@@ -195,6 +196,19 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
+	/** The player has not killed it, as when one burns in the sun. */
+	private static void tellsOfAMobThatDiesByItself(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("kill @e[type=husk]");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk died=husk with=none health=19", mcp.call(ctx, "get_status"), "a look after the husk has died");
+		reset(ctx, server);
+	}
+
 	/** While the AI is paused, or is not there any more, or somebody uses the keyboard, the player does nothing by themselves. */
 	private static void leavesThePlayerAlone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
@@ -262,7 +276,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 
 	/** That the reply is a success that ends with how the fight went, whatever that was. */
 	private static void checkTold(String actual, String when) {
-		if (!actual.matches("(?s)OK.*\\nevents\\n- attacked by=husk (killed|stopped)=[^\\n]*")) throw new AssertionError(when + ": expected how it went but was <" + actual + ">");
+		if (!actual.matches("(?s)OK.*\\nevents\\n- attacked by=husk (killed|died|stopped)=[^\\n]*")) throw new AssertionError(when + ": expected how it went but was <" + actual + ">");
 	}
 
 	private static JsonObject texts(String... namesAndTexts) {

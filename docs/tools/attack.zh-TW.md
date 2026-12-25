@@ -17,7 +17,7 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 | 鍵 | 意思 |
 |---|---|
-| `killed` | 指定的種類 |
+| `killed` | 指定的種類。一隻都不是玩家殺死的時候，改用 `died` |
 | `n` | 這一種殺了幾隻；只有一隻時省略 |
 | `pos` | 這一種的最後一隻死在哪裡。掉落物就在那裡 |
 | `also` | 途中來攻擊玩家而被殺死的其他種類；沒有時省略 |

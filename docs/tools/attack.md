@@ -17,7 +17,7 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 | Key | Meaning |
 |---|---|
-| `killed` | The kind that was asked for |
+| `killed` | The kind that was asked for. `died` instead when the player killed none of it, but something else did |
 | `n` | How many of it were killed; left out when it is one |
 | `pos` | Where the last one of it died. What it dropped lies there |
 | `also` | Other kinds that attacked the player meanwhile and were killed; left out when there are none |
