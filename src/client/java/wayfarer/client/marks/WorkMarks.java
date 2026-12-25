@@ -42,7 +42,7 @@ final class WorkMarks {
 	private static final int BEHIND = 0x48FFFFFF;
 	/** Design choice: what is added where nothing is before them. Both together are see-through enough not to be taken for a block that is there. ARGB. */
 	private static final int IN_SIGHT = 0x48FFFFFF;
-	/** Design choice: a bit smaller than a block, so that it does not flicker where it touches others. */
+	/** Design choice: a bit smaller than a block, so that it does not flicker where it touches others. Cost: a thin gap between two of them. */
 	private static final float GHOST_SIZE = 0.98F;
 
 	/** @param light how bright it is there, as vanilla packs it */

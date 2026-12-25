@@ -12,23 +12,33 @@ import java.util.List;
  * thinner than a pixel and flicker, so there it stands up to face them, and gets wider.
  */
 public final class Trail {
-	/** Design choice: how many steps before the player the line begins, and in how many more it gets its full strength. */
+	/**
+	 * Design choice: how many steps before the player the line begins, and in how many more it gets its full strength. Cost: on the last step to the
+	 * goal there is no line any more, only the mark of the goal.
+	 */
 	private static final double GAP = 0.5;
-	/** Design choice: one of the 16 pixels of a block above the floor, so that the floor does not show through it from afar. */
+	/** Design choice: one of the 16 pixels of a block above the floor, so that the floor does not show through it from afar. Cost: from close by it hovers. */
 	static final double ABOVE_FLOOR = 1 / 16.0;
-	/** Design choice: the part of a step in which the line changes its height, so that it stays out of the block at its edge. */
+	/**
+	 * Design choice: the part of a step in which the line changes its height, so that it stays out of the block at its edge. Cost: beside the edge it
+	 * hangs in the air.
+	 */
 	private static final double SLOPE = 0.6;
-	/** Design choice: half of the width, which is one of the 16 pixels of a block. */
+	/** Design choice: half of the width, which is one of the 16 pixels of a block. Cost: on a floor of a similar color it is easily overlooked. */
 	static final double HALF_WIDTH = 1 / 32.0;
 	/**
 	 * Design choice: half of the least width, for each block of distance. Derived: this is 1.5 pixels of a screen with 1080 of them from top to
-	 * bottom, at the vanilla field of view of 70 degrees: 1.5 / 1080 * tan(35°). So the line gets wider from 32 blocks on.
+	 * bottom, at the vanilla field of view of 70 degrees: 1.5 / 1080 * tan(35°). So the line gets wider from 32 blocks on. Cost: with fewer than 720
+	 * pixels it is thinner than one and flickers.
 	 */
 	static final double HALF_LEAST_WIDTH = 0.00097;
-	/** Design choice: how far away the line begins to stand up, in blocks, and in how many more it faces the player. */
+	/** Design choice: how far away the line begins to stand up, in blocks, and in how many more it faces the player. Cost: in between it looks twisted. */
 	static final double FLAT = 4;
 	static final double STANDING_UP = 4;
-	/** Design choice: how many pieces a step has, so that a corner looks round. An even number, because the line begins in the middle of a step. */
+	/**
+	 * Design choice: how many pieces a step has, so that a corner looks round. An even number, because the line begins in the middle of a step.
+	 * Cost: so many shapes to draw for each step before the player and at each corner.
+	 */
 	static final int PIECES = 8;
 	/** Derived: the line has its full strength 2 * {@link #GAP} before the player, who is at most one step farther than the one reached last. */
 	private static final int NEXT_STEPS = 3;

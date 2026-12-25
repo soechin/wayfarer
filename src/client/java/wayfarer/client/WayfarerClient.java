@@ -78,7 +78,8 @@ import java.util.Optional;
 public class WayfarerClient implements ClientModInitializer {
 	/**
 	 * Design choice: a fixed starting port keeps the address the same across restarts. Picked to be unlikely to
-	 * clash with other programs; not checked against the IANA registry. The next free port is used if it is taken.
+	 * clash with other programs; not checked against the IANA registry. The next free port is used if it is taken. Cost: a client that was given the
+	 * address by hand does not find the game then; {@code runtime.json} has the right one.
 	 */
 	public static final int PREFERRED_PORT = 47800;
 

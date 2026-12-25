@@ -42,8 +42,8 @@ public final class McpServer implements AutoCloseable {
 	/** Newest first; an unknown requested version falls back to the first. */
 	public static final List<String> SUPPORTED_PROTOCOLS = List.of("2025-11-25", "2025-06-18", "2025-03-26");
 	/**
-	 * Design choice: a tool call is a few hundred bytes of JSON, so 1 MiB only stops a runaway client from filling
-	 * memory. Cost: a request over 1 MiB is refused with 413.
+	 * Design choice: 1 MiB only stops a runaway client from filling memory. Derived: the longest call writes a whole book with write_text, 100 pages
+	 * of 1024 characters. Each takes at most 6 bytes, as a JSON escape, so that is about 600 KB. Cost: a request over 1 MiB is refused with 413.
 	 */
 	private static final int MAX_BODY = 1 << 20;
 	/**

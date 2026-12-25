@@ -41,11 +41,15 @@ import java.util.function.Supplier;
 /** The pause key and the HUD line that shows what the AI does and whether it can play. */
 public final class PauseControls {
 	/**
-	 * Design choice: B is unbound in vanilla ({@code Options.keyMappings}) and sits next to WASD, so the player can stop the AI without
-	 * moving the left hand. Players can rebind it in Controls.
+	 * Design choice: B sits next to WASD, so the player can stop the AI without moving the left hand. In vanilla only F3 + B does something
+	 * ({@code Options.keyDebugShowHitboxes}), and Ctrl + B, on a Mac Cmd + B, which switches the narrator ({@code KeyboardHandler.keyPress}). Cost: the latter
+	 * pauses or resumes the AI as well. Players can rebind it in Controls.
 	 */
 	public static final int DEFAULT_KEY = InputConstants.KEY_B;
-	/** Design choice: the top-left corner is empty in the vanilla HUD unless the debug screen is open. */
+	/**
+	 * Design choice: the top-left corner is empty in the vanilla HUD unless the debug screen is open. Cost: the line overlaps with the beginning of that
+	 * screen, and with what another mod shows there.
+	 */
 	private static final int HUD_X = 2;
 	private static final int HUD_Y = 2;
 	/** Opaque white, ARGB. */

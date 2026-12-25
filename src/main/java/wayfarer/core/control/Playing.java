@@ -9,7 +9,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class Playing {
 	/**
 	 * Design choice: well above the longest time between two calls. Measured: 22 seconds in two rounds of real play. Cost: for this long after
-	 * the AI has stopped, the player still does some things by themselves.
+	 * the AI has stopped, the player still does some things by themselves. And while an AI thinks for longer, the player does not fight back, get out
+	 * of lava or stay afloat.
 	 */
 	static final int LONGEST_THOUGHT = 30 * WaitLimits.SECOND;
 

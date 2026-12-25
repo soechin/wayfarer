@@ -31,7 +31,8 @@ final class ActionCall {
 		PlayerControl.Started started = ClientThread.call(() -> start.apply(stop));
 		if (started.answer() != null) return started.answer();
 		// Derived: the action ends within maxTicks game ticks, plus the same allowance for a busy client thread as any
-		// other call.
+		// other call. Cost: in a world that is slowed down with /tick rate the ticks are longer (vanilla: Minecraft.getTickTargetMillis),
+		// so a long action is given up there although the game runs.
 		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS;
 		try {
 			return Handoff.await(started.done(), waitMs);
