@@ -4,7 +4,8 @@
 # user's settings, plugins, CLAUDE.md, memory, IDE connection or other MCP servers.
 #
 #   bin/wayfarer-claude                 interactive session
-#   bin/wayfarer-claude --dry-run       print the command and the generated files instead of starting
+#   bin/wayfarer-claude --dry-run       print the command and the generated settings.json instead of starting; mcp.json, which is
+#                                       generated as well, holds the token and is not printed
 #   bin/wayfarer-claude -- <args...>    pass extra arguments to claude, e.g. -- -p "call get_status"
 #
 # Environment:
