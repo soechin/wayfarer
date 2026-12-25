@@ -79,6 +79,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 - To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
 - They hit when that saves more health in the rest of the fight than it costs now. That is mostly right after a blow. When they have got nowhere for a second, they take the best moment of the next one.
 - An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
+- Some mobs throw the player also when the shield stops the blow: hoglins and zoglins by up to 3 blocks in any direction, a ravager every other time by about 8 blocks straight away from it. So near a drop or lava they stand behind it only where nothing else costs less.
 
 ### Hunting
 

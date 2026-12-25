@@ -40,6 +40,7 @@ import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
 import wayfarer.core.nav.Body;
 
@@ -149,12 +150,15 @@ final class MobFacts {
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
 		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
-		// Vanilla: Hoglin.blockedByItem and Zoglin.blockedByItem throw the player in any direction. Ravager.blockedByItem does it straight away from it, but
-		// farther and only every other time. Design choice: to reckon with all alike. Cost: near a drop the player is less careful with a ravager.
-		boolean hurls = mob instanceof HoglinBase && !mob.isBaby() || mob instanceof Ravager;
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
 		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurls));
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));
+	}
+
+	/** Vanilla: only {@code Hoglin}, {@code Zoglin} and {@code Ravager} do something of their own in {@code blockedByItem}. */
+	private static Hurl hurl(Mob mob) {
+		if (mob instanceof Ravager) return Hurl.FAR;
+		return mob instanceof HoglinBase && !mob.isBaby() ? Hurl.ANYWHERE : Hurl.AS_USUAL;
 	}
 
 	/** How many game ticks after a blow of it the next one can come. */

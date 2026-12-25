@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
 
 import java.util.Collections;
@@ -97,7 +98,7 @@ class FightOddsTest {
 	@Test
 	void behindTheShieldAHitCostsOnlyWhatStrikesTooEarly() {
 		assertEquals(3 * EARLY, FightOdds.worth(List.of(foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, true)), 0), 1e-9, "also when it could be kept off");
-		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, false))), 0));
+		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, Hurl.AS_USUAL))), 0));
 		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)), 0));
 	}
 
@@ -130,13 +131,13 @@ class FightOddsTest {
 	/** As a slime, which hurts whoever it touches. */
 	@Test
 	void whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt() {
-		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, true, false));
+		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, true, Hurl.AS_USUAL));
 		assertLoss(6 * 4, slime);
 	}
 
 	@Test
 	void whatStrikesSeldomCostsLess() {
-		Foe hoglin = new Foe(11, 0.3, 0.6, false, 1.25, new Strikes(Attack.HITS, 6, 40, false, false));
+		Foe hoglin = new Foe(11, 0.3, 0.6, false, 1.25, new Strikes(Attack.HITS, 6, 40, false, Hurl.AS_USUAL));
 		assertLoss(11 * 10 / 40.0 * 6, hoglin);
 	}
 

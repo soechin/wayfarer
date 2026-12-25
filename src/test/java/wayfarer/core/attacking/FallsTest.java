@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
@@ -38,6 +39,28 @@ class FallsTest {
 		assertEquals(average, falls.anywhere(1), 1e-9);
 		assertEquals(average, falls.anywhere(1), 1e-9, "also when it is asked again");
 		assertTrue(average > 5 && average < 10, "but was " + average);
+	}
+
+	/** The edge is 4.5 blocks away. */
+	@Test
+	void aRavagerThrowsThemFarther() {
+		Falls falls = falls(EDGE, new At(0.5, -2.5));
+		assertEquals(0, falls.cost(Hurl.AS_USUAL, 1, 180));
+		assertEquals(20, falls.cost(Hurl.FAR, 1, 180), 1e-9);
+		assertEquals(0, falls.cost(Hurl.FAR, 1, 0), "it throws them away from the edge");
+	}
+
+	/** In the first tick, the edge is 5.5 blocks away, and in the next one 9.5. */
+	@Test
+	void behindAShieldItDependsOnTheMobToo() {
+		Falls falls = falls(EDGE, new At(0.5, -3.5), new At(0.5, -7.5));
+		assertEquals(20, falls.behindShield(Hurl.FAR, 1, 180), 1e-9);
+		assertEquals(0, falls.behindShield(Hurl.FAR, 1, 0), "it throws them away from the edge");
+		assertEquals(0, falls.behindShield(Hurl.FAR, 2, 180), "it does not throw them that far");
+		assertEquals(0, falls.behindShield(Hurl.ANYWHERE, 1, 180), "a hoglin does not throw them that far");
+		Falls near = falls(EDGE, new At(0.5, 0.5));
+		assertEquals(near.anywhere(1), near.behindShield(Hurl.ANYWHERE, 1, 0), 1e-9);
+		assertEquals(0, near.behindShield(Hurl.AS_USUAL, 1, 180));
 	}
 
 	@Test

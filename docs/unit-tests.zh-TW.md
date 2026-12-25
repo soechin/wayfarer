@@ -1970,6 +1970,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatTouchesThePlayerStillComesFromTheSameSide` | 貼在身上的不會穿到另一邊 |
 | `aShieldStopsWhatItCanStop` | 盾牌擋不擋得住牠 |
 | `whatHurlsThePlayerOverADropDoesSoBehindAShieldToo` | 會把人撞飛的，隔著盾也會撞飛；旁邊是深洞時等於失去全部血量 |
+| `aRavagerThrowsThePlayerFarBehindAShieldEveryOtherTime` | 盾牌擋下劫毀獸時，人會被頂得比豬布獸遠很多，但兩次才有一次 |
 | `theRoomIsTheLeastUntilThen` | 牠打得到人的期間，最近時離玩家還差多遠 |
 
 ### ShotTest
@@ -2051,6 +2052,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | 會把人打下深洞的攻擊，算失去全部血量 |
 | `itDependsOnWhereTheyAreThen` | 看打中的時候人在哪裡 |
 | `inAnyDirectionItCostsWhatItDoesOnAverage` | 可能往任何方向飛時，取各方向的平均 |
+| `aRavagerThrowsThemFarther` | 劫毀獸會把人打得比其他生物遠 |
+| `behindAShieldItDependsOnTheMobToo` | 盾牌擋下的攻擊還會不會把人打飛，要看是哪種生物：不會、往任何方向飛一點，或被頂得很遠 |
 | `waterAndFencesAreNoFall` | 掉進水裡或撞到柵欄不會損血，掉進熔岩算失去全部血量 |
 | `followsTheFeet` | 途中上下階梯時，會跟著算腳的高度 |
 
@@ -2130,6 +2133,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | 還沒打中豬布獸之前不會先退，因為打中後再退也來得及 |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
+| `doesNotStandBehindTheShieldWhereARavagerThrowsThemOverADrop` | 會被劫毀獸頂下深洞的地方，不會站著舉盾 |
 | `hitsWhatIsInReachAtOnce` | 搆得到就馬上打 |
 | `behindTheShieldHitsRightAfterABlow` | 舉盾時，在擋下一擊之後打，快要挨打時不打 |
 | `doesNotTryToRunThroughAMob` | 不會放下盾，想從擋路的生物身上穿過去 |

@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
@@ -73,7 +74,7 @@ class MeleeTest {
 	void strikesAgainAfterItsOwnInterval() {
 		Path longer = path(0, 27);
 		assertEquals(List.of(1, 21), strikes(at(1), longer, 0, Hits.NEVER));
-		Foe slow = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 25, false, false));
+		Foe slow = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 25, false, Hurl.AS_USUAL));
 		assertEquals(List.of(1, 26), strikes(kind(1, slow), longer, 0, Hits.NEVER));
 		assertEquals(List.of(6), strikes(zombie(0, 1, 0, 5, ZOMBIE), STANDING, 0, Hits.NEVER), "it has just struck");
 	}
@@ -81,7 +82,7 @@ class MeleeTest {
 	/** As a slime, which hurts whoever it touches. */
 	@Test
 	void strikesAllTheTimeWhenItNeedsNoPause() {
-		Foe slime = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 1, false, false));
+		Foe slime = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 1, false, Hurl.AS_USUAL));
 		assertEquals(IntStream.rangeClosed(1, STANDING.ticks()).boxed().toList(), strikes(kind(1, slime), STANDING, 0, Hits.NEVER));
 	}
 
@@ -103,7 +104,7 @@ class MeleeTest {
 
 	@Test
 	void whatIsKilledDoesNotStrikeAgain() {
-		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, 3, 5, false, false)));
+		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, 3, 5, false, Hurl.AS_USUAL)));
 		List<Pursuit> course = golem.course(golem.walk(STANDING), STANDING, 0, 7);
 		assertEquals(List.of(1, 6), golem.blows(course, STANDING, noFalls(STANDING), 7, true).stream().map(Blow::tick).toList());
 		assertEquals(List.of(1, 6, 11, 16), golem.blows(course, STANDING, noFalls(STANDING), 7, false).stream().map(Blow::tick).toList());
@@ -120,7 +121,7 @@ class MeleeTest {
 	@Test
 	void onlyWhatStrikesOnceInARoundDoesSoTooEarly() {
 		Path longer = path(0, 27);
-		Foe hoglin = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 40, false, false));
+		Foe hoglin = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 40, false, Hurl.AS_USUAL));
 		assertEquals(1, blows(kind(1, hoglin), longer, noFalls(longer), 0, Hits.NEVER).size());
 	}
 
@@ -165,15 +166,26 @@ class MeleeTest {
 	@Test
 	void whatHurlsThePlayerOverADropDoesSoBehindAShieldToo() {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= 0 ? Cell.SOLID : Cell.OPEN);
-		assertEquals(List.of(20.0), atTheEdge(edge, false).stream().map(Blow::fall).toList());
-		List<Blow> hurled = atTheEdge(edge, true);
+		assertEquals(List.of(20.0), atTheEdge(edge, Hurl.AS_USUAL).stream().map(Blow::fall).toList());
+		List<Blow> hurled = atTheEdge(edge, Hurl.ANYWHERE);
 		assertEquals(2, hurled.size());
 		assertEquals(20, hurled.getFirst().fall(), 1e-9);
 		assertFalse(hurled.getLast().stops());
 		assertEquals(0, hurled.getLast().damage(), "the shield stops the rest");
 		double fall = hurled.getLast().fall();
 		assertTrue(fall > 5 && fall < 15, "in any direction, but was " + fall);
-		assertEquals(1, atTheEdge(Fights.FLAT, true).size(), "nothing is lost by it");
+		assertEquals(1, atTheEdge(Fights.FLAT, Hurl.ANYWHERE).size(), "nothing is lost by it");
+	}
+
+	/** The drop is 6 blocks behind the player. Vanilla: a ravager throws them that far only behind a shield, and only every other time. */
+	@Test
+	void aRavagerThrowsThePlayerFarBehindAShieldEveryOtherTime() {
+		Ground edge = new Ground((_, y, z) -> y == 0 && z >= -6 ? Cell.SOLID : Cell.OPEN);
+		assertEquals(1, atTheEdge(edge, Hurl.ANYWHERE).size(), "a hoglin does not throw them that far");
+		List<Blow> blows = atTheEdge(edge, Hurl.FAR);
+		assertEquals(List.of(0.0, 20.0), blows.stream().map(Blow::fall).toList());
+		assertEquals(List.of(1.0, 0.5), blows.stream().map(Blow::likely).toList());
+		assertEquals(List.of(true, false), blows.stream().map(Blow::stops).toList());
 	}
 
 	@Test
@@ -184,9 +196,9 @@ class MeleeTest {
 		assertEquals(archer.halfWindow(), archer.room(archer.walk(STANDING), STANDING, 10));
 	}
 
-	private static List<Blow> atTheEdge(Ground ground, boolean hurls) {
+	private static List<Blow> atTheEdge(Ground ground, Hurl hurl) {
 		Path path = path(0, 1);
-		Melee mob = kind(1, new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 20, true, hurls)));
+		Melee mob = kind(1, new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 20, true, hurl)));
 		return blows(mob, path, new Falls(ground, FEET, path, 20), 0, Hits.NEVER);
 	}
 

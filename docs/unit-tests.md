@@ -1970,6 +1970,7 @@ When a mob strikes while the player goes one way.
 | `whatTouchesThePlayerStillComesFromTheSameSide` | One that touches the player does not get past them to the other side |
 | `aShieldStopsWhatItCanStop` | Whether a shield can stop its blows |
 | `whatHurlsThePlayerOverADropDoesSoBehindAShieldToo` | A mob that hurls the player does so behind a shield, too, which costs all of their health at a deep drop |
+| `aRavagerThrowsThePlayerFarBehindAShieldEveryOtherTime` | A ravager throws the player much farther than a hoglin when a shield stops its blow, but only every other time |
 | `theRoomIsTheLeastUntilThen` | How far it stays out of its reach at least, as long as it can strike |
 
 ### ShotTest
@@ -2051,6 +2052,8 @@ What it costs to be thrown.
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
 | `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
 | `inAnyDirectionItCostsWhatItDoesOnAverage` | To be thrown in any direction costs the average of all of them |
+| `aRavagerThrowsThemFarther` | A blow of a ravager throws the player farther than others |
+| `behindAShieldItDependsOnTheMobToo` | A blow that a shield stops still throws the player: not at all, a little in any direction, or far away from the mob |
 | `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
 | `followsTheFeet` | Their feet are followed over steps on the way |
 
@@ -2130,6 +2133,7 @@ Which way the player steps in a fight.
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | They do not go back from a hoglin before the hit, because they can do so after it |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
+| `doesNotStandBehindTheShieldWhereARavagerThrowsThemOverADrop` | They do not stand behind a shield where a ravager would throw them over a drop |
 | `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
 | `behindTheShieldHitsRightAfterABlow` | Behind a shield they hit right after a blow, and not when one is coming |
 | `doesNotTryToRunThroughAMob` | They do not lower the shield to run through a mob that is in their way |

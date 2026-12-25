@@ -2,6 +2,7 @@ package wayfarer.core.attacking;
 
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Goal;
@@ -30,7 +31,7 @@ final class Fights {
 	}
 
 	static Foe foe(int hits, double damage, double speed, double resistance, boolean room, double above, Attack attack, boolean blocked) {
-		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, damage, 20, blocked, false));
+		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, damage, 20, blocked, Hurl.AS_USUAL));
 	}
 
 	/** One that the player can hit now, but that saves them nothing in the rest of the fight. */

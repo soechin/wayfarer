@@ -22,15 +22,25 @@ public final class FightOdds {
 		HITS, EXPLODES, SHOOTS
 	}
 
+	/** How a mob throws the player with a blow. */
+	public enum Hurl {
+		/** Straight away from it, and not when a shield stops the blow. */
+		AS_USUAL,
+		/** In any direction, also when a shield stops the blow. */
+		ANYWHERE,
+		/** Straight away from it and farther than the others, and much farther every other time when a shield stops the blow. */
+		FAR
+	}
+
 	/**
 	 * How a mob hurts the player.
 	 *
 	 * @param damage  what one hit, arrow or explosion of it costs them
 	 * @param every   how many game ticks after one hit the next one can come
 	 * @param blocked whether they have a shield that stops it
-	 * @param hurls   whether it throws them also when their shield stops it
+	 * @param hurl    how it throws them
 	 */
-	public record Strikes(Attack attack, double damage, int every, boolean blocked, boolean hurls) {
+	public record Strikes(Attack attack, double damage, int every, boolean blocked, Hurl hurl) {
 	}
 
 	/**

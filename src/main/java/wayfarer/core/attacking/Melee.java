@@ -2,6 +2,7 @@ package wayfarer.core.attacking;
 
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
@@ -119,9 +120,10 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
 			if (t < soonest(next) || damage() == 0 || room(mob, player.at(t)) >= 0) continue;
 			double likely = t >= next ? 1 : EARLY;
-			double hurled = foe.strikes().hurls() ? falls.anywhere(t) : 0;
-			blows.add(new Blow(t, toward, 0, damage(), Math.max(falls.cost(t, toward), hurled), likely, foe.blocked()));
-			if (foe.blocked() && hurled > 0) blows.add(new Blow(t, toward, 0, 0, hurled, likely, false));
+			Hurl hurl = foe.strikes().hurl();
+			blows.add(new Blow(t, toward, 0, damage(), falls.cost(hurl, t, toward), likely, foe.blocked()));
+			double hurled = foe.blocked() ? falls.behindShield(hurl, t, toward) : 0;
+			if (hurled > 0) blows.add(new Blow(t, toward, 0, 0, hurled, likely * Falls.often(hurl), false));
 			if (t >= next) next = t + foe.every();
 		}
 		return blows;

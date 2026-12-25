@@ -3,6 +3,8 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Hurl;
+import wayfarer.core.attacking.FightOdds.Strikes;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
@@ -111,6 +113,22 @@ class FootworkTest {
 		Foe enderman = foe(11, 7, 0.45, 0, true, 0, Attack.HITS, true);
 		Melee near = melee(new At(0.5, 0.5 + 2), 0.3, 1.43, 3, 8, 0, enderman);
 		assertTrue(best(Fights.around(List.of(near), List.of(), List.of(), null, false, 0)).stands());
+	}
+
+	/** The drop is 6 blocks behind them. The same mob would not throw them that far if it did it as a hoglin does. */
+	@Test
+	void doesNotStandBehindTheShieldWhereARavagerThrowsThemOverADrop() {
+		for (int quiet : new int[] {0, 10}) {
+			assertTrue(beforeADrop(Hurl.ANYWHERE, quiet).stands(), "at " + quiet);
+			assertFalse(beforeADrop(Hurl.FAR, quiet).stands(), "at " + quiet);
+		}
+	}
+
+	private static Step beforeADrop(Hurl hurl, int quiet) {
+		Ground edge = new Ground((_, y, z) -> y == 0 && z >= -6 ? Cell.SOLID : Cell.OPEN);
+		Foe ravager = new Foe(20, 0.35, 0.75, true, 2, new Strikes(Attack.HITS, 12, 20, true, hurl));
+		Melee mob = worth(FightOdds.worth(List.of(ravager), 0), melee(new At(0.5, 0.5 + 3), 0.975, 2.1, 3, 0, quiet, ravager));
+		return choose(edge, Fights.around(List.of(mob), List.of(), List.of(), null, false, 0)).step();
 	}
 
 	@Test
