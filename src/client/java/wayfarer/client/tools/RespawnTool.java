@@ -20,8 +20,8 @@ public final class RespawnTool {
 				+ "died, died_of= what killed you, such as fall, mob or lava, and killer= the kind of mob that did it or that you were fighting, which may "
 				+ "still be there. When get_status still lists your things, the world has let you keep them. Otherwise they lie at died_pos= in the dimension "
 				+ "died_dim=. When dim= is another one, first go through a portal to died_dim= with enter_portal. Then go to died_pos= with goto or make_path "
-				+ "to pick them up. They disappear after 5 minutes, which pass only while a player is near them. After died_of=lava or died_of=out_of_world, "
-				+ "get new things instead: lava has burned them, or they have fallen out of the world, too.",
+				+ "to pick them up. They disappear after 5 minutes, which pass only while a player is near them. After died_of=lava, which has burned "
+				+ "them, and after died_of=out_of_world, where they are gone as well, get new things instead.",
 			ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), (_, cancelled) -> ActionCall.run("respawning", cancelled, respawning::start));
 	}
 }
