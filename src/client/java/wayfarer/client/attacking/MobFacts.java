@@ -69,11 +69,11 @@ final class MobFacts {
 
 	/**
 	 * How many game ticks after a blow the next one can come, for those that do not strike once in a {@link Patience#ROUND} like most. Vanilla: {@code MeleeAttack.create} in {@code
-	 * HoglinAi}, {@code Zoglin}, {@code CreakingAi} and {@code WardenAi}, the goal in {@code Frostbite}, and {@code AbstractCubeMob.playerTouch}, which
-	 * hurts whenever the player touches it.
+	 * HoglinAi}, {@code Zoglin}, {@code CreakingAi} and {@code WardenAi}, the goal in {@code Frostbite}, and {@code AbstractCubeMob.playerTouch}, by which
+	 * a {@code Slime} and a {@code MagmaCube} hurt whenever the player touches them.
 	 */
 	private static final Map<EntityType<?>, Integer> EVERY = Map.of(EntityTypes.HOGLIN, 40, EntityTypes.ZOGLIN, 40, EntityTypes.CREAKING, 40,
-		EntityTypes.WARDEN, 18, EntityTypes.FROSTBITE, 30, EntityTypes.SLIME, 1, EntityTypes.MAGMA_CUBE, 1, EntityTypes.SULFUR_CUBE, 1);
+		EntityTypes.WARDEN, 18, EntityTypes.FROSTBITE, 30, EntityTypes.SLIME, 1, EntityTypes.MAGMA_CUBE, 1);
 	/** Vanilla: the same for the young of hoglins and zoglins ({@code HoglinAi}, {@code Zoglin}). */
 	private static final int EVERY_WHEN_YOUNG = 15;
 
