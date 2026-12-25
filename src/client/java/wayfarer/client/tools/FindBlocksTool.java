@@ -47,7 +47,8 @@ public final class FindBlocksTool {
 				+ "The reply has one line per kind, nearest first: n= is how many there are, pos=, dir= and dist= are the position, compass direction and distance "
 				+ "of the nearest one, and others= the positions of the next nearest. Water and lava count only as sources, which a bucket can take. "
 				+ "not_found blocks= names the kinds of which there is none here: go to another place or another height with goto or make_path, and "
-				+ "call it again. partly_loaded=true means that a part of the area is still unknown: when nothing here fits, go on toward it with goto and call it again.",
+				+ "call it again. partly_loaded=true means that a part of the area is still unknown, for example because you have just come here: when nothing here "
+				+ "fits, call it again. When it still says so, go 30 blocks on with goto in the direction in which you want to look, and call it again.",
 			ToolRegistry.Hints.READ, Args.schema(props), args -> find(Args.text(args, "blocks"), FRAME_NANOS));
 	}
 
