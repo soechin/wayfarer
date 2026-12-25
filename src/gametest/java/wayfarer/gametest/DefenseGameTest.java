@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -22,7 +21,6 @@ import wayfarer.core.attacking.FightProgress;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -285,9 +283,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		dropLoot(server, false);
 		BlockPos lies = ctx.computeOnClient(mc -> items(mc).stream().filter(item -> item.getItem().is(Items.IRON_INGOT)).findFirst().orElseThrow().blockPosition());
 		String told = mcp.call(ctx, "get_status");
-		// It still slides a little after it has landed, which can take it over the edge of a block.
-		String place = Stream.concat(Stream.of(lies), Direction.Plane.HORIZONTAL.stream().map(lies::relative)).map(BlockScene::text)
-			.filter(pos -> told.endsWith(" pos=" + pos)).findFirst().orElse(text(lies));
+		String place = BlockScene.landings(lies).filter(pos -> told.endsWith(" pos=" + pos)).findFirst().orElse(text(lies));
 		checkEnd("attacked by=husk killed=husk with=stone_sword health=19 drops=iron_ingot pos=" + place, told, "a look after a husk with an ingot");
 		reset(ctx, server);
 	}

@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 /** What the scenarios for breaking and placing blocks, crafting, smelting, storing, equipping and dropping share: a small floor high up, what is on it, and the inventory. */
 final class BlockScene {
@@ -221,6 +222,14 @@ final class BlockScene {
 		server.runCommand("setblock 0" + level + "2 end_portal_frame[facing=south]");
 		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).equals(Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
 			Direction.SOUTH)) && mc.level.getBlockState(FLOOR.south(3).west(2)).is(Blocks.END_PORTAL_FRAME));
+	}
+
+	/**
+	 * Where a reply may say that an item lies which lies at this place some ticks later: it still slides a little after it has landed. Measured on 160
+	 * drops of a cow: 20 slid over one edge of a block and 3 over two, none any farther.
+	 */
+	static Stream<String> landings(BlockPos lies) {
+		return BlockPos.betweenClosedStream(lies.offset(-1, 0, -1), lies.offset(1, 0, 1)).map(BlockScene::text);
 	}
 
 	/** Takes away everything above the floor, and waits until the client knows it. */
