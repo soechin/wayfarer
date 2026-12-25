@@ -116,7 +116,7 @@ final class MineWork implements Action {
 		this.player = player;
 		this.lode = lode;
 		this.vein = vein;
-		name = Names.of(player.level().getBlockState(Access.at(vein.getFirst())));
+		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
 		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
 		gathering = new Gathering(player, lode, vein);
 		pillar = new Pillar(player, lode);
@@ -130,7 +130,7 @@ final class MineWork implements Action {
 
 	@Override
 	public String doing() {
-		return "mining " + lode.name() + " at " + BlockSurroundings.text(Access.at(vein.getFirst()));
+		return "mining " + lode.name() + " at " + BlockSurroundings.text(BlockSurroundings.at(vein.getFirst()));
 	}
 
 	@Override
@@ -206,7 +206,8 @@ final class MineWork implements Action {
 		Grid grid = new MineGrid(player);
 		Pos place = Walking.place(player, grid);
 		if (!pillar.holds(place)) pillar.leave();
-		List<Pos> open = left().stream().filter(attempts::isOpen).sorted(Comparator.comparingDouble(pos -> Access.at(pos).distToCenterSqr(player.getEyePosition())))
+		List<Pos> open = left().stream().filter(attempts::isOpen)
+			.sorted(Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition())))
 			.toList();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
 		boolean busy = light(place)
@@ -247,11 +248,11 @@ final class MineWork implements Action {
 	}
 
 	private boolean isOfLode(Pos pos) {
-		return lode.has(BlockSurroundings.id(player.level().getBlockState(Access.at(pos))));
+		return lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(pos))));
 	}
 
 	private Stop stop(Pos next) {
-		BlockPos pos = Access.at(next);
+		BlockPos pos = BlockSurroundings.at(next);
 		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), gathering.hasRoom());
 	}
 
@@ -266,7 +267,7 @@ final class MineWork implements Action {
 			return true;
 		}
 		BlockPos dig = target.dig();
-		boolean itself = dig.equals(Access.at(block));
+		boolean itself = dig.equals(BlockSurroundings.at(block));
 		if (!progress.hasTimeFor(Tools.ticks(player, player.level().getBlockState(dig), dig).orElse(0))) return true;
 		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
 		wanted = null;
@@ -296,7 +297,7 @@ final class MineWork implements Action {
 		for (Pos block : open) {
 			BlockPos dig = attempts.mayTry(block, place) ? access.toDig(eye, block, place.down(1)) : null;
 			if (dig == null) continue;
-			if (dig.equals(Access.at(block))) return new Target(block, dig);
+			if (dig.equals(BlockSurroundings.at(block))) return new Target(block, dig);
 			if (hidden == null) hidden = new Target(block, dig);
 		}
 		return hidden;
@@ -304,7 +305,7 @@ final class MineWork implements Action {
 
 	/** Why the block has to stay wherever the player stands, or null. */
 	private String never(Pos block) {
-		BlockPos pos = Access.at(block);
+		BlockPos pos = BlockSurroundings.at(block);
 		BreakRules.Block surroundings = BlockSurroundings.of(player, pos);
 		return surroundings.fluid() != null ? BreakRules.refusal(surroundings) : MineRules.lost(lode, BlockSurroundings.lavaBelow(player.level(), pos));
 	}
@@ -418,7 +419,7 @@ final class MineWork implements Action {
 		Optional<String> block = RoadBlocks.first(player);
 		if (hole == null || block.isEmpty()) return false;
 		// When it cannot be placed, there is a hole.
-		begin(Placing.ready(player, Access.at(hole), new WantedBlock(block.get(), Map.of())), _ -> {
+		begin(Placing.ready(player, BlockSurroundings.at(hole), new WantedBlock(block.get(), Map.of())), _ -> {
 		});
 		return true;
 	}

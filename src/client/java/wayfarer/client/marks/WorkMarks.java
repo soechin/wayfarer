@@ -9,7 +9,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Watchable.Work;
 import wayfarer.client.marks.Quads.Corner;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.marks.Frames.Sides;
 import wayfarer.core.marks.Opening;
 import wayfarer.core.nav.Pos;
@@ -67,7 +67,8 @@ final class WorkMarks {
 		others = framed == null ? List.of() : Stream.concat(framed.place().stream(), framed.use().stream()).toList();
 		tint = work == null ? List.of() : Quads.of(new Opening(work.dig()).faces(), TINT);
 		block = work == null ? null : work.block();
-		ghosts = block == null ? List.of() : work.place().stream().map(place -> new Ghost(place, LightCoordsUtil.getLightCoords(level, pos(place)))).toList();
+		ghosts = block == null ? List.of() : work.place().stream()
+			.map(place -> new Ghost(place, LightCoordsUtil.getLightCoords(level, BlockSurroundings.at(place)))).toList();
 	}
 
 	void draw(LevelSubmitContext context) {
@@ -108,9 +109,5 @@ final class WorkMarks {
 		// The same look in every frame.
 		Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block).collectParts(RandomSource.create(0), parts);
 		return parts;
-	}
-
-	private static BlockPos pos(Pos p) {
-		return new BlockPos(p.x(), p.y(), p.z());
 	}
 }

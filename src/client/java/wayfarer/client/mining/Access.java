@@ -52,7 +52,7 @@ final class Access {
 
 	/** Whether the hand gets so far for sure, whatever is in between. Much faster than to look. */
 	boolean reaches(Vec3 eye, Pos block) {
-		return new AABB(at(block)).inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE).distanceToSqr(eye) < Mth.square(player.blockInteractionRange());
+		return new AABB(BlockSurroundings.at(block)).inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE).distanceToSqr(eye) < Mth.square(player.blockInteractionRange());
 	}
 
 	/**
@@ -62,9 +62,9 @@ final class Access {
 	 * @param floor what the player stands on, which is neither of the two
 	 */
 	BlockPos toDig(Vec3 eye, Pos block, Pos floor) {
-		BlockPos dig = at(block);
+		BlockPos dig = BlockSurroundings.at(block);
 		for (int i = 0; i <= IN_FRONT && dig != null; i++) {
-			if (dig.equals(at(floor)) || i > 0 && !mayDig(dig)) return null;
+			if (dig.equals(BlockSurroundings.at(floor)) || i > 0 && !mayDig(dig)) return null;
 			Sight sight = Sight.from(player, eye, dig);
 			if (sight.aim() != null) return dig;
 			dig = sight.blocker();
@@ -85,11 +85,11 @@ final class Access {
 
 	/** Whether what lies on that block lies up in a tree or a huge fungus: it is a part of one, or something natural on one, such as moss. */
 	boolean isInTree(Pos block) {
-		return isOfTree(block) || isOfTree(block.down(1)) && isNatural(player.level().getBlockState(at(block)));
+		return isOfTree(block) || isOfTree(block.down(1)) && isNatural(player.level().getBlockState(BlockSurroundings.at(block)));
 	}
 
 	private boolean isOfTree(Pos block) {
-		String id = BlockSurroundings.id(player.level().getBlockState(at(block)));
+		String id = BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(block)));
 		return NaturalBlocks.LOGS.contains(id) || NaturalBlocks.TREES.contains(id);
 	}
 
@@ -97,9 +97,5 @@ final class Access {
 	boolean picksUp(Grid grid, Pos place, AABB item) {
 		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(feet(grid, place));
 		return ItemFlight.pickup(body.inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE)).intersects(item);
-	}
-
-	static BlockPos at(Pos p) {
-		return new BlockPos(p.x(), p.y(), p.z());
 	}
 }

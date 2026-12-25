@@ -184,6 +184,6 @@ final class DoorWalk implements Action {
 	}
 
 	private static BlockPos lower(Door door) {
-		return new BlockPos(door.pos().x(), door.pos().y(), door.pos().z());
+		return BlockSurroundings.at(door.pos());
 	}
 }

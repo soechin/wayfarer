@@ -8,6 +8,7 @@ import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineRules;
@@ -58,14 +59,14 @@ final class Pillar {
 		if (grid.floor(place) != place.y()) return false;
 		for (int y = 0; y <= blocks + 1; y++) {
 			Pos at = place.up(y);
-			if (grid.cell(at).kind() != Cell.Kind.OPEN || player.level().getBlockState(Access.at(at)).is(BlockTags.CLIMBABLE)) return false;
+			if (grid.cell(at).kind() != Cell.Kind.OPEN || player.level().getBlockState(BlockSurroundings.at(at)).is(BlockTags.CLIMBABLE)) return false;
 		}
 		return true;
 	}
 
 	/** Placing one more where the player stands. */
 	Ready raise(Pos place) {
-		return Placing.ready(player, Access.at(place), new WantedBlock(material(place).orElseThrow(), Map.of()));
+		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(material(place).orElseThrow(), Map.of()));
 	}
 
 	void raised(Pos place) {
@@ -81,12 +82,12 @@ final class Pillar {
 	}
 
 	private int ticks(Item item, Pos place) {
-		return Tools.ticks(player, Block.byItem(item).defaultBlockState(), Access.at(place)).orElse(Integer.MAX_VALUE);
+		return Tools.ticks(player, Block.byItem(item).defaultBlockState(), BlockSurroundings.at(place)).orElse(Integer.MAX_VALUE);
 	}
 
 	/** Taking away the highest one, on which the player stands. */
 	Ready lower() {
-		return Breaking.ready(player, Access.at(placed.getLast()), false);
+		return Breaking.ready(player, BlockSurroundings.at(placed.getLast()), false);
 	}
 
 	void lowered() {

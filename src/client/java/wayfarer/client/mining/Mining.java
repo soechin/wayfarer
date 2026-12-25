@@ -72,8 +72,8 @@ public final class Mining {
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());
 		if (!grid.standable(place)) return Ready.answered(Walking.notStanding(player, ""));
 		boolean goesOn = world.refersTo(player.level()) && last.contains(start);
-		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(Access.at(at)))));
-		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> hasLeaves(player, Access.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
+		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
+		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> hasLeaves(player, BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
 		MineWork work = new MineWork(player, lode, vein);
 		return switch (Tools.outcome(player, state, pos)) {
 			case NO_DROP -> Ready.answered(MineRules.noTool(lode, Tools.needed(state)));

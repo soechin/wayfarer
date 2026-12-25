@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.ArrivingItem;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.ItemsAround;
@@ -41,7 +42,7 @@ final class Gathering {
 	Gathering(LocalPlayer player, Lode lode, List<Pos> vein) {
 		this.player = player;
 		this.lode = lode;
-		area = ItemsAround.area(vein.stream().map(pos -> new AABB(Access.at(pos))).reduce(AABB::minmax).orElseThrow());
+		area = ItemsAround.area(vein.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow());
 		before = ArrivingItem.inventory(player);
 	}
 

@@ -248,15 +248,15 @@ final class RoadWork implements Action {
 
 	/** Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. */
 	private void dig(RoadGround ground, Pos dig) {
-		BlockPos front = Sight.of(player, pos(dig)).blocker();
-		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : pos(dig);
+		BlockPos front = Sight.of(player, BlockSurroundings.at(dig)).blocker();
+		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : BlockSurroundings.at(dig);
 		// Only here it shows whether something is on the block. In the search it would take too long to look around each one.
 		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
 	}
 
 	/** Begins to place the {@link #floorBlock}, which there is by then. */
 	private void place(Pos floor) {
-		begin(Placing.ready(player, pos(floor), new WantedBlock(RoadBlocks.first(player).orElseThrow(), Map.of())), floor, true);
+		begin(Placing.ready(player, BlockSurroundings.at(floor), new WantedBlock(RoadBlocks.first(player).orElseThrow(), Map.of())), floor, true);
 	}
 
 	/** Begins with one block, or keeps the place as it is, which only the rules for a single block tell for some. */
@@ -330,10 +330,6 @@ final class RoadWork implements Action {
 
 	private String here() {
 		return BlockSurroundings.text(player.blockPosition());
-	}
-
-	private static BlockPos pos(Pos p) {
-		return new BlockPos(p.x(), p.y(), p.z());
 	}
 
 	private static String text(Pos p) {

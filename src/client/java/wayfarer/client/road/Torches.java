@@ -1,12 +1,12 @@
 package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
@@ -35,7 +35,7 @@ public final class Torches {
 	public Ready ready(Pos place) {
 		if (failed || place.equals(last) || Carried.count(player, Items.TORCH) == 0 || !isDark(place)) return null;
 		last = place;
-		Ready torch = Placing.ready(player, at(place), new WantedBlock(Carried.id(Items.TORCH), Map.of()));
+		Ready torch = Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(Carried.id(Items.TORCH), Map.of()));
 		return torch.action() == null ? null : torch;
 	}
 
@@ -52,16 +52,12 @@ public final class Torches {
 
 	/** Whether there is nothing in the place that a torch would replace, such as grass, and it needs one. */
 	private boolean isDark(Pos place) {
-		return player.level().getBlockState(at(place)).isAir() && Darkness.needsTorch(light(LightLayer.BLOCK, place), light(LightLayer.SKY, place),
+		return player.level().getBlockState(BlockSurroundings.at(place)).isAir() && Darkness.needsTorch(light(LightLayer.BLOCK, place), light(LightLayer.SKY, place),
 			player.level().dimensionType().monsterSpawnBlockLightLimit(), Blocks.TORCH.defaultBlockState().getLightEmission());
 	}
 
 	/** Vanilla brings it up to date once a frame ({@code ClientLevel.update}), so it is right by the time that the player gets into a place just dug. */
 	private int light(LightLayer from, Pos place) {
-		return player.level().getBrightness(from, at(place));
-	}
-
-	private static BlockPos at(Pos p) {
-		return new BlockPos(p.x(), p.y(), p.z());
+		return player.level().getBrightness(from, BlockSurroundings.at(place));
 	}
 }

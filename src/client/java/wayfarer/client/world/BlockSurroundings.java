@@ -225,6 +225,11 @@ public final class BlockSurroundings {
 		return new Pos(pos.getX(), pos.getY(), pos.getZ());
 	}
 
+	/** And back again. */
+	public static BlockPos at(Pos pos) {
+		return new BlockPos(pos.x(), pos.y(), pos.z());
+	}
+
 	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
 	public static String id(BlockState state) {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
@@ -373,6 +378,6 @@ public final class BlockSurroundings {
 		int y = Mth.ceil(body.minY) - 1;
 		List<Pos> floor = BlockPos.betweenClosedStream(Mth.floor(body.minX), y, Mth.floor(body.minZ), Mth.floor(body.maxX), y,
 			Mth.floor(body.maxZ)).filter(pos -> inColumn(body, pos)).map(BlockSurroundings::pos).toList();
-		return Fall.danger(left, floor, body.minY, pos -> name(after, new BlockPos(pos.x(), pos.y(), pos.z())));
+		return Fall.danger(left, floor, body.minY, pos -> name(after, at(pos)));
 	}
 }

@@ -39,7 +39,7 @@ record WayAhead(Route route, ToolResult none) {
 		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
-		Function<Pos, Door> doors = half -> closedDoor(player.level(), blocks, new BlockPos(half.x(), half.y(), half.z()));
+		Function<Pos, Door> doors = half -> closedDoor(player.level(), blocks, BlockSurroundings.at(half));
 		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, start, end);
 		RouteSearch.Found found = find.apply(goal);
 		if (found.route() != null) return new WayAhead(found.route(), null);
