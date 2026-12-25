@@ -430,7 +430,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
 - On a ladder, the player turns to a husk behind them.
-- They do so too with the inventory open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
+- The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
