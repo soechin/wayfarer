@@ -13,12 +13,18 @@ public final class Patience {
 	 */
 	private static final int PAYS = 3;
 
+	/** There is no hurry. */
+	public static final int ANY_TIME = 1000;
+
 	private int waited;
 	private boolean over;
 
-	/** Whether the player has to do something now that gets them on. */
-	public boolean isOver() {
-		return over;
+	/**
+	 * In how many ticks the player has to do something that gets them on, or {@link #ANY_TIME}. When they have waited for a round, they have one more
+	 * to choose the best moment of it, and less in each tick, so that this moment does come.
+	 */
+	public int within() {
+		return over ? Math.max(0, 2 * ROUND - waited) : ANY_TIME;
 	}
 
 	/** To be called in each tick in which the player has hit a mob. */

@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.attacking.Weapon.Charge;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static wayfarer.core.attacking.Fights.CHARGED;
 import static wayfarer.core.attacking.Fights.ZOMBIE;
+import static wayfarer.core.attacking.Fights.foe;
 import static wayfarer.core.attacking.Fights.me;
 import static wayfarer.core.attacking.Fights.path;
 import static wayfarer.core.attacking.Fights.worth;
@@ -57,7 +59,7 @@ class HitsTest {
 		assertFalse(Hits.canHit(sent, sent.walk(STANDING), STANDING, 0));
 		assertEquals(0, hits.saved());
 		assertEquals(Hits.NEVER, hits.next(List.of(sent)));
-		assertEquals(3, new Hits(0, new int[] {1, 3}, 0).next(List.of(sent, at(2, 0))));
+		assertEquals(3, new Hits(0, new int[] {1, 3}, new boolean[2], 0).next(List.of(sent, at(2, 0))));
 	}
 
 	@Test
@@ -87,12 +89,24 @@ class HitsTest {
 		assertEquals(Hits.NEVER, Hits.none(mobs).next(mobs));
 	}
 
+	/** With one hit left it dies from a full one, but not from one right after a hit on another mob. */
+	@Test
+	void tellsWhichHitKills() {
+		Melee nearly = zombie(0, 2.5, 0, 0, foe(1, 3, 0.23, 0, true, 2, Attack.HITS, false));
+		assertTrue(soon(me(0), nearly).kills()[0]);
+		assertFalse(soon(me(0), at(2.5, 0)).kills()[0]);
+		assertFalse(soon(me(0), nearly, at(2.4, 0)).kills()[0]);
+		assertTrue(Hits.one(around(me(0), List.of(nearly)), 0, 4).kills()[0]);
+		assertFalse(Hits.one(around(new Me(0, 0, new Charge(1.6, 1), 20, Hurt.NOT), List.of(nearly)), 0, 0).kills()[0]);
+		assertFalse(Hits.none(List.of(nearly)).kills()[0]);
+	}
+
 	private static Hits soon(Me me, Melee... mobs) {
 		return Hits.soon(around(me, List.of(mobs)), STANDING, List.of(mobs).stream().map(mob -> mob.walk(STANDING)).toList());
 	}
 
 	private static Around around(Me me, List<Melee> mobs) {
-		return new Around(mobs, List.of(), List.of(), null, false, me, false);
+		return new Around(mobs, List.of(), List.of(), null, false, me, Patience.ANY_TIME);
 	}
 
 	private static Melee at(double z, int recovering) {

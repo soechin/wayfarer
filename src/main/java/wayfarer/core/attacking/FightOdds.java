@@ -85,6 +85,11 @@ public final class FightOdds {
 			return attack() == Attack.HITS && isKeptOff();
 		}
 
+		/** Whether it may strike again before its time, see {@link Melee#EARLY}. */
+		boolean isHasty() {
+			return every() == Patience.ROUND;
+		}
+
 		/** The part of a push that it feels. */
 		double felt() {
 			return room ? 1 - resistance : 0;
@@ -117,6 +122,11 @@ public final class FightOdds {
 	 * counts as one hit. Cost: that is more than it was.
 	 */
 	static final int HELD_AT_ONCE = 4;
+	/**
+	 * How likely a mob strikes before its time while the shield is down for a hit right after its last blow. Derived: the player sees that a tick late and
+	 * the server hears of the hit in the next one, so the shield is down from the 2nd tick after the blow on for {@link Footwork#OPEN}.
+	 */
+	private static final double EARLY = Melee.EARLY * (1 + Footwork.OPEN - (Melee.SOONEST - 1));
 	/**
 	 * Measured: archers hit once each until the player is at them, and once more altogether at worst: a skeleton or a pillager hardly ever on flat
 	 * ground, two skeletons 0 to 2 times on hills, and three pillagers 0 to 4 times.
@@ -186,7 +196,10 @@ public final class FightOdds {
 		List<Foe> held = Stream.concat(again, others.stream()).filter(foe -> foe.stays() && foe.blocked()).toList();
 		// Vanilla: however many strike, only one hit in 10 ticks counts, or the worst one (LivingEntity.hurtServer).
 		double unguarded = Math.min(worst(open), open.stream().mapToDouble(foe -> foe.damage() * Weapon.RECOVERY / foe.every()).sum());
-		return unguarded + worst(held) * withoutGap(held.size(), held.stream().mapToInt(Foe::every).min().orElse(1));
+		// Behind a shield the player lets the target come, also when they could keep it off.
+		Stream<Foe> near = Stream.concat(Stream.of(target).filter(foe -> foe.attack() == Attack.HITS), others.stream().filter(Foe::stays));
+		double early = near.filter(foe -> foe.blocked() && foe.isHasty()).mapToDouble(foe -> foe.damage() * EARLY).sum();
+		return unguarded + early + worst(held) * withoutGap(held.size(), held.stream().mapToInt(Foe::every).min().orElse(1));
 	}
 
 	/**

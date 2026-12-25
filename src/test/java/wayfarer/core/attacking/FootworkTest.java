@@ -8,6 +8,7 @@ import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.attacking.Footwork.Step;
+import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
@@ -26,6 +27,7 @@ import static wayfarer.core.attacking.Fights.CHARGED;
 import static wayfarer.core.attacking.Fights.FEET;
 import static wayfarer.core.attacking.Fights.FLAT;
 import static wayfarer.core.attacking.Fights.ZOMBIE;
+import static wayfarer.core.attacking.Fights.ZOMBIE_ON_STAIRS;
 import static wayfarer.core.attacking.Fights.foe;
 import static wayfarer.core.attacking.Fights.melee;
 import static wayfarer.core.attacking.Fights.worth;
@@ -35,6 +37,8 @@ import static wayfarer.core.attacking.Fights.zombie;
 class FootworkTest {
 	/** One block deep, so that the player cannot step anywhere. */
 	private static final Ground PIT = new Ground((x, y, z) -> y == 0 || x != 0 || z != 0 ? Cell.SOLID : Cell.OPEN);
+	/** How long a mob is quiet that strikes once in 20 ticks, when the player sees its blow. */
+	private static final int JUST_STRUCK = Patience.ROUND - 2;
 	/** Vanilla: half its width is 0.7, and its speed 0.3. It feels only 0.4 of a push. */
 	private static final Foe HOGLIN = foe(11, 6, 0.3, 0.6, true, 2, Attack.HITS, false);
 
@@ -104,12 +108,46 @@ class FootworkTest {
 		assertFalse(far.could());
 	}
 
-	/** The shield is down for a while after a hit, so the best moment is right after a blow. */
+	/** The shield is down for a while after a hit, so the best moment is right after a blow, which is seen a tick late. */
 	@Test
-	void behindTheShieldHitsBetweenTheBlows() {
-		assertEquals(Choice.NOBODY, inThePit(false, 0, 0).hit());
-		assertEquals(0, inThePit(false, 15, 0).hit());
-		assertEquals(Choice.NOBODY, inThePit(false, 15, 3).hit(), "the last hit has not been answered");
+	void behindTheShieldHitsRightAfterABlow() {
+		assertEquals(0, onStairs(Patience.ANY_TIME, JUST_STRUCK, 0, 20).hit());
+		assertEquals(Choice.NOBODY, onStairs(Patience.ANY_TIME, JUST_STRUCK, 1, 20).hit(), "the last hit has not been answered");
+		for (int quiet = 0; quiet < JUST_STRUCK; quiet++) assertEquals(Choice.NOBODY, onStairs(Patience.ANY_TIME, quiet, 0, 20).hit(), "at " + quiet);
+	}
+
+	/** It may strike again before its time, but so seldom that to wait for something better would be to wait forever. */
+	@Test
+	void takesThatMomentAlsoWithLittleHealth() {
+		assertEquals(0, onStairs(Patience.ANY_TIME, JUST_STRUCK, 0, 3).hit());
+	}
+
+	/** Tick by tick, as in the game: the player sees a blow a tick after it, and the server hears of what they do in the next one. */
+	@Test
+	void aWholeFightBehindTheShieldCostsNothing() {
+		int raised = -Footwork.OPEN;
+		int hit = -Patience.ROUND;
+		int blow = -Patience.ROUND;
+		int hits = 0;
+		for (int t = 0; t < 7 * Patience.ROUND; t++) {
+			int since = t - hit;
+			int recovering = since < 2 ? 0 : Math.max(0, 2 + Weapon.RECOVERY - since);
+			Melee mob = new Melee(new At(0.5, 1.5), 0.3, 1.43, 3, recovering, Math.max(0, blow + 1 + JUST_STRUCK - t), since < 2 ? 2 - since : Melee.NOT_SENT,
+				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), ZOMBIE_ON_STAIRS);
+			Me me = new Me(Math.max(0, Footwork.OPEN - (t - raised)), since < 2 ? 1 : 0, new Charge(1.6, since), 20, Hurt.NOT);
+			Choice choice = choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME));
+			assertTrue(choice.step().stands());
+			if (choice.hit() == 0) {
+				hits++;
+				hit = t;
+				raised = t;
+			}
+			if (t % Patience.ROUND == 5) {
+				blow = t;
+				assertTrue(t - raised > 5, "the shield is not up at " + t);
+			}
+		}
+		assertEquals(7, hits, "one in each round");
 	}
 
 	@Test
@@ -123,7 +161,15 @@ class FootworkTest {
 	/** Without that they would stand there as long as the mob does. */
 	@Test
 	void whoHasWaitedLongEnoughHitsAnyway() {
-		assertEquals(0, inThePit(true, 0, 0).hit());
+		assertEquals(0, onStairs(0, 0, 0, 20).hit());
+		assertEquals(Choice.NOBODY, onStairs(Patience.ROUND, 0, 0, 20).hit(), "a better moment comes in time");
+	}
+
+	/** As a vindicator with a wall behind it, whose next blow would kill the player. */
+	@Test
+	void hitsRatherThanFleesWhatTheHitKills() {
+		assertEquals(0, vindicator(1).hit());
+		assertEquals(Choice.NOBODY, vindicator(2).hit());
 	}
 
 	@Test
@@ -192,10 +238,16 @@ class FootworkTest {
 		return Footwork.best(ground, FEET, standing(), 0, true, around);
 	}
 
-	/** Behind the shield, with a zombie beside them that has just struck. */
-	private static Choice inThePit(boolean presses, int quiet, int ready) {
-		Melee mob = worth(1, zombie(0.5, 0.5 + 1, 0, quiet, BLOCKED_ZOMBIE));
-		return choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, ready, CHARGED, 20, Hurt.NOT), presses));
+	/** Behind the shield, with a zombie beside them that nothing pushes away. */
+	private static Choice onStairs(int within, int quiet, int ready, double health) {
+		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), zombie(0.5, 0.5 + 1, 0, quiet, ZOMBIE_ON_STAIRS));
+		return choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, ready, CHARGED, health, Hurt.NOT), within));
+	}
+
+	private static Choice vindicator(int hits) {
+		Foe foe = foe(hits, 13, 0.35, 0, false, 2, Attack.HITS, false);
+		Melee mob = worth(FightOdds.worth(List.of(foe), 0), zombie(0.5, 0.5 + 1.9, 0, 4, foe));
+		return choose(FLAT, new Around(List.of(mob), List.of(), List.of(), null, false, new Me(Footwork.UNGUARDED, 0, CHARGED, 10, Hurt.NOT), Patience.ANY_TIME));
 	}
 
 	private static Around around(Melee mob) {

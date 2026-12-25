@@ -1,5 +1,6 @@
 package wayfarer.core.attacking;
 
+import wayfarer.core.attacking.Blow.Toll;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.nav.Stride.At;
@@ -35,11 +36,11 @@ final class Forecast {
 		walks = around.mobs().stream().map(mob -> mob.walk(path)).toList();
 		At now = path.now();
 		Stream<Blow> blasts = around.blasts().stream().map(blast -> new Blow(blast.in() + 1, Blow.toward(blast.x() - now.x(), blast.z() - now.z()), 0,
-			blast.cost(path.after()), 1, true));
+			blast.cost(path.after()), 0, 1, true));
 		Stream<Blow> shots = around.dueShots().stream().map(shot -> {
 			double toward = Blow.toward(shot.x() - now.x(), shot.z() - now.z());
 			int tick = Math.max(1, shot.until(now));
-			return new Blow(tick, toward, ARROW_WIDE, shot.damage() + falls.cost(tick, toward), shot.chance(path), true);
+			return new Blow(tick, toward, ARROW_WIDE, shot.damage(), falls.cost(tick, toward), shot.chance(path), true);
 		});
 		others = Stream.concat(blasts, shots).toList();
 	}
@@ -52,29 +53,29 @@ final class Forecast {
 	List<List<Blow>> courses(Hits hits) {
 		return IntStream.rangeClosed(0, Melee.UNSEEN).mapToObj(age -> {
 			List<Blow> blows = new ArrayList<>(others);
-			for (int i = 0; i < walks.size(); i++) blows.addAll(around.mobs().get(i).blows(walks.get(i), path, falls, age, hits.landings()[i]));
+			for (int i = 0; i < walks.size(); i++) blows.addAll(around.mobs().get(i).blows(course(i, hits, age), path, falls, hits.landings()[i], hits.kills()[i]));
 			blows.sort(Blow.ORDER);
 			return blows;
 		}).toList();
 	}
 
+	private List<Pursuit> course(int mob, Hits hits, int age) {
+		return around.mobs().get(mob).course(walks.get(mob), path, age, hits.landings()[mob]);
+	}
+
 	/**
-	 * @param danger  how much more of the body slides over a drop or into lava on that path
+	 * @param danger  how much more of the body slides over a drop or into lava or water on that path
 	 * @param stopped which part of each blow the shield stops
 	 */
 	Outlook outlook(double danger, Hits hits, ToDoubleFunction<Blow> stopped) {
-		double[] losses = courses(hits).stream().mapToDouble(blows -> Blow.loss(blows, stopped, around.me().hurt())).toArray();
-		double loss = 0;
-		double dies = 0;
-		for (double one : losses) {
-			loss += one / losses.length;
-			if (one >= around.me().health()) dies += 1.0 / losses.length;
-		}
+		List<Toll> tolls = courses(hits).stream().map(blows -> Blow.toll(blows, stopped, around.me().hurt(), around.me().health())).toList();
+		double loss = tolls.stream().mapToDouble(Toll::loss).average().orElseThrow();
+		double dies = tolls.stream().mapToDouble(Toll::dies).average().orElseThrow();
 		double far = far(path.after().stream());
+		if (around.leaves()) return new Outlook(danger, dies, false, loss, 0, 0, room(hits), far);
 		boolean stays = around.goal() == null || far >= far(Stream.of(path.now()));
 		int landing = hits.next(around.mobs());
-		if (around.leaves()) return new Outlook(danger, dies, false, loss, 0, 0, room(hits), far);
-		return new Outlook(danger, dies, around.presses() && landing == Hits.NEVER && stays, loss, hits.saved(), landing, room(hits), far);
+		return new Outlook(danger, dies, stays && landing > around.within() + Melee.UNTIL_HIT, loss, hits.saved(), landing, room(hits), far);
 	}
 
 	private double room(Hits hits) {

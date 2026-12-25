@@ -1626,7 +1626,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `onlySoManyAreKeptOff` | 最多同時擋住 4 隻，每多一隻多挨一下 |
 | `archersHitOnceEachAndOnceMore` | 每個弓手射中一次，總共再多一次 |
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | 沒有空間時才會被苦力怕炸到，除非一下就打死 |
-| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | 有盾時，爆炸和單獨一隻殭屍都不會損血 |
+| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | 有盾時，爆炸不會損血，單獨一隻殭屍只有提早出手才會打中 |
+| `behindTheShieldAHitCostsOnlyWhatStrikesTooEarly` | 放下盾來打時，只會被提早出手的打中 |
 | `archersDoNotMakeTheOthersCostMore` | 弓手不算在要擋在外面的裡面 |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | 三隻以內總找得到放下盾來打的空檔，越多隻越難找 |
 | `howLikelyThereIsNoGap` | 有幾隻時，沒有空檔的機會各是多少 |
@@ -1672,6 +1673,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `strikesAgainAfterItsOwnInterval` | 隔多久再打，看牠是哪一種 |
 | `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
+| `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
+| `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | 只有每 20 刻打一次的種類才可能提早打 |
 | `sometimesStrikesAgainBeforeItsTime` | 有小小的機會提早打，數字是實測的 |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
 | `whatIsKeptFromMovingNeitherComesNorIsPushed` | 被困住的不會過來，沒有空間的推不開 |
@@ -1732,6 +1735,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theLastHitStillCovers` | 玩家剛挨的那一下也算在內 |
 | `whatTheShieldStopsNeitherCostsNorCovers` | 擋下的不損血，之後那一下照算 |
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | 很少打中的只算一點點，之後那一下照算 |
+| `onlyWhatHitsThemAnewThrowsThem` | 10 刻內接著挨的那一下不會把人打飛 |
+| `theyDieAsLikelyAsWhatIsLeftIsLost` | 失去剩下全部血量的機會有多大，就是死掉的機會 |
 
 ### FacingTest
 
@@ -1771,6 +1776,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatIsBehindSomethingCannotBeHitNow` | 被擋住的現在打不到，之後也許可以 |
 | `aHitSavesAsMuchAsItsChargeAllows` | 緊接著再打一下傷害很少，省下的血也少 |
 | `oneHitAtSomeMomentOrNone` | 只在某一刻打一下，或都不打 |
+| `tellsWhichHitKills` | 哪一下會打死牠；要蓄滿力的才算 |
 
 ### ForecastTest
 
@@ -1786,6 +1792,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatIsNearEnoughToTheGoalIsAsGood` | 離目的地夠近就算到了 |
 | `whoLeavesDoesNotCareAboutHits` | 離開時不在乎打不打得到 |
 | `whoHasWaitedLongEnoughHasToGetOn` | 等夠久之後，不是打就是往前走 |
+| `aHitThatComesTooLateDoesNotGetThemOn` | 太晚才打中的不算 |
 | `theMobHadBetterStayInTheMiddleOfTheWindow` | 生物離玩家遠一點比較好 |
 
 ### OutlookTest
@@ -1796,6 +1803,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `whatMattersMoreIsComparedFirst` | 比較的順序：危險、會不會死、是不是一直沒進展、損血、下一次多快打中、距離、目的地 |
 | `whatAHitSavesMakesUpForWhatItCosts` | 之後省下的血比現在損失的多，就值得打 |
+| `aSmallRiskIsAsGoodAsNone` | 死掉的機會很小時當作沒有 |
 | `roundingDoesNotMatter` | 計算誤差不會影響選擇 |
 
 ### PatienceTest
@@ -1805,6 +1813,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | 測試 | 檢查什麼 |
 |---|---|
 | `isOverWhenAWholeRoundHasBroughtNothing` | 20 刻都沒有進展就不等了 |
+| `thenOneMoreRoundIsLeftAndGetsShorter` | 之後還有一輪可以挑時機，時間會一直減少 |
 | `aHitBeginsANewRound` | 打中一下就重新開始等 |
 | `stepsMakeUpForWhatWasWaited` | 每走一步抵掉三刻 |
 | `whoGoesOnNowAndThenMayWaitInBetween` | 有四分之一的時間在前進，中間就可以等 |
@@ -1825,9 +1834,12 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
 | `hitsWhatIsInReachAtOnce` | 搆得到就馬上打 |
-| `behindTheShieldHitsBetweenTheBlows` | 舉盾時，在擋下一擊之後打，快要挨打時不打 |
+| `behindTheShieldHitsRightAfterABlow` | 舉盾時，在擋下一擊之後打，快要挨打時不打 |
+| `takesThatMomentAlsoWithLittleHealth` | 血量很少時也一樣 |
+| `aWholeFightBehindTheShieldCostsNothing` | 一刻一刻算完整場舉盾的戰鬥：每擋一下就打一下，沒有一下打中玩家 |
 | `aShieldStopsNothingUntilItIsUp` | 盾牌還沒舉好時什麼都擋不住 |
-| `whoHasWaitedLongEnoughHitsAnyway` | 等夠久了就照打 |
+| `whoHasWaitedLongEnoughHitsAnyway` | 等夠久了就照打，挑剩下時間裡最好的時機 |
+| `hitsRatherThanFleesWhatTheHitKills` | 一下就能打死的會直接打，就算牠下一擊會打死玩家 |
 | `whoLeavesDoesNotStandBehindTheShieldToHit` | 離開時不會停下來打 |
 | `looksAtTheArrowBehindTheShield` | 舉盾時會轉向箭來的方向 |
 | `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |

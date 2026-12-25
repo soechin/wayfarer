@@ -10,7 +10,7 @@ class FacingTest {
 	@Test
 	void looksWhereItDidWhenNothingComesThatAShieldStops() {
 		assertEquals(30, face(1));
-		assertEquals(30, face(1, new Blow(3, 90, 0, 3, 1, false)));
+		assertEquals(30, face(1, new Blow(3, 90, 0, 3, 0, 1, false)));
 		assertEquals(30, face(1, blow(3, 90, 0)), "it costs nothing");
 	}
 
@@ -40,7 +40,7 @@ class FacingTest {
 	/** With less than half in front, the arrow could get past the shield. */
 	@Test
 	void looksRightAtAnArrow() {
-		assertEquals(40, face(1, new Blow(3, 40, 90, 4, 1, true), new Blow(12, -40, 90, 4, 1, true)));
+		assertEquals(40, face(1, new Blow(3, 40, 90, 4, 0, 1, true), new Blow(12, -40, 90, 4, 0, 1, true)));
 	}
 
 	private static double face(int tick, Blow... blows) {
@@ -48,6 +48,6 @@ class FacingTest {
 	}
 
 	private static Blow blow(int tick, double toward, double cost) {
-		return new Blow(tick, toward, 0, cost, 1, true);
+		return new Blow(tick, toward, 0, cost, 0, 1, true);
 	}
 }

@@ -88,13 +88,29 @@ class MeleeTest {
 	@Test
 	void whatDoesNotStrikeOnlyComesClose() {
 		Melee creeper = kind(1, foe(4, 20, 0.25, 0, true, 2, Attack.EXPLODES, false));
-		assertEquals(List.of(), creeper.blows(creeper.walk(STANDING), STANDING, noFalls(STANDING), 0, Hits.NEVER));
+		assertEquals(List.of(), blows(creeper, STANDING, noFalls(STANDING), 0, Hits.NEVER));
+	}
+
+	@Test
+	void whatIsKilledDoesNotStrikeAgain() {
+		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, 3, 5, false, false)));
+		List<Pursuit> course = golem.course(golem.walk(STANDING), STANDING, 0, 7);
+		assertEquals(List.of(1, 6), golem.blows(course, STANDING, noFalls(STANDING), 7, true).stream().map(Blow::tick).toList());
+		assertEquals(List.of(1, 6, 11, 16), golem.blows(course, STANDING, noFalls(STANDING), 7, false).stream().map(Blow::tick).toList());
+	}
+
+	/** Those that strike in another rhythm do it in another way. */
+	@Test
+	void onlyWhatStrikesOnceInARoundDoesSoTooEarly() {
+		Path longer = path(0, 27);
+		Foe hoglin = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 40, false, false));
+		assertEquals(1, blows(kind(1, hoglin), longer, noFalls(longer), 0, Hits.NEVER).size());
 	}
 
 	/** Measured, see {@code Melee.EARLY}. */
 	@Test
 	void sometimesStrikesAgainBeforeItsTime() {
-		List<Blow> early = at(1).blows(at(1).walk(STANDING), STANDING, noFalls(STANDING), 0, Hits.NEVER).stream().filter(blow -> blow.likely() < 1).toList();
+		List<Blow> early = blows(at(1), STANDING, noFalls(STANDING), 0, Hits.NEVER).stream().filter(blow -> blow.likely() < 1).toList();
 		assertEquals(7, early.getFirst().tick());
 		assertEquals(33 / 195.0 / 12, early.getFirst().likely(), 1e-9);
 	}
@@ -119,23 +135,26 @@ class MeleeTest {
 	@Test
 	void whatTouchesThePlayerStillComesFromTheSameSide() {
 		Path towards = path(0.1, 20);
-		for (Blow blow : at(0.8).blows(at(0.8).walk(towards), towards, noFalls(towards), 0, Hits.NEVER)) assertEquals(0, blow.toward(), 1e-9);
+		for (Blow blow : blows(at(0.8), towards, noFalls(towards), 0, Hits.NEVER)) assertEquals(0, blow.toward(), 1e-9);
 	}
 
 	@Test
 	void aShieldStopsWhatItCanStop() {
-		assertFalse(at(1).blows(at(1).walk(STANDING), STANDING, noFalls(STANDING), 0, Hits.NEVER).getFirst().stops());
-		assertTrue(kind(1, BLOCKED_ZOMBIE).blows(at(1).walk(STANDING), STANDING, noFalls(STANDING), 0, Hits.NEVER).getFirst().stops());
+		assertFalse(blows(at(1), STANDING, noFalls(STANDING), 0, Hits.NEVER).getFirst().stops());
+		assertTrue(blows(kind(1, BLOCKED_ZOMBIE), STANDING, noFalls(STANDING), 0, Hits.NEVER).getFirst().stops());
 	}
 
 	/** Vanilla: a hoglin hurls whoever it strikes, also behind a shield. Behind the player, to the north, there is no ground. */
 	@Test
 	void whatHurlsThePlayerOverADropDoesSoBehindAShieldToo() {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= 0 ? Cell.SOLID : Cell.OPEN);
-		assertEquals(List.of(23L), atTheEdge(edge, false).stream().map(blow -> Math.round(blow.cost())).toList());
+		assertEquals(List.of(20.0), atTheEdge(edge, false).stream().map(Blow::fall).toList());
 		List<Blow> hurled = atTheEdge(edge, true);
-		assertEquals(List.of(23L, 20L), hurled.stream().map(blow -> Math.round(blow.cost())).toList());
+		assertEquals(2, hurled.size());
+		assertEquals(20, hurled.getFirst().fall(), 1e-9);
 		assertFalse(hurled.getLast().stops());
+		assertEquals(0, hurled.getLast().damage(), "the shield stops the rest");
+		assertEquals(20, hurled.getLast().fall(), 1e-9);
 		assertEquals(1, atTheEdge(Fights.FLAT, true).size(), "nothing is lost by it");
 	}
 
@@ -150,12 +169,16 @@ class MeleeTest {
 	private static List<Blow> atTheEdge(Ground ground, boolean hurls) {
 		Path path = path(0, 1);
 		Melee mob = kind(1, new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 20, true, hurls)));
-		return mob.blows(mob.walk(path), path, new Falls(ground, FEET, path, 20), 0, Hits.NEVER);
+		return blows(mob, path, new Falls(ground, FEET, path, 20), 0, Hits.NEVER);
+	}
+
+	private static List<Blow> blows(Melee mob, Path player, Falls falls, int age, int landing) {
+		return mob.blows(mob.course(mob.walk(player), player, age, landing), player, falls, landing, false);
 	}
 
 	/** When its blows land that come for sure. */
 	private static List<Integer> strikes(Melee mob, Path player, int age, int landing) {
-		return mob.blows(mob.walk(player), player, noFalls(player), age, landing).stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList();
+		return blows(mob, player, noFalls(player), age, landing).stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList();
 	}
 
 	private static boolean isInReach(Melee mob) {

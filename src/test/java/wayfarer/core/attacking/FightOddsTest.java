@@ -23,6 +23,8 @@ class FightOddsTest {
 	private static final Foe ENDERMAN_BELOW_A_CEILING = foe(11, 7, 0.45, 0, true, 0.1, Attack.HITS, false);
 	private static final Foe HOGLIN = foe(11, 6, 0.3, 0.6, true, 1.25, Attack.HITS, false);
 	private static final Foe SKELETON = foe(6, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false);
+	/** Measured, see {@code Melee.EARLY}: how likely a mob strikes too early while the shield is down, which is 3 ticks of those in which it may. */
+	private static final double EARLY = 3 * 33 / 195.0 / 12;
 
 	@Test
 	void whatIsPushedAwayCostsNothing() {
@@ -88,7 +90,15 @@ class FightOddsTest {
 	@Test
 	void aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom() {
 		assertLoss(0, foe(6, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, true));
-		assertLoss(0, foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, true));
+		assertLoss(6 * 3 * EARLY, foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, true));
+	}
+
+	/** A hoglin does not strike before its time. */
+	@Test
+	void behindTheShieldAHitCostsOnlyWhatStrikesTooEarly() {
+		assertEquals(3 * EARLY, FightOdds.worth(List.of(foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, true)), 0), 1e-9, "also when it could be kept off");
+		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, false))), 0));
+		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)), 0));
 	}
 
 	/** An archer does not come near, so it does not belong to those that are held off. */
@@ -102,8 +112,8 @@ class FightOddsTest {
 	@Test
 	void theMoreMobsStrikeTheFewerGapsThereAreForAHit() {
 		Foe slow = foe(1, 7, 0.45, 0, true, 0.1, Attack.HITS, true);
-		assertLoss(0, slow, slow, slow);
-		assertLoss(7 * (FightOdds.withoutGap(4, 20) + FightOdds.withoutGap(3, 20)), slow, slow, slow, slow, slow);
+		assertLoss(7 * EARLY * (3 + 2 + 1), slow, slow, slow);
+		assertLoss(7 * (FightOdds.withoutGap(4, 20) + FightOdds.withoutGap(3, 20) + EARLY * (5 + 4 + 3 + 2 + 1)), slow, slow, slow, slow, slow);
 	}
 
 	/** By the formula for points on a circle, written out for a few. */

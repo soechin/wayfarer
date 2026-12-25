@@ -1626,7 +1626,8 @@ How much health a fight will likely cost.
 | `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
 | `archersHitOnceEachAndOnceMore` | Archers hit once each, and once more altogether |
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
-| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield neither an explosion nor a single zombie costs anything there |
+| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield an explosion costs nothing there, and a single zombie only what it strikes too early |
+| `behindTheShieldAHitCostsOnlyWhatStrikesTooEarly` | A hit from behind a shield costs what strikes too early while it is down |
 | `archersDoNotMakeTheOthersCostMore` | Archers do not count among those that are kept off |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | Up to three that strike leave a gap in which to hit from behind a shield, more leave one less often |
 | `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
@@ -1672,6 +1673,8 @@ When a mob strikes while the player goes one way.
 | `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
 | `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
 | `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
+| `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
+| `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | Only a kind that strikes every 20 ticks may do so too early |
 | `sometimesStrikesAgainBeforeItsTime` | With a small likelihood it does so sooner, as was measured |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
 | `whatIsKeptFromMovingNeitherComesNorIsPushed` | One that is stuck stays, and one without room is not pushed |
@@ -1732,6 +1735,8 @@ What one blow costs, and several in a row.
 | `theLastHitStillCovers` | So does the last hit that the player has taken |
 | `whatTheShieldStopsNeitherCostsNorCovers` | What the shield stops costs nothing, and the next blow counts |
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
+| `onlyWhatHitsThemAnewThrowsThem` | A blow within 10 ticks after another one does not throw the player |
+| `theyDieAsLikelyAsWhatIsLeftIsLost` | The player dies as likely as all that is left is lost |
 
 ### FacingTest
 
@@ -1771,6 +1776,7 @@ Which mobs the player hits next, and when.
 | `whatIsBehindSomethingCannotBeHitNow` | What is behind something cannot be hit now, but maybe later |
 | `aHitSavesAsMuchAsItsChargeAllows` | A hit right after another one does little, and saves as little |
 | `oneHitAtSomeMomentOrNone` | A single hit at some moment, or none |
+| `tellsWhichHitKills` | Which hit kills the mob, which only a charged one is trusted to do |
 
 ### ForecastTest
 
@@ -1786,6 +1792,7 @@ What hurts the player on one way.
 | `whatIsNearEnoughToTheGoalIsAsGood` | Near enough to the goal is as good as there |
 | `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
 | `whoHasWaitedLongEnoughHasToGetOn` | Who has waited long enough has to hit something or go on |
+| `aHitThatComesTooLateDoesNotGetThemOn` | A hit that comes too late does not count for that |
 | `theMobHadBetterStayInTheMiddleOfTheWindow` | A mob had better stay well out of its reach |
 
 ### OutlookTest
@@ -1796,6 +1803,7 @@ Which of two ways to go on is better.
 |---|---|
 | `whatMattersMoreIsComparedFirst` | The order: danger, death, getting nowhere, health, the time of the next hit, room, the goal |
 | `whatAHitSavesMakesUpForWhatItCosts` | A hit is worth it when it saves more health later than it costs now |
+| `aSmallRiskIsAsGoodAsNone` | A small risk to die is as good as none |
 | `roundingDoesNotMatter` | Rounding makes no way better |
 
 ### PatienceTest
@@ -1805,6 +1813,7 @@ How long the player waits for a better moment.
 | Test | What it checks |
 |---|---|
 | `isOverWhenAWholeRoundHasBroughtNothing` | After 20 ticks without getting on, it is over |
+| `thenOneMoreRoundIsLeftAndGetsShorter` | Then one more round is left to choose a moment, and it runs out |
 | `aHitBeginsANewRound` | A hit begins anew |
 | `stepsMakeUpForWhatWasWaited` | Each step makes up for three ticks |
 | `whoGoesOnNowAndThenMayWaitInBetween` | Who goes on in a quarter of the time may wait in between |
@@ -1825,9 +1834,12 @@ Which way the player steps in a fight.
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
 | `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
-| `behindTheShieldHitsBetweenTheBlows` | Behind a shield they hit right after a blow, and not when one is coming |
+| `behindTheShieldHitsRightAfterABlow` | Behind a shield they hit right after a blow, and not when one is coming |
+| `takesThatMomentAlsoWithLittleHealth` | They also do so with little health left |
+| `aWholeFightBehindTheShieldCostsNothing` | Tick by tick, a whole fight behind the shield: one hit after each blow, and none gets through |
 | `aShieldStopsNothingUntilItIsUp` | A shield that is not up yet stops nothing |
-| `whoHasWaitedLongEnoughHitsAnyway` | After waiting for long enough they hit all the same |
+| `whoHasWaitedLongEnoughHitsAnyway` | After waiting for long enough they hit all the same, at the best moment that is left |
+| `hitsRatherThanFleesWhatTheHitKills` | They hit what the hit kills, although its next blow would kill them |
 | `whoLeavesDoesNotStandBehindTheShieldToHit` | Who gets away does not stop to hit |
 | `looksAtTheArrowBehindTheShield` | Behind a shield they turn to an arrow |
 | `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |

@@ -22,6 +22,15 @@ class OutlookTest {
 		assertTrue(new Outlook(0, 0, false, 2, 1.5, 5, 0, 0).compareTo(new Outlook(0, 0, false, 0, 0, 5, 0, 0)) > 0);
 	}
 
+	/** Otherwise a player with little health would never lower the shield for a hit. */
+	@Test
+	void aSmallRiskIsAsGoodAsNone() {
+		Outlook hits = new Outlook(0, 0.04, false, 0.1, 0.1, 2, 0, 0);
+		Outlook waits = new Outlook(0, 0, false, 0, 0, Hits.NEVER, 0, 0);
+		assertTrue(hits.compareTo(waits) < 0);
+		assertTrue(new Outlook(0, 0.06, false, 0.1, 0.1, 2, 0, 0).compareTo(waits) > 0);
+	}
+
 	@Test
 	void roundingDoesNotMatter() {
 		assertEquals(0, new Outlook(0, 0, false, 1, 0, 5, 0, 1).compareTo(new Outlook(0, 1e-9, false, 1 + 1e-9, 0, 5, 1e-9, 1)));

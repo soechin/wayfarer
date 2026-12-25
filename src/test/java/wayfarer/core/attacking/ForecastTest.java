@@ -53,7 +53,7 @@ class ForecastTest {
 
 	@Test
 	void tellsHowLikelyItKillsThePlayer() {
-		assertEquals(0, dies(20, at(1)));
+		assertEquals(0, dies(20, at(1)), 1e-6);
 		assertEquals(1, dies(3, at(1)), 1e-9);
 		double maybe = dies(3, at(3.9));
 		assertTrue(maybe > 0 && maybe < 1, "but was " + maybe);
@@ -86,9 +86,16 @@ class ForecastTest {
 	void whoHasWaitedLongEnoughHasToGetOn() {
 		assertFalse(of(around(List.of(at(2)), List.of(), List.of(), null, false, 0)).idle());
 		assertTrue(presses(STANDING, null, Hits.none(List.of(at(2)))).idle());
-		assertFalse(presses(STANDING, null, new Hits(0, new int[] {2}, 0)).idle(), "they hit it");
+		assertFalse(presses(STANDING, null, new Hits(0, new int[] {2}, new boolean[1], 0)).idle(), "they hit it");
 		assertTrue(presses(STANDING, new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle());
 		assertFalse(presses(path(0.2, 20), new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle(), "they go on");
+	}
+
+	@Test
+	void aHitThatComesTooLateDoesNotGetThemOn() {
+		Hits later = new Hits(Hits.NOBODY, new int[] {5 + 2}, new boolean[1], 0);
+		assertFalse(within(5, STANDING, null, later).idle());
+		assertTrue(within(4, STANDING, null, later).idle());
 	}
 
 	@Test
@@ -98,11 +105,15 @@ class ForecastTest {
 	}
 
 	private static double dies(double health, Melee mob) {
-		return of(new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, 0, CHARGED, health, Hurt.NOT), false)).dies();
+		return of(new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, 0, CHARGED, health, Hurt.NOT), Patience.ANY_TIME)).dies();
 	}
 
 	private static Outlook presses(Path path, Goal goal, Hits hits) {
-		return new Forecast(path, noFalls(path), new Around(List.of(at(2)), List.of(), List.of(), goal, false, me(0), true)).outlook(0, hits, _ -> 0);
+		return within(5, path, goal, hits);
+	}
+
+	private static Outlook within(int ticks, Path path, Goal goal, Hits hits) {
+		return new Forecast(path, noFalls(path), new Around(List.of(at(2)), List.of(), List.of(), goal, false, me(0), ticks)).outlook(0, hits, _ -> 0);
 	}
 
 	private static Outlook of(Around around) {

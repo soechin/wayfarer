@@ -189,10 +189,10 @@ final class Combat {
 		List<Mob> mobs = foes(found);
 		shield.watch(mobs);
 		steps.watch(Stream.concat(mobs.stream(), alive().stream()).distinct().toList());
-		boolean hits = false;
-		if (mobs.isEmpty() && found.mob() != null) hits = hitNow(found);
-		else if (!found.isHunt()) hits = step(mobs, found);
-		if (!hits && !mobs.isEmpty() && steps.stands()) shield.raise();
+		if (mobs.isEmpty() && found.mob() != null) hitNow(found);
+		else if (!found.isHunt()) step(mobs, found);
+		// Also in the tick of a hit, after which vanilla handles the use key.
+		if (!mobs.isEmpty() && steps.stands()) shield.raise();
 		else shield.lower();
 		return state;
 	}
@@ -215,18 +215,18 @@ final class Combat {
 	}
 
 	/**
-	 * Does what is best now; answers whether that is a hit. In water and on a ladder the player stays where they are. They look at the body of the mob
+	 * Does what is best now. In water and on a ladder the player stays where they are. They look at the body of the mob
 	 * that they can hit or that is next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code
 	 * EndermanFreezeWhenLookedAt}).
 	 */
-	private boolean step(List<Mob> mobs, Found found) {
+	private void step(List<Mob> mobs, Found found) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		course.tick(mobs, grid, place);
 		Ground ground = new Ground(grid);
 		Goal goal = course.goal(ground, place);
 		boolean stays = player.isInWater() || player.onClimbable();
-		if (stays && hitNow(found)) return true;
+		if (stays && hitNow(found)) return;
 		Map<Mob, Vec3> open = new HashMap<>();
 		for (Mob mob : mobs) {
 			Vec3 aim = isReady(mob) && steps.pushesAway(mob) ? MobSight.of(player, mob).aim() : null;
@@ -236,22 +236,21 @@ final class Combat {
 			.orElseGet(() -> mobs.stream().filter(mob -> !course.isLeaving() && !MobFacts.shoots(mob) && player.hasLineOfSight(mob)).findFirst().orElse(null));
 		if (next != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, next.getBoundingBox().getCenter());
 		else if (goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
-		if (stays) return false;
+		if (stays) return;
 		double before = goal == null ? 0 : Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ());
 		Choice choice = steps.choose(mobs, ground, place, goal, course.isLeaving(),
-			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), harm.hurt(player), patience.isOver()));
+			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), harm.hurt(player), patience.within()));
 		steps.take(choice.step());
 		if (choice.hit() == Choice.NOBODY) {
 			// A mob that comes nearer by itself does not get the player on.
 			boolean goes = !choice.step().stands() && before < far;
 			far = before;
 			patience.tick(goes || goal == null && !choice.could());
-			return false;
+			return;
 		}
 		Mob mob = mobs.get(choice.hit());
 		hit(mob, open.get(mob));
 		patience.hit();
-		return true;
 	}
 
 	/**

@@ -25,12 +25,12 @@ class BlowTest {
 	void aShieldStopsWhatComesFromTheHalfInFront() {
 		assertEquals(1, blow(1, 0, 3).stopped(89));
 		assertEquals(0, blow(1, 0, 3).stopped(91));
-		assertEquals(0, new Blow(1, 0, 0, 3, 1, false).stopped(0), "a shield does not stop it");
+		assertEquals(0, new Blow(1, 0, 0, 3, 0, 1, false).stopped(0), "a shield does not stop it");
 	}
 
 	@Test
 	void whatMayStrikeBesideItsDirectionIsStoppedInPart() {
-		Blow arrow = new Blow(1, 0, 90, 4, 1, true);
+		Blow arrow = new Blow(1, 0, 90, 4, 0, 1, true);
 		assertEquals(1, arrow.stopped(0));
 		assertEquals(1 - 0.5 * 0.5 / 2, arrow.stopped(45), 1e-9);
 		assertEquals(0.5, arrow.stopped(90), 1e-9);
@@ -55,19 +55,45 @@ class BlowTest {
 
 	@Test
 	void whatTheShieldStopsNeitherCostsNorCovers() {
-		assertEquals(3, Blow.loss(List.of(blow(1, 0, 3), blow(5, 180, 3)), blow -> blow.stopped(0), Hurt.NOT));
+		assertEquals(3, Blow.toll(List.of(blow(1, 0, 3), blow(5, 180, 3)), blow -> blow.stopped(0), Hurt.NOT, 20).loss());
 	}
 
 	@Test
 	void whatHardlyEverLandsCostsLittleAndDoesNotCover() {
-		assertEquals(0.3 + 3, loss(Hurt.NOT, new Blow(1, 0, 0, 3, 0.1, true), blow(5, 0, 3)), 1e-9);
+		assertEquals(0.3 + 3, loss(Hurt.NOT, new Blow(1, 0, 0, 3, 0, 0.1, true), blow(5, 0, 3)), 1e-9);
+	}
+
+	/** Vanilla: within 10 ticks after another hit it does not throw them. */
+	@Test
+	void onlyWhatHitsThemAnewThrowsThem() {
+		Blow overTheEdge = new Blow(5, 0, 0, 3, 20, 1, true);
+		assertEquals(23, loss(Hurt.NOT, overTheEdge));
+		assertEquals(3, loss(Hurt.NOT, blow(1, 0, 3), overTheEdge));
+		assertEquals(3 + 1, loss(Hurt.NOT, new Blow(1, 0, 0, 3, 0, 1, true), blow(5, 0, 4)), "a fall does not cover");
+	}
+
+	@Test
+	void theyDieAsLikelyAsWhatIsLeftIsLost() {
+		assertEquals(0.4, dies(4, maybe(1, 4, 0.4)), 1e-9);
+		assertEquals(0, dies(4.2, maybe(1, 4, 0.9)));
+		assertEquals(0.5 * 0.5, dies(8, maybe(1, 4, 0.5), maybe(20, 4, 0.5)), 1e-9);
+		assertEquals(1 - 0.5 * 0.5, dies(4, maybe(1, 4, 0.5), maybe(20, 4, 0.5)), 1e-9);
+		assertEquals(1, dies(9, maybe(1, 3, 1), maybe(20, 3, 1), maybe(40, 3, 1)), 1e-9);
+	}
+
+	private static double dies(double health, Blow... blows) {
+		return Blow.toll(List.of(blows), _ -> 0, Hurt.NOT, health).dies();
+	}
+
+	private static Blow maybe(int tick, double damage, double likely) {
+		return new Blow(tick, 0, 0, damage, 0, likely, true);
 	}
 
 	private static double loss(Hurt hurt, Blow... blows) {
-		return Blow.loss(List.of(blows), _ -> 0, hurt);
+		return Blow.toll(List.of(blows), _ -> 0, hurt, 20).loss();
 	}
 
 	private static Blow blow(int tick, double toward, double cost) {
-		return new Blow(tick, toward, 0, cost, 1, true);
+		return new Blow(tick, toward, 0, cost, 0, 1, true);
 	}
 }

@@ -8,7 +8,7 @@ import java.util.Comparator;
  *
  * @param danger  how much more of the body slides over a drop or into lava or water
  * @param dies    how likely the player loses all of their health
- * @param idle    whether they get nowhere although they have waited long enough, see {@link Patience}
+ * @param idle    whether they get on too late, or not at all, although they have waited long enough, see {@link Patience}
  * @param loss    the health that it likely costs until then
  * @param saved   the health that their hits save in the rest of the fight
  * @param landing in how many ticks their next hit lands
@@ -18,7 +18,12 @@ import java.util.Comparator;
 public record Outlook(double danger, double dies, boolean idle, double loss, double saved, int landing, double room, double far) implements Comparable<Outlook> {
 	/** Rounding must not make a way better than another one. */
 	private static final double EPSILON = 1e-6;
-	private static final Comparator<Outlook> ORDER = Comparator.comparingLong((Outlook one) -> rounded(one.danger)).thenComparingLong(one -> rounded(one.dies))
+	/**
+	 * Design choice: likelihoods of dying that differ by less than this are as good, and one below half of it is as good as none. Otherwise a player with
+	 * little health would never lower the shield for a hit, however good the moment. Cost: they take such a small risk with each hit.
+	 */
+	private static final double RISK = 0.1;
+	private static final Comparator<Outlook> ORDER = Comparator.comparingLong((Outlook one) -> rounded(one.danger)).thenComparingLong(one -> Math.round(one.dies / RISK))
 		.thenComparing(Outlook::idle).thenComparingLong(one -> rounded(one.loss - one.saved)).thenComparingInt(Outlook::landing)
 		.thenComparingLong(one -> -rounded(one.room)).thenComparingLong(one -> rounded(one.far));
 

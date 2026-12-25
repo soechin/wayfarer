@@ -31,8 +31,8 @@ When a mob attacks during another tool or between two calls, the player [fights 
 The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a little more than a second ahead. For each they work out which blows, arrows and explosions would land and when: from where the mobs are and how they walk, how often their kind strikes, and when each of them struck last. What comes first in this list matters more:
 
 1. Not to slide into lava, fire or a deep drop.
-2. Not to die.
-3. To hit something or to get closer, when they have waited for a second without either.
+2. Not to die. A small risk, below about 1 in 20, counts as none.
+3. To hit something or to get closer within the next second, when they have waited for one without either.
 4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. A blow that would throw them into lava, fire or a deep drop counts as all of their health.
 5. To hit as soon as possible.
 6. To keep the mobs farther away than they reach.
@@ -63,7 +63,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 
 - A shield stops only what comes from the front. So they face between the mobs when all that is coming is in front then, and otherwise what comes next.
 - To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
-- They hit when that saves more health in the rest of the fight than it costs now. That is mostly right after a blow. When they have got nowhere for a second, they take the next moment in which they reach a mob.
+- They hit when that saves more health in the rest of the fight than it costs now. That is mostly right after a blow. When they have got nowhere for a second, they take the best moment of the next one.
 - An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
 
 ### Hunting
@@ -106,7 +106,7 @@ Before it begins, the tool works out what it will likely cost:
 - **Arrows**: one from each archer, and one more.
 - **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
-- **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows.
+- **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
 One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
@@ -125,6 +125,7 @@ During a fight the player works that out again every second, with the health tha
   - Many mobs at once.
   - A fast or heavy mob, such as an enderman or a ravager, in a small room or with a wall, a drop or lava behind the player.
   - A mob that is right beside the player when the fight begins.
+  - A mob where there is no room to step back, also when the player has a shield: now and then it strikes just while that is down for a hit.
 - **Fireballs and poison** are not in that number.
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** breaks blocks when it explodes.

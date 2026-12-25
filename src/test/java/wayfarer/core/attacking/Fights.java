@@ -23,6 +23,9 @@ final class Fights {
 	static final Foe ZOMBIE = foe(6, 3, 0.23, 0, true, 2, Attack.HITS, false);
 	static final Foe BLOCKED_ZOMBIE = foe(6, 3, 0.23, 0, true, 2, Attack.HITS, true);
 
+	/** One that nothing pushes away, as on a stairway, behind the shield of the player. */
+	static final Foe ZOMBIE_ON_STAIRS = foe(6, 3, 0.23, 0, false, 2, Attack.HITS, true);
+
 	private Fights() {
 	}
 
@@ -49,7 +52,7 @@ final class Fights {
 	}
 
 	static Around around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, int guard) {
-		return new Around(mobs, blasts, shots, goal, leaves, me(guard), false);
+		return new Around(mobs, blasts, shots, goal, leaves, me(guard), Patience.ANY_TIME);
 	}
 
 	/** On flat ground, where no throw matters. */

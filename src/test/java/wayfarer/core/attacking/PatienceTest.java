@@ -2,7 +2,7 @@ package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PatienceTest {
@@ -11,18 +11,29 @@ class PatienceTest {
 	@Test
 	void isOverWhenAWholeRoundHasBroughtNothing() {
 		wait(Patience.ROUND);
-		assertFalse(patience.isOver());
+		assertEquals(Patience.ANY_TIME, patience.within());
 		wait(1);
-		assertTrue(patience.isOver());
+		assertTrue(patience.within() <= Patience.ROUND);
+	}
+
+	/** So the best moment of the next round can be chosen, and does come. */
+	@Test
+	void thenOneMoreRoundIsLeftAndGetsShorter() {
+		wait(Patience.ROUND + 1);
+		assertEquals(Patience.ROUND - 1, patience.within());
+		wait(9);
+		assertEquals(Patience.ROUND - 10, patience.within());
+		wait(Patience.ROUND);
+		assertEquals(0, patience.within());
 	}
 
 	@Test
 	void aHitBeginsANewRound() {
 		wait(Patience.ROUND + 1);
 		patience.hit();
-		assertFalse(patience.isOver());
+		assertEquals(Patience.ANY_TIME, patience.within());
 		wait(Patience.ROUND);
-		assertFalse(patience.isOver());
+		assertEquals(Patience.ANY_TIME, patience.within());
 	}
 
 	/** Each step makes up for three ticks. */
@@ -30,9 +41,9 @@ class PatienceTest {
 	void stepsMakeUpForWhatWasWaited() {
 		wait(Patience.ROUND + 1);
 		for (int t = 0; t < 6; t++) patience.tick(true);
-		assertTrue(patience.isOver());
+		assertTrue(patience.within() < Patience.ANY_TIME);
 		patience.tick(true);
-		assertFalse(patience.isOver());
+		assertEquals(Patience.ANY_TIME, patience.within());
 	}
 
 	@Test
@@ -40,7 +51,7 @@ class PatienceTest {
 		for (int i = 0; i < 100; i++) {
 			wait(3);
 			patience.tick(true);
-			assertFalse(patience.isOver());
+			assertEquals(Patience.ANY_TIME, patience.within());
 		}
 	}
 

@@ -63,39 +63,51 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	/**
 	 * Measured: of the mobs that struck a player who stood still, zombies, vindicators and wither skeletons struck again before their time after 33 of 195
 	 * blows, and any tick from the 6th on was about as likely. Vanilla: their goal ends when they are where they wanted to go, and begins anew without
-	 * a wait ({@code MeleeAttackGoal.start}). Spiders, hoglins and piglin brutes did not do so in 133. Design choice: to reckon with it for all. Cost: the
-	 * player is a little more careful with those than they need to be.
+	 * a wait ({@code MeleeAttackGoal.start}). Those that strike in another rhythm do it in another way. Spiders and piglin brutes did not do so either.
+	 * Design choice: to reckon with it for all that strike once in a round. Cost: the player is a little more careful with those than they need to be.
 	 */
-	private static final int SOONEST = 6;
-	private static final double EARLY = 33.0 / 195 / (20 - 2 - SOONEST);
+	static final int SOONEST = 6;
+	static final double EARLY = 33.0 / 195 / (Patience.ROUND - 2 - SOONEST);
+
+	/** From when on it may strike when its next blow is due at that time. */
+	private int soonest(int next) {
+		return foe.isHasty() ? next - Patience.ROUND + SOONEST : next;
+	}
 
 	/**
-	 * What it does to the player until the hit after the next one lands, or as far as the path goes when the player does not hit it.
+	 * Where it is now and after each tick of the path.
 	 *
-	 * @param falls   what it costs to be thrown
 	 * @param age     how many ticks the server is ahead of what the client shows, up to {@link #UNSEEN}, each as likely
 	 * @param landing when the next hit on it lands, or later than the path goes
 	 */
-	List<Blow> blows(List<Pursuit> walk, Path player, Falls falls, int age, int landing) {
+	List<Pursuit> course(List<Pursuit> walk, Path player, int age, int landing) {
+		List<Pursuit> course = new ArrayList<>(walk.subList(age, age + 1 + Math.min(player.ticks(), landing)));
+		for (int t = course.size() - 1; t < player.ticks(); t++) course.add((t == landing ? course.get(t).hit(player.at(t)) : course.get(t)).next(player.at(t + 1)));
+		return course;
+	}
+
+	/**
+	 * What it does to the player on that course until the hit after the next one lands, or as far as the path goes when the player does not hit it.
+	 *
+	 * @param falls   what it costs to be thrown
+	 * @param landing when the next hit on it lands, or later than the path goes
+	 * @param kills   whether that kills it
+	 */
+	List<Blow> blows(List<Pursuit> course, Path player, Falls falls, int landing, boolean kills) {
 		List<Blow> blows = new ArrayList<>();
-		int until = Math.min(player.ticks(), landing + Weapon.RECOVERY + UNTIL_HIT);
+		int until = Math.min(player.ticks(), kills ? landing : landing + Weapon.RECOVERY + UNTIL_HIT);
 		int next = quiet + 1;
 		double toward = Blow.toward(at.x() - player.now().x(), at.z() - player.now().z());
-		Pursuit mob = walk.get(age);
-		if (landing == 0) mob = mob.hit(player.now());
 		for (int t = 1; t <= until; t++) {
-			mob = t <= landing ? walk.get(t + age) : mob.next(player.at(t));
+			Pursuit mob = course.get(t);
 			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
 			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
-			// What strikes without a pause, as a slime, never does so before its time.
-			if (t >= Math.min(next, next - foe.every() + SOONEST) && damage() > 0 && room(mob, player.at(t)) < 0) {
-				double likely = t >= next ? 1 : EARLY;
-				double fall = falls.cost(t, toward);
-				blows.add(new Blow(t, toward, 0, damage() + fall, likely, foe.blocked()));
-				if (foe.strikes().hurls() && fall > 0) blows.add(new Blow(t, toward, 0, fall, likely, false));
-				if (t >= next) next = t + foe.every();
-			}
-			if (t == landing) mob = mob.hit(player.at(t));
+			if (t < soonest(next) || damage() == 0 || room(mob, player.at(t)) >= 0) continue;
+			double likely = t >= next ? 1 : EARLY;
+			double fall = falls.cost(t, toward);
+			blows.add(new Blow(t, toward, 0, damage(), fall, likely, foe.blocked()));
+			if (foe.strikes().hurls() && fall > 0) blows.add(new Blow(t, toward, 0, 0, fall, likely, false));
+			if (t >= next) next = t + foe.every();
 		}
 		return blows;
 	}

@@ -73,9 +73,9 @@ final class Steps {
 	 * @param since   how many ticks ago that was
 	 * @param open    those that they could hit right now
 	 * @param hurt    the last hit that they have taken
-	 * @param presses whether they have waited long enough for a better moment
+	 * @param within  in how many ticks they have to get on, see {@link Patience#within}
 	 */
-	record Fighter(Mob sent, int since, Set<Mob> open, Hurt hurt, boolean presses) {
+	record Fighter(Mob sent, int since, Set<Mob> open, Hurt hurt, int within) {
 	}
 
 	private final LocalPlayer player;
@@ -129,7 +129,7 @@ final class Steps {
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
 		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, player.getHealth(), me.hurt());
 		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), me.sent() == null && player.getFoodData().hasEnoughFood(),
-			new Around(near, blasts, shots(mobs), goal, leaves, now, me.presses()));
+			new Around(near, blasts, shots(mobs), goal, leaves, now, me.within()));
 	}
 
 	/** Takes that step. */

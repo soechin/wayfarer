@@ -48,9 +48,9 @@ public final class Footwork {
 	 * @param goal    where the player wants to be, or null
 	 * @param leaves  whether they only want to get there, and not to hit what comes
 	 * @param me      the player
-	 * @param presses whether they have waited long enough, see {@link Patience}
+	 * @param within in how many ticks they have to get on, see {@link Patience#within}
 	 */
-	public record Around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, Me me, boolean presses) {
+	public record Around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, Me me, int within) {
 		/** Only what comes so soon that they have to begin with something against it now: before that it only takes them out of their way. */
 		List<Shot> dueShots() {
 			int notice = me.guard() == UNGUARDED ? RUN_UP : OPEN;
@@ -153,9 +153,8 @@ public final class Footwork {
 				if (!Hits.canHit(around.mobs().get(i), forecast.walks().get(i), path, t)) continue;
 				Hits hit = Hits.one(around, i, t);
 				int down = t;
-				plans.add(new Plan(step, hit, forecast.outlook(danger, hit, blow -> blow.tick() > down && blow.tick() <= down + OPEN ? 0 : held.applyAsDouble(blow))));
-				// Whoever has waited long enough takes the first moment.
-				if (around.presses()) break;
+				// Whoever lowers it in the tick in which a blow is due has not seen yet whether that has come.
+				plans.add(new Plan(step, hit, forecast.outlook(danger, hit, blow -> blow.tick() >= down && blow.tick() <= down + OPEN ? 0 : held.applyAsDouble(blow))));
 			}
 		}
 		return plans;
