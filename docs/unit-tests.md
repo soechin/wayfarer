@@ -44,6 +44,7 @@ Where the feet are, and what room the body needs there.
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
+| `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |
 
 ### GapTest
 
@@ -246,6 +247,8 @@ Which routes there are and which one is chosen.
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
 | `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
+| `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
+| `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 
 ### WalkerTest
 

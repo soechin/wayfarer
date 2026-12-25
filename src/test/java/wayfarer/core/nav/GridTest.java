@@ -143,4 +143,11 @@ class GridTest {
 		grid.set(0, 0, 0, Cell.floor(0.5));
 		assertEquals(IN, grid.placeOn(IN));
 	}
+
+	@Test
+	void aGoalIsHalfABlockOffToo() {
+		grid.set(0, 0, 0, Cell.floor(0.5));
+		assertEquals(Goal.at(IN), grid.nearestPlace(Goal.at(ABOVE)));
+		assertEquals(new Goal(0, null, 0), grid.nearestPlace(new Goal(0, null, 0)), "at any height");
+	}
 }

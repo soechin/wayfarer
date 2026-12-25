@@ -108,7 +108,7 @@ public final class Walking {
 				+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 				+ PathFinder.MAX_DISTANCE, GO_PART_WAY));
 		}
-		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
+		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
 		if (!route.found()) return Ready.answered(noPath(player, grid, start, goal, route));
 		return Ready.to(along(player, grid, goal, start, route.steps(), false));
 	}
@@ -160,11 +160,6 @@ public final class Walking {
 	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
 		List<Pos> steps = Walker.stepsFrom(pos(player.blockPosition()), start, route);
 		return new Walk(player, goal, new Walker(grid, start, steps, keepsToSteps), new WalkInput());
-	}
-
-	/** The place that belongs to a goal which may be half a block off, as {@link Grid#nearestPlace} says. */
-	private static Goal nearestPlace(Grid grid, Goal goal) {
-		return goal.y() == null ? goal : Goal.at(grid.nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
 	}
 
 	private static ToolResult arrived(LocalPlayer player) {

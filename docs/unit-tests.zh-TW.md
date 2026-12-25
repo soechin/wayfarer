@@ -44,6 +44,7 @@
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
+| `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
 
 ### GapTest
 
@@ -246,6 +247,8 @@
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
+| `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
+| `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 
 ### WalkerTest
 

@@ -10,8 +10,10 @@ import java.util.PriorityQueue;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
- * places, swims or jumps over gaps. Costs are in game ticks, and beside {@link Danger} each counts for more. Of the routes that
- * take equally long, it goes for the one nearest to the straight line from the start to the target.
+ * places, swims or jumps over gaps. Costs are in game ticks, with what the {@link Grid#delay} adds, and beside {@link Danger} each move counts
+ * for more. Of the routes that take equally long, it goes for the one nearest to the straight line from the start to the target. Design choice:
+ * for each place it knows only the best way there. Cost: where the delay goes by the way that the player has come, a longer way that could go on
+ * from there is missed.
  */
 public final class PathFinder {
 	/**
@@ -35,7 +37,7 @@ public final class PathFinder {
 		START_NOT_STANDABLE,
 		/** The target is in an area that is not loaded, so whether one can stand there is unknown. */
 		GOAL_NOT_LOADED,
-		/** The target is loaded, but not a place to stand. */
+		/** The target is loaded, but not a place to stand, or none where a route can end. */
 		GOAL_NOT_STANDABLE,
 		/** Every place that can be reached was tried, up to the edge of the loaded area. */
 		NO_ROUTE,
@@ -48,8 +50,8 @@ public final class PathFinder {
 	/**
 	 * Either the places to step on, in order, ending at the goal and without the start; or why there are none.
 	 *
-	 * @param nearest without a route, the place nearest to the goal in a straight line among those that were tried; null
-	 *                if there is a route or nothing was tried
+	 * @param nearest without a route, the place nearest to the goal in a straight line among those that were tried and where one can end;
+	 *                null if there is a route or nothing was tried
 	 */
 	public record Result(List<Pos> steps, Failure failure, Pos nearest) {
 		static Result of(Failure failure, Pos nearest) {
@@ -103,7 +105,8 @@ public final class PathFinder {
 		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
 		int y = goal.y() == null ? start.y() : goal.y(); // an area is loaded at every height or at none
 		if (grid.cell(goal.x(), y, goal.z()).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
-		if (goal.y() != null && !grid.standable(new Pos(goal.x(), y, goal.z()))) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
+		Pos end = new Pos(goal.x(), y, goal.z());
+		if (goal.y() != null && !(grid.standable(end) && grid.canEndAt(end))) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
 		return search(grid, start, goal, MAX_VISITED);
 	}
 
@@ -128,16 +131,15 @@ public final class PathFinder {
 		while (!open.isEmpty()) {
 			Node n = open.poll();
 			if (n.cost() > best.get(n.pos())) continue;
-			if (goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
+			if (goal.reachedAt(n.pos()) && grid.canEndAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > most) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
-			if (goal.distance(n.pos()) < goal.distance(nearest)) nearest = n.pos();
+			if (goal.distance(n.pos()) < goal.distance(nearest) && grid.canEndAt(n.pos())) nearest = n.pos();
 			// Once for each place and not for each move, because it reads about as many blocks as all four moves together.
 			double factor = Danger.factor(grid, n.pos()) * goal.factor(n.pos());
 			for (Moves.Move move : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
-				double cost = n.cost() + Moves.ticks(move.step()) * factor;
-				Double known = best.get(next);
-				if (known != null && known <= cost) continue;
+				double cost = n.cost() + Moves.ticks(move.step()) * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);
+				if (best.getOrDefault(next, Double.POSITIVE_INFINITY) <= cost) continue;
 				best.put(next, cost);
 				cameFrom.put(next, n.pos());
 				open.add(new Node(next, cost, goal.estimate(next), goal.aside(start, next), order++));

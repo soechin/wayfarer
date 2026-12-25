@@ -261,4 +261,43 @@ class PathFinderTest {
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE,
 			PathFinder.search(TestGrid.flat(-5, 5, 0), START.up(1), FAR_FROM_THE_START, 100).failure());
 	}
+
+	/** Flat ground with a place that takes longer to go through from the west to the east, and where no route can end. */
+	private record Toll(Pos place, double delay) implements Grid {
+		private static final Grid GROUND = TestGrid.flat(-5, 5, 0);
+
+		@Override
+		public Cell cell(int x, int y, int z) {
+			return GROUND.cell(x, y, z);
+		}
+
+		@Override
+		public boolean canEndAt(Pos p) {
+			return !p.equals(place);
+		}
+
+		@Override
+		public double delay(Pos before, Pos p, Pos next) {
+			return p.equals(place) && p.offset(-1, 0, 0).equals(before) && p.offset(1, 0, 0).equals(next) ? delay : 0;
+		}
+	}
+
+	@Test
+	void goesAroundWhatTakesLongerThanTheDetour() {
+		Pos toll = START.offset(1, 0, 0);
+		double detour = 2 * Moves.ticks(0);
+		assertEquals(2, PathFinder.find(new Toll(toll, detour - 1), START, new Goal(2, 1, 0)).steps().size());
+		assertEquals(4, PathFinder.find(new Toll(toll, detour + 1), START, new Goal(2, 1, 0)).steps().size());
+		assertEquals(4, PathFinder.find(new Toll(toll, Double.POSITIVE_INFINITY), START, new Goal(2, 1, 0)).steps().size(), "never straight through");
+	}
+
+	@Test
+	void endsOnlyWhereARouteCanEnd() {
+		Pos toll = START.offset(2, 0, 0);
+		Grid g = new Toll(toll, 0);
+		assertEquals(PathFinder.Failure.GOAL_NOT_STANDABLE, PathFinder.find(g, START, Goal.at(toll)).failure());
+		var r = PathFinder.find(g, START, new Goal(toll.x(), null, toll.z()));
+		assertEquals(PathFinder.Failure.NO_ROUTE, r.failure(), "without a height");
+		assertEquals(1, r.nearest().stepsToColumn(toll), "the nearest place is another one");
+	}
 }

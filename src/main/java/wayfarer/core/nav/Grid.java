@@ -50,6 +50,21 @@ public interface Grid {
 		};
 	}
 
+	/** Whether a route can end in that place, rather than only lead through it. */
+	default boolean canEndAt(Pos place) {
+		return true;
+	}
+
+	/**
+	 * What a move from {@code place} to its neighbor {@code next} takes besides the walking, in ticks, such as for a door; without end if the player
+	 * cannot go on there.
+	 *
+	 * @param before the place that they have come from, or null at the start
+	 */
+	default double delay(Pos before, Pos place, Pos next) {
+		return 0;
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));
@@ -84,6 +99,11 @@ public interface Grid {
 		if (cell(p).kind() == Cell.Kind.STAIRS) return p.up(1);
 		boolean justBelow = place(p) == null && p.y() - floor(p.down(1)) <= Body.STEP_HEIGHT;
 		return justBelow ? p.down(1) : p;
+	}
+
+	/** The same for a goal, which can be half a block off, too. */
+	default Goal nearestPlace(Goal goal) {
+		return goal.y() == null ? goal : Goal.at(nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
 	}
 
 	/** Whether {@code p} can hold up a player with the feet at this height, rather than the edge of a higher block beside it. */
