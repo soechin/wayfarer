@@ -103,6 +103,10 @@
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | 身體寬 0.6 格，離路的側邊不到 0.3 格就算伸出去；前後兩側不算 |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
+| `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | 腳所在的格子，就是身體中心下方那一格 |
+| `theDistanceToABlockIsMeasuredToItsMiddle` | 到一格的距離算到它的中心，只看水平 |
+| `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | 速度裡往旁邊偏、或離那一格越來越遠的部分 |
+| `theSlideAsideIsTheOneOfThatSpeed` | 會往旁邊滑多遠 |
 
 ### KeysTest
 
@@ -132,6 +136,9 @@
 | `dangerIsThePartOfTheBodyOverIt` | 危險程度是身體有多少在上面 |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
+| `aWayIsLevelWithoutAStepUpOrDown` | 不必上下、身體不會碰到牆或危險，才算平的；土徑不算要上下，靈魂砂算 |
+| `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險，才算空曠 |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠 |
 
 ### StrideTest
 
@@ -240,7 +247,7 @@
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | 身體有一部分在目標格外（就算快要滑進去），或快要滑出去時，都不算到達 |
 | `isStuckWhenAStepTakesTooLong` | 同一步超過 50 tick 就算卡住 |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | 每一步重新計時；一直停不下來的走路剛好在 `maxTicks` 結束 |
-| `endsWhenMovedOffTheRoute` | 站到路線旁邊、前面、下面或上面，走路就結束 |
+| `endsWhenMovedOffTheRoute` | 必須照著格子走的玩家，站到路線旁邊、前面、下面或上面，走路就結束 |
 | `goesOnWhileItBouncesAboveTheRoute` | 人在路線上方的空中時繼續走，落地後也一樣 |
 | `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | 站在下下一步那塊較高方塊的邊緣時，直接往那一步走；高度一樣但沒碰到它時，走路結束 |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | 還在滑時會先煞車；這時就算回到路線上，走路還是會結束 |
@@ -254,6 +261,36 @@
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
 | `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
+
+### WalkerStraightTest
+
+什麼時候不照格子、直直走過空曠的平地，什麼時候不行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesStraightAcrossOpenGround` | 在空曠的地方直直朝路線終點走 |
+| `looksSixStepsAheadAtMost` | 最多朝第六步走 |
+| `goesOnStraightFromWhereverItIs` | 走在路線旁邊時，照樣直直往前 |
+| `keepsToTheStepsWhenItHasTo` | 必須照著格子走時（例如鋪路），不會走直線 |
+| `goesFromStepToStepWhereTheGroundIsNotOpen` | 中間有牆、高一格、低一格、半磚、靈魂砂、深落差、火或水時，一格一格走 |
+| `theGroundIsOpenWhereItIsHardlyLower` | 經過土徑時照樣走直線 |
+| `keepsABlockAwayFromDangerBesideTheStraightWay` | 直線旁邊有深落差或火時，只朝「離它一格遠也走得到」的那一步走 |
+| `setsOutOnlyWhereItsSlideHasRoom` | 正往牆滑時，會選離牆遠一點的直線 |
+| `brakesASlideTowardWhatIsBesideTheStraightWay` | 走直線時往旁邊滑，那邊有東西才煞車 |
+| `doesNotGoStraightWhileItBounces` | 被史萊姆方塊彈起來時，一格一格走 |
+| `goesPastWhatAppearsOnTheStraightWay` | 直線上出現牆時，改朝還能直直走到的最遠一步走 |
+| `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | 在路線旁邊時身旁出現火，就走回最近的一步 |
+| `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | 整條路線的地面都不見時，走路結束，原因是方塊變了 |
+| `endsWhenAWallComesBetweenItAndTheRoute` | 被牆和路線隔開時也一樣 |
+| `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | 在路線旁邊時腳下起火，也會繼續走出去 |
+| `goesOnWhenItIsPushedAsideOnOpenGround` | 在空曠的地方被推開時，直接從那裡繼續走 |
+| `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | 被推到空中、還沒落地時也一樣 |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | 被推到比較高的地方、低一格的地方、深落差上方、太遠的地方或牆後面時，走路結束 |
+| `isStuckWhenItDoesNotGetOnOnAStraightWay` | 走直線時動不了，也是 50 tick 後算卡住 |
+| `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | 每經過一步就重新計時 |
+| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |
+| `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | 往前一步後，就朝新看得到的那一步走 |
+| `brakesAtTheEndOfAStraightWay` | 到目標時，快要滑出去就煞車；整個身體在格內才算到達 |
 
 ### WayTest
 

@@ -110,7 +110,7 @@ public final class Walking {
 		}
 		PathFinder.Result route = PathFinder.find(grid, start, nearestPlace(grid, goal));
 		if (!route.found()) return Ready.answered(noPath(player, grid, start, goal, route));
-		return Ready.to(along(player, grid, goal, start, route.steps()));
+		return Ready.to(along(player, grid, goal, start, route.steps(), false));
 	}
 
 	/** Why the player cannot walk at all now, wherever they are and want to go, or null. */
@@ -152,13 +152,14 @@ public final class Walking {
 	/**
 	 * A walk along a route that is known already.
 	 *
-	 * @param goal  what the replies call the end of the route
-	 * @param start the {@link #place} of the player
-	 * @param route the places to step on after the start; none when the player only has to get inside the start
+	 * @param goal         what the replies call the end of the route
+	 * @param start        the {@link #place} of the player
+	 * @param route        the places to step on after the start; none when the player only has to get inside the start
+	 * @param keepsToSteps see {@link Walker}
 	 */
-	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
+	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
 		List<Pos> steps = Walker.stepsFrom(pos(player.blockPosition()), start, route);
-		return new Walk(player, goal, new Walker(grid, start, steps), new WalkInput());
+		return new Walk(player, goal, new Walker(grid, start, steps, keepsToSteps), new WalkInput());
 	}
 
 	/** The place that belongs to a goal which may be half a block off, as {@link Grid#nearestPlace} says. */

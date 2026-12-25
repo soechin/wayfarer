@@ -16,9 +16,17 @@ package wayfarer.core.nav;
  */
 public record Motion(double x, double y, double z, double vx, double vy, double vz, boolean onGround, boolean blocked, double push,
 	double keep) {
+	/** Derived: a block is one unit wide, so its center is half a block in from its corner. */
+	private static final double BLOCK_CENTER = 0.5;
+
 	/** Whether the middle of the body is in the block's column, at any height. */
 	boolean over(Pos block) {
 		return Math.floor(x) == block.x() && Math.floor(z) == block.z();
+	}
+
+	/** The block that the feet are in. */
+	Pos feet() {
+		return new Pos((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
 	}
 
 	/** Whether any part of the body is in the block's column, so that the block can hold the player up. */
@@ -42,6 +50,44 @@ public record Motion(double x, double y, double z, double vx, double vy, double 
 	/** Blocks the player still slides if no key is pressed. */
 	double coast() {
 		return coast(speed());
+	}
+
+	/** How far it is along x from the middle of the body to the middle of the block. */
+	double toMiddleX(Pos block) {
+		return block.x() + BLOCK_CENTER - x;
+	}
+
+	/** Like {@link #toMiddleX}, for z. */
+	double toMiddleZ(Pos block) {
+		return block.z() + BLOCK_CENTER - z;
+	}
+
+	/** How far the middle of the body is from the middle of the block, seen from above. */
+	double distance(Pos block) {
+		return Math.hypot(toMiddleX(block), toMiddleZ(block));
+	}
+
+	/** The part of the x speed that does not lead straight to the middle of the block: to a side of the way there, or away from it. */
+	double asideX(Pos block) {
+		return vx - leading(block) * toMiddleX(block);
+	}
+
+	/** Like {@link #asideX}, for z. */
+	double asideZ(Pos block) {
+		return vz - leading(block) * toMiddleZ(block);
+	}
+
+	/** Which part of the way to the middle of the block the speed takes the player in a tick; 0 when it leads away. */
+	private double leading(Pos block) {
+		double toX = toMiddleX(block);
+		double toZ = toMiddleZ(block);
+		double square = toX * toX + toZ * toZ;
+		return square == 0 ? 0 : Math.max(0, (vx * toX + vz * toZ) / square);
+	}
+
+	/** Blocks the player still slides to a side of the straight way to the middle of the block if no key is pressed. */
+	double coastAside(Pos block) {
+		return coast(Math.hypot(asideX(block), asideZ(block)));
 	}
 
 	/** Whether the whole body is inside the block's sides. */

@@ -44,7 +44,7 @@ A move goes one block north, east, south or west.
 
 The head needs room at the higher of the two heights, on both blocks.
 
-It does not walk diagonally, dig, place blocks, swim or jump over gaps.
+The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not dig, place blocks, swim or jump over gaps.
 
 ### Costs
 
@@ -127,9 +127,29 @@ The error then says so, and its hint is to pick a target inside that area.
 
 The player's input is replaced while walking.
 
-- Each tick the player faces the center of the next block and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
+- Each tick the player faces the center of the next block, or of one farther on where the ground is open, and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
 - The player walks and never sprints, and the auto-jump option does nothing meanwhile.
 - A block counts as reached when the player is in it, at most 0.6 blocks above its floor.
+
+### Straight ways
+
+Over open ground the player walks in a straight line at any angle. Each tick it looks at the next 6 steps of the route and heads for the farthest one with an open way to it. The way is open when all that the body passes over
+
+- is level: at most 1/16 of a block higher or lower, as from grass onto a dirt path
+- is not beside [danger](#keeping-away-from-danger), so the player keeps the same distance from it as the route does
+
+When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more.
+
+Everywhere else, such as on stairs and slabs, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
+
+Measured in the game, on a stone platform and on natural ground (windswept hills, forest and meadow):
+
+| Walk | From block to block | Straight |
+|---|---|---|
+| 40 blocks along a row | 188 ticks | 188 ticks |
+| 28 blocks east and 28 south | 264 ticks | 195 ticks |
+| 36 blocks east and 18 south | 255 ticks | 195 ticks |
+| 65 walks of about 40 blocks on natural ground | 20,456 ticks | 18,633 ticks, and none was slower |
 
 ### Stairs and steps down
 
@@ -138,7 +158,7 @@ The player's input is replaced while walking.
 
 ### Corners
 
-The player turns only when its whole body is inside the block, so that it does not touch the block at the inner corner, which may be fire. This takes about one tick more a turn.
+From block to block, the player turns only when its whole body is inside the block, so that it does not touch the block at the inner corner, which may be fire. This takes about one tick more a turn.
 
 The same holds at the start:
 
@@ -150,7 +170,7 @@ The same holds at the start:
 The player slides on after the keys are released: about 0.26 blocks on ordinary ground and 1.7 on ice (calculated). So it brakes by pressing back when a part of the body would slide out of:
 
 - the target, a turn or a landing, already in the block before it
-- the side of the way, for example after a turn on ice
+- the side of the way, for example after a turn on ice, or beside a straight way that is not open there
 
 On ordinary ground this never slows it down before a turn.
 
@@ -167,6 +187,10 @@ Every tick:
 - The player must be in the last step, the next one, between them or in the air above them.
 - The next step must still be possible in the world as it is now.
 - Once the player is in that step, it must still be a place to stand, even while the block behind holds the player up.
+
+On a straight way the player is beside these steps instead, and the way must still be open. When it no longer is, the player heads for a nearer step, or goes on from block to block.
+
+A player who is beside the steps after that, or after a push, goes straight to the first of the next 6 steps that it gets to on level ground.
 
 Otherwise the walk ends.
 
@@ -189,7 +213,7 @@ When the walk ends for any reason, the keyboard input comes back.
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
-The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen).
+The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen). They show the route from block to block, so beside a straight way they are a little off the line.
 
 ## Limits
 
@@ -222,7 +246,7 @@ The player sees the way and the target as particles, see [On the screen](README.
   - The player is riding something or is a spectator.
 - `STUCK`: the reason says where the player stopped.
   - A step took more than 2.5 seconds.
-  - Something moved the player off the route.
+  - Something moved the player off the route, to where no level way leads back.
   - The blocks on the way changed.
   - The player respawned or changed dimension.
   - The AI cancelled the call, ended its session or connected again. It does not see this reply.
@@ -251,6 +275,7 @@ In a world, on a stone platform at y=250:
 - A target where the player already stands gives `OK`.
 - Stairs at an inner corner read as high on every side, upside-down stairs as a full block, and stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
+- Across an open platform, 16 blocks to the east and 8 to the south, the player stays within a block of the straight line and arrives sooner than it could along the rows.
 
 Targets that cannot be walked to:
 
@@ -278,6 +303,7 @@ At y=250.
 On a platform:
 
 - The player walks around the place beside a trench on the straight way, once with lava in the trench and once with a deep drop.
+- From corner to corner of an open square, past a fire and past a deep hole beside the straight line, the player is never in a block next to it.
 - From the edge of a pit of lava, with the middle of the body over the lava, the player gets to the other side unhurt, although the way around is long.
 
 On rows one block wide:

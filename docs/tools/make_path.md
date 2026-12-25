@@ -65,7 +65,7 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 
 ### Steps
 
-- One block north, east, south or west, never diagonal.
+- One block north, east, south or west, never diagonal. The player walks it from block to block, too, and does not cut corners over open ground as [goto](goto.md#straight-ways) does: only the road itself is sure to have a floor and safe sides.
 - At most as high as a jump goes, about 1.25 blocks, and no further down than that, so that the way back is possible.
 - The body has 2 blocks of room, and 3 where the road goes up or down.
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.

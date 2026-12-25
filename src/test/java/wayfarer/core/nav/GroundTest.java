@@ -102,6 +102,46 @@ class GroundTest {
 		assertFalse(isClear(step, new Pos(4, 5, 0)), "it is above");
 	}
 
+	@Test
+	void aWayIsLevelWithoutAStepUpOrDown() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isLevel(flat(), to));
+		assertTrue(isLevel(flat().set(2, 0, 1, Cell.floor(0.9375)), to), "a dirt path");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.floor(0.875)), to), "soul sand");
+		assertFalse(isLevel(flat().set(2, 1, 1, Cell.floor(0.125)), to), "up by as much");
+		assertFalse(isLevel(flat().set(2, 1, 1, Cell.SOLID), to), "a step up");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.OPEN).set(2, -1, 1, Cell.SOLID), to), "a step down");
+		assertFalse(isLevel(flat().column(2, 1, 1, 2), to), "a wall");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.HARMFUL), to), "danger");
+		assertTrue(isLevel(flat().set(3, 0, 1, Cell.HARMFUL), to), "danger beside it");
+	}
+
+	@Test
+	void aWayIsOpenWithoutDangerBesideIt() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isOpen(flat(), to, 0));
+		assertFalse(isOpen(flat().set(2, 1, 1, Cell.floor(0.5)), to, 0), "it is not level");
+		assertFalse(isOpen(flat().set(3, 0, 1, Cell.HARMFUL), to, 0), "fire");
+		assertFalse(isOpen(flat().set(3, 0, 1, Cell.OPEN), to, 0), "a deep drop");
+		assertTrue(isOpen(flat().set(3, 1, 0, Cell.HARMFUL), new Pos(1, 1, 3), 0), "it is far enough away");
+	}
+
+	@Test
+	void aWayIsOpenOnlyWithTheRoomThatItNeeds() {
+		TestGrid wall = flat().column(1, 1, 1, 2);
+		Pos east = new Pos(3, 1, 0);
+		assertTrue(isOpen(wall, east, 0.2), "right at the wall");
+		assertFalse(isOpen(wall, east, 0.21));
+	}
+
+	private static boolean isLevel(Grid grid, Pos to) {
+		return new Ground(grid).isLevel(FEET, 0.5, 0.5, to);
+	}
+
+	private static boolean isOpen(Grid grid, Pos to, double room) {
+		return new Ground(grid).isOpen(FEET, 0.5, 0.5, to, room);
+	}
+
 	private static boolean isClear(Grid grid, Pos to) {
 		return new Ground(grid).isClear(FEET, 0.5, 0.5, to);
 	}

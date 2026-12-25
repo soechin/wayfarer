@@ -82,6 +82,40 @@ class MotionTest {
 		assertEquals(-0.2, sliding(0, -0.2).excessZ(BLOCK), "north");
 	}
 
+	@Test
+	void theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver() {
+		assertEquals(BLOCK, standing(0.99, 0.01).feet());
+		assertEquals(BLOCK.offset(-1, 0, 1), standing(-0.01, 1.01).feet());
+	}
+
+	@Test
+	void theDistanceToABlockIsMeasuredToItsMiddle() {
+		assertEquals(5, standing(0.5, 0.5).distance(BLOCK.offset(3, 7, -4)), 1e-9, "whatever its height");
+		assertEquals(-0.3, standing(0.8, 0.1).toMiddleX(BLOCK), 1e-9);
+		assertEquals(0.4, standing(0.8, 0.1).toMiddleZ(BLOCK), 1e-9);
+	}
+
+	@Test
+	void theSpeedAsideIsWhatDoesNotLeadToTheBlock() {
+		Pos east = BLOCK.offset(4, 0, 0);
+		assertAside(0, 0, sliding(0.2, 0), east);
+		assertAside(0, 0.1, sliding(0.2, 0.1), east);
+		assertAside(-0.2, 0.1, sliding(-0.2, 0.1), east);
+		assertAside(0, 0, sliding(0.1, 0.1), BLOCK.offset(4, 0, 4));
+		assertAside(0.1, -0.1, sliding(0.2, 0), BLOCK.offset(4, 0, 4));
+		assertAside(0.2, 0.1, sliding(0.2, 0.1), BLOCK);
+	}
+
+	@Test
+	void theSlideAsideIsTheOneOfThatSpeed() {
+		assertEquals(0.2, sliding(0.3, -0.1).coastAside(BLOCK.offset(4, 0, 0)), 1e-9);
+	}
+
+	private static void assertAside(double x, double z, Motion m, Pos to) {
+		assertEquals(x, m.asideX(to), 1e-9, "x");
+		assertEquals(z, m.asideZ(to), 1e-9, "z");
+	}
+
 	/** @param x how far east of the block's west side, and z how far south of its north side */
 	private static Motion standing(double x, double z) {
 		return new Motion(BLOCK.x() + x, BLOCK.y(), BLOCK.z() + z, 0, 0, 0, true, false, 0.1, 0.5);

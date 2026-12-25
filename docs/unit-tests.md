@@ -103,6 +103,10 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
+| `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | The block of the feet is the one that the middle of the body is over |
+| `theDistanceToABlockIsMeasuredToItsMiddle` | The distance to a block is the one to its middle, seen from above |
+| `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | Of the speed, the part to a side of the way to a block, or away from it |
+| `theSlideAsideIsTheOneOfThatSpeed` | How far the player slides to that side |
 
 ### KeysTest
 
@@ -132,6 +136,9 @@ What is around a player who walks freely, not from block to block.
 | `dangerIsThePartOfTheBodyOverIt` | Danger is how much of the body is over it |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
+| `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is |
+| `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for |
 
 ### StrideTest
 
@@ -240,7 +247,7 @@ What to do in one tick, and when the walk ends.
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
 | `isStuckWhenAStepTakesTooLong` | After 50 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
-| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
+| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk of a player who has to keep to the steps |
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
 | `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | On the edge of the higher step after the next one it heads for that step; at that height but not touching it, the walk ends |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
@@ -254,6 +261,36 @@ What to do in one tick, and when the walk ends.
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
 | `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
+
+### WalkerStraightTest
+
+When the player leaves the steps to walk straight over open ground, and when not.
+
+| Test | What it checks |
+|---|---|
+| `goesStraightAcrossOpenGround` | Over open ground it heads straight for the end of the route |
+| `looksSixStepsAheadAtMost` | It heads for the sixth step at most |
+| `goesOnStraightFromWhereverItIs` | Beside the route it goes on straight |
+| `keepsToTheStepsWhenItHasTo` | A walk that has to keep to the steps, as on a road, never goes straight |
+| `goesFromStepToStepWhereTheGroundIsNotOpen` | With a wall, a step up or down, a slab, soul sand, a deep drop, fire or water in between, it goes from step to step |
+| `theGroundIsOpenWhereItIsHardlyLower` | It goes straight across a dirt path |
+| `keepsABlockAwayFromDangerBesideTheStraightWay` | With a deep drop or fire beside the straight way, it heads only for a step whose way stays a block away from it |
+| `setsOutOnlyWhereItsSlideHasRoom` | Sliding toward a wall, it sets out on a way farther from it |
+| `brakesASlideTowardWhatIsBesideTheStraightWay` | On a straight way it brakes a slide to a side only when there is something |
+| `doesNotGoStraightWhileItBounces` | On slime that throws it up again, it goes from step to step |
+| `goesPastWhatAppearsOnTheStraightWay` | When a wall appears on the straight way, it heads for the last step that it still gets straight to |
+| `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | When a fire appears next to it beside the route, it goes to the nearest step |
+| `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | When the floor of the whole route goes, the walk ends because the blocks changed |
+| `endsWhenAWallComesBetweenItAndTheRoute` | The same when a wall shuts it off from the route |
+| `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | Beside the route, too, it walks on out of a fire that comes to where it is |
+| `goesOnWhenItIsPushedAsideOnOpenGround` | After a push on open ground it goes straight on from there |
+| `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | The same while it is still in the air |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall |
+| `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
+| `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |
+| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | The way to show begins at the step passed last, also when the player is beside it |
+| `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | One step on, it heads for the step that comes into reach |
+| `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
 
 ### WayTest
 

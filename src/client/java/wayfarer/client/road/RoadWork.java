@@ -263,7 +263,7 @@ final class RoadWork implements Action {
 	/** Begins to walk along these places, or with none only to the middle of {@code place}. */
 	private void walk(RoadGround ground, Pos place, List<Pos> route) {
 		Goal end = Goal.at(route.isEmpty() ? place : route.getLast());
-		running = Walking.along(player, ground, end, place, route);
+		running = Walking.along(player, ground, end, place, route, true);
 		block = null;
 	}
 
