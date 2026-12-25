@@ -731,7 +731,7 @@ Whether one step is possible, which blocks have to go for it, and what that cost
 | `aPlaceThatGetsAFloorNeedsAllOfItsSides` | A place over air needs 4 blocks, its floor and three sides; with 3 there is no step |
 | `ontoAFloorItGoesWithTooFewBlocksForTheSides` | Where there is a floor already, 1 block is enough, although three sides need one |
 | `aPlaceThatGetsItsFloorOnTheWayHasSteps` | A step can begin in a place whose floor is only placed by the step before |
-| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | Gravel on stone is a floor, gravel over air is not when a block beside it is dug; walking over it is fine |
+| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | Gravel on stone is a floor, gravel over air is not when a block beside it is dug, and the reason is that it is loose; walking over it is fine |
 | `stoneOverOpenSpaceIsAFloor` | Stone over air stays a floor when a block beside it is dug |
 | `aPlaceWithoutAFloorHasNoSteps` | From a place that has lost its floor there is no step at all |
 | `leavesOutTheColumnsThatAreNotAllowed` | No step leads into a column that the search does not want |

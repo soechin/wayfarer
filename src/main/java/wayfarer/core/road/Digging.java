@@ -153,7 +153,7 @@ final class Digging {
 			ticks += ticks(from, block, caveIn);
 			if (Double.isNaN(ticks)) return ticks;
 		}
-		return caveIn.isLoose(to.pos().down(1)) ? Double.NaN : ticks;
+		return caveIn.isLoose(to.pos().down(1)) ? mustStay(Obstacle.LOOSE) : ticks;
 	}
 
 	/** The ticks that one more block takes, or NaN if it must stay. */

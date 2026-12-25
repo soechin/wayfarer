@@ -140,7 +140,7 @@ class DiggingTest {
 		rock.set(EAST.down(1), TestGround.GRAVEL);
 		assertNotNull(step(rock, EAST), "on stone");
 		rock.set(EAST.down(2), TestGround.AIR);
-		assertNull(step(rock, EAST));
+		assertStays(Obstacle.LOOSE, rock, EAST);
 		rock.set(EAST, TestGround.AIR).set(EAST.up(1), TestGround.AIR);
 		assertNotNull(step(rock, EAST), "nothing changes when it is only walked over");
 	}

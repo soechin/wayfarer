@@ -731,7 +731,7 @@
 | `aPlaceThatGetsAFloorNeedsAllOfItsSides` | 懸空的地方要 4 塊，地板 1 塊加旁邊 3 塊；只有 3 塊就不能走 |
 | `ontoAFloorItGoesWithTooFewBlocksForTheSides` | 本來就有地板的地方，旁邊要 3 塊而身上只有 1 塊也能走 |
 | `aPlaceThatGetsItsFloorOnTheWayHasSteps` | 起步的地方可以是前一步才會放好地板的地方 |
-| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | 石頭上的礫石是地面；懸空的礫石在要挖旁邊的方塊時不算，只是走過去則可以 |
+| `gravelOverOpenSpaceIsNoFloorWhereItDigs` | 石頭上的礫石是地面；懸空的礫石在要挖旁邊的方塊時不算，原因是它會掉下來；只是走過去則可以 |
 | `stoneOverOpenSpaceIsAFloor` | 懸空的石頭在挖旁邊的方塊時仍然算地面 |
 | `aPlaceWithoutAFloorHasNoSteps` | 原本的地面不見了，就哪裡都走不了 |
 | `leavesOutTheColumnsThatAreNotAllowed` | 不會走到搜尋範圍以外的位置 |
