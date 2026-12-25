@@ -127,7 +127,7 @@ class FightOddsTest {
 	void aHitIsWorthWhatItSaves() {
 		assertEquals(10 / 20.0 * 3, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), 1e-9);
 		assertEquals(0, FightOdds.worth(List.of(ZOMBIE), 0));
-		assertEquals(8, FightOdds.worth(List.of(foe(1, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false)), 0), "it was the last one");
+		assertEquals(0, FightOdds.worth(List.of(foe(1, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false)), 0), "its arrows came before the player was at it");
 	}
 
 	@Test

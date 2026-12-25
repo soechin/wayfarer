@@ -1628,7 +1628,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `howLikelyThereIsNoGap` | 有幾隻時，沒有空檔的機會各是多少 |
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | 像史萊姆這樣一直在攻擊的，每打牠一下就挨一下 |
 | `whatStrikesSeldomCostsLess` | 每 40 刻才攻擊一次的，損血是每 20 刻一次的一半 |
-| `aHitIsWorthWhatItSaves` | 打中一下的價值，是之後的戰鬥少損失多少血 |
+| `aHitIsWorthWhatItSaves` | 打中一下的價值，是之後的戰鬥少損失多少血，不算箭 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |

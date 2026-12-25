@@ -1628,7 +1628,7 @@ How much health a fight will likely cost.
 | `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | What strikes all the time, as a slime does, gets in a blow with each hit |
 | `whatStrikesSeldomCostsLess` | A mob that strikes every 40 ticks costs half as much as one that does so every 20 |
-| `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it |
+| `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it, without the arrows |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |

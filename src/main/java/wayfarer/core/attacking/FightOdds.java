@@ -145,13 +145,17 @@ public final class FightOdds {
 	 * @param foes in the order in which the player kills them
 	 */
 	static double loss(List<Foe> foes) {
+		List<Foe> archers = foes.stream().filter(foe -> foe.attack() == Attack.SHOOTS).toList();
+		return melee(foes) + archers.stream().mapToDouble(Foe::damage).sum() + ARROWS_MORE * worst(archers);
+	}
+
+	/** What it costs without the arrows. */
+	private static double melee(List<Foe> foes) {
 		double loss = 0;
 		int held = 0;
 		for (int i = 0; i < foes.size(); i++) {
 			Foe foe = foes.get(i);
-			if (foe.attack() == Attack.SHOOTS) {
-				loss += foe.damage();
-			} else if (foe.attack() == Attack.EXPLODES) {
+			if (foe.attack() == Attack.EXPLODES) {
 				// Measured: with room the player gets away from it in time, in 31 of 32 fights. On a stairway one of 16 cost 16 health, and behind a
 				// shield none of 8 in a tunnel or on flat ground cost anything.
 				loss += foe.hits() > 1 && !foe.room() && !foe.blocked() ? foe.damage() : 0;
@@ -161,7 +165,7 @@ public final class FightOdds {
 			// Where there is no room, as on a stairway, they come one after the other.
 			loss += foe.hits() * price(foe, foes.subList(i + 1, foes.size()).stream().filter(Foe::room).toList());
 		}
-		return loss + ARROWS_MORE * worst(foes.stream().filter(foe -> foe.attack() == Attack.SHOOTS).toList());
+		return loss;
 	}
 
 	/**
@@ -195,12 +199,16 @@ public final class FightOdds {
 		return mobs == 0 ? 0 : 1 - gap;
 	}
 
-	/** The health that one more hit on that one of them saves the player. */
+	/**
+	 * The health that one more hit on that one of them saves the player. Arrows do not count: most hit before the player is at the archer, and no hit
+	 * brings that back. Measured: of the arrows of two skeletons 27 of 645 hit a player without a shield, but 70 of 1010 when to kill an archer counted as
+	 * one arrow less, because then they went on into an arrow to kill it a moment sooner.
+	 */
 	public static double worth(List<Foe> foes, int mob) {
 		List<Foe> after = new ArrayList<>(foes);
 		if (foes.get(mob).hits() > 1) after.set(mob, foes.get(mob).hit());
 		else after.remove(mob);
-		return loss(foes) - loss(after);
+		return melee(foes) - melee(after);
 	}
 
 	/** The most that a single hit of any of them costs. */
