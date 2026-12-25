@@ -242,7 +242,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			summon(ctx, server, "chicken", pos, "Age:6000");
 		}
 		summon(ctx, server, "chicken", BESIDE, "Age:0");
-		check("ERR NOT_USED | nothing came of using wheat_seeds on 5 chicken near you | hint=go next to another one, such as the one at " + BESIDE_TEXT,
+		check("ERR NOT_USED | nothing came of using wheat_seeds on 5 chicken near you | hint=go next to the one at " + BESIDE_TEXT
+			+ " with goto, then call use again",
 			use(ctx, mcp, "wheat_seeds", "chicken"), "on five chickens that do not eat");
 		expectCarried(ctx, server, "stick 1, wheat_seeds 1", "after five chickens did not eat");
 		removeAnimals(ctx, server);
@@ -256,7 +257,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		protects = true;
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (no reaction: 1); the nearest is at " + NEAR_TEXT + AWAY
 			+ "; the server may not allow it here", use(ctx, mcp, "shears", "sheep"), "with shears where the server does not allow it");
-		check("ERR NOT_USED | the server did not confirm using bucket on cow; it may not allow it here | hint=try it somewhere else",
+		check("ERR NOT_USED | the server did not confirm using bucket on cow; it may not allow it here | hint=go to another place with goto, then call use again",
 			use(ctx, mcp, "bucket", "cow"), "with the only bucket where the server does not allow it");
 		protects = false;
 		removeAnimals(ctx, server);

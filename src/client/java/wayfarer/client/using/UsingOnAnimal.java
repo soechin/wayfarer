@@ -112,7 +112,8 @@ final class UsingOnAnimal implements Action {
 
 	/** Vanilla: the client fills the bucket by itself first, and a server that does not allow it need not tell. */
 	private ToolResult unconfirmed() {
-		return ToolResult.error(ErrorCode.NOT_USED, "the server did not confirm " + doing() + "; it may not allow it here", "try it somewhere else");
+		return ToolResult.error(ErrorCode.NOT_USED, "the server did not confirm " + doing() + "; it may not allow it here",
+			"go to another place with goto, then call use again");
 	}
 
 	private ToolResult triedEnough() {

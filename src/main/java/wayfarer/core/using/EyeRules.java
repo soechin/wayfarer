@@ -23,11 +23,12 @@ public final class EyeRules {
 	/** The answer when the server has let none fly. Vanilla ({@code EnderEyeItem.use}): then it uses up none. */
 	public static ToolResult noneFlew() {
 		return ToolResult.error(ErrorCode.NOT_USED, "the ender_eye did not fly and was not used up: the server knows no stronghold here, or does not allow it",
-			"ask the player; a world made without structures has no strongholds");
+			"tell the user, then go on with something else; a world made without structures has no strongholds");
 	}
 
 	/** The answer when the eye was gone too soon, or never in sight. */
 	public static ToolResult unclear() {
-		return ToolResult.error(ErrorCode.NOT_USED, "the ender_eye was thrown, but not in sight for long enough to tell the way", "go some blocks away, and call use again");
+		return ToolResult.error(ErrorCode.NOT_USED, "the ender_eye was thrown, but not in sight for long enough to tell the way",
+			"go to another place with goto, then call use again");
 	}
 }

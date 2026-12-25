@@ -27,8 +27,8 @@ public final class BucketRules {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, there + (flows ? " flows, and a " + item + " takes only a source"
 			: " is no source of water" + (lavaToo ? " or lava" : "")),
 			!sources.isEmpty() ? "use the " + item + " on a source that you see: " + String.join(", ", sources)
-				: flows ? "go to where it comes from, and take it there"
-				: "get_surroundings tells where water " + (lavaToo ? "and lava are" : "is"));
+				: flows ? "go along it with goto to where it comes from, then use the " + item + " on the source there"
+				: "call get_surroundings: it tells where water " + (lavaToo ? "and lava are" : "is"));
 	}
 
 	/**

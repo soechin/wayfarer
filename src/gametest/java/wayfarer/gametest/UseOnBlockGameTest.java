@@ -107,8 +107,9 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 
 		carry(ctx, server, 0, List.of("bone_meal"));
 		place(ctx, server, FLOOR, "dark_oak_sapling");
-		check("ERR NOT_USED | nothing came of using bone_meal at " + FLOOR_TEXT + ", and none was used up; the server may not allow it here | hint=dark_oak_sapling"
-			+ " and pale_oak_sapling grow only as four in a square, so plant three more; otherwise use it on something else", use(ctx, mcp, "bone_meal", FLOOR), "on a single dark oak");
+		check("ERR NOT_USED | nothing came of using bone_meal at " + FLOOR_TEXT + ", and none was used up; the server may not allow it here | hint=for"
+			+ " dark_oak_sapling and pale_oak_sapling, plant four in a square first; for anything else, use it on another plant",
+			use(ctx, mcp, "bone_meal", FLOOR), "on a single dark oak");
 		expectCarried(ctx, server, "bone_meal 1", "after a single dark oak");
 		clear(ctx, server);
 	}
@@ -117,7 +118,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, GROUND, "farmland");
 		place(ctx, server, FLOOR, "wheat[age=7]");
 		check("ERR NOT_ALLOWED | bone_meal does nothing to wheat at " + FLOOR_TEXT + " as it is now"
-			+ " | hint=it may be fully grown, or have a block above it; pick another one", use(ctx, mcp, "bone_meal", FLOOR), "on wheat that is ripe");
+			+ " | hint=pick another one; this one may be fully grown, or have a block above it", use(ctx, mcp, "bone_meal", FLOOR), "on wheat that is ripe");
 		clear(ctx, server);
 		place(ctx, server, GROUND, "stone");
 		check("ERR NOT_ALLOWED | bone_meal does nothing to stone at " + text(GROUND)
@@ -125,7 +126,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT.above(), "mangrove_leaves[persistent=true]");
 		place(ctx, server, FRONT, "mangrove_propagule[hanging=true,age=4]");
 		check("ERR NOT_ALLOWED | bone_meal does nothing to mangrove_propagule at " + text(FRONT) + " as it is now"
-			+ " | hint=it may be fully grown, or have a block above it; pick another one", use(ctx, mcp, "bone_meal", FRONT), "on a propagule that is fully grown");
+			+ " | hint=pick another one; this one may be fully grown, or have a block above it", use(ctx, mcp, "bone_meal", FRONT), "on a propagule that is fully grown");
 		expectCarried(ctx, server, "bone_meal 1", "after all that does not grow");
 		clear(ctx, server);
 	}
@@ -149,7 +150,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | end_portal_frame at " + FLOOR_TEXT + " has an eye already | hint=pick another frame",
 			use(ctx, mcp, "ender_eye", FLOOR), "on a frame with an eye");
 		check("ERR NOT_ALLOWED | an ender_eye goes only into an end_portal_frame, and not into stone at " + text(GROUND.west())
-			+ " | hint=end_portal_frame blocks are in strongholds", use(ctx, mcp, "ender_eye", GROUND.west()), "on stone");
+			+ " | hint=look for end_portal_frame with find_blocks; they are in strongholds", use(ctx, mcp, "ender_eye", GROUND.west()), "on stone");
 		expectCarried(ctx, server, "ender_eye 1, stick 1", "after one eye");
 
 		buildRing(ctx, server);
@@ -164,7 +165,8 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		JsonObject eye = new JsonObject();
 		eye.addProperty("item", "ender_eye");
 		check("ERR NOT_USED | the ender_eye did not fly and was not used up: the server knows no stronghold here, or does not allow it"
-			+ " | hint=ask the player; a world made without structures has no strongholds", mcp.call(ctx, "use", eye), "without a stronghold");
+			+ " | hint=tell the user, then go on with something else; a world made without structures has no strongholds",
+			mcp.call(ctx, "use", eye), "without a stronghold");
 		expectCarried(ctx, server, "ender_eye 1, stick 1", "without a stronghold");
 	}
 

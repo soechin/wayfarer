@@ -9,11 +9,11 @@ class TargetRulesTest {
 	@Test
 	void saysWhatAToolIsForWhenItDoesNothing() {
 		assertEquals("ERR NOT_ALLOWED | stone_hoe does nothing to stone at 1,2,3"
-			+ " | hint=a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
+			+ " | hint=use it on another block: a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
 			TargetRules.transform("stone_hoe", "stone at 1,2,3", null, false).text());
-		assertEquals("ERR NOT_ALLOWED | honeycomb does nothing to stone at 1,2,3 | hint=honeycomb waxes copper that has no wax yet",
+		assertEquals("ERR NOT_ALLOWED | honeycomb does nothing to stone at 1,2,3 | hint=use it on another block: honeycomb waxes copper that has no wax yet",
 			TargetRules.transform("honeycomb", "stone at 1,2,3", null, false).text());
-		assertEquals("ERR NOT_ALLOWED | shears does nothing to stone at 1,2,3 | hint=shears carve a pumpkin, and take the wool of a sheep",
+		assertEquals("ERR NOT_ALLOWED | shears does nothing to stone at 1,2,3 | hint=use it on something else: shears carve a pumpkin, and take the wool of a sheep",
 			TargetRules.transform("shears", "stone at 1,2,3", null, false).text());
 	}
 
@@ -39,7 +39,7 @@ class TargetRulesTest {
 	@Test
 	void aToolThatDoesNothingFromBelowNeedsAnotherSide() {
 		assertEquals("ERR CANNOT_REACH | stone_hoe does nothing to the bottom of dirt at 1,2,3, and you see too little of its other sides"
-			+ " | hint=go where you see its top", TargetRules.notFromBelow("stone_hoe", "dirt at 1,2,3").text());
+			+ " | hint=go with goto to where you see its top", TargetRules.notFromBelow("stone_hoe", "dirt at 1,2,3").text());
 	}
 
 	@Test
@@ -49,8 +49,8 @@ class TargetRulesTest {
 
 	@Test
 	void aComposterTakesNothingElse() {
-		assertEquals("ERR NOT_ALLOWED | stick does nothing to composter at 1,2,3 | hint=a composter takes plants, such as wheat_seeds, saplings and"
-			+ " leaves; once it is full (level=8), any item gets the bone meal out", TargetRules.composter("stick", "composter at 1,2,3", false).text());
+		assertEquals("ERR NOT_ALLOWED | stick does nothing to composter at 1,2,3 | hint=use a plant on it, such as wheat_seeds, a sapling or leaves; once it is full"
+			+ " (level=8), any item gets the bone meal out", TargetRules.composter("stick", "composter at 1,2,3", false).text());
 	}
 
 	@Test
@@ -68,7 +68,7 @@ class TargetRulesTest {
 	@Test
 	void boneMealIsNotUsedOnWhatDoesNotGrowNow() {
 		assertEquals("ERR NOT_ALLOWED | bone_meal does nothing to wheat at 1,2,3 as it is now"
-			+ " | hint=it may be fully grown, or have a block above it; pick another one", TargetRules.boneMeal("wheat at 1,2,3", true, false).text());
+			+ " | hint=pick another one; this one may be fully grown, or have a block above it", TargetRules.boneMeal("wheat at 1,2,3", true, false).text());
 	}
 
 	@Test
@@ -79,7 +79,7 @@ class TargetRulesTest {
 	@Test
 	void anEyeGoesOnlyIntoAFrame() {
 		assertEquals("ERR NOT_ALLOWED | an ender_eye goes only into an end_portal_frame, and not into stone at 1,2,3"
-			+ " | hint=end_portal_frame blocks are in strongholds", TargetRules.enderEye("stone at 1,2,3", false, false).text());
+			+ " | hint=look for end_portal_frame with find_blocks; they are in strongholds", TargetRules.enderEye("stone at 1,2,3", false, false).text());
 	}
 
 	@Test

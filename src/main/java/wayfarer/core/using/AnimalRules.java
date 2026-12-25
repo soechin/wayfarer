@@ -95,7 +95,7 @@ public final class AnimalRules {
 	 */
 	public static ToolResult triedEnough(String item, String kind, int tried, String next) {
 		return ToolResult.error(ErrorCode.NOT_USED, "nothing came of using " + item + " on " + tried + " " + kind + " near you",
-			"go next to another one, such as the one at " + next);
+			"go next to the one at " + next + " with goto, then call use again");
 	}
 
 	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */

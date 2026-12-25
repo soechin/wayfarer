@@ -13,11 +13,12 @@ public final class TargetRules {
 	 * which this does not show.
 	 */
 	private static final Map<String, String> TRANSFORMS = Map.of(
-		"hoe", "a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
-		"axe", "an axe strips logs and wood, and takes wax or one step of rust off copper",
-		"shovel", "a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire that burns",
-		"shears", "shears carve a pumpkin, and take the wool of a sheep",
-		"honeycomb", "honeycomb waxes copper that has no wax yet");
+		"hoe", "use it on another block: a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt",
+		"axe", "use it on another block: an axe strips logs and wood, and takes wax or one step of rust off copper",
+		"shovel", "use it on another block: a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire"
+			+ " that burns",
+		"shears", "use it on something else: shears carve a pumpkin, and take the wool of a sheep",
+		"honeycomb", "use it on another block: honeycomb waxes copper that has no wax yet");
 
 	private TargetRules() {
 	}
@@ -44,13 +45,13 @@ public final class TargetRules {
 	 */
 	public static ToolResult composter(String item, String block, boolean takes) {
 		return takes ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing to " + block,
-			"a composter takes plants, such as wheat_seeds, saplings and leaves; once it is full (level=8), any item gets the bone meal out");
+			"use a plant on it, such as wheat_seeds, a sapling or leaves; once it is full (level=8), any item gets the bone meal out");
 	}
 
 	/** The answer when the item works on the block, but not from below, and the player sees too little else of it. */
 	public static ToolResult notFromBelow(String item, String block) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, item + " does nothing to the bottom of " + block + ", and you see too little of its other sides",
-			"go where you see its top");
+			"go with goto to where you see its top");
 	}
 
 	/**
@@ -66,7 +67,7 @@ public final class TargetRules {
 				"use it on something that grows, such as a crop, a sapling or a grass_block");
 		}
 		return grows ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "bone_meal does nothing to " + block + " as it is now",
-			"it may be fully grown, or have a block above it; pick another one");
+			"pick another one; this one may be fully grown, or have a block above it");
 	}
 
 	/**
@@ -79,7 +80,7 @@ public final class TargetRules {
 	public static ToolResult enderEye(String block, boolean frame, boolean eye) {
 		if (!frame) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "an ender_eye goes only into an end_portal_frame, and not into " + block,
-				"end_portal_frame blocks are in strongholds");
+				"look for end_portal_frame with find_blocks; they are in strongholds");
 		}
 		return !eye ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, block + " has an eye already", "pick another frame");
 	}

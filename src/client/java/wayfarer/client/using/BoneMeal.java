@@ -47,7 +47,7 @@ record BoneMeal() implements OnTheBlock {
 	@Override
 	public ToolResult nothing(String doing) {
 		return ToolResult.error(ErrorCode.NOT_USED, "nothing came of " + doing + ", and none was used up; the server may not allow it here",
-			"dark_oak_sapling and pale_oak_sapling grow only as four in a square, so plant three more; otherwise use it on something else");
+			"for dark_oak_sapling and pale_oak_sapling, plant four in a square first; for anything else, use it on another plant");
 	}
 
 	@Override

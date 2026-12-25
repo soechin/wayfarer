@@ -85,7 +85,7 @@ class AnimalRulesTest {
 
 	@Test
 	void namesAnotherOneWhenEnoughWereTried() {
-		assertEquals("ERR NOT_USED | nothing came of using wheat on 5 cow near you | hint=go next to another one, such as the one at 1,2,3",
+		assertEquals("ERR NOT_USED | nothing came of using wheat on 5 cow near you | hint=go next to the one at 1,2,3 with goto, then call use again",
 			AnimalRules.triedEnough("wheat", "cow", 5, "1,2,3").text());
 	}
 

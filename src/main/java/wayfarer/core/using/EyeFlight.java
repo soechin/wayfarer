@@ -19,7 +19,7 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	}
 
 	/** Vanilla: how far out an eye stops when the stronghold is farther away ({@code EyeOfEnder.TOO_FAR_DISTANCE}). */
-	static final double FAR_OUT = 12;
+	public static final double FAR_OUT = 12;
 	/**
 	 * Derived: only an eye that begins below this height can rise to a stronghold that is near. Vanilla: such an eye goes to y=0. One that begins
 	 * less than a block above swings around that height, and can be a little higher than it was at first.

@@ -206,7 +206,7 @@ public class UseGameTest implements FabricClientGameTest {
 
 		carry(ctx, server, 0, List.of("glass_bottle"));
 		place(ctx, server, HOLE, "lava");
-		check("ERR NOT_ALLOWED | lava at " + HOLE_TEXT + " is no source of water | hint=get_surroundings tells where water is",
+		check("ERR NOT_ALLOWED | lava at " + HOLE_TEXT + " is no source of water | hint=call get_surroundings: it tells where water is",
 			use(ctx, mcp, "glass_bottle", HOLE), "with a bottle on lava");
 		place(ctx, server, HOLE, "air");
 		place(ctx, server, BESIDE, "water");
@@ -305,7 +305,7 @@ public class UseGameTest implements FabricClientGameTest {
 
 	private static void listsWhatThePlayerCanUse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("bucket", "dirt", "iron_helmet"));
-		check("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket | hint=use something you carry, or get it first",
+		check("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket | hint=use one of those, or get it first",
 			use(ctx, mcp, "water_bucket", FLOOR), "without a water bucket");
 		String others = "; of what you carry it works with: bucket | hint=";
 		check("ERR INVALID_ARGUMENT | use does not work with dirt" + others + "call place_block for it", use(ctx, mcp, "dirt", FLOOR), "with a block");

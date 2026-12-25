@@ -27,12 +27,12 @@ class EyeRulesTest {
 	@Test
 	void saysThatNoneWasUsedUpWhenNoneFlew() {
 		assertEquals("ERR NOT_USED | the ender_eye did not fly and was not used up: the server knows no stronghold here, or does not allow it"
-			+ " | hint=ask the player; a world made without structures has no strongholds", EyeRules.noneFlew().text());
+			+ " | hint=tell the user, then go on with something else; a world made without structures has no strongholds", EyeRules.noneFlew().text());
 	}
 
 	@Test
 	void saysWhenTheEyeWasNotInSightForLongEnough() {
 		assertEquals("ERR NOT_USED | the ender_eye was thrown, but not in sight for long enough to tell the way"
-			+ " | hint=go some blocks away, and call use again", EyeRules.unclear().text());
+			+ " | hint=go to another place with goto, then call use again", EyeRules.unclear().text());
 	}
 }

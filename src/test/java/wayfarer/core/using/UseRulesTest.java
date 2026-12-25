@@ -22,7 +22,7 @@ class UseRulesTest {
 
 	@Test
 	void listsWhatAnimalsTakeToo() {
-		assertEquals("ERR NO_ITEM | you carry no bucket; you carry to use: wheat | hint=use something you carry, or get it first",
+		assertEquals("ERR NO_ITEM | you carry no bucket; you carry to use: wheat | hint=use one of those, or get it first",
 			UseRules.refusal("bucket", List.of("dirt", "wheat"), List.of("wheat", "bucket"), null).text());
 	}
 
@@ -58,7 +58,7 @@ class UseRulesTest {
 
 	@Test
 	void usesItOnlyOnceOnAnAnimal() {
-		assertEquals("ERR INVALID_ARGUMENT | count is only for a position | hint=leave it out; to feed two animals, call use for each of them",
+		assertEquals("ERR INVALID_ARGUMENT | count is only for a position | hint=leave count out; to feed two animals, call use twice",
 			UseRules.count(2, false).text());
 	}
 
@@ -78,7 +78,7 @@ class UseRulesTest {
 
 	@Test
 	void whatIsNotCarriedCannotBeUsed() {
-		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use something you carry, or get it first",
+		assertEquals("ERR NO_ITEM | you carry no water_bucket; you carry to use: bucket, lava_bucket | hint=use one of those, or get it first",
 			UseRules.refusal("water_bucket", List.of("bucket", "dirt", "lava_bucket", "lava_bucket"), List.of(), null).text());
 	}
 
@@ -92,7 +92,7 @@ class UseRulesTest {
 
 	@Test
 	void anItemItDoesNotWorkWithIsRefused() {
-		assertEquals("ERR INVALID_ARGUMENT | use does not work with stick; of what you carry it works with: bucket | hint=name another item",
+		assertEquals("ERR INVALID_ARGUMENT | use does not work with stick; of what you carry it works with: bucket | hint=name one of those",
 			UseRules.refusal("stick", List.of("stick", "bucket"), List.of(), null).text());
 	}
 

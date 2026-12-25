@@ -38,7 +38,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 	/** How often a pie was used before a pause, and whether there was one more on its way. */
 	private static final Pattern PAUSED = Pattern.compile("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT
 		+ ", after ([1-4]) uses?( and one more that the server had not confirmed yet)? \\| .*");
-	private static final String HOE = " | hint=a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and rooted_dirt";
+	private static final String HOE = " | hint=use it on another block: a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and"
+		+ " rooted_dirt";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -94,7 +95,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		BlockPos overhead = new BlockPos(0, FEET + 2, 0);
 		place(ctx, server, overhead, "dirt");
 		check("ERR CANNOT_REACH | stone_hoe does nothing to the bottom of dirt at " + text(overhead) + ", and you see too little of its other sides"
-			+ " | hint=go where you see its top", use(ctx, mcp, "stone_hoe", overhead), "from below");
+			+ " | hint=go with goto to where you see its top", use(ctx, mcp, "stone_hoe", overhead), "from below");
 		place(ctx, server, overhead, "oak_log");
 		check("OK used=iron_axe pos=" + text(overhead) + " now=stripped_oak_log[axis=y]", use(ctx, mcp, "iron_axe", overhead), "from below");
 		clear(ctx, server);
@@ -108,9 +109,11 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check(copper + "exposed_copper", use(ctx, mcp, "iron_axe", FLOOR), "on wax");
 		check(copper + "copper_block", use(ctx, mcp, "iron_axe", FLOOR), "on rust");
 		check("ERR NOT_ALLOWED | iron_axe does nothing to copper_block at " + FLOOR_TEXT
-			+ " | hint=an axe strips logs and wood, and takes wax or one step of rust off copper", use(ctx, mcp, "iron_axe", FLOOR), "on clean copper");
+			+ " | hint=use it on another block: an axe strips logs and wood, and takes wax or one step of rust off copper",
+			use(ctx, mcp, "iron_axe", FLOOR), "on clean copper");
 		check("OK used=honeycomb pos=" + FLOOR_TEXT + " now=waxed_copper_block left=1", use(ctx, mcp, "honeycomb", FLOOR), "on copper");
-		check("ERR NOT_ALLOWED | honeycomb does nothing to waxed_copper_block at " + FLOOR_TEXT + " | hint=honeycomb waxes copper that has no wax yet",
+		check("ERR NOT_ALLOWED | honeycomb does nothing to waxed_copper_block at " + FLOOR_TEXT + " | hint=use it on another block: honeycomb waxes copper that has"
+			+ " no wax yet",
 			use(ctx, mcp, "honeycomb", FLOOR), "on wax");
 		expectOnServer(server, FLOOR, "waxed_copper_block", "after wax");
 		expectCarried(ctx, server, "honeycomb 1, iron_axe 1, stick 1, stone_hoe 1, wooden_shovel 1", "in the end");
@@ -125,7 +128,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		expectOnServer(server, FLOOR, "carved_pumpkin", "after shears");
 		// They come out of the side that was clicked on, so the player picks them up at once.
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "pumpkin_seeds") == 4);
-		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=shears carve a pumpkin, and take the wool of a sheep",
+		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=use it on something else: shears carve a pumpkin, and take the"
+			+ " wool of a sheep",
 			use(ctx, mcp, "shears", FLOOR), "on a carved pumpkin");
 		clear(ctx, server);
 	}
@@ -135,7 +139,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check("OK used=wooden_shovel pos=" + FLOOR_TEXT + " now=campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]", use(ctx, mcp, "wooden_shovel", FLOOR),
 			"on a campfire");
 		check("ERR NOT_ALLOWED | wooden_shovel does nothing to campfire at " + FLOOR_TEXT
-			+ " | hint=a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire that burns",
+			+ " | hint=use it on another block: a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire"
+			+ " that burns",
 			use(ctx, mcp, "wooden_shovel", FLOOR), "on a campfire that does not burn");
 		clear(ctx, server);
 	}
@@ -144,8 +149,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 	private static void fillsAComposter(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "wheat_seeds 3", "pumpkin_pie 2"));
 		place(ctx, server, FLOOR, "composter");
-		check("ERR NOT_ALLOWED | stick does nothing to composter at " + FLOOR_TEXT + " | hint=a composter takes plants, such as wheat_seeds, saplings and"
-			+ " leaves; once it is full (level=8), any item gets the bone meal out", use(ctx, mcp, "stick", FLOOR), "with a stick on an empty composter");
+		check("ERR NOT_ALLOWED | stick does nothing to composter at " + FLOOR_TEXT + " | hint=use a plant on it, such as wheat_seeds, a sapling or leaves; once it"
+			+ " is full (level=8), any item gets the bone meal out", use(ctx, mcp, "stick", FLOOR), "with a stick on an empty composter");
 		String seeds = "OK used=wheat_seeds pos=" + FLOOR_TEXT + " now=composter[level=";
 		check(seeds + "1] left=2", use(ctx, mcp, "wheat_seeds", FLOOR), "on an empty composter");
 		String reply = use(ctx, mcp, "wheat_seeds", FLOOR);

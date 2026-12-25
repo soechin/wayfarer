@@ -10,19 +10,20 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class BucketRulesTest {
 	@Test
 	void whatFlowsFillsNoBucket() {
-		assertEquals("ERR NOT_ALLOWED | water at 1,2,3 flows, and a bucket takes only a source | hint=go to where it comes from, and take it there",
+		assertEquals("ERR NOT_ALLOWED | water at 1,2,3 flows, and a bucket takes only a source"
+			+ " | hint=go along it with goto to where it comes from, then use the bucket on the source there",
 			BucketRules.noSource("bucket", "water at 1,2,3", true, List.of()).text());
 	}
 
 	@Test
 	void anythingElseFillsNoBucketEither() {
-		assertEquals("ERR NOT_ALLOWED | air at 1,2,3 is no source of water or lava | hint=get_surroundings tells where water and lava are",
+		assertEquals("ERR NOT_ALLOWED | air at 1,2,3 is no source of water or lava | hint=call get_surroundings: it tells where water and lava are",
 			BucketRules.noSource("bucket", "air at 1,2,3", false, List.of()).text());
 	}
 
 	@Test
 	void aBottleTakesOnlyWater() {
-		assertEquals("ERR NOT_ALLOWED | lava at 1,2,3 is no source of water | hint=get_surroundings tells where water is",
+		assertEquals("ERR NOT_ALLOWED | lava at 1,2,3 is no source of water | hint=call get_surroundings: it tells where water is",
 			BucketRules.noSource("glass_bottle", "lava at 1,2,3", false, List.of()).text());
 		assertEquals("ERR NOT_ALLOWED | water at 1,2,3 flows, and a glass_bottle takes only a source"
 			+ " | hint=use the glass_bottle on a source that you see: water at 1,2,5",

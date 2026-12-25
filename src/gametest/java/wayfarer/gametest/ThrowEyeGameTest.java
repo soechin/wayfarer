@@ -232,7 +232,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		var using = beginToThrow(ctx, server, mcp, false);
 		server.runCommand("kill @e[type=eye_of_ender]");
-		check("ERR NOT_USED | the ender_eye was thrown, but not in sight for long enough to tell the way | hint=go some blocks away, and call use again",
+		check("ERR NOT_USED | the ender_eye was thrown, but not in sight for long enough to tell the way | hint=go to another place with goto, then call use again",
 			mcp.await(ctx, "use", using), "when the eye is gone at once");
 	}
 
