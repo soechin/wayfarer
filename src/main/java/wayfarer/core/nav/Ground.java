@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /** What a player gets to who moves freely, rather than along a route: the columns of blocks around them. */
 public final class Ground {
@@ -112,7 +110,7 @@ public final class Ground {
 		for (int i = 1; i <= samples; i++) {
 			double midX = x + (toX - x) * i / samples;
 			double midZ = z + (toZ - z) * i / samples;
-			if (under(at, midX, midZ).anyMatch(column -> column.feet() == null || column.isDoorway())) return false;
+			if (under(at, midX, midZ).stream().anyMatch(column -> column.feet() == null || column.isDoorway())) return false;
 			at = column(at, (int) Math.floor(midX), (int) Math.floor(midZ)).feet();
 		}
 		return at.y() == to.y();
@@ -169,25 +167,37 @@ public final class Ground {
 
 	/** Whether a part of the body whose middle is there, and that comes from {@code feet}, is over a column like that. */
 	boolean touches(Pos feet, double x, double z, Side side) {
-		return under(feet, x, z).anyMatch(column -> column.side() == side);
+		for (Column column : under(feet, x, z)) if (column.side() == side) return true;
+		return false;
 	}
 
 	/** Whether that body runs into something there when its feet are at height {@code y}. */
 	boolean isBlocked(Pos feet, double x, double z, double y) {
-		return under(feet, x, z).anyMatch(column -> column.floor() > y + EPSILON);
+		for (Column column : under(feet, x, z)) if (column.floor() > y + EPSILON) return true;
+		return false;
 	}
 
 	/** How high the floor is on which that body lands from height {@code y}. */
 	double floor(Pos feet, double x, double z, double y) {
-		return under(feet, x, z).mapToDouble(Column::floor).filter(floor -> floor <= y + EPSILON).max().orElse(Double.NEGATIVE_INFINITY);
+		double highest = Double.NEGATIVE_INFINITY;
+		for (Column column : under(feet, x, z)) if (column.floor() <= y + EPSILON) highest = Math.max(highest, column.floor());
+		return highest;
 	}
 
-	/** The columns that this body is over, and a wall for each one in which it runs into the leaf of a door. */
-	private Stream<Column> under(Pos feet, double x, double z) {
-		return IntStream.rangeClosed(first(x), last(x)).boxed().flatMap(cx -> IntStream.rangeClosed(first(z), last(z)).boxed().flatMap(cz -> {
-			Column column = column(feet, cx, cz);
-			return column.hasLeafAt(x - cx, z - cz) ? Stream.of(column, WALL) : Stream.of(column);
-		}));
+	/**
+	 * The columns that this body is over, and a wall for each one in which it runs into the leaf of a door. A fight asks for them some thousand times in a
+	 * tick. Measured: with streams, that took more than half of the time in which it decides what to do, so there are none here.
+	 */
+	private List<Column> under(Pos feet, double x, double z) {
+		List<Column> under = new ArrayList<>();
+		for (int cx = first(x); cx <= last(x); cx++) {
+			for (int cz = first(z); cz <= last(z); cz++) {
+				Column column = column(feet, cx, cz);
+				under.add(column);
+				if (column.hasLeafAt(x - cx, z - cz)) under.add(WALL);
+			}
+		}
+		return under;
 	}
 
 	/** Which part of that body is over danger or something else that they do not go into, from 0 to 1. */
