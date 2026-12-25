@@ -8,6 +8,7 @@ import wayfarer.core.nav.Stride.At;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -26,8 +27,8 @@ final class Forecast {
 	private final Falls falls;
 	private final Around around;
 	private final List<List<Pursuit>> walks;
-	/** Arrows and blasts, which come the same way whomever the player hits. */
-	private final List<Blow> others;
+	/** Arrows, which come the same way whomever the player hits. */
+	private final List<Blow> shots;
 
 	Forecast(Path path, Falls falls, Around around) {
 		this.path = path;
@@ -35,14 +36,11 @@ final class Forecast {
 		this.around = around;
 		walks = around.mobs().stream().map(mob -> mob.walk(path)).toList();
 		At now = path.now();
-		Stream<Blow> blasts = around.blasts().stream().map(blast -> new Blow(blast.in() + 1, Blow.toward(blast.x() - now.x(), blast.z() - now.z()), 0,
-			blast.cost(path.after()), 0, 1, true));
-		Stream<Blow> shots = around.dueShots().stream().map(shot -> {
+		shots = around.dueShots().stream().map(shot -> {
 			double toward = Blow.toward(shot.x() - now.x(), shot.z() - now.z());
 			int tick = Math.max(1, shot.until(now));
 			return new Blow(tick, toward, ARROW_WIDE, shot.damage(), falls.cost(tick, toward), shot.chance(path), true);
-		});
-		others = Stream.concat(blasts, shots).toList();
+		}).toList();
 	}
 
 	List<List<Pursuit>> walks() {
@@ -52,8 +50,9 @@ final class Forecast {
 	/** What may land, for each course and in the order in which it lands. */
 	List<List<Blow>> courses(Hits hits) {
 		return IntStream.rangeClosed(0, Melee.UNSEEN).mapToObj(age -> {
-			List<Blow> blows = new ArrayList<>(others);
+			List<Blow> blows = new ArrayList<>(shots);
 			for (int i = 0; i < walks.size(); i++) blows.addAll(around.mobs().get(i).blows(course(i, hits, age), path, falls, hits.landings()[i], hits.kills()[i]));
+			around.blasts().forEach(blast -> blows.addAll(blast(blast, hits, age)));
 			blows.sort(Blow.ORDER);
 			return blows;
 		}).toList();
@@ -61,6 +60,10 @@ final class Forecast {
 
 	private List<Pursuit> course(int mob, Hits hits, int age) {
 		return around.mobs().get(mob).course(walks.get(mob), path, age, hits.landings()[mob]);
+	}
+
+	private List<Blow> blast(Blast blast, Hits hits, int age) {
+		return blast.blows(path, course(blast.mob(), hits, age), hits.dead(blast.mob()));
 	}
 
 	/**
@@ -74,15 +77,21 @@ final class Forecast {
 		double far = far(path.after().stream());
 		if (around.leaves()) return new Outlook(danger, dies, false, loss, 0, 0, room(hits), far);
 		boolean stays = around.goal() == null || far >= far(Stream.of(path.now()));
-		int landing = hits.next(around.mobs());
+		// Design choice: to let a creeper explode is not worth any hit, also when it does not hurt, because it takes the blocks with it. Cost: the player
+		// gets away from it although they could hit another mob meanwhile.
+		boolean explodes = around.blasts().stream().anyMatch(blast -> !blast(blast, hits, 0).isEmpty());
+		int landing = explodes ? Hits.NEVER : hits.next(around.mobs());
 		return new Outlook(danger, dies, stays && landing > around.within() + Melee.UNTIL_HIT, loss, hits.saved(), landing, room(hits), far);
 	}
 
 	private double room(Hits hits) {
-		return IntStream.range(0, walks.size()).mapToDouble(i -> {
+		DoubleStream mobs = IntStream.range(0, walks.size()).mapToDouble(i -> {
 			Melee mob = around.mobs().get(i);
 			return mob.room(walks.get(i), path, Math.min(path.ticks(), hits.landings()[i])) - mob.halfWindow();
-		}).reduce(0, Math::min);
+		});
+		DoubleStream blasts = around.blasts().stream().filter(blast -> hits.dead(blast.mob()) > blast.in())
+			.mapToDouble(blast -> blast.room(path, course(blast.mob(), hits, 0)));
+		return DoubleStream.concat(mobs, blasts).reduce(0, Math::min);
 	}
 
 	private double far(Stream<At> places) {

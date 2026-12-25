@@ -93,12 +93,12 @@ class HitsTest {
 	@Test
 	void tellsWhichHitKills() {
 		Melee nearly = zombie(0, 2.5, 0, 0, foe(1, 3, 0.23, 0, true, 2, Attack.HITS, false));
-		assertTrue(soon(me(0), nearly).kills()[0]);
-		assertFalse(soon(me(0), at(2.5, 0)).kills()[0]);
-		assertFalse(soon(me(0), nearly, at(2.4, 0)).kills()[0]);
-		assertTrue(Hits.one(around(me(0), List.of(nearly)), 0, 4).kills()[0]);
-		assertFalse(Hits.one(around(new Me(0, 0, new Charge(1.6, 1), 20, Hurt.NOT), List.of(nearly)), 0, 0).kills()[0]);
-		assertFalse(Hits.none(List.of(nearly)).kills()[0]);
+		assertEquals(2, soon(me(0), nearly).dead(0));
+		assertEquals(Hits.NEVER, soon(me(0), at(2.5, 0)).dead(0));
+		assertEquals(Hits.NEVER, soon(me(0), nearly, at(2.4, 0)).dead(0));
+		assertEquals(4 + 2, Hits.one(around(me(0), List.of(nearly)), 0, 4).dead(0));
+		assertEquals(Hits.NEVER, Hits.one(around(new Me(0, 0, new Charge(1.6, 1), 20, Hurt.NOT), List.of(nearly)), 0, 0).dead(0));
+		assertEquals(Hits.NEVER, Hits.none(List.of(nearly)).dead(0));
 	}
 
 	private static Hits soon(Me me, Melee... mobs) {

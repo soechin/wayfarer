@@ -1635,7 +1635,7 @@ How much health a fight will likely cost.
 | `whatStrikesSeldomCostsLess` | A mob that strikes every 40 ticks costs half as much as one that does so every 20 |
 | `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it, without the arrows |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
-| `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
+| `beyondTwiceItsRadiusAnExplosionDoesNothing` | Beyond twice its radius an explosion does nothing, as in vanilla |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
 | `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman or an archer |
 | `aHungryPlayerGetsAwayFromFewer` | Too hungry to sprint, only from a zombie |
@@ -1705,8 +1705,10 @@ What the blast of a creeper costs.
 
 | Test | What it checks |
 |---|---|
-| `costsLessTheFartherAwayThePlayerIs` | Less the farther away the player is, and nothing out of its range |
-| `costsLessThePlayerWhoGetsAwayAtOnce` | Less for who gets away at once |
+| `costsWhatItDoesWhereThePlayerIsThen` | It costs what it does at the distance at which the player is then |
+| `doesNotComeToItWhenThePlayerHasGotAwayOrItIsDead` | None when the player has got away or the creeper is dead before |
+| `whatIsLaterThanThePathGoesDoesNotMatterYet` | What is later than they look ahead does not matter yet |
+| `itIsBetterToGetAwayAtOnceThanAtTheLastMoment` | It is better to get away at once than at the last moment |
 
 ### RefugeTest
 
@@ -1794,6 +1796,9 @@ What hurts the player on one way.
 | `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
 | `whoHasWaitedLongEnoughHasToGetOn` | Who has waited long enough has to hit something or go on |
 | `aHitThatComesTooLateDoesNotGetThemOn` | A hit that comes too late does not count for that |
+| `noHitMakesUpForACreeperThatExplodes` | No hit makes up for a creeper that explodes |
+| `whatIsKilledNeitherExplodesNorStrikes` | What the hit kills neither explodes nor strikes |
+| `theFartherFromACreeperThatSwellsTheBetter` | The farther from a creeper that swells the better |
 | `theMobHadBetterStayInTheMiddleOfTheWindow` | A mob had better stay well out of its reach |
 
 ### OutlookTest
@@ -1846,7 +1851,7 @@ Which way the player steps in a fight.
 | `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |
 | `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
 | `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
-| `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells, until it is far enough |
+| `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells until it is far enough, also with a shield |
 | `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |
 | `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | After a sprint they hit only what they have looked at, because the push goes that way |
 

@@ -1635,7 +1635,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatStrikesSeldomCostsLess` | 每 40 刻才攻擊一次的，損血是每 20 刻一次的一半 |
 | `aHitIsWorthWhatItSaves` | 打中一下的價值，是之後的戰鬥少損失多少血，不算箭 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
-| `farEnoughAwayAnExplosionDoesNextToNothing` | 爆炸範圍到不了玩家時，照公式只有 1 點傷害 |
+| `beyondTwiceItsRadiusAnExplosionDoesNothing` | 超過爆炸半徑的兩倍就不會受傷，和原版一樣 |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |
 | `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者和弓手 |
 | `aHungryPlayerGetsAwayFromFewer` | 太餓不能衝刺時，只跑得過殭屍 |
@@ -1705,8 +1705,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `costsLessTheFartherAwayThePlayerIs` | 離得越遠越少，範圍外不會受傷 |
-| `costsLessThePlayerWhoGetsAwayAtOnce` | 立刻離開的損失比較少 |
+| `costsWhatItDoesWhereThePlayerIsThen` | 看爆炸時玩家離多遠，算損失多少血 |
+| `doesNotComeToItWhenThePlayerHasGotAwayOrItIsDead` | 玩家先離開，或苦力怕先死了，就不會爆炸 |
+| `whatIsLaterThanThePathGoesDoesNotMatterYet` | 比預測範圍還晚的先不管 |
+| `itIsBetterToGetAwayAtOnceThanAtTheLastMoment` | 立刻離開比最後一刻才離開好 |
 
 ### RefugeTest
 
@@ -1794,6 +1796,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whoLeavesDoesNotCareAboutHits` | 離開時不在乎打不打得到 |
 | `whoHasWaitedLongEnoughHasToGetOn` | 等夠久之後，不是打就是往前走 |
 | `aHitThatComesTooLateDoesNotGetThemOn` | 太晚才打中的不算 |
+| `noHitMakesUpForACreeperThatExplodes` | 打中別的也抵不過讓苦力怕爆炸 |
+| `whatIsKilledNeitherExplodesNorStrikes` | 被打死的不會再爆炸或攻擊 |
+| `theFartherFromACreeperThatSwellsTheBetter` | 離膨脹中的苦力怕越遠越好 |
 | `theMobHadBetterStayInTheMiddleOfTheWindow` | 生物離玩家遠一點比較好 |
 
 ### OutlookTest
@@ -1846,7 +1851,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |
 | `goesOutOfTheWayOfAnArrow` | 往旁邊閃開箭 |
 | `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
-| `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停 |
+| `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停；有盾牌也一樣 |
 | `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打也不掉下去 |
 | `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | 衝刺後只打剛才面向的，因為會往那個方向推 |
 

@@ -12,7 +12,8 @@ import java.util.Comparator;
  * @param loss    the health that it likely costs until then
  * @param saved   the health that their hits save in the rest of the fight
  * @param landing in how many ticks their next hit lands
- * @param room    how far the nearest mob stays out of its reach of the player, up to half of how much farther the player reaches
+ * @param room    how far the nearest mob stays out of its reach of the player, up to half of how much farther the player reaches, or how far they get
+ *                from a creeper that swells
  * @param far     how near the player gets to where they want to be, because they can let go of the keys there
  */
 public record Outlook(double danger, double dies, boolean idle, double loss, double saved, int landing, double room, double far) implements Comparable<Outlook> {

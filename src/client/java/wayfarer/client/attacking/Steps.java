@@ -125,7 +125,7 @@ final class Steps {
 		List<Foe> foes = mobs.stream().map(mob -> MobFacts.foe(player, mob)).toList();
 		List<Melee> near = IntStream.range(0, foes.size()).mapToObj(i -> melee(mobs.get(i), foes.get(i), FightOdds.worth(foes, i), me)).toList();
 		List<Blast> blasts = IntStream.range(0, foes.size()).filter(i -> MobFacts.swells(mobs.get(i)))
-			.mapToObj(i -> new Blast(mobs.get(i).getX(), mobs.get(i).getZ(), Shield.untilBlast((Creeper) mobs.get(i)), foes.get(i).damage())).toList();
+			.mapToObj(i -> new Blast(i, Shield.untilBlast((Creeper) mobs.get(i)), far -> MobFacts.blast(player, (Creeper) mobs.get(i), far))).toList();
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
 		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, player.getHealth(), me.hurt());
 		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), me.sent() == null && player.getFoodData().hasEnoughFood(),

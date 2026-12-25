@@ -75,4 +75,9 @@ record Hits(int first, int[] landings, boolean[] kills, double saved) {
 	int next(List<Melee> mobs) {
 		return IntStream.range(0, landings.length).filter(i -> mobs.get(i).sent() == Melee.NOT_SENT).map(i -> landings[i]).min().orElse(NEVER);
 	}
+
+	/** When that mob is dead, or {@link #NEVER}. */
+	int dead(int mob) {
+		return kills[mob] ? landings[mob] : NEVER;
+	}
 }

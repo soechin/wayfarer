@@ -145,13 +145,19 @@ public final class FightOdds {
 	}
 
 	/**
-	 * What an explosion does to a player whom nothing shields, before difficulty and armor, when a creeper is hit that comes closer.
-	 *
-	 * <p>Vanilla: {@code ExplosionDamageCalculator.getEntityDamageAmount}.
+	 * The same when a creeper is hit that comes closer.
 	 */
 	public static double blast(double radius, boolean room) {
-		double force = Math.max(0, 1 - (room ? BLAST_DISTANCE : BLAST_DISTANCE_AT_A_WALL) / (2 * radius));
-		return (force * force + force) / 2 * 7 * 2 * radius + 1;
+		return blast(radius, room ? BLAST_DISTANCE : BLAST_DISTANCE_AT_A_WALL);
+	}
+
+	/**
+	 * What an explosion does to a player so many blocks away whom nothing shields, before difficulty and armor. Vanilla: {@code
+	 * ExplosionDamageCalculator.getEntityDamageAmount}, and nothing beyond twice the radius ({@code ServerExplosion.hurtEntities}).
+	 */
+	public static double blast(double radius, double far) {
+		double force = 1 - far / (2 * radius);
+		return force < 0 ? 0 : (force * force + force) / 2 * 7 * 2 * radius + 1;
 	}
 
 	/**

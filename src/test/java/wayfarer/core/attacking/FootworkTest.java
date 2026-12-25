@@ -208,8 +208,16 @@ class FootworkTest {
 
 	@Test
 	void getsAwayFromACreeperThatSwells() {
-		assertTrue(leads(best(around(List.of(), List.of(new Blast(0.5, 3.5, 20, 20)), List.of()))).z() < 0);
-		assertEquals(Step.NONE, best(around(List.of(), List.of(new Blast(0.5, 8.5, 20, 20)), List.of())), "it stops by itself");
+		assertTrue(leads(best(swelling(3, Footwork.UNGUARDED))).z() < 0);
+		assertTrue(leads(best(swelling(3, 0))).z() < 0, "also behind the shield, because it takes the blocks with it");
+		Around far = swelling(8, Footwork.UNGUARDED);
+		assertEquals(best(around(far.mobs(), List.of(), List.of())), best(far), "it stops by itself");
+	}
+
+	/** It explodes in 20 ticks. */
+	private static Around swelling(double z, int guard) {
+		Melee creeper = zombie(0.5, 0.5 + z, 5, 0, foe(4, 8, 0, 0, true, 2, Attack.EXPLODES, guard == 0));
+		return Fights.around(List.of(creeper), List.of(new Blast(0, 20, far -> FightOdds.blast(3, far))), List.of(), null, false, guard);
 	}
 
 	@Test

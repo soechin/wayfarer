@@ -154,8 +154,10 @@ class FightOddsTest {
 	}
 
 	@Test
-	void farEnoughAwayAnExplosionDoesNextToNothing() {
-		assertEquals(1, FightOdds.blast(2, true));
+	void beyondTwiceItsRadiusAnExplosionDoesNothing() {
+		assertEquals(43, FightOdds.blast(3, 0.0));
+		assertEquals(1, FightOdds.blast(3, 6.0));
+		assertEquals(0, FightOdds.blast(3, 6.1));
 	}
 
 	@Test

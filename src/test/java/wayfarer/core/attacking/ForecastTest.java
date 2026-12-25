@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Me;
@@ -16,6 +17,7 @@ import static wayfarer.core.attacking.Fights.CHARGED;
 import static wayfarer.core.attacking.Fights.FEET;
 import static wayfarer.core.attacking.Fights.ZOMBIE;
 import static wayfarer.core.attacking.Fights.around;
+import static wayfarer.core.attacking.Fights.foe;
 import static wayfarer.core.attacking.Fights.me;
 import static wayfarer.core.attacking.Fights.noFalls;
 import static wayfarer.core.attacking.Fights.path;
@@ -37,7 +39,7 @@ class ForecastTest {
 
 	@Test
 	void theBlowsOfAllAreInTheOrderInWhichTheyLand() {
-		Blast blast = new Blast(0, 3, 1, 20);
+		Blast blast = new Blast(0, 1, _ -> 20);
 		Around all = around(List.of(at(1)), List.of(blast), List.of(ARROW), null, false, 0);
 		List<Blow> blows = new Forecast(STANDING, noFalls(STANDING), all).courses(Hits.none(all.mobs())).getFirst();
 		assertEquals(List.of(1, 2, 2 + 5), blows.stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList());
@@ -96,6 +98,36 @@ class ForecastTest {
 		Hits later = new Hits(Hits.NOBODY, new int[] {5 + 2}, new boolean[1], 0);
 		assertFalse(within(5, STANDING, null, later).idle());
 		assertTrue(within(4, STANDING, null, later).idle());
+	}
+
+	/** It explodes 3 blocks away from a player who stands, and leaves alone one who goes. */
+	@Test
+	void noHitMakesUpForACreeperThatExplodes() {
+		Around both = around(List.of(at(3), at(1)), List.of(new Blast(0, 15, _ -> 0)), List.of(), null, false, 0);
+		Hits zombie = Hits.one(both, 1, 0);
+		assertEquals(Hits.NEVER, new Forecast(STANDING, noFalls(STANDING), both).outlook(0, zombie, _ -> 1).landing());
+		Path away = path(-0.9, 20);
+		assertEquals(2, new Forecast(away, noFalls(away), both).outlook(0, zombie, _ -> 1).landing());
+	}
+
+	@Test
+	void whatIsKilledNeitherExplodesNorStrikes() {
+		Melee nearly = zombie(0, 1, 0, 18, foe(1, 3, 0.23, 1, true, 2, Attack.HITS, false));
+		Around alone = around(List.of(nearly), List.of(new Blast(0, 15, _ -> 20)), List.of(), null, false, 0);
+		Forecast forecast = new Forecast(STANDING, noFalls(STANDING), alone);
+		Outlook killed = forecast.outlook(0, Hits.one(alone, 0, 0), _ -> 0);
+		assertEquals(0, killed.loss());
+		assertEquals(2, killed.landing());
+		assertEquals(0, killed.room());
+		assertTrue(forecast.outlook(0, Hits.none(alone.mobs()), _ -> 0).loss() > 20);
+	}
+
+	@Test
+	void theFartherFromACreeperThatSwellsTheBetter() {
+		Around creeper = around(List.of(zombie(0, 3, 0, 0, foe(4, 0, 0, 0, true, 2, Attack.EXPLODES, false))), List.of(new Blast(0, 19, _ -> 0)), List.of(), null, false, 0);
+		Path away = path(-0.1, 20);
+		double going = new Forecast(away, noFalls(away), creeper).outlook(0, Hits.none(creeper.mobs()), _ -> 0).room();
+		assertTrue(going > new Forecast(STANDING, noFalls(STANDING), creeper).outlook(0, Hits.none(creeper.mobs()), _ -> 0).room());
 	}
 
 	@Test

@@ -164,8 +164,21 @@ final class MobFacts {
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
 		if (shoots(mob)) return arrow(player, mob);
-		double damage = mob instanceof Creeper creeper ? FightOdds.blast(creeper.isPowered() ? BLAST_RADIUS * TIMES_WHEN_CHARGED : BLAST_RADIUS, room)
-			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
+		return hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
+			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND));
+	}
+
+	/** What the explosion of a creeper costs the player with what they wear when it is so many blocks away. */
+	static double blast(LocalPlayer player, Creeper creeper, double far) {
+		return hurts(player, creeper, FightOdds.blast(radius(creeper), far));
+	}
+
+	private static double radius(Creeper creeper) {
+		return creeper.isPowered() ? BLAST_RADIUS * TIMES_WHEN_CHARGED : BLAST_RADIUS;
+	}
+
+	/** What is left of a damage by that mob after difficulty and armor. */
+	private static double hurts(LocalPlayer player, Mob mob, double damage) {
 		return Weapons.afterArmor(player, difficulty(player).scale(damage), player.damageSources().mobAttack(mob));
 	}
 

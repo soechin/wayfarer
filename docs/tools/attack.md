@@ -34,8 +34,8 @@ The player keeps moving, by the same rule against every kind of mob. In each gam
 2. Not to die. A small risk, below about 1 in 20, counts as none.
 3. To hit something or to get closer within the next second, when they have waited for one without either.
 4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. A blow that would throw them into lava, fire or a deep drop counts as all of their health.
-5. To hit as soon as possible.
-6. To keep the mobs farther away than they reach.
+5. To hit as soon as possible, but not to let a creeper explode for that, because it takes the blocks with it.
+6. To keep the mobs farther away than they reach, and a creeper that swells as far as possible.
 7. To get to where they want to be: at the mob, or behind something.
 
 Neither to step aside nor to block comes first by rule. Where there is room to go back, that costs less, and where there is none, the shield does.
@@ -45,7 +45,7 @@ The rest follows from how vanilla works:
 - **A mob that hits**: every hit that counts pushes it away, however little it hurts, and counts again after 10 game ticks. The player also reaches farther than most mobs. So they hit it as soon as it is in reach, step back while it recovers if it would get to them, and step up to it when it does not come.
 - **Several**: they hit them by turns, and step to where the others do not surround them.
 - **An archer**, such as a skeleton or a pillager: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. When there is no way to it, as to one on a tower, they go where it does not see them.
-- **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range.
+- **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
 
 For all of that:
