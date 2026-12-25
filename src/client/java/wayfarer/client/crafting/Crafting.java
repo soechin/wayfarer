@@ -56,6 +56,7 @@ public final class Crafting {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
+		OpenGrid.putBack(player);
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
 		if (recipes.isEmpty()) {
 			return Started.answered(RecipeBook.smelts(player, item)

@@ -113,6 +113,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			waitsForAScreen(ctx, server, mcp);
 			leavesNothingInTheGridBehindAScreen(ctx, server, mcp);
 			stopsWhenThePlayerOpensAChest(ctx, server, mcp);
+			goesOnWithWhatIsLeftInTheGrid(ctx, server, mcp);
 			saysThatThePlayerUsesAShield(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			pausesAtACraftingTableOfThePlayer(ctx, server, mcp);
@@ -407,6 +408,19 @@ public class CraftGameTest implements FabricClientGameTest {
 		if (planks != before + 4) throw new AssertionError("the log that was left in the grid should not be crafted, too: " + planks + " after " + before);
 		check("OK crafted=oak_planks n=4 carry=" + planks, again, "after the chest");
 		expectCarried(ctx, server, "oak_log " + (16 - planks / 4) + ", oak_planks " + planks, "after the chest");
+	}
+
+	/** The same with the only log, so that the player seems to carry none. */
+	private static void goesOnWithWhatIsLeftInTheGrid(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_log"));
+		var crafting = mcp.send("craft", arguments("oak_planks"));
+		while (!server.computeOnServer(s -> openChestWhileCrafting(player(s)))) ctx.waitTick();
+		mcp.await(ctx, "craft", crafting);
+		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> count(mc.player, "oak_log")) != 0) throw new AssertionError("the log should still be in the grid");
+		check("OK crafted=oak_planks n=4 carry=4", craft(ctx, mcp, "oak_planks"), "with the only log left in the grid");
+		expectCarried(ctx, server, "oak_planks 4", "with the only log left in the grid");
 	}
 
 	/** Opens a chest if there is a log in the grid of the inventory; answers whether it did. */

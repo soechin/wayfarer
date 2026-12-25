@@ -108,7 +108,7 @@ When it ends for any reason:
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
 - **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
-- **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory.
+- **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next call once the chest is closed, whatever that is to make, or when the player opens and closes their inventory.
 - **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
 
 ## Errors
@@ -170,7 +170,7 @@ Waiting and stopping:
 - Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made. Of two crafting tables, it uses the nearer one.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.
 - When the player opens the chat halfway, the empty bottles of the honey blocks are back in the inventory.
-- When the player opens a chest halfway it stops, and the chest stays open. The next call works and makes no more than it says, and nothing is lost.
+- When the player opens a chest halfway it stops, and the chest stays open. The next call works and makes no more than it says, and nothing is lost. The same with a single log, which the next call makes into planks.
 - While the player holds up a shield it gives up after 3 seconds.
 - Pressing B while the crafting table is open stops it, and so does closing the screen. The planks that are not slabs yet are back, and there are as many slabs as the reply says, with those that the server may have made. Holding B does not resume.
 - When the server does not open the crafting table, takes the planks back or does not answer, the reply says so.

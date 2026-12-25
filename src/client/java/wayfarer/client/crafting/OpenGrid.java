@@ -1,6 +1,7 @@
 package wayfarer.client.crafting;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
@@ -32,6 +33,17 @@ final class OpenGrid {
 		this.player = player;
 		this.menu = menu;
 		this.clicks = new MenuClicks(player, menu);
+	}
+
+	/**
+	 * Puts back what lies in the grid of the inventory without its screen, such as the materials of a craft that ended when the player opened a
+	 * chest. Vanilla: nobody sees it there, and it stays until that screen is opened and closed ({@code InventoryMenu.removed}). While the player has
+	 * something open, nothing happens.
+	 */
+	static void putBack(LocalPlayer player) {
+		if (player.containerMenu != player.inventoryMenu || Minecraft.getInstance().gui.screen() instanceof InventoryScreen) return;
+		MenuClicks clicks = new MenuClicks(player, player.inventoryMenu);
+		player.inventoryMenu.getInputGridSlots().stream().filter(Slot::hasItem).forEach(clicks::moveAll);
 	}
 
 	AbstractCraftingMenu menu() {
