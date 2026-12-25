@@ -131,6 +131,8 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或使用到一半死亡。
 - `BUSY`：已經有另一個動作在執行。
+- `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `PAUSED`：玩家暫停了 AI，不論是使用之前還是使用到一半。
 - `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。這次使用會被取消。
 

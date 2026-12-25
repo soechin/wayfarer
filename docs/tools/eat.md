@@ -90,6 +90,8 @@ The tool reads from the item which effects it can give, and refuses it when one 
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or meanwhile.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 

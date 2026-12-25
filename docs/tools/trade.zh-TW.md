@@ -134,6 +134,8 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或交易到一半死亡。
 - `BUSY`：已經有另一個動作在執行。
+- `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `PAUSED`：玩家暫停了 AI，不論是交易之前還是交易到一半。
 - `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。這次交易會被取消。
 
