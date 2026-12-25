@@ -6,7 +6,7 @@ plugins {
 	id 'maven-publish'
 	id 'jacoco'
 	id 'pmd'
-	id 'com.diffplug.spotless' version '8.12.0'
+	id 'com.diffplug.spotless' version "${spotless_version}"
 }
 
 repositories {
@@ -66,11 +66,11 @@ dependencies {
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def versions = [version: project.version, minecraft_version: project.minecraft_version, loader_version: project.loader_version]
+	inputs.properties versions
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand versions
 	}
 }
 

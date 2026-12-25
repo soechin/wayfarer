@@ -2,7 +2,7 @@ package wayfarer.core.nav;
 
 /**
  * The player's size, jump and speed, and how much room and time their moves need. Vanilla numbers are read with javap
- * from the 26.4.1 jar; core cannot use Minecraft, so they are copied here.
+ * from the Minecraft jar; core cannot use Minecraft, so they are copied here.
  */
 public final class Body {
 	/** Vanilla: {@code Avatar.STANDING_DIMENSIONS} is {@code EntityDimensions.scalable(0.6f, 1.8f)}. */

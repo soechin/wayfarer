@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 /** The key that lets go of the mouse, so that the player can use other windows while the AI plays, and takes it back. */
 public final class MouseKey {
 	/**
-	 * Design choice: Left Alt is unbound in vanilla 26.4.1 and easy to reach. Cost: where Alt+Tab switches windows, that
+	 * Design choice: Left Alt is unbound in vanilla ({@code Options.keyMappings}) and easy to reach. Cost: where Alt+Tab switches windows, that
 	 * lets go of the mouse or takes it back as well. Players can rebind it in Controls.
 	 */
 	public static final int DEFAULT_KEY = InputConstants.KEY_LALT;

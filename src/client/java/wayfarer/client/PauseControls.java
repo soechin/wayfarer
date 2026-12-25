@@ -41,7 +41,7 @@ import java.util.function.Supplier;
 /** The pause key and the HUD line that shows what the AI does and whether it can play. */
 public final class PauseControls {
 	/**
-	 * Design choice: B is unbound in vanilla 26.4.1 and sits next to WASD, so the player can stop the AI without
+	 * Design choice: B is unbound in vanilla ({@code Options.keyMappings}) and sits next to WASD, so the player can stop the AI without
 	 * moving the left hand. Players can rebind it in Controls.
 	 */
 	public static final int DEFAULT_KEY = InputConstants.KEY_B;
