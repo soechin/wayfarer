@@ -42,10 +42,23 @@ class DoorTest {
 	}
 
 	@Test
+	void aPressurePlateOpensItOnlyForWhoStandsOnIt() {
+		Door iron = DoorScene.iron(0, 0, NORTH);
+		assertTrue(iron.opensByItself(NORTH));
+		assertTrue(iron.opensFrom(NORTH));
+		assertFalse(iron.opensFrom(SOUTH), "behind it");
+		assertFalse(iron.opensFrom(null), "in the doorway");
+		assertFalse(DOOR.opensByItself(NORTH));
+		assertTrue(DOOR.opensFrom(NORTH), "with a click");
+		assertTrue(DOOR.opensFrom(null), "with a click from the doorway");
+	}
+
+	@Test
 	void theWalkBreaksNothingThatHoldsOnToADoor() {
-		assertNull(Door.refusal(null));
+		assertNull(DOOR.refusal(null));
 		assertEquals("ERR NOT_ALLOWED | wall_torch at 0,2,-1 would come off or down with it; switch_block opens it all the same | hint="
-			+ ErrorCode.NOT_ALLOWED.hint(), Door.refusal("wall_torch at 0,2,-1").text());
+			+ ErrorCode.NOT_ALLOWED.hint(), DOOR.refusal("wall_torch at 0,2,-1").text());
+		assertEquals("wall_torch at 0,2,-1 would come off or down with it", DoorScene.iron(0, 0).refusal("wall_torch at 0,2,-1").reason(), "no click opens it");
 	}
 
 	@Test

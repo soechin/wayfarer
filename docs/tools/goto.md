@@ -27,6 +27,12 @@ OK pos=15,252,-5 left_open=12,64,-5
 
 `left_open` is only there when the player has opened a door on the way that could not be closed again and is still open. It is the lower half of the door, and several are separated by `;`.
 
+```
+OK pos=15,252,-5 one_way=12,64,-5
+```
+
+`one_way` is only there when the player has come through an iron door that [does not open](#pressure-plates) from the side where they came out. They cannot go back through it. It is written like `left_open`.
+
 ## The route
 
 A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Among routes that take equally long, it keeps near the straight line to the target.
@@ -67,6 +73,8 @@ Calculated from vanilla physics, in ticks.
 
 A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
+A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more (24 walks). So a detour of 2 steps is taken there as well.
+
 ### Blocks
 
 | Kind | Blocks |
@@ -98,7 +106,7 @@ A door is a leaf on one side of its block, as high and as wide as the block and 
 
 - The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
 - `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
-- An iron door that is closed bars the way, and so does an open door whose leaf is across it. The route then leads around.
+- It goes through a closed iron door only over a [pressure plate](#pressure-plates) of wood or stone. Any other closed iron door bars the way, and so does an open door whose leaf is across it. The route then leads around.
 - Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
 - The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
 - The route does not drop into a doorway, because the player could land on the leaf.
@@ -199,6 +207,7 @@ When a door does not open, it counts as a wall until the call ends, and the play
 - `switch_block` would refuse to open it
 - something is in front of it for 3 seconds, such as a mob
 - the server takes it back, as in a protected area
+- the pressure plate in front of it has not opened it after 3 seconds
 
 When there is no other way, the error names each of these doors and says why:
 
@@ -215,6 +224,19 @@ ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at
 Neither of them names a door that somebody else has closed by then.
 
 It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 2 minutes more than the first route can take, the call ends as `STUCK`.
+
+### Pressure plates
+
+When a pressure plate of wood or stone is right in front of a door, the player does not click. They stop on the plate, wait until the door is open and walk through. The plate closes the door behind them. It is the same for doors of iron, wood and copper.
+
+- The plate has to be on the place from which the player goes into the doorway, at the height of the lower half of the door. There it opens the door whatever else is built around it.
+- The door closes 0 to 20 ticks after the player has left the plate. They are past the leaf 8 to 10 ticks after they have stepped on it (measured in 24 walks, straight on and with a turn on the plate).
+- For an iron door without such a plate on the side where the player comes out, the reply has [`one_way`](#reply). When the call ends early behind it, the error says `does not open from this side: iron_door at 0,64,2`.
+
+These iron doors stay walls:
+
+- those with a pressure plate of iron or gold. Such a plate goes up after at most 10 ticks, so the door could close in front of the player
+- those with a button or a lever, or with a plate that is farther away, on a step or on soul sand
 
 ### Stairs and steps down
 
@@ -299,7 +321,8 @@ The player sees the way and the target as particles, see [On the screen](README.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
 - When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
 - When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
-- On a slow connection, a pressure plate can open a door on the server just before the click of the player gets there, which then closes it. That door counts as one that did not open, and the next `goto` can open it. This follows from the code and was not seen in the game.
+- When `goto` is called while the player stands on the pressure plate already, the door can close in front of them in the doorway, because nobody knows when the plate goes up. The walk then ends as `STUCK`. Measured for each of the 20 ticks at which they can set out: 3 of 20 with the leaf on the far side, none with the leaf on the near side. From that doorway, `goto` finds no way through an iron door. Walk back to a place in front of the plate first, and from there through the door.
+- An error does not say `does not open from this side` when the call ends before the first stop behind the door. Neither the reply nor an error tells of an iron door that was open already when the player came.
 
 ## Errors
 
@@ -390,7 +413,11 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - Out of the doorway of a closed door: to the side of the leaf it is opened and closed, to the other side it stays closed.
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
 - With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
-- A closed iron door: the `NO_PATH` error.
+- A closed iron door, also with a pressure plate of iron in front of it: the `NO_PATH` error.
+- Through an iron door with a pressure plate on both sides, back with a turn on the plate, and through once more, with the leaf on either side of the block, the hinge on either side, and plates of stone and of oak: the plates close the door each time.
+- An iron door with a pressure plate on one side only: the reply names it as `one_way`, and there is no way back.
+- A pressure plate that does not open the door: the error says so after 3 seconds.
+- An oak door with a pressure plate only behind it: the player opens it, closes it while standing on that plate, and it stays closed.
 - A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error gives the same reason.
 - A door that the server does not let the player open: the error says so. With a gap in the wall the player goes around through that instead.
 - A door behind a villager: the error says so after 3 seconds.

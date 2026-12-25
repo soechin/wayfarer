@@ -3,8 +3,10 @@ package wayfarer.client.going;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import wayfarer.client.nav.Walking;
@@ -21,7 +23,9 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
 
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -60,8 +64,24 @@ record WayAhead(Route route, ToolResult none) {
 		SwitchRules.Block door = Switches.read(state, half);
 		if (door == null || door.state().equals(SwitchRules.OPEN)) return null;
 		BlockPos lower = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? half.below() : half;
-		return new Door(new Pos(lower.getX(), lower.getY(), lower.getZ()), door.id(), blocks.cell(state, half),
-			blocks.cell(Switches.clicked(state), half), door.byHand(), holds(level, lower));
+		return new Door(pos(lower), door.id(), blocks.cell(state, half), blocks.cell(Switches.clicked(state), half), door.byHand(), plates(level, lower),
+			holds(level, lower));
+	}
+
+	/**
+	 * The pressure plates beside the lower half of a door. Vanilla: a plate powers what is beside it as long as somebody stands on it, and looks
+	 * every 20 ticks whether they still do ({@code BasePressurePlateBlock.getPressedTime}). Measured: 8 to 10 ticks after it has gone down, the
+	 * player is past the leaf, straight on or with a turn on the plate (24 walks). Design choice: not those of iron and gold
+	 * ({@code WeightedPressurePlateBlock}), which look every 10 ticks, so that the door could close in front of the player. Cost: an iron door
+	 * with one of them is a wall.
+	 */
+	private static Set<Pos> plates(Level level, BlockPos lower) {
+		return Direction.Plane.HORIZONTAL.stream().map(lower::relative).filter(at -> level.getBlockState(at).getBlock() instanceof PressurePlateBlock)
+			.map(WayAhead::pos).collect(Collectors.toSet());
+	}
+
+	private static Pos pos(BlockPos at) {
+		return new Pos(at.getX(), at.getY(), at.getZ());
 	}
 
 	/** What would come off or down when the door with this lower half opens or closes, such as {@code wall_torch at 1,2,3}, or null. */

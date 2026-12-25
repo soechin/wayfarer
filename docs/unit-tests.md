@@ -375,7 +375,8 @@ A closed door on the way.
 | `itHasTwoHalves` | A door is in its block and the one above it, and in no other |
 | `theLeafIsInTheWayOnItsSideInBothDirections` | The leaf bars the way in and out on its side, and not past it; once the door is open, it does so on another side |
 | `whoSetsOutInTheDoorwayComesFromNoSide` | From inside the doorway only the way out counts |
-| `theWalkBreaksNothingThatHoldsOnToADoor` | The refusal to open a door with a torch on it, and none without |
+| `aPressurePlateOpensItOnlyForWhoStandsOnIt` | An iron door opens from the place with the plate, not from behind it or from the doorway; a wooden one opens from everywhere |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | The refusal to open a door with a torch on it, and none without; only for a door that a click opens it names `switch_block` |
 | `aClosedDoorIsNoTarget` | The error for a target in a closed door |
 
 ### DoorsTest
@@ -384,13 +385,14 @@ The world as it is for a player who opens doors.
 
 | Test | What it checks |
 |---|---|
-| `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click opens are room to every side; the wall beside it is a wall |
-| `otherDoorsAreAsTheyAre` | An iron door and an open door keep their leaf |
+| `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click or a pressure plate opens are room to every side; the wall beside it is a wall |
+| `otherDoorsAreAsTheyAre` | An iron door without a pressure plate and an open door keep their leaf |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
 | `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
 | `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
-| `onlyWhatAClickOpensHasToBeOpened` | Iron doors and doors that did not open are not to be opened |
+| `aPressurePlateIsAWayOnlyFromItsSide` | An iron door is a way from the side with the plate, and none from behind it or out of the doorway past its leaf |
+| `onlyWhatCanBeOpenedHasToBe` | Iron doors without a pressure plate and doors that did not open are not to be opened |
 | `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
 
 ### RouteTest
@@ -401,6 +403,7 @@ A route with the doors on it.
 |---|---|
 | `aDoorIsOpenedFromThePlaceBeforeIt` | The door is found on the route, and is opened from the place before its doorway |
 | `fromItsDoorwayWhenThePlayerSetsOutThere` | A player who sets out in the doorway opens it from there |
+| `aPressurePlateOpensADoorByItselfAndCanBeOnBothSides` | A door with a pressure plate in front needs no click, and it is told whether it opens from behind as well |
 | `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
 | `aDoorThatIsOpenIsOnlyADoorway` | An open door is not to be opened, but its doorway is no place to stop in |
 | `behindDoorwaysThatFollowOneAnother` | The first place behind two doorways in a row is the one after both |
@@ -420,7 +423,9 @@ Which way is chosen when there are doors, and what an error says about them.
 | `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
 | `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
-| `anIronDoorIsAWallThatNobodyNames` | An iron door bars the way, and the error stays as it is |
+| `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
+| `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | With a plate on one side there is a route from there and none back, and the closed door is no target |
+| `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | From the doorway of a closed iron door there is a route only to the side without the leaf, also with a plate on both sides |
 | `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
 | `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
 | `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
@@ -434,6 +439,10 @@ What the player does next on the way, and which doors they have left open.
 | `withoutADoorItIsOneWalk` | Without a door it is one walk to the end |
 | `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | Walk up to the door, open it, walk through, close it, and go on |
 | `leavesADoorThatSomebodyElseHasOpened` | A door that was open when the player came is not closed, and no error tells of it |
+| `waitsForAPressurePlateAndLeavesTheDoorToIt` | The player waits on the plate until the door is open, and does not close it behind them |
+| `tellsOfADoorThatDoesNotOpenFromTheOtherSide` | An iron door without a plate behind it is in the reply and in errors, once the player is through |
+| `inTheDoorwayTheOtherSideIsStillToCome` | While the player is in its doorway, no error tells of it yet |
+| `looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor` | After 3 seconds, counted anew for each door, the door counts as one that did not open, and the error says why |
 | `closesTheFirstDoorBeforeItOpensTheSecond` | With one place between two doors, the first is closed before the second is opened |
 | `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | The second is opened from the doorway of the first, and both are closed behind it |
 | `looksForAnotherWayWhenADoorDoesNotOpen` | After a door that did not open comes another route, from where the player is |

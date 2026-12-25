@@ -114,6 +114,7 @@ final class DoorWalk implements Action {
 				yield begin(Ready.to(Walking.along(player, grid, goal, from, steps, false)));
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));
+			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
 			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(door), SwitchRules.CLOSED));
 			case Journey.Next.LookAgain() -> lookAgain();
 			case Journey.Next.Arrived() -> journey.arrived(here(), this::isClosed);
@@ -127,7 +128,7 @@ final class DoorWalk implements Action {
 
 	/** Looks once more at what the door holds, because the route can be older. */
 	private Ready open(Door door) {
-		ToolResult refusal = Door.refusal(WayAhead.holds(player.level(), lower(door)));
+		ToolResult refusal = door.refusal(WayAhead.holds(player.level(), lower(door)));
 		return refusal == null ? Switching.ready(player, half(door), SwitchRules.OPEN) : Ready.answered(refusal);
 	}
 

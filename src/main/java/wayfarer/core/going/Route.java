@@ -23,9 +23,11 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	/**
 	 * A door on the way.
 	 *
-	 * @param doorway the index of the place in it
+	 * @param doorway  the index of the place in it
+	 * @param byItself whether a pressure plate opens it, on the place from which the player would open it otherwise
+	 * @param oneWay   whether the player does not get it open again from the place behind it
 	 */
-	record Passage(Door door, int doorway) {
+	record Passage(Door door, int doorway, boolean byItself, boolean oneWay) {
 		/** The index of the place from which the player opens it: the one before the doorway, or the doorway itself when they set out there. */
 		int from() {
 			return Math.max(0, doorway - 1);
@@ -40,8 +42,10 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		for (int i = 0; i < places.size(); i++) {
 			Pos place = places.get(i);
 			if (world.isDoorway(place)) doorways.add(i);
-			Door door = world.toOpen(i == 0 ? null : places.get(i - 1), place, i == places.size() - 1 ? null : places.get(i + 1));
-			if (door != null) doors.add(new Passage(door, i));
+			Pos before = i == 0 ? null : places.get(i - 1);
+			Pos after = i == places.size() - 1 ? null : places.get(i + 1);
+			Door door = world.toOpen(before, place, after);
+			if (door != null) doors.add(new Passage(door, i, door.opensByItself(before), !door.opensFrom(after)));
 		}
 		return new Route(places, doors, doorways);
 	}

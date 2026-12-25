@@ -43,9 +43,9 @@ public final class RouteSearch {
 				return new Found(null, result, stands ? doors.at(end) : null);
 			}
 			Route route = Route.of(doors, start, result.steps());
-			List<Door> refused = route.doors().stream().map(Route.Passage::door).filter(door -> Door.refusal(door.holds()) != null).toList();
+			List<Door> refused = route.doors().stream().map(Route.Passage::door).filter(door -> door.refusal(door.holds()) != null).toList();
 			if (refused.isEmpty()) return new Found(route, result, null);
-			for (Door door : refused) shut.put(door, " stays closed, because " + Door.refusal(door.holds()).reason());
+			for (Door door : refused) shut.put(door, " stays closed, because " + door.refusal(door.holds()).reason());
 		}
 	}
 

@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.going.Journey.Next;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
@@ -92,6 +93,63 @@ class JourneyTest {
 		assertEquals(STUCK, ended(journey));
 		walks(journey, -1, 3);
 		assertEquals(new Next.Arrived(), journey.next());
+	}
+
+	@Test
+	void waitsForAPressurePlateAndLeavesTheDoorToIt() {
+		Door both = DoorScene.iron(0, 0, at(-1), at(1));
+		Journey journey = journey(DoorScene.of(both));
+		walks(journey, -2, -1);
+		assertEquals(new Next.Await(both), journey.next());
+		assertFalse(journey.awaited(false));
+		assertEquals(new Next.Await(both), journey.next());
+		assertTrue(journey.awaited(true));
+		assertEquals(STUCK, ended(journey), "the door is not the player's to close");
+		walks(journey, -1, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+		assertEquals("OK pos=0,1,3", arrived(journey, "0,1,3").text());
+	}
+
+	@Test
+	void tellsOfADoorThatDoesNotOpenFromTheOtherSide() {
+		Door first = DoorScene.iron(0, 0, at(-1));
+		Door second = DoorScene.iron(0, 2, at(1));
+		Journey journey = journey(DoorScene.of(first, second));
+		walks(journey, -2, -1);
+		assertTrue(journey.awaited(true));
+		assertEquals(STUCK, ended(journey), "not yet through");
+		walks(journey, -1, 1);
+		assertEquals("ERR STUCK | stuck; does not open from this side: iron_door at 0,1,0 | hint=try again", ended(journey).text());
+		assertTrue(journey.awaited(true));
+		walks(journey, 1, 3);
+		assertEquals("OK pos=0,1,3 one_way=0,1,0;0,1,2", arrived(journey, "0,1,3").text());
+	}
+
+	@Test
+	void inTheDoorwayTheOtherSideIsStillToCome() {
+		Door automatic = DoorScene.iron(0, 0, at(-1));
+		Journey journey = journey(DoorScene.of(automatic, NEXT));
+		walks(journey, -2, -1);
+		assertTrue(journey.awaited(true));
+		walks(journey, -1, 0);
+		assertEquals(STUCK, ended(journey));
+		opens(journey, NEXT, SWITCHED, true);
+	}
+
+	@Test
+	void looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor() {
+		Door first = DoorScene.iron(0, 0, at(-1));
+		Door second = DoorScene.iron(0, 2, at(1));
+		Journey journey = journey(DoorScene.of(first, second));
+		walks(journey, -2, -1);
+		assertFalse(journey.awaited(false));
+		assertTrue(journey.awaited(true));
+		walks(journey, -1, 1);
+		for (int i = 1; i < WaitLimits.BLOCKED; i++) assertFalse(journey.awaited(false), "each door has its own 3 seconds");
+		assertTrue(journey.awaited(false));
+		assertEquals(new Next.LookAgain(), journey.next());
+		assertEquals("ERR STUCK | stuck; iron_door at 0,1,2 did not open: the pressure plate in front of it did not open it | hint=try again",
+			search.withDoors(STUCK).text());
 	}
 
 	@Test

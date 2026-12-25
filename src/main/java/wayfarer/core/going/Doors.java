@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * The world for a player who opens the closed doors on the way: the leaf of one that a click opens is in nobody's way, but to open it takes
- * time. The others are as they are. A closed door is no place to end in. One for each look at the world.
+ * The world for a player who opens the closed doors on the way: the leaf of one that a click or a pressure plate opens is in nobody's way, but to
+ * open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
  */
 final class Doors implements Grid {
 	/**
@@ -20,10 +20,12 @@ final class Doors implements Grid {
 	 * turning round, closing and going on. In 12 walks in the game, straight and aslant through doors with the hinge on either side, that was 7 to
 	 * 11, and most on the straight ones. That is a detour of 2 steps, but not of 4. Cost: the server answered at once there. One that is far away
 	 * takes a round trip longer for each of the two clicks, so goto goes through a door where a way around it would take a little less time.
+	 * Design choice: one that a pressure plate opens counts as much, although it takes only 0 to 2 longer (24 walks). Cost: a detour of 2 steps
+	 * where that door would be quicker.
 	 */
 	static final int TICKS = 11;
 
-	/** Either half of a door that a click opens. */
+	/** Either half of a door that can be opened. */
 	private static final Cell OUT_OF_THE_WAY = Cell.doorway(0, 0);
 
 	private final Grid world;
@@ -56,7 +58,7 @@ final class Doors implements Grid {
 	}
 
 	private boolean opens(Door door) {
-		return door.byHand() && !shut.contains(door);
+		return (door.byHand() || !door.plates().isEmpty()) && !shut.contains(door);
 	}
 
 	/** Whether that place is in a doorway, open or not. On soul sand, the feet are below the door. */
@@ -87,11 +89,14 @@ final class Doors implements Grid {
 		return at(place) == null;
 	}
 
-	/** {@inheritDoc} It counts when the player leaves the doorway: whether they have to open the door depends on where they come from and go to. */
+	/**
+	 * {@inheritDoc} It counts when the player leaves the doorway: whether they have to open the door, and whether they can, depends on where they
+	 * come from and go to.
+	 */
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
 		Door door = toOpen(before, place, next);
 		if (door == null) return 0;
-		return door.barsWhenOpen(place, before, next) ? Double.POSITIVE_INFINITY : TICKS;
+		return door.opensFrom(before) && !door.barsWhenOpen(place, before, next) ? TICKS : Double.POSITIVE_INFINITY;
 	}
 }

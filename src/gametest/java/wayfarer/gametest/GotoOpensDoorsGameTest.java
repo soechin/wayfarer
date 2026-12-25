@@ -37,6 +37,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 	private static final BlockPos START = new BlockPos(0, FEET, 0);
 	private static final BlockPos BEFORE = FLOOR.north();
+	private static final BlockPos BEHIND = FLOOR.south();
 	private static final BlockPos BEYOND = new BlockPos(0, FEET, 4);
 	private static final String DOOR = "oak_door at " + text(FLOOR);
 	/** The error when the wall shuts the player in. */
@@ -65,6 +66,10 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			goesOverAStepWithADoorOnIt(ctx, server, mcp);
 			setsOutInTheDoorway(ctx, server, mcp);
 			leavesADoorOpenThatWasOpen(ctx, server, mcp);
+			waitsOnAPressurePlate(ctx, server, mcp);
+			tellsOfADoorThatDoesNotOpenFromBehind(ctx, server, mcp);
+			closesAWoodenDoorFromAPressurePlate(ctx, server, mcp);
+			looksForAnotherWayWhenAPressurePlateDoesNothing(ctx, server, mcp);
 			takesAShortDetourInstead(ctx, server, mcp);
 			doesNotOpenOtherDoors(ctx, server, mcp);
 			looksForAnotherWayWhenTheServerKeepsItClosed(ctx, server, mcp);
@@ -163,6 +168,60 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		expectOpened(true, goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND), "over a pressure plate"), "a door behind a pressure plate");
 		ctx.waitFor(mc -> !isOpen(mc.level, FLOOR));
 		PROTECTED.clear();
+		clear(ctx, server);
+	}
+
+	/**
+	 * An iron door with a pressure plate on both sides, with the leaf on the far side and on the near side and with the hinge on either side: straight
+	 * through, back with a turn on the plate, and through once more from there. Each time the plates close it behind the player.
+	 */
+	private static void waitsOnAPressurePlate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String plate : List.of("stone_pressure_plate", "oak_pressure_plate")) {
+			for (String door : List.of("facing=south", "facing=south,hinge=right", "facing=north", "facing=north,hinge=right")) {
+				ironDoor(ctx, server, door, plate, BEFORE, BEHIND);
+				teleport(ctx, server, START.getX(), FEET, START.getZ());
+				for (BlockPos end : List.of(BEHIND.east(2), BEFORE.west(2), BEYOND)) {
+					String when = "over a " + plate + " through a door with " + door + " to " + text(end);
+					expectOpened(true, goes(ctx, mcp, end, "OK pos=" + text(end), when), "the door " + when);
+					awaitClosed(ctx, server);
+				}
+			}
+		}
+		clear(ctx, server);
+	}
+
+	private static void tellsOfADoorThatDoesNotOpenFromBehind(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		ironDoor(ctx, server, "facing=south", "stone_pressure_plate", BEFORE);
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND) + " one_way=" + text(FLOOR), "through a door with a pressure plate only in front");
+		awaitClosed(ctx, server);
+		goes(ctx, mcp, START, "ERR NO_PATH | no walking route to " + text(START) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
+			+ text(BEHIND) + INSIDE, "back from there");
+		clear(ctx, server);
+	}
+
+	/** The plate behind it holds it open as well, but the player who stands there closes it, and it stays closed when they leave. */
+	private static void closesAWoodenDoorFromAPressurePlate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server, FLOOR);
+		place(ctx, server, BEHIND, "stone_pressure_plate");
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		expectOpened(true, goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND), "through a wooden door with a pressure plate behind it"), "a wooden door");
+		expectDoor(server, FLOOR, false, "a wooden door with a pressure plate behind it");
+		ctx.waitFor(mc -> !mc.level.getBlockState(BEHIND).getValue(BlockStateProperties.POWERED));
+		expectDoor(server, FLOOR, false, "a wooden door after the pressure plate has gone up");
+		clear(ctx, server);
+	}
+
+	/** The door has a signal already, so the plate changes nothing about it. */
+	private static void looksForAnotherWayWhenAPressurePlateDoesNothing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		ironDoor(ctx, server, "facing=south,powered=true", "stone_pressure_plate", BEFORE);
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		goes(ctx, mcp, BEYOND, SHUT_IN + "; iron_door at " + text(FLOOR) + " did not open: the pressure plate in front of it did not open it; stopped at "
+			+ text(BEFORE) + INSIDE, "with a pressure plate that does not open the door");
+
+		ironDoor(ctx, server, "facing=south", "heavy_weighted_pressure_plate", BEFORE);
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		expectOpened(false, goes(ctx, mcp, BEYOND, SHUT_IN + INSIDE, "with a pressure plate of iron"), "a door with a pressure plate of iron");
 		clear(ctx, server);
 	}
 
@@ -317,6 +376,19 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		row(ctx, server, door.getZ());
 		placeDoor(ctx, server, door, "oak_door", "facing=south");
+	}
+
+	/** The same with an iron door and with pressure plates. */
+	private static void ironDoor(ClientGameTestContext ctx, TestServerContext server, String properties, String plate, BlockPos... places) {
+		wall(ctx, server, FLOOR);
+		for (BlockPos pos : places) place(ctx, server, pos, plate);
+		placeDoor(ctx, server, FLOOR, "iron_door", properties);
+	}
+
+	/** Until the pressure plate that opened it has gone up. */
+	private static void awaitClosed(ClientGameTestContext ctx, TestServerContext server) {
+		ctx.waitFor(mc -> !isOpen(mc.level, FLOOR));
+		expectDoor(server, FLOOR, false, "a door behind a pressure plate");
 	}
 
 	private static void row(ClientGameTestContext ctx, TestServerContext server, int z) {

@@ -25,7 +25,7 @@ class RouteTest {
 	void aDoorIsOpenedFromThePlaceBeforeIt() {
 		Route route = route(DoorScene.of(DOOR), -2, 2);
 		assertEquals(List.of(new Pos(0, 1, -2), new Pos(0, 1, -1), new Pos(0, 1, 0), new Pos(0, 1, 1), new Pos(0, 1, 2)), route.places());
-		assertEquals(List.of(new Route.Passage(DOOR, 2)), route.doors());
+		assertEquals(List.of(new Route.Passage(DOOR, 2, false, false)), route.doors());
 		assertEquals(1, route.doors().getFirst().from());
 		assertEquals(Set.of(2), route.doorways());
 	}
@@ -33,8 +33,19 @@ class RouteTest {
 	@Test
 	void fromItsDoorwayWhenThePlayerSetsOutThere() {
 		Route route = route(DoorScene.of(DOOR), 0, -2);
-		assertEquals(List.of(new Route.Passage(DOOR, 0)), route.doors());
+		assertEquals(List.of(new Route.Passage(DOOR, 0, false, false)), route.doors());
 		assertEquals(0, route.doors().getFirst().from());
+	}
+
+	@Test
+	void aPressurePlateOpensADoorByItselfAndCanBeOnBothSides() {
+		Pos before = new Pos(0, 1, -1);
+		Pos behind = new Pos(0, 1, 1);
+		Door oneWay = DoorScene.iron(0, 0, before);
+		assertEquals(List.of(new Route.Passage(oneWay, 2, true, true)), route(DoorScene.of(oneWay), -2, 2).doors());
+		Door both = DoorScene.iron(0, 0, before, behind);
+		assertEquals(List.of(new Route.Passage(both, 2, true, false)), route(DoorScene.of(both), -2, 2).doors());
+		assertEquals(List.of(new Route.Passage(both, 2, true, false)), route(DoorScene.of(both), 2, -2).doors());
 	}
 
 	@Test

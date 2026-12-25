@@ -7,6 +7,7 @@ import wayfarer.core.nav.TestGrid;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Flat ground with walls from west to east, and closed doors in them. The player comes from the north. */
 final class DoorScene {
@@ -25,7 +26,13 @@ final class DoorScene {
 
 	/** One made of oak, which is closed with the leaf to the north. When it is open, the leaf is to the west. */
 	static Door door(int x, int z) {
-		return new Door(new Pos(x, 1, z), "oak_door", Cell.doorway(0, -1), Cell.doorway(-1, 0), true, null);
+		return new Door(new Pos(x, 1, z), "oak_door", Cell.doorway(0, -1), Cell.doorway(-1, 0), true, Set.of(), null);
+	}
+
+	/** The same made of iron, with a pressure plate on each of these places. */
+	static Door iron(int x, int z, Pos... plates) {
+		Door door = door(x, z);
+		return new Door(door.pos(), "iron_door", door.closed(), door.open(), false, Set.of(plates), null);
 	}
 
 	DoorScene wall(int z) {

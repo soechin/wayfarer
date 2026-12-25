@@ -6,6 +6,8 @@ import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Set;
+
 /**
  * A door that is closed.
  *
@@ -14,9 +16,10 @@ import wayfarer.core.result.ToolResult;
  * @param closed what each half is now, with its leaf on one side
  * @param open   what each half is once the door is open, with its leaf on another side
  * @param byHand whether a click opens it, unlike an iron door
+ * @param plates the pressure plates beside it that open it for a player who stands on them
  * @param holds  what would come off or down when it opens, such as {@code wall_torch at 1,2,3}, or null
  */
-public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, String holds) {
+public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, Set<Pos> plates, String holds) {
 	/** Whether one of its halves is there. */
 	boolean has(Pos half) {
 		return half.equals(pos) || half.equals(pos.up(1));
@@ -38,6 +41,16 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 		return isToward(open, doorway, before) || isToward(open, doorway, after);
 	}
 
+	/** Whether it opens by itself for a player in that place, or for one who is in none, null. */
+	boolean opensByItself(Pos place) {
+		return place != null && plates.contains(place);
+	}
+
+	/** Whether a player in that place gets it open, one way or the other. */
+	boolean opensFrom(Pos place) {
+		return byHand || opensByItself(place);
+	}
+
 	/** Whether the leaf is on the side of the doorway that is toward this neighbor. */
 	private static boolean isToward(Cell leaf, Pos doorway, Pos beside) {
 		return beside != null && leaf.bars(beside.x() - doorway.x(), beside.z() - doorway.z());
@@ -49,9 +62,9 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 	 *
 	 * @param holds what would come off or down with it, or null
 	 */
-	public static ToolResult refusal(String holds) {
-		return holds == null ? null
-			: ToolResult.error(ErrorCode.NOT_ALLOWED, holds + " would come off or down with it; switch_block opens it all the same");
+	public ToolResult refusal(String holds) {
+		if (holds == null) return null;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, holds + " would come off or down with it" + (byHand ? "; switch_block opens it all the same" : ""));
 	}
 
 	/** Its lower half, as positions are written in replies. */

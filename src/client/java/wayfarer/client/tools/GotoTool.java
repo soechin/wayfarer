@@ -24,8 +24,10 @@ public final class GotoTool {
 		registry.register("goto",
 			"Walk to a block position (where your feet will be, as pos in get_status). Walks around obstacles, climbs " + Body.CLIMB + " block and "
 				+ "drops up to " + Body.MAX_DROP + ". Opens doors of wood or copper on the way and closes them behind you; one that was open stays "
-				+ "open, and left_open= tells of one that would not close. Does not open iron doors, fence gates or trapdoors, nor a door with "
-				+ "something on it that would come off, such as a torch. Does not dig, place, swim or jump over gaps, does not walk into portals "
+				+ "open, and left_open= tells of one that would not close. Goes through an iron door only over a pressure plate of wood or stone "
+				+ "right in front of it, and one_way= tells of one that has none on the side where you came out, so that you cannot go back "
+				+ "through it. Does not open other iron doors, fence gates or trapdoors, nor a door with something on it that would come off, "
+				+ "such as a torch. Does not dig, place, swim or jump over gaps, does not walk into portals "
 				+ "(enter_portal does), and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {

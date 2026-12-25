@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
- * front of each door to open it, and close it behind them, see {@link Route#beyond}. It comes to an end, because each door is on a route only
- * once, and each new route has one door less that opens.
+ * front of each door to open it, and close it behind them, see {@link Route#beyond}. One that a pressure plate opens they only wait for, and the
+ * plate closes it again. It comes to an end, because each door is on a route only once, and each new route has one door less that opens.
  */
 public final class Journey {
 	/** What the player does next. */
@@ -30,6 +30,10 @@ public final class Journey {
 		}
 
 		record Open(Door door) implements Next {
+		}
+
+		/** Stand on the pressure plate until it has opened the door. */
+		record Await(Door door) implements Next {
 		}
 
 		record Close(Door door) implements Next {
@@ -69,7 +73,11 @@ public final class Journey {
 	private int opened;
 	private final List<Opened> toClose = new ArrayList<>();
 	private final Set<Door> leftOpen = new LinkedHashSet<>();
+	/** The doors behind the player that do not open from there. */
+	private final Set<Door> oneWay = new LinkedHashSet<>();
 	private int ticks;
+	/** How many of them the player has waited for a pressure plate. */
+	private int waited;
 
 	/** @param search has found the route, and leads around the doors that do not open */
 	public Journey(RouteSearch search, Route route) {
@@ -94,7 +102,9 @@ public final class Journey {
 		// A click can take long enough for a mob to push the player aside.
 		if (stop > at || !inside) return new Next.Walk(route.places().get(at), route.places().subList(at + 1, stop + 1));
 		if (!toClose.isEmpty() && at == closesFrom()) return new Next.Close(toClose.getFirst().door());
-		return opened < route.doors().size() ? new Next.Open(route.doors().get(opened).door()) : new Next.Arrived();
+		if (opened == route.doors().size()) return new Next.Arrived();
+		Route.Passage passage = route.doors().get(opened);
+		return passage.byItself() ? new Next.Await(passage.door()) : new Next.Open(passage.door());
 	}
 
 	/** The index of the place where the player has to stop next: to close a door, to open one, or because it is the end. */
@@ -112,6 +122,7 @@ public final class Journey {
 	public void walked() {
 		at = stop();
 		inside = true;
+		route.doors().subList(0, opened).stream().filter(passage -> passage.oneWay() && passage.doorway() < at).map(Route.Passage::door).forEach(oneWay::add);
 	}
 
 	/**
@@ -120,14 +131,33 @@ public final class Journey {
 	 * @param open whether it is open now, as far as the player can see
 	 */
 	public void opened(ToolResult reply, boolean open) {
-		Route.Passage passage = route.doors().get(opened++);
-		inside = false;
+		Route.Passage passage = route.doors().get(opened);
 		if (reply.ok() ? SwitchRules.tellsOfChange(reply) : open) {
 			toClose.add(new Opened(passage.door(), passage.doorway()));
 			leftOpen.remove(passage.door());
 		}
-		if (reply.ok()) return;
-		search.shut(passage.door(), reply.reason());
+		cameTo(passage.door(), reply.ok() ? null : reply.reason());
+	}
+
+	/**
+	 * Takes note of whether the door is open now, once in each game tick of {@link Next.Await}. The player waits as long as for a mob that is in
+	 * the way of a click.
+	 *
+	 * @return whether the waiting is over
+	 */
+	public boolean awaited(boolean open) {
+		if (!open && ++waited < WaitLimits.BLOCKED) return false;
+		waited = 0;
+		cameTo(route.doors().get(opened).door(), open ? null : "the pressure plate in front of it did not open it");
+		return true;
+	}
+
+	/** @param shut why the next door on the route is not open, or null when it is */
+	private void cameTo(Door door, String shut) {
+		opened++;
+		inside = false;
+		if (shut == null) return;
+		search.shut(door, shut);
 		route = null;
 	}
 
@@ -163,19 +193,31 @@ public final class Journey {
 	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
-		String open = leftOpen.stream().filter(closed.negate()).map(Door::text).collect(Collectors.joining(";"));
-		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left_open", open.isEmpty() ? null : open));
+		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left_open", texts(leftOpen.stream().filter(closed.negate())))
+			.put("one_way", texts(oneWay.stream())));
+	}
+
+	/** Where these doors are, or null without any. */
+	private static String texts(Stream<Door> doors) {
+		String texts = doors.map(Door::text).collect(Collectors.joining(";"));
+		return texts.isEmpty() ? null : texts;
 	}
 
 	/**
-	 * The error of a call that ends early, with the doors that the player has left open.
+	 * The error of a call that ends early, with the doors that the player has left open, and with those that they do not get open again. Cost: one of
+	 * these is missing when the walk ends before the next stop behind it.
 	 *
 	 * @param closed as for {@link #arrived}
 	 */
 	public ToolResult ended(ToolResult error, Predicate<Door> closed) {
-		String open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate()).map(Door::name)
-			.collect(Collectors.joining(", "));
-		return open.isEmpty() ? error : error.adding("; left open: " + open);
+		Stream<Door> open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate());
+		return error.adding(names("; left open: ", open)).adding(names("; does not open from this side: ", oneWay.stream()));
+	}
+
+	/** These doors with what to say of them, or nothing without any. */
+	private static String names(String what, Stream<Door> doors) {
+		String names = doors.map(Door::name).collect(Collectors.joining(", "));
+		return names.isEmpty() ? "" : what + names;
 	}
 
 	/**

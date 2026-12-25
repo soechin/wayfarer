@@ -9,6 +9,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,8 +19,8 @@ import static wayfarer.core.going.DoorScene.START;
 
 class RouteSearchTest {
 	private static final Door DOOR = DoorScene.door(0, 0);
-	private static final Door IRON = new Door(DOOR.pos(), "iron_door", DOOR.closed(), DOOR.open(), false, null);
-	private static final Door WITH_TORCH = new Door(DOOR.pos(), "oak_door", DOOR.closed(), DOOR.open(), true, "wall_torch at 0,2,-1");
+	private static final Door IRON = DoorScene.iron(0, 0);
+	private static final Door WITH_TORCH = new Door(DOOR.pos(), "oak_door", DOOR.closed(), DOOR.open(), true, Set.of(), "wall_torch at 0,2,-1");
 	private static final ToolResult NO_WAY = ToolResult.error(ErrorCode.NO_PATH, "no way", "look around");
 
 	private final RouteSearch search = new RouteSearch();
@@ -69,6 +70,22 @@ class RouteSearchTest {
 	void anIronDoorIsAWallThatNobodyNames() {
 		assertNull(DoorScene.of(IRON).find(search, START, END).route());
 		assertEquals(NO_WAY, search.withDoors(NO_WAY));
+	}
+
+	@Test
+	void anIronDoorIsAWayOverItsPressurePlateAndNotBack() {
+		Door automatic = DoorScene.iron(0, 0, new Pos(0, 1, -1));
+		assertEquals(1, doors(DoorScene.of(automatic).find(search, START, END)));
+		assertNull(DoorScene.of(automatic).find(search, END, START).route());
+		assertEquals(automatic, DoorScene.of(automatic).find(search, START, automatic.pos()).there(), "it is no target");
+	}
+
+	/** They would have to go through the doorway a second time, and a route goes to each place only once. */
+	@Test
+	void whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf() {
+		Door both = DoorScene.iron(0, 0, new Pos(0, 1, -1), new Pos(0, 1, 1));
+		assertNull(DoorScene.of(both).find(search, both.pos(), START).route());
+		assertNotNull(DoorScene.of(both).find(search, both.pos(), END).route(), "to the side without the leaf");
 	}
 
 	@Test
