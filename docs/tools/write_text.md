@@ -59,7 +59,7 @@ In a book:
 - A blank `writable_book` is taken first, wherever it is in the inventory. One in the off hand is not found.
 - When there is no blank one, it is the one with a text, and only with `replace=true`. All its pages go then. When there are several, the AI says which with `book`.
 - It is chosen when the call begins. When the player has moved it before anything is written, such as in their open inventory, nothing is written: a text in another book must not go in its place.
-- To add to a book, read it, and write all of it again.
+- To add to a book, read it, and write all of it again, with `replace=true` and its number as `book`. Without the number, a blank one is written in when there is one, and the old text stays as it is.
 - When one of the books has exactly this text and this title already, nothing is done, so that a call that is made again does not use up a second book. With `book`, only that one is looked at.
 - The server takes a text only for a book in the hotbar. One that is elsewhere changes places with something there first. The text is only sent once the server has confirmed that, because until then it could go into another book that is in that place. When a book with the same text is in that place already, that one is written in.
 - The book does not open, so the player sees nothing of it.

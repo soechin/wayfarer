@@ -38,7 +38,7 @@ public final class SignRules {
 		if (!side.plain()) return notAllowed(its + " has a text that only commands can change", ANOTHER);
 		if (side.isEmpty() || order.replace()) return null;
 		return notAllowed(its + " has a text already",
-			"call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign");
+			"call read_text to read it; when you have written it yourself, or the user wants it changed, call write_text again with replace=true, otherwise " + ANOTHER);
 	}
 
 	/**

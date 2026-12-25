@@ -60,7 +60,7 @@ class SignRulesTest {
 	void aTextIsOnlyReplacedWhenTheAiSaysSo() {
 		SignView sign = sign("front", front(OLD), back(EMPTY));
 		assertEquals("ERR NOT_ALLOWED | the front of the oak_sign at 1,2,3 has a text already"
-			+ " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign", answer(sign, null, false));
+			+ " | hint=call read_text to read it; when you have written it yourself, or the user wants it changed, call write_text again with replace=true, otherwise place another sign with place_block, and write on that", answer(sign, null, false));
 		assertNull(SignRules.answer(sign, order(null, true), NEW));
 	}
 

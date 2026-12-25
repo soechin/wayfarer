@@ -50,7 +50,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 	private static final List<String> EMPTY = List.of("", "", "", "");
 	/** Longer than the server takes to open the sign after a click. */
 	private static final int LATE = 10;
-	private static final String REPLACE = " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign";
+	private static final String REPLACE = " | hint=call read_text to read it; when you have written it yourself, or the user wants it changed, call write_text again with replace=true, otherwise place another sign with place_block, and write on that";
 	private static final String LOOK = " | hint=call read_text to see what is there now";
 
 	/** What the player types as soon as a sign opens, or 0. */

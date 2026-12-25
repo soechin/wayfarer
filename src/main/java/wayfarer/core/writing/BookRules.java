@@ -58,7 +58,7 @@ public final class BookRules {
 		}
 		if (book.isBlank() || order.replace() || book.pages().equals(pages)) return new Choice(null, index);
 		return answered(notAllowed("the writable_book has a text already",
-			"call read_text to read it; when it may go, call write_text again with replace=true, otherwise craft a blank writable_book"));
+			"call read_text to read it; when you have written it yourself, or the user wants it changed, call write_text again with replace=true, otherwise craft a blank writable_book"));
 	}
 
 	/** Whether the book is as the AI wants to have it. */

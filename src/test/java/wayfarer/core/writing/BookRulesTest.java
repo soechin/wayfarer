@@ -40,7 +40,7 @@ class BookRulesTest {
 	@Test
 	void aTextIsOnlyReplacedWhenTheAiSaysSo() {
 		String refused = "ERR NOT_ALLOWED | the writable_book has a text already"
-			+ " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise craft a blank writable_book";
+			+ " | hint=call read_text to read it; when you have written it yourself, or the user wants it changed, call write_text again with replace=true, otherwise craft a blank writable_book";
 		answered(refused, List.of(SIGNED, DIARY), order(null, null, false), TEXT);
 		answered(refused, List.of(DIARY, BLANK), order(1, null, false), TEXT);
 		chosen(1, List.of(SIGNED, DIARY), order(null, null, true), TEXT);
