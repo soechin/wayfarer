@@ -20,6 +20,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.Signs;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.Lines;
@@ -69,7 +70,7 @@ final class WritingSign implements Action {
 		side = SignRules.side(view, order);
 		lines = layout.lines();
 		return harmless() >= 0 ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"with anything you carry in hand, a click on the sign could do something else, such as place a block", Carried.MAKE_ROOM);
+			"with anything you carry in hand, a click on the sign could do something else, such as place a block", Room.MAKE);
 	}
 
 	/** An inventory slot to click on the sign with, or -1. */

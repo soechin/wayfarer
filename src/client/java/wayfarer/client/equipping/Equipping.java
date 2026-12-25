@@ -20,6 +20,7 @@ import wayfarer.core.equipping.EquipRules;
 import wayfarer.core.equipping.EquipRules.Piece;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -175,7 +176,7 @@ public final class Equipping {
 			ItemStack worn = player.getItemBySlot(place);
 			uses = Carried.uses(worn);
 			return Carried.tooMuch(player, Stream.of(worn.copy())) == null ? null : ToolResult.error(ErrorCode.NOT_EQUIPPED,
-				"there is no room for " + name() + " in the inventory", Carried.MAKE_ROOM);
+				"there is no room for " + name() + " in the inventory", Room.MAKE);
 		}
 
 		@Override

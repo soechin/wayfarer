@@ -1,5 +1,6 @@
 package wayfarer.core.enchanting;
 
+import wayfarer.core.items.Room;
 import wayfarer.core.items.Stack;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -75,7 +76,7 @@ public final class EnchantRules {
 		if (tooExpensive != null) return tooExpensive;
 		// Only a book comes out of a stack. The slot of anything else stays free for it. Cost: one that the lapis lazuli leaves does not count.
 		return piece.stack.count() == 1 || free > 0 ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"there is no room in the inventory for the enchanted " + piece.stack.id(), "drop or place something you carry first");
+			"there is no room in the inventory for the enchanted " + piece.stack.id(), Room.MAKE);
 	}
 
 	private static ToolResult tooExpensive(int option, Purse purse) {

@@ -1,5 +1,6 @@
 package wayfarer.core.mining;
 
+import wayfarer.core.items.Room;
 import wayfarer.core.nav.Body;
 import wayfarer.core.observe.Durability;
 import wayfarer.core.result.ErrorCode;
@@ -76,7 +77,6 @@ public final class MineRules {
 
 	/** The answer when the inventory has no room for a single one. */
 	public static ToolResult noRoom(Lode lode) {
-		return ToolResult.error(ErrorCode.NOT_MINED, "there is no room for " + lode.drop() + " in the inventory",
-			"drop or place something you carry first");
+		return ToolResult.error(ErrorCode.NOT_MINED, "there is no room for " + lode.drop() + " in the inventory", Room.MAKE);
 	}
 }

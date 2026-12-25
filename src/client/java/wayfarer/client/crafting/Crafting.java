@@ -24,6 +24,7 @@ import wayfarer.core.crafting.CraftProgress.Taking;
 import wayfarer.core.crafting.Recipe;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -164,7 +165,7 @@ public final class Crafting {
 		private ToolResult take() {
 			ItemStack tooMuch = grid.tooMuch();
 			if (tooMuch != null) {
-				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Carried.MAKE_ROOM);
+				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Room.MAKE);
 			}
 			grid.take();
 			return null;

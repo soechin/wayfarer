@@ -1,5 +1,6 @@
 package wayfarer.core.trading;
 
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -115,7 +116,7 @@ public final class TradeRules {
 	public static ToolResult noRoom(Deal deal, int fits) {
 		if (fits >= deal.times()) return null;
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you have room for only " + fits + " of " + deal.times() + " trades, "
-			+ deal.offer().gives().text(1) + " each", "trade fewer times, or drop or place something you carry first");
+			+ deal.offer().gives().text(1) + " each", "trade fewer times, or " + Room.MAKE);
 	}
 
 	/**

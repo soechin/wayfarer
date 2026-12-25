@@ -19,6 +19,7 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Sight;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.BucketRules;
@@ -97,6 +98,6 @@ final class Taking {
 	static ToolResult noRoom(LocalPlayer player, Item empty, ItemStack full) {
 		ItemStack stack = player.getInventory().getItem(Carried.slot(player, one -> one.is(empty)));
 		if (stack.getCount() == 1 || Carried.tooMuch(player, Stream.of(full)) == null) return null;
-		return ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full.getItem()) + " in the inventory", Carried.MAKE_ROOM);
+		return ToolResult.error(ErrorCode.NOT_USED, "there is no room for " + Carried.id(full.getItem()) + " in the inventory", Room.MAKE);
 	}
 }

@@ -19,6 +19,7 @@ import wayfarer.client.control.StationVisit;
 import wayfarer.client.world.BlockPlaces;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.core.items.Room;
 import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -150,8 +151,7 @@ public final class Smelting {
 			// Cost: this is before anything is put in, which could make room.
 			ItemStack tooMuch = Carried.tooMuch(player, Stream.of(took.copy(), fuelBack.copy()).filter(stack -> !stack.isEmpty()));
 			if (tooMuch != null) {
-				return ToolResult.error(ErrorCode.NOT_SMELTED, "there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory",
-					Carried.MAKE_ROOM);
+				return ToolResult.error(ErrorCode.NOT_SMELTED, "there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Room.MAKE);
 			}
 			fuelAdded = load.fuel();
 			furnace.move(load.clearFuel(), item, count, fuel, fuelAdded);

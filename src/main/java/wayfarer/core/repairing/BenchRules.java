@@ -1,5 +1,6 @@
 package wayfarer.core.repairing;
 
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -34,8 +35,7 @@ public final class BenchRules {
 	}
 
 	public static ToolResult noRoom(Piece makes) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "there is no room in the inventory for the " + makes.stack().id(),
-			"drop or place something you carry first");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "there is no room in the inventory for the " + makes.stack().id(), Room.MAKE);
 	}
 
 	/** For an error that comes after the result was taken, and before the server has confirmed it. */

@@ -1,5 +1,6 @@
 package wayfarer.core.fishing;
 
+import wayfarer.core.items.Room;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.Durability;
 import wayfarer.core.result.Count;
@@ -64,7 +65,7 @@ public final class FishRules {
 
 	/** The answer when there is no empty inventory slot for a catch. */
 	static ToolResult noRoom() {
-		return ToolResult.error(ErrorCode.NOT_CAUGHT, "there is no room for a catch in the inventory", "drop or place something you carry first");
+		return ToolResult.error(ErrorCode.NOT_CAUGHT, "there is no room for a catch in the inventory", Room.MAKE);
 	}
 
 	/** The answer when the player swims, falls or is under water. */

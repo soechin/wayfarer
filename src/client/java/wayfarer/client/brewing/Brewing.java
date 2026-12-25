@@ -20,6 +20,7 @@ import wayfarer.core.brewing.Order;
 import wayfarer.core.brewing.Order.Load;
 import wayfarer.core.brewing.Stand;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.items.Room;
 import wayfarer.core.observe.BlockPlace;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -99,7 +100,7 @@ public final class Brewing {
 			// Cost: this is before anything is put in, which could make room.
 			ItemStack tooMuch = Carried.tooMuch(player, stand.contents());
 			if (tooMuch != null) {
-				return ToolResult.error(ErrorCode.NOT_BREWED, "there is no room for " + Carried.name(tooMuch) + " in the inventory", Carried.MAKE_ROOM);
+				return ToolResult.error(ErrorCode.NOT_BREWED, "there is no room for " + Carried.name(tooMuch) + " in the inventory", Room.MAKE);
 			}
 			took = Stand.counted(OpenStand.names(stand.contents()));
 			stand.move(load, order.ingredient());
