@@ -129,7 +129,7 @@ When it ends for any reason:
 ## Limits
 
 - **Out of hearing**, the events are reckoned: a brewing stand from which something was taken out counts as done.
-- **Far away a brewing stand stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, it can be done earlier than the AI hears.
+- **Far away or in another dimension a brewing stand stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, it can be done earlier than the AI hears.
 - **When someone takes out only some of the bottles**, `made` still counts them.
 - **Data packs**: recipes that one adds or changes are not known. The tool refuses new ones.
 - **A full inventory** stops it before anything is moved, even if putting something in would make room.
