@@ -155,7 +155,7 @@ tasks.register('gameTestCoverage', JacocoReport) {
 // Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
 // class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in core.breaking, core.placing,
 // core.crafting, core.smelting, core.brewing, core.storing, core.enchanting, core.repairing, core.cutting, core.trading, core.equipping, core.dropping,
-// core.items, core.using, core.attacking, core.eating, core.sleeping, core.switching, core.fishing, core.road, core.notes, core.writing, Answer,
+// core.items, core.using, core.attacking, core.eating, core.sleeping, core.switching, core.fishing, core.road, core.going, core.notes, core.writing, Answer,
 // ClickProgress, InventoryProgress and StationProgress, where the rules for changing the world, what the player carries, their spawn, the notes of the AI and the texts of others are.
 jacocoTestCoverageVerification {
 	dependsOn test
