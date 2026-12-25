@@ -119,8 +119,8 @@ public abstract class AttackKeyMixin implements AttackKey {
 	}
 
 	/**
-	 * Vanilla does not handle the keys while a screen is open. The key goes up here, too, when the AI stops in the middle of a block. Cost: a block that the
-	 * player was breaking by hand when they opened the screen begins anew at once, and not only when they close it.
+	 * Vanilla does not handle the keys while a screen is open. The key goes up here, too, when the AI stops in the middle of a block. It is always one of
+	 * the AI: a block that the player was breaking is let go when the screen opens ({@code Gui.setScreen}).
 	 */
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;",
