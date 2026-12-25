@@ -108,6 +108,8 @@ class BrewNewsTest {
 		news.heard(HERE);
 		close(EMPTY);
 		assertEquals(List.of(), news.take());
+		pass(200, Look.NEAR);
+		assertEquals(List.of(), news.take(), "an empty one does not brew");
 
 		close(WATER);
 		pass(300, Look.UNHEARD);

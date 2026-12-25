@@ -1247,7 +1247,7 @@ When the AI hears that a brewing stand is done or has stopped.
 | `farAwayItStandsStill` | The time that the player is too far away for it to go on does not count |
 | `aBrewingStandThatIsGoneHasStopped` | One that is gone for more than a second has stopped |
 | `oneThatTheServerPutsBackIsNotGone` | One that is back before that has not |
-| `usingItAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew |
+| `usingItAgainReplacesWhatThereWasToTell` | Using it again drops the event, or the reckoning before it, and begins anew; an empty one is not followed |
 | `whatTheAiWasNotToldStaysToBeTold` | After an error the event is still told |
 | `aBrewingStandThatWasBusyIsFollowedToo` | After an error, one that brews is followed |
 | `eachBrewingStandHasItsOwnNews` | Several brewing stands each have their event |

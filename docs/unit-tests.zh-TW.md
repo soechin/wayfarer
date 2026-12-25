@@ -1247,7 +1247,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `farAwayItStandsStill` | 遠到釀造台會停住的那段時間不算 |
 | `aBrewingStandThatIsGoneHasStopped` | 不見超過一秒就算停下 |
 | `oneThatTheServerPutsBackIsNotGone` | 一秒內又出現就不算 |
-| `usingItAgainReplacesWhatThereWasToTell` | 再用一次時，事件或原本的推算會取消，重新開始 |
+| `usingItAgainReplacesWhatThereWasToTell` | 再用一次時，事件或原本的推算會取消，重新開始；空的不再追蹤 |
 | `whatTheAiWasNotToldStaysToBeTold` | 回傳錯誤之後，事件還是會說 |
 | `aBrewingStandThatWasBusyIsFollowedToo` | 回傳錯誤時，正在釀造的也會追蹤 |
 | `eachBrewingStandHasItsOwnNews` | 好幾座釀造台各有自己的事件 |
