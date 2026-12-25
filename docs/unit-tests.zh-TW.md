@@ -2082,7 +2082,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | 沒有生氣的不會打人，也不用跟牠保持距離 |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | 只有每 20 刻打一次的種類才可能提早打 |
-| `sometimesStrikesAgainBeforeItsTime` | 有小小的機會提早打，數字是實測的 |
+| `sometimesStrikesAgainBeforeItsTime` | 從第 6 刻起每刻都可能提早打，加起來的機會和實測的一樣 |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
 | `whatIsKeptFromMovingNeitherComesNorIsPushed` | 被困住的不會過來，沒有空間的推不開 |
 | `whatTouchesThePlayerStillComesFromTheSameSide` | 貼在身上的不會穿到另一邊 |

@@ -2082,7 +2082,7 @@ When a mob strikes while the player goes one way.
 | `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | A calm one does not strike, and need not be kept away |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | Only a kind that strikes every 20 ticks may do so too early |
-| `sometimesStrikesAgainBeforeItsTime` | With a small likelihood it does so sooner, as was measured |
+| `sometimesStrikesAgainBeforeItsTime` | It may do so sooner, in each tick from the 6th on, and in all as often as was measured |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
 | `whatIsKeptFromMovingNeitherComesNorIsPushed` | One that is stuck stays, and one without room is not pushed |
 | `whatTouchesThePlayerStillComesFromTheSameSide` | One that touches the player does not get past them to the other side |

@@ -125,12 +125,12 @@ class MeleeTest {
 		assertEquals(1, blows(kind(1, hoglin), longer, noFalls(longer), 0, Hits.NEVER).size());
 	}
 
-	/** Measured, see {@code Melee.EARLY}. */
+	/** Measured, see {@code Melee.EARLY}: 33 of 195 blows in a round, whenever they come. */
 	@Test
 	void sometimesStrikesAgainBeforeItsTime() {
 		List<Blow> early = blows(at(1), STANDING, noFalls(STANDING), 0, Hits.NEVER).stream().filter(blow -> blow.likely() < 1).toList();
-		assertEquals(7, early.getFirst().tick());
-		assertEquals(33 / 195.0 / 12, early.getFirst().likely(), 1e-9);
+		assertEquals(IntStream.rangeClosed(7, 20).boxed().toList(), early.stream().map(Blow::tick).toList(), "the next one is due in the 21st tick");
+		assertEquals(33 / 195.0, early.stream().mapToDouble(Blow::likely).sum(), 1e-9);
 	}
 
 	@Test

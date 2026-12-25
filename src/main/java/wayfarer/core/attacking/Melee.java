@@ -84,7 +84,8 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	 * Design choice: to reckon with it for all that strike once in a round. Cost: the player is a little more careful with those than they need to be.
 	 */
 	static final int SOONEST = 6;
-	static final double EARLY = 33.0 / 195 / (Patience.ROUND - 2 - SOONEST);
+	/** How likely it does so in each tick from then on. Derived: the 33 of 195 in even parts for all of them until the next blow is due. */
+	static final double EARLY = 33.0 / 195 / (Patience.ROUND - SOONEST);
 
 	/** From when on it may strike when its next blow is due at that time. */
 	private int soonest(int next) {

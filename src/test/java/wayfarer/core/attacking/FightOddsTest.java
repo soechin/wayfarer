@@ -24,8 +24,8 @@ class FightOddsTest {
 	private static final Foe ENDERMAN_BELOW_A_CEILING = foe(11, 7, 0.45, 0, true, 0.1, Attack.HITS, false);
 	private static final Foe HOGLIN = foe(11, 6, 0.3, 0.6, true, 1.25, Attack.HITS, false);
 	private static final Foe SKELETON = foe(6, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false);
-	/** Measured, see {@code Melee.EARLY}: how likely a mob strikes too early while the shield is down, which is 3 ticks of those in which it may. */
-	private static final double EARLY = 3 * 33 / 195.0 / 12;
+	/** Measured, see {@code Melee.EARLY}: how likely a mob strikes too early while the shield is down, which is 3 ticks of the 14 in which it may. */
+	private static final double EARLY = 3 * 33 / 195.0 / 14;
 
 	@Test
 	void whatIsPushedAwayCostsNothing() {
