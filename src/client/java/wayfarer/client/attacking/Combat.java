@@ -9,6 +9,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -77,8 +78,6 @@ final class Combat {
 	 * and begins anew when it is there.
 	 */
 	private static final int SOON = 3 * WaitLimits.SECOND;
-	/** Vanilla: for so many ticks after a hit of a player a mob that dies counts as killed by them ({@code LivingEntity.resolvePlayerResponsibleForDamage}). */
-	private static final int CREDIT = 100;
 	private final LocalPlayer player;
 	/** The kind that the AI wants to be attacked, or null when the player only defends themselves. */
 	private final EntityType<?> wanted;
@@ -303,11 +302,13 @@ final class Combat {
 
 	/**
 	 * Whether the player has killed it. The client is not always told of the last hit: vanilla does not tell it of one that comes within 10 ticks after
-	 * another one, as after the fire of the sun ({@code LivingEntity.hurtServer}). So the last hit of the player counts for as long as in vanilla.
+	 * another one, as after the fire of the sun ({@code LivingEntity.hurtServer}). So the last hit of the player counts for as
+	 * long as in vanilla ({@code LivingEntity.resolvePlayerResponsibleForDamage}).
 	 */
 	private boolean isKill(Mob mob) {
 		DamageSource source = mob.getLastDamageSource();
-		return source != null && source.getEntity() == player || struck.containsKey(mob) && player.level().getGameTime() - struck.get(mob) <= CREDIT;
+		return source != null && source.getEntity() == player
+			|| struck.containsKey(mob) && player.level().getGameTime() - struck.get(mob) <= LivingEntity.PLAYER_HURT_EXPERIENCE_TIME;
 	}
 
 	/** Takes note of those that are not there any more, and why. */

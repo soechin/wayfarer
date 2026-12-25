@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
+import net.minecraft.world.item.Item;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.crafting.Crafting;
 import wayfarer.core.result.ErrorCode;
@@ -10,8 +11,8 @@ import wayfarer.mcp.ToolRegistry;
 
 /** {@code craft}: craft an item with the player's recipe book and answer when the server has confirmed it. */
 public final class CraftTool {
-	/** Design choice: a full stack of most items, which can take 64 crafts one by one. Cost: more than that takes another call. */
-	private static final int MAX_COUNT = 64;
+	/** Design choice: a full stack of most items, which can take as many crafts one by one. Cost: more than that takes another call. */
+	private static final int MAX_COUNT = Item.DEFAULT_MAX_STACK_SIZE;
 
 	private CraftTool() {
 	}

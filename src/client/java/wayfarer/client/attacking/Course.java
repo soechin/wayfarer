@@ -2,6 +2,7 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -36,8 +37,6 @@ final class Course {
 	private static final double CLOSER = 0.2;
 	/** Derived: how much of the width of a mob counts for how far the player reaches; its box begins there, but at the corners farther away. */
 	private static final double WIDTH = 0.4;
-	/** Vanilla: the height of the eyes of the player ({@code Avatar.STANDING_DIMENSIONS}). */
-	private static final double EYES = 1.62;
 	/** Half the width of the player. Design choice: so near to the middle of a block they are in place. Cost: more would be seen. */
 	private static final double HALF_WIDTH = Body.HALF_WIDTH;
 
@@ -126,7 +125,7 @@ final class Course {
 	/** Whether the archer could shoot at a player who stands there, also when they do not stand right in the middle. */
 	private boolean sees(Mob archer, Pos place) {
 		return Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(x -> Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(z -> {
-			Vec3 eyes = new Vec3(place.x() + 0.5 + x, place.y() + EYES, place.z() + 0.5 + z);
+			Vec3 eyes = new Vec3(place.x() + 0.5 + x, place.y() + player.getEyeHeight(Pose.STANDING), place.z() + 0.5 + z);
 			return player.level().clip(new ClipContext(archer.getEyePosition(), eyes, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, archer))
 				.getType() == HitResult.Type.MISS;
 		}));

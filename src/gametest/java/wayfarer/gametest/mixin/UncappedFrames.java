@@ -1,6 +1,7 @@
 package wayfarer.gametest.mixin;
 
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
+import net.minecraft.client.Options;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,11 +15,8 @@ import wayfarer.gametest.TickRate;
 @SuppressWarnings("unused") // Mixin calls the handlers
 @Mixin(FramerateLimitTracker.class)
 public abstract class UncappedFrames {
-	/** Vanilla: the top of the {@code Options.framerateLimit} slider, which means unlimited. */
-	private static final int UNLIMITED = 260;
-
 	@Inject(method = "getFramerateLimit", at = @At("HEAD"), cancellable = true)
 	private void wayfarer$unlimited(CallbackInfoReturnable<Integer> cir) {
-		if (TickRate.fast()) cir.setReturnValue(UNLIMITED);
+		if (TickRate.fast()) cir.setReturnValue(Options.UNLIMITED_FRAMERATE_CUTOFF);
 	}
 }
