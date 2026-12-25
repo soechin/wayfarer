@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What vanilla makes of a mob beyond the attributes with which all of its kind begin, and of which the server does not tell the client.
@@ -34,6 +35,30 @@ public record MobKind(String id, boolean young, int size) {
 		Map.entry("parched", SKELETON), Map.entry("wither_skeleton", SKELETON), Map.entry("polar_bear", new Pace(1.25, 1)), Map.entry("bee", new Pace(1.4, 1)),
 		Map.entry("dolphin", new Pace(1.2, 1)), Map.entry("fox", new Pace(1.2, 1)), Map.entry("panda", new Pace(1.2, 1)),
 		Map.entry("enderman", new Pace(1, (0.3 + 0.15) / 0.3)), Map.entry("zombified_piglin", new Pace(1, (0.23 + 0.05) / 0.23)));
+
+	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
+	public static final double ARROW = 4;
+	/**
+	 * What one shot of those does that attack from afar with something other than arrows. Vanilla: {@code SmallFireball}, {@code AbstractWindCharge}, {@code
+	 * ThrownTrident}, {@code Guardian.GuardianAttackGoal} with the damage of an elder and another one, {@code EvokerFangs}, {@code IceBall} at the speed with
+	 * which {@code RangedZombie} throws it, {@code LargeFireball}, {@code ShulkerBullet}, {@code HealOrHarmMobEffect} for a potion of harming, and {@code
+	 * WitherSkull}. Cost: what burns or poisons the player after that does not count, and armor counts also against magic, which it does not stop.
+	 */
+	private static final Map<String, Double> SHOTS = Map.ofEntries(Map.entry("blaze", 5.0), Map.entry("breeze", 1.0), Map.entry("drowned", 8.0),
+		Map.entry("elder_guardian", 8.0), Map.entry("evoker", 6.0), Map.entry("frostbite", 3.0), Map.entry("ghast", 6.0), Map.entry("guardian", 6.0),
+		Map.entry("shulker", 4.0), Map.entry("witch", 6.0), Map.entry("wither", 8.0));
+	/** Vanilla: which of them do so only with the right thing in hand ({@code DrownedTridentAttackGoal}, {@code RangedZombie.shouldDoRangedAttack}). */
+	private static final Set<String> SHOOT_WITH_A_WEAPON = Set.of("drowned", "frostbite");
+
+	/** Whether every one of its kind attacks from afar, whatever it holds. */
+	public boolean alwaysShoots() {
+		return SHOTS.containsKey(id) && !SHOOT_WITH_A_WEAPON.contains(id);
+	}
+
+	/** What an arrow or whatever else it shoots does, before difficulty and armor. */
+	public double shot() {
+		return SHOTS.getOrDefault(id, ARROW);
+	}
 
 	/**
 	 * By how much to multiply its movement speed for how fast it comes at the player.

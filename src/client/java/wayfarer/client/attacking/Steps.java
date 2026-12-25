@@ -174,11 +174,11 @@ final class Steps {
 	private List<Shot> shots(List<Mob> mobs) {
 		Stream<Shot> coming = mobs.stream().filter(mob -> untilShot(mob) < DRAWN && player.hasLineOfSight(mob))
 			.map(mob -> Shot.coming(mob.getX(), mob.getZ(), untilShot(mob), loaded.get(mob) == 0 ? 0 : LOADED, MobFacts.difficulty(player).spread(),
-				MobFacts.arrow(player, mob)));
+				MobFacts.shot(player, mob, mob)));
 		List<Shot> shots = new ArrayList<>(coming.toList());
 		for (Projectile one : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(SHOTS_WITHIN), one -> one.getOwner() != player)) {
 			Vec3 v = one.getDeltaMovement();
-			if (v.length() > FLIES) shots.add(Shot.flying(one.getX(), one.getZ(), v.x, v.z, one.tickCount, MobFacts.arrow(player, one)));
+			if (v.length() > FLIES) shots.add(Shot.flying(one.getX(), one.getZ(), v.x, v.z, one.tickCount, MobFacts.shot(player, one, one.getOwner())));
 		}
 		return shots;
 	}

@@ -85,6 +85,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnAlthoughAnArrowHits(ctx, server, mcp);
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
+			letsTheAiGetAwayFromABlaze(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
@@ -211,11 +212,27 @@ public class DefenseGameTest implements FabricClientGameTest {
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which an invulnerable husk attacks");
 		awaitKeyboard(ctx);
 		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "after hitting it in vain");
+		walksAlthoughHurt(ctx, server, mcp, "husk");
+		reset(ctx, server);
+	}
+
+	/** It shoots without holding anything, and from farther away than the player looks for mobs. */
+	private static void letsTheAiGetAwayFromABlaze(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var digging = dig(ctx, server, mcp, List.of());
+		summon(ctx, server, "blaze", new BlockPos(0, FEET, -20), "NoAI:1b");
+		hurt(ctx, server, "blaze");
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a blaze hits from afar");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=blaze stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of a blaze that is far away");
+		walksAlthoughHurt(ctx, server, mcp, "blaze");
+		reset(ctx, server);
+	}
+
+	private static void walksAlthoughHurt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind) {
 		var walking = mcp.send("goto", target(TARGET));
 		awaitAction(ctx, mcp, "goto", walking);
-		hurt(ctx, server, "husk");
-		check("OK pos=" + text(TARGET), mcp.await(ctx, "goto", walking), "getting away from it");
-		reset(ctx, server);
+		hurt(ctx, server, kind);
+		check("OK pos=" + text(TARGET), mcp.await(ctx, "goto", walking), "getting away from a " + kind);
 	}
 
 	/** The floor ends at z=7, and the player leans out over it as when they place a block there. */

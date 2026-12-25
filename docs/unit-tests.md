@@ -2046,6 +2046,8 @@ What vanilla makes of a mob beyond what all of its kind have.
 | `theBiggerOnesDoMore` | Phantoms, slimes and magma cubes do more the bigger they are |
 | `theSmallestSlimesDoNothing` | The smallest slimes do nothing |
 | `theYoungOfSomeDoLess` | Young hoglins, zoglins and goats do less than the grown ones |
+| `someAttackFromAfarWhateverTheyHold` | A blaze and a shulker attack from afar whatever they hold; a skeleton, a frostbite and a zombie do not |
+| `whatIsNoArrowHasADamageOfItsOwn` | A fireball and an ice ball have a damage of their own, anything else counts as an arrow |
 | `mostComeAsFastAsTheirSpeedSays` | Most come at the player as fast as their movement speed says |
 | `aSkeletonWithoutABowComesFaster` | A skeleton without a bow, such as a wither skeleton, comes faster, but not one that shoots |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | So does a polar bear, whether it is angry already or not |

@@ -213,9 +213,12 @@ final class Combat {
 		return Stream.concat(angry.stream(), struck.keySet().stream()).filter(Mob::isAlive).distinct().toList();
 	}
 
-	/** Those of them that shoot and are still near, such as one from which the player hides. */
+	/**
+	 * Those of them that shoot, such as one from which the player hides. Vanilla: some hit from farther away than the player looks for mobs, a ghast from up
+	 * to 64 blocks ({@code Ghast.GhastShootFireballGoal}).
+	 */
 	List<Mob> archers() {
-		return alive().stream().filter(mob -> MobFacts.shoots(mob) && player.distanceTo(mob) <= Nearby.RADIUS).toList();
+		return alive().stream().filter(MobFacts::shoots).toList();
 	}
 
 	/** Goes on with what {@link #look} has found. */

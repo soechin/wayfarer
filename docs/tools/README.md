@@ -426,6 +426,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - A husk that hits back does not end `attack`.
 - Against a husk with 1000 health the player fights on after more than a minute. A `get_status` that is called meanwhile answers when the husk is dead.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
+- The same after a hit of a blaze 20 blocks away. The event says `stopped=out_of_reach`.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.

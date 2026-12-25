@@ -56,7 +56,7 @@ The rest follows from how vanilla works:
 
 - **A mob that hits**: every hit that counts pushes it away, however little it hurts, and counts again after 10 game ticks. The player also reaches farther than most mobs. So they hit it as soon as it is in reach, step back while it recovers if it would get to them, and step up to it when it does not come.
 - **Several**: they hit them by turns, and step to where the others do not surround them.
-- **An archer**, such as a skeleton or a pillager: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. When there is no way to it, as to one on a tower, they go where it does not see them.
+- **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. When there is no way to it, as to one on a tower, they go where it does not see them.
 - **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
 - **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they hit it as soon as it is in reach, without waiting for a good moment.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
@@ -118,7 +118,7 @@ Before it begins, the tool works out what it will likely cost:
 - **What one hit costs**, from the damage of a mob of that kind, size and age, its weapon, the difficulty, and the armor of the player.
 - **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it strikes as often as its kind can: most mobs once a second, a hoglin every 2 seconds, and a slime all the time.
 - **How many there are**: each one after the fourth is counted with one hit.
-- **Arrows**: one from each archer, and one more.
+- **Arrows**, fireballs and the like: one from each archer, and one more.
 - **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
 - **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
@@ -141,7 +141,7 @@ During a fight the player works that out again every second, with the health tha
   - A fast or heavy mob, such as an enderman or a ravager, in a small room or with a wall, a drop or lava behind the player.
   - A mob that is right beside the player when the fight begins.
   - A mob where there is no room to step back, also when the player has a shield: now and then it strikes just while that is down for a hit.
-- **Fireballs and poison** are not in that number.
+- **What a hit leaves behind**, such as fire, poison or levitation, is not in that number.
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** breaks blocks when it explodes.
 - **Mobs that fly** are only hit when they come into reach.

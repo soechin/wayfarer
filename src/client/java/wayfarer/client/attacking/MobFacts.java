@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,15 +18,22 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Ravager;
-import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
+import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.monster.zombie.RangedZombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -77,8 +85,8 @@ final class MobFacts {
 	/** Vanilla: the same for the young of hoglins and zoglins ({@code HoglinAi}, {@code Zoglin}). */
 	private static final int EVERY_WHEN_YOUNG = 15;
 
-	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
-	private static final double ARROW = 4;
+	/** Derived: halfway between how wide a shulker opens to peep, 0.3, and to shoot, 1 (vanilla: {@code ShulkerPeekGoal} and {@code ShulkerAttackGoal}). */
+	private static final float OPEN = 0.65F;
 
 	private MobFacts() {
 	}
@@ -105,7 +113,8 @@ final class MobFacts {
 	/** Whether it attacks from afar, and so stays away. Vanilla: a drowned comes close without a trident, and a skeleton without a bow. */
 	static boolean shoots(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
-		return mob instanceof Witch || mob instanceof RangedAttackMob && (held.getItem() instanceof ProjectileWeaponItem || held.is(Items.TRIDENT));
+		return kind(mob).alwaysShoots() || mob instanceof RangedAttackMob && (held.getItem() instanceof ProjectileWeaponItem || held.is(Items.TRIDENT)
+			|| mob instanceof RangedZombie zombie && held.is(zombie.getRangedWeaponType()));
 	}
 
 	/** Whether it is a creeper that is about to explode. Vanilla: it does not look angry meanwhile, because it stops going after the player. */
@@ -121,14 +130,23 @@ final class MobFacts {
 		return mob instanceof Enemy && (mob.isAggressive() || swells(mob) || aims(mob)) && hitsBack(mob) && spared(mob) == null;
 	}
 
-	/** Whether it is about to shoot, as far as that is seen. */
+	/** Whether it is about to shoot, as far as that is seen. Some do not show it, such as a witch. */
 	private static boolean aims(Mob mob) {
-		return mob.isUsingItem() && mob.getUseItem().getItem() instanceof ProjectileWeaponItem || CrossbowItem.isCharged(mob.getMainHandItem());
+		return switch (mob) {
+			case Blaze blaze -> blaze.isOnFire();
+			case Breeze breeze -> breeze.hasPose(Pose.SHOOTING);
+			case Ghast ghast -> ghast.isCharging();
+			case Guardian guardian -> guardian.hasActiveAttackTarget();
+			case Shulker shulker -> shulker.getClientPeekAmount(1) > OPEN;
+			case SpellcasterIllager illager when illager.isCastingSpell() -> true;
+			case WitherBoss wither -> wither.getAlternativeTarget(0) > 0;
+			default -> mob.isUsingItem() && mob.getUseItem().getItem() instanceof ProjectileWeaponItem || CrossbowItem.isCharged(mob.getMainHandItem());
+		};
 	}
 
 	/** Whether it can hurt the player before they could step out of its way: it aims at them, or is nearly there. */
 	static boolean isAboutToHurt(LocalPlayer player, Mob mob) {
-		if (shoots(mob)) return aims(mob) && player.hasLineOfSight(mob);
+		if (aims(mob) && player.hasLineOfSight(mob)) return true;
 		MobSight sight = MobSight.of(player, mob);
 		double soon = player.entityInteractionRange() + Footwork.HEAD_START * foe(player, mob).step();
 		return sight.aim() != null || sight.blocker() == null && sight.distance() < soon && player.hasLineOfSight(mob);
@@ -168,7 +186,7 @@ final class MobFacts {
 
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
-		if (shoots(mob)) return arrow(player, mob);
+		if (shoots(mob)) return shot(player, mob, mob);
 		double blow = kind(mob).damage(usual(mob).getValue(Attributes.ATTACK_DAMAGE));
 		return hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
 			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, blow, EquipmentSlot.MAINHAND));
@@ -193,9 +211,14 @@ final class MobFacts {
 		return Weapons.afterArmor(player, difficulty(player).scale(damage), player.damageSources().mobAttack(mob));
 	}
 
-	/** What an arrow or the like costs the player with what they wear, whoever has shot it. */
-	static double arrow(LocalPlayer player, Entity shooter) {
-		return Weapons.afterArmor(player, difficulty(player).scale(ARROW), player.damageSources().thrown(shooter, shooter));
+	/**
+	 * What an arrow or the like costs the player with what they wear.
+	 *
+	 * @param shooter whose it is, or null when nobody knows
+	 */
+	static double shot(LocalPlayer player, Entity shot, Entity shooter) {
+		double damage = shooter instanceof Mob mob ? kind(mob).shot() : MobKind.ARROW;
+		return Weapons.afterArmor(player, difficulty(player).scale(damage), player.damageSources().thrown(shot, shooter));
 	}
 
 	static Difficulty difficulty(LocalPlayer player) {

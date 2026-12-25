@@ -51,6 +51,23 @@ class MobKindTest {
 		assertEquals(2, grown("goat").damage(2));
 	}
 
+	/** A skeleton does so only with a bow, and a frostbite only with an ice ball. */
+	@Test
+	void someAttackFromAfarWhateverTheyHold() {
+		assertTrue(grown("blaze").alwaysShoots());
+		assertTrue(grown("shulker").alwaysShoots());
+		assertFalse(grown("skeleton").alwaysShoots());
+		assertFalse(grown("frostbite").alwaysShoots());
+		assertFalse(grown("zombie").alwaysShoots());
+	}
+
+	@Test
+	void whatIsNoArrowHasADamageOfItsOwn() {
+		assertEquals(MobKind.ARROW, grown("skeleton").shot());
+		assertEquals(5, grown("blaze").shot());
+		assertEquals(3, grown("frostbite").shot());
+	}
+
 	@Test
 	void mostComeAsFastAsTheirSpeedSays() {
 		assertEquals(1, grown("zombie").pace(false, true));

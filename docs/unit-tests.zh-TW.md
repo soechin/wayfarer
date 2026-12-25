@@ -2046,6 +2046,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theBiggerOnesDoMore` | 夜魅、史萊姆和岩漿立方怪越大，傷害越高 |
 | `theSmallestSlimesDoNothing` | 最小的史萊姆不會傷人 |
 | `theYoungOfSomeDoLess` | 幼年的豬布獸、豬布屍獸和山羊，傷害比成年的低 |
+| `someAttackFromAfarWhateverTheyHold` | 烈焰使者和界伏蚌不管手上拿什麼都會遠遠攻擊；骷髏、`frostbite` 和殭屍不是 |
+| `whatIsNoArrowHasADamageOfItsOwn` | 火球和冰球各有自己的傷害，其他的都當成箭 |
 | `mostComeAsFastAsTheirSpeedSays` | 大多數生物衝過來的速度，就是移動速度寫的那樣 |
 | `aSkeletonWithoutABowComesFaster` | 沒拿弓的骷髏（例如凋零骷髏）衝過來時比較快，會射箭的不算 |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | 北極熊也比較快，不管已經生氣了沒 |
