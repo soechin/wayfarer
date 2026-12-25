@@ -310,7 +310,7 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ORE, "iron_ore");
 		carry(ctx, server, 0, List.of("diamond_pickaxe[damage=1551]"));
 		check("ERR NO_ITEM | the only tool you carry with which iron_ore drops anything is about to break, and one that is enchanted or made of diamond or"
-			+ " netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one", mine(ctx, mcp, ORE), "with a worn diamond pickaxe");
+			+ " netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", mine(ctx, mcp, ORE), "with a worn diamond pickaxe");
 		expectOnServer(server, ORE, "iron_ore", "with a worn diamond pickaxe");
 	}
 
@@ -321,12 +321,12 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, TRUNK.above(3), "oak_leaves[persistent=true]");
 		teleport(ctx, server, 0, FEET, 0);
 		carry(ctx, server, 0, List.of("iron_axe"));
-		check("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=look for a tree with leaves, or call break_block"
-			+ " for each block that you want", mine(ctx, mcp, TRUNK), "at a wall of logs");
+		check("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with leaves"
+			+ " around it; to take this one all the same, call break_block", mine(ctx, mcp, TRUNK), "at a wall of logs");
 		checkCount(server, Blocks.OAK_LOG, 15, "logs of a building");
 		BlockPos stone = new BlockPos(0, Y, 2);
-		check("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=find_blocks tells where those are; call"
-			+ " break_block for any other block", mine(ctx, mcp, stone), "at a stone");
+		check("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to break this block, call break_block;"
+			+ " to find ores and logs, call find_blocks", mine(ctx, mcp, stone), "at a stone");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

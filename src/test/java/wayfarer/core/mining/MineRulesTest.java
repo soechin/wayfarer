@@ -10,14 +10,14 @@ class MineRulesTest {
 
 	@Test
 	void onlyOresAndLogsAreMined() {
-		assertEquals("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at 1,2,3 | hint=find_blocks tells where those are;"
-			+ " call break_block for any other block", MineRules.notLode("stone at 1,2,3").text());
+		assertEquals("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at 1,2,3 | hint=to break this block, call"
+			+ " break_block; to find ores and logs, call find_blocks", MineRules.notLode("stone at 1,2,3").text());
 	}
 
 	@Test
 	void logsWithoutLeavesAreLeftAlone() {
-		assertEquals("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=look for a tree with leaves, or call"
-			+ " break_block for each block that you want", MineRules.noTree("oak_log").text());
+		assertEquals("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log"
+			+ " with leaves around it; to take this one all the same, call break_block", MineRules.noTree("oak_log").text());
 	}
 
 	@Test
@@ -31,7 +31,7 @@ class MineRulesTest {
 	@Test
 	void aGoodToolThatIsAboutToBreakIsKept() {
 		assertEquals("ERR NO_ITEM | the only tool you carry with which iron_ore drops anything is about to break, and one that is enchanted or made of"
-			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one", MineRules.wornOut(IRON).text());
+			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", MineRules.wornOut(IRON).text());
 	}
 
 	@Test
@@ -42,7 +42,8 @@ class MineRulesTest {
 
 	@Test
 	void nobodyMinesInWater() {
-		assertEquals("ERR CANNOT_REACH | you are in water, and mine needs a floor to stand on | hint=go ashore with goto first", MineRules.inWater().text());
+		assertEquals("ERR CANNOT_REACH | you are in water, and mine needs a floor to stand on | hint=call goto to a place on the shore first, then call"
+			+ " mine again", MineRules.inWater().text());
 	}
 
 	@Test

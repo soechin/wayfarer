@@ -22,7 +22,7 @@ public final class MineRules {
 	/** The answer to a block that is neither an ore nor a log. */
 	public static ToolResult notLode(String block) {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "mine takes only ores and the logs of trees, not " + block,
-			"find_blocks tells where those are; call break_block for any other block");
+			"to break this block, call break_block; to find ores and logs, call find_blocks");
 	}
 
 	/**
@@ -31,7 +31,7 @@ public final class MineRules {
 	 */
 	public static ToolResult noTree(String log) {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "no leaves grow on this " + log + ", so it may be a part of a building",
-			"look for a tree with leaves, or call break_block for each block that you want");
+			"to get wood, call mine at a log with leaves around it; to take this one all the same, call break_block");
 	}
 
 	/**
@@ -48,12 +48,12 @@ public final class MineRules {
 	public static ToolResult wornOut(Lode lode) {
 		return ToolResult.error(ErrorCode.NO_ITEM, "the only tool you carry with which " + lode.name() + " drops anything is about to break, and one"
 			+ " that is enchanted or made of diamond or netherite keeps its last " + Durability.LAST_USES + " uses for a repair",
-			"repair it with anvil, or craft another one");
+			"repair it with anvil, or craft another one, then call mine again");
 	}
 
 	/** The answer to a player who swims. Design choice: they would dig five times slower there and be carried away. Cost: a vein in water takes break_block. */
 	public static ToolResult inWater() {
-		return ToolResult.error(ErrorCode.CANNOT_REACH, "you are in water, and mine needs a floor to stand on", "go ashore with goto first");
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "you are in water, and mine needs a floor to stand on", "call goto to a place on the shore first, then call mine again");
 	}
 
 	/**

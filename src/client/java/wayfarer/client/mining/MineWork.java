@@ -454,7 +454,7 @@ final class MineWork implements Action {
 			raise(place);
 			return true;
 		}
-		if (wanted != null) attempts.failed(wanted, place, "you do not see or reach it from where you should");
+		if (wanted != null) attempts.failed(wanted, place, "it is out of sight or reach from the place where you stood to mine it");
 		wanted = null;
 		Pos nearest = open.getFirst();
 		if (walkTo(grid, place, nearest, p -> within(grid, p, open, BESIDE, 0))
