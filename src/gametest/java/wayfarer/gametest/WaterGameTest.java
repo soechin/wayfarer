@@ -158,7 +158,7 @@ public class WaterGameTest implements FabricClientGameTest {
 		for (String tool : List.of("goto", "make_path")) {
 			into(ctx, server, 4, Y, 0);
 			check("ERR NO_PATH | you are in water, and no shore was found that you can swim to | hint=break_block the edge down to the"
-				+ " height of the water, or place_block a block into the water at the edge, then try again",
+				+ " height of the water, or place_block a block into the water at the edge, then call it again",
 				mcp.call(ctx, tool, target(EAST_BANK)), "with " + tool + " without a shore");
 		}
 		into(ctx, server, 4, Y, 0);

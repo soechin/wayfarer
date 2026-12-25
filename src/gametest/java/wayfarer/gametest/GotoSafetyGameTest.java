@@ -429,7 +429,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(web).is(Blocks.COBWEB) && mc.player.getInventory().getItem(0).is(Items.IRON_SWORD));
 		server.runCommand("tp @a 0.5 " + (web.getY() + 0.5) + " " + (STONE_ROW + 0.5));
 		ctx.waitFor(mc -> mc.player.getInBlockState().is(Blocks.COBWEB));
-		check("ERR NO_PATH | you hang in a cobweb at " + at + " | hint=call break_block there, then try again", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)),
+		check("ERR NO_PATH | you hang in a cobweb at " + at + " | hint=call break_block there, then call it again", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)),
 			"in a cobweb above the ground");
 		String broke = mcp.call(ctx, "break_block", target(web.getX(), web.getY(), web.getZ()));
 		if (!broke.startsWith("OK broke=cobweb pos=" + at + " ")) throw new AssertionError("breaking the cobweb around the player: " + broke);

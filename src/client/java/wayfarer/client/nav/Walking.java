@@ -81,11 +81,11 @@ public final class Walking {
 
 	/** The hint in water without a shore, where the edge is too high as a rule. Under ice it is no help: break_block breaks nothing above water. */
 	private static final String MAKE_A_SHORE = "break_block the edge down to the height of the water, or place_block a block into the water at the edge,"
-		+ " then try again";
+		+ " then call it again";
 	/** The hint for who stands on something like a fence, or under a ceiling that is too low. */
 	private static final String MAKE_A_FLOOR = "break the block under you with break_block, or the one above you when there are less than 2 blocks of room,"
 		+ " then call it again; when that fails too, ask the user to move you";
-	/** The hint for who does not come down. Levitation ends, and a bubble column can too, but only the user can end flying. */
+	/** The hint for who does not come down. Levitation ends, a bubble column can too, and in a cobweb one sinks slowly, but only the user can end flying. */
 	private static final String COME_DOWN = "call it again; when that fails too, ask the user to bring you down to the ground";
 	/** The hint in lava without a shore. With one, the player gets out by themselves. */
 	private static final String LOWER_THE_EDGE = "lower the edge to the height of the lava with break_block, then call get_status until it says that you are out";
@@ -127,7 +127,7 @@ public final class Walking {
 	public static ToolResult notStanding(LocalPlayer player, String more) {
 		BlockPos web = BlockSurroundings.cobweb(player);
 		if (web != null) return ToolResult.error(ErrorCode.NO_PATH, "you hang in a cobweb at " + BlockSurroundings.text(web) + more,
-			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then try again" : ASK_PLAYER);
+			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then call it again" : COME_DOWN);
 		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
 			+ " under you is " + BlockSurroundings.under(player) + more, player.isInLava() ? LOWER_THE_EDGE : player.onGround() ? MAKE_A_FLOOR : COME_DOWN);
 	}
