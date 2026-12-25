@@ -49,12 +49,17 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 		return new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround());
 	}
 
-	/** Where an item has to be for the player to pick it up. */
+	/**
+	 * Where an item has to be for the player to pick it up. Vanilla: one who rides reaches around what they ride, too, but no farther up or down
+	 * ({@code Player.aiStep}).
+	 */
 	public static AABB pickup(LocalPlayer player) {
-		return pickup(player.getBoundingBox());
+		AABB body = player.getBoundingBox();
+		Entity ridden = player.getVehicle();
+		return ridden == null || ridden.isRemoved() ? pickup(body) : body.minmax(ridden.getBoundingBox()).inflate(PICKUP, 0, PICKUP);
 	}
 
-	/** The same for a player whose body is there. */
+	/** The same for a player on foot whose body is there. */
 	public static AABB pickup(AABB body) {
 		return body.inflate(PICKUP, PICKUP_UP, PICKUP);
 	}

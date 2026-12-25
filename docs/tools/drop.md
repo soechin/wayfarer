@@ -37,7 +37,7 @@ OK dropped=cobblestone n=80 pos=10,251,3 left=58 free=34
 
 ### Which way
 
-In vanilla the player can pick up what they have thrown after 2 seconds, when it lies about one block away or closer. In a tunnel they have dug, that is easily the case: it bounces off the wall and falls at their feet. So the tool works out where the items would come to rest, for eight directions and three angles, and takes the way that ends farthest from the player.
+In vanilla the player can pick up what they have thrown after 2 seconds, when it lies about one block away or closer. In a tunnel they have dug, that is easily the case: it bounces off the wall and falls at their feet. A player who rides also picks up what lies around their horse or boat. So the tool works out where the items would come to rest, for eight directions and three angles, and takes the way that ends farthest from the player.
 
 With `x`, `y` and `z` it throws only in the direction of that block, at the angle that ends closest to it.
 
@@ -96,7 +96,7 @@ Dropped:
 
 Not dropped:
 
-- `NOT_ALLOWED`: in a hole that is closed all around, and anything in spectator mode.
+- `NOT_ALLOWED`: in a hole that is closed all around, on a horse in a closed cell of 3 by 3 blocks, and anything in spectator mode.
 - `NO_ITEM`: a helmet that the player wears, a shield in the off hand, and 4 of 3 dirt.
 - `INVALID_ARGUMENT`: a `count` of 0, an item that does not exist, and `x` without `y`.
 

@@ -54,6 +54,7 @@ public class DropGameTest implements FabricClientGameTest {
 			throwsOutOfATunnel(ctx, server, mcp);
 			throwsUpAStairway(ctx, server, mcp);
 			keepsItInAHole(ctx, server, mcp);
+			keepsItOnAHorse(ctx, server, mcp);
 			throwsIntoLava(ctx, server, mcp);
 			dropsTheWorstTool(ctx, server, mcp);
 			saysWhatCannotBeDropped(ctx, server, mcp);
@@ -104,6 +105,23 @@ public class DropGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | there is too little room around you: it would land at " + HOLE + "," + FEET + ",0, where you would pick it up again"
 			+ " | hint=go where there is more room, then call drop again", drop(ctx, mcp, arguments("cobblestone")), "in a hole");
 		expectCarried(ctx, server, "cobblestone 64", "in a hole");
+	}
+
+	/** Vanilla: a rider picks up what lies around the horse, too. All of this cell does, which is wider than what a player on foot reaches. */
+	private static void keepsItOnAHorse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -2 " + FEET + " -2 2 " + (FEET + 3) + " 2 glass");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + (FEET + 3) + " 1 air");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("summon horse 0.5 " + FEET + " 0.5 {NoAI:1b,Tame:1b}");
+		server.runCommand("ride @p mount @e[type=horse,limit=1]");
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		carry(ctx, server, 0, List.of("cobblestone 64"));
+		String reply = drop(ctx, mcp, arguments("cobblestone"));
+		if (!reply.startsWith("ERR NOT_ALLOWED | there is too little room around you: ")) throw new AssertionError("drop on a horse in a cell: " + reply);
+		expectCarried(ctx, server, "cobblestone 64", "on a horse in a cell");
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=horse]");
+		BlockScene.clear(ctx, server);
 	}
 
 	private static void throwsIntoLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
