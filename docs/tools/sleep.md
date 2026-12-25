@@ -71,7 +71,7 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 
 - **It does not walk** to the bed. Use [goto](goto.md) first.
 - **Zombified piglins** near the bed are always listed with the monsters, but they matter only when they are angry at the player. The game does not tell the client whether they are.
-- **Dimensions of other mods**: beds are refused there. On a server the client does not know whether they explode.
+- **Dimensions of other mods**: beds are refused there. On a server the client does not know whether they explode, so the error says only that they may.
 - **Paused right after the click**, before the server has answered: the player lies down for a moment and gets up again. Then the game takes the mouse. The error says that the bed may be the spawn now, or may be gone.
 - **A chat message in bed that begins with B** pauses the AI, also when the player went to bed by themselves.
 

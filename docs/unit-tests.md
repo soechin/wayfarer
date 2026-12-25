@@ -2415,6 +2415,7 @@ What a click on a bed brings, and what the replies say about it.
 | `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
 | `aBedThatExplodesIsRefused` | A bed is refused where beds explode |
 | `aStrawBedBreaksWhereOthersExplode` | A straw bed is refused there, too, because it breaks |
+| `whereNobodyKnowsWhatABedDoesItIsRefusedAsWell` | In a dimension of another mod the reason says only that it may explode or break |
 
 ### SleepProgressTest
 

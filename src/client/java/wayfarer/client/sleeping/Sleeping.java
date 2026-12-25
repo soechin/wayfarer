@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.player.Player.BedSleepingProblem;
 import net.minecraft.world.level.Level;
@@ -75,8 +76,10 @@ public final class Sleeping {
 		if (impossible != null) return Started.answered(impossible);
 		// Vanilla: a click destroys beds in the nether and the end, but only in singleplayer does the client know that (EnvironmentAttributes.BED_RULE
 		// is not synced, DimensionType.NETWORK_CODEC). Cost: beds in the dimensions of other mods are refused, too.
-		if (!player.level().dimension().equals(Level.OVERWORLD)) {
-			return Started.answered(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, player.level().dimension().identifier().toString()));
+		ResourceKey<Level> dimension = player.level().dimension();
+		if (!dimension.equals(Level.OVERWORLD)) {
+			return Started.answered(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, dimension.identifier().toString(),
+				dimension.equals(Level.NETHER) || dimension.equals(Level.END)));
 		}
 		// The server throws a villager out of the bed and says nothing, so this is asked before the click.
 		if (there.getValue(AbstractBedBlock.OCCUPIED)) return Started.answered(SleepRules.refused(Refusal.OCCUPIED, Beds.read(player, pos)));

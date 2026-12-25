@@ -2415,6 +2415,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
 | `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |
 | `aStrawBedBreaksWhereOthersExplode` | 在那裡也不能用乾草床，原因是它會壞掉 |
+| `whereNobodyKnowsWhatABedDoesItIsRefusedAsWell` | 在其他模組的維度，原因只說可能會爆炸或壞掉 |
 
 ### SleepProgressTest
 

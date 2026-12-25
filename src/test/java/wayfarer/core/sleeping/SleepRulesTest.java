@@ -102,12 +102,20 @@ class SleepRulesTest {
 	@Test
 	void aBedThatExplodesIsRefused() {
 		assertEquals("ERR NOT_ALLOWED | a bed explodes when you use it in minecraft:the_nether | hint=sleep in the overworld",
-			SleepRules.destroyed(false, "minecraft:the_nether").text());
+			SleepRules.destroyed(false, "minecraft:the_nether", true).text());
 	}
 
 	@Test
 	void aStrawBedBreaksWhereOthersExplode() {
 		assertEquals("ERR NOT_ALLOWED | a straw_bed breaks when you use it in minecraft:the_end | hint=sleep in the overworld",
-			SleepRules.destroyed(true, "minecraft:the_end").text());
+			SleepRules.destroyed(true, "minecraft:the_end", true).text());
+	}
+
+	@Test
+	void whereNobodyKnowsWhatABedDoesItIsRefusedAsWell() {
+		assertEquals("ERR NOT_ALLOWED | a bed may explode when you use it in aether:the_aether | hint=sleep in the overworld",
+			SleepRules.destroyed(false, "aether:the_aether", false).text());
+		assertEquals("ERR NOT_ALLOWED | a straw_bed may break when you use it in aether:the_aether | hint=sleep in the overworld",
+			SleepRules.destroyed(true, "aether:the_aether", false).text());
 	}
 }

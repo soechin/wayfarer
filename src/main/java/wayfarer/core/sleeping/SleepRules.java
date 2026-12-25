@@ -60,10 +60,12 @@ public final class SleepRules {
 	 *
 	 * @param straw     whether it is a straw bed
 	 * @param dimension id of the dimension
+	 * @param known     whether it is known to be like that there, and not only possible
 	 */
-	public static ToolResult destroyed(boolean straw, String dimension) {
-		String what = straw ? "a straw_bed breaks" : "a bed explodes";
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, what + " when you use it in " + dimension, "sleep in the overworld");
+	public static ToolResult destroyed(boolean straw, String dimension, boolean known) {
+		String does = straw ? "a straw_bed breaks" : "a bed explodes";
+		String mayDo = straw ? "a straw_bed may break" : "a bed may explode";
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, (known ? does : mayDo) + " when you use it in " + dimension, "sleep in the overworld");
 	}
 
 	/** The answer when the server has refused, or {@link Refusal#NIGHT_STAYS} and the player got up again. */
