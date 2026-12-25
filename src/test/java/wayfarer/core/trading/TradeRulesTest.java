@@ -86,7 +86,8 @@ class TradeRulesTest {
 
 	@Test
 	void whatIsSoldOutIsRefused() {
-		String later = "come back later: a villager that gets to its workstation makes its offers again, up to twice a day; a wandering_trader never does";
+		String later = "go to another trader, or call trade again the next day: a villager that gets to its workstation makes its offers again"
+			+ " up to twice a day, a wandering_trader never";
 		assertEquals("ERR NO_ITEM | the farmer at 1,2,3 is sold out of bread:6 for emerald:1 | hint=" + later,
 			refused(new Wish("bread", null, 1), new Offer(BREAD.gives(), BREAD.price(), 0)));
 		assertEquals("ERR NO_ITEM | the farmer at 1,2,3 makes only 2 of 3 trades now: bread:6 for emerald:1 | hint=trade fewer times, or " + later,
@@ -96,7 +97,7 @@ class TradeRulesTest {
 
 	@Test
 	void tooLittleToPayWithIsRefused() {
-		String hint = " | hint=trade fewer times, or get more first; what is renamed, enchanted or damaged is never given away";
+		String hint = " | hint=trade fewer times, or get more first; renamed, enchanted and damaged items do not count";
 		assertEquals("ERR NO_ITEM | you can pay for only 2 of 3 trades, emerald:1 for wheat:20 each: you carry 45 of 60 wheat" + hint,
 			refused(new Wish("emerald", null, 3), WHEAT, BREAD));
 		assertEquals("ERR NO_ITEM | you can pay for only 0 of 1 trades, enchanted_book[mending:1]:1 for emerald:30,book:1 each: you carry 7 of 30 emerald and 0 of 1 book"

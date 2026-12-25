@@ -20,20 +20,23 @@ public final class TradeTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Trading trading = new Trading(control);
 		JsonObject props = new JsonObject();
-		props.add("item", Args.textSchema("what to get, such as emerald, bread or enchanted_book[mending]; if left out you only hear what is offered"));
-		props.add("pay", Args.textSchema("one of the things that you give for it, such as wheat; only needed when several offers give the same item"));
-		props.add("count", Args.integerSchema("how often to take the offer, 1 to " + MAX_COUNT + "; 1 if left out"));
+		props.add("item", Args.textSchema("what to get, such as emerald, bread or enchanted_book[mending]; leave it out to hear what is offered"));
+		props.add("pay", Args.textSchema("one of the things that you give for it, such as wheat; give it when several offers give the same item"));
+		props.add("count", Args.integerSchema("how often to take the offer, 1 to " + MAX_COUNT + "; 1 when left out"));
 		registry.register("trade",
-			"Buy from or sell to the nearest villager with a profession, or wandering trader, that you see within reach of where you stand. Without item it "
-				+ "only lists the offers: what you get and how many at once with n=, price= what one trade costs now, left= how often the offer can still be "
-				+ "taken, and can_pay= how often you can pay for it with what you carry. To sell something, get the emerald that is offered for it. With "
-				+ "item it takes that offer count times, all or none, and answers with got= and n= what came in, carry= how many of that you carry now, "
-				+ "paid= what it cost, and left=. An enchanted book is named with its enchantment and a potion with its effect in brackets, such as "
-				+ "enchanted_book[mending] or tipped_arrow[healing]. When several offers give the item, nothing is traded and the error lists them. When the "
-				+ "offer is sold out, you carry too little, or there is no room for everything, nothing is traded either and the error has the numbers. "
-				+ "When something stops you in between, such as a mob, the error says how many trades are done, or may be. The reply names the trader, its "
-				+ "level and its position, because another one can be the nearest next time. Never pays with items that are renamed, enchanted or damaged, "
-				+ "that you wear, or that you have in the off hand. Does not walk there; get_surroundings tells where villagers are and their professions.",
+			"Buys from and sells to a villager with a profession or a wandering_trader. It trades with the nearest one within reach. Stand within "
+				+ "reach of the trader: at most 3 blocks away and in sight of it. get_surroundings lists the villagers with their professions and "
+				+ "positions; call goto first when you are farther away. When several are in reach, go closest to the one that you want. Without "
+				+ "item it lists the offers, and nothing is traded: what you get and n= how many of it at once, price= what one trade costs now, "
+				+ "left= how often the offer can still be taken, and can_pay= how often you can pay for it with what you carry. Call it that way "
+				+ "first. With item it takes the offer that gives this item, count times or not at all; the error then says what is missing. To sell "
+				+ "something, take the offer that gives an emerald for it: item=emerald, with pay= what you sell. An enchanted book is named with "
+				+ "its enchantment and a potion with its effect in brackets, such as enchanted_book[mending] or tipped_arrow[healing]. When several "
+				+ "offers give the item, nothing is traded, and the error lists them: call it again with pay or with the name in brackets. The reply "
+				+ "has got= and n= what came in, carry= how many of that you carry now, paid= what it cost, the new left=, and with trader=, level= "
+				+ "and pos= whom you traded with. Plain items in your inventory count as payment; renamed, enchanted and damaged ones, and what "
+				+ "get_status marks with offhand=true, do not. When an error says that something may be done already, call get_status and compare "
+				+ "the number of items with the one that the error names, before you trade again.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "pay", "count"), (args, cancelled) -> {
 				String item = Args.optionalText(args, "item");
 				String pay = Args.optionalText(args, "pay");

@@ -98,14 +98,14 @@ public final class TradeRules {
 		if (offer.left() < times) {
 			// Vanilla: Villager.allowedToRestock and WanderingTrader, which never restocks.
 			return ToolResult.error(ErrorCode.NO_ITEM, who + (offer.left() == 0 ? " is sold out of " : " makes only " + offer.left() + " of " + times + " trades now: ")
-				+ offer.text(1), (offer.left() == 0 ? "" : "trade fewer times, or ") + "come back later: a villager that gets to its workstation makes its offers again, "
-				+ "up to twice a day; a wandering_trader never does");
+				+ offer.text(1), (offer.left() == 0 ? "" : "trade fewer times, or ") + "go to another trader, or call trade again the next day: a villager "
+				+ "that gets to its workstation makes its offers again up to twice a day, a wandering_trader never");
 		}
 		if (offer.payable() >= times) return null;
 		String lacking = offer.price().stream().filter(cost -> cost.carried() < cost.goods().count() * times)
 			.map(cost -> cost.carried() + " of " + cost.goods().count() * times + " " + cost.goods().name()).collect(Collectors.joining(" and "));
 		return ToolResult.error(ErrorCode.NO_ITEM, "you can pay for only " + offer.payable() + " of " + times + " trades, " + offer.text(1)
-			+ " each: you carry " + lacking, "trade fewer times, or get more first; what is renamed, enchanted or damaged is never given away");
+			+ " each: you carry " + lacking, "trade fewer times, or get more first; renamed, enchanted and damaged items do not count");
 	}
 
 	/**

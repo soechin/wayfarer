@@ -68,9 +68,9 @@ public class TradeGameTest implements FabricClientGameTest {
 	private static final String DONE = "OK got=emerald n=3 carry=3 paid=wheat:60 left=13 " + FARMER;
 	private static final String UNOPENED = "ERR NOT_TRADED | the trade with the farmer did not open; it may be trading with someone else or have nothing to offer, "
 		+ "or the server may not allow it" + LOOK;
-	private static final String FEWER = " | hint=trade fewer times, or get more first; what is renamed, enchanted or damaged is never given away";
-	private static final String LATER = "come back later: a villager that gets to its workstation makes its offers again, up to twice a day; "
-		+ "a wandering_trader never does";
+	private static final String FEWER = " | hint=trade fewer times, or get more first; renamed, enchanted and damaged items do not count";
+	private static final String LATER = "go to another trader, or call trade again the next day: a villager that gets to its workstation makes its "
+		+ "offers again up to twice a day, a wandering_trader never";
 	/** Enough for three emeralds, and five more. */
 	private static final List<String> WHEAT = List.of("wheat 64", "wheat 1");
 	/** Long enough for the call to end before the trade opens. */
@@ -286,7 +286,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + others,
 			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + others + "; a nitwit never trades",
 			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR) + others
-				+ "; a villager takes up a profession when a block for it that nobody uses is near, such as a composter or a lectern");
+				+ "; to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern");
 		unfit.forEach((details, why) -> {
 			MobScene.summon(ctx, server, "villager", FLOOR, "NoAI:1b," + details);
 			check("ERR NOT_ALLOWED | no villager near you trades now (" + why, trade(ctx, mcp, null, null, null), "with " + details);
@@ -301,7 +301,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		String above = text(FLOOR.above());
 		check("ERR NOT_ALLOWED | no villager near you trades now (asleep: 1); the nearest is at " + above + others
-			+ "; a villager sleeps at night and trades again in the morning", trade(ctx, mcp, null, null, null), "with one that sleeps");
+			+ "; a villager sleeps at night: call trade again in the morning", trade(ctx, mcp, null, null, null), "with one that sleeps");
 		clean(ctx, server);
 	}
 

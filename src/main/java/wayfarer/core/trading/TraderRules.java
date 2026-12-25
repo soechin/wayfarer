@@ -15,8 +15,8 @@ public final class TraderRules {
 	public enum Unfit implements Unsuited.Reason {
 		YOUNG("too young", null),
 		NITWIT("nitwit", "a nitwit never trades"),
-		JOBLESS("without a profession", "a villager takes up a profession when a block for it that nobody uses is near, such as a composter or a lectern"),
-		ASLEEP("asleep", "a villager sleeps at night and trades again in the morning");
+		JOBLESS("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"),
+		ASLEEP("asleep", "a villager sleeps at night: call trade again in the morning");
 
 		private final String text;
 		private final String note;
