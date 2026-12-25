@@ -38,7 +38,8 @@ public final class RoadMaking {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.text(target) + " is outside the world"));
 		}
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, target), cancelled);
-		return control.start(player, toward(player, BlockSurroundings.pos(target), new RoadAim(true, NaturalDigging::isNatural, Set.of(), () -> false)), cancelled);
+		RoadAim aim = new RoadAim(true, NaturalDigging::isNatural, Set.of(), new Torches(player), () -> false);
+		return control.start(player, toward(player, BlockSurroundings.pos(target), aim), cancelled);
 	}
 
 	/** Making a road to {@code target}, or why none can begin where the player is. */

@@ -27,11 +27,12 @@ public final class MakePathTool {
 				+ "you back. Digs only natural blocks, such as stone, dirt, ores, logs and leaves, with the best tool you carry, and leaves "
 				+ "alone what holds back water or lava. Places the first of these that you carry: " + String.join(", ", FloorBlocks.ALL)
 				+ ". The way is 3 blocks wide on a bridge and beside a deep drop or lava, so a gap takes about 3 blocks for each step: carry "
-				+ "a few stacks in the Nether. Gets you out of water first. Goes around water and lava that flows, and does not go and pick up what drops. Does not watch out "
+				+ "a few stacks in the Nether. Underground it puts up torches that you carry where it is dark, about one every 14 blocks, so that no "
+				+ "monsters appear there: craft some before you go down. Gets you out of water first. Goes around water and lava that flows, and does not go and pick up what drops. Does not watch out "
 				+ "for mobs: a hit or an arrow while you place a bridge can throw you off, so look with get_surroundings before you cross a gap. "
 				+ "If goto can walk there, use goto. Answers when you arrive, when there is no way, when the player pauses you, or after a part "
 				+ "of a long way, about 2 minutes or " + RoadProgress.MAX_DISTANCE + " blocks: left= is then the least number of steps still to go, "
-				+ "and you call it again with the same target. dug= and placed= are how many blocks it dug and placed.",
+				+ "and you call it again with the same target. dug=, placed= and torches= are how many blocks it dug and placed, and how many torches it put up.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos target = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.runOnceDown("making a path", cancelled, stop -> roads.start(target, stop));

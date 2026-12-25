@@ -1,8 +1,11 @@
 package wayfarer.gametest;
 
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -18,6 +21,10 @@ final class RockScene {
 	static final int ABOVE = 8;
 	static final BlockPos CORNER = new BlockPos(-SIDE, Y - DEPTH, -SIDE);
 	static final BlockPos OPPOSITE = new BlockPos(SIDE, Y + ABOVE, SOUTH);
+	/** The north end of a {@link #tunnel}, so deep in the rock that no daylight gets there. */
+	static final BlockPos TUNNEL = new BlockPos(0, Y - 6, -SIDE + 1);
+	/** So far south from there is still in the rock, and farther than the light of one torch gets (13 blocks) and so for two. */
+	static final int TUNNEL_LENGTH = 18;
 
 	private RockScene() {
 	}
@@ -26,6 +33,23 @@ final class RockScene {
 	static void rock(TestServerContext server) {
 		fill(server, CORNER, new BlockPos(SIDE, Y, SOUTH), "stone");
 		fill(server, new BlockPos(-SIDE, FEET, -SIDE), OPPOSITE, "air");
+	}
+
+	/** The rock with a tunnel in it from the north to the south, so many blocks long and closed on all sides, and the player at its north end in the dark. */
+	static void tunnel(ClientGameTestContext ctx, TestServerContext server, int length) {
+		rock(server);
+		fill(server, TUNNEL, TUNNEL.offset(0, 1, length - 1), "air");
+		GotoDriver.teleport(ctx, server, TUNNEL.getX(), TUNNEL.getY(), TUNNEL.getZ());
+		ctx.waitFor(mc -> mc.level.getBrightness(LightLayer.SKY, TUNNEL) == 0 && mc.level.getBrightness(LightLayer.BLOCK, TUNNEL) == 0);
+	}
+
+	/** That there are two torches, and no place in the whole length of the tunnel without light from them. */
+	static void checkTunnelIsLit(TestServerContext server) {
+		checkCount(server, Blocks.TORCH, 2, "torches in the tunnel");
+		for (int i = 0; i < TUNNEL_LENGTH; i++) {
+			BlockPos place = TUNNEL.south(i);
+			if (server.computeOnServer(s -> s.overworld().getBrightness(LightLayer.BLOCK, place)) == 0) throw new AssertionError("it is dark at " + text(place));
+		}
 	}
 
 	static void fill(TestServerContext server, BlockPos from, BlockPos to, String block) {

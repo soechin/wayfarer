@@ -32,15 +32,19 @@ import static wayfarer.gametest.RockScene.DEPTH;
 import static wayfarer.gametest.RockScene.OPPOSITE;
 import static wayfarer.gametest.RockScene.SIDE;
 import static wayfarer.gametest.RockScene.SOUTH;
+import static wayfarer.gametest.RockScene.TUNNEL;
+import static wayfarer.gametest.RockScene.TUNNEL_LENGTH;
 import static wayfarer.gametest.RockScene.checkCount;
+import static wayfarer.gametest.RockScene.checkTunnelIsLit;
 import static wayfarer.gametest.RockScene.count;
 import static wayfarer.gametest.RockScene.fill;
 import static wayfarer.gametest.RockScene.rock;
+import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
  * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
- * over a lake of lava, says when there are no blocks for one, answers after a part of a long way, leaves alone what a player has built,
+ * over a lake of lava, says when there are no blocks for one, lights a dark tunnel, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
  */
@@ -81,6 +85,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
 			widensTheRoadAtATargetInGrass(ctx, server, mcp);
 			bridgesALakeOfLava(ctx, server, mcp);
+			lightsADarkTunnel(ctx, server, mcp);
+			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			leavesAloneWhatPlayersBuild(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
@@ -262,6 +268,23 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int flowing = server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(CORNER, OPPOSITE).map(pos -> s.overworld().getFluidState(pos))
 			.filter(fluid -> !fluid.isEmpty() && !fluid.isSource()).count());
 		if (flowing > 0) throw new AssertionError("the lava of a lake should not flow, but it does in " + flowing + " places");
+	}
+
+	/** Straight on through the rock, with more torches than it takes. */
+	private static void lightsADarkTunnel(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		tunnel(ctx, server, 1);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "torch 5"));
+		BlockPos end = TUNNEL.south(TUNNEL_LENGTH - 1);
+		check("OK pos=" + text(end) + " dug=" + 2 * (TUNNEL_LENGTH - 1) + " torches=2", makePath(ctx, mcp, end), "through the dark");
+		checkTunnelIsLit(server);
+	}
+
+	/** As on a server that does not allow it: the player digs on, and does not try it again and again. */
+	private static void goesOnWhenATorchIsTakenBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		tunnel(ctx, server, 1);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "torch 5"));
+		BlockPos end = TUNNEL.south(3);
+		check("OK pos=" + text(end) + " dug=6", awaitWhileUndone(ctx, mcp, "make_path", mcp.send("make_path", target(end)), TUNNEL), "without its torch");
 	}
 
 	private static void answersAfterAPartOfALongWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

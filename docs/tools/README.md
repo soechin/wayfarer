@@ -11,8 +11,8 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
-| [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, and picks up what drops; answers when it is done, or after a part of it, with what is left and why |
-| [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
+| [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
+| [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |

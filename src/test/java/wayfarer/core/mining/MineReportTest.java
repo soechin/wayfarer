@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MineReportTest {
 	private static final Lode IRON = Lode.of("iron_ore");
-	private static final Scene SCENE = new Scene("1,2,3", List.of("raw_iron n=4"), List.of());
+	private static final Scene SCENE = new Scene("1,2,3", null, List.of("raw_iron n=4"), List.of());
 
 	@Test
 	void allOfItIsMined() {
@@ -36,6 +36,12 @@ class MineReportTest {
 	}
 
 	@Test
+	void theTorchesAreCounted() {
+		assertEquals("OK mined=iron_ore n=4 pos=1,2,3 torches=2\ngot none=true",
+			new MineReport(IRON, 4, List.of()).told(null, new Scene("1,2,3", 2, List.of(), List.of())).text());
+	}
+
+	@Test
 	void onlyTheFirstOfManyPlacesAreListed() {
 		List<Left> left = IntStream.range(0, 9).mapToObj(y -> new Left(new Pos(0, y, 0), null)).toList();
 		assertEquals("""
@@ -44,7 +50,7 @@ class MineReportTest {
 			left
 			- iron_ore n=9 pos=0,0,0 others=0,1,0;0,2,0;0,3,0;0,4,0;0,5,0
 			drops
-			- raw_iron pos=0,1,0""", new MineReport(IRON, 10, left).told(Stop.TIME_UP, new Scene("1,2,3", List.of(), List.of("raw_iron pos=0,1,0"))).text());
+			- raw_iron pos=0,1,0""", new MineReport(IRON, 10, left).told(Stop.TIME_UP, new Scene("1,2,3", null, List.of(), List.of("raw_iron pos=0,1,0"))).text());
 	}
 
 	@Test

@@ -678,6 +678,17 @@ Which blocks a road places.
 |---|---|
 | `whatALaterRoadDoesNotDigAwayComesFirst` | The blocks that are not natural come before those that are |
 
+### DarknessTest
+
+Where a road gets a torch.
+
+| Test | What it checks |
+|---|---|
+| `aPlaceWithoutAnyLightNeedsATorch` | Without light from the sky or from a block, there is one |
+| `theFaintestLightOfABlockIsEnough` | With the last bit of light of another torch, there is none |
+| `whereDaylightGetsToThereIsNone` | Nor where the faintest daylight gets to |
+| `inTheNetherThereIsNone` | Nor in the Nether, where the limit for the light of blocks is higher than that of a torch |
+
 ### CaveInTest
 
 What happens around blocks that are dug one after another.
@@ -971,6 +982,7 @@ What the reply says.
 |---|---|
 | `allOfItIsMined` | When all is mined, neither `left` nor `stopped` is there |
 | `whatIsLeftIsListedByReason` | Blocks that are left are in one line for each reason |
+| `theTorchesAreCounted` | `torches` is there when any were put up |
 | `onlyTheFirstOfManyPlacesAreListed` | At most 6 places are listed; `got none=true`, `stopped` and `drops` are there when they apply |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |

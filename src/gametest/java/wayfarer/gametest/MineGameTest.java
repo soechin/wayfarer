@@ -28,12 +28,16 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
 import static wayfarer.gametest.RockScene.ABOVE;
 import static wayfarer.gametest.RockScene.SIDE;
+import static wayfarer.gametest.RockScene.TUNNEL;
+import static wayfarer.gametest.RockScene.TUNNEL_LENGTH;
 import static wayfarer.gametest.RockScene.checkCount;
+import static wayfarer.gametest.RockScene.checkTunnelIsLit;
 import static wayfarer.gametest.RockScene.fill;
 import static wayfarer.gametest.RockScene.rock;
+import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, and a tree higher than the player reaches;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
  * digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -66,6 +70,7 @@ public class MineGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			minesAVeinBehindStone(ctx, server, mcp);
 			digsDownToAVeinAndCanWalkBack(ctx, server, mcp);
+			lightsTheWayToAVein(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
@@ -108,6 +113,18 @@ public class MineGameTest implements FabricClientGameTest {
 		checkHas(server, "coal", 3, "a vein deep below");
 		BlockPos above = new BlockPos(5, FEET, 5);
 		GotoDriver.check("OK pos=" + text(above), mcp.call(ctx, "goto", target(above)), "after mining a vein deep below");
+	}
+
+	/** The whole way is there already, so that the player only walks: one torch where they set out, and one on the way. */
+	private static void lightsTheWayToAVein(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		tunnel(ctx, server, TUNNEL_LENGTH);
+		BlockPos ore = TUNNEL.offset(0, 1, TUNNEL_LENGTH);
+		placeAsGenerated(ctx, server, ore, "coal_ore");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "torch 5"));
+		String answer = mine(ctx, mcp, ore);
+		// The coal can roll into the hole, so that some stone has to go for it.
+		if (!answer.matches("OK mined=coal_ore n=1 pos=\\S+ torches=2\ngot\n(- cobblestone n=\\d+\n)?- coal n=1")) throw new AssertionError("mine at the end of a tunnel: " + answer);
+		checkTunnelIsLit(server);
 	}
 
 	/** Nine logs, of which seven are in reach from the ground. Without other blocks, the player stands on the logs, and takes them away again. */

@@ -13,7 +13,7 @@ Mines a whole vein of ore, or fells a whole tree. The AI names one block; the pl
 ## Reply
 
 ```
-OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5
+OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5 torches=1
 got
 - raw_iron n=5
 - cobblestone n=4
@@ -31,6 +31,7 @@ drops
 | `left` | How many are still there; left out when there are none |
 | `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
 | `pos` | Where the player is now |
+| `torches` | How many torches the player has put up; left out when there were none |
 
 - `got` lists what came into the inventory, whatever it came from, such as cobblestone from the way or saplings from the leaves. When nothing did, the line is `got none=true`.
 - `left` lists the blocks that are still there, those with the same reason in one line, with at most 6 positions. `why` is what kept them there; without it, it was not their turn yet.
@@ -64,6 +65,8 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. It waits for what dropped, and goes to where it lies. An item that lies on leaves or the like up in the tree falls when it digs these.
 3. It walks to the nearest place from which it gets at one of the other blocks, right beside it if possible, so that the drops come to the player.
 4. When it cannot walk there, it digs a way to ore, like `make_path`, but without placing blocks. To a tree it digs none.
+
+On the way to ore it puts up torches where it is dark, as long as the player carries any, in the same places as [make_path](make_path.md#light), also while the player walks through a cave or an old tunnel. It puts none on ore of the kind that it mines, and none at trees.
 
 A player in the air [comes down first](goto.md#in-the-air), as with `goto`.
 
@@ -118,7 +121,8 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
 - A vein to which two ways in a row could not be dug is left.
 - Adult piglins within 16 blocks attack the player who breaks gold ore, also in the Nether, see [break_block](break_block.md#limits).
-- It does not watch out for mobs, and does not light up the place.
+- It does not watch out for mobs.
+- It does not go anywhere only to light it: where the player does not walk, it stays dark.
 
 ## Errors
 
@@ -144,6 +148,7 @@ On a rock at y=250.
 
 - A vein of four blocks that touch only at edges and corners, one of which shows in a wall while two are in deepslate behind it: all are mined, and the player has what they dropped.
 - A vein 6 blocks below the player: afterward `goto` brings them up again.
+- Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.

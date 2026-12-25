@@ -40,8 +40,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Making a road. Again and again the player does one small thing, which is to walk a few steps, or to dig or place one block, and
- * then looks at the world as it is by then. So nothing has to be remembered of what was done, and after one that goes wrong it just
+ * Making a road. Again and again the player does one small thing, which is to walk a few steps, to dig or place one block, or to put up a
+ * torch, and then looks at the world as it is by then. So nothing has to be remembered of what was done, and after one that goes wrong it just
  * looks again.
  */
 final class RoadWork implements Action {
@@ -73,10 +73,12 @@ final class RoadWork implements Action {
 	private WideningSearch search;
 	/** The small thing that the player is doing, or null while they look at the world. */
 	private Action running;
-	/** The block that this is to dig or to place, or null for a walk. */
+	/** The block that this is to dig or to place, or null for a walk or a torch. */
 	private Pos block;
 	/** Whether it is to place it. */
 	private boolean places;
+	/** Whether it is a torch. */
+	private boolean lights;
 	private int dug;
 	private int placed;
 	/** The reply to the last small thing that went wrong, or null. */
@@ -166,7 +168,9 @@ final class RoadWork implements Action {
 		ToolResult result = running.tick();
 		if (result == null && last) result = running.interrupted(Interruption.CANCELLED);
 		if (result == null) return;
-		if (!result.ok()) {
+		if (lights) {
+			aim.torches().ended(result);
+		} else if (!result.ok()) {
 			failure = result;
 			progress.failed();
 			if (block != null) keep(result, CALL_AGAIN);
@@ -175,6 +179,7 @@ final class RoadWork implements Action {
 			else dug++;
 		}
 		running = null;
+		lights = false;
 	}
 
 	/** Looks at the world and begins the next small thing, or goes on searching; answers the reply when the work is over. */
@@ -187,6 +192,7 @@ final class RoadWork implements Action {
 		if (airborne > 0 && airborne <= WaitLimits.LANDING) return null;
 		progress.at(place);
 		if (aim.enough().getAsBoolean()) return report(place);
+		if (search == null && light(place)) return null;
 		RoadPlan.Next next = plan.next(ground, place);
 		// The place at the target can still need its sides, and a plant there dug for them.
 		boolean there = place.equals(target()) && !(next instanceof RoadPlan.Next.Place || next instanceof RoadPlan.Next.Dig);
@@ -219,6 +225,16 @@ final class RoadWork implements Action {
 		if (!way.found()) return Walking.noShore(soFar(place));
 		walk(ground, place, way.steps());
 		return null;
+	}
+
+	/** Begins to put up a torch if the place needs one; answers whether it does. Not beside the block that holds the player up: that is no place of the road. */
+	private boolean light(Pos place) {
+		Ready torch = PlayerMotion.of(player).isInside(place) ? aim.torches().ready(place) : null;
+		if (torch == null) return false;
+		running = torch.action();
+		block = null;
+		lights = true;
+		return true;
 	}
 
 	/** Goes on with the search; answers the reply when there is no way. */
@@ -270,7 +286,7 @@ final class RoadWork implements Action {
 	private ToolResult report(Pos place) {
 		int left = progress.trip().left(place);
 		return ToolResult.ok(Kv.of("OK").put("pos", here()).put("left", left > 0 ? left : null).put("dug", dug > 0 ? dug : null)
-			.put("placed", placed > 0 ? placed : null));
+			.put("placed", placed > 0 ? placed : null).put("torches", aim.torches().placed()));
 	}
 
 	/** The answer when one small thing after another went wrong: why the last one did. */
@@ -291,8 +307,10 @@ final class RoadWork implements Action {
 
 	/** What the call has done until now, to add to an error; nothing if that is nothing. */
 	private String soFar(Pos place) {
-		if (dug + placed == 0 && place.equals(progress.trip().origin())) return "";
-		return "; you got as far as " + here() + (dug > 0 ? ", dug=" + dug : "") + (placed > 0 ? ", placed=" + placed : "");
+		Integer torches = aim.torches().placed();
+		if (dug + placed == 0 && torches == null && place.equals(progress.trip().origin())) return "";
+		return "; you got as far as " + here() + (dug > 0 ? ", dug=" + dug : "") + (placed > 0 ? ", placed=" + placed : "")
+			+ (torches != null ? ", torches=" + torches : "");
 	}
 
 	private String text(Obstacle obstacle) {

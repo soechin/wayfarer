@@ -678,6 +678,17 @@
 |---|---|
 | `whatALaterRoadDoesNotDigAwayComesFirst` | 不是天然的方塊排在天然的前面 |
 
+### DarknessTest
+
+開路時哪裡要插火把。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aPlaceWithoutAnyLightNeedsATorch` | 沒有日光，也沒有方塊的光時，要插 |
+| `theFaintestLightOfABlockIsEnough` | 還有另一支火把最後一點光時，不插 |
+| `whereDaylightGetsToThereIsNone` | 有一點日光時，也不插 |
+| `inTheNetherThereIsNone` | 在地獄也不插，因為那裡會生怪的方塊亮度上限比火把還高 |
+
 ### CaveInTest
 
 一塊接一塊挖的時候，周圍會發生什麼事。
@@ -971,6 +982,7 @@
 |---|---|
 | `allOfItIsMined` | 全部挖掉時，沒有 `left` 也沒有 `stopped` |
 | `whatIsLeftIsListedByReason` | 留下的方塊按原因分行 |
+| `theTorchesAreCounted` | 有插火把時才有 `torches` |
 | `onlyTheFirstOfManyPlacesAreListed` | 最多列 6 個位置；`got none=true`、`stopped` 和 `drops` 在該出現時才有 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | 一塊都沒挖到時，錯誤寫出第一個有原因的方塊為什麼留下；都沒有原因時，寫出為什麼結束 |
 | `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |

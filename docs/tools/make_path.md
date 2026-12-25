@@ -21,7 +21,7 @@ OK pos=12,64,-5 dug=43
 After a part of the way:
 
 ```
-OK pos=1,40,3 left=85 dug=43 placed=21
+OK pos=1,40,3 left=85 dug=43 placed=21 torches=2
 ```
 
 | Key | Meaning |
@@ -29,7 +29,8 @@ OK pos=1,40,3 left=85 dug=43 placed=21
 | `pos` | Where the player is now |
 | `left` | The fewest steps that are still missing. Each goes one block to a side, and at most one up or down with it, so the way itself is usually longer. Left out at the target |
 | `dug` | How many blocks the player has dug in this call, plants included; left out when there were none |
-| `placed` | How many blocks the player has placed in this call; left out when there were none |
+| `placed` | How many blocks the player has placed in this call, without torches; left out when there were none |
+| `torches` | How many [torches](#light) the player has put up in this call; left out when there were none |
 
 - With `left`, the AI calls it again with the same target.
 - As with [goto](goto.md#reply), a target that is half a block off is understood: the block above a slab means the place on it.
@@ -56,6 +57,8 @@ The player does one small thing at a time, and then looks at the world as it is 
 2. dig one block that is in the way of the next step
 3. place one block for the floor of the next step
 4. walk along the road as far as nothing has to be dug or placed
+
+Before each of these, it puts up a [torch](#light) where it is dark.
 
 Nothing is remembered of what was done, so gravel that has come down is dug like any other block. When something goes wrong, it looks again and finds another way.
 
@@ -175,6 +178,17 @@ The first of these that the player carries:
 - From a partial block, such as soul sand, only on top of a full block.
 - Not where a block could not be placed in this call.
 
+## Light
+
+Monsters appear in the dark. So the player puts up a torch on the floor where they stand, as long as they carry any, where all of this holds:
+
+- No daylight gets there: not in the open at night, and not at the mouth of a cave, where monsters still appear at night.
+- No block gives any light there. A torch gives 14, one less with each block, so the next one comes 14 blocks later, and in between it is dark nowhere.
+- A few torches keep monsters away, so not in the Nether: most mobs there do not go by light, and skeletons and endermen appear up to a light of 7, for which it would take twice as many.
+- There is nothing else in the place, such as grass, and a torch holds on the floor.
+
+It takes only `torch`, no lanterns or other torches. Without any, or when one cannot be placed, the road goes on without light. A torch takes about 6 ticks, and all of them together 1 to 2% of the time of a road (measured on 3 roads through natural rock, from the surface down to y=14, with 7 torches each: of 276 places without daylight none was dark).
+
 ## Ending
 
 The call ends when:
@@ -199,9 +213,10 @@ When it ends for any reason, the keyboard input comes back.
 - It does not go and get blocks to place. The AI has to carry them.
 - It does not pick up what drops, except what the player walks over.
 - It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
-- It leaves no light behind.
+- It does not craft torches. The AI has to carry them.
 - It does not get right below where the player stands, 1 or 2 blocks deeper, because it would have to dig away their own floor. 3 blocks deeper is possible.
 - It does not get to a place in the air right above the player either, 1 to 3 blocks up, because the floor there would be in the way where they stand. The error may then ask for blocks, but these do not help. A place beside it is possible, such as the edge of the hole that the player is in, and so is 4 blocks up.
+- It does not dig away the block below a torch, also one that it has put up itself, see [what it leaves alone](#what-it-leaves-alone).
 - To walk back, use `goto`: another `make_path` looks for a way of its own and may dig again.
 
 ### Known problems
@@ -263,6 +278,8 @@ Arriving:
 - Out of a nether portal, with rock right in front of it.
 - On from a fire that comes to where the player is on the way, in the same call.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
+- 17 blocks straight through dark rock, with 5 torches: it puts up exactly 2, says so, and no place on the way is without light.
+- Through dark rock where the torch is taken back, as by a server that does not allow it: it arrives, and does not try another one.
 
 Not arriving:
 
@@ -281,5 +298,6 @@ What it checks is listed with [goto](goto.md#watergametest): from the bottom of 
 - The end of a call because its time is up or because too much went wrong. When that is, are rules of their own in `RoadProgressTest`; the reply is not checked.
 - The error when digging or placing went wrong during the work and there is no way around it, and what happens when the server refuses a block that is placed.
 - Steps up through the air, floors beside a cliff or over water, the way around lava that flows, and blocks that run out on the way. The rules for these are in `PavingTest`, `DiggingTest` and `RoadSearchTest`.
+- That there is no torch in daylight and in the Nether. That is a rule of its own in `DarknessTest`.
 - Natural terrain, and mobs that push the player while they lean out.
 - Dying, changing dimension and cancelling. `PlayerControlGameTest` checks these for all actions together.

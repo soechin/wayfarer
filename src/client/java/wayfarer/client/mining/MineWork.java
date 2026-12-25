@@ -17,6 +17,7 @@ import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.road.RoadMaking;
+import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
@@ -57,7 +58,7 @@ import java.util.stream.Stream;
 
 /**
  * Mining a vein or felling a tree. Like a road, it is made of small things: again and again the player digs one block, walks to a place, places a block
- * under their feet, or waits for what has dropped, and then looks at the world as it is by then.
+ * under their feet, puts up a torch, or waits for what has dropped, and then looks at the world as it is by then.
  */
 final class MineWork implements Action {
 	/**
@@ -85,11 +86,14 @@ final class MineWork implements Action {
 	private final Access access;
 	private final Gathering gathering;
 	private final Pillar pillar;
+	private final Torches torches;
 	private final ClientInput rest = new RestInput();
 	/** The small thing that the player is doing, or null while they look at the world. */
 	private Action running;
 	/** What to do with how it ended. */
 	private Consumer<ToolResult> ended;
+	/** Whether it is a walk. */
+	private boolean walks;
 	/** Why no further block is begun, or null. */
 	private Stop stop;
 	/** The block for which the player has walked to where they are, or null. */
@@ -116,6 +120,7 @@ final class MineWork implements Action {
 		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
 		gathering = new Gathering(player, lode, vein);
 		pillar = new Pillar(player, lode);
+		torches = new Torches(player);
 	}
 
 	/** Whether the inventory has room for what one block drops. */
@@ -162,7 +167,7 @@ final class MineWork implements Action {
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		if (player.onGround()) trail.add(BlockSurroundings.pos(player.getOnPos()));
-		if (running != null) goOn();
+		if (running != null && !lightWay()) goOn();
 		ToolResult reply = running == null ? next() : null;
 		if (reply != null || !last) return reply;
 		if (running != null) running.interrupted(Interruption.CANCELLED);
@@ -185,6 +190,7 @@ final class MineWork implements Action {
 
 	/** Begins with a small thing, so that it goes on in this tick already. */
 	private void begin(Ready ready, Consumer<ToolResult> ended) {
+		walks = false;
 		this.ended = ended;
 		running = ready.action();
 		if (running == null) ended.accept(ready.answer());
@@ -203,12 +209,32 @@ final class MineWork implements Action {
 		List<Pos> open = left().stream().filter(attempts::isOpen).sorted(Comparator.comparingDouble(pos -> Access.at(pos).distToCenterSqr(player.getEyePosition())))
 			.toList();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
-		boolean busy = stop == null && dig(place, open)
+		boolean busy = light(place)
+			|| stop == null && dig(place, open)
 			|| pillar.holds(place) && climb(grid, place, open)
 			|| fetch(grid, place)
 			|| mend()
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
 		return busy ? null : report();
+	}
+
+	/**
+	 * Begins to put up a torch if the place needs one; answers whether it does. Not on ore of the same kind, which may be dug next, and not at a tree, where it
+	 * could be in the way of a pillar.
+	 */
+	private boolean light(Pos place) {
+		Ready torch = stop != null || lode.tree() || isOfLode(place.down(1)) ? null : torches.ready(place);
+		if (torch == null) return false;
+		begin(torch, torches::ended);
+		return true;
+	}
+
+	/** The same in the middle of a walk, which ends there. Where to go is looked for anew then. */
+	private boolean lightWay() {
+		if (!walks || !player.onGround() || !light(BlockSurroundings.pos(player.blockPosition()))) return false;
+		wanted = null;
+		base = null;
+		return true;
 	}
 
 	/** All blocks that belonged to it at first, whether they are still there or not. */
@@ -217,7 +243,11 @@ final class MineWork implements Action {
 	}
 
 	private List<Pos> left() {
-		return vein.stream().filter(pos -> !pillar.has(pos)).filter(pos -> lode.has(BlockSurroundings.id(player.level().getBlockState(Access.at(pos))))).toList();
+		return vein.stream().filter(pos -> !pillar.has(pos)).filter(this::isOfLode).toList();
+	}
+
+	private boolean isOfLode(Pos pos) {
+		return lode.has(BlockSurroundings.id(player.level().getBlockState(Access.at(pos))));
 	}
 
 	private Stop stop(Pos next) {
@@ -462,17 +492,18 @@ final class MineWork implements Action {
 
 	private Ready road(Pos target, BooleanSupplier enough) {
 		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
-		return RoadMaking.toward(player, target, new RoadAim(false, access::isNatural, kept, enough));
+		return RoadMaking.toward(player, target, new RoadAim(false, access::isNatural, kept, torches, enough));
 	}
 
 	private void walk(Grid grid, Pos place, List<Pos> steps) {
 		begin(Ready.to(Walking.along(player, grid, Goal.at(end(place, steps)), place, steps, true)), result -> {
 			if (!result.ok()) progress.failed();
 		});
+		walks = running != null;
 	}
 
 	private ToolResult report() {
-		return report(left()).told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), gathering.got(), gathering.lying()));
+		return report(left()).told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
 	private MineReport report(List<Pos> left) {
