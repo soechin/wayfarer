@@ -111,6 +111,14 @@ class MovesTest {
 		assertEquals(List.of(new Pos(1, 0, 0)), reached(START), "without the door");
 	}
 
+	/** Such as from a slab, which is walked and not dropped. */
+	@Test
+	void stepsDownIntoADoorway() {
+		grid.set(0, 1, 0, Cell.floor(0.5)).set(1, 0, 0, Cell.SOLID).door(1, 1, 0, 0, 1);
+		assertEquals(List.of(new Pos(1, 1, 0)), reached(START));
+		assertEquals(-0.5, Moves.step(grid, START, new Pos(1, 1, 0)));
+	}
+
 	@Test
 	void stairsAreTwoHalfStepsFromTheirLowSideOnly() {
 		Pos beside = new Pos(0, 1, 1);

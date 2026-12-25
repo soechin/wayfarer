@@ -76,6 +76,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `theLeafOfADoorBarsOneSideOnly` | In and out of a doorway on every side but the one with the leaf, whichever that is |
 | `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
+| `stepsDownIntoADoorway` | Half a block down into a doorway, as from a slab, is possible |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |

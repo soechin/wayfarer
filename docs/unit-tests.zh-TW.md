@@ -76,6 +76,7 @@
 | `theLeafOfADoorBarsOneSideOnly` | 除了有門板的那一側，門口的每一側都能進出，四個方向的門板都測 |
 | `theLeafBarsAlsoAboveTheFeet` | 站在靈魂砂上、腳比門低時也一樣 |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | 可以往上跳進門口，不會往下掉進門口 |
+| `stepsDownIntoADoorway` | 可以往下走半格進門口，例如從半磚上 |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
