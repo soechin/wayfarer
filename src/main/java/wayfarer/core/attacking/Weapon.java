@@ -1,5 +1,7 @@
 package wayfarer.core.attacking;
 
+import wayfarer.core.control.WaitLimits;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -23,7 +25,6 @@ public record Weapon(double damage, double speed, boolean sweeps, boolean toRepa
 	/** Vanilla: {@code Player.getAttackStrengthScale} and {@code Player.baseDamageScaleFactor}. */
 	private static final double PARTIAL_TICK = 0.5;
 	private static final double LEAST = 0.2;
-	private static final int TICKS_PER_SECOND = 20;
 
 	/** The damage of a hit so many game ticks after the last one, before armor. */
 	double damageAfter(int ticks) {
@@ -32,7 +33,7 @@ public record Weapon(double damage, double speed, boolean sweeps, boolean toRepa
 
 	/** Which part of its damage a weapon with that speed does so many game ticks after the last hit. */
 	private static double share(double speed, int ticks) {
-		double charge = Math.min(1, (ticks + PARTIAL_TICK) * speed / TICKS_PER_SECOND);
+		double charge = Math.min(1, (ticks + PARTIAL_TICK) * speed / WaitLimits.SECOND);
 		return LEAST + (1 - LEAST) * charge * charge;
 	}
 
@@ -56,7 +57,7 @@ public record Weapon(double damage, double speed, boolean sweeps, boolean toRepa
 
 	/** The game ticks from one hit to the next: as soon as it counts against mobs that hit back, otherwise at full charge. */
 	int interval(boolean hitsBack) {
-		return hitsBack ? RECOVERY : Math.max(RECOVERY, (int) Math.ceil(TICKS_PER_SECOND / speed - PARTIAL_TICK));
+		return hitsBack ? RECOVERY : Math.max(RECOVERY, (int) Math.ceil(WaitLimits.SECOND / speed - PARTIAL_TICK));
 	}
 
 	/** How many hits kill a mob with so much health. */
