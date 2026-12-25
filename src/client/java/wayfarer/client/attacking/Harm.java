@@ -7,6 +7,12 @@ import wayfarer.core.attacking.Hurt;
 
 /** Notices when something hurts the player. The server tells the client what it was ({@code ClientboundDamageEventPacket}). Client thread only. */
 final class Harm {
+	/**
+	 * Vanilla: the server tells of a hit at once, but of the health that is left only when it is done with the player in that tick or the next one ({@code
+	 * ServerPlayer.doTick}). Design choice: one tick more, for news that come late. Cost: when they come later still, the health is the one from before.
+	 */
+	private static final int HEALTH_LATE = 1 + 1;
+
 	private DamageSource last;
 	private float left;
 	/** What the last hit has cost. */
@@ -25,6 +31,11 @@ final class Harm {
 		DamageSource before = last;
 		last = player.getLastDamageSource();
 		return last == before ? null : last;
+	}
+
+	/** Whether the server has told what the last hit has left of the health. Vanilla: the client counts the ticks since a hit ({@code hurtTime}). */
+	static boolean isTold(LocalPlayer player) {
+		return player.hurtTime == 0 || player.hurtDuration - player.hurtTime >= HEALTH_LATE;
 	}
 
 	/** The last hit, as far as it still matters for the next one. */

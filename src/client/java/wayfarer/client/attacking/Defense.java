@@ -30,6 +30,9 @@ final class Defense implements Action {
 	private boolean gaveUp;
 	/** Those that were after the player until the end, but never came into reach. */
 	private List<Mob> absent = List.of();
+	private boolean over;
+	/** Why it is over although nothing was killed or something is left, or null. */
+	private String stopped;
 
 	/**
 	 * @param attackers at least one
@@ -88,17 +91,27 @@ final class Defense implements Action {
 		return why == Interruption.ATTACKED;
 	}
 
+	/** One against a mob that is far away can be over in the tick of the hit that began it. */
 	@Override
 	public ToolResult tick() {
+		if (!over) fight();
+		if (!over) return null;
+		if (Harm.isTold(player)) return over(stopped);
+		combat.rest();
+		return null;
+	}
+
+	private void fight() {
 		Found found = combat.look(Set.of());
-		if (!found.more() && combat.awaitsLoot()) return null;
+		if (!found.more() && combat.awaitsLoot()) return;
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
-		if (state == State.FIGHTING) return null;
+		if (state == State.FIGHTING) return;
+		over = true;
 		gaveUp = state != State.NONE_CAME;
 		if (!gaveUp && found.more()) absent = combat.alive();
-		if (gaveUp) return over(state.name().toLowerCase(Locale.ROOT));
 		boolean stillThere = found.more() || !combat.archers().isEmpty();
-		return over(combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up" : stillThere ? "out_of_reach" : combat.isGone() ? "gone" : null);
+		stopped = gaveUp ? state.name().toLowerCase(Locale.ROOT) : combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up"
+			: stillThere ? "out_of_reach" : combat.isGone() ? "gone" : null;
 	}
 
 	/** Cost: a click that was sent still counts. */

@@ -191,11 +191,16 @@ final class Combat {
 		if (killed.isEmpty() && died.isEmpty() || gotAway() || waitedForLoot >= Drops.MAX_TICKS) return false;
 		if (!loot.isComing(items(), player.level().getGameTime() - lastDeath)) return false;
 		waitedForLoot++;
+		rest();
+		return true;
+	}
+
+	/** Has the player stand still in the coming tick, for when they have nothing to do but wait. */
+	void rest() {
 		justClicked = false;
 		steppingBack = false;
 		steps.rest();
 		shield.lower();
-		return true;
 	}
 
 	/** What the mobs have dropped and still lies there, one line for each kind; empty when none has died. */

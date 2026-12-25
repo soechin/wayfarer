@@ -10,8 +10,12 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
@@ -30,6 +34,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -87,6 +92,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
 			for (String kind : List.of("blaze", "ghast")) letsTheAiGetAwayFromWhatShoots(ctx, server, mcp, kind);
+			tellsTheHealthThatIsLeft(ctx, server, mcp);
 			hitsASlimeBeforeItTouchesThem(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stopsWhileTheGameIsFrozen(ctx, server, mcp);
@@ -260,12 +266,25 @@ public class DefenseGameTest implements FabricClientGameTest {
 		hurt(ctx, server, kind);
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a " + kind + " hits from afar");
 		awaitKeyboard(ctx);
-		// The server tells of the hit before it tells the health that is left, and the fight can be over by then.
-		String told = mcp.call(ctx, "get_status");
-		if (!told.matches("(?s)OK.*\nevents\n- attacked by=" + kind + " stopped=out_of_reach with=none health=(19|20)")) {
-			throw new AssertionError("after a hit of a " + kind + " that is far away: " + told);
-		}
+		checkEnd("attacked by=" + kind + " stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of a " + kind + " that is far away");
 		walksAlthoughHurt(ctx, server, mcp, kind);
+		reset(ctx, server);
+	}
+
+	/** The news of the health come a tick after those of the hit, as they can over a slow connection. */
+	private static void tellsTheHealthThatIsLeft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "ghast", new BlockPos(0, FEET, -20), "NoAI:1b");
+		server.runOnServer(s -> {
+			ServerPlayer player = player(s);
+			Mob ghast = s.overworld().getEntitiesOfClass(Ghast.class, player.getBoundingBox().inflate(40)).getFirst();
+			player.connection.send(new ClientboundDamageEventPacket(player, s.overworld().damageSources().mobAttack(ghast)));
+		});
+		ctx.waitFor(mc -> mc.player.hurtTime > 0);
+		server.runOnServer(s -> player(s).setHealth(19));
+		ctx.waitFor(mc -> mc.player.getHealth() == 19);
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=ghast stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of which the health is told late");
 		reset(ctx, server);
 	}
 

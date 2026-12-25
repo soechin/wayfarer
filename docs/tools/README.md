@@ -427,7 +427,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - A husk that hits back does not end `attack`.
 - Against a husk with 1000 health the player fights on after more than a minute. A `get_status` that is called meanwhile answers when the husk is dead.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
-- The same after a hit of a blaze or a ghast 20 blocks away. The event says `stopped=out_of_reach`.
+- The same after a hit of a blaze or a ghast 20 blocks away. The event says `stopped=out_of_reach`, and the health that the hit has left, also when the news of the health come a tick after those of the hit.
 - The player kills a slime of size 2 beside them before it has hurt them, and leaves the smallest ones alone into which it splits.
 - After `/tick freeze`, a fight against an angry husk ends and `goto` works. After `/tick unfreeze`, the fight begins again.
 - A player who leans out over the edge of the floor steps back onto it.
