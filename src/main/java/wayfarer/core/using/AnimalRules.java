@@ -24,9 +24,9 @@ public final class AnimalRules {
 		/** Only piglins have this one and the next ones. */
 		BRUTE("a piglin_brute", "a piglin_brute never barters, and attacks everybody"),
 		/** Vanilla: it stays angry for 600 ticks ({@code PiglinAi.ANGER_DURATION}). */
-		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds"),
+		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"),
 		/** Vanilla: for 119 ticks ({@code PiglinAi.ADMIRE_DURATION}). */
-		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds, so try again then");
+		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that");
 
 		private final String text;
 		private final String note;

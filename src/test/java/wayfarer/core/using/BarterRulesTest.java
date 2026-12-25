@@ -40,13 +40,13 @@ class BarterRulesTest {
 
 	@Test
 	void saysWhyAPiglinCanLeaveTheGold() {
-		assertEquals("ERR NOT_BARTERED | the piglin at 1,2,3 did not take the gold_ingot | hint=a piglin takes none for 20 seconds after a player has hit it,"
-			+ " nor while it goes for gold on the ground: wait, or go to another one", BarterRules.refused("1,2,3").text());
+		assertEquals("ERR NOT_BARTERED | the piglin at 1,2,3 did not take the gold_ingot | hint=go to another piglin; when there is no other,"
+			+ " call barter again after 20 seconds: a piglin takes no gold for 20 seconds after a player has hit it, or while it goes for gold on the ground", BarterRules.refused("1,2,3").text());
 	}
 
 	@Test
 	void saysThatThePiglinKeepsLooking() {
 		assertEquals("ERR NOT_BARTERED | the piglin at 1,2,3 has looked at the gold_ingot for too long; the server may be slow"
-			+ " | hint=stay near it, and look with get_surroundings what it throws", BarterRules.unanswered("1,2,3").text());
+			+ " | hint=stay near it, and call get_surroundings to see what it throws", BarterRules.unanswered("1,2,3").text());
 	}
 }

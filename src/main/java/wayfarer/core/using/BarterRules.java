@@ -58,13 +58,13 @@ public final class BarterRules {
 	 * last 400 ticks, or whether it is on its way to gold that lies around.
 	 */
 	public static ToolResult refused(String pos) {
-		return ToolResult.error(ErrorCode.NOT_BARTERED, "the piglin at " + pos + " did not take the " + GOLD, "a piglin takes none for 20 seconds after"
-			+ " a player has hit it, nor while it goes for gold on the ground: wait, or go to another one");
+		return ToolResult.error(ErrorCode.NOT_BARTERED, "the piglin at " + pos + " did not take the " + GOLD, "go to another piglin; when there is no other,"
+			+ " call barter again after 20 seconds: a piglin takes no gold for 20 seconds after a player has hit it, or while it goes for gold on the ground");
 	}
 
 	/** The answer when the piglin does not put it away. */
 	public static ToolResult unanswered(String pos) {
 		return ToolResult.error(ErrorCode.NOT_BARTERED, "the piglin at " + pos + " has looked at the " + GOLD + " for too long; the server may be slow",
-			"stay near it, and look with get_surroundings what it throws");
+			"stay near it, and call get_surroundings to see what it throws");
 	}
 }

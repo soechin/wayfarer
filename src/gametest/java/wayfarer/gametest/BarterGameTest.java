@@ -134,13 +134,13 @@ public class BarterGameTest implements FabricClientGameTest {
 		refuses(ctx, server, mcp, "piglin", STATUE + ",IsBaby:1b", "too young: 1", "");
 		refuses(ctx, server, mcp, "piglin_brute", STATUE, "a piglin_brute: 1", "; a piglin_brute never barters, and attacks everybody");
 		refuses(ctx, server, mcp, "piglin", STATUE + ",equipment:{offhand:{id:\"minecraft:gold_ingot\",count:1}}", "busy with other gold: 1",
-			"; a piglin looks at gold for 6 seconds, so try again then");
+			"; a piglin looks at gold for 6 seconds: call barter again after that");
 
 		// The player would fight off one without a name.
 		summon(ctx, server, "piglin", NEAR, STATUE + ",CustomName:\"Pig\"");
 		server.runOnServer(s -> piglins(s.overworld()).getFirst().setAggressive(true));
 		ctx.waitFor(mc -> piglins(mc.level).getFirst().isAggressive());
-		check(unfit("attacking somebody: 1", "; a piglin that a player has made angry is calm again after 30 seconds"), barter(ctx, mcp, null), "with an angry one");
+		check(unfit("attacking somebody: 1", "; a piglin that a player has made angry is calm again after 30 seconds: call barter again then"), barter(ctx, mcp, null), "with an angry one");
 		removeMobs(ctx, server);
 
 		summon(ctx, server, "piglin", FAR, STATUE);
@@ -238,8 +238,8 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static void doesNotTryAgainWhenItIsNotTaken(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		prepare(ctx, server, List.of("gold_ingot 3"));
 		protects = true;
-		check("ERR NOT_BARTERED | the piglin at " + NEAR_TEXT + " did not take the gold_ingot | hint=a piglin takes none for 20 seconds after a player has hit it,"
-			+ " nor while it goes for gold on the ground: wait, or go to another one", barter(ctx, mcp, 2), "when the server does not allow it");
+		check("ERR NOT_BARTERED | the piglin at " + NEAR_TEXT + " did not take the gold_ingot | hint=go to another piglin; when there is no other,"
+			+ " call barter again after 20 seconds: a piglin takes no gold for 20 seconds after a player has hit it, or while it goes for gold on the ground", barter(ctx, mcp, 2), "when the server does not allow it");
 		protects = false;
 		expectCarried(ctx, server, "gold_ingot 3", "when the server does not allow it");
 		removeMobs(ctx, server);
@@ -258,7 +258,7 @@ public class BarterGameTest implements FabricClientGameTest {
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		check(unfit("busy with other gold: 1", "; a piglin looks at gold for 6 seconds, so try again then"), barter(ctx, mcp, null), "right after a pause");
+		check(unfit("busy with other gold: 1", "; a piglin looks at gold for 6 seconds: call barter again after that"), barter(ctx, mcp, null), "right after a pause");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "string") == 4);
 		expectCarried(ctx, server, "gold_ingot 2, string 4", "after a pause");
 		removeMobs(ctx, server);

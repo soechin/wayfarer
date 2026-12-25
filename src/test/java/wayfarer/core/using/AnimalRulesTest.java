@@ -79,8 +79,8 @@ class AnimalRulesTest {
 	void tellsWhyAPiglinTakesNoGold() {
 		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
 		assertEquals(answer.formatted("a piglin_brute", "a piglin_brute never barters, and attacks everybody"), withGold(Unfit.BRUTE));
-		assertEquals(answer.formatted("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds"), withGold(Unfit.ATTACKING));
-		assertEquals(answer.formatted("busy with other gold", "a piglin looks at gold for 6 seconds, so try again then"), withGold(Unfit.BUSY));
+		assertEquals(answer.formatted("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"), withGold(Unfit.ATTACKING));
+		assertEquals(answer.formatted("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that"), withGold(Unfit.BUSY));
 	}
 
 	@Test
