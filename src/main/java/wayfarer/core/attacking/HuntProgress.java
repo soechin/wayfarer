@@ -23,7 +23,7 @@ public final class HuntProgress {
 	static final int MAX_TICKS = 30 * WaitLimits.SECOND;
 	/** Design choice: to look for a way takes a part of a tick, and the reach makes up for what an animal walks meanwhile. Cost: detours. */
 	private static final int BETWEEN_LOOKS = WaitLimits.SECOND;
-	/** Design choice: less than the reach, so that the player still gets it at the end of the way. */
+	/** Design choice: less than the reach, so that the player still gets it at the end of the way. Cost: a last step may be missing there. */
 	private static final double MOVED = 2;
 	/** Design choice: an animal can be in a place that nobody can walk to for a moment, as when it jumps. Cost: the answer comes 2 seconds later. */
 	private static final int MOST_WITHOUT_A_WAY = 3;

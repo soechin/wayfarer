@@ -34,7 +34,7 @@ final class Course {
 	private static final int BETWEEN_LOOKS = WaitLimits.SECOND;
 	/** Design choice: enough for the places within 20 blocks on open ground. Cost: a mob behind a longer way around counts as out of reach. */
 	private static final int MOST_PLACES = 2000;
-	/** Design choice: how much nearer than their reach the player goes to a mob, which may take a step back meanwhile. */
+	/** Design choice: how much nearer than their reach the player goes to a mob, which may take a step back meanwhile. Cost: it reaches them sooner, too. */
 	private static final double CLOSER = 0.2;
 	/** Derived: how much of the width of a mob counts for how far the player reaches; its box begins there, but at the corners farther away. */
 	private static final double WIDTH = 0.4;

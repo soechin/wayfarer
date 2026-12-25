@@ -147,7 +147,10 @@ public final class FightOdds {
 	 */
 	private static final double BLAST_DISTANCE = 4.5;
 	private static final double BLAST_DISTANCE_AT_A_WALL = 3.3;
-	/** Design choice: one that is hardly slower than the player stays at them all the way, because they do not run straight. */
+	/**
+	 * Design choice: one that is hardly slower than the player stays at them all the way, because they do not run straight. Cost: they fight on
+	 * against one from which they could just get away.
+	 */
 	private static final double GAINS = 0.85;
 
 	private FightOdds() {

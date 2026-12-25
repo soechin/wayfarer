@@ -52,7 +52,10 @@ final class Steps {
 	private static final int DRAWN = 20 - TOLD_LATE;
 	/** Vanilla: a mob waits at least this long with a loaded crossbow, and up to as long again ({@code RangedCrossbowAttackGoal.tick}). */
 	private static final int LOADED = 20 - TOLD_LATE;
-	/** Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}). Design choice: a little more. */
+	/**
+	 * Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}). Design choice: a little more. Cost: what flies in
+	 * from farther away is seen late.
+	 */
 	private static final double SHOTS_WITHIN = 20;
 	/**
 	 * Design choice: a mob that has not moved for this long does not come, such as one in a pit, so the player goes to it. Cost: when it does come
@@ -61,7 +64,7 @@ final class Steps {
 	private static final int STANDS = WaitLimits.SECOND / 2;
 	/** Vanilla: how near a creeper begins to swell ({@code SwellGoal.canUse}). */
 	private static final double SWELLS_WITHIN = 3;
-	/** Design choice: what is slower lies in the ground, or falls down before it gets anywhere. */
+	/** Design choice: what is slower lies in the ground, or falls down before it gets anywhere. Cost: what flies very slowly is not stepped aside from. */
 	private static final double FLIES = 0.3;
 
 	/** For when there is nothing to hit. */

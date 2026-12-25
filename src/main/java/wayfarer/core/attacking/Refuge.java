@@ -15,8 +15,9 @@ public final class Refuge {
 	 * have got away. From there a zombie needs 9 seconds and a hoglin 5, in which the AI can answer. Cost: a longer way back.
 	 */
 	private static final double AWAY = 20;
-	/** Design choice: how near to a mob the player rather goes around it, which is a little more than it reaches. */
+	/** Design choice: how near to a mob the player rather goes around it, which is a little more than it reaches. Cost: detours. */
 	private static final double NEAR = 3;
+	/** Design choice: how many times as long another way may be. Cost: when it is longer still, they pass right beside the mob. */
 	private static final double DEARER_WHEN_NEAR = 5;
 	/** Design choice: how much of the way to where the AI wants to go counts. Cost: with more, the player would run past the mobs. */
 	private static final double TOWARD = 0.5;
