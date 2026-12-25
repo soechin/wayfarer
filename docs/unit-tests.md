@@ -2061,6 +2061,7 @@ How a mob walks, and flies when it is hit.
 | `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | One that was hit some ticks ago goes on as if that was seen |
 | `stopsAtThePlayer` | It does not run past the player |
 | `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | The push of a sprint goes where the player looks |
+| `aHitChangesNothingForWhatFeelsNoPush` | A hit does not slow down what feels nothing of a push, such as a warden, but halves the speed of what feels a little |
 
 ### MeleeTest
 

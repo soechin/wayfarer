@@ -86,6 +86,15 @@ class PursuitTest {
 		assertFalse(Pursuit.isPushedAway(180));
 	}
 
+	/** As a warden. One that feels only a little of it loses half of its speed as well. */
+	@Test
+	void aHitChangesNothingForWhatFeelsNoPush() {
+		Pursuit warden = Pursuit.walking(foe(0.3, 1, 2), AT, PLAYER);
+		assertEquals(warden, warden.hit(PLAYER));
+		Pursuit ravager = Pursuit.walking(foe(0.3, 0.75, 2), AT, PLAYER);
+		assertEquals(ravager.vz() / 2 + 0.1, ravager.hit(PLAYER).vz(), 1e-9);
+	}
+
 	private static double firstTickAfterAHit(Foe foe) {
 		return Pursuit.walking(foe, AT, PLAYER).hit(PLAYER).next(PLAYER).z() - AT.z();
 	}

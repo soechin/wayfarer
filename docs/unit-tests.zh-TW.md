@@ -2061,6 +2061,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | 幾刻前挨打的，會接著飛完 |
 | `stopsAtThePlayer` | 不會衝過頭 |
 | `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | 衝刺時會往玩家面向的方向推 |
+| `aHitChangesNothingForWhatFeelsNoPush` | 完全推不動的生物（例如伏守者）被打不會變慢；推得動一點的，速度會減半 |
 
 ### MeleeTest
 

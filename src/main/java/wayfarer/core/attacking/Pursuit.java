@@ -49,8 +49,9 @@ record Pursuit(Foe foe, double x, double z, double y, double vx, double vz, doub
 		return PUSH / 2 + SPRINT_PUSH * Math.cos(Math.toRadians(off)) >= PUSH;
 	}
 
-	/** The same mob when the player hits it. */
+	/** The same mob when the player hits it. Vanilla: one that feels nothing of a push keeps its speed as well ({@code LivingEntity.knockback}). */
 	Pursuit hit(At player) {
+		if (foe.resistance() >= 1) return this;
 		double far = player.distance(x, z);
 		double part = far == 0 ? 0 : PUSH * foe.felt() / far;
 		return new Pursuit(foe, x, z, y, vx / 2 - (player.x() - x) * part, vz / 2 - (player.z() - z) * part,
