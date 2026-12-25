@@ -342,6 +342,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
+- With Slowness VI, as from a strong potion of the Turtle Master, a block takes 46 ticks (measured), and a step may take 50. So before a turn, and between reaching the target block and being inside it with the whole body, the walk can end as `STUCK`. The same `goto` then goes on from there.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
