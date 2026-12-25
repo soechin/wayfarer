@@ -1,11 +1,11 @@
 # Wayfarer Development Guide
 
-Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary player through MCP. It grows **a small slice at a time**: each slice is a feature that works end to end and is proven before the next one starts.
+Wayfarer lets an AI (Claude Code) play Minecraft Java as an ordinary player through MCP. It grows **a small slice at a time**: each slice is a feature that works end to end and is proven before the next one starts.
 
 ## Environment
 
-- Minecraft 26.4.1, Fabric Loader 0.20.1, Fabric API 0.170.0+26.4.1, Loom 1.20.2, Gradle 9.9.4, Java 25
-- Versions live only in `gradle.properties`; do not repeat them elsewhere.
+- Java 25, set in `build.gradle`.
+- The versions of Minecraft, Fabric, Loom and the test tools live only in `gradle.properties`, and that of Gradle in `gradle/wrapper/gradle-wrapper.properties`; do not repeat them elsewhere.
 - Minecraft 26.x is unobfuscated: there are no mappings, and dependencies use `implementation`, not `modImplementation`.
 
 ## Adding Features
@@ -14,22 +14,25 @@ Wayfarer lets an AI (Claude Code or Codex) play Minecraft Java as an ordinary pl
 2. **Keep tables simple, keep flows small**: game knowledge (mobs, crops, drops, stations) lives in plain data tables. Behavior flows (navigation, combat, tasks) are composed of small classes, never one large class.
 3. **Cite sources**: when code is adapted from existing code, the commit message names where it came from.
 
-### Roadmap
+### What Comes Next
 
-1. MCP server with a `ping`/`get_status` tool, to confirm the AI side can connect.
-2. Observation summary.
-3. Pause and take-over (the player can stop the AI at any time), HUD status.
-4. Simple actions: walk somewhere, break one block.
-5. Safety rules come with the tool they are for: keeping away from danger with walking, which blocks the AI may break with breaking, and so on for placing, interacting and attacking. **No tool that changes the world goes live without step 3 and its own rules.**
-6. Complex gameplay (combat, dragon, road building, livestock) comes last, and only when actually needed.
+The AI should be able to do what an ordinary player does, building included. [docs/tools/README.md](docs/tools/README.md) lists what it can do so far.
 
-Done: 1 to 4, with the rules of 5 for walking, breaking and placing, crafting, smelting, brewing, using chests, enchanting, using anvils, grindstones, smithing tables and stonecutters, trading, equipping, dropping items, using buckets, bottles, flint and steel, bone meal, ender eyes, composters and the tools that change a block, planting, opening doors and working levers and buttons, shearing, milking and feeding animals, fishing, bartering with piglins, attacking, going through portals, eating, sleeping, respawning, writing notes that outlive a restart, and reading and writing signs and books; of 6, fights that also begin by themselves when a mob attacks, with a shield and after animals (`attack`), and roads that walk, dig and place blocks (`make_path`). Next: chosen by what a real AI lacks when it plays with these tools.
+Choose the next feature in this order:
+
+1. What leaves the AI stuck when it plays with these tools.
+2. What ordinary players often do and the AI cannot.
+
+**No tool that changes the world goes live without its own safety rules**, and the player can pause it at any time. The rules come with the tool they are for: keeping away from danger with walking, which blocks the AI may break with breaking, and so on for placing, interacting and attacking.
 
 ## Architecture
 
-- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package, and below 100% of both in `core.breaking`, `core.placing`, `core.crafting`, `core.smelting`, `core.brewing`, `core.storing`, `core.enchanting`, `core.repairing`, `core.cutting`, `core.trading`, `core.equipping`, `core.dropping`, `core.items`, `core.using`, `core.attacking`, `core.eating`, `core.sleeping`, `core.switching`, `core.fishing`, `core.road`, `core.going`, `core.notes` and `core.writing`, and for `core.control.Answer`, `core.control.ClickProgress`, `core.control.InventoryProgress` and `core.control.StationProgress`.
-- Other `wayfarer` packages: world reading, actions, tasks, tools; may use Minecraft.
-- Dependencies point downward only: tools → behavior → actions/navigation → world reading → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
+- `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package. It fails below 100% of both in what the last rule in `build.gradle` lists, such as the rules for changing the world and what the player carries; a new package with rules of that kind is added there.
+- `mcp` (the server) and `notes` (the file with the notes) use nothing but `core`.
+- The packages in `wayfarer.client`: world reading, actions, behavior, tools; may use Minecraft.
+- Dependencies point downward only: `tools` → behavior (`attacking`, `going`, `portal`, `road`) → actions (such as `breaking`) and `nav` → `control` → `world` → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
+- `control` runs one action at a time and holds the keys, clicks and screens that the actions share.
+- `mixin` stands beside the layers: it ties the packages to places inside Minecraft, and gives them access to what Minecraft keeps private.
 - Client-only code goes in `src/client`; shared code in `src/main`.
 - Each kind of decision has exactly one source: call it, do not copy and tweak it.
 
@@ -50,7 +53,7 @@ A slice is done only when all of these hold:
 
 - `./gradlew build` passes (including JUnit).
 - New or changed logic in `core` has unit tests, and they are green.
-- Features with in-game behavior ship with one or two game scenarios.
+- Features with in-game behavior ship with game scenarios for what unit tests cannot check.
 - Flaky scenarios are not accepted: split them into stable small scenarios, or drop them. No review ledgers, flaky tables, or similar processes.
 - Never change an assertion just to make a test pass; any assertion change is justified in the commit message.
 

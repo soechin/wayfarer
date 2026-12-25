@@ -130,7 +130,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 | 文件 | 內容 |
 |---|---|
-| [AGENTS.zh-TW.md](AGENTS.zh-TW.md) | 開發指引：路線圖、架構、程式碼與測試的規則 |
+| [AGENTS.zh-TW.md](AGENTS.zh-TW.md) | 開發指引：下一步做什麼、架構、程式碼與測試的規則 |
 | [工具](docs/tools/README.zh-TW.md) | 每個工具的回傳內容和錯誤，以及遊戲測試檢查了什麼 |
 | [單元測試](docs/unit-tests.zh-TW.md) | 每個單元測試檢查什麼 |
 

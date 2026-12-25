@@ -130,7 +130,7 @@ Open the game and run the game tests:
 
 | Document | What is in it |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Development guide: roadmap, architecture, rules for code and tests |
+| [AGENTS.md](AGENTS.md) | Development guide: what comes next, architecture, rules for code and tests |
 | [Tools](docs/tools/README.md) | Each tool with its replies and errors, and what the game tests check |
 | [Unit tests](docs/unit-tests.md) | What each unit test checks |
 
