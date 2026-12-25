@@ -1509,6 +1509,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off，其他方塊也各有自己的說法 |
 | `aClickGoesToTheNextState` | 每點一下，中繼器的延遲多一級，4 之後回到 1 |
 | `aRepeaterTakesUpToThreeClicks` | 最多要點幾下，時間上限會用到 |
+| `eachClickHasItsTimeAndWhatComesOffInTheEnd` | 切換一扇門和一個中繼器最多要多久 |
 | `onlyWhatIsSetNeedsBuilding` | 冒險模式不能設定中繼器、比較器和日光感應器，但可以用門、控制桿和按鈕 |
 | `aRepeaterHasToBeTold` | 中繼器沒有寫延遲，或寫了不存在的延遲，會拒絕 |
 | `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |

@@ -1,6 +1,8 @@
 package wayfarer.core.switching;
 
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.breaking.Drops;
+import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -50,8 +52,13 @@ public final class SwitchRules {
 		}
 
 		/** The most clicks from one state to another. */
-		public int maxClicks() {
+		int maxClicks() {
 			return states.size() - 1;
+		}
+
+		/** Derived: the most game ticks that it takes to switch such a block: for each click, and for what comes off with it in the end. */
+		public int maxTicks() {
+			return ClickProgress.MAX_TICKS * maxClicks() + Drops.MAX_TICKS;
 		}
 
 		/** What a click makes of a block in this state. */

@@ -2,6 +2,8 @@ package wayfarer.core.switching;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.breaking.Drops;
+import wayfarer.core.control.ClickProgress;
 import wayfarer.core.switching.SwitchRules.Block;
 import wayfarer.core.switching.SwitchRules.Kind;
 
@@ -50,6 +52,12 @@ class SwitchRulesTest {
 	void aRepeaterTakesUpToThreeClicks() {
 		assertEquals(3, Kind.REPEATER.maxClicks());
 		assertEquals(1, Kind.DOOR.maxClicks());
+	}
+
+	@Test
+	void eachClickHasItsTimeAndWhatComesOffInTheEnd() {
+		assertEquals(ClickProgress.MAX_TICKS + Drops.MAX_TICKS, Kind.DOOR.maxTicks());
+		assertEquals(3 * ClickProgress.MAX_TICKS + Drops.MAX_TICKS, Kind.REPEATER.maxTicks());
 	}
 
 	@Test
