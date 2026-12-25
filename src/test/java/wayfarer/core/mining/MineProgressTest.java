@@ -2,6 +2,7 @@ package wayfarer.core.mining;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.ToolChoice.Outcome;
+import wayfarer.core.road.RoadProgress;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -61,10 +62,10 @@ class MineProgressTest {
 
 	@Test
 	void itStopsWhenOneThingAfterAnotherGoesWrong() {
-		for (int i = 1; i < MineProgress.MAX_FAILURES; i++) progress.failed();
+		for (int i = 1; i < RoadProgress.MAX_FAILURES; i++) progress.failed();
 		assertNull(progress.stop(Outcome.DROPS, true));
 		progress.worked();
-		for (int i = 1; i < MineProgress.MAX_FAILURES; i++) progress.failed();
+		for (int i = 1; i < RoadProgress.MAX_FAILURES; i++) progress.failed();
 		assertNull(progress.stop(Outcome.DROPS, true));
 		progress.failed();
 		assertEquals(Stop.STUCK, progress.stop(Outcome.DROPS, true));

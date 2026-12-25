@@ -20,10 +20,10 @@ public final class RoadProgress {
 	/** Derived: a straight line this long and the longest walk after it are still short enough for one {@code goto} back. */
 	public static final int MAX_DISTANCE = PathFinder.MAX_DISTANCE - RoadPlan.STEPS;
 	/**
-	 * Design choice: a walk, a dig or a placement that goes wrong is followed by another look at the world, but not for ever.
-	 * Cost: where the server allows no digging or placing at all, it takes this many blocks to find out.
+	 * Design choice: a walk, a dig or a placement that goes wrong is followed by another look at the world, but not for ever. The same for
+	 * mining. Cost: where the server allows no digging or placing at all, it takes this many blocks to find out.
 	 */
-	static final int MAX_FAILURES = 3;
+	public static final int MAX_FAILURES = 3;
 
 	private Trip trip;
 	private int ticks;

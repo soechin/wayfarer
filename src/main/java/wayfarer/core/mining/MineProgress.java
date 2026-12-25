@@ -2,6 +2,7 @@ package wayfarer.core.mining;
 
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.road.RoadProgress;
 
 /** How far one call to mine has come, and when it has to end although some blocks are left. */
 public final class MineProgress {
@@ -15,11 +16,6 @@ public final class MineProgress {
 	 * to take away {@link MineRules#MAX_PILLAR} logs by hand takes 9 (vanilla: 3 each). Cost: a call that needs none of that ends sooner than it has to.
 	 */
 	static final int LAST_BLOCK = 42 * WaitLimits.SECOND;
-	/**
-	 * Design choice: what goes wrong is followed by another look at the world, but not for ever. Cost: where the server allows no digging at all,
-	 * it takes this many blocks to find out.
-	 */
-	static final int MAX_FAILURES = 3;
 
 	private int ticks;
 	private int failures;
@@ -56,7 +52,7 @@ public final class MineProgress {
 		if (outcome == ToolChoice.Outcome.NO_DROP) return Stop.NO_TOOL;
 		if (outcome == ToolChoice.Outcome.WEARS_OUT) return Stop.TOOL_WEARS_OUT;
 		if (!room) return Stop.INVENTORY_FULL;
-		if (failures >= MAX_FAILURES) return Stop.STUCK;
+		if (failures >= RoadProgress.MAX_FAILURES) return Stop.STUCK;
 		return hasTimeFor(0) ? null : Stop.TIME_UP;
 	}
 }
