@@ -16,7 +16,7 @@ class CutRulesTest {
 	@Test
 	void whatAStonecutterDoesNotCutIsRefused() {
 		String answer = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt"
-			+ " | hint=it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft";
+			+ " | hint=call craft for this one; a stonecutter takes for example stone, bricks, copper, concrete and packed_ice";
 		assertEquals(answer, CutRules.unfit("dirt", null, List.of()).text());
 		assertEquals(answer, CutRules.unfit("dirt", "stone_slab", List.of()).text());
 	}
@@ -36,7 +36,7 @@ class CutRulesTest {
 
 	@Test
 	void fewerBlocksThanOrderedAreRefused() {
-		String hint = " | hint=cut fewer, or get more first; what has a name is never cut";
+		String hint = " | hint=cut fewer, or get more first; blocks with a name do not count";
 		assertEquals("ERR NO_ITEM | you carry no stone in the inventory that may be cut" + hint, CutRules.tooLittle(ORDER, 0).text());
 		assertEquals("ERR NO_ITEM | you carry only 4 of 5 stone" + hint, CutRules.tooLittle(ORDER, 4).text());
 		assertNull(CutRules.tooLittle(ORDER, 5));

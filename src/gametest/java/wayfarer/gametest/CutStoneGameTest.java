@@ -44,7 +44,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 	private static final String MAYBE = "; you took the stone_slab, so it may be done already; it is not if you still carry 7 stone";
 	private static final String KNOWN = "; before that 5 stone became 10 stone_slab";
 	private static final String DONE = "OK made=stone_slab n=10 carry=10 cut=stone used=5 left=2";
-	private static final String FEWER = " | hint=cut fewer, or get more first; what has a name is never cut";
+	private static final String FEWER = " | hint=cut fewer, or get more first; blocks with a name do not count";
 	private static final String ROOM = " | hint=cut fewer, or put in, place or drop something you carry first";
 
 	/** Whether the server lets players use blocks, as a protected area does not. */
@@ -151,7 +151,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "stonecutter");
 		carry(ctx, server, 0, List.of("dirt 5", "stone 5"));
 		String nothing = "ERR NO_RECIPE | a stonecutter makes nothing out of dirt"
-			+ " | hint=it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft";
+			+ " | hint=call craft for this one; a stonecutter takes for example stone, bricks, copper, concrete and packed_ice";
 		check(nothing, cut(ctx, mcp, "dirt", null, null), "with a list for dirt");
 		check(nothing, cut(ctx, mcp, "dirt", "stone_slab", 1), "with dirt");
 		check("ERR NO_RECIPE | a stonecutter does not make oak_slab out of stone | hint=call cut_stone without result to see what it makes of stone",

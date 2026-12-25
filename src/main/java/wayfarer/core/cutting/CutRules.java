@@ -20,7 +20,7 @@ public final class CutRules {
 		if (cuts.isEmpty()) {
 			// Vanilla: the blocks in the stonecutting recipes.
 			return ToolResult.error(ErrorCode.NO_RECIPE, "a stonecutter makes nothing out of " + block,
-				"it cuts stone, bricks, copper, concrete, packed ice and the like; for others use craft");
+				"call craft for this one; a stonecutter takes for example stone, bricks, copper, concrete and packed_ice");
 		}
 		return result == null || cuts.stream().anyMatch(cut -> cut.result().equals(result)) ? null
 			: ToolResult.error(ErrorCode.NO_RECIPE, "a stonecutter does not make " + result + " out of " + block,
@@ -37,7 +37,7 @@ public final class CutRules {
 	public static ToolResult tooLittle(CutOrder order, int carried) {
 		if (carried >= order.count()) return null;
 		return ToolResult.error(ErrorCode.NO_ITEM, carried == 0 ? "you carry no " + order.block() + " in the inventory that may be cut"
-			: "you carry only " + carried + " of " + order.count() + " " + order.block(), "cut fewer, or get more first; what has a name is never cut");
+			: "you carry only " + carried + " of " + order.count() + " " + order.block(), "cut fewer, or get more first; blocks with a name do not count");
 	}
 
 	/** Why not everything that comes out fits into the inventory, or null. */

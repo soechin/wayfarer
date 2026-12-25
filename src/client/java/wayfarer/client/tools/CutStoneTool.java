@@ -26,18 +26,21 @@ public final class CutStoneTool {
 		props.add("y", Args.integerSchema("stonecutter y"));
 		props.add("z", Args.integerSchema("stonecutter z"));
 		props.add("item", Args.textSchema("id of the block to cut, such as stone, copper_block or white_concrete"));
-		props.add("result", Args.textSchema("id of what to make of it, such as stone_bricks or stone_brick_stairs; if left out you only hear what can "
-			+ "be made of it"));
-		props.add("count", Args.integerSchema("how many blocks to cut, 1 to " + MAX_COUNT + "; 1 if left out. Some results come out several at once"));
+		props.add("result", Args.textSchema("id of what to make of it, such as stone_bricks or stone_brick_stairs; leave it out to hear what can be made "
+			+ "of it"));
+		props.add("count", Args.integerSchema("how many blocks to cut, 1 to " + MAX_COUNT + "; 1 when left out. Some results come out several at "
+			+ "once, such as two slabs of one block"));
 		registry.register("cut_stone",
-			"Cut blocks of stone, bricks, copper, concrete, packed ice and the like that you carry into stairs, slabs, walls, bricks and more, at a "
-				+ "stonecutter that you see within reach of where you stand. Stairs cost fewer blocks here than with craft, and nothing has to be made in "
-				+ "between. Without result it only lists what can be made of the block, with n= how many come out of one, and carried= how many such blocks "
-				+ "you carry. With result it cuts count blocks, all or none, and answers with n= how many were made, carry= how many of that you carry now, "
-				+ "used= the blocks that were cut, and left= those you still carry. When you carry too few, or there is no room for everything, nothing is "
-				+ "cut and the error has the numbers. When something stops you right after taking what comes out, such as a mob, the error says that it may "
-				+ "be done already and how to tell. Never cuts blocks that have a name, or that you have in the off hand. Does not walk there or place a "
-				+ "stonecutter.",
+			"Cuts blocks into something else at a stonecutter, for example into stairs, slabs, walls or bricks. It takes blocks of stone, bricks, "
+				+ "copper and concrete and many others, such as cobblestone, sandstone, deepslate, quartz_block and packed_ice. For wood call craft. "
+				+ "One block gives one of the stairs here; with craft, six blocks give four. Stand within reach of the stonecutter: at most 4 blocks "
+				+ "away and in sight of it. Call goto first when you are farther away. When there is none, place one with place_block. Without "
+				+ "result it lists everything that can be made of the block, with n= how many come out of one, and carried= how many such blocks you "
+				+ "carry; nothing is cut then, and it answers also for blocks that you do not carry. Call it that way first when you do not know the "
+				+ "id of the result. With result it cuts all of count or nothing; the error then says what is missing. The reply has made= and n= "
+				+ "what came out and how many, carry= how many of that you carry now, used= how many blocks were cut, and left= how many such blocks "
+				+ "you still carry. Blocks with a name, and what get_status marks with offhand=true, do not count. When an error says that it may be "
+				+ "done already, call get_status and compare the number of blocks with the one that the error names, before you do it again.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "result", "count"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.text(args, "item");
