@@ -43,6 +43,12 @@ class HealRulesTest {
 		assertEquals(AGAINST_FIRE.food(), choose(body(1, 20, 0), GOLDEN_APPLE, AGAINST_FIRE, HEALING));
 	}
 
+	/** They need 11, and 4 come back by themselves, so that the 4 of the potion are too few. */
+	@Test
+	void whatComesBackByItselfIsNotWhatARemedyGives() {
+		assertEquals(GOLDEN_APPLE.food(), choose(body(5, 20, 6), HEALING, GOLDEN_APPLE));
+	}
+
 	@Test
 	void somethingOrdinaryGoesFirstIfItIsEnough() {
 		assertEquals(BEEF.food(), choose(body(12, 14, 0), GOLDEN_APPLE, BEEF, HEALING));
@@ -63,6 +69,7 @@ class HealRulesTest {
 	void anEffectThatTheyHaveDoesNotCountTwice() {
 		assertNull(choose(new Body(3, 14, 0, GOLDEN), GOLDEN_APPLE));
 		assertEquals(GOLDEN_APPLE.food(), choose(new Body(3, 14, 0, List.of(new Effect("regeneration", 0, 100))), GOLDEN_APPLE), "a weaker one does not count");
+		assertEquals(AGAINST_FIRE.food(), choose(new Body(3, 20, 0, List.of(new Effect("speed", 1, 1800))), AGAINST_FIRE), "another one does not count");
 	}
 
 	@Test

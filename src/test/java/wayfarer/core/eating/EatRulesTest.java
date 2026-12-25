@@ -107,6 +107,8 @@ class EatRulesTest {
 	void tellsTheEffectsThatCame() {
 		assertEquals("absorption:120s,regeneration:5s", EatRules.gained(List.of(new Effect("speed", 0, 500)),
 			List.of(new Effect("speed", 0, 466), new Effect("regeneration", 1, 98), new Effect("absorption", 0, 2398))));
+		assertEquals("speed:90s", EatRules.gained(List.of(new Effect("fire_resistance", 0, 3600)),
+			List.of(new Effect("fire_resistance", 0, 3560), new Effect("speed", 0, 1800))), "shorter than another one");
 	}
 
 	@Test

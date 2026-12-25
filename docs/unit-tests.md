@@ -2353,7 +2353,7 @@ What the player may eat or drink now, and what the reply says about its effects.
 | `ofSeveralKindsOneMustBeNamed` | With several kinds of an item it asks which one, without the harmful ones |
 | `oneOfSeveralKindsCanBeNamed` | The kind that is named is taken |
 | `theOnlyKindThatIsNotHarmfulNeedNotBeNamed` | With only one kind that is not harmful, that one is taken |
-| `tellsTheEffectsThatCame` | The new effects in a fixed order, each with its seconds |
+| `tellsTheEffectsThatCame` | The new effects in a fixed order, each with its seconds, also when another one lasts longer |
 | `anEffectCountsAgainWhenItIsLongerOrStronger` | An effect that the player had already is told when it is longer or stronger now |
 | `tellsNothingWhenNoEffectCame` | Without a new effect there is nothing to tell |
 
@@ -2366,10 +2366,11 @@ What a player who burns eats or drinks to live.
 | `whoeverWillLiveEatsWhatFillsMost` | One with enough health eats the food with the most saturation |
 | `whoeverWillLiveKeepsWhatIsGoodForMore` | They keep golden apples and potions, also when they live only because health comes back |
 | `whoeverWouldDieHasWhatIsJustEnough` | Of what is enough, the one that gives the least |
+| `whatComesBackByItselfIsNotWhatARemedyGives` | The health that comes back anyway does not make a potion enough that is not |
 | `somethingOrdinaryGoesFirstIfItIsEnough` | Beef before a golden apple if it saves them, too |
 | `ifNothingIsEnoughWhatGivesMostGoesFirst` | Otherwise what gives the most; food that does not make them full gives nothing yet |
 | `foodThatDoesNotMakeThemFullIsBetterThanNothing` | But without anything else they eat that |
-| `anEffectThatTheyHaveDoesNotCountTwice` | No second golden apple while the first one works |
+| `anEffectThatTheyHaveDoesNotCountTwice` | No second golden apple while the first one works; another effect that the player has does not matter |
 | `whatDoesNotHelpStaysInTheInventory` | Not what is harmful, does nothing for the health, or cannot be eaten now |
 
 ### EatProgressTest
