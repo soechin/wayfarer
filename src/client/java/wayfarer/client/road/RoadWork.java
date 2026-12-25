@@ -4,7 +4,6 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
-import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
@@ -36,7 +35,6 @@ import wayfarer.core.road.WideningSearch;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -54,12 +52,6 @@ final class RoadWork implements Action {
 	 * {@link RoadSearch} looks at).
 	 */
 	private static final int PLACES = 1_000;
-	/**
-	 * Design choice: how long to wait for a player in the air to land, such as one pushed off a step, before looking at the world: they
-	 * are in no place to stand then, and dig five times slower (vanilla {@code Player.getDestroySpeed}). To fall 3 blocks takes 9 ticks
-	 * ({@code Body.fallTicks}). Cost: the answer to one who cannot land comes this much later.
-	 */
-	private static final int LANDING = WaitLimits.SECOND;
 	/** The hint when something went wrong: the next call looks at the world anew, and tries every block again. */
 	private static final String CALL_AGAIN = "call make_path again, or pick another target";
 	/** The hint when there is no way without other means. */
@@ -71,8 +63,9 @@ final class RoadWork implements Action {
 
 	private final LocalPlayer player;
 	private final RoadProgress progress;
+	private final RoadAim aim;
 	/** The places where a block could not be dug or placed, so that the road leads around them from then on. */
-	private final Set<Pos> kept = new HashSet<>();
+	private final Set<Pos> kept;
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
 	private RoadPlan plan;
@@ -98,9 +91,11 @@ final class RoadWork implements Action {
 	private Way way;
 	private Work work;
 
-	RoadWork(LocalPlayer player, RoadProgress progress) {
+	RoadWork(LocalPlayer player, RoadProgress progress, RoadAim aim) {
 		this.player = player;
 		this.progress = progress;
+		this.aim = aim;
+		kept = new HashSet<>(aim.kept());
 		plan = new RoadPlan(List.of(), progress.trip());
 	}
 
@@ -157,13 +152,13 @@ final class RoadWork implements Action {
 
 	/** Looks at what is left to do, only to show it. */
 	private void look() {
-		RoadGround ground = new RoadGround(player, kept);
+		RoadGround ground = new RoadGround(player, aim, kept);
 		Pos place = Walking.place(player, ground);
 		RoadPlan.Left left = plan.left(ground, place);
 		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream()).map(at -> Way.Spot.of(ground, at)).toList();
 		int all = progress.trip().left(progress.trip().origin());
 		way = new Way(ahead, Way.Spot.of(ground, target()), Math.max(0, all - progress.trip().left(place)), all);
-		work = new Work(left.dig(), left.place(), floorBlock().map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null), List.of());
+		work = new Work(left.dig(), left.place(), RoadBlocks.first(player).map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null), List.of());
 	}
 
 	/** Goes on with the small thing, and takes note of how it ended if it did. In the {@code last} tick it ends in any case. */
@@ -184,13 +179,14 @@ final class RoadWork implements Action {
 
 	/** Looks at the world and begins the next small thing, or goes on searching; answers the reply when the work is over. */
 	private ToolResult next() {
-		RoadGround ground = new RoadGround(player, kept);
+		RoadGround ground = new RoadGround(player, aim, kept);
 		Pos place = Walking.place(player, ground);
 		if (progress.isOver(place)) return report(place);
 		if (ground.swims(place)) return ashore(ground, place);
 		airborne = player.onGround() ? 0 : airborne + 1;
-		if (airborne > 0 && airborne <= LANDING) return null;
+		if (airborne > 0 && airborne <= WaitLimits.LANDING) return null;
 		progress.at(place);
+		if (aim.enough().getAsBoolean()) return report(place);
 		RoadPlan.Next next = plan.next(ground, place);
 		// The place at the target can still need its sides, and a plant there dug for them.
 		boolean there = place.equals(target()) && !(next instanceof RoadPlan.Next.Place || next instanceof RoadPlan.Next.Dig);
@@ -238,28 +234,13 @@ final class RoadWork implements Action {
 	private void dig(RoadGround ground, Pos dig) {
 		BlockPos front = Sight.of(player, pos(dig)).blocker();
 		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : pos(dig);
-		ToolResult refused = holdsWhatIsNotNatural(ground, pos);
-		begin(refused == null ? Breaking.ready(player, pos, false) : Ready.answered(refused), dig, false);
-	}
-
-	/**
-	 * Why the block has to stay although it is natural itself: a player may have put something on it, such as a torch or a door. Only
-	 * here and not in the search, for which it would take too long to look around every block.
-	 */
-	private ToolResult holdsWhatIsNotNatural(RoadGround ground, BlockPos pos) {
-		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !ground.material(BlockSurroundings.pos(at)).natural()).findFirst()
-			.map(at -> ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.name(player.level(), at) + " would come off or down with it"))
-			.orElse(null);
-	}
-
-	/** The first of the {@link FloorBlocks} that the player carries, which is the one to place. */
-	private Optional<String> floorBlock() {
-		return FloorBlocks.ALL.stream().filter(block -> Carried.count(player, Carried.item(block)) > 0).findFirst();
+		// Only here it shows whether something is on the block. In the search it would take too long to look around each one.
+		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
 	}
 
 	/** Begins to place the {@link #floorBlock}, which there is by then. */
 	private void place(Pos floor) {
-		begin(Placing.ready(player, pos(floor), new WantedBlock(floorBlock().orElseThrow(), Map.of())), floor, true);
+		begin(Placing.ready(player, pos(floor), new WantedBlock(RoadBlocks.first(player).orElseThrow(), Map.of())), floor, true);
 	}
 
 	/** Begins with one block, or keeps the place as it is, which only the rules for a single block tell for some. */
@@ -300,9 +281,10 @@ final class RoadWork implements Action {
 	private ToolResult noWay(Pos place, RoadSearch.Result result) {
 		if (result.failure() == RoadSearch.Failure.START_NOT_STANDABLE) return RoadGround.noStart(player, soFar(place));
 		String limit = result.failure() == RoadSearch.Failure.SEARCH_LIMIT ? " found within the search limit" : "";
-		String obstacles = result.obstacles().stream().map(RoadWork::text).collect(Collectors.joining(", "));
+		String obstacles = result.obstacles().stream().map(this::text).collect(Collectors.joining(", "));
 		String hint = result.obstacles().contains(Obstacle.NO_BLOCKS) ? GET_BLOCKS : GO_ON_OTHERWISE;
-		return ToolResult.error(ErrorCode.NO_PATH, "no way to " + text(target()) + " by walking, digging and placing" + limit
+		String means = aim.places() ? " by walking, digging and placing" : " by walking and digging";
+		return ToolResult.error(ErrorCode.NO_PATH, "no way to " + text(target()) + means + limit
 			+ "; the nearest place it can get to is " + text(result.nearest()) + (obstacles.isEmpty() ? "" : "; what it left alone, not always in the way: " + obstacles)
 			+ (failedBlock == null ? "" : "; " + failedBlock) + soFar(place), failedHint == null ? hint : failedHint);
 	}
@@ -313,14 +295,14 @@ final class RoadWork implements Action {
 		return "; you got as far as " + here() + (dug > 0 ? ", dug=" + dug : "") + (placed > 0 ? ", placed=" + placed : "");
 	}
 
-	private static String text(Obstacle obstacle) {
+	private String text(Obstacle obstacle) {
 		return switch (obstacle) {
 			case NOT_LOADED -> "blocks that are not loaded yet";
 			case NOT_NATURAL -> "blocks that are not natural";
 			case UNBREAKABLE -> "blocks that you cannot break";
 			case FLUID -> "water or lava";
 			case LOOSE -> "loose blocks such as gravel";
-			case NO_BLOCKS -> "places without a floor, for which you carry too few blocks";
+			case NO_BLOCKS -> "places without a floor" + (aim.places() ? ", for which you carry too few blocks" : "");
 		};
 	}
 

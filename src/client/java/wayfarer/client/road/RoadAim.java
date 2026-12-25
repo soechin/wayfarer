@@ -1,0 +1,20 @@
+package wayfarer.client.road;
+
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.nav.Pos;
+
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+
+/**
+ * What a road is for.
+ *
+ * @param places  whether the player places blocks for it
+ * @param natural what counts as natural, so that the road may be dug through it
+ * @param kept    where nothing may be dug or placed, whatever is there
+ * @param enough  whether the player has got far enough already, so that the road ends there and not at its target. Asked between two of the
+ *                small things that make a road
+ */
+public record RoadAim(boolean places, Predicate<BlockState> natural, Set<Pos> kept, BooleanSupplier enough) {
+}

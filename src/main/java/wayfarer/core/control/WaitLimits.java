@@ -21,6 +21,13 @@ public final class WaitLimits {
 	 */
 	public static final int LOADING = 31 * SECOND;
 
+	/**
+	 * Design choice: how long to wait for a player in the air to land, such as one pushed off a step, before looking at the world: they
+	 * are in no place to stand then, and dig five times slower (vanilla {@code Player.getDestroySpeed}). To fall 3 blocks takes 9 ticks
+	 * ({@code Body.fallTicks}). Cost: the answer to one who cannot land comes this much later.
+	 */
+	public static final int LANDING = SECOND;
+
 	private WaitLimits() {
 	}
 }

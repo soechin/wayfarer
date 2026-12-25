@@ -16,7 +16,6 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.Ground;
 import wayfarer.core.road.Material;
-import wayfarer.core.road.NaturalBlocks;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -30,6 +29,7 @@ import java.util.Set;
 final class RoadGround implements Ground {
 	private final LocalPlayer player;
 	private final Grid grid;
+	private final RoadAim aim;
 	private final Set<Pos> kept;
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: to look through all that the player carries takes much longer than to read a block. */
@@ -37,11 +37,12 @@ final class RoadGround implements Ground {
 	private final int blocks;
 
 	/** @param kept the places where nothing can be broken or placed, whatever is there */
-	RoadGround(LocalPlayer player, Set<Pos> kept) {
+	RoadGround(LocalPlayer player, RoadAim aim, Set<Pos> kept) {
 		this.player = player;
+		this.aim = aim;
 		this.kept = kept;
 		grid = Walking.around(player).withoutDoorways();
-		blocks = FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
+		blocks = !aim.places() ? 0 : FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
 	}
 
 	/**
@@ -76,7 +77,7 @@ final class RoadGround implements Ground {
 		FluidState fluid = state.getFluidState();
 		// Without a collision, so not several layers of snow, which vanilla replaces only with more snow.
 		boolean free = state.canBeReplaced() && state.getCollisionShape(player.level(), at).isEmpty() && (fluid.isEmpty() || fluid.isSource());
-		return new Material(NaturalBlocks.ALL.contains(BlockSurroundings.id(state)), BlockSurroundings.falls(state), !fluid.isEmpty(), free,
+		return new Material(aim.natural().test(state), BlockSurroundings.falls(state), !fluid.isEmpty(), free,
 			Tools.ticks(player, state, at).orElse(Material.UNBREAKABLE));
 	}
 }

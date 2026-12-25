@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
@@ -37,11 +38,15 @@ public final class RoadMaking {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.text(target) + " is outside the world"));
 		}
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, target), cancelled);
-		RoadGround ground = new RoadGround(player, Set.of());
+		return control.start(player, toward(player, BlockSurroundings.pos(target), new RoadAim(true, NaturalDigging::isNatural, Set.of(), () -> false)), cancelled);
+	}
+
+	/** Making a road to {@code target}, or why none can begin where the player is. */
+	public static Ready toward(LocalPlayer player, Pos target, RoadAim aim) {
+		RoadGround ground = new RoadGround(player, aim, aim.kept());
 		Pos start = Walking.place(player, ground);
-		if (!ground.standable(start) && !ground.swims(start)) return Started.answered(RoadGround.noStart(player, ""));
-		Pos end = ground.nearestPlace(BlockSurroundings.pos(target));
-		return control.start(player, new RoadWork(player, new RoadProgress(start, end)), cancelled);
+		if (!ground.standable(start) && !ground.swims(start)) return Ready.answered(RoadGround.noStart(player, ""));
+		return Ready.to(new RoadWork(player, new RoadProgress(start, ground.nearestPlace(target)), aim));
 	}
 
 	private static Landing landing(LocalPlayer player, BlockPos target) {
