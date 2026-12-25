@@ -179,6 +179,7 @@ What does not:
 - Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one.
 - Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
 - Mobs that have not come into reach, such as a drowned that stays in the water, for 10 seconds as well, but only as long as they stay out of reach and do not hurt the player.
+- Mobs while the game is frozen with `/tick freeze`, because they do nothing then. A fight ends with `stopped=gone`, and begins again when the game goes on.
 - `attack`, which fights whatever attacks, and `respawn`.
 
 While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:
@@ -428,6 +429,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - The same after a hit of a blaze or a ghast 20 blocks away. The event says `stopped=out_of_reach`.
 - The player kills a slime of size 2 beside them before it has hurt them, and leaves the smallest ones alone into which it splits.
+- After `/tick freeze`, a fight against an angry husk ends and `goto` works. After `/tick unfreeze`, the fight begins again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.

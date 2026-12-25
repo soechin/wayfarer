@@ -107,9 +107,12 @@ final class MobFacts {
 		return mob instanceof EnderDragon ? Spared.IN_PARTS : null;
 	}
 
-	/** Whether it can hurt the player. */
+	/**
+	 * Whether it can hurt the player. Vanilla: after {@code /tick freeze} nothing but players does anything ({@code TickRateManager.isEntityFrozen}), and a
+	 * mob cannot be hurt a second time either, so a fight would not end before the game goes on.
+	 */
 	static boolean hitsBack(Mob mob) {
-		return kind(mob).hurtsPlayers(mob instanceof Enemy || mob instanceof NeutralMob);
+		return kind(mob).hurtsPlayers(mob instanceof Enemy || mob instanceof NeutralMob) && !mob.level().tickRateManager().isEntityFrozen(mob);
 	}
 
 	/** Whether the player hits back when it hurts them. A goat or a llama does so only once, and may belong to somebody. */

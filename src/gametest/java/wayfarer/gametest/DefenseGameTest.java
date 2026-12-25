@@ -89,6 +89,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			for (String kind : List.of("blaze", "ghast")) letsTheAiGetAwayFromWhatShoots(ctx, server, mcp, kind);
 			hitsASlimeBeforeItTouchesThem(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
+			stopsWhileTheGameIsFrozen(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
@@ -220,6 +221,24 @@ public class DefenseGameTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=husk]");
 		checkEnd("attacked by=husk killed=husk with=none health=19", mcp.await(ctx, "get_status", status), "a status that was asked for during the fight");
 		reset(ctx, server);
+	}
+
+	/** The husk still looks angry, but does nothing. When the game goes on, so does the fight. */
+	private static void stopsWhileTheGameIsFrozen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, STURDY);
+		anger(ctx, server, FLOOR);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("tick freeze");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk stopped=gone with=none health=20", mcp.call(ctx, "get_status"), "after freezing the game");
+		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call while the game is frozen");
+		server.runCommand("tick unfreeze");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		reset(ctx, server);
+		awaitKeyboard(ctx);
+		mcp.call(ctx, "get_status");
 	}
 
 	private static void letsTheAiGetAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
