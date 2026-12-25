@@ -40,7 +40,7 @@ One line per kind of item, with the same keys as for [break_block](break_block.m
 
 When a mob attacks during another tool or between two calls, the player [fights back by themselves](README.md#fighting-back) in the same way.
 
-The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a little more than a second ahead. For each they work out which blows, arrows and explosions would land and when: from where the mobs are and how they walk, how often their kind strikes, and when each of them struck last. What comes first in this list matters more:
+The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a little more than a second ahead, and also to go on in another direction once they have hit, unless a creeper swells. For each they work out which blows, arrows and explosions would land and when: from where the mobs are and how they walk, how often their kind strikes, and when each of them struck last. What comes first in this list matters more:
 
 1. Not to slide into lava, fire or a deep drop.
 2. Not to die. A small risk, below about 1 in 20, counts as none.

@@ -7,8 +7,10 @@ import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
+import wayfarer.core.nav.Stride.Leg;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
@@ -16,7 +18,8 @@ import java.util.function.ToDoubleFunction;
 /**
  * What the player does in the next tick of a fight, against every kind of mob alike: to step somewhere or to stand, behind their shield if they have
  * one, and to hit or not. For that they try, in thought, to stand and to go each way for a moment, and to hit now or later, and take what has the best
- * {@link Outlook}: what costs the least health until the end of the fight.
+ * {@link Outlook}: what costs the least health until the end of the fight. After a hit they may go on in another way than before, as whoever steps up to a
+ * mob to hit it and then steps back.
  *
  * <p>Neither to step aside nor to block comes first by rule. Whoever has room to go back pays less by that, and whoever has none pays less behind the
  * shield.
@@ -99,6 +102,7 @@ public final class Footwork {
 
 	/** One thing to do, and what comes of it. */
 	private record Plan(Step step, Hits hits, Outlook outlook) {
+		static final Comparator<Plan> ORDER = Comparator.comparing(Plan::outlook);
 	}
 
 	private Footwork() {
@@ -123,26 +127,63 @@ public final class Footwork {
 	 */
 	public static Choice best(Ground ground, Pos place, Motion m, double yaw, boolean sprints, Around around) {
 		List<Plan> plans = new ArrayList<>();
+		List<Plan> open = new ArrayList<>();
 		for (Step step : steps(yaw, sprints)) {
 			Stride.Result way = Stride.of(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
 			if (!step.stands() && !way.goes()) continue;
-			Path free = new Path(new At(m.x(), m.z()), way.path());
-			Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));
-			Forecast forecast = new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
+			Forecast forecast = forecast(ground, place, m, way, around);
 			if (step.stands() && around.me().guard() != UNGUARDED && !around.leaves()) {
-				plans.addAll(guarded(way.danger(), path, yaw, forecast, around));
+				plans.addAll(guarded(way.danger(), yaw, forecast, around));
 				continue;
 			}
-			Hits hits = step.yaw() == yaw ? Hits.soon(around, path, forecast.walks()) : Hits.none(around.mobs());
-			plans.add(new Plan(new Step(step.keys(), step.yaw(), step.sprints(), way.climbs()), hits, forecast.outlook(way.danger(), hits, _ -> 0)));
+			Hits hits = step.yaw() == yaw ? Hits.soon(around, forecast.path(), forecast.walks()) : Hits.none(around.mobs());
+			open.add(new Plan(new Step(step.keys(), step.yaw(), step.sprints(), way.climbs()), hits, forecast.outlook(way.danger(), hits, _ -> 0)));
 		}
-		Plan best = plans.stream().min(Comparator.comparing(Plan::outlook)).orElseThrow();
+		plans.addAll(open);
 		int soonest = plans.stream().mapToInt(plan -> plan.hits().next(around.mobs())).min().orElseThrow();
+		Plan best = Collections.min(plans, Plan.ORDER);
+		// Design choice: not while a creeper swells. In simulated fights a hit that was foreseen came a little later again and again, until there was no time
+		// left to get away, and it exploded in 10 of 30. Cost: beside one, what is hardly pushed away still hits now and then.
+		if (!around.leaves() && around.blasts().isEmpty()) best = turning(ground, place, m, open, best, around);
 		return new Choice(best.step(), best.hits().first(), soonest <= Weapon.RECOVERY, best.outlook());
 	}
 
+	private static Forecast forecast(Ground ground, Pos place, Motion m, Stride.Result way, Around around) {
+		Path free = new Path(new At(m.x(), m.z()), way.path());
+		Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));
+		return new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
+	}
+
+	/**
+	 * The best of these plans when the player may go on in another way from their next hit on. Without that, to step up to a mob or to wait for it looks as if
+	 * they had to stay there after the hit and be struck, so they would rather go back before it, as far as there is ground.
+	 *
+	 * @param plans without the shield
+	 * @param best  the best that is known so far
+	 */
+	private static Plan turning(Ground ground, Pos place, Motion m, List<Plan> plans, Plan best, Around around) {
+		for (Plan plan : plans.stream().sorted(Comparator.comparing(plan -> plan.outlook().atBest())).toList()) {
+			// Neither this one nor what comes after it can be better, whichever way the player turns.
+			if (best.outlook().compareTo(plan.outlook().atBest()) <= 0) break;
+			int click = plan.hits().next(around.mobs()) - Melee.UNTIL_HIT;
+			// Who hits right now turns right now, which is a plan of its own.
+			if (click <= 0 || click >= TICKS) continue;
+			Step step = plan.step();
+			for (Keys then : Keys.values()) {
+				// Vanilla: whoever sprints away from a mob does not hit it any more, so they walk until the hit has been answered.
+				Stride.Result way = Stride.of(ground, place, m, step.yaw(), List.of(new Leg(step.keys(), step.sprints(), click), new Leg(then, false, TICKS)));
+				Forecast forecast = forecast(ground, place, m, way, around);
+				Hits hits = Hits.soon(around, forecast.path(), forecast.walks());
+				Plan turned = new Plan(step, hits, forecast.outlook(way.danger(), hits, _ -> 0));
+				if (Plan.ORDER.compare(turned, best) < 0) best = turned;
+			}
+		}
+		return best;
+	}
+
 	/** To stand behind the shield and hold out, or to hit one of the mobs at some moment. */
-	private static List<Plan> guarded(double danger, Path path, double yaw, Forecast forecast, Around around) {
+	private static List<Plan> guarded(double danger, double yaw, Forecast forecast, Around around) {
+		Path path = forecast.path();
 		Hits none = Hits.none(around.mobs());
 		double[] faces = Facing.of(forecast.courses(none), path.ticks(), yaw);
 		Step step = new Step(Keys.NONE, faces[1], false, false);

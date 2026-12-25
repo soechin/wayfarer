@@ -28,6 +28,11 @@ public record Outlook(double danger, double dies, boolean idle, double loss, dou
 		.thenComparing(Outlook::idle).thenComparingLong(one -> rounded(one.loss - one.saved)).thenComparingInt(Outlook::landing)
 		.thenComparingLong(one -> -rounded(one.room)).thenComparingLong(one -> rounded(one.far));
 
+	/** The best that can come of it when the player goes the same way until they hit, and then another one: that nothing hurts them any more. */
+	Outlook atBest() {
+		return new Outlook(danger, 0, false, 0, saved, landing, 0, 0);
+	}
+
 	private static long rounded(double value) {
 		return Math.round(value / EPSILON);
 	}

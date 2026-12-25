@@ -184,6 +184,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `walksAndSprintsAsFastAsVanilla` | 每秒 4.3 格，衝刺 5.6 格 |
+| `goesOnWithOtherKeys` | 先往一個方向走幾刻，再換另一個方向 |
 | `slidesOnWithoutKeys` | 沒按鍵時會繼續滑 |
 | `isStoppedByAWallButSlidesAlongIt` | 牆會擋住，但能沿著牆走 |
 | `getsOutOfADoorwayButNotThroughItsLeaf` | 走出門口和在空地上一樣快，但穿不過門板和門框 |
@@ -2093,6 +2094,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatMattersMoreIsComparedFirst` | 比較的順序：危險、會不會死、是不是一直沒進展、損血、下一次多快打中、距離、目的地 |
 | `whatAHitSavesMakesUpForWhatItCosts` | 之後省下的血比現在損失的多，就值得打 |
 | `aSmallRiskIsAsGoodAsNone` | 死掉的機會很小時當作沒有 |
+| `nothingIsBetterThanAtBest` | 打中後不管怎麼走，都不會比事先算的最好結果更好 |
 | `roundingDoesNotMatter` | 計算誤差不會影響選擇 |
 
 ### PatienceTest
@@ -2121,6 +2123,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `jumpsOntoAStep` | 會跳上階梯 |
 | `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |
 | `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
+| `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | 還沒打中豬布獸之前不會先退，因為打中後再退也來得及 |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
 | `hitsWhatIsInReachAtOnce` | 搆得到就馬上打 |
 | `behindTheShieldHitsRightAfterABlow` | 舉盾時，在擋下一擊之後打，快要挨打時不打 |

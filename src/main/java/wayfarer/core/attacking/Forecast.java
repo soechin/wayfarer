@@ -43,6 +43,10 @@ final class Forecast {
 		}).toList();
 	}
 
+	Path path() {
+		return path;
+	}
+
 	List<List<Pursuit>> walks() {
 		return walks;
 	}

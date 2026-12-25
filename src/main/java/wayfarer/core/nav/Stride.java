@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a player gets who holds the same keys for some ticks, and lets go of them where they would slide into danger. It moves them as
- * vanilla does ({@code LivingEntity.travelInAir}), with a jump where there is a step.
+ * Where a player gets who holds the same keys for some ticks, or some and then others, and lets go of them where they would slide into danger. It moves
+ * them as vanilla does ({@code LivingEntity.travelInAir}), with a jump where there is a step.
  */
 public final class Stride {
 	/** Vanilla: what {@code LivingEntity.SPEED_MODIFIER_SPRINTING} adds to the speed. */
@@ -33,11 +33,20 @@ public final class Stride {
 	public record Result(List<At> path, double danger, boolean goes, boolean climbs) {
 	}
 
+	/**
+	 * Some keys that the player holds.
+	 *
+	 * @param sprints whether they sprint meanwhile, which vanilla allows only with a key that leads forward
+	 * @param until   the tick in which they let go of them, counted from the beginning of the way
+	 */
+	public record Leg(Keys keys, boolean sprints, int until) {
+	}
+
 	private final Ground ground;
 	/** The speed that one tick of keys adds on the ground, and the part of the speed that is kept there. */
 	private final double push;
 	private final double keep;
-	private final boolean sprints;
+	private boolean sprints;
 	private Pos feet;
 	private double x;
 	private double y;
@@ -47,10 +56,9 @@ public final class Stride {
 	private double vz;
 	private boolean onGround;
 
-	private Stride(Ground ground, Pos feet, Motion m, boolean sprints) {
+	private Stride(Ground ground, Pos feet, Motion m) {
 		this.ground = ground;
 		this.feet = feet;
-		this.sprints = sprints;
 		x = m.x();
 		y = m.y();
 		z = m.z();
@@ -77,34 +85,42 @@ public final class Stride {
 		onGround = other.onGround;
 	}
 
-	/**
-	 * @param place   where the player belongs in the grid, which may be in the air
-	 * @param yaw     where the player looks
-	 * @param sprints whether they sprint, which vanilla allows only with a key that leads forward
-	 */
+	/** The same keys all the way, see the other one. */
 	public static Result of(Ground ground, Pos place, Motion m, Keys keys, double yaw, boolean sprints, int ticks) {
+		return of(ground, place, m, yaw, List.of(new Leg(keys, sprints, ticks)));
+	}
+
+	/**
+	 * @param place where the player belongs in the grid, which may be in the air
+	 * @param yaw   where the player looks all the way
+	 * @param legs  at least one, in the order in which they come
+	 */
+	public static Result of(Ground ground, Pos place, Motion m, double yaw, List<Leg> legs) {
 		List<At> path = new ArrayList<>();
 		Pos feet = ground.below(place);
 		if (feet == null) {
 			// Above a deep drop no key helps.
-			for (int t = 0; t < ticks; t++) path.add(new At(m.x(), m.z()));
+			for (int t = 0; t < legs.getLast().until(); t++) path.add(new At(m.x(), m.z()));
 			return new Result(path, 0, false, false);
 		}
-		double toX = keys.x(yaw);
-		double toZ = keys.z(yaw);
-		Stride stride = new Stride(ground, feet, m, sprints);
-		boolean climbs = stride.climbs(toX, toZ);
+		Stride stride = new Stride(ground, feet, m);
+		boolean climbs = stride.climbs(legs.getFirst().keys().x(yaw), legs.getFirst().keys().z(yaw));
 		double before = stride.danger();
 		double danger = 0;
 		boolean first = false;
-		for (int t = 0; t < ticks; t++) {
-			boolean goes = keys != Keys.NONE && stride.isSafe(toX, toZ, before);
-			stride.move(goes ? toX : 0, goes ? toZ : 0);
-			if (t == 0) {
-				first = goes;
-				danger = Math.max(0, stride.dangerAtRest() - before);
+		for (Leg leg : legs) {
+			double toX = leg.keys().x(yaw);
+			double toZ = leg.keys().z(yaw);
+			stride.sprints = leg.sprints();
+			while (path.size() < leg.until()) {
+				boolean goes = leg.keys() != Keys.NONE && stride.isSafe(toX, toZ, before);
+				stride.move(goes ? toX : 0, goes ? toZ : 0);
+				if (path.isEmpty()) {
+					first = goes;
+					danger = Math.max(0, stride.dangerAtRest() - before);
+				}
+				path.add(new At(stride.x, stride.z));
 			}
-			path.add(new At(stride.x, stride.z));
 		}
 		return new Result(path, danger, first, first && climbs);
 	}

@@ -2,9 +2,11 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Stride.At;
+import wayfarer.core.nav.Stride.Leg;
 import wayfarer.core.nav.Stride.Result;
 
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,6 +24,18 @@ class StrideTest {
 	void walksAndSprintsAsFastAsVanilla() {
 		assertEquals(0.5 + 12 * 0.216 - 0.26, end(flat(), Keys.FORWARD, false).z(), 0.01);
 		assertEquals(0.5 + 12 * 0.2806 - 0.34, end(flat(), Keys.FORWARD, true).z(), 0.01);
+	}
+
+	/** They sprint for 4 ticks and then walk back. */
+	@Test
+	void goesOnWithOtherKeys() {
+		Result way = Stride.of(new Ground(flat()), FEET, standing(), 0, List.of(new Leg(Keys.FORWARD, true, 4), new Leg(Keys.BACK, false, TICKS)));
+		Result ahead = Stride.of(new Ground(flat()), FEET, standing(), Keys.FORWARD, 0, true, TICKS);
+		assertEquals(TICKS, way.path().size());
+		assertEquals(ahead.path().subList(0, 4), way.path().subList(0, 4));
+		assertTrue(way.goes());
+		double back = way.path().getLast().z() - way.path().get(TICKS - 2).z();
+		assertEquals(-0.216, back, 0.01, "they walk and do not sprint any more");
 	}
 
 	@Test

@@ -184,6 +184,7 @@ Where the player gets to when they hold keys for a while.
 | Test | What it checks |
 |---|---|
 | `walksAndSprintsAsFastAsVanilla` | 4.3 blocks a second, and 5.6 in a sprint |
+| `goesOnWithOtherKeys` | They go one way for some ticks and then another one |
 | `slidesOnWithoutKeys` | Without keys the player slides on |
 | `isStoppedByAWallButSlidesAlongIt` | A wall stops them, but not along it |
 | `getsOutOfADoorwayButNotThroughItsLeaf` | From a doorway they get out as fast as on open ground, but not through the leaf or the frame |
@@ -2093,6 +2094,7 @@ Which of two ways to go on is better.
 | `whatMattersMoreIsComparedFirst` | The order: danger, death, getting nowhere, health, the time of the next hit, room, the goal |
 | `whatAHitSavesMakesUpForWhatItCosts` | A hit is worth it when it saves more health later than it costs now |
 | `aSmallRiskIsAsGoodAsNone` | A small risk to die is as good as none |
+| `nothingIsBetterThanAtBest` | No way after a hit turns out better than the best that is reckoned for it |
 | `roundingDoesNotMatter` | Rounding makes no way better |
 
 ### PatienceTest
@@ -2121,6 +2123,7 @@ Which way the player steps in a fight.
 | `jumpsOntoAStep` | They jump onto a step |
 | `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
+| `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | They do not go back from a hoglin before the hit, because they can do so after it |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
 | `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
 | `behindTheShieldHitsRightAfterABlow` | Behind a shield they hit right after a blow, and not when one is coming |

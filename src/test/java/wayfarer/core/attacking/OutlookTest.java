@@ -31,6 +31,14 @@ class OutlookTest {
 		assertTrue(new Outlook(0, 0.06, false, 0.1, 0.1, 2, 0, 0).compareTo(waits) > 0);
 	}
 
+	/** What costs less is not left out of what they look at because of that. */
+	@Test
+	void nothingIsBetterThanAtBest() {
+		Outlook bad = new Outlook(0.5, 0.2, true, 3, 1, 5, -1, 2);
+		assertEquals(new Outlook(0.5, 0, false, 0, 1, 5, 0, 0), bad.atBest());
+		assertTrue(bad.atBest().compareTo(bad) < 0);
+	}
+
 	@Test
 	void roundingDoesNotMatter() {
 		assertEquals(0, new Outlook(0, 0, false, 1, 0, 5, 0, 1).compareTo(new Outlook(0, 1e-9, false, 1 + 1e-9, 0, 5, 1e-9, 1)));

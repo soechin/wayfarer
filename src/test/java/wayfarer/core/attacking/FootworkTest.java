@@ -90,6 +90,21 @@ class FootworkTest {
 		assertTrue(leads(best(around(hoglin))).z() < 0);
 	}
 
+	/**
+	 * On a strip of ground 7 blocks wide, with a drop on both sides. The hoglin gets back to them before the next hit wherever they go on in the same way,
+	 * so they have to step back after the hit. Whoever does not think of that goes back before it, until there is no ground left.
+	 */
+	@Test
+	void waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit() {
+		Ground strip = new Ground((x, y, _) -> y == 0 && Math.abs(x) <= 3 ? Cell.SOLID : Cell.OPEN);
+		for (double far = 5; far <= 6; far += 0.25) {
+			Choice choice = choose(strip, around(melee(new At(0.5, 0.5 + far), 0.7, 1.83, 3, 0, 0, HOGLIN)));
+			assertTrue(leads(choice.step()).z() >= -1e-9, "at " + far + " but was " + choice);
+			assertEquals(0, choice.outlook().loss(), 1e-9, "at " + far);
+			assertTrue(choice.outlook().landing() < Hits.NEVER, "at " + far);
+		}
+	}
+
 	/** An angry enderman, below a ceiling. */
 	@Test
 	void waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom() {
