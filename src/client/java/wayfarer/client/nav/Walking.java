@@ -9,7 +9,6 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
-import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -35,7 +34,7 @@ public final class Walking {
 
 		@Override
 		public Way way() {
-			return walker.way(Trail.STEPS);
+			return walker.way();
 		}
 
 		@Override

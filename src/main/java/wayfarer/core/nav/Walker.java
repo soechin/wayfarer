@@ -179,11 +179,11 @@ public final class Walker {
 		return steps * STEP_TICKS + 1 + STOP_TICKS;
 	}
 
-	/** How far the walk has come, with at most {@code most} of the next steps. */
-	public Way way(int most) {
+	/** How far the walk has come. */
+	public Way way() {
 		List<Way.Spot> ahead = new ArrayList<>();
 		ahead.add(Way.Spot.of(grid, last));
-		for (Pos step : steps.subList(next, Math.min(steps.size(), next + most))) ahead.add(Way.Spot.of(grid, step));
+		for (Pos step : steps.subList(next, steps.size())) ahead.add(Way.Spot.of(grid, step));
 		return new Way(ahead, Way.Spot.of(grid, steps.getLast()), next, steps.size());
 	}
 

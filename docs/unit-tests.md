@@ -264,7 +264,7 @@ What to do in one tick, and when the walk ends.
 |---|---|
 | `facesTheCenterOfTheNextStep` | The facing toward a step to the east, south, west and north |
 | `movesOnWhenStandingInTheStep` | Standing in a step turns to the next one; standing in the last one arrives |
-| `theWayLeadsFromTheStepReachedLastToTheNextOnes` | The way to show begins at the step reached last, has as many of the next ones as asked for, at the height of their floors, and ends at the target |
+| `theWayLeadsFromTheStepReachedLastToTheGoal` | The way to show begins at the step reached last and has all that come after it, at the height of their floors |
 | `theWayStaysWhereAFloorHasGone` | A step whose floor has gone is shown where it was |
 | `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
 | `aRouteNeedsAStep` | An empty route is refused |
@@ -336,7 +336,7 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | It does not go back to the seventh step |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |
-| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | The way to show begins at the step passed last, also when the player is beside it |
+| `theWayLeadsFromTheStepPassedLastToTheGoal` | The way to show begins at the step passed last, also when the player is beside it |
 | `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | One step on, it heads for the step that comes into reach |
 | `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
@@ -411,7 +411,7 @@ A route with the doors on it.
 | `whoSetsOutInADoorwayLeavesItFirst` | A door from an earlier route is not closed from the doorway in which the new one begins |
 | `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
-| `showsWhatIsAheadToTheEnd` | What is shown of it: the next places, where it ends and how much is done |
+| `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
 
 ### RouteSearchTest
 
@@ -460,13 +460,15 @@ What the player does next on the way, and which doors they have left open.
 
 ### TrailTest
 
-The line on the floor along the next steps of a walk.
+The line on the floor along the rest of a walk.
 
 | Test | What it checks |
 |---|---|
-| `theLineBeginsHalfAStepBeforeThePlayer` | It gets its full strength within half a step from there, lies just above the floor, and has the same width everywhere |
+| `theLineBeginsHalfAStepBeforeThePlayer` | It gets its full strength within half a step from there, lies just above the floor, and has the same width everywhere near the player |
 | `itEndsAtTheBlockOfTheGoal` | Nothing of it is in the block of the target, which has a mark of its own |
-| `theLastStepsFade` | The last four steps that are shown get weaker, down to nothing |
+| `itGoesOnToAGoalFarAwayWithoutFading` | To a target 60 blocks away it is as strong everywhere, and has few pieces where it goes straight on |
+| `farAwayItFacesThePlayerAndIsWider` | Near the player it lies flat; far away its side is at right angles to where they look, and it gets wider with the distance |
+| `itDoesNotTwistWhereItRisesOverTheEyes` | Up from below the eyes to above them, its sides do not change places |
 | `nothingJumpsWhenThePlayerGetsToTheNextStep` | Each place on it is as strong right before a step is reached as right after |
 | `itGoesAroundACornerInACurve` | At a corner it is nearer to the inside than the middle of the block |
 | `itRisesBeforeAHigherStepAndSinksAfterIt` | Up and down a step it changes its height before the edge or after it, so that it is never inside a block |
@@ -475,13 +477,12 @@ The line on the floor along the next steps of a walk.
 
 ### OpeningTest
 
-Which sides of the blocks to dig can be seen. The line goes around these.
+The sides of the hole that is left when the blocks are dug. The line goes around these.
 
 | Test | What it checks |
 |---|---|
-| `onlyTheSidesInFrontOfTheWallAreShown` | Of two blocks in a wall only the front is shown |
-| `theSideBetweenTwoBlocksToDigIsNotShown` | Two blocks beside each other are shown as one |
-| `whatIsHiddenIsNotShown` | A block behind others has no sides to show |
+| `twoBlocksBesideEachOtherAreOneHole` | Two blocks beside each other have no side between them |
+| `withoutBlocksThereIsNoHole` | With nothing to dig there is nothing to show |
 | `everySideFacesOutward` | The corners of each side are on that side of the block, and in the order that makes it face outward |
 
 ## Breaking (`core/breaking`)

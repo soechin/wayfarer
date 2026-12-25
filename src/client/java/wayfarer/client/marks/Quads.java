@@ -13,11 +13,12 @@ import java.util.List;
 
 /** Draws flat shapes in the world, each four corners of a list. */
 final class Quads {
-	/**
-	 * The vanilla outline of glowing entities. It takes only the shape from the texture ({@code core/rendertype_outline.fsh}), so any one
-	 * without holes does.
-	 */
-	private static final RenderType GLOW = RenderTypes.outline(Identifier.withDefaultNamespace("textures/block/white_concrete.png"));
+	/** What is drawn through walls needs a texture. This one has no holes and is nearly white, so that the colors stay as they are. */
+	private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/block/snow.png");
+	/** The vanilla outline of glowing entities. */
+	private static final RenderType GLOW = RenderTypes.outline(WHITE);
+	/** Vanilla draws names behind walls with it. */
+	private static final RenderType THROUGH_WALLS = RenderTypes.textSeeThrough(WHITE);
 
 	/** @param color ARGB */
 	record Corner(Vec3 at, int color) {
@@ -29,6 +30,11 @@ final class Quads {
 	/** Fills them with their colors, which can be seen through. What is behind blocks stays hidden. */
 	static void fill(LevelSubmitContext context, List<Corner> corners) {
 		submit(context, RenderTypes.debugFilledBox(), corners);
+	}
+
+	/** The same, but what is behind blocks can be seen, too. */
+	static void fillThroughWalls(LevelSubmitContext context, List<Corner> corners) {
+		submit(context, THROUGH_WALLS, corners);
 	}
 
 	/** Draws one glowing line around all of them together, also where they are behind blocks. */

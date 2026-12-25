@@ -7,9 +7,8 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
-/** Where blocks are to be dug, as the player sees it: the sides of them that are not hidden by other blocks. */
+/** The hole that is left when some blocks are dug: the sides of them, but none between two of them. */
 public final class Opening {
 	private static final List<Pos> SIDES = List.of(new Pos(1, 0, 0), new Pos(-1, 0, 0), new Pos(0, 1, 0), new Pos(0, -1, 0),
 		new Pos(0, 0, 1), new Pos(0, 0, -1));
@@ -38,21 +37,16 @@ public final class Opening {
 
 	private final Set<Face> faces = new LinkedHashSet<>();
 
-	/**
-	 * @param dig    the blocks to dig
-	 * @param hidden whether the block at a position hides what is behind it
-	 */
-	public Opening(Collection<Pos> dig, Predicate<Pos> hidden) {
+	/** @param dig the blocks to dig */
+	public Opening(Collection<Pos> dig) {
 		Set<Pos> gone = new HashSet<>(dig);
 		for (Pos block : dig) {
 			for (Pos out : SIDES) {
-				Pos before = add(block, out);
-				if (!gone.contains(before) && !hidden.test(before)) faces.add(new Face(block, out));
+				if (!gone.contains(add(block, out))) faces.add(new Face(block, out));
 			}
 		}
 	}
 
-	/** The sides of the blocks that can be seen. */
 	public Collection<Face> faces() {
 		return faces;
 	}

@@ -137,7 +137,7 @@ class WalkerStraightTest {
 		Walker.Move slides = w.tick(moving(1.2, 0.5, 0.1, 0.06));
 		assertEquals(Keys.BACK, slides.keys(), "it stops its slide to a side, toward the fire");
 		assertEquals(0, slides.yaw(), 1e-3, "facing south");
-		assertEquals("1/6", w.way(1).progress(), "it is in the first step already");
+		assertEquals("1/6", w.way().progress(), "it is in the first step already");
 		assertEquals(yaw(0.3, 0.25), w.tick(at(1.2, 0.25)).yaw(), 1e-3, "to the middle of the step, as at the side of any");
 		assertEquals(EAST, w.tick(at(1.5, 0.5)).yaw(), 1e-3, "to the next step");
 		assertEquals(Keys.FORWARD, w.tick(moving(1.5, 0.5, 0.1, 0.06)).keys(), "from now on, a slide may go on inside of the row");
@@ -149,7 +149,7 @@ class WalkerStraightTest {
 		Walker w = walker(List.of(new Pos(1, 1, 0), new Pos(2, 2, 0), new Pos(3, 1, 0), new Pos(3, 1, 1), new Pos(3, 1, 2), new Pos(3, 1, 3)));
 		assertEquals(SOUTH_EAST, w.tick(at(0.5, 0.5)).yaw(), 1e-3);
 		Walker.Move m = w.tick(new Motion(1.1, 1, 1.1, 0, 0, 0, true, true, 0.098, 0.546));
-		assertEquals("1/6", w.way(1).progress());
+		assertEquals("1/6", w.way().progress());
 		assertEquals(new Walker.Move(Walker.State.WALKING, SOUTH_EAST, Keys.FORWARD, false), m, "although something blocks it");
 	}
 
@@ -257,13 +257,13 @@ class WalkerStraightTest {
 	}
 
 	@Test
-	void theWayLeadsFromTheStepPassedLastOverTheNextOnes() {
+	void theWayLeadsFromTheStepPassedLastToTheGoal() {
 		Walker w = walker(CORNER);
 		w.tick(at(0.5, 0.5));
-		assertEquals("0/6", w.way(3).progress());
+		assertEquals("0/6", w.way().progress());
 		w.tick(at(1.6, 1.6));
 		Way.Spot goal = new Way.Spot(3.5, 1, 3.5);
-		assertEquals(new Way(List.of(new Way.Spot(3.5, 1, 0.5), new Way.Spot(3.5, 1, 1.5), new Way.Spot(3.5, 1, 2.5)), goal, 3, 6), w.way(2));
+		assertEquals(new Way(List.of(new Way.Spot(3.5, 1, 0.5), new Way.Spot(3.5, 1, 1.5), new Way.Spot(3.5, 1, 2.5), goal), goal, 3, 6), w.way());
 	}
 
 	@Test

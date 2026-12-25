@@ -79,9 +79,9 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		return last() * Walker.STEP_TICKS + (clicks + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
 	}
 
-	/** How far a player has come on it who has reached the place with that index, with at most {@code most} of the next ones. */
-	Way way(Grid world, int reached, int most) {
-		List<Way.Spot> ahead = places.subList(reached, Math.min(places.size(), reached + 1 + most)).stream().map(place -> Way.Spot.of(world, place)).toList();
+	/** How far a player has come on it who has reached the place with that index. */
+	Way way(Grid world, int reached) {
+		List<Way.Spot> ahead = places.subList(reached, places.size()).stream().map(place -> Way.Spot.of(world, place)).toList();
 		return new Way(ahead, Way.Spot.of(world, places.getLast()), reached, last());
 	}
 }

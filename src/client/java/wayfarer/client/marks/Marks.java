@@ -42,7 +42,8 @@ public final class Marks {
 
 	/** In every frame, so that the line on the floor moves along with the player as smoothly as they walk. */
 	private void follow(LevelExtractionContext context) {
-		wayMarks.show(way, way == null ? Vec3.ZERO : Minecraft.getInstance().player.getPosition(context.deltaTracker().getGameTimeDeltaPartialTick(false)));
+		Vec3 feet = way == null ? Vec3.ZERO : Minecraft.getInstance().player.getPosition(context.deltaTracker().getGameTimeDeltaPartialTick(false));
+		wayMarks.show(way, feet, context.camera().position());
 	}
 
 	private void draw(LevelSubmitContext context) {

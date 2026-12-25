@@ -264,7 +264,7 @@
 |---|---|
 | `facesTheCenterOfTheNextStep` | 下一步在東、南、西、北時，各面向哪裡 |
 | `movesOnWhenStandingInTheStep` | 站進一步就轉向下一步；站進最後一步就算到達 |
-| `theWayLeadsFromTheStepReachedLastToTheNextOnes` | 要顯示的路線從最近走到的那一步開始，包含指定數量的後續步伐，高度是各自的地面，不會超過目標 |
+| `theWayLeadsFromTheStepReachedLastToTheGoal` | 要顯示的路線從最近走到的那一步開始，包含之後的每一步，高度是各自的地面 |
 | `theWayStaysWhereAFloorHasGone` | 地面消失的那一步，還是顯示在原來的位置 |
 | `aStepIsNotReachedInTheAir` | 在目標那一格裡，還要踩到地面才算到達 |
 | `aRouteNeedsAStep` | 不接受空的路線 |
@@ -336,7 +336,7 @@
 | `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | 不會走回第七步 |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | 走直線時動不了，也是 50 tick 後算卡住 |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | 每經過一步就重新計時 |
-| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |
+| `theWayLeadsFromTheStepPassedLastToTheGoal` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |
 | `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | 往前一步後，就朝新看得到的那一步走 |
 | `brakesAtTheEndOfAStraightWay` | 到目標時，快要滑出去就煞車；整個身體在格內才算到達 |
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | 在藍冰上會滑過目標時，提早好幾格就煞車 |
@@ -411,7 +411,7 @@
 | `whoSetsOutInADoorwayLeavesItFirst` | 新路線從門口裡出發時，之前打開的門要先離開門口才關 |
 | `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
-| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：接下來的幾格、終點，以及走了多少 |
+| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
 
 ### RouteSearchTest
 
@@ -460,13 +460,15 @@
 
 ### TrailTest
 
-地面上沿著接下來幾步路的線。
+地面上沿著剩下路線的線。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theLineBeginsHalfAStepBeforeThePlayer` | 從玩家前方半步開始，再半步就完全顯示；稍微高過地面，每個地方都一樣寬 |
+| `theLineBeginsHalfAStepBeforeThePlayer` | 從玩家前方半步開始，再半步就完全顯示；稍微高過地面，在玩家附近每個地方都一樣寬 |
 | `itEndsAtTheBlockOfTheGoal` | 目標那一格裡沒有線，因為它有自己的標示 |
-| `theLastStepsFade` | 顯示的最後四步逐漸變淡，直到看不見 |
+| `itGoesOnToAGoalFarAwayWithoutFading` | 目標在 60 格外時，每個地方都一樣清楚；直走的地方只分成很少段 |
+| `farAwayItFacesThePlayerAndIsWider` | 在玩家附近平放在地上；遠處的側邊和玩家的視線垂直，而且越遠越寬 |
+| `itDoesNotTwistWhereItRisesOverTheEyes` | 從眼睛下方上升到眼睛上方時，線的兩側不會對調 |
 | `nothingJumpsWhenThePlayerGetsToTheNextStep` | 走到下一步的前後，線上每個地方的深淺都一樣 |
 | `itGoesAroundACornerInACurve` | 轉角的線比格子中央更靠內側 |
 | `itRisesBeforeAHigherStepAndSinksAfterIt` | 上下一格時，線在邊緣之前或之後改變高度，不會跑進方塊裡 |
@@ -475,13 +477,12 @@
 
 ### OpeningTest
 
-要挖的方塊有哪些面看得到。線就圍在這些面的外圍。
+挖掉方塊後那個洞的各個面。線就圍在這些面的外圍。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `onlyTheSidesInFrontOfTheWallAreShown` | 牆上的兩個方塊只顯示正面 |
-| `theSideBetweenTwoBlocksToDigIsNotShown` | 相鄰的兩個方塊會當成一整塊顯示 |
-| `whatIsHiddenIsNotShown` | 被擋住的方塊沒有面可以顯示 |
+| `twoBlocksBesideEachOtherAreOneHole` | 相鄰的兩個方塊之間沒有面 |
+| `withoutBlocksThereIsNoHole` | 沒有要挖的方塊時，什麼都不顯示 |
 | `everySideFacesOutward` | 每一面的四個角都在方塊的那一側，順序讓它朝外 |
 
 ## 破壞方塊（`core/breaking`）

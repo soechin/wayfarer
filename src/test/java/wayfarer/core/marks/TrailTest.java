@@ -2,6 +2,7 @@ package wayfarer.core.marks;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.marks.Trail.Slice;
+import wayfarer.core.marks.Trail.Vector;
 import wayfarer.core.nav.Way;
 import wayfarer.core.nav.Way.Spot;
 
@@ -21,52 +22,75 @@ class TrailTest {
 		assertEquals(0, strengthAt(line, 1), 1e-9);
 		assertEquals(0.5, strengthAt(line, 1.25), 1e-9);
 		assertEquals(1, strengthAt(line, 1.5), 1e-9);
-		assertEquals(2.5, line.getLast().x(), 1e-9, "to the last step that is known");
+		assertEquals(2.5, line.getLast().middle().x(), 1e-9, "to the last step that is known");
 		for (Slice slice : line) {
-			assertEquals(0.5, slice.z(), 1e-9);
-			assertEquals(FLOOR, slice.y(), 1e-9);
-			assertEquals(0, slice.sideX(), 1e-9);
-			assertEquals(Trail.HALF_WIDTH, slice.sideZ(), 1e-9);
+			assertEquals(0.5, slice.middle().z(), 1e-9);
+			assertEquals(FLOOR, slice.middle().y(), 1e-9);
+			expectSide(0, 0, Trail.HALF_WIDTH, slice);
 		}
 	}
 
 	@Test
 	void itEndsAtTheBlockOfTheGoal() {
 		Spot goal = at(2, 64, 0);
-		assertEquals(2, line(goal, at(0, 64, 0), at(1, 64, 0), goal).getLast().x(), 1e-9);
+		assertEquals(2, line(goal, at(0, 64, 0), at(1, 64, 0), goal).getLast().middle().x(), 1e-9);
 		assertTrue(line(goal, goal).isEmpty(), "in the goal");
 	}
 
 	@Test
-	void theLastStepsFade() {
-		Spot[] steps = new Spot[Trail.STEPS + 1];
-		for (int x = 0; x < steps.length; x++) steps[x] = at(x, 64, 0);
-		List<Slice> line = line(FAR, steps);
-		assertEquals(1, strengthAt(line, 5.5), 1e-9);
-		assertEquals(0.5, strengthAt(line, 7.5), 1e-9);
-		assertEquals(0, strengthAt(line, 9.5), 1e-9);
+	void itGoesOnToAGoalFarAwayWithoutFading() {
+		List<Slice> line = line(at(60, 64, 0), toTheEast(61));
+		assertEquals(60, line.getLast().middle().x(), 1e-9);
+		for (Slice slice : line) if (slice.middle().x() > 1.5) assertEquals(1, slice.strength(), 1e-9);
+		assertTrue(line.size() < 100, "with few pieces where it goes straight on: " + line.size());
+	}
+
+	@Test
+	void farAwayItFacesThePlayerAndIsWider() {
+		Spot[] around = new Spot[60];
+		for (int i = 0; i < around.length; i++) around[i] = i < 40 ? at(i, 64, 0) : at(39, 64, i - 39);
+		Vector eyes = new Vector(0.5, 66, 0.5);
+		List<Slice> line = Trail.of(way(FAR, List.of(around)), new Vector(0.5, 64, 0.5), eyes);
+		expectSide(0, 0, Trail.HALF_WIDTH, at(line, 2));
+		Slice last = line.getLast();
+		Vector toEyes = eyes.minus(last.middle());
+		assertEquals(0, last.side().dot(toEyes), 1e-9, "at right angles to where the player looks");
+		assertEquals(0, last.side().z(), 1e-9, "and to where the line goes");
+		assertEquals(toEyes.length() * Trail.HALF_LEAST_WIDTH, last.side().length(), 1e-9);
+		assertTrue(last.side().length() > Trail.HALF_WIDTH);
+	}
+
+	/** Up from below the eyes to above them, where the side that faces them turns the other way round. */
+	@Test
+	void itDoesNotTwistWhereItRisesOverTheEyes() {
+		Spot[] stairs = new Spot[30];
+		for (int i = 0; i < stairs.length; i++) stairs[i] = i < 10 ? at(i, 64, 0) : at(10, 64 + (i - 10) / 2, i - 10);
+		List<Slice> line = line(FAR, stairs);
+		for (int i = 1; i < line.size(); i++) {
+			assertTrue(line.get(i).side().dot(line.get(i - 1).side()) > 0, "between " + line.get(i - 1) + " and " + line.get(i));
+		}
 	}
 
 	@Test
 	void nothingJumpsWhenThePlayerGetsToTheNextStep() {
-		Spot[] steps = new Spot[Trail.STEPS + 2];
-		for (int x = 0; x < steps.length; x++) steps[x] = at(x, 64, 0);
+		List<Spot> steps = List.of(toTheEast(12));
 		for (double x : new double[]{1.3, 1.5}) {
-			List<Slice> before = Trail.of(way(FAR, List.of(steps).subList(0, Trail.STEPS + 1)), x, 64, 0.5);
-			List<Slice> after = Trail.of(way(FAR, List.of(steps).subList(1, Trail.STEPS + 2)), x, 64, 0.5);
-			for (double place = 1.5; place <= 10.5; place += 0.25) {
+			List<Slice> before = Trail.of(way(FAR, steps), new Vector(x, 64, 0.5), new Vector(x, 65.62, 0.5));
+			List<Slice> after = Trail.of(way(FAR, steps.subList(1, steps.size())), new Vector(x, 64, 0.5), new Vector(x, 65.62, 0.5));
+			for (double place = 1.5; place <= 3; place += 0.25) {
 				assertEquals(strengthAt(before, place), strengthAt(after, place), 1e-9, "at " + place + " for a player at " + x);
 			}
+			assertEquals(before.getLast(), after.getLast());
 		}
 	}
 
 	@Test
 	void itGoesAroundACornerInACurve() {
 		Slice middle = line(FAR, at(0, 64, 0), at(1, 64, 0), at(1, 64, 1)).get(Trail.PIECES);
-		assertEquals(1.375, middle.x(), 1e-9, "nearer to the inside of the corner than the middle of the block");
-		assertEquals(0.625, middle.z(), 1e-9);
-		assertEquals(-Trail.HALF_WIDTH * Math.sqrt(0.5), middle.sideX(), 1e-9, "the side is across the line there, too");
-		assertEquals(Trail.HALF_WIDTH * Math.sqrt(0.5), middle.sideZ(), 1e-9);
+		assertEquals(1.375, middle.middle().x(), 1e-9, "nearer to the inside of the corner than the middle of the block");
+		assertEquals(0.625, middle.middle().z(), 1e-9);
+		// Across the line there, too.
+		expectSide(-Trail.HALF_WIDTH * Math.sqrt(0.5), 0, Trail.HALF_WIDTH * Math.sqrt(0.5), middle);
 	}
 
 	@Test
@@ -75,7 +99,7 @@ class TrailTest {
 		assertEquals(FLOOR, heightAt(up, 1.25), 1e-9, "far from the edge");
 		assertTrue(heightAt(up, 1.75) > FLOOR && heightAt(up, 1.75) < FLOOR + 1, "on the way up");
 		assertEquals(FLOOR + 1, heightAt(up, 2), 1e-9, "at the edge");
-		assertEquals(FLOOR + 1, up.getLast().y(), 1e-9, "on the higher step");
+		assertEquals(FLOOR + 1, up.getLast().middle().y(), 1e-9, "on the higher step");
 		List<Slice> down = line(FAR, at(0, 65, 0), at(1, 64, 0), at(2, 64, 0));
 		assertEquals(FLOOR + 1, heightAt(down, 1), 1e-9, "at the edge");
 		assertTrue(heightAt(down, 1.25) > FLOOR && heightAt(down, 1.25) < FLOOR + 1, "on the way down");
@@ -85,22 +109,35 @@ class TrailTest {
 	@Test
 	void straightUpItStaysAsWide() {
 		List<Slice> ladder = line(FAR, at(0, 64, 0), at(1, 64, 0), at(1, 65, 0), at(1, 66, 0));
-		assertEquals(0, ladder.getLast().sideX(), 1e-9);
-		assertEquals(Trail.HALF_WIDTH, ladder.getLast().sideZ(), 1e-9, "as on the way to the ladder");
-		assertEquals(FLOOR + 2, ladder.getLast().y(), 1e-9);
-		assertEquals(Trail.HALF_WIDTH, line(FAR, at(1, 64, 0), at(1, 65, 0)).getLast().sideX(), 1e-9, "also from its foot");
+		expectSide(0, 0, Trail.HALF_WIDTH, ladder.getLast());
+		assertEquals(FLOOR + 2, ladder.getLast().middle().y(), 1e-9);
+		// Also from its foot.
+		expectSide(Trail.HALF_WIDTH, 0, 0, line(FAR, at(1, 64, 0), at(1, 65, 0)).getLast());
 	}
 
 	@Test
 	void aRoadCanBeginWithTheSamePlaceTwice() {
 		List<Slice> line = line(FAR, at(0, 64, 0), at(0, 64, 0), at(1, 64, 0));
-		assertEquals(1.5, line.getLast().x(), 1e-9);
+		assertEquals(1.5, line.getLast().middle().x(), 1e-9);
 		assertEquals(1, line.getLast().strength(), 1e-9);
 	}
 
-	/** For a player who stands at the first of these steps. */
+	/** For a player who stands at the first of these steps, with their eyes as high above it as in vanilla. */
 	private static List<Slice> line(Spot goal, Spot... ahead) {
-		return Trail.of(way(goal, List.of(ahead)), ahead[0].x(), ahead[0].y(), ahead[0].z());
+		Spot first = ahead[0];
+		return Trail.of(way(goal, List.of(ahead)), new Vector(first.x(), first.y(), first.z()), new Vector(first.x(), first.y() + 1.62, first.z()));
+	}
+
+	private static Spot[] toTheEast(int count) {
+		Spot[] steps = new Spot[count];
+		for (int x = 0; x < count; x++) steps[x] = at(x, 64, 0);
+		return steps;
+	}
+
+	private static void expectSide(double x, double y, double z, Slice slice) {
+		assertEquals(x, slice.side().x(), 1e-9);
+		assertEquals(y, slice.side().y(), 1e-9);
+		assertEquals(z, slice.side().z(), 1e-9);
 	}
 
 	/** Of a line toward the east. */
@@ -109,11 +146,11 @@ class TrailTest {
 	}
 
 	private static double heightAt(List<Slice> line, double x) {
-		return at(line, x).y();
+		return at(line, x).middle().y();
 	}
 
 	private static Slice at(List<Slice> line, double x) {
-		return line.stream().filter(slice -> Math.abs(slice.x() - x) < 1e-9).findFirst().orElseThrow();
+		return line.stream().filter(slice -> Math.abs(slice.middle().x() - x) < 1e-9).findFirst().orElseThrow();
 	}
 
 	private static Way way(Spot goal, List<Spot> ahead) {

@@ -35,7 +35,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
 	private static final int ROW = 20;
-	/** So far that the line on the floor, which shows the next steps, ends well below the goal on the screen. */
+	/** So far that the glowing line around the goal is higher on the screen than anything of the line on the floor. */
 	private static final int FAR = 45;
 	/** Vanilla: {@code Direction.EAST.toYRot()}. */
 	private static final float EAST = -90;
@@ -72,9 +72,12 @@ public class MarksGameTest implements FabricClientGameTest {
 	 * it holds. For a player who looks straight ahead, the horizon is at 50.
 	 */
 	private record Part(int top, int bottom) {
-		/** Derived: the feet of a goal 45 blocks away are 1.6 / 45 / (2 * tan 35°) of the height below the horizon, which is 3 hundredths. */
-		static final Part HORIZON = new Part(45, 55);
-		/** Derived: the line ends 10 steps ahead, 1.6 / 10 / (2 * tan 35°) of the height below the horizon, which is 11 hundredths. */
+		/**
+		 * Derived: a goal 45 blocks away begins 0.6 / 45 / (2 * tan 35°) of the height below the horizon, which is 1 hundredth, and the line on
+		 * the floor ends there 1.6 / 45 / (2 * tan 35°) below it, which is 2.5.
+		 */
+		static final Part HORIZON = new Part(48, 52);
+		/** Derived: the floor from 11 to 4 blocks away, as 1.6 / 11 / (2 * tan 35°) is 10 hundredths and 1.6 / 4 / (2 * tan 35°) is 29. */
 		static final Part FLOOR = new Part(60, 80);
 		/** Above the hearts and the hotbar. */
 		static final Part ALL = new Part(10, 80);

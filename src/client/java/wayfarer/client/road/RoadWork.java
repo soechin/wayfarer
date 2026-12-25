@@ -14,7 +14,6 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.WaitLimits;
-import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -152,7 +151,7 @@ final class RoadWork implements Action {
 		RoadGround ground = new RoadGround(player, kept);
 		Pos place = Walking.place(player, ground);
 		RoadPlan.Left left = plan.left(ground, place);
-		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream().limit(Trail.STEPS)).map(at -> Way.Spot.of(ground, at)).toList();
+		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream()).map(at -> Way.Spot.of(ground, at)).toList();
 		int all = progress.trip().left(progress.trip().origin());
 		way = new Way(ahead, Way.Spot.of(ground, target()), Math.max(0, all - progress.trip().left(place)), all);
 		work = new Work(left.dig(), left.place(), floorBlock().map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null));

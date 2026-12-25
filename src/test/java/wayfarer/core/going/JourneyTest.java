@@ -190,7 +190,7 @@ class JourneyTest {
 		walks(journey, -2, -1);
 		opens(journey, DOOR, REFUSED, false);
 		assertEquals(new Next.LookAgain(), journey.next());
-		assertNull(journey.way(scene.world, 0, 5));
+		assertNull(journey.way(scene.world, 0));
 		assertEquals(STUCK, ended(journey), "the door is not open");
 		Route around = scene.find(search, at(-1), END).route();
 		journey.goOn(around);
@@ -304,13 +304,13 @@ class JourneyTest {
 	void showsTheWholeWayAlsoInFrontOfADoor() {
 		DoorScene scene = DoorScene.of(DOOR);
 		Journey journey = journey(scene);
-		assertEquals("0/5", journey.way(scene.world, 1, 5).progress());
-		assertEquals(6, journey.way(scene.world, 1, 5).ahead().size());
+		assertEquals("0/5", journey.way(scene.world, 1).progress());
+		assertEquals(6, journey.way(scene.world, 1).ahead().size());
 		walks(journey, -2, -1);
-		assertEquals("1/5", journey.way(scene.world, 0, 5).progress(), "while it opens the door");
+		assertEquals("1/5", journey.way(scene.world, 0).progress(), "while it opens the door");
 		journey.opened(SWITCHED, true);
-		assertEquals("1/5", journey.way(scene.world, 3, 5).progress(), "with one more step to the middle of the place where it is");
-		assertEquals("2/5", journey.way(scene.world, 1, 5).progress());
+		assertEquals("1/5", journey.way(scene.world, 3).progress(), "with one more step to the middle of the place where it is");
+		assertEquals("2/5", journey.way(scene.world, 1).progress());
 	}
 
 	@Test

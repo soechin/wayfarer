@@ -13,7 +13,6 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.going.Door;
 import wayfarer.core.going.Journey;
 import wayfarer.core.going.RouteSearch;
-import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -54,7 +53,7 @@ final class DoorWalk implements Action {
 	@Override
 	public Way way() {
 		Way walk = running == null ? null : running.way();
-		return journey.way(grid, walk == null ? 0 : walk.all() - walk.done(), Trail.STEPS);
+		return journey.way(grid, walk == null ? 0 : walk.all() - walk.done());
 	}
 
 	@Override

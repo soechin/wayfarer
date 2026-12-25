@@ -109,10 +109,10 @@ class RouteTest {
 	void showsWhatIsAheadToTheEnd() {
 		DoorScene scene = DoorScene.of(DOOR);
 		Route route = route(scene, -2, 2);
-		Way way = route.way(scene.world, 1, 2);
-		assertEquals(List.of(new Way.Spot(0.5, 1, -0.5), new Way.Spot(0.5, 1, 0.5), new Way.Spot(0.5, 1, 1.5)), way.ahead());
+		Way way = route.way(scene.world, 1);
+		assertEquals(List.of(new Way.Spot(0.5, 1, -0.5), new Way.Spot(0.5, 1, 0.5), new Way.Spot(0.5, 1, 1.5), new Way.Spot(0.5, 1, 2.5)), way.ahead());
 		assertEquals(new Way.Spot(0.5, 1, 2.5), way.goal());
 		assertEquals("1/4", way.progress());
-		assertEquals(1, route.way(scene.world, 4, 2).ahead().size(), "at the end");
+		assertEquals(1, route.way(scene.world, 4).ahead().size(), "at the end");
 	}
 }
