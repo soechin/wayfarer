@@ -41,6 +41,31 @@ public final class ChestRules {
 	public record Room(String item, int count, int fits) {
 	}
 
+	/**
+	 * What the server has made of a move.
+	 *
+	 * @param count how many were to go
+	 * @param more  how many more there are where they came from than right after the move
+	 * @param fewer how many fewer there are where they went
+	 */
+	public record Outcome(String item, int count, int more, int fewer) {
+		/**
+		 * How many the server has put back: these are missing on one side and too many on the other. What the player picks up meanwhile, or a
+		 * hopper moves, changes one side only.
+		 */
+		public int back() {
+			return Math.clamp(Math.min(more, fewer), 0, count);
+		}
+
+		/**
+		 * How many have gone the way they were to go. Another player or a hopper may have taken some just before the player could. Cost: when
+		 * the player picks up as many of the same item meanwhile, that does not show.
+		 */
+		public int went(Way way) {
+			return way == Way.PUT ? count - back() : Math.clamp(count - fewer, 0, count);
+		}
+	}
+
 	/** @param carry how many of it the player carries now */
 	public record Moved(String item, int count, int carry) {
 	}
@@ -127,6 +152,14 @@ public final class ChestRules {
 	public static String unconfirmed(Way way, List<Load> loads) {
 		return loads.isEmpty() ? null : "before that you " + (way == Way.PUT ? "put in " : "took out ")
 			+ loads.stream().map(load -> load.count() + " " + load.item).collect(Collectors.joining(", ")) + ", which the server has not confirmed";
+	}
+
+	/** What the server has put back, for an error, and what it has not, so that the AI does not move that again. */
+	public static String putBack(Way way, List<Outcome> outcomes) {
+		String gone = outcomes.stream().filter(one -> one.went(way) > 0).map(one -> one.went(way) + " " + one.item).collect(Collectors.joining(", "));
+		if (gone.isEmpty()) return "the server put the items back";
+		return "the server put back " + outcomes.stream().filter(one -> one.back() > 0).map(one -> one.back() + " " + one.item).collect(Collectors.joining(", "))
+			+ ", but not " + gone + ", which " + (way == Way.PUT ? "the chest has now" : "you carry now");
 	}
 
 	private static Kv first(int free, int carried) {

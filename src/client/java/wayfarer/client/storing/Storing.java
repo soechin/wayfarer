@@ -88,13 +88,18 @@ public final class Storing {
 		}
 
 		@Override
+		protected String putBack() {
+			return ChestRules.putBack(order.way(), chest.outcomes());
+		}
+
+		@Override
 		protected String unconfirmed() {
 			return chest.unconfirmed(order.way());
 		}
 
 		@Override
 		protected ToolResult done() {
-			if (order.way() != null) return ChestRules.moved(order.way(), chest.free(), Carried.free(player), chest.moved());
+			if (order.way() != null) return ChestRules.moved(order.way(), chest.free(), Carried.free(player), chest.moved(order.way()));
 			BlockPos other = Chests.otherHalf(player.level(), pos);
 			return ChestRules.looked(other == null ? null : BlockSurroundings.text(other), chest.free(), Carried.free(player), chest.items());
 		}

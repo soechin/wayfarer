@@ -1276,6 +1276,10 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `anErrorAfterTheMoveSaysWhatWasMoved` | 伺服器確認之前就出錯時，會寫出放進去或拿出來了什麼；什麼都沒移動時不寫 |
 | `aLookListsWhatIsInIt` | 只看裡面有什麼時的回傳內容，包括大型儲物箱的另一半，以及空的儲物箱 |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | 放進去和拿出來之後的回傳內容 |
+| `whatIsOnlyMissingOrTooManyOnOneSideIsNotPutBack` | 一邊少了、另一邊又多了的，才算伺服器放回去的；玩家撿到的、漏斗拿走的不算 |
+| `whatWasTakenBeforeThePlayerCouldIsNotTakenOut` | 玩家真正拿到幾個，就算拿出來幾個 |
+| `whatAHopperTakesOutOfTheChestWasPutInAllTheSame` | 放進去之後又被漏斗拿走的，還是算放進去了 |
+| `anErrorSaysWhatIsPutBackAndWhatIsNot` | 錯誤會寫出伺服器放回了什麼、留下了什麼；全部放回時就直說 |
 
 ## 附魔（`core/enchanting`）
 

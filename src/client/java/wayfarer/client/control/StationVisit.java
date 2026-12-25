@@ -112,6 +112,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** Whether the server has not put the items back. */
 	protected abstract boolean kept();
 
+	/** What the error says when not everything was {@link #kept}. */
+	protected String putBack() {
+		return "the server put the items back";
+	}
+
 	/**
 	 * What has been moved when it stops before {@link #done}, such as {@code before that you put in 3 dirt}, or null if nothing was. This is
 	 * only called after {@link #move}.
@@ -174,7 +179,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 			case DONE -> done();
 			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
 			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
-			case TAKEN_BACK -> ToolResult.error(unfinished, "the server put the items back; it may not allow using this " + kind);
+			case TAKEN_BACK -> ToolResult.error(unfinished, putBack() + "; it may not allow using this " + kind);
 			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open" + whyUnopened());
 		};
 		if (result != null) close();

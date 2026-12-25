@@ -114,7 +114,12 @@ It waits, for at most 3 seconds, while:
 When it ends for any reason:
 
 - The chest closes, also when the server opens it only after that. If the player closes it themselves, that ends it too.
-- All items are moved in a single tick, so they are either all where they were or all where they belong.
+- All items are moved in a single tick, so they are either all where they were or all where they belong. Only the server can put back some and leave the others. The error then says which:
+
+```
+ERR NOT_MOVED | the server put back 10 dirt, but not 20 cobblestone, which the chest has now; it may not allow using this chest | hint=call chest with only the position to see what is in it
+```
+
 - The mouse stays free if it was, and the keyboard input comes back.
 - When something ends it after the items were moved, but before the server had time to object, the error says what was moved:
 
@@ -127,7 +132,7 @@ ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fig
 - **What is in a shulker box** that lies in the chest is not listed. Place the box and look into it.
 - **Enchantments and names** are not in any reply. Two swords that wore out as much look the same.
 - **Piglins** that are angry already, that run away or that have something better to do would not care. The client does not know that, so they count, too.
-- **Another player** who uses the chest at the same time can make the numbers in the reply differ from what was moved.
+- **Another player, or a hopper below the chest**, can take some out just before the player does. `n` after `took` is then what the player really got, which can be less than was asked for. What they pick up of the same item in that moment counts, too.
 - **When the server puts something back later** than it took to open the chest, the reply says `OK` although the items came back.
 - **A locked chest**, which only commands can make, answers `NOT_MOVED`, as if the server did not allow it.
 
@@ -150,7 +155,7 @@ ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fig
 - `NOT_MOVED`
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the chest.
   - The chest did not open within 5 seconds, or it was closed too early.
-  - The server put the items back.
+  - The server put the items back, or some of them.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while using the chest.
@@ -170,6 +175,7 @@ Moved:
 - A large chest from either half, and dirt put into it when only the other half has room.
 - Several items at once, and 20 of 74 cobblestone from two stacks.
 - 6 of 104 cobblestone taken out, 4 of them onto a stack that the player carries, then several items at once.
+- 20 cobblestone, one of which is gone just before the server hears of it: the reply says 19.
 - One of three stone pickaxes: the most worn one without an enchantment goes in, and the enchanted one comes out.
 - Below glass, with a piglin behind a wall, and with a young piglin.
 - A trapped chest, two kinds of copper chests, a barrel, two colors of shulker boxes and an ender chest: `get_surroundings` lists each of them, and dirt goes in, is listed and comes out.
@@ -185,6 +191,7 @@ Not moved:
 Stopped:
 
 - A server that does not open the chest, and one that puts the items back, are named as the reason. When the player picks up the same item meanwhile, that is not taken for it.
+- A server that puts back the dirt and leaves the cobblestone in the chest: the error names both.
 - B stops it while the chest is open, tried 0 to 3 ticks after it opened, and in a shulker box. All items are either in the inventory or in the chest, and the reply says so when they were moved.
 - The player closes the chest after the items were moved. The reply says what was moved.
 - A chest that the server opens only after the call was cancelled closes, and the next look works. So does one that opens after a zombified piglin has attacked, and the player wins the fight. An apple that the player picks up in the moment in which such a chest closes is known to the client.

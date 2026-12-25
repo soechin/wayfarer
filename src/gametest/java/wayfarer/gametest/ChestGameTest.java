@@ -114,6 +114,8 @@ public class ChestGameTest implements FabricClientGameTest {
 			needsAChestInSight(ctx, server, mcp);
 			saysWhatItCannotDo(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
+			saysWhatTheServerLeftInTheChest(ctx, server, mcp);
+			saysHowManyCameOut(ctx, server, mcp);
 			for (int ticks = 0; ticks <= 3; ticks++) losesNothingWhenPaused(ctx, server, mcp, "chest", ContainerScreen.class, ticks);
 			losesNothingWhenPaused(ctx, server, mcp, "shulker_box", ShulkerBoxScreen.class, 1);
 			saysWhatWasMovedWhenItIsStopped(ctx, server, mcp);
@@ -384,6 +386,32 @@ public class ChestGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		place(ctx, server, FLOOR, "chest");
 		check("OK chest_free=26 free=35\nput\n- dirt n=3 carry=3", putWhileTheServerSends(ctx, server, mcp, false), "when the player picks up the same item");
+		clear(ctx, server);
+	}
+
+	/** What it leaves where it was moved to is not to be moved again. */
+	private static void saysWhatTheServerLeftInTheChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		carry(ctx, server, 0, List.of("cobblestone 20", "dirt 10"));
+		// Vanilla (ChestMenu): the slots of the chest, the rest of the inventory, then the hotbar, where the dirt is second.
+		int dirt = CHEST_SLOTS + Inventory.INVENTORY_SIZE - Inventory.SELECTION_SIZE + 1;
+		server.runOnServer(_ -> SlowServer.refuse(slot -> slot == dirt));
+		check("ERR NOT_MOVED | the server put back 10 dirt, but not 20 cobblestone, which the chest has now; it may not allow using this chest" + AGAIN,
+			put(ctx, mcp, "cobblestone,dirt", null), "when the server puts back only the dirt");
+		server.runOnServer(_ -> SlowServer.goOn());
+		expectCarried(ctx, server, "dirt 10", "when the server puts back only the dirt");
+		expectInChest(server, "cobblestone 20", "when the server puts back only the dirt");
+		clear(ctx, server);
+	}
+
+	/** As a hopper below the chest or another player does. */
+	private static void saysHowManyCameOut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		fill(server, FLOOR, List.of("cobblestone 20"));
+		carry(ctx, server, 0, List.of());
+		server.runOnServer(s -> SlowServer.beforeAClick(() -> player(s).containerMenu.getSlot(0).remove(1)));
+		check("OK chest_free=27 free=35\ntook\n- cobblestone n=19 carry=19", take(ctx, mcp, "cobblestone", null), "when one of them goes away before");
+		expectCarried(ctx, server, "cobblestone 19", "when one of them goes away before");
 		clear(ctx, server);
 	}
 

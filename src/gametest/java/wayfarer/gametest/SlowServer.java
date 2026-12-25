@@ -17,6 +17,8 @@ public final class SlowServer {
 	/** Whether it answers those clicks at once with everything as it was, and does nothing with them. */
 	private static boolean refuses;
 	private static final List<Runnable> HELD = new ArrayList<>();
+	private static Runnable before = () -> {
+	};
 	private static boolean refusesMeals;
 	private static ItemStack found = ItemStack.EMPTY;
 
@@ -31,8 +33,18 @@ public final class SlowServer {
 
 	/** It takes back every click, as a server that protects a place does. */
 	static void refuseAll() {
-		first = _ -> true;
+		refuse(_ -> true);
+	}
+
+	/** The same with such clicks only. */
+	static void refuse(IntPredicate slot) {
+		first = slot;
 		refuses = true;
+	}
+
+	/** This happens just before it hears of the next click. */
+	static void beforeAClick(Runnable what) {
+		before = what;
 	}
 
 	/** Whether it takes back every meal at its end. */
@@ -59,6 +71,9 @@ public final class SlowServer {
 
 	/** Called in place of a click that has arrived; answers whether the server does nothing with it by itself. */
 	public static boolean takes(ServerPlayer player, int slot, Runnable click) {
+		before.run();
+		before = () -> {
+		};
 		if (first == null || HELD.isEmpty() && !first.test(slot)) return false;
 		if (refuses) player.containerMenu.sendAllDataToRemote();
 		else HELD.add(click);

@@ -1276,6 +1276,10 @@ What is put into a chest or taken out, why it is not, and what the replies say.
 | `anErrorAfterTheMoveSaysWhatWasMoved` | An error that comes before the server has confirmed the move lists what was put in or taken out, and says nothing when nothing was |
 | `aLookListsWhatIsInIt` | The reply after a look, with the other half of a large chest, and for an empty one |
 | `theReplyTellsWhatWasMovedAndWhatIsCarriedNow` | The reply after putting in and taking out |
+| `whatIsOnlyMissingOrTooManyOnOneSideIsNotPutBack` | The server has put back as many as are missing on one side and too many on the other; what the player picks up or a hopper takes does not count |
+| `whatWasTakenBeforeThePlayerCouldIsNotTakenOut` | Only as many as the player really got count as taken out |
+| `whatAHopperTakesOutOfTheChestWasPutInAllTheSame` | What was put in counts, also when a hopper has taken it out again |
+| `anErrorSaysWhatIsPutBackAndWhatIsNot` | The error names what the server has put back and what it has left, or says that it is everything |
 
 ## Enchanting (`core/enchanting`)
 

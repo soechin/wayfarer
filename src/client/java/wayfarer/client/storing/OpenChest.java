@@ -14,6 +14,7 @@ import wayfarer.core.storing.ChestRules;
 import wayfarer.core.storing.ChestRules.Choice;
 import wayfarer.core.storing.ChestRules.Load;
 import wayfarer.core.storing.ChestRules.Moved;
+import wayfarer.core.storing.ChestRules.Outcome;
 import wayfarer.core.storing.ChestRules.Room;
 import wayfarer.core.storing.ChestRules.Way;
 
@@ -25,10 +26,11 @@ final class OpenChest {
 	/**
 	 * An item that has been moved.
 	 *
-	 * @param from how many of it were left right after that where it came from
-	 * @param into how many there were then where it went
+	 * @param count how many of it were
+	 * @param from  how many of it were left right after that where it came from
+	 * @param into  how many there were then where it went
 	 */
-	private record Settled(String item, int from, int into) {
+	private record Settled(String item, int count, int from, int into) {
 	}
 
 	private final MenuClicks clicks;
@@ -68,7 +70,7 @@ final class OpenChest {
 		if (tooFull != null) return tooFull;
 		loads = choice.loads();
 		loads.forEach(load -> load.parts().forEach(part -> move(from.get(part.stack()), part.count())));
-		settled = loads.stream().map(load -> new Settled(load.item(), count(from, load.item()), count(into, load.item()))).toList();
+		settled = loads.stream().map(load -> new Settled(load.item(), load.count(), count(from, load.item()), count(into, load.item()))).toList();
 		return null;
 	}
 
@@ -94,12 +96,15 @@ final class OpenChest {
 		}
 	}
 
-	/**
-	 * Whether the server has put nothing back, which would be missing on one side and too many on the other. Something that the player picks up
-	 * meanwhile, or that a hopper moves, changes one side only.
-	 */
+	/** Whether the server has put nothing back. */
 	boolean kept() {
-		return settled.stream().allMatch(one -> count(from, one.item()) <= one.from() || count(into, one.item()) >= one.into());
+		return outcomes().stream().allMatch(one -> one.back() == 0);
+	}
+
+	/** What the server has made of the move until now. */
+	List<Outcome> outcomes() {
+		return settled.stream().map(one -> new Outcome(one.item(), one.count(), count(from, one.item()) - one.from(),
+			one.into() - count(into, one.item()))).toList();
 	}
 
 	/** What was moved, as long as the server has neither confirmed it nor put it back, or null if nothing was. */
@@ -107,8 +112,8 @@ final class OpenChest {
 		return kept() ? ChestRules.unconfirmed(way, loads) : null;
 	}
 
-	List<Moved> moved() {
-		return loads.stream().map(load -> new Moved(load.item(), load.count(), count(carried, load.item()))).toList();
+	List<Moved> moved(Way way) {
+		return outcomes().stream().map(one -> new Moved(one.item(), one.went(way), count(carried, one.item()))).toList();
 	}
 
 	private static int count(List<Slot> slots, String item) {

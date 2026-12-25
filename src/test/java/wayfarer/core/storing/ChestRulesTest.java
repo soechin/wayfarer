@@ -8,6 +8,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.storing.ChestRules.Choice;
 import wayfarer.core.storing.ChestRules.Load;
 import wayfarer.core.storing.ChestRules.Moved;
+import wayfarer.core.storing.ChestRules.Outcome;
 import wayfarer.core.storing.ChestRules.Room;
 import wayfarer.core.storing.ChestRules.Way;
 
@@ -108,6 +109,39 @@ class ChestRulesTest {
 		List<Moved> moved = List.of(new Moved("dirt", 12, 62), new Moved("bread", 5, 0));
 		assertEquals(ToolResult.ok("OK chest_free=25 free=31\nput\n- dirt n=12 carry=62\n- bread n=5 carry=0"), ChestRules.moved(Way.PUT, 25, 31, moved));
 		assertEquals(ToolResult.ok("OK chest_free=25 free=31\ntook\n- dirt n=12 carry=62\n- bread n=5 carry=0"), ChestRules.moved(Way.TAKE, 25, 31, moved));
+	}
+
+	@Test
+	void whatIsOnlyMissingOrTooManyOnOneSideIsNotPutBack() {
+		assertEquals(0, new Outcome("dirt", 10, 0, 0).back());
+		assertEquals(0, new Outcome("dirt", 10, 4, 0).back(), "picked up");
+		assertEquals(0, new Outcome("dirt", 10, 0, 4).back(), "taken by a hopper");
+		assertEquals(0, new Outcome("dirt", 10, -2, 4).back());
+		assertEquals(4, new Outcome("dirt", 10, 4, 6).back());
+		assertEquals(4, new Outcome("dirt", 10, 6, 4).back());
+		assertEquals(10, new Outcome("dirt", 10, 12, 11).back(), "no more than went");
+	}
+
+	@Test
+	void whatWasTakenBeforeThePlayerCouldIsNotTakenOut() {
+		assertEquals(10, new Outcome("dirt", 10, 0, 0).went(Way.TAKE));
+		assertEquals(9, new Outcome("dirt", 10, 0, 1).went(Way.TAKE));
+		assertEquals(10, new Outcome("dirt", 10, 0, -5).went(Way.TAKE), "picked up");
+		assertEquals(0, new Outcome("dirt", 10, 0, 12).went(Way.TAKE));
+	}
+
+	@Test
+	void whatAHopperTakesOutOfTheChestWasPutInAllTheSame() {
+		assertEquals(10, new Outcome("dirt", 10, 0, 1).went(Way.PUT));
+		assertEquals(7, new Outcome("dirt", 10, 3, 4).went(Way.PUT));
+	}
+
+	@Test
+	void anErrorSaysWhatIsPutBackAndWhatIsNot() {
+		assertEquals("the server put the items back", ChestRules.putBack(Way.PUT, List.of(new Outcome("dirt", 10, 10, 10), new Outcome("clay", 2, 2, 2))));
+		List<Outcome> some = List.of(new Outcome("dirt", 10, 10, 10), new Outcome("clay", 5, 2, 2), new Outcome("sand", 4, 0, 0));
+		assertEquals("the server put back 10 dirt, 2 clay, but not 3 clay, 4 sand, which the chest has now", ChestRules.putBack(Way.PUT, some));
+		assertEquals("the server put back 10 dirt, 2 clay, but not 3 clay, 4 sand, which you carry now", ChestRules.putBack(Way.TAKE, some));
 	}
 
 	@Test
