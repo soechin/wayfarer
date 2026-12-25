@@ -20,6 +20,7 @@
 | `aNetherPortalIsRoomOnTheWayIntoOne` | 玩家要走進地獄傳送門時，傳送門的方塊可以穿過 |
 | `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | 玩家要走進終界傳送門時，傳送門是地面，周圍的框架是實心 |
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | 另一種傳送門和熔岩維持原本的意思 |
+| `whoeverIsInLavaSwimsInIt` | 對在熔岩裡的玩家來說，熔岩和水一樣可以游，其他方塊不變 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
 
 ### GridTest
@@ -256,6 +257,9 @@
 | `waterIsNoGoalAndNotTheNearestPlace` | 目標在水裡時，原因是那裡不能站；不填高度時，岸邊是最近的位置 |
 | `ashoreIsTheNearestPlaceToStand` | 最近的能站的地方，不管在哪一側 |
 | `saysWhenThereIsNoShore` | 整片海都沒有地面，或在搜尋上限內找不到時，有自己的原因 |
+| `whoeverSwimsTakesTheShortestWayPastWhatHurts` | 游上岸時，不會為了避開旁邊會傷人的東西而繞路 |
+| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走 |
+| `awayIsNoLongWalk` | 在熔岩上很長的堤道上，附近沒有這樣的位置 |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | 戰鬥用的搜尋不會從水裡開始 |
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
@@ -389,6 +393,8 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `risesFirst` | 只按跳躍，直到腳到了水面那一格，之後也往前 |
+| `swimsToTheSideWhileRisingWhereNothingIsInTheWay` | 旁邊也是水時，一邊往上一邊往前；前面是岸時只往上 |
+| `whoeverIsCarriedAsideWhileRisingSwimsBack` | 往上時被沖到旁邊，會游回路線上 |
 | `holdsJumpAlongTheSurface` | 沿著水面時按住跳躍，但腳高過水面時不按 |
 | `climbsOntoTheShoreAndWalksOn` | 往前並按跳躍，直到腳踩上岸邊，之後不再跳，照一般走路走到目標 |
 | `walksOntoAShoreThatIsLowerThanTheWater` | 岸比水面低時，腳低於岸才跳 |
@@ -2145,6 +2151,20 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `inShortItNamesKindsAndPlaces` | 事件裡先列種類，再列位置，每個位置一次 |
 | `inShortNothingIsLeftOut` | 什麼都沒有時，事件兩樣都不寫 |
 
+## 離開熔岩（`core/escaping`）
+
+### EscapeProgressTest
+
+在熔岩裡的玩家接下來要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverIsInLavaLeavesIt` | 只有在熔岩裡的玩家才會動 |
+| `whoeverRidesOrFliesDoesNot` | 騎乘、坐船或飛行時不會 |
+| `ashoreFirstAndThenAwayFromTheEdge` | 先游上岸，再離開岸邊，然後就結束 |
+| `whoeverGetsBackIntoItBeginsAnew` | 途中又掉進熔岩時，重新游上岸 |
+| `whoeverDoesNotGetOutGivesUp` | 游了 5 次還是出不去就停止 |
+
 ## 吃喝（`core/eating`）
 
 ### EatRulesTest
@@ -2781,7 +2801,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 |---|---|
 | `whoeverSwimsPressesJump` | 在水面、水面下，以及頭在水裡站在水底時 |
 | `whoeverHasTheHeadOutOnTheirFeetDoesNot` | 站在淺水裡、頭在外面時不按 |
-| `outOfWaterNobodyDoes` | 在陸地上不按 |
+| `onLandNobodyDoes` | 在陸地上不按 |
 | `whoeverRidesOrFliesDoesNot` | 在船上、騎著動物或飛行時不按 |
 
 ### ControlTest
@@ -2834,7 +2854,7 @@ HUD 短暫顯示的失敗或警告。
 | `itIsShownForFourSeconds` | 顯示 4 秒，之後消失 |
 | `onlyTheLastOneIsShownAndForItsWholeTime` | 新的會取代舊的，而且一樣顯示滿 4 秒 |
 | `aFailureNamesTheToolAndTheKindOfError` | 工具要做的事，加上是哪一種錯誤 |
-| `whatTheLineTellsByItselfIsLeftOut` | 暫停和被攻擊不算要顯示的失敗 |
+| `whatTheLineTellsByItselfIsLeftOut` | 暫停、被攻擊和碰到熔岩不算要顯示的失敗 |
 
 ### PlayingTest
 
@@ -2859,6 +2879,7 @@ AI 是不是正在玩，思考時也算。
 | `aFightThatGoesOnIsToldEachTime` | 還沒打完時，每次都說 |
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
 | `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
+| `theWayOutOfLavaIsToldInTheSameWay` | 離開熔岩和戰鬥一樣會說明、會拒絕動作，但錯誤不同 |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
 | `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |

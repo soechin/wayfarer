@@ -17,4 +17,9 @@ public record Reaction(ErrorCode error, String now, String past, String event) {
 		return new Reaction(ErrorCode.ATTACKED, "you are fighting off " + by, "you have been attacked by " + by,
 			Kv.of("attacked").put("by", by).put("fighting", true).toString());
 	}
+
+	/** Getting out of lava. */
+	public static Reaction escape() {
+		return new Reaction(ErrorCode.IN_LAVA, "you are getting out of lava", "you have been in lava", "in_lava escaping=true");
+	}
 }

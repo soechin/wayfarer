@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.function.Predicate;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
@@ -31,11 +32,17 @@ public final class PathFinder {
 	 */
 	public static final int MAX_VISITED = 25_000;
 
+	/**
+	 * Design choice: how many places to try for one {@link #away} from danger, which are those within about 5 steps on open ground. Cost: on a
+	 * long bank beside lava the player stays where they are, one step from it.
+	 */
+	private static final int MAX_AWAY = 60;
+
 	/** Why there is no route. */
 	public enum Failure {
 		/** The player is not in a place to stand. */
 		START_NOT_STANDABLE,
-		/** The player is in water, and no place to stand was found that they get to from there. */
+		/** The player swims, and no place to stand was found that they get to from there. */
 		NO_SHORE,
 		/** The target is in an area that is not loaded, so whether one can stand there is unknown. */
 		GOAL_NOT_LOADED,
@@ -92,6 +99,25 @@ public final class PathFinder {
 		}
 	}
 
+	/** Whatever place fits and is the nearest to walk to. */
+	private record Nearest(Predicate<Pos> fits) implements Target {
+		@Override
+		public boolean reachedAt(Pos p) {
+			return distance(p) <= 0;
+		}
+
+		/** Only whether it fits, because nobody knows where the next one is. */
+		@Override
+		public double distance(Pos p) {
+			return fits.test(p) ? 0 : 1;
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return 0;
+		}
+	}
+
 	private record Node(Pos pos, double cost, double estimate, double aside, long order) {
 	}
 
@@ -112,25 +138,14 @@ public final class PathFinder {
 		return from(grid, start, goal, MAX_VISITED);
 	}
 
-	/** The way to the place to stand that a player who is in water at {@code start} gets to soonest. */
+	/** The way to the place to stand that a player who swims at {@code start} gets to soonest. */
 	public static Result ashore(Grid grid, Pos start) {
-		return from(grid, start, new Target() {
-			@Override
-			public boolean reachedAt(Pos p) {
-				return distance(p) <= 0;
-			}
+		return from(grid, start, new Nearest(_ -> true), MAX_VISITED);
+	}
 
-			/** Any place to stand will do. */
-			@Override
-			public double distance(Pos p) {
-				return 0;
-			}
-
-			@Override
-			public double estimate(Pos p) {
-				return 0;
-			}
-		}, MAX_VISITED);
+	/** The way from {@code start}, where the player stands, to the nearest place with nothing beside it that hurts. */
+	public static Result away(Grid grid, Pos start) {
+		return search(grid, start, new Nearest(p -> !Danger.isBesideHarm(grid, p)), MAX_AWAY);
 	}
 
 	/**
@@ -162,8 +177,9 @@ public final class PathFinder {
 			if (canEnd && goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
-			// Once for each place and not for each move, because it reads about as many blocks as all four moves together.
-			double factor = Danger.factor(grid, n.pos()) * goal.factor(n.pos());
+			// Once for each place and not for each move, because it reads about as many blocks as all four moves together. Whoever swims goes the
+			// shortest way: they do not slip, and in lava every detour hurts more than what is beside it.
+			double factor = (swims ? 1 : Danger.factor(grid, n.pos())) * goal.factor(n.pos());
 			for (Moves.Move move : swims ? Swim.from(grid, n.pos()) : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
 				double cost = n.cost() + move.ticks() * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);

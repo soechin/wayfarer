@@ -19,7 +19,7 @@ class AfloatTest {
 	}
 
 	@Test
-	void outOfWaterNobodyDoes() {
+	void onLandNobodyDoes() {
 		assertFalse(Afloat.pressesJump(false, false, false, false, false));
 	}
 

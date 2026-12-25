@@ -241,6 +241,32 @@ class PathFinderTest {
 	}
 
 	@Test
+	void whoeverSwimsTakesTheShortestWayPastWhatHurts() {
+		TestGrid river = river();
+		for (int z = -1; z <= 1; z++) river.set(0, 1, z, Cell.HARMFUL);
+		assertEquals(List.of(new Pos(1, 0, -1), new Pos(1, 0, -2), new Pos(0, 1, -2)), PathFinder.ashore(river, new Pos(1, 0, 0)).steps());
+	}
+
+	@Test
+	void awayIsTheNearestPlaceWithNothingBesideItThatHurts() {
+		TestGrid bank = TestGrid.flat(-5, 6, 0);
+		for (int z = -5; z <= 6; z++) bank.set(1, 0, z, Cell.HARMFUL);
+		assertEquals(List.of(new Pos(3, 1, 0)), PathFinder.away(bank, new Pos(2, 1, 0)).steps());
+		assertEquals(List.of(), PathFinder.away(bank, new Pos(3, 1, 0)).steps(), "there already");
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.away(bank, new Pos(1, 1, 0)).failure());
+	}
+
+	@Test
+	void awayIsNoLongWalk() {
+		int far = 100;
+		TestGrid causeway = new TestGrid(-far, far);
+		for (int z = -far; z <= far; z++) {
+			for (int x = -1; x <= 1; x++) causeway.set(x, 0, z, x == 0 ? Cell.SOLID : Cell.HARMFUL);
+		}
+		assertFalse(PathFinder.away(causeway, new Pos(0, 1, 0)).found());
+	}
+
+	@Test
 	void aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand() {
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.search(river(), new Pos(1, 0, 0), new Goal(5, 1, 0), 100).failure());
 	}

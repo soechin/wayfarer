@@ -26,7 +26,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		DOORWAY,
 		/** Neither stood on nor walked through: blocks without a flat top or with water in them, and {@link #HAZARDS}. */
 		AVOID,
-		/** Avoided like that, except by a player who is in water already and swims out of it: {@link Swim}. */
+		/** Avoided like that, except by a player who is in it already and swims out of it: {@link Swim}. Lava is as well for one who is {@link #inLava}. */
 		WATER,
 		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
 		PORTAL,
@@ -45,6 +45,9 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
 
+	/** Vanilla: its id without {@code minecraft:}, whether it flows or not. */
+	private static final String LAVA = "lava";
+
 	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
 	static final double STAIR = 0.5;
 
@@ -56,7 +59,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 * lava, fire, soul fire, campfires and magma blocks burn, cactuses and sweet berry bushes prick, wither roses wither,
 	 * and in powder snow the player sinks and freezes.
 	 */
-	private static final Set<String> HARMFUL_BLOCKS = Set.of("lava", "fire", "soul_fire", "campfire", "soul_campfire", "magma_block",
+	private static final Set<String> HARMFUL_BLOCKS = Set.of(LAVA, "fire", "soul_fire", "campfire", "soul_campfire", "magma_block",
 		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
 
 	/**
@@ -121,6 +124,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		if (flatTop == 0 || flatTop > 1) return AVOID;
 		if (id.equals("farmland")) return new Cell(Kind.FARMLAND, flatTop, 0, 0);
 		return flatTop == 1 ? SOLID : floor(flatTop);
+	}
+
+	/** What a block is instead for a player who is in lava, or null if it is the same for them: they swim in lava as in water, only slower. */
+	public static Cell inLava(String id) {
+		return id.equals(LAVA) ? WATER : null;
 	}
 
 	/**

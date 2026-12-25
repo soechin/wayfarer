@@ -48,5 +48,7 @@ class NoticeTest {
 		assertNull(text());
 		notice.failed("goto", ErrorCode.ATTACKED);
 		assertNull(text());
+		notice.failed("goto", ErrorCode.IN_LAVA);
+		assertNull(text());
 	}
 }

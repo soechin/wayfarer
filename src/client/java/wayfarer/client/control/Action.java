@@ -16,7 +16,9 @@ public interface Action extends Watchable {
 		DIED,
 		CANCELLED,
 		/** A mob attacks the player, who defends themselves now, see {@link Reflex}. */
-		ATTACKED;
+		ATTACKED,
+		/** The player is in lava, and gets out of it now. */
+		IN_LAVA;
 
 		/**
 		 * The reply for an action that ends where it is.
@@ -32,6 +34,7 @@ public interface Action extends Watchable {
 				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing);
 				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);
 				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");
+				case IN_LAVA -> ToolResult.error(ErrorCode.IN_LAVA, "you got into lava while " + doing + "; you are getting out of it");
 			};
 		}
 	}
@@ -49,7 +52,7 @@ public interface Action extends Watchable {
 
 	/**
 	 * Whether it goes on although the player has {@link Interruption#DIED} or {@link Interruption#RESPAWNED}, after which there is a new
-	 * player object, or is {@link Interruption#ATTACKED}. Only for an action that is there to bring this about or to end it. The other
+	 * player object, or is {@link Interruption#ATTACKED} or {@link Interruption#IN_LAVA}. Only for an action that is there to bring this about or to end it. The other
 	 * reasons end every action.
 	 */
 	default boolean outlasts(Interruption why) {

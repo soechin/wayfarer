@@ -44,7 +44,7 @@ You watch in the same game, and can stop the AI at any time.
 | [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; only in singleplayer worlds |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 
-While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, because the AI needs seconds to answer. The key that pauses the AI stops that, too.
+While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, and gets [out of lava](docs/tools/README.md#out-of-lava), because the AI needs seconds to answer. The key that pauses the AI stops that, too.
 
 ## Before you start
 

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Follows a route that begins in water: swims to the shore, see {@link Swim}, and walks on from there as a {@link Walker}. Jump takes the player
+ * Follows a route that begins in water or lava: swims to the shore, see {@link Swim}, and walks on from there as a {@link Walker}. Jump takes the player
  * up to the surface, keeps them there and lifts them onto the shore.
  */
 final class Swimmer implements Follower {
@@ -51,12 +51,31 @@ final class Swimmer implements Follower {
 			ticksOnStep = 0;
 		}
 		if (++ticksOnStep > Walker.STEP_TICKS) return end(Walker.State.STUCK);
-		Pos target = places.get(next);
-		// While they rise there can be a wall in the way to a side.
-		if (target.sameColumn(places.get(next - 1))) return new Walker.Move(Walker.State.WALKING, Float.NaN, Keys.NONE, true);
+		int ahead = ahead(m);
+		Pos target = places.get(ahead);
+		// Rises on the spot only where there is a wall beside them.
+		boolean rises = ahead > next || target.sameColumn(places.get(next - 1));
+		if (rises && !isOpen(m, ahead)) return new Walker.Move(Walker.State.WALKING, Float.NaN, Keys.NONE, true);
 		// Held all along the surface, where they leap out of the water a little. Measured: 70 ticks against a stream and 67 through a tunnel, but 77
 		// and 72 when it is held only in the lower half of the block. Not above the block: in a waterfall it would take them up.
-		return new Walker.Move(Walker.State.WALKING, yaw(m, target), Keys.FORWARD, next == shore ? jumpsAshore(m) : m.y() < target.y() + 1);
+		return new Walker.Move(Walker.State.WALKING, yaw(m, target), Keys.FORWARD, ahead == shore ? jumpsAshore(m) : m.y() < target.y() + 1);
+	}
+
+	/** The index of the place to swim toward, which is the one after the last that they are above or below already. */
+	private int ahead(Motion m) {
+		for (int i = shore - 1; i >= next; i--) {
+			if (m.over(places.get(i))) return i + 1;
+		}
+		return next;
+	}
+
+	/** Whether they can swim to the side toward that place already, because there is nothing but water from the height of the feet up to it. */
+	private boolean isOpen(Motion m, int ahead) {
+		Pos place = places.get(ahead);
+		for (int y = (int) Math.floor(m.y()); y <= place.y(); y++) {
+			if (!grid.swims(new Pos(place.x(), y, place.z()))) return false;
+		}
+		return true;
 	}
 
 	/** Not higher than onto a shore that is lower than the water, because the ceiling may be low there. */

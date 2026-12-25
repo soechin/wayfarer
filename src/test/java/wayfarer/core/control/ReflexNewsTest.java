@@ -69,6 +69,17 @@ class ReflexNewsTest {
 	}
 
 	@Test
+	void theWayOutOfLavaIsToldInTheSameWay() {
+		news.begin(Reaction.fight("zombie"));
+		news.over(KILLED);
+		news.begin(Reaction.escape());
+		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until you are out, then look around and go on", news.refusal().text());
+		assertEquals(List.of(KILLED, "in_lava escaping=true"), news.take());
+		news.over("in_lava out=true");
+		assertEquals("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", news.refusal().text());
+	}
+
+	@Test
 	void whatIsNotFoughtDoesNotKeepTheAiFromGoingOn() {
 		news.tell("attacked by=hoglin fought=false cost=33");
 		assertNull(news.refusal());

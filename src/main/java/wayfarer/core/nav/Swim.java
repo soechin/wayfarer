@@ -5,10 +5,11 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * The moves of a player who gets out of the water: straight up to the surface, along it to the next block of water, and onto the shore. No route
+ * The moves of a player who gets out of water, or out of lava, in which they swim in the same way, but slower: straight up to the surface, along it to the next block of water, and onto the shore. No route
  * leads into water from there. Design choice: nobody dives. Cost: there is no way out from under a ceiling, such as ice.
  */
 final class Swim {
+	// The numbers are those for water. In lava every way takes about 3 to 5 times as long, whichever shore it leads to, so the nearest one is the same.
 	/** Vanilla: how much speed is left after a tick in water, up and down as well as to a side ({@code FlowingFluid.getDrag}, 0.8f). */
 	private static final double DRAG = 0.8;
 	/** Vanilla: the speed that a tick of the walking keys adds in water ({@code LivingEntity.travelInWater}, 0.02f). */

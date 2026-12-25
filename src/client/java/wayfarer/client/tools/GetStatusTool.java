@@ -26,11 +26,11 @@ import java.util.List;
 /** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. What is seldom there to tell is left out otherwise. */
 public final class GetStatusTool {
 	/**
-	 * Design choice, in milliseconds: in a fight that the player has begun by themselves the AI can do nothing but look, and in real play it did so
+	 * Design choice, in milliseconds: while the player fights or gets out of lava by themselves, the AI can do nothing but look, and in real play it did so
 	 * more than once a second. Shorter than the 30 seconds for which it counts as playing after a call, and than the 60 after which Claude Code gives up on
 	 * a tool. Cost: somebody who asks the AI something meanwhile waits this long.
 	 */
-	private static final long LONGEST_FIGHT = 20_000;
+	private static final long LONGEST_WAIT = 20_000;
 
 	private GetStatusTool() {
 	}
@@ -49,13 +49,15 @@ public final class GetStatusTool {
 				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
 				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
 				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
-				+ "When a mob has attacked you, you fight back by yourself, and this waits until that is over, for at most " + LONGEST_FIGHT / 1000
+				+ "When a mob has attacked you, you fight back by yourself, and this waits until that is over, for at most " + LONGEST_WAIT / 1000
 				+ " seconds, so one call at a time is enough. Then a line attacked says by= which kind, and fighting=true if you are still fighting, "
 				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
-				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up.",
+				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up. When you get into lava, you swim to the nearest shore "
+				+ "by yourself, and this waits for that, too. Then a line in_lava says out=true and where, and burning=true if you are still on fire; or "
+				+ "way_out=false when there is no shore, or stopped= why you are not out.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
-				reflexes.awaitEnd(LONGEST_FIGHT, cancelled);
+				reflexes.awaitEnd(LONGEST_WAIT, cancelled);
 				return ClientThread.call(() -> read(control));
 			});
 	}

@@ -1,0 +1,251 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.PauseControls;
+
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.removeMobs;
+import static wayfarer.gametest.MobScene.summon;
+
+/**
+ * The player gets into lava, on a block of stone high in the air: they get out by themselves, whatever the AI does then, and it is told. They have
+ * so much health that they live through all of it.
+ */
+public class LavaGameTest implements FabricClientGameTest {
+	private static final int HALF = 12;
+	private static final int DEPTH = 9;
+	/** Lava from here to here, 3 blocks deep and level with the floor. */
+	private static final int POOL = 3;
+	private static final int HEALTH = 200;
+	/** The nearest places from the east of the pool with no lava beside them. */
+	private static final BlockPos AWAY = new BlockPos(POOL + 2, FEET, 0);
+	private static final BlockPos TARGET = new BlockPos(9, FEET, 0);
+	/** Lava runs 1 block in 30 ticks (vanilla: {@code LavaFluid.getTickDelay}), and 3 blocks far on level ground. */
+	private static final int RUNS = 100;
+	/** Longer than getting out takes. */
+	private static final int ESCAPE = 300;
+	private static final String BUSY = " | hint=call get_status until you are out, then look around and go on";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			BlockScene.build(ctx, server);
+			allowMonsters(server);
+			server.runCommand("gamerule natural_health_regeneration false");
+			server.runCommand("attribute @p max_health base set " + HEALTH);
+			interruptsWhatTheAiDoes(ctx, server, mcp);
+			getsOutAtOnceWhileTheAiThinks(ctx, server, mcp);
+			getsOutFromTheBottom(ctx, server, mcp);
+			getsOutOfLavaThatFlowsOverTheFloor(ctx, server, mcp);
+			comesBeforeAFight(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+			leavesThePlayerAlone(ctx, server, mcp);
+			saysWhenThereIsNoShore(ctx, server, mcp);
+		}
+	}
+
+	private static void interruptsWhatTheAiDoes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("golden_apple"));
+		mcp.call(ctx, "get_status");
+		JsonObject apple = new JsonObject();
+		apple.addProperty("item", "golden_apple");
+		CompletableFuture<HttpResponse<String>> eating = mcp.send("eat", apple);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		// Nearer to the shore in the east than to the others.
+		into(ctx, server, 1, Y);
+		check("ERR IN_LAVA | you got into lava while eating golden_apple; you are getting out of it" + BUSY,
+			mcp.await(ctx, "eat", eating), "a call during which the player gets into lava");
+		check("ERR IN_LAVA | you are getting out of lava" + BUSY, mcp.call(ctx, "goto", target(TARGET)), "a call meanwhile");
+		checkEvent("in_lava escaping=true", mcp.call(ctx, "get_surroundings"), "a look meanwhile");
+		checkOut(mcp.call(ctx, "get_status"), "a status that was asked for meanwhile");
+		checkKeyboard(ctx, "after getting out of lava");
+		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after that");
+	}
+
+	/**
+	 * One block from the shore they are in lava for 14 ticks (measured), which hurts at once and again after 10 ticks, by 4 each time (vanilla:
+	 * {@code Entity.lavaHurt}, {@code LivingEntity.hurtServer}). Then the fire takes 1 a second until they are away from the edge.
+	 */
+	private static void getsOutAtOnceWhileTheAiThinks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		stand(ctx, server);
+		// What has hurt them before would put off the first burn.
+		ctx.waitTicks(20);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		awaitKeyboardAgain(ctx);
+		check("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", mcp.call(ctx, "goto", target(TARGET)),
+			"a call after getting out");
+		double health = checkOut(mcp.call(ctx, "get_status"), "a look after that");
+		if (health < HEALTH - 2 * 4 - 2) throw new AssertionError("one block from the shore: too much health was lost, " + health + " is left");
+	}
+
+	private static void getsOutFromTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 1, Y - 2);
+		awaitKeyboardAgain(ctx);
+		checkOut(mcp.call(ctx, "get_status"), "from the bottom");
+	}
+
+	/** It comes to the player, who stands still. */
+	private static void getsOutOfLavaThatFlowsOverTheFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		solid(server);
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		place(ctx, server, TARGET.west(2), "lava");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput), RUNS);
+		awaitKeyboard(ctx);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("- in_lava out=true ")) throw new AssertionError("when lava comes over the floor: " + told);
+		if (ctx.computeOnClient(mc -> mc.player.isInLava())) throw new AssertionError("the player is still in the lava that flows");
+	}
+
+	private static void comesBeforeAFight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", TARGET.south(2), "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		into(ctx, server, POOL, Y);
+		// Far away from the husk, no other fight begins.
+		awaitKeyboardAgain(ctx);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\\n- attacked by=husk stopped=in_lava [^\\n]*\\n- in_lava out=true [^\\n]*")) {
+			throw new AssertionError("a fight during which the player gets into lava: " + told);
+		}
+		removeMobs(ctx, server);
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 0, Y);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkKeyboard(ctx, "after pausing in lava");
+		stand(ctx, server);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkEvent("in_lava stopped=paused pos=", mcp.call(ctx, "get_status"), "after pausing in lava");
+	}
+
+	/** Whoever sits there gets the player with any key that moves them, and nothing happens while the AI is paused. */
+	private static void leavesThePlayerAlone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		ctx.getInput().holdKey(options -> options.keyDown);
+		ctx.waitTicks(2);
+		into(ctx, server, 0, Y);
+		checkLeftAlone(ctx, "while a key is held");
+		stand(ctx, server);
+		ctx.getInput().releaseKey(options -> options.keyDown);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		into(ctx, server, 0, Y);
+		checkLeftAlone(ctx, "while paused");
+		stand(ctx, server);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+	}
+
+	/** The edge is one block higher than a swimmer gets. The player stays at the surface, and the AI can act, as with a potion against fire. */
+	private static void saysWhenThereIsNoShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int edge = POOL + 1;
+		server.runCommand("fill -" + edge + " " + FEET + " -" + edge + " " + edge + " " + FEET + " " + edge + " stone outline");
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 0, Y);
+		ctx.waitTicks(40);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.endsWith("\n- in_lava way_out=false")) throw new AssertionError("without a shore: " + told);
+		double y = ctx.computeOnClient(mc -> mc.player.getY());
+		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
+		if (mcp.call(ctx, "goto", target(TARGET)).startsWith("ERR IN_LAVA")) throw new AssertionError("without a shore the AI should be able to act");
+		stand(ctx, server);
+	}
+
+	private static void solid(TestServerContext server) {
+		server.runCommand("fill -" + HALF + " " + FEET + " -" + HALF + " " + HALF + " " + (FEET + 2) + " " + HALF + " air");
+		server.runCommand("fill -" + HALF + " " + (Y - DEPTH) + " -" + HALF + " " + HALF + " " + Y + " " + HALF + " stone");
+	}
+
+	private static void pool(ClientGameTestContext ctx, TestServerContext server) {
+		solid(server);
+		server.runCommand("fill -" + POOL + " " + (Y - 2) + " -" + POOL + " " + POOL + " " + Y + " " + POOL + " lava");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, 0)).is(Blocks.LAVA));
+	}
+
+	/** Puts the player beside the pool, with full health and without fire. */
+	private static void stand(ClientGameTestContext ctx, TestServerContext server) {
+		GotoDriver.teleport(ctx, server, TARGET.getX(), TARGET.getY(), TARGET.getZ());
+		server.runOnServer(s -> {
+			BlockScene.player(s).clearFire();
+			BlockScene.player(s).setHealth(HEALTH);
+		});
+		ctx.waitFor(mc -> mc.player.getHealth() == HEALTH && !mc.player.isOnFire());
+	}
+
+	/** Puts the player into the lava, with the feet in that block. */
+	private static void into(ClientGameTestContext ctx, TestServerContext server, int x, int y) {
+		server.runCommand("tp @a " + (x + 0.5) + " " + (y + 0.1) + " 0.5");
+		ctx.waitFor(mc -> mc.player.isInLava());
+	}
+
+	private static void awaitKeyboard(ClientGameTestContext ctx) {
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, ESCAPE);
+	}
+
+	/** Waits until the player has begun to move by themselves and is done. */
+	private static void awaitKeyboardAgain(ClientGameTestContext ctx) {
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+	}
+
+	private static void checkLeftAlone(ClientGameTestContext ctx, String when) {
+		for (int i = 0; i < 20; i++) {
+			ctx.waitTick();
+			checkKeyboard(ctx, "in lava " + when);
+		}
+	}
+
+	/** That the last line begins with this event. */
+	private static void checkEvent(String event, String actual, String when) {
+		if (!actual.substring(actual.lastIndexOf('\n') + 1).startsWith("- " + event)) throw new AssertionError(when + ": expected " + event + " but was <" + actual + ">");
+	}
+
+	/** That the last line says that the player got out at {@link #AWAY}; answers the health then. */
+	private static double checkOut(String actual, String when) {
+		Matcher out = Pattern.compile("\\n- in_lava out=true pos=" + text(AWAY) + " health=([\\d.]+) burning=true$").matcher(actual);
+		if (!out.find()) throw new AssertionError(when + ": expected that the player is out at " + text(AWAY) + " but was <" + actual + ">");
+		return Double.parseDouble(out.group(1));
+	}
+}

@@ -3,7 +3,7 @@ package wayfarer.client.control;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 
-/** The keyboard, and jump as well: keeps the player at the surface of the water while the AI thinks. */
+/** The keyboard, and jump as well: keeps the player at the surface of water or lava while the AI thinks. */
 final class AfloatInput extends ClientInput {
 	private final ClientInput keyboard;
 

@@ -74,6 +74,7 @@ ERR CODE | reason | hint=next step
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
 | `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again, with state so that it is not switched back |
 | `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until the fight is over, then look around and go on |
+| `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until you are out, then look around and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
@@ -108,12 +109,13 @@ events
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `brew_done`, `brew_stopped` | a brewing stand that was used with [brew](brew.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |
+| `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
 | `inventory_full` | None. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
-- Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` as long as the fight goes on.
+- Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` and `in_lava` as long as that goes on.
 - An error stays one line. The events wait for the next success.
 
 Time of day and weather, which are those of the overworld:
@@ -144,7 +146,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
 3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
-4. `get_status` [waits until the fight is over](get_status.md#during-a-fight), because the AI can do nothing else meanwhile. The others answer at once.
+4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 
 ```
@@ -158,7 +160,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `fighting` | `true` while the fight goes on |
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
-| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `in_lava` when they [got into lava](#out-of-lava), or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
 | `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
 | `pos`, `others` | The blocks in which they lie, the nearest first |
@@ -200,7 +202,43 @@ A player who presses nothing sinks 1 block in 2 seconds (measured), and does not
 
 It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
 
-To get out of the water there are [goto](goto.md#out-of-water) and [make_path](make_path.md). None of this holds for lava.
+To get out of the water there are [goto](goto.md#out-of-water) and [make_path](make_path.md). For lava, see below.
+
+## Out of lava
+
+Lava kills a player without armor within about 3 seconds (measured), and the AI needs longer than that to answer. So when any part of the player gets into it, they get out by themselves, in the same game tick:
+
+1. They swim to the nearest shore. What a shore is, and how they get there, is the same as [in water](goto.md#out-of-water), only slower: about 27 ticks for a block to a side and 30 for one up (measured).
+2. Then they walk on to the nearest place without lava, or anything else that hurts, on any of its 8 sides, if there is one within about 5 steps.
+
+For the AI it is like [fighting back](#fighting-back): a running action ends with `ERR IN_LAVA`, the others answer that until the AI has been told, `get_status` waits until it is over, and the next success tells how it went. It comes before a fight, which ends with `stopped=in_lava`.
+
+```
+- in_lava escaping=true
+- in_lava out=true pos=5,64,0 health=11 burning=true
+```
+
+| Key | Meaning |
+|---|---|
+| `escaping` | `true` while the player is still on the way |
+| `out` | `true` when they are out |
+| `stopped` | Why they are not: `no_shore`, `stuck` after 5 tries, `paused`, or `died` |
+| `pos`, `health` | Where they are then, and their health |
+| `burning` | `true` when they are still on fire |
+| `way_out` | `false` when there is no shore. The action went on then |
+
+What it costs without armor and without getting health back meanwhile (measured):
+
+| From the shore | In lava | Afterwards, by fire |
+|---|---|---|
+| 1 block | 8 | up to 14 |
+| 2 blocks | 13 | up to 14 |
+| 3 blocks | about 21, which kills a player with 20 | |
+
+- **Without a shore**, as in a pit whose edge is a block higher than the lava, the player stays at the surface, and the AI can act, which helps only one with a potion of Fire Resistance. They look for a way again after 10 seconds.
+- While no action is running, it needs the same as fighting back: the AI has called something in the last 30 seconds, is not paused, and nobody plays by hand.
+- It does nothing for a player who rides or flies.
+- A player who does not burn, as with that potion or in creative mode, gets out as well: `goto` does not lead out of lava.
 
 ## On the screen
 
@@ -215,11 +253,12 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
 | `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back) |
+| `AI: getting out of lava (B to stop)` | The player gets [out of lava](#out-of-lava) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI does not play: it has not called a tool yet, or not for 30 seconds |
 
-Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause or a fight, which have lines of their own.
+Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause, a fight or lava, which have lines of their own.
 
 In the world there are marks that only this player sees:
 
@@ -403,6 +442,17 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Sneaking takes them down, and when the key is let go they come up again.
 - While paused they sink, with keyboard input, and after resuming they come up again.
 - Getting out of the water is tested with [goto](goto.md#watergametest).
+
+### LavaGameTest
+
+- When the player gets into lava while eating, `eat` ends with `ERR IN_LAVA`, and so does a `goto` meanwhile. `get_surroundings` tells that they are on the way out, and `get_status` where they came out. After that, `goto` works.
+- While the AI thinks, from one block off the shore, the player is out before the lava hurts them a third time. The next `goto` ends with `ERR IN_LAVA`.
+- They come up from the bottom of a pool 3 blocks deep.
+- They walk away from lava that flows over the floor to them.
+- In a fight with a husk, the fight ends with `stopped=in_lava`, and then the player gets out.
+- Pressing B on the way ends it at once and gives the keyboard back.
+- They do nothing while paused, and while a key to walk is held.
+- In a pool with an edge that is too high, the event says `way_out=false`, the player stays at the surface, and `goto` does not end with `ERR IN_LAVA`.
 
 ### LostFocusGameTest
 

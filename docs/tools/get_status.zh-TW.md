@@ -48,12 +48,13 @@ OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food
 items free=36
 ```
 
-## 戰鬥中
+## 戰鬥中或在熔岩裡
 
 玩家[自己還手](README.zh-TW.md#自己還手)時，AI 除了看，什麼也做不了。所以 `get_status` 會等到戰鬥結束，再說結果，AI 不必一直重複呼叫：實際遊玩時，這樣的呼叫占了全部的三分之一以上。
 
 - 最多等 20 秒。到時還沒打完，就回傳 `fighting=true`，AI 再呼叫一次。
 - 玩家暫停 AI 或離開世界時，戰鬥就結束了，所以會馬上回傳。
+- 玩家[離開熔岩](README.zh-TW.md#離開熔岩)時也一樣會等，只是回傳的是 `escaping=true`。
 - [get_surroundings](get_surroundings.zh-TW.md) 不會等，AI 想知道現在的狀況時可以用。
 
 ## 第一行

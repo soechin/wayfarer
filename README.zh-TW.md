@@ -44,7 +44,7 @@
 | [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；只能在單人世界使用 |
 | [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 
-AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊會[自己還手](docs/tools/README.zh-TW.md#自己還手)。暫停 AI 的按鍵也會讓戰鬥停下來。
+AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊會[自己還手](docs/tools/README.zh-TW.md#自己還手)，碰到熔岩也會[自己離開](docs/tools/README.zh-TW.md#離開熔岩)。暫停 AI 的按鍵也會讓這些動作停下來。
 
 ## 開始之前
 

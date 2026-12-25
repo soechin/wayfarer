@@ -39,6 +39,11 @@ public final class LevelGrid implements Grid {
 		this.instead = instead;
 	}
 
+	/** The same blocks for a player who is in lava. */
+	public static LevelGrid inLava(ClientLevel level) {
+		return new LevelGrid(level, Cell::inLava);
+	}
+
 	/** The same blocks for a player who is to get into a portal of this kind. */
 	public static LevelGrid intoPortal(ClientLevel level, BlockState portal) {
 		String kind = id(portal);

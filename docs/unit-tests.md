@@ -20,6 +20,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `aNetherPortalIsRoomOnTheWayIntoOne` | For a player who is to get into a nether portal, its blocks are open |
 | `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | For a player who is to get into an end portal, it is a floor, and the frames around it are solid |
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
+| `whoeverIsInLavaSwimsInIt` | For a player in lava, lava is like water, and nothing else changes |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
 
 ### GridTest
@@ -256,6 +257,9 @@ Which routes there are and which one is chosen.
 | `waterIsNoGoalAndNotTheNearestPlace` | A target in water has the reason that nobody can stand there; without a height, the shore is the nearest place |
 | `ashoreIsTheNearestPlaceToStand` | The nearest place to stand, whichever side it is on |
 | `saysWhenThereIsNoShore` | On a sea without ground, or with none within the search limit, that is a reason of its own |
+| `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
+| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none |
+| `awayIsNoLongWalk` | On a long causeway over lava there is none near enough |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | The search that a fight uses does not begin in water |
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
@@ -389,6 +393,8 @@ What to press while swimming, and when it ends.
 | Test | What it checks |
 |---|---|
 | `risesFirst` | Only jump until the feet are in the water at the surface, then forward as well |
+| `swimsToTheSideWhileRisingWhereNothingIsInTheWay` | Forward as well while rising where there is water beside them, but not against the shore |
+| `whoeverIsCarriedAsideWhileRisingSwimsBack` | One who drifts off while rising swims back to the way |
 | `holdsJumpAlongTheSurface` | Along the surface jump is held, but not while the feet are above the water |
 | `climbsOntoTheShoreAndWalksOn` | Forward and jump until the feet are on the edge, then without jump, and as an ordinary walk to the target |
 | `walksOntoAShoreThatIsLowerThanTheWater` | Onto a lower shore the player jumps only while the feet are below it |
@@ -2145,6 +2151,20 @@ What the mobs of a fight have dropped and still lies there.
 | `inShortItNamesKindsAndPlaces` | In the event there are the kinds, then each place once |
 | `inShortNothingIsLeftOut` | When nothing has come, the event has neither |
 
+## Getting out of lava (`core/escaping`)
+
+### EscapeProgressTest
+
+What a player who is in lava does next.
+
+| Test | What it checks |
+|---|---|
+| `whoeverIsInLavaLeavesIt` | Only a player in lava does anything |
+| `whoeverRidesOrFliesDoesNot` | But not on an animal or in a boat, nor in the air |
+| `ashoreFirstAndThenAwayFromTheEdge` | Swims ashore, walks away from the edge, and is out |
+| `whoeverGetsBackIntoItBeginsAnew` | Back in lava on the way, they swim ashore again |
+| `whoeverDoesNotGetOutGivesUp` | After 5 swims that did not get them out they stop |
+
 ## Eating (`core/eating`)
 
 ### EatRulesTest
@@ -2781,7 +2801,7 @@ When a player presses jump by themselves in water.
 |---|---|
 | `whoeverSwimsPressesJump` | At the surface, below it, and on the bottom with the head under water |
 | `whoeverHasTheHeadOutOnTheirFeetDoesNot` | Not in shallow water with the head out |
-| `outOfWaterNobodyDoes` | Not on land |
+| `onLandNobodyDoes` | Not on land |
 | `whoeverRidesOrFliesDoesNot` | Not in a boat, on an animal or while flying |
 
 ### ControlTest
@@ -2834,7 +2854,7 @@ The failure or warning that the HUD shows for a moment.
 | `itIsShownForFourSeconds` | It is there for 4 seconds, and gone after them |
 | `onlyTheLastOneIsShownAndForItsWholeTime` | A new one replaces the one before and gets its own 4 seconds |
 | `aFailureNamesTheToolAndTheKindOfError` | What the tool was to do, and the kind of error |
-| `whatTheLineTellsByItselfIsLeftOut` | A pause and an attack are no failures to show |
+| `whatTheLineTellsByItselfIsLeftOut` | A pause, an attack and lava are no failures to show |
 
 ### PlayingTest
 
@@ -2859,6 +2879,7 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `aFightThatGoesOnIsToldEachTime` | A fight that is not over is told again each time |
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
 | `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
+| `theWayOutOfLavaIsToldInTheSameWay` | Getting out of lava is told and refused like a fight, with its own error |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
 | `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |

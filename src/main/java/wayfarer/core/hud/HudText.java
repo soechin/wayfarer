@@ -40,6 +40,7 @@ public enum HudText {
 	FIGHTING_OFF,
 	FISHING,
 	FOLLOWING_EYE,
+	LEAVING_LAVA,
 	/** With the position. */
 	MAKING_PATH,
 	/** With the item, such as a block or seeds. */

@@ -68,6 +68,13 @@ class CellTest {
 	}
 
 	@Test
+	void whoeverIsInLavaSwimsInIt() {
+		assertEquals(Cell.WATER, Cell.inLava("lava"));
+		assertNull(Cell.inLava("water"), "the same as ever");
+		assertNull(Cell.inLava("fire"), "the same as ever");
+	}
+
+	@Test
 	void whatHurtsIsHarmfulWhateverItsShape() {
 		assertEquals(Cell.HARMFUL, Cell.of("lava", true, true, 0));
 		assertEquals(Cell.HARMFUL, Cell.of("fire", false, true, 0));

@@ -95,9 +95,10 @@ Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
-- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
+- The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
 - A player who is already on a magma block walks off it.
-- It does not walk through or onto more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.
+- It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
+- It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
 - Unloaded areas count as blocked.
 
 ### Doors

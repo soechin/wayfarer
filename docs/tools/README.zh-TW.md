@@ -74,6 +74,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use，或換一個位置 |
 | `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並寫 state，才不會又切換回去 |
 | `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status 直到打完，看看四周再繼續 |
+| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status 直到離開，看看四周再繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
 | `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep，或不睡覺繼續玩 |
@@ -108,12 +109,13 @@ events
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 | `brew_done`、`brew_stopped` | 用 [brew](brew.zh-TW.md#事件) 開過的釀造台 |
 | `attacked` | [攻擊玩家](#自己還手)的生物 |
+| `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
 | `inventory_full` | 沒有值。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 
-- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 在打完之前每次都說。
+- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 和 `in_lava` 在結束之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
 
 時段和天氣，說的都是主世界：
@@ -144,7 +146,7 @@ events
 1. 正在執行的動作以 `ERR ATTACKED` 結束，同一刻就開打。
 2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
 3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
-4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中)，因為這時 AI 做不了別的事。其他的馬上回傳。
+4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中或在熔岩裡)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
 ```
@@ -158,7 +160,7 @@ events
 | `fighting` | 還在打時是 `true` |
 | `killed`、`n` | 殺死的種類；總共超過一隻時寫幾隻 |
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
-| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
+| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、[碰到熔岩](#離開熔岩)的 `in_lava`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
 | `with`、`health` | 和 attack 的回傳內容相同 |
 | `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
 | `pos`、`others` | 掉在哪些方塊，近的在前 |
@@ -200,7 +202,43 @@ events
 
 坐在鍵盤前的人只要按走路鍵或潛行，就由他們控制，所以也可以潛水。暫停時不會幫玩家游泳。騎乘或飛行時不會這樣做；上面有東西擋住時，這樣做也沒有用。
 
-要離開水裡，用 [goto](goto.zh-TW.md#離開水裡) 或 [make_path](make_path.zh-TW.md)。以上都不適用於熔岩。
+要離開水裡，用 [goto](goto.zh-TW.md#離開水裡) 或 [make_path](make_path.zh-TW.md)。熔岩請看下一節。
+
+## 離開熔岩
+
+沒穿盔甲的玩家在熔岩裡大約 3 秒就會死（實測），AI 來不及回應。所以身體只要有一部分碰到熔岩，玩家就會在同一個遊戲刻自己離開：
+
+1. 游到最近的岸。什麼樣的地方算岸、怎麼游過去，都和[在水裡](goto.zh-TW.md#離開水裡)一樣，只是比較慢：往旁邊一格約 27 tick，往上一格約 30 tick（實測）。
+2. 再走到最近的安全位置，也就是周圍 8 格都沒有熔岩或其他會傷人的東西；大約 5 步之內沒有這種地方就留在原地。
+
+對 AI 來說和[自己還手](#自己還手)一樣：正在執行的動作以 `ERR IN_LAVA` 結束，在 AI 得知結果之前其他動作也回傳這個錯誤，`get_status` 會等到結束，下一次成功時會說明結果。它比戰鬥優先，戰鬥會以 `stopped=in_lava` 結束。
+
+```
+- in_lava escaping=true
+- in_lava out=true pos=5,64,0 health=11 burning=true
+```
+
+| 鍵 | 意思 |
+|---|---|
+| `escaping` | 還在離開的路上時是 `true` |
+| `out` | 已經離開時是 `true` |
+| `stopped` | 沒有離開的原因：`no_shore`（沒有岸）、試了 5 次還是出不去的 `stuck`、`paused` 或 `died` |
+| `pos`、`health` | 當時的位置和血量 |
+| `burning` | 身上還著火時是 `true` |
+| `way_out` | 沒有岸可以上時是 `false`，原本的動作會繼續 |
+
+沒穿盔甲、期間也沒有回血時會少多少血（實測）：
+
+| 離岸多遠 | 在熔岩裡 | 之後被火燒 |
+|---|---|---|
+| 1 格 | 8 | 最多 14 |
+| 2 格 | 13 | 最多 14 |
+| 3 格 | 約 21，血量 20 的玩家會死 | |
+
+- **沒有岸時**，例如坑邊比熔岩高一格，玩家會留在熔岩表面，AI 可以自己行動，但這只對喝了抗火藥水的玩家有用。10 秒後會再找一次路。
+- 沒有動作在執行時，條件和自己還手一樣：AI 在 30 秒內呼叫過工具、沒有暫停，也沒有人在操作。
+- 騎乘或飛行時不會這樣做。
+- 不怕火的玩家，例如喝了那種藥水或在創造模式，也會離開，因為 `goto` 走不出熔岩。
 
 ## 畫面上的顯示
 
@@ -215,11 +253,12 @@ events
 | `AI：鐵鎬快壞了（還能用 10 次）` | 穿戴或拿著的東西只剩 10 次可用。只顯示一次，4 秒；正在戰鬥或暫停時，等結束才顯示 |
 | `AI：觀察四周` | AI 正在想下一步，這是它上一次呼叫做的事 |
 | `AI：正在反擊殭屍（按 B 停止）` | 玩家正在[自己還手](#自己還手) |
+| `AI：正在離開熔岩（按 B 停止）` | 玩家正在[離開熔岩](#離開熔岩) |
 | `AI：已暫停（按 B 恢復）` | 玩家[暫停](#暫停)了 AI |
 | `AI：未連線` | AI 無法連線：沒有設定放連線資訊的資料夾，或伺服器沒有啟動，原因寫在記錄檔 |
 | 不顯示 | AI 沒在玩：還沒呼叫過工具，或已經 30 秒沒有呼叫 |
 
-失敗和警告只顯示最新的一則。AI 自己取消的呼叫不會顯示；暫停和戰鬥有自己的文字，所以也不會。
+失敗和警告只顯示最新的一則。AI 自己取消的呼叫不會顯示；暫停、戰鬥和離開熔岩有自己的文字，所以也不會。
 
 世界裡會出現這些標示，只有這位玩家看得到：
 
@@ -403,6 +442,17 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 按住潛行會往下潛，放開後會再浮上來。
 - 暫停時會往下沉，玩家可以用鍵盤控制；恢復後會再浮上來。
 - 離開水裡的部分，在 [goto](goto.zh-TW.md#watergametest) 的測試裡。
+
+### LavaGameTest
+
+- 玩家吃東西時碰到熔岩，`eat` 以 `ERR IN_LAVA` 結束，離開途中呼叫 `goto` 也一樣。這時 `get_surroundings` 會說正在離開，`get_status` 會說從哪裡上岸，之後 `goto` 就能用。
+- AI 正在想的時候，從離岸一格的地方離開，在熔岩第三次造成傷害之前就上岸了。下一個 `goto` 以 `ERR IN_LAVA` 結束。
+- 從 3 格深的熔岩池底浮上來並離開。
+- 熔岩沿著地面流過來時會走開。
+- 和屍殼戰鬥時碰到熔岩，戰鬥以 `stopped=in_lava` 結束，接著離開熔岩。
+- 途中按 B 會立刻停止，玩家可以重新用鍵盤控制。
+- 暫停時、按著走路鍵時，都不會自己離開。
+- 池邊太高時，事件寫 `way_out=false`，玩家留在熔岩表面，`goto` 不會以 `ERR IN_LAVA` 結束。
 
 ### LostFocusGameTest
 

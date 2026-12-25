@@ -14,7 +14,7 @@ public final class Notice {
 	/** Design choice: long enough to read a line. Cost: what the AI does next is not shown for so long. */
 	static final int SHOWN = 4 * WaitLimits.SECOND;
 	/** The HUD line tells of these by itself. */
-	private static final Set<ErrorCode> SHOWN_ANYWAY = Set.of(ErrorCode.PAUSED, ErrorCode.ATTACKED);
+	private static final Set<ErrorCode> SHOWN_ANYWAY = Set.of(ErrorCode.PAUSED, ErrorCode.ATTACKED, ErrorCode.IN_LAVA);
 
 	private Phrase text;
 	private int left;

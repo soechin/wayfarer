@@ -6,6 +6,7 @@ import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.LostFocus;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
+import wayfarer.client.escaping.Escaping;
 import wayfarer.client.marks.Marks;
 import wayfarer.client.respawning.DeathWatch;
 import wayfarer.client.tools.AnvilTool;
@@ -124,7 +125,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);
 		LateScreens.register();
-		player = new PlayerControl(control, List.of(defending));
+		player = new PlayerControl(control, List.of(new Escaping(reflexes), defending));
 		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
 		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);

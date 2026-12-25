@@ -31,6 +31,11 @@ public final class Danger {
 		return worst;
 	}
 
+	/** Whether there is something beside a player with the feet in {@code pos} that hurts whoever slips into it. */
+	static boolean isBesideHarm(Grid grid, Pos pos) {
+		return factor(grid, pos) == HURTS;
+	}
+
 	/**
 	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
 	 * into is the first block from the head down without room for it. Design choice: the leaf of a door in between does not count. Cost: a detour

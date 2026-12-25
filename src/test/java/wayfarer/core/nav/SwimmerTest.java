@@ -28,6 +28,20 @@ class SwimmerTest {
 	}
 
 	@Test
+	void swimsToTheSideWhileRisingWhereNothingIsInTheWay() {
+		pool.set(1, -1, 0, Cell.WATER);
+		assertMove(EAST, Keys.FORWARD, true, swims(0.5, -0.9));
+		assertMove(EAST, Keys.FORWARD, true, swims(0.8, -0.5));
+		assertMove(Float.NaN, Keys.NONE, true, swims(1.2, -0.3));
+		assertMove(EAST, Keys.FORWARD, true, swims(1.3, 0.1));
+	}
+
+	@Test
+	void whoeverIsCarriedAsideWhileRisingSwimsBack() {
+		assertMove(EAST, Keys.FORWARD, true, swims(-0.2, -0.5));
+	}
+
+	@Test
 	void holdsJumpAlongTheSurface() {
 		swims(0.5, 0.1);
 		assertMove(EAST, Keys.FORWARD, true, swims(0.8, 0.9));
