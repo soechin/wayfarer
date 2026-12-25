@@ -68,6 +68,12 @@ public final class Crafting {
 			return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, Recipe.missing(Carried.id(item), recipes, count),
 				"get or craft what is missing first"));
 		}
+		if (recipe.canMakeNothing(count)) {
+			String id = Carried.id(item);
+			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED,
+				"to make " + id + ", the server can take one that is a " + id + " already, and then makes nothing",
+				"craft one at a time, and put each " + id + " into a chest before the next one"));
+		}
 		BlockPos table = recipe.table() ? CraftingTables.nearest(player) : null;
 		if (recipe.table() && table == null) {
 			return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, Carried.id(item) + " needs a crafting table, and you see none within reach",

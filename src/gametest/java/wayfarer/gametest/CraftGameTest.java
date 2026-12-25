@@ -103,6 +103,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			copiesAMap(ctx, server, mcp);
 			saysWhatIsMissing(ctx, server, mcp);
 			makesNothingOfTheSameItem(ctx, server, mcp);
+			dyesOneBundleAtATime(ctx, server, mcp);
 			saysWhatItCannotCraft(ctx, server, mcp);
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
@@ -208,6 +209,18 @@ public class CraftGameTest implements FabricClientGameTest {
 		String bundle = craft(ctx, mcp, "red_bundle");
 		if (!bundle.startsWith("ERR NO_ITEM | red_bundle needs #bundles")) throw new AssertionError("with a bundle that is red already: " + bundle);
 		expectCarried(ctx, server, "leather_boots 1, red_bundle 1, red_dye 2", "with nothing to make");
+	}
+
+	/** The server lays out any bundle, and nothing comes out when it takes the one that is red already. */
+	private static void dyesOneBundleAtATime(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String refused = "ERR NOT_ALLOWED | to make red_bundle, the server can take one that is a red_bundle already, and then makes nothing"
+			+ " | hint=craft one at a time, and put each red_bundle into a chest before the next one";
+		carry(ctx, server, 0, List.of("red_bundle", "blue_bundle", "red_dye"));
+		check(refused, craft(ctx, mcp, "red_bundle"), "with a red and a blue bundle");
+		carry(ctx, server, 0, List.of("blue_bundle", "blue_bundle", "red_dye 2"));
+		check(refused, craft(ctx, mcp, "red_bundle", 2), "with two blue bundles for two red ones");
+		check("OK crafted=red_bundle n=1 carry=1", craft(ctx, mcp, "red_bundle"), "with two blue bundles for one red one");
+		expectCarried(ctx, server, "blue_bundle 1, red_bundle 1, red_dye 1", "after dyeing a bundle");
 	}
 
 	private static void saysWhatItCannotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

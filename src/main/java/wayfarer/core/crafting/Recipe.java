@@ -10,10 +10,12 @@ import java.util.stream.Collectors;
  * @param id     the number of the recipe in the recipe book
  * @param table  whether it needs a crafting table, because the grid in the inventory is too small for it
  * @param makes  how many of the item one craft makes
+ * @param uses   how many of the same item it uses up, such as 1 for the copy of a smithing template; 0 for most
+ * @param has    how many of the item the player carries to craft with
  * @param enough for how many crafts the player carries enough
  * @param needs  what one craft uses up
  */
-public record Recipe(int id, boolean table, int makes, int enough, List<Need> needs) {
+public record Recipe(int id, boolean table, int makes, int uses, int has, int enough, List<Need> needs) {
 	/**
 	 * One ingredient.
 	 *
@@ -39,6 +41,14 @@ public record Recipe(int id, boolean table, int makes, int enough, List<Need> ne
 			if (tag != null) return "#" + tag + " (such as " + items.getFirst() + ")";
 			return items.getFirst() + " or one of " + (items.size() - 1) + " others";
 		}
+	}
+
+	/**
+	 * Whether the server can lay out something of which the recipe makes nothing. That is so when it turns one item into another of its kind, such as
+	 * a blue bundle into a red one: the server takes any that fits, also one that is red already.
+	 */
+	public boolean canMakeNothing(int count) {
+		return uses == makes && (has > 0 || crafts(count) > 1);
 	}
 
 	/** How many crafts make {@code count} of the item. What they make above that cannot be helped. */

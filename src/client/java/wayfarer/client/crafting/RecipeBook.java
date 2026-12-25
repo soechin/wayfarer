@@ -51,12 +51,15 @@ final class RecipeBook {
 	private static Recipe recipe(RecipeDisplayEntry entry, boolean table, Item item, List<ItemStack> carried, ContextMap context) {
 		List<Ingredient> ingredients = entry.craftingRequirements().orElseThrow();
 		int makes = entry.display().result().resolveForFirstStack(context).getCount();
+		ItemStack one = new ItemStack(item);
+		int uses = (int) ingredients.stream().filter(ingredient -> ingredient.test(one)).count();
 		// Vanilla does not craft one item into the same, such as a red bundle dyed red (TransmuteRecipe.matches).
 		List<ItemStack> materials = carried.stream().filter(stack -> makes > 1 || !stack.is(item)).toList();
 		// As the server counts it, which does not use one item for two ingredients.
 		StackedContents<Holder<Item>> contents = new StackedContents<>();
 		materials.forEach(stack -> contents.account(stack.typeHolder(), stack.getCount()));
-		return new Recipe(entry.id().index(), table, makes, contents.tryPickAll(ingredients, Integer.MAX_VALUE, null),
+		int has = carried.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+		return new Recipe(entry.id().index(), table, makes, uses, has, contents.tryPickAll(ingredients, Integer.MAX_VALUE, null),
 			needs(ingredients, materials, context));
 	}
 

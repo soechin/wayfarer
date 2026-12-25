@@ -104,6 +104,7 @@ When it ends for any reason:
 - **Special recipes** are not in the recipe book, so they cannot be crafted: firework stars, firework rockets with a star or with more than one gunpowder, copies of a banner or a book, repairs. [anvil](anvil.md) and [grindstone](grindstone.md) repair.
 - **What takes a furnace**, such as charcoal or iron ingots from raw iron, is made with [smelt](smelt.md).
 - **Leather armor** is not dyed, because that makes no new item.
+- **Bundles and shulker boxes** are dyed one at a time, and only while the player carries none that has the new color already: the server could take that one, of which nothing comes out. Otherwise it is refused.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
 - **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
@@ -120,7 +121,9 @@ When it ends for any reason:
 - `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, there is none, or it is one for a furnace, which the reason says.
 - `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
 - `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
-- `NOT_ALLOWED`: the player is in spectator mode.
+- `NOT_ALLOWED`
+  - A bundle or shulker box is to be dyed, and the player carries one of that color already, or wants more than one.
+  - The player is in spectator mode.
 - `NOT_CRAFTED`; the reason ends with how many are made, if any, and how many more may be
   - For 3 seconds the player had a screen open or was using an item, or something was in front of the crafting table.
   - The crafting table did not open, or it was closed too early.
@@ -150,6 +153,7 @@ Crafted:
 - The same while the player sneaks with dirt in hand. The dirt is not placed.
 - Two cakes. The six empty buckets are back in the inventory.
 - Copies of a map, with eight empty maps.
+- One of two blue bundles, dyed red.
 - Planks in creative mode.
 
 Not crafted, and nothing is used up:
@@ -159,7 +163,7 @@ Not crafted, and nothing is used up:
 - `NO_RECIPE`: a torch that is not unlocked, and charcoal, which takes a furnace.
 - `INVALID_ARGUMENT`: an item that does not exist, one that is not written as an id, and a `count` of 0 and 65.
 - `CANNOT_REACH`: no crafting table, one out of reach, and one behind a wall.
-- `NOT_ALLOWED`: in spectator mode.
+- `NOT_ALLOWED`: a red bundle out of a blue one with another red one there, two red bundles at once, and anything in spectator mode.
 
 Waiting and stopping:
 

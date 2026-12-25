@@ -1056,6 +1056,9 @@ Which recipe is taken for an item, and what the AI is told when there is not eno
 | `aRecipeWithTooLittleForAllCraftsIsNotTaken` | What the player carries has to be enough for all crafts, not only the first |
 | `thereIsNoRecipeToTakeWithoutEnough` | None is taken when there is not enough for any |
 | `whatIsMissingIsCountedForAllCrafts` | Each ingredient is named with how many all crafts need, and how many the player carries |
+| `whatIsDyedAlreadyMakesNothing` | A bundle is not to be dyed red while the player carries a red one |
+| `whatTheFirstCraftHasDyedMakesNothingInTheNext` | Nor are two at once |
+| `anotherRecipeAlwaysMakesSomething` | Neither holds for a recipe that copies the item or does not use it up |
 | `everyRecipeIsNamedWhenNoneHasEnough` | An item with several recipes lists all of them |
 | `anIngredientOfAFewItemsNamesThemAll` | Up to three items are all named |
 | `anIngredientOfManyItemsIsNamedByItsTag` | More are named by their tag, with one of them |
