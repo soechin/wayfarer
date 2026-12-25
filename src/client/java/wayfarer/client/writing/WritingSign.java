@@ -139,7 +139,7 @@ final class WritingSign implements Action {
 		// The player can close it before the next tick.
 		if (station.screen() != null) return ToolResult.error(ErrorCode.NOT_WRITTEN, station.closed());
 		return ToolResult.error(ErrorCode.NOT_WRITTEN, "the server does not let you write on it; another player may be writing there now, or this place is "
-			+ "protected", "try it again later, or write on another sign");
+			+ "protected", "call write_text again; when that fails too, write on another sign");
 	}
 
 	private void open() {

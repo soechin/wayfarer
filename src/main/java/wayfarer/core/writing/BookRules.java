@@ -37,7 +37,7 @@ public final class BookRules {
 		int same = first(books, book -> isDone(book, order, pages));
 		if (same >= 0) return answered(already(books, same));
 		if (first(books, book -> !book.isSigned()) < 0) {
-			return answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no writable_book", "craft one out of a book, an ink_sac and a feather"));
+			return answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no writable_book", "craft one with craft: it takes a book, an ink_sac and a feather"));
 		}
 		int blank = first(books, Book::isBlank);
 		if (blank >= 0 && pages != null) return check(books, blank, order, pages);
@@ -58,7 +58,7 @@ public final class BookRules {
 		}
 		if (book.isBlank() || order.replace() || book.pages().equals(pages)) return new Choice(null, index);
 		return answered(notAllowed("the writable_book has a text already",
-			"read it with read_text, and give replace=true if it may go, or carry a blank one"));
+			"call read_text to read it; when it may go, call write_text again with replace=true, otherwise craft a blank writable_book"));
 	}
 
 	/** Whether the book is as the AI wants to have it. */
@@ -82,7 +82,7 @@ public final class BookRules {
 	 */
 	public static ToolResult refusal(Book now, Book chosen) {
 		return chosen.equals(now) ? null : ToolResult.error(ErrorCode.NOT_WRITTEN, "the book was moved before the text could be written",
-			"call read_text to see which you carry, then try again");
+			"call read_text to see which you carry, then call write_text again");
 	}
 
 	/**

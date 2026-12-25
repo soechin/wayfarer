@@ -33,7 +33,8 @@ public record WriteOrder(ReadTarget target, String text, String side, String tit
 		ToolResult refused = target.refusal();
 		if (refused == null) refused = target.isPlace() ? onSign() : inBook();
 		if (refused != null) return refused;
-		return isAllowed(text, allowed) && isAllowed(title, allowed) ? null : invalid("the text has a character that the game does not allow in one", null);
+		return isAllowed(text, allowed) && isAllowed(title, allowed) ? null
+			: invalid("the text has a character that the game does not allow in one", "leave out \u00a7 and control characters");
 	}
 
 	private ToolResult onSign() {

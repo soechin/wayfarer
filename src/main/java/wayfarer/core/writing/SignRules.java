@@ -8,6 +8,8 @@ import java.util.List;
 
 /** Whether the player can write on a sign, and what the replies say. */
 public final class SignRules {
+	private static final String ANOTHER = "place another sign with place_block, and write on that";
+
 	private SignRules() {
 	}
 
@@ -26,16 +28,17 @@ public final class SignRules {
 		String name = side(sign, order);
 		String its = "the " + name + " of the " + sign.kind() + " at " + sign.pos();
 		SignSide side = sign.side(name);
-		if (side == null) return notAllowed("nobody can see " + its + ", which is flat on a wall", "write on its front");
+		if (side == null) return notAllowed("nobody can see " + its + ", which is flat on a wall", "leave out side to write on its front");
 		if (side.lines().equals(lines)) return ToolResult.ok(reply(sign, name).put("already", true).quote("text", text(lines)));
-		if (sign.waxed()) return notAllowed("the " + sign.kind() + " at " + sign.pos() + " is waxed, so nobody can write on it", "place another sign");
+		if (sign.waxed()) return notAllowed("the " + sign.kind() + " at " + sign.pos() + " is waxed, so nobody can write on it", ANOTHER);
 		if (!name.equals(sign.facing())) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, its + " faces " + side.faces() + ", and you do not stand before it",
-				"go to the " + side.faces() + " of it with goto");
+				"go to the " + side.faces() + " of it with goto, then call it again");
 		}
-		if (!side.plain()) return notAllowed(its + " has a text that only commands can change", "place another sign");
+		if (!side.plain()) return notAllowed(its + " has a text that only commands can change", ANOTHER);
 		if (side.isEmpty() || order.replace()) return null;
-		return notAllowed(its + " has a text already", "read it with read_text, and give replace=true if it may go, or write on another sign");
+		return notAllowed(its + " has a text already",
+			"call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign");
 	}
 
 	/**

@@ -45,7 +45,7 @@ public class WriteBookGameTest implements FabricClientGameTest {
 	private static final String SIGNED = "written_book[written_book_content={title:\"The Mine\",author:\"Bob\",pages:[\"Go down.\"]}]";
 	private static final String AGAIN = " | hint=call read_text to see what is there now";
 	private static final String MOVED = "ERR NOT_WRITTEN | the book was moved before the text could be written"
-		+ " | hint=call read_text to see which you carry, then try again";
+		+ " | hint=call read_text to see which you carry, then call write_text again";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -205,7 +205,8 @@ public class WriteBookGameTest implements FabricClientGameTest {
 
 	private static void replacesATextOnlyWhenToldTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of(DIARY));
-		check("ERR NOT_ALLOWED | the writable_book has a text already | hint=read it with read_text, and give replace=true if it may go, or carry a blank one",
+		check("ERR NOT_ALLOWED | the writable_book has a text already"
+				+ " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise craft a blank writable_book",
 			write(ctx, mcp, Map.of("text", "Day 2")), "over a text");
 		check("[Day 1]", pages(server, 0), "over a text");
 		check("OK book=writable_book n=1 pages=1", write(ctx, mcp, Map.of("text", "Day 2", "replace", true)), "with replace");
@@ -235,7 +236,7 @@ public class WriteBookGameTest implements FabricClientGameTest {
 
 	private static void refusesWhatItCannotWriteIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("book", SIGNED));
-		check("ERR NO_ITEM | you carry no writable_book | hint=craft one out of a book, an ink_sac and a feather", write(ctx, mcp, Map.of("text", "Day 1")),
+		check("ERR NO_ITEM | you carry no writable_book | hint=craft one with craft: it takes a book, an ink_sac and a feather", write(ctx, mcp, Map.of("text", "Day 1")),
 			"without a writable_book");
 		check("ERR INVALID_ARGUMENT | missing text | hint=give text, or a title to sign a book as it is", write(ctx, mcp, Map.of()), "without a text");
 		carry(ctx, server, 0, List.of("writable_book"));

@@ -42,7 +42,7 @@ class SignRulesTest {
 
 	@Test
 	void theOtherSideIsOutOfReach() {
-		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto",
+		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto, then call it again",
 			answer(sign("back", front(EMPTY), back(EMPTY)), "front", false));
 	}
 
@@ -50,9 +50,9 @@ class SignRulesTest {
 	void aSignOnAWallHasOnlyAFront() {
 		SignView behind = sign("back", front(EMPTY));
 		assertEquals("front", SignRules.side(behind, order(null, false)));
-		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto",
+		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto, then call it again",
 			answer(behind, null, false));
-		assertEquals("ERR NOT_ALLOWED | nobody can see the back of the oak_sign at 1,2,3, which is flat on a wall | hint=write on its front",
+		assertEquals("ERR NOT_ALLOWED | nobody can see the back of the oak_sign at 1,2,3, which is flat on a wall | hint=leave out side to write on its front",
 			answer(sign("front", front(EMPTY)), "back", false));
 	}
 
@@ -60,7 +60,7 @@ class SignRulesTest {
 	void aTextIsOnlyReplacedWhenTheAiSaysSo() {
 		SignView sign = sign("front", front(OLD), back(EMPTY));
 		assertEquals("ERR NOT_ALLOWED | the front of the oak_sign at 1,2,3 has a text already"
-			+ " | hint=read it with read_text, and give replace=true if it may go, or write on another sign", answer(sign, null, false));
+			+ " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign", answer(sign, null, false));
 		assertNull(SignRules.answer(sign, order(null, true), NEW));
 	}
 
@@ -75,13 +75,15 @@ class SignRulesTest {
 	@Test
 	void nobodyWritesOnAWaxedSign() {
 		SignView waxed = new SignView("oak_sign", "1,2,3", true, "front", List.of(front(EMPTY), back(EMPTY)));
-		assertEquals("ERR NOT_ALLOWED | the oak_sign at 1,2,3 is waxed, so nobody can write on it | hint=place another sign", answer(waxed, null, true));
+		assertEquals("ERR NOT_ALLOWED | the oak_sign at 1,2,3 is waxed, so nobody can write on it"
+				+ " | hint=place another sign with place_block, and write on that", answer(waxed, null, true));
 	}
 
 	@Test
 	void whatOnlyCommandsMakeStays() {
 		SignView sign = sign("front", new SignSide("front", "s", OLD, false), back(EMPTY));
-		assertEquals("ERR NOT_ALLOWED | the front of the oak_sign at 1,2,3 has a text that only commands can change | hint=place another sign",
+		assertEquals("ERR NOT_ALLOWED | the front of the oak_sign at 1,2,3 has a text that only commands can change"
+				+ " | hint=place another sign with place_block, and write on that",
 			answer(sign, null, true));
 	}
 

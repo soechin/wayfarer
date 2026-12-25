@@ -70,7 +70,7 @@ public final class Reading {
 		if (books.isEmpty()) {
 			return ToolResult.error(ErrorCode.NO_ITEM, "you carry no written_book or writable_book", "give x, y and z to read a sign, or a book on a lectern");
 		}
-		ToolResult refused = which == null ? null : notCarried(books, which, "leave book out to see which there are");
+		ToolResult refused = which == null ? null : notCarried(books, which, "leave out book to see which there are");
 		if (refused != null) return refused;
 		if (which != null || books.size() == 1) return book(books.get(which == null ? 0 : which - 1), null, from);
 		return ToolResult.ok(Section.of(Kv.of("OK").put("books", books.size()).put("quoted", QUOTED),

@@ -40,7 +40,7 @@ class BookRulesTest {
 	@Test
 	void aTextIsOnlyReplacedWhenTheAiSaysSo() {
 		String refused = "ERR NOT_ALLOWED | the writable_book has a text already"
-			+ " | hint=read it with read_text, and give replace=true if it may go, or carry a blank one";
+			+ " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise craft a blank writable_book";
 		answered(refused, List.of(SIGNED, DIARY), order(null, null, false), TEXT);
 		answered(refused, List.of(DIARY, BLANK), order(1, null, false), TEXT);
 		chosen(1, List.of(SIGNED, DIARY), order(null, null, true), TEXT);
@@ -59,7 +59,8 @@ class BookRulesTest {
 	@Test
 	void nobodyWritesInASignedBook() {
 		answered("ERR NOT_ALLOWED | book 1 is signed, so nobody can write in it | hint=write in a writable_book", List.of(SIGNED, BLANK), order(1, null, true), TEXT);
-		answered("ERR NO_ITEM | you carry no writable_book | hint=craft one out of a book, an ink_sac and a feather", List.of(SIGNED), order(null, null, true), TEXT);
+		answered("ERR NO_ITEM | you carry no writable_book"
+				+ " | hint=craft one with craft: it takes a book, an ink_sac and a feather", List.of(SIGNED), order(null, null, true), TEXT);
 	}
 
 	@Test
@@ -87,7 +88,7 @@ class BookRulesTest {
 	@Test
 	void onlyTheBookThatWasChosenIsWrittenIn() {
 		assertNull(BookRules.refusal(new Book("writable_book", null, null, List.of("Day 1")), DIARY));
-		String moved = "ERR NOT_WRITTEN | the book was moved before the text could be written | hint=call read_text to see which you carry, then try again";
+		String moved = "ERR NOT_WRITTEN | the book was moved before the text could be written | hint=call read_text to see which you carry, then call write_text again";
 		assertEquals(moved, BookRules.refusal(BLANK, DIARY).text());
 		assertEquals(moved, BookRules.refusal(DIARY, BLANK).text());
 		assertEquals(moved, BookRules.refusal(null, DIARY).text());

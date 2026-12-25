@@ -134,7 +134,8 @@ public class ReadTextGameTest implements FabricClientGameTest {
 	private static void refusesALecternThatItCannotRead(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "lectern");
 		carry(ctx, server, 0, List.of("writable_book"));
-		check("ERR CANNOT_REACH | there is no book on the lectern at " + text(FLOOR) + " | hint=read another one", read(ctx, mcp, FLOOR), "an empty lectern");
+		check("ERR CANNOT_REACH | there is no book on the lectern at " + text(FLOOR)
+				+ " | hint=name the position of another lectern", read(ctx, mcp, FLOOR), "an empty lectern");
 		expectCarried(ctx, server, "writable_book 1", "at an empty lectern");
 		clear(ctx, server);
 		placeLectern(ctx, server);

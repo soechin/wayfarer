@@ -57,7 +57,7 @@ class WriteOrderTest {
 
 	@Test
 	void aCharacterThatTheGameDoesNotAllowIsRefused() {
-		String reply = "the text has a character that the game does not allow in one";
+		String reply = "the text has a character that the game does not allow in one | hint=leave out \u00A7 and control characters";
 		refused(reply, new WriteOrder(SIGN, "a\u00A7cb", null, null, false));
 		refused(reply, new WriteOrder(BOOK, "a", null, "\u00A7cb", false));
 	}

@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /** Puts the text of the AI on the pages of a book. */
 public final class Pages {
 	/** Vanilla: {@code WritableBookContent.MAX_PAGES}. */
-	static final int MOST = 100;
+	public static final int MOST = 100;
 	/** Vanilla: the longest page that the server takes ({@code WritableBookContent.PAGE_EDIT_LENGTH}). */
 	static final int MAX_LENGTH = 1024;
 	/** Design choice: a line with only this begins a new page, as it stands for a break in many texts. Cost: no line can have only this. */

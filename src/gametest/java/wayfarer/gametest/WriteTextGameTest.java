@@ -50,7 +50,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 	private static final List<String> EMPTY = List.of("", "", "", "");
 	/** Longer than the server takes to open the sign after a click. */
 	private static final int LATE = 10;
-	private static final String REPLACE = " | hint=read it with read_text, and give replace=true if it may go, or write on another sign";
+	private static final String REPLACE = " | hint=call read_text to read it; when it may go, call write_text again with replace=true, otherwise write on another sign";
 	private static final String LOOK = " | hint=call read_text to see what is there now";
 
 	/** What the player types as soon as a sign opens, or 0. */
@@ -111,7 +111,8 @@ public class WriteTextGameTest implements FabricClientGameTest {
 
 	private static void writesOnTheSideThatThePlayerStandsBefore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "oak_sign[rotation=0]");
-		check("ERR CANNOT_REACH | the front of the oak_sign at " + text(FLOOR) + " faces s, and you do not stand before it | hint=go to the s of it with goto",
+		check("ERR CANNOT_REACH | the front of the oak_sign at " + text(FLOOR) + " faces s, and you do not stand before it"
+				+ " | hint=go to the s of it with goto, then call it again",
 			write(ctx, mcp, "Home", args -> args.addProperty("side", "front")), "on the other side");
 		check("OK sign=oak_sign" + AT + " side=back text=\"Home\"", write(ctx, mcp, "Home"), "on the back");
 		checkSign(server, SignTextSlot.BACK, List.of("Home", "", "", ""), "on the back");
@@ -173,16 +174,19 @@ public class WriteTextGameTest implements FabricClientGameTest {
 			write(ctx, mcp, "Home"), "on a stone");
 		clear(ctx, server);
 		place(ctx, server, FLOOR, SIGN + "{is_waxed:1b}");
-		check("ERR NOT_ALLOWED | the oak_sign at " + text(FLOOR) + " is waxed, so nobody can write on it | hint=place another sign", write(ctx, mcp, "Home"),
+		check("ERR NOT_ALLOWED | the oak_sign at " + text(FLOOR) + " is waxed, so nobody can write on it"
+				+ " | hint=place another sign with place_block, and write on that", write(ctx, mcp, "Home"),
 			"on a waxed sign");
 		clear(ctx, server);
 		place(ctx, server, FLOOR, SIGN + "{front_text:{messages:[{translate:\"block.minecraft.stone\"},\"\",\"\",\"\"]}}");
-		check("ERR NOT_ALLOWED | the front of the oak_sign at " + text(FLOOR) + " has a text that only commands can change | hint=place another sign",
+		check("ERR NOT_ALLOWED | the front of the oak_sign at " + text(FLOOR) + " has a text that only commands can change"
+				+ " | hint=place another sign with place_block, and write on that",
 			write(ctx, mcp, "Home", args -> args.addProperty("replace", true)), "over a text of a command");
 		clear(ctx, server);
 		place(ctx, server, FLOOR, SIGN);
 		check("ERR INVALID_ARGUMENT | side must be front or back", write(ctx, mcp, "Home", args -> args.addProperty("side", "north")), "on a side that there is not");
-		check("ERR INVALID_ARGUMENT | the text has a character that the game does not allow in one", write(ctx, mcp, "\u00A7cHome"), "with a color");
+		check("ERR INVALID_ARGUMENT | the text has a character that the game does not allow in one | hint=leave out \u00A7 and control characters",
+			write(ctx, mcp, "\u00A7cHome"), "with a color");
 		gameMode(ctx, server, GameType.ADVENTURE);
 		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode"
 				+ " | hint=ask the user to change that, then call it again", write(ctx, mcp, "Home"), "in adventure mode");
@@ -201,7 +205,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 		}
 		check("ERR NOT_WRITTEN | the server does not let you write on it; another player may be writing there now, or this place is protected"
-			+ " | hint=try it again later, or write on another sign", mcp.await(ctx, "write_text", writing), "while another player writes there");
+			+ " | hint=call write_text again; when that fails too, write on another sign", mcp.await(ctx, "write_text", writing), "while another player writes there");
 		checkSign(server, SignTextSlot.FRONT, EMPTY, "while another player writes there");
 		clear(ctx, server);
 	}

@@ -99,7 +99,7 @@ class ReadingTest {
 	void aBookThatIsNotCarriedIsRefused() {
 		assertEquals("ERR NO_ITEM | you carry no written_book or writable_book | hint=give x, y and z to read a sign, or a book on a lectern",
 			Reading.carried(List.of(), null, 1).text());
-		String reply = "ERR INVALID_ARGUMENT | there is no book %d, you carry 2 | hint=leave book out to see which there are";
+		String reply = "ERR INVALID_ARGUMENT | there is no book %d, you carry 2 | hint=leave out book to see which there are";
 		List<Book> two = Collections.nCopies(2, SIGNED);
 		assertEquals(reply.formatted(0), Reading.carried(two, 0, 1).text());
 		assertEquals(reply.formatted(3), Reading.carried(two, 3, 1).text());
