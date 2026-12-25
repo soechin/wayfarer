@@ -14,7 +14,7 @@ public final class HudLine {
 	 * @param fighting whether the player is fighting off mobs by themselves
 	 */
 	public static boolean showsNotice(Control control, boolean fighting) {
-		return !control.paused() && !fighting && control.playing().goesOn();
+		return control.plays() && !fighting;
 	}
 
 	/** A game tick has passed. It counts for a notice only when the line shows it, so that one from right before a fight is seen after it. */

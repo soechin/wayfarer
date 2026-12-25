@@ -2718,13 +2718,14 @@ AI 什麼時候會知道物品欄沒有空格了。
 
 ### ControlTest
 
-哪些工具能執行，以及最近執行的是哪個。
+哪些工具能執行、最近執行的是哪個，以及 AI 是不是在玩。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `everyToolRunsUntilPaused` | 玩家暫停之前，所有工具都能用 |
 | `pausedAllowsOnlyStatus` | 暫停時只有 `get_status` 能用，其他回傳 `PAUSED` 錯誤 |
 | `resumingAllowsEverythingAgain` | 恢復後所有工具又能用 |
+| `theAiPlaysAfterACallUnlessItIsPaused` | 呼叫之後就算在玩，但玩家暫停它時不算 |
 | `remembersTheLastToolThatRan` | 「最近的工具」是最後執行的那個，暫停時執行的也算 |
 | `refusedCallsAreNotTheLastTool` | 被拒絕的呼叫不算 |
 
@@ -2774,6 +2775,7 @@ AI 是不是正在玩，思考時也算。
 | 測試 | 檢查什麼 |
 |---|---|
 | `theAiIsNotThereBeforeItsFirstCall` | 第一次呼叫之前不算在玩 |
+| `aCallCountsBeforeTheNextTick` | 一呼叫就算在玩，不必等下一個 tick |
 | `afterACallItMayThinkForAWhile` | 呼叫之後 30 秒內還算在玩 |
 | `theTimeBeginsWhenTheActionEnds` | 從呼叫的動作結束時開始算 |
 | `aCallThatIsRefusedDoesNotCount` | 暫停時被拒絕的呼叫不算 |

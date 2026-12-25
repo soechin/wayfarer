@@ -20,6 +20,7 @@
 			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.ClosedScreenGameTest",
 			"wayfarer.gametest.MouseKeyGameTest",
+			"wayfarer.gametest.LostFocusGameTest",
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoDoorwayGameTest",
 			"wayfarer.gametest.GotoOpensDoorsGameTest",

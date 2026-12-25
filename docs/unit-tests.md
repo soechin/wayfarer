@@ -2718,13 +2718,14 @@ How long the screen of a block or a mob is still expected after the action that 
 
 ### ControlTest
 
-Which tools may run, and which one ran last.
+Which tools may run, which one ran last, and whether the AI plays.
 
 | Test | What it checks |
 |---|---|
 | `everyToolRunsUntilPaused` | Every tool may run before the player pauses |
 | `pausedAllowsOnlyStatus` | While paused only `get_status` runs; others get the `PAUSED` error |
 | `resumingAllowsEverythingAgain` | After resuming, every tool may run again |
+| `theAiPlaysAfterACallUnlessItIsPaused` | After a call it plays, but not while the player has paused it |
 | `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
 | `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |
 
@@ -2774,6 +2775,7 @@ Whether the AI is playing, also while it thinks.
 | Test | What it checks |
 |---|---|
 | `theAiIsNotThereBeforeItsFirstCall` | It does not play before its first call |
+| `aCallCountsBeforeTheNextTick` | It is there from the call on, also before the next game tick |
 | `afterACallItMayThinkForAWhile` | It still plays for 30 seconds after a call |
 | `theTimeBeginsWhenTheActionEnds` | That time begins when the action of the call ends |
 | `aCallThatIsRefusedDoesNotCount` | A call that is refused because of the pause does not count |

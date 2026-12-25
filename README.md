@@ -64,14 +64,15 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
    ```
 
 2. Open a world.
-3. Press **F3 + P** until the game says `Pause on lost focus: disabled`. Otherwise a singleplayer world stands still while you are in another window.
-4. Press **left Alt** to free the mouse, and start Claude Code in a terminal:
+3. Press **left Alt** to free the mouse, and start Claude Code in a terminal:
 
    ```bash
    bin/wayfarer-claude
    ```
 
-5. Tell it what you want, for example "get some wood".
+4. Tell it what you want, for example "get some wood".
+
+While you are in another window, the game opens its menu and a singleplayer world stands still, as always. It goes on by itself [as soon as the AI plays](docs/tools/README.md#while-another-window-is-in-front).
 
 The script gives Claude Code only the tools of the mod and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
 

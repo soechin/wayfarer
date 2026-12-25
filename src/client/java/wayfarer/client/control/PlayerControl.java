@@ -142,7 +142,7 @@ public final class PlayerControl {
 	 * go on behind it, unless the game is paused. Cost: the player walks while somebody reads or sorts items.
 	 */
 	private boolean isLeftToTheAi(Minecraft mc) {
-		if (!control.playing().goesOn() || control.paused() || mc.player.isSleeping() || mc.player.isUsingItem()) return false;
+		if (!control.plays() || mc.player.isSleeping() || mc.player.isUsingItem()) return false;
 		Input keys = mc.player.input.keyPresses;
 		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}

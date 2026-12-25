@@ -283,7 +283,7 @@ Otherwise the walk ends.
 
 ### Game paused
 
-While a singleplayer game is paused (the pause menu, or the window losing focus), the walk waits.
+While a singleplayer game is paused (the pause menu), the walk waits.
 
 ### Ending
 

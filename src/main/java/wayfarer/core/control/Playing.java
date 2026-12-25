@@ -26,7 +26,8 @@ public final class Playing {
 		left = called.getAndSet(false) || acting ? LONGEST_THOUGHT : Math.max(0, left - 1);
 	}
 
+	/** A call counts at once, because no game tick is counted while a singleplayer world is paused. */
 	public boolean goesOn() {
-		return left > 0;
+		return called.get() || left > 0;
 	}
 }

@@ -3,6 +3,7 @@ package wayfarer.client;
 import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Defending;
 import wayfarer.client.control.LateScreens;
+import wayfarer.client.control.LostFocus;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.marks.Marks;
@@ -91,6 +92,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FightNews fights = new FightNews();
 		PauseControls.register(control, () -> running, () -> fights.fighting() != null, this::doing, keys);
 		MouseKey.register(keys);
+		LostFocus.register(control);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
 			Wayfarer.LOGGER.error("MCP server not started: set -D{}=<folder> for runtime.json (./gradlew runClient sets build/wayfarer-home)",

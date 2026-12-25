@@ -16,6 +16,12 @@ class PlayingTest {
 	}
 
 	@Test
+	void aCallCountsBeforeTheNextTick() {
+		control.admit("get_status");
+		assertTrue(playing.goesOn());
+	}
+
+	@Test
 	void afterACallItMayThinkForAWhile() {
 		control.admit("get_status");
 		thinks(Playing.LONGEST_THOUGHT);

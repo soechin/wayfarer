@@ -37,6 +37,11 @@ public final class Control {
 		return playing;
 	}
 
+	/** Whether the AI is there and the player lets it play. */
+	public boolean plays() {
+		return !paused && playing.goesOn();
+	}
+
 	/** What the HUD line shows for a moment. */
 	public Notice notice() {
 		return notice;

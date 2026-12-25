@@ -261,6 +261,16 @@ Some things wait until it is closed, for at most 3 seconds. Then the error says 
 
 In a singleplayer world that is not open to LAN, the menu of Esc stops the whole game, as in vanilla. Then mobs do nothing either, and everything goes on when it is closed.
 
+## While another window is in front
+
+Vanilla opens its menu when another window has been in front for half a second, unless that was turned off with F3 + P. In a singleplayer world that is not open to LAN, the whole game then stops. But whoever lets the AI play writes to it in another window, so:
+
+- While the AI plays, the menu does not open. It counts as playing for 30 seconds after its last call, too, because it may be thinking.
+- When the AI does not play, or is paused with B, the menu opens as in vanilla.
+- If the menu has opened in this way, it goes away as soon as the AI calls a tool, and the game goes on. That happens only while the other window is still in front. A menu that the player has opened with Esc stays.
+
+After the menu has gone away, a click into the game takes the mouse back.
+
 ## Mouse
 
 The player presses **Left Alt** to let go of the mouse and use other windows while the AI plays on, and again to take it back. The key can be changed in the same place.
@@ -366,6 +376,13 @@ Neither the see-through blocks nor what can be seen through blocks is checked. T
 - The reply of a `drop` that makes room has none. When the slot is filled again, the event comes again.
 - With a full inventory there is none after coming to the nether, or when the server says some ticks late what is in it.
 - An event that was not told before the world was left is not told after entering it again with a full inventory.
+
+### LostFocusGameTest
+
+- With another window in front, vanilla's menu opens while the AI does not play, and the world stops.
+- When the AI calls `get_status`, the menu goes away, the world goes on, and the menu does not open again.
+- A menu that the player has opened stays when the AI calls a tool.
+- After pressing B the menu opens again, and stays when the AI calls `get_status`.
 
 ### MouseKeyGameTest
 

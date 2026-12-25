@@ -13,7 +13,7 @@ The commands below start the game, use local ports and need the user's Claude lo
 
 1. Choose the world: a folder in `run/saves`. If there is none, ask the user to run `./gradlew runClient` and create a survival world, with a name of plain English letters and no spaces, because it is part of the commands below. If there are several, ask which one. Never create, copy or delete a world yourself.
 2. Read `run/claude-play/<world>/progress.md` if it exists: it says how far the last session got.
-3. If the game is already running (the `pid` in `build/wayfarer-home/runtime.json` is alive), use it. Otherwise make sure that `run/options.txt` says `pauseOnLostFocus:false`, or the world stands still whenever another window is in front, and start the game in the background:
+3. If the game is already running (the `pid` in `build/wayfarer-home/runtime.json` is alive), use it. Otherwise start the game in the background:
 
 ```bash
 ./gradlew runClient --args="--quickPlaySingleplayer <world>"

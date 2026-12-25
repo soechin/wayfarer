@@ -283,7 +283,7 @@ ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at
 
 ### 遊戲暫停
 
-單人遊戲暫停時（暫停選單，或視窗失去焦點），走路會跟著暫停，恢復後再繼續。
+單人遊戲暫停時（打開暫停選單），走路會跟著暫停，恢復後再繼續。
 
 ### 結束
 

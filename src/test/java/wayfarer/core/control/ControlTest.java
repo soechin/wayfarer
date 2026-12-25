@@ -38,6 +38,15 @@ class ControlTest {
 	}
 
 	@Test
+	void theAiPlaysAfterACallUnlessItIsPaused() {
+		assertFalse(control.plays());
+		control.admit("get_status");
+		assertTrue(control.plays());
+		control.togglePause();
+		assertFalse(control.plays());
+	}
+
+	@Test
 	void remembersTheLastToolThatRan() {
 		assertNull(control.lastTool());
 		control.admit("get_surroundings");
