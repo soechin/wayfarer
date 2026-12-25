@@ -22,12 +22,14 @@ import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
 import static wayfarer.gametest.RockScene.ABOVE;
 import static wayfarer.gametest.RockScene.SIDE;
+import static wayfarer.gametest.RockScene.SOUTH;
 import static wayfarer.gametest.RockScene.TUNNEL;
 import static wayfarer.gametest.RockScene.TUNNEL_LENGTH;
 import static wayfarer.gametest.RockScene.checkCount;
@@ -38,7 +40,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
- * digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * walks down no further than a jump goes up; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -72,6 +74,8 @@ public class MineGameTest implements FabricClientGameTest {
 			digsDownToAVeinAndCanWalkBack(ctx, server, mcp);
 			lightsTheWayToAVein(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
+			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
+			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
@@ -142,6 +146,20 @@ public class MineGameTest implements FabricClientGameTest {
 		checkHas(server, "oak_log", height, "a high tree");
 		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
 		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
+	}
+
+	/** From stone onto soul sand it is 1.125 blocks down, although the feet are two blocks lower then. */
+	private static void walksDownAsFarAsAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos log = logBelowALedge(ctx, server, "stone", 1, 1, "soul_sand");
+		checkAll(mine(ctx, mcp, log), "oak_log", 1, "oak_log", "a log 1.125 blocks below");
+	}
+
+	/** From soul sand onto stone it is 1.875 blocks down, although the feet are only one block lower then. */
+	private static void walksDownNoFurtherThanAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos log = logBelowALedge(ctx, server, "soul_sand", 0.875, 2, "stone");
+		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as"
+			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + " | hint=call mine again, or pick another block", mine(ctx, mcp, log), "a log 1.875 blocks below");
+		expectOnServer(server, log, "oak_log", "1.875 blocks below");
 	}
 
 	private static void keepsOreForABetterPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -274,6 +292,28 @@ public class MineGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-SIDE, FEET, WALL), new BlockPos(SIDE, Y + ABOVE, WALL + 4), "stone");
 		ctx.waitFor(mc -> mc.level.getBlockState(ORE).is(Blocks.STONE));
 		teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/**
+	 * The rock with the player on a ledge of it, and a log that they reach only from the lower part to the south.
+	 *
+	 * @param upper what the ledge is made of
+	 * @param top   how high that is
+	 * @param down  how many blocks lower that part is
+	 * @param lower what it is made of
+	 */
+	private static BlockPos logBelowALedge(ClientGameTestContext ctx, TestServerContext server, String upper, double top, int down, String lower) {
+		rock(server);
+		int floor = Y - down;
+		fill(server, new BlockPos(-SIDE, Y, -SIDE), new BlockPos(SIDE, Y, 0), upper);
+		fill(server, new BlockPos(-SIDE, floor, 1), new BlockPos(SIDE, floor, SOUTH), lower);
+		fill(server, new BlockPos(-SIDE, floor + 1, 1), new BlockPos(SIDE, Y, SOUTH), "air");
+		BlockPos log = new BlockPos(0, floor + 1, 7);
+		placeAsGenerated(ctx, server, log, "oak_log");
+		placeAsGenerated(ctx, server, log.above(), GROWN);
+		standAt(ctx, server, 0.5, Y + top, 0.5);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		return log;
 	}
 
 	/** A trunk so high and so wide, in a crown that begins two blocks above the ground and reaches above it. */

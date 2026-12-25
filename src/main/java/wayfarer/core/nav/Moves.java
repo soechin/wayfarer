@@ -108,10 +108,15 @@ public final class Moves {
 		return room;
 	}
 
+	/** Whether a jump gets the player up to a neighboring place, whatever room there is; also when that is no higher. */
+	public static boolean canClimb(Place from, Place to) {
+		return rise(from, to) <= Body.JUMP_HEIGHT;
+	}
+
 	/** The {@link Move#step} to a neighboring place, or NaN if it is too high, too deep or tramples a crop, whatever room there is. */
 	public static double step(Place from, Place to) {
 		double step = rise(from, to);
-		boolean possible = step <= Body.JUMP_HEIGHT && !Fall.hurts(from.floor() - to.floor()) && !Fall.tramples(to.ground(), -step);
+		boolean possible = canClimb(from, to) && !Fall.hurts(from.floor() - to.floor()) && !Fall.tramples(to.ground(), -step);
 		return possible ? step : Double.NaN;
 	}
 

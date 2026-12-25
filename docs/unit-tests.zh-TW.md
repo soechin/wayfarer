@@ -72,6 +72,7 @@
 | `noStepUpWithoutHeadroomForTheJump` | 頭頂太低、沒有空間跳時，不會上一格 |
 | `aPartialBlockCanBeSteppedOnto` | 從完整方塊走上半磚 |
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | 同一個方塊，從半磚上去太高，從比較高的不完整方塊就上得去 |
+| `whetherAJumpGetsBackUpDependsOnTheHeightsOfBothFloors` | 從完整方塊下到座標低兩格的靈魂砂，跳得回來；從靈魂砂下到座標低一格的完整方塊，就跳不回來 |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | 頭會撞到天花板時，不會走上半磚 |
 | `doesNotFallOntoFarmland` | 同高的耕地走得上去；低一格的不會掉上去 |
 | `doesNotStepDownOntoFarmlandFromHalfABlock` | 也不會從半磚或階梯較低的那一側往下踩到耕地上 |

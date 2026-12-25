@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MovesTest {
@@ -38,6 +39,16 @@ class MovesTest {
 		assertEquals(List.of(), reached(onPartial), "1.5 blocks up");
 		grid.set(0, 0, 0, Cell.floor(0.875));
 		assertEquals(List.of(new Pos(1, 2, 0)), reached(onPartial), "1.125 blocks up");
+	}
+
+	/** The feet on soul sand are in the block itself, and on a full block in the one above, so the blocks that they are in do not tell it. */
+	@Test
+	void whetherAJumpGetsBackUpDependsOnTheHeightsOfBothFloors() {
+		Cell soulSand = Cell.floor(0.875);
+		Place full = Place.of(new Pos(0, 1, 0), Cell.OPEN, Cell.SOLID);
+		assertTrue(Moves.canClimb(Place.of(new Pos(1, -1, 0), soulSand, Cell.SOLID), full), "1.125 blocks up, and two blocks for the feet");
+		assertFalse(Moves.canClimb(Place.of(new Pos(1, 0, 0), Cell.OPEN, Cell.SOLID), Place.of(new Pos(0, 1, 0), soulSand, Cell.SOLID)),
+			"1.875 blocks up, and one block for the feet");
 	}
 
 	@Test

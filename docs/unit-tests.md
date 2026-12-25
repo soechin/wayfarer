@@ -72,6 +72,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `noStepUpWithoutHeadroomForTheJump` | No step up under a ceiling that leaves no room to jump |
 | `aPartialBlockCanBeSteppedOnto` | From a full block onto a slab |
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
+| `whetherAJumpGetsBackUpDependsOnTheHeightsOfBothFloors` | From a full floor down onto soul sand two positions lower, a jump gets back up, from soul sand onto a full floor one position lower it does not |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
 | `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
 | `doesNotStepDownOntoFarmlandFromHalfABlock` | Not from a slab or the low side of stairs down onto farmland either |

@@ -4,15 +4,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LeavesBlock;
 import wayfarer.client.nav.Walking;
-import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.Pos;
 
 /**
- * The blocks the client knows, for one who walks around a vein or a tree. Design choice: it leads only where the player can walk back, so never down
- * more than they can jump up, around doors, and not over leaves, which go once the logs are gone. Cost: what can only be reached over those counts as
- * out of reach. Client thread only.
+ * The blocks the client knows, for one who walks around a vein or a tree. Design choice: it leads only where the player can walk back, so never further
+ * down than a jump gets them up again, around doors, and not over leaves, which go once the logs are gone. Cost: what can only be reached over those
+ * counts as out of reach. Client thread only.
  */
 final class MineGrid implements Grid {
 	private final LocalPlayer player;
@@ -36,6 +36,6 @@ final class MineGrid implements Grid {
 
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
-		return place.y() - next.y() > Body.CLIMB ? Double.POSITIVE_INFINITY : 0;
+		return Moves.canClimb(place(next), place(place)) ? 0 : Double.POSITIVE_INFINITY;
 	}
 }
