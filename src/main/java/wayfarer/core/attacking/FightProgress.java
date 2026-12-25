@@ -34,11 +34,6 @@ public final class FightProgress {
 	 * cannot reach them.
 	 */
 	static final int COMING = 10 * WaitLimits.SECOND;
-	/**
-	 * Design choice: the answer to a hit takes one round trip, estimated well below a second on a server that can be played on. Cost: when
-	 * it takes longer, the player hits less often.
-	 */
-	static final int REACTION = WaitLimits.SECOND;
 	/** Design choice: a hit can miss when the mob moves at that moment, but not so often in a row. Cost: 5 seconds against a mob that nothing hurts. */
 	static final int MOST_WITHOUT_EFFECT = 5;
 	/**
@@ -82,7 +77,8 @@ public final class FightProgress {
 		if (waiting && reacted) {
 			waiting = false;
 			withoutEffect = 0;
-		} else if (waiting && ++waited > REACTION) {
+		} else if (waiting && ++waited > WaitLimits.REACTION) {
+			// Cost: when the server takes longer to answer, the player hits less often.
 			waiting = false;
 			if (++withoutEffect >= MOST_WITHOUT_EFFECT) return State.NO_EFFECT;
 		}

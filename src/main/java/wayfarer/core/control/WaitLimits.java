@@ -5,6 +5,11 @@ public final class WaitLimits {
 	/** Vanilla: 20 game ticks are one second ({@code SharedConstants.TICKS_PER_SECOND}). */
 	public static final int SECOND = 20;
 	/**
+	 * Design choice: how long the player waits for the server to show what came of something they did, before they take it that nothing did. An
+	 * answer takes one round trip, estimated and not measured to be well below a second on a server that can be played on.
+	 */
+	public static final int REACTION = SECOND;
+	/**
 	 * Design choice: long enough for a mob to walk past in front of the block or for the player to look into the inventory.
 	 * Cost: the AI waits this long to hear that something stays in the way.
 	 */

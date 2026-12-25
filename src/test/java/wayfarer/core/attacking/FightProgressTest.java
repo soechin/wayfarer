@@ -102,7 +102,7 @@ class FightProgressTest {
 	/** Hits, and waits as long as it takes until the wait for the answer is over. */
 	private State nothingComesOfIt() {
 		State state = inReach(Click.SENT, false);
-		for (int i = 0; i < FightProgress.REACTION; i++) state = inReach(Click.NONE, false);
+		for (int i = 0; i < WaitLimits.REACTION; i++) state = inReach(Click.NONE, false);
 		return state;
 	}
 

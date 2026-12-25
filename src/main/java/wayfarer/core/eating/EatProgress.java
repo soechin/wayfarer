@@ -27,11 +27,6 @@ public final class EatProgress {
 	 * that began before it. One more tick, because the client and the server do not tick at the same moment.
 	 */
 	private static final int SETTLING = 2;
-	/**
-	 * Design choice: how long the player may seem not to eat, because what the server tells about the item in hand can come before it says
-	 * that this one is eaten. It takes one round trip, estimated well below a second. Cost: the AI hears that much later that they stopped.
-	 */
-	private static final int REACTION = WaitLimits.SECOND;
 
 	/** The most ticks from the first one in which the player eats until it is eaten. */
 	private final int most;
@@ -66,7 +61,8 @@ public final class EatProgress {
 		if (started && finished) return ++settled > SETTLING ? State.DONE : State.EATEN;
 		if (!started && !using) return ++blocked > WaitLimits.BLOCKED ? State.BLOCKED : State.STARTING;
 		started = true;
-		if (!using && ++stopped > REACTION) return State.STOPPED;
+		// What the server tells about the item in hand can come before it says that this one is eaten. Cost: the AI hears later that they stopped.
+		if (!using && ++stopped > WaitLimits.REACTION) return State.STOPPED;
 		return ++held > most ? State.UNCONFIRMED : State.EATING;
 	}
 }

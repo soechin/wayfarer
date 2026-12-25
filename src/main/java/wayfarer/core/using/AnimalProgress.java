@@ -22,16 +22,10 @@ public final class AnimalProgress {
 		BLOCKED
 	}
 
-	/**
-	 * Design choice: vanilla does not say when an animal does not take what it is given, so it counts as that when nothing came of it in one
-	 * second. An answer takes one round trip, estimated well below that on a server that can be played on. Cost: when it takes longer, a
-	 * second animal is fed, too.
-	 */
-	private static final int REACTION = WaitLimits.SECOND;
 	/** Design choice: so that the answer comes within seconds. Cost: with more of them around that do not eat now, the others are not tried. */
 	static final int MOST_ANIMALS = 5;
 	/** Derived: the most game ticks from the first {@link #tick} to a final state. */
-	public static final int MAX_TICKS = WaitLimits.BLOCKED + MOST_ANIMALS * (REACTION + 1);
+	public static final int MAX_TICKS = WaitLimits.BLOCKED + MOST_ANIMALS * (WaitLimits.REACTION + 1);
 
 	private int blocked;
 	private int tried;
@@ -51,7 +45,8 @@ public final class AnimalProgress {
 			waited = 0;
 		}
 		if (worked) return State.DONE;
-		if (++waited <= REACTION) return State.WAITING;
+		// Vanilla does not say when an animal does not take what it is given. Cost: when the server takes longer to answer, a second one is fed, too.
+		if (++waited <= WaitLimits.REACTION) return State.WAITING;
 		waiting = false;
 		return ++tried < MOST_ANIMALS ? State.NEXT : State.GIVEN_UP;
 	}

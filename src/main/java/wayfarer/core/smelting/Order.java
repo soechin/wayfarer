@@ -38,10 +38,9 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 
 	/**
 	 * Derived: a furnace that burns without anything to smelt, or with the last item nearly done, burns for nothing until the server hears
-	 * of the new ones, for less than the second that a round trip takes at most on a server that can be played on. Cost: sometimes one more
-	 * fuel than needed.
+	 * of the new ones, which takes no longer than its answer. Cost: sometimes one more fuel than needed.
 	 */
-	private static final int BURNS_AWAY = WaitLimits.SECOND;
+	private static final int BURNS_AWAY = WaitLimits.REACTION;
 
 	/** Why the player cannot do it with any furnace of this kind, or null. */
 	public ToolResult impossible(FurnaceKind kind) {
