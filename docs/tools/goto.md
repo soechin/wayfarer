@@ -299,6 +299,7 @@ The player sees the way and the target as particles, see [On the screen](README.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
 - When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
 - When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
+- On a slow connection, a pressure plate can open a door on the server just before the click of the player gets there, which then closes it. That door counts as one that did not open, and the next `goto` can open it. This follows from the code and was not seen in the game.
 
 ## Errors
 
