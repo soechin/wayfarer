@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 public final class Refuge {
 	/**
 	 * Design choice: a little farther than the player looks for mobs ({@code Nearby.RADIUS}, 16 blocks), so that they do not stop before they
-	 * have got away. From there a zombie needs 7 seconds and a hoglin 4, in which the AI can answer. Cost: a longer way back.
+	 * have got away. From there a zombie needs 9 seconds and a hoglin 5, in which the AI can answer. Cost: a longer way back.
 	 */
 	private static final double AWAY = 20;
 	/** Design choice: how near to a mob the player rather goes around it, which is a little more than it reaches. */

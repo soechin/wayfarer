@@ -15,7 +15,7 @@ import wayfarer.core.nav.Stride.At;
 record Pursuit(Foe foe, double x, double z, double y, double vx, double vz, double vy) {
 	/** Vanilla: how fast a hit throws a mob that feels all of it, away from the player and up ({@code LivingEntity.dealDefaultKnockback}). */
 	private static final double PUSH = 0.4;
-	/** Vanilla: what the extra push of a player who sprints adds to half of that ({@code Player.getKnockback}). */
+	/** Vanilla: what the extra push of a player who sprints adds to half of that ({@code Player.attack}). */
 	private static final double SPRINT_PUSH = 0.5;
 	/** Vanilla: gravity also pulls at a mob that stands on the ground. */
 	private static final double AT_REST = -Body.GRAVITY * Body.VERTICAL_DRAG;

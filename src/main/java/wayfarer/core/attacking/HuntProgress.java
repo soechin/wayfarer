@@ -19,7 +19,7 @@ public final class HuntProgress {
 	 * farther needs another call. Measured: of 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first, 9 did.
 	 */
 	public static final int FARTHEST = NearbyList.RADIUS;
-	/** Design choice: enough to walk 16 blocks three times over (derived: 4 seconds each). Cost: the AI waits this long for one that keeps running. */
+	/** Design choice: enough to walk four times across all of where it may be (derived: 32 blocks in 7.4 seconds). Cost: the AI waits this long for one that keeps running. */
 	static final int MAX_TICKS = 30 * WaitLimits.SECOND;
 	/** Design choice: to look for a way takes a part of a tick, and the reach makes up for what an animal walks meanwhile. Cost: detours. */
 	private static final int BETWEEN_LOOKS = WaitLimits.SECOND;
