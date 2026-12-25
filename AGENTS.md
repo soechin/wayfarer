@@ -47,6 +47,16 @@ Choose the next feature in this order:
   - An estimate that was not measured says so.
   - The layout of a test scene (coordinates, sizes) is not a rule number: comment it only when the value matters, and say why.
 
+## Text for the AI
+
+Tool descriptions, hints, replies and `prompts/how-to-play.md` are written for a reader that takes every word literally and has no judgment of its own:
+
+- Say what to do, in positive words. A negative stays only where it is a fact, such as the reason why something was refused, and the next step follows it.
+- Say what a tool covers with the tool as the subject, the whole range first and then examples. "You can do X" is read as "X is all you may do".
+- "only" stands for a real limit, followed by what to do for the rest. "such as" stands before examples of an open list.
+- An order is "When X, call Y", with a number or a key of a reply instead of "soon" or "a little". No two texts contradict each other; where both can apply, one says which wins.
+- A description fits into what the client passes on (`ToolRegistry.MAX_DESCRIPTION_LENGTH`), and the most important comes first.
+
 ## Testing and Acceptance
 
 A slice is done only when all of these hold:
