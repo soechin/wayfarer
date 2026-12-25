@@ -6,7 +6,7 @@ package wayfarer.core.result;
 public enum ErrorCode {
 	INVALID_ARGUMENT(null),
 	/** The player is not in a world, e.g. on the title screen. */
-	NOT_IN_WORLD("ask the player to open a world, then call get_status"),
+	NOT_IN_WORLD("ask the user to open a world, then call get_status"),
 	/** The player paused the AI. */
 	PAUSED("call get_status until it no longer says paused=true, then go on"),
 	/** An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back. */

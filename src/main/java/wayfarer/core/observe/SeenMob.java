@@ -19,7 +19,7 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 	 */
 	public static ToolResult none(String kind, String listed) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you",
-			"call get_surroundings to look for one among the " + listed + " around you; when there is none, go somewhere else with goto");
+			"go somewhere else with goto, then call get_surroundings to look for one among the " + listed + " there");
 	}
 
 	/**

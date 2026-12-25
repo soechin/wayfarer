@@ -30,7 +30,7 @@ public class InspectAreaGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", inspect(ctx, mcp, 0, Y, 0, 0, Y, 0),
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the user to open a world, then call get_status", inspect(ctx, mcp, 0, Y, 0, 0, Y, 0),
 			"on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

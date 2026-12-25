@@ -67,7 +67,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		ctx.runOnClient(_ -> ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (typed != 0 && screen instanceof AbstractSignEditScreen) type(screen, typed);
 		}));
-		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", write(ctx, mcp, "Home"), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the user to open a world, then call get_status", write(ctx, mcp, "Home"), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);

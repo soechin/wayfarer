@@ -22,7 +22,7 @@ public final class Unsuited {
 		boolean hasRemedy();
 	}
 
-	private static final String OTHERS = "look for others farther away";
+	private static final String OTHERS = "go on with goto, and call get_surroundings to look for others";
 
 	private Unsuited() {
 	}

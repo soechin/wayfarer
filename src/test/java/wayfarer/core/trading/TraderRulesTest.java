@@ -40,22 +40,22 @@ class TraderRulesTest {
 	@Test
 	void saysWhenThereIsNone() {
 		assertEquals("ERR CANNOT_REACH | there is no villager near you"
-				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", refused());
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there", refused());
 	}
 
 	@Test
 	void countsWhyNoneTrades() {
 		assertEquals("ERR NOT_ALLOWED | no villager near you trades now (too young: 1, asleep: 2); the nearest is at 1,2,3"
-			+ " | hint=a villager sleeps at night: call trade again in the morning; when that fails too, look for others farther away",
+			+ " | hint=a villager sleeps at night: call trade again in the morning; when that fails too, go on with goto, and call get_surroundings to look for others",
 			refused(new Candidate("farmer", new SeenMob("4,5,6", 2, true, null), Unfit.ASLEEP), unfit(1, Unfit.ASLEEP), unfit(3, Unfit.YOUNG)));
 	}
 
 	@Test
 	void tellsWhatHelpsToKnowAboutEachReason() {
 		String answer = "ERR NOT_ALLOWED | no villager near you trades now (%s: 1); the nearest is at 1,2,3 | hint=%s";
-		assertEquals(answer.formatted("nitwit", "look for others farther away; a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
+		assertEquals(answer.formatted("nitwit", "go on with goto, and call get_surroundings to look for others; a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
 		assertEquals(answer.formatted("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"
-			+ "; when that fails too, look for others farther away"), refused(unfit(1, Unfit.JOBLESS)));
+			+ "; when that fails too, go on with goto, and call get_surroundings to look for others"), refused(unfit(1, Unfit.JOBLESS)));
 	}
 
 	private static Candidate seen(double distance) {

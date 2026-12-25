@@ -56,19 +56,19 @@ class AnimalRulesTest {
 	@Test
 	void saysWhenThereIsNone() {
 		assertEquals("ERR CANNOT_REACH | there is no cow near you"
-				+ " | hint=call get_surroundings to look for one among the animals around you; when there is none, go somewhere else with goto", refused());
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the animals there", refused());
 	}
 
 	@Test
 	void countsWhyItDoesNothingToAny() {
 		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (too young: 1, not hungry: 2); the nearest is at 1,2,3"
-			+ " | hint=look for others farther away; an animal eats again within 5 minutes after it was fed or had young",
+			+ " | hint=go on with goto, and call get_surroundings to look for others; an animal eats again within 5 minutes after it was fed or had young",
 			refused(new Candidate(new SeenMob("4,5,6", 2, true, null), true, Unfit.YOUNG), unfit(1, Unfit.NOT_HUNGRY), unfit(3, Unfit.NOT_HUNGRY)));
 	}
 
 	@Test
 	void tellsWhatHelpsToKnowAboutEachReason() {
-		String answer = "ERR NOT_ALLOWED | wheat does nothing now to the cow near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
+		String answer = "ERR NOT_ALLOWED | wheat does nothing now to the cow near you (%s: 1); the nearest is at 1,2,3 | hint=go on with goto, and call get_surroundings to look for others; %s";
 		assertEquals(answer.formatted("sheared already", "the wool comes back when a sheep eats grass"), refused(unfit(1, Unfit.SHEARED)));
 		assertEquals(answer.formatted("on a lead", "a click would only take the lead off"), refused(unfit(1, Unfit.ON_A_LEAD)));
 		assertEquals(answer.formatted("rolled up", "it unrolls some seconds after no undead mob and no sprinting or riding player is near"),
@@ -79,11 +79,11 @@ class AnimalRulesTest {
 	@Test
 	void tellsWhyAPiglinTakesNoGold() {
 		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s); the nearest is at 1,2,3 | hint=%s";
-		String busy = "a piglin looks at gold for 6 seconds: call barter again after that; when that fails too, look for others farther away";
+		String busy = "a piglin looks at gold for 6 seconds: call barter again after that; when that fails too, go on with goto, and call get_surroundings to look for others";
 		String brute = "; a piglin_brute never barters, and attacks everybody";
-		assertEquals(answer.formatted("a piglin_brute: 1", "look for others farther away" + brute), withGold(Unfit.BRUTE));
+		assertEquals(answer.formatted("a piglin_brute: 1", "go on with goto, and call get_surroundings to look for others" + brute), withGold(Unfit.BRUTE));
 		assertEquals(answer.formatted("attacking somebody: 1", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"
-			+ "; when that fails too, look for others farther away"), withGold(Unfit.ATTACKING));
+			+ "; when that fails too, go on with goto, and call get_surroundings to look for others"), withGold(Unfit.ATTACKING));
 		assertEquals(answer.formatted("busy with other gold: 1", busy), withGold(Unfit.BUSY));
 		assertEquals(answer.formatted("a piglin_brute: 1, busy with other gold: 1", busy + brute), withGold(Unfit.BRUTE, Unfit.BUSY));
 	}

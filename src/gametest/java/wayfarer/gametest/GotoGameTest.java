@@ -71,7 +71,7 @@ public class GotoGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp = connect();
 
-		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status",
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the user to open a world, then call get_status",
 			mcp.call(ctx, "goto", target(X, FEET, Z)), "on the title screen");
 
 		CompletableFuture<HttpResponse<String>> left;
@@ -195,7 +195,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			left = mcp.send("goto", target(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER, Z));
 			ctx.waitFor(mc -> mc.player.getX() >= X + PAUSE_AFTER);
 		}
-		check("ERR NOT_IN_WORLD | left the world while walking | hint=ask the player to open a world, then call get_status", mcp.await(ctx, "goto", left),
+		check("ERR NOT_IN_WORLD | left the world while walking | hint=ask the user to open a world, then call get_status", mcp.await(ctx, "goto", left),
 			"when the player leaves the world");
 	}
 

@@ -76,7 +76,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		PlayerBlockBreakEvents.BEFORE.register((_, _, _, _, _) -> serverAllows);
-		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", breakBlock(ctx, mcp, FRONT), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the user to open a world, then call get_status", breakBlock(ctx, mcp, FRONT), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -381,9 +381,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a hotbar.0 with iron_sword");
 		placeAsGenerated(ctx, server, UNDER, "cobweb");
 		ctx.waitFor(mc -> !mc.player.onGround() && mc.player.getY() < FEET);
-		refuses(ctx, mcp, UNDER, "you would fall 4 blocks or more");
+		refusesToDrop(ctx, mcp, UNDER, "you would fall 4 blocks or more");
 		placeAsGenerated(ctx, server, UNDER.below(3), "magma_block");
-		refuses(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
+		refusesToDrop(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
 		placeAsGenerated(ctx, server, UNDER.below(3), "stone");
 		placeAsGenerated(ctx, server, UNDER.below(), "cobweb");
 		check("OK broke=cobweb pos=" + text(UNDER), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow().replaceFirst(" you=.*", ""),

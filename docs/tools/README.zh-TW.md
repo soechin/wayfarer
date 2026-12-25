@@ -51,7 +51,7 @@ ERR CODE | 原因 | hint=下一步
 
 | 錯誤碼 | 意思 | 提示 |
 |---|---|---|
-| `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 請玩家打開一個世界，再呼叫 get_status |
+| `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 請使用者打開一個世界，再呼叫 get_status |
 | `PAUSED` | 玩家暫停了 AI | 一直呼叫 get_status，到沒有 paused=true 為止，再繼續 |
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
 | `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 呼叫 get_surroundings 看看四周，再換個目標 |

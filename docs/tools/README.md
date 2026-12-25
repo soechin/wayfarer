@@ -51,7 +51,7 @@ ERR CODE | reason | hint=next step
 
 | Code | Meaning | Hint |
 |---|---|---|
-| `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | ask the player to open a world, then call get_status |
+| `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | ask the user to open a world, then call get_status |
 | `PAUSED` | The player paused the AI | call get_status until it no longer says paused=true, then go on |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
 | `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | call get_surroundings to look around, then pick another target |

@@ -90,7 +90,7 @@ class AttackRulesTest {
 	@Test
 	void saysWhenThereIsNoneOfTheKind() {
 		assertEquals("ERR CANNOT_REACH | there is no zombie near you"
-				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", refused(near(1, HITS_BACK, ANGRY)));
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there", refused(near(1, HITS_BACK, ANGRY)));
 	}
 
 	@Test

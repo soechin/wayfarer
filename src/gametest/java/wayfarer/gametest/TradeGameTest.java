@@ -280,10 +280,10 @@ public class TradeGameTest implements FabricClientGameTest {
 	}
 
 	private static void tradesOnlyWithThoseWhoDo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String others = "look for others farther away";
+		String others = "go on with goto, and call get_surroundings to look for others";
 		String orElse = "; when that fails too, " + others;
 		check("ERR CANNOT_REACH | there is no villager near you"
-				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", trade(ctx, mcp, null, null, null), "without a villager");
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there", trade(ctx, mcp, null, null, null), "without a villager");
 		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + " | hint=" + others,
 			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + " | hint=" + others + "; a nitwit never trades",
 			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR)

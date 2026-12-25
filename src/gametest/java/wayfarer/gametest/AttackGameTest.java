@@ -258,7 +258,7 @@ public class AttackGameTest implements FabricClientGameTest {
 
 	private static void reachesNoMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		check("ERR CANNOT_REACH | there is no zombie near you"
-				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", attack(ctx, mcp, "zombie", false), "on nothing");
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there", attack(ctx, mcp, "zombie", false), "on nothing");
 		check("ERR INVALID_ARGUMENT | there is no mob dragonfly | hint=write its id, such as zombie; get_surroundings lists the ids of what is around you",
 			attack(ctx, mcp, "dragonfly", false), "on what does not exist");
 		summon(ctx, server, "husk", FAR, "NoAI:1b");

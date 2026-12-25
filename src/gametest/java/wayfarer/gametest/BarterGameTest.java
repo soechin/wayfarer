@@ -54,8 +54,8 @@ public class BarterGameTest implements FabricClientGameTest {
 	/** For those that are refused before they would do anything. */
 	private static final String STATUE = "NoAI:1b";
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
-	private static final String NOBODY = " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto";
-	private static final String OTHERS = "look for others farther away";
+	private static final String NOBODY = " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there";
+	private static final String OTHERS = "go on with goto, and call get_surroundings to look for others";
 	private static final String ELSE = "; when that fails too, " + OTHERS;
 	private static final String LOOKS = "; the piglin still looks at the last one, and can throw something for it within some seconds";
 	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up\n(?s:.*)");

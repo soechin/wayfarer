@@ -46,7 +46,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	private static final BlockPos BESIDE = FLOOR.east(2);
 	private static final String BESIDE_TEXT = text(BESIDE);
 	private static final BlockPos FAR = FLOOR.south(3);
-	private static final String AWAY = " | hint=look for others farther away";
+	private static final String AWAY = " | hint=go on with goto, and call get_surroundings to look for others";
 	private static final String EATS_LATER = AWAY + "; an animal eats again within 5 minutes after it was fed or had young";
 	/** A fed animal looks for another one for 600 ticks (vanilla, {@code Animal.setInLove}). */
 	private static final int IN_LOVE_TICKS = 600;
@@ -266,7 +266,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	private static void reachesNoAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "wheat"));
 		check("ERR CANNOT_REACH | there is no cow near you"
-				+ " | hint=call get_surroundings to look for one among the animals around you; when there is none, go somewhere else with goto", use(ctx, mcp, "wheat", "cow"),
+				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the animals there", use(ctx, mcp, "wheat", "cow"),
 			"without a cow");
 		summon(ctx, server, "cow", FAR, "Age:0");
 		check("ERR CANNOT_REACH | the next cow to use wheat on is at " + text(FAR) + ", 4.7 blocks away; you reach 3.0 blocks from your eyes"

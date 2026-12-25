@@ -62,7 +62,7 @@ public class GetSurroundingsGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 
-		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", mcp.call(ctx, "get_surroundings"),
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the user to open a world, then call get_status", mcp.call(ctx, "get_surroundings"),
 			"on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
