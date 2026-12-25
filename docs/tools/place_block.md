@@ -285,7 +285,7 @@ Placed:
   - with a wither rose, sweet berries or powder snow; in front of the player a wither rose is placed
   - with dirt, when they stand on a slab
   - with lava one block higher, when they have Jump Boost
-- A place that the player is only partly in.
+- A place that the player is only partly in. After the `goto` of the hint they are out of it.
 - Over the edge, with lava above that place.
 - Over the edge of a slab, with dirt, also at the end of a bridge of slabs.
 - A torch on floating gravel that the player stands on.

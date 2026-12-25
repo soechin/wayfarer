@@ -491,6 +491,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		standAt(ctx, server, 1.1, FEET, 0.5);
 		check("ERR NOT_ALLOWED | you are partly in that place | hint=call goto with the pos= of get_status, which takes you out of it, then call it again",
 			placeBlock(ctx, mcp, feet, "dirt"), "partly in the place");
+		check("OK pos=" + text(feet.east()), mcp.call(ctx, "goto", BlockScene.target(feet.east())), "out of the place");
+		if (ctx.computeOnClient(mc -> mc.player.getBoundingBox().minX < feet.getX() + 1)) throw new AssertionError("goto should take the player out of the place");
 		standAt(ctx, server, 0.5, FEET, 0.5);
 
 		check("OK placed=dirt pos=" + text(feet) + " you=" + text(feet.above()) + " left=2", placeBlock(ctx, mcp, feet, "dirt"), "under the feet");
