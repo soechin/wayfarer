@@ -1,6 +1,7 @@
 package wayfarer.gametest;
 
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -78,12 +79,14 @@ public class SmeltGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
+		ClientTickEvents.END_CLIENT_TICK.register(_ -> LateNumbers.arrive());
 		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
 			knowsHowLongEverythingTakes(ctx, server);
 			smeltsAndTakesOut(ctx, server, mcp);
+			knowsFuelThatHasJustBegunToBurn(ctx, server, mcp);
 			usesTheFasterFurnaces(ctx, server, mcp);
 			saysWhenABlastFurnaceStops(ctx, server, mcp);
 			standsStillWhileThePlayerIsAway(ctx, server, mcp);
@@ -190,6 +193,22 @@ public class SmeltGameTest implements FabricClientGameTest {
 		check("OK took=iron_ingot n=2 carry=5 smelting=none", smelt(ctx, mcp, null, null, null), "when it is done");
 		expectCarried(ctx, server, "coal 3, iron_ingot 5", "after taking out what is done");
 		clear(ctx, server);
+	}
+
+	/** The server tells first that the fuel is gone, and then that it burns; the reply comes in the tick in which the furnace is lit. */
+	private static void knowsFuelThatHasJustBegunToBurn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		ctx.runOnClient(_ -> LateNumbers.set(true));
+		try {
+			for (String fuel : List.of("coal", "lava_bucket")) {
+				place(ctx, server, FLOOR, "furnace");
+				carry(ctx, server, 0, List.of("beef 1", fuel));
+				check("OK fuel_added=1 smelting=beef left=1", smelt(ctx, mcp, "beef", 1, fuel), "when " + fuel + " has just begun to burn");
+				check("smelt_done" + AT + "smelted=beef n=1", awaitEvent(ctx, mcp), "at the end of " + fuel);
+				clear(ctx, server);
+			}
+		} finally {
+			ctx.runOnClient(_ -> LateNumbers.set(false));
+		}
 	}
 
 	/** A blast furnace and a smoker take half the time, and only some of the items. */

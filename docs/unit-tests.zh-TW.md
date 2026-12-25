@@ -1014,6 +1014,8 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `theTimeLeftIsOnlyForWhatThereIsFuelFor` | 燃料不夠時，剩餘時間只算有燃料的那幾個；完全沒有燃料時是 0 |
 | `withTooLittleFuelItSaysForHowMany` | 燃料不夠時，寫出夠燒幾個 |
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | 燒到一半的物品只需要另一半的燃料；燃料的最後一個 tick 不算 |
+| `fuelThatIsGoneWithoutAFireIsAboutToBurn` | 燃料少了、新的火卻還沒出現，就是正要點著，燒完會留下東西的（例如桶子）也一樣 |
+| `aFurnaceThatBurnsOrHasAllItsFuelIsNotAboutTo` | 新的火已經出現，或燃料沒有變少，就不是 |
 | `anEmptyFurnaceSmeltsNothing` | 沒有東西要燒時寫 `none`，就算火還沒熄 |
 | `whatIsDoneAndStillInItIsTold` | 燒好還留在裡面的會寫出來，不管還有沒有東西要燒 |
 | `aFasterFurnaceTakesHalfTheTime` | 在煙燻爐裡，要燒多久、燃料夠燒幾個和剩餘時間都用一半的時間算 |

@@ -35,6 +35,8 @@ final class OpenFurnace {
 	private final AbstractFurnaceMenu menu;
 	private final MenuClicks clicks;
 	private List<Moved> moved = List.of();
+	/** What was in it right after the items were moved. */
+	private Furnace filled;
 
 	OpenFurnace(LocalPlayer player, FurnaceKind kind, AbstractFurnaceMenu menu) {
 		this.player = player;
@@ -82,6 +84,12 @@ final class OpenFurnace {
 		put(fuel, fuels, AbstractFurnaceMenu.FUEL_SLOT);
 		moved = before.entrySet().stream().map(item -> new Moved(item.getKey(), item.getValue(), Carried.count(player, item.getKey())))
 			.filter(item -> item.before() != item.after()).toList();
+		filled = read();
+	}
+
+	/** Whether the server has told since {@link #move} that fuel is gone, but not yet that it burns. */
+	boolean lighting() {
+		return read().lighting(filled);
 	}
 
 	/** Puts so many of the item into a slot of the furnace. Not with a shift-click, which puts all that can be smelted into the input. */

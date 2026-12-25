@@ -35,7 +35,23 @@ public record Furnace(FurnaceKind kind, Stack input, Stack fuel, Stack result, i
 
 	/** Game ticks that it burns on by itself. Vanilla: the last tick of a fuel does not smelt any more, but the first of the next one does. */
 	public int heat() {
-		return Math.max(0, lit - 1) + (fuel == null ? 0 : fuel.count() * fuel.burns());
+		return Math.max(0, lit - 1) + stored();
+	}
+
+	/**
+	 * Whether fuel has gone and it does not burn longer for that, so that the server has told only half of what happened. Vanilla: it sends
+	 * the items in a menu before the numbers ({@code AbstractContainerMenu.broadcastChanges}), so a fuel that begins to burn is gone a moment
+	 * before the fire is there.
+	 *
+	 * @param before what was in it before
+	 */
+	public boolean lighting(Furnace before) {
+		return stored() < before.stored() && lit <= before.lit;
+	}
+
+	/** Game ticks that the fuel burns that lies there. */
+	private int stored() {
+		return fuel == null ? 0 : fuel.count() * fuel.burns();
 	}
 
 	/** For how many of the items that are left there is fuel. */

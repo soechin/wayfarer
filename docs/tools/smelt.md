@@ -83,7 +83,7 @@ ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker d
 - It does not walk there and does not place one.
 - A furnace makes one item after the other. The description tells the AI that a large load is done sooner when it is split over several furnaces, with one call for each; the tool does not split it by itself.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
-- Its screen is open until the server has had time to object, and closes then.
+- Its screen is open until the server has had time to object, and closes then. When the fuel is just being lit, it closes a tick later: the server tells first that the fuel is gone, and then that it burns.
 
 ### All or nothing
 
@@ -189,6 +189,7 @@ Smelted:
 - Raw copper and logs that lie in several stacks.
 - Beef in a furnace with planks as fuel, which come back.
 - Beef with a lava bucket. The empty bucket comes back.
+- Beef with coal and with a lava bucket, where the client hears a tick later that the fuel burns than that it is gone. The reply knows that there is fuel, and `smelt_done` comes.
 - Raw iron with a renamed stack in front of it, which is left alone.
 - Raw iron in a blast furnace with coal, of which 9 items use two.
 - Raw iron in a blast furnace and beef in a smoker, two of each. `smelt_done` comes in less than the time of a plain furnace, and both are done then. The smoker burns 7 carpets, where a furnace would need 6.

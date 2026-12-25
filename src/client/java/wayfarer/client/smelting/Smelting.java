@@ -121,6 +121,8 @@ public final class Smelting {
 		private int fuelAdded;
 		/** All that was moved, for an error, or null if nothing was. */
 		private String moved;
+		/** Whether it has waited for the server to tell that the fuel burns. */
+		private boolean waited;
 
 		Smelt(LocalPlayer player, BlockPos pos, FurnaceKind kind, FurnaceNews news, Item item, int count, Item fuel) {
 			super(player, pos, kind.id(), screen(kind), ErrorCode.NOT_SMELTED);
@@ -168,9 +170,23 @@ public final class Smelting {
 			return furnace.kept() ? moved : null;
 		}
 
-		/** Cost: an item that got done while the clicks were on their way is counted in {@code carry}, but not in {@code n}. */
+		/** The tick that {@link #done} can wait. */
+		@Override
+		protected int goOnTicks() {
+			return 1;
+		}
+
+		/**
+		 * Waits a tick when the server has told only that fuel is gone, because that it burns comes right after. Not longer, as somebody else
+		 * can have taken it out. Cost: an item that got done while the clicks were on their way is counted in {@code carry}, but not in
+		 * {@code n}.
+		 */
 		@Override
 		protected ToolResult done() {
+			if (!waited && furnace.lighting()) {
+				waited = true;
+				return null;
+			}
 			Kv reply = Kv.of("OK");
 			if (!took.isEmpty()) {
 				reply.put("took", Carried.id(took.getItem())).put("n", took.getCount()).put("carry", Carried.count(player, took.getItem()));

@@ -1014,6 +1014,8 @@ What a reply tells about a furnace, and how long it still burns.
 | `theTimeLeftIsOnlyForWhatThereIsFuelFor` | With too little fuel, the time left is for the items that have some; without any it is 0 |
 | `withTooLittleFuelItSaysForHowMany` | With too little fuel it says for how many there is some |
 | `whatIsSmeltedAlreadyNeedsNoFuelAnyMore` | A half smelted item needs fuel for the other half only, and the last tick of a fuel does not count |
+| `fuelThatIsGoneWithoutAFireIsAboutToBurn` | Fuel that is gone while no new fire is there is about to burn, also when it leaves something, such as a bucket |
+| `aFurnaceThatBurnsOrHasAllItsFuelIsNotAboutTo` | Not when the new fire is there, or when no fuel is gone |
 | `anEmptyFurnaceSmeltsNothing` | Without anything to smelt it says `none`, also when it burns |
 | `whatIsDoneAndStillInItIsTold` | What got done and is still in it is told, with or without more to smelt |
 | `aFasterFurnaceTakesHalfTheTime` | In a smoker, the work, the items that have fuel and the time left go by half the time |

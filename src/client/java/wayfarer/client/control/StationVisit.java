@@ -96,7 +96,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	protected void goOn() {
 	}
 
-	/** The most game ticks from {@link #move} until it has {@link #worked}. */
+	/** The most game ticks from {@link #move} until it has {@link #worked}, and that {@link #done} waits. */
 	protected int goOnTicks() {
 		return 0;
 	}
@@ -120,6 +120,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 		return null;
 	}
 
+	/** The reply once the server has not put the items back, or null to be asked again in the next tick. */
 	protected abstract ToolResult done();
 
 	/** Called just before the screen closes, as long as there is something to see in it. */

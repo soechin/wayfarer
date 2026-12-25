@@ -5,6 +5,8 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.smelting.Furnace.Stack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FurnaceTest {
 	private static final Stack IRON = new Stack("raw_iron", 3, 0);
@@ -40,6 +42,22 @@ class FurnaceTest {
 	void whatIsSmeltedAlreadyNeedsNoFuelAnyMore() {
 		assertEquals(1, furnace(IRON, null, null, 151, 50).fueled());
 		assertEquals(0, furnace(IRON, null, null, 150, 50).fueled());
+	}
+
+	@Test
+	void fuelThatIsGoneWithoutAFireIsAboutToBurn() {
+		Stack plank = new Stack("oak_planks", 1, 300);
+		assertTrue(furnace(IRON, plank, null, 0, 0).lighting(furnace(IRON, PLANKS, null, 0, 0)));
+		assertTrue(furnace(IRON, null, null, 1, 50).lighting(furnace(IRON, plank, null, 4, 47)), "the last tick of the fuel before it");
+		assertTrue(furnace(IRON, new Stack("bucket", 1, 0), null, 0, 0).lighting(furnace(IRON, new Stack("lava_bucket", 1, 20000), null, 0, 0)));
+	}
+
+	@Test
+	void aFurnaceThatBurnsOrHasAllItsFuelIsNotAboutTo() {
+		Stack plank = new Stack("oak_planks", 1, 300);
+		assertFalse(furnace(IRON, plank, null, 300, 1).lighting(furnace(IRON, PLANKS, null, 0, 0)), "it burns");
+		assertFalse(furnace(IRON, PLANKS, null, 90, 60).lighting(furnace(IRON, PLANKS, null, 100, 50)), "the fire goes on");
+		assertFalse(furnace(IRON, null, null, 0, 0).lighting(furnace(IRON, null, null, 0, 0)), "there was none");
 	}
 
 	@Test
