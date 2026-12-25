@@ -73,6 +73,8 @@ So a `goto` can follow at once.
   - The player is on the other side, but the world around them has not loaded.
   - It did not end within the longest time it can take. It is cancelled.
 - `DEAD`: the player is dead, or died meanwhile.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player got [into lava](README.md#out-of-lava).
 - `BUSY`: another action is running.
 - `PAUSED`: the player paused the AI. In a portal, the game still takes them away.
 
