@@ -140,7 +140,7 @@ public final class Entering {
 
 		@Override
 		public int maxTicks() {
-			return walk.maxTicks() + PortalProgress.MAX_TICKS;
+			return PortalProgress.maxTicks(walk.maxTicks());
 		}
 
 		/** On the other side it is over in a moment, and then it has worked. */
@@ -177,6 +177,10 @@ public final class Entering {
 			falls = inEndPortal(player);
 			entered = falls;
 			if (entered) return null;
+			if (!progress.walksOn()) {
+				return ToolResult.error(ErrorCode.STUCK, "the way to the portal at " + BlockSurroundings.text(pos) + " takes longer than one call; stopped at "
+					+ here(player), CALL_AGAIN + " to go on from there");
+			}
 			ToolResult walked = walk.tick();
 			if (walked == null) return null;
 			entered = walked.ok();

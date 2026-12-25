@@ -49,6 +49,7 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			staysWhereNobodyMayGoThrough(ctx, server, mcp);
 			staysWhenThePortalGoesOut(ctx, server, mcp);
 			light(ctx, server);
+			stopsOnAWayThatTakesTooLong(ctx, server, mcp);
 			goesToTheNetherAndBack(ctx, server, mcp);
 			clear(ctx, server);
 			goesToTheEndAndBack(ctx, server, mcp);
@@ -76,6 +77,23 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		server.runCommand("fill " + corners(FLOOR, FLOOR.east().above(2)) + " air");
 		check("ERR STUCK | something moved you out of the portal, or it is gone; stopped at " + text(FLOOR) + " | hint=call enter_portal again",
 			mcp.await(ctx, "enter_portal", call), "when the portal goes out");
+	}
+
+	/** With Slowness VI a block takes about 46 ticks (measured), so 41 of them take longer than {@code PortalProgress.WALKING}. */
+	private static void stopsOnAWayThatTakesTooLong(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int far = FLOOR.getZ() - 41;
+		server.runCommand("fill 0 " + BlockScene.Y + " " + far + " 0 " + BlockScene.Y + " -4 stone");
+		GotoDriver.teleport(ctx, server, 0, FEET, far);
+		server.runCommand("effect give @a slowness infinite 5");
+		ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
+		String reply = mcp.call(ctx, "enter_portal", target(FLOOR));
+		String at = text(ctx.computeOnClient(mc -> mc.player.blockPosition()));
+		check("ERR STUCK | the way to the portal at " + text(FLOOR) + " takes longer than one call; stopped at " + at
+			+ " | hint=call enter_portal again to go on from there", reply, "over a row that takes too long");
+		GotoDriver.checkKeyboard(ctx, "after a way that takes too long");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/**

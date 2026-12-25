@@ -5,6 +5,8 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.portal.PortalProgress.State;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PortalProgressTest {
 	private final PortalProgress progress = new PortalProgress();
@@ -53,5 +55,13 @@ class PortalProgressTest {
 			ticks++;
 		} while (state == State.WAITING);
 		assertEquals(PortalProgress.MAX_TICKS, ticks);
+	}
+
+	@Test
+	void aWayThatTakesTooLongEndsSoThatTheRestFitsIntoTheLongestCall() {
+		for (int i = 0; i < PortalProgress.WALKING; i++) assertTrue(progress.walksOn());
+		assertFalse(progress.walksOn());
+		assertEquals(WaitLimits.LONGEST_CALL, PortalProgress.maxTicks(PortalProgress.WALKING + 1));
+		assertEquals(10 + PortalProgress.MAX_TICKS, PortalProgress.maxTicks(10), "a short walk ends by itself");
 	}
 }

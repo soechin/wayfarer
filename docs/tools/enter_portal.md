@@ -33,6 +33,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 ## How it gets there
 
 - It walks like [goto](goto.md), with the same limits: at most 64 blocks, without digging or placing. A player in the air [comes down](goto.md#in-the-air) first. Unlike `goto`, it opens no doors. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
+- The way there may take 78 seconds, so that the AI gets its answer also when the portal takes its time. The same call then goes on from where the player stopped.
 - In a nether portal it goes to the lowest block of the column that was asked for, and stands there.
 - Into an end portal it walks over the frames around it. In a stronghold there is lava below the portal, but the player is gone before they fall into it.
 - A portal of the other kind stays avoided on the way.
@@ -66,6 +67,7 @@ So a `goto` can follow at once.
 - `NO_PATH`: there is no way to walk there, as for [goto](goto.md#errors).
 - `STUCK`
   - The walk stopped before the portal, as for `goto`.
+  - The way to the portal took 78 seconds. The hint is to call the tool again.
   - Something moved the player out of the portal, or it is gone.
   - The AI cancelled the call. The AI does not get this reply.
 - `TIMEOUT`
@@ -96,7 +98,7 @@ Not through:
 - `INVALID_ARGUMENT`: where there is no portal.
 - `NOT_ALLOWED`: in the portal that the player has just come through.
 - `TIMEOUT`: where the game rule `allow_entering_nether_using_portals` is off.
-- `STUCK`: when the portal goes out while the player is in it.
+- `STUCK`: when the portal goes out while the player is in it, and with Slowness VI on a way of 41 blocks.
 
 ### Not checked in the game
 

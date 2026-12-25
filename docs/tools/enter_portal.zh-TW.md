@@ -33,6 +33,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 ## 怎麼走過去
 
 - 走法和限制都跟 [goto](goto.zh-TW.md) 一樣：最多 64 格，不挖也不放方塊；人在空中時，會先[落地](goto.zh-TW.md#在空中)再走。但跟 `goto` 不同，不會開門。太遠或走不到時，先用 `goto` 或 [make_path](make_path.zh-TW.md) 到附近。
+- 走過去最多 78 秒，這樣就算傳送門也花很久，AI 還是收得到結果。再呼叫一次，就會從停下的地方繼續走。
 - 地獄傳送門會走到指定那一欄最下面的一格，站在裡面等。
 - 終界傳送門會從周圍的框架上面走過去。要塞的傳送門下面是熔岩，但玩家掉下去之前就已經傳走了。
 - 路上會避開另一種傳送門。
@@ -66,6 +67,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 - `NO_PATH`：走不過去，和 [goto](goto.zh-TW.md#錯誤) 一樣。
 - `STUCK`
   - 還沒走到傳送門就停下，和 `goto` 一樣。
+  - 走了 78 秒還沒到傳送門。提示是再呼叫一次。
   - 玩家被推出傳送門，或傳送門不見了。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `TIMEOUT`
@@ -96,7 +98,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 - `INVALID_ARGUMENT`：那裡沒有傳送門。
 - `NOT_ALLOWED`：還站在剛穿過的傳送門裡。
 - `TIMEOUT`：遊戲規則 `allow_entering_nether_using_portals` 關閉時。
-- `STUCK`：玩家站在裡面時，傳送門熄滅。
+- `STUCK`：玩家站在裡面時，傳送門熄滅；還有緩速 VI 時，要走 41 格過去。
 
 ### 沒有在遊戲裡檢查
 
