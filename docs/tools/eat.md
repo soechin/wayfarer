@@ -110,6 +110,7 @@ Eaten:
 - One of two bottles of honey.
 - One of two kinds of potion. When it is not said which one, the error names both.
 - Bread while the inventory opens in the middle of it, and another one while it stays open.
+- Bread that the player at the keyboard has begun to eat, right after another one. They let go of the key, and it is eaten all the same.
 
 Refused:
 

@@ -58,6 +58,7 @@ public class EatGameTest implements FabricClientGameTest {
 			drinks(ctx, server, mcp);
 			refusesWhatIsHarmful(ctx, server, mcp);
 			saysWhatCannotBeEaten(ctx, server, mcp);
+			goesOnWithAMealOfThePlayer(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			aScreenDoesNotEndIt(ctx, server, mcp);
 			saysWhenItIsNotEaten(ctx, server, mcp);
@@ -153,6 +154,21 @@ public class EatGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.SPECTATOR);
 		check("ERR NOT_ALLOWED | you cannot eat in spectator mode | hint=ask the player, then try again", eat(ctx, mcp, "apple"), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/** What the player ate before must not count for this meal. They let go of the key as soon as the tool holds it. */
+	private static void goesOnWithAMealOfThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("bread 3"));
+		food(ctx, server, 10);
+		check("OK ate=bread food=15 left=2", eat(ctx, mcp, "bread"), "before the player eats");
+		holdMouse(ctx, true);
+		ctx.getInput().holdKey(options -> options.keyUse);
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		var eating = send(mcp, "bread");
+		ctx.waitTicks(2);
+		ctx.getInput().releaseKey(options -> options.keyUse);
+		check("OK ate=bread food=20 left=1", mcp.await(ctx, "eat", eating), "while the player is eating already");
+		expectCarried(ctx, server, "bread 1", "after the meal that the player began");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
