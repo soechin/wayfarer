@@ -123,9 +123,12 @@
 | `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
 | `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
 | `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
 | `followsTheFeetFromBlockToBlock` | 走到下一格後腳在哪裡；那裡是牆或太深時就沒有 |
 | `whoIsThrownComesOverDangerUnlessAWallStopsThem` | 被打飛的人會不會飛到危險的地方；有牆擋住就不會 |
+| `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | 邊緣就在旁邊時，被打飛就算整個人都掉下去 |
+| `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | 被打飛時掉進水裡沒關係，熔岩和沒載入的地方才算 |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | 身體碰得到 0.3 格內的東西 |
 | `theBodyRunsIntoWhatIsHigherThanItsFeet` | 腳不夠高時會撞到方塊 |
 | `theBodyLandsOnTheHighestFloorBelowIt` | 會落在下方最高的地面上 |
@@ -1750,6 +1753,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | 會把人打下深洞的攻擊，算失去全部血量 |
 | `itDependsOnWhereTheyAreThen` | 看打中的時候人在哪裡 |
+| `waterAndFencesAreNoFall` | 掉進水裡或撞到柵欄不會損血，掉進熔岩算失去全部血量 |
 | `followsTheFeet` | 途中上下階梯時，會跟著算腳的高度 |
 
 ### HitsTest

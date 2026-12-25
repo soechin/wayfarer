@@ -123,9 +123,12 @@ What is around a player who walks freely, not from block to block.
 | `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
 | `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
 | `whoIsThrownComesOverDangerUnlessAWallStopsThem` | Whether a body that is thrown comes over danger, unless a wall stops it |
+| `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | Who is thrown over an edge right beside them is over it altogether |
+| `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | Water does not matter to who is thrown, but lava and what is not loaded do |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
 | `theBodyRunsIntoWhatIsHigherThanItsFeet` | It runs into a block unless its feet are high enough |
 | `theBodyLandsOnTheHighestFloorBelowIt` | It lands on the highest floor below it |
@@ -1750,6 +1753,7 @@ What it costs to be thrown.
 |---|---|
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
 | `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
+| `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
 | `followsTheFeet` | Their feet are followed over steps on the way |
 
 ### HitsTest

@@ -28,6 +28,13 @@ class FallsTest {
 		assertEquals(0, falls.cost(9, 180), "they stay where the path ends");
 	}
 
+	@Test
+	void waterAndFencesAreNoFall() {
+		assertEquals(0, falls(new Ground((_, y, z) -> y == 0 && z < 2 ? Cell.SOLID : y == 0 ? Cell.AVOID : Cell.OPEN), new At(0.5, 0.5)).cost(1, 180), "a pond");
+		assertEquals(0, falls(new Ground((_, y, z) -> y == 0 ? Cell.SOLID : z == 1 ? Cell.AVOID : Cell.OPEN), new At(0.5, 0.5)).cost(1, 180), "a fence");
+		assertEquals(20, falls(new Ground((_, y, z) -> y == 0 && z < 2 ? Cell.SOLID : y == 0 ? Cell.HARMFUL : Cell.OPEN), new At(0.5, 0.5)).cost(1, 180), 1e-9, "lava");
+	}
+
 	/** On the way they go up a step, and stop at a wall, where the feet stay where they were. */
 	@Test
 	void followsTheFeet() {
