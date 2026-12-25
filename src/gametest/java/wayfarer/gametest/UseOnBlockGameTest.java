@@ -121,6 +121,12 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, GROUND, "stone");
 		check("ERR NOT_ALLOWED | bone_meal does nothing to stone at " + text(GROUND)
 			+ " | hint=use it on something that grows, such as a crop, a sapling or a grass_block", use(ctx, mcp, "bone_meal", GROUND), "on stone");
+		place(ctx, server, FRONT.above(), "mangrove_leaves[persistent=true]");
+		place(ctx, server, FRONT, "mangrove_propagule[hanging=true,age=4]");
+		check("ERR NOT_ALLOWED | bone_meal does nothing to mangrove_propagule at " + text(FRONT) + " as it is now"
+			+ " | hint=it may be fully grown, or have a block above it; pick another one", use(ctx, mcp, "bone_meal", FRONT), "on a propagule that is fully grown");
+		expectCarried(ctx, server, "bone_meal 1", "after all that does not grow");
+		clear(ctx, server);
 	}
 
 	private static void putsEyesIntoFrames(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

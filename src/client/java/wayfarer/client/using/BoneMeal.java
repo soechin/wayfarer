@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.AzaleaBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.MangrovePropaguleBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,9 +29,9 @@ record BoneMeal() implements OnTheBlock {
 		return TargetRules.boneMeal(BlockSurroundings.name(player.level(), pos), block instanceof BonemealableBlock, grows);
 	}
 
-	/** Vanilla: {@code isValidBonemealTarget} of these is always false on the client. */
+	/** Vanilla: {@code isValidBonemealTarget} of these is always false on the client. Of the saplings, only {@code MangrovePropaguleBlock} tells it there, too. */
 	private static boolean onlyServerKnows(Block block) {
-		return block instanceof SaplingBlock || block instanceof AzaleaBlock || block instanceof MushroomBlock;
+		return block instanceof SaplingBlock && !(block instanceof MangrovePropaguleBlock) || block instanceof AzaleaBlock || block instanceof MushroomBlock;
 	}
 
 	/**
