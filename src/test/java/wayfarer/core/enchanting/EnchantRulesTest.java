@@ -55,19 +55,21 @@ class EnchantRulesTest {
 	@Test
 	void whatIsNotInTheInventoryIsRefused() {
 		assertRefused("ERR NO_ITEM | you carry no iron_sword in the inventory"
-			+ " | hint=call get_status to see what you carry; to enchant what you wear, take it off with equip first",
+			+ " | hint=call get_status to see what you carry; when you wear it, take it off with equip first",
 			look("iron_sword", List.of(plain("iron_axe", 1, 250))));
 	}
 
 	@Test
 	void whatIsEnchantedAlreadyIsRefusedWithItsEnchantments() {
-		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: sharpness:2,unbreaking:1 | hint=enchant something else",
+		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: sharpness:2,unbreaking:1"
+			+ " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
 			look("iron_sword", List.of(enchanted("iron_sword", 250, "sharpness:2", "unbreaking:1"))));
 	}
 
 	@Test
 	void whatNoTableEnchantsIsRefused() {
-		assertRefused("ERR NOT_ALLOWED | an enchanting table does not enchant dirt | hint=enchant a tool, a weapon, armor or a book",
+		assertRefused("ERR NOT_ALLOWED | an enchanting table does not enchant dirt"
+			+ " | hint=name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book",
 			look("dirt", List.of(new Piece(new Stack("dirt", 3, 0, null), false, List.of()))));
 	}
 
@@ -108,15 +110,15 @@ class EnchantRulesTest {
 	void anOfferThatIsThereIsTakenFromItsLevelOn() {
 		assertNull(EnchantRules.refusal("iron_sword", 2, OFFERS, new Purse(5, 2, false)));
 		assertEquals("ERR NOT_ALLOWED | option 2 needs level 5, and you have 4"
-			+ " | hint=take an option that needs less, or get experience first, such as from mobs, ores and smelting",
+			+ " | hint=take an option that needs a lower level, or get experience first, for example with attack on mobs, mine on coal_ore or smelt",
 			EnchantRules.refusal("iron_sword", 2, OFFERS, new Purse(4, 2, false)).text());
 	}
 
 	@Test
 	void anOfferThatIsNotThereIsRefusedWithThoseThatAre() {
 		assertEquals("ERR NOT_ALLOWED | the table does not offer option 3 for iron_sword, only 1 and 2"
-			+ " | hint=take what it offers, or place bookshelves around the table", EnchantRules.refusal("iron_sword", 3, OFFERS, PURSE).text());
-		assertEquals("ERR NOT_ALLOWED | the table offers nothing for fishing_rod | hint=place bookshelves around the table",
+			+ " | hint=take one of these, or place bookshelves around the table, two blocks away from it and with air in between", EnchantRules.refusal("iron_sword", 3, OFFERS, PURSE).text());
+		assertEquals("ERR NOT_ALLOWED | the table offers nothing for fishing_rod | hint=place bookshelves around the table, two blocks away from it and with air in between",
 			EnchantRules.refusal("fishing_rod", 1, List.of(new Offer(1, 1, null), new Offer(2, 0, null), new Offer(3, 0, null)), PURSE).text());
 	}
 

@@ -1,5 +1,6 @@
 package wayfarer.core.enchanting;
 
+import wayfarer.core.items.Levels;
 import wayfarer.core.items.Room;
 import wayfarer.core.items.Stack;
 import wayfarer.core.result.ErrorCode;
@@ -43,6 +44,9 @@ public final class EnchantRules {
 	public record Purse(int level, int lapis, boolean unlimited) {
 	}
 
+	/** How the table offers more. Vanilla: {@code EnchantingTableBlock.isValidBookShelf}. */
+	private static final String SHELVES = "place bookshelves around the table, two blocks away from it and with air in between";
+
 	private EnchantRules() {
 	}
 
@@ -62,12 +66,14 @@ public final class EnchantRules {
 		List<Piece> same = carried.stream().filter(piece -> piece.is(item)).toList();
 		if (same.isEmpty()) {
 			return new Choice(ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + " in the inventory",
-				"call get_status to see what you carry; to enchant what you wear, take it off with equip first"), -1);
+				"call get_status to see what you carry; when you wear it, take it off with equip first"), -1);
 		}
 		String enchantments = String.join(",", same.getFirst().enchantments);
 		return new Choice(enchantments.isEmpty()
-			? ToolResult.error(ErrorCode.NOT_ALLOWED, "an enchanting table does not enchant " + item, "enchant a tool, a weapon, armor or a book")
-			: ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + item + " you carry is enchanted already: " + enchantments, "enchant something else"), -1);
+			? ToolResult.error(ErrorCode.NOT_ALLOWED, "an enchanting table does not enchant " + item,
+				"name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book")
+			: ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + item + " you carry is enchanted already: " + enchantments,
+				"use it as it is; to add an enchantment, call anvil with an enchanted_book"), -1);
 	}
 
 	/** Why the offer cannot be taken, whatever it is, or null. */
@@ -89,14 +95,14 @@ public final class EnchantRules {
 	public static ToolResult refusal(String item, int option, List<Offer> offers, Purse purse) {
 		List<String> there = offers.stream().filter(Offer::isThere).map(offer -> String.valueOf(offer.option())).toList();
 		if (!there.contains(String.valueOf(option))) {
-			return there.isEmpty() ? ToolResult.error(ErrorCode.NOT_ALLOWED, "the table offers nothing for " + item, "place bookshelves around the table")
+			return there.isEmpty() ? ToolResult.error(ErrorCode.NOT_ALLOWED, "the table offers nothing for " + item, SHELVES)
 				: ToolResult.error(ErrorCode.NOT_ALLOWED, "the table does not offer option " + option + " for " + item + ", only " + String.join(" and ", there),
-					"take what it offers, or place bookshelves around the table");
+					"take one of these, or " + SHELVES);
 		}
 		int level = offers.get(option - 1).level();
 		return purse.level >= level || purse.unlimited ? tooExpensive(option, purse) : ToolResult.error(ErrorCode.NOT_ALLOWED,
 			"option " + option + " needs level " + level + ", and you have " + purse.level,
-			"take an option that needs less, or get experience first, such as from mobs, ores and smelting");
+			"take an option that needs a lower level, or " + Levels.GET);
 	}
 
 	/**

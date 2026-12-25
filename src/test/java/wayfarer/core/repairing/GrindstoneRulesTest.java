@@ -41,7 +41,7 @@ class GrindstoneRulesTest {
 	@Test
 	void whatIsNotInTheInventoryIsRefused() {
 		assertRefused("ERR NO_ITEM | you carry no iron_sword in the inventory"
-			+ " | hint=call get_status to see what you carry; take off what you wear with equip first", choose(false));
+			+ " | hint=call get_status to see what you carry; when you wear it, take it off with equip first", choose(false));
 	}
 
 	@Test
@@ -64,7 +64,7 @@ class GrindstoneRulesTest {
 
 	@Test
 	void withoutEnchantmentsThereIsNothingToTakeOff() {
-		String hint = " | hint=to make one out of two worn ones, use join=true";
+		String hint = " | hint=use it as it is; to make one item out of two worn ones, call it with join=true";
 		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry has no enchantments" + hint, choose(false, plain(5)));
 		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry has only curses, which a grindstone leaves" + hint,
 			choose(false, plain(5), sword(null, 5, 0, "vanishing_curse:1")));
@@ -78,20 +78,20 @@ class GrindstoneRulesTest {
 	@Test
 	void joiningNeedsTwoPlainOnes() {
 		assertRefused("ERR NO_ITEM | you carry fewer than two iron_sword without enchantments and without a name"
-			+ " | hint=get another one, or take the enchantments off first; what has a name is never used up",
+			+ " | hint=get another one that has neither, or call grindstone without join first, which takes the enchantments off one",
 			choose(true, plain(200), sword(null, 5, 5, "sharpness:1"), sword("mine", 5, 0)));
 	}
 
 	@Test
 	void whatDoesNotWearOutIsNotJoined() {
 		Piece dirt = new Piece(new Stack("dirt", 2, 0, null), null, null, List.of(), 0, null);
-		assertRefused("ERR NOT_ALLOWED | dirt does not wear out | hint=join=true is for two worn tools, weapons or pieces of armor",
+		assertRefused("ERR NOT_ALLOWED | dirt does not wear out | hint=name a tool, a weapon or a piece of armor that you carry twice",
 			GrindstoneRules.choose("dirt", true, List.of(dirt, dirt)));
 	}
 
 	@Test
 	void joiningHasToGiveMoreUsesThanTheBetterOneHas() {
-		String nothing = "ERR NOT_ALLOWED | a grindstone would not make the iron_sword any better | hint=keep both until they are worn";
+		String nothing = "ERR NOT_ALLOWED | a grindstone would not make the iron_sword any better | hint=keep both, and join them when they are worn";
 		assertNull(GrindstoneRules.useless(true, plain(200), plain(201)));
 		assertEquals(nothing, GrindstoneRules.useless(true, plain(LASTS), plain(LASTS)).text());
 		assertEquals(nothing, GrindstoneRules.useless(true, plain(200), null).text());
@@ -99,7 +99,7 @@ class GrindstoneRulesTest {
 
 	@Test
 	void anEnchantmentHasToBeGone() {
-		String nothing = "ERR NOT_ALLOWED | a grindstone would not make the iron_sword any better | hint=keep it as it is";
+		String nothing = "ERR NOT_ALLOWED | a grindstone would not make the iron_sword any better | hint=use it as it is";
 		Piece sharp = sword(null, 50, 5, "sharpness:1", "vanishing_curse:1");
 		assertNull(GrindstoneRules.useless(false, sharp, sword(null, 50, 0, "vanishing_curse:1")));
 		assertEquals(nothing, GrindstoneRules.useless(false, sharp, sharp).text());

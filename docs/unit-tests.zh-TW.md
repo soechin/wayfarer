@@ -1310,9 +1310,9 @@ AI 什麼時候會知道釀造台釀好或停下。
 |---|---|
 | `theLeastWornOneThatIsNotEnchantedYetIsChosen` | 有好幾把劍時，放進去的是沒附魔、磨損最少的，一樣時用第一把 |
 | `aBookComesOutOfTheSmallestStack` | 有兩疊書時，從比較少的那疊拿 |
-| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼附魔 |
+| `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
 | `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | 原因會列出有哪些附魔 |
-| `whatNoTableEnchantsIsRefused` | 不能附魔的物品會拒絕 |
+| `whatNoTableEnchantsIsRefused` | 不能附魔的物品會拒絕，提示會說哪些東西要改用鐵砧附魔 |
 | `theOffersAreListedWithWhatTheyNeedAndCost` | 回傳內容列出各個選項，沒有的不列 |
 | `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | 選了也沒有作用的選項不列；沒有別的選項時寫 `none=true` |
 | `anOfferThatCostsTooMuchLapisLazuliIsRefused` | 青金石剛好夠就接受，少一個就拒絕；附魔台打開後才變少的也一樣 |
@@ -1362,7 +1362,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | 三把劍裡留下附魔過的，用掉沒附魔、磨損最多的；附魔不同也不必選 |
 | `theOneWithANameIsKept` | 改過名字的劍就算比較差也會留下；兩把都改過名字時不會合在一起 |
 | `theOnlyKindOfBookIsUsed` | 兩本一樣的書不用選，改過名字的書不算 |
-| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書，提示用第一本當例子；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |
 | `ofBooksWithTheEnchantmentThePlainestIsUsed` | 三本都有這種附魔的書裡，放進去的是沒有別的附魔的那本 |
 | `ofBooksThatAreAsPlainTheAiHasToSayWhich` | 同一種附魔有兩種等級時會拒絕並列出來；寫了等級就放進對的那本，沒有書是那個等級時拒絕 |
 | `aBookCanBeNamedByAllThatItHolds` | 只寫一種附魔分不出是哪本書時，用逗號寫好幾種就可以 |
@@ -1372,7 +1372,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `theNameThatItHasStaysWithoutAnotherOne` | 告訴遊戲的是新名字，沒有的話是物品現在的名字，都沒有就是空的 |
 | `whatIsTooExpensiveIsRefusedWithItsCost` | 原因會說要花幾級 |
 | `aNameThatChangesNothingIsRefused` | 取的名字和物品原本的名稱一樣時拒絕，不一樣就可以 |
-| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；多了附魔或次數才算有改變 |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | 不適合的書會拒絕，同時取名字也一樣；劍還是全新的時，合上另一把也會拒絕；多了附魔或次數才算有改變 |
 | `twoBooksMakeABetterOneOrNothing` | 兩本書也一樣，書不會磨損 |
 | `aLevelThatIsTooLowIsRefused` | 剛好夠花就可以，少一級就拒絕，創造模式除外。用掉好幾個時，提示才會提到 `count` |
 | `theOfferTellsWhatComesOutAndWhatItTakes` | 不寫 `apply` 的回傳內容，修理和取名字各一個 |

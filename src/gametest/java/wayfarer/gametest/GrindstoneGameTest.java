@@ -136,17 +136,17 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		String all = "dirt 3, iron_axe 2, iron_sword 1, stone_pickaxe 1";
 		for (boolean apply : new boolean[]{false, true}) {
 			for (String item : List.of("iron_helmet", "shield")) {
-				check("ERR NO_ITEM | you carry no " + item + " in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first",
+				check("ERR NO_ITEM | you carry no " + item + " in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first",
 					call(ctx, mcp, item, false, apply), "with " + item + " outside the inventory");
 			}
-			String join = " | hint=to make one out of two worn ones, use join=true";
+			String join = " | hint=use it as it is; to make one item out of two worn ones, call it with join=true";
 			check("ERR NOT_ALLOWED | the iron_sword you carry has only curses, which a grindstone leaves" + join, call(ctx, mcp, "iron_sword", false, apply), "with a curse");
 			check("ERR NOT_ALLOWED | the iron_axe you carry has no enchantments" + join, call(ctx, mcp, "iron_axe", false, apply), "with a plain axe");
-			check("ERR NOT_ALLOWED | a grindstone would not make the iron_axe any better | hint=keep both until they are worn",
+			check("ERR NOT_ALLOWED | a grindstone would not make the iron_axe any better | hint=keep both, and join them when they are worn",
 				call(ctx, mcp, "iron_axe", true, apply), "with two new axes");
 			check("ERR NO_ITEM | you carry fewer than two stone_pickaxe without enchantments and without a name"
-				+ " | hint=get another one, or take the enchantments off first; what has a name is never used up", call(ctx, mcp, "stone_pickaxe", true, apply), "with one pickaxe");
-			check("ERR NOT_ALLOWED | dirt does not wear out | hint=join=true is for two worn tools, weapons or pieces of armor", call(ctx, mcp, "dirt", true, apply), "with dirt");
+				+ " | hint=get another one that has neither, or call grindstone without join first, which takes the enchantments off one", call(ctx, mcp, "stone_pickaxe", true, apply), "with one pickaxe");
+			check("ERR NOT_ALLOWED | dirt does not wear out | hint=name a tool, a weapon or a piece of armor that you carry twice", call(ctx, mcp, "dirt", true, apply), "with dirt");
 			expectCarried(ctx, server, all, "after refusing");
 		}
 		clear(ctx, server);
@@ -231,7 +231,7 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		if (!possible.contains(reply)) throw new AssertionError("grindstone closed right after taking the sword: expected one of " + possible + " but was <" + reply + ">");
 		ctx.waitTicks(2);
 		expectCarried(ctx, server, "iron_sword 1", "when closed right after taking the sword");
-		check("ERR NOT_ALLOWED | the iron_sword you carry has no enchantments | hint=to make one out of two worn ones, use join=true",
+		check("ERR NOT_ALLOWED | the iron_sword you carry has no enchantments | hint=use it as it is; to make one item out of two worn ones, call it with join=true",
 			call(ctx, mcp, "iron_sword", false, false), "after that");
 		clear(ctx, server);
 	}

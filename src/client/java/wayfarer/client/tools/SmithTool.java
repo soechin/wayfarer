@@ -19,24 +19,21 @@ public final class SmithTool {
 		props.add("y", Args.integerSchema("smithing table y"));
 		props.add("z", Args.integerSchema("smithing table z"));
 		props.add("item", Args.textSchema("id of the item to change, such as diamond_pickaxe or iron_chestplate"));
-		props.add("template", Args.textSchema("id of the smithing template: netherite_upgrade_smithing_template, or one for a trim, such as "
+		props.add("template", Args.textSchema("id of the smithing template: netherite_upgrade_smithing_template to upgrade, or one for a trim, such as "
 			+ "coast_armor_trim_smithing_template"));
-		props.add("material", Args.textSchema("id of what else it takes: netherite_ingot to upgrade; for a trim what gives it its color, such as "
+		props.add("material", Args.textSchema("id of the material: netherite_ingot to upgrade, or one that gives the trim its color, such as "
 			+ "gold_ingot, copper_ingot, redstone, lapis_lazuli, emerald or diamond"));
-		props.add("apply", Args.flagSchema("true to do it; if left out you only hear what would come out, which costs nothing"));
+		props.add("apply", Args.flagSchema(BenchText.APPLY));
 		registry.register("smith",
-			"Upgrade a diamond tool, weapon or piece of armor that you carry to netherite, or put a trim, which only changes how it looks, on a piece "
-				+ "of armor, at a smithing_table that you see within reach of where you stand. Each takes one smithing template and one material, "
-				+ "which are used up. Call it without apply first: it answers done=false with item=, uses=, enchantments= and trim= of what would "
-				+ "come out, uses_now= what the item has now, trim_now= the trim that it has now, takes= what would be used up, and templates= how "
-				+ "many of these templates you carry. Nothing is spent then. With apply=true and otherwise the same it does it, and answers "
-				+ "done=true with took= what was used up. Enchantments, a name and the wear stay; a new trim takes the place of the old one. Of "
-				+ "several items of the kind it changes one without this trim first, then the one with the most enchantments, and then the least worn; check "
-				+ "it with uses_now=. "
-				+ "When something stops you right after taking the item, such as a mob, the error says that it may be done already and which "
-				+ "number would mean that it is not: call it without apply and compare before you do it again. Does not take what you wear or "
-				+ "have in the off hand, so take armor off with equip first, and never uses up anything that has a name. Does not walk there or "
-				+ "place a smithing table.",
+			"Changes an item at a smithing_table: makes netherite out of any diamond tool, weapon or piece of armor, for example diamond_pickaxe, or "
+				+ "puts a trim on a piece of armor of any material, which changes only how it looks. Each takes one smithing template and one material, "
+				+ "which are used up, and costs no levels. The item keeps its enchantments, its name and its wear, and a new trim takes the place of the "
+				+ "old one. " + BenchText.reach("smithing_table") + BenchText.INVENTORY + BenchText.PREVIEW
+				+ "The reply has item=, uses= how often it can still be used, enchantments= and trim= of what comes out, uses_now= and trim_now= what the "
+				+ "item has now, takes= what is used up, and templates= how many of these templates you carry. With apply=true it has done=true, and "
+				+ "took= what was used up. "
+				+ "Of several items of the kind it changes one that does not have this trim first, then the one with the most enchantments, then the least "
+				+ "worn. uses_now= shows which one it is. " + BenchText.ANOTHER + BenchText.NAMELESS + BenchText.STOPPED,
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "apply"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				SmithingTable.Wish wish = new SmithingTable.Wish(Args.text(args, "item"), Args.text(args, "template"), Args.text(args, "material"),

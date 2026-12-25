@@ -29,7 +29,7 @@ public final class GrindstoneRules {
 		if (some.isEmpty()) {
 			boolean cursed = same.stream().anyMatch(i -> !carried.get(i).enchantments().isEmpty());
 			return refused(ErrorCode.NOT_ALLOWED, "the " + item + " you carry has " + (cursed ? "only curses, which a grindstone leaves" : "no enchantments"),
-				"to make one out of two worn ones, use join=true");
+				"use it as it is; to make one item out of two worn ones, call it with join=true");
 		}
 		return new Choice(null, some.stream().min(Comparator.comparing(carried::get, TO_CLEAN)).orElseThrow(), -1, 0, new Choice.Sign("enchanted", some.size()));
 	}
@@ -37,13 +37,13 @@ public final class GrindstoneRules {
 	/** Only plain ones, because a grindstone takes the enchantments off both, and the name of the second is lost. */
 	private static Choice toJoin(String item, List<Piece> carried, List<Integer> same) {
 		if (carried.get(same.getFirst()).lasts() == null) {
-			return refused(ErrorCode.NOT_ALLOWED, item + " does not wear out", "join=true is for two worn tools, weapons or pieces of armor");
+			return refused(ErrorCode.NOT_ALLOWED, item + " does not wear out", "name a tool, a weapon or a piece of armor that you carry twice");
 		}
 		List<Integer> plain = BenchRules.all(carried, piece -> piece.is(item) && !piece.hasName() && piece.enchantments().isEmpty()).stream()
 			.sorted(Comparator.comparing(i -> carried.get(i).stack(), Stack.LEAST_MISSED_FIRST)).toList();
 		if (plain.size() < 2) {
 			return refused(ErrorCode.NO_ITEM, "you carry fewer than two " + item + " without enchantments and without a name",
-				"get another one, or take the enchantments off first; what has a name is never used up");
+				"get another one that has neither, or call grindstone without join first, which takes the enchantments off one");
 		}
 		return new Choice(null, plain.get(1), plain.getFirst(), 1, new Choice.Sign("carried", plain.size()));
 	}
@@ -61,7 +61,7 @@ public final class GrindstoneRules {
 	public static ToolResult useless(boolean join, Piece before, Piece makes) {
 		boolean changes = makes != null && (join ? makes.worn() < before.worn() : makes.enchantments().size() < before.enchantments().size());
 		return changes ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "a grindstone would not make the " + before.stack().id() + " any better",
-			join ? "keep both until they are worn" : "keep it as it is");
+			join ? BenchRules.LATER : "use it as it is");
 	}
 
 	/** The reply that tells what would come out. */

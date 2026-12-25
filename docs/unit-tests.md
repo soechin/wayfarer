@@ -1310,9 +1310,9 @@ Which item goes into an enchanting table, why none does, why an offer is not tak
 |---|---|
 | `theLeastWornOneThatIsNotEnchantedYetIsChosen` | Of several swords, the least worn plain one goes in, and of equal ones the first |
 | `aBookComesOutOfTheSmallestStack` | Of two stacks of books, the smaller one gives the book |
-| `whatIsNotInTheInventoryIsRefused` | The hint tells how to enchant what the player wears |
+| `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
 | `whatIsEnchantedAlreadyIsRefusedWithItsEnchantments` | The reason lists the enchantments |
-| `whatNoTableEnchantsIsRefused` | An item that cannot be enchanted is refused |
+| `whatNoTableEnchantsIsRefused` | An item that cannot be enchanted is refused, and the hint tells what an anvil enchants instead |
 | `theOffersAreListedWithWhatTheyNeedAndCost` | The reply lists the offers, and leaves out one that is not there |
 | `aLevelForWhichThereIsNoEnchantmentIsNoOffer` | An offer that would do nothing is left out, and without any other the reply says `none=true` |
 | `anOfferThatCostsTooMuchLapisLazuliIsRefused` | Exactly enough lapis lazuli is accepted and one too few refused, also when it went missing only after the table opened |
@@ -1362,7 +1362,7 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | Of three swords the enchanted one is kept, and the most worn plain one goes; different enchantments need no choice |
 | `theOneWithANameIsKept` | A renamed sword is kept even if the other one is better, and two renamed ones are not joined |
 | `theOnlyKindOfBookIsUsed` | Two equal books need no choice, and a renamed one does not count |
-| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books; with the enchantment, also with `minecraft:` in front, the right one goes in |
+| `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books, and the hint names the first as an example; with the enchantment, also with `minecraft:` in front, the right one goes in |
 | `ofBooksWithTheEnchantmentThePlainestIsUsed` | Of three books with the enchantment the one that holds nothing else goes in |
 | `ofBooksThatAreAsPlainTheAiHasToSayWhich` | Two levels of one enchantment are refused and listed; with the level the right one goes in, and a level that no book has is refused |
 | `aBookCanBeNamedByAllThatItHolds` | When no single enchantment tells the books apart, several with commas in between do |
@@ -1372,7 +1372,7 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `theNameThatItHasStaysWithoutAnotherOne` | The game is told the new name, or else the one that the item has, or an empty one for none |
 | `whatIsTooExpensiveIsRefusedWithItsCost` | The reason says how many levels it would cost |
 | `aNameThatChangesNothingIsRefused` | The name that the item has by itself is refused, and another one is not |
-| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name; an enchantment or more uses are a change |
+| `onlyMoreUsesOrOtherEnchantmentsAreAChange` | A book that does not fit is refused, also when the item gets a name, and so is a second sword for a new one; an enchantment or more uses are a change |
 | `twoBooksMakeABetterOneOrNothing` | The same for two books, which do not wear out |
 | `aLevelThatIsTooLowIsRefused` | Exactly the level it costs is enough, and one less is refused; not in creative mode. The hint names `count` only when several are used up |
 | `theOfferTellsWhatComesOutAndWhatItTakes` | The reply without `apply`, for a repair and for a name |

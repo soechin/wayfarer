@@ -60,7 +60,8 @@ class AnvilRulesTest {
 
 	@Test
 	void anOrderNeedsSomethingToDo() {
-		assertEquals("ERR INVALID_ARGUMENT | say what to repair or join it with, or the name to give it", invalid(null, null, null, null, null));
+		assertEquals("ERR INVALID_ARGUMENT | with and name are both missing"
+			+ " | hint=give with= to repair, join or enchant the item, name= to give it a name, or both", invalid(null, null, null, null, null));
 		assertNull(AnvilRules.invalid(REPAIR, null, 6));
 		assertNull(AnvilRules.invalid(NAME, "Bessie", 6));
 	}
@@ -73,20 +74,23 @@ class AnvilRulesTest {
 
 	@Test
 	void onlyABookIsChosenByAnEnchantment() {
-		assertEquals("ERR INVALID_ARGUMENT | enchantment is only for with=enchanted_book", invalid("iron_ingot", null, "mending", null, null));
+		assertEquals("ERR INVALID_ARGUMENT | enchantment is only for with=enchanted_book | hint=leave enchantment out, or give with=enchanted_book",
+			invalid("iron_ingot", null, "mending", null, null));
 		assertNull(AnvilRules.invalid(new AnvilOrder("iron_sword", "enchanted_book", false, null, "mending", null), null, 6));
 	}
 
 	@Test
 	void aNameThatTheGameDoesNotAllowIsRefused() {
-		assertEquals("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one", invalid(null, null, null, "a\nb", "ab"));
-		assertEquals("ERR INVALID_ARGUMENT | the name has 7 characters, and the game allows 6", invalid(null, null, null, "Bessie2", "Bessie2"));
+		assertEquals("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one"
+			+ " | hint=write the name in one line, and leave out \u00a7", invalid(null, null, null, "a\nb", "ab"));
+		assertEquals("ERR INVALID_ARGUMENT | the name has 7 characters, and the game allows 6 | hint=give a shorter name",
+			invalid(null, null, null, "Bessie2", "Bessie2"));
 	}
 
 	@Test
 	void whatIsNotInTheInventoryIsRefused() {
 		assertRefused("ERR NO_ITEM | you carry no iron_sword in the inventory"
-			+ " | hint=call get_status to see what you carry; take off what you wear with equip first", choose(REPAIR, ingots(3)));
+			+ " | hint=call get_status to see what you carry; when you wear it, take it off with equip first", choose(REPAIR, ingots(3)));
 	}
 
 	@Test
@@ -127,13 +131,13 @@ class AnvilRulesTest {
 
 	@Test
 	void whatIsNotWornIsNotRepaired() {
-		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry is as good as new | hint=repair it once it is worn",
+		assertRefused("ERR NOT_ALLOWED | the iron_sword you carry is as good as new | hint=use it as it is",
 			choose(REPAIR, sword(LASTS), ingots(9)));
 	}
 
 	@Test
 	void whatDoesNotFitIsRefused() {
-		String hint = " | hint=use what the item is made of, another one of the same kind that wears out, or an enchanted_book";
+		String hint = " | hint=give as with the material of the item, such as iron_ingot for iron_pickaxe, or enchanted_book, or the same id as item when that wears out";
 		assertRefused("ERR NOT_ALLOWED | an anvil does nothing with iron_sword and dirt" + hint,
 			choose(new AnvilOrder("iron_sword", "dirt", false, null, null, null), SWORD, plain("dirt", 1, null)));
 		assertRefused("ERR NOT_ALLOWED | an anvil does nothing with dirt and dirt" + hint,
@@ -142,7 +146,7 @@ class AnvilRulesTest {
 
 	@Test
 	void whatIsNotCarriedCannotBeUsedUp() {
-		String hint = " that may be used up | hint=get one first; one that has a name is never used up";
+		String hint = " that may be used up | hint=get what is missing first; only things that have no name are used up";
 		assertRefused("ERR NO_ITEM | you carry no iron_ingot" + hint, choose(REPAIR, SWORD, plain("iron_ingot", 5, "mine")));
 		assertRefused("ERR NO_ITEM | you carry no second iron_sword" + hint, choose(JOIN, SWORD));
 		assertRefused("ERR NO_ITEM | you carry no enchanted_book with mending" + hint,
@@ -158,7 +162,7 @@ class AnvilRulesTest {
 	@Test
 	void theOneWithANameIsKept() {
 		assertChosen(1, 0, 1, "carried=1", choose(JOIN, sword(200, "sharpness:1"), sword("mine", 20)));
-		assertRefused("ERR NO_ITEM | you carry no second iron_sword that may be used up | hint=get one first; one that has a name is never used up",
+		assertRefused("ERR NO_ITEM | you carry no second iron_sword that may be used up | hint=get what is missing first; only things that have no name are used up",
 			choose(JOIN, sword("mine", 20), sword("yours", 20)));
 	}
 
@@ -170,7 +174,7 @@ class AnvilRulesTest {
 	@Test
 	void ofSeveralKindsOfBooksTheAiHasToSayWhich() {
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:1; looting:2,mending:1"
-			+ " | hint=say which one with enchantment, such as enchantment=mending",
+			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:1",
 			choose(BOOK, SWORD, book(null, "sharpness:1"), book(null, "looting:2", "mending:1")));
 		for (String enchantment : List.of("mending", "minecraft:mending")) {
 			assertChosen(0, 2, 1, "carried=2", choose(new AnvilOrder("iron_sword", "enchanted_book", false, null, enchantment, null), SWORD,
@@ -194,11 +198,11 @@ class AnvilRulesTest {
 		Piece three = book(null, "sharpness:3");
 		Piece five = book(null, "sharpness:5");
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; sharpness:5"
-			+ " | hint=say which one with enchantment, such as enchantment=mending", chooseBook("sharpness", three, five, book(null, "looting:2", "sharpness:1")));
+			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:3", chooseBook("sharpness", three, five, book(null, "looting:2", "sharpness:1")));
 		assertChosen(0, 2, 1, "carried=2", chooseBook("sharpness:5", three, five));
 		assertChosen(0, 2, 1, "carried=2", chooseBook("minecraft:sharpness:5", three, five));
 		assertRefused("ERR NO_ITEM | you carry no enchanted_book with sharpness:4 that may be used up"
-			+ " | hint=get one first; one that has a name is never used up", chooseBook("sharpness:4", three, five));
+			+ " | hint=get what is missing first; only things that have no name are used up", chooseBook("sharpness:4", three, five));
 	}
 
 	/** No single enchantment tells these apart, but what the refusal lists does. */
@@ -206,7 +210,7 @@ class AnvilRulesTest {
 	void aBookCanBeNamedByAllThatItHolds() {
 		Piece[] books = {book(null, "looting:2", "mending:1"), book(null, "looting:2", "sharpness:1"), book(null, "mending:1", "sharpness:1")};
 		assertRefused("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: looting:2,mending:1; looting:2,sharpness:1"
-			+ " | hint=say which one with enchantment, such as enchantment=mending", chooseBook("looting", books));
+			+ " | hint=call it again with one of these as enchantment, such as enchantment=looting:2,mending:1", chooseBook("looting", books));
 		assertChosen(0, 2, 1, "carried=3", chooseBook("looting:2,sharpness:1", books));
 		assertChosen(0, 3, 1, "carried=3", chooseBook("sharpness, minecraft:mending", books));
 	}
@@ -225,7 +229,7 @@ class AnvilRulesTest {
 
 	@Test
 	void whatHasTheNameAlreadyIsRefused() {
-		assertRefused("ERR NOT_ALLOWED | the name_tag you carry is called that already | hint=give it another name",
+		assertRefused("ERR NOT_ALLOWED | the name_tag you carry is called that already | hint=use it as it is, or give another name",
 			choose(NAME, plain("name_tag", 1, "Bessie")));
 	}
 
@@ -239,13 +243,13 @@ class AnvilRulesTest {
 	@Test
 	void whatIsTooExpensiveIsRefusedWithItsCost() {
 		assertEquals("ERR NOT_ALLOWED | it would cost 47 levels, which is too expensive for an anvil"
-			+ " | hint=use a newer iron_sword; each repair or enchantment at an anvil makes the next use for the same thing cost more",
+			+ " | hint=use a newer iron_sword, and put this one into a chest first; each repair and each enchantment at an anvil makes the next one for the same item cost more",
 			AnvilRules.useless(REPAIR, SWORD, null, 47).text());
 	}
 
 	@Test
 	void aNameThatChangesNothingIsRefused() {
-		assertEquals("ERR NOT_ALLOWED | the name_tag you carry is called that already | hint=give it another name",
+		assertEquals("ERR NOT_ALLOWED | the name_tag you carry is called that already | hint=use it as it is, or give another name",
 			AnvilRules.useless(NAME, plain("name_tag", 1, null), null, 0).text());
 		assertNull(AnvilRules.useless(NAME, plain("name_tag", 1, null), plain("name_tag", 1, "Bessie"), 1));
 	}
@@ -253,11 +257,13 @@ class AnvilRulesTest {
 	@Test
 	void onlyMoreUsesOrOtherEnchantmentsAreAChange() {
 		String nothing = "ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_sword"
-			+ " | hint=use something else, such as an enchantment that fits it and that it does not have";
+			+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has";
 		assertEquals(nothing, AnvilRules.useless(BOOK, SWORD, null, 0).text());
 		assertEquals(nothing, AnvilRules.useless(BOOK, SWORD, sword("Edge", 50), 3).text());
 		assertNull(AnvilRules.useless(BOOK, SWORD, sword(50, "sharpness:1"), 3));
 		assertNull(AnvilRules.useless(REPAIR, SWORD, sword(112), 1));
+		assertEquals("ERR NOT_ALLOWED | iron_sword would change nothing about the iron_sword | hint=keep both, and join them when they are worn",
+			AnvilRules.useless(JOIN, sword(LASTS), null, 0).text());
 	}
 
 	@Test
@@ -265,7 +271,7 @@ class AnvilRulesTest {
 		AnvilOrder order = new AnvilOrder("enchanted_book", "enchanted_book", false, null, null, null);
 		assertNull(AnvilRules.useless(order, book(null, "sharpness:1"), book(null, "sharpness:2"), 2));
 		assertEquals("ERR NOT_ALLOWED | enchanted_book would change nothing about the enchanted_book"
-			+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
+			+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has",
 			AnvilRules.useless(order, book(null, "mending:1"), book(null, "mending:1"), 2).text());
 	}
 
@@ -275,8 +281,8 @@ class AnvilRulesTest {
 		assertNull(AnvilRules.tooExpensive(two, 3, 3, false));
 		assertNull(AnvilRules.tooExpensive(two, 3, 0, true));
 		assertEquals("ERR NOT_ALLOWED | its cost in levels is 3, and you have 2"
-			+ " | hint=get experience first, such as from mobs, ores and smelting, or use up less with count", AnvilRules.tooExpensive(two, 3, 2, false).text());
-		assertEquals("ERR NOT_ALLOWED | its cost in levels is 3, and you have 2 | hint=get experience first, such as from mobs, ores and smelting",
+			+ " | hint=get experience first, for example with attack on mobs, mine on coal_ore or smelt; or call it with a lower count, which costs less", AnvilRules.tooExpensive(two, 3, 2, false).text());
+		assertEquals("ERR NOT_ALLOWED | its cost in levels is 3, and you have 2 | hint=get experience first, for example with attack on mobs, mine on coal_ore or smelt",
 			AnvilRules.tooExpensive(choose(JOIN, SWORD, SWORD), 3, 2, false).text());
 	}
 

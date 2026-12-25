@@ -39,8 +39,9 @@ public class SmithGameTest implements FabricClientGameTest {
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the smithing_table at " + text(FLOOR);
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if smith without apply still says templates=2";
-	private static final String HOW = " | hint=for netherite it takes diamond gear, a netherite_upgrade_smithing_template and a netherite_ingot; for a trim, "
-		+ "armor, an armor trim template such as coast_armor_trim_smithing_template, and a material such as gold_ingot";
+	private static final String HOW = " | hint=for netherite, give a diamond tool, weapon or piece of armor as item, "
+		+ "netherite_upgrade_smithing_template as template and netherite_ingot as material; for a trim, give a piece of armor, a template such as "
+		+ "coast_armor_trim_smithing_template and a material such as gold_ingot";
 	/** What an upgrade needs, with one template and one ingot to spare. */
 	private static final List<String> SWORD = List.of("diamond_sword[damage=100]", UPGRADE + " 2", "netherite_ingot 2");
 
@@ -108,7 +109,7 @@ public class SmithGameTest implements FabricClientGameTest {
 		check("OK done=true item=iron_chestplate uses=200 trim=coast:gold" + took, trim(ctx, mcp, "gold_ingot", true), "with the same trim for the other one");
 		check("coast:gold | coast:gold", trims(server), "the trims after the second one");
 		for (boolean apply : new boolean[]{false, true}) {
-			check("ERR NOT_ALLOWED | the iron_chestplate you carry has this trim already | hint=use another template or another material",
+			check("ERR NOT_ALLOWED | the iron_chestplate you carry has this trim already | hint=use it as it is, or give another template or another material",
 				trim(ctx, mcp, "gold_ingot", apply), "when both have the trim");
 			expectCarried(ctx, server, COAST + " 7, gold_ingot 7, iron_chestplate 2, redstone 9", "after refusing the same trim");
 		}
@@ -128,10 +129,10 @@ public class SmithGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.getOffhandItem().isEmpty());
 		for (boolean apply : new boolean[]{false, true}) {
 			for (String item : List.of("iron_helmet", "diamond_axe")) {
-				check("ERR NO_ITEM | you carry no " + item + " in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first",
+				check("ERR NO_ITEM | you carry no " + item + " in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first",
 					call(ctx, mcp, item, COAST, "gold_ingot", apply), "with " + item + " outside the inventory");
 			}
-			check("ERR NO_ITEM | you carry no " + UPGRADE + " and no netherite_ingot that may be used up | hint=get one first; one that has a name is never used up",
+			check("ERR NO_ITEM | you carry no " + UPGRADE + " and no netherite_ingot that may be used up | hint=get what is missing first; only things that have no name are used up",
 				upgrade(ctx, mcp, apply), "without a template and with a renamed ingot");
 			expectCarried(ctx, server, COAST + " 1, diamond_sword 1, gold_ingot 1, netherite_ingot 1", "after saying what is missing");
 		}
@@ -233,7 +234,7 @@ public class SmithGameTest implements FabricClientGameTest {
 		if (!possible.contains(reply)) throw new AssertionError("smith closed right after taking the sword: expected one of " + possible + " but was <" + reply + ">");
 		ctx.waitTicks(2);
 		expectSword(ctx, server, true, "when closed right after taking the sword");
-		check("ERR NO_ITEM | you carry no diamond_sword in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first",
+		check("ERR NO_ITEM | you carry no diamond_sword in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first",
 			upgrade(ctx, mcp, false), "after that");
 		clear(ctx, server);
 	}

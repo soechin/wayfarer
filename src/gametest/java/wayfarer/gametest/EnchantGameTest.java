@@ -149,13 +149,14 @@ public class EnchantGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a armor.head with iron_helmet");
 		server.runCommand("item replace entity @a weapon.offhand with book");
 		ctx.waitFor(mc -> !mc.player.getOffhandItem().isEmpty());
-		String notCarried = " in the inventory | hint=call get_status to see what you carry; to enchant what you wear, take it off with equip first";
+		String notCarried = " in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first";
 		check("ERR NO_ITEM | you carry no iron_helmet" + notCarried, look(ctx, mcp, "iron_helmet"), "with a helmet that is worn");
 		check("ERR NO_ITEM | you carry no book" + notCarried, look(ctx, mcp, "book"), "with a book in the off hand");
-		check("ERR NOT_ALLOWED | an enchanting table does not enchant dirt | hint=enchant a tool, a weapon, armor or a book", look(ctx, mcp, "dirt"), "with dirt");
-		check("ERR NOT_ALLOWED | the iron_axe you carry is enchanted already: efficiency:2,unbreaking:1 | hint=enchant something else",
+		check("ERR NOT_ALLOWED | an enchanting table does not enchant dirt"
+			+ " | hint=name a tool, a weapon, armor or a book; for shears, a shield or an elytra, call anvil with an enchanted_book", look(ctx, mcp, "dirt"), "with dirt");
+		check("ERR NOT_ALLOWED | the iron_axe you carry is enchanted already: efficiency:2,unbreaking:1 | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
 			look(ctx, mcp, "iron_axe"), "with an enchanted axe");
-		check("ERR NOT_ALLOWED | the enchanted_book you carry is enchanted already: mending:1 | hint=enchant something else",
+		check("ERR NOT_ALLOWED | the enchanted_book you carry is enchanted already: mending:1 | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
 			look(ctx, mcp, "enchanted_book"), "with an enchanted book");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, "sword"), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | missing item", call(ctx, mcp, target(FLOOR)), "without an item");
@@ -252,7 +253,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		checkNoScreen(ctx, false, "enchanting");
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 10", "after enchanting");
 		if (!ctx.computeOnClient(mc -> mc.player.getMainHandItem().is(Items.IRON_SWORD))) throw new AssertionError("the enchanted sword should be back in hand");
-		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=enchant something else",
+		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
 			take(ctx, mcp, "iron_sword", 1), "for the second time");
 
 		// In creative mode vanilla asks for neither.
@@ -299,7 +300,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		placeShelves(ctx, server);
 		carry(ctx, server, 0, List.of("iron_sword", "lapis_lazuli 3"));
 		check("ERR NOT_ALLOWED | option 3 needs level 30, and you have 29"
-			+ " | hint=take an option that needs less, or get experience first, such as from mobs, ores and smelting",
+			+ " | hint=take an option that needs a lower level, or get experience first, for example with attack on mobs, mine on coal_ore or smelt",
 			take(ctx, mcp, "iron_sword", 3), "with too low a level");
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 3", "after refusing the level");
 		check("", enchantments(server, "iron_sword"), "with too low a level, on the server");
@@ -336,7 +337,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 			Inventory inventory = player(s).getInventory();
 			if (inventory.getItem(0).isEmpty() && player(s).containerMenu instanceof EnchantmentMenu) inventory.setItem(0, Items.DIRT.getDefaultInstance());
 		}));
-		check("ERR NOT_ENCHANTED | you picked up something, and there is no room for the iron_sword any more, so it falls on the ground"
+		check("ERR NOT_ENCHANTED | you picked up something, and there is no room any more for what you put in, so it falls on the ground"
 			+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", reply, "when the room is gone");
 		expectCarried(ctx, server, "dirt 1, stone_pickaxe 35", "after the room was gone");
 		if (!server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
@@ -378,7 +379,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		String when = "when the table is closed right after the button";
 		check(closedAfterTheButton("iron_sword"), closeAfterTheButton(ctx, mcp, "iron_sword"), when);
 		expectCarried(ctx, server, "iron_sword 1, lapis_lazuli 4", when);
-		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=enchant something else",
+		check("ERR NOT_ALLOWED | the iron_sword you carry is enchanted already: " + enchantments(server, "iron_sword") + " | hint=use it as it is; to add an enchantment, call anvil with an enchanted_book",
 			look(ctx, mcp, "iron_sword"), "after that");
 		checkLevel(ctx, server, 11, when);
 

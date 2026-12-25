@@ -117,7 +117,7 @@ When it ends for any reason:
 
 ## Limits
 
-- **Which item** of several is changed cannot be told. `uses_now` tells which one it is.
+- **Which item** of several is changed cannot be told. `uses_now` tells which one it is. To change another one, put the others into a chest first.
 - **The name** that something has is not in any reply, and neither is the name that it gets. `named=true` says that it was given.
 - **A name cannot be taken off.**
 - **Which one is used up** cannot be told, except for a book by what it holds. To keep one of several, put it into a chest first.

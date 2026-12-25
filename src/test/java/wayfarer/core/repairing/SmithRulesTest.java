@@ -17,8 +17,9 @@ class SmithRulesTest {
 	private static final String UPGRADE = "netherite_upgrade_smithing_template";
 	private static final SmithOrder TRIM = new SmithOrder("iron_chestplate", COAST, "gold_ingot", "gold");
 	private static final SmithOrder NETHERITE = new SmithOrder("diamond_sword", UPGRADE, "netherite_ingot", "netherite");
-	private static final String HOW = " | hint=for netherite it takes diamond gear, a netherite_upgrade_smithing_template and a netherite_ingot; for a trim, "
-		+ "armor, an armor trim template such as coast_armor_trim_smithing_template, and a material such as gold_ingot";
+	private static final String HOW = " | hint=for netherite, give a diamond tool, weapon or piece of armor as item, "
+		+ "netherite_upgrade_smithing_template as template and netherite_ingot as material; for a trim, give a piece of armor, a template such as "
+		+ "coast_armor_trim_smithing_template and a material such as gold_ingot";
 
 	private static Piece armor(int uses, String trim, String... enchantments) {
 		return new Piece(new Stack("iron_chestplate", 1, enchantments.length, uses), LASTS, null, List.of(enchantments), 0, trim);
@@ -47,13 +48,13 @@ class SmithRulesTest {
 
 	@Test
 	void whatIsNotInTheInventoryIsRefused() {
-		assertRefused("ERR NO_ITEM | you carry no iron_chestplate in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first",
+		assertRefused("ERR NO_ITEM | you carry no iron_chestplate in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first",
 			choose(some(COAST, 1, null), some("gold_ingot", 1, null)));
 	}
 
 	@Test
 	void whatIsNotCarriedCannotBeUsedUp() {
-		String hint = " that may be used up | hint=get one first; one that has a name is never used up";
+		String hint = " that may be used up | hint=get what is missing first; only things that have no name are used up";
 		assertRefused("ERR NO_ITEM | you carry no " + COAST + " and no gold_ingot" + hint, choose(armor(9, null)));
 		assertRefused("ERR NO_ITEM | you carry no " + COAST + hint, choose(armor(9, null), some("gold_ingot", 1, null), some(COAST, 1, "mine")));
 		assertRefused("ERR NO_ITEM | you carry no gold_ingot" + hint, choose(armor(9, null), some("gold_ingot", 1, "mine"), some(COAST, 1, null)));
@@ -99,7 +100,7 @@ class SmithRulesTest {
 		assertNull(SmithRules.useless(TRIM, plain, trimmed));
 		assertEquals(nothing, SmithRules.useless(TRIM, plain, plain).text());
 		assertEquals(nothing, SmithRules.useless(TRIM, plain, null).text());
-		assertEquals("ERR NOT_ALLOWED | the iron_chestplate you carry has this trim already | hint=use another template or another material",
+		assertEquals("ERR NOT_ALLOWED | the iron_chestplate you carry has this trim already | hint=use it as it is, or give another template or another material",
 			SmithRules.useless(TRIM, trimmed, null).text());
 	}
 

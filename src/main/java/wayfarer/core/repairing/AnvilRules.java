@@ -1,5 +1,6 @@
 package wayfarer.core.repairing;
 
+import wayfarer.core.items.Levels;
 import wayfarer.core.items.Stack;
 import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
@@ -32,18 +33,24 @@ public final class AnvilRules {
 	 * @param longest how many characters a name can have
 	 */
 	public static ToolResult invalid(AnvilOrder order, String allowed, int longest) {
-		if (order.with() == null && order.name() == null) return invalid("say what to repair or join it with, or the name to give it");
+		if (order.with() == null && order.name() == null) {
+			return invalid("with and name are both missing", "give with= to repair, join or enchant the item, name= to give it a name, or both");
+		}
 		ToolResult count = Count.refusal("count", order.most());
 		if (count != null) return count;
-		if (order.enchantment() != null && !order.withBook()) return invalid("enchantment is only for with=enchanted_book");
+		if (order.enchantment() != null && !order.withBook()) {
+			return invalid("enchantment is only for with=enchanted_book", "leave enchantment out, or give with=enchanted_book");
+		}
 		if (order.name() == null) return null;
-		if (!order.name().equals(allowed)) return invalid("the name has a character that the game does not allow in one");
+		if (!order.name().equals(allowed)) {
+			return invalid("the name has a character that the game does not allow in one", "write the name in one line, and leave out \u00a7");
+		}
 		int length = order.name().length();
-		return length > longest ? invalid("the name has " + length + " characters, and the game allows " + longest) : null;
+		return length > longest ? invalid("the name has " + length + " characters, and the game allows " + longest, "give a shorter name") : null;
 	}
 
-	private static ToolResult invalid(String reason) {
-		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, reason);
+	private static ToolResult invalid(String reason, String hint) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, reason, hint);
 	}
 
 	/** What to put in. Something with a name is never used up, because the player keeps it for something. */
@@ -54,10 +61,10 @@ public final class AnvilRules {
 		boolean joins = order.withItsLike() && carried.get(same.getFirst()).lasts() != null;
 		if (!order.repairs() && !order.withBook() && !joins) {
 			return refused(ErrorCode.NOT_ALLOWED, "an anvil does nothing with " + order.item() + " and " + order.with(),
-				"use what the item is made of, another one of the same kind that wears out, or an enchanted_book");
+				"give as with the material of the item, such as iron_ingot for iron_pickaxe, or enchanted_book, or the same id as item when that wears out");
 		}
 		if (order.repairs() && same.stream().allMatch(i -> carried.get(i).worn() == 0)) {
-			return refused(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is as good as new", "repair it once it is worn");
+			return refused(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is as good as new", "use it as it is");
 		}
 		int first = order.repairs() ? BenchRules.best(BenchRules.all(carried, piece -> piece.is(order.item()) && piece.worn() > 0), carried, TO_REPAIR)
 			// Of two books, both have to be the one.
@@ -65,12 +72,12 @@ public final class AnvilRules {
 		List<Integer> seconds = BenchRules.all(carried, piece -> usable(order, piece)).stream().filter(i -> i != first).toList();
 		if (seconds.isEmpty()) {
 			return refused(ErrorCode.NO_ITEM, "you carry no " + (order.withItsLike() ? "second " : "") + order.with()
-				+ (order.enchantment() == null ? "" : " with " + order.enchantment()) + " that may be used up", "get one first; one that has a name is never used up");
+				+ (order.enchantment() == null ? "" : " with " + order.enchantment()) + " that may be used up", BenchRules.GET);
 		}
 		List<String> books = kinds(order, seconds.stream().map(carried::get).toList());
 		if (order.withBook() && books.size() > 1) {
 			return refused(ErrorCode.NOT_ALLOWED, "you carry several kinds of enchanted_book: " + String.join("; ", books),
-				"say which one with enchantment, such as enchantment=mending");
+				"call it again with one of these as enchantment, such as enchantment=" + books.getFirst());
 		}
 		int second = BenchRules.best(seconds, carried, Comparator.comparing(Piece::stack, order.repairs() ? Comparator.comparingInt(stack -> -stack.count())
 			: Stack.LEAST_MISSED_FIRST));
@@ -118,7 +125,7 @@ public final class AnvilRules {
 	}
 
 	private static ToolResult sameName(AnvilOrder order) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is called that already", "give it another name");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry is called that already", "use it as it is, or give another name");
 	}
 
 	/**
@@ -132,12 +139,13 @@ public final class AnvilRules {
 	public static ToolResult useless(AnvilOrder order, Piece before, Piece makes, int cost) {
 		if (makes == null && cost > 0) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would cost " + cost + " levels, which is too expensive for an anvil",
-				"use a newer " + order.item() + "; each repair or enchantment at an anvil makes the next use for the same thing cost more");
+				"use a newer " + order.item() + ", and put this one into a chest first; each repair and each enchantment at an anvil makes the next one for the "
+					+ "same item cost more");
 		}
 		if (order.with() == null) return makes == null ? sameName(order) : null;
 		boolean changes = makes != null && (makes.worn() < before.worn() || !makes.enchantments().equals(before.enchantments()));
 		return changes ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, order.with() + " would change nothing about the " + order.item(),
-			"use something else, such as an enchantment that fits it and that it does not have");
+			order.withBook() ? "use a book with an enchantment that is new to the item, fits it and goes with those that it has" : BenchRules.LATER);
 	}
 
 	/**
@@ -147,7 +155,7 @@ public final class AnvilRules {
 	 */
 	public static ToolResult tooExpensive(Choice choice, int cost, int level, boolean unlimited) {
 		return unlimited || level >= cost ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "its cost in levels is " + cost + ", and you have " + level,
-			"get experience first, such as from mobs, ores and smelting" + (choice.count() > 1 ? ", or use up less with count" : ""));
+			Levels.GET + (choice.count() > 1 ? "; or call it with a lower count, which costs less" : ""));
 	}
 
 	/** The reply that tells what would come out. */

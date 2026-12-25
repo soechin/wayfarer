@@ -152,7 +152,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 	private static void usesBooks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		start(ctx, server, "chipped_anvil", 12, List.of("iron_sword", "enchanted_book[stored_enchantments={sharpness:3}]", "enchanted_book[stored_enchantments={unbreaking:1}]"));
 		check("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; unbreaking:1"
-			+ " | hint=say which one with enchantment, such as enchantment=mending", look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book")), "with two books");
+			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:3", look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book")), "with two books");
 		check("OK done=false item=iron_sword uses=250 enchantments=sharpness:3 uses_now=250 costs_levels=3 level=12 takes=enchanted_book n=1 carried=2",
 			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness")), "with one book");
 		checkDone(ctx, server, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "minecraft:sharpness"), "OK done=true item=iron_sword uses=250 enchantments=sharpness:3 level=9 took=enchanted_book n=1", "with one book");
@@ -167,7 +167,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		start(ctx, server, "anvil", 12, List.of("iron_sword", "enchanted_book[stored_enchantments={sharpness:3}]", "enchanted_book[stored_enchantments={sharpness:5}]"));
 		check("ERR NOT_ALLOWED | you carry several kinds of enchanted_book: sharpness:3; sharpness:5"
-			+ " | hint=say which one with enchantment, such as enchantment=mending",
+			+ " | hint=call it again with one of these as enchantment, such as enchantment=sharpness:3",
 			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness")), "with two levels");
 		check("OK done=false item=iron_sword uses=250 enchantments=sharpness:5 uses_now=250 costs_levels=5 level=12 takes=enchanted_book n=1 carried=2",
 			look(ctx, mcp, Map.of("item", "iron_sword", "with", "enchanted_book", "enchantment", "sharpness:5")), "with the level");
@@ -190,7 +190,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		// The name comes on top of what else is done.
 		checkDone(ctx, server, mcp, Map.of("item", "iron_sword", "with", "iron_ingot", "count", 2, "name", "Edge"), "OK done=true item=iron_sword uses=174 named=true level=8 took=iron_ingot n=2", "with a name for the sword");
 		check(List.of("Edge"), names(server, "iron_sword"), "the name of the sword");
-		check("ERR NOT_ALLOWED | the iron_sword you carry is called that already | hint=give it another name",
+		check("ERR NOT_ALLOWED | the iron_sword you carry is called that already | hint=use it as it is, or give another name",
 			look(ctx, mcp, Map.of("item", "iron_sword", "name", "Edge")), "with the same name");
 		clear(ctx, server);
 	}
@@ -209,13 +209,13 @@ public class AnvilGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a armor.head with iron_helmet[damage=50]");
 		server.runCommand("item replace entity @a weapon.offhand with shield[damage=50]");
 		ctx.waitFor(mc -> !mc.player.getOffhandItem().isEmpty());
-		String notCarried = " in the inventory | hint=call get_status to see what you carry; take off what you wear with equip first";
+		String notCarried = " in the inventory | hint=call get_status to see what you carry; when you wear it, take it off with equip first";
 		check("ERR NO_ITEM | you carry no iron_helmet" + notCarried, look(ctx, mcp, Map.of("item", "iron_helmet", "with", "iron_ingot")), "with a helmet that is worn");
 		check("ERR NO_ITEM | you carry no shield" + notCarried, look(ctx, mcp, Map.of("item", "shield", "with", "oak_planks")), "with a shield in the off hand");
-		check("ERR NO_ITEM | you carry no second iron_sword that may be used up | hint=get one first; one that has a name is never used up",
+		check("ERR NO_ITEM | you carry no second iron_sword that may be used up | hint=get what is missing first; only things that have no name are used up",
 			look(ctx, mcp, Map.of("item", "iron_sword", "with", "iron_sword")), "with one sword");
 		check("OK done=false item=iron_sword uses=250 uses_now=50 costs_levels=4 level=3 takes=iron_ingot n=4 carried=5", look(ctx, mcp, REPAIR), "with too low a level");
-		check("ERR NOT_ALLOWED | its cost in levels is 4, and you have 3 | hint=get experience first, such as from mobs, ores and smelting, or use up less with count",
+		check("ERR NOT_ALLOWED | its cost in levels is 4, and you have 3 | hint=get experience first, for example with attack on mobs, mine on coal_ore or smelt; or call it with a lower count, which costs less",
 			apply(ctx, mcp, REPAIR), "with too low a level");
 		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", "after refusing the level");
 		checkLevel(ctx, server, 3, "after refusing the level");
@@ -237,21 +237,22 @@ public class AnvilGameTest implements FabricClientGameTest {
 		String all = "enchanted_book 1, iron_ingot 5, iron_pickaxe 1, iron_sword 1";
 		for (boolean apply : new boolean[]{false, true}) {
 			check("ERR NOT_ALLOWED | it would cost 44 levels, which is too expensive for an anvil"
-				+ " | hint=use a newer iron_sword; each repair or enchantment at an anvil makes the next use for the same thing cost more", call(ctx, mcp, REPAIR, apply), "too often");
+				+ " | hint=use a newer iron_sword, and put this one into a chest first; each repair and each enchantment at an anvil makes the next one for the same item cost more",
+				call(ctx, mcp, REPAIR, apply), "too often");
 			check("ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_pickaxe"
-				+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
+				+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has",
 				call(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "enchanted_book"), apply), "with a book that does not fit");
 			// Without the name, nothing comes out at all; with it, the book would be gone for nothing.
 			check("ERR NOT_ALLOWED | enchanted_book would change nothing about the iron_pickaxe"
-				+ " | hint=use something else, such as an enchantment that fits it and that it does not have",
+				+ " | hint=use a book with an enchantment that is new to the item, fits it and goes with those that it has",
 				call(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "enchanted_book", "name", "Digger"), apply), "with a book that does not fit, and a name");
 			expectCarried(ctx, server, all, "after refusing what is no use");
 			checkLevel(ctx, server, 60, "after refusing what is no use");
 		}
-		check("ERR NOT_ALLOWED | the iron_pickaxe you carry is as good as new | hint=repair it once it is worn",
+		check("ERR NOT_ALLOWED | the iron_pickaxe you carry is as good as new | hint=use it as it is",
 			look(ctx, mcp, Map.of("item", "iron_pickaxe", "with", "iron_ingot")), "with a new pickaxe");
 		check("ERR NOT_ALLOWED | an anvil does nothing with iron_sword and gold_ingot"
-			+ " | hint=use what the item is made of, another one of the same kind that wears out, or an enchanted_book",
+			+ " | hint=give as with the material of the item, such as iron_ingot for iron_pickaxe, or enchanted_book, or the same id as item when that wears out",
 			look(ctx, mcp, Map.of("item", "iron_sword", "with", "gold_ingot")), "with the wrong material");
 		clear(ctx, server);
 	}
@@ -263,9 +264,12 @@ public class AnvilGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "anvil");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "sword", "with", "iron_ingot")), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | there is no item iron" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "iron_sword", "with", "iron")), "with a wrong material");
-		check("ERR INVALID_ARGUMENT | say what to repair or join it with, or the name to give it", look(ctx, mcp, Map.of("item", "iron_sword")), "without a wish");
-		check("ERR INVALID_ARGUMENT | the name has 51 characters, and the game allows 50", look(ctx, mcp, Map.of("item", "iron_sword", "name", "x".repeat(51))), "with a long name");
-		check("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one", look(ctx, mcp, Map.of("item", "iron_sword", "name", "\u00a7cRed")),
+		check("ERR INVALID_ARGUMENT | with and name are both missing | hint=give with= to repair, join or enchant the item, name= to give it a name, or both",
+			look(ctx, mcp, Map.of("item", "iron_sword")), "without a wish");
+		check("ERR INVALID_ARGUMENT | the name has 51 characters, and the game allows 50 | hint=give a shorter name",
+			look(ctx, mcp, Map.of("item", "iron_sword", "name", "x".repeat(51))), "with a long name");
+		check("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one | hint=write the name in one line, and leave out \u00a7",
+			look(ctx, mcp, Map.of("item", "iron_sword", "name", "\u00a7cRed")),
 			"with a color in the name");
 		gameMode(ctx, server, GameType.SPECTATOR);
 		check("ERR NOT_ALLOWED | you cannot use an anvil in spectator mode"
@@ -426,7 +430,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		expectCarried(ctx, server, "iron_ingot 1, iron_sword 1", when);
 		checkLevel(ctx, server, 8, when);
-		check("ERR NOT_ALLOWED | the iron_sword you carry is as good as new | hint=repair it once it is worn", look(ctx, mcp, REPAIR), "after that");
+		check("ERR NOT_ALLOWED | the iron_sword you carry is as good as new | hint=use it as it is", look(ctx, mcp, REPAIR), "after that");
 		clear(ctx, server);
 	}
 

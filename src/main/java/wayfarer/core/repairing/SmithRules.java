@@ -13,8 +13,9 @@ import java.util.stream.Stream;
 
 /** What goes into a smithing table, why nothing does, why the player does not take what comes out, and what the replies say. */
 public final class SmithRules {
-	private static final String HOW = "for netherite it takes diamond gear, a netherite_upgrade_smithing_template and a netherite_ingot; for a trim, "
-		+ "armor, an armor trim template such as coast_armor_trim_smithing_template, and a material such as gold_ingot";
+	private static final String HOW = "for netherite, give a diamond tool, weapon or piece of armor as item, netherite_upgrade_smithing_template as template "
+		+ "and netherite_ingot as material; for a trim, give a piece of armor, a template such as coast_armor_trim_smithing_template and a material "
+		+ "such as gold_ingot";
 
 	private SmithRules() {
 	}
@@ -36,7 +37,7 @@ public final class SmithRules {
 			String missing = Stream.of(template < 0 ? order.template() : "", material < 0 ? order.material() : "").filter(Predicate.not(String::isEmpty))
 				.collect(Collectors.joining(" and no "));
 			return Choice.refused(ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + missing + " that may be used up",
-				"get one first; one that has a name is never used up"));
+				BenchRules.GET));
 		}
 		// One that has this trim already would not change.
 		int first = BenchRules.best(same, carried, Comparator.comparing(order::isOn).thenComparing(Piece::stack, Stack.BEST_FIRST));
@@ -57,7 +58,7 @@ public final class SmithRules {
 	public static ToolResult useless(SmithOrder order, Piece before, Piece makes) {
 		if (makes != null && !makes.equals(before)) return null;
 		if (order.isOn(before)) {
-			return ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry has this trim already", "use another template or another material");
+			return ToolResult.error(ErrorCode.NOT_ALLOWED, "the " + order.item() + " you carry has this trim already", "use it as it is, or give another template or another material");
 		}
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "a smithing table makes nothing new out of " + order.item() + " with " + order.template() + " and "
 			+ order.material(), HOW);

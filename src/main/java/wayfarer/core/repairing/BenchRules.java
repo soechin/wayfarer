@@ -11,6 +11,11 @@ import java.util.stream.IntStream;
 
 /** What the tools for blocks that make one thing out of several have in common: how they find them, and what their replies say. */
 public final class BenchRules {
+	/** The next step when the player lacks what is to be used up. */
+	static final String GET = "get what is missing first; only things that have no name are used up";
+	/** The next step when joining two would give nothing, because the better one is new. */
+	static final String LATER = "keep both, and join them when they are worn";
+
 	private BenchRules() {
 	}
 
@@ -31,7 +36,7 @@ public final class BenchRules {
 
 	static ToolResult none(String item) {
 		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + " in the inventory",
-			"call get_status to see what you carry; take off what you wear with equip first");
+			"call get_status to see what you carry; when you wear it, take it off with equip first");
 	}
 
 	public static ToolResult noRoom(Piece makes) {
