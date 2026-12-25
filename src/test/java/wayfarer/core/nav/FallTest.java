@@ -49,7 +49,9 @@ class FallTest {
 	void aFallDestroysCropsButAStepDoesNot() {
 		grid.set(0, -1, 0, FARMLAND);
 		assertEquals("onto 0,-1,0", danger(1, GONE));
-		assertNull(danger(0.5, GONE), "from a slab on the farmland");
+		assertEquals("onto 0,-1,0", danger(0.5, GONE), "9/16 of a block, as from a slab");
+		assertNull(danger(0.4375, GONE), "half a block");
+		assertNull(danger(0, GONE), "from a full block beside it");
 	}
 
 	@Test

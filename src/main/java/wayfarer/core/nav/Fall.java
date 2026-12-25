@@ -5,6 +5,12 @@ import java.util.function.Function;
 
 /** Which falls the player must not take: the one place that decides it, for walking off a ledge and for losing the floor. */
 public final class Fall {
+	/**
+	 * Vanilla: whoever falls that many blocks onto farmland tramples it with a chance of the rest, see {@code FarmlandBlock.fallOn}. Cost: there is no
+	 * way onto a field that is only reached down such a step, as from a slab, which would trample it 1 time in 16.
+	 */
+	private static final double TRAMPLES = 0.5;
+
 	private Fall() {
 	}
 
@@ -15,7 +21,7 @@ public final class Fall {
 
 	/** Whether coming down that many blocks onto {@code ground} can destroy a crop. */
 	static boolean tramples(Cell ground, double blocks) {
-		return ground.kind() == Cell.Kind.FARMLAND && blocks > Body.STEP_HEIGHT;
+		return ground.kind() == Cell.Kind.FARMLAND && blocks > TRAMPLES;
 	}
 
 	/**

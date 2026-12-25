@@ -57,6 +57,15 @@ class MovesTest {
 		assertEquals(List.of(), reached(START), "a block lower");
 	}
 
+	/** It is 9/16 of a block down there, which can trample the crop. */
+	@Test
+	void doesNotStepDownOntoFarmlandFromHalfABlock() {
+		grid.set(1, 0, 0, Cell.of("farmland", false, false, 0.9375)).set(0, 1, 0, Cell.floor(0.5));
+		assertEquals(List.of(), reached(START), "from a slab");
+		grid.set(0, 1, 0, Cell.stairs(1, 0));
+		assertEquals(List.of(), reached(START.up(1)), "from the low side of stairs");
+	}
+
 	@Test
 	void dropsLessThanFourBlocks() {
 		grid.set(1, -4, 0, Cell.SOLID);

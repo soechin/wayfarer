@@ -74,6 +74,7 @@
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | 同一個方塊，從半磚上去太高，從比較高的不完整方塊就上得去 |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | 頭會撞到天花板時，不會走上半磚 |
 | `doesNotFallOntoFarmland` | 同高的耕地走得上去；低一格的不會掉上去 |
+| `doesNotStepDownOntoFarmlandFromHalfABlock` | 也不會從半磚或階梯較低的那一側往下踩到耕地上 |
 | `dropsLessThanFourBlocks` | 掉 3 格只算一步，掉 3.5 格落在半磚上也是；掉 4 格不行 |
 | `doesNotStepOffALedgeWithoutHeadroom` | 走出邊緣時，頭的高度有方塊擋住就不行 |
 | `doesNotFallIntoWhatItAvoids` | 不會往下穿過要避開的方塊 |
@@ -96,7 +97,7 @@
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
 | `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平的方塊、門、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
-| `aFallDestroysCropsButAStepDoesNot` | 不掉到耕地上，但只是往下踩一小階可以 |
+| `aFallDestroysCropsButAStepDoesNot` | 不掉到耕地上，但落下不超過半格就可以 |
 | `theHighestFloorUnderTheBodyStopsIt` | 身體在兩格上方時，停在比較高的地面，也只看那一格 |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | 和地面同高的危險方塊會拒絕，更深的不管 |
 

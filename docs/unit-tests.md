@@ -74,6 +74,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
 | `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
 | `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
+| `doesNotStepDownOntoFarmlandFromHalfABlock` | Not from a slab or the low side of stairs down onto farmland either |
 | `dropsLessThanFourBlocks` | A drop of 3 blocks is a single step, and so is one of 3.5 onto a slab; 4 blocks is too deep |
 | `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
 | `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
@@ -96,7 +97,7 @@ Which falls straight down are safe when the floor goes away.
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
-| `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not for a step down onto it |
+| `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not when it is at most half a block down |
 | `theHighestFloorUnderTheBodyStopsIt` | A body over two blocks stops at the higher floor, and only that one counts |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | Something bad at the height of the floor is refused, and deeper it does not matter |
 
