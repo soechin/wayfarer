@@ -54,8 +54,9 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
-	/** The floor under the player, with nothing below it. */
+	/** The hint where there is no block. */
 	private static final String LOOK = " | hint=call inspect_area around it to see which block is where";
+	/** The floor under the player, with nothing below it. */
 	private static final BlockPos UNDER = new BlockPos(0, Y, 0);
 	private static final int AXE_SLOT = 3;
 	/** Shorter than break_block waits for something in the way (60 ticks). */
