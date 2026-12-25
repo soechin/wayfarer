@@ -77,7 +77,7 @@ print(json.dumps({"mcpServers": {"wayfarer": {
     "alwaysLoad": True}}}, indent=2))' "$GAME_HOME/runtime.json" > "$CONF/mcp.json"
 
 # Second line of defence: if --tools "" ever changes meaning, the built-in tools are still denied.
-# viewMode=default keeps each tool result on one line even when ~/.claude.json has "verbose": true,
+# viewMode=default keeps each tool result on one line even when .claude.json has "verbose": true,
 # which --setting-sources "" does not ignore.
 python3 -I -c 'import json
 print(json.dumps({
@@ -90,6 +90,10 @@ print(json.dumps({
     "defaultMode": "dontAsk"
   }
 }, indent=2))' > "$CONF/settings.json"
+
+# Claude Code keeps its login and all conversations here instead of in ~/.claude. Otherwise the Claude desktop app lists what the AI
+# has played among the user's own conversations. Cost: the user has to log in here as well, once.
+export CLAUDE_CONFIG_DIR="$GAME_HOME/claude-home"
 
 # --tools "" also removes ToolSearch, so load every MCP tool up front (with alwaysLoad above).
 export ENABLE_TOOL_SEARCH=false

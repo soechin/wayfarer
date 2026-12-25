@@ -70,11 +70,14 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
    bin/wayfarer-claude
    ```
 
+   The first time, it asks you to choose the colors and to log in, although you may have done so in Claude Code already.
 4. Tell it what you want, for example "get some wood".
 
 While you are in another window, the game opens its menu and a singleplayer world stands still, as always. It goes on by itself [as soon as the AI plays](docs/tools/README.md#while-another-window-is-in-front).
 
 The script gives Claude Code only the tools of the mod and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
+
+It has a login of its own, and its conversations are kept in `build/wayfarer-home/claude-home` rather than with yours, so that the Claude desktop app does not list them. `./gradlew clean` deletes that folder with the conversations, and you may have to log in again.
 
 ## Keys
 
@@ -89,7 +92,7 @@ Both can be changed in the game's key binds, under Wayfarer. The top left corner
 
 1. Build the mod with `./gradlew build`. The jar is in `build/libs`; it is the one without `sources` in its name.
 2. Put it in the `mods` folder, together with Fabric API. Or put a link there to `build/latest/wayfarer.jar`: each build that passes replaces that file, and the game uses it from the next start. The versions it is made for are in [gradle.properties](gradle.properties).
-3. Choose a folder for the connection info, and add it to the JVM arguments of the game:
+3. Choose a folder for the connection info and for the login and conversations of the AI, which nobody else should read, and add it to the JVM arguments of the game:
 
    ```
    -Dwayfarer.home=/path/to/folder

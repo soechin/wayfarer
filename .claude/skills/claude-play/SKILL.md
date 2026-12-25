@@ -7,7 +7,7 @@ description: Let real Claude Code play a saved Minecraft world with the Wayfarer
 
 Real Claude Code plays the ordinary game in a world that is kept, so a playthrough goes on over many days. It knows only the descriptions of the tools and `prompts/how-to-play.md`, the same as when the user starts it. You sit next to it as the player who tells it what to do, and you find out how far the tools carry it.
 
-The commands below start the game, use local ports and need the user's Claude login, so they do not run inside a sandbox.
+The commands below start the game, use local ports and need a Claude login, so they do not run inside a sandbox.
 
 ## Starting
 
@@ -20,6 +20,8 @@ The commands below start the game, use local ports and need the user's Claude lo
 ```
 
 The world is open when the output says `joined the game`.
+
+The AI has a login of its own, apart from the user's Claude Code. When the log has `fails: Not logged in`, ask the user to run `bin/wayfarer-claude` in a terminal while the game is running, log in there and close it again.
 
 ## Playing
 
