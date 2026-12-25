@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
 import java.util.List;
@@ -22,7 +23,7 @@ import static wayfarer.gametest.GotoDriver.checkStart;
 
 /**
  * The player in water, on a block of stone high in the air: they stay at the surface while the AI thinks, and {@code goto} and {@code make_path}
- * get them out of a deep river from the north to the south edge of the block, out of a stream and out of a waterfall.
+ * get them out of a deep river from the north to the south edge of the block, out of bubble columns, out of a stream and out of a waterfall.
  */
 public class WaterGameTest implements FabricClientGameTest {
 	private static final int HALF = 12;
@@ -54,6 +55,8 @@ public class WaterGameTest implements FabricClientGameTest {
 			swimsToTheShoreOnTheSideOfTheTarget(ctx, server, mcp);
 			makesAPathFromTheBottom(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			getsOutOfABubbleColumn(ctx, server, mcp);
+			getsOutAtTheTopOfAWaterElevator(ctx, server, mcp);
 			saysHowToMakeAShore(ctx, server, mcp);
 			findsNoWayOutUnderIce(ctx, server, mcp);
 			swimsAgainstAStream(ctx, server, mcp);
@@ -114,6 +117,34 @@ public class WaterGameTest implements FabricClientGameTest {
 		checkStart("ERR PAUSED | the player paused the AI; stopped at ", mcp.await(ctx, "goto", walk), "when paused in water");
 		checkKeyboard(ctx, "after pausing in water");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+	}
+
+	/** Magma pulls whoever is above it down, and soul sand carries them up and out of the water. One block wide and three, from the bottom, the middle and the top. */
+	private static void getsOutOfABubbleColumn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String below : List.of("magma_block", "soul_sand")) {
+			for (int side : new int[] {0, 1}) {
+				server.runCommand("fill -" + side + " " + BOTTOM + " -" + side + " " + side + " " + BOTTOM + " " + side + " " + below);
+				ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(side, Y, side)).is(Blocks.BUBBLE_COLUMN));
+				for (int y : new int[] {BOTTOM + 1, Y - 3, Y}) {
+					for (String tool : List.of("goto", "make_path")) {
+						into(ctx, server, 0, y, 0);
+						arrives(ctx, mcp, tool, EAST_BANK, "with " + tool + " from y=" + y + " above " + (2 * side + 1) + " blocks of " + below);
+					}
+				}
+				river(ctx, server);
+			}
+		}
+	}
+
+	/** Between walls all the way up, so that there is no way out but at the top. */
+	private static void getsOutAtTheTopOfAWaterElevator(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		solid(server);
+		server.runCommand("fill 0 " + BOTTOM + " 0 0 " + Y + " 0 water");
+		place(ctx, server, new BlockPos(0, BOTTOM, 0), "soul_sand");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, 0)).is(Blocks.BUBBLE_COLUMN));
+		into(ctx, server, 0, BOTTOM + 1, 0);
+		arrives(ctx, mcp, "goto", EAST_BANK, "up a water elevator");
+		river(ctx, server);
 	}
 
 	/** The edge is one block higher than a swimmer gets. */

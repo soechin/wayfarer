@@ -135,6 +135,7 @@ When the player is in water, the route begins there, wherever that is:
 - Above the water there have to be two blocks of air right at the shore, and one on the way to it. One is enough at the end of a flooded tunnel, where the water is one block deep and the floor goes on.
 - In a waterfall the player also gets down: they dive in the middle of it to the water at its foot, at 4.4 ticks for a block (derived), and swim ashore from there. So whoever a waterfall has carried up while the AI was thinking gets to a target below as well as to one above. Nobody dives anywhere else.
 - A current counts as still water. The player is faster than it is.
+- **Bubble columns** carry whoever is in them up or down, over magma blocks and soul sand. No route leads through one. A player who is in one gets out to the nearest side first, and the route begins there. In a water elevator, with walls around, it carries them on until there is a way out.
 
 It ends with `NO_PATH` when there is no such shore. The hint then says how to make one with [break_block](break_block.md) or [place_block](place_block.md), which both work from the water.
 
@@ -142,7 +143,7 @@ It ends with `NO_PATH` when there is no such shore. The hint then says how to ma
 
 A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it.
 
-Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor.
+Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there.
 
 ### Without a height
 
@@ -506,6 +507,7 @@ In a deep river between two banks at y=250. What the player does in water by the
 - Away from the foot of a waterfall 5 blocks high, with `goto` and with `make_path`, which digs nothing for it: right after getting there and 5, 10, 20, 40, 50, 60 and 100 ticks later. Meanwhile the water carries the player up into the middle of it, over the top and into the air beside it, and at last down and away.
 - From the stream above that waterfall down to the same target, with both tools.
 - Out of a flooded tunnel that is two blocks high.
+- Out of a bubble column over magma and over soul sand, one block wide and three, from the bottom, from the middle and from the surface, with `goto` and with `make_path`. Up a water elevator and out at its top.
 
 ### GotoMazeGameTest
 

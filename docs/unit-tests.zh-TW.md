@@ -13,7 +13,7 @@
 | `fullBlocksAreSolidAndEmptyOnesOpen` | 石頭是實心；空氣和矮草可以穿過 |
 | `partialBlocksWithAFlatTopAreFloors` | 半磚是半格高的地面 |
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
-| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、氣泡柱和含水的半磚要避開；水跟它們分得開，裡面長著植物也一樣 |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱和含水的半磚要避開；水（裡面長著植物也一樣）和氣泡柱都跟它們分得開 |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | 含水的紅樹林根等同完整方塊；打開的界伏盒比一格高，還是要避開 |
 | `aWaterfallIsWaterToo` | 在瀑布裡也是游泳，而且不能走過去 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
@@ -376,6 +376,21 @@
 | `runsIntoNeitherLeafNorFrame` | 照原版的方式移動，從一側的 21 個位置走到另一側的 3 個位置，四個方向、兩種門板都測：都走得到，途中什麼都沒撞到 |
 | `setsOutInADoorway` | 從門口裡面出發時也一樣 |
 | `endsWhenTheDoorIsClosedInItsWay` | 門板轉過來擋住去路時，走路結束，原因是方塊變了 |
+
+### BubblesTest
+
+從氣泡柱裡出來的路，場景是石頭裡的一口豎井。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `holdsWhoeverHasAPartOfTheBodyInIt` | 身體側面、頭或腳在裡面，就會被帶著走；緊貼在旁邊、下面或上面時不會 |
+| `theWayOutLeadsIntoTheWaterBesideIt` | 出來到旁邊的水裡 |
+| `theWayOutLeadsToAFloorBesideIt` | 從底部的開口出來 |
+| `theWayOutLeadsOntoTheShoreAtTheSurface` | 在水面時上到旁邊的地面，更深的地方不行 |
+| `theWayOutOfSeveralColumnsIsTheShortestOne` | 好幾格寬時從最近的一側出來 |
+| `whoeverIsHeldAtASideGoesToTheMiddleOfTheirBlock` | 玩家在普通的水裡、只有側面碰到旁邊的氣泡柱時，回到自己那一格的正中間 |
+| `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | 靈魂砂比一格矮，站在上面時從它上方的氣泡柱開始找 |
+| `thereIsNoWayOutBetweenWalls` | 四周都是牆時沒有路 |
 
 ### SwimTest
 

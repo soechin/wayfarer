@@ -13,7 +13,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `fullBlocksAreSolidAndEmptyOnesOpen` | Stone is solid; air and short grass are open |
 | `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
-| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, a bubble column and a waterlogged slab are avoided; water, also with a plant in it, is told apart from them |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest and a waterlogged slab are avoided; water, also with a plant in it, and a bubble column are told apart from them |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
 | `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
@@ -376,6 +376,21 @@ How the player gets through a doorway.
 | `runsIntoNeitherLeafNorFrame` | Moved as in vanilla, from 21 places on one side to 3 on the other, in every direction and with either leaf, it arrives and nothing ever stops it |
 | `setsOutInADoorway` | The same from inside the doorway |
 | `endsWhenTheDoorIsClosedInItsWay` | When the leaf turns across the way, the walk ends because the blocks changed |
+
+### BubblesTest
+
+The way out of a bubble column, in a shaft in stone.
+
+| Test | What it checks |
+|---|---|
+| `holdsWhoeverHasAPartOfTheBodyInIt` | It carries a player who is in it with a side, the head or the feet, and none right beside, below or above it |
+| `theWayOutLeadsIntoTheWaterBesideIt` | Out into plain water |
+| `theWayOutLeadsToAFloorBesideIt` | Out through an opening at the bottom |
+| `theWayOutLeadsOntoTheShoreAtTheSurface` | At the surface onto the ground beside it, and not from farther down |
+| `theWayOutOfSeveralColumnsIsTheShortestOne` | Several columns side by side are left on the nearest side |
+| `whoeverIsHeldAtASideGoesToTheMiddleOfTheirBlock` | A player in plain water whom the column beside it touches goes to the middle of their block |
+| `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | On soul sand, which is lower than a block, the way out begins in the column above it |
+| `thereIsNoWayOutBetweenWalls` | Between walls there is none |
 
 ### SwimTest
 

@@ -30,7 +30,8 @@ class CellTest {
 		assertEquals(Cell.AVOID, Cell.of("chest", false, false, 0));
 		assertEquals(Cell.WATER, Cell.of("water", true, true, 0));
 		assertEquals(Cell.WATER, Cell.of("seagrass", true, true, 0), "with a plant in it");
-		assertEquals(Cell.AVOID, Cell.of("bubble_column", true, true, 0));
+		assertEquals(Cell.BUBBLES, Cell.of("bubble_column", true, true, 0));
+		assertFalse(Cell.BUBBLES.isWater(), "no route leads through it");
 		assertEquals(Cell.AVOID, Cell.of("oak_slab", true, false, 0.5), "waterlogged");
 	}
 

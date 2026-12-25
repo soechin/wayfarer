@@ -45,19 +45,20 @@ final class Swim {
 		for (Pos side : from.beside()) {
 			// Also from the foot of a waterfall, which is no surface itself.
 			if (grid.swims(side) && isFree(grid, side.up(1))) out.add(new Moves.Move(side, 0, ALONG));
-			Place shore = atSurface ? shore(grid, from, side) : null;
+			Place shore = shore(grid, from, side);
 			if (shore != null) out.add(new Moves.Move(shore.pos(), shore.floor() - from.y(), ALONG));
 		}
 		return out;
 	}
 
 	/**
-	 * The place to stand that a swimmer gets onto from the water beside it, or null: on the block that is as high as the water, or on one that is
-	 * lower. Vanilla: whoever swims against a block is lifted by about a block ({@code LivingEntity.jumpOutOfFluid}), so one that is higher is a
+	 * The place to stand that a swimmer gets onto from the water beside it, or null when that is not at the surface or there is none: on the block
+	 * that is as high as the water, or on one that is lower. Vanilla: whoever swims against a block is lifted by about a block ({@code LivingEntity.jumpOutOfFluid}), so one that is higher is a
 	 * wall. The body has to have room at the height of the water, on both sides of the edge. Where the water is only one block deep the player
 	 * stands on the bottom, and does not have to get higher than the shore, as in a flooded tunnel.
 	 */
-	private static Place shore(Grid grid, Pos from, Pos side) {
+	static Place shore(Grid grid, Pos from, Pos side) {
+		if (!isFree(grid, from.up(1))) return null;
 		double surface = from.y() + 1;
 		boolean stands = grid.cell(from.down(1)).top() == 1;
 		return Stream.of(side.up(1), side).map(grid::place).filter(place -> place != null && place.floor() <= surface).findFirst().filter(place -> {
