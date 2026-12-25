@@ -120,6 +120,27 @@ class ReflexNewsTest {
 		assertTrue(other.get(SOON, TimeUnit.SECONDS));
 	}
 
+	/** The way out of the lava begins before the fight that it ends is over. */
+	@Test
+	void lavaDuringAFightKeepsTheAiWaitingUntilThePlayerIsOut() throws Exception {
+		String fought = "attacked by=zombie stopped=in_lava";
+		news.begin(Reaction.fight("zombie"));
+		CompletableFuture<Boolean> waiting = waits(LONG, new CompletableFuture<>());
+		assertThrows(TimeoutException.class, () -> waiting.get(SHORT, TimeUnit.MILLISECONDS));
+		news.begin(Reaction.escape());
+		news.over(fought);
+		assertTrue(news.goesOn());
+		assertEquals(List.of(fought, "in_lava escaping=true"), news.take());
+		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until you are out, then look around and go on", news.refusal().text());
+		assertThrows(TimeoutException.class, () -> waiting.get(SHORT, TimeUnit.MILLISECONDS));
+		news.over("in_lava out=true");
+		assertTrue(waiting.get(SOON, TimeUnit.SECONDS));
+		assertFalse(news.goesOn());
+		assertEquals("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", news.refusal().text());
+		assertEquals(List.of("in_lava out=true"), news.take());
+		assertNull(news.refusal());
+	}
+
 	/** Waits on another thread, as a call does; true when it is over. */
 	private CompletableFuture<Boolean> waits(long most, CompletableFuture<Void> cancelled) {
 		return CompletableFuture.supplyAsync(() -> {

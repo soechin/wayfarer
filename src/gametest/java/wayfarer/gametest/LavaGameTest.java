@@ -205,7 +205,10 @@ public class LavaGameTest implements FabricClientGameTest {
 		summon(ctx, server, "husk", TARGET.south(2), "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]");
 		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
-		into(ctx, server, POOL, Y);
+		into(ctx, server, 1, Y);
+		// They begin to get out in the tick after they got in.
+		ctx.waitTick();
+		check("ERR IN_LAVA | you are getting out of lava" + BUSY, mcp.call(ctx, "goto", target(TARGET)), "a call after lava has ended a fight");
 		// Far away from the husk, no other fight begins.
 		awaitKeyboardAgain(ctx);
 		String told = mcp.call(ctx, "get_status");

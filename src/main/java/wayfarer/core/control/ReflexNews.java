@@ -18,15 +18,19 @@ import java.util.concurrent.TimeoutException;
 public final class ReflexNews implements News {
 	/** What the player is doing now, or null. */
 	private Reaction now;
+	/** Whether that ends something else that they did by themselves, which is not over yet. */
+	private boolean endsAnother;
 	/** The last one that is over and that the AI does not know of yet, or null. */
 	private Reaction past;
 	private final List<String> lines = new ArrayList<>();
-	/** Completes when what goes on is over. */
+	/** Completes when the player does nothing by themselves any more. */
 	private CompletableFuture<Void> end = CompletableFuture.completedFuture(null);
 
+	/** It can begin while something else goes on, such as when a player who fights gets into lava. Then the other is {@link #over} first. */
 	public synchronized void begin(Reaction reaction) {
+		endsAnother = now != null;
+		if (!endsAnother) end = new CompletableFuture<>();
 		now = reaction;
-		end = new CompletableFuture<>();
 	}
 
 	/**
@@ -49,9 +53,13 @@ public final class ReflexNews implements News {
 
 	/** What went on is over; {@code line} tells how it went. */
 	public synchronized void over(String line) {
+		lines.add(line);
+		if (endsAnother) {
+			endsAnother = false;
+			return;
+		}
 		past = now;
 		now = null;
-		lines.add(line);
 		end.complete(null);
 	}
 
@@ -74,6 +82,7 @@ public final class ReflexNews implements News {
 	/** The player has left the world. */
 	public synchronized void forget() {
 		now = null;
+		endsAnother = false;
 		past = null;
 		lines.clear();
 		end.complete(null);

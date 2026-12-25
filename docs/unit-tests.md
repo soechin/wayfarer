@@ -3097,6 +3097,7 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
 | `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |
+| `lavaDuringAFightKeepsTheAiWaitingUntilThePlayerIsOut` | When lava ends the fight, it lasts until the player is out. The end of the fight is told at once, and actions are refused because of the lava |
 | `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
 | `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |

@@ -102,6 +102,16 @@ class ToolRegistryTest {
 	}
 
 	@Test
+	void newsWaitsWhenNobodyReadsTheSuccess() {
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		news.see(new Sky(DayTime.DAY, Sky.Weather.CLEAR));
+		call("get_status");
+		news.see(new Sky(DayTime.DUSK, Sky.Weather.CLEAR));
+		assertEquals("OK", registry.call("get_status", new JsonObject(), CompletableFuture.completedFuture(null)).text());
+		assertEquals("OK\nevents\n- time_changed time=dusk", call("get_status").text());
+	}
+
+	@Test
 	void timeoutsBecomeTimeoutErrors() {
 		registry.register("slow", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new TimeoutException("game did not respond");

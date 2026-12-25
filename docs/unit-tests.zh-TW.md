@@ -3097,6 +3097,7 @@ AI 是不是正在玩，思考時也算。
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
 | `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |
+| `lavaDuringAFightKeepsTheAiWaitingUntilThePlayerIsOut` | 戰鬥因為碰到熔岩而結束時，會等到玩家離開熔岩。戰鬥的結果馬上就能說，動作則因為熔岩而拒絕 |
 | `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
 | `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
