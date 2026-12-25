@@ -36,7 +36,8 @@ class ChestRulesTest {
 	@Test
 	void piglinsThatWouldSeeItAreNamed() {
 		assertEquals("ERR NOT_ALLOWED | opening the chest at 1,2,3 angers the piglins that see you: piglin n=2 pos=5,2,3 dir=e dist=4"
-			+ " | hint=come back when they are gone, or place blocks so that they do not see you",
+			+ " | hint=place blocks with place_block so that they no longer see you,"
+			+ " or call chest again when get_surroundings no longer lists them",
 			ChestRules.refusal(CHEST, null, List.of("piglin n=2 pos=5,2,3 dir=e dist=4")).text());
 	}
 

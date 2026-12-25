@@ -265,7 +265,8 @@ public class ChestGameTest implements FabricClientGameTest {
 		BlockPos aside = new BlockPos(2, FEET, -2);
 		MobScene.summon(ctx, server, "piglin", aside, "NoAI:1b,IsImmuneToZombification:1b");
 		check("ERR NOT_ALLOWED | opening the " + CHEST + " angers the piglins that see you: piglin pos=" + text(aside) + " dir=ne dist=3"
-			+ " | hint=come back when they are gone, or place blocks so that they do not see you", look(ctx, mcp), "with a piglin");
+			+ " | hint=place blocks with place_block so that they no longer see you,"
+			+ " or call chest again when get_surroundings no longer lists them", look(ctx, mcp), "with a piglin");
 		server.runCommand("fill 1 " + FEET + " -1 2 " + (FEET + 2) + " -1 stone");
 		server.runCommand("fill 1 " + FEET + " -2 1 " + (FEET + 2) + " -2 stone");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, -2)).is(Blocks.STONE));
@@ -369,7 +370,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | put and take do not go together; call chest once for each", call(ctx, mcp, both), "with put and take");
 		JsonObject onlyCount = target(FLOOR);
 		onlyCount.addProperty("count", 3);
-		String single = "ERR INVALID_ARGUMENT | count needs put or take with a single item";
+		String single = "ERR INVALID_ARGUMENT | count needs put or take with a single item; call chest once for each item";
 		check(single, call(ctx, mcp, onlyCount), "with only a count");
 		check(single, put(ctx, mcp, "dirt,bread", 3), "with a count for two items");
 		check("ERR INVALID_ARGUMENT | count must be at least 1", put(ctx, mcp, "dirt", 0), "with none");

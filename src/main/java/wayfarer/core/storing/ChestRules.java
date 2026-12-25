@@ -83,7 +83,7 @@ public final class ChestRules {
 		// Vanilla: the server then does nothing, and does not say so.
 		if (cover != null) return notAllowed(cover + " keeps the " + chest + " shut", "get that out of the way first, or use another chest");
 		return piglins.isEmpty() ? null : notAllowed("opening the " + chest + " angers the piglins that see you: " + String.join("; ", piglins),
-			"come back when they are gone, or place blocks so that they do not see you");
+			"place blocks with place_block so that they no longer see you, or call chest again when get_surroundings no longer lists them");
 	}
 
 	/**
