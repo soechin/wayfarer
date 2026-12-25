@@ -109,7 +109,7 @@ It takes what kills the mob the soonest, from the whole inventory, as [break_blo
 - Mobs that are tame, have a name or are on a lead.
 - The ender dragon, which cannot be aimed at as a whole. The hint says to go on with something else, and not to look for another one.
 
-Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to keep away from the fence, so that they go to one outside, and to ask the user first when all of them are in a fence.
+Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to keep away from the fence, so that they go to one outside. When all of them are in a fence, it looks for others farther away, and only when there are none, it asks the user first. When the user agrees, it goes in through the gate, because from outside the player reaches only what is next to the fence.
 
 ## When the fight would kill the player
 
@@ -130,7 +130,7 @@ During a fight the player works that out again every second, with the health tha
 
 - Only when they are faster than all of the mobs. From an enderman or an archer nobody gets away, so they fight on. A warden is the exception: it is as fast as a player who sprints, but one hit of it kills, so they run nevertheless.
 - To a place 20 blocks from all of them, on ways that [goto](goto.md) takes and not past them, rather toward where the player was going before.
-- It is over when nothing is within 16 blocks. The reply is then `ERR NOT_KILLED | you have got away from the mobs`, with the place and the health.
+- It is over when nothing is within 16 blocks. The reply is then `ERR NOT_KILLED | you have got away from the mobs`, with the place and the health. The hint is to eat and let the health come back before the next attack. Better weapons and armor come first only when the player has to get away once more.
 - With `anyway=true` they fight to the end.
 
 ## Limits

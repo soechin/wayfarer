@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodConstants;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
@@ -124,7 +125,9 @@ final class Fight implements Action {
 
 	private ToolResult gotAway() {
 		return ToolResult.error(ErrorCode.NOT_KILLED, "you have got away from the mobs, because they would have killed you; you are at "
-			+ BlockSurroundings.text(player.blockPosition()) + " with health=" + player.getHealth(), "eat and make better weapons and armor before you attack them again");
+			+ BlockSurroundings.text(player.blockPosition()) + " with health=" + player.getHealth(),
+			"call eat until food is " + FoodConstants.HEAL_LEVEL + " or more, and go on with something else until health is " + Math.round(player.getMaxHealth())
+				+ " again; then call attack again, and when you get away once more, make better weapons and armor first");
 	}
 
 	private ToolResult gaveUp(FightProgress.State state) {
