@@ -1,6 +1,6 @@
 # goto
 
-Walks the player to a block position and answers when the walk ends.
+Walks the player to a block position, through doors that it opens and closes, and answers when the walk ends.
 
 ## Arguments
 
@@ -21,9 +21,15 @@ OK pos=15,252,-5
 - On a partial block, such as a slab or a dirt path, the feet are in that block itself, so `y` is its own `y`, not the one above.
 - A target that is half a block off is understood: the block of stairs means the place on top of them, and the block above a slab or a dirt path means the place on it.
 
+```
+OK pos=15,252,-5 left_open=12,64,-5
+```
+
+`left_open` is only there when the player has opened a door on the way that could not be closed again and is still open. It is the lower half of the door, and several are separated by `;`.
+
 ## The route
 
-A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below).
+A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Among routes that take equally long, it keeps near the straight line to the target.
 
 A place to stand is a floor with room for the body above it (the player is 1.8 tall).
 
@@ -44,7 +50,7 @@ A move goes one block north, east, south or west.
 
 The head needs room at the higher of the two heights, on both blocks.
 
-It does not walk diagonally, dig, place blocks, swim or jump over gaps.
+The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not dig, place blocks, swim or jump over gaps.
 
 ### Costs
 
@@ -57,18 +63,22 @@ Calculated from vanilla physics, in ticks.
 | A drop of 1 block | 9.6 | 10.0 |
 | A drop of 2 blocks | 11.6 | 13.0 |
 | A drop of 3 blocks | 13.6 | 14.0 |
+| A closed door on the way | | 11 more |
+
+A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
 ### Blocks
 
 | Kind | Blocks |
 |---|---|
 | Free | Blocks with nothing to bump into, such as air or grass |
+| Free but for the leaf | [Doors](#doors) |
 | Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors |
 
 Never stood on or walked through:
 
 - liquids
-- blocks without such a top, such as doors, fences, walls and chests
+- blocks without such a top, such as fences, walls and chests
 - beds, scaffolding and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
@@ -77,10 +87,21 @@ Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
-- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to where the player is on the way, as from the fireball of a blaze.
+- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
 - A player who is already on a magma block walks off it.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.
 - Unloaded areas count as blocked.
+
+### Doors
+
+A door is a leaf on one side of its block, as high and as wide as the block and 3/16 thick. The rest of the block is room for the body, whether the door is open or closed and whatever it is made of.
+
+- The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
+- `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
+- An iron door that is closed bars the way, and so does an open door whose leaf is across it. The route then leads around.
+- Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
+- The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
+- The route does not drop into a doorway, because the player could land on the leaf.
 
 ### Keeping away from danger
 
@@ -105,7 +126,7 @@ The route stays one block away from danger, where there is another way that is n
 When nobody can stand at the given `y`, the player does not move.
 
 - The hint names the height the player would get to without `y`, for example `at this x and z you can walk to y=139`.
-- If there is none, the error is the same as without `y`: there is no route at any height.
+- If there is none, the error is the same as without `y`: there is no route at any height, or a [closed door](#doors) is there.
 
 ### No route
 
@@ -117,7 +138,7 @@ The error names the place nearest to the target among those the search reached, 
 
 ### No way out
 
-When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed door.
+When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.
 
 The error then says so, and its hint is to pick a target inside that area.
 
@@ -127,9 +148,73 @@ The error then says so, and its hint is to pick a target inside that area.
 
 The player's input is replaced while walking.
 
-- Each tick the player faces the center of the next block and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
+- Each tick the player faces the center of the next block, or of one farther on where the ground is open, and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
 - The player walks and never sprints, and the auto-jump option does nothing meanwhile.
 - A block counts as reached when the player is in it, at most 0.6 blocks above its floor.
+
+### Straight ways
+
+Over open ground the player walks in a straight line at any angle. Each tick it looks at the next 6 steps of the route and heads for the farthest one with an open way to it. The way is open when all that the body passes over, to the very corners,
+
+- is level: nothing in it is more than 1/16 of a block higher than the rest, as grass is beside a dirt path
+- is not beside [danger](#keeping-away-from-danger), so the player keeps the same distance from it as the route does
+
+When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more. A straight way goes on to the middle of its last step, so on open ground the player does not turn to a side right before the target.
+
+Everywhere else, such as on stairs and slabs, through a doorway, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
+
+Measured in the game, on a stone platform and on natural ground (windswept hills, forest and meadow):
+
+| Walk | From block to block | Straight |
+|---|---|---|
+| 40 blocks along a row | 188 ticks | 188 ticks |
+| 28 blocks east and 28 south | 264 ticks | 187 ticks |
+| 36 blocks east and 18 south | 255 ticks | 190 ticks |
+| 67 walks of about 40 blocks on natural ground | 21,173 ticks | 18,959 ticks |
+
+The 67 are all the walks that arrived both times. The generated ground was not quite the same in the two runs. In 61 of the walks the route had as many steps and height changes both times: they took 19,104 and 17,216 ticks, and none was slower. Of the other 6, one was slower, on a longer route.
+
+### Doorways
+
+The leaf of a door leaves 0.8125 blocks, and the body is 0.6 wide. In the middle of the block it would have only 0.0125 blocks to spare. So the player
+
+- heads for the middle of what the leaf leaves free, with 0.1 blocks to spare on each side
+- lines up for that in the block before, and does not go on while the body would touch the leaf
+- brakes a slide to a side that would end at the leaf
+
+When somebody closes the door on the way, the walk ends because the blocks changed.
+
+### Opening doors
+
+- The player stops in front of the door and opens it as [switch_block](switch_block.md) does, by the same rules. In a doorway, they open the next door from there.
+- They walk through and stop at the first place behind it that is in no doorway. There they turn round and close it the same way.
+- Where doorways follow one another and the way turns in one of them, they close the doors behind them from there. From behind the corner, the wall can hide a door.
+- A door that is open when they come stays open, also when somebody else or a pressure plate has just opened it.
+- Of a double door, only the leaf on the route is opened.
+
+A door stays closed when something would come off or down with it, such as a torch on it. The route then leads around it, or through another door.
+
+When a door does not open, it counts as a wall until the call ends, and the player looks for another way from where they are. That is so when:
+
+- `switch_block` would refuse to open it
+- something is in front of it for 3 seconds, such as a mob
+- the server takes it back, as in a protected area
+
+When there is no other way, the error names each of these doors and says why:
+
+```
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=pick a target inside it
+```
+
+A door that does not close again does not stop the player. The reply tells of it as [`left_open`](#reply). When the call ends early between opening a door and closing it, the error tells which one is open:
+
+```
+ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=wait, and call get_status to see when you are resumed
+```
+
+Neither of them names a door that somebody else has closed by then.
+
+It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 2 minutes more than the first route can take, the call ends as `STUCK`.
 
 ### Stairs and steps down
 
@@ -138,7 +223,7 @@ The player's input is replaced while walking.
 
 ### Corners
 
-The player turns only when its whole body is inside the block, so that it does not touch the block at the inner corner, which may be fire. This takes about one tick more a turn.
+From block to block, the player turns only when its whole body is inside the block, so that it does not touch the block at the inner corner, which may be fire. This takes about one tick more a turn.
 
 The same holds at the start:
 
@@ -150,7 +235,7 @@ The same holds at the start:
 The player slides on after the keys are released: about 0.26 blocks on ordinary ground and 1.7 on ice (calculated). So it brakes by pressing back when a part of the body would slide out of:
 
 - the target, a turn or a landing, already in the block before it
-- the side of the way, for example after a turn on ice
+- the side of the way, for example after a turn on ice, or beside a straight way that is not open there
 
 On ordinary ground this never slows it down before a turn.
 
@@ -167,6 +252,10 @@ Every tick:
 - The player must be in the last step, the next one, between them or in the air above them.
 - The next step must still be possible in the world as it is now.
 - Once the player is in that step, it must still be a place to stand, even while the block behind holds the player up.
+
+On a straight way the player is beside these steps instead, and the way must still be open. When it no longer is, the player heads for a nearer step, or goes on from block to block.
+
+A player who is beside the steps after that, or after a push, goes straight to the first of the next 6 steps that it gets to on level ground. One where the slide to a side has room comes first, because there may be a fire beside the way.
 
 Otherwise the walk ends.
 
@@ -189,7 +278,7 @@ When the walk ends for any reason, the keyboard input comes back.
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
-The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen).
+The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen). They show the route from block to block, also behind doors that are still closed, so beside a straight way they are a little off the line.
 
 ## Limits
 
@@ -198,6 +287,7 @@ The player sees the way and the target as particles, see [On the screen](README.
 - It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
+- It opens doors whatever is behind them, such as mobs.
 
 ### Known problems
 
@@ -205,6 +295,11 @@ The player sees the way and the target as particles, see [On the screen](README.
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
+- After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
+- Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
+- When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
+- When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
+- On a slow connection, a pressure plate can open a door on the server just before the click of the player gets there, which then closes it. That door counts as one that did not open, and the next `goto` can open it. This follows from the code and was not seen in the game.
 
 ## Errors
 
@@ -216,14 +311,16 @@ The player sees the way and the target as particles, see [On the screen](README.
   - The player is not in a place to stand. The reason then names the block under them, as `get_surroundings` does.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
-  - There is no route.
+  - The target is a closed door.
+  - There is no route. The reason then names the doors that [did not open](#opening-doors).
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
   - The player is riding something or is a spectator.
-- `STUCK`: the reason says where the player stopped.
+- `STUCK`: the reason says where the player stopped, and which door they have left open.
   - A step took more than 2.5 seconds.
-  - Something moved the player off the route.
+  - Something moved the player off the route, to where no level way leads back.
   - The blocks on the way changed.
+  - Doors did not open, and the time for other ways is up.
   - The player respawned or changed dimension.
   - The AI cancelled the call, ended its session or connected again. It does not see this reply.
 - `DEAD`
@@ -251,6 +348,7 @@ In a world, on a stone platform at y=250:
 - A target where the player already stands gives `OK`.
 - Stairs at an inner corner read as high on every side, upside-down stairs as a full block, and stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
+- Across an open platform, 16 blocks to the east and 8 to the south, the player stays within a block of the straight line and arrives sooner than it could along the rows.
 
 Targets that cannot be walked to:
 
@@ -271,6 +369,36 @@ Pausing and cancelling:
 - The same holds after connecting again during a walk.
 - When the player changes dimension or leaves the world during a walk, the reply is the exact error for that.
 
+### GotoDoorwayGameTest
+
+On a platform at y=250, with a wall across it and a door in the wall.
+
+- For doors that face each way, with the hinge on each side, open and closed, the leaf is read on the right side of the block.
+- Through an open oak door with the hinge on either side, and through an open iron door, the player walks both ways. They come from one side of the door and go to the other, and run into nothing on the way.
+- The player sets out in a doorway, walks into it and stops there, and goes on from there to the other side.
+- Up a step with an open door on it, down behind it, and back.
+- An open door with its leaf across the way, and a closed iron door: the error says that the player cannot walk out of the area. With a gap in the wall, the player walks around through that.
+
+### GotoOpensDoorsGameTest
+
+On the same platform. The whole reply is exactly as expected each time, and the doors are checked on the server afterwards.
+
+- Through a closed oak door into a closed room and out again, with the leaf on either side of the block and the hinge on either side: the door is closed behind the player.
+- Through an oak door and a copper door, there and back, with room between them and right behind each other: both are closed afterwards.
+- Through three doors right behind each other, with a turn to the side in the last doorway: all three are closed afterwards.
+- Over a step with a closed door on it, and back.
+- Out of the doorway of a closed door: to the side of the leaf it is opened and closed, to the other side it stays closed.
+- An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
+- With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
+- A closed iron door: the `NO_PATH` error.
+- A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error gives the same reason.
+- A door that the server does not let the player open: the error says so. With a gap in the wall the player goes around through that instead.
+- A door behind a villager: the error says so after 3 seconds.
+- A door that the server does not let the player close again: the player arrives, and `left_open` names it.
+- A pause right after the click, and one in the doorway: the error names the door that is left open.
+- A door that somebody else closes right after the player has opened it: the walk ends, and the error names no door. One that the player could not close, but somebody else does while they walk on: there is no `left_open`.
+- A closed door as the target, by either half, without a height, and one block below or above it: the error names the door.
+
 ### GotoSafetyGameTest
 
 At y=250.
@@ -278,6 +406,7 @@ At y=250.
 On a platform:
 
 - The player walks around the place beside a trench on the straight way, once with lava in the trench and once with a deep drop.
+- From corner to corner of an open square, past a fire and past a deep hole beside the straight line, the player is never in a block next to it.
 - From the edge of a pit of lava, with the middle of the body over the lava, the player gets to the other side unhurt, although the way around is long.
 
 On rows one block wide:
@@ -319,7 +448,7 @@ The player walks 45 legs between named places. On each leg:
 All legs are walked, then every problem is reported at once.
 
 - **Cellar**
-  - A labyrinth whose shortcuts are a door, a fence, a chest, brittle ice about to break and a gap one block high.
+  - A labyrinth whose shortcuts are a closed iron door, a fence, a chest, brittle ice about to break and a gap one block high.
   - A causeway over lava past a gap, magma and water.
   - A low ceiling past a step it leaves no room to climb.
 - **Garden**

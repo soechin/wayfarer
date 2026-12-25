@@ -9,6 +9,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
@@ -41,14 +42,25 @@ public final class Switching {
 		LocalPlayer player = Minecraft.getInstance().player;
 		ToolResult impossible = impossible(player, pos);
 		if (impossible != null) return Started.answered(impossible);
+		boolean restricted = Switches.read(player.level().getBlockState(pos), pos).kind().needsBuilding();
+		unavailable = restricted ? control.unavailableTo("change") : null;
+		return unavailable != null ? Started.answered(unavailable) : control.start(player, ready(player, pos, state), cancelled);
+	}
+
+	/**
+	 * Checks whether there is something to switch for a player whose game mode allows it.
+	 *
+	 * @param state the one that the AI wants, or null
+	 */
+	public static Ready ready(LocalPlayer player, BlockPos pos, String state) {
+		ToolResult impossible = impossible(player, pos);
+		if (impossible != null) return Ready.answered(impossible);
 		Block block = Switches.read(player.level().getBlockState(pos), pos);
-		ToolResult restricted = block.kind().needsBuilding() ? control.unavailableTo("change") : null;
-		if (restricted != null) return Started.answered(restricted);
 		ToolResult invalid = SwitchRules.invalid(block, state);
-		if (invalid != null) return Started.answered(invalid);
+		if (invalid != null) return Ready.answered(invalid);
 		String target = SwitchRules.target(block, state);
 		ToolResult answer = answer(player, pos, target);
-		return answer != null ? Started.answered(answer) : control.start(player, new Switch(player, pos, block, target), cancelled);
+		return answer != null ? Ready.answered(answer) : Ready.to(new Switch(player, pos, block, target));
 	}
 
 	/** Why the player cannot click on something to switch there, or null. */
@@ -120,7 +132,7 @@ public final class Switching {
 
 		@Override
 		public int maxTicks() {
-			return ClickProgress.MAX_TICKS * block.kind().maxClicks() + Drops.MAX_TICKS;
+			return block.kind().maxTicks();
 		}
 
 		@Override

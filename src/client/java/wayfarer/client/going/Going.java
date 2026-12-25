@@ -1,0 +1,35 @@
+package wayfarer.client.going;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import wayfarer.client.control.PlayerControl;
+import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.nav.Walking;
+import wayfarer.core.going.Journey;
+import wayfarer.core.going.RouteSearch;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.result.ToolResult;
+
+import java.util.concurrent.Future;
+
+/** Walks the player somewhere, also through doors that they open and close, one {@link DoorWalk} at a time. Client thread only. */
+public final class Going {
+	private final PlayerControl control;
+
+	public Going(PlayerControl control) {
+		this.control = control;
+	}
+
+	/** Finds a route to {@code goal} and starts to walk it until {@code cancelled} is done. */
+	public Started start(Goal goal, Future<?> cancelled) {
+		ToolResult unavailable = control.unavailable();
+		if (unavailable != null) return Started.answered(unavailable);
+		LocalPlayer player = Minecraft.getInstance().player;
+		ToolResult unable = Walking.unable(player, Walking.place(player, Walking.around(player)), goal);
+		if (unable != null) return Started.answered(unable);
+		RouteSearch search = new RouteSearch();
+		WayAhead way = WayAhead.find(player, goal, search);
+		return way.route() == null ? Started.answered(way.none())
+			: control.start(player, new DoorWalk(player, goal, search, new Journey(search, way.route())), cancelled);
+	}
+}

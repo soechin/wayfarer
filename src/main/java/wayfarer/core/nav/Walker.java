@@ -2,14 +2,18 @@ package wayfarer.core.nav;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
- * Follows a route one game tick at a time: says which way to face and which keys to press. A step is reached when the
- * player is in its block, but the player turns toward the next one only when the whole body is inside, so that it does
- * not cut the corner. The walk ends when the player rests in the goal with its whole body, so that it stands on nothing
- * else. The player brakes by pressing back while facing the way it slides: before sliding or falling past a step, and before
- * the walk ends early. The walk ends early when a step takes too long, the player leaves the route, or the blocks on the way
- * change.
+ * Follows a route one game tick at a time: says which way to face and which keys to press.
+ *
+ * <p>Over open, level ground the player goes straight to a step farther on, see {@link Ground#isOpen}, and looks again every
+ * tick. Everywhere else it goes from step to step. A step is reached when the player is in its block, but the player turns
+ * toward the next one only when the whole body is inside, so that it does not cut the corner.
+ *
+ * <p>The walk ends when the player rests in the goal with its whole body, so that it stands on nothing else. The player brakes
+ * by pressing back while facing the way it slides: before sliding or falling past a step, and before the walk ends early. The
+ * walk ends early when a step takes too long, the player leaves the route, or the blocks on the way change.
  */
 public final class Walker {
 	/**
@@ -35,8 +39,11 @@ public final class Walker {
 	 * block behind the landing (measured: 0.19 blocks after a drop of 1). Cost: each drop takes a few ticks longer.
 	 */
 	static final double LEDGE_MARGIN = 0.05;
-	/** Derived: a block is one unit wide, so its center is half a block in from its corner. */
-	static final double BLOCK_CENTER = 0.5;
+	/**
+	 * Design choice: when the player sets out on a straight way, it has this much more room on each side than the player
+	 * slides, so that a small push does not end it at once. Cost: past a wall or a step, the player sets out a little later.
+	 */
+	static final double SIDE_MARGIN = 0.1;
 	/**
 	 * Design choice: lengths that differ by less than a thousandth of a block count as equal: the height of the feet and
 	 * of the floor, and the middle of the body and of a block, where the direction from one to the other is meaningless.
@@ -49,9 +56,12 @@ public final class Walker {
 		ARRIVED,
 		/** A step took more than {@link #STEP_TICKS}. */
 		STUCK,
-		/** The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above. */
+		/**
+		 * The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above, and gets straight to
+		 * none of the next steps on level ground.
+		 */
 		OFF_ROUTE,
-		/** The blocks changed, so the next step can no longer be made or stood on. */
+		/** The blocks changed, so the next step can no longer be made or stood on, or a straight way no longer leads to any of the next ones. */
 		WAY_CHANGED
 	}
 
@@ -65,13 +75,21 @@ public final class Walker {
 	}
 
 	private final Grid world;
+	private final boolean keepsToSteps;
 	/** The world for the player where they are now, so that they walk on out of a fire that comes to that place. */
 	private Grid grid;
 	private final List<Pos> steps;
+	/** The step reached or passed last, or the start. */
 	private Pos last;
 	private double lastFloor;
 	private int next;
+	/** The step that the player heads for: the next one, or one farther on. */
+	private int ahead;
 	private double floor;
+	/** Where the player was in the last tick if they go straight to that step, or null if they go from step to step. */
+	private Motion straightFrom;
+	/** Whether to stop sliding to a side first, because there may be no room for that beside the straight way, or it has just ended. */
+	private boolean slidesAside;
 	/** Whether the way to the next step needs a jump. */
 	private boolean climbs;
 	/** Whether to come down on the next step slowly, because the player has to land, stop or turn on it. */
@@ -83,13 +101,15 @@ public final class Walker {
 	private int ticksStopping;
 
 	/**
-	 * @param grid  the world, read again on the way
-	 * @param start where the route starts
-	 * @param steps the route from {@link #stepsFrom}; at least one step
+	 * @param grid         the world, read again on the way
+	 * @param start        where the route starts
+	 * @param steps        the route from {@link #stepsFrom}; at least one step
+	 * @param keepsToSteps whether the player has to stay on the steps where they could also go straight over open ground
 	 */
-	public Walker(Grid grid, Pos start, List<Pos> steps) {
+	public Walker(Grid grid, Pos start, List<Pos> steps, boolean keepsToSteps) {
 		if (steps.isEmpty()) throw new IllegalArgumentException("a route needs a step");
 		world = grid;
+		this.keepsToSteps = keepsToSteps;
 		this.grid = grid;
 		this.steps = List.copyOf(steps);
 		head(start, 0);
@@ -112,15 +132,21 @@ public final class Walker {
 	/** Makes {@code index} the next step. */
 	private void head(Pos from, int index) {
 		last = from;
+		lastFloor = grid.floor(last);
 		next = index;
 		ticksOnStep = 0;
+		goToNextStep();
+	}
+
+	private void goToNextStep() {
+		straightFrom = null;
+		slidesAside = false;
+		ahead = next;
 		Pos target = steps.get(next);
-		lastFloor = grid.floor(last);
 		floor = grid.floor(target);
 		double step = step(target);
 		climbs = step > Body.STEP_HEIGHT;
-		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
-		lands = step < 0 && Body.fallTicks(-step) > 1 && !(Moves.walked(step) && walksStraightOn());
+		lands = !Body.isLevel(-step) && !(Moves.walked(step) && walksStraightOn());
 		staysIn = lands || !goesStraightOn();
 	}
 
@@ -132,8 +158,7 @@ public final class Walker {
 
 	/** Whether the route goes on in the same direction after the next step. */
 	private boolean goesStraightOn() {
-		if (next == steps.size() - 1) return false;
-		return steps.get(next).straightOn(last, steps.get(next + 1));
+		return next < steps.size() - 1 && steps.get(next).straightOn(last, steps.get(next + 1));
 	}
 
 	/** The same, without a jump or a fall off a ledge. */
@@ -146,7 +171,12 @@ public final class Walker {
 	 * at most {@link #STOP_TICKS}. The tick that reaches a step already counts toward the next one.
 	 */
 	public int maxTicks() {
-		return steps.size() * STEP_TICKS + 1 + STOP_TICKS;
+		return maxTicks(steps.size());
+	}
+
+	/** The same for a walk of so many steps. */
+	public static int maxTicks(int steps) {
+		return steps * STEP_TICKS + 1 + STOP_TICKS;
 	}
 
 	/** How far the walk has come, with at most {@code most} of the next steps. */
@@ -160,8 +190,8 @@ public final class Walker {
 	public Move tick(Motion m) {
 		if (failed == null) failed = advance(m);
 		if (failed != null) return stop(m);
-		Pos target = steps.get(next);
-		boolean inGoal = next == steps.size() - 1 && standsOn(m, target);
+		Pos target = steps.get(ahead);
+		boolean inGoal = ahead == steps.size() - 1 && standsOn(m, target);
 		if (inGoal && m.restsInside(target)) {
 			// Until it has slid in, the answer would say that the player is where it is not yet.
 			boolean arrived = m.isInside(target) && m.coast() <= STILL;
@@ -170,15 +200,72 @@ public final class Walker {
 		return walk(m, target);
 	}
 
-	/** Moves on to the next step when this one is reached; answers why the walk has to end, or null. */
+	/** Moves on to the next step when this one is reached, and decides where to go; answers why the walk has to end, or null. */
 	private State advance(Motion m) {
-		Pos ahead = steps.get(next);
-		grid = world.leaving(m.over(ahead) ? ahead : last);
-		if (next < steps.size() - 1 && reached(m, ahead)) head(ahead, next + 1);
-		Pos target = steps.get(next);
+		Pos headedFor = steps.get(ahead);
+		grid = world.leaving(m.over(headedFor) ? headedFor : straightFrom == null ? last : m.feet());
+		moveOn(m);
+		Motion before = straightFrom;
+		boolean straight = !keepsToSteps && goesStraight(m, headedFor);
+		if (!straight && before != null) {
+			goToNextStep();
+			// The player can be in that step already: on a straight way it counts as passed only once they are as near to its end.
+			moveOn(m);
+			slidesAside = true;
+		}
 		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
+		if (straight) return null;
+		Pos target = steps.get(next);
 		if (wayChanged(m, target)) return State.WAY_CHANGED;
-		return onRoute(m, target) ? null : State.OFF_ROUTE;
+		if (onRoute(m, target)) return null;
+		return before != null && !new Straight(grid, before).isLevel(headedFor, 0) ? State.WAY_CHANGED : State.OFF_ROUTE;
+	}
+
+	/** Makes the step after the one that the player heads for the next one, when that is reached. */
+	private void moveOn(Motion m) {
+		Pos headedFor = steps.get(ahead);
+		if (ahead < steps.size() - 1 && reached(m, headedFor)) head(headedFor, ahead + 1);
+	}
+
+	/**
+	 * Goes straight as far ahead as possible, where the ground is open. Elsewhere, a player who is on no step, because the
+	 * ground was open until now or something pushed them, goes straight back to one that they get to on level ground.
+	 */
+	private boolean goesStraight(Motion m, Pos headedFor) {
+		Straight way = new Straight(grid, m);
+		// Only when they set out, or turn: a player who is on that way already has a part of the slide behind them.
+		int index = Guide.ahead(steps, next - 1, to -> way.isOpen(to, to.equals(headedFor) ? 0 : m.coastAside(to) + SIDE_MARGIN));
+		// A straight way goes on to the middle of its last step, so that the player does not turn to a side right before it.
+		boolean open = index > next || straightFrom != null && way.isOpen(steps.get(next), 0);
+		if (!open) index = onRoute(m, steps.get(next)) ? -1 : back(m, way);
+		if (index < 0) return false;
+		Pos target = steps.get(index);
+		// A step beside the way is passed when the player is as near to the end of the way as the step is.
+		while (next < index && m.distance(target) <= steps.get(next).distance(target)) head(steps.get(next), next + 1);
+		straightFrom = m;
+		ahead = index;
+		floor = grid.floor(target);
+		climbs = false;
+		lands = false;
+		staysIn = index > next || !goesStraightOn();
+		slidesAside = !way.isOpen(target, m.coastAside(target));
+		return true;
+	}
+
+	/**
+	 * The first of the next steps that the player gets to on level ground, or -1. One where their slide to a side has room comes first,
+	 * because there may be a fire beside the way.
+	 */
+	private int back(Motion m, Straight way) {
+		int roomy = firstAhead(to -> way.isLevel(to, m.coastAside(to)));
+		return roomy < 0 ? firstAhead(to -> way.isLevel(to, 0)) : roomy;
+	}
+
+	private int firstAhead(Predicate<Pos> isGood) {
+		for (int i = next; i < Math.min(next + Guide.AHEAD, steps.size()); i++) {
+			if (isGood.test(steps.get(i))) return i;
+		}
+		return -1;
 	}
 
 	/**
@@ -196,7 +283,7 @@ public final class Walker {
 	 * bounce on slime can carry the body right onto the edge of the step after this one; then there is nothing left to do here.
 	 */
 	private boolean reached(Motion m, Pos step) {
-		Pos after = steps.get(next + 1);
+		Pos after = steps.get(ahead + 1);
 		if (m.onGround() && m.over(step) && m.touches(after) && Math.abs(m.y() - grid.floor(after)) < EPSILON) return true;
 		return lands ? standsOn(m, step) : m.over(step) && m.y() > floor - EPSILON && m.y() - floor <= Body.STEP_HEIGHT;
 	}
@@ -217,12 +304,20 @@ public final class Walker {
 	}
 
 	private Move walk(Motion m, Pos target) {
+		// What the leaf of a door leaves free at both ends of the step. A straight way leads through no doorway.
+		Gap gap = straightFrom == null ? Gap.at(grid, last).and(Gap.at(grid, target)) : Gap.WHOLE;
+		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn, or against the
+		// leaf of a door. On a straight way there is none.
+		Pos aim = straightFrom == null && m.over(last) && m.reachesOverSide(last, target, gap) ? last : target;
+		if (slidesAside && canBrake(m, Math.hypot(m.asideX(aim), m.asideZ(aim)))) return brake(m.asideX(aim), m.asideZ(aim));
+		slidesAside = false;
+
 		// A straight step has one side axis; sliding along it leaves the route, for example after a turn on ice. Where the
 		// player has to land, stop or turn, both axes matter, already on the way there: on ice, braking inside is too late.
 		// Not during a jump until it is over the block, because it needs its speed to get there.
 		boolean bothAxes = staysIn && (m.onGround() || !climbs || m.over(target));
-		double overX = bothAxes || target.x() == last.x() ? m.excessX(target) : 0;
-		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target) : 0;
+		double overX = bothAxes || target.x() == last.x() ? m.excessX(target, gap) : 0;
+		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target, gap) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
 		boolean onLedge = lands && m.over(target) && m.onGround() && m.y() > floor + EPSILON;
@@ -230,10 +325,8 @@ public final class Walker {
 		boolean slidesOff = onLedge && m.speed() > 0 && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
-		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn.
-		Pos aim = m.over(last) && m.reachesOverSide(last, target) ? last : target;
-		double dx = aim.x() + BLOCK_CENTER - m.x();
-		double dz = aim.z() + BLOCK_CENTER - m.z();
+		double dx = m.toMiddleX(aim, gap);
+		double dz = m.toMiddleZ(aim, gap);
 		float yaw = Math.hypot(dx, dz) < EPSILON ? Float.NaN : yaw(dx, dz);
 		boolean jump = climbs && aim.equals(target) && m.onGround() && m.blocked() && floor - m.y() > Body.STEP_HEIGHT;
 		return new Move(State.WALKING, yaw, Keys.FORWARD, jump);

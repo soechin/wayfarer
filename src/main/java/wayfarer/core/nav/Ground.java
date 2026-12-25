@@ -1,8 +1,11 @@
 package wayfarer.core.nav;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -25,8 +28,18 @@ public final class Ground {
 	/**
 	 * @param feet  where their feet are in the column, or null when they do not get there
 	 * @param floor how high their feet are then; without end for a wall, and without end below them for danger and what they avoid
+	 * @param gap   which part of the column is free for them: not the leaf of a door, which is like a wall of its own
 	 */
-	record Column(Side side, Pos feet, double floor) {
+	record Column(Side side, Pos feet, double floor, Gap gap) {
+		boolean isDoorway() {
+			return !gap.equals(Gap.WHOLE);
+		}
+
+		/** Whether a body whose middle is there, seen from the corner of the column, and that reaches into the column, runs into the leaf of a door. */
+		private boolean hasLeafAt(double x, double z) {
+			return gap.minX() > 0 && x - Body.HALF_WIDTH < gap.minX() - EPSILON || gap.maxX() < 1 && x + Body.HALF_WIDTH > gap.maxX() + EPSILON
+				|| gap.minZ() > 0 && z - Body.HALF_WIDTH < gap.minZ() - EPSILON || gap.maxZ() < 1 && z + Body.HALF_WIDTH > gap.maxZ() + EPSILON;
+		}
 	}
 
 	private record Way(Pos from, int x, int z) {
@@ -34,12 +47,15 @@ public final class Ground {
 
 	/** Small enough that a body that stands exactly at a wall does not touch it because of rounding. */
 	private static final double EPSILON = 1e-6;
-	/** Design choice: closer together than the body is wide, so that nothing is missed in between. */
+	/**
+	 * Design choice: closer together than the body is wide, so that no block is missed in between. Cost: the corner of one can be, by up to
+	 * 0.18 blocks (derived: at 45 degrees, half of the 0.35 blocks along x and z between two samples). A fight looks again every tick.
+	 */
 	private static final double SAMPLE = 0.5;
 
-	private static final Column WALL = new Column(Side.WALL, null, Double.POSITIVE_INFINITY);
-	private static final Column AVOIDED = new Column(Side.AVOIDED, null, Double.NEGATIVE_INFINITY);
-	private static final Column DANGER = new Column(Side.DANGER, null, Double.NEGATIVE_INFINITY);
+	private static final Column WALL = new Column(Side.WALL, null, Double.POSITIVE_INFINITY, Gap.WHOLE);
+	private static final Column AVOIDED = new Column(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
+	private static final Column DANGER = new Column(Side.DANGER, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
 
 	private final Grid grid;
 	private final Map<Way, Column> known = new HashMap<>();
@@ -62,16 +78,19 @@ public final class Ground {
 
 	private Column find(Pos feet, int x, int z) {
 		Place from = grid.place(feet);
-		if (feet.x() == x && feet.z() == z) return new Column(Side.FREE, feet, from.floor());
+		if (feet.x() == x && feet.z() == z) return new Column(Side.FREE, feet, from.floor(), Gap.of(grid, from.room(from.floor())));
 		int y = feet.y();
 		for (Pos pos = new Pos(x, Moves.highest(from), z); pos.y() >= y - Body.MAX_DROP - 1; pos = pos.down(1)) {
 			Cell in = grid.cell(pos);
 			Place to = Place.of(pos, in, grid.cell(pos.down(1)));
 			if (to != null) {
 				double step = Moves.step(from, to);
-				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor());
+				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) {
+					Gap gap = Gap.of(grid, to.room(Math.max(from.floor(), to.floor())));
+					return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor(), gap);
+				}
 			}
-			if (pos.y() <= y + 1 && in.kind() != Cell.Kind.OPEN) return in.top() > 0 ? WALL : isHarmful(in) ? DANGER : AVOIDED;
+			if (pos.y() <= y + 1 && !in.hasRoom()) return in.top() > 0 ? WALL : isHarmful(in) ? DANGER : AVOIDED;
 		}
 		return DANGER;
 	}
@@ -81,7 +100,10 @@ public final class Ground {
 		return cell.kind() == Cell.Kind.HARMFUL || cell.kind() == Cell.Kind.UNLOADED;
 	}
 
-	/** Whether a body gets straight from there to the middle of {@code to} without touching a wall or danger on the way. */
+	/**
+	 * Whether a body gets straight from there to the middle of {@code to} without touching a wall, danger or what they avoid. Not through a doorway:
+	 * at an angle it would run into the frame or the leaf, so the player goes through from step to step.
+	 */
 	boolean isClear(Pos feet, double x, double z, Pos to) {
 		double toX = to.x() + 0.5;
 		double toZ = to.z() + 0.5;
@@ -90,11 +112,59 @@ public final class Ground {
 		for (int i = 1; i <= samples; i++) {
 			double midX = x + (toX - x) * i / samples;
 			double midZ = z + (toZ - z) * i / samples;
-			Pos now = at;
-			if (Stream.of(Side.WALL, Side.AVOIDED, Side.DANGER).anyMatch(side -> touches(now, midX, midZ, side))) return false;
+			if (under(at, midX, midZ).anyMatch(column -> column.feet() == null || column.isDoorway())) return false;
 			at = column(at, (int) Math.floor(midX), (int) Math.floor(midZ)).feet();
 		}
 		return at.y() == to.y();
+	}
+
+	/**
+	 * Whether a body gets straight from there to the middle of {@code to} without any step up or down: everything that it passes over is
+	 * equally high, see {@link Body#isLevel}, including what it is over now, and no doorway. Unlike in {@link #isClear}, no corner is missed.
+	 *
+	 * @param room how much of that there has to be on each side of the body
+	 */
+	boolean isLevel(Pos feet, double x, double z, Pos to, double room) {
+		return isLevel(feet, x, z, to, room, _ -> true);
+	}
+
+	/** The same, and nothing is beside the way that a route keeps away from. */
+	boolean isOpen(Pos feet, double x, double z, Pos to, double room) {
+		return isLevel(feet, x, z, to, room, pos -> Danger.factor(grid, pos) == 1);
+	}
+
+	private boolean isLevel(Pos feet, double x, double z, Pos to, double room, Predicate<Pos> isGood) {
+		if (!to.equals(column(feet, to.x(), to.z()).feet())) return false;
+		double lowest = Double.POSITIVE_INFINITY;
+		double highest = Double.NEGATIVE_INFINITY;
+		for (Pos pos : passed(x, z, to, room)) {
+			Column column = column(feet, pos.x(), pos.z());
+			if (column.feet() == null || column.isDoorway() || !isGood.test(column.feet())) return false;
+			lowest = Math.min(lowest, column.floor());
+			highest = Math.max(highest, column.floor());
+		}
+		return Body.isLevel(highest - lowest);
+	}
+
+	/** The blocks, as high as {@code to}, in whose columns a body gets on the straight way to the middle of {@code to}, with that much room on each side. */
+	private static List<Pos> passed(double x, double z, Pos to, double room) {
+		double wayX = to.x() + 0.5 - x;
+		double wayZ = to.z() + 0.5 - z;
+		// Not 0, for a body that is right there.
+		double length = Math.max(Math.hypot(wayX, wayZ), EPSILON);
+		double roomX = room * Math.abs(wayZ) / length;
+		double roomZ = room * Math.abs(wayX) / length;
+		// Derived: seen along the way, a square is as wide as its side times (|x| + |z|) / length of the way, and the body and a block touch
+		// when their middles are less than half of both widths apart. Here all of it is multiplied by the length.
+		double touching = (Body.HALF_WIDTH + 0.5 - EPSILON) * (Math.abs(wayX) + Math.abs(wayZ)) + room * length;
+		List<Pos> passed = new ArrayList<>();
+		for (int cx = first(Math.min(x, x + wayX) - roomX); cx <= last(Math.max(x, x + wayX) + roomX); cx++) {
+			for (int cz = first(Math.min(z, z + wayZ) - roomZ); cz <= last(Math.max(z, z + wayZ) + roomZ); cz++) {
+				double apart = Math.abs((cx + 0.5 - x) * wayZ - (cz + 0.5 - z) * wayX);
+				if (apart <= touching) passed.add(new Pos(cx, to.y(), cz));
+			}
+		}
+		return passed;
 	}
 
 	/** Whether a part of the body whose middle is there, and that comes from {@code feet}, is over a column like that. */
@@ -112,8 +182,12 @@ public final class Ground {
 		return under(feet, x, z).mapToDouble(Column::floor).filter(floor -> floor <= y + EPSILON).max().orElse(Double.NEGATIVE_INFINITY);
 	}
 
+	/** The columns that this body is over, and a wall for each one in which it runs into the leaf of a door. */
 	private Stream<Column> under(Pos feet, double x, double z) {
-		return IntStream.rangeClosed(first(x), last(x)).boxed().flatMap(cx -> IntStream.rangeClosed(first(z), last(z)).mapToObj(cz -> column(feet, cx, cz)));
+		return IntStream.rangeClosed(first(x), last(x)).boxed().flatMap(cx -> IntStream.rangeClosed(first(z), last(z)).boxed().flatMap(cz -> {
+			Column column = column(feet, cx, cz);
+			return column.hasLeafAt(x - cx, z - cz) ? Stream.of(column, WALL) : Stream.of(column);
+		}));
 	}
 
 	/** Which part of that body is over danger or something else that they do not go into, from 0 to 1. */

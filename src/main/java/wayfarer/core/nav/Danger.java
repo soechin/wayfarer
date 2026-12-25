@@ -33,13 +33,14 @@ public final class Danger {
 
 	/**
 	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
-	 * into is the first block from the head down that is not open.
+	 * into is the first block from the head down without room for it. Design choice: the leaf of a door in between does not count. Cost: a detour
+	 * around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
 		for (int y = feet + 1; y >= feet - Body.MAX_DROP - 1; y--) {
-			Cell.Kind kind = grid.cell(x, y, z).kind();
-			if (kind == Cell.Kind.HARMFUL) return HURTS;
-			if (kind != Cell.Kind.OPEN) return 1;
+			Cell cell = grid.cell(x, y, z);
+			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;
+			if (!cell.hasRoom()) return 1;
 		}
 		return DEEP_DROP;
 	}

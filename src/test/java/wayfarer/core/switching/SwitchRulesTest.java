@@ -2,6 +2,10 @@ package wayfarer.core.switching;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.breaking.Drops;
+import wayfarer.core.control.ClickProgress;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules.Block;
 import wayfarer.core.switching.SwitchRules.Kind;
 
@@ -9,7 +13,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SwitchRulesTest {
 	private static final Block DOOR = door("closed");
@@ -50,6 +56,12 @@ class SwitchRulesTest {
 	void aRepeaterTakesUpToThreeClicks() {
 		assertEquals(3, Kind.REPEATER.maxClicks());
 		assertEquals(1, Kind.DOOR.maxClicks());
+	}
+
+	@Test
+	void eachClickHasItsTimeAndWhatComesOffInTheEnd() {
+		assertEquals(ClickProgress.MAX_TICKS + Drops.MAX_TICKS, Kind.DOOR.maxTicks());
+		assertEquals(3 * ClickProgress.MAX_TICKS + Drops.MAX_TICKS, Kind.REPEATER.maxTicks());
 	}
 
 	@Test
@@ -166,5 +178,13 @@ class SwitchRulesTest {
 	@Test
 	void anErrorAfterTheFirstClicksTellsWhatTheyHaveDone() {
 		assertEquals("; repeater went from 1 to 3 before that", SwitchRules.soFar(REPEATER, "3"));
+	}
+
+	@Test
+	void onlyAClickThatHasWorkedTellsOfAChange() {
+		assertTrue(SwitchRules.tellsOfChange(SwitchRules.reply(DOOR, "open", null, List.of())));
+		assertTrue(SwitchRules.tellsOfChange(SwitchRules.reply(DOOR, "open", "1,1,3", List.of("torch"))));
+		assertFalse(SwitchRules.tellsOfChange(SwitchRules.answer(door("open"), "open", SAFE)), "open already");
+		assertFalse(SwitchRules.tellsOfChange(ToolResult.error(ErrorCode.NOT_SWITCHED, "the server did not answer")));
 	}
 }

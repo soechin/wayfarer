@@ -65,11 +65,12 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 
 ### Steps
 
-- One block north, east, south or west, never diagonal.
+- One block north, east, south or west, never diagonal. The player walks it from block to block, too, and does not cut corners over open ground as [goto](goto.md#straight-ways) does: only the road itself is sure to have a floor and safe sides.
 - At most as high as a jump goes, about 1.25 blocks, and no further down than that, so that the way back is possible.
 - The body has 2 blocks of room, and 3 where the road goes up or down.
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.
 - Slabs, soul sand, dirt paths and other partial blocks are walked on and stay.
+- It leads around doors, open or not, and does not begin in a doorway. To go through one, use [goto](goto.md#doors).
 
 ### How wide
 
@@ -218,6 +219,7 @@ When it ends for any reason, the keyboard input comes back.
 - `NO_PATH`
   - There is no way, or none was found within the search limit.
   - The player is not in a place to stand. The reason then names the block under them.
+  - The player is in a doorway. `goto` leads out of it.
 - `STUCK`: the reason says why.
   - A walk, a dig or placing a block went wrong 3 times, for example because a mob stands in the way, or because the server does not allow changing blocks there. It names the last reason.
   - The player respawned or changed dimension.
@@ -257,7 +259,8 @@ Arriving:
 
 Not arriving:
 
-- Shut in by planks, with 64 cobblestone: the reply is exactly the `NO_PATH` error, which names blocks that are not natural. No plank is broken.
+- Shut in by planks with an open door between them, with 64 cobblestone: the reply is exactly the `NO_PATH` error, which names blocks that are not natural. No plank is broken.
+- In the doorway of that door: the reply is exactly the `NO_PATH` error, which says so.
 - In a portal on a ledge 1 block wide, with 64 cobblestone: the `NO_PATH` error says that the portal is in front of where the floor has to go.
 - Pressing B while the player digs: `ERR PAUSED` with the position. The keyboard input is back, and the stone stays.
 

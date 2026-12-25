@@ -5,13 +5,14 @@ import java.util.Set;
 /**
  * What one block space means for walking.
  *
- * @param kind what the player can do with it
- * @param top  how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
- *             partial one, and 0 where there is nothing to stand on
- * @param lowX for stairs, the x offset of the neighbor they go down to; otherwise 0
- * @param lowZ the z offset of that neighbor
+ * @param kind  what the player can do with it
+ * @param top   how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
+ *              partial one, and 0 where there is nothing to stand on
+ * @param sideX the x offset of the neighbor on the side that matters: for stairs the one they go down to, for a doorway the
+ *              one that the leaf of the door is toward; otherwise 0
+ * @param sideZ the z offset of that neighbor
  */
-public record Cell(Kind kind, double top, int lowX, int lowZ) {
+public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public enum Kind {
 		/** Something to stand on, never to walk through. */
 		FLOOR,
@@ -21,6 +22,8 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 		FARMLAND,
 		/** Nothing to collide with and nothing harmful: room for the player's body. */
 		OPEN,
+		/** Room for the body as well, but for the leaf of a door on one side, open or not: {@link #doorway}. */
+		DOORWAY,
 		/** Neither stood on nor walked through: water, blocks without a flat top, and {@link #HAZARDS}. */
 		AVOID,
 		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
@@ -41,6 +44,9 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 
 	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
 	static final double STAIR = 0.5;
+
+	/** Vanilla: how thick the leaf of a door is ({@code DoorBlock.SHAPES}, 13 to 16 sixteenths of the block). It is as high and as wide as the block. */
+	public static final double LEAF = 3.0 / 16;
 
 	/**
 	 * Block ids (without {@code minecraft:}) that hurt whoever gets into or onto them, whatever their shape. Vanilla:
@@ -79,7 +85,25 @@ public record Cell(Kind kind, double top, int lowX, int lowZ) {
 	}
 
 	/**
-	 * The one place that decides what a loaded block is; only {@link #stairs} are told apart by the caller.
+	 * One half of a door, whose leaf is on the side toward the neighbor at this offset, whether that is because it is open or because it is closed;
+	 * without an offset, one whose leaf is on no side.
+	 */
+	public static Cell doorway(int leafX, int leafZ) {
+		return new Cell(Kind.DOORWAY, 0, leafX, leafZ);
+	}
+
+	/** Whether a body can be in it, although not everywhere in a doorway: see {@link Gap}. */
+	boolean hasRoom() {
+		return kind == Kind.OPEN || kind == Kind.DOORWAY;
+	}
+
+	/** Whether the leaf of a door is on the side toward the neighbor at this offset, so that nobody can cross that side. */
+	public boolean bars(int x, int z) {
+		return !Gap.of(this).isOpenTo(x, z);
+	}
+
+	/**
+	 * The one place that decides what a loaded block is; only {@link #stairs} and a {@link #doorway} are told apart by the caller.
 	 *
 	 * @param id          block id without {@code minecraft:}
 	 * @param fluid       whether the block holds water or lava, including waterlogged blocks

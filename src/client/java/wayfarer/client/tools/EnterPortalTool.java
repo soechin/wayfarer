@@ -22,9 +22,9 @@ public final class EnterPortalTool {
 		registry.register("enter_portal",
 			"Go through an open portal to the other dimension: walks into the nether_portal or end_portal at x, y, z, as get_surroundings lists "
 				+ "it, and waits there until it takes you away. A nether portal does so after 4 seconds, an end portal at once. Any block of the "
-				+ "portal will do. Walks like goto, at most " + PathFinder.MAX_DISTANCE + " blocks, so come near with goto or make_path "
-				+ "first. Does not open a portal; use does. The end portal in the end, open once the dragon is dead, takes you back to your "
-				+ "spawn. Before you go to the end, be ready: only that portal or death leads out. After coming through a nether portal you stand "
+				+ "portal will do. Walks like goto, but opens no doors, and at most " + PathFinder.MAX_DISTANCE + " blocks, so come near with "
+				+ "goto or make_path first. Does not open a portal; use does. The end portal in the end, open once the dragon is dead, takes you "
+				+ "back to your spawn. Before you go to the end, be ready: only that portal or death leads out. After coming through a nether portal you stand "
 				+ "in the one on the other side: goto out of it, and remember where it is for the way back. Answers on the other side, with dim= "
 				+ "and pos= where you are, or why you did not get there, or when the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> {

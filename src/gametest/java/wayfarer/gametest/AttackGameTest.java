@@ -23,6 +23,7 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
@@ -130,6 +131,13 @@ public class AttackGameTest implements FabricClientGameTest {
 		BlockPos free = new BlockPos(-3, FEET, 6);
 		summon(ctx, server, "cow", free, "NoAI:1b");
 		check("OK killed=cow pos=" + text(free) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow in a fence and a free one");
+		reset(ctx, server);
+		clear(ctx, server);
+		// Across the whole floor.
+		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 2) + " 2 stone");
+		placeDoor(ctx, server, new BlockPos(2, FEET, 2), "oak_door", "facing=south,open=true");
+		summon(ctx, server, "cow", FAR, "NoAI:1b");
+		check("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow behind an open door");
 		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);

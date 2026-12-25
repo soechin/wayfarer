@@ -13,6 +13,11 @@ public record Pos(int x, int y, int z) {
 		return x == other.x && z == other.z;
 	}
 
+	/** How far the middles of the two are from each other, seen from above. */
+	double distance(Pos other) {
+		return Math.hypot(other.x - x, other.z - z);
+	}
+
 	/** The steps it takes to get to the column of the other, one block to a side each. */
 	public int stepsToColumn(Pos other) {
 		return Math.abs(other.x - x) + Math.abs(other.z - z);

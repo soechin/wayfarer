@@ -4,11 +4,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 
 import java.net.http.HttpResponse;
@@ -41,6 +44,11 @@ public class GotoGameTest implements FabricClientGameTest {
 	private static final int FREE_ROW = Z + 5;
 	private static final int ROW_START = X - 5;
 	private static final int ROW_END = X + 5;
+	/** Beside the platform, so far away that nothing on it matters. */
+	private static final int OPEN_Z = Z + 30;
+	/** Two blocks to the east for each one to the south. */
+	private static final int OPEN_EAST = 16;
+	private static final int OPEN_SOUTH = 8;
 	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int PAUSE_AFTER = 2;
 	private static final int LONG_WALK = 20;
@@ -96,6 +104,7 @@ public class GotoGameTest implements FabricClientGameTest {
 				mcp.call(ctx, "goto", target(far, FEET, aside)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
+			straightAcross(ctx, server, mcp);
 			overTheEaves(ctx, server, mcp);
 
 			// A fence is higher than its block, and not a floor goto walks on. The player falls onto it, because right after a
@@ -188,6 +197,24 @@ public class GotoGameTest implements FabricClientGameTest {
 				if (!read.equals(expected)) throw new AssertionError("stairs with " + properties + " should be " + expected + ", but are " + read);
 				BlockScene.placeAsGenerated(ctx, server, pos, "air");
 			});
+	}
+
+	/** Along the straight line, which is a quarter shorter than one row to the east and one to the south. */
+	private static void straightAcross(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill " + X + " " + Y + " " + OPEN_Z + " " + (X + OPEN_EAST) + " " + Y + " " + (OPEN_Z + OPEN_SOUTH) + " stone");
+		teleport(ctx, server, X, FEET, OPEN_Z);
+		var walk = mcp.send("goto", target(X + OPEN_EAST, FEET, OPEN_Z + OPEN_SOUTH));
+		int ticks = 0;
+		while (!walk.isDone()) {
+			ctx.waitTick();
+			if (!ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) ticks++;
+			Vec3 at = ctx.computeOnClient(mc -> mc.player.position()).subtract(X + 0.5, FEET, OPEN_Z + 0.5);
+			double beside = Math.abs(at.x * OPEN_SOUTH - at.z * OPEN_EAST) / Math.hypot(OPEN_EAST, OPEN_SOUTH);
+			if (beside > 1) throw new AssertionError("goto should walk straight across, but was " + beside + " blocks beside the line");
+		}
+		check("OK pos=" + (X + OPEN_EAST) + "," + FEET + "," + (OPEN_Z + OPEN_SOUTH), mcp.await(ctx, "goto", walk), "straight across");
+		double alongTheRows = (OPEN_EAST + OPEN_SOUTH) * Moves.ticks(0);
+		if (ticks >= alongTheRows) throw new AssertionError("goto took " + ticks + " ticks straight across; along the rows it would take " + alongTheRows);
 	}
 
 	/** Up and along upside-down stairs, as on the edge of a roof: from their open side, from behind and from the side. */

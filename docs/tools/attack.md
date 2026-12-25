@@ -51,6 +51,7 @@ The rest follows from how vanilla works:
 
 For all of that:
 
+- They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
 - They sprint only when they are not too hungry for it, as in vanilla.
 - In water and on a ladder they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others within 8.
@@ -71,7 +72,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 
 An animal that does not hit back runs away from the first hit, and does not come by itself. So the player goes after it:
 
-- On the ways that [goto](goto.md) takes, with the same rules for danger. They look for a new way at most once a second, when it has moved.
+- On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
 - They hit it with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
@@ -178,6 +179,7 @@ Killed, with the reply as expected:
 - A cow that is 5 blocks away, and not the calf next to the player. Its meat lies there.
 - A cow that is free, although one in a fence is nearer.
 - A cow in reach, although a husk in a cage nearby has hurt the player.
+- A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
 - A warden, with `anyway=true`.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
@@ -197,6 +199,9 @@ Not attacked:
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - They get more than 16 blocks away from a warden. The event says `stopped=got_away`.
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
+- When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
+- They go through an open door to such a husk, with the hinge on either side.
+- Behind a closed door they do not try to walk through it. The event says `stopped=out_of_reach`.
 
 ### Not checked in the game
 

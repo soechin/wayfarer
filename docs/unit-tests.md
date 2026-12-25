@@ -36,12 +36,27 @@ Where the feet are, and what room the body needs there.
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
 | `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | Whoever is held up by a block is in the fire on it, wherever the middle of the body is, and can walk out |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | A lower block that hurts, or one that does not hold the player up, is no floor |
+| `aPlayerStandsInADoorway` | Beside the leaf of a door there is room to stand, if there is some for the head, too |
+| `aDoorwayIsNoPlaceForWhoLeadsAroundDoors` | For a road, which leads around doors, a doorway is avoided, and the place beside it is not |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
+| `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |
+
+### GapTest
+
+What the leaf of a door leaves free of its block.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorAllOfABlockIsFree` | Without a door, all of a block is free |
+| `theLeafOfADoorTakesThreeSixteenthsOfItsSide` | The leaf takes 3/16 of the block on its side |
+| `onlyTheSideOfTheLeafIsNotOpen` | Every side but the one with the leaf is open |
+| `theLeavesOfTwoDoorsTakeBothTheirParts` | Of two leaves, both count, and the middle is that of what is left |
+| `aPlaceHasTheGapAtAnyHeightOfTheBody` | A door counts also where only the upper part of the body is beside it |
 
 ### MovesTest
 
@@ -58,9 +73,14 @@ Which moves to a neighboring block are possible, and what they cost.
 | `dropsLessThanFourBlocks` | A drop of 3 blocks is a single step, and so is one of 3.5 onto a slab; 4 blocks is too deep |
 | `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
 | `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
+| `theLeafOfADoorBarsOneSideOnly` | In and out of a doorway on every side but the one with the leaf, whichever that is |
+| `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
+| `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
+| `stepsDownIntoADoorway` | Half a block down into a doorway, as from a slab, is possible |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
+| `timesAddUpExactly` | The times of moves add up to the same in any order, without rounding |
 
 ### FallTest
 
@@ -71,7 +91,7 @@ Which falls straight down are safe when the floor goes away.
 | `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
-| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, harmful and unloaded ones are refused by name |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
 | `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not for a step down onto it |
 | `theHighestFloorUnderTheBodyStopsIt` | A body over two blocks stops at the higher floor, and only that one counts |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | Something bad at the height of the floor is refused, and deeper it does not matter |
@@ -85,6 +105,7 @@ The numbers calculated from vanilla physics.
 | `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
 | `aJumpBoostRaisesTheJump` | With Jump Boost I a jump rises 1.836 blocks, with II 2.517 |
 | `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
+| `isLevelWhereAFallTakesOneTickAtMost` | A dirt path is level with grass, soul sand is not |
 | `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
 
 ### MotionTest
@@ -101,6 +122,11 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
+| `theLeafOfADoorTakesAPartOfTheBlock` | With a leaf on one side, the body reaches over that side and slides out sooner, and the middle is that of what is free |
+| `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | The block of the feet is the one that the middle of the body is over |
+| `theDistanceToABlockIsMeasuredToItsMiddle` | The distance to a block is the one to its middle, seen from above |
+| `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | Of the speed, the part to a side of the way to a block, or away from it |
+| `theSlideAsideIsTheOneOfThatSpeed` | How far the player slides to that side |
 
 ### KeysTest
 
@@ -135,6 +161,17 @@ What is around a player who walks freely, not from block to block.
 | `dangerIsThePartOfTheBodyOverIt` | Danger is how much of the body is over it |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
+| `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is |
+| `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | A carpet alone is level with the ground, but not with a dirt path on the same way |
+| `aWayIsNotLevelThroughTheCornerOfABlock` | It is not level when only a corner of the body gets into a block |
+| `whatTheBodyIsOverNowBelongsToTheWay` | What the body is over at the start counts, also when it is there already |
+| `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for; none is needed behind it or past its end |
+| `aWayAtAnAngleHasRoomOnBothSides` | The same on a way at 45 degrees |
+| `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | The body runs into the leaf like into a wall, and into nothing beside it |
+| `theLeafIsAWallOnWhicheverSideItIs` | The same for a player in the doorway, with the leaf on each side |
+| `aStraightWayLeadsThroughNoDoorway` | A way through or out of a doorway is neither clear nor level nor open; one beside it is |
+| `aDoorwayKeepsNobodyOutOfWhatIsUnderIt` | A magma block under a door is danger beside the way |
 
 ### StrideTest
 
@@ -145,6 +182,7 @@ Where the player gets to when they hold keys for a while.
 | `walksAndSprintsAsFastAsVanilla` | 4.3 blocks a second, and 5.6 in a sprint |
 | `slidesOnWithoutKeys` | Without keys the player slides on |
 | `isStoppedByAWallButSlidesAlongIt` | A wall stops them, but not along it |
+| `getsOutOfADoorwayButNotThroughItsLeaf` | From a doorway they get out as fast as on open ground, but not through the leaf or the frame |
 | `getsOutOfAWall` | Who is pressed into a wall gets out of it |
 | `jumpsBeforeAStep` | They jump in front of a step |
 | `aJumpOntoAStepTakesTime` | That takes longer than to walk on flat ground |
@@ -165,9 +203,11 @@ Where to walk next on a way, without keeping to the middle of the blocks.
 |---|---|
 | `leadsAsFarAheadAsItIsClear` | Straight to the farthest of the next 6 places to which it is clear |
 | `doesNotCutACornerThatIsInTheWay` | Not across a corner that is in the way |
+| `leadsThroughADoorwayStepByStep` | To the block before a doorway, into it, out of it, and straight on from there |
 | `leadsToTheNextPlaceInAnyCase` | At least to the next place |
 | `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
 | `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
+| `looksSixStepsAheadOfWhereThePlayerIs` | Of the next 6 steps, the farthest one that is straight ahead, or else the next one |
 
 ### EdgeTest
 
@@ -187,9 +227,12 @@ Which routes there are and which one is chosen.
 | Test | What it checks |
 |---|---|
 | `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
+| `ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine` | On open ground every step is at most 0.71 blocks beside the straight line, at five slopes in every direction, and the search tries no more places than the route has |
 | `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | With floors above each other at the target, it goes up to the one at the given height |
 | `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
+| `goesThroughADoorway` | A door in a wall whose leaf is at the side of the way is walked through |
+| `doesNotGoThroughTheLeafOfADoor` | With the leaf across the way there is no route, or one around through a gap |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
@@ -210,6 +253,8 @@ Which routes there are and which one is chosen.
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
 | `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
+| `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
+| `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 
 ### WalkerTest
 
@@ -241,7 +286,7 @@ What to do in one tick, and when the walk ends.
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
 | `isStuckWhenAStepTakesTooLong` | After 50 ticks on one step the walk ends as stuck |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
-| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk |
+| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk of a player who has to keep to the steps |
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
 | `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | On the edge of the higher step after the next one it heads for that step; at that height but not touching it, the walk ends |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
@@ -256,6 +301,60 @@ What to do in one tick, and when the walk ends.
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
 | `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
 
+### WalkerStraightTest
+
+When the player leaves the steps to walk straight over open ground, and when not.
+
+| Test | What it checks |
+|---|---|
+| `goesStraightAcrossOpenGround` | Over open ground it heads straight for the end of the route |
+| `looksSixStepsAheadAtMost` | It heads for the sixth step at most |
+| `setsOutFromTheSideOfItsBlock` | At the side of its block, it does not go to the middle first |
+| `facesTheSameWayUpToTheTarget` | At a slope of 2:1, it faces the same way at every place up to the target |
+| `goesOnStraightFromWhereverItIs` | Beside the route it goes on straight |
+| `keepsToTheStepsWhenItHasTo` | A walk that has to keep to the steps, as on a road, never goes straight |
+| `goesFromStepToStepWhereTheGroundIsNotOpen` | With a wall, a step up or down, a slab, soul sand, a deep drop, fire or water in between, it goes from step to step |
+| `theGroundIsOpenWhereItIsHardlyLower` | It goes straight across a dirt path |
+| `keepsABlockAwayFromDangerBesideTheStraightWay` | With a deep drop or fire beside the straight way, it heads only for a step whose way stays a block away from it |
+| `setsOutOnlyWhereItsSlideHasRoom` | Sliding toward a wall, it sets out on a way farther from it |
+| `setsOutOnlyWithSomeRoomToSpare` | At rest, too, it does not set out where the body would pass less than 0.1 blocks beside a wall |
+| `brakesASlideTowardWhatIsBesideTheStraightWay` | On a straight way it brakes a slide to a side only when there is something |
+| `doesNotGoStraightWhileItBounces` | On slime that throws it up again, it goes from step to step |
+| `goesPastWhatAppearsOnTheStraightWay` | When a wall appears on the straight way, it heads for the last step that it still gets straight to |
+| `goesOnFromStepToStepWhenTheStraightWayEndsOverOne` | When fires appear beside the way and it is over a step, it stops its slide to a side once, and goes on from step to step |
+| `doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs` | A step up that it passes on a straight way is no reason to jump |
+| `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | When a fire appears next to it beside the route, it goes to the nearest step |
+| `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | When the floor of the whole route goes, the walk ends because the blocks changed |
+| `endsWhenAWallComesBetweenItAndTheRoute` | The same when a wall shuts it off from the route |
+| `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | Beside the route, too, it walks on out of a fire that comes to where it is |
+| `goesOnWhenItIsPushedAsideOnOpenGround` | After a push on open ground it goes straight on from there |
+| `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | The same while it is still in the air |
+| `goesBackWhereItsSlideHasRoom` | Back to the route, it skips steps that it does not get to, and one where it would slide into a fire beside the way |
+| `brakesFirstWhenNoWayBackHasRoomForItsSlide` | When there is no other, it stops its slide first and then goes back |
+| `endsRatherThanGoBackThroughTheCornerOfAFire` | The walk ends when each way back would take a corner of the body through a fire |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall, also in the middle of a straight way |
+| `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | It does not go back to the seventh step |
+| `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
+| `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |
+| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | The way to show begins at the step passed last, also when the player is beside it |
+| `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | One step on, it heads for the step that comes into reach |
+| `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
+| `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
+| `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | It does not when only the straight way ends, and the route goes on in the same direction |
+
+### WalkerDoorwayTest
+
+How the player gets through a doorway.
+
+| Test | What it checks |
+|---|---|
+| `goesPastTheLeafInTheMiddleOfWhatIsFree` | Into the doorway and out of it, it faces the middle of what the leaf leaves free |
+| `linesUpBeforeItGoesIn` | Where the body would touch the leaf, it goes to the side first |
+| `brakesASlideTowardTheLeaf` | It brakes a slide that would end at the leaf, and no slower one |
+| `runsIntoNeitherLeafNorFrame` | Moved as in vanilla, from 21 places on one side to 3 on the other, in every direction and with either leaf, it arrives and nothing ever stops it |
+| `setsOutInADoorway` | The same from inside the doorway |
+| `endsWhenTheDoorIsClosedInItsWay` | When the leaf turns across the way, the walk ends because the blocks changed |
+
 ### WayTest
 
 How far a walk has come.
@@ -264,6 +363,89 @@ How far a walk has come.
 |---|---|
 | `progressIsWhatIsDoneOfAll` | Such as `14/25` |
 | `theDistanceCountsAllDirections` | The distance to a place counts the height as well |
+
+## Going through doors (`core/going`)
+
+### DoorTest
+
+A closed door on the way.
+
+| Test | What it checks |
+|---|---|
+| `itHasTwoHalves` | A door is in its block and the one above it, and in no other |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | The leaf bars the way in and out on its side, and not past it; once the door is open, it does so on another side |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | From inside the doorway only the way out counts |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | The refusal to open a door with a torch on it, and none without |
+| `aClosedDoorIsNoTarget` | The error for a target in a closed door |
+
+### DoorsTest
+
+The world as it is for a player who opens doors.
+
+| Test | What it checks |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click opens are room to every side; the wall beside it is a wall |
+| `otherDoorsAreAsTheyAre` | An iron door and an open door keep their leaf |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
+| `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
+| `onlyWhatAClickOpensHasToBeOpened` | Iron doors and doors that did not open are not to be opened |
+| `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
+
+### RouteTest
+
+A route with the doors on it.
+
+| Test | What it checks |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | The door is found on the route, and is opened from the place before its doorway |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | A player who sets out in the doorway opens it from there |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
+| `aDoorThatIsOpenIsOnlyADoorway` | An open door is not to be opened, but its doorway is no place to stop in |
+| `behindDoorwaysThatFollowOneAnother` | The first place behind two doorways in a row is the one after both |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | With a turn in the third of three doorways, the first two doors are closed from there, and the third from behind it |
+| `whoSetsOutInADoorwayLeavesItFirst` | A door from an earlier route is not closed from the doorway in which the new one begins |
+| `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
+| `showsWhatIsAheadToTheEnd` | What is shown of it: the next places, where it ends and how much is done |
+
+### RouteSearchTest
+
+Which way is chosen when there are doors, and what an error says about them.
+
+| Test | What it checks |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | A gap 2 steps farther is taken instead of the door, one 4 steps farther is not |
+| `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
+| `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `anIronDoorIsAWallThatNobodyNames` | An iron door bars the way, and the error stays as it is |
+| `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
+| `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
+
+### JourneyTest
+
+What the player does next on the way, and which doors they have left open.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorItIsOneWalk` | Without a door it is one walk to the end |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | Walk up to the door, open it, walk through, close it, and go on |
+| `leavesADoorThatSomebodyElseHasOpened` | A door that was open when the player came is not closed, and no error tells of it |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | With one place between two doors, the first is closed before the second is opened |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | The second is opened from the doorway of the first, and both are closed behind it |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | After a door that did not open comes another route, from where the player is |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | When the click went wrong but the door is open, the player closes it |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | A door that was opened before the route changed is closed from the first place out of a doorway |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | A door that did not close is in the reply and in errors, and the walk goes on |
+| `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | When the click went wrong but the door is closed, nothing is told |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
+| `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take, and the error when they are over |
 
 ## Marks in the world (`core/marks`)
 
@@ -1419,6 +1601,7 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `eachKindHasItsOwnWords` | A door is open or closed, a lever and a button are on or off, and so on for the others |
 | `aClickGoesToTheNextState` | A click makes the delay of a repeater one longer, and after 4 comes 1 |
 | `aRepeaterTakesUpToThreeClicks` | How many clicks it takes at most, which the time limit depends on |
+| `eachClickHasItsTimeAndWhatComesOffInTheEnd` | How long it can take to switch a door and a repeater |
 | `onlyWhatIsSetNeedsBuilding` | Adventure mode rules out repeaters, comparators and daylight detectors, and not doors, levers and buttons |
 | `aRepeaterHasToBeTold` | A repeater without a delay, or with one that there is not, is refused |
 | `aDoorHasToBeTold` | A door without a state is refused, and the error says what it is now |
@@ -1437,6 +1620,7 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
 | `tellsWhatCameOff` | The reply lists what came off the block |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
+| `onlyAClickThatHasWorkedTellsOfAChange` | A reply after a click tells of a change; one that nothing was clicked, and an error, do not |
 
 ## Fishing (`core/fishing`)
 

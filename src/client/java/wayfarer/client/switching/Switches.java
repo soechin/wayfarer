@@ -19,12 +19,12 @@ import wayfarer.core.switching.SwitchRules.Block;
 import wayfarer.core.switching.SwitchRules.Kind;
 
 /** Tells which blocks a click switches, and what state they are in. Vanilla: {@code useWithoutItem} of each of them. */
-final class Switches {
+public final class Switches {
 	private Switches() {
 	}
 
 	/** The block as the rules see it, or null when a click does not switch it. */
-	static Block read(BlockState state, BlockPos pos) {
+	public static Block read(BlockState state, BlockPos pos) {
 		Kind kind = kind(state);
 		if (kind == null) return null;
 		String value = BlockSurroundings.properties(state).get(property(kind).getName());
@@ -32,7 +32,7 @@ final class Switches {
 	}
 
 	/** What a click makes of such a block. A gate can also turn around, which makes no difference to what is around it. */
-	static BlockState clicked(BlockState state) {
+	public static BlockState clicked(BlockState state) {
 		return state.cycle(property(kind(state)));
 	}
 

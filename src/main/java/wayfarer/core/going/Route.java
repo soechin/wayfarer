@@ -1,0 +1,83 @@
+package wayfarer.core.going;
+
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Walker;
+import wayfarer.core.nav.Way;
+import wayfarer.core.switching.SwitchRules;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * A route with the doors that have to be opened on it.
+ *
+ * @param places   the places to step on, from the start to the end
+ * @param doors    in the order in which the player comes to them
+ * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not
+ */
+public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways) {
+	/**
+	 * A door on the way.
+	 *
+	 * @param doorway the index of the place in it
+	 */
+	record Passage(Door door, int doorway) {
+		/** The index of the place from which the player opens it: the one before the doorway, or the doorway itself when they set out there. */
+		int from() {
+			return Math.max(0, doorway - 1);
+		}
+	}
+
+	/** @param steps the route that was found in that world, without the start */
+	static Route of(Doors world, Pos start, List<Pos> steps) {
+		List<Pos> places = Stream.concat(Stream.of(start), steps.stream()).toList();
+		List<Passage> doors = new ArrayList<>();
+		Set<Integer> doorways = new HashSet<>();
+		for (int i = 0; i < places.size(); i++) {
+			Pos place = places.get(i);
+			if (world.isDoorway(place)) doorways.add(i);
+			Door door = world.toOpen(i == 0 ? null : places.get(i - 1), place, i == places.size() - 1 ? null : places.get(i + 1));
+			if (door != null) doors.add(new Passage(door, i));
+		}
+		return new Route(places, doors, doorways);
+	}
+
+	/** The index of the end. */
+	int last() {
+		return places.size() - 1;
+	}
+
+	/**
+	 * The index of the place from which the player closes a door that they have come through: the first one after that one which is in no doorway.
+	 * Where the way turns in a doorway before that, it is there, because the wall can hide the door from behind the corner. Or else it is the end.
+	 */
+	int beyond(int index) {
+		int beyond = index + 1;
+		while (beyond < last() && doorways.contains(beyond) && goesStraightOn(beyond)) beyond++;
+		return Math.min(beyond, last());
+	}
+
+	/** Whether the way does not turn in that place, which is not the end. It cannot turn at the start. */
+	private boolean goesStraightOn(int index) {
+		return index == 0 || places.get(index).straightOn(places.get(index - 1), places.get(index + 1));
+	}
+
+	/**
+	 * Derived: the most game ticks that it takes. The player opens and closes each door and walks before each click and to the end, and every one
+	 * of these walks can begin with a step into the middle of the place where they are.
+	 */
+	int maxTicks() {
+		int clicks = 2 * doors.size();
+		return last() * Walker.STEP_TICKS + (clicks + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
+	}
+
+	/** How far a player has come on it who has reached the place with that index, with at most {@code most} of the next ones. */
+	Way way(Grid world, int reached, int most) {
+		List<Way.Spot> ahead = places.subList(reached, Math.min(places.size(), reached + 1 + most)).stream().map(place -> Way.Spot.of(world, place)).toList();
+		return new Way(ahead, Way.Spot.of(world, places.getLast()), reached, last());
+	}
+}

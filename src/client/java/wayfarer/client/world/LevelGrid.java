@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -65,7 +66,7 @@ public final class LevelGrid implements Grid {
 	}
 
 	/** What a block would be there. */
-	Cell cell(BlockState state, BlockPos pos) {
+	public Cell cell(BlockState state, BlockPos pos) {
 		String id = id(state);
 		Cell other = instead.apply(id);
 		if (other != null) return other;
@@ -74,6 +75,7 @@ public final class LevelGrid implements Grid {
 		boolean stairs = state.getBlock() instanceof StairBlock;
 		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
 		Cell cell = Cell.of(id, !state.getFluidState().isEmpty(), shape.isEmpty(), full ? 1 : flatTop(shape));
+		if (state.getBlock() instanceof DoorBlock && state.getFluidState().isEmpty() && !shape.isEmpty()) return doorway(shape, cell);
 		boolean upright = stairs && state.getValue(StairBlock.HALF) == Half.BOTTOM;
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
 	}
@@ -85,6 +87,21 @@ public final class LevelGrid implements Grid {
 			if (box.maxY == top && box.minX <= 0 && box.minZ <= 0 && box.maxX >= 1 && box.maxZ >= 1) return top;
 		}
 		return 0;
+	}
+
+	/**
+	 * A door is room beside its leaf. Which side that is on follows from the shape, for which vanilla looks at where the door faces, at its hinge
+	 * and at whether it is open ({@code DoorBlock.getShape}).
+	 *
+	 * @param other what a door of another mod is whose shape is no such leaf
+	 */
+	private static Cell doorway(VoxelShape shape, Cell other) {
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+			double thick = positive ? 1 - shape.min(side.getAxis()) : shape.max(side.getAxis());
+			if (thick <= Cell.LEAF) return Cell.doorway(side.getStepX(), side.getStepZ());
+		}
+		return other;
 	}
 
 	/** Stairs go up toward the side they face, except that at an inner corner every side has a high half. */

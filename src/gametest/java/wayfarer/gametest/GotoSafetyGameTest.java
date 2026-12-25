@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkInside;
@@ -34,6 +35,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static final int DROP_ROW = 30;
 	private static final int STONE_ROW = 40;
 	private static final int DANGER_ROW = 60;
+	/** Beside the other rows, with room for a square of {@link #LENGTH}. */
+	private static final int SQUARE = -40;
 	private static final int FIRE_ROW = 70;
 	/** Room for a corner between two rows. */
 	private static final int ROWS_APART = 6;
@@ -59,6 +62,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			// Otherwise a short touch of fire has healed again when a scenario looks.
 			server.runCommand("gamerule natural_health_regeneration false");
 			keepsAwayFromDanger(ctx, server, mcp);
+			keepsAwayFromDangerBesideTheStraightLine(ctx, server, mcp);
 			startsAtTheEdgeOfAPitOfLava(ctx, server, mcp);
 			stopsAndTurnsOnIce(ctx, server, mcp);
 			brakesBeforeTheFire(ctx, server, mcp);
@@ -88,15 +92,33 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		for (String danger : new String[] {"lava", "air"}) {
 			row(server, danger, 2, LENGTH - 2, trench);
 			teleport(ctx, server, 0, FEET, DANGER_ROW);
-			var walk = mcp.send("goto", target(LENGTH, FEET, DANGER_ROW));
-			while (!walk.isDone()) {
-				ctx.waitTick();
-				boolean beside = ctx.computeOnClient(mc -> mc.player.getBlockX() >= 2 && mc.player.getBlockX() <= LENGTH - 2
-					&& mc.player.getBlockZ() == DANGER_ROW);
-				if (beside) throw new AssertionError("goto should keep away from a trench of " + danger);
-			}
-			check("OK pos=" + LENGTH + "," + FEET + "," + DANGER_ROW, mcp.await(ctx, "goto", walk), "past a trench of " + danger);
+			keepsOutOf(ctx, mcp, DANGER_ROW, feet -> feet.getX() >= 2 && feet.getX() <= LENGTH - 2 && feet.getZ() == DANGER_ROW,
+				"past a trench of " + danger);
 		}
+	}
+
+	/** From one corner of a square to the other, past a fire or a deep hole that is a bit more than a block beside the line between them. */
+	private static void keepsAwayFromDangerBesideTheStraightLine(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int z = -2; z <= LENGTH + 2; z++) row(server, "netherrack", -2, LENGTH + 2, SQUARE + z);
+		int x = LENGTH / 2;
+		int z = SQUARE + x + 2;
+		for (String danger : new String[] {"fire", "hole"}) {
+			if (danger.equals("fire")) server.runCommand("setblock " + x + " " + FEET + " " + z + " fire");
+			else server.runCommand("fill " + x + " " + Y + " " + z + " " + x + " " + FEET + " " + z + " air");
+			teleport(ctx, server, 0, FEET, SQUARE);
+			keepsOutOf(ctx, mcp, SQUARE + LENGTH, feet -> Math.abs(feet.getX() - x) <= 1 && Math.abs(feet.getZ() - z) <= 1, "straight past a " + danger);
+		}
+	}
+
+	/** Walks to the end of the row, and never through one of those blocks. */
+	private static void keepsOutOf(ClientGameTestContext ctx, McpTestClient mcp, int z, Predicate<BlockPos> beside, String when) {
+		var walk = mcp.send("goto", target(LENGTH, FEET, z));
+		while (!walk.isDone()) {
+			ctx.waitTick();
+			BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
+			if (beside.test(feet)) throw new AssertionError("goto " + when + " should keep away from it, but was at " + feet);
+		}
+		check("OK pos=" + LENGTH + "," + FEET + "," + z, mcp.await(ctx, "goto", walk), when);
 	}
 
 	/**

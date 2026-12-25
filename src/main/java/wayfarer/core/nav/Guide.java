@@ -1,11 +1,12 @@
 package wayfarer.core.nav;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /** A route that a player follows who also goes other ways in between, as in a fight. */
 public final class Guide {
 	/** Derived: as far as a player gets in the second that a fight looks ahead when they sprint, 5.6 blocks, so that they do not slow down before it. */
-	private static final int AHEAD = 6;
+	static final int AHEAD = 6;
 
 	private final List<Pos> steps;
 
@@ -28,13 +29,22 @@ public final class Guide {
 		for (int i = 1; i < steps.size(); i++) {
 			if (distance(steps.get(i), x, z) < distance(steps.get(nearest), x, z)) nearest = i;
 		}
-		int after = Math.min(nearest + 1, steps.size() - 1);
 		Pos feet = ground.below(place);
-		if (feet == null) return steps.get(after);
-		for (int i = Math.min(nearest + AHEAD, steps.size() - 1); i > after; i--) {
-			if (ground.isClear(feet, x, z, steps.get(i))) return steps.get(i);
+		return steps.get(ahead(steps, nearest, to -> feet != null && ground.isClear(feet, x, z, to)));
+	}
+
+	/**
+	 * The farthest of the {@link #AHEAD} steps after the one at {@code here} to which there is a straight way, or else the next one, whatever
+	 * is in between.
+	 *
+	 * @param here the index of the step where the player is, or -1 before the first one
+	 */
+	static int ahead(List<Pos> steps, int here, Predicate<Pos> isStraight) {
+		int next = Math.min(here + 1, steps.size() - 1);
+		for (int i = Math.min(here + AHEAD, steps.size() - 1); i > next; i--) {
+			if (isStraight.test(steps.get(i))) return i;
 		}
-		return steps.get(after);
+		return next;
 	}
 
 	private static double distance(Pos step, double x, double z) {

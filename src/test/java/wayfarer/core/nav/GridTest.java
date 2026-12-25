@@ -78,6 +78,22 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerStandsInADoorway() {
+		grid.set(0, 0, 0, Cell.SOLID).door(0, 1, 0, 1, 0);
+		assertTrue(grid.standable(ABOVE));
+		assertFalse(grid.set(0, 2, 0, Cell.SOLID).standable(ABOVE), "with no room for the head");
+	}
+
+	@Test
+	void aDoorwayIsNoPlaceForWhoLeadsAroundDoors() {
+		grid.set(0, 0, 0, Cell.SOLID).door(0, 1, 0, 1, 0).set(1, 0, 0, Cell.SOLID);
+		Grid without = grid.withoutDoorways();
+		assertEquals(Cell.AVOID, without.cell(ABOVE));
+		assertFalse(without.standable(ABOVE));
+		assertTrue(without.standable(new Pos(1, 1, 0)), "beside it");
+	}
+
+	@Test
 	void feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem() {
 		grid.set(0, 0, 0, Cell.stairs(1, 0));
 		assertEquals(ABOVE, grid.nearestPlace(IN));
@@ -126,5 +142,12 @@ class GridTest {
 		assertEquals(ABOVE, grid.placeOn(IN), "stairs");
 		grid.set(0, 0, 0, Cell.floor(0.5));
 		assertEquals(IN, grid.placeOn(IN));
+	}
+
+	@Test
+	void aGoalIsHalfABlockOffToo() {
+		grid.set(0, 0, 0, Cell.floor(0.5));
+		assertEquals(Goal.at(IN), grid.nearestPlace(Goal.at(ABOVE)));
+		assertEquals(new Goal(0, null, 0), grid.nearestPlace(new Goal(0, null, 0)), "at any height");
 	}
 }

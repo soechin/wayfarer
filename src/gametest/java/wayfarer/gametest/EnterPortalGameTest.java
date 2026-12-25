@@ -19,6 +19,7 @@ import static wayfarer.gametest.BlockScene.buildFrame;
 import static wayfarer.gametest.BlockScene.buildRing;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 
@@ -76,8 +77,10 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			mcp.await(ctx, "enter_portal", call), "when the portal goes out");
 	}
 
-	/** Goes in by a block of the portal that is not the lowest. Then out of the portal there, and through it again. */
+	/** Goes through an open door in front of the portal, and in by a block of it that is not the lowest. Then out of the portal there, and through it again. */
 	private static void goesToTheNetherAndBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -3 " + FEET + " 1 3 " + (FEET + 2) + " 1 stone");
+		placeDoor(ctx, server, FLOOR.north(), "oak_door", "facing=south,open=true");
 		BlockPos feet = goThrough(ctx, mcp, FLOOR.above(), "the_nether");
 		check("ERR NOT_ALLOWED | you are in a portal already | hint=if you have just come through it, goto out of it first, then call enter_portal;"
 			+ " otherwise it takes you away after 4 seconds, so call get_status then", mcp.call(ctx, "enter_portal", target(feet)), "in a portal");

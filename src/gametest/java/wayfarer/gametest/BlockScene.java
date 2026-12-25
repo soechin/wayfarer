@@ -176,6 +176,16 @@ final class BlockScene {
 		place(ctx, server, pos, block, "strict");
 	}
 
+	/**
+	 * Both halves of a door.
+	 *
+	 * @param properties as in a command, such as {@code facing=south,open=true}, or empty
+	 */
+	static void placeDoor(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String door, String properties) {
+		placeAsGenerated(ctx, server, pos, door + "[" + properties + "]");
+		placeAsGenerated(ctx, server, pos.above(), door + "[" + (properties.isEmpty() ? "" : properties + ",") + "half=upper]");
+	}
+
 	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
 		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
 		Identifier id = Identifier.parse(withoutDetails(block));

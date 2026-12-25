@@ -37,6 +37,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -77,7 +78,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void opensAndCloses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		placeDoor(ctx, server, "oak_door", FLOOR);
+		placeDoor(ctx, server, FLOOR, "oak_door", "");
 		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=open", call(ctx, mcp, FLOOR, "open"), "on the lower half of a door");
 		expect(server, FLOOR, BlockStateProperties.OPEN, true, "the lower half");
 		expect(server, FRONT, BlockStateProperties.OPEN, true, "the upper half");
@@ -97,14 +98,14 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		// An axe takes the rust off a copper block, but not when a click opens it.
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
-		placeDoor(ctx, server, "exposed_copper_door", FLOOR);
+		placeDoor(ctx, server, FLOOR, "exposed_copper_door", "");
 		check("OK block=exposed_copper_door pos=" + FLOOR_TEXT + " state=open", call(ctx, mcp, FLOOR, "open"), "with an axe in hand");
 		expectOnServer(server, FLOOR, "exposed_copper_door", "after opening it with an axe in hand");
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
 		clear(ctx, server);
 	}
 
-	/** A wall across the whole floor, with a gate in it. */
+	/** A wall across the whole floor, with a gate and then a door in it. */
 	private static void opensTheWayForGoto(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 2) + " 2 stone");
 		place(ctx, server, FRONT, "air");
@@ -112,6 +113,9 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		check("OK block=oak_fence_gate pos=" + FLOOR_TEXT + " state=open", call(ctx, mcp, FLOOR, "open"), "on a gate in a wall");
 		BlockPos beyond = FLOOR.south(2);
 		GotoDriver.checkStart("OK pos=" + text(beyond), mcp.call(ctx, "goto", BlockScene.target(beyond)), "through a gate that was opened");
+		placeDoor(ctx, server, FLOOR, "oak_door", "");
+		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=open", call(ctx, mcp, FLOOR, "open"), "on a door in a wall");
+		GotoDriver.check("OK pos=" + text(UNDERFOOT.above()), mcp.call(ctx, "goto", BlockScene.target(UNDERFOOT.above())), "back through a door that was opened");
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
@@ -205,7 +209,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 
 	private static void anIronDoorNeedsASignal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos lever = FLOOR.east();
-		placeDoor(ctx, server, "iron_door", FLOOR);
+		placeDoor(ctx, server, FLOOR, "iron_door", "");
 		place(ctx, server, lever, "lever[face=floor]");
 		check("ERR NOT_ALLOWED | iron_door at " + FLOOR_TEXT + " does not open or close by hand | hint=it takes a redstone signal: switch a button or"
 			+ " lever beside it, or step on a pressure plate beside it", call(ctx, mcp, FLOOR, "open"), "on an iron door");
@@ -222,7 +226,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void saysWhyItCannotBeSwitched(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		placeDoor(ctx, server, "oak_door", FLOOR);
+		placeDoor(ctx, server, FLOOR, "oak_door", "");
 		check("ERR INVALID_ARGUMENT | state is missing for oak_door at " + FLOOR_TEXT + ", which is closed now | hint=give the state closed or open",
 			call(ctx, mcp, FLOOR, null), "without a state");
 		gameMode(ctx, server, GameType.SPECTATOR);
@@ -303,7 +307,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void waitsWhileSomethingIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		placeDoor(ctx, server, "oak_door", FLOOR);
+		placeDoor(ctx, server, FLOOR, "oak_door", "");
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		check("ERR NOT_SWITCHED | the player has a screen open" + AGAIN, call(ctx, mcp, FLOOR, "open"), "with the inventory open");
 		ctx.setScreen(() -> null);
@@ -361,12 +365,6 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "the gate behind the villager");
 		BlockScene.removeVillager(ctx, server, between);
 		clear(ctx, server);
-	}
-
-	/** Places both halves of a closed door that faces the player, the lower one at {@code pos}. */
-	private static void placeDoor(ClientGameTestContext ctx, TestServerContext server, String door, BlockPos pos) {
-		BlockScene.placeAsGenerated(ctx, server, pos, door);
-		BlockScene.placeAsGenerated(ctx, server, pos.above(), door + "[half=upper]");
 	}
 
 	private static String call(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String state) {

@@ -20,6 +20,29 @@ class PathFinderTest {
 		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), r.steps());
 	}
 
+	/** Derived: one of the two blocks that lead on toward the target is always at most half the diagonal of a block beside the line. */
+	@Test
+	void ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine() {
+		TestGrid g = TestGrid.flat(-30, 30, 0);
+		for (int[] to : new int[][] {{9, 9}, {10, 5}, {7, 3}, {20, 9}, {1, 12}}) {
+			for (int[] side : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
+				assertNearTheLine(g, to[0] * side[0], to[1] * side[1]);
+				assertNearTheLine(g, to[1] * side[0], to[0] * side[1]);
+			}
+		}
+	}
+
+	private static void assertNearTheLine(Grid g, int x, int z) {
+		int shortest = Math.abs(x) + Math.abs(z);
+		// On open ground it tries no more places than the route has, or it would not be found.
+		var r = PathFinder.search(g, START, new Goal(x, 1, z), shortest + 1);
+		assertTrue(r.found(), "to " + x + ", " + z);
+		assertEquals(shortest, r.steps().size());
+		for (Pos p : r.steps()) {
+			assertTrue(Math.abs(p.x() * z - p.z() * x) / Math.hypot(x, z) <= Math.sqrt(0.5) + 1e-9, "beside the line to " + x + ", " + z + ": " + p);
+		}
+	}
+
 	@Test
 	void standingOnTheGoalIsAnEmptyRoute() {
 		var r = PathFinder.find(TestGrid.flat(-5, 5, 0), START, Goal.at(START));
@@ -42,6 +65,27 @@ class PathFinderTest {
 		assertTrue(r.found());
 		assertEquals(8, r.steps().size(), "around the end of the wall: 3 sideways, 2 across, 3 back");
 		for (Pos p : r.steps()) assertFalse(p.x() == 1 && Math.abs(p.z()) <= 2, "through the wall at " + p);
+	}
+
+	@Test
+	void goesThroughADoorway() {
+		TestGrid g = wall().door(2, 1, 0, 0, 1);
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), PathFinder.find(g, START, new Goal(3, 1, 0)).steps());
+	}
+
+	@Test
+	void doesNotGoThroughTheLeafOfADoor() {
+		TestGrid g = wall().door(2, 1, 0, 1, 0);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(3, 1, 0)).failure());
+		g.set(2, 1, 4, Cell.OPEN).set(2, 2, 4, Cell.OPEN);
+		assertEquals(11, PathFinder.find(g, START, new Goal(3, 1, 0)).steps().size(), "around, through a gap 4 blocks to the side");
+	}
+
+	/** Across the whole ground, at 2 blocks to the east. */
+	private static TestGrid wall() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int z = -5; z <= 5; z++) g.column(2, 1, z, 3);
+		return g;
 	}
 
 	@Test
@@ -216,5 +260,44 @@ class PathFinderTest {
 	void searchesOnlyFromAPlaceToStand() {
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE,
 			PathFinder.search(TestGrid.flat(-5, 5, 0), START.up(1), FAR_FROM_THE_START, 100).failure());
+	}
+
+	/** Flat ground with a place that takes longer to go through from the west to the east, and where no route can end. */
+	private record Toll(Pos place, double delay) implements Grid {
+		private static final Grid GROUND = TestGrid.flat(-5, 5, 0);
+
+		@Override
+		public Cell cell(int x, int y, int z) {
+			return GROUND.cell(x, y, z);
+		}
+
+		@Override
+		public boolean canEndAt(Pos p) {
+			return !p.equals(place);
+		}
+
+		@Override
+		public double delay(Pos before, Pos p, Pos next) {
+			return p.equals(place) && p.offset(-1, 0, 0).equals(before) && p.offset(1, 0, 0).equals(next) ? delay : 0;
+		}
+	}
+
+	@Test
+	void goesAroundWhatTakesLongerThanTheDetour() {
+		Pos toll = START.offset(1, 0, 0);
+		double detour = 2 * Moves.ticks(0);
+		assertEquals(2, PathFinder.find(new Toll(toll, detour - 1), START, new Goal(2, 1, 0)).steps().size());
+		assertEquals(4, PathFinder.find(new Toll(toll, detour + 1), START, new Goal(2, 1, 0)).steps().size());
+		assertEquals(4, PathFinder.find(new Toll(toll, Double.POSITIVE_INFINITY), START, new Goal(2, 1, 0)).steps().size(), "never straight through");
+	}
+
+	@Test
+	void endsOnlyWhereARouteCanEnd() {
+		Pos toll = START.offset(2, 0, 0);
+		Grid g = new Toll(toll, 0);
+		assertEquals(PathFinder.Failure.GOAL_NOT_STANDABLE, PathFinder.find(g, START, Goal.at(toll)).failure());
+		var r = PathFinder.find(g, START, new Goal(toll.x(), null, toll.z()));
+		assertEquals(PathFinder.Failure.NO_ROUTE, r.failure(), "without a height");
+		assertEquals(1, r.nearest().stepsToColumn(toll), "the nearest place is another one");
 	}
 }

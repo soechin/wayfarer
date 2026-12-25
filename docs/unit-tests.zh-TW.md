@@ -36,12 +36,27 @@
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | 已經站在岩漿塊上的玩家算是站在那裡，所以走得下來；旁邊的岩漿塊還是要避開 |
 | `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | 被方塊撐著的玩家，不管身體中心在哪裡，都算在那塊上面的火裡，所以走得出來 |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | 會傷人、但比較矮或沒有撐住玩家的方塊，不算地面 |
+| `aPlayerStandsInADoorway` | 門板旁邊站得下人，但頭的高度也要有空間 |
+| `aDoorwayIsNoPlaceForWhoLeadsAroundDoors` | 做路時要繞過門，所以門口要避開，旁邊那格不用 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
+| `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
+
+### GapTest
+
+門板佔掉之後，那一格還剩下哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutADoorAllOfABlockIsFree` | 沒有門時，整格都是空的 |
+| `theLeafOfADoorTakesThreeSixteenthsOfItsSide` | 門板佔掉它那一側的 3/16 格 |
+| `onlyTheSideOfTheLeafIsNotOpen` | 除了有門板的那一側，其他側都過得去 |
+| `theLeavesOfTwoDoorsTakeBothTheirParts` | 有兩片門板時兩片都算，中間是剩下那一段的中間 |
+| `aPlaceHasTheGapAtAnyHeightOfTheBody` | 只有上半身在門旁邊時，門也算數 |
 
 ### MovesTest
 
@@ -58,9 +73,14 @@
 | `dropsLessThanFourBlocks` | 掉 3 格只算一步，掉 3.5 格落在半磚上也是；掉 4 格不行 |
 | `doesNotStepOffALedgeWithoutHeadroom` | 走出邊緣時，頭的高度有方塊擋住就不行 |
 | `doesNotFallIntoWhatItAvoids` | 不會往下穿過要避開的方塊 |
+| `theLeafOfADoorBarsOneSideOnly` | 除了有門板的那一側，門口的每一側都能進出，四個方向的門板都測 |
+| `theLeafBarsAlsoAboveTheFeet` | 站在靈魂砂上、腳比門低時也一樣 |
+| `stepsUpIntoADoorwayButDoesNotDropIntoOne` | 可以往上跳進門口，不會往下掉進門口 |
+| `stepsDownIntoADoorway` | 可以往下走半格進門口，例如從半磚上 |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
+| `timesAddUpExactly` | 各個動作的時間不管照什麼順序加，總和都完全相同，沒有捨入誤差 |
 
 ### FallTest
 
@@ -71,7 +91,7 @@
 | `lessThanFourBlocksDownIsSafe` | 掉 3.75 格安全，4 格不行 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
 | `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
-| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平的方塊、門、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
 | `aFallDestroysCropsButAStepDoesNot` | 不掉到耕地上，但只是往下踩一小階可以 |
 | `theHighestFloorUnderTheBodyStopsIt` | 身體在兩格上方時，停在比較高的地面，也只看那一格 |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | 和地面同高的危險方塊會拒絕，更深的不管 |
@@ -85,6 +105,7 @@
 | `aJumpRisesJustOverOneBlock` | 跳躍最高 1.2522 格，所以能上 1 格 |
 | `aJumpBoostRaisesTheJump` | 有跳躍提升 I 時跳 1.836 格高，II 是 2.517 格 |
 | `movesTakeTheTimeVanillaPhysicsGives` | 走一格（4.633）、上一格（9）和掉 0 到 3 格（0、5、7、9）各要幾個 tick |
+| `isLevelWhereAFallTakesOneTickAtMost` | 土徑和草地算一樣平，靈魂砂不算 |
 | `keysPushLessOnIceAndLeastInTheAir` | 在一般地面、冰上和空中，按鍵每個 tick 加多少速度、保留多少速度 |
 
 ### MotionTest
@@ -101,6 +122,11 @@
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | 身體寬 0.6 格，離路的側邊不到 0.3 格就算伸出去；前後兩側不算 |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
+| `theLeafOfADoorTakesAPartOfTheBlock` | 有門板的那一側會更早碰到、更早算滑出去，中間也改成門板以外那一段的中間 |
+| `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | 腳所在的格子，就是身體中心下方那一格 |
+| `theDistanceToABlockIsMeasuredToItsMiddle` | 到一格的距離算到它的中心，只看水平 |
+| `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | 速度裡往旁邊偏、或離那一格越來越遠的部分 |
+| `theSlideAsideIsTheOneOfThatSpeed` | 會往旁邊滑多遠 |
 
 ### KeysTest
 
@@ -135,6 +161,17 @@
 | `dangerIsThePartOfTheBodyOverIt` | 危險程度是身體有多少在上面 |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
+| `aWayIsLevelWithoutAStepUpOrDown` | 不必上下、身體不會碰到牆或危險，才算平的；土徑不算要上下，靈魂砂算 |
+| `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | 只有地毯時算平的，但同一條直線上又有土徑就不算 |
+| `aWayIsNotLevelThroughTheCornerOfABlock` | 只有身體一角會碰到方塊，也不算平的 |
+| `whatTheBodyIsOverNowBelongsToTheWay` | 出發時身體下方的東西也算，已經在終點時也一樣 |
+| `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險，才算空曠 |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠；後面和終點之後不需要 |
+| `aWayAtAnAngleHasRoomOnBothSides` | 45 度的直線也一樣 |
+| `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | 身體碰到門板就像碰到牆，門板旁邊則什麼都碰不到 |
+| `theLeafIsAWallOnWhicheverSideItIs` | 玩家站在門口、門板在任何一側時也一樣 |
+| `aStraightWayLeadsThroughNoDoorway` | 穿過門口或從門口出來的直線都不算走得通、平的或空曠；從旁邊經過的算 |
+| `aDoorwayKeepsNobodyOutOfWhatIsUnderIt` | 門下面的岩漿塊也算路邊的危險 |
 
 ### StrideTest
 
@@ -145,6 +182,7 @@
 | `walksAndSprintsAsFastAsVanilla` | 每秒 4.3 格，衝刺 5.6 格 |
 | `slidesOnWithoutKeys` | 沒按鍵時會繼續滑 |
 | `isStoppedByAWallButSlidesAlongIt` | 牆會擋住，但能沿著牆走 |
+| `getsOutOfADoorwayButNotThroughItsLeaf` | 走出門口和在空地上一樣快，但穿不過門板和門框 |
 | `getsOutOfAWall` | 貼進牆裡的走得出來 |
 | `jumpsBeforeAStep` | 在階梯前會跳 |
 | `aJumpOntoAStepTakesTime` | 跳上去比走平地久 |
@@ -165,9 +203,11 @@
 |---|---|
 | `leadsAsFarAheadAsItIsClear` | 直接往後 6 格中走得通的最遠一格 |
 | `doesNotCutACornerThatIsInTheWay` | 不會切過擋路的轉角 |
+| `leadsThroughADoorwayStepByStep` | 先到門口前一格，再進門口、出門口，然後直直往前 |
 | `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
 | `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
 | `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
+| `looksSixStepsAheadOfWhereThePlayerIs` | 接下來 6 步裡，選直線走得到的最遠一步；都不行就選下一步 |
 
 ### EdgeTest
 
@@ -187,9 +227,12 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `walksStraightOnFlatGround` | 平地上的路線就是到目標為止的每一格 |
+| `ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine` | 在空曠的平地上，每一步離直線最多 0.71 格（五種斜度、各個方向都測），而且搜尋試過的位置不會比路線的格數多 |
 | `standingOnTheGoalIsAnEmptyRoute` | 已經站在目標上時，路線是空的 |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | 目標的位置上下有好幾層地面時，會走到指定高度的那一層 |
 | `goesAroundAWallTooHighToClimb` | 2 格高的牆會繞過去，不會穿過去 |
+| `goesThroughADoorway` | 牆上的門，門板在路的側邊時走得過去 |
+| `doesNotGoThroughTheLeafOfADoor` | 門板擋住去路時沒有路；牆上有缺口就從缺口繞 |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | 同樣是 3 步時，選平的那條 |
 | `walksAroundADipWhenThatIsFaster` | 會選平走四步，不選「掉下去再爬上來」；後者步數少但比較慢 |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | 整排要避開的方塊，不管在腳下、腳的高度或頭的高度，都走不過去 |
@@ -210,6 +253,8 @@
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
+| `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
+| `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 
 ### WalkerTest
 
@@ -241,7 +286,7 @@
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | 身體有一部分在目標格外（就算快要滑進去），或快要滑出去時，都不算到達 |
 | `isStuckWhenAStepTakesTooLong` | 同一步超過 50 tick 就算卡住 |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | 每一步重新計時；一直停不下來的走路剛好在 `maxTicks` 結束 |
-| `endsWhenMovedOffTheRoute` | 站到路線旁邊、前面、下面或上面，走路就結束 |
+| `endsWhenMovedOffTheRoute` | 必須照著格子走的玩家，站到路線旁邊、前面、下面或上面，走路就結束 |
 | `goesOnWhileItBouncesAboveTheRoute` | 人在路線上方的空中時繼續走，落地後也一樣 |
 | `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | 站在下下一步那塊較高方塊的邊緣時，直接往那一步走；高度一樣但沒碰到它時，走路結束 |
 | `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | 還在滑時會先煞車；這時就算回到路線上，走路還是會結束 |
@@ -256,6 +301,60 @@
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
 | `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
 
+### WalkerStraightTest
+
+什麼時候不照格子、直直走過空曠的平地，什麼時候不行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesStraightAcrossOpenGround` | 在空曠的地方直直朝路線終點走 |
+| `looksSixStepsAheadAtMost` | 最多朝第六步走 |
+| `setsOutFromTheSideOfItsBlock` | 站在格子側邊時，不必先走到中間 |
+| `facesTheSameWayUpToTheTarget` | 斜率 2:1 時，到目標之前每個位置都面向同一個方向 |
+| `goesOnStraightFromWhereverItIs` | 走在路線旁邊時，照樣直直往前 |
+| `keepsToTheStepsWhenItHasTo` | 必須照著格子走時（例如鋪路），不會走直線 |
+| `goesFromStepToStepWhereTheGroundIsNotOpen` | 中間有牆、高一格、低一格、半磚、靈魂砂、深落差、火或水時，一格一格走 |
+| `theGroundIsOpenWhereItIsHardlyLower` | 經過土徑時照樣走直線 |
+| `keepsABlockAwayFromDangerBesideTheStraightWay` | 直線旁邊有深落差或火時，只朝「離它一格遠也走得到」的那一步走 |
+| `setsOutOnlyWhereItsSlideHasRoom` | 正往牆滑時，會選離牆遠一點的直線 |
+| `setsOutOnlyWithSomeRoomToSpare` | 就算站著不動，身體會從牆邊不到 0.1 格的地方經過時，也不走那條直線 |
+| `brakesASlideTowardWhatIsBesideTheStraightWay` | 走直線時往旁邊滑，那邊有東西才煞車 |
+| `doesNotGoStraightWhileItBounces` | 被史萊姆方塊彈起來時，一格一格走 |
+| `goesPastWhatAppearsOnTheStraightWay` | 直線上出現牆時，改朝還能直直走到的最遠一步走 |
+| `goesOnFromStepToStepWhenTheStraightWayEndsOverOne` | 路邊起火、玩家剛好在某一步上時，先停下往旁邊的滑動（只做一次），再一格一格走 |
+| `doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs` | 走直線經過路線上高一格的那一步時，不會因此跳起來 |
+| `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | 在路線旁邊時身旁出現火，就走回最近的一步 |
+| `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | 整條路線的地面都不見時，走路結束，原因是方塊變了 |
+| `endsWhenAWallComesBetweenItAndTheRoute` | 被牆和路線隔開時也一樣 |
+| `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | 在路線旁邊時腳下起火，也會繼續走出去 |
+| `goesOnWhenItIsPushedAsideOnOpenGround` | 在空曠的地方被推開時，直接從那裡繼續走 |
+| `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | 被推到空中、還沒落地時也一樣 |
+| `goesBackWhereItsSlideHasRoom` | 走回路線時，跳過走不到的那幾步，也跳過會滑進路邊火裡的那一步 |
+| `brakesFirstWhenNoWayBackHasRoomForItsSlide` | 沒有別的選擇時，先停下滑動再走回去 |
+| `endsRatherThanGoBackThroughTheCornerOfAFire` | 每條回去的直線都會讓身體一角碰到火時，走路結束 |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | 被推到比較高的地方、低一格的地方、深落差上方、太遠的地方或牆後面時，走路結束，直線走到一半時也一樣 |
+| `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | 不會走回第七步 |
+| `isStuckWhenItDoesNotGetOnOnAStraightWay` | 走直線時動不了，也是 50 tick 後算卡住 |
+| `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | 每經過一步就重新計時 |
+| `theWayLeadsFromTheStepPassedLastOverTheNextOnes` | 要顯示的路線從最近經過的那一步開始，玩家在旁邊也一樣 |
+| `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | 往前一步後，就朝新看得到的那一步走 |
+| `brakesAtTheEndOfAStraightWay` | 到目標時，快要滑出去就煞車；整個身體在格內才算到達 |
+| `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | 在藍冰上會滑過目標時，提早好幾格就煞車 |
+| `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | 只是直線結束、路線還往同一個方向走時，不煞車 |
+
+### WalkerDoorwayTest
+
+玩家怎麼穿過門口。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesPastTheLeafInTheMiddleOfWhatIsFree` | 進出門口時，都面向門板以外那一段的中間 |
+| `linesUpBeforeItGoesIn` | 身體會碰到門板時，先往旁邊移 |
+| `brakesASlideTowardTheLeaf` | 會滑到門板上時才煞車，滑不到的不管 |
+| `runsIntoNeitherLeafNorFrame` | 照原版的方式移動，從一側的 21 個位置走到另一側的 3 個位置，四個方向、兩種門板都測：都走得到，途中什麼都沒撞到 |
+| `setsOutInADoorway` | 從門口裡面出發時也一樣 |
+| `endsWhenTheDoorIsClosedInItsWay` | 門板轉過來擋住去路時，走路結束，原因是方塊變了 |
+
 ### WayTest
 
 走到哪裡了。
@@ -264,6 +363,89 @@
 |---|---|
 | `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
 | `theDistanceCountsAllDirections` | 到某個位置的距離也算上高度 |
+
+## 穿過門（`core/going`）
+
+### DoorTest
+
+路上關著的門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itHasTwoHalves` | 門占自己那一格和上面一格，沒有別的 |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | 門板擋住它那一側的進出，從旁邊經過則不擋；門打開後，改成擋另一側 |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | 從門口裡面出發時，只看往哪裡出去 |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | 門上有火把時拒絕開門的錯誤；沒有東西時不拒絕 |
+| `aClosedDoorIsNoTarget` | 目標在關著的門裡時的錯誤 |
+
+### DoorsTest
+
+對會開門的玩家來說，世界是什麼樣子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | 點了會開的門，上下兩半每一側都過得去；旁邊的牆還是牆 |
+| `otherDoorsAreAsTheyAre` | 鐵門和打開的門，門板維持原樣 |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
+| `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | 門打開後門板還是會擋住去路時，就不算路 |
+| `onlyWhatAClickOpensHasToBeOpened` | 鐵門和沒打開的門，不會再去開 |
+| `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
+
+### RouteTest
+
+一條路線和路上的門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | 找得出路上的門，並從門口前一格打開 |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | 從門口出發時，就在門口裡面開門 |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | 從沒有門板的那一側離開門口時，不用開門 |
+| `aDoorThatIsOpenIsOnlyADoorway` | 打開的門不用再開，但那個門口還是不能拿來停下 |
+| `behindDoorwaysThatFollowOneAnother` | 兩個門口緊接著時，門後的第一格是兩個都過了之後那一格 |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | 三個門口緊接著、在第三個轉彎時，前兩扇門從那裡關，第三扇過去之後再關 |
+| `whoSetsOutInADoorwayLeavesItFirst` | 新路線從門口裡出發時，之前打開的門要先離開門口才關 |
+| `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
+| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：接下來的幾格、終點，以及走了多少 |
+
+### RouteSearchTest
+
+有門時選哪條路，以及錯誤怎麼說明那些門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | 多走 2 步就有缺口時走缺口，要多走 4 步時就走門 |
+| `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
+| `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `anIronDoorIsAWallThatNobodyNames` | 鐵門會擋路，錯誤維持原樣 |
+| `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，並且跟有填時一樣會指出那扇門；牆或門後面的位置不會當成門 |
+| `whoStandsNowhereIsNotToldOfTheDoor` | 玩家所在的位置不能站時，原因就是這個，不會說是目標的門關著 |
+
+### JourneyTest
+
+玩家下一步做什麼，以及哪些門還開著。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutADoorItIsOneWalk` | 沒有門時，一次走到底 |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | 走到門前、開門、穿過去、關門，再繼續走 |
+| `leavesADoorThatSomebodyElseHasOpened` | 走到時已經打開的門不會去關，錯誤也不會提到 |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | 兩扇門中間有一格時，先關第一扇再開第二扇 |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | 兩扇門緊接著時，在第一扇的門口開第二扇，過去之後兩扇都關 |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | 門沒打開時，從玩家所在的位置換一條路 |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | 開門出了問題、但門是開的，玩家會把它關上 |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | 換路之前打開的門，離開門口後的第一格就會關 |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | 關不上的門會寫在回傳內容和錯誤裡，並繼續走 |
+| `namesEachDoorThatIsLeftOpen` | 有好幾扇時全都會寫出來，包括還沒去關的 |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | 關門出了問題、但門是關的，就不提 |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | 玩家看到已經關上的門，回傳內容和錯誤都不會提到；其他的照樣寫出來 |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
+| `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick，以及超過時的錯誤 |
 
 ## 世界裡的標示（`core/marks`）
 
@@ -1419,6 +1601,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off，其他方塊也各有自己的說法 |
 | `aClickGoesToTheNextState` | 每點一下，中繼器的延遲多一級，4 之後回到 1 |
 | `aRepeaterTakesUpToThreeClicks` | 最多要點幾下，時間上限會用到 |
+| `eachClickHasItsTimeAndWhatComesOffInTheEnd` | 切換一扇門和一個中繼器最多要多久 |
 | `onlyWhatIsSetNeedsBuilding` | 冒險模式不能設定中繼器、比較器和日光感應器，但可以用門、控制桿和按鈕 |
 | `aRepeaterHasToBeTold` | 中繼器沒有寫延遲，或寫了不存在的延遲，會拒絕 |
 | `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |
@@ -1437,6 +1620,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `tellsWhereThePlayerIsAfterAFall` | 玩家的位置變了時，回傳內容會說現在在哪裡 |
 | `tellsWhatCameOff` | 回傳內容會列出從方塊上掉下來的東西 |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
+| `onlyAClickThatHasWorkedTellsOfAChange` | 點過之後的回傳內容表示有改變；不用點的回傳內容和錯誤都不算 |
 
 ## 釣魚（`core/fishing`）
 

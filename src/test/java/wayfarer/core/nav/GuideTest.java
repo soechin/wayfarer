@@ -26,6 +26,15 @@ class GuideTest {
 		assertNext(new Pos(9, 1, 0), flat().column(8, 1, 1, 2), 7.5, 0.5);
 	}
 
+	@Test
+	void leadsThroughADoorwayStepByStep() {
+		TestGrid door = flat().door(5, 1, 0, 0, 1);
+		assertNext(new Pos(4, 1, 0), door, 0.5, 0.5);
+		assertNext(new Pos(5, 1, 0), door, 4.5, 0.5);
+		assertNext(new Pos(6, 1, 0), door, 5.5, 0.5);
+		assertNext(GUIDE.end(), door, 6.5, 0.5);
+	}
+
 	/** After a push, the next place counts even when something is in between: the player has to get back somehow. */
 	@Test
 	void leadsToTheNextPlaceInAnyCase() {
@@ -42,6 +51,15 @@ class GuideTest {
 	@Test
 	void aWayOfOnePlaceLeadsThere() {
 		assertEquals(new Pos(1, 1, 0), new Guide(List.of(new Pos(1, 1, 0))).next(new Ground(flat()), new Pos(0, 1, 0), 0.5, 0.5));
+	}
+
+	@Test
+	void looksSixStepsAheadOfWhereThePlayerIs() {
+		List<Pos> steps = IntStream.range(0, 9).mapToObj(x -> new Pos(x, 1, 0)).toList();
+		assertEquals(5, Guide.ahead(steps, -1, _ -> true), "before the first step");
+		assertEquals(8, Guide.ahead(steps, 4, _ -> true), "no farther than the last");
+		assertEquals(4, Guide.ahead(steps, 1, to -> to.x() <= 4), "the farthest one that is straight");
+		assertEquals(2, Guide.ahead(steps, 1, _ -> false), "the next one in any case");
 	}
 
 	private static TestGrid flat() {

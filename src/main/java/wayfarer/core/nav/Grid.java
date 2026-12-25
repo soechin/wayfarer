@@ -42,6 +42,29 @@ public interface Grid {
 		};
 	}
 
+	/** The same world for whoever leads around doors: a doorway is avoided, whether the door is open or not. */
+	default Grid withoutDoorways() {
+		return (x, y, z) -> {
+			Cell cell = cell(x, y, z);
+			return cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
+		};
+	}
+
+	/** Whether a route can end in that place, rather than only lead through it. */
+	default boolean canEndAt(Pos place) {
+		return true;
+	}
+
+	/**
+	 * What a move from {@code place} to its neighbor {@code next} takes besides the walking, in ticks, such as for a door; without end if the player
+	 * cannot go on there.
+	 *
+	 * @param before the place that they have come from, or null at the start
+	 */
+	default double delay(Pos before, Pos place, Pos next) {
+		return 0;
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));
@@ -53,10 +76,10 @@ public interface Grid {
 		return place == null ? Double.NaN : place.floor();
 	}
 
-	/** Whether all of these blocks are open, such as the {@link Place#room} for a body. */
+	/** Whether a body can be in all of these blocks, such as its {@link Place#room}. */
 	default boolean open(List<Pos> room) {
 		for (Pos p : room) {
-			if (cell(p).kind() != Cell.Kind.OPEN) return false;
+			if (!cell(p).hasRoom()) return false;
 		}
 		return true;
 	}
@@ -78,6 +101,11 @@ public interface Grid {
 		return justBelow ? p.down(1) : p;
 	}
 
+	/** The same for a goal, which can be half a block off, too. */
+	default Goal nearestPlace(Goal goal) {
+		return goal.y() == null ? goal : Goal.at(nearestPlace(new Pos(goal.x(), goal.y(), goal.z())));
+	}
+
 	/** Whether {@code p} can hold up a player with the feet at this height, rather than the edge of a higher block beside it. */
 	default boolean holds(Pos p, double feet) {
 		return standable(p) && feet - floor(p) <= Body.STEP_HEIGHT;
@@ -92,8 +120,7 @@ public interface Grid {
 	 */
 	default Pos start(Pos feet, double y, Pos ground) {
 		Pos here = nearestPlace(feet);
-		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
-		boolean down = standable(here) && Body.fallTicks(y - floor(here)) <= 1;
+		boolean down = standable(here) && Body.isLevel(y - floor(here));
 		if (down || ground == null) return here;
 		Pos held = placeOn(ground);
 		return standable(held) ? held : here;

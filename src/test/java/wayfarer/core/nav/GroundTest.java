@@ -20,7 +20,7 @@ class GroundTest {
 		assertColumn(Side.FREE, new Pos(1, 1, 0), 1, flat());
 		assertColumn(Side.FREE, new Pos(1, 1, 0), 1.5, flat().set(1, 1, 0, Cell.floor(0.5)));
 		assertColumn(Side.FREE, new Pos(1, -2, 0), -2, new TestGrid(-5, 5).set(0, 0, 0, Cell.SOLID).set(1, -3, 0, Cell.SOLID));
-		assertEquals(new Column(Side.FREE, FEET, 1), new Ground(flat()).column(FEET, 0, 0), "where they are");
+		assertEquals(new Column(Side.FREE, FEET, 1, Gap.WHOLE), new Ground(flat()).column(FEET, 0, 0), "where they are");
 	}
 
 	@Test
@@ -151,6 +151,132 @@ class GroundTest {
 		assertFalse(isClear(step, new Pos(4, 5, 0)), "it is above");
 	}
 
+	@Test
+	void aWayIsLevelWithoutAStepUpOrDown() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isLevel(flat(), to));
+		assertTrue(isLevel(flat().set(2, 0, 1, Cell.floor(0.9375)), to), "a dirt path");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.floor(0.875)), to), "soul sand");
+		assertFalse(isLevel(flat().set(2, 1, 1, Cell.floor(0.125)), to), "up by as much");
+		assertFalse(isLevel(flat().set(2, 1, 1, Cell.SOLID), to), "a step up");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.OPEN).set(2, -1, 1, Cell.SOLID), to), "a step down");
+		assertFalse(isLevel(flat().column(2, 1, 1, 2), to), "a wall");
+		assertFalse(isLevel(flat().set(2, 0, 1, Cell.HARMFUL), to), "danger");
+		assertTrue(isLevel(flat().set(3, 0, 1, Cell.HARMFUL), to), "danger beside it");
+		assertFalse(isLevel(flat(), to.up(1)), "above the ground");
+	}
+
+	/** On the edge of the carpet, the feet are an eighth of a block above the dirt path. */
+	@Test
+	void aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isLevel(flat().set(1, 1, 1, Cell.floor(0.0625)), to), "a carpet");
+		assertFalse(isLevel(flat().set(1, 1, 1, Cell.floor(0.0625)).set(2, 0, 2, Cell.floor(0.9375)), to), "and a dirt path");
+	}
+
+	/** On the way to the middle of 3, 3, a corner of the body gets 0.16 blocks into the column at 1, 0. */
+	@Test
+	void aWayIsNotLevelThroughTheCornerOfABlock() {
+		Pos to = new Pos(3, 1, 3);
+		Ground corner = new Ground(flat().set(1, 1, 0, Cell.HARMFUL));
+		assertFalse(corner.isLevel(FEET, 0.35, 0.68, to, 0));
+		assertTrue(corner.isLevel(FEET, 0.35, 1.1, to, 0), "past it");
+	}
+
+	@Test
+	void whatTheBodyIsOverNowBelongsToTheWay() {
+		Ground ground = new Ground(flat().set(-1, 0, 0, Cell.HARMFUL));
+		Pos east = new Pos(3, 1, 0);
+		assertFalse(ground.isLevel(FEET, 0.29, 0.5, east, 0));
+		assertTrue(ground.isLevel(FEET, 0.3, 0.5, east, 0), "right beside it");
+		assertFalse(ground.isLevel(FEET, 0.29, 0.5, FEET, 0), "a way to where they are");
+		Pos there = new Pos(3, 1, 3);
+		assertTrue(new Ground(flat().set(0, 1, 0, Cell.HARMFUL)).isLevel(there, 3.5, 3.5, there, 0.3), "right where they are");
+	}
+
+	@Test
+	void aWayIsOpenWithoutDangerBesideIt() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isOpen(flat(), to, 0));
+		assertFalse(isOpen(flat().set(2, 1, 1, Cell.floor(0.5)), to, 0), "it is not level");
+		assertFalse(isOpen(flat().set(3, 0, 1, Cell.HARMFUL), to, 0), "fire");
+		assertFalse(isOpen(flat().set(3, 0, 1, Cell.OPEN), to, 0), "a deep drop");
+		assertTrue(isOpen(flat().set(3, 1, 0, Cell.HARMFUL), new Pos(1, 1, 3), 0), "it is far enough away");
+	}
+
+	@Test
+	void aWayIsOpenOnlyWithTheRoomThatItNeeds() {
+		TestGrid wall = flat().column(1, 1, 1, 2);
+		Pos east = new Pos(3, 1, 0);
+		assertTrue(isOpen(wall, east, 0.2), "right at the wall");
+		assertFalse(isOpen(wall, east, 0.21));
+		Pos south = new Pos(0, 1, 3);
+		assertTrue(isOpen(wall, south, 0.2), "on the other side");
+		assertFalse(isOpen(wall, south, 0.21));
+		assertTrue(isOpen(flat().column(-1, 1, 0, 2).column(4, 1, 0, 2), east, 0.3), "none behind it or past its end");
+		assertTrue(isOpen(flat().column(0, 1, -1, 2).column(0, 1, 4, 2), south, 0.3), "nor on this one");
+	}
+
+	/** Seen along the way, the middles of the wall and of the body are 1.41 blocks apart, and 1.13 when they touch. */
+	@Test
+	void aWayAtAnAngleHasRoomOnBothSides() {
+		Pos to = new Pos(3, 1, 3);
+		for (Pos wall : List.of(new Pos(2, 1, 0), new Pos(0, 1, 2))) {
+			assertTrue(isOpen(flat().column(wall.x(), 1, wall.z(), 2), to, 0.28), "beside " + wall);
+			assertFalse(isOpen(flat().column(wall.x(), 1, wall.z(), 2), to, 0.29), "beside " + wall);
+		}
+	}
+
+	/** The leaf is on the south side of the column to the east. The body gets there from 0.7 on, and to the leaf from 0.5125 on. */
+	@Test
+	void theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree() {
+		Ground ground = new Ground(flat().door(1, 1, 0, 0, 1));
+		assertEquals(new Column(Side.FREE, new Pos(1, 1, 0), 1, new Gap(0, 0, 1, 13.0 / 16)), ground.column(FEET, 1, 0));
+		assertFalse(ground.touches(FEET, 0.9, 0.51, Side.WALL), "beside it");
+		assertTrue(ground.touches(FEET, 0.9, 0.52, Side.WALL));
+		assertFalse(ground.touches(FEET, 0.7, 0.52, Side.WALL), "not in that column yet");
+		assertFalse(ground.isBlocked(FEET, 0.9, 0.51, 1));
+		assertTrue(ground.isBlocked(FEET, 0.9, 0.52, 1));
+		assertEquals(1, ground.floor(FEET, 0.9, 0.52, 1), "the leaf holds nobody up");
+	}
+
+	@Test
+	void theLeafIsAWallOnWhicheverSideItIs() {
+		for (Pos leaf : FEET.beside()) {
+			Ground ground = new Ground(flat().door(0, 1, 0, leaf.x(), leaf.z()));
+			for (Pos side : FEET.beside()) {
+				assertEquals(side.equals(leaf), ground.touches(FEET, 0.5 + 0.02 * side.x(), 0.5 + 0.02 * side.z(), Side.WALL), "toward " + side + ", leaf at " + leaf);
+			}
+		}
+	}
+
+	@Test
+	void aStraightWayLeadsThroughNoDoorway() {
+		Pos to = new Pos(3, 1, 3);
+		TestGrid onIt = flat().door(1, 1, 1, 0, 1);
+		assertFalse(isClear(onIt, to));
+		assertFalse(isLevel(onIt, to));
+		assertFalse(isOpen(onIt, to, 0));
+		assertFalse(isClear(flat().door(0, 1, 0, 0, 1), to), "from inside one");
+		TestGrid beside = flat().door(3, 1, 0, 0, 1);
+		assertTrue(isClear(beside, to));
+		assertTrue(isLevel(beside, to));
+		assertTrue(isOpen(beside, to, 0));
+	}
+
+	@Test
+	void aDoorwayKeepsNobodyOutOfWhatIsUnderIt() {
+		assertFalse(isOpen(flat().door(3, 1, 1, 1, 0).set(3, 0, 1, Cell.HARMFUL), new Pos(3, 1, 3), 0));
+	}
+
+	private static boolean isLevel(Grid grid, Pos to) {
+		return new Ground(grid).isLevel(FEET, 0.5, 0.5, to, 0);
+	}
+
+	private static boolean isOpen(Grid grid, Pos to, double room) {
+		return new Ground(grid).isOpen(FEET, 0.5, 0.5, to, room);
+	}
+
 	private static boolean isClear(Grid grid, Pos to) {
 		return new Ground(grid).isClear(FEET, 0.5, 0.5, to);
 	}
@@ -160,6 +286,6 @@ class GroundTest {
 	}
 
 	private static void assertColumn(Side side, Pos feet, double floor, Grid grid) {
-		assertEquals(new Column(side, feet, floor), new Ground(grid).column(FEET, 1, 0));
+		assertEquals(new Column(side, feet, floor, Gap.WHOLE), new Ground(grid).column(FEET, 1, 0));
 	}
 }
