@@ -6,7 +6,6 @@ import wayfarer.client.going.Going;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.PathFinder;
-import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -33,11 +32,7 @@ public final class GotoTool {
 				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
-				ToolResult reply;
-				do {
-					reply = ActionCall.run("walking", cancelled, stop -> going.start(goal, stop));
-				} while (Going.startsAgain(reply));
-				return reply;
+				return ActionCall.runOnceDown("walking", cancelled, stop -> going.start(goal, stop));
 			});
 	}
 }

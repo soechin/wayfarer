@@ -245,6 +245,24 @@ class PathFinderTest {
 	}
 
 	@Test
+	void ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown() {
+		Pos start = new Pos(1, 0, 0);
+		assertEquals(new Pos(4, 1, 0), PathFinder.ashore(river(), start, p -> 20 * Math.abs(10 - p.x())).steps().getLast(), "the other side");
+		assertEquals(new Pos(0, 1, 0), PathFinder.ashore(river(), start, p -> Math.abs(10 - p.x())).steps().getLast(), "not worth it");
+	}
+
+	@Test
+	void ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget() {
+		int half = 100;
+		TestGrid sea = new TestGrid(-half, half);
+		for (int x = -half; x <= half; x++) {
+			for (int z = -half; z <= half; z++) sea.set(x, 0, z, x == -half ? Cell.SOLID : Cell.WATER);
+		}
+		Pos start = new Pos(-half + 20, 0, 0);
+		assertEquals(new Pos(-half, 1, 0), PathFinder.ashore(sea, start, p -> 9 * Math.abs(1000 - p.x())).steps().getLast());
+	}
+
+	@Test
 	void saysWhenThereIsNoShore() {
 		TestGrid sea = new TestGrid(-5, 5);
 		for (int x = -5; x <= 5; x++) {

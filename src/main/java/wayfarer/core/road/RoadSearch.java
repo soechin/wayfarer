@@ -2,7 +2,6 @@ package wayfarer.core.road;
 
 import wayfarer.core.nav.Danger;
 import wayfarer.core.nav.Goal;
-import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ import java.util.Set;
  * looks at the world as it is, and keeps count of the blocks that the road needs so far.
  *
  * <p>Where a number below was measured, that was outside the game, on saved terrain of the Overworld and the Nether. {@link #TURN}
- * and {@link #EAGER} were measured with an experiment that could also place blocks, the others with this class.
+ * and {@link Trip#EAGER} were measured with an experiment that could also place blocks, the others with this class.
  */
 public final class RoadSearch {
 	/**
@@ -40,21 +39,12 @@ public final class RoadSearch {
 	 */
 	private static final int TURN = 20;
 	/**
-	 * Design choice: what is left to do counts double, which is more than it can be sure of. Measured: a third fewer places to look
-	 * at. Cost: the road is not always the cheapest one; of each kind of road, the middle one took up to 6% longer.
-	 */
-	private static final int EAGER = 2;
-	/**
 	 * Design choice: a road that is only found as far as a hanging place counts for so much more for each block that this is higher
 	 * than the target, because there is no step down through the air. Measured, with plenty of blocks: without this, 6 of the
 	 * 183 roads that arrive without any blocks led out into the air and got no further; with it, 1 did not arrive. Cost: where only a
 	 * bridge leads on, the search tries more places before it.
 	 */
 	private static final int STRANDED = 20;
-	private static final double WALK = Moves.ticks(0);
-	/** What a step up or down takes longer than one on the same height. */
-	private static final double UP = Moves.ticks(1) - WALK;
-	private static final double DOWN = Moves.ticks(-1) - WALK;
 
 	/** Why there is no road. */
 	public enum Failure {
@@ -173,7 +163,7 @@ public final class RoadSearch {
 	private void add(Pos pos, Node parent, Step step, List<Pos> placed, int carried, double cost) {
 		best.put(pos, cost);
 		boolean stranded = step != null && step.paves() && trip.left(pos) <= enough;
-		double estimate = estimate(pos) + (stranded ? Math.max(0, pos.y() - trip.target().y()) * STRANDED : 0);
+		double estimate = trip.ticksLeft(pos) + (stranded ? Math.max(0, pos.y() - trip.target().y()) * STRANDED : 0);
 		open.add(new Node(pos, parent, step, placed, carried - placed.size(), cost, estimate, order++));
 	}
 
@@ -225,11 +215,6 @@ public final class RoadSearch {
 	private Pos floor(Pos place) {
 		double top = ground.cell(place).top();
 		return top > 0 && top < 1 ? place : place.down(1);
-	}
-
-	private double estimate(Pos pos) {
-		int up = trip.target().y() - pos.y();
-		return EAGER * (trip.left(pos) * WALK + Math.max(up, 0) * UP + Math.max(-up, 0) * DOWN);
 	}
 
 	private double distance(Pos pos) {

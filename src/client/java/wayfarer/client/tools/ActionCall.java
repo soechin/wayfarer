@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import net.minecraft.SharedConstants;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.nav.Landing;
 import wayfarer.core.control.Handoff;
 import wayfarer.core.result.ToolResult;
 
@@ -38,5 +39,14 @@ final class ActionCall {
 			stop.complete(null);
 			throw new TimeoutException("the game stopped running while " + doing);
 		}
+	}
+
+	/** Like {@link #run}, for an action that starts a {@link Landing} instead when the player is in the air: once they are down it is started again. */
+	static ToolResult runOnceDown(String doing, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start) throws Exception {
+		ToolResult reply;
+		do {
+			reply = run(doing, cancelled, start);
+		} while (Landing.isDown(reply));
+		return reply;
 	}
 }

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
@@ -106,8 +107,16 @@ public final class PathFinder {
 		}
 	}
 
-	/** Whatever place fits and is the nearest to walk to. */
-	private record Nearest(Predicate<Pos> fits) implements Target {
+	/**
+	 * Whatever place fits and is the nearest to walk to.
+	 *
+	 * @param left for how many ticks it counts to go on from a place, which are added to the way there
+	 */
+	private record Nearest(Predicate<Pos> fits, ToDoubleFunction<Pos> left) implements Target {
+		Nearest(Predicate<Pos> fits) {
+			this(fits, _ -> 0);
+		}
+
 		@Override
 		public boolean reachedAt(Pos p) {
 			return distance(p) <= 0;
@@ -121,7 +130,7 @@ public final class PathFinder {
 
 		@Override
 		public double estimate(Pos p) {
-			return 0;
+			return left.applyAsDouble(p);
 		}
 	}
 
@@ -148,6 +157,17 @@ public final class PathFinder {
 	/** The way to the place to stand that a player who swims at {@code start} gets to soonest. */
 	public static Result ashore(Grid grid, Pos start) {
 		return from(grid, start, new Nearest(_ -> true), MAX_VISITED);
+	}
+
+	/**
+	 * Like {@link #ashore(Grid, Pos)}, but to the place from which they go on best. When there is none within the search limit, as on a wide sea,
+	 * it is the nearest one: that search does not go ahead over the water, and gets farther to the other sides.
+	 *
+	 * @param left for how many ticks it counts to go on from a place
+	 */
+	public static Result ashore(Grid grid, Pos start, ToDoubleFunction<Pos> left) {
+		Result best = from(grid, start, new Nearest(_ -> true, left), MAX_VISITED);
+		return best.found() ? best : ashore(grid, start);
 	}
 
 	/** The way from {@code start}, where the player stands, to the nearest place with nothing beside it that hurts. */

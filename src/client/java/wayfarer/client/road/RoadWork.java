@@ -216,10 +216,10 @@ final class RoadWork implements Action {
 		return null;
 	}
 
-	/** Begins to swim to the nearest shore, where the road begins or goes on; answers the reply when there is none. */
+	/** Begins to swim to the shore from which the target seems soonest reached, where the road begins or goes on; answers the reply when there is none. */
 	private ToolResult ashore(RoadGround ground, Pos place) {
 		if (progress.isStuck()) return stuck(place);
-		PathFinder.Result way = PathFinder.ashore(ground, place);
+		PathFinder.Result way = PathFinder.ashore(ground, place, progress.trip()::ticksLeft);
 		if (!way.found()) return Walking.noShore(soFar(place));
 		walk(ground, place, way.steps());
 		return null;

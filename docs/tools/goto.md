@@ -495,8 +495,8 @@ In a deep river between two banks at y=250. What the player does in water by the
 - With an edge that is one block higher than the water: the exact `NO_PATH` error from both tools. After `break_block` on the edge, or `place_block` in the water in front of it, `goto` gets out.
 - Under ice: the `NO_PATH` error.
 - Against a stream to its spring.
-- Away from the foot of a waterfall 5 blocks high, right after getting there and 5, 10, 20, 40, 60 and 100 ticks later. Meanwhile the water carries the player up into the middle of it, over the top and into the air beside it, and at last down and away.
-- From the stream above that waterfall down to the same target.
+- Away from the foot of a waterfall 5 blocks high, with `goto` and with `make_path`, which digs nothing for it: right after getting there and 5, 10, 20, 40, 50, 60 and 100 ticks later. Meanwhile the water carries the player up into the middle of it, over the top and into the air beside it, and at last down and away.
+- From the stream above that waterfall down to the same target, with both tools.
 - Out of a flooded tunnel that is two blocks high.
 
 ### GotoMazeGameTest

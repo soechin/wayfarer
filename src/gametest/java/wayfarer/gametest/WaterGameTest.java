@@ -167,13 +167,15 @@ public class WaterGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + Y + " 0 0 " + Y + " 0 air");
 		place(ctx, server, new BlockPos(-1, Y, 0), "water");
 		ctx.waitTicks(RUNS);
-		for (int thinks : new int[] {0, 5, 10, 20, 40, 60, 100}) {
-			into(ctx, server, 1, foot, 0);
-			ctx.waitTicks(thinks);
-			arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the foot of a waterfall, after " + thinks + " ticks there");
+		for (String tool : List.of("goto", "make_path")) {
+			for (int thinks : new int[] {0, 5, 10, 20, 40, 50, 60, 100}) {
+				into(ctx, server, 1, foot, 0);
+				ctx.waitTicks(thinks);
+				arrives(ctx, mcp, tool, new BlockPos(9, foot, 4), "with " + tool + " from the foot of a waterfall, after " + thinks + " ticks there");
+			}
+			into(ctx, server, 0, Y, 0);
+			arrives(ctx, mcp, tool, new BlockPos(9, foot, 4), "with " + tool + " from the stream above a waterfall");
 		}
-		into(ctx, server, 0, Y, 0);
-		arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the stream above a waterfall");
 	}
 
 	/** Two blocks high, with a spring in the wall at the end and dry where the stream ends. */

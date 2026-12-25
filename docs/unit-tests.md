@@ -260,6 +260,8 @@ Which routes there are and which one is chosen.
 | `whoeverStandsDoesNotGoIntoWater` | From a shore there is no route over the river |
 | `waterIsNoGoalAndNotTheNearestPlace` | A target in water has the reason that nobody can stand there; without a height, the shore is the nearest place |
 | `ashoreIsTheNearestPlaceToStand` | The nearest place to stand, whichever side it is on |
+| `ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown` | When it is told what is left to do from each place, it is the farther shore if that saves more than the longer swim takes |
+| `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | On a sea too wide to search, with the target beyond it, it is the shore behind the player |
 | `saysWhenThereIsNoShore` | On a sea without ground, or with none within the search limit, that is a reason of its own |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none |
@@ -792,6 +794,7 @@ What is remembered of the way to a target.
 | Test | What it checks |
 |---|---|
 | `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | The steps left are those to the side, or the height when that is more, up or down |
+| `aPlaceAboveOrBelowTheTargetCountsForMoreThanOneAtItsHeight` | What is left counts as twice the time to walk it, and each block up or down adds what a step up or down takes longer |
 | `remembersHowCloseItHasCome` | The closest it has been stays the same on a detour |
 
 ### RoadSearchTest

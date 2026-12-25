@@ -63,6 +63,12 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 
 ## The road
 
+### Where it begins
+
+- On the ground it begins where the player stands.
+- A player in water swims ashore first, in the same way as with [goto](goto.md#out-of-water), also down a waterfall. It is the shore from which the target seems soonest reached: what is left from there counts as in the search for the road, twice the time that walking takes, and more for each block up or down. So nobody climbs out at the top of a waterfall when the target is at its foot. When no shore is found that way, as on a wide sea, it is the nearest one.
+- A player in the air [comes down first](goto.md#in-the-air), as with `goto`.
+
 ### Steps
 
 - One block north, east, south or west, never diagonal. The player walks it from block to block, too, and does not cut corners over open ground as [goto](goto.md#straight-ways) does: only the road itself is sure to have a floor and safe sides.
@@ -189,7 +195,7 @@ When it ends for any reason, the keyboard input comes back.
 ### On purpose
 
 - It does not go down through the air, for example from a cliff to a target below it with nothing in between. It gets down where there is ground, or rock to dig stairs into.
-- It does not cross water or lava that flows. A player who is in water first swims to the nearest shore, as with [goto](goto.md#out-of-water), and the road begins there.
+- It does not cross water or lava that flows. A player who is in water first swims [ashore](#where-it-begins), and the road begins there.
 - It does not go and get blocks to place. The AI has to carry them.
 - It does not pick up what drops, except what the player walks over.
 - It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
@@ -219,7 +225,7 @@ When it ends for any reason, the keyboard input comes back.
 - `NO_PATH`
   - There is no way, or none was found within the search limit.
   - The player is in water without a [shore](goto.md#out-of-water) to swim to.
-  - The player is not in a place to stand. The reason then names the block under them.
+  - The player is not in a place to stand, or still in the air after 3 seconds. The reason then names the block under them.
   - The player is in a doorway. `goto` leads out of it.
 - `STUCK`: the reason says why.
   - A walk, a dig or placing a block went wrong 3 times, for example because a mob stands in the way, or because the server does not allow changing blocks there. It names the last reason.
@@ -264,6 +270,10 @@ Not arriving:
 - In the doorway of that door: the reply is exactly the `NO_PATH` error, which says so.
 - In a portal on a ledge 1 block wide, with 64 cobblestone: the `NO_PATH` error says that the portal is in front of where the floor has to go.
 - Pressing B while the player digs: `ERR PAUSED` with the position. The keyboard input is back, and the stone stays.
+
+### WaterGameTest
+
+What it checks is listed with [goto](goto.md#watergametest): from the bottom of a river, without a shore, and from in and around a waterfall.
 
 ### Not checked in the game
 

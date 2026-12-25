@@ -260,6 +260,8 @@
 | `whoeverStandsDoesNotGoIntoWater` | 從岸上沒有路可以過河 |
 | `waterIsNoGoalAndNotTheNearestPlace` | 目標在水裡時，原因是那裡不能站；不填高度時，岸邊是最近的位置 |
 | `ashoreIsTheNearestPlaceToStand` | 最近的能站的地方，不管在哪一側 |
+| `ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown` | 知道從每個位置還剩多少路時，如果較遠的岸省下的時間比多游的時間多，就選較遠的岸 |
+| `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | 海太大搜尋不完，目標又在海的另一邊時，選玩家背後的岸 |
 | `saysWhenThereIsNoShore` | 整片海都沒有地面，或在搜尋上限內找不到時，有自己的原因 |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | 游上岸時，不會為了避開旁邊會傷人的東西而繞路 |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走 |
@@ -792,6 +794,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | 剩下的步數是水平要走的步數；高度差比較大時算高度差，上下都一樣 |
+| `aPlaceAboveOrBelowTheTargetCountsForMoreThanOneAtItsHeight` | 剩下的路算成走路時間的兩倍，每高或低一格，再加上往上或往下一步多花的時間 |
 | `remembersHowCloseItHasCome` | 繞路時，曾經最接近目標的距離不會變 |
 
 ### RoadSearchTest

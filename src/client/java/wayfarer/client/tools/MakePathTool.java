@@ -34,7 +34,7 @@ public final class MakePathTool {
 				+ "and you call it again with the same target. dug= and placed= are how many blocks it dug and placed.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos target = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run("making a path", cancelled, stop -> roads.start(target, stop));
+				return ActionCall.runOnceDown("making a path", cancelled, stop -> roads.start(target, stop));
 			});
 	}
 }
