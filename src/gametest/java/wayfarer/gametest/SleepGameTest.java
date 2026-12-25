@@ -167,6 +167,8 @@ public class SleepGameTest implements FabricClientGameTest {
 			throw new AssertionError("the chat message that the player writes should stay open");
 		}
 		ctx.setScreen(() -> null);
+		// Vanilla keeps a message that was not sent, in the next world as well, and the pause key would be a letter in it the next time in bed.
+		ctx.runOnClient(mc -> mc.gui.hud.getChat().discardDraft());
 		holdMouse(ctx, false);
 		expectUp(ctx, server, "when cancelled while the player writes a message");
 	}
