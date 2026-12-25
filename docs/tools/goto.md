@@ -23,7 +23,7 @@ OK pos=15,252,-5
 
 ## The route
 
-A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below).
+A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Of routes that take equally long, it is the one nearest to the straight line to the target.
 
 A place to stand is a floor with room for the body above it (the player is 1.8 tall).
 

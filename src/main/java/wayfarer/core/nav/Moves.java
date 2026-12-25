@@ -18,6 +18,12 @@ public final class Moves {
 	record Move(Pos to, double step) {
 	}
 
+	/**
+	 * Design choice: times are whole 1024ths of a tick. A double adds those up without rounding, so two ways that take equally long
+	 * count as equal, whatever the order of their moves. Cost: a move is off by up to 0.0005 ticks.
+	 */
+	private static final double PARTS = 1024;
+
 	private Moves() {
 	}
 
@@ -113,7 +119,8 @@ public final class Moves {
 	 * out: 4.6, 12.0, 10.0, 13.0 and 14.0.
 	 */
 	public static double ticks(double step) {
-		if (walked(step)) return Body.walkTicks();
-		return Body.walkTicks() + (step > 0 ? Body.climbTicks() : Body.fallTicks(-step));
+		double walk = Math.rint(Body.walkTicks() * PARTS) / PARTS;
+		if (walked(step)) return walk;
+		return walk + (step > 0 ? Body.climbTicks() : Body.fallTicks(-step));
 	}
 }

@@ -61,6 +61,7 @@
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
+| `timesAddUpExactly` | 各個動作的時間不管照什麼順序加，總和都完全相同，沒有捨入誤差 |
 
 ### FallTest
 
@@ -182,6 +183,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `walksStraightOnFlatGround` | 平地上的路線就是到目標為止的每一格 |
+| `ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine` | 在空曠的平地上，每一步離直線最多 0.71 格（五種斜度、各個方向都測），而且搜尋試過的位置不會比路線的格數多 |
 | `standingOnTheGoalIsAnEmptyRoute` | 已經站在目標上時，路線是空的 |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | 目標的位置上下有好幾層地面時，會走到指定高度的那一層 |
 | `goesAroundAWallTooHighToClimb` | 2 格高的牆會繞過去，不會穿過去 |

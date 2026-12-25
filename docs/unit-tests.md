@@ -61,6 +61,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
+| `timesAddUpExactly` | The times of moves add up to the same in any order, without rounding |
 
 ### FallTest
 
@@ -182,6 +183,7 @@ Which routes there are and which one is chosen.
 | Test | What it checks |
 |---|---|
 | `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
+| `ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine` | On open ground every step is at most 0.71 blocks beside the straight line, at five slopes in every direction, and the search tries no more places than the route has |
 | `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | With floors above each other at the target, it goes up to the one at the given height |
 | `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |

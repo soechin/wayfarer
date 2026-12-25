@@ -103,6 +103,15 @@ class MovesTest {
 		assertTrue(Moves.ticks(0) < Moves.ticks(1));
 	}
 
+	/** Otherwise rounding would decide which of two routes that take equally long is found. */
+	@Test
+	void timesAddUpExactly() {
+		double sum = 0;
+		for (int i = 0; i < 300; i++) sum += Moves.ticks(0);
+		assertEquals(300 * Moves.ticks(0), sum);
+		assertEquals(Moves.ticks(1) + Moves.ticks(0) + Moves.ticks(-1), Moves.ticks(0) + Moves.ticks(-1) + Moves.ticks(1));
+	}
+
 	private List<Pos> reached(Pos from) {
 		return Moves.from(grid, from).stream().map(Moves.Move::to).toList();
 	}

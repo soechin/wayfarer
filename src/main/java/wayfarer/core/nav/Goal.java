@@ -28,4 +28,10 @@ public record Goal(int x, Integer y, int z) implements PathFinder.Target {
 	public double estimate(Pos p) {
 		return (Math.abs(x - p.x()) + Math.abs(z - p.z())) * Moves.ticks(0);
 	}
+
+	/** {@inheritDoc} Seen from above: the distance times the length of the line, which is a whole number. */
+	@Override
+	public double aside(Pos start, Pos p) {
+		return Math.abs((x - start.x()) * (p.z() - start.z()) - (z - start.z()) * (p.x() - start.x()));
+	}
 }

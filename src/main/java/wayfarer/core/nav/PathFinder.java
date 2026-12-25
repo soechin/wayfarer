@@ -10,7 +10,8 @@ import java.util.PriorityQueue;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
- * places, swims or jumps over gaps. Costs are in game ticks, and beside {@link Danger} each counts for more.
+ * places, swims or jumps over gaps. Costs are in game ticks, and beside {@link Danger} each counts for more. Of the routes that
+ * take equally long, it goes for the one nearest to the straight line from the start to the target.
  */
 public final class PathFinder {
 	/**
@@ -77,9 +78,17 @@ public final class PathFinder {
 		default double factor(Pos p) {
 			return 1;
 		}
+
+		/**
+		 * How far that place is beside the straight line from {@code start} to the target, in any unit, to choose between ways that take
+		 * equally long; always 0 when the target is no certain place.
+		 */
+		default double aside(Pos start, Pos p) {
+			return 0;
+		}
 	}
 
-	private record Node(Pos pos, double cost, double estimate, long order) {
+	private record Node(Pos pos, double cost, double estimate, double aside, long order) {
 	}
 
 	private PathFinder() {
@@ -105,13 +114,14 @@ public final class PathFinder {
 	 */
 	public static Result search(Grid grid, Pos start, Target goal, int most) {
 		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
-		// Ties go to the node nearer the goal, then to the older one, so a search always gives the same route.
+		// Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the
+		// same route. In this order it goes ahead along the line, instead of trying all that is beside it first.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
-			.thenComparingDouble(Node::estimate).thenComparingLong(Node::order));
+			.thenComparingDouble(Node::estimate).thenComparingDouble(Node::aside).thenComparingLong(Node::order));
 		Map<Pos, Double> best = new HashMap<>();
 		Map<Pos, Pos> cameFrom = new HashMap<>();
 		long order = 0;
-		open.add(new Node(start, 0, goal.estimate(start), order++));
+		open.add(new Node(start, 0, goal.estimate(start), 0, order++));
 		best.put(start, 0.0);
 		int visited = 0;
 		Pos nearest = start;
@@ -130,7 +140,7 @@ public final class PathFinder {
 				if (known != null && known <= cost) continue;
 				best.put(next, cost);
 				cameFrom.put(next, n.pos());
-				open.add(new Node(next, cost, goal.estimate(next), order++));
+				open.add(new Node(next, cost, goal.estimate(next), goal.aside(start, next), order++));
 			}
 		}
 		boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));

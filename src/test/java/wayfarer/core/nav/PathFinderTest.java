@@ -20,6 +20,29 @@ class PathFinderTest {
 		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), r.steps());
 	}
 
+	/** Derived: one of the two blocks that lead on toward the target is always at most half the diagonal of a block beside the line. */
+	@Test
+	void ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine() {
+		TestGrid g = TestGrid.flat(-30, 30, 0);
+		for (int[] to : new int[][] {{9, 9}, {10, 5}, {7, 3}, {20, 9}, {1, 12}}) {
+			for (int[] side : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
+				assertNearTheLine(g, to[0] * side[0], to[1] * side[1]);
+				assertNearTheLine(g, to[1] * side[0], to[0] * side[1]);
+			}
+		}
+	}
+
+	private static void assertNearTheLine(Grid g, int x, int z) {
+		int shortest = Math.abs(x) + Math.abs(z);
+		// On open ground it tries no more places than the route has, or it would not be found.
+		var r = PathFinder.search(g, START, new Goal(x, 1, z), shortest + 1);
+		assertTrue(r.found(), "to " + x + ", " + z);
+		assertEquals(shortest, r.steps().size());
+		for (Pos p : r.steps()) {
+			assertTrue(Math.abs(p.x() * z - p.z() * x) / Math.hypot(x, z) <= Math.sqrt(0.5) + 1e-9, "beside the line to " + x + ", " + z + ": " + p);
+		}
+	}
+
 	@Test
 	void standingOnTheGoalIsAnEmptyRoute() {
 		var r = PathFinder.find(TestGrid.flat(-5, 5, 0), START, Goal.at(START));
