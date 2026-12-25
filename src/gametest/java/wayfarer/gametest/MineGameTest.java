@@ -41,7 +41,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
- * walks down no further than a jump goes up; does not begin in a doorway; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -78,6 +78,7 @@ public class MineGameTest implements FabricClientGameTest {
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
 			doesNotBeginInADoorway(ctx, server, mcp);
+			doesNotGoOnInADoorway(ctx, server, mcp);
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
@@ -172,6 +173,22 @@ public class MineGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("stone_pickaxe"));
 		check("ERR NO_PATH | you are in a doorway, and mine leads around doors | hint=leave it with goto first", mine(ctx, mcp, ORE), "from a doorway");
 		expectOnServer(server, ORE, "iron_ore", "from a doorway");
+	}
+
+	/** On the way to the ore something pushes the player into it. */
+	private static void doesNotGoOnInADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		BlockPos ore = ORE.east(SIDE - 1);
+		placeAsGenerated(ctx, server, ore, "iron_ore");
+		BlockPos doorway = new BlockPos(0, FEET, -4);
+		placeDoor(ctx, server, doorway, "oak_door", "facing=south,open=true");
+		carry(ctx, server, 0, List.of("stone_pickaxe"));
+		var mining = mcp.send("mine", target(ore));
+		ctx.waitFor(mc -> mc.player.getX() > 1);
+		teleport(ctx, server, doorway.getX(), doorway.getY(), doorway.getZ());
+		check("ERR NOT_MINED | could not mine any iron_ore: you are in a doorway, and mine leads around doors; you are at " + text(doorway)
+			+ " | hint=call mine again, or pick another block", mcp.await(ctx, "mine", mining), "after a push into a doorway");
+		expectOnServer(server, ore, "iron_ore", "after a push into a doorway");
 	}
 
 	private static void keepsOreForABetterPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

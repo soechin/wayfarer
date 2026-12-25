@@ -493,7 +493,7 @@ final class MineWork implements Action {
 
 	private Ready road(Pos target, BooleanSupplier enough) {
 		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
-		return RoadMaking.toward(player, target, new RoadAim(false, access::isNatural, kept, torches, enough));
+		return RoadMaking.toward(player, target, new RoadAim("mine", false, access::isNatural, kept, torches, enough));
 	}
 
 	private void walk(Grid grid, Pos place, List<Pos> steps) {
