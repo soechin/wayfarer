@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.cutting.Stonecutter;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
@@ -43,9 +44,8 @@ public final class CutStoneTool {
 				String result = Args.optionalText(args, "result");
 				Integer count = Args.optionalInteger(args, "count");
 				if (count != null && result == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count needs result, which says what to make");
-				if (count != null && (count < 1 || count > MAX_COUNT)) {
-					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
-				}
+				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
+				if (refused != null) return refused;
 				return ActionCall.run("using a stonecutter", cancelled, stop -> cutter.start(pos, item, result, count == null ? 1 : count, stop));
 			});
 	}

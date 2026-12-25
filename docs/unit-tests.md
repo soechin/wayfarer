@@ -2891,6 +2891,17 @@ The text of a success or an error.
 | `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
 | `errorNeedsAReason` | An error without a reason is refused |
 
+### CountTest
+
+Which numbers the AI may give for a `count` and the like.
+
+| Test | What it checks |
+|---|---|
+| `anyNumberFromOneToTheMostIsFine` | 1 and the largest one are not refused |
+| `nothingHasToBeSaid` | It may be left out |
+| `anyOtherIsRefusedWithTheRange` | 0 and one more than the largest are refused, and the reason names the argument and the range |
+| `withoutAMostOnlyLessThanOneIsRefused` | Where nothing limits it, any number from 1 on will do |
+
 ### WaitLimitsTest
 
 How long a call may take.

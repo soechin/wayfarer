@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.smelting.Smelting;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.smelting.FurnaceNews;
@@ -49,9 +50,8 @@ public final class SmeltTool {
 				Integer count = Args.optionalInteger(args, "count");
 				String fuel = Args.optionalText(args, "fuel");
 				if (count != null && item == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count needs item");
-				if (count != null && (count < 1 || count > MAX_COUNT)) {
-					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
-				}
+				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
+				if (refused != null) return refused;
 				int inputs = item == null ? 0 : count == null ? 1 : count;
 				return ActionCall.run("using a furnace", cancelled, stop -> smelting.start(pos, item, inputs, fuel, stop));
 			});

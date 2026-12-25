@@ -1,5 +1,6 @@
 package wayfarer.core.using;
 
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -45,7 +46,7 @@ public final class UseRules {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count is only for a position",
 				"leave it out; to feed two animals, call use for each of them");
 		}
-		return count >= 1 && count <= MAX_COUNT ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
+		return Count.refusal("count", count, MAX_COUNT);
 	}
 
 	/**

@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.dropping.Dropping;
-import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -33,7 +33,8 @@ public final class DropTool {
 			ToolRegistry.Hints.USE, Args.schema(props, "count", "x", "y", "z"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");
-				if (count != null && count < 1) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be at least 1");
+				ToolResult refused = Count.refusal("count", count);
+				if (refused != null) return refused;
 				boolean anywhere = Stream.of("x", "y", "z").noneMatch(args::has);
 				BlockPos target = anywhere ? null : new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("dropping items", cancelled, stop -> dropping.start(item, count, target, stop));

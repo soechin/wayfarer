@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.storing.Order;
 import wayfarer.client.storing.Storing;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.storing.ChestRules.Way;
@@ -49,7 +50,8 @@ public final class ChestTool {
 				if (!put.isEmpty() && !take.isEmpty()) return invalid("put and take do not go together; call chest once for each");
 				List<String> items = put.isEmpty() ? take : put;
 				if (count != null && items.size() != 1) return invalid("count needs put or take with a single item");
-				if (count != null && count < 1) return invalid("count must be at least 1");
+				ToolResult refused = Count.refusal("count", count);
+				if (refused != null) return refused;
 				Order order = new Order(!put.isEmpty() ? Way.PUT : !take.isEmpty() ? Way.TAKE : null, items, count);
 				return ActionCall.run("using a chest", cancelled, stop -> storing.start(pos, order, stop));
 			});

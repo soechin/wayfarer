@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.world.item.Item;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.crafting.Crafting;
-import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -35,9 +35,8 @@ public final class CraftTool {
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "count"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");
-				if (count != null && (count < 1 || count > MAX_COUNT)) {
-					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
-				}
+				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
+				if (refused != null) return refused;
 				return ActionCall.run("crafting", cancelled, stop -> crafting.start(item, count == null ? 1 : count, stop));
 			});
 	}

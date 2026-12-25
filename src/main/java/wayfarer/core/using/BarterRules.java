@@ -1,6 +1,7 @@
 package wayfarer.core.using;
 
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -20,8 +21,7 @@ public final class BarterRules {
 	 * @param count what the AI has said, or null
 	 */
 	public static ToolResult count(Integer count) {
-		return count == null || count >= 1 && count <= MAX_COUNT ? null
-			: ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
+		return Count.refusal("count", count, MAX_COUNT);
 	}
 
 	static ToolResult noGold() {

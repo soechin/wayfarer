@@ -2,6 +2,7 @@ package wayfarer.core.fishing;
 
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.Durability;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -41,8 +42,7 @@ public final class FishRules {
 	 * @param count what the AI has said, or null
 	 */
 	public static ToolResult count(Integer count) {
-		return count == null || count >= 1 && count <= MAX_COUNT ? null
-			: ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
+		return Count.refusal("count", count, MAX_COUNT);
 	}
 
 	/**

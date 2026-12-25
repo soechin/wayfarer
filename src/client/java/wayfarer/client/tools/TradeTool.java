@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.trading.Trading;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
@@ -40,9 +41,8 @@ public final class TradeTool {
 				if (item == null && (pay != null || count != null)) {
 					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, (pay != null ? "pay" : "count") + " needs item, which says what to get");
 				}
-				if (count != null && (count < 1 || count > MAX_COUNT)) {
-					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count must be from 1 to " + MAX_COUNT);
-				}
+				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
+				if (refused != null) return refused;
 				return ActionCall.run("trading", cancelled, stop -> trading.start(item, pay, count == null ? 1 : count, stop));
 			});
 	}

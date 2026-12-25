@@ -2891,6 +2891,17 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
+### CountTest
+
+AI 給 `count` 這類數字時，可以給多少。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anyNumberFromOneToTheMostIsFine` | 1 和上限都可以 |
+| `nothingHasToBeSaid` | 可以不說 |
+| `anyOtherIsRefusedWithTheRange` | 0 和超過上限的都拒絕，原因會寫是哪個參數、範圍多少 |
+| `withoutAMostOnlyLessThanOneIsRefused` | 沒有上限時，1 以上都可以 |
+
 ### WaitLimitsTest
 
 一次呼叫最多可以多久。

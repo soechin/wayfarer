@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.enchanting.Enchanting;
-import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -38,9 +38,8 @@ public final class EnchantTool {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.text(args, "item");
 				Integer option = Args.optionalInteger(args, "option");
-				if (option != null && (option < 1 || option > Enchanting.OPTIONS)) {
-					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "option must be from 1 to " + Enchanting.OPTIONS);
-				}
+				ToolResult refused = Count.refusal("option", option, Enchanting.OPTIONS);
+				if (refused != null) return refused;
 				return ActionCall.run("using an enchanting table", cancelled, stop -> enchanting.start(pos, item, option, stop));
 			});
 	}

@@ -1,6 +1,7 @@
 package wayfarer.core.repairing;
 
 import wayfarer.core.items.Stack;
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -32,7 +33,8 @@ public final class AnvilRules {
 	 */
 	public static ToolResult invalid(AnvilOrder order, String allowed, int longest) {
 		if (order.with() == null && order.name() == null) return invalid("say what to repair or join it with, or the name to give it");
-		if (order.most() != null && order.most() < 1) return invalid("count must be at least 1");
+		ToolResult count = Count.refusal("count", order.most());
+		if (count != null) return count;
 		if (order.enchantment() != null && !order.withBook()) return invalid("enchantment is only for with=enchanted_book");
 		if (order.name() == null) return null;
 		if (!order.name().equals(allowed)) return invalid("the name has a character that the game does not allow in one");

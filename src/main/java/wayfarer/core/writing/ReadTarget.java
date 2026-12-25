@@ -1,5 +1,6 @@
 package wayfarer.core.writing;
 
+import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -27,7 +28,7 @@ public record ReadTarget(Integer x, Integer y, Integer z, Integer book, Integer 
 		boolean position = Stream.of(x, y, z).anyMatch(Objects::nonNull);
 		if (position && !isPlace()) return invalid("a position needs x, y and z", "give all three for a sign or a lectern, or none of them for a book that you carry");
 		if (position && book != null) return invalid("book is for one that you carry, and not for a position", "leave one of them out");
-		return page == null || page >= 1 ? null : invalid("page must be at least 1", null);
+		return Count.refusal("page", page);
 	}
 
 	private static ToolResult invalid(String reason, String hint) {
