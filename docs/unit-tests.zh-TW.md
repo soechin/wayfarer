@@ -369,6 +369,7 @@
 | `itHasTwoHalves` | 門占自己那一格和上面一格，沒有別的 |
 | `theLeafIsInTheWayOnItsSideInBothDirections` | 門板擋住它那一側的進出，從旁邊經過則不擋；門打開後，改成擋另一側 |
 | `whoSetsOutInTheDoorwayComesFromNoSide` | 從門口裡面出發時，只看往哪裡出去 |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | 門上有火把時拒絕開門的錯誤；沒有東西時不拒絕 |
 | `aClosedDoorIsNoTarget` | 目標在關著的門裡時的錯誤 |
 
 ### DoorsTest

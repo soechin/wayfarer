@@ -18,7 +18,6 @@ import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
-import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
 import wayfarer.core.switching.SwitchRules.Block;
@@ -128,9 +127,8 @@ final class DoorWalk implements Action {
 
 	/** Looks once more at what the door holds, because the route can be older. */
 	private Ready open(Door door) {
-		String holds = WayAhead.holds(player.level(), lower(door));
-		return holds == null ? Switching.ready(player, half(door), SwitchRules.OPEN)
-			: Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, holds + " would come off or down with it"));
+		ToolResult refusal = Door.refusal(WayAhead.holds(player.level(), lower(door)));
+		return refusal == null ? Switching.ready(player, half(door), SwitchRules.OPEN) : Ready.answered(refusal);
 	}
 
 	private ToolResult lookAgain() {

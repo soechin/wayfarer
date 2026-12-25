@@ -390,7 +390,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
 - With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
 - A closed iron door: the `NO_PATH` error.
-- A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error says why.
+- A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error gives the same reason.
 - A door that the server does not let the player open: the error says so. With a gap in the wall the player goes around through that instead.
 - A door behind a villager: the error says so after 3 seconds.
 - A door that the server does not let the player close again: the player arrives, and `left_open` names it.

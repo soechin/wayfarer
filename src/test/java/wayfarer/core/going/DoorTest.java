@@ -2,9 +2,11 @@ package wayfarer.core.going;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ErrorCode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DoorTest {
@@ -37,6 +39,13 @@ class DoorTest {
 	void whoSetsOutInTheDoorwayComesFromNoSide() {
 		assertTrue(DOOR.bars(IN, null, NORTH));
 		assertFalse(DOOR.bars(IN, null, SOUTH));
+	}
+
+	@Test
+	void theWalkBreaksNothingThatHoldsOnToADoor() {
+		assertNull(Door.refusal(null));
+		assertEquals("ERR NOT_ALLOWED | wall_torch at 0,2,-1 would come off or down with it; switch_block opens it all the same | hint="
+			+ ErrorCode.NOT_ALLOWED.hint(), Door.refusal("wall_torch at 0,2,-1").text());
 	}
 
 	@Test

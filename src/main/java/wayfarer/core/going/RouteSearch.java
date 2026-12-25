@@ -43,11 +43,9 @@ public final class RouteSearch {
 				return new Found(null, result, stands ? doors.at(end) : null);
 			}
 			Route route = Route.of(doors, start, result.steps());
-			List<Door> holding = route.doors().stream().map(Route.Passage::door).filter(door -> door.holds() != null).toList();
-			if (holding.isEmpty()) return new Found(route, result, null);
-			for (Door door : holding) {
-				shut.put(door, " stays closed, because " + door.holds() + " would come off or down with it; switch_block opens it all the same");
-			}
+			List<Door> refused = route.doors().stream().map(Route.Passage::door).filter(door -> Door.refusal(door.holds()) != null).toList();
+			if (refused.isEmpty()) return new Found(route, result, null);
+			for (Door door : refused) shut.put(door, " stays closed, because " + Door.refusal(door.holds()).reason());
 		}
 	}
 

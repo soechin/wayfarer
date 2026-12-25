@@ -43,6 +43,17 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 		return beside != null && leaf.bars(beside.x() - doorway.x(), beside.z() - doorway.z());
 	}
 
+	/**
+	 * Why the player does not open a door on the way that holds something, or null when it holds nothing. Design choice: a walk breaks nothing
+	 * that somebody has put there. Cost: a torch on a door keeps goto out, until the AI has opened it with switch_block.
+	 *
+	 * @param holds what would come off or down with it, or null
+	 */
+	public static ToolResult refusal(String holds) {
+		return holds == null ? null
+			: ToolResult.error(ErrorCode.NOT_ALLOWED, holds + " would come off or down with it; switch_block opens it all the same");
+	}
+
 	/** Its lower half, as positions are written in replies. */
 	String text() {
 		return Coords.block(pos.x(), pos.y(), pos.z());

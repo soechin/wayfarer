@@ -200,8 +200,8 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		var walk = mcp.send("goto", target(BEYOND));
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		place(ctx, server, torch, "wall_torch[facing=north]");
-		check(SHUT_IN + "; " + DOOR + " did not open: wall_torch at " + text(torch) + " would come off or down with it; stopped at " + text(BEFORE) + INSIDE,
-			mcp.await(ctx, "goto", walk), "with a torch that somebody puts on the door meanwhile");
+		check(SHUT_IN + "; " + DOOR + " did not open: wall_torch at " + text(torch) + " would come off or down with it; switch_block opens it all the same"
+			+ "; stopped at " + text(BEFORE) + INSIDE, mcp.await(ctx, "goto", walk), "with a torch that somebody puts on the door meanwhile");
 		expectOnServer(server, torch, "wall_torch", "on a door that goto left alone after all");
 		clear(ctx, server);
 	}

@@ -369,6 +369,7 @@ A closed door on the way.
 | `itHasTwoHalves` | A door is in its block and the one above it, and in no other |
 | `theLeafIsInTheWayOnItsSideInBothDirections` | The leaf bars the way in and out on its side, and not past it; once the door is open, it does so on another side |
 | `whoSetsOutInTheDoorwayComesFromNoSide` | From inside the doorway only the way out counts |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | The refusal to open a door with a torch on it, and none without |
 | `aClosedDoorIsNoTarget` | The error for a target in a closed door |
 
 ### DoorsTest
