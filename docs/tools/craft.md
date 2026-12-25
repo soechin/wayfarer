@@ -106,7 +106,7 @@ When it ends for any reason:
 - **Leather armor** is not dyed, because that makes no new item.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
-- **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much.
+- **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
 - **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next craft, or when the player opens and closes their inventory.
 - **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
