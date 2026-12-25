@@ -90,6 +90,11 @@ public interface Grid {
 		return place != null && open(place.room(place.floor()));
 	}
 
+	/** Whether a player with the feet in {@code p} swims, or could, rather than stands there. */
+	default boolean swims(Pos p) {
+		return cell(p).kind() == Cell.Kind.WATER;
+	}
+
 	/**
 	 * Where a player whose feet are in {@code p} belongs: to the same block, or to a place hardly higher or lower. On the
 	 * lower half of stairs that is the block above. Beside a slab or a dirt path, a higher neighbor can hold the body up,
@@ -113,14 +118,17 @@ public interface Grid {
 
 	/**
 	 * Where a player with the feet in {@code feet} starts to walk: there, or on the block that holds the body up when its edge
-	 * does so beside a lower floor. From there the walk comes down slowly, as from any ledge.
+	 * does so beside a lower floor. From there the walk comes down slowly, as from any ledge. In water it is where they swim, also when
+	 * the feet have just come out of it.
 	 *
 	 * @param y      the exact height of the feet
 	 * @param ground the block that holds the player up, or null if there is none
 	 */
 	default Pos start(Pos feet, double y, Pos ground) {
+		if (swims(feet)) return feet;
 		Pos here = nearestPlace(feet);
 		boolean down = standable(here) && Body.isLevel(y - floor(here));
+		if (ground == null && !standable(here) && swims(feet.down(1))) return feet.down(1);
 		if (down || ground == null) return here;
 		Pos held = placeOn(ground);
 		return standable(held) ? held : here;

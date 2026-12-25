@@ -31,7 +31,7 @@ final class TestGround implements Ground {
 	static final Block BEDROCK = new Block(Cell.SOLID, new Material(false, false, false, false, Material.UNBREAKABLE));
 	/** Still, so that a block can be placed there, like {@link #WATER}. */
 	static final Block LAVA = new Block(Cell.HARMFUL, new Material(false, false, true, true, Material.UNBREAKABLE));
-	static final Block WATER = new Block(Cell.AVOID, new Material(false, false, true, true, Material.UNBREAKABLE));
+	static final Block WATER = new Block(Cell.WATER, new Material(false, false, true, true, Material.UNBREAKABLE));
 	static final Block FLOWING_LAVA = new Block(Cell.HARMFUL, new Material(false, false, true, false, Material.UNBREAKABLE));
 
 	private static final Block UNLOADED = new Block(Cell.UNLOADED, new Material(false, false, false, false, 0));

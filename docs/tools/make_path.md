@@ -189,7 +189,7 @@ When it ends for any reason, the keyboard input comes back.
 ### On purpose
 
 - It does not go down through the air, for example from a cliff to a target below it with nothing in between. It gets down where there is ground, or rock to dig stairs into.
-- It does not cross water or lava that flows.
+- It does not cross water or lava that flows. A player who is in water first swims to the nearest shore, as with [goto](goto.md#out-of-water), and the road begins there.
 - It does not go and get blocks to place. The AI has to carry them.
 - It does not pick up what drops, except what the player walks over.
 - It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
@@ -218,6 +218,7 @@ When it ends for any reason, the keyboard input comes back.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NO_PATH`
   - There is no way, or none was found within the search limit.
+  - The player is in water without a [shore](goto.md#out-of-water) to swim to.
   - The player is not in a place to stand. The reason then names the block under them.
   - The player is in a doorway. `goto` leads out of it.
 - `STUCK`: the reason says why.

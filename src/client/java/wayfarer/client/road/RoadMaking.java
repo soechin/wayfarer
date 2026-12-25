@@ -33,7 +33,7 @@ public final class RoadMaking {
 		}
 		RoadGround ground = new RoadGround(player, Set.of());
 		Pos start = Walking.place(player, ground);
-		if (!ground.standable(start)) return Started.answered(RoadGround.noStart(player, ""));
+		if (!ground.standable(start) && !ground.swims(start)) return Started.answered(RoadGround.noStart(player, ""));
 		Pos end = ground.nearestPlace(BlockSurroundings.pos(target));
 		return control.start(player, new RoadWork(player, new RoadProgress(start, end)), cancelled);
 	}

@@ -1,0 +1,105 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SwimmerTest {
+	/** Two blocks of water below each other, more to the east at the surface, and then the shore. */
+	private static final Pos BOTTOM = new Pos(0, -1, 0);
+	private static final Pos SURFACE = new Pos(0, 0, 0);
+	private static final Pos MIDDLE = new Pos(1, 0, 0);
+	private static final Pos SHORE = new Pos(2, 1, 0);
+	private static final Pos GOAL = new Pos(3, 1, 0);
+	private static final float EAST = -90;
+
+	private final TestGrid pool = TestGrid.flat(-5, 5, 0).set(0, -1, 0, Cell.WATER).set(0, 0, 0, Cell.WATER).set(1, 0, 0, Cell.WATER);
+	private final Follower swimmer = Follower.of(pool, BOTTOM, BOTTOM, List.of(SURFACE, MIDDLE, SHORE, GOAL), false);
+
+	@Test
+	void risesFirst() {
+		assertMove(Float.NaN, Keys.NONE, true, swims(0.5, -0.9));
+		assertMove(Float.NaN, Keys.NONE, true, swims(0.5, -0.1));
+		assertMove(EAST, Keys.FORWARD, true, swims(0.5, 0.1));
+	}
+
+	@Test
+	void holdsJumpAlongTheSurface() {
+		swims(0.5, 0.1);
+		assertMove(EAST, Keys.FORWARD, true, swims(0.8, 0.9));
+		assertMove(EAST, Keys.FORWARD, false, swims(0.8, 1.05));
+	}
+
+	@Test
+	void climbsOntoTheShoreAndWalksOn() {
+		swims(0.5, 0.1);
+		assertMove(EAST, Keys.FORWARD, true, swims(1.5, 0.4));
+		assertMove(EAST, Keys.FORWARD, true, swims(1.7, 1.05));
+		assertMove(EAST, Keys.FORWARD, false, swimmer.tick(motion(1.8, 1, true)));
+		assertMove(EAST, Keys.FORWARD, false, swimmer.tick(motion(2.1, 1, true)));
+		assertEquals(Walker.State.ARRIVED, swimmer.tick(motion(3.5, 1, true)).state());
+	}
+
+	@Test
+	void theFloorOfThePoolIsNoShore() {
+		swims(0.5, 0.1);
+		assertTrue(swimmer.tick(motion(1.5, 0, true)).jump());
+	}
+
+	@Test
+	void whoeverIsCarriedOnGoesOnFromThere() {
+		assertMove(EAST, Keys.FORWARD, true, swims(1.2, 0.5));
+		assertEquals("2/4", swimmer.way().progress());
+	}
+
+	@Test
+	void endsWhenTheShoreIsGone() {
+		pool.set(2, 1, 0, Cell.SOLID);
+		assertMoveEnds(Walker.State.WAY_CHANGED, swims(0.5, 0.1));
+	}
+
+	@Test
+	void eachPartOfTheWayGetsItsOwnTime() {
+		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, swims(0.5, -0.9).state());
+		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, swims(0.5, 0.1).state());
+		assertMoveEnds(Walker.State.STUCK, swims(0.5, 0.1));
+		assertEquals(3 * Walker.STEP_TICKS + Walker.maxTicks(2), swimmer.maxTicks(), "to the shore, into the middle of it and to the goal");
+	}
+
+	@Test
+	void theWayLeadsThroughTheWaterToTheGoal() {
+		assertEquals("0/4", swimmer.way().progress());
+		assertEquals(new Way.Spot(0.5, -1, 0.5), swimmer.way().ahead().getFirst());
+		assertEquals(new Way.Spot(3.5, 1, 0.5), swimmer.way().goal());
+		swims(0.5, 0.1);
+		assertEquals("1/4", swimmer.way().progress());
+		swimmer.tick(motion(2.5, 1, true));
+		assertEquals("3/4", swimmer.way().progress());
+		assertEquals(List.of(new Way.Spot(2.5, 1, 0.5), new Way.Spot(3.5, 1, 0.5)), swimmer.way().ahead());
+	}
+
+	@Test
+	void whoeverSetsOutAshoreOnlyWalks() {
+		assertFalse(Follower.of(pool, SHORE, SHORE, List.of(GOAL), false) instanceof Swimmer);
+	}
+
+	private Walker.Move swims(double x, double y) {
+		return swimmer.tick(motion(x, y, false));
+	}
+
+	private static void assertMove(float yaw, Keys keys, boolean jump, Walker.Move move) {
+		assertEquals(new Walker.Move(Walker.State.WALKING, yaw, keys, jump), move);
+	}
+
+	private static void assertMoveEnds(Walker.State why, Walker.Move move) {
+		assertEquals(new Walker.Move(why, Float.NaN, Keys.NONE, false), move);
+	}
+
+	private static Motion motion(double x, double y, boolean onGround) {
+		return new Motion(x, y, 0.5, 0, 0, 0, onGround, false, Body.push(onGround, Body.MOVEMENT_SPEED, Body.FRICTION), Body.keep(onGround, Body.FRICTION));
+	}
+}

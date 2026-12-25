@@ -24,8 +24,10 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		OPEN,
 		/** Room for the body as well, but for the leaf of a door on one side, open or not: {@link #doorway}. */
 		DOORWAY,
-		/** Neither stood on nor walked through: water, blocks without a flat top, and {@link #HAZARDS}. */
+		/** Neither stood on nor walked through: blocks without a flat top or with water in them, and {@link #HAZARDS}. */
 		AVOID,
+		/** Avoided like that, except by a player who is in water already and swims out of it: {@link Swim}. */
+		WATER,
 		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
 		PORTAL,
 		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
@@ -38,6 +40,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static final Cell SOLID = floor(1);
 	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
+	public static final Cell WATER = new Cell(Kind.WATER, 0, 0, 0);
 	public static final Cell PORTAL = new Cell(Kind.PORTAL, 0, 0, 0);
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
@@ -58,12 +61,12 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 
 	/**
 	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: cobwebs trap, portals and gateways move the player to
-	 * another place, a big dripleaf tips over, brittle ice cracks with every step and breaks at the fourth
-	 * ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by whoever steps on them, which can
-	 * call a warden.
+	 * another place, a bubble column pushes whoever is in it up or down, a big dripleaf tips over, brittle ice cracks with
+	 * every step and breaks at the fourth ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by
+	 * whoever steps on them, which can call a warden.
 	 */
-	private static final Set<String> HAZARDS = Set.of("cobweb", "end_portal", "end_gateway", "big_dripleaf",
-		"brittle_ice", "sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
+	private static final Set<String> HAZARDS = Set.of("cobweb", "end_portal", "end_gateway", "bubble_column",
+		"big_dripleaf", "brittle_ice", "sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
 
 	/** Vanilla: whoever stands in it is taken to another dimension, but only after 4 seconds, and comes out in one there. */
 	private static final String NETHER_PORTAL = "nether_portal";
@@ -113,8 +116,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static Cell of(String id, boolean fluid, boolean noCollision, double flatTop) {
 		if (HARMFUL_BLOCKS.contains(id)) return HARMFUL;
 		if (id.equals(NETHER_PORTAL)) return PORTAL;
-		if (fluid || HAZARDS.contains(id)) return AVOID;
-		if (noCollision) return OPEN;
+		if (HAZARDS.contains(id) || fluid && !noCollision) return AVOID;
+		if (noCollision) return fluid ? WATER : OPEN;
 		if (flatTop == 0 || flatTop > 1) return AVOID;
 		if (id.equals("farmland")) return new Cell(Kind.FARMLAND, flatTop, 0, 0);
 		return flatTop == 1 ? SOLID : floor(flatTop);

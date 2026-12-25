@@ -18,6 +18,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.observe.Coords;
@@ -186,6 +187,7 @@ final class RoadWork implements Action {
 		RoadGround ground = new RoadGround(player, kept);
 		Pos place = Walking.place(player, ground);
 		if (progress.isOver(place)) return report(place);
+		if (ground.swims(place)) return ashore(ground, place);
 		airborne = player.onGround() ? 0 : airborne + 1;
 		if (airborne > 0 && airborne <= LANDING) return null;
 		progress.at(place);
@@ -211,6 +213,15 @@ final class RoadWork implements Action {
 				return search(place);
 			}
 		}
+		return null;
+	}
+
+	/** Begins to swim to the nearest shore, where the road begins or goes on; answers the reply when there is none. */
+	private ToolResult ashore(RoadGround ground, Pos place) {
+		if (progress.isStuck()) return stuck(place);
+		PathFinder.Result way = PathFinder.ashore(ground, place);
+		if (!way.found()) return Walking.noShore(soFar(place));
+		walk(ground, place, way.steps());
 		return null;
 	}
 

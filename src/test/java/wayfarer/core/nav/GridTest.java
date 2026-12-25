@@ -135,6 +135,14 @@ class GridTest {
 	}
 
 	@Test
+	void inWaterTheWalkStartsWhereThePlayerSwims() {
+		grid.set(0, 0, 0, Cell.WATER).set(0, -1, 0, Cell.floor(0.875)).set(1, 0, 0, Cell.SOLID);
+		assertEquals(IN, grid.start(IN, 0, new Pos(0, -1, 0)), "on the bottom");
+		assertEquals(IN, grid.start(ABOVE, 1.1, null), "leaping out of it");
+		assertEquals(new Pos(1, 1, 0), grid.start(ABOVE, 1, new Pos(1, 0, 0)), "on the edge of the shore");
+	}
+
+	@Test
 	void aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne() {
 		grid.set(0, 0, 0, Cell.SOLID);
 		assertEquals(ABOVE, grid.placeOn(IN));

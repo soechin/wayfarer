@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Follows a route one game tick at a time: says which way to face and which keys to press.
+ * Walks along a route of places to stand.
  *
  * <p>Over open, level ground the player goes straight to a step farther on, see {@link Ground#isOpen}, and looks again every
  * tick. Everywhere else it goes from step to step. A step is reached when the player is in its block, but the player turns
@@ -15,7 +15,7 @@ import java.util.function.Predicate;
  * by pressing back while facing the way it slides: before sliding or falling past a step, and before the walk ends early. The
  * walk ends early when a step takes too long, the player leaves the route, or the blocks on the way change.
  */
-public final class Walker {
+public final class Walker implements Follower {
 	/**
 	 * Design choice: a bit more than the slowest step, which is on blue ice with a turn and a drop behind it: 44 ticks
 	 * (simulated), because the player brakes early and slides until the whole body is in the block. Others take 14 at most
@@ -170,6 +170,7 @@ public final class Walker {
 	 * The most ticks the walk can last: each step gets {@link #STEP_TICKS}, the next tick gives up, and stopping takes
 	 * at most {@link #STOP_TICKS}. The tick that reaches a step already counts toward the next one.
 	 */
+	@Override
 	public int maxTicks() {
 		return maxTicks(steps.size());
 	}
@@ -180,6 +181,7 @@ public final class Walker {
 	}
 
 	/** How far the walk has come. */
+	@Override
 	public Way way() {
 		List<Way.Spot> ahead = new ArrayList<>();
 		ahead.add(Way.Spot.of(grid, last));
@@ -187,6 +189,7 @@ public final class Walker {
 		return new Way(ahead, Way.Spot.of(grid, steps.getLast()), next, steps.size());
 	}
 
+	@Override
 	public Move tick(Motion m) {
 		if (failed == null) failed = advance(m);
 		if (failed != null) return stop(m);
@@ -347,7 +350,8 @@ public final class Walker {
 		return new Move(State.WALKING, yaw(vx, vz), Keys.BACK, false);
 	}
 
-	private static float yaw(double dx, double dz) {
+	/** The way to look to go there. */
+	static float yaw(double dx, double dz) {
 		return (float) Math.toDegrees(Math.atan2(-dx, dz));
 	}
 }

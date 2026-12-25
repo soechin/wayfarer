@@ -10,6 +10,7 @@ import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Follower;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -26,8 +27,8 @@ import java.util.function.Function;
 
 /** Finds routes for the player and walks them, one {@link Walk} at a time. Client thread only. */
 public final class Walking {
-	/** One walk: a {@link Walker} says every tick which keys the {@link WalkInput} presses. */
-	private record Walk(LocalPlayer player, Goal goal, Walker walker, WalkInput input) implements Action {
+	/** One walk: a {@link Follower} says every tick which keys the {@link WalkInput} presses. */
+	private record Walk(LocalPlayer player, Goal goal, Follower route, WalkInput input) implements Action {
 		@Override
 		public String doing() {
 			return "walking to " + text(goal);
@@ -40,7 +41,7 @@ public final class Walking {
 
 		@Override
 		public Way way() {
-			return walker.way();
+			return route.way();
 		}
 
 		@Override
@@ -50,12 +51,12 @@ public final class Walking {
 
 		@Override
 		public int maxTicks() {
-			return walker.maxTicks();
+			return route.maxTicks();
 		}
 
 		@Override
 		public ToolResult tick() {
-			Walker.Move move = walker.tick(PlayerMotion.of(player));
+			Walker.Move move = route.tick(PlayerMotion.of(player));
 			return switch (move.state()) {
 				case ARRIVED -> arrived(player);
 				case STUCK -> ToolResult.error(ErrorCode.STUCK, "stuck at " + here(player) + " on the way to " + text(goal));
@@ -77,6 +78,9 @@ public final class Walking {
 
 	/** The hint when only the player can make walking possible. */
 	private static final String ASK_PLAYER = "ask the player, then try again";
+	/** The hint in water without a shore, where the edge is too high as a rule. Under ice it is no help: break_block breaks nothing above water. */
+	private static final String MAKE_A_SHORE = "break_block the edge down to the height of the water, or place_block a block into the water at the edge,"
+		+ " then try again";
 	/** The hint when the target is right but too far for one walk. */
 	private static final String GO_PART_WAY = "go part of the way first";
 
@@ -112,6 +116,15 @@ public final class Walking {
 			+ " under you is " + BlockSurroundings.under(player) + more, ASK_PLAYER);
 	}
 
+	/**
+	 * The answer to a player in water who gets to no shore.
+	 *
+	 * @param more what else to say, after the reason
+	 */
+	public static ToolResult noShore(String more) {
+		return ToolResult.error(ErrorCode.NO_PATH, "you are in water, and no shore was found that you can swim to" + more, MAKE_A_SHORE);
+	}
+
 	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
 	public static Grid around(LocalPlayer player) {
 		return around(player, new LevelGrid(Minecraft.getInstance().level));
@@ -141,8 +154,7 @@ public final class Walking {
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
-		List<Pos> steps = Walker.stepsFrom(BlockSurroundings.pos(player.blockPosition()), start, route);
-		return new Walk(player, goal, new Walker(grid, start, steps, keepsToSteps), new WalkInput());
+		return new Walk(player, goal, Follower.of(grid, BlockSurroundings.pos(player.blockPosition()), start, route, keepsToSteps), new WalkInput());
 	}
 
 	private static ToolResult arrived(LocalPlayer player) {
@@ -170,6 +182,7 @@ public final class Walking {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> notStanding(player, "");
+			case NO_SHORE -> noShore("");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
 			case GOAL_NOT_STANDABLE -> wrongHeight(player, start, goal, find);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "

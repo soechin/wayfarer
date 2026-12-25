@@ -13,7 +13,7 @@
 | `fullBlocksAreSolidAndEmptyOnesOpen` | 石頭是實心；空氣和矮草可以穿過 |
 | `partialBlocksWithAFlatTopAreFloors` | 半磚是半格高的地面 |
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
-| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、水和含水的半磚要避開 |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、氣泡柱和含水的半磚要避開；水跟它們分得開，裡面長著植物也一樣 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
 | `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | 地獄傳送門跟其他要避開的方塊分得開 |
@@ -43,6 +43,7 @@
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
+| `inWaterTheWalkStartsWhereThePlayerSwims` | 在水底或剛跳出水面時從水裡開始，踩在岸邊時從岸上開始 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
 | `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
 
@@ -250,6 +251,12 @@
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | 目標旁邊那段台階的頂端，比台階底端近 |
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
+| `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | 從河裡出發，目標在比較遠的那一岸時，路線會往那一岸 |
+| `whoeverStandsDoesNotGoIntoWater` | 從岸上沒有路可以過河 |
+| `waterIsNoGoalAndNotTheNearestPlace` | 目標在水裡時，原因是那裡不能站；不填高度時，岸邊是最近的位置 |
+| `ashoreIsTheNearestPlaceToStand` | 最近的能站的地方，不管在哪一側 |
+| `saysWhenThereIsNoShore` | 整片海都沒有地面，或在搜尋上限內找不到時，有自己的原因 |
+| `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | 戰鬥用的搜尋不會從水裡開始 |
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
@@ -354,6 +361,41 @@
 | `runsIntoNeitherLeafNorFrame` | 照原版的方式移動，從一側的 21 個位置走到另一側的 3 個位置，四個方向、兩種門板都測：都走得到，途中什麼都沒撞到 |
 | `setsOutInADoorway` | 從門口裡面出發時也一樣 |
 | `endsWhenTheDoorIsClosedInItsWay` | 門板轉過來擋住去路時，走路結束，原因是方塊變了 |
+
+### SwimTest
+
+玩家在水裡能去哪些地方，場景是一格寬的水道。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `swimsAlongTheSurfaceAndOntoTheShore` | 沿著水道往兩個方向，以及上到兩側的地面 |
+| `toRiseTakesLessTimeThanToSwimToASide` | 往上一格 5.7 tick，往旁邊一格 10.2 tick |
+| `underWaterItOnlyRises` | 上面還是水時，只能往上 |
+| `theFootOfAWaterfallHasAWayToASide` | 上面是水、旁邊那格水的上面是空氣時，也可以往旁邊 |
+| `underACeilingThereIsNoWay` | 水上面有方塊時，哪裡都去不了 |
+| `doesNotSwimUnderACeiling` | 不會游進上面有方塊的水 |
+| `aShoreHigherThanTheWaterIsAWall` | 比水高一格或半格的地面不算岸 |
+| `aShoreCanBeLowerThanTheWater` | 比水低一點或低一格的地面算岸 |
+| `theShoreNeedsRoomForTheBody` | 岸上要容得下頭，也不能有會傷人的東西 |
+| `toGetOutItNeedsRoomAboveTheWater` | 水面上方第二格有方塊時不能從那裡上岸，但可以繼續游 |
+| `aDoorwayIsNoShore` | 有門的地方不算岸 |
+| `whoeverStandsAshoreDoesNotGoIntoTheWater` | 從岸上沒有任何一步會走進水裡 |
+
+### SwimmerTest
+
+游泳時該按什麼，以及什麼時候結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `risesFirst` | 只按跳躍，直到腳到了水面那一格，之後也往前 |
+| `holdsJumpAlongTheSurface` | 沿著水面時按住跳躍，但腳高過水面時不按 |
+| `climbsOntoTheShoreAndWalksOn` | 往前並按跳躍，直到腳踩上岸邊，之後不再跳，照一般走路走到目標 |
+| `theFloorOfThePoolIsNoShore` | 站在池底的玩家到了岸邊還是會跳 |
+| `whoeverIsCarriedOnGoesOnFromThere` | 被水流帶過某一格時，直接往下一格去 |
+| `endsWhenTheShoreIsGone` | 岸上多了方塊時會結束 |
+| `eachPartOfTheWayGetsItsOwnTime` | 每一段最多 50 tick，超過就是卡住；`maxTicks` 把每一段都算進去 |
+| `theWayLeadsThroughTheWaterToTheGoal` | HUD 上的線和進度把游泳和走路算成同一條路 |
+| `whoeverSetsOutAshoreOnlyWalks` | 從岸上出發時就是一般走路 |
 
 ### WayTest
 

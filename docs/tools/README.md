@@ -200,7 +200,7 @@ A player who presses nothing sinks 1 block in 2 seconds (measured), and does not
 
 It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
 
-None of this holds for lava.
+To get out of the water there are [goto](goto.md#out-of-water) and [make_path](make_path.md). None of this holds for lava.
 
 ## On the screen
 
@@ -402,6 +402,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - While the AI thinks for 5 seconds after `get_status`, the player stays at the surface with all their air, and also while they eat.
 - Sneaking takes them down, and when the key is let go they come up again.
 - While paused they sink, with keyboard input, and after resuming they come up again.
+- Getting out of the water is tested with [goto](goto.md#watergametest).
 
 ### LostFocusGameTest
 

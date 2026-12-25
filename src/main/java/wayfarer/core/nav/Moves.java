@@ -14,8 +14,9 @@ public final class Moves {
 	 *
 	 * @param step how much higher the feet get in one go; negative on the way down. On stairs, seen from their low side,
 	 *             the lower half takes its part of the difference.
+	 * @param ticks how long it takes
 	 */
-	record Move(Pos to, double step) {
+	record Move(Pos to, double step, double ticks) {
 	}
 
 	/**
@@ -66,7 +67,7 @@ public final class Moves {
 			Place to = Place.of(pos, in, below);
 			if (to != null) {
 				double step = step(from, to);
-				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step);
+				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step));
 			}
 			// The body passes through the block above the feet, so nothing below can be reached if there is no room.
 			if (pos.y() <= y + 1 && !in.hasRoom()) return null;

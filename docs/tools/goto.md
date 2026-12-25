@@ -56,7 +56,7 @@ A move goes one block north, east, south or west.
 
 The head needs room at the higher of the two heights, on both blocks.
 
-The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not dig, place blocks, swim or jump over gaps.
+The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not dig, place blocks or jump over gaps, and never leads into water. A player who is in water already swims [ashore](#out-of-water) first.
 
 ### Costs
 
@@ -85,7 +85,7 @@ A door that a pressure plate opens counts as much, although it takes only 0 to 2
 
 Never stood on or walked through:
 
-- liquids
+- liquids, see also [Out of water](#out-of-water)
 - blocks without such a top, such as fences, walls and chests
 - beds, scaffolding and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
@@ -122,6 +122,18 @@ The route stays one block away from danger, where there is another way that is n
 
 - Where there is no other way, the player walks right past.
 - Mobs are not taken into account.
+
+### Out of water
+
+When the player is in water, the route begins there, wherever that is:
+
+- Up to the surface first, and then along it to a shore. A block up counts as 5.7 ticks, and one to a side as 10.2, a little more than twice as long as to walk (derived from the vanilla physics).
+- It is not always the nearest shore, but the one from which the target is reached soonest, also over a river 13 blocks wide.
+- A shore is a place to stand that is not higher than the water: ground level with its surface, or up to a block lower. The edge of a pool that is one block higher is a wall, because nobody can jump that high from the water.
+- Above the water there have to be two blocks of air right at the shore, and one on the way to it.
+- A current counts as still water. The player is faster than it is.
+
+It ends with `NO_PATH` when there is no such shore. The hint then says how to make one with [break_block](break_block.md) or [place_block](place_block.md), which both work from the water.
 
 ### Without a height
 
@@ -316,6 +328,8 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
+- From the middle of a waterfall the player can only swim up, so a target at its foot is a `NO_PATH` error.
+- Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
@@ -332,6 +346,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
   - The player is not in a place to stand. The reason then names the block under them, as `get_surroundings` does.
+  - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
   - The target is a closed door.
@@ -461,6 +476,18 @@ Errors:
 Keyboard:
 
 - The keyboard input is back after arriving, after a hole in the way and after getting stuck.
+
+### WaterGameTest
+
+In a deep river between two banks at y=250. What the player does in water by themselves is in the [tests of shared rules](README.md#watergametest).
+
+- From the middle of the river to the east bank and to the west bank, also where the other one is nearer. The whole reply is as expected, the player stands in the target, and keyboard input is back.
+- From one bank to the other: the exact `NO_PATH` error, and the player does not go into the water.
+- From 7 blocks below the surface, with `goto` and with `make_path`.
+- Pausing in the middle of the river stops with `ERR PAUSED` and gives the keyboard back.
+- With an edge that is one block higher than the water: the exact `NO_PATH` error from both tools. After `break_block` on the edge, or `place_block` in the water in front of it, `goto` gets out.
+- Under ice: the `NO_PATH` error.
+- Against a stream to its spring, and away from the foot of a waterfall.
 
 ### GotoMazeGameTest
 

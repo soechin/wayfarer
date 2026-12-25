@@ -1,0 +1,59 @@
+package wayfarer.core.nav;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * The moves of a player who gets out of the water: straight up to the surface, along it to the next block of water, and onto the shore. No route
+ * leads into water from there. Design choice: nobody dives. Cost: there is no way out from under a ceiling, such as ice.
+ */
+final class Swim {
+	/** Vanilla: how much speed is left after a tick in water, up and down as well as to a side ({@code FlowingFluid.getDrag}, 0.8f). */
+	private static final double DRAG = 0.8;
+	/** Vanilla: the speed that a tick of the walking keys adds in water ({@code LivingEntity.travelInWater}, 0.02f). */
+	private static final double PUSH = 0.02 * Body.INPUT_SCALE;
+	/** Vanilla: the upward speed that a tick of jump adds in water ({@code LivingEntity.jumpInLiquid}). */
+	private static final double LIFT = 0.04;
+	/** Vanilla: the part of the gravity that is left in water ({@code LivingEntity.getFluidFallingAdjustedMovement}). */
+	private static final double WEIGHT = Body.GRAVITY / 16;
+	/** Derived: ticks to swim one block at full speed, at 0.0196 / (1 - 0.8) blocks per tick (10.2). */
+	static final double ALONG = (1 - DRAG) / PUSH;
+	/** Derived: ticks to rise one block at full speed, at 0.035 / (1 - 0.8) blocks per tick (5.7). */
+	static final double UP = (1 - DRAG) / (LIFT - WEIGHT);
+
+	private Swim() {
+	}
+
+	/** The moves away from {@code from}, which is in water. */
+	static List<Moves.Move> from(Grid grid, Pos from) {
+		Pos above = from.up(1);
+		boolean atSurface = isFree(grid, above);
+		List<Moves.Move> out = new ArrayList<>();
+		if (grid.swims(above)) out.add(new Moves.Move(above, 1, UP));
+		else if (!atSurface) return out;
+		for (Pos side : from.beside()) {
+			// Also from the foot of a waterfall, which is no surface itself.
+			if (grid.swims(side) && isFree(grid, side.up(1))) out.add(new Moves.Move(side, 0, ALONG));
+			Place shore = atSurface && isFree(grid, from.up(2)) ? shore(grid, side) : null;
+			if (shore != null) out.add(new Moves.Move(shore.pos(), shore.floor() - from.y(), ALONG));
+		}
+		return out;
+	}
+
+	/**
+	 * The place to stand that a swimmer gets onto from the water beside it, or null: on the block that is as high as the water, or on one that is
+	 * lower. Vanilla: whoever swims against a block is lifted by about a block ({@code LivingEntity.jumpOutOfFluid}), so one that is higher is a
+	 * wall. The head has to have room at the height of the water.
+	 */
+	private static Place shore(Grid grid, Pos side) {
+		double surface = side.y() + 1;
+		return Stream.of(side.up(1), side).map(grid::place).filter(place -> place != null && place.floor() <= surface).findFirst()
+			.filter(place -> place.room(surface).stream().allMatch(p -> isFree(grid, p))).orElse(null);
+	}
+
+	/** Not in a doorway either, because its leaf could be in the way. */
+	private static boolean isFree(Grid grid, Pos p) {
+		return grid.cell(p).kind() == Cell.Kind.OPEN;
+	}
+}

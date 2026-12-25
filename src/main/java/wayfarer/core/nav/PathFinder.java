@@ -10,10 +10,10 @@ import java.util.PriorityQueue;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
- * places, swims or jumps over gaps. Costs are in game ticks, with what the {@link Grid#delay} adds, and beside {@link Danger} each move counts
- * for more. Of the routes that take equally long, it goes for the one nearest to the straight line from the start to the target. Design choice:
- * for each place it knows only the best way there. Cost: where the delay goes by the way that the player has come, a longer way that could go on
- * from there is missed.
+ * places or jumps over gaps, and swims only out of water in which the player is already, see {@link Swim}. Costs are in game ticks, with
+ * what the {@link Grid#delay} adds, and beside {@link Danger} each move counts for more. Of the routes that take equally long, it goes for
+ * the one nearest to the straight line from the start to the target. Design choice: for each place it knows only the best way there. Cost:
+ * where the delay goes by the way that the player has come, a longer way that could go on from there is missed.
  */
 public final class PathFinder {
 	/**
@@ -35,6 +35,8 @@ public final class PathFinder {
 	public enum Failure {
 		/** The player is not in a place to stand. */
 		START_NOT_STANDABLE,
+		/** The player is in water, and no place to stand was found that they get to from there. */
+		NO_SHORE,
 		/** The target is in an area that is not loaded, so whether one can stand there is unknown. */
 		GOAL_NOT_LOADED,
 		/** The target is loaded, but not a place to stand, or none where a route can end. */
@@ -51,7 +53,7 @@ public final class PathFinder {
 	 * Either the places to step on, in order, ending at the goal and without the start; or why there are none.
 	 *
 	 * @param nearest without a route, the place nearest to the goal in a straight line among those that were tried and where one can end;
-	 *                null if there is a route or nothing was tried
+	 *                null if there is a route or no such place was tried
 	 */
 	public record Result(List<Pos> steps, Failure failure, Pos nearest) {
 		static Result of(Failure failure, Pos nearest) {
@@ -102,21 +104,45 @@ public final class PathFinder {
 	}
 
 	public static Result find(Grid grid, Pos start, Goal goal) {
-		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
+		if (!grid.swims(start) && !grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
 		int y = goal.y() == null ? start.y() : goal.y(); // an area is loaded at every height or at none
 		if (grid.cell(goal.x(), y, goal.z()).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
 		Pos end = new Pos(goal.x(), y, goal.z());
 		if (goal.y() != null && !(grid.standable(end) && grid.canEndAt(end))) return Result.of(Failure.GOAL_NOT_STANDABLE, null);
-		return search(grid, start, goal, MAX_VISITED);
+		return from(grid, start, goal, MAX_VISITED);
+	}
+
+	/** The way to the place to stand that a player who is in water at {@code start} gets to soonest. */
+	public static Result ashore(Grid grid, Pos start) {
+		return from(grid, start, new Target() {
+			@Override
+			public boolean reachedAt(Pos p) {
+				return distance(p) <= 0;
+			}
+
+			/** Any place to stand will do. */
+			@Override
+			public double distance(Pos p) {
+				return 0;
+			}
+
+			@Override
+			public double estimate(Pos p) {
+				return 0;
+			}
+		}, MAX_VISITED);
 	}
 
 	/**
-	 * Like {@link #find}, for a target that is not one certain place.
+	 * Like {@link #find}, for a target that is not one certain place, and only for a player who stands.
 	 *
 	 * @param most how many places to try, at most {@link #MAX_VISITED}
 	 */
 	public static Result search(Grid grid, Pos start, Target goal, int most) {
-		if (!grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
+		return grid.standable(start) ? from(grid, start, goal, most) : Result.of(Failure.START_NOT_STANDABLE, null);
+	}
+
+	private static Result from(Grid grid, Pos start, Target goal, int most) {
 		// Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the
 		// same route. In this order it goes ahead along the line, instead of trying all that is beside it first.
 		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
@@ -127,24 +153,27 @@ public final class PathFinder {
 		open.add(new Node(start, 0, goal.estimate(start), 0, order++));
 		best.put(start, 0.0);
 		int visited = 0;
-		Pos nearest = start;
+		Pos nearest = grid.swims(start) ? null : start;
 		while (!open.isEmpty()) {
 			Node n = open.poll();
 			if (n.cost() > best.get(n.pos())) continue;
-			if (goal.reachedAt(n.pos()) && grid.canEndAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
-			if (++visited > most) return Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
-			if (goal.distance(n.pos()) < goal.distance(nearest) && grid.canEndAt(n.pos())) nearest = n.pos();
+			boolean swims = grid.swims(n.pos());
+			boolean canEnd = !swims && grid.canEndAt(n.pos());
+			if (canEnd && goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
+			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
+			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
 			// Once for each place and not for each move, because it reads about as many blocks as all four moves together.
 			double factor = Danger.factor(grid, n.pos()) * goal.factor(n.pos());
-			for (Moves.Move move : Moves.from(grid, n.pos())) {
+			for (Moves.Move move : swims ? Swim.from(grid, n.pos()) : Moves.from(grid, n.pos())) {
 				Pos next = move.to();
-				double cost = n.cost() + Moves.ticks(move.step()) * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);
+				double cost = n.cost() + move.ticks() * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);
 				if (best.getOrDefault(next, Double.POSITIVE_INFINITY) <= cost) continue;
 				best.put(next, cost);
 				cameFrom.put(next, n.pos());
 				open.add(new Node(next, cost, goal.estimate(next), goal.aside(start, next), order++));
 			}
 		}
+		if (nearest == null) return Result.of(Failure.NO_SHORE, null);
 		boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
 		return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
 	}

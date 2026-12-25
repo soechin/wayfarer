@@ -202,6 +202,59 @@ class PathFinderTest {
 	}
 
 	@Test
+	void whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal() {
+		assertEquals(List.of(new Pos(2, 0, 0), new Pos(3, 0, 0), new Pos(4, 1, 0), new Pos(5, 1, 0)),
+			PathFinder.find(river(), new Pos(1, 0, 0), new Goal(5, 1, 0)).steps(), "not to the nearer one");
+	}
+
+	@Test
+	void whoeverStandsDoesNotGoIntoWater() {
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(river(), START, new Goal(5, 1, 0)).failure());
+	}
+
+	@Test
+	void waterIsNoGoalAndNotTheNearestPlace() {
+		assertEquals(PathFinder.Failure.GOAL_NOT_STANDABLE, PathFinder.find(river(), new Pos(1, 0, 0), new Goal(3, 0, 0)).failure());
+		var r = PathFinder.find(river(), new Pos(1, 0, 0), new Goal(3, null, 0));
+		assertEquals(PathFinder.Failure.NO_ROUTE, r.failure());
+		assertEquals(new Pos(4, 1, 0), r.nearest());
+	}
+
+	@Test
+	void ashoreIsTheNearestPlaceToStand() {
+		assertEquals(List.of(new Pos(0, 1, 0)), PathFinder.ashore(river(), new Pos(1, 0, 0)).steps());
+	}
+
+	@Test
+	void saysWhenThereIsNoShore() {
+		TestGrid sea = new TestGrid(-5, 5);
+		for (int x = -5; x <= 5; x++) {
+			for (int z = -5; z <= 5; z++) sea.set(x, 0, z, Cell.WATER);
+		}
+		assertEquals(PathFinder.Failure.NO_SHORE, PathFinder.ashore(sea, new Pos(0, 0, 0)).failure());
+		int half = 100;
+		TestGrid wide = new TestGrid(-half, half);
+		for (int x = -half; x <= half; x++) {
+			for (int z = -half; z <= half; z++) wide.set(x, 0, z, Cell.WATER);
+		}
+		assertEquals(PathFinder.Failure.NO_SHORE, PathFinder.ashore(wide, new Pos(0, 0, 0)).failure(), "within the search limit");
+	}
+
+	@Test
+	void aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand() {
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.search(river(), new Pos(1, 0, 0), new Goal(5, 1, 0), 100).failure());
+	}
+
+	/** Three blocks wide, from the north to the south. */
+	private static TestGrid river() {
+		TestGrid g = TestGrid.flat(-5, 6, 0);
+		for (int x = 1; x <= 3; x++) {
+			for (int z = -5; z <= 6; z++) g.set(x, 0, z, Cell.WATER);
+		}
+		return g;
+	}
+
+	@Test
 	void tooFarIsMeasuredHorizontally() {
 		Pos from = new Pos(12, 1, -5);
 		assertFalse(PathFinder.tooFar(from, new Goal(12 + PathFinder.MAX_DISTANCE, 200, -5)));

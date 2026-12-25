@@ -1,0 +1,110 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SwimTest {
+	/** In a channel from west to east, one block wide. */
+	private static final Pos HERE = new Pos(0, 0, 0);
+	private static final Pos EAST = new Pos(1, 0, 0);
+	private static final Pos WEST = new Pos(-1, 0, 0);
+	private static final Pos NORTH_SHORE = new Pos(0, 1, -1);
+	private static final Pos SOUTH_SHORE = new Pos(0, 1, 1);
+
+	private final TestGrid channel = channel();
+
+	@Test
+	void swimsAlongTheSurfaceAndOntoTheShore() {
+		assertMoves(Set.of(EAST, WEST, NORTH_SHORE, SOUTH_SHORE), HERE);
+	}
+
+	/** Derived: 0.098 and 0.175 blocks per tick. */
+	@Test
+	void toRiseTakesLessTimeThanToSwimToASide() {
+		channel.set(0, 1, 0, Cell.WATER);
+		assertEquals(1 / 0.175, ticks(HERE, HERE.up(1)), 1e-6);
+		channel.set(0, 1, 0, Cell.OPEN);
+		assertEquals(1 / 0.098, ticks(HERE, EAST), 1e-6);
+	}
+
+	@Test
+	void underWaterItOnlyRises() {
+		for (int x = -1; x <= 1; x++) channel.set(x, 1, 0, Cell.WATER);
+		assertMoves(Set.of(HERE.up(1)), HERE);
+	}
+
+	@Test
+	void theFootOfAWaterfallHasAWayToASide() {
+		channel.set(0, 1, 0, Cell.WATER);
+		assertMoves(Set.of(HERE.up(1), EAST, WEST), HERE);
+	}
+
+	@Test
+	void underACeilingThereIsNoWay() {
+		channel.set(0, 1, 0, Cell.SOLID);
+		assertMoves(Set.of(), HERE);
+	}
+
+	@Test
+	void doesNotSwimUnderACeiling() {
+		channel.set(1, 1, 0, Cell.SOLID);
+		assertMoves(Set.of(WEST, NORTH_SHORE, SOUTH_SHORE), HERE);
+	}
+
+	@Test
+	void aShoreHigherThanTheWaterIsAWall() {
+		channel.set(0, 1, 1, Cell.SOLID).set(0, 1, -1, Cell.floor(0.5));
+		assertMoves(Set.of(EAST, WEST), HERE);
+	}
+
+	@Test
+	void aShoreCanBeLowerThanTheWater() {
+		channel.set(0, 0, 1, Cell.floor(0.9375)).set(0, 0, -1, Cell.OPEN).set(0, -1, -1, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST, new Pos(0, 0, 1), new Pos(0, 0, -1)), HERE);
+	}
+
+	@Test
+	void theShoreNeedsRoomForTheBody() {
+		channel.set(0, 2, 1, Cell.SOLID).set(0, 1, -1, Cell.HARMFUL);
+		assertMoves(Set.of(EAST, WEST), HERE);
+	}
+
+	@Test
+	void toGetOutItNeedsRoomAboveTheWater() {
+		channel.set(0, 2, 0, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST), HERE);
+	}
+
+	@Test
+	void aDoorwayIsNoShore() {
+		channel.door(0, 1, 1, 1, 0);
+		assertMoves(Set.of(EAST, WEST, NORTH_SHORE), HERE);
+	}
+
+	@Test
+	void whoeverStandsAshoreDoesNotGoIntoTheWater() {
+		assertTrue(Moves.from(channel, SOUTH_SHORE).stream().noneMatch(move -> channel.swims(move.to())));
+	}
+
+	private void assertMoves(Set<Pos> expected, Pos from) {
+		List<Moves.Move> moves = Swim.from(channel, from);
+		assertEquals(expected, moves.stream().map(Moves.Move::to).collect(Collectors.toSet()));
+		assertEquals(expected.size(), moves.size());
+	}
+
+	private double ticks(Pos from, Pos to) {
+		return Swim.from(channel, from).stream().filter(move -> move.to().equals(to)).findFirst().orElseThrow().ticks();
+	}
+
+	private static TestGrid channel() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int x = -5; x <= 5; x++) g.set(x, 0, 0, Cell.WATER);
+		return g;
+	}
+}

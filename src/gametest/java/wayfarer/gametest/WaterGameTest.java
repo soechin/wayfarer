@@ -13,18 +13,29 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkInside;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.checkStart;
 
-/** The player in a deep river, on a block of stone high in the air: they stay at the surface while the AI thinks. */
+/**
+ * The player in water, on a block of stone high in the air: they stay at the surface while the AI thinks, and {@code goto} and {@code make_path}
+ * get them out of a deep river from the north to the south edge of the block, out of a stream and from the foot of a waterfall.
+ */
 public class WaterGameTest implements FabricClientGameTest {
 	private static final int HALF = 12;
 	private static final int DEPTH = 9;
 	/** Deep enough for a player who sinks to have the head under water. */
 	private static final int BOTTOM = Y - 7;
 	private static final int RIVER_HALF_WIDTH = 5;
+	private static final BlockPos EAST_BANK = new BlockPos(9, FEET, 0);
+	private static final BlockPos WEST_BANK = new BlockPos(-9, FEET, 0);
 	/** Whoever sinks has the head under water after a second. */
 	private static final int THINKS = 100;
+	/** Water runs 1 block in 5 ticks (vanilla: {@code WaterFluid.getTickDelay}), and at most 7 blocks far on level ground, and then down 4. */
+	private static final int RUNS = 80;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -40,6 +51,13 @@ public class WaterGameTest implements FabricClientGameTest {
 			river(ctx, server);
 			staysAtTheSurface(ctx, server, mcp);
 			leavesTheKeyboardToThePlayer(ctx, server, mcp);
+			swimsToTheShoreOnTheSideOfTheTarget(ctx, server, mcp);
+			makesAPathFromTheBottom(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+			saysHowToMakeAShore(ctx, server, mcp);
+			findsNoWayOutUnderIce(ctx, server, mcp);
+			swimsAgainstAStream(ctx, server, mcp);
+			getsAwayFromTheFootOfAWaterfall(ctx, server, mcp);
 		}
 	}
 
@@ -70,6 +88,87 @@ public class WaterGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getY() > Y);
 	}
 
+	/** Also where the other shore is nearer. */
+	private static void swimsToTheShoreOnTheSideOfTheTarget(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (BlockPos bank : List.of(EAST_BANK, WEST_BANK)) {
+			into(ctx, server, 3, Y, 0);
+			arrives(ctx, mcp, "goto", bank, "from the river");
+		}
+		check("ERR NO_PATH | no walking route to " + text(EAST_BANK) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
+			+ text(new BlockPos(-RIVER_HALF_WIDTH - 1, FEET, 0)) + " | hint=pick a target inside it", mcp.call(ctx, "goto", target(EAST_BANK)), "over the river");
+	}
+
+	private static void makesAPathFromTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String tool : List.of("goto", "make_path")) {
+			into(ctx, server, 0, BOTTOM, 0);
+			arrives(ctx, mcp, tool, EAST_BANK, "from the bottom");
+		}
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		into(ctx, server, -4, Y, 0);
+		var walk = mcp.send("goto", target(EAST_BANK));
+		ctx.waitFor(mc -> mc.player.getX() > 0);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkStart("ERR PAUSED | the player paused the AI; stopped at ", mcp.await(ctx, "goto", walk), "when paused in water");
+		checkKeyboard(ctx, "after pausing in water");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+	}
+
+	/** The edge is one block higher than a swimmer gets. */
+	private static void saysHowToMakeAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int edge = RIVER_HALF_WIDTH + 1;
+		server.runCommand("fill " + edge + " " + FEET + " -" + HALF + " " + edge + " " + FEET + " " + HALF + " stone");
+		server.runCommand("fill -" + edge + " " + FEET + " -" + HALF + " -" + edge + " " + FEET + " " + HALF + " stone");
+		server.runCommand("fill -" + edge + " " + FEET + " -" + HALF + " " + edge + " " + FEET + " -" + HALF + " stone");
+		server.runCommand("fill -" + edge + " " + FEET + " " + HALF + " " + edge + " " + FEET + " " + HALF + " stone");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "stone"));
+		for (String tool : List.of("goto", "make_path")) {
+			into(ctx, server, 4, Y, 0);
+			check("ERR NO_PATH | you are in water, and no shore was found that you can swim to | hint=break_block the edge down to the"
+				+ " height of the water, or place_block a block into the water at the edge, then try again",
+				mcp.call(ctx, tool, target(EAST_BANK)), "with " + tool + " without a shore");
+		}
+		into(ctx, server, 4, Y, 0);
+		checkStart("OK broke=stone", mcp.call(ctx, "break_block", target(edge, FEET, 0)), "breaking the edge");
+		arrives(ctx, mcp, "goto", EAST_BANK, "over the edge that is broken");
+		into(ctx, server, -4, Y, 0);
+		JsonObject block = target(-RIVER_HALF_WIDTH, Y, 0);
+		block.addProperty("block", "stone");
+		checkStart("OK placed=stone", mcp.call(ctx, "place_block", block), "placing a block at the edge");
+		arrives(ctx, mcp, "goto", new BlockPos(-edge, FEET + 1, 0), "over the block that is placed");
+		river(ctx, server);
+	}
+
+	private static void findsNoWayOutUnderIce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -" + (RIVER_HALF_WIDTH - 1) + " " + Y + " -4 " + (RIVER_HALF_WIDTH - 1) + " " + Y + " 4 ice");
+		into(ctx, server, 0, Y - 3, 0);
+		checkStart("ERR NO_PATH | you are in water, and no shore was found", mcp.call(ctx, "goto", target(EAST_BANK)), "under ice");
+	}
+
+	private static void swimsAgainstAStream(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		solid(server);
+		server.runCommand("fill -4 " + Y + " 0 3 " + Y + " 0 air");
+		// Between walls, so that the only shore is at the spring.
+		server.runCommand("fill -4 " + FEET + " -1 4 " + FEET + " 1 stone");
+		server.runCommand("fill -4 " + FEET + " 0 3 " + FEET + " 0 air");
+		place(ctx, server, new BlockPos(-4, Y, 0), "water");
+		ctx.waitTicks(RUNS);
+		into(ctx, server, 0, Y, 0);
+		arrives(ctx, mcp, "goto", new BlockPos(-6, FEET, 0), "against a stream");
+	}
+
+	private static void getsAwayFromTheFootOfAWaterfall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		solid(server);
+		int foot = Y - 4;
+		server.runCommand("fill 1 " + foot + " -4 9 " + Y + " 4 air");
+		server.runCommand("fill -1 " + Y + " 0 0 " + Y + " 0 air");
+		place(ctx, server, new BlockPos(-1, Y, 0), "water");
+		ctx.waitTicks(RUNS);
+		into(ctx, server, 1, foot, 0);
+		arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the foot of a waterfall");
+	}
+
 	private static void solid(TestServerContext server) {
 		server.runCommand("fill -" + HALF + " " + FEET + " -" + HALF + " " + HALF + " " + (FEET + 1) + " " + HALF + " air");
 		server.runCommand("fill -" + HALF + " " + (Y - DEPTH) + " -" + HALF + " " + HALF + " " + Y + " " + HALF + " stone");
@@ -90,6 +189,20 @@ public class WaterGameTest implements FabricClientGameTest {
 		server.runCommand("tp @a " + (x + 0.5) + " " + (y + 0.1) + " " + (z + 0.5));
 		BlockPos feet = new BlockPos(x, y, z);
 		ctx.waitFor(mc -> mc.player.isInWater() && mc.player.blockPosition().equals(feet));
+	}
+
+	private static void arrives(ClientGameTestContext ctx, McpTestClient mcp, String tool, BlockPos end, String when) {
+		check("OK pos=" + text(end), mcp.call(ctx, tool, target(end)), when);
+		checkInside(ctx, end.getX(), end.getY(), end.getZ(), when);
+		checkKeyboard(ctx, when);
+	}
+
+	private static JsonObject target(BlockPos pos) {
+		return GotoDriver.target(pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	private static JsonObject target(int x, int y, int z) {
+		return GotoDriver.target(x, y, z);
 	}
 
 	private static void checkAfloat(ClientGameTestContext ctx, String when) {

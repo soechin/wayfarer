@@ -67,7 +67,7 @@ class WalkerStraightTest {
 		assertStepByStep("soul sand, which is lower by an eighth of a block", g -> g.set(1, 0, 1, Cell.floor(0.875)));
 		assertStepByStep("a deep drop", g -> g.set(1, 0, 1, Cell.OPEN));
 		assertStepByStep("fire", g -> g.set(1, 1, 1, Cell.HARMFUL));
-		assertStepByStep("water", g -> g.set(1, 0, 1, Cell.AVOID));
+		assertStepByStep("water", g -> g.set(1, 0, 1, Cell.WATER));
 	}
 
 	@Test
