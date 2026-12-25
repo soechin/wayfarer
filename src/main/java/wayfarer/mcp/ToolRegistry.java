@@ -35,25 +35,25 @@ public final class ToolRegistry {
 	}
 
 	/** MCP tool annotations, so clients can tell read-only observation from actions that change the world. */
-	public record Hints(boolean readOnly, boolean destructive, boolean idempotent, boolean openWorld) {
+	public record Hints(boolean readOnly, boolean destructive, boolean idempotent) {
 		/** Only reads state. */
-		public static final Hints READ = new Hints(true, false, true, false);
+		public static final Hints READ = new Hints(true, false, true);
 		/** Moves the player, or what they carry, and at most opens a door on the way and closes it again; asking again for the same changes nothing more. */
-		public static final Hints MOVE = new Hints(false, false, true, false);
+		public static final Hints MOVE = new Hints(false, false, true);
 		/** Breaks blocks; asking again can break what has come into the same place. */
-		public static final Hints BREAK = new Hints(false, true, false, false);
+		public static final Hints BREAK = new Hints(false, true, false);
 		/** Adds blocks; asking again can add to what is there, such as a second slab to the first. */
-		public static final Hints PLACE = new Hints(false, false, false, false);
+		public static final Hints PLACE = new Hints(false, false, false);
 		/** Moves items between what the player carries and a block; asking again can move more. */
-		public static final Hints STORE = new Hints(false, false, false, false);
+		public static final Hints STORE = new Hints(false, false, false);
 		/** Uses up items to make others; asking again uses up more. */
-		public static final Hints CRAFT = new Hints(false, true, false, false);
+		public static final Hints CRAFT = new Hints(false, true, false);
 		/** Uses an item, which can use it up or take something away from the world; asking again does it once more. */
-		public static final Hints USE = new Hints(false, true, false, false);
+		public static final Hints USE = new Hints(false, true, false);
 		/** Switches a block, which can set off anything that is connected with it; asking again can switch it back. */
-		public static final Hints SWITCH = new Hints(false, true, false, false);
+		public static final Hints SWITCH = new Hints(false, true, false);
 		/** Replaces or removes what the AI has written before; asking again for the same changes nothing more. */
-		public static final Hints NOTE = new Hints(false, true, true, false);
+		public static final Hints NOTE = new Hints(false, true, true);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();
@@ -62,7 +62,8 @@ public final class ToolRegistry {
 				o.addProperty("destructiveHint", destructive);
 				o.addProperty("idempotentHint", idempotent);
 			}
-			o.addProperty("openWorldHint", openWorld);
+			// The tools reach nothing outside of the game.
+			o.addProperty("openWorldHint", false);
 			return o;
 		}
 	}
