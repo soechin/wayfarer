@@ -53,7 +53,7 @@ class CatchesTest {
 		catches.items().carried(item("cod", 1));
 		catches.items().lies(item("salmon", 1), 0, "1,2,3");
 		assertEquals("ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon pos=1,2,3"
-			+ " | hint=wait, and call get_status to see when you are resumed",
+			+ " | hint=call get_status until it no longer says paused=true, then go on",
 			catches.addTo(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while fishing")).text());
 	}
 

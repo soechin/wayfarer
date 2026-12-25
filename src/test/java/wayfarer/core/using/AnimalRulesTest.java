@@ -41,7 +41,7 @@ class AnimalRulesTest {
 	@Test
 	void saysHowFarTheNextOneIs() {
 		assertEquals("ERR CANNOT_REACH | the next cow to use wheat on is at 1,2,3, 7.3 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto", refused(new Candidate(new SeenMob("7,8,9", 9, false, null), false, null), new Candidate(new SeenMob("1,2,3", 7.21, false, null), false, null),
+			+ " | hint=go closer with goto, then call it again", refused(new Candidate(new SeenMob("7,8,9", 9, false, null), false, null), new Candidate(new SeenMob("1,2,3", 7.21, false, null), false, null),
 			unfit(1, Unfit.NOT_HUNGRY)));
 	}
 

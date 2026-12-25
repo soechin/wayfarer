@@ -317,7 +317,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
 			+ " call make_path again, or break_block what is not natural, or pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
 		BlockPos beyond = new BlockPos(0, FEET, -border - 1);
-		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=pick another target, or call get_surroundings to look around",
+		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=call get_surroundings to look around, then pick another target",
 			makePath(ctx, mcp, beyond), "beyond the border");
 		GotoDriver.noBorder(ctx, server);
 	}

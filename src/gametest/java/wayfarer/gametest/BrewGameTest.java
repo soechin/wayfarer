@@ -303,7 +303,7 @@ public class BrewGameTest implements FabricClientGameTest {
 			brew(ctx, mcp, null, null), "without a brewing stand");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "brewing_stand");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			mcp.call(ctx, "brew", target(far)), "too far from a brewing stand");
 		place(ctx, server, FLOOR, "brewing_stand");
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
@@ -380,7 +380,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		boolean moved = server.computeOnServer(s -> !stand(s.overworld().getBlockEntity(FLOOR)).getItem(0).isEmpty());
 		String paused = "ERR PAUSED | the player paused the AI while using the brewing_stand at " + text(FLOOR)
 			+ (moved ? "; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed" : "")
-			+ " | hint=wait, and call get_status to see when you are resumed";
+			+ " | hint=call get_status until it no longer says paused=true, then go on";
 		if (!(moved && reply.equals("OK " + FUELS_AND_BREWS_WATER))) check(paused, reply, when);
 		expectAllThere(ctx, server, moved, when);
 		// Otherwise the pause came after the end.

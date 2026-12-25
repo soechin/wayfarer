@@ -55,7 +55,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	/** At the edge of the floor to the east, with nothing beside it. */
 	private static final BlockPos EDGE = new BlockPos(3, Y, 0);
-	private static final String AGAIN = " | hint=call place_block again, or pick another place";
+	private static final String AGAIN = " | hint=call place_block again; when that fails too, pick another place";
 	/** Shorter than place_block waits for something in the way (60 ticks), and longer than it takes to place a block. */
 	private static final int WAIT_TICKS = 20;
 
@@ -304,7 +304,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void listsWhatThePlayerCarries(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String hint = " | hint=use one of the blocks you carry, or get some first";
+		String hint = " | hint=use one of the blocks you carry; when none of them fits, get some first";
 		carry(ctx, server, 0, List.of("stick", "dirt 17", "oak_log", "dirt 3", "lily_pad"));
 		check("ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1" + hint,
 			placeBlock(ctx, mcp, FLOOR, "stone"), "without stone");
@@ -322,7 +322,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
 			placeBlock(ctx, mcp, FRONT, "dirt"), "in the air");
 		BlockPos far = FRONT.south(4);
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			placeBlock(ctx, mcp, far, "dirt"), "out of reach");
 		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 3) + " 2 stone");
 		ctx.waitFor(mc -> !mc.level.getBlockState(FRONT).isAir());
@@ -442,7 +442,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getX() > gap.getX() - 0.1);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(gap)
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused at the edge");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused at the edge");
 		checkKeyboard(ctx, "after pausing at the edge");
 		// Long enough to come to rest on blue ice, or to fall.
 		ctx.waitTicks(3 * WAIT_TICKS);
@@ -591,7 +591,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + FLOOR_TEXT
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		removeVillager(ctx, server, FLOOR);
 		ctx.waitTicks(WAIT_TICKS);
@@ -607,7 +607,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.onGround());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(feet)
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "place_block", placing), "when paused in a jump");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused in a jump");
 		checkKeyboard(ctx, "after pausing in a jump");
 		ctx.waitTicks(WAIT_TICKS);
 		expectOnServer(server, feet, "air", "a paused AI should place nothing under the feet");
@@ -622,7 +622,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		server.runCommand("clear @a");
-		check("ERR NO_ITEM | you carry no dirt, nor any other block | hint=use one of the blocks you carry, or get some first",
+		check("ERR NO_ITEM | you carry no dirt, nor any other block | hint=use one of the blocks you carry; when none of them fits, get some first",
 			mcp.await(ctx, "place_block", placing), "when the dirt is gone");
 		checkKeyboard(ctx, "after the dirt was gone");
 

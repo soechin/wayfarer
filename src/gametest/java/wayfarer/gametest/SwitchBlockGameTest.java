@@ -49,7 +49,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final BlockPos UNDERFOOT = new BlockPos(0, Y, 0);
 	private static final List<String> CARRIED = List.of("cobblestone 2", "iron_axe");
-	private static final String AGAIN = " | hint=call switch_block again, with state so that it is not switched back";
+	private static final String AGAIN = " | hint=call switch_block again and give state, so that it stays when it has changed already";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -177,7 +177,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		var setting = clickOnce(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while switching repeater at " + FLOOR_TEXT + " to 4; repeater went from 1 to 2 before that"
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "switch_block", setting), "when paused after the first click");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "switch_block", setting), "when paused after the first click");
 		lowerShield(ctx);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		expect(server, FLOOR, BlockStateProperties.DELAY, 2, "the repeater after a pause");
@@ -260,7 +260,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		BlockPos far = FLOOR.south(4);
 		place(ctx, server, far, "lever[face=floor]");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto", call(ctx, mcp, far, null),
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again", call(ctx, mcp, far, null),
 			"far away");
 		clear(ctx, server);
 	}
@@ -373,8 +373,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		opening = mcp.send("switch_block", target(FLOOR, "open"));
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while switching oak_fence_gate at " + FLOOR_TEXT + " to open | hint=wait, and call get_status to see when"
-			+ " you are resumed", mcp.await(ctx, "switch_block", opening), "when the player pauses it before the click");
+		check("ERR PAUSED | the player paused the AI while switching oak_fence_gate at " + FLOOR_TEXT + " to open | hint="
+			+ "call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "switch_block", opening), "when the player pauses it before the click");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "the gate behind the villager");
 		BlockScene.removeVillager(ctx, server, between);

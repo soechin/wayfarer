@@ -163,7 +163,7 @@ public class MineGameTest implements FabricClientGameTest {
 	private static void walksDownNoFurtherThanAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos log = logBelowALedge(ctx, server, "soul_sand", 0.875, 2, "stone");
 		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as"
-			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + " | hint=call mine again, or pick another block", mine(ctx, mcp, log), "a log 1.875 blocks below");
+			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + " | hint=call mine again; when that fails too, pick another block", mine(ctx, mcp, log), "a log 1.875 blocks below");
 		expectOnServer(server, log, "oak_log", "1.875 blocks below");
 	}
 
@@ -189,7 +189,7 @@ public class MineGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getX() > 1);
 		teleport(ctx, server, doorway.getX(), doorway.getY(), doorway.getZ());
 		check("ERR NOT_MINED | could not mine any iron_ore: you are in a doorway, and mine leads around doors; you are at " + text(doorway)
-			+ " | hint=call mine again, or pick another block", mcp.await(ctx, "mine", mining), "after a push into a doorway");
+			+ " | hint=call mine again; when that fails too, pick another block", mcp.await(ctx, "mine", mining), "after a push into a doorway");
 		expectOnServer(server, ore, "iron_ore", "after a push into a doorway");
 	}
 
@@ -257,7 +257,7 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, lava, "lava");
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		check("ERR NOT_MINED | could not mine any nether_quartz_ore: the quartz from it would fall into lava at " + text(lava) + "; you are at " + text(new BlockPos(0, FEET, 0))
-			+ " | hint=call mine again, or pick another block", mine(ctx, mcp, ore), "above lava");
+			+ " | hint=call mine again; when that fails too, pick another block", mine(ctx, mcp, ore), "above lava");
 		expectOnServer(server, ore, "nether_quartz_ore", "above lava");
 	}
 
@@ -336,8 +336,8 @@ public class MineGameTest implements FabricClientGameTest {
 		var mining = mcp.send("mine", target(ORE));
 		ctx.waitFor(mc -> mc.gameMode.isDestroying());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint=wait, and call get_status"
-			+ " to see when you are resumed", mcp.await(ctx, "mine", mining), "when paused");
+		check("ERR PAUSED | the player paused the AI while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint="
+			+ "call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "mine", mining), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);
 		checkCount(server, Blocks.IRON_ORE, 2, "a paused AI should leave the ore");

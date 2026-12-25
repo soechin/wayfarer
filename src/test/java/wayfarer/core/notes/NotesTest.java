@@ -93,7 +93,7 @@ class NotesTest {
 	@Test
 	void thereAreNotesOnlyInAWorldThatCanBeToldFromOthers() {
 		assertNull(Notes.placeRefusal(true, true));
-		assertRefused(ErrorCode.NOT_IN_WORLD, "not in a world | hint=wait for the player to open a world", Notes.placeRefusal(false, false));
+		assertRefused(ErrorCode.NOT_IN_WORLD, "not in a world | hint=ask the player to open a world, then call get_status", Notes.placeRefusal(false, false));
 		assertRefused(ErrorCode.NOT_ALLOWED, "the game does not say which server this is, so its notes could not be found again"
 			+ " | hint=go on without notes", Notes.placeRefusal(true, false));
 	}

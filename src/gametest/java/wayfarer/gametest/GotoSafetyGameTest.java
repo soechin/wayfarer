@@ -332,7 +332,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		var walk = mcp.send("goto", target(LENGTH, FEET, STONE_ROW));
 		ctx.waitFor(mc -> mc.player.getX() >= UNDER_WAY);
-		check("ERR BUSY | already walking to " + LENGTH + "," + FEET + "," + STONE_ROW + " | hint=wait for the current action to finish",
+		check("ERR BUSY | already walking to " + LENGTH + "," + FEET + "," + STONE_ROW + " | hint=call it again when the other call has answered",
 			mcp.call(ctx, "goto", target(0, FEET, STONE_ROW)), "during a goto");
 		server.runCommand("setblock " + (LENGTH - 1) + " " + Y + " " + STONE_ROW + " air");
 		checkStart("ERR STUCK | the blocks on the way changed; stopped at " + (LENGTH - 2) + "," + FEET + "," + STONE_ROW,
@@ -352,7 +352,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		server.runCommand("attribute @p minecraft:movement_speed base set 0");
 		ctx.waitFor(mc -> mc.player.getSpeed() == 0);
 		check("ERR STUCK | stuck at 0," + FEET + "," + STONE_ROW + " on the way to " + LENGTH + "," + FEET + "," + STONE_ROW
-			+ " | hint=call goto again, or pick another target", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when unable to move");
+			+ " | hint=call it again with the same target; when that fails too, pick another target", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when unable to move");
 		checkKeyboard(ctx, "after getting stuck");
 		server.runCommand("attribute @p minecraft:movement_speed base reset");
 	}
@@ -442,7 +442,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		teleport(ctx, server, edge - 1, FEET, 1);
 		GotoDriver.border(ctx, server, 2 * edge);
 		arrivesAndStays(ctx, mcp, edge - 1, FEET, -1, "to the other side of a wall that ends beyond the border");
-		check("ERR NO_PATH | " + (edge + 1) + "," + FEET + ",-1 is beyond the border of the world | hint=pick another target, or call get_surroundings to look around", mcp.call(ctx, "goto", target(edge + 1, FEET, -1)),
+		check("ERR NO_PATH | " + (edge + 1) + "," + FEET + ",-1 is beyond the border of the world | hint=call get_surroundings to look around, then pick another target", mcp.call(ctx, "goto", target(edge + 1, FEET, -1)),
 			"beyond the border");
 		teleport(ctx, server, edge + 1, FEET, -1);
 		arrivesAndStays(ctx, mcp, edge - 1, FEET, -1, "from beyond the border");

@@ -139,7 +139,7 @@ class NotebookTest {
 		Files.createDirectory(folder.resolve("notes.json.tmp"));
 		String reply = notebook.write("bed", "by the mine").text();
 		assertTrue(reply.startsWith("ERR NOT_SAVED | the file with the notes cannot be written ("), reply);
-		assertTrue(reply.endsWith(") | hint=call write_note again, or go on without the note"), reply);
+		assertTrue(reply.endsWith(") | hint=call write_note again; when that fails too, go on without the note"), reply);
 		assertEquals("OK n=1\n- note name=bed text=\"in the cabin\"", notebook.read().text());
 	}
 

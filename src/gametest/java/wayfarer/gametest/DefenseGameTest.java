@@ -59,7 +59,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 	/** Longer than the AI may think. */
 	private static final int THOUGHT_TICKS = 601;
 	private static final String INTERRUPTED = "ERR ATTACKED | a mob attacked you while breaking stone at " + STONE_TEXT + "; you are fighting it off"
-		+ " | hint=call get_status until the fight is over, then look around and go on";
+		+ " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -108,7 +108,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		var digging = dig(ctx, server, mcp, List.of("cobblestone", "stone_sword"));
 		summon(ctx, server, "husk", BEHIND, "IsBaby:0b");
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a husk comes");
-		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
+		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on",
 			mcp.call(ctx, "goto", target(TARGET)), "a call during the fight");
 		checkEnd("attacked by=husk fighting=true", mcp.call(ctx, "get_surroundings"), "a look during the fight");
 		awaitKeyboard(ctx);
@@ -444,7 +444,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		checkEnd(fighting, mcp.call(ctx, "read_text"), "read_text in a book during a fight");
 		checkEnd(fighting, mcp.call(ctx, "write_note", texts("name", "husk", "text", "It is here.")), "write_note during a fight");
 		checkEnd(fighting, mcp.call(ctx, "read_notes"), "read_notes during a fight");
-		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until the fight is over, then look around and go on",
+		check("ERR ATTACKED | you are fighting off husk | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on",
 			mcp.call(ctx, "read_text", target(FLOOR)), "read_text at a lectern during a fight");
 		removeMobs(ctx, server);
 		awaitKeyboard(ctx);

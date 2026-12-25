@@ -94,7 +94,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 - 原因會說完成了幾次，以及哪些可能已經完成：
 
   ```
-  ERR PAUSED | the player paused the AI while trading with the farmer at 12,64,-5; before that you made 6 of 10 trades: emerald:6 for wheat:120; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 80 wheat | hint=wait, and call get_status to see when you are resumed
+  ERR PAUSED | the player paused the AI while trading with the farmer at 12,64,-5; before that you made 6 of 10 trades: emerald:6 for wheat:120; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 80 wheat | hint=call get_status until it no longer says paused=true, then go on
   ```
 
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。

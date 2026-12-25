@@ -221,7 +221,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		var using = beginToThrow(ctx, server, mcp, false);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while following the ender_eye that you threw | hint=wait, and call get_status to see when you are resumed",
+		check("ERR PAUSED | the player paused the AI while following the ender_eye that you threw | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "use", using), "when paused before the direction is clear");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
@@ -239,7 +239,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	private static void waitsForTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, inTheInventory("ender_eye"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_USED | the player has a screen open | hint=call use again, or pick another place", mcp.call(ctx, "use", eye()),
+		check("ERR NOT_USED | the player has a screen open | hint=call use again; when that fails too, pick another place", mcp.call(ctx, "use", eye()),
 			"with the eye in the inventory, which stays open");
 		ctx.setScreen(() -> null);
 		expectCarried(ctx, server, "ender_eye 1, stick 9", "with the eye in the inventory, which stays open");

@@ -67,7 +67,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		ctx.runOnClient(_ -> ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (typed != 0 && screen instanceof AbstractSignEditScreen) type(screen, typed);
 		}));
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", write(ctx, mcp, "Home"), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", write(ctx, mcp, "Home"), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -223,7 +223,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		ctx.waitTicks(3);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while writing on the sign at " + text(FLOOR)
-			+ "; the text may be there | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "write_text", writing), "when paused after the text was sent");
+			+ "; the text may be there | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "write_text", writing), "when paused after the text was sent");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		clear(ctx, server);
@@ -237,7 +237,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		typed = 'b';
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while writing on the sign at " + text(FLOOR)
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "write_text", writing), "when paused");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "write_text", writing), "when paused");
 		typed = 0;
 		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTicks(LATE);

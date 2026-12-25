@@ -52,7 +52,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + TABLE;
 	/** What tells the AI whether the server has enchanted the item, when the player had 5 lapis lazuli. */
 	private static final String UNLESS = "; it is not if enchant without option still says lapis=5";
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	/** One column on each side of the table, five long and two high. */
 	private static final int SHELVES = 20;
 

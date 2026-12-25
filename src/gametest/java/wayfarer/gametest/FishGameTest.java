@@ -49,7 +49,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
  */
 public class FishGameTest implements FabricClientGameTest {
 	private static final String ELSEWHERE = " | hint=go to another place on the shore, with nothing between you and the water, and call fish again";
-	private static final String AGAIN = " | hint=call fish again, or fish from another place on the shore";
+	private static final String AGAIN = " | hint=call fish again; when that fails too, fish from another place on the shore";
 	/** Longer than a call lasts. */
 	private static final int NEVER = 2 * FishProgress.MAX_TICKS;
 	/**
@@ -278,7 +278,7 @@ public class FishGameTest implements FabricClientGameTest {
 		while (server.computeOnServer(s -> BlockScene.count(player(s), "cod")) == 0) biteAndTick(ctx, server);
 		awaitFloating(ctx, server, mcp, fishing);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod | hint=wait, and call get_status to see when you are resumed",
+		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "fish", fishing), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -302,7 +302,7 @@ public class FishGameTest implements FabricClientGameTest {
 			biteAndTick(ctx, server);
 		}
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod coming=true | hint=wait, and call get_status to see when you are resumed",
+		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod coming=true | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "fish", fishing), "when paused while a catch flies");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "cod") == 1);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

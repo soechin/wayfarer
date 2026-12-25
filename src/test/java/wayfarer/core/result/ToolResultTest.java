@@ -22,7 +22,7 @@ class ToolResultTest {
 		ToolResult r = ToolResult.error(ErrorCode.INTERNAL, "boom");
 		assertFalse(r.ok());
 		assertEquals(ErrorCode.INTERNAL, r.code());
-		assertEquals("ERR INTERNAL | boom | hint=try another approach", r.text());
+		assertEquals("ERR INTERNAL | boom | hint=get there in another way, such as with another tool", r.text());
 	}
 
 	@Test

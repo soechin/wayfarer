@@ -62,7 +62,7 @@ public class TradeGameTest implements FabricClientGameTest {
 
 	private static final String LOOK = " | hint=call trade without item to see what is offered";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while trading with the farmer" + AT;
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 65 wheat";
 	private static final String KNOWN = "; before that you made 3 of 3 trades: emerald:3 for wheat:60";
 	private static final String DONE = "OK got=emerald n=3 carry=3 paid=wheat:60 left=13 " + FARMER;

@@ -176,7 +176,7 @@ public class EatGameTest implements FabricClientGameTest {
 		food(ctx, server, 10);
 		var eating = sendAndEat(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while eating bread | hint=wait, and call get_status to see when you are resumed",
+		check("ERR PAUSED | the player paused the AI while eating bread | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "eat", eating), "when paused");
 		expectNothingEaten(ctx, server, "when paused");
 		checkKeyboard(ctx, "after pausing");

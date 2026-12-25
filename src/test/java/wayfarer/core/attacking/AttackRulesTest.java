@@ -72,13 +72,13 @@ class AttackRulesTest {
 	@Test
 	void oneThatDoesNotComeIsOutOfReach() {
 		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 5.0 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto", refused(far(9, null, WANTED, HITS_BACK), far(5, null, WANTED, HITS_BACK)));
+			+ " | hint=go closer with goto, then call it again", refused(far(9, null, WANTED, HITS_BACK), far(5, null, WANTED, HITS_BACK)));
 	}
 
 	@Test
 	void anAnimalThatRunsAwayIsNotWaitedFor() {
 		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 4.0 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto", refused(far(4, null, WANTED, STRUCK)));
+			+ " | hint=go closer with goto, then call it again", refused(far(4, null, WANTED, STRUCK)));
 	}
 
 	@Test

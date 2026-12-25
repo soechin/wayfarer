@@ -37,7 +37,7 @@ public final class Texts {
 		SignBlockEntity sign = Signs.at(player.level(), pos);
 		if (sign != null) return Started.answered(Reading.sign(Signs.view(player, sign)));
 		return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, "there is no sign or lectern at " + BlockSurroundings.text(pos)
-			+ " as far as you know the world from here", "call find_blocks to look for one, or go closer with goto"));
+			+ " as far as you know the world from here", "go closer with goto and call it again; when that fails too, call find_blocks to look for one"));
 	}
 
 	/** Checks whether the player can write that there, and starts it until {@code cancelled} is done. */

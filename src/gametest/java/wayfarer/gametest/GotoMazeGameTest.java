@@ -216,7 +216,7 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		server.runCommand("fill " + wall.x() + " " + wall.y() + " " + wall.z() + " " + wall.x() + " " + (wall.y() + 2) + " " + wall.z()
 			+ " stone_bricks");
 		expect(leg, "ERR STUCK | the blocks on the way changed; stopped at " + text(wall.offset(-1, 0, 0))
-			+ " | hint=call goto again, or pick another target", mcp.await(ctx, "goto", reply));
+			+ " | hint=call it again with the same target; when that fails too, pick another target", mcp.await(ctx, "goto", reply));
 		expect(leg, "OK pos=" + text(to), mcp.call(ctx, "goto", target(to.x(), to.y(), to.z())));
 	}
 

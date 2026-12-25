@@ -40,7 +40,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class CutStoneGameTest implements FabricClientGameTest {
 	private static final String LOOK = " | hint=call get_status to see what you carry";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the stonecutter at " + text(FLOOR);
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took the stone_slab, so it may be done already; it is not if you still carry 7 stone";
 	private static final String KNOWN = "; before that 5 stone became 10 stone_slab";
 	private static final String DONE = "OK made=stone_slab n=10 carry=10 cut=stone used=5 left=2";

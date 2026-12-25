@@ -47,7 +47,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "read_text"), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", mcp.call(ctx, "read_text"), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -151,7 +151,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 		ctx.waitForScreen(LecternScreen.class);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while reading the book on the lectern at " + text(FLOOR)
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "read_text", reading), "when paused");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "read_text", reading), "when paused");
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
@@ -194,7 +194,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 			mcp.call(ctx, "read_text"), "without a book");
 		for (BlockPos pos : List.of(FLOOR, new BlockPos(100_000, FEET, 0))) {
 			check("ERR CANNOT_REACH | there is no sign or lectern at " + text(pos)
-				+ " as far as you know the world from here | hint=call find_blocks to look for one, or go closer with goto", read(ctx, mcp, pos), "where there is no sign");
+				+ " as far as you know the world from here | hint=go closer with goto and call it again; when that fails too, call find_blocks to look for one", read(ctx, mcp, pos), "where there is no sign");
 		}
 		JsonObject half = new JsonObject();
 		half.addProperty("x", 1);

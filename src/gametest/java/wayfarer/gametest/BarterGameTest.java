@@ -53,7 +53,7 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static final String STAYS = "IsImmuneToZombification:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
 	/** For those that are refused before they would do anything. */
 	private static final String STATUE = "NoAI:1b";
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String NOBODY = " | hint=get_surroundings lists the mobs around you";
 	private static final String LOOKS = "; the piglin still looks at the last one, and can throw something for it within some seconds";
 	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up\n(?s:.*)");

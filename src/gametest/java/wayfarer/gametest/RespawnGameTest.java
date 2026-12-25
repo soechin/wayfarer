@@ -33,7 +33,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", mcp.call(ctx, "respawn"), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", mcp.call(ctx, "respawn"), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			BlockScene.build(ctx, server);
@@ -112,7 +112,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		for (int i = 1; i <= 2; i++) {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
-			check("ERR PAUSED | the player paused the AI | hint=wait, and call get_status to see when you are resumed", mcp.call(ctx, "respawn"),
+			check("ERR PAUSED | the player paused the AI | hint=call get_status until it no longer says paused=true, then go on", mcp.call(ctx, "respawn"),
 				"after press " + i + " in the death screen");
 		}
 		expectDead(ctx, "while paused");

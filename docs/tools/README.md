@@ -51,17 +51,17 @@ ERR CODE | reason | hint=next step
 
 | Code | Meaning | Hint |
 |---|---|---|
-| `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | wait for the player to open a world |
-| `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
+| `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | ask the player to open a world, then call get_status |
+| `PAUSED` | The player paused the AI | call get_status until it no longer says paused=true, then go on |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
-| `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | pick another target, or call get_surroundings to look around |
-| `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
+| `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | call get_surroundings to look around, then pick another target |
+| `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call it again with the same target; when that fails too, pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
-| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
-| `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
-| `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again, or pick another block |
-| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
-| `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
+| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto, then call it again |
+| `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again; when that fails too, pick another block |
+| `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again; when that fails too, pick another block |
+| `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry; when none of them fits, get some first |
+| `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again; when that fails too, pick another place |
 | `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
@@ -71,24 +71,24 @@ ERR CODE | reason | hint=next step
 | `NOT_CHANGED` | anvil, grindstone or smith stopped before the server had told what comes out, or had confirmed that it is done; the reason says when it may be, and how to tell. Or there was no room any more for what was put in | call it again without apply to see what would come out |
 | `NOT_CUT` | cut_stone stopped before the server had confirmed that everything is cut; the reason says how much is, or when it may be. Or there was no room any more for what was put in, or for a part of what came out | call get_status to see what you carry |
 | `NOT_TRADED` | trade stopped before the server had told what is offered, or had confirmed all trades; the reason says how many are done, or when they may be. Or there was no room any more for what was put in, or for a part of what came out | call trade without item to see what is offered |
-| `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call equip again, or call get_status to see what you wear |
-| `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call drop again, or call get_status to see what you carry |
-| `NOT_USED` | use stopped before the server confirmed that something has changed | call use again, or pick another place |
-| `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again, with state so that it is not switched back |
-| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until the fight is over, then look around and go on |
-| `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until you are out, then look around and go on |
+| `NOT_EQUIPPED` | equip stopped before the server confirmed that the player wears something, or no longer does | call get_status to see what you wear; when it is not there, call equip again |
+| `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call get_status to see what you carry; when it is still there, call drop again |
+| `NOT_USED` | use stopped before the server confirmed that something has changed | call use again; when that fails too, pick another place |
+| `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again and give state, so that it stays when it has changed already |
+| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
+| `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until it says that you are out, then call get_surroundings and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
-| `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again, or go on without sleeping |
-| `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again, or fish from another place on the shore |
-| `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again, or go to another piglin |
-| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again, or go on without it |
-| `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again, or go on without the note |
+| `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again; when that fails too, go on without sleeping |
+| `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |
+| `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again; when that fails too, go to another piglin |
+| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
+| `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again; when that fails too, go on without the note |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
-| `BUSY` | An action such as goto was called while another one was still running | wait for the current action to finish |
-| `TIMEOUT` | The game did not answer in time | try again |
+| `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |
+| `TIMEOUT` | The game did not answer in time | call it again |
 | `INVALID_ARGUMENT` | Bad argument | — |
-| `INTERNAL` | A bug in the mod, not a mistake by the AI | try another approach |
+| `INTERNAL` | A bug in the mod, not a mistake by the AI | get there in another way, such as with another tool |
 
 ## Events
 

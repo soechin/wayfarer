@@ -91,7 +91,7 @@ With `count`, one call uses the item on the same place again and again. It ends:
 Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses:
 
 ```
-ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=wait, and call get_status to see when you are resumed
+ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 One more that is not confirmed was on its way to the server. The server nearly always carries it out, so 3 pies are gone here. [get_status](get_status.md) tells how many are left. Without `count`, the error tells of such a use, too.
@@ -215,7 +215,7 @@ With several of a kind around, the tool takes the nearest one:
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto, then call it again
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=look for others farther away; the wool comes back when a sheep eats grass
 ```
 

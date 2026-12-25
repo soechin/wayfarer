@@ -31,9 +31,9 @@ class BarterRulesTest {
 
 	@Test
 	void saysWhatKeepsThePlayerFromClicking() {
-		assertEquals("ERR NOT_BARTERED | the player has a screen open | hint=call barter again, or go to another piglin",
+		assertEquals("ERR NOT_BARTERED | the player has a screen open | hint=call barter again; when that fails too, go to another piglin",
 			BarterRules.blocked("the player has a screen open").text());
-		assertEquals("ERR NOT_BARTERED | something is in the way of the piglin | hint=call barter again, or go to another piglin",
+		assertEquals("ERR NOT_BARTERED | something is in the way of the piglin | hint=call barter again; when that fails too, go to another piglin",
 			BarterRules.blocked(null).text());
 	}
 

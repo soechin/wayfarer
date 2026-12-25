@@ -239,14 +239,14 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 	private static void lightsNoFireUnderAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		summonVillager(ctx, server, FLOOR);
 		check("ERR NOT_USED | something is in the way of using flint_and_steel at " + FLOOR_TEXT + ", such as a mob"
-			+ " | hint=call use again, or pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "where a villager stands");
+			+ " | hint=call use again; when that fails too, pick another place", use(ctx, mcp, "flint_and_steel", FLOOR), "where a villager stands");
 		expectOnServer(server, FLOOR, "air", "where a villager stands");
 
 		var using = mcp.send("use", target("flint_and_steel", FLOOR));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
 		check("ERR NOT_USED | you respawned or changed dimension while using flint_and_steel at " + FLOOR_TEXT
-			+ " | hint=call use again, or pick another place", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
+			+ " | hint=call use again; when that fails too, pick another place", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		// Before the server has loaded the villager again, it finds none to move away.
 		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());

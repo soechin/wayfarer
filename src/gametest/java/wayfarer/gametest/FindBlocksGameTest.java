@@ -45,7 +45,7 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", find(ctx, mcp, "stone"), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", find(ctx, mcp, "stone"), "on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();

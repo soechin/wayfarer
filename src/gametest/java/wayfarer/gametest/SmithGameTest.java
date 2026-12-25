@@ -37,7 +37,7 @@ public class SmithGameTest implements FabricClientGameTest {
 	private static final String COAST = "coast_armor_trim_smithing_template";
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the smithing_table at " + text(FLOOR);
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if smith without apply still says templates=2";
 	private static final String HOW = " | hint=for netherite it takes diamond gear, a netherite_upgrade_smithing_template and a netherite_ingot; for a trim, "
 		+ "armor, an armor trim template such as coast_armor_trim_smithing_template, and a material such as gold_ingot";

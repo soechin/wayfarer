@@ -46,7 +46,7 @@ public class LavaGameTest implements FabricClientGameTest {
 	private static final int RUNS = 100;
 	/** Longer than getting out takes. */
 	private static final int ESCAPE = 300;
-	private static final String BUSY = " | hint=call get_status until you are out, then look around and go on";
+	private static final String BUSY = " | hint=call get_status until it says that you are out, then call get_surroundings and go on";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {

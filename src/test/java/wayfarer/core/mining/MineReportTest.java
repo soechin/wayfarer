@@ -57,7 +57,7 @@ class MineReportTest {
 	void withoutASingleBlockItIsAnErrorWithWhatKeptIt() {
 		List<Left> left = List.of(new Left(new Pos(0, 9, 5), null), new Left(new Pos(0, 9, 0), "there is lava in or beside it"));
 		ToolResult lava = new MineReport(IRON, 2, left).told(Stop.TIME_UP, SCENE);
-		assertEquals("ERR NOT_MINED | could not mine any iron_ore: there is lava in or beside it; you are at 1,2,3 | hint=call mine again, or pick another"
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: there is lava in or beside it; you are at 1,2,3 | hint=call mine again; when that fails too, pick another"
 			+ " block", lava.text());
 		List<Left> untried = List.of(new Left(new Pos(0, 9, 5), null));
 		assertEquals("could not mine any iron_ore: the time for one call is over; you are at 1,2,3", new MineReport(IRON, 1, untried).told(Stop.TIME_UP, SCENE).reason());

@@ -48,7 +48,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 	private static final String ANVIL = "anvil at " + text(FLOOR);
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + ANVIL;
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	/** What tells the AI whether it is done, when the player had 5 iron ingots. */
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5";
 	private static final String WORN_SWORD = "iron_sword[damage=200]";

@@ -375,7 +375,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but air" + hint, smelt(ctx, mcp, null, null, null), "without a furnace");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "furnace");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			mcp.call(ctx, "smelt", target(far)), "too far from a furnace");
 		place(ctx, server, FLOOR, "campfire");
 		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but campfire" + hint, smelt(ctx, mcp, null, null, null),
@@ -447,7 +447,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, item)) == 2;
 		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
 			+ (moved ? "; before that you put in 7 " + item + " and 1 coal as fuel, which the server has not confirmed" : "")
-			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
+			+ " | hint=call get_status until it no longer says paused=true, then go on", reply, when);
 		expectCarried(ctx, server, sorted(moved ? List.of("coal 1", item + " 2") : List.of("coal 2", item + " 9")), when);
 		expectInFurnace(ctx, server, moved ? item + " 7, -, -" : "-, -, -", when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

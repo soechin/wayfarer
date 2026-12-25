@@ -37,7 +37,7 @@ class ReflexNewsTest {
 	void duringAFightNoActionStarts() {
 		news.begin(Reaction.fight("zombie,spider"));
 		assertTrue(news.goesOn());
-		assertEquals("ERR ATTACKED | you are fighting off zombie,spider | hint=call get_status until the fight is over, then look around and go on",
+		assertEquals("ERR ATTACKED | you are fighting off zombie,spider | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on",
 			news.refusal().text());
 	}
 
@@ -73,7 +73,7 @@ class ReflexNewsTest {
 		news.begin(Reaction.fight("zombie"));
 		news.over(KILLED);
 		news.begin(Reaction.escape());
-		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until you are out, then look around and go on", news.refusal().text());
+		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until it says that you are out, then call get_surroundings and go on", news.refusal().text());
 		assertEquals(List.of(KILLED, "in_lava escaping=true"), news.take());
 		news.over("in_lava out=true");
 		assertEquals("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", news.refusal().text());
@@ -131,7 +131,7 @@ class ReflexNewsTest {
 		news.over(fought);
 		assertTrue(news.goesOn());
 		assertEquals(List.of(fought, "in_lava escaping=true"), news.take());
-		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until you are out, then look around and go on", news.refusal().text());
+		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until it says that you are out, then call get_surroundings and go on", news.refusal().text());
 		assertThrows(TimeoutException.class, () -> waiting.get(SHORT, TimeUnit.MILLISECONDS));
 		news.over("in_lava out=true");
 		assertTrue(waiting.get(SOON, TimeUnit.SECONDS));

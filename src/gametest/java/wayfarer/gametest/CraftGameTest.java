@@ -474,7 +474,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "craft", crafting);
 		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)" + MAYBE_MORE
-			+ " \\| hint=wait, and call get_status to see when you are resumed", reply, "when paused");
+			+ " \\| hint=call get_status until it no longer says paused=true, then go on", reply, "when paused");
 		// The crafting table is closed by now, and the player still holds the key.
 		PauseGameTest.repeatKey(ctx);
 		expectPaused(ctx, mcp, "while the key is held");

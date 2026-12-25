@@ -62,7 +62,7 @@ public class GotoGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp = connect();
 
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world",
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status",
 			mcp.call(ctx, "goto", target(X, FEET, Z)), "on the title screen");
 
 		CompletableFuture<HttpResponse<String>> left;
@@ -168,14 +168,14 @@ public class GotoGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
 			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
 				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
-			check(noRoute + " in the loaded area" + nearest + " | hint=pick another target, or call get_surroundings to look around",
+			check(noRoute + " in the loaded area" + nearest + " | hint=call get_surroundings to look around, then pick another target",
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var ended = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
 			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
-			check("ERR STUCK | the walk ended because you respawned or changed dimension | hint=call goto again, or pick another target",
+			check("ERR STUCK | the walk ended because you respawned or changed dimension | hint=call it again with the same target; when that fails too, pick another target",
 				mcp.await(ctx, "goto", ended), "when the player changes dimension");
 
 			// Long enough to be under way still when the world is closed. The area around the player is still loading.
@@ -183,7 +183,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			left = mcp.send("goto", target(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER, Z));
 			ctx.waitFor(mc -> mc.player.getX() >= X + PAUSE_AFTER);
 		}
-		check("ERR NOT_IN_WORLD | left the world while walking | hint=wait for the player to open a world", mcp.await(ctx, "goto", left),
+		check("ERR NOT_IN_WORLD | left the world while walking | hint=ask the player to open a world, then call get_status", mcp.await(ctx, "goto", left),
 			"when the player leaves the world");
 	}
 
@@ -254,7 +254,7 @@ public class GotoGameTest implements FabricClientGameTest {
 		teleport(ctx, server, ROW_END, ground, z);
 		check("ERR NO_PATH | no walking route to " + pillar + "," + (ground + WALL_HEIGHT) + "," + z + " found within the search limit;"
 			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z
-			+ " | hint=pick another target, or call get_surroundings to look around",
+			+ " | hint=call get_surroundings to look around, then pick another target",
 			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar");
 	}
 

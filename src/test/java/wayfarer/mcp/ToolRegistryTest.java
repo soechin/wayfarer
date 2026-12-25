@@ -140,8 +140,8 @@ class ToolRegistryTest {
 		registry.register("silent", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new TimeoutException();
 		});
-		assertEquals("ERR TIMEOUT | game did not respond | hint=try again", call("slow").text());
-		assertEquals("ERR TIMEOUT | timed out | hint=try again", call("silent").text());
+		assertEquals("ERR TIMEOUT | game did not respond | hint=call it again", call("slow").text());
+		assertEquals("ERR TIMEOUT | timed out | hint=call it again", call("silent").text());
 	}
 
 	@Test
@@ -152,9 +152,9 @@ class ToolRegistryTest {
 		registry.register("npe", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
 			throw new NullPointerException();
 		});
-		assertEquals("ERR INTERNAL | internal error: IllegalStateException (kaboom) | hint=try another approach",
+		assertEquals("ERR INTERNAL | internal error: IllegalStateException (kaboom) | hint=get there in another way, such as with another tool",
 			call("boom").text());
-		assertEquals("ERR INTERNAL | internal error: NullPointerException | hint=try another approach",
+		assertEquals("ERR INTERNAL | internal error: NullPointerException | hint=get there in another way, such as with another tool",
 			call("npe").text());
 	}
 }

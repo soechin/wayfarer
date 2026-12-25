@@ -59,7 +59,7 @@ public class ChestGameTest implements FabricClientGameTest {
 	private static final String CHEST = "chest at " + text(FLOOR);
 	/** What an error says after 7 cobblestone were moved. */
 	private static final String PUT_IN = "; before that you put in 7 cobblestone, which the server has not confirmed";
-	private static final String AFTER_THE_FIGHT = " | hint=call get_status until the fight is over, then look around and go on";
+	private static final String AFTER_THE_FIGHT = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 	/** The other half of the large chest that {@link #placeLargeChest} places. */
 	private static final BlockPos OTHER_HALF = FLOOR.east();
 	private static final int CHEST_SLOTS = 27;
@@ -339,7 +339,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no chest at " + text(FLOOR) + ", but air" + hint, look(ctx, mcp), "without a chest");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "chest");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			call(ctx, mcp, target(far)), "too far from a chest");
 		place(ctx, server, FLOOR, "furnace");
 		check("ERR CANNOT_REACH | there is no chest at " + text(FLOOR) + ", but furnace" + hint, look(ctx, mcp), "with a furnace");
@@ -459,7 +459,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, "cobblestone")) == 57;
 		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR) + (moved ? PUT_IN : "")
-			+ " | hint=wait, and call get_status to see when you are resumed", reply, when);
+			+ " | hint=call get_status until it no longer says paused=true, then go on", reply, when);
 		expectCarried(ctx, server, moved ? "cobblestone 57, dirt 3" : "cobblestone 64, dirt 3", when);
 		expectInChest(server, moved ? "cobblestone 7" : "", when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

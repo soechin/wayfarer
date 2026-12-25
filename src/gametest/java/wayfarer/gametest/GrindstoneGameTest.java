@@ -35,7 +35,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class GrindstoneGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
 	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the grindstone at " + text(FLOOR);
-	private static final String RESUME = " | hint=wait, and call get_status to see when you are resumed";
+	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if grindstone without apply still says enchanted=1";
 	private static final String SHARP_SWORD = "iron_sword[damage=50,enchantments={sharpness:2}]";
 

@@ -25,7 +25,7 @@ OK placed=dirt pos=12,64,-5 left=16
 Without the block, the error lists those that can be placed instead:
 
 ```
-ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 | hint=use one of the blocks you carry, or get some first
+ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 | hint=use one of the blocks you carry; when none of them fits, get some first
 ```
 
 ## How it places

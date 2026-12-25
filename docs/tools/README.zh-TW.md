@@ -51,17 +51,17 @@ ERR CODE | 原因 | hint=下一步
 
 | 錯誤碼 | 意思 | 提示 |
 |---|---|---|
-| `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 等玩家開啟世界 |
-| `PAUSED` | 玩家暫停了 AI | 等待，用 get_status 查看何時恢復 |
+| `NOT_IN_WORLD` | 玩家不在世界裡，例如在標題畫面 | 請玩家打開一個世界，再呼叫 get_status |
+| `PAUSED` | 玩家暫停了 AI | 一直呼叫 get_status，到沒有 paused=true 為止，再繼續 |
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
-| `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 換個目標，或用 get_surroundings 看看四周 |
-| `STUCK` | goto、make_path 或 enter_portal 還沒到就停下：某一步或整段路走太久，或走路、挖掘、放方塊被干擾 | 再呼叫一次 goto，或換個目標 |
+| `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 呼叫 get_surroundings 看看四周，再換個目標 |
+| `STUCK` | goto、make_path 或 enter_portal 還沒到就停下：某一步或整段路走太久，或走路、挖掘、放方塊被干擾 | 用同一個目標再呼叫一次；又失敗就換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
-| `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊、位置或動物，或那裡沒有工具需要的東西 | 用 goto 走近一點 |
-| `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block，或換一個方塊 |
-| `NOT_MINED` | mine 一塊都沒挖到就停下，或做到一半被中斷 | 再呼叫一次 mine，或換一個方塊 |
-| `NO_ITEM` | 玩家沒有帶著或穿著工具要用的物品，或儲物箱裡、商人那裡沒有，或數量不夠；原因會寫出有什麼 | 改用帶著的方塊，或先去拿一些 |
-| `NOT_PLACED` | place_block 在方塊真的放好之前就停了 | 再呼叫一次 place_block，或換一個位置 |
+| `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊、位置或動物，或那裡沒有工具需要的東西 | 用 goto 走近一點，再呼叫一次 |
+| `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block；又失敗就換個方塊 |
+| `NOT_MINED` | mine 一塊都沒挖到就停下，或做到一半被中斷 | 再呼叫一次 mine；又失敗就換個方塊 |
+| `NO_ITEM` | 玩家沒有帶著或穿著工具要用的物品，或儲物箱裡、商人那裡沒有，或數量不夠；原因會寫出有什麼 | 用身上有的方塊；都不合適就先取得需要的 |
+| `NOT_PLACED` | place_block 在方塊真的放好之前就停了 | 再呼叫一次 place_block；又失敗就換個位置 |
 | `NO_RECIPE` | 配方手冊裡沒有這種物品的配方、這種熔爐不能燒這種物品、切石機不能用那種方塊做出它，或材料改變不了那種瓶子 | 先拿到它的材料，大部分的配方就會解鎖 |
 | `NOT_CRAFTED` | craft 沒有全部做完就停了；原因會寫出做了幾個 | 再呼叫一次 craft，把剩下的做完 |
 | `NOT_SMELTED` | 伺服器還沒確認對熔爐做的事，smelt 就停了 | 再呼叫一次 smelt，不寫物品，看看熔爐裡有什麼 |
@@ -71,24 +71,24 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_CHANGED` | 伺服器還沒說會做出什麼，或還沒確認做好了，anvil、grindstone 或 smith 就停了；可能已經做了時，原因會寫出來，也會說怎麼分辨。或是放進去的東西沒有空位可放 | 不寫 apply 再呼叫一次，看會做出什麼 |
 | `NOT_CUT` | 伺服器還沒確認全部切好，cut_stone 就停了；切了多少，或可能已經切好時，原因會寫出來。或是放進去的東西，或做出來的一部分，沒有空位可放 | 用 get_status 查看帶著什麼 |
 | `NOT_TRADED` | 伺服器還沒說有哪些交易項目，或還沒確認全部的交易，trade 就停了；完成了幾次，或可能已經完成時，原因會寫出來。或是放進去的東西，或得到的一部分，沒有空位可放 | 不寫 item 呼叫 trade，看看有哪些交易項目 |
-| `NOT_EQUIPPED` | 伺服器還沒確認穿上或脫下，equip 就停了 | 再呼叫一次 equip，或用 get_status 查看身上穿了什麼 |
-| `NOT_DROPPED` | 伺服器還沒確認東西丟掉了，drop 就停了 | 再呼叫一次 drop，或用 get_status 查看帶著什麼 |
-| `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use，或換一個位置 |
-| `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並寫 state，才不會又切換回去 |
-| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status 直到打完，看看四周再繼續 |
-| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status 直到離開，看看四周再繼續 |
+| `NOT_EQUIPPED` | 伺服器還沒確認穿上或脫下，equip 就停了 | 呼叫 get_status 看看穿著什麼；沒穿上就再呼叫一次 equip |
+| `NOT_DROPPED` | 伺服器還沒確認東西丟掉了，drop 就停了 | 呼叫 get_status 看看身上有什麼；還在就再呼叫一次 drop |
+| `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use；又失敗就換個位置 |
+| `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並給 state，這樣已經切換好的會保持不變 |
+| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
+| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到它說已經離開岩漿為止，再呼叫 get_surroundings，然後繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
-| `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep，或不睡覺繼續玩 |
-| `NOT_CAUGHT` | 還沒釣到想要的數量，fish 就停了。原因會說到那時為止釣到什麼 | 再呼叫一次 fish，或換到岸邊的另一個地方 |
-| `NOT_BARTERED` | 豬布林還沒拿走想要的數量，barter 就停了。原因會說牠們拿了幾個、丟出什麼 | 再呼叫一次 barter，或去找另一隻豬布林 |
-| `NOT_READ` | 筆記的檔案讀不了，或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次，或不管它繼續玩 |
-| `NOT_SAVED` | write_note 無法寫入檔案；之前的筆記都還在 | 再呼叫一次 write_note，或不記這則繼續玩 |
+| `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep；又失敗就不睡，繼續做別的 |
+| `NOT_CAUGHT` | 還沒釣到想要的數量，fish 就停了。原因會說到那時為止釣到什麼 | 再呼叫一次 fish；又失敗就到岸邊別的地方釣 |
+| `NOT_BARTERED` | 豬布林還沒拿走想要的數量，barter 就停了。原因會說牠們拿了幾個、丟出什麼 | 再呼叫一次 barter；又失敗就找別隻豬布林 |
+| `NOT_READ` | 筆記的檔案讀不了，或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次；又失敗就不管它，繼續 |
+| `NOT_SAVED` | write_note 無法寫入檔案；之前的筆記都還在 | 再呼叫一次 write_note；又失敗就不寫，繼續 |
 | `NOT_WRITTEN` | 伺服器還沒確認文字，write_text 就停了；字可能已經寫上去時，原因會寫出來 | 用 read_text 看看現在寫了什麼 |
-| `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等目前的動作結束 |
-| `TIMEOUT` | 遊戲沒有及時回應 | 再試一次 |
+| `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等另一個呼叫回覆後，再呼叫一次 |
+| `TIMEOUT` | 遊戲沒有及時回應 | 再呼叫一次 |
 | `INVALID_ARGUMENT` | 參數錯誤 | — |
-| `INTERNAL` | 模組的錯誤，不是 AI 做錯 | 換個做法 |
+| `INTERNAL` | 模組的錯誤，不是 AI 做錯 | 換個方式達成，例如用別的工具 |
 
 ## 事件
 

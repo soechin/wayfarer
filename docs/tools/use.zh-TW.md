@@ -91,7 +91,7 @@ OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
 只要用過至少一次，不管為什麼結束，都會回傳 `OK` 和現在的樣子。只有玩家暫停 AI、死亡或受到攻擊時，才會回傳那個錯誤，並說明已經用了幾次：
 
 ```
-ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=wait, and call get_status to see when you are resumed
+ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 還沒確認的那一次（one more）已經送往伺服器，伺服器幾乎都會照做，所以這裡一共用掉 3 個派。還剩幾個，用 [get_status](get_status.zh-TW.md) 查看。沒有給 `count` 時，錯誤也會說明這樣的一次。
@@ -215,7 +215,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 一隻都不行時，錯誤會說下一隻在哪裡、有多遠，或為什麼對牠們沒有用：
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto, then call it again
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=look for others farther away; the wool comes back when a sheep eats grass
 ```
 

@@ -30,7 +30,7 @@ public class NotesGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp = connect();
-		String outside = "ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world";
+		String outside = "ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status";
 		check(outside, mcp.call(ctx, "read_notes"), "reading on the title screen");
 		check(outside, write(ctx, mcp, "bed", "x"), "writing on the title screen");
 

@@ -219,7 +219,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while using wheat on cow, after one use that the server had not confirmed yet"
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "use", feeding), "when paused after the click");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "use", feeding), "when paused after the click");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		removeAnimals(ctx, server);
@@ -268,7 +268,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			"without a cow");
 		summon(ctx, server, "cow", FAR, "Age:0");
 		check("ERR CANNOT_REACH | the next cow to use wheat on is at " + text(FAR) + ", 4.7 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto", use(ctx, mcp, "wheat", "cow"), "out of reach");
+			+ " | hint=go closer with goto, then call it again", use(ctx, mcp, "wheat", "cow"), "out of reach");
 		removeAnimals(ctx, server);
 
 		summon(ctx, server, "cow", NEAR, "Age:0");

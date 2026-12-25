@@ -61,7 +61,7 @@ public final class Mining {
 		ToolResult unable = Walking.unable(player, place, Goal.at(start));
 		if (unable != null) return Ready.answered(unable);
 		if (grid.cell(start).kind() == Cell.Kind.UNLOADED) {
-			return Ready.answered(ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.text(pos) + " is not loaded, so its block is unknown", "go closer with goto"));
+			return Ready.answered(ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.text(pos) + " is not loaded, so its block is unknown", "go closer with goto, then call it again"));
 		}
 		BlockState state = player.level().getBlockState(pos);
 		Lode lode = Lode.of(BlockSurroundings.id(state));

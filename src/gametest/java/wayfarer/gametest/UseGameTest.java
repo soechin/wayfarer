@@ -51,7 +51,7 @@ public class UseGameTest implements FabricClientGameTest {
 	private static final BlockPos HOLE = new BlockPos(0, Y, 2);
 	private static final BlockPos BESIDE = HOLE.west();
 	private static final String HOLE_TEXT = text(HOLE);
-	private static final String AGAIN = " | hint=call use again, or pick another place";
+	private static final String AGAIN = " | hint=call use again; when that fails too, pick another place";
 	/** Shorter than use waits for something in the way (60 ticks), and longer than it takes to use a bucket. */
 	private static final int WAIT_TICKS = 20;
 	/** As many as it takes to sneak, to look and to click. */
@@ -339,7 +339,7 @@ public class UseGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while using lava_bucket at " + HOLE_TEXT
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "use", using), "when paused");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "use", using), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		removeVillager(ctx, server, HOLE);
 		ctx.waitTicks(WAIT_TICKS);

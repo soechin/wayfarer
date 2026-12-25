@@ -242,7 +242,7 @@ ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you ar
 A door that does not close again does not stop the player. The reply tells of it as [`left_open`](#reply). When the call ends early between opening a door and closing it, the error tells which one is open:
 
 ```
-ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=wait, and call get_status to see when you are resumed
+ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 Neither of them names a door that somebody else has closed by then.

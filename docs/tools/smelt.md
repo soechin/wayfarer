@@ -128,7 +128,7 @@ When it ends for any reason:
 - When it ends after that and before the server has confirmed it, the reason says what was moved:
 
   ```
-  ERR PAUSED | the player paused the AI while using the furnace at 1,64,-3; before that you took out 3 iron_ingot and put in 7 raw_iron and 1 coal as fuel, which the server has not confirmed | hint=wait, and call get_status to see when you are resumed
+  ERR PAUSED | the player paused the AI while using the furnace at 1,64,-3; before that you took out 3 iron_ingot and put in 7 raw_iron and 1 coal as fuel, which the server has not confirmed | hint=call get_status until it no longer says paused=true, then go on
   ```
 
 - The mouse stays free if it was, and the keyboard input comes back.

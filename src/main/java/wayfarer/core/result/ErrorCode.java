@@ -6,36 +6,36 @@ package wayfarer.core.result;
 public enum ErrorCode {
 	INVALID_ARGUMENT(null),
 	/** The player is not in a world, e.g. on the title screen. */
-	NOT_IN_WORLD("wait for the player to open a world"),
+	NOT_IN_WORLD("ask the player to open a world, then call get_status"),
 	/** The player paused the AI. */
-	PAUSED("wait, and call get_status to see when you are resumed"),
+	PAUSED("call get_status until it no longer says paused=true, then go on"),
 	/** An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back. */
 	DEAD("call respawn"),
 	/** goto or enter_portal found no walking route, or make_path no way for a road. */
-	NO_PATH("pick another target, or call get_surroundings to look around"),
+	NO_PATH("call get_surroundings to look around, then pick another target"),
 	/**
 	 * goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the
 	 * digging or the placing.
 	 */
-	STUCK("call goto again, or pick another target"),
+	STUCK("call it again with the same target; when that fails too, pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
 	NOT_ALLOWED("pick another block"),
 	/** The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there. */
-	CANNOT_REACH("go closer with goto"),
+	CANNOT_REACH("go closer with goto, then call it again"),
 	/** break_block stopped before the block was gone for good. */
-	NOT_BROKEN("call break_block again, or pick another block"),
+	NOT_BROKEN("call break_block again; when that fails too, pick another block"),
 	/**
 	 * mine could not mine a single block, or there was no room for one, or something ended it before it was done; the reason says how many are
 	 * mined.
 	 */
-	NOT_MINED("call mine again, or pick another block"),
+	NOT_MINED("call mine again; when that fails too, pick another block"),
 	/**
 	 * The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says
 	 * what there is.
 	 */
-	NO_ITEM("use one of the blocks you carry, or get some first"),
+	NO_ITEM("use one of the blocks you carry; when none of them fits, get some first"),
 	/** place_block stopped before the block was there for good. */
-	NOT_PLACED("call place_block again, or pick another place"),
+	NOT_PLACED("call place_block again; when that fails too, pick another place"),
 	/**
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.
@@ -70,42 +70,42 @@ public enum ErrorCode {
 	 */
 	NOT_TRADED("call trade without item to see what is offered"),
 	/** equip stopped before the server confirmed that the player wears something, or no longer does. */
-	NOT_EQUIPPED("call equip again, or call get_status to see what you wear"),
+	NOT_EQUIPPED("call get_status to see what you wear; when it is not there, call equip again"),
 	/** drop stopped before the server confirmed that the items are thrown away. */
-	NOT_DROPPED("call drop again, or call get_status to see what you carry"),
+	NOT_DROPPED("call get_status to see what you carry; when it is still there, call drop again"),
 	/** use stopped before the server confirmed that something has changed. */
-	NOT_USED("call use again, or pick another place"),
+	NOT_USED("call use again; when that fails too, pick another place"),
 	/** switch_block stopped before the server confirmed the state that the block was to get. */
-	NOT_SWITCHED("call switch_block again, with state so that it is not switched back"),
+	NOT_SWITCHED("call switch_block again and give state, so that it stays when it has changed already"),
 	/** A mob attacks the player, or has attacked them since the AI looked last, so that they fight, or have fought, by themselves. */
-	ATTACKED("call get_status until the fight is over, then look around and go on"),
+	ATTACKED("call get_status until it no longer says fighting=true, then call get_surroundings and go on"),
 	/** The player is in lava, or has been since the AI looked last, so that they get out, or have got out, by themselves. */
-	IN_LAVA("call get_status until you are out, then look around and go on"),
+	IN_LAVA("call get_status until it says that you are out, then call get_surroundings and go on"),
 	/** attack stopped before a mob was dead. */
 	NOT_KILLED("call get_surroundings to see what is around you"),
 	/** eat stopped before the server confirmed that something was eaten or drunk. */
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */
-	NOT_SLEPT("call sleep again, or go on without sleeping"),
+	NOT_SLEPT("call sleep again; when that fails too, go on without sleeping"),
 	/** fish stopped before it had caught as many as it was asked for; the reason says what it has caught. */
-	NOT_CAUGHT("call fish again, or fish from another place on the shore"),
+	NOT_CAUGHT("call fish again; when that fails too, fish from another place on the shore"),
 	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
-	NOT_BARTERED("call barter again, or go to another piglin"),
+	NOT_BARTERED("call barter again; when that fails too, go to another piglin"),
 	/**
 	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
 	 * what is in the book on a lectern.
 	 */
-	NOT_READ("call it again, or go on without it"),
+	NOT_READ("call it again; when that fails too, go on without it"),
 	/** write_note could not write the file; the notes from before are still there. */
-	NOT_SAVED("call write_note again, or go on without the note"),
+	NOT_SAVED("call write_note again; when that fails too, go on without the note"),
 	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
 	NOT_WRITTEN("call read_text to see what is there now"),
 	/** An action such as goto was called while another one was still running. */
-	BUSY("wait for the current action to finish"),
+	BUSY("call it again when the other call has answered"),
 	/** The game did not answer in time. */
-	TIMEOUT("try again"),
+	TIMEOUT("call it again"),
 	/** A bug in the mod, not a mistake by the AI. */
-	INTERNAL("try another approach");
+	INTERNAL("get there in another way, such as with another tool");
 
 	private final String hint;
 

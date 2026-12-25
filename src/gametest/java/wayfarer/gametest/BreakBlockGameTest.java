@@ -74,7 +74,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		PlayerBlockBreakEvents.BEFORE.register((_, _, _, _, _) -> serverAllows);
-		check("ERR NOT_IN_WORLD | not in a world | hint=wait for the player to open a world", breakBlock(ctx, mcp, FRONT), "on the title screen");
+		check("ERR NOT_IN_WORLD | not in a world | hint=ask the player to open a world, then call get_status", breakBlock(ctx, mcp, FRONT), "on the title screen");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
@@ -110,17 +110,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + " | hint=pick another block", breakBlock(ctx, mcp, FRONT), "in the air");
 		BlockPos far = FRONT.south(4);
 		place(ctx, server, far, "oak_log");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			breakBlock(ctx, mcp, far), "out of reach");
 		// A look that goes there block by block would take minutes, and the reply would be TIMEOUT.
 		BlockPos farthest = new BlockPos(Integer.MAX_VALUE, FEET + 1, 0);
-		check("ERR CANNOT_REACH | " + text(farthest) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(farthest) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			breakBlock(ctx, mcp, farthest), "as far away as a number can say");
 		// The near side of this place is in reach, but not the ladder on its far side.
 		BlockPos aside = new BlockPos(2, FEET + 1, 4);
 		place(ctx, server, aside.south(), "stone");
 		place(ctx, server, aside, "ladder[facing=north]");
-		check("ERR CANNOT_REACH | " + text(aside) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto",
+		check("ERR CANNOT_REACH | " + text(aside) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
 			breakBlock(ctx, mcp, aside), "a ladder out of reach");
 		BlockPos behind = FRONT.south();
 		place(ctx, server, behind, "oak_log");
@@ -231,7 +231,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		mcp.cancelLast();
 		String cancelled = mcp.await(ctx, "break_block", breaking);
 		if (!cancelled.startsWith("OK broke=oak_log pos=" + FRONT_TEXT) && !cancelled.equals("ERR NOT_BROKEN | the call was cancelled while breaking oak_log at "
-			+ FRONT_TEXT + ", after the last hit, which the server had not confirmed yet | hint=call break_block again, or pick another block")) {
+			+ FRONT_TEXT + ", after the last hit, which the server had not confirmed yet | hint=call break_block again; when that fails too, pick another block")) {
 			throw new AssertionError("a call that is cancelled after the last hit should not hide it, but the reply was " + cancelled);
 		}
 		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$acknowledged() == ((BlockChanges) mc.level).wayfarer$lastSent());
@@ -453,7 +453,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("summon villager 0.5 " + FEET + " 1.3 {NoAI:1b}");
 		ctx.waitFor(mc -> villagers(mc.level).size() == 1);
 		check("ERR NOT_BROKEN | something is in front of oak_log at " + FRONT_TEXT + ", such as a mob"
-			+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, FRONT), "behind a villager");
+			+ " | hint=call break_block again; when that fails too, pick another block", breakBlock(ctx, mcp, FRONT), "behind a villager");
 		expectOnServer(server, FRONT, "oak_log", "behind a villager");
 		boolean unhurt = server.computeOnServer(s -> {
 			Villager villager = villagers(s.overworld()).getFirst();
@@ -472,7 +472,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		var breaking = startOnALog(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while breaking oak_log at " + FRONT_TEXT
-			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "break_block", breaking), "when paused");
+			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "break_block", breaking), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);
 		expectOnServer(server, FRONT, "oak_log", "a paused AI should leave the block");
@@ -495,7 +495,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	private static void stopsWhenTheBlockChanges(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var breaking = startOnALog(ctx, server, mcp);
 		place(ctx, server, FRONT, "stone");
-		check("ERR NOT_BROKEN | the block turned into stone | hint=call break_block again, or pick another block",
+		check("ERR NOT_BROKEN | the block turned into stone | hint=call break_block again; when that fails too, pick another block",
 			mcp.await(ctx, "break_block", breaking), "when the block turns into another one");
 		expectOnServer(server, FRONT, "stone", "in place of the log");
 		clear(ctx, server);
@@ -506,7 +506,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		// The way an elder guardian slows the player down.
 		server.runCommand("effect give @a mining_fatigue infinite 3");
 		check("ERR NOT_BROKEN | oak_log at " + FRONT_TEXT + " was not broken after 30 seconds"
-			+ " | hint=call break_block again, or pick another block", mcp.await(ctx, "break_block", breaking), "when mining fatigue sets in");
+			+ " | hint=call break_block again; when that fails too, pick another block", mcp.await(ctx, "break_block", breaking), "when mining fatigue sets in");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
 		clear(ctx, server);
@@ -546,7 +546,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.mouseHandler.grabMouse());
 		ctx.getInput().holdKey(options -> options.keyUse);
 		ctx.waitFor(mc -> mc.player.isUsingItem());
-		check("ERR NOT_BROKEN | the player is using an item, such as a shield | hint=call break_block again, or pick another block",
+		check("ERR NOT_BROKEN | the player is using an item, such as a shield | hint=call break_block again; when that fails too, pick another block",
 			breakBlock(ctx, mcp, FRONT), "behind the player's shield");
 		ctx.getInput().releaseKey(options -> options.keyUse);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
@@ -620,7 +620,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, inHand, items);
 		place(ctx, server, FRONT, "stone");
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again, or pick another block",
+		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again; when that fails too, pick another block",
 			breakBlock(ctx, mcp, FRONT), "with the pickaxe in the inventory, which stays open");
 		var breaking = mcp.send("break_block", target(FRONT));
 		ctx.waitTicks(SCREEN_TICKS);
@@ -646,14 +646,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		serverAllows = false;
 		try {
 			check("ERR NOT_BROKEN | the server put oak_log at " + FRONT_TEXT + " back; it may not allow breaking blocks here"
-				+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, FRONT), "in a protected area");
+				+ " | hint=call break_block again; when that fails too, pick another block", breakBlock(ctx, mcp, FRONT), "in a protected area");
 			check("ERR NOT_BROKEN | the server put oak_log at " + FRONT_TEXT + " back; it may not allow breaking blocks here"
-				+ " | hint=call break_block again, or pick another block",
+				+ " | hint=call break_block again; when that fails too, pick another block",
 				awaitWhileUndone(ctx, mcp, "break_block", mcp.send("break_block", target(FRONT)), FRONT), "in a protected area nearby");
 
 			placeAsGenerated(ctx, server, UNDER.below(3), "stone");
 			check("ERR NOT_BROKEN | the server put stone at " + text(UNDER) + " back; it may not allow breaking blocks here"
-				+ " | hint=call break_block again, or pick another block", breakBlock(ctx, mcp, UNDER), "under the feet");
+				+ " | hint=call break_block again; when that fails too, pick another block", breakBlock(ctx, mcp, UNDER), "under the feet");
 			double feet = ctx.computeOnClient(mc -> mc.player.getY());
 			if (feet != FEET) throw new AssertionError("the player should stand on the block again, but the feet are at " + feet);
 			placeAsGenerated(ctx, server, UNDER.below(3), "air");

@@ -36,7 +36,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /** equip puts on and takes off what the player wears, loses nothing, and says so when the server does not do it. */
 public class EquipGameTest implements FabricClientGameTest {
-	private static final String AGAIN = " | hint=call equip again, or call get_status to see what you wear";
+	private static final String AGAIN = " | hint=call get_status to see what you wear; when it is not there, call equip again";
 	private static final String CURSED = "iron_helmet[enchantments={binding_curse:1}]";
 	/** Five uses left of the 165 of an iron helmet. */
 	private static final String NEARLY_BROKEN = "iron_helmet[enchantments={protection:4,unbreaking:3},damage=160]";
@@ -246,7 +246,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		var equipping = mcp.send("equip", arguments("iron_helmet"));
 		ctx.waitTicks(WaitLimits.SECOND);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while putting on iron_helmet | hint=wait, and call get_status to see when you are resumed",
+		check("ERR PAUSED | the player paused the AI while putting on iron_helmet | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "equip", equipping), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

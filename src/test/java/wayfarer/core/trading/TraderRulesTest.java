@@ -25,7 +25,7 @@ class TraderRulesTest {
 
 	@Test
 	void saysHowFarTheNextOneIs() {
-		assertEquals("ERR CANNOT_REACH | the next farmer to trade with is at 4,5,6, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto",
+		assertEquals("ERR CANNOT_REACH | the next farmer to trade with is at 4,5,6, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto, then call it again",
 			refused(new Candidate("wandering_trader", new SeenMob("7,8,9", 9, false, null), null), new Candidate("farmer", new SeenMob("4,5,6", 7.21, false, null), null),
 				unfit(1, Unfit.YOUNG)));
 	}

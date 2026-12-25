@@ -314,7 +314,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> mc.player.blockPosition().equals(place) && isOpen(mc.level, FLOOR));
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			check("ERR PAUSED | the player paused the AI; stopped at " + text(place) + "; left open: " + DOOR
-				+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "goto", walk), "when paused at " + text(place));
+				+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "goto", walk), "when paused at " + text(place));
 			checkKeyboard(ctx, "goto after a pause at " + text(place));
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTicks(2);
@@ -330,7 +330,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		var walk = mcp.send("goto", target(BEYOND));
 		ctx.waitFor(mc -> isOpen(mc.level, FLOOR) && mc.player.input.keyPresses.forward());
 		placeDoor(ctx, server, FLOOR, "oak_door", "facing=south");
-		check("ERR STUCK | the blocks on the way changed; stopped at " + text(BEFORE) + " | hint=call goto again, or pick another target",
+		check("ERR STUCK | the blocks on the way changed; stopped at " + text(BEFORE) + " | hint=call it again with the same target; when that fails too, pick another target",
 			mcp.await(ctx, "goto", walk), "when somebody closes the door in front of the player");
 
 		BlockPos end = new BlockPos(0, FEET, 6);

@@ -94,7 +94,7 @@ When it ends for any reason:
 - The reason says how many trades are done, and which may be:
 
   ```
-  ERR PAUSED | the player paused the AI while trading with the farmer at 12,64,-5; before that you made 6 of 10 trades: emerald:6 for wheat:120; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 80 wheat | hint=wait, and call get_status to see when you are resumed
+  ERR PAUSED | the player paused the AI while trading with the farmer at 12,64,-5; before that you made 6 of 10 trades: emerald:6 for wheat:120; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 80 wheat | hint=call get_status until it no longer says paused=true, then go on
   ```
 
 - The mouse stays free if it was, and the keyboard input comes back.
