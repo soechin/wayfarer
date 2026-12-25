@@ -14,7 +14,9 @@ import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.Sight;
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.mining.Lode;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.NaturalBlocks;
 
@@ -23,10 +25,10 @@ import java.util.function.Predicate;
 /** What the player gets at from where they stand, or would stand. Client thread only. */
 final class Access {
 	/**
-	 * Derived: whoever stands in a place with the whole body, 0.6 wide, is at most 0.2 off its middle to each side. What is reached from the middle although
-	 * it is so much smaller on each side is reached from everywhere in the place.
+	 * Derived: whoever is inside a place with the whole body, as {@link Motion#isInside} tells, is at most so far off its middle to each side, 0.2. What is
+	 * reached from the middle although it is so much smaller on each side is reached from everywhere in the place.
 	 */
-	private static final double OFF_MIDDLE = 0.2;
+	private static final double OFF_MIDDLE = 0.5 - Body.HALF_WIDTH;
 	/** Design choice: how many blocks one behind the other are looked at to find the one to begin with. Cost: with more in front, a block counts as hidden. */
 	private static final int IN_FRONT = 4;
 
