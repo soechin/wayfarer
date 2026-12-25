@@ -34,6 +34,7 @@ class BookRulesTest {
 	void aBlankBookIsTakenFirst() {
 		chosen(2, List.of(SIGNED, DIARY, BLANK), order(null, null, false), TEXT);
 		chosen(1, List.of(DIARY, EMPTY_PAGES), order(null, "Title", true), TEXT);
+		chosen(0, List.of(BLANK, DIARY), order(null, null, false), TEXT);
 	}
 
 	@Test
@@ -102,6 +103,7 @@ class BookRulesTest {
 		WriteOrder signed = order(null, "The Mine", false);
 		assertFalse(BookRules.isWritten(DIARY, BLANK, signed));
 		assertTrue(BookRules.isWritten(SIGNED, DIARY, signed));
+		assertTrue(BookRules.isWritten(new Book("written_book", "The Mine", "Old Bob", DIARY.pages()), DIARY, signed), "with the text that it had");
 	}
 
 	@Test

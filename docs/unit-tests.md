@@ -1088,6 +1088,7 @@ What to do in each tick while crafting, from what the last tick brought.
 | `whatTheServerTakesBackIsNotMade` | What is still missing a while after the server has answered is not made |
 | `anAnswerToSomethingElseIsWaitedOut` | When the server changes something else first, such as an item picked up, it waits on |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer, and waits longer for every craft |
+| `aCraftingTableThatDoesNotOpenEndsIt` | The same when the crafting table was clicked on and stays closed |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ## Smelting (`core/smelting`)
@@ -1454,7 +1455,7 @@ Which offer is taken, why nothing is traded, and what the replies say.
 | `whatItDoesNotTakeIsRefused` | The reason says what can be paid instead |
 | `thePlainOneIsMeantWhenThereIsAnEnchantedOneAsWell` | The id alone means the plain one when there are both |
 | `ofThoseThatDifferOnlyInTheNumbersTheCheapestIsTaken` | The cheapest is taken, or a dearer one when only that can be taken so often |
-| `whatIsSoldOutIsRefused` | The reason says that it is sold out, or how often it can still be taken |
+| `whatIsSoldOutIsRefused` | The reason says that it is sold out, or how often it can still be taken; exactly that often is no problem |
 | `tooLittleToPayWithIsRefused` | The reason says how much of what is lacking; exactly enough is no problem |
 | `everythingThatComesOutNeedsRoom` | The reason says for how many trades there is room; exactly enough is no problem |
 | `theReplyTellsWhatCameInAndWhatWasPaid` | The reply after five trades, and after one for two things |
@@ -2643,14 +2644,14 @@ Which book is written in, and what the replies say.
 
 | Test | What it checks |
 |---|---|
-| `aBlankBookIsTakenFirst` | Also one that only has empty pages, and also with `replace` |
+| `aBlankBookIsTakenFirst` | Wherever it is, also one that only has empty pages, and also with `replace` |
 | `aTextIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it is refused, also when the AI says which book |
 | `theAiSaysWhichOfSeveralItMeans` | With two that have a text it has to; a number that there is not is refused |
 | `nobodyWritesInASignedBook` | Also not with `replace`; without a `writable_book` the AI hears how to get one |
 | `aBookIsSignedAsItIs` | The one with a text, not a blank one |
 | `whatIsThereAlreadyIsNotWrittenAgain` | `already=true` for a book with this text and title; not when the AI names another book, or when only the title is new |
 | `onlyTheBookThatWasChosenIsWrittenIn` | When another book, or none, is in its place by then, it is refused |
-| `itIsWrittenOnceTheServerHasAnotherBookThere` | A signed book counts only when it is to be signed |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | A signed book counts only when it is to be signed, and then also with the text that it had |
 | `theReplyTellsWhatTheServerHas` | `altered=true` when it is not what the AI wanted |
 
 ### SignProgressTest

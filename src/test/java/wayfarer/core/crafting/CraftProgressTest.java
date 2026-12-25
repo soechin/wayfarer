@@ -172,6 +172,16 @@ class CraftProgressTest {
 	}
 
 	@Test
+	void aCraftingTableThatDoesNotOpenEndsIt() {
+		assertEquals(State.OPENING, nothing(atTable));
+		State state;
+		do {
+			state = atTable.tick(Grid.BUSY, true, false, Taking.WAITING, BEFORE, 0);
+		} while (state == State.WAITING);
+		assertEquals(State.UNCONFIRMED, state);
+	}
+
+	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;
 		for (; ticks < WaitLimits.BLOCKED; ticks++) nothing(byHand);

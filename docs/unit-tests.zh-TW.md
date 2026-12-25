@@ -1088,6 +1088,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatTheServerTakesBackIsNotMade` | 伺服器回應後過一陣子還是沒有的，不算做好 |
 | `anAnswerToSomethingElseIsWaitedOut` | 伺服器先改了別的東西時，例如撿到物品，會繼續等 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束，每多一份就多等一些 |
+| `aCraftingTableThatDoesNotOpenEndsIt` | 點了工作台卻一直沒打開時也一樣 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ## 熔煉（`core/smelting`）
@@ -1454,7 +1455,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `whatItDoesNotTakeIsRefused` | 原因會說可以改付什麼 |
 | `thePlainOneIsMeantWhenThereIsAnEnchantedOneAsWell` | 普通的和附魔過的都有時，只寫 id 是指普通的 |
 | `ofThoseThatDifferOnlyInTheNumbersTheCheapestIsTaken` | 選最便宜的；只有比較貴的還能交易這麼多次時，選比較貴的 |
-| `whatIsSoldOutIsRefused` | 原因會說賣完了，或還能交易幾次 |
+| `whatIsSoldOutIsRefused` | 原因會說賣完了，或還能交易幾次；剛好交易這麼多次就沒問題 |
 | `tooLittleToPayWithIsRefused` | 原因會說缺的東西有幾個；剛好夠就沒問題 |
 | `everythingThatComesOutNeedsRoom` | 原因會說放得下幾次交易的；剛好放得下就沒問題 |
 | `theReplyTellsWhatCameInAndWhatWasPaid` | 交易五次後的回傳內容，以及付兩種東西交易一次後的 |
@@ -2643,14 +2644,14 @@ AI 能要求寫什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `aBlankBookIsTakenFirst` | 只有空白頁的也算空白，有 `replace` 時也一樣 |
+| `aBlankBookIsTakenFirst` | 不管放在哪裡；只有空白頁的也算空白，有 `replace` 時也一樣 |
 | `aTextIsOnlyReplacedWhenTheAiSaysSo` | 沒有 `replace` 就拒絕，AI 說了是哪一本也一樣 |
 | `theAiSaysWhichOfSeveralItMeans` | 有兩本都有字時一定要說；沒有那個編號時會拒絕 |
 | `nobodyWritesInASignedBook` | 有 `replace` 也不行；沒有 `writable_book` 時會告訴 AI 怎麼做一本 |
 | `aBookIsSignedAsItIs` | 簽有字的那一本，不簽空白的 |
 | `whatIsThereAlreadyIsNotWrittenAgain` | 文字和書名都一樣的書回傳 `already=true`；AI 指定另一本，或只有書名不同時，照樣寫 |
 | `onlyTheBookThatWasChosenIsWrittenIn` | 到時候那個位置是另一本書，或沒有書了，就拒絕 |
-| `itIsWrittenOnceTheServerHasAnotherBookThere` | 要簽名時，簽了名的書才算 |
+| `itIsWrittenOnceTheServerHasAnotherBookThere` | 要簽名時，簽了名的書才算，文字和原本一樣也算 |
 | `theReplyTellsWhatTheServerHas` | 和 AI 想寫的不同時有 `altered=true` |
 
 ### SignProgressTest

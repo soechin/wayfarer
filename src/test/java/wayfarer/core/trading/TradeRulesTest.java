@@ -91,6 +91,7 @@ class TradeRulesTest {
 			refused(new Wish("bread", null, 1), new Offer(BREAD.gives(), BREAD.price(), 0)));
 		assertEquals("ERR NO_ITEM | the farmer at 1,2,3 makes only 2 of 3 trades now: bread:6 for emerald:1 | hint=trade fewer times, or " + later,
 			refused(new Wish("bread", null, 3), new Offer(BREAD.gives(), BREAD.price(), 2)));
+		assertChosen(0, new Wish("bread", null, 3), new Offer(BREAD.gives(), BREAD.price(), 3));
 	}
 
 	@Test
