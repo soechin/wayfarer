@@ -41,8 +41,8 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			BlockScene.build(ctx, server);
-			check("ERR INVALID_ARGUMENT | air at " + text(FLOOR) + " is no open nether_portal or end_portal | hint=get_surroundings lists the"
-				+ " portals near you; flint_and_steel opens an obsidian frame and ender_eye an end_portal_frame, both with use",
+			check("ERR INVALID_ARGUMENT | air at " + text(FLOOR) + " is no open nether_portal or end_portal | hint=call get_surroundings: it lists the portals near"
+				+ " you. To open one, call use with flint_and_steel in an obsidian frame, or with ender_eye on an end_portal_frame",
 				mcp.call(ctx, "enter_portal", target(FLOOR)), "without a portal");
 			buildFrame(ctx, server);
 			light(ctx, server);
@@ -64,8 +64,8 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 
 	private static void staysWhereNobodyMayGoThrough(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		server.runCommand("gamerule allow_entering_nether_using_portals false");
-		check("ERR TIMEOUT | the portal did not take you away in 30 seconds; this server may not allow it | hint=goto out of it and call enter_portal"
-			+ " again, or ask the player", mcp.call(ctx, "enter_portal", target(FLOOR)), "where the server lets nobody through");
+		check("ERR TIMEOUT | the portal did not take you away in 30 seconds; this server may not allow it | hint=leave it with goto and call enter_portal again;"
+			+ " when that fails too, tell the user", mcp.call(ctx, "enter_portal", target(FLOOR)), "where the server lets nobody through");
 		GotoDriver.checkKeyboard(ctx, "after waiting in vain");
 		server.runCommand("gamerule allow_entering_nether_using_portals true");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
@@ -108,8 +108,8 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> call.isDone() || !(mc.player.input instanceof KeyboardInput));
 		server.runCommand("effect clear @a");
 		BlockPos feet = checkThrough(ctx, mcp.await(ctx, "enter_portal", call), "the_nether");
-		check("ERR NOT_ALLOWED | you are in a portal already | hint=if you have just come through it, goto out of it first, then call enter_portal;"
-			+ " otherwise it takes you away after 4 seconds, so call get_status then", mcp.call(ctx, "enter_portal", target(feet)), "in a portal");
+		check("ERR NOT_ALLOWED | you are in a portal already | hint=when you have just come through it, leave it with goto, then call enter_portal; otherwise call"
+			+ " get_status, because it takes you away after 4 seconds", mcp.call(ctx, "enter_portal", target(feet)), "in a portal");
 
 		BlockPos outside = digOutOfThePortal(ctx, server, feet);
 		String walked = mcp.call(ctx, "goto", target(outside));

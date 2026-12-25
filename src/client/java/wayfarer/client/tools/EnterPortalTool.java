@@ -20,13 +20,14 @@ public final class EnterPortalTool {
 		props.add("y", Args.integerSchema("block y of the portal"));
 		props.add("z", Args.integerSchema("block z of the portal; south is +z, north is -z"));
 		registry.register("enter_portal",
-			"Go through an open portal to the other dimension: walks into the nether_portal or end_portal at x, y, z, as get_surroundings lists "
-				+ "it, and waits there until it takes you away. A nether portal does so after 4 seconds, an end portal at once. Any block of the "
-				+ "portal will do. Walks like goto, but opens no doors, and at most " + PathFinder.MAX_DISTANCE + " blocks, so come near with "
-				+ "goto or make_path first. Does not open a portal; use does. The end portal in the end, open once the dragon is dead, takes you "
-				+ "back to your spawn. Before you go to the end, be ready: only that portal or death leads out. After coming through a nether portal you stand "
-				+ "in the one on the other side: goto out of it, and remember where it is for the way back. Answers on the other side, with dim= "
-				+ "and pos= where you are, or why you did not get there, or when the player pauses you.",
+			"Takes you through an open portal to the other dimension: walks into the nether_portal or end_portal at x, y, z and waits until you are on "
+				+ "the other side. get_surroundings lists the portals near you, and any block of the portal will do. To open one first, call use: with "
+				+ "flint_and_steel in an obsidian frame, or with an ender_eye on each end_portal_frame. Stand at most " + PathFinder.MAX_DISTANCE + " blocks "
+				+ "away, with an open way to walk. When you are farther away, or a door or a gap is in between, come near with goto or make_path first. After "
+				+ "a nether_portal you stand in the portal of the other side: leave it with goto, and save its position with write_note for the way back. The "
+				+ "end_portal of a stronghold leads to the end, and the only ways out of there are death and the end_portal that opens when the ender_dragon "
+				+ "is dead, which takes you back to your spawn. So get food, armor, weapons and blocks before you go in. The reply says where you are now: "
+				+ "dim= and pos=.",
 			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.runOnceDown("going into a portal", cancelled, stop -> entering.start(pos, stop));

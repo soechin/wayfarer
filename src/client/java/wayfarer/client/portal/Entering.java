@@ -60,8 +60,8 @@ public final class Entering {
 		// Vanilla: whoever came through a portal has to be out of it for half a second first (Player.getDimensionChangingDelay). The client is
 		// not told of that (Entity.portalCooldown).
 		if (inNetherPortal(player)) {
-			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are in a portal already", "if you have just come through it,"
-				+ " goto out of it first, then call enter_portal; otherwise it takes you away after 4 seconds, so call get_status then"));
+			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are in a portal already", "when you have just come through it,"
+				+ " leave it with goto, then call enter_portal; otherwise call get_status, because it takes you away after 4 seconds"));
 		}
 		Goal goal = Goal.at(BlockSurroundings.pos(lowest(mc.level, pos)));
 		ToolResult unable = Walking.unable(player, Walking.place(player, grid), goal);
@@ -77,8 +77,8 @@ public final class Entering {
 
 	private static ToolResult noPortal(Level level, BlockPos pos) {
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.name(level, pos) + " is no open nether_portal"
-			+ " or end_portal", "get_surroundings lists the portals near you; flint_and_steel opens an obsidian frame"
-			+ " and ender_eye an end_portal_frame, both with use");
+			+ " or end_portal", "call get_surroundings: it lists the portals near you. To open one, call use"
+			+ " with flint_and_steel in an obsidian frame, or with ender_eye on an end_portal_frame");
 	}
 
 	/** The block of a nether portal that the player stands in, in the same column; an end portal is only one block high. */
@@ -163,12 +163,12 @@ public final class Entering {
 				case WAITING -> null;
 				case THROUGH -> ToolResult.ok(Kv.of("OK").put("dim", mc.player.level().dimension().identifier()).put("pos", here(mc.player)));
 				case NOT_LOADED -> ToolResult.error(ErrorCode.TIMEOUT, "the portal took you away, but the world around you has not loaded",
-					"wait, then call get_status");
+					"call get_status");
 				case OUTSIDE -> ToolResult.error(ErrorCode.STUCK, "something moved you out of the portal, or it is gone; stopped at " + here(player),
 					CALL_AGAIN);
 				case NOT_TAKEN -> ToolResult.error(ErrorCode.TIMEOUT, "the portal did not take you away in "
-					+ PortalProgress.TAKING / WaitLimits.SECOND + " seconds; this server may not allow it", "goto out of it and call enter_portal again,"
-					+ " or ask the player");
+					+ PortalProgress.TAKING / WaitLimits.SECOND + " seconds; this server may not allow it", "leave it with goto and call enter_portal again;"
+					+ " when that fails too, tell the user");
 			};
 		}
 
