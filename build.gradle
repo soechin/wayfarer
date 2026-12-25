@@ -1,3 +1,6 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
@@ -216,6 +219,26 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
 	}
+}
+
+// build/latest/wayfarer.jar is the jar of the last build that passed, under a name that stays, so that a link to it in the mods folder of
+// a launcher always leads to the newest one. It is replaced and not written over, because an open game goes on reading the old one.
+tasks.register('latestJar') {
+	def built = tasks.named('jar').flatMap { it.archiveFile }
+	def latest = layout.buildDirectory.file('latest/wayfarer.jar')
+	inputs.file built
+	outputs.file latest
+	mustRunAfter 'check'
+	doLast {
+		def target = latest.get().asFile.toPath()
+		def next = target.resolveSibling('next.tmp')
+		Files.copy(built.get().asFile.toPath(), next, StandardCopyOption.REPLACE_EXISTING)
+		Files.move(next, target, StandardCopyOption.ATOMIC_MOVE)
+	}
+}
+
+tasks.named('build') {
+	dependsOn 'latestJar'
 }
 
 // configure the maven publication

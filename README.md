@@ -87,7 +87,7 @@ Both can be changed in the game's key binds, under Wayfarer. The top left corner
 ## In your own game
 
 1. Build the mod with `./gradlew build`. The jar is in `build/libs`; it is the one without `sources` in its name.
-2. Put it in the `mods` folder, together with Fabric API. The versions it is made for are in [gradle.properties](gradle.properties).
+2. Put it in the `mods` folder, together with Fabric API. Or put a link there to `build/latest/wayfarer.jar`: each build that passes replaces that file, and the game uses it from the next start. The versions it is made for are in [gradle.properties](gradle.properties).
 3. Choose a folder for the connection info, and add it to the JVM arguments of the game:
 
    ```

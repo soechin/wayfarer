@@ -87,7 +87,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 ## 裝到自己的遊戲
 
 1. 執行 `./gradlew build` 建置模組。jar 檔在 `build/libs`，選檔名裡沒有 `sources` 的那一個。
-2. 把它和 Fabric API 一起放進 `mods` 資料夾。適用的版本寫在 [gradle.properties](gradle.properties)。
+2. 把它和 Fabric API 一起放進 `mods` 資料夾。也可以改放指向 `build/latest/wayfarer.jar` 的連結：每次建置通過都會換掉那個檔案，下次啟動遊戲就會用新的。適用的版本寫在 [gradle.properties](gradle.properties)。
 3. 選一個資料夾來放連線資訊，加到遊戲的 JVM 參數：
 
    ```
