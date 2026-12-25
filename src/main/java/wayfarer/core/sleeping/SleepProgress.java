@@ -40,6 +40,11 @@ public final class SleepProgress {
 	private int asleep;
 	private int awake;
 
+	/** Whether the player has lain in bed. */
+	public boolean hasLain() {
+		return asleep > 0;
+	}
+
 	/**
 	 * What to do in this tick, from what the last one brought.
 	 *

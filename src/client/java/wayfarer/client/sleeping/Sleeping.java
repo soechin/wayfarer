@@ -190,8 +190,9 @@ public final class Sleeping {
 		public ToolResult interrupted(Interruption why) {
 			boolean stops = why == Interruption.PAUSED || why == Interruption.CANCELLED || why == Interruption.ATTACKED
 				|| why == Interruption.IN_LAVA;
+			boolean lain = progress.hasLain() || player.isSleeping();
 			if (stops && click.clicked() && Minecraft.getInstance().player == player) getUp();
-			return why.reply(doing(), ErrorCode.NOT_SLEPT);
+			return why.reply(doing(), ErrorCode.NOT_SLEPT).adding(SleepRules.soFar(bed, click.clicked(), lain));
 		}
 	}
 }

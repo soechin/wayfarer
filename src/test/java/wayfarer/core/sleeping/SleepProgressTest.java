@@ -6,6 +6,8 @@ import wayfarer.core.sleeping.SleepProgress.State;
 import wayfarer.core.sleeping.SleepRules.Refusal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SleepProgressTest {
 	private final SleepProgress progress = new SleepProgress();
@@ -23,6 +25,15 @@ class SleepProgressTest {
 	void theReplyWaitsUntilTheNewTimeOfDayIsKnown() {
 		progress.tick(true, null, true);
 		assertEquals(State.WAITING, progress.tick(true, null, false));
+	}
+
+	@Test
+	void remembersThatThePlayerHasLainInBed() {
+		progress.tick(true, null, false);
+		assertFalse(progress.hasLain());
+		progress.tick(true, null, true);
+		progress.tick(true, null, false);
+		assertTrue(progress.hasLain());
 	}
 
 	@Test

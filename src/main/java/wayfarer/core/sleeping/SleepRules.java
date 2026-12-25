@@ -35,12 +35,20 @@ public final class SleepRules {
 	public record Bed(String name, String cover, boolean setsSpawn, boolean breaks, List<String> monsters) {
 		/** What a click has changed, even if the player did not lie down. */
 		private String spawn() {
-			return setsSpawn ? "; the bed is your spawn now" : "";
+			return spawn("is");
 		}
 
 		/** What has changed once the player lay in it, even if they did not sleep through the night. */
 		private String left() {
-			return spawn() + (breaks ? "; the bed is gone" : "");
+			return left("is");
+		}
+
+		private String spawn(String is) {
+			return setsSpawn ? "; the bed " + is + " your spawn now" : "";
+		}
+
+		private String left(String is) {
+			return spawn(is) + (breaks ? "; the bed " + is + " gone" : "");
 		}
 	}
 
@@ -96,6 +104,17 @@ public final class SleepRules {
 		if (stopped) return refused(Refusal.NIGHT_STAYS, bed);
 		return morning ? ToolResult.ok(slept(true, bed)) : ToolResult.error(ErrorCode.NOT_SLEPT, "you woke up in " + bed.name
 			+ " before the night was over, such as because something hurt you or the player got up" + bed.left());
+	}
+
+	/**
+	 * What to add to the error when something else ends it, such as an attack.
+	 *
+	 * @param clicked whether the server has been told of the click on the bed, which it may have carried out or not
+	 * @param lain    whether the player has lain in it
+	 */
+	public static String soFar(Bed bed, boolean clicked, boolean lain) {
+		if (lain) return bed.left();
+		return clicked ? bed.left("may be") : "";
 	}
 
 	private static Kv slept(boolean slept, Bed bed) {

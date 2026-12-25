@@ -2404,6 +2404,7 @@ What a click on a bed brings, and what the replies say about it.
 | `byDayItOnlySetsTheSpawn` | By day it says that the player did not sleep, but that the spawn is set |
 | `byDayABedThatSetsNoSpawnIsOfNoUse` | By day a straw bed is refused, and the hint says when to sleep |
 | `wakingUpAtNightIsNoSleep` | Waking up before the morning is an error, which also tells what the bed is now |
+| `whatEndsItSaysWhatTheBedIsNow` | An attack or the like after the player lay down also tells what the bed is now, and right after the click what it may be |
 | `saysThatOthersKeepTheNight` | The reason when the night does not pass |
 | `saysThatTheNightNeverPassesInThisWorld` | The reason in a world in which nobody can sleep through the night |
 | `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | The same reason when the player wakes up and it is no later than before |
@@ -2423,6 +2424,7 @@ What to do in each tick from the click on the bed until the player is awake.
 |---|---|
 | `thePlayerClicksOnTheBedAndSleepsUntilTheyAreAwake` | Click, wait for the server, wait in bed, and end when the player is awake |
 | `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | It ends one tick after the player wakes up, so that the events tell of the morning |
+| `remembersThatThePlayerHasLainInBed` | It is known that the player has lain in bed, also when they are up again |
 | `aRefusalEndsIt` | It ends when the server does not let the player sleep |
 | `aNightThatDoesNotPassEndsIt` | It ends after 10 seconds in bed |
 | `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | When the server says that the night never passes, it ends once the player lies in bed |

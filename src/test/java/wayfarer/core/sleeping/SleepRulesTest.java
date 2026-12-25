@@ -46,6 +46,15 @@ class SleepRulesTest {
 	}
 
 	@Test
+	void whatEndsItSaysWhatTheBedIsNow() {
+		assertEquals("; the bed is your spawn now", SleepRules.soFar(BED, true, true));
+		assertEquals("; the bed is gone", SleepRules.soFar(STRAW, true, true));
+		assertEquals("; the bed may be your spawn now", SleepRules.soFar(BED, true, false));
+		assertEquals("; the bed may be gone", SleepRules.soFar(STRAW, true, false));
+		assertEquals("", SleepRules.soFar(BED, false, false));
+	}
+
+	@Test
 	void saysThatOthersKeepTheNight() {
 		assertEquals("ERR NOT_SLEPT | you lay in red_bed at 1,2,3, but the night does not pass while others are awake; the bed is your spawn now"
 			+ " | hint=go on without sleeping, or call sleep again when they go to bed", SleepRules.stillNight(BED).text());

@@ -57,7 +57,8 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 - Alone, the night is over after about 5 seconds.
 - On a server, others have to sleep too. When the night does not pass within 10 seconds, the player gets up and the reply says so.
 - When the player wakes up earlier, such as because something hurt them, it stops and says so.
-- When the player pauses the AI, or the AI cancels the call, the player leaves the bed at once.
+- When the player pauses the AI, a mob attacks, or the AI cancels the call, the player leaves the bed at once.
+- Whatever ends it once the player has lain down, the error says that the bed is the spawn now, or that a straw bed is gone.
 - Vanilla opens the chat in bed. It closes when the player gets up, and the mouse is as it was before.
 
 ### Keys in bed
@@ -71,7 +72,7 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 - **It does not walk** to the bed. Use [goto](goto.md) first.
 - **Zombified piglins** near the bed are always listed with the monsters, but they matter only when they are angry at the player. The game does not tell the client whether they are.
 - **Dimensions of other mods**: beds are refused there. On a server the client does not know whether they explode.
-- **Paused right after the click**, before the server has answered: the player lies down for a moment and gets up again. Then the game takes the mouse.
+- **Paused right after the click**, before the server has answered: the player lies down for a moment and gets up again. Then the game takes the mouse. The error says that the bed may be the spawn now, or may be gone.
 - **A chat message in bed that begins with B** pauses the AI, also when the player went to bed by themselves.
 
 ## Errors
@@ -122,7 +123,7 @@ Refused:
 
 Leaving the bed:
 
-- Pressing B in bed pauses the AI. The letter does not stay in the chat.
+- Pressing B in bed pauses the AI. The letter does not stay in the chat. The error says that a bed is the spawn now, and that a straw bed is gone.
 - Cancelling in bed.
 - Cancelling while the player writes a message. B is a letter in it, and the message stays open.
 - `NOT_SLEPT`: the night does not pass for 10 seconds, and something hurts the player.

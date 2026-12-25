@@ -138,19 +138,13 @@ public class SleepGameTest implements FabricClientGameTest {
 
 	private static void getsUpWhenPausedOrCancelled(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		night(ctx, server);
-		var sleeping = sendAndSleep(ctx, server, mcp);
-		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
-		// The letter that comes with the key.
-		ctx.getInput().typeChar('b');
-		ctx.waitTick();
-		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while sleeping in " + BED + " | hint=wait, and call get_status to see when you are resumed",
-			mcp.await(ctx, "sleep", sleeping), "when paused");
-		expectUp(ctx, server, "when paused");
-		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		ctx.waitTick();
+		getsUpWhenPaused(ctx, server, mcp, BED + SPAWN);
+		bed(ctx, server, "straw_bed");
+		getsUpWhenPaused(ctx, server, mcp, "straw_bed at " + text(FOOT) + "; the bed is gone");
+		expectOnServer(server, FOOT, "air", "the straw bed when paused");
 
-		sleeping = sendAndSleep(ctx, server, mcp);
+		bed(ctx, server, "red_bed");
+		var sleeping = sendAndSleep(ctx, server, mcp);
 		mcp.cancelLast();
 		ctx.waitFor(mc -> !mc.player.isSleeping());
 		sleeping.cancel(true);
@@ -172,6 +166,21 @@ public class SleepGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.gui.hud.getChat().discardDraft());
 		holdMouse(ctx, false);
 		expectUp(ctx, server, "when cancelled while the player writes a message");
+	}
+
+	/** @param bed how the reply names it, and what it says that it is now */
+	private static void getsUpWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String bed) {
+		var sleeping = sendAndSleep(ctx, server, mcp);
+		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
+		// The letter that comes with the key.
+		ctx.getInput().typeChar('b');
+		ctx.waitTick();
+		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while sleeping in " + bed + " | hint=wait, and call get_status to see when you are resumed",
+			mcp.await(ctx, "sleep", sleeping), "when paused");
+		expectUp(ctx, server, "when paused");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
 	}
 
 	private static void getsUpWhenTheNightStays(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
