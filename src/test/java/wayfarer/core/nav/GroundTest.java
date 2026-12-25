@@ -43,8 +43,10 @@ class GroundTest {
 
 	@Test
 	void isAvoidedWhenItDoesNotHurt() {
-		assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 1, 0, Cell.AVOID));
-		assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 0, 0, Cell.AVOID));
+		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID)) {
+			assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 1, 0, avoided));
+			assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 0, 0, avoided));
+		}
 		assertFalse(new Ground(flat().set(1, 1, 0, Cell.AVOID)).isClear(FEET, 0.5, 0.5, new Pos(2, 1, 0)));
 	}
 
@@ -88,7 +90,7 @@ class GroundTest {
 	/** Water, a cobweb or a fence does not hurt, but lava and what is not known may. */
 	@Test
 	void whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid() {
-		for (Cell avoided : List.of(Cell.AVOID, Cell.PORTAL)) {
+		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID, Cell.PORTAL)) {
 			Ground ground = new Ground(flat().set(2, 1, 0, avoided));
 			assertEquals(0, ground.dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3));
 			assertTrue(ground.danger(new Pos(1, 1, 0), 1.8, 0.5) > 0, "but does not walk into it");

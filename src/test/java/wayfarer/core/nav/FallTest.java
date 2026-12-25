@@ -39,7 +39,7 @@ class FallTest {
 
 	@Test
 	void whatIsNotToBeWalkedOnIsNotToBeFallenOnto() {
-		for (Cell cell : List.of(Cell.AVOID, Cell.HARMFUL, Cell.UNLOADED, Cell.doorway(1, 0))) {
+		for (Cell cell : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID, Cell.HARMFUL, Cell.UNLOADED, Cell.doorway(1, 0))) {
 			grid.set(0, -1, 0, cell).set(0, -2, 0, Cell.SOLID);
 			assertEquals("onto 0,-1,0", danger(1, GONE), cell.toString());
 		}
