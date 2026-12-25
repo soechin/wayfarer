@@ -26,7 +26,9 @@ public final class BreakBlockTool {
 				+ "Carry the right tool first: the block breaks also with a wrong one, but then it can drop nothing, as stone, ore and obsidian do. "
 				+ "To dig down, break the block you stand on: you land on the floor below, when that is less than 4 blocks down. "
 				+ "To keep you safe, a block stays when you would fall deeper or onto something that hurts, when water or lava would flow out, or when "
-				+ "something such as gravel would fall on you. The error says which it is; pick another block then. "
+				+ "something such as gravel would fall on you. The error says which it is. When you would fall, call make_path to get down, or goto to a place "
+				+ "beside the block to take it from there. When something would fall on you, call goto to a place that is not below it, then call break_block "
+				+ "again. When water or lava would flow out, pick another block. "
 				+ "The reply comes when the block is gone. The lines under drops are what it has dropped, and pos= and others= where that lies: go there with goto "
 				+ "to pick it up. A line without pos= lies there no more, for example because you have picked it up. none=true means that nothing dropped. you= is where "
 				+ "you are now, when you have fallen.",

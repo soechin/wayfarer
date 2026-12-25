@@ -247,22 +247,25 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		refuses(ctx, mcp, FRONT, "nothing you carry can break bedrock");
 		clear(ctx, server);
 
-		refuses(ctx, mcp, UNDER, "you would fall 4 blocks or more");
+		refusesToDrop(ctx, mcp, UNDER, "you would fall 4 blocks or more");
+		breaksFromBeside(ctx, mcp, "stone", UNDER);
+		place(ctx, server, UNDER, "stone");
+		teleport(ctx, server, 0, FEET, 0);
 		placeAsGenerated(ctx, server, UNDER.below(3), "magma_block");
-		refuses(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
+		refusesToDrop(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
 		placeAsGenerated(ctx, server, UNDER.below(), "stone");
 		placeAsGenerated(ctx, server, UNDER, "ice");
-		refuses(ctx, mcp, UNDER, "you would fall onto water at " + text(UNDER));
+		refusesToDrop(ctx, mcp, UNDER, "you would fall onto water at " + text(UNDER));
 		placeAsGenerated(ctx, server, UNDER, "stone");
 		placeAsGenerated(ctx, server, UNDER.below(), "gravel");
-		refuses(ctx, mcp, UNDER, "gravel at " + text(UNDER.below()) + " would give way under you");
+		refusesToDrop(ctx, mcp, UNDER, "gravel at " + text(UNDER.below()) + " would give way under you");
 		placeAsGenerated(ctx, server, UNDER.below(), "air");
 		placeAsGenerated(ctx, server, UNDER.below(3), "air");
 		// On top of a ladder, which comes off with the block beside the player.
 		placeAsGenerated(ctx, server, UNDER, "ladder[facing=north]");
 		server.runCommand("tp @a 0.5 " + FEET + " 0.6");
 		ctx.waitFor(mc -> mc.player.getZ() > 0.55);
-		refuses(ctx, mcp, UNDER.south(), "you would fall 4 blocks or more");
+		refusesToDrop(ctx, mcp, UNDER.south(), "you would fall 4 blocks or more");
 		place(ctx, server, UNDER, "stone");
 		teleport(ctx, server, 0, FEET, 0);
 
@@ -270,22 +273,24 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, aboveHead, "dirt");
 		for (String falling : List.of("gravel", "anvil")) {
 			place(ctx, server, aboveHead.above(), falling);
-			refuses(ctx, mcp, aboveHead, falling + " at " + text(aboveHead.above()) + " would fall on you");
+			refusesToBury(ctx, mcp, aboveHead, falling + " at " + text(aboveHead.above()) + " would fall on you");
 		}
+		breaksFromBeside(ctx, mcp, "dirt", aboveHead);
 		clear(ctx, server);
+		teleport(ctx, server, 0, FEET, 0);
 		place(ctx, server, aboveHead.above(), "dirt");
 		place(ctx, server, aboveHead, "pointed_dripstone[vertical_direction=down]");
-		refuses(ctx, mcp, aboveHead.above(), "pointed_dripstone at " + text(aboveHead) + " would fall on you");
+		refusesToBury(ctx, mcp, aboveHead.above(), "pointed_dripstone at " + text(aboveHead) + " would fall on you");
 		clear(ctx, server);
 		// A cave ceiling of gravel, from the block to above the head. It floats until a block beside it changes.
 		BlockPos ceiling = aboveHead.above();
 		placeAsGenerated(ctx, server, ceiling, "gravel");
 		placeAsGenerated(ctx, server, ceiling.south(), "gravel");
 		placeAsGenerated(ctx, server, ceiling.south(2), "dirt");
-		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
+		refusesToBury(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
 		// The fence stays, but gets another shape, which is a change as well.
 		placeAsGenerated(ctx, server, ceiling.south(), "oak_fence[south=true]");
-		refuses(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
+		refusesToBury(ctx, mcp, ceiling.south(2), "gravel at " + text(ceiling) + " would fall on you");
 		clear(ctx, server);
 		// This breaks instead of falling as a whole.
 		place(ctx, server, aboveHead, "dirt");
@@ -296,7 +301,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, aboveHead.south(), "stone");
 		place(ctx, server, aboveHead, "wall_torch[facing=north]");
 		place(ctx, server, ceiling, "gravel");
-		refuses(ctx, mcp, aboveHead.south(), "gravel at " + text(ceiling) + " would fall on you");
+		refusesToBury(ctx, mcp, aboveHead.south(), "gravel at " + text(ceiling) + " would fall on you");
 		clear(ctx, server);
 
 		// Lava in the middle of a block of stone, one block behind the front.
@@ -323,7 +328,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			placeAsGenerated(ctx, server, stand.east(i), "scaffolding[distance=" + i + ",bottom=" + (i > 0) + "]");
 		}
 		standAt(ctx, server, 5.5, FEET + 1, 0.5);
-		refuses(ctx, mcp, stand, tooDeep);
+		refusesToDrop(ctx, mcp, stand, tooDeep);
 		for (int i = 2; i >= 0; i--) placeAsGenerated(ctx, server, stand.east(i), "air");
 
 		// Without the stone, only the post in the middle of the glass pane is left.
@@ -331,7 +336,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, stone, "stone");
 		placeAsGenerated(ctx, server, stone.east(), "glass_pane[west=true]");
 		standAt(ctx, server, 5.05, FEET, 0.5);
-		refuses(ctx, mcp, stone, "you would fall onto glass_pane at " + text(stone.east()));
+		refusesToDrop(ctx, mcp, stone, "you would fall onto glass_pane at " + text(stone.east()));
 		standAt(ctx, server, 0.5, FEET, 0.5);
 		for (BlockPos pos : List.of(stone, stone.east())) placeAsGenerated(ctx, server, pos, "air");
 
@@ -339,14 +344,14 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		BlockPos corner = new BlockPos(3, Y, -3);
 		standAt(ctx, server, 3.5, FEET, -2.8);
 		placeAsGenerated(ctx, server, corner.above(), "oak_fence_gate[facing=north]");
-		refuses(ctx, mcp, corner, tooDeep);
+		refusesToDrop(ctx, mcp, corner, tooDeep);
 		placeAsGenerated(ctx, server, corner.above(), "air");
 		standAt(ctx, server, 0.5, FEET, 0.5);
 
 		server.runCommand("summon pig 0.5 " + FEET + " 0.5 {NoAI:1b}");
 		server.runCommand("ride @p mount @e[type=pig,limit=1]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
-		refuses(ctx, mcp, UNDER, tooDeep);
+		refusesToDrop(ctx, mcp, UNDER, tooDeep);
 		// It does not walk, but falls.
 		server.runCommand("data merge entity @e[type=pig,limit=1] {NoAI:0b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]}");
 		placeAsGenerated(ctx, server, UNDER, "glass");
@@ -411,7 +416,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			"3 blocks down");
 		check("OK broke=stone pos=" + text(deep) + " you=" + text(deep), breakBlock(ctx, mcp, deep).lines().findFirst().orElseThrow(),
 			"one block down");
-		refuses(ctx, mcp, deep.below(), "you would fall onto farmland at " + text(deep.below(3)));
+		refusesToDrop(ctx, mcp, deep.below(), "you would fall onto farmland at " + text(deep.below(3)));
 		// Unlike other ice, it does not become water.
 		placeAsGenerated(ctx, server, deep.below(), "brittle_ice");
 		placeAsGenerated(ctx, server, deep.below(2), "stone");
@@ -709,7 +714,27 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
-		check("ERR NOT_ALLOWED | " + reason + " | hint=pick another block", breakBlock(ctx, mcp, pos), "at " + text(pos));
+		refuses(ctx, mcp, pos, reason, "pick another block");
+	}
+
+	private static void refusesToDrop(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
+		refuses(ctx, mcp, pos, reason, "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it,"
+			+ " then call it again");
+	}
+
+	private static void refusesToBury(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
+		refuses(ctx, mcp, pos, reason, "call goto to a place that is not below what would fall, then call it again");
+	}
+
+	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason, String hint) {
+		check("ERR NOT_ALLOWED | " + reason + " | hint=" + hint, breakBlock(ctx, mcp, pos), "at " + text(pos));
+	}
+
+	/** Goes to the place beside the player that a hint asks for, and takes from there the block that was refused. */
+	private static void breaksFromBeside(ClientGameTestContext ctx, McpTestClient mcp, String block, BlockPos pos) {
+		BlockPos beside = new BlockPos(0, FEET, 1);
+		check("OK pos=" + text(beside), mcp.call(ctx, "goto", target(beside)), "to the place that the hint names");
+		checkGone(block, pos, breakBlock(ctx, mcp, pos), "from beside it");
 	}
 
 	/** @param drops the lines about what it dropped, without the places, which are random */

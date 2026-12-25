@@ -197,8 +197,9 @@ public final class Breaking {
 		}
 		ToolResult untouchable = sight.untouchable(player, pos);
 		if (untouchable != null) return untouchable;
-		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
-		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
+		BreakRules.Block surroundings = BlockSurroundings.of(player, pos);
+		String rule = BreakRules.refusal(surroundings);
+		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, BreakRules.hint(surroundings));
 		if (Tools.best(player, state, pos) == null) {
 			// Vanilla: what has a negative destroy speed, such as bedrock, never breaks (BlockBehaviour.getDestroyProgress).
 			boolean never = state.getDestroySpeed(player.level(), pos) < 0;

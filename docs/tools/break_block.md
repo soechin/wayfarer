@@ -131,6 +131,16 @@ The first one that applies is the reason in the reply:
 4. **What nothing the player carries can break**: bedrock and the like; and any block when the hotbar holds nothing but items such as spears, and the rest of the inventory has neither a tool nor an empty slot.
 5. **What would take longer than 30 seconds** with the best tool the player carries.
 
+The hint says what to do then:
+
+| Rule | Hint |
+|---|---|
+| 1 | To get down, [make_path](make_path.md) to the place wanted. To take this block, a place beside it, because the fall depends on where the player stands |
+| 2 | Another block |
+| 3 | A place that is not below what would fall |
+| 4 | Another block for bedrock and the like, otherwise to drop something so that there is an empty slot |
+| 5 | A better tool, or a floor to stand on for who is in water or in the air |
+
 ### The block underfoot
 
 The player can dig down. They stand still and fall straight down, so it looks at the blocks below the whole body, which can be over up to four blocks. When another block still holds the player, there is no fall. Otherwise the first floor below counts, and these are the reasons to refuse:
@@ -262,7 +272,7 @@ Drops:
 - Bedrock.
 - A log beyond the border of the world. It breaks once the border has moved away.
 - The block underfoot:
-  - with nothing within 4 blocks below
+  - with nothing within 4 blocks below. From the place beside it, as the hint says, it is broken
   - with magma 3 blocks below, or with farmland 2 blocks below
   - with floating gravel right below
   - when it is ice on stone
@@ -272,7 +282,7 @@ Drops:
 - The block beside a glass pane, when the player stands on both and would not be over the post that is left.
 - The block underfoot when a gate has closed on the player, and when they ride a pig.
 - Stone with a torch on it, and gravel on the torch, above the head.
-- Dirt above the head with gravel or an anvil on it, or dripstone below it.
+- Dirt above the head with gravel or an anvil on it, or dripstone below it. From a place that is not below the anvil, as the hint says, the dirt is broken.
 - Dirt beside floating gravel that reaches above the head, also with a fence in between.
 - Stone in front of lava, or under gravel in front of lava.
 - Leaves with water in them.

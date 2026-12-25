@@ -48,6 +48,16 @@ class BreakRulesTest {
 		assertEquals(refusal(null, fluid, null), refusal(null, fluid, falls));
 	}
 
+	@Test
+	void theHintIsAnotherPlaceToStandWhereThatHelps() {
+		String down = "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it, then call it again";
+		assertEquals(down, BreakRules.hint(new BreakRules.Block("gravel at 1,2,3", null, false, null, null)));
+		assertEquals(down, BreakRules.hint(new BreakRules.Block(null, "4 blocks or more", false, "lava in or beside it", "gravel at 1,2,3")));
+		assertEquals("call goto to a place that is not below what would fall, then call it again",
+			BreakRules.hint(new BreakRules.Block(null, null, false, null, "gravel at 1,2,3")));
+		assertNull(BreakRules.hint(new BreakRules.Block(null, null, false, "lava in or beside it", "gravel at 1,2,3")), "lava flows wherever the player stands");
+	}
+
 	private static String refusal(String fall, String fluid, String fallsOnBody) {
 		return BreakRules.refusal(new BreakRules.Block(null, fall, false, fluid, fallsOnBody));
 	}

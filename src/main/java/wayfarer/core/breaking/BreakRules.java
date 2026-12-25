@@ -37,4 +37,15 @@ public final class BreakRules {
 		if (block.fallsOnBody() != null && !block.buries()) return block.fallsOnBody() + " would fall on you";
 		return null;
 	}
+
+	/**
+	 * The next step after the {@link #refusal} of a block that is to be broken, or null for the usual one, another block. What the player would fall
+	 * from or be hit by depends on where they stand.
+	 */
+	public static String hint(Block block) {
+		if (block.givesWay() != null || block.fall() != null) {
+			return "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it, then call it again";
+		}
+		return block.fluid() != null ? null : "call goto to a place that is not below what would fall, then call it again";
+	}
 }

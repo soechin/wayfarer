@@ -622,6 +622,7 @@ Which blocks may be broken, and the reason when one must stay.
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | So does a block that keeps something from falling on the player; the reason names it |
 | `whoIsBuriedMayDigAlthoughMoreFalls` | Except when the player is stuck in the block: then it may be broken although more falls |
 | `theFirstRuleThatAppliesIsTheReason` | When several rules apply, the reason is the first, in the order above |
+| `theHintIsAnotherPlaceToStandWhereThatHelps` | The hint for a bad fall is make_path or a place beside the block, for something that falls on the player a place that is not below it, and for water or lava the usual one |
 
 ### ToolChoiceTest
 

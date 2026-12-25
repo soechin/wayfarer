@@ -622,6 +622,7 @@
 | `blocksThatKeepSomethingFromFallingOnThePlayerStay` | 破壞後會有東西掉到玩家身上的不破壞；原因會寫出是什麼 |
 | `whoIsBuriedMayDigAlthoughMoreFalls` | 玩家卡在那個方塊裡時例外：就算會有更多東西掉下來，也可以破壞 |
 | `theFirstRuleThatAppliesIsTheReason` | 同時符合好幾條時，原因是上面順序中的第一條 |
+| `theHintIsAnotherPlaceToStandWhereThatHelps` | 會掉得不安全時，提示是用 make_path 或站到方塊旁邊；會有東西掉到玩家身上時，是站到它不會掉到的地方；有水或熔岩時，用原本的提示 |
 
 ### ToolChoiceTest
 
