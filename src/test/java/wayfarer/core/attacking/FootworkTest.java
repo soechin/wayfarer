@@ -172,6 +172,21 @@ class FootworkTest {
 		assertEquals(Choice.NOBODY, vindicator(2).hit());
 	}
 
+	/** Behind the shield, with a wall behind the mob, so that a hit does not push it away. */
+	@Test
+	void hitsACalmMobAtOnce() {
+		Melee calm = zombie(0.5, 0.5 + 2.5, 0, Melee.CALM, ZOMBIE_ON_STAIRS.standing());
+		assertEquals(0, choose(FLAT, Fights.around(List.of(calm), List.of(), List.of(), null, false, 0)).hit());
+	}
+
+	/** As in water or on a ladder. */
+	@Test
+	void staysWhereThereIsNoGroundToGoOn() {
+		Ground nowhere = new Ground((_, _, _) -> Cell.AVOID);
+		assertEquals(Step.NONE, choose(nowhere, around(southern(1.9, 10))).step());
+		assertEquals(0, choose(nowhere, around(southern(1.9, 0))).hit());
+	}
+
 	@Test
 	void whoLeavesDoesNotStandBehindTheShieldToHit() {
 		Melee mob = zombie(0.5, 0.5 + 1, 0, 15, BLOCKED_ZOMBIE);

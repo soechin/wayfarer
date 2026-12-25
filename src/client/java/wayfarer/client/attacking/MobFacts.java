@@ -142,18 +142,19 @@ final class MobFacts {
 		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).map(one -> foe(player, one)).toList();
 	}
 
-	/** What matters about a mob that hits back for how the fight ends. */
+	/** What matters about a mob for how the fight ends, also when it does not hit back. */
 	static Foe foe(LocalPlayer player, Mob mob) {
+		boolean hitsBack = hitsBack(mob);
 		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
-		boolean blocked = Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
+		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
 		// Vanilla: Hoglin.blockedByItem and Zoglin.blockedByItem throw the player in any direction. Ravager.blockedByItem does it straight away from it, but
 		// farther and only every other time. Design choice: to reckon with all alike. Cost: near a drop the player is less careful with a ravager.
 		boolean hurls = mob instanceof HoglinBase && !mob.isBaby() || mob instanceof Ravager;
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
 		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, damage(player, mob, room), every(mob), blocked, hurls));
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurls));
 	}
 
 	/** How many game ticks after a blow of it the next one can come. */

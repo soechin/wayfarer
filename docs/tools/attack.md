@@ -46,12 +46,13 @@ The rest follows from how vanilla works:
 - **Several**: they hit them by turns, and step to where the others do not surround them.
 - **An archer**, such as a skeleton or a pillager: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. When there is no way to it, as to one on a tower, they go where it does not see them.
 - **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
+- **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they hit it as soon as it is in reach, without waiting for a good moment.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
 
 For all of that:
 
 - They sprint only when they are not too hungry for it, as in vanilla.
-- In water and on a ladder they stay where they are, turn to the nearest mob and hit what comes.
+- In water and on a ladder they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others within 8.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - While the player has a screen open or uses an item, it waits, for at most 3 seconds.
@@ -75,7 +76,7 @@ An animal that does not hit back runs away from the first hit, and does not come
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
 - It ends when the animal is more than 16 blocks away from where they began, or after 30 seconds. The reply says where it is.
-- When a mob attacks meanwhile, they fight it first.
+- When a mob attacks meanwhile, they fight it first. If it cannot come, they go on with an animal that is in reach.
 
 Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first. One call killed 22 of 24 with a stone sword and 17 of 24 with a bare hand. The others got away.
 
@@ -176,6 +177,7 @@ Killed, with the reply as expected:
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
 - A cow that is 5 blocks away, and not the calf next to the player. Its meat lies there.
 - A cow that is free, although one in a fence is nearer.
+- A cow in reach, although a husk in a cage nearby has hurt the player.
 - A husk beside a villager, without the sword; the villager is unhurt.
 - A warden, with `anyway=true`.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.

@@ -1674,6 +1674,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
 | `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
+| `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | 沒有生氣的不會打人，也不用跟牠保持距離 |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | 只有每 20 刻打一次的種類才可能提早打 |
 | `sometimesStrikesAgainBeforeItsTime` | 有小小的機會提早打，數字是實測的 |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
@@ -1846,6 +1847,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aShieldStopsNothingUntilItIsUp` | 盾牌還沒舉好時什麼都擋不住 |
 | `whoHasWaitedLongEnoughHitsAnyway` | 等夠久了就照打，挑剩下時間裡最好的時機 |
 | `hitsRatherThanFleesWhatTheHitKills` | 一下就能打死的會直接打，就算牠下一擊會打死玩家 |
+| `hitsACalmMobAtOnce` | 沒有生氣的就馬上打，舉著盾也一樣 |
+| `staysWhereThereIsNoGroundToGoOn` | 周圍沒有地面時（例如在水裡）留在原地，挑時機打 |
 | `whoLeavesDoesNotStandBehindTheShieldToHit` | 離開時不會停下來打 |
 | `looksAtTheArrowBehindTheShield` | 舉盾時會轉向箭來的方向 |
 | `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |

@@ -16,7 +16,7 @@ import java.util.stream.IntStream;
  * @param reach      how near its middle is to that of the player when it can hurt them, along x and along z: the area is a square
  * @param mine       how far the player reaches from their middle to its body, level with the ground
  * @param recovering in how many game ticks the next hit on it counts
- * @param quiet      for how many game ticks it cannot hit, because it has just done so
+ * @param quiet      for how many game ticks it cannot hit, because it has just done so, or {@link #CALM}
  * @param sent       in how many game ticks the hit lands that the player has sent already, or {@link #NOT_SENT}
  * @param open       whether the player could hit it right now, as far as nothing is in between
  * @param worth      the health that the player saves when a hit at full strength lands on it, see {@link FightOdds#worth}
@@ -24,6 +24,8 @@ import java.util.stream.IntStream;
 public record Melee(At at, double half, double reach, double mine, int recovering, int quiet, int sent, boolean open, double worth, Foe foe) {
 	/** No hit is on its way. */
 	public static final int NOT_SENT = -1;
+	/** It does nothing as long as the player does not hit it. What it does then is foreseen from the next tick on. */
+	public static final int CALM = 1000;
 	/**
 	 * Vanilla: the server tells the client where a mob is every 3 ticks ({@code EntityType.updateInterval}), so it can be up to that much ahead of
 	 * what is shown. Design choice: one more, for news that come late. Cost: the player keeps a little farther away.

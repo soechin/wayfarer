@@ -57,6 +57,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
 			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
+			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
 			doesNotHitWhatIsSpared(ctx, server, mcp);
 			doesNotHitThroughGlass(ctx, server, mcp);
@@ -132,6 +133,28 @@ public class AttackGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	private static void goesOnWithAnAnimalBesideAMobThatCannotCome(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// With less than that the player would get away from the husk.
+		carry(ctx, server, 0, List.of("iron_sword"));
+		BlockPos cage = new BlockPos(0, FEET, -3);
+		server.runCommand("fill -1 " + FEET + " -4 1 " + (FEET + 2) + " -2 glass hollow");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(cage.south()) && !mc.level.isEmptyBlock(cage.north()));
+		summon(ctx, server, "husk", cage, "NoAI:1b");
+		// So healthy that the husk joins in before it is dead.
+		summon(ctx, server, "cow", FLOOR, "NoAI:1b,Health:40f,attributes:[{id:max_health,base:40}]");
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "cow");
+		var hunt = mcp.send("attack", args);
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(FLOOR)).stream().anyMatch(cow -> cow.hurtTime > 0));
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		String reply = mcp.await(ctx, "attack", hunt);
+		if (!reply.startsWith("OK killed=cow pos=" + FLOOR_TEXT + " with=iron_sword")) throw new AssertionError("attack on a cow with a husk in a cage nearby: " + reply);
+		server.runCommand("attribute @p knockback_resistance base reset");
+		reset(ctx, server);
+		clear(ctx, server);
 	}
 
 	/** A sword also hits what is beside the mob. */

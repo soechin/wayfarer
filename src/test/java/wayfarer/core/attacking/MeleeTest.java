@@ -99,6 +99,13 @@ class MeleeTest {
 		assertEquals(List.of(1, 6, 11, 16), golem.blows(course, STANDING, noFalls(STANDING), 7, false).stream().map(Blow::tick).toList());
 	}
 
+	@Test
+	void whatIsCalmNeitherStrikesNorHasToBeKeptAway() {
+		Melee calm = zombie(0, 1, 0, Melee.CALM, ZOMBIE.standing());
+		assertEquals(List.of(), blows(calm, STANDING, noFalls(STANDING), 0, Hits.NEVER));
+		assertEquals(calm.halfWindow(), calm.room(calm.walk(STANDING), STANDING, 20));
+	}
+
 	/** Those that strike in another rhythm do it in another way. */
 	@Test
 	void onlyWhatStrikesOnceInARoundDoesSoTooEarly() {

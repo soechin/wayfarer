@@ -39,6 +39,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -204,42 +205,43 @@ final class Combat {
 			.sorted(Comparator.comparing(mob -> mob.position().subtract(player.position()).horizontalDistanceSqr())).toList();
 	}
 
-	/**
-	 * Hits the mob in reach as soon as that is best: where the rules for steps do not hold, because the player swims or climbs, or when nothing threatens
-	 * them.
-	 */
-	private boolean hitNow(Found found) {
-		if (found.mob() == null || !progress.mayHit() || !isReady(found.mob()) || !steps.pushesAway(found.mob())) return false;
-		hit(found.mob(), found.aim());
-		return true;
+	/** Hits the mob in reach as soon as that counts, when nothing threatens the player. */
+	private void hitNow(Found found) {
+		if (progress.mayHit() && isReady(found.mob()) && steps.pushesAway(found.mob())) hit(found.mob(), found.aim());
+	}
+
+	/** Whether it does nothing to the player as long as they do not hit it. Vanilla: a mob has to be angry to strike, and the client is told of that. */
+	private boolean isCalm(Mob mob) {
+		return !MobFacts.hitsBack(mob) || !angry.contains(mob) && !struck.containsKey(mob);
 	}
 
 	/**
-	 * Does what is best now. In water and on a ladder the player stays where they are. They look at the body of the mob
-	 * that they can hit or that is next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code
-	 * EndermanFreezeWhenLookedAt}).
+	 * Does what is best now. In water and on a ladder the player stays where they are. They look at the body of the mob that they can hit or that is
+	 * next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
 	 */
-	private void step(List<Mob> mobs, Found found) {
+	private void step(List<Mob> threats, Found found) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
-		course.tick(mobs, grid, place);
-		Ground ground = new Ground(grid);
-		Goal goal = course.goal(ground, place);
+		course.tick(threats, grid, place);
 		boolean stays = player.isInWater() || player.onClimbable();
-		if (stays && hitNow(found)) return;
+		boolean leaves = course.isLeaving() && !stays;
+		Ground ground = stays ? null : new Ground(grid);
+		Goal goal = stays ? null : course.goal(ground, place);
+		// Also the animal in reach that the AI wants, although others are about.
+		List<Mob> mobs = Stream.concat(threats.stream(), Stream.ofNullable(found.mob())).distinct().toList();
 		Map<Mob, Vec3> open = new HashMap<>();
 		for (Mob mob : mobs) {
 			Vec3 aim = isReady(mob) && steps.pushesAway(mob) ? MobSight.of(player, mob).aim() : null;
 			if (aim != null) open.put(mob, aim);
 		}
-		Mob next = mobs.stream().filter(open::containsKey).findFirst()
-			.orElseGet(() -> mobs.stream().filter(mob -> !course.isLeaving() && !MobFacts.shoots(mob) && player.hasLineOfSight(mob)).findFirst().orElse(null));
+		Mob next = mobs.stream().filter(open::containsKey).findFirst().orElseGet(() -> threats.stream()
+			.filter(mob -> !leaves && (stays || !MobFacts.shoots(mob)) && player.hasLineOfSight(mob)).findFirst().orElse(null));
 		if (next != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, next.getBoundingBox().getCenter());
 		else if (goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
-		if (stays) return;
 		double before = goal == null ? 0 : Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ());
-		Choice choice = steps.choose(mobs, ground, place, goal, course.isLeaving(),
-			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), harm.hurt(player), patience.within()));
+		Set<Mob> calm = mobs.stream().filter(this::isCalm).collect(Collectors.toSet());
+		Choice choice = steps.choose(mobs, ground, place, goal, leaves,
+			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within()));
 		steps.take(choice.step());
 		if (choice.hit() == Choice.NOBODY) {
 			// A mob that comes nearer by itself does not get the player on.

@@ -26,6 +26,7 @@ import wayfarer.core.attacking.Melee;
 import wayfarer.core.attacking.Shot;
 import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Stride.At;
@@ -72,11 +73,15 @@ final class Steps {
 	 * @param sent    the mob that they have hit without an answer yet, or null
 	 * @param since   how many ticks ago that was
 	 * @param open    those that they could hit right now
+	 * @param calm    those that do nothing to them as long as they do not hit them
 	 * @param hurt    the last hit that they have taken
 	 * @param within  in how many ticks they have to get on, see {@link Patience#within}
 	 */
-	record Fighter(Mob sent, int since, Set<Mob> open, Hurt hurt, int within) {
+	record Fighter(Mob sent, int since, Set<Mob> open, Set<Mob> calm, Hurt hurt, int within) {
 	}
+
+	/** For a player who swims or climbs: there the rules for steps do not hold, and as if there was no ground around them, they stay where they are. */
+	private static final Ground NO_GROUND = new Ground((_, _, _) -> Cell.AVOID);
 
 	private final LocalPlayer player;
 	private final Shield shield;
@@ -115,9 +120,10 @@ final class Steps {
 	}
 
 	/**
-	 * What is best now, on the ground.
+	 * What is best now.
 	 *
-	 * @param mobs   those that are after the player, the nearest first
+	 * @param mobs   those that are after the player, the nearest first, and then what else they may hit
+	 * @param ground where they can go, or null when they swim or climb
 	 * @param goal   where to go, or null
 	 * @param leaves whether they only want to get there
 	 */
@@ -128,8 +134,8 @@ final class Steps {
 			.mapToObj(i -> new Blast(i, Shield.untilBlast((Creeper) mobs.get(i)), far -> MobFacts.blast(player, (Creeper) mobs.get(i), far))).toList();
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
 		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, player.getHealth(), me.hurt());
-		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), me.sent() == null && player.getFoodData().hasEnoughFood(),
-			new Around(near, blasts, shots(mobs), goal, leaves, now, me.within()));
+		return Footwork.best(ground == null ? NO_GROUND : ground, place, PlayerMotion.of(player), player.getYRot(),
+			me.sent() == null && player.getFoodData().hasEnoughFood(), new Around(near, blasts, shots(mobs), goal, leaves, now, me.within()));
 	}
 
 	/** Takes that step. */
@@ -154,10 +160,11 @@ final class Steps {
 		AABB inside = MobSight.inside(mob);
 		double higher = player.getEyeY() - Math.clamp(player.getEyeY(), inside.minY, inside.maxY);
 		double range = player.entityInteractionRange();
+		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
-		boolean stays = still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
+		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
 		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Shield.MOB_REACH + HALF_WIDTH,
-			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, shield.quiet(mob),
+			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
 	}
 
