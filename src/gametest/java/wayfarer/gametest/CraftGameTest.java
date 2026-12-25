@@ -104,6 +104,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			saysWhatIsMissing(ctx, server, mcp);
 			makesNothingOfTheSameItem(ctx, server, mcp);
 			dyesOneBundleAtATime(ctx, server, mcp);
+			copiesASmithingTemplate(ctx, server, mcp);
 			saysWhatItCannotCraft(ctx, server, mcp);
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
@@ -221,6 +222,17 @@ public class CraftGameTest implements FabricClientGameTest {
 		check(refused, craft(ctx, mcp, "red_bundle", 2), "with two blue bundles for two red ones");
 		check("OK crafted=red_bundle n=1 carry=1", craft(ctx, mcp, "red_bundle"), "with two blue bundles for one red one");
 		expectCarried(ctx, server, "blue_bundle 1, red_bundle 1, red_dye 1", "after dyeing a bundle");
+	}
+
+	/** Each copy takes a template and makes two, so the second one takes what the first one has made. */
+	private static void copiesASmithingTemplate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String template = "netherite_upgrade_smithing_template";
+		unlock(ctx, server, template);
+		carry(ctx, server, 0, List.of(template, "diamond 14", "netherrack 2"));
+		place(ctx, server, FLOOR, "crafting_table");
+		check("OK crafted=" + template + " n=4 carry=3", craft(ctx, mcp, template, 4), "with one smithing template");
+		expectCarried(ctx, server, template + " 3", "after copying a smithing template");
+		clear(ctx, server);
 	}
 
 	private static void saysWhatItCannotCraft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

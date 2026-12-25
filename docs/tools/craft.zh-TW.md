@@ -60,6 +60,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 
 - 用掉哪些物品由原版決定，和在配方手冊上點一下相同。
 - 損壞、附魔或改過名的物品不會用掉，非慣用手和身上穿的也不會。
+- 複製鍛造模板或地圖時，不論 `count` 是多少，有一個就夠：下一份會用上一份做出來的。
 
 ### 需不需要工作台
 
@@ -153,6 +154,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 - 玩家手上拿著泥土、正在潛行時也一樣。泥土不會被放下去。
 - 兩個蛋糕。六個空鐵桶會回到物品欄。
 - 用八張空白地圖複製地圖。
+- 用一個鍛造模板分兩份做出四個。
 - 兩個藍色束口袋，把其中一個染紅。
 - 創造模式做木材。
 

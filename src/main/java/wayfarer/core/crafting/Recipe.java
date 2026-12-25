@@ -22,8 +22,9 @@ public record Recipe(int id, boolean table, int makes, int uses, int has, int en
 	 * @param what    its name, see {@link #name}
 	 * @param n       how many of it one craft uses up
 	 * @param carried how many of it the player carries
+	 * @param back    whether each craft makes what the next one needs of it, as with {@link #copies}
 	 */
-	public record Need(String what, int n, int carried) {
+	public record Need(String what, int n, int carried, boolean back) {
 		/**
 		 * Design choice: an ingredient that can be any of this many items names them all, such as the coal or charcoal of a torch.
 		 * Cost: of one that can be more, the AI is told only one.
@@ -43,12 +44,17 @@ public record Recipe(int id, boolean table, int makes, int uses, int has, int en
 		}
 	}
 
+	/** Whether a recipe with these {@link #makes} and {@link #uses} makes more of the same item. Then one craft makes what the next one needs of it. */
+	public static boolean copies(int makes, int uses) {
+		return uses > 0 && makes > uses;
+	}
+
 	/**
 	 * Whether the server can lay out something of which the recipe makes nothing. That is so when it turns one item into another of its kind, such as
 	 * a blue bundle into a red one: the server takes any that fits, also one that is red already.
 	 */
 	public boolean canMakeNothing(int count) {
-		return uses == makes && (has > 0 || crafts(count) > 1);
+		return uses > 0 && !copies(makes, uses) && (has > 0 || crafts(count) > 1);
 	}
 
 	/** How many crafts make {@code count} of the item. What they make above that cannot be helped. */
@@ -67,7 +73,7 @@ public record Recipe(int id, boolean table, int makes, int uses, int has, int en
 	}
 
 	private String needsFor(int count) {
-		return needs.stream().map(need -> need.what() + " n=" + need.n() * crafts(count) + " (you carry " + need.carried() + ")")
+		return needs.stream().map(need -> need.what() + " n=" + need.n() * (need.back() ? 1 : crafts(count)) + " (you carry " + need.carried() + ")")
 			.collect(Collectors.joining(", "));
 	}
 }

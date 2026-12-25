@@ -1056,6 +1056,8 @@ Which recipe is taken for an item, and what the AI is told when there is not eno
 | `aRecipeWithTooLittleForAllCraftsIsNotTaken` | What the player carries has to be enough for all crafts, not only the first |
 | `thereIsNoRecipeToTakeWithoutEnough` | None is taken when there is not enough for any |
 | `whatIsMissingIsCountedForAllCrafts` | Each ingredient is named with how many all crafts need, and how many the player carries |
+| `whatEachCraftGivesBackIsCountedOnce` | What one craft makes for the next one, such as a smithing template to copy, is needed only once |
+| `onlyWhatMakesMoreOfTheSameItemCopiesIt` | A recipe copies an item only if it uses it up and makes more of it |
 | `whatIsDyedAlreadyMakesNothing` | A bundle is not to be dyed red while the player carries a red one |
 | `whatTheFirstCraftHasDyedMakesNothingInTheNext` | Nor are two at once |
 | `anotherRecipeAlwaysMakesSomething` | Neither holds for a recipe that copies the item or does not use it up |

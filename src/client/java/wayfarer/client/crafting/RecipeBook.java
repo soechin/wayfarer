@@ -21,6 +21,7 @@ import wayfarer.core.crafting.Recipe;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** Reads the recipes that the player has unlocked from their recipe book. Client thread only. */
 final class RecipeBook {
@@ -53,14 +54,21 @@ final class RecipeBook {
 		int makes = entry.display().result().resolveForFirstStack(context).getCount();
 		ItemStack one = new ItemStack(item);
 		int uses = (int) ingredients.stream().filter(ingredient -> ingredient.test(one)).count();
+		boolean copies = Recipe.copies(makes, uses);
 		// Vanilla does not craft one item into the same, such as a red bundle dyed red (TransmuteRecipe.matches).
 		List<ItemStack> materials = carried.stream().filter(stack -> makes > 1 || !stack.is(item)).toList();
 		// As the server counts it, which does not use one item for two ingredients.
 		StackedContents<Holder<Item>> contents = new StackedContents<>();
 		materials.forEach(stack -> contents.account(stack.typeHolder(), stack.getCount()));
+		int enough = contents.tryPickAll(ingredients, Integer.MAX_VALUE, null);
+		if (copies && enough > 0) {
+			// Each craft makes what the next one needs of the item, so only the rest can run out. A stack more is enough for all that one call makes.
+			contents.account(one.typeHolder(), Item.DEFAULT_MAX_STACK_SIZE);
+			enough = contents.tryPickAll(ingredients, Integer.MAX_VALUE, null);
+		}
 		int has = carried.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
-		return new Recipe(entry.id().index(), table, makes, uses, has, contents.tryPickAll(ingredients, Integer.MAX_VALUE, null),
-			needs(ingredients, materials, context));
+		return new Recipe(entry.id().index(), table, makes, uses, has, enough,
+			needs(ingredients, materials, context, ingredient -> copies && ingredient.test(one)));
 	}
 
 	/**
@@ -86,11 +94,11 @@ final class RecipeBook {
 		};
 	}
 
-	private static List<Recipe.Need> needs(List<Ingredient> ingredients, List<ItemStack> materials, ContextMap context) {
+	private static List<Recipe.Need> needs(List<Ingredient> ingredients, List<ItemStack> materials, ContextMap context, Predicate<Ingredient> back) {
 		Map<Ingredient, Integer> amounts = new LinkedHashMap<>();
 		for (Ingredient ingredient : ingredients) amounts.merge(ingredient, 1, Integer::sum);
 		return amounts.entrySet().stream().map(amount -> new Recipe.Need(name(amount.getKey().display(), context), amount.getValue(),
-			materials.stream().filter(amount.getKey()).mapToInt(ItemStack::getCount).sum())).toList();
+			materials.stream().filter(amount.getKey()).mapToInt(ItemStack::getCount).sum(), back.test(amount.getKey()))).toList();
 	}
 
 	private static String name(SlotDisplay ingredient, ContextMap context) {

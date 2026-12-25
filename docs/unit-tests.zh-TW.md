@@ -1056,6 +1056,8 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `aRecipeWithTooLittleForAllCraftsIsNotTaken` | 材料要夠做完每一份，不是只夠第一份 |
 | `thereIsNoRecipeToTakeWithoutEnough` | 每個配方的材料都不夠時，一個都不用 |
 | `whatIsMissingIsCountedForAllCrafts` | 每種材料都寫出全部做完要幾個、玩家帶著幾個 |
+| `whatEachCraftGivesBackIsCountedOnce` | 上一份會做出來給下一份用的東西，例如要複製的鍛造模板，只算一次 |
+| `onlyWhatMakesMoreOfTheSameItemCopiesIt` | 配方要用掉一種物品又做出更多個，才算複製 |
 | `whatIsDyedAlreadyMakesNothing` | 身上有紅色束口袋時，不能再染一個紅的 |
 | `whatTheFirstCraftHasDyedMakesNothingInTheNext` | 也不能一次染兩個 |
 | `anotherRecipeAlwaysMakesSomething` | 複製物品的配方，以及不會用掉同一種物品的配方，都不受這兩點限制 |

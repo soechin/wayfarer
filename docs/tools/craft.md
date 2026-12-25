@@ -60,6 +60,7 @@ When an item has several recipes, it takes one for which the player carries enou
 
 - Vanilla picks the items, the same as with a click in the recipe book.
 - Damaged, enchanted and renamed items are left alone, and so is what is in the off hand or worn.
+- To copy a smithing template or a map, one is enough for any `count`: the next craft takes one that the last has made.
 
 ### With or without a crafting table
 
@@ -153,6 +154,7 @@ Crafted:
 - The same while the player sneaks with dirt in hand. The dirt is not placed.
 - Two cakes. The six empty buckets are back in the inventory.
 - Copies of a map, with eight empty maps.
+- Four smithing templates out of one, in two crafts.
 - One of two blue bundles, dyed red.
 - Planks in creative mode.
 

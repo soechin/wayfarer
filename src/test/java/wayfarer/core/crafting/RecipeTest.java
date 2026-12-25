@@ -23,6 +23,10 @@ class RecipeTest {
 		return new Recipe(IN_HAND, false, makes, 1, has, 2, List.of());
 	}
 
+	private static Need need(String what, int n, int carried) {
+		return new Need(what, n, carried, false);
+	}
+
 	@Test
 	void aCraftThatMakesSeveralIsDoneAsOftenAsItTakes() {
 		assertEquals(2, recipe(false, 4, 0).crafts(5));
@@ -46,7 +50,20 @@ class RecipeTest {
 	@Test
 	void whatIsMissingIsCountedForAllCrafts() {
 		assertEquals("fence needs planks n=8 (you carry 5), stick n=4 (you carry 0)",
-			Recipe.missing("fence", List.of(recipe(true, 3, 1, new Need("planks", 4, 5), new Need("stick", 2, 0))), 6));
+			Recipe.missing("fence", List.of(recipe(true, 3, 1, need("planks", 4, 5), need("stick", 2, 0))), 6));
+	}
+
+	@Test
+	void whatEachCraftGivesBackIsCountedOnce() {
+		assertEquals("template needs diamond n=14 (you carry 8), template n=1 (you carry 1)",
+			Recipe.missing("template", List.of(recipe(true, 2, 1, need("diamond", 7, 8), new Need("template", 1, 1, true))), 4));
+	}
+
+	@Test
+	void onlyWhatMakesMoreOfTheSameItemCopiesIt() {
+		assertTrue(Recipe.copies(2, 1));
+		assertFalse(Recipe.copies(1, 1));
+		assertFalse(Recipe.copies(4, 0));
 	}
 
 	@Test
@@ -69,7 +86,7 @@ class RecipeTest {
 	@Test
 	void everyRecipeIsNamedWhenNoneHasEnough() {
 		assertEquals("stick needs planks n=2 (you carry 1); or bamboo n=2 (you carry 0)",
-			Recipe.missing("stick", List.of(recipe(false, 4, 0, new Need("planks", 2, 1)), recipe(false, 1, 0, new Need("bamboo", 2, 0))), 1));
+			Recipe.missing("stick", List.of(recipe(false, 4, 0, need("planks", 2, 1)), recipe(false, 1, 0, need("bamboo", 2, 0))), 1));
 	}
 
 	@Test
