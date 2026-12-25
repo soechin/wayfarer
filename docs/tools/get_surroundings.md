@@ -85,7 +85,7 @@ The `drops` line is the same for items that lie around, whoever or whatever drop
 - What a tool or a piece of armor is enchanted with and how worn it is are not told. [get_status](get_status.md#items) tells it when the player has picked it up.
 - How long they stay is not told, because the server does not tell the client. In vanilla they disappear after 5 minutes, which only pass while a player is near.
 
-16 blocks are enough to see from the place of death what the player lost there: on flat ground it comes at most about 7 blocks far, and on ice 15.5 (derived from the speeds of vanilla). Water, or a fall into the depths, can take it farther.
+16 blocks are enough to see from the place of death what the player lost there: on flat ground it comes at most about 7 blocks far, and on ice 15.5 (derived from the speeds of vanilla). It can lie farther away on blue ice, as in icebergs, where it comes up to 18, in water, or after a fall into the depths.
 
 Then come the lines, one per item id.
 
