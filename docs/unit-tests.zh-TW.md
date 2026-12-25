@@ -1997,6 +1997,18 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aSmallHitIsNotRaisedWhenItIsEasy` | 簡單模式下，很小的傷害不會變得比普通高 |
 | `arrowsFlyStraighterWhenItIsHarder` | 難度越高，箭射得越準 |
 
+### MobKindTest
+
+同一種生物裡，每隻在原版還有哪些不同。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `mostDoWhatAllOfTheirKindDo` | 大多數生物的傷害整種都一樣，幼年的也是 |
+| `aWitherSkeletonDoesMoreThanOtherSkeletons` | 凋零骷髏不拿劍時的傷害是 4，不是 2 |
+| `theBiggerOnesDoMore` | 夜魅、史萊姆和岩漿立方怪越大，傷害越高 |
+| `theSmallestSlimesDoNothing` | 最小的史萊姆不會傷人 |
+| `theYoungOfSomeDoLess` | 幼年的豬布獸、豬布屍獸和山羊，傷害比成年的低 |
+
 ### FightOddsTest
 
 一場戰鬥大約會損失多少血。

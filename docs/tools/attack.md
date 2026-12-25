@@ -115,7 +115,7 @@ Everything else can be attacked. An animal of the player in a fence looks like a
 
 Before it begins, the tool works out what it will likely cost:
 
-- **What one hit costs**, from the damage of the mob and its weapon, the difficulty, and the armor of the player.
+- **What one hit costs**, from the damage of a mob of that kind, size and age, its weapon, the difficulty, and the armor of the player.
 - **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it strikes as often as its kind can: most mobs once a second, a hoglin every 2 seconds, and a slime all the time.
 - **How many there are**: each one after the fourth is counted with one hit.
 - **Arrows**: one from each archer, and one more.
@@ -199,7 +199,7 @@ Killed, with the reply as expected:
 
 Not attacked:
 
-- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, and anything in spectator mode.
+- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, a wither skeleton of which one hit would kill the player, and anything in spectator mode.
 - `CANNOT_REACH`: a husk behind glass, one that is too far away, and a kind of which there is none.
 - `NO_PATH`: a cow in a fence.
 - `INVALID_ARGUMENT`: a mob that does not exist.

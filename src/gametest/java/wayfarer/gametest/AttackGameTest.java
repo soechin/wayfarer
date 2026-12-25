@@ -227,6 +227,16 @@ public class AttackGameTest implements FabricClientGameTest {
 			+ "with anyway=true", attack(ctx, mcp, "warden", false), "on a warden");
 		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", true), "on a warden anyway");
 		reset(ctx, server);
+		server.runCommand("attribute @p max_health base set 8");
+		ctx.waitFor(mc -> mc.player.getHealth() == 8);
+		summon(ctx, server, "wither_skeleton", FLOOR, "NoAI:1b,equipment:{mainhand:{id:stone_sword}}");
+		// Vanilla: 4 of its own, which is more than its kind begins with, and 4 of the sword.
+		check("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | hint=get away, or call again "
+			+ "with anyway=true", attack(ctx, mcp, "wither_skeleton", false), "on a wither skeleton");
+		server.runCommand("attribute @p max_health base reset");
+		server.runCommand("effect give @a instant_health 1 5 true");
+		ctx.waitFor(mc -> mc.player.getHealth() == 20);
+		reset(ctx, server);
 	}
 
 	private static void reachesNoMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

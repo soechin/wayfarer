@@ -20,9 +20,11 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.CrossbowItem;
@@ -42,6 +44,7 @@ import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
+import wayfarer.core.attacking.MobKind;
 import wayfarer.core.attacking.Patience;
 import wayfarer.core.nav.Body;
 
@@ -168,8 +171,14 @@ final class MobFacts {
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
 		if (shoots(mob)) return arrow(player, mob);
+		double blow = kind(mob).damage(usual(mob).getValue(Attributes.ATTACK_DAMAGE));
 		return hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
-			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND));
+			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, blow, EquipmentSlot.MAINHAND));
+	}
+
+	private static MobKind kind(Mob mob) {
+		int size = mob instanceof Phantom phantom ? phantom.getPhantomSize() : mob instanceof AbstractCubeMob cube ? cube.getSize() : 0;
+		return new MobKind(MobSight.id(mob.getType()), mob.isBaby(), size);
 	}
 
 	/** What the explosion of a creeper costs the player with what they wear when it is so many blocks away. */

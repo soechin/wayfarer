@@ -1997,6 +1997,18 @@ What a hit does on each difficulty.
 | `aSmallHitIsNotRaisedWhenItIsEasy` | On easy a small hit does not do more than on normal |
 | `arrowsFlyStraighterWhenItIsHarder` | Arrows spread the less the harder it is |
 
+### MobKindTest
+
+What vanilla makes of a mob beyond what all of its kind have.
+
+| Test | What it checks |
+|---|---|
+| `mostDoWhatAllOfTheirKindDo` | Most do the damage of their kind, also the young |
+| `aWitherSkeletonDoesMoreThanOtherSkeletons` | A wither skeleton does 4 without its sword, and not 2 |
+| `theBiggerOnesDoMore` | Phantoms, slimes and magma cubes do more the bigger they are |
+| `theSmallestSlimesDoNothing` | The smallest slimes do nothing |
+| `theYoungOfSomeDoLess` | Young hoglins, zoglins and goats do less than the grown ones |
+
 ### FightOddsTest
 
 How much health a fight will likely cost.
