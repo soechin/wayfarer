@@ -176,7 +176,7 @@ What begins a fight:
 What does not:
 
 - Fire, a fall and the like. No mob is there to hit.
-- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob.
+- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one.
 - Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
 - Mobs that have not come into reach, such as a drowned that stays in the water, for 10 seconds as well, but only as long as they stay out of reach and do not hurt the player.
 - `attack`, which fights whatever attacks, and `respawn`.
@@ -420,6 +420,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_surroundings` tells of the fight while it goes on, and `get_status` of how it went. After that, `goto` works.
 - Pressing B ends the fight at once and gives the keyboard back.
 - Neither a cactus nor an iron golem that hurts the player ends `break_block`. Its reply ends with the event of the golem, with `fought=false`.
+- When an iron golem hurts the player and an angry husk is in reach, they kill the husk. The next `get_status` ends with both events.
 - An arrow that hurts the player while a husk is near does not end the fight.
 - A husk that hits back does not end `attack`.
 - Against a husk with 1000 health the player fights on after more than a minute. A `get_status` that is called meanwhile answers when the husk is dead.

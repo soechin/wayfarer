@@ -99,12 +99,12 @@ public final class Defending implements Reflex {
 		List<Mob> attackers = attackers(player);
 		// A push in the air throws the player farther, and one who jumps over a gap has to get to the other side first.
 		if (attackers.isEmpty() || !player.onGround() && !player.isInWater() && !player.onClimbable()) return null;
-		Mob first = attackers.getFirst();
-		if (!MobFacts.mayFight(first)) {
-			if (told.add(first)) news.tell(Kv.of("attacked").put("by", MobSight.id(first.getType())).put("fought", false).toString());
-			return null;
+		for (Mob mob : attackers) {
+			if (!MobFacts.mayFight(mob) && told.add(mob)) news.tell(Kv.of("attacked").put("by", MobSight.id(mob.getType())).put("fought", false).toString());
 		}
-		defense = new Defense(player, attackers, toward);
+		List<Mob> foes = attackers.stream().filter(MobFacts::mayFight).toList();
+		if (foes.isEmpty()) return null;
+		defense = new Defense(player, foes, toward);
 		news.begin(Reaction.fight(defense.by()));
 		return defense;
 	}

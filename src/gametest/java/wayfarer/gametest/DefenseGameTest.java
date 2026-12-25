@@ -34,6 +34,7 @@ import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.anger;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -80,6 +81,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			server.runCommand("attribute @p knockback_resistance base set 1");
 			stopsWhenPaused(ctx, server, mcp);
 			goesOnWhenNoMobAttacks(ctx, server, mcp);
+			fightsAMobBesideOneThatTheySpare(ctx, server, mcp);
 			goesOnAlthoughAnArrowHits(ctx, server, mcp);
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
@@ -138,6 +140,22 @@ public class DefenseGameTest implements FabricClientGameTest {
 		String broken = mcp.await(ctx, "break_block", digging);
 		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("a call during which a golem attacks: " + broken);
 		checkEnd("attacked by=iron_golem fought=false", broken, "a call during which a golem attacks");
+		reset(ctx, server);
+	}
+
+	/** The golem hurts them first, and the husk is about to before a hit of the golem no longer counts as an attack. */
+	private static void fightsAMobBesideOneThatTheySpare(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "iron_golem", AWAY, "NoAI:1b");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		hurt(ctx, server, "iron_golem");
+		anger(ctx, server, FLOOR);
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) throw new AssertionError("the player should fight the husk although a golem has hurt them");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=iron_golem fought=false\n- attacked by=husk killed=husk with=stone_sword health=19", mcp.call(ctx, "get_status"),
+			"a look after a fight beside a golem");
 		reset(ctx, server);
 	}
 
