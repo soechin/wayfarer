@@ -3,7 +3,9 @@ package wayfarer.gametest;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.SharedConstants;
 import wayfarer.client.ClientThread;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.mcp.RuntimeFile;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
@@ -22,10 +24,12 @@ import java.util.concurrent.locks.LockSupport;
 public final class McpTestClient {
 	private static final Gson GSON = new Gson();
 	/**
-	 * Design choice: far longer than {@link ClientThread#TIMEOUT_MS}, so a stuck client thread shows up as the mod's
-	 * TIMEOUT answer, not as the test giving up. Cost: a hung call takes this long to fail the test.
+	 * Derived: the longest call at the normal speed of the game, and twice what the mod waits for a stuck client thread ({@link
+	 * ClientThread#TIMEOUT_MS}), so that such a thread shows up as the mod's TIMEOUT answer and not as the test giving up. Cost: a call that
+	 * hangs otherwise takes this long, 150 seconds, to fail the test.
 	 */
-	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
+	private static final Duration REQUEST_TIMEOUT = Duration.ofMillis((long) WaitLimits.LONGEST_CALL * SharedConstants.MILLIS_PER_TICK
+		+ 2 * ClientThread.TIMEOUT_MS);
 	/** Design choice: connecting to 127.0.0.1 is immediate; a few seconds only covers a busy machine. */
 	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
 	/** Design choice: how often the test looks whether a call is still on its way. It takes some 5 ms, so this costs next to nothing. */
