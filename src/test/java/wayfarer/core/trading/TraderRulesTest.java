@@ -46,16 +46,16 @@ class TraderRulesTest {
 	@Test
 	void countsWhyNoneTrades() {
 		assertEquals("ERR NOT_ALLOWED | no villager near you trades now (too young: 1, asleep: 2); the nearest is at 1,2,3"
-			+ " | hint=look for others farther away; a villager sleeps at night: call trade again in the morning",
+			+ " | hint=a villager sleeps at night: call trade again in the morning; when that fails too, look for others farther away",
 			refused(new Candidate("farmer", new SeenMob("4,5,6", 2, true, null), Unfit.ASLEEP), unfit(1, Unfit.ASLEEP), unfit(3, Unfit.YOUNG)));
 	}
 
 	@Test
 	void tellsWhatHelpsToKnowAboutEachReason() {
-		String answer = "ERR NOT_ALLOWED | no villager near you trades now (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
-		assertEquals(answer.formatted("nitwit", "a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
-		assertEquals(answer.formatted("without a profession",
-			"to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"), refused(unfit(1, Unfit.JOBLESS)));
+		String answer = "ERR NOT_ALLOWED | no villager near you trades now (%s: 1); the nearest is at 1,2,3 | hint=%s";
+		assertEquals(answer.formatted("nitwit", "look for others farther away; a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
+		assertEquals(answer.formatted("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"
+			+ "; when that fails too, look for others farther away"), refused(unfit(1, Unfit.JOBLESS)));
 	}
 
 	private static Candidate seen(double distance) {

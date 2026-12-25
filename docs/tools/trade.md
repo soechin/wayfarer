@@ -50,7 +50,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 - With the nearest that trades now and that the player sees and reaches from where they stand, 3 blocks from the eyes in survival mode. It does not walk there; [goto](goto.md) does. [get_surroundings](get_surroundings.md#mobs) tells where the villagers are and which professions they have.
 - Another one can be the nearest at the next call, so the reply always names the trader and where they stand. For the same reason an offer is named by what it gives, and not by a number.
-- Babies, nitwits, villagers without a profession and those asleep are passed over. When there is nobody else, the reason counts them.
+- Babies, nitwits, villagers without a profession and those asleep are passed over. When there is nobody else, the reason counts them. For one without a profession or asleep, the hint says first what helps, and then to look for others.
 - The player looks at the trader and clicks on them. A name tag or spawn egg in hand would be used on them instead, and shears would cut the leads of a wandering trader's llamas, so the player takes something else in hand first.
 - The screen of the trader is usually open for less than a second, and closes then.
 

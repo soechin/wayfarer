@@ -55,6 +55,8 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static final String STATUE = "NoAI:1b";
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String NOBODY = " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto";
+	private static final String OTHERS = "look for others farther away";
+	private static final String ELSE = "; when that fails too, " + OTHERS;
 	private static final String LOOKS = "; the piglin still looks at the last one, and can throw something for it within some seconds";
 	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up\n(?s:.*)");
 	/** Whether the server allows no click on a mob, as some do in parts of their world. */
@@ -131,16 +133,16 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static void saysWhyAPiglinTakesNone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("gold_ingot"));
 		wear(ctx, server, "golden_boots");
-		refuses(ctx, server, mcp, "piglin", STATUE + ",IsBaby:1b", "too young: 1", "");
-		refuses(ctx, server, mcp, "piglin_brute", STATUE, "a piglin_brute: 1", "; a piglin_brute never barters, and attacks everybody");
+		refuses(ctx, server, mcp, "piglin", STATUE + ",IsBaby:1b", "too young: 1", OTHERS);
+		refuses(ctx, server, mcp, "piglin_brute", STATUE, "a piglin_brute: 1", OTHERS + "; a piglin_brute never barters, and attacks everybody");
 		refuses(ctx, server, mcp, "piglin", STATUE + ",equipment:{offhand:{id:\"minecraft:gold_ingot\",count:1}}", "busy with other gold: 1",
-			"; a piglin looks at gold for 6 seconds: call barter again after that");
+			"a piglin looks at gold for 6 seconds: call barter again after that" + ELSE);
 
 		// The player would fight off one without a name.
 		summon(ctx, server, "piglin", NEAR, STATUE + ",CustomName:\"Pig\"");
 		server.runOnServer(s -> piglins(s.overworld()).getFirst().setAggressive(true));
 		ctx.waitFor(mc -> piglins(mc.level).getFirst().isAggressive());
-		check(unfit("attacking somebody: 1", "; a piglin that a player has made angry is calm again after 30 seconds: call barter again then"), barter(ctx, mcp, null), "with an angry one");
+		check(unfit("attacking somebody: 1", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then" + ELSE), barter(ctx, mcp, null), "with an angry one");
 		removeMobs(ctx, server);
 
 		summon(ctx, server, "piglin", FAR, STATUE);
@@ -158,7 +160,7 @@ public class BarterGameTest implements FabricClientGameTest {
 
 	private static String unfit(String why, String hint) {
 		return "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (" + why + "); the nearest is at " + NEAR_TEXT
-			+ " | hint=look for others farther away" + hint;
+			+ " | hint=" + hint;
 	}
 
 	/** The gold is outside the hotbar. */
@@ -258,7 +260,7 @@ public class BarterGameTest implements FabricClientGameTest {
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		check(unfit("busy with other gold: 1", "; a piglin looks at gold for 6 seconds: call barter again after that"), barter(ctx, mcp, null), "right after a pause");
+		check(unfit("busy with other gold: 1", "a piglin looks at gold for 6 seconds: call barter again after that" + ELSE), barter(ctx, mcp, null), "right after a pause");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "string") == 4);
 		expectCarried(ctx, server, "gold_ingot 2, string 4", "after a pause");
 		removeMobs(ctx, server);

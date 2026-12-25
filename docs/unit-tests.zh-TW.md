@@ -1462,7 +1462,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `saysWhatIsInFrontOfIt` | 前面有東西擋著時的原因 |
 | `saysWhenThereIsNone` | 附近沒有人時的原因 |
 | `countsWhyNoneTrades` | 原因會寫出小孩、傻子、沒有職業的和正在睡覺的各有幾個 |
-| `tellsWhatHelpsToKnowAboutEachReason` | 提示會說傻子永遠不交易，以及村民怎麼得到職業 |
+| `tellsWhatHelpsToKnowAboutEachReason` | 提示會說傻子永遠不交易。村民怎麼得到職業，寫在去找別的村民之前 |
 
 ### TradeRulesTest
 
@@ -1642,7 +1642,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
-| `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的 |
+| `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的。什麼時候再呼叫一次，寫在去找別隻之前；只是有用的資訊寫在後面 |
 | `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
 
 ### AnimalProgressTest

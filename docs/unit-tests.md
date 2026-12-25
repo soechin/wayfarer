@@ -1462,7 +1462,7 @@ Whom the player trades with.
 | `saysWhatIsInFrontOfIt` | The reason when something is in front of it |
 | `saysWhenThereIsNone` | The reason when nobody is around |
 | `countsWhyNoneTrades` | The reason counts the babies, nitwits, those without a profession and those asleep |
-| `tellsWhatHelpsToKnowAboutEachReason` | The hint says that a nitwit never trades, and how a villager gets a profession |
+| `tellsWhatHelpsToKnowAboutEachReason` | The hint says that a nitwit never trades. How a villager gets a profession comes before the search for others |
 
 ### TradeRulesTest
 
@@ -1642,7 +1642,7 @@ Which of several animals an item is used on.
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
-| `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already |
+| `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already. When to call it again comes before the search for others, and what is only good to know after it |
 | `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
 
 ### AnimalProgressTest

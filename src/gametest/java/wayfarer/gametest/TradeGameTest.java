@@ -280,13 +280,14 @@ public class TradeGameTest implements FabricClientGameTest {
 	}
 
 	private static void tradesOnlyWithThoseWhoDo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String others = " | hint=look for others farther away";
+		String others = "look for others farther away";
+		String orElse = "; when that fails too, " + others;
 		check("ERR CANNOT_REACH | there is no villager near you"
 				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", trade(ctx, mcp, null, null, null), "without a villager");
-		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + others,
-			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + others + "; a nitwit never trades",
-			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR) + others
-				+ "; to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern");
+		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + " | hint=" + others,
+			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + " | hint=" + others + "; a nitwit never trades",
+			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR)
+				+ " | hint=to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern" + orElse);
 		unfit.forEach((details, why) -> {
 			MobScene.summon(ctx, server, "villager", FLOOR, "NoAI:1b," + details);
 			check("ERR NOT_ALLOWED | no villager near you trades now (" + why, trade(ctx, mcp, null, null, null), "with " + details);
@@ -300,8 +301,8 @@ public class TradeGameTest implements FabricClientGameTest {
 		// The client has it half a block higher than the server here, because it is told of the bed and of the way up there.
 		ctx.waitTicks(2);
 		String above = text(FLOOR.above());
-		check("ERR NOT_ALLOWED | no villager near you trades now (asleep: 1); the nearest is at " + above + others
-			+ "; a villager sleeps at night: call trade again in the morning", trade(ctx, mcp, null, null, null), "with one that sleeps");
+		check("ERR NOT_ALLOWED | no villager near you trades now (asleep: 1); the nearest is at " + above
+			+ " | hint=a villager sleeps at night: call trade again in the morning" + orElse, trade(ctx, mcp, null, null, null), "with one that sleeps");
 		clean(ctx, server);
 	}
 

@@ -1,6 +1,8 @@
 package wayfarer.core.observe;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -15,7 +17,12 @@ public final class Unsuited {
 
 		/** What helps to know about it, or null. */
 		String note();
+
+		/** Whether the note says what to do so that this one is of use after all. */
+		boolean hasRemedy();
 	}
+
+	private static final String OTHERS = "look for others farther away";
 
 	private Unsuited() {
 	}
@@ -30,9 +37,12 @@ public final class Unsuited {
 			.map(entry -> entry.getKey().text() + ": " + entry.getValue()).collect(Collectors.joining(", "));
 	}
 
-	/** What to do then, and what helps to know about these reasons. */
+	/** What to do then: what helps with those that are here comes before the search for others, and what else helps to know comes last. */
 	public static <R extends Enum<R> & Reason> String hint(Collection<R> reasons) {
-		Stream<String> notes = reasons.stream().distinct().sorted().flatMap(reason -> Stream.ofNullable(reason.note()));
-		return Stream.concat(Stream.of("look for others farther away"), notes).collect(Collectors.joining("; "));
+		Map<Boolean, List<String>> notes = reasons.stream().distinct().sorted().filter(reason -> reason.note() != null)
+			.collect(Collectors.partitioningBy(Reason::hasRemedy, Collectors.mapping(Reason::note, Collectors.toList())));
+		List<String> remedies = notes.get(true);
+		return Stream.of(remedies, List.of(remedies.isEmpty() ? OTHERS : "when that fails too, " + OTHERS), notes.get(false)).flatMap(List::stream)
+			.collect(Collectors.joining("; "));
 	}
 }

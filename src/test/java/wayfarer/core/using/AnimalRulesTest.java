@@ -6,6 +6,7 @@ import wayfarer.core.using.AnimalRules.Candidate;
 import wayfarer.core.using.AnimalRules.Unfit;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -77,10 +78,14 @@ class AnimalRulesTest {
 
 	@Test
 	void tellsWhyAPiglinTakesNoGold() {
-		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s: 1); the nearest is at 1,2,3 | hint=look for others farther away; %s";
-		assertEquals(answer.formatted("a piglin_brute", "a piglin_brute never barters, and attacks everybody"), withGold(Unfit.BRUTE));
-		assertEquals(answer.formatted("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"), withGold(Unfit.ATTACKING));
-		assertEquals(answer.formatted("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that"), withGold(Unfit.BUSY));
+		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s); the nearest is at 1,2,3 | hint=%s";
+		String busy = "a piglin looks at gold for 6 seconds: call barter again after that; when that fails too, look for others farther away";
+		String brute = "; a piglin_brute never barters, and attacks everybody";
+		assertEquals(answer.formatted("a piglin_brute: 1", "look for others farther away" + brute), withGold(Unfit.BRUTE));
+		assertEquals(answer.formatted("attacking somebody: 1", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"
+			+ "; when that fails too, look for others farther away"), withGold(Unfit.ATTACKING));
+		assertEquals(answer.formatted("busy with other gold: 1", busy), withGold(Unfit.BUSY));
+		assertEquals(answer.formatted("a piglin_brute: 1, busy with other gold: 1", busy + brute), withGold(Unfit.BRUTE, Unfit.BUSY));
 	}
 
 	@Test
@@ -89,8 +94,8 @@ class AnimalRulesTest {
 			AnimalRules.triedEnough("wheat", "cow", 5, "1,2,3").text());
 	}
 
-	private static String withGold(Unfit why) {
-		return AnimalRules.choose("gold_ingot", "piglin", List.of(unfit(1, why)), REACH).refused().text();
+	private static String withGold(Unfit... why) {
+		return AnimalRules.choose("gold_ingot", "piglin", Stream.of(why).map(one -> unfit(1, one)).toList(), REACH).refused().text();
 	}
 
 	private static Candidate near(double distance) {

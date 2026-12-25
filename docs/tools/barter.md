@@ -47,7 +47,7 @@ Values of `stopped`. None of them is an error:
 ## Which piglin
 
 - It has to be grown and within reach, 3 blocks from the eyes in survival mode, with nothing in between. The nearest one is taken, and every ingot can go to another one.
-- Passed over are young ones, brutes, those that are after somebody, and those that hold gold already. When no other is left, the error counts them by why.
+- Passed over are young ones, brutes, those that are after somebody, and those that hold gold already. When no other is left, the error counts them by why. For one that is after somebody or holds gold, the hint says first when to call `barter` again, and then to look for others.
 - The player has to wear a piece of gold armor, because piglins attack everybody else. In creative mode and on peaceful difficulty they attack nobody, so it is not needed there.
 
 ## How it barters

@@ -24,16 +24,22 @@ public final class AnimalRules {
 		/** Only piglins have this one and the next ones. */
 		BRUTE("a piglin_brute", "a piglin_brute never barters, and attacks everybody"),
 		/** Vanilla: it stays angry for 600 ticks ({@code PiglinAi.ANGER_DURATION}). */
-		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then"),
+		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then", true),
 		/** Vanilla: for 119 ticks ({@code PiglinAi.ADMIRE_DURATION}). */
-		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that");
+		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that", true);
 
 		private final String text;
 		private final String note;
+		private final boolean remedy;
 
 		Unfit(String text, String note) {
+			this(text, note, false);
+		}
+
+		Unfit(String text, String note, boolean remedy) {
 			this.text = text;
 			this.note = note;
+			this.remedy = remedy;
 		}
 
 		@Override
@@ -44,6 +50,11 @@ public final class AnimalRules {
 		@Override
 		public String note() {
 			return note;
+		}
+
+		@Override
+		public boolean hasRemedy() {
+			return remedy;
 		}
 	}
 

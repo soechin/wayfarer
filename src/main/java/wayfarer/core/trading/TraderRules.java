@@ -15,15 +15,21 @@ public final class TraderRules {
 	public enum Unfit implements Unsuited.Reason {
 		YOUNG("too young", null),
 		NITWIT("nitwit", "a nitwit never trades"),
-		JOBLESS("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"),
-		ASLEEP("asleep", "a villager sleeps at night: call trade again in the morning");
+		JOBLESS("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern", true),
+		ASLEEP("asleep", "a villager sleeps at night: call trade again in the morning", true);
 
 		private final String text;
 		private final String note;
+		private final boolean remedy;
 
 		Unfit(String text, String note) {
+			this(text, note, false);
+		}
+
+		Unfit(String text, String note, boolean remedy) {
 			this.text = text;
 			this.note = note;
+			this.remedy = remedy;
 		}
 
 		@Override
@@ -34,6 +40,11 @@ public final class TraderRules {
 		@Override
 		public String note() {
 			return note;
+		}
+
+		@Override
+		public boolean hasRemedy() {
+			return remedy;
 		}
 	}
 
