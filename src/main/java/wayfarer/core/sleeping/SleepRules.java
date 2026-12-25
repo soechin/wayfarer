@@ -13,6 +13,8 @@ public final class SleepRules {
 	 * {@code ServerPlayer.startSleepInBed}).
 	 */
 	public static final int MONSTERS_ASIDE = 8;
+	/** Vanilla: the same, but up or down. */
+	public static final int MONSTERS_ABOVE = 5;
 
 	/** What the server says to a click on a bed when the player cannot sleep, or not through the night. */
 	public enum Refusal {

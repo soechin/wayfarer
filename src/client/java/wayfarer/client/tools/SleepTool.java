@@ -25,9 +25,11 @@ public final class SleepTool {
 				+ "is dusk, night or dawn, this skips the dangerous night. In a thunderstorm it works by day too, and ends the storm. When time is day, it "
 				+ "sets only the spawn (slept=false): do that before you go somewhere dangerous, such as the nether. "
 				+ "Stand at most 3 blocks away from the bed and in sight of it. Call goto first when you are farther away. When there is none, place one with "
-				+ "place_block. It works only in the overworld, because a bed explodes in the nether and the end. First break a solid block that is right "
-				+ "above the bed, and attack monsters within " + SleepRules.MONSTERS_ASIDE + " blocks of it. A straw_bed is only for one night: your spawn "
-				+ "stays where it was (spawn=unchanged), and the bed is gone afterwards (bed=gone).",
+				+ "place_block. It works only in the overworld, because a bed explodes in the nether and the end. When a solid block is "
+				+ "right above the bed, break it first. Then call sleep, also when monsters are around: when some are too near, within "
+				+ SleepRules.MONSTERS_ASIDE + " blocks to a side and " + SleepRules.MONSTERS_ABOVE + " up or down, the error names them. Attack those, then "
+				+ "call sleep again. A straw_bed is only for one night: your spawn stays where it was (spawn=unchanged), and the bed is gone afterwards "
+				+ "(bed=gone).",
 			ToolRegistry.Hints.USE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("sleeping", cancelled, stop -> sleeping.start(pos, stop));

@@ -21,9 +21,6 @@ import java.util.stream.Stream;
 
 /** Reads from the world what the replies about a bed have to tell. Client thread only. */
 final class Beds {
-	/** Vanilla: the same as {@link SleepRules#MONSTERS_ASIDE}, but up or down. */
-	private static final int MONSTERS_ABOVE = 5;
-
 	private Beds() {
 	}
 
@@ -45,7 +42,7 @@ final class Beds {
 
 	/** Cost: zombified piglins matter only when they are angry at the player. The client does not know that, so they are always listed. */
 	private static List<String> monsters(LocalPlayer player, BlockPos head) {
-		AABB near = AABB.ofSize(Vec3.atBottomCenterOf(head), 2 * SleepRules.MONSTERS_ASIDE, 2 * MONSTERS_ABOVE,
+		AABB near = AABB.ofSize(Vec3.atBottomCenterOf(head), 2 * SleepRules.MONSTERS_ASIDE, 2 * SleepRules.MONSTERS_ABOVE,
 			2 * SleepRules.MONSTERS_ASIDE);
 		return NearbyList.lines(player.getX(), player.getY(), player.getZ(), player.level().getEntitiesOfClass(Monster.class, near, Monster::isAlive)
 			.stream().map(monster -> new NearbyList.Thing(MobSight.id(monster.getType()), monster.getX(), monster.getY(), monster.getZ())).toList());
