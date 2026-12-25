@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import wayfarer.client.PauseControls;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,6 +73,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			feedsTheGrownOneFirst(ctx, server, mcp);
 			feedsACowThatWalks(ctx, server, mcp);
 			countsNoFoodThatComesIn(ctx, server, mcp);
+			saysWhenItMayBeUsed(ctx, server, mcp);
 			leavesAnArmadilloThatIsRolledUp(ctx, server, mcp);
 			triesOnlySome(ctx, server, mcp);
 			tellsWhenTheServerDoesNotAllowIt(ctx, server, mcp);
@@ -191,6 +193,22 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (not hungry: 1); the nearest is at " + NEAR_TEXT
 			+ EATS_LATER, mcp.await(ctx, "use", feeding), "while wheat comes in");
 		expectCarried(ctx, server, "stick 1, wheat 2", "after wheat came in");
+		removeAnimals(ctx, server);
+	}
+
+	/** The cow does not eat, so the player waits for whether it does. */
+	private static void saysWhenItMayBeUsed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "wheat"));
+		summon(ctx, server, "cow", NEAR, "Age:6000");
+		var feeding = mcp.send("use", target("wheat", "cow"));
+		ctx.waitFor(mc -> mc.player.getMainHandItem().is(Items.WHEAT));
+		// Until the click is made.
+		ctx.waitTicks(2);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while using wheat on cow, after one use that the server had not confirmed yet"
+			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "use", feeding), "when paused after the click");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
 		removeAnimals(ctx, server);
 	}
 

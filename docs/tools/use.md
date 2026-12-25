@@ -487,6 +487,7 @@ Refused:
 - `NOT_ALLOWED`: the same sheep again, a sheep on a lead, a cow whose lead the player holds, a calf for a bucket, an armadillo that is rolled up, and two cows that were fed.
 - `NOT_ALLOWED`: a cow that had young, also when the player gets more wheat meanwhile.
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
+- `PAUSED` right after the click on a cow that had young: the error says that the use is not confirmed.
 - A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.
 - `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.

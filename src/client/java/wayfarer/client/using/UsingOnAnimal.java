@@ -25,6 +25,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.AnimalProgress;
 import wayfarer.core.using.AnimalRules;
 import wayfarer.core.using.AnimalRules.Unfit;
+import wayfarer.core.using.UseRules;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -82,8 +83,7 @@ final class UsingOnAnimal implements Action {
 
 	@Override
 	public ToolResult tick() {
-		boolean sent = clicked != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
-		return switch (progress.tick(sent, sent && use.worked(clicked, before))) {
+		return switch (progress.tick(sent(), worked())) {
 			case CLICKING -> aim();
 			case WAITING -> null;
 			case DONE -> used();
@@ -92,6 +92,16 @@ final class UsingOnAnimal implements Action {
 			case BLOCKED -> ToolResult.error(ErrorCode.NOT_USED, Hand.busyWithIt(player) != null ? Hand.busyWithIt(player)
 				: "something is in the way of " + doing());
 		};
+	}
+
+	/** Whether the server has been told of the last click. */
+	private boolean sent() {
+		return clicked != null && ((UseKey) Minecraft.getInstance()).wayfarer$used();
+	}
+
+	/** Whether it has shown that something came of it. */
+	private boolean worked() {
+		return sent() && use.worked(clicked, before);
 	}
 
 	/** Leaves out the animal from now on, unless the client shows that something did come of the click. */
@@ -145,9 +155,13 @@ final class UsingOnAnimal implements Action {
 		return ToolResult.ok(reply);
 	}
 
-	/** Cost: once the server has been told of the click, it goes on with it. */
+	/**
+	 * Cost: once the server has been told of the click, it goes on with it. A player who has died has dropped what they carried, so that there
+	 * is less of it tells nothing then.
+	 */
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		return why.reply(doing(), ErrorCode.NOT_USED);
+		if (why != Interruption.DIED && worked()) return used();
+		return why.reply(UseRules.soFar(doing(), 0, sent()), ErrorCode.NOT_USED);
 	}
 }
