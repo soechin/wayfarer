@@ -225,7 +225,7 @@ final class RoadWork implements Action {
 	/** Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. */
 	private void dig(RoadGround ground, Pos dig) {
 		BlockPos front = Sight.of(player, pos(dig)).blocker();
-		BlockPos pos = front != null && ground.isPlant(pos(front)) ? front : pos(dig);
+		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : pos(dig);
 		ToolResult refused = holdsWhatIsNotNatural(ground, pos);
 		begin(refused == null ? Breaking.ready(player, pos, false) : Ready.answered(refused), dig, false);
 	}
@@ -235,7 +235,7 @@ final class RoadWork implements Action {
 	 * here and not in the search, for which it would take too long to look around every block.
 	 */
 	private ToolResult holdsWhatIsNotNatural(RoadGround ground, BlockPos pos) {
-		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !ground.material(pos(at)).natural()).findFirst()
+		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !ground.material(BlockSurroundings.pos(at)).natural()).findFirst()
 			.map(at -> ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.name(player.level(), at) + " would come off or down with it"))
 			.orElse(null);
 	}
@@ -322,10 +322,6 @@ final class RoadWork implements Action {
 
 	private static BlockPos pos(Pos p) {
 		return new BlockPos(p.x(), p.y(), p.z());
-	}
-
-	private static Pos pos(BlockPos pos) {
-		return new Pos(pos.getX(), pos.getY(), pos.getZ());
 	}
 
 	private static String text(Pos p) {

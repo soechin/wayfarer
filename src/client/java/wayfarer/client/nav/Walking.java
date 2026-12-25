@@ -2,7 +2,6 @@ package wayfarer.client.nav;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.WalkInput;
@@ -120,17 +119,17 @@ public final class Walking {
 
 	/** The same with these blocks. */
 	public static Grid around(LocalPlayer player, Grid blocks) {
-		return blocks.leaving(pos(player.blockPosition())).standingOn(ground(player), player.getY());
+		return blocks.leaving(BlockSurroundings.pos(player.blockPosition())).standingOn(ground(player), player.getY());
 	}
 
 	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
 	public static Pos place(LocalPlayer player, Grid grid) {
-		return grid.start(pos(player.blockPosition()), player.getY(), ground(player));
+		return grid.start(BlockSurroundings.pos(player.blockPosition()), player.getY(), ground(player));
 	}
 
 	/** The block that holds the player up, or null in the air. */
 	private static Pos ground(LocalPlayer player) {
-		return player.mainSupportingBlockPos.map(Walking::pos).orElse(null);
+		return player.mainSupportingBlockPos.map(BlockSurroundings::pos).orElse(null);
 	}
 
 	/**
@@ -142,7 +141,7 @@ public final class Walking {
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
-		List<Pos> steps = Walker.stepsFrom(pos(player.blockPosition()), start, route);
+		List<Pos> steps = Walker.stepsFrom(BlockSurroundings.pos(player.blockPosition()), start, route);
 		return new Walk(player, goal, new Walker(grid, start, steps, keepsToSteps), new WalkInput());
 	}
 
@@ -189,10 +188,6 @@ public final class Walking {
 		if (!route.found()) return noPath(player, start, anyHeight, route, find);
 		Pos end = route.steps().isEmpty() ? start : route.steps().getLast();
 		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", "at this x and z you can walk to y=" + end.y());
-	}
-
-	private static Pos pos(BlockPos p) {
-		return new Pos(p.getX(), p.getY(), p.getZ());
 	}
 
 	private static String here(LocalPlayer player) {

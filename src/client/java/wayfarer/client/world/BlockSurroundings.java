@@ -220,6 +220,11 @@ public final class BlockSurroundings {
 		return identifier == null ? null : BuiltInRegistries.BLOCK.getOptional(identifier).orElse(null);
 	}
 
+	/** The same position for the rules, which know nothing of Minecraft. */
+	public static Pos pos(BlockPos pos) {
+		return new Pos(pos.getX(), pos.getY(), pos.getZ());
+	}
+
 	/** Block id without {@code minecraft:}. One of another mod keeps its namespace, so it is never taken for a vanilla block. */
 	public static String id(BlockState state) {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toShortString();
@@ -360,7 +365,7 @@ public final class BlockSurroundings {
 		};
 		int y = Mth.ceil(body.minY) - 1;
 		List<Pos> floor = BlockPos.betweenClosedStream(Mth.floor(body.minX), y, Mth.floor(body.minZ), Mth.floor(body.maxX), y,
-			Mth.floor(body.maxZ)).filter(pos -> inColumn(body, pos)).map(pos -> new Pos(pos.getX(), pos.getY(), pos.getZ())).toList();
+			Mth.floor(body.maxZ)).filter(pos -> inColumn(body, pos)).map(BlockSurroundings::pos).toList();
 		return Fall.danger(left, floor, body.minY, pos -> name(after, new BlockPos(pos.x(), pos.y(), pos.z())));
 	}
 }

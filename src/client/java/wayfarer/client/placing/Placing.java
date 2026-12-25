@@ -168,7 +168,7 @@ public final class Placing {
 			if (!player.onGround()) return !jumped && out == null;
 			if (out == null) return true;
 			LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
-			Pos beyond = new Pos(pos.getX(), pos.getY(), pos.getZ());
+			Pos beyond = BlockSurroundings.pos(pos);
 			// The server confirms sand before it falls.
 			if (!comesDown && grid.holds(grid.placeOn(beyond), player.getY())) return true;
 			Pos block = beyond.offset(-out.getStepX(), 0, -out.getStepZ());
@@ -284,7 +284,7 @@ public final class Placing {
 
 		private void leanOut(Direction way) {
 			out = way;
-			Pos beyond = new Pos(pos.getX(), pos.getY(), pos.getZ());
+			Pos beyond = BlockSurroundings.pos(pos);
 			input.walk(Edge.out(PlayerMotion.of(player), beyond.offset(-way.getStepX(), 0, -way.getStepZ()), beyond));
 		}
 

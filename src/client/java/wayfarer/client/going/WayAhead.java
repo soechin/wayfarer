@@ -64,7 +64,7 @@ record WayAhead(Route route, ToolResult none) {
 		SwitchRules.Block door = Switches.read(state, half);
 		if (door == null || door.state().equals(SwitchRules.OPEN)) return null;
 		BlockPos lower = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? half.below() : half;
-		return new Door(pos(lower), door.id(), blocks.cell(state, half), blocks.cell(Switches.clicked(state), half), door.byHand(), plates(level, lower),
+		return new Door(BlockSurroundings.pos(lower), door.id(), blocks.cell(state, half), blocks.cell(Switches.clicked(state), half), door.byHand(), plates(level, lower),
 			holds(level, lower));
 	}
 
@@ -77,11 +77,7 @@ record WayAhead(Route route, ToolResult none) {
 	 */
 	private static Set<Pos> plates(Level level, BlockPos lower) {
 		return Direction.Plane.HORIZONTAL.stream().map(lower::relative).filter(at -> level.getBlockState(at).getBlock() instanceof PressurePlateBlock)
-			.map(WayAhead::pos).collect(Collectors.toSet());
-	}
-
-	private static Pos pos(BlockPos at) {
-		return new Pos(at.getX(), at.getY(), at.getZ());
+			.map(BlockSurroundings::pos).collect(Collectors.toSet());
 	}
 
 	/** What would come off or down when the door with this lower half opens or closes, such as {@code wall_torch at 1,2,3}, or null. */
