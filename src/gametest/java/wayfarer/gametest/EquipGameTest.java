@@ -130,7 +130,7 @@ public class EquipGameTest implements FabricClientGameTest {
 
 	private static void leavesCursedThingsAlone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of(CURSED));
-		check("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=wear something else",
+		check("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=name another piece to wear",
 			equip(ctx, mcp, "iron_helmet"), "with a cursed helmet");
 		expectWorn(ctx, server, "", "with a cursed helmet");
 
@@ -154,7 +154,7 @@ public class EquipGameTest implements FabricClientGameTest {
 
 		wear(ctx, server, "iron_helmet");
 		check("ERR NOT_ALLOWED | your 4 carved_pumpkin are in one stack, which cannot change places with the iron_helmet you wear"
-			+ " | hint=take off iron_helmet first", equip(ctx, mcp, "carved_pumpkin"), "with a stack and a helmet on");
+			+ " | hint=call equip with iron_helmet and take_off=true first, then call it again", equip(ctx, mcp, "carved_pumpkin"), "with a stack and a helmet on");
 		expectWorn(ctx, server, "iron_helmet", "with a stack and a helmet on");
 	}
 
@@ -189,10 +189,10 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("shield", "iron_boots", "iron_horse_armor"));
 		for (String item : List.of("iron_horse_armor", "stick")) {
 			check("ERR INVALID_ARGUMENT | " + item + " cannot be worn"
-				+ " | hint=name armor, a shield or something else to wear; break_block and place_block take things in hand by themselves", equip(ctx, mcp, item),
+				+ " | hint=name something to wear, such as armor or a shield; for tools, weapons and blocks no call is needed: break_block, attack and place_block take them in hand by themselves", equip(ctx, mcp, item),
 				"with " + item);
 		}
-		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: shield, iron_boots | hint=wear something you carry, or get it first",
+		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: shield, iron_boots | hint=name one of these, or get it first, for example with craft",
 			equip(ctx, mcp, "iron_helmet"), "without the item");
 		check("ERR INVALID_ARGUMENT | there is no item iron_hat" + BlockScene.NO_SUCH_ITEM, equip(ctx, mcp, "iron_hat"), "with a wrong item");
 		JsonObject wrong = arguments("iron_boots");
@@ -226,7 +226,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		server.runCommand("clear @a iron_helmet");
 		ctx.waitFor(mc -> mc.player.getInventory().getItem(0).isEmpty());
 		ctx.setScreen(() -> null);
-		check("ERR NO_ITEM | you carry no iron_helmet, nor anything else to wear | hint=wear something you carry, or get it first",
+		check("ERR NO_ITEM | you carry no iron_helmet, nor anything else to wear | hint=get it first, for example with craft",
 			mcp.await(ctx, "equip", equipping), "when it is gone after waiting");
 		expectWorn(ctx, server, "leather_helmet", "when it is gone after waiting");
 	}

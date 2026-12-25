@@ -52,7 +52,8 @@ public final class Equipping {
 		if (item == null) return Started.answered(Carried.noItem(name));
 		if (!takeOff && Carried.placeToWear(player, new ItemStack(item)) == null) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, Carried.id(item) + " cannot be worn",
-				"name armor, a shield or something else to wear; break_block and place_block take things in hand by themselves"));
+				"name something to wear, such as armor or a shield; for tools, weapons and blocks no call is needed: "
+					+ "break_block, attack and place_block take them in hand by themselves"));
 		}
 		Change change = takeOff ? new TakingOff(player, item) : new PuttingOn(player, item);
 		return control.start(player, change.ready(), cancelled);

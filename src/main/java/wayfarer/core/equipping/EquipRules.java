@@ -75,7 +75,7 @@ public final class EquipRules {
 		int count = carried.get(best).count();
 		if (worn != null && count > 1) {
 			return new Choice(ToolResult.error(ErrorCode.NOT_ALLOWED, "your " + count + " " + item + " are in one stack, which cannot change places with the "
-				+ worn.id() + " you wear", "take off " + worn.id() + " first"), -1);
+				+ worn.id() + " you wear", "call equip with " + worn.id() + " and take_off=true first, then call it again"), -1);
 		}
 		return new Choice(null, best);
 	}
@@ -116,10 +116,11 @@ public final class EquipRules {
 	private static ToolResult missing(String item, List<Piece> carried) {
 		if (carried.stream().anyMatch(piece -> piece.id().equals(item))) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " has the curse of binding: once you wear it, you cannot take it off again",
-				"wear something else");
+				"name another piece to wear");
 		}
-		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + (carried.isEmpty() ? ", nor anything else to wear"
-			: "; you carry to wear: " + ids(carried)), "wear something you carry, or get it first");
+		String get = "get it first, for example with craft";
+		return carried.isEmpty() ? ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + ", nor anything else to wear", get)
+			: ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item + "; you carry to wear: " + ids(carried), "name one of these, or " + get);
 	}
 
 	private static ToolResult stuck(String worn) {

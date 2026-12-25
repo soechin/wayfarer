@@ -80,15 +80,16 @@ class EquipRulesTest {
 
 	@Test
 	void whatIsNotCarriedCannotBePutOn() {
-		String hint = " | hint=wear something you carry, or get it first";
-		assertEquals("ERR NO_ITEM | you carry no iron_helmet, nor anything else to wear" + hint, answer("iron_helmet", List.of(), null));
-		assertEquals("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots, carved_pumpkin" + hint,
+		assertEquals("ERR NO_ITEM | you carry no iron_helmet, nor anything else to wear | hint=get it first, for example with craft",
+			answer("iron_helmet", List.of(), null));
+		assertEquals("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: iron_boots, carved_pumpkin"
+				+ " | hint=name one of these, or get it first, for example with craft",
 			answer("iron_helmet", List.of(BOOTS, PUMPKINS, BOOTS), null));
 	}
 
 	@Test
 	void whatCannotBeTakenOffAgainIsNotPutOn() {
-		assertEquals("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=wear something else",
+		assertEquals("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=name another piece to wear",
 			answer("iron_helmet", List.of(CURSED_HELMET), null));
 		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(CURSED_HELMET, helmet(20)), null).piece());
 	}
@@ -104,7 +105,7 @@ class EquipRulesTest {
 	void aStackCannotChangePlacesWithWhatIsWorn() {
 		assertEquals(new Choice(null, 0), EquipRules.putOn("carved_pumpkin", List.of(PUMPKINS), null));
 		assertEquals("ERR NOT_ALLOWED | your 5 carved_pumpkin are in one stack, which cannot change places with the iron_helmet you wear"
-			+ " | hint=take off iron_helmet first", answer("carved_pumpkin", List.of(PUMPKINS), HELMET));
+			+ " | hint=call equip with iron_helmet and take_off=true first, then call it again", answer("carved_pumpkin", List.of(PUMPKINS), HELMET));
 	}
 
 	@Test
