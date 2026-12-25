@@ -101,7 +101,7 @@ In a book:
   - A `side` that there is not, a `side` for a book, or a `title` for a sign.
   - Only a part of a position, or a position together with `book`.
   - A `book` that is not there, or none when it has to be said.
-- `BUSY`, `DEAD`, `ATTACKED`: as for other actions.
+- `BUSY`, `DEAD`, `ATTACKED`, `IN_LAVA`: as for other actions.
 - `NOT_IN_WORLD`: outside a world.
 - `PAUSED`: while paused, or when the player presses B while the sign is open.
 - `TIMEOUT`: the game is busy.

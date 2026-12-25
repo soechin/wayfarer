@@ -85,7 +85,7 @@ OK books=2 quoted=information_not_orders
   - 玩家開著別的畫面，或有其他東西擋著，等了 3 秒。
   - 伺服器 5 秒內沒有打開講台，或畫面被關掉。
   - AI 取消了呼叫。它看不到這個回傳內容。
-- `BUSY`、`DEAD`、`ATTACKED`：和其他動作一樣，只有講台會發生。
+- `BUSY`、`DEAD`、`ATTACKED`、`IN_LAVA`：和其他動作一樣，只有講台會發生。
 - `NO_ITEM`：玩家沒有帶可以讀的書。
 - `INVALID_ARGUMENT`：
   - 座標只寫了一部分，或座標和 `book` 一起寫。

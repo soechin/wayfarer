@@ -85,7 +85,7 @@ This cannot keep an AI from believing a text. It only makes sure that the AI can
   - The player had a screen open, or something else was in the way, for 3 seconds.
   - The server did not open the lectern within 5 seconds, or its screen was closed.
   - The AI cancelled the call. It does not see this reply.
-- `BUSY`, `DEAD`, `ATTACKED`: as for other actions, only at a lectern.
+- `BUSY`, `DEAD`, `ATTACKED`, `IN_LAVA`: as for other actions, only at a lectern.
 - `NO_ITEM`: the player carries no book that can be read.
 - `INVALID_ARGUMENT`:
   - Only a part of a position, or a position together with `book`.

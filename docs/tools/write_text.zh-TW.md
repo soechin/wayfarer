@@ -101,7 +101,7 @@ OK book=written_book n=2 title="Ores" by=Steve pages=3
   - 沒有那一面、替書寫了 `side`，或替告示牌寫了 `title`。
   - 座標只寫了一部分，或座標和 `book` 一起寫。
   - 沒有那一本書，或需要說是哪一本卻沒有寫 `book`。
-- `BUSY`、`DEAD`、`ATTACKED`：和其他動作一樣。
+- `BUSY`、`DEAD`、`ATTACKED`、`IN_LAVA`：和其他動作一樣。
 - `NOT_IN_WORLD`：不在世界裡。
 - `PAUSED`：暫停時，或告示牌打開時玩家按了 B。
 - `TIMEOUT`：遊戲忙碌時。
