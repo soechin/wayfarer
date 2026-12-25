@@ -1163,7 +1163,7 @@ When the AI hears that a furnace is done or has stopped.
 
 | Test | What it checks |
 |---|---|
-| `whenEverythingIsSmeltedThatIsToldOnce` | Done after the time that all items take, told once |
+| `whenEverythingIsSmeltedThatIsToldOnce` | Done after the time that all items take, told once, also when more time passes |
 | `whatWasDoneAlreadyCountsAsWell` | The number includes what was done before |
 | `aFurnaceThatGoesOutTooEarlyHasStopped` | Out for more than a second, it has stopped; made and left are those of when it went out |
 | `aFurnaceCanBeOutForAMoment` | Out for a moment at the start or at the end is no stop |

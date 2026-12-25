@@ -42,6 +42,7 @@ class FurnaceNewsTest {
 		pass(1, Look.BURNING);
 		pass(1, Look.BURNING);
 		assertEquals(List.of(DONE), news.take());
+		pass(100, Look.OUT);
 		assertEquals(List.of(), news.take());
 	}
 

@@ -1163,7 +1163,7 @@ AI 什麼時候會知道熔爐燒完或停下。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `whenEverythingIsSmeltedThatIsToldOnce` | 過了全部物品需要的時間就算完成，只說一次 |
+| `whenEverythingIsSmeltedThatIsToldOnce` | 過了全部物品需要的時間就算完成；之後時間再過去，也只說一次 |
 | `whatWasDoneAlreadyCountsAsWell` | 數量包括先前燒好的 |
 | `aFurnaceThatGoesOutTooEarlyHasStopped` | 熄火超過一秒算停下；燒好和剩下的數量以熄火那時為準 |
 | `aFurnaceCanBeOutForAMoment` | 剛開始或快結束時短暫沒有火，不算停下 |
