@@ -24,7 +24,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		OPEN,
 		/** Room for the body as well, but for the leaf of a door on one side, open or not: {@link #doorway}. */
 		DOORWAY,
-		/** Neither stood on nor walked through: blocks without a flat top or with water in them, and {@link #HAZARDS}. */
+		/** Neither stood on nor walked through: blocks without a flat top, lower ones than a full block with water in them, and {@link #HAZARDS}. */
 		AVOID,
 		/** Avoided like that, except by a player who is in it already and swims out of it: {@link Swim}. Lava is as well for one who is {@link #inLava}. */
 		WATER,
@@ -123,14 +123,15 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 * @param id          block id without {@code minecraft:}
 	 * @param fluid       whether the block holds water or lava, including waterlogged blocks
 	 * @param noCollision whether its collision shape is empty
-	 * @param flatTop     the height of its collision shape if the top is flat and covers the whole block, otherwise 0
+	 * @param flatTop     the height of its collision shape if the top is flat and covers the whole block, otherwise 0. On one as high as the
+	 *                    block, water in it does not get to the feet
 	 */
 	public static Cell of(String id, boolean fluid, boolean noCollision, double flatTop) {
 		if (HARMFUL_BLOCKS.contains(id)) return HARMFUL;
 		if (id.equals(NETHER_PORTAL)) return PORTAL;
-		if (HAZARDS.contains(id) || fluid && !noCollision) return AVOID;
+		if (HAZARDS.contains(id)) return AVOID;
 		if (noCollision) return fluid ? WATER : OPEN;
-		if (flatTop == 0 || flatTop > 1) return AVOID;
+		if (flatTop == 0 || flatTop > 1 || fluid && flatTop < 1) return AVOID;
 		if (id.equals("farmland")) return new Cell(Kind.FARMLAND, flatTop, 0, 0);
 		return flatTop == 1 ? SOLID : floor(flatTop);
 	}

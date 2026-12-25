@@ -81,12 +81,13 @@ A door that a pressure plate opens counts as much, although it takes only 0 to 2
 |---|---|
 | Free | Blocks with nothing to bump into, such as air or grass |
 | Free but for the leaf | [Doors](#doors) |
-| Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors |
+| Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors. Water in them does not matter where the top is as high as the block, as on mangrove roots |
 
 Never stood on or walked through:
 
 - liquids, see also [Out of water](#out-of-water)
 - blocks without such a top, such as fences, walls and chests
+- stairs, slabs and other lower blocks with water in them
 - beds, scaffolding and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
@@ -395,8 +396,9 @@ In a world, on a stone platform at y=250:
 - The player walks around a 2-block wall and up a 1-block step. The whole reply is exactly as expected, and the player stands there.
 - Without `y`, the player walks from the step down to the platform.
 - A target where the player already stands gives `OK`.
-- Stairs at an inner corner read as high on every side, upside-down stairs as a full block, and stairs with water in them as something to avoid.
+- Stairs at an inner corner read as high on every side, upside-down stairs as a full block, with water in them or not, and other stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
+- From mangrove roots over a slab in the upper half of its block onto leaves, all with water in them, and down from them.
 - Across an open platform, 16 blocks to the east and 8 to the south, the player stays within a block of the straight line and arrives sooner than it could along the rows.
 
 Targets that cannot be walked to:

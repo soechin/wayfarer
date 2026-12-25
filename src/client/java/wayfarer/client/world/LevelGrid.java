@@ -97,13 +97,14 @@ public final class LevelGrid implements Grid {
 		Cell other = instead.apply(id);
 		if (other != null) return other;
 		VoxelShape shape = state.getCollisionShape(level, pos);
-		// Upside down, their full half is on top: a floor like that of a full block.
+		boolean fluid = !state.getFluidState().isEmpty();
 		boolean stairs = state.getBlock() instanceof StairBlock;
-		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
-		Cell cell = Cell.of(id, !state.getFluidState().isEmpty(), shape.isEmpty(), full ? 1 : flatTop(shape));
-		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
-		if (state.getBlock() instanceof DoorBlock && state.getFluidState().isEmpty() && !shape.isEmpty()) return doorway(shape, cell);
 		boolean upright = stairs && state.getValue(StairBlock.HALF) == Half.BOTTOM;
+		// Upside down, their full half is on top: a floor like that of a full block. Upright, water in them is around the feet on the lower half.
+		boolean full = stairs ? !upright || !fluid : state.isCollisionShapeFullBlock(level, pos);
+		Cell cell = Cell.of(id, fluid, shape.isEmpty(), full ? 1 : flatTop(shape));
+		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
+		if (state.getBlock() instanceof DoorBlock && !fluid && !shape.isEmpty()) return doorway(shape, cell);
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
 	}
 

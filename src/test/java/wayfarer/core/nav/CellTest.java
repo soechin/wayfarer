@@ -34,6 +34,13 @@ class CellTest {
 		assertEquals(Cell.AVOID, Cell.of("oak_slab", true, false, 0.5), "waterlogged");
 	}
 
+	/** Mangrove roots, for example, or a slab in the upper half. */
+	@Test
+	void waterInABlockWithAFullTopStaysBelowTheFeet() {
+		assertEquals(Cell.SOLID, Cell.of("mangrove_roots", true, false, 1));
+		assertEquals(Cell.AVOID, Cell.of("shulker_box", true, false, 1.5), "higher than the block");
+	}
+
 	@Test
 	void aWaterfallIsWaterToo() {
 		assertTrue(Cell.WATER.isWater());

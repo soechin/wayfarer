@@ -15,6 +15,7 @@ import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -106,6 +107,7 @@ public class GotoGameTest implements FabricClientGameTest {
 
 			straightAcross(ctx, server, mcp);
 			overTheEaves(ctx, server, mcp);
+			overBlocksWithWaterInThem(ctx, server, mcp);
 
 			// A fence is higher than its block, and not a floor goto walks on. The player falls onto it, because right after a
 			// teleport on the ground the client still has the block that held the player up before.
@@ -185,11 +187,11 @@ public class GotoGameTest implements FabricClientGameTest {
 			"when the player leaves the world");
 	}
 
-	/** Stairs with water in them are avoided, an inner corner is high on every side, and upside down they are like a full block. */
+	/** Stairs with water in them are avoided, an inner corner is high on every side, and upside down they are like a full block, with water or without. */
 	private static void readsStairs(ClientGameTestContext ctx, TestServerContext server) {
 		BlockPos pos = new BlockPos(X, AIR_Y, Z);
 		Map.of("waterlogged=true", Cell.AVOID, "shape=inner_left", Cell.stairs(0, 0), "shape=inner_right", Cell.stairs(0, 0),
-			"half=top", Cell.SOLID)
+			"half=top", Cell.SOLID, "half=top,waterlogged=true", Cell.SOLID)
 			.forEach((properties, expected) -> {
 				// As generated, they keep the shape and the water does not flow.
 				BlockScene.placeAsGenerated(ctx, server, pos, "oak_stairs[" + properties + "]");
@@ -227,6 +229,19 @@ public class GotoGameTest implements FabricClientGameTest {
 		check("OK pos=" + (ROW_START + 3) + "," + (FEET + 2) + "," + z, mcp.call(ctx, "goto", target(ROW_START + 3, FEET + 2, z)),
 			"over upside-down stairs");
 		check("OK pos=" + ROW_START + "," + FEET + "," + z, mcp.call(ctx, "goto", target(ROW_START, FEET, z)), "back down over them");
+	}
+
+	/** From one onto others beside it, as in a mangrove swamp. The top of each is as high as the block, so that the player stays dry. */
+	private static void overBlocksWithWaterInThem(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int z = Z + 3;
+		// Persistent, as a player places leaves: others decay without a log near them.
+		List<String> blocks = List.of("mangrove_roots[waterlogged=true]", "oak_slab[type=top,waterlogged=true]", "oak_leaves[persistent=true,waterlogged=true]");
+		for (int i = 0; i < blocks.size(); i++) BlockScene.placeAsGenerated(ctx, server, new BlockPos(ROW_START + i, FEET, z), blocks.get(i));
+		teleport(ctx, server, ROW_START, FEET + 1, z);
+		String far = (ROW_START + 2) + "," + (FEET + 1) + "," + z;
+		check("OK pos=" + far, mcp.call(ctx, "goto", target(ROW_START + 2, FEET + 1, z)), "over blocks with water in them");
+		check("OK pos=" + ROW_START + "," + FEET + "," + (z - 2), mcp.call(ctx, "goto", target(ROW_START, FEET, z - 2)), "down from them");
+		for (int i = 0; i < blocks.size(); i++) BlockScene.placeAsGenerated(ctx, server, new BlockPos(ROW_START + i, FEET, z), "air");
 	}
 
 	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */
