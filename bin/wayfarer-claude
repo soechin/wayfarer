@@ -9,7 +9,7 @@
 #
 # Environment:
 #   WAYFARER_HOME   the game's -Dwayfarer.home, where it writes runtime.json; default build/wayfarer-home in this project,
-#                   which ./gradlew runClient uses. Nothing is written outside this folder.
+#                   which ./gradlew runClient uses. Nothing is written outside this folder and run/claude-home in this project.
 #   WAYFARER_MODEL  passed to claude --model; default is Claude Code's own
 set -eu
 
@@ -63,9 +63,13 @@ fi
 CONF="$GAME_HOME/claude"
 # Claude runs here rather than in a project, so no CLAUDE.md or project settings are picked up.
 WORKDIR="$GAME_HOME/workdir"
+# Claude Code keeps its login and all conversations here instead of in ~/.claude. Otherwise the Claude desktop app lists what the AI
+# has played among the user's own conversations. In run, where the worlds are as well, because ./gradlew clean deletes build.
+# Cost: the user has to log in here as well, once.
+export CLAUDE_CONFIG_DIR="$PROJECT/run/claude-home"
 umask 077
-mkdir -p "$CONF" "$WORKDIR"
-chmod 700 "$GAME_HOME" "$CONF" "$WORKDIR"
+mkdir -p "$CONF" "$WORKDIR" "$CLAUDE_CONFIG_DIR"
+chmod 700 "$GAME_HOME" "$CONF" "$WORKDIR" "$CLAUDE_CONFIG_DIR"
 
 # The token goes into a file only the user can read, not onto the command line where other users could see it.
 python3 -I -c 'import json, sys
@@ -90,10 +94,6 @@ print(json.dumps({
     "defaultMode": "dontAsk"
   }
 }, indent=2))' > "$CONF/settings.json"
-
-# Claude Code keeps its login and all conversations here instead of in ~/.claude. Otherwise the Claude desktop app lists what the AI
-# has played among the user's own conversations. Cost: the user has to log in here as well, once.
-export CLAUDE_CONFIG_DIR="$GAME_HOME/claude-home"
 
 # --tools "" also removes ToolSearch, so load every MCP tool up front (with alwaysLoad above).
 export ENABLE_TOOL_SEARCH=false

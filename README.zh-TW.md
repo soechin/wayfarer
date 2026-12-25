@@ -77,7 +77,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 腳本只給 Claude Code 這個模組的工具和[一段簡短的說明](prompts/how-to-play.md)。它不能讀你的檔案或執行指令，也不會用到你自己的 Claude Code 設定。
 
-它有自己的登入，對話存在 `build/wayfarer-home/claude-home`，不和你自己的放在一起，所以 Claude 桌面版不會列出這些對話。`./gradlew clean` 會把這個資料夾連同對話一起刪掉，之後可能要重新登入。
+它有自己的登入，對話存在這個專案的 `run/claude-home`，不和你自己的放在一起，所以 Claude 桌面版不會列出這些對話。不要把這個資料夾交給別人。
 
 ## 按鍵
 
@@ -92,7 +92,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 1. 執行 `./gradlew build` 建置模組。jar 檔在 `build/libs`，選檔名裡沒有 `sources` 的那一個。
 2. 把它和 Fabric API 一起放進 `mods` 資料夾。也可以改放指向 `build/latest/wayfarer.jar` 的連結：每次建置通過都會換掉那個檔案，下次啟動遊戲就會用新的。適用的版本寫在 [gradle.properties](gradle.properties)。
-3. 選一個資料夾來放連線資訊，以及 AI 的登入資料和對話，這些不應該讓別人看到。把它加到遊戲的 JVM 參數：
+3. 選一個資料夾來放連線資訊，加到遊戲的 JVM 參數：
 
    ```
    -Dwayfarer.home=/path/to/folder
