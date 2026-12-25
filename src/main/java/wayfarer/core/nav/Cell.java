@@ -5,13 +5,13 @@ import java.util.Set;
 /**
  * What one block space means for walking.
  *
- * @param kind what the player can do with it
- * @param top  how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
- *             partial one, and 0 where there is nothing to stand on
- * @param lowX for stairs, the x offset of the neighbor they go down to; otherwise 0
- * @param lowZ the z offset of that neighbor
+ * @param kind  what the player can do with it
+ * @param top   how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
+ *              partial one, and 0 where there is nothing to stand on
+ * @param sideX the x offset of the neighbor on the side that matters: for stairs the one they go down to; otherwise 0
+ * @param sideZ the z offset of that neighbor
  */
-public record Cell(Kind kind, double top, int lowX, int lowZ) {
+public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public enum Kind {
 		/** Something to stand on, never to walk through. */
 		FLOOR,

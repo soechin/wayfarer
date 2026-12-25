@@ -103,8 +103,8 @@ public final class Moves {
 		Place high = rise > 0 ? to : from;
 		Place low = rise > 0 ? from : to;
 		Cell ground = high.ground();
-		boolean overLowerHalf = ground.kind() == Cell.Kind.STAIRS && ground.lowX() == low.pos().x() - high.pos().x()
-			&& ground.lowZ() == low.pos().z() - high.pos().z();
+		boolean overLowerHalf = ground.kind() == Cell.Kind.STAIRS && ground.sideX() == low.pos().x() - high.pos().x()
+			&& ground.sideZ() == low.pos().z() - high.pos().z();
 		return overLowerHalf ? rise - Math.copySign(Cell.STAIR, rise) : rise;
 	}
 
