@@ -37,6 +37,12 @@ final class GotoDriver {
 			&& mc.player.blockPosition().equals(feet), NETHER_TICKS);
 	}
 
+	/** Lets the player rise from the floor on which their feet are at that height, until the effect is cleared, and waits until they are well above it. */
+	static void lift(ClientGameTestContext ctx, TestServerContext server, int feet) {
+		server.runCommand("effect give @a levitation infinite");
+		ctx.waitFor(mc -> mc.player.getY() > feet + 2);
+	}
+
 	static JsonObject target(int x, int y, int z) {
 		JsonObject o = target(x, z);
 		o.addProperty("y", y);

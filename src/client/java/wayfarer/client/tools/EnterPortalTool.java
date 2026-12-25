@@ -29,7 +29,7 @@ public final class EnterPortalTool {
 				+ "and pos= where you are, or why you did not get there, or when the player pauses you.",
 			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run("going into a portal", cancelled, stop -> entering.start(pos, stop));
+				return ActionCall.runOnceDown("going into a portal", cancelled, stop -> entering.start(pos, stop));
 			});
 	}
 }

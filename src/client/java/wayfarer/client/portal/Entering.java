@@ -14,6 +14,7 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
+import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
@@ -42,7 +43,10 @@ public final class Entering {
 		this.control = control;
 	}
 
-	/** Checks whether {@code pos} is in an open portal that the player can walk into, and starts that until {@code cancelled} is done. */
+	/**
+	 * Checks whether {@code pos} is in an open portal that the player can walk into, and starts that until {@code cancelled} is done. For a player in
+	 * the air it starts a {@link Landing} instead, because the way begins where they come down.
+	 */
 	public Started start(BlockPos pos, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
@@ -59,9 +63,16 @@ public final class Entering {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are in a portal already", "if you have just come through it,"
 				+ " goto out of it first, then call enter_portal; otherwise it takes you away after 4 seconds, so call get_status then"));
 		}
-		BlockPos floor = lowest(mc.level, pos);
-		Ready walk = Walking.to(player, grid, new Goal(floor.getX(), floor.getY(), floor.getZ()));
+		Goal goal = Goal.at(BlockSurroundings.pos(lowest(mc.level, pos)));
+		ToolResult unable = Walking.unable(player, Walking.place(player, grid), goal);
+		if (unable != null) return Started.answered(unable);
+		if (Landing.isNeeded(player)) return control.start(player, new Landing(player, null, doing(pos), HudText.ENTERING_PORTAL.of()), cancelled);
+		Ready walk = Walking.to(player, grid, goal);
 		return walk.action() == null ? Started.answered(walk.answer()) : control.start(player, new Passage(player, pos, walk.action()), cancelled);
+	}
+
+	private static String doing(BlockPos pos) {
+		return "going into the portal at " + BlockSurroundings.text(pos);
 	}
 
 	private static ToolResult noPortal(Level level, BlockPos pos) {
@@ -109,7 +120,7 @@ public final class Entering {
 
 		@Override
 		public String doing() {
-			return "going into the portal at " + BlockSurroundings.text(pos);
+			return Entering.doing(pos);
 		}
 
 		@Override

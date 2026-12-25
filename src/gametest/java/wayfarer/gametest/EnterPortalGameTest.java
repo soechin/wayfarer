@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -77,11 +78,18 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			mcp.await(ctx, "enter_portal", call), "when the portal goes out");
 	}
 
-	/** Goes through an open door in front of the portal, and in by a block of it that is not the lowest. Then out of the portal there, and through it again. */
+	/**
+	 * Goes through an open door in front of the portal, and in by a block of it that is not the lowest. The call comes while the player is in the air, as
+	 * after a hit, so they have to come down first. Then out of the portal there, and through it again.
+	 */
 	private static void goesToTheNetherAndBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		server.runCommand("fill -3 " + FEET + " 1 3 " + (FEET + 2) + " 1 stone");
 		placeDoor(ctx, server, FLOOR.north(), "oak_door", "facing=south,open=true");
-		BlockPos feet = goThrough(ctx, mcp, FLOOR.above(), "the_nether");
+		GotoDriver.lift(ctx, server, FEET);
+		var call = mcp.send("enter_portal", target(FLOOR.above()));
+		ctx.waitFor(mc -> call.isDone() || !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("effect clear @a");
+		BlockPos feet = checkThrough(ctx, mcp.await(ctx, "enter_portal", call), "the_nether");
 		check("ERR NOT_ALLOWED | you are in a portal already | hint=if you have just come through it, goto out of it first, then call enter_portal;"
 			+ " otherwise it takes you away after 4 seconds, so call get_status then", mcp.call(ctx, "enter_portal", target(feet)), "in a portal");
 
@@ -131,9 +139,12 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		if (!back.equals(SPAWN)) throw new AssertionError("should be at the spawn point, but is at " + back);
 	}
 
-	/** Calls the tool and answers where the player is on the other side, as the reply says. They can go on there at once. */
 	private static BlockPos goThrough(ClientGameTestContext ctx, McpTestClient mcp, BlockPos portal, String dimension) {
-		String reply = mcp.call(ctx, "enter_portal", target(portal));
+		return checkThrough(ctx, mcp.call(ctx, "enter_portal", target(portal)), dimension);
+	}
+
+	/** Answers where the player is on the other side, as the reply says. They can go on there at once. */
+	private static BlockPos checkThrough(ClientGameTestContext ctx, String reply, String dimension) {
 		Matcher through = THROUGH.matcher(reply);
 		if (!through.matches() || !through.group(1).equals(dimension)) throw new AssertionError("enter_portal to " + dimension + ": was <" + reply + ">");
 		BlockPos told = new BlockPos(Integer.parseInt(through.group(2)), Integer.parseInt(through.group(3)), Integer.parseInt(through.group(4)));
