@@ -171,6 +171,7 @@ What does not:
 - Fire, a fall and the like. No mob is there to hit.
 - Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob.
 - Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
+- Mobs that have not come into reach, such as a drowned that stays in the water, for 10 seconds as well, but only as long as they stay out of reach and do not hurt the player.
 - `attack`, which fights whatever attacks, and `respawn`.
 
 While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:

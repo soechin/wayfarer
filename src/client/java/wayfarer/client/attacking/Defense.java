@@ -25,6 +25,8 @@ final class Defense implements Action {
 	private final Combat combat;
 	/** Whether the player had to stop although a mob was still there. */
 	private boolean gaveUp;
+	/** Those that were after the player until the end, but never came into reach. */
+	private List<Mob> absent = List.of();
 
 	/**
 	 * @param attackers at least one
@@ -44,6 +46,11 @@ final class Defense implements Action {
 	/** Those that the player has fought in vain, or that shoot and that they have not got to. */
 	List<Mob> undefeated() {
 		return gaveUp ? combat.alive() : combat.archers();
+	}
+
+	/** Those for which the player has waited in vain, such as a drowned that stays in the water. */
+	List<Mob> absent() {
+		return absent;
 	}
 
 	@Override
@@ -77,6 +84,7 @@ final class Defense implements Action {
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return null;
 		gaveUp = state != State.NONE_CAME;
+		if (!gaveUp && found.more()) absent = combat.alive();
 		if (gaveUp) return over(state.name().toLowerCase(Locale.ROOT));
 		boolean stillThere = found.more() || !combat.archers().isEmpty();
 		return over(combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up" : stillThere ? "out_of_reach" : combat.isGone() ? "gone" : null);

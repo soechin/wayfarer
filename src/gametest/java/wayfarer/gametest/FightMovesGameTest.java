@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
@@ -17,7 +18,9 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
+import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -51,6 +54,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			keepsOffWhatIsHardlyPushed(ctx, server, mcp);
 			goesToAnArcher(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
+			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
 			getsAwayFromWhatWouldKill(ctx, server, mcp);
 			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 			fightsInADoorway(ctx, server, mcp);
@@ -112,6 +116,29 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		removeMobs(ctx, server);
 		server.runCommand("fill 0 " + FEET + " -9 5 " + (FEET + 4) + " -1 air");
 		ctx.waitFor(mc -> mc.level.isEmptyBlock(top.below()));
+	}
+
+	/**
+	 * The floor ends at z=7, and the husk stands on a block beyond the drop, nearly in reach. Without its own will it would not look angry, so the server
+	 * says so.
+	 */
+	private static void waitsOnlyOnceForWhatDoesNotCome(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos beyond = new BlockPos(0, FEET, 10);
+		place(ctx, server, beyond.below(), "stone");
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		standAt(ctx, server, 0.5, FEET, 6.5);
+		server.runCommand("summon husk 0.5 " + FEET + " 10.65 {NoAI:1b,IsBaby:0b}");
+		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Husk.class, new AABB(beyond)).forEach(husk -> husk.setAggressive(true)));
+		checkFight(ctx, mcp, "- attacked by=husk stopped=out_of_reach with=stone_sword health=20");
+		// Less than the 10 seconds for which it is left alone.
+		for (int i = 0; i < 100; i++) {
+			ctx.waitTick();
+			GotoDriver.checkKeyboard(ctx, "after waiting for a husk that does not come");
+		}
+		server.runCommand("execute as @e[type=husk] at @p run tp @s ~ ~ ~-2");
+		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=20");
+		removeMobs(ctx, server);
+		place(ctx, server, beyond.below(), "air");
 	}
 
 	/** Vanilla: a single hit of a warden costs more health than the player has. */

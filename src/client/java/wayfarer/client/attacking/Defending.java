@@ -36,7 +36,7 @@ public final class Defending implements Reflex {
 	 */
 	private static final int RECENT = WaitLimits.SECOND;
 	/**
-	 * Design choice: how long mobs that the player could not beat start no other fight, so that the AI can go on, or get away: a walk is 43
+	 * Design choice: how long mobs that the player could not beat, or that did not come, start no other fight, so that the AI can go on, or get away: a walk is 43
 	 * blocks long by then (vanilla: 4.3 blocks a second). Cost: they hit the player meanwhile.
 	 */
 	private static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
@@ -53,8 +53,9 @@ public final class Defending implements Reflex {
 	private Defense defense;
 	/** Those that have hurt the player, or that the player has hit: a neutral mob of these that looks angry is after them, not after somebody else. */
 	private final Set<Mob> known = Collections.newSetFromMap(new WeakHashMap<>());
-	/** Those that it did not beat, and until when they are left alone. */
+	/** Those that it did not beat, those that did not come into reach, and until when they are left alone. */
 	private List<Mob> undefeated = List.of();
+	private List<Mob> absent = List.of();
 	private int leftAloneUntil;
 	/** Those of which the AI was told that the player does not fight them. */
 	private final Set<Mob> told = Collections.newSetFromMap(new WeakHashMap<>());
@@ -107,6 +108,7 @@ public final class Defending implements Reflex {
 		if (bug != null) Wayfarer.LOGGER.error("The player stopped defending themselves", bug);
 		news.over(bug == null ? reply.text() : Kv.of("attacked").put("by", defense.by()).put("stopped", "error").toString());
 		undefeated = bug == null ? defense.undefeated() : Nearby.of(Mob.class, watched);
+		absent = defense.absent();
 		leftAloneUntil = ticks + LEFT_ALONE;
 	}
 
@@ -115,12 +117,16 @@ public final class Defending implements Reflex {
 		return news.refusal();
 	}
 
-	/** The one that has just hurt the player, and those that are about to. */
+	/** The one that has just hurt the player, and those that are about to. One that did not come begins no other fight before it is in reach. */
 	private List<Mob> attackers(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
 		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(mob)
-			&& MobFacts.isAboutToHurt(player, mob));
+			&& MobFacts.isAboutToHurt(player, mob) && !(isLeftAlone(absent, mob) && MobSight.of(player, mob).aim() == null));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
-			.filter(mob -> ticks > leftAloneUntil || !undefeated.contains(mob)).toList();
+			.filter(mob -> !isLeftAlone(undefeated, mob)).toList();
+	}
+
+	private boolean isLeftAlone(List<Mob> mobs, Mob mob) {
+		return ticks <= leftAloneUntil && mobs.contains(mob);
 	}
 }
