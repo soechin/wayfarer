@@ -23,8 +23,8 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 	private static final double GRAVITY = 0.04;
 	/** Vanilla: {@code Entity.getAirDrag}. */
 	private static final double AIR_DRAG = 0.98;
-	/** Vanilla: {@code Entity.getBlockPosBelowThatAffectsMyMovement}. */
-	private static final double GROUND = 0.500001;
+	/** Vanilla: {@code ItemEntity.getBlockPosBelowThatAffectsMyMovement}. */
+	private static final double GROUND = 0.999999;
 	/**
 	 * Vanilla: deeper than this in water, it does not fall but rises slowly, and loses speed ({@code ItemEntity.setUnderwaterMovement}). Cost: in
 	 * lava it is taken to do the same.
