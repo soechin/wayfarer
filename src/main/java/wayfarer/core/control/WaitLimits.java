@@ -26,8 +26,14 @@ public final class WaitLimits {
 	 */
 	public static final int LOADING = 31 * SECOND;
 	/**
-	 * The longest that a call may take. Derived: the reply has to come before the AI gives up waiting for it, which it does after 150 seconds
-	 * when {@code bin/wayfarer-claude} has started it, and a busy game may take 5 of them to begin the call and 5 to end it ({@code
+	 * Design choice: how long a call that walks waits for a player in the air to come down before it begins. In this time they fall about 100 blocks
+	 * (derived as in {@code Body.fallTicks}), and few falls are longer. Cost: one who does not come down by then, such as one who flies or falls slowly,
+	 * hears only then that there is no way.
+	 */
+	public static final int COMING_DOWN = 3 * SECOND;
+	/**
+	 * The longest that a call may take, after {@link #COMING_DOWN}. Derived: the reply has to come before the AI gives up waiting for it, which it does
+	 * after 155 seconds when {@code bin/wayfarer-claude} has started it, and a busy game may take 5 of them to begin the call and 5 to end it ({@code
 	 * ClientThread.TIMEOUT_MS}). Cost: what takes longer needs several calls.
 	 */
 	public static final int LONGEST_CALL = 140 * SECOND;

@@ -2971,7 +2971,7 @@ How long a call may take.
 
 | Test | What it checks |
 |---|---|
-| `theAiWaitsLongerThanTheLongestCallTakes` | The launch script has the AI wait longer than the 140 seconds that a call may take |
+| `theAiWaitsLongerThanTheLongestCallTakes` | The launch script has the AI wait longer than the 140 seconds that a call may take, with 3 to come down first and 10 for a busy game |
 
 ### ClickProgressTest
 

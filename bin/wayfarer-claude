@@ -106,10 +106,10 @@ export CLAUDE_CODE_AUTO_CONNECT_IDE=false
 unset CLAUDE_CODE_SSE_PORT
 
 # By default Claude Code stops waiting for a tool after 60 seconds, while the player walks on (both measured).
-# Design choice, in milliseconds: 150 seconds, more than a call of goto, make_path, fish or barter takes at most
-# (WaitLimits.LONGEST_CALL, 140 seconds; WaitLimitsTest compares the two).
+# Design choice, in milliseconds: 155 seconds, more than a call of goto, make_path, enter_portal, fish or barter takes at most
+# (WaitLimits: 140 seconds, 3 more to come down first, and 10 when the game is busy; WaitLimitsTest compares them).
 # Cost: when the game hangs, Claude waits this long.
-export MCP_TOOL_TIMEOUT=150000
+export MCP_TOOL_TIMEOUT=155000
 
 EXTRA_COUNT=$#
 # --system-prompt-file replaces Claude Code's own system prompt, which is about software work.

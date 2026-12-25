@@ -2971,7 +2971,7 @@ AI 給 `count` 這類數字時，可以給多少。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theAiWaitsLongerThanTheLongestCallTakes` | 啟動腳本讓 AI 等的時間，比一次呼叫最多的 140 秒還長 |
+| `theAiWaitsLongerThanTheLongestCallTakes` | 啟動腳本讓 AI 等的時間，比一次呼叫最多的 140 秒，加上先落地的 3 秒和遊戲忙碌時的 10 秒還長 |
 
 ### ClickProgressTest
 

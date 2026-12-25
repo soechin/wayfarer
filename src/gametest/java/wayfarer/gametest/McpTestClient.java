@@ -24,11 +24,11 @@ import java.util.concurrent.locks.LockSupport;
 public final class McpTestClient {
 	private static final Gson GSON = new Gson();
 	/**
-	 * Derived: the longest call at the normal speed of the game, and twice what the mod waits for a stuck client thread ({@link
-	 * ClientThread#TIMEOUT_MS}), so that such a thread shows up as the mod's TIMEOUT answer and not as the test giving up. Cost: a call that
-	 * hangs otherwise takes this long, 150 seconds, to fail the test.
+	 * Derived: the longest call at the normal speed of the game, after coming down first, and twice what the mod waits for a stuck client thread
+	 * ({@link ClientThread#TIMEOUT_MS}), so that such a thread shows up as the mod's TIMEOUT answer and not as the test giving up. Cost: a call that
+	 * hangs otherwise takes this long, 153 seconds, to fail the test.
 	 */
-	private static final Duration REQUEST_TIMEOUT = Duration.ofMillis((long) WaitLimits.LONGEST_CALL * SharedConstants.MILLIS_PER_TICK
+	private static final Duration REQUEST_TIMEOUT = Duration.ofMillis((long) (WaitLimits.COMING_DOWN + WaitLimits.LONGEST_CALL) * SharedConstants.MILLIS_PER_TICK
 		+ 2 * ClientThread.TIMEOUT_MS);
 	/** Design choice: connecting to 127.0.0.1 is immediate; a few seconds only covers a busy machine. */
 	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);

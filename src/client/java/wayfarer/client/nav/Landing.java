@@ -24,11 +24,10 @@ public final class Landing implements Action {
 	/** The reply when they are down. It is not for the AI. */
 	private static final ToolResult DOWN = ToolResult.ok("landed");
 	/**
-	 * Design choice: in this time a player falls about 100 blocks (derived as in {@code Body.fallTicks}), and few falls are longer. Cost: one who does not
-	 * come down by then, such as one who flies or falls slowly, hears only then that there is no way. Derived: in a bubble column without a way out at the
-	 * side, such as a water elevator, they get up to 42 blocks up or 18 down in this time (vanilla {@code Entity.handleOnInsideBubbleColumn}, 0.7 and 0.3 a tick).
+	 * Derived: in a bubble column without a way out at the side, such as a water elevator, the player gets up to 42 blocks up or 18 down in this time
+	 * (vanilla {@code Entity.handleOnInsideBubbleColumn}, 0.7 and 0.3 a tick).
 	 */
-	private static final int MAX_TICKS = 3 * WaitLimits.SECOND;
+	private static final int MAX_TICKS = WaitLimits.COMING_DOWN;
 
 	private final LocalPlayer player;
 	private final Goal goal;

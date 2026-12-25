@@ -118,7 +118,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `make_path`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
+- `mine` can take 55 seconds, and `goto`, `make_path`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds.
 
 ## Development
 
