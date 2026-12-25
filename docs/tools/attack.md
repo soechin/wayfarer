@@ -128,7 +128,7 @@ One hit more is added, because it depends on chance. When that is as much as the
 
 During a fight the player works that out again every second, with the health that is left. When it is too much, they get away:
 
-- Only when they are faster than all of the mobs. From an enderman or an archer nobody gets away, so they fight on.
+- Only when they are faster than all of the mobs. From an enderman or an archer nobody gets away, so they fight on. A warden is the exception: it is as fast as a player who sprints, but one hit of it kills, so they run nevertheless.
 - To a place 20 blocks from all of them, on ways that [goto](goto.md) takes and not past them, rather toward where the player was going before.
 - It is over when nothing is within 16 blocks. The reply is then `ERR NOT_KILLED | you have got away from the mobs`, with the place and the health.
 - With `anyway=true` they fight to the end.

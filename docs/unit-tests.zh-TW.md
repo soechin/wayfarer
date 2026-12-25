@@ -2008,6 +2008,11 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theBiggerOnesDoMore` | 夜魅、史萊姆和岩漿立方怪越大，傷害越高 |
 | `theSmallestSlimesDoNothing` | 最小的史萊姆不會傷人 |
 | `theYoungOfSomeDoLess` | 幼年的豬布獸、豬布屍獸和山羊，傷害比成年的低 |
+| `mostComeAsFastAsTheirSpeedSays` | 大多數生物衝過來的速度，就是移動速度寫的那樣 |
+| `aSkeletonWithoutABowComesFaster` | 沒拿弓的骷髏（例如凋零骷髏）衝過來時比較快，會射箭的不算 |
+| `aPolarBearComesFasterAlsoBeforeItIsAngry` | 北極熊也比較快，不管已經生氣了沒 |
+| `someGetFasterWhenTheyGetAngry` | 終界使者和成年的殭屍化豬布林還沒生氣時，用牠們生氣後的速度計算 |
+| `aWardenCountsAsSlowerThanItIsSoThatThePlayerGetsAway` | 伏守者算得比實際慢，不然玩家就離不開牠 |
 
 ### FightOddsTest
 

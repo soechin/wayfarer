@@ -56,8 +56,6 @@ import java.util.stream.Stream;
 
 /** What the client knows about a mob that matters in a fight. Client thread only. */
 final class MobFacts {
-	/** Derived: an enderman gets one and a half times as fast when it is angry ({@code Enderman.SPEED_MODIFIER_ATTACKING}), the others less. */
-	private static final double FASTER_WHEN_ANGRY = 1.5;
 	/** Vanilla: what a charged creeper adds to {@code Creeper.explosionRadius}, which is 3 as a rule ({@code Creeper.explodeCreeper}). */
 	private static final int BLAST_RADIUS = 3;
 	private static final int TIMES_WHEN_CHARGED = 2;
@@ -153,7 +151,7 @@ final class MobFacts {
 		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
 		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
-		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
+		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry),
 			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));
 	}
 

@@ -1,8 +1,13 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.FightOdds.Attack;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The numbers are those of vanilla. */
 class MobKindTest {
@@ -44,6 +49,45 @@ class MobKindTest {
 		assertEquals(6, grown("zoglin").damage(6));
 		assertEquals(1, young("goat").damage(2));
 		assertEquals(2, grown("goat").damage(2));
+	}
+
+	@Test
+	void mostComeAsFastAsTheirSpeedSays() {
+		assertEquals(1, grown("zombie").pace(false, true));
+		assertEquals(1, grown("wolf").pace(false, false));
+	}
+
+	/** As fast as a hoglin, whose movement speed is 0.3. */
+	@Test
+	void aSkeletonWithoutABowComesFaster() {
+		assertEquals(0.194, Pursuit.step(0.25 * grown("wither_skeleton").pace(false, true)), 0.001);
+		assertEquals(1, grown("skeleton").pace(true, true), "it shoots");
+	}
+
+	@Test
+	void aPolarBearComesFasterAlsoBeforeItIsAngry() {
+		assertEquals(1.25, grown("polar_bear").pace(false, true));
+		assertEquals(1.25, grown("polar_bear").pace(false, false));
+	}
+
+	/** Once they are angry, their movement speed is higher itself. */
+	@Test
+	void someGetFasterWhenTheyGetAngry() {
+		assertEquals(0.45, 0.3 * grown("enderman").pace(false, false), 1e-9);
+		assertEquals(1, grown("enderman").pace(false, true));
+		assertEquals(0.28, 0.23 * grown("zombified_piglin").pace(false, false), 1e-9);
+		assertEquals(1, young("zombified_piglin").pace(false, false), "not the young ones");
+	}
+
+	/** With the 1.2 that vanilla gives it, the player could not. */
+	@Test
+	void aWardenCountsAsSlowerThanItIsSoThatThePlayerGetsAway() {
+		assertTrue(getsAwayFrom(0.3 * grown("warden").pace(false, true)));
+		assertFalse(getsAwayFrom(0.3 * 1.2));
+	}
+
+	private static boolean getsAwayFrom(double speed) {
+		return FightOdds.canGetAway(List.of(Fights.foe(100, 30, speed, 1, true, 2, Attack.HITS, false)), 0.1, true);
 	}
 
 	private static MobKind grown(String id) {
