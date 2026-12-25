@@ -1,6 +1,7 @@
 package wayfarer.gametest;
 
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -20,6 +21,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -159,7 +161,12 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		Control pause = new Control();
-		PlayerControl control = ctx.computeOnClient(_ -> new PlayerControl(pause, CALM));
+		PlayerControl control = new PlayerControl(pause, CALM);
+		// A listener cannot be taken away again, and this control must not play on beside the real one in the scenarios that follow.
+		AtomicBoolean over = new AtomicBoolean();
+		ctx.runOnClient(_ -> ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			if (!over.get()) control.tick(mc);
+		}));
 		CompletableFuture<ToolResult> left;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
@@ -174,6 +181,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 		ctx.waitTick();
 		expect(ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while waiting"), left.getNow(null), "after leaving the world");
+		over.set(true);
 	}
 
 	private static void aBugEndsOnlyTheAction(ClientGameTestContext ctx, PlayerControl control) {

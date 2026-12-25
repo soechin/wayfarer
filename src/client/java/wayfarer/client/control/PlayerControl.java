@@ -1,6 +1,5 @@
 package wayfarer.client.control;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
@@ -43,15 +42,14 @@ public final class PlayerControl {
 	private ClientInput given;
 
 	/**
+	 * Does nothing by itself until somebody calls {@link #tick}.
+	 *
 	 * @param control checked every tick, so pausing stops the action at once
 	 * @param reflex  asked every tick, so that the player defends themselves at once
 	 */
 	public PlayerControl(Control control, Reflex reflex) {
 		this.control = control;
 		this.reflex = reflex;
-		// At the start of a tick, so that this tick plays what the action decided: a mouse movement since the last one does not
-		// turn the player away from what the action looks at.
-		ClientTickEvents.START_CLIENT_TICK.register(this::tick);
 	}
 
 	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
@@ -151,7 +149,11 @@ public final class PlayerControl {
 		if (active != null && active.cancelled().isDone()) interrupt(Action.Interruption.CANCELLED);
 	}
 
-	private void tick(Minecraft mc) {
+	/**
+	 * To be called at the start of every client tick, so that this tick plays what the action decided: a mouse movement since the last one does
+	 * not turn the player away from what the action looks at.
+	 */
+	public void tick(Minecraft mc) {
 		act(mc);
 		if (active == null && mc.player != null) keepAfloat(mc);
 	}

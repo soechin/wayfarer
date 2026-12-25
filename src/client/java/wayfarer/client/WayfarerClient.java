@@ -64,6 +64,7 @@ import wayfarer.mcp.RuntimeFile;
 import wayfarer.mcp.ToolRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
@@ -123,6 +124,7 @@ public class WayfarerClient implements ClientModInitializer {
 		InspectAreaTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, defending);
+		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
 		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
