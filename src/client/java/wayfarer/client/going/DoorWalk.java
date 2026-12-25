@@ -83,7 +83,7 @@ final class DoorWalk implements Action {
 			if (running != null) reply = goOn();
 		}
 		if (reply == null && last) reply = tooLate();
-		return reply == null ? null : journey.ended(reply);
+		return reply == null ? null : journey.ended(reply, this::isClosed);
 	}
 
 	/** Goes on with the walk or the click; answers the reply when the call ends with it. */
@@ -117,7 +117,7 @@ final class DoorWalk implements Action {
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(door), SwitchRules.CLOSED));
 			case Journey.Next.LookAgain() -> lookAgain();
-			case Journey.Next.Arrived() -> journey.arrived(here());
+			case Journey.Next.Arrived() -> journey.arrived(here(), this::isClosed);
 		};
 	}
 
@@ -151,6 +151,11 @@ final class DoorWalk implements Action {
 		return now != null && now.state().equals(SwitchRules.OPEN);
 	}
 
+	/** Whether the player sees that it is not open. They do not when it is too far away by now to be loaded. */
+	private boolean isClosed(Door door) {
+		return player.level().isLoaded(lower(door)) && !isOpen(door);
+	}
+
 	private ToolResult tooLate() {
 		if (running != null) stop(Interruption.CANCELLED);
 		return Journey.tooLate(Walking.text(goal), here());
@@ -165,7 +170,7 @@ final class DoorWalk implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		if (running != null) stop(why);
-		return journey.ended(Walking.interrupted(player, why));
+		return journey.ended(Walking.interrupted(player, why), this::isClosed);
 	}
 
 	private String here() {

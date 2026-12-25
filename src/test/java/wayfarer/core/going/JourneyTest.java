@@ -55,13 +55,21 @@ class JourneyTest {
 		journey.closed(reply, open);
 	}
 
+	private static ToolResult arrived(Journey journey, String pos) {
+		return journey.arrived(pos, _ -> false);
+	}
+
+	private static ToolResult ended(Journey journey) {
+		return journey.ended(STUCK, _ -> false);
+	}
+
 	@Test
 	void withoutADoorItIsOneWalk() {
 		Journey journey = journey(DoorScene.of());
 		walks(journey, -2, 3);
 		assertEquals(new Next.Arrived(), journey.next());
-		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
-		assertEquals(STUCK, journey.ended(STUCK));
+		assertEquals("OK pos=0,1,3", arrived(journey, "0,1,3").text());
+		assertEquals(STUCK, ended(journey));
 	}
 
 	@Test
@@ -73,7 +81,7 @@ class JourneyTest {
 		closes(journey, DOOR, SWITCHED, false);
 		walks(journey, 1, 3);
 		assertEquals(new Next.Arrived(), journey.next());
-		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
+		assertEquals("OK pos=0,1,3", arrived(journey, "0,1,3").text());
 	}
 
 	@Test
@@ -81,7 +89,7 @@ class JourneyTest {
 		Journey journey = journey(DoorScene.of(DOOR));
 		walks(journey, -2, -1);
 		opens(journey, DOOR, UNCHANGED, true);
-		assertEquals(STUCK, journey.ended(STUCK));
+		assertEquals(STUCK, ended(journey));
 		walks(journey, -1, 3);
 		assertEquals(new Next.Arrived(), journey.next());
 	}
@@ -125,7 +133,7 @@ class JourneyTest {
 		opens(journey, DOOR, REFUSED, false);
 		assertEquals(new Next.LookAgain(), journey.next());
 		assertNull(journey.way(scene.world, 0, 5));
-		assertEquals(STUCK, journey.ended(STUCK), "the door is not open");
+		assertEquals(STUCK, ended(journey), "the door is not open");
 		Route around = scene.find(search, at(-1), END).route();
 		journey.goOn(around);
 		assertEquals(new Next.Walk(at(-1), around.places().subList(1, 9)), journey.next());
@@ -139,11 +147,11 @@ class JourneyTest {
 		Journey journey = journey(scene);
 		walks(journey, -2, -1);
 		opens(journey, DOOR, REFUSED, true);
-		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", journey.ended(STUCK).text());
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", ended(journey).text());
 		journey.goOn(scene.find(search, at(-1), END).route());
 		walks(journey, -1, -1);
 		closes(journey, DOOR, SWITCHED, false);
-		assertEquals(STUCK, journey.ended(STUCK));
+		assertEquals(STUCK, ended(journey));
 	}
 
 	@Test
@@ -168,8 +176,8 @@ class JourneyTest {
 		walks(journey, -1, 1);
 		closes(journey, DOOR, REFUSED, true);
 		walks(journey, 1, 3);
-		assertEquals("OK pos=0,1,3 left_open=0,1,0", journey.arrived("0,1,3").text());
-		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", journey.ended(STUCK).text());
+		assertEquals("OK pos=0,1,3 left_open=0,1,0", arrived(journey, "0,1,3").text());
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", ended(journey).text());
 	}
 
 	@Test
@@ -181,11 +189,11 @@ class JourneyTest {
 		opens(journey, NEXT, SWITCHED, true);
 		walks(journey, 0, 2);
 		closes(journey, DOOR, REFUSED, true);
-		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0, oak_door at 0,1,1 | hint=try again", journey.ended(STUCK).text(),
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0, oak_door at 0,1,1 | hint=try again", ended(journey).text(),
 			"one that did not close, and one that it had yet to close");
 		walks(journey, 2, 2);
 		closes(journey, NEXT, REFUSED, true);
-		assertEquals("OK pos=0,1,3 left_open=0,1,0;0,1,1", journey.arrived("0,1,3").text());
+		assertEquals("OK pos=0,1,3 left_open=0,1,0;0,1,1", arrived(journey, "0,1,3").text());
 	}
 
 	@Test
@@ -195,7 +203,24 @@ class JourneyTest {
 		opens(journey, DOOR, SWITCHED, true);
 		walks(journey, -1, 1);
 		closes(journey, DOOR, REFUSED, false);
-		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
+		assertEquals("OK pos=0,1,3", arrived(journey, "0,1,3").text());
+	}
+
+	@Test
+	void aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen() {
+		Journey journey = journey(DoorScene.of(DOOR, NEXT));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		assertEquals(STUCK, journey.ended(STUCK, DOOR::equals), "one that it had yet to close");
+		walks(journey, -1, 0);
+		opens(journey, NEXT, SWITCHED, true);
+		walks(journey, 0, 2);
+		closes(journey, DOOR, REFUSED, true);
+		walks(journey, 2, 2);
+		closes(journey, NEXT, REFUSED, true);
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,1 | hint=try again", journey.ended(STUCK, DOOR::equals).text());
+		assertEquals("OK pos=0,1,3 left_open=0,1,1", journey.arrived("0,1,3", DOOR::equals).text());
+		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3", _ -> true).text());
 	}
 
 	@Test
@@ -214,7 +239,7 @@ class JourneyTest {
 		assertEquals(new Next.Walk(at(1), List.of(at(0), at(-1))), journey.next());
 		journey.walked();
 		closes(journey, DOOR, SWITCHED, false);
-		assertEquals("OK pos=0,1,-2", journey.arrived("0,1,-2").text());
+		assertEquals("OK pos=0,1,-2", arrived(journey, "0,1,-2").text());
 	}
 
 	@Test

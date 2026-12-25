@@ -25,7 +25,7 @@ OK pos=15,252,-5
 OK pos=15,252,-5 left_open=12,64,-5
 ```
 
-`left_open` is only there when the player has opened a door on the way that could not be closed again. It is the lower half of the door, and several are separated by `;`.
+`left_open` is only there when the player has opened a door on the way that could not be closed again and is still open. It is the lower half of the door, and several are separated by `;`.
 
 ## The route
 
@@ -211,6 +211,8 @@ A door that does not close again does not stop the player. The reply tells of it
 ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=wait, and call get_status to see when you are resumed
 ```
 
+Neither of them names a door that somebody else has closed by then.
+
 It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 2 minutes more than the first route can take, the call ends as `STUCK`.
 
 ### Stairs and steps down
@@ -391,6 +393,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - A door behind a villager: the error says so after 3 seconds.
 - A door that the server does not let the player close again: the player arrives, and `left_open` names it.
 - A pause right after the click, and one in the doorway: the error names the door that is left open.
+- A door that somebody else closes right after the player has opened it: the walk ends, and the error names no door. One that the player could not close, but somebody else does while they walk on: there is no `left_open`.
 - A closed door as the target, by either half and without a height: the error.
 
 ### GotoSafetyGameTest

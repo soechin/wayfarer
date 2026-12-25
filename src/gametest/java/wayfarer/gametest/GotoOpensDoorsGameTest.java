@@ -70,6 +70,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			looksForAnotherWayWhenAMobIsInFrontOfIt(ctx, server, mcp);
 			tellsOfADoorThatItCannotClose(ctx, server, mcp);
 			tellsOfADoorThatAPauseLeavesOpen(ctx, server, mcp);
+			doesNotTellOfADoorThatSomebodyElseHasClosed(ctx, server, mcp);
 			aClosedDoorIsNoTarget(ctx, server, mcp);
 		}
 	}
@@ -242,6 +243,31 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			expectDoor(server, FLOOR, true, "a door that a pause has left open");
 		}
+		clear(ctx, server);
+	}
+
+	/** Right after goto has opened it, which ends the walk, and behind the player when goto could not close it. */
+	private static void doesNotTellOfADoorThatSomebodyElseHasClosed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server, FLOOR);
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		var walk = mcp.send("goto", target(BEYOND));
+		ctx.waitFor(mc -> isOpen(mc.level, FLOOR) && mc.player.input.keyPresses.forward());
+		placeDoor(ctx, server, FLOOR, "oak_door", "facing=south");
+		check("ERR STUCK | the blocks on the way changed; stopped at " + text(BEFORE) + " | hint=call goto again, or pick another target",
+			mcp.await(ctx, "goto", walk), "when somebody closes the door in front of the player");
+
+		BlockPos end = new BlockPos(0, FEET, 6);
+		wall(ctx, server, FLOOR);
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		walk = mcp.send("goto", target(end));
+		while (!server.computeOnServer(s -> isOpen(s.overworld(), FLOOR))) ctx.waitTick();
+		PROTECTED.addAll(List.of(FLOOR, FRONT));
+		// The player stops to close it a block before that.
+		ctx.waitFor(mc -> mc.player.blockPosition().equals(BEYOND));
+		expectDoor(server, FLOOR, true, "a door that the server keeps open");
+		placeDoor(ctx, server, FLOOR, "oak_door", "facing=south");
+		check("OK pos=" + text(end), mcp.await(ctx, "goto", walk), "when somebody closes the door behind the player");
+		PROTECTED.clear();
 		clear(ctx, server);
 	}
 

@@ -432,6 +432,7 @@
 | `tellsOfADoorThatDidNotCloseAndGoesOn` | 關不上的門會寫在回傳內容和錯誤裡，並繼續走 |
 | `namesEachDoorThatIsLeftOpen` | 有好幾扇時全都會寫出來，包括還沒去關的 |
 | `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | 關門出了問題、但門是關的，就不提 |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | 玩家看到已經關上的門，回傳內容和錯誤都不會提到；其他的照樣寫出來 |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
 | `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick，以及超過時的錯誤 |

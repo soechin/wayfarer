@@ -25,7 +25,7 @@ OK pos=15,252,-5
 OK pos=15,252,-5 left_open=12,64,-5
 ```
 
-玩家在路上打開的門關不回去時，才會有 `left_open`。寫的是門的下半部；有好幾扇時用 `;` 隔開。
+玩家在路上打開的門關不回去、到最後還開著時，才會有 `left_open`。寫的是門的下半部；有好幾扇時用 `;` 隔開。
 
 ## 路線
 
@@ -211,6 +211,8 @@ ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you ar
 ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=wait, and call get_status to see when you are resumed
 ```
 
+如果那時別人已經把門關上，兩種都不會提到那扇門。
+
 一定會結束：每條路線上的每扇門最多開一次，每換一條路，能開的門就少一扇。超過第一條路線最長所需的時間再加 2 分鐘時，會以 `STUCK` 結束。
 
 ### 階梯和往下半格
@@ -391,6 +393,7 @@ goto 要等走路結束，才把結果回傳給 AI。下面任何一種情況發
 - 門前有村民：3 秒後錯誤會說明。
 - 伺服器不讓玩家關回去的門：玩家會走到，`left_open` 會寫出那扇門。
 - 剛點完門就暫停，以及在門口暫停：錯誤會寫出哪扇門還開著。
+- 玩家剛開門，別人就把門關上：走路結束，錯誤不會提到門。玩家關不上、但繼續走時別人把它關上的門：不會有 `left_open`。
 - 拿關著的門當目標，上半、下半和不填高度都測：回傳錯誤。
 
 ### GotoSafetyGameTest

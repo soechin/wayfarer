@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -156,15 +157,24 @@ public final class Journey {
 		return route == null ? null : route.way(world, Math.max(at, stop() - left), most);
 	}
 
-	/** The reply at the end, for a player who is there. */
-	public ToolResult arrived(String pos) {
-		String open = leftOpen.stream().map(Door::text).collect(Collectors.joining(";"));
+	/**
+	 * The reply at the end, for a player who is there.
+	 *
+	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
+	 */
+	public ToolResult arrived(String pos, Predicate<Door> closed) {
+		String open = leftOpen.stream().filter(closed.negate()).map(Door::text).collect(Collectors.joining(";"));
 		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left_open", open.isEmpty() ? null : open));
 	}
 
-	/** The error of a call that ends early, with the doors that the player has left open. */
-	public ToolResult ended(ToolResult error) {
-		String open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).map(Door::name).collect(Collectors.joining(", "));
+	/**
+	 * The error of a call that ends early, with the doors that the player has left open.
+	 *
+	 * @param closed as for {@link #arrived}
+	 */
+	public ToolResult ended(ToolResult error, Predicate<Door> closed) {
+		String open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate()).map(Door::name)
+			.collect(Collectors.joining(", "));
 		return open.isEmpty() ? error : error.adding("; left open: " + open);
 	}
 

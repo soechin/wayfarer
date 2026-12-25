@@ -432,6 +432,7 @@ What the player does next on the way, and which doors they have left open.
 | `tellsOfADoorThatDidNotCloseAndGoesOn` | A door that did not close is in the reply and in errors, and the walk goes on |
 | `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close |
 | `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | When the click went wrong but the door is closed, nothing is told |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
 | `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take, and the error when they are over |
