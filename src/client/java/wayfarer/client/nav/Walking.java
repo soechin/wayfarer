@@ -90,18 +90,22 @@ public final class Walking {
 	/** The hint in lava without a shore. With one, the player gets out by themselves. */
 	private static final String LOWER_THE_EDGE = "lower the edge to the height of the lava with break_block, then call get_status until it says that you are out";
 	/** The hint when the target is right but too far for one walk. */
-	private static final String GO_PART_WAY = "go part of the way first";
+	private static final String GO_PART_WAY = "call goto to a place on the way there first, then call it again";
 
 	private Walking() {
 	}
 
-	/** A walk to {@code goal} along the route that is found in this world, or why there is none. */
-	public static Ready to(LocalPlayer player, Grid grid, Goal goal) {
+	/**
+	 * A walk to {@code goal} along the route that is found in this world, or why there is none.
+	 *
+	 * @param otherwise as for {@link #noPath}
+	 */
+	public static Ready to(LocalPlayer player, Grid grid, Goal goal, String otherwise) {
 		Pos start = place(player, grid);
 		ToolResult unable = unable(player, start, goal);
 		if (unable != null) return Ready.answered(unable);
 		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
-		if (!route.found()) return Ready.answered(noPath(player, start, goal, route, other -> PathFinder.find(grid, start, other)));
+		if (!route.found()) return Ready.answered(noPath(player, start, goal, route, other -> PathFinder.find(grid, start, other), otherwise));
 		return Ready.to(along(player, grid, goal, start, route.steps(), false));
 	}
 
@@ -142,7 +146,8 @@ public final class Walking {
 	public static ToolResult noStart(LocalPlayer player, String tool, String more) {
 		Grid blocks = around(player);
 		if (!blocks.standable(place(player, blocks))) return notStanding(player, more);
-		return ToolResult.error(ErrorCode.NO_PATH, "you are in a doorway, and " + tool + " leads around doors" + more, "leave it with goto first");
+		return ToolResult.error(ErrorCode.NO_PATH, "you are in a doorway, and " + tool + " leads around doors" + more,
+			"call goto to a place in front of the door or behind it first, then call it again");
 	}
 
 	/**
@@ -205,31 +210,34 @@ public final class Walking {
 	/**
 	 * The answer when the search has found no route.
 	 *
-	 * @param find looks for one from {@code start} to another goal
+	 * @param find      looks for one from {@code start} to another goal
+	 * @param otherwise the hint that names another way to get there than to walk, or null for the usual one
 	 */
-	public static ToolResult noPath(LocalPlayer player, Pos start, Goal goal, PathFinder.Result result, Function<Goal, PathFinder.Result> find) {
+	public static ToolResult noPath(LocalPlayer player, Pos start, Goal goal, PathFinder.Result result, Function<Goal, PathFinder.Result> find,
+			String otherwise) {
 		String noRoute = "no walking route to " + text(goal) + (goal.y() == null ? " at any height" : "");
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> notStanding(player, "");
 			case NO_SHORE -> noShore("");
 			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
-			case GOAL_NOT_STANDABLE -> wrongHeight(player, start, goal, find);
+			case GOAL_NOT_STANDABLE -> wrongHeight(player, start, goal, find, otherwise);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "
-				+ text(result.nearest()));
+				+ text(result.nearest()), otherwise);
 			case NO_WAY_OUT -> ToolResult.error(ErrorCode.NO_PATH, noRoute + ": you cannot walk out of the area you are in; the nearest place"
-				+ " you can reach is " + text(result.nearest()), "pick a target inside it");
+				+ " you can reach is " + text(result.nearest()), otherwise);
 			case TOO_FAR_TO_SEARCH -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " found within the search limit; the nearest place found is "
-				+ text(result.nearest()));
+				+ text(result.nearest()), otherwise == null ? null : "call goto to that nearest place first, then call it again; when that fails too, " + otherwise);
 		};
 	}
 
 	/** The answer to a goal at a height where nobody can stand: the height there that can be walked to, or why there is none. */
-	private static ToolResult wrongHeight(LocalPlayer player, Pos start, Goal goal, Function<Goal, PathFinder.Result> find) {
+	private static ToolResult wrongHeight(LocalPlayer player, Pos start, Goal goal, Function<Goal, PathFinder.Result> find, String otherwise) {
 		Goal anyHeight = new Goal(goal.x(), null, goal.z());
 		PathFinder.Result route = find.apply(anyHeight);
-		if (!route.found()) return noPath(player, start, anyHeight, route, find);
+		if (!route.found()) return noPath(player, start, anyHeight, route, find, otherwise);
 		Pos end = route.steps().isEmpty() ? start : route.steps().getLast();
-		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", "at this x and z you can walk to y=" + end.y());
+		return ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not a place to stand", otherwise == null ? null
+			: "call goto with y=" + end.y() + ", the height there that you can walk to; when it has to be y=" + goal.y() + ", " + otherwise);
 	}
 
 	private static String here(LocalPlayer player) {

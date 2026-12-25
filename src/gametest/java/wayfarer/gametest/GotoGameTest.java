@@ -32,6 +32,8 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * either side; the paused walk uses a row clear of it.
  */
 public class GotoGameTest implements FabricClientGameTest {
+	/** The hint when no way is open. */
+	private static final String MAKE_PATH = "call make_path with the same target, which digs and places blocks";
 	private static final int X = 12;
 	private static final int Z = -5;
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -90,18 +92,18 @@ public class GotoGameTest implements FabricClientGameTest {
 			if (!there) throw new AssertionError("the player is not on the step after goto said so");
 			check("OK pos=" + (X + SIDE) + "," + stepTop + "," + Z, mcp.call(ctx, "goto", target(X + SIDE, stepTop, Z)), "to where they are");
 
-			check("ERR NO_PATH | " + (X + SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=at this x and z you can walk to y="
-				+ stepTop, mcp.call(ctx, "goto", target(X + SIDE, AIR_Y, Z)), "for a target in the air above the player");
-			check("ERR NO_PATH | " + (X - SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=at this x and z you can walk to y="
-				+ FEET, mcp.call(ctx, "goto", target(X - SIDE, AIR_Y, Z)), "for a target in the air behind the wall");
-			String noRouteToWall = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
-				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=pick a target inside it";
-			check(noRouteToWall, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
+			check("ERR NO_PATH | " + (X + SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=call goto with y="
+				+ stepTop + ", the height there that you can walk to; when it has to be y=" + AIR_Y + ", " + MAKE_PATH, mcp.call(ctx, "goto", target(X + SIDE, AIR_Y, Z)), "for a target in the air above the player");
+			check("ERR NO_PATH | " + (X - SIDE) + "," + AIR_Y + "," + Z + " is not a place to stand | hint=call goto with y="
+				+ FEET + ", the height there that you can walk to; when it has to be y=" + AIR_Y + ", " + MAKE_PATH, mcp.call(ctx, "goto", target(X - SIDE, AIR_Y, Z)), "for a target in the air behind the wall");
+			String wallAtAnyHeight = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
+				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=";
+			check(wallAtAnyHeight + MAKE_PATH, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
 			// 64.4 blocks away, which must not read as 64.
 			int far = X + SIDE + PathFinder.MAX_DISTANCE;
 			int aside = Z + 7;
 			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + aside + " is " + (PathFinder.MAX_DISTANCE + 1)
-				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=go part of the way first",
+				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=call goto to a place on the way there first, then call it again",
 				mcp.call(ctx, "goto", target(far, FEET, aside)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
@@ -157,9 +159,10 @@ public class GotoGameTest implements FabricClientGameTest {
 			int wallTop = FEET + WALL_HEIGHT;
 			String noRoute = "ERR NO_PATH | no walking route to " + X + "," + wallTop + "," + Z;
 			String nearest = "; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z;
-			check(noRoute + ": you cannot walk out of the area you are in" + nearest + " | hint=pick a target inside it",
+			check(noRoute + ": you cannot walk out of the area you are in" + nearest + " | hint=" + MAKE_PATH,
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with no way off the platform");
-			check(noRouteToWall, mcp.call(ctx, "goto", target(X, Z)), "for the wall, without a height");
+			check(wallAtAnyHeight + "call make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",
+				mcp.call(ctx, "goto", target(X, Z)), "for the wall, without a height");
 
 			givesUpAfterTheSearchLimit(ctx, server, mcp);
 			teleport(ctx, server, ROW_END, FEET, FREE_ROW);
@@ -170,8 +173,8 @@ public class GotoGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
 			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
 			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
-				+ " | hint=go part of the way first", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
-			check(noRoute + " in the loaded area" + nearest + " | hint=call get_surroundings to look around, then pick another target",
+				+ " | hint=call goto to a place on the way there first, then call it again", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
+			check(noRoute + " in the loaded area" + nearest + " | hint=" + MAKE_PATH,
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
@@ -257,7 +260,7 @@ public class GotoGameTest implements FabricClientGameTest {
 		teleport(ctx, server, ROW_END, ground, z);
 		check("ERR NO_PATH | no walking route to " + pillar + "," + (ground + WALL_HEIGHT) + "," + z + " found within the search limit;"
 			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z
-			+ " | hint=call get_surroundings to look around, then pick another target",
+			+ " | hint=call goto to that nearest place first, then call it again; when that fails too, " + MAKE_PATH,
 			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar");
 	}
 

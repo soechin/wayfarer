@@ -514,6 +514,8 @@
 | `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
 | `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
+| `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | 只有一側有壓力板時，從那一側有路、回來沒有路；關著的門不能當目標 |
 | `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | 在關著的鐵門門口時，只有往沒有門板的那一側有路，就算兩側都有壓力板也一樣 |

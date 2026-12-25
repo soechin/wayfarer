@@ -20,6 +20,12 @@ import java.util.Map;
  * there. Nothing depends on them, so the work goes on when one cannot be placed. One object for each call of a tool. Client thread only.
  */
 public final class Torches {
+	/**
+	 * How many blocks the light of a torch reaches, and so how far apart they stand at least where it is dark. Vanilla: it gets 1 weaker with each
+	 * block, and monsters appear only where there is none ({@code DimensionType.monsterSpawnBlockLightLimit}).
+	 */
+	public static final int LIGHT = Blocks.TORCH.defaultBlockState().getLightEmission();
+
 	private final LocalPlayer player;
 	/** Where the last one was to go. One that does not hold there, as on leaves, is not tried again before the player is somewhere else. */
 	private Pos last;
@@ -53,7 +59,7 @@ public final class Torches {
 	/** Whether there is nothing in the place that a torch would replace, such as grass, and it needs one. */
 	private boolean isDark(Pos place) {
 		return player.level().getBlockState(BlockSurroundings.at(place)).isAir() && Darkness.needsTorch(light(LightLayer.BLOCK, place), light(LightLayer.SKY, place),
-			player.level().dimensionType().monsterSpawnBlockLightLimit(), Blocks.TORCH.defaultBlockState().getLightEmission());
+			player.level().dimensionType().monsterSpawnBlockLightLimit(), LIGHT);
 	}
 
 	/** Vanilla brings it up to date once a frame ({@code ClientLevel.update}), so it is right by the time that the player gets into a place just dug. */

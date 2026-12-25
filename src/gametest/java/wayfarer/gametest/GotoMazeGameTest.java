@@ -121,7 +121,7 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 			for (NoWay no : NO_WAY) {
 				Pos to = maze.place(no.leg.to);
 				walk(ctx, server, mcp, no.leg, "ERR NO_PATH | no walking route to " + text(to) + ": you cannot walk out of the area you are in"
-					+ "; the nearest place you can reach is " + text(to.offset(-no.west, 0, 0)) + " | hint=pick a target inside it");
+					+ "; the nearest place you can reach is " + text(to.offset(-no.west, 0, 0)) + " | hint=call make_path with the same target, which digs and places blocks");
 			}
 			findsAnotherWayWhenAWallAppears(ctx, server, mcp);
 			walksOverStairsWithoutAJump(ctx, server, mcp);

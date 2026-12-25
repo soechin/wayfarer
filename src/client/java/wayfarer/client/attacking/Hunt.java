@@ -66,7 +66,7 @@ final class Hunt {
 
 	private void look(Mob prey) {
 		end = prey.blockPosition();
-		Ready ready = Walking.to(player, Walking.around(player), new Goal(end.getX(), end.getY(), end.getZ()));
+		Ready ready = Walking.to(player, Walking.around(player), new Goal(end.getX(), end.getY(), end.getZ()), null);
 		walk = ready.action();
 		if (!progress.isCutOff(walk != null)) return;
 		cutOff.add(prey);

@@ -67,6 +67,20 @@ class RouteSearchTest {
 	}
 
 	@Test
+	void withoutAWayTheNextStepIsToMakeOne() {
+		assertEquals("call make_path with the same target, which digs and places blocks", search.otherwise(Goal.at(END)));
+		assertEquals("call make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",
+			search.otherwise(new Goal(END.x(), null, END.z())));
+	}
+
+	@Test
+	void aDoorThatStaysClosedIsOpenedBeforeAWayIsMade() {
+		DoorScene.of(WITH_TORCH).find(search, START, END);
+		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target,"
+			+ " which digs and places blocks", search.otherwise(Goal.at(END)));
+	}
+
+	@Test
 	void anIronDoorIsAWallThatNobodyNames() {
 		assertNull(DoorScene.of(IRON).find(search, START, END).route());
 		assertEquals(NO_WAY, search.withDoors(NO_WAY));

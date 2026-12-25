@@ -157,7 +157,7 @@ Who has not come down after 3 seconds, such as a player who flies, gets the `NO_
 
 When nobody can stand at the given `y`, the player does not move.
 
-- The hint names the height the player would get to without `y`, for example `at this x and z you can walk to y=139`.
+- The hint names the height the player would get to without `y`, for example `call goto with y=139, the height there that you can walk to`, and [make_path](make_path.md) for when it has to be the other height.
 - If there is none, the error is the same as without `y`: there is no route at any height, or a [closed door](#doors) is there.
 
 ### No route
@@ -172,7 +172,7 @@ The error names the place nearest to the target among those the search reached, 
 
 When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.
 
-The error then says so, and its hint is to pick a target inside that area.
+The error then says so, and its hint is to call [make_path](make_path.md) with the same target. Where a door stays closed, opening it with [switch_block](switch_block.md) comes first.
 
 ## The walk
 
@@ -236,7 +236,7 @@ When a door does not open, it counts as a wall until the call ends, and the play
 When there is no other way, the error names each of these doors and says why:
 
 ```
-ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=pick a target inside it
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
 ```
 
 A door that does not close again does not stop the player. The reply tells of it as [`left_open`](#reply). When the call ends early between opening a door and closing it, the error tells which one is open:

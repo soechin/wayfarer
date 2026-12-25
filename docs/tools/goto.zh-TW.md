@@ -157,7 +157,7 @@ OK pos=15,252,-5 one_way=12,64,-5
 
 填的 `y` 不能站時，玩家不會移動。
 
-- 提示會寫出不填 `y` 時會走到的高度，例如 `at this x and z you can walk to y=139`。
+- 提示會寫出不填 `y` 時會走到的高度，例如 `call goto with y=139, the height there that you can walk to`；一定要到原本的高度時，就用 [make_path](make_path.zh-TW.md)。
 - 如果都走不到，錯誤就跟不填 `y` 時一樣：任何高度都沒有路，或那裡是[關著的門](#門)。
 
 ### 沒有路
@@ -172,7 +172,7 @@ OK pos=15,252,-5 one_way=12,64,-5
 
 沒有路，而且玩家走得到的地方都不在未載入區域的旁邊，就表示玩家被困住了，例如在屋頂上、坑裡，或鐵門關著的房間裡。
 
-這時錯誤訊息會直接說明，提示則是選這塊區域裡面的目標。
+這時錯誤訊息會直接說明，提示則是用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果有門打不開，會先提示用 [switch_block](switch_block.zh-TW.md) 開門。
 
 ## 走路
 
@@ -236,7 +236,7 @@ OK pos=15,252,-5 one_way=12,64,-5
 沒有別的路時，錯誤會寫出每一扇這樣的門和原因：
 
 ```
-ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=pick a target inside it
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
 ```
 
 門關不回去時會繼續走，並寫在回傳內容的 [`left_open`](#回傳內容)。如果開了門、還沒關就提早結束，錯誤會寫出哪一扇還開著：

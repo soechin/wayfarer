@@ -67,7 +67,7 @@ public final class Entering {
 		ToolResult unable = Walking.unable(player, Walking.place(player, grid), goal);
 		if (unable != null) return Started.answered(unable);
 		if (Landing.isNeeded(player)) return control.start(player, new Landing(player, null, doing(pos), HudText.ENTERING_PORTAL.of()), cancelled);
-		Ready walk = Walking.to(player, grid, goal);
+		Ready walk = Walking.to(player, grid, goal, "call make_path to a place beside the portal, then call enter_portal again");
 		return walk.action() == null ? Started.answered(walk.answer()) : control.start(player, new Passage(player, pos, walk.action()), cancelled);
 	}
 

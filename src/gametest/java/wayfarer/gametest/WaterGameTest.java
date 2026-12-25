@@ -99,7 +99,7 @@ public class WaterGameTest implements FabricClientGameTest {
 			arrives(ctx, mcp, "goto", bank, "from the river");
 		}
 		check("ERR NO_PATH | no walking route to " + text(EAST_BANK) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
-			+ text(new BlockPos(-RIVER_HALF_WIDTH - 1, FEET, 0)) + " | hint=pick a target inside it", mcp.call(ctx, "goto", target(EAST_BANK)), "over the river");
+			+ text(new BlockPos(-RIVER_HALF_WIDTH - 1, FEET, 0)) + " | hint=call make_path with the same target, which digs and places blocks", mcp.call(ctx, "goto", target(EAST_BANK)), "over the river");
 	}
 
 	private static void makesAPathFromTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

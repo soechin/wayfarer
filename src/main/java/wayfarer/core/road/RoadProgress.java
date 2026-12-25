@@ -10,7 +10,7 @@ public final class RoadProgress {
 	 * Design choice: after 2 minutes nothing new is begun, so that the AI gets to look around in between. Cost: a far target takes
 	 * several calls.
 	 */
-	static final int WORK_TICKS = 120 * WaitLimits.SECOND;
+	public static final int WORK_TICKS = 120 * WaitLimits.SECOND;
 	/**
 	 * Design choice: as long as a call may take, so what is still going on 20 seconds after {@link #WORK_TICKS} is stopped. That is enough
 	 * for all but a block that takes nearly as long as {@code BreakProgress.MAX_SECONDS} allows. Cost: the next call has to begin with such

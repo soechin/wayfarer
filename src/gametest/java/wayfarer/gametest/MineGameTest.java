@@ -173,7 +173,8 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ORE, "iron_ore");
 		placeDoor(ctx, server, new BlockPos(0, FEET, 0), "oak_door", "facing=south,open=true");
 		carry(ctx, server, 0, List.of("stone_pickaxe"));
-		check("ERR NO_PATH | you are in a doorway, and mine leads around doors | hint=leave it with goto first", mine(ctx, mcp, ORE), "from a doorway");
+		check("ERR NO_PATH | you are in a doorway, and mine leads around doors | hint=call goto to a place in front of the door or behind it first, then"
+			+ " call it again", mine(ctx, mcp, ORE), "from a doorway");
 		expectOnServer(server, ORE, "iron_ore", "from a doorway");
 	}
 

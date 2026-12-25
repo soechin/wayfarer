@@ -43,19 +43,22 @@ record WayAhead(Route route, ToolResult none) {
 		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, start, end);
 		RouteSearch.Found found = find.apply(goal);
 		if (found.route() != null) return new WayAhead(found.route(), null);
-		return new WayAhead(null, search.withDoors(none(player, start, goal, found, find)));
+		return new WayAhead(null, search.withDoors(none(player, start, goal, found, find, search.otherwise(goal))));
 	}
 
 	/**
 	 * The answer when there is none. {@link Walking#noPath} knows of no closed doors. As there, a height at which nobody can stand gets the same
 	 * answer as any height, when the player cannot walk to any.
+	 *
+	 * @param otherwise as for {@link Walking#noPath}
 	 */
-	private static ToolResult none(LocalPlayer player, Pos start, Goal goal, RouteSearch.Found found, Function<Goal, RouteSearch.Found> find) {
+	private static ToolResult none(LocalPlayer player, Pos start, Goal goal, RouteSearch.Found found, Function<Goal, RouteSearch.Found> find,
+			String otherwise) {
 		if (found.there() != null) return found.there().noTarget(Walking.text(goal));
 		Goal anyHeight = new Goal(goal.x(), null, goal.z());
 		RouteSearch.Found other = found.result().failure() == PathFinder.Failure.GOAL_NOT_STANDABLE ? find.apply(anyHeight) : found;
 		return other.there() != null ? other.there().noTarget(Walking.text(anyHeight))
-			: Walking.noPath(player, start, goal, found.result(), _ -> other.result());
+			: Walking.noPath(player, start, goal, found.result(), _ -> other.result(), otherwise);
 	}
 
 	/** The closed door that has a half there, or null. */

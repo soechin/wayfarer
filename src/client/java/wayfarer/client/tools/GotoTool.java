@@ -18,20 +18,23 @@ public final class GotoTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Going going = new Going(control);
 		JsonObject props = new JsonObject();
-		props.add("x", Args.integerSchema("block x; east is +x"));
-		props.add("y", Args.integerSchema("block y of your feet when standing there; leave it out unless the height matters, and you "
-			+ "go to the place at x,z that is reached soonest, whatever its height"));
-		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
+		props.add("x", Args.integerSchema("block x where your feet are to be, such as 12; east is +x"));
+		props.add("y", Args.integerSchema("block y where your feet are to be, such as 64. Give it when the height matters; leave it out to go to the place at x,z "
+			+ "that is reached soonest, whatever its height, which can also be a cave below"));
+		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("goto",
-			"Walk to a block position (where your feet will be, as pos in get_status). Walks around obstacles, climbs " + Body.CLIMB + " block and "
-				+ "drops up to " + Body.MAX_DROP + ". Opens doors of wood or copper on the way and closes them behind you; one that was open stays "
-				+ "open, and left_open= tells of one that would not close. Goes through an iron door only over a pressure plate of wood or stone "
-				+ "right in front of it, and one_way= tells of one that has none on the side where you came out, so that you cannot go back "
-				+ "through it. Does not open other iron doors, fence gates or trapdoors, nor a door with something on it that would come off, "
-				+ "such as a torch. Gets you out of water, but never into it. Does not dig, place or jump over gaps, does not walk into portals "
-				+ "(enter_portal does), and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
-				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you, and after "
-				+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds at the latest: call it again with the same target to go on.",
+			"Walks to a block position up to " + PathFinder.MAX_DISTANCE + " blocks away on ways that are open: around obstacles, up steps of " + Body.CLIMB
+				+ " block, down drops of up to " + Body.MAX_DROP + " blocks, and through doors of wood or copper, which it opens and closes again by itself. "
+				+ "To get somewhere, call goto first. When the way leads through rock or a wall, up a cliff, or over water, lava or a gap, call make_path with "
+				+ "the same target: it digs and places blocks. To go into a portal, call enter_portal. "
+				+ "Choose a place where you can stand: on stairs or on a block with a flat top, with 2 blocks of room for your body. For something such as a chest, "
+				+ "a bed or an animal, choose the place beside it. When the target is farther away, call goto for one part of the way after the other. "
+				+ "When you are in water, it swims to the shore first and walks on from there. "
+				+ "A closed fence gate or trapdoor on the way: open it with switch_block first. An iron door opens by itself when a pressure plate of wood or stone is "
+				+ "right in front of it; for any other iron door, switch the lever or button beside it with switch_block first. "
+				+ "The reply comes when you are there, after " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds at the latest: pos= is where you are. left_open= is a "
+				+ "door that is still open behind you: close it with switch_block. one_way= is an iron door behind you that does not open from your side: take another "
+				+ "way back.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
 				return ActionCall.runOnceDown("walking", cancelled, stop -> going.start(goal, stop));

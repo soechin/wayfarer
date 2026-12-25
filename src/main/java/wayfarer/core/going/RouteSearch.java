@@ -54,6 +54,16 @@ public final class RouteSearch {
 		shut.put(door, " did not open: " + why);
 	}
 
+	/**
+	 * What else there is to do when no way was found to walk to the goal. A door that stays closed comes first, because behind it no block has to be
+	 * dug or placed.
+	 */
+	public String otherwise(Goal goal) {
+		String target = goal.y() != null ? "the same target" : "the same x and z and with the y where your feet are to be";
+		String dig = "call make_path with " + target + ", which digs and places blocks";
+		return shut.isEmpty() ? dig : "open the door that is named here with switch_block, then call goto again; when that fails too, " + dig;
+	}
+
 	/** An error that there is no way, with the doors that stay closed. */
 	public ToolResult withDoors(ToolResult error) {
 		StringBuilder doors = new StringBuilder();

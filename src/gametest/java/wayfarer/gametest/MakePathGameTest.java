@@ -222,8 +222,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int air = count(server, Blocks.AIR);
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, GAP - 1)) + "; what it left alone, not always in the way: blocks that are not natural, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
-			+ " call make_path again, or break_block what is not natural, or pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack), then"
+			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
 		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
 	}
 
@@ -238,7 +238,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, ledge)) + "; what it left alone, not always in the way: blocks that you cannot break; one block could not be"
 			+ " placed: nether_portal at " + text(new BlockPos(0, FEET + 1, ledge)) + " is in front of " + text(new BlockPos(0, Y, ledge - 1))
-			+ " | hint=call make_path to that place, then place_block where a floor is missing or break_block what is not natural, or pick another target",
+			+ " | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that"
+			+ " fails too, pick another target",
 			makePath(ctx, mcp, BEHIND_THE_GAP), "out of a portal on a ledge");
 	}
 
@@ -314,8 +315,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		BlockPos behind = new BlockPos(0, FEET, border - 1);
 		check("ERR NO_PATH | no way to " + text(behind) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, wall - 1)) + "; what it left alone, not always in the way: blocks that you cannot break, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
-			+ " call make_path again, or break_block what is not natural, or pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack), then"
+			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
 		BlockPos beyond = new BlockPos(0, FEET, -border - 1);
 		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=call get_surroundings to look around, then pick another target",
 			makePath(ctx, mcp, beyond), "beyond the border");
@@ -334,10 +335,11 @@ public class MakePathGameTest implements FabricClientGameTest {
 		BlockPos outside = new BlockPos(0, FEET, SOUTH);
 		check("ERR NO_PATH | no way to " + text(outside) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural | hint=call make_path to"
-			+ " that place, then place_block where a floor is missing or break_block what is not natural, or pick another target", makePath(ctx, mcp, outside), "out of a house of planks with an open door");
+			+ " that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that fails too, pick another target", makePath(ctx, mcp, outside), "out of a house of planks with an open door");
 		checkCount(server, Blocks.OAK_PLANKS, planks, "no planks should be broken");
 		teleport(ctx, server, 0, FEET, 2);
-		check("ERR NO_PATH | you are in a doorway, and make_path leads around doors | hint=leave it with goto first", makePath(ctx, mcp, outside), "from a doorway");
+		check("ERR NO_PATH | you are in a doorway, and make_path leads around doors | hint=call goto to a place in front of the door or behind it first, then"
+			+ " call it again", makePath(ctx, mcp, outside), "from a doorway");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -43,7 +43,9 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 	/** The error when the wall shuts the player in. */
 	private static final String SHUT_IN = "ERR NO_PATH | no walking route to " + text(BEYOND)
 		+ ": you cannot walk out of the area you are in; the nearest place you can reach is " + text(BEFORE);
-	private static final String INSIDE = " | hint=pick a target inside it";
+	private static final String ANOTHER_WAY = "call make_path with the same target, which digs and places blocks";
+	private static final String MAKE_PATH = " | hint=" + ANOTHER_WAY;
+	private static final String OPEN_IT = " | hint=open the door that is named here with switch_block, then call goto again; when that fails too, " + ANOTHER_WAY;
 	/** Blocks that the server lets nobody use, as in a protected area of a server. The client does not know of it. */
 	private static final Set<BlockPos> PROTECTED = ConcurrentHashMap.newKeySet();
 
@@ -196,7 +198,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND) + " one_way=" + text(FLOOR), "through a door with a pressure plate only in front");
 		awaitClosed(ctx, server);
 		goes(ctx, mcp, START, "ERR NO_PATH | no walking route to " + text(START) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
-			+ text(BEHIND) + INSIDE, "back from there");
+			+ text(BEHIND) + MAKE_PATH, "back from there");
 		clear(ctx, server);
 	}
 
@@ -217,11 +219,11 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		ironDoor(ctx, server, "facing=south,powered=true", "stone_pressure_plate", BEFORE);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
 		goes(ctx, mcp, BEYOND, SHUT_IN + "; iron_door at " + text(FLOOR) + " did not open: the pressure plate in front of it did not open it; stopped at "
-			+ text(BEFORE) + INSIDE, "with a pressure plate that does not open the door");
+			+ text(BEFORE) + OPEN_IT, "with a pressure plate that does not open the door");
 
 		ironDoor(ctx, server, "facing=south", "heavy_weighted_pressure_plate", BEFORE);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
-		expectOpened(false, goes(ctx, mcp, BEYOND, SHUT_IN + INSIDE, "with a pressure plate of iron"), "a door with a pressure plate of iron");
+		expectOpened(false, goes(ctx, mcp, BEYOND, SHUT_IN + MAKE_PATH, "with a pressure plate of iron"), "a door with a pressure plate of iron");
 		clear(ctx, server);
 	}
 
@@ -241,14 +243,14 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		wall(ctx, server, FLOOR);
 		placeDoor(ctx, server, FLOOR, "iron_door", "facing=south");
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
-		goes(ctx, mcp, BEYOND, SHUT_IN + INSIDE, "with an iron door");
+		goes(ctx, mcp, BEYOND, SHUT_IN + MAKE_PATH, "with an iron door");
 		clear(ctx, server);
 
 		wall(ctx, server, FLOOR);
 		BlockPos torch = FRONT.north();
 		place(ctx, server, torch, "wall_torch[facing=north]");
 		expectOpened(false, goes(ctx, mcp, BEYOND, SHUT_IN + "; " + DOOR + " stays closed, because wall_torch at " + text(torch)
-			+ " would come off or down with it; switch_block opens it all the same" + INSIDE, "with a torch on the door"), "a door with a torch");
+			+ " would come off or down with it; switch_block opens it all the same" + OPEN_IT, "with a torch on the door"), "a door with a torch");
 		expectOnServer(server, torch, "wall_torch", "on a door that goto left alone");
 		gap(ctx, server, 3);
 		goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND), "around a door with a torch");
@@ -260,7 +262,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		place(ctx, server, torch, "wall_torch[facing=north]");
 		check(SHUT_IN + "; " + DOOR + " did not open: wall_torch at " + text(torch) + " would come off or down with it; switch_block opens it all the same"
-			+ "; stopped at " + text(BEFORE) + INSIDE, mcp.await(ctx, "goto", walk), "with a torch that somebody puts on the door meanwhile");
+			+ "; stopped at " + text(BEFORE) + OPEN_IT, mcp.await(ctx, "goto", walk), "with a torch that somebody puts on the door meanwhile");
 		expectOnServer(server, torch, "wall_torch", "on a door that goto left alone after all");
 		clear(ctx, server);
 	}
@@ -270,7 +272,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		PROTECTED.addAll(List.of(FLOOR, FRONT));
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
 		goes(ctx, mcp, BEYOND, SHUT_IN + "; " + DOOR + " did not open: the server has oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]"
-			+ " there after switching " + DOOR + " to open; it may not allow it; stopped at " + text(BEFORE) + INSIDE, "with a protected door");
+			+ " there after switching " + DOOR + " to open; it may not allow it; stopped at " + text(BEFORE) + OPEN_IT, "with a protected door");
 		checkKeyboard(ctx, "goto in front of a protected door");
 		gap(ctx, server, 3);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
@@ -286,7 +288,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		placeDoor(ctx, server, FLOOR, "oak_door", "facing=north");
 		BlockScene.summonVillager(ctx, server, FLOOR);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
-		goes(ctx, mcp, BEYOND, SHUT_IN + "; " + DOOR + " did not open: something is in the way of " + DOOR + ", such as a mob; stopped at " + text(BEFORE) + INSIDE,
+		goes(ctx, mcp, BEYOND, SHUT_IN + "; " + DOOR + " did not open: something is in the way of " + DOOR + ", such as a mob; stopped at " + text(BEFORE) + OPEN_IT,
 			"with a villager in the doorway");
 		expectDoor(server, FLOOR, false, "a door behind a villager");
 		BlockScene.removeVillager(ctx, server, FLOOR);
