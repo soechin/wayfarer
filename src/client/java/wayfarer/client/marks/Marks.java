@@ -1,20 +1,24 @@
 package wayfarer.client.marks;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Watchable;
+import wayfarer.core.nav.Way;
 
 import java.util.function.Supplier;
 
 /** Shows in the world what the player is doing for the AI or against mobs, only for the player who watches, and only while it goes on. */
 public final class Marks {
-	/** How many game ticks after the end the last mark is gone. */
-	public static final int LIFETIME = WayMarks.LIFETIME;
-
 	private final Supplier<Watchable> watched;
-	private final WayMarks way = new WayMarks();
-	private final WorkMarks work = new WorkMarks();
+	private final WayMarks wayMarks = new WayMarks();
+	private final WorkMarks workMarks = new WorkMarks();
+	/** Where the player is walking, or null. */
+	private Way way;
 
 	private Marks(Supplier<Watchable> watched) {
 		this.watched = watched;
@@ -24,17 +28,25 @@ public final class Marks {
 	public static void register(Supplier<Watchable> watched) {
 		Marks marks = new Marks(watched);
 		ClientTickEvents.END_CLIENT_TICK.register(marks::tick);
-		LevelRenderEvents.COLLECT_SUBMITS.register(marks.work::draw);
+		LevelExtractionEvents.END_EXTRACTION.register(marks::follow);
+		LevelRenderEvents.COLLECT_SUBMITS.register(marks::draw);
 	}
 
 	private void tick(Minecraft mc) {
 		// The key that hides the HUD (F1) hides the marks, too.
 		Watchable now = mc.player == null || mc.gui.hud.isHidden() ? null : watched.get();
 		FoeMark.set(now == null ? null : now.foe());
-		work.show(mc.level, now == null ? null : now.work());
-		// Particles stand still then, and would pile up.
-		if (now == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
-		work.light();
-		if (now.way() != null) way.light(mc, now.way());
+		way = now == null ? null : now.way();
+		workMarks.show(mc.level, now == null ? null : now.work());
+	}
+
+	/** In every frame, so that the line on the floor moves along with the player as smoothly as they walk. */
+	private void follow(LevelExtractionContext context) {
+		wayMarks.show(way, way == null ? Vec3.ZERO : Minecraft.getInstance().player.getPosition(context.deltaTracker().getGameTimeDeltaPartialTick(false)));
+	}
+
+	private void draw(LevelSubmitContext context) {
+		wayMarks.draw(context);
+		workMarks.draw(context);
 	}
 }

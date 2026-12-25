@@ -460,37 +460,28 @@
 
 ### TrailTest
 
-接下來幾步路上的光點。
+地面上沿著接下來幾步路的線。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `threeLightsForEachStepAfterTheOneReachedLast` | 每一步三個，稍微高過地面，玩家所在的那一格沒有 |
-| `noLightsAtTheGoal` | 目標那一格沒有，因為光柱在那裡 |
-| `theyGoAroundACornerInACurve` | 轉角的光點比格子中央更靠內側 |
-| `theyRiseBeforeAHigherStepAndSinkAfterIt` | 上下一格時，光點在邊緣之前或之後改變高度，不會跑進方塊裡 |
-| `theLastOnesAreSmallerUnlessTheyEndAtTheGoal` | 最後四步的光點逐漸變小，除非接著就是目標 |
-
-### BeamTest
-
-目標上的光點。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theFartherAwayTheHigherAndWider` | 近處 5 格高，40 格以外 20 格高；越高就越寬，光點也越多 |
-| `onlyTheRingRightInFrontOfThePlayer` | 不到 3 格時沒有光柱，地上那一圈不變 |
-| `theRingIsOnTheFloorInsideTheBlock` | 那一圈的光點都稍微高過地面，而且在格子裡 |
-| `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | 從底部到頂端，光點越來越小，也越靠近中央 |
-| `thereAreFewerLightsTowardTheTop` | 四分之三的光點在下半部 |
+| `theLineBeginsHalfAStepBeforeThePlayer` | 從玩家前方半步開始，再半步就完全顯示；稍微高過地面，每個地方都一樣寬 |
+| `itEndsAtTheBlockOfTheGoal` | 目標那一格裡沒有線，因為它有自己的標示 |
+| `theLastStepsFade` | 顯示的最後四步逐漸變淡，直到看不見 |
+| `nothingJumpsWhenThePlayerGetsToTheNextStep` | 走到下一步的前後，線上每個地方的深淺都一樣 |
+| `itGoesAroundACornerInACurve` | 轉角的線比格子中央更靠內側 |
+| `itRisesBeforeAHigherStepAndSinksAfterIt` | 上下一格時，線在邊緣之前或之後改變高度，不會跑進方塊裡 |
+| `straightUpItStaysAsWide` | 在梯子上和走過去的路上一樣寬，從梯子底下開始走時也是 |
+| `aRoadCanBeginWithTheSamePlaceTwice` | 第一步還在同一個地方也不會出錯 |
 
 ### OpeningTest
 
-要挖的方塊周圍的光點，以及這些方塊有哪些面看得到。
+要挖的方塊有哪些面看得到。線就圍在這些面的外圍。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theLightsGoAroundAllBlocksLikeADoorFrame` | 牆上的兩個方塊，光點繞在兩個的外圍，稍微在牆的前面，兩個之間沒有 |
-| `whereTwoSidesMeetThereIsOneRowOfLights` | 兩個看得到的面相接的那條邊只有一排光點，在兩個面的外側 |
-| `whatIsHiddenIsNotShown` | 被擋住的方塊沒有面，也沒有光點 |
+| `onlyTheSidesInFrontOfTheWallAreShown` | 牆上的兩個方塊只顯示正面 |
+| `theSideBetweenTwoBlocksToDigIsNotShown` | 相鄰的兩個方塊會當成一整塊顯示 |
+| `whatIsHiddenIsNotShown` | 被擋住的方塊沒有面可以顯示 |
 | `everySideFacesOutward` | 每一面的四個角都在方塊的那一側，順序讓它朝外 |
 
 ## 破壞方塊（`core/breaking`）

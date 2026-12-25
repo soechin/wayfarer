@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OpeningTest {
-	private static final int PER_EDGE = 5;
 	private static final Pos BLOCK = new Pos(3, 64, 0);
 	private static final Pos NORTH = new Pos(0, 0, -1);
 
@@ -23,29 +22,21 @@ class OpeningTest {
 	}
 
 	@Test
-	void theLightsGoAroundAllBlocksLikeADoorFrame() {
-		Opening door = inAWall(BLOCK, BLOCK.up(1));
-		assertEquals(Set.of(new Face(BLOCK, NORTH), new Face(BLOCK.up(1), NORTH)), new HashSet<>(door.faces()));
-		assertEquals(6 * PER_EDGE, door.motes().size(), "one block wide and two high");
-		for (Mote mote : door.motes()) {
-			assertTrue(mote.z() < 0, "before the wall: " + mote);
-			assertFalse(mote.y() == 65 && mote.x() > 3 && mote.x() < 4, "none between the two blocks: " + mote);
-		}
+	void onlyTheSidesInFrontOfTheWallAreShown() {
+		assertEquals(Set.of(new Face(BLOCK, NORTH), new Face(BLOCK.up(1), NORTH)), new HashSet<>(inAWall(BLOCK, BLOCK.up(1)).faces()));
 	}
 
 	@Test
-	void whereTwoSidesMeetThereIsOneRowOfLights() {
-		Opening edge = new Opening(List.of(BLOCK), pos -> pos.z() >= 0 && pos.y() <= 64);
-		assertEquals(2, edge.faces().size(), "the front and the top");
-		assertEquals(7 * PER_EDGE, edge.motes().size());
-		assertTrue(edge.motes().stream().anyMatch(mote -> mote.z() < 0 && mote.y() > 65), "before both of them");
+	void theSideBetweenTwoBlocksToDigIsNotShown() {
+		Opening both = new Opening(List.of(BLOCK, BLOCK.up(1)), _ -> false);
+		assertEquals(10, both.faces().size(), "five of each block");
+		assertFalse(both.faces().contains(new Face(BLOCK, new Pos(0, 1, 0))));
+		assertFalse(both.faces().contains(new Face(BLOCK.up(1), new Pos(0, -1, 0))));
 	}
 
 	@Test
 	void whatIsHiddenIsNotShown() {
-		Opening inside = inAWall(new Pos(3, 64, 1));
-		assertTrue(inside.faces().isEmpty());
-		assertTrue(inside.motes().isEmpty());
+		assertTrue(inAWall(new Pos(3, 64, 1)).faces().isEmpty());
 	}
 
 	@Test

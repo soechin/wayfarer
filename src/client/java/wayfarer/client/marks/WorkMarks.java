@@ -16,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Watchable.Work;
+import wayfarer.client.marks.Quads.Corner;
 import wayfarer.core.marks.Opening;
 import wayfarer.core.nav.Pos;
 
@@ -24,12 +25,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Shows what the player is going to dig and to place: orange lights around each opening, and see-through blocks. */
+/** Shows what the player is going to dig and to place: a glowing orange line around each opening, and see-through blocks. */
 final class WorkMarks {
-	/** Design choice: shorter than on the way, because a block of stone is dug in 14 game ticks with an iron pickaxe, and its lights go with it. */
-	private static final int LIFETIME = 8;
-	/** Design choice: an orange that neither the way nor most blocks have. RGB. */
-	private static final int COLOR = 0xFFA050;
+	/** Design choice: an orange that neither the way nor most blocks have. ARGB. */
+	private static final int COLOR = 0xFFFFA050;
 	/** Design choice: the same orange over the blocks to dig, so faint that they still look like themselves. ARGB. */
 	private static final int TINT = 0x20FF9640;
 	/** Design choice: see-through enough not to be taken for a block that is there. ARGB. */
@@ -41,38 +40,28 @@ final class WorkMarks {
 	private record Ghost(Pos place, int light) {
 	}
 
-	private final Lights lights = new Lights(COLOR, LIFETIME);
-	/** What to draw in each frame until the next game tick. The first one is null when there is nothing to show. */
-	private Opening opening;
+	/** What to draw in each frame until the next game tick. */
+	private List<Corner> tint = List.of();
+	private List<Corner> around = List.of();
 	private List<Ghost> ghosts = List.of();
 	private BlockState block;
 
 	/** @param work what to show from now on, or null */
 	void show(ClientLevel level, Work work) {
-		opening = work == null ? null : new Opening(work.dig(), pos -> level.getBlockState(pos(pos)).isSolidRender());
+		Opening opening = new Opening(work == null ? List.of() : work.dig(), pos -> level.getBlockState(pos(pos)).isSolidRender());
+		tint = Quads.of(opening.faces(), Vec3.ZERO, TINT);
+		around = Quads.of(opening.faces(), Vec3.ZERO, COLOR);
 		block = work == null ? null : work.block();
 		ghosts = block == null ? List.of() : work.place().stream().map(place -> new Ghost(place, LightCoordsUtil.getLightCoords(level, pos(place)))).toList();
 	}
 
-	void light() {
-		if (opening == null) return;
-		lights.tick();
-		lights.keep(opening.motes(), 0);
-	}
-
 	void draw(LevelSubmitContext context) {
-		if (opening == null) return;
-		Vec3 eyes = context.levelState().cameraRenderState.pos;
-		PoseStack poses = context.poseStack();
-		if (!opening.faces().isEmpty()) {
-			poses.pushPose();
-			poses.translate(-eyes.x, -eyes.y, -eyes.z);
-			List<Opening.Face> faces = List.copyOf(opening.faces());
-			context.submitNodeCollector().submitCustomGeometry(poses, RenderTypes.debugFilledBox(), (pose, buffer) -> tint(faces, pose, buffer));
-			poses.popPose();
-		}
+		Quads.fill(context, tint);
+		Quads.glow(context, around);
 		if (ghosts.isEmpty()) return;
 		List<BlockStateModelPart> parts = parts(block);
+		Vec3 eyes = context.levelState().cameraRenderState.pos;
+		PoseStack poses = context.poseStack();
 		for (Ghost ghost : ghosts) {
 			poses.pushPose();
 			poses.translate(ghost.place().x() + 0.5 - eyes.x, ghost.place().y() + 0.5 - eyes.y, ghost.place().z() + 0.5 - eyes.z);
@@ -80,12 +69,6 @@ final class WorkMarks {
 			poses.translate(-0.5, -0.5, -0.5);
 			context.submitNodeCollector().submitCustomGeometry(poses, RenderTypes.translucentMovingBlock(), (pose, buffer) -> ghost(parts, ghost.light(), pose, buffer));
 			poses.popPose();
-		}
-	}
-
-	private static void tint(List<Opening.Face> faces, PoseStack.Pose pose, VertexConsumer buffer) {
-		for (Opening.Face face : faces) {
-			for (Pos corner : face.corners()) buffer.addVertex(pose, corner.x(), corner.y(), corner.z()).setColor(TINT);
 		}
 	}
 

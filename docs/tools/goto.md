@@ -300,7 +300,7 @@ When the walk ends for any reason, the keyboard input comes back.
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
-The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen). They show the route from block to block, also behind doors that are still closed, so beside a straight way they are a little off the line.
+The player sees a line along the way and a mark at the target, see [On the screen](README.md#on-the-screen). The line shows the route from block to block, also behind doors that are still closed, so the player, who walks straight where they can, may be a little beside it.
 
 ## Limits
 

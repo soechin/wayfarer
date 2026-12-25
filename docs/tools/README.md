@@ -213,17 +213,18 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| Mint-colored particles along the next 10 steps | `goto`, `enter_portal`, and `make_path` as far as nothing has to be dug or placed |
-| A ring of them on the floor of the target, and a beam above it | All of the time with these three tools |
-| Orange particles around the blocks to dig, like a door frame, and a faint orange tint on them | `make_path` |
+| A mint-colored line on the floor along the next steps, which fades out over the last 4 of about 9 | `goto`, `enter_portal`, and `make_path` as far as nothing has to be dug or placed |
+| A glowing mint line around the block of the target, also behind blocks | All of the time with these three tools |
+| A glowing orange line around all blocks to dig together, like a door frame, also behind blocks, and a faint orange tint on them | `make_path` |
 | See-through blocks where some will be placed | `make_path` |
 | A red outline around one mob, as vanilla has for glowing ones, also behind blocks | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 
-- The beam: from 40 blocks away it is 20 blocks high, to show above trees, and 5 blocks from up close. Less than 3 blocks away only the ring is left.
+- None of them flickers or moves by itself. The line on the floor begins half a step before the player and moves along with them.
+- The glowing lines are the vanilla outline of glowing entities, and as thin from afar as from up close. So a target 100 blocks away is a very small square.
 - `make_path` shows about the next 8 steps of its road. When it finds another way, the marks change with it.
-- Except for the outline, what is behind blocks stays hidden.
-- They are gone within a second after the action.
-- F1, which hides the HUD, hides them too. The vanilla setting for fewer particles does not.
+- The line on the floor, the tint and the see-through blocks stay hidden behind blocks.
+- They are gone as soon as the action ends.
+- F1, which hides the HUD, hides them too.
 
 ## Pause
 
@@ -284,25 +285,25 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 
 ### MarksGameTest
 
-At y=250, where there are no other particles.
+At y=250, with nothing but stone and the sky around. The marks are found by their colors on screenshots.
 
 A `goto` to a target 45 blocks away:
 
-- Before the walk there are no particles.
-- During the walk there are more than the trail and the ring can have, so the beam is there too, although vanilla shows no particles that far away.
+- Before the walk nothing is mint-colored.
+- During the walk the line is on the floor, and the target is marked at the horizon.
 - With the HUD hidden they go away, and they come back with it.
 - After pausing they are gone.
 
 A `make_path` through a wall:
 
-- While the player walks up to the wall, there are more particles than the way and the target can have, so the ones around the opening are there too.
-- After pausing they are gone.
+- Before it nothing is orange. While the player walks up to the wall, the line around the blocks to dig is there.
+- After pausing it is gone.
 
 An `attack` on a husk with a cow beside it:
 
 - During the fight only the husk has the outline; before it and after pausing neither has.
 
-The tint and the see-through blocks are not checked: no test sees what is drawn. Which blocks they are for is, by unit tests.
+The see-through blocks are not checked. That the line on the floor moves along without a jump is, by unit tests.
 
 ### PlayerControlGameTest
 

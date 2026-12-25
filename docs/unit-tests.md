@@ -460,37 +460,28 @@ What the player does next on the way, and which doors they have left open.
 
 ### TrailTest
 
-The lights along the next steps of a walk.
+The line on the floor along the next steps of a walk.
 
 | Test | What it checks |
 |---|---|
-| `threeLightsForEachStepAfterTheOneReachedLast` | Three to a step, just above the floor, and none in the block that the player is in |
-| `noLightsAtTheGoal` | None in the block of the target, where the beam is |
-| `theyGoAroundACornerInACurve` | At a corner they are nearer to the inside than the middle of the block |
-| `theyRiseBeforeAHigherStepAndSinkAfterIt` | Up and down a step they change their height before the edge or after it, so that none is inside a block |
-| `theLastOnesAreSmallerUnlessTheyEndAtTheGoal` | The last four steps get smaller lights, but not when the target follows |
-
-### BeamTest
-
-The lights at the target.
-
-| Test | What it checks |
-|---|---|
-| `theFartherAwayTheHigherAndWider` | 5 blocks high up close, 20 from 40 blocks away or more, and wider with more lights as it gets higher |
-| `onlyTheRingRightInFrontOfThePlayer` | Less than 3 blocks away there is no beam, but the same ring |
-| `theRingIsOnTheFloorInsideTheBlock` | All lights of the ring are just above the floor and inside the block |
-| `theBeamGetsNarrowerAndItsLightsSmallerTowardTheTop` | From the foot to the top the lights get smaller and nearer to the middle |
-| `thereAreFewerLightsTowardTheTop` | Three quarters of the lights are in the lower half |
+| `theLineBeginsHalfAStepBeforeThePlayer` | It gets its full strength within half a step from there, lies just above the floor, and has the same width everywhere |
+| `itEndsAtTheBlockOfTheGoal` | Nothing of it is in the block of the target, which has a mark of its own |
+| `theLastStepsFade` | The last four steps that are shown get weaker, down to nothing |
+| `nothingJumpsWhenThePlayerGetsToTheNextStep` | Each place on it is as strong right before a step is reached as right after |
+| `itGoesAroundACornerInACurve` | At a corner it is nearer to the inside than the middle of the block |
+| `itRisesBeforeAHigherStepAndSinksAfterIt` | Up and down a step it changes its height before the edge or after it, so that it is never inside a block |
+| `straightUpItStaysAsWide` | On a ladder it is as wide as on the way there, also when the walk begins at its foot |
+| `aRoadCanBeginWithTheSamePlaceTwice` | A first step to the same place does no harm |
 
 ### OpeningTest
 
-The lights around the blocks to dig, and which sides of these can be seen.
+Which sides of the blocks to dig can be seen. The line goes around these.
 
 | Test | What it checks |
 |---|---|
-| `theLightsGoAroundAllBlocksLikeADoorFrame` | Two blocks in a wall have lights around both, just before the wall, and none between them |
-| `whereTwoSidesMeetThereIsOneRowOfLights` | An edge between two sides that can be seen has its lights once, before both sides |
-| `whatIsHiddenIsNotShown` | A block behind others has neither sides nor lights |
+| `onlyTheSidesInFrontOfTheWallAreShown` | Of two blocks in a wall only the front is shown |
+| `theSideBetweenTwoBlocksToDigIsNotShown` | Two blocks beside each other are shown as one |
+| `whatIsHiddenIsNotShown` | A block behind others has no sides to show |
 | `everySideFacesOutward` | The corners of each side are on that side of the block, and in the order that makes it face outward |
 
 ## Breaking (`core/breaking`)

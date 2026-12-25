@@ -1,12 +1,12 @@
 package wayfarer.core.marks;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.marks.Trail.Slice;
 import wayfarer.core.nav.Way;
 import wayfarer.core.nav.Way.Spot;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,65 +15,109 @@ class TrailTest {
 	private static final Spot FAR = new Spot(99.5, 64, 0.5);
 
 	@Test
-	void threeLightsForEachStepAfterTheOneReachedLast() {
-		List<Mote> motes = Trail.of(way(FAR, at(0, 64, 0), at(1, 64, 0), at(2, 64, 0)));
-		assertEquals(2 * Trail.MOTES_PER_STEP, motes.size());
-		for (Mote mote : motes) {
-			assertTrue(mote.x() > 1, "none in the block that the player is in: " + mote);
-			assertEquals(0.5, mote.z(), 1e-9);
-			assertEquals(FLOOR, mote.y(), 1e-9);
+	void theLineBeginsHalfAStepBeforeThePlayer() {
+		List<Slice> line = line(FAR, at(0, 64, 0), at(1, 64, 0), at(2, 64, 0));
+		assertEquals(0, strengthAt(line, 0.5), 1e-9);
+		assertEquals(0, strengthAt(line, 1), 1e-9);
+		assertEquals(0.5, strengthAt(line, 1.25), 1e-9);
+		assertEquals(1, strengthAt(line, 1.5), 1e-9);
+		assertEquals(2.5, line.getLast().x(), 1e-9, "to the last step that is known");
+		for (Slice slice : line) {
+			assertEquals(0.5, slice.z(), 1e-9);
+			assertEquals(FLOOR, slice.y(), 1e-9);
+			assertEquals(0, slice.sideX(), 1e-9);
+			assertEquals(Trail.HALF_WIDTH, slice.sideZ(), 1e-9);
 		}
 	}
 
 	@Test
-	void noLightsAtTheGoal() {
+	void itEndsAtTheBlockOfTheGoal() {
 		Spot goal = at(2, 64, 0);
-		List<Mote> motes = Trail.of(way(goal, at(0, 64, 0), at(1, 64, 0), goal));
-		assertEquals(Trail.MOTES_PER_STEP, motes.size());
-		for (Mote mote : motes) assertTrue(mote.x() < 2, "outside the block of the goal: " + mote);
-		assertTrue(Trail.of(way(goal, goal)).isEmpty(), "in the goal");
+		assertEquals(2, line(goal, at(0, 64, 0), at(1, 64, 0), goal).getLast().x(), 1e-9);
+		assertTrue(line(goal, goal).isEmpty(), "in the goal");
 	}
 
 	@Test
-	void theyGoAroundACornerInACurve() {
-		List<Mote> motes = Trail.of(way(FAR, at(0, 64, 0), at(1, 64, 0), at(1, 64, 1)));
-		Mote middle = motes.get(1);
-		assertEquals(1.375, middle.x(), 1e-9, "nearer to the inside of the corner than the middle of the block");
-		assertEquals(0.625, middle.z(), 1e-9);
-	}
-
-	@Test
-	void theyRiseBeforeAHigherStepAndSinkAfterIt() {
-		List<Mote> up = Trail.of(way(FAR, at(0, 64, 0), at(1, 64, 0), at(2, 65, 0)));
-		assertEquals(FLOOR, up.get(0).y(), 1e-9, "far from the edge");
-		assertTrue(up.get(1).y() > FLOOR && up.get(1).y() < up.get(2).y() && up.get(2).y() < FLOOR + 1, "on the way up");
-		assertEquals(FLOOR + 1, up.get(3).y(), 1e-9, "on the higher step");
-		List<Mote> down = Trail.of(way(FAR, at(0, 65, 0), at(1, 64, 0), at(2, 64, 0)));
-		assertTrue(down.get(0).y() < FLOOR + 1 && down.get(0).y() > down.get(1).y() && down.get(1).y() > FLOOR, "on the way down");
-		assertEquals(FLOOR, down.get(2).y(), 1e-9, "on the lower step");
-	}
-
-	@Test
-	void theLastOnesAreSmallerUnlessTheyEndAtTheGoal() {
+	void theLastStepsFade() {
 		Spot[] steps = new Spot[Trail.STEPS + 1];
 		for (int x = 0; x < steps.length; x++) steps[x] = at(x, 64, 0);
-		assertSizes(new double[]{1, 1, 1, 1, 1, 1, 1, 0.75, 0.5, 0.25}, Trail.of(way(FAR, steps)));
-		assertSizes(new double[]{1, 1, 1, 1, 1, 1, 1, 1, 1}, Trail.of(way(steps[Trail.STEPS], steps)));
+		List<Slice> line = line(FAR, steps);
+		assertEquals(1, strengthAt(line, 5.5), 1e-9);
+		assertEquals(0.5, strengthAt(line, 7.5), 1e-9);
+		assertEquals(0, strengthAt(line, 9.5), 1e-9);
 	}
 
-	/** @param expected the sizes of the large lights in the middle of each step, as a part of the first one */
-	private static void assertSizes(double[] expected, List<Mote> motes) {
-		double[] sizes = new double[motes.size() / Trail.MOTES_PER_STEP];
-		for (int step = 0; step < sizes.length; step++) {
-			int middle = step * Trail.MOTES_PER_STEP + 1;
-			sizes[step] = motes.get(middle).size() / motes.get(1).size();
-			assertTrue(motes.get(middle - 1).size() < motes.get(middle).size() && motes.get(middle + 1).size() < motes.get(middle).size());
+	@Test
+	void nothingJumpsWhenThePlayerGetsToTheNextStep() {
+		Spot[] steps = new Spot[Trail.STEPS + 2];
+		for (int x = 0; x < steps.length; x++) steps[x] = at(x, 64, 0);
+		for (double x : new double[]{1.3, 1.5}) {
+			List<Slice> before = Trail.of(way(FAR, List.of(steps).subList(0, Trail.STEPS + 1)), x, 64, 0.5);
+			List<Slice> after = Trail.of(way(FAR, List.of(steps).subList(1, Trail.STEPS + 2)), x, 64, 0.5);
+			for (double place = 1.5; place <= 10.5; place += 0.25) {
+				assertEquals(strengthAt(before, place), strengthAt(after, place), 1e-9, "at " + place + " for a player at " + x);
+			}
 		}
-		assertArrayEquals(expected, sizes, 1e-9);
 	}
 
-	private static Way way(Spot goal, Spot... ahead) {
-		return new Way(List.of(ahead), goal, 0, 100);
+	@Test
+	void itGoesAroundACornerInACurve() {
+		Slice middle = line(FAR, at(0, 64, 0), at(1, 64, 0), at(1, 64, 1)).get(Trail.PIECES);
+		assertEquals(1.375, middle.x(), 1e-9, "nearer to the inside of the corner than the middle of the block");
+		assertEquals(0.625, middle.z(), 1e-9);
+		assertEquals(-Trail.HALF_WIDTH * Math.sqrt(0.5), middle.sideX(), 1e-9, "the side is across the line there, too");
+		assertEquals(Trail.HALF_WIDTH * Math.sqrt(0.5), middle.sideZ(), 1e-9);
+	}
+
+	@Test
+	void itRisesBeforeAHigherStepAndSinksAfterIt() {
+		List<Slice> up = line(FAR, at(0, 64, 0), at(1, 64, 0), at(2, 65, 0));
+		assertEquals(FLOOR, heightAt(up, 1.25), 1e-9, "far from the edge");
+		assertTrue(heightAt(up, 1.75) > FLOOR && heightAt(up, 1.75) < FLOOR + 1, "on the way up");
+		assertEquals(FLOOR + 1, heightAt(up, 2), 1e-9, "at the edge");
+		assertEquals(FLOOR + 1, up.getLast().y(), 1e-9, "on the higher step");
+		List<Slice> down = line(FAR, at(0, 65, 0), at(1, 64, 0), at(2, 64, 0));
+		assertEquals(FLOOR + 1, heightAt(down, 1), 1e-9, "at the edge");
+		assertTrue(heightAt(down, 1.25) > FLOOR && heightAt(down, 1.25) < FLOOR + 1, "on the way down");
+		assertEquals(FLOOR, heightAt(down, 1.75), 1e-9, "on the lower step");
+	}
+
+	@Test
+	void straightUpItStaysAsWide() {
+		List<Slice> ladder = line(FAR, at(0, 64, 0), at(1, 64, 0), at(1, 65, 0), at(1, 66, 0));
+		assertEquals(0, ladder.getLast().sideX(), 1e-9);
+		assertEquals(Trail.HALF_WIDTH, ladder.getLast().sideZ(), 1e-9, "as on the way to the ladder");
+		assertEquals(FLOOR + 2, ladder.getLast().y(), 1e-9);
+		assertEquals(Trail.HALF_WIDTH, line(FAR, at(1, 64, 0), at(1, 65, 0)).getLast().sideX(), 1e-9, "also from its foot");
+	}
+
+	@Test
+	void aRoadCanBeginWithTheSamePlaceTwice() {
+		List<Slice> line = line(FAR, at(0, 64, 0), at(0, 64, 0), at(1, 64, 0));
+		assertEquals(1.5, line.getLast().x(), 1e-9);
+		assertEquals(1, line.getLast().strength(), 1e-9);
+	}
+
+	/** For a player who stands at the first of these steps. */
+	private static List<Slice> line(Spot goal, Spot... ahead) {
+		return Trail.of(way(goal, List.of(ahead)), ahead[0].x(), ahead[0].y(), ahead[0].z());
+	}
+
+	/** Of a line toward the east. */
+	private static double strengthAt(List<Slice> line, double x) {
+		return at(line, x).strength();
+	}
+
+	private static double heightAt(List<Slice> line, double x) {
+		return at(line, x).y();
+	}
+
+	private static Slice at(List<Slice> line, double x) {
+		return line.stream().filter(slice -> Math.abs(slice.x() - x) < 1e-9).findFirst().orElseThrow();
+	}
+
+	private static Way way(Spot goal, List<Spot> ahead) {
+		return new Way(ahead, goal, 0, 100);
 	}
 
 	/** The middle of the block. */

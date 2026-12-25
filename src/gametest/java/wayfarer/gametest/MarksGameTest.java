@@ -5,15 +5,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Mob;
 import wayfarer.client.PauseControls;
-import wayfarer.client.marks.Marks;
-import wayfarer.core.marks.Beam;
-import wayfarer.core.marks.Trail;
-import wayfarer.core.nav.Way.Spot;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -26,19 +28,57 @@ import static wayfarer.gametest.GotoDriver.target;
 import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
- * What the player sees in the world of what the AI does, in a place high in the air where there are no other particles: the way of a
- * {@code goto}, the blocks that {@code make_path} is going to dig, and the outline of the mob that {@code attack} hits. All of it is gone
- * soon after the action. What is drawn otherwise, such as the blocks to place, is not checked.
+ * What the player sees in the world of what the AI does, in a place high in the air with nothing but stone and the sky: the way of a
+ * {@code goto} and its goal, the blocks that {@code make_path} is going to dig, both by their colors on screenshots, and the outline of the
+ * mob that {@code attack} hits. All of it is gone after the action. The blocks to place are not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
 	private static final int ROW = 20;
-	/** Vanilla leaves out particles farther away than 32 blocks ({@code ClientLevel.doAddParticle}). */
+	/** So far that the line on the floor, which shows the next steps, ends well below the goal on the screen. */
 	private static final int FAR = 45;
-	/** The lights that a walk begins with are all there by then, and the first ones of the beam not yet gone. */
-	private static final int SHOWN = Marks.LIFETIME;
-	/** A light that was made in the last tick of the walk is gone by then: it is added a tick later. */
-	private static final int GONE = Marks.LIFETIME + 2;
+	/** Vanilla: {@code Direction.EAST.toYRot()}. */
+	private static final float EAST = -90;
+
+	/**
+	 * Colors as hues from 0 to 1, which stay the same where the gray floor shows through. Measured on screenshots: those of the way and the
+	 * goal are from 0.449 to 0.459, and those around the blocks to dig from 0.074 to 0.079.
+	 */
+	private enum Hue {
+		MINT(0.43F, 0.48F),
+		ORANGE(0.06F, 0.09F);
+
+		/** Design choice: gray has none. Measured: 0.3 to 0.7 in the marks, except where the line fades. */
+		private static final float LEAST_SATURATION = 0.2F;
+		/** Measured: up to 0.96 in the marks, but 0.33 in the crosshair, which is orange before the sky. */
+		private static final float LEAST_BRIGHTNESS = 0.5F;
+
+		private final float from;
+		private final float to;
+
+		Hue(float from, float to) {
+			this.from = from;
+			this.to = to;
+		}
+
+		boolean has(int rgb) {
+			float[] color = Color.RGBtoHSB(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, null);
+			return color[0] > from && color[0] < to && color[1] > LEAST_SATURATION && color[2] > LEAST_BRIGHTNESS;
+		}
+	}
+
+	/**
+	 * A part of the screen, in hundredths of its height from the top. From left to right it is always the middle, without the hand and what
+	 * it holds. For a player who looks straight ahead, the horizon is at 50.
+	 */
+	private record Part(int top, int bottom) {
+		/** Derived: the feet of a goal 45 blocks away are 1.6 / 45 / (2 * tan 35°) of the height below the horizon, which is 3 hundredths. */
+		static final Part HORIZON = new Part(45, 55);
+		/** Derived: the line ends 10 steps ahead, 1.6 / 10 / (2 * tan 35°) of the height below the horizon, which is 11 hundredths. */
+		static final Part FLOOR = new Part(60, 80);
+		/** Above the hearts and the hotbar. */
+		static final Part ALL = new Part(10, 80);
+	}
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -52,6 +92,9 @@ public class MarksGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			server.runCommand("weather clear");
+			// The sky is orange in the morning, when a world begins.
+			server.runCommand("time set noon");
+			server.runCommand("gamerule advance_time false");
 			BlockScene.build(ctx, server);
 			server.runCommand("fill 0 " + Y + " " + ROW + " " + FAR + " " + Y + " " + ROW + " stone");
 			showsTheWay(ctx, server, mcp);
@@ -62,51 +105,39 @@ public class MarksGameTest implements FabricClientGameTest {
 
 	private static void showsTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		teleport(ctx, server, 0, FEET, ROW);
-		ctx.waitTicks(GONE);
-		expect(0, particles(ctx), "before the walk");
+		ctx.runOnClient(mc -> mc.player.setYRot(EAST));
+		expectNone(ctx, Hue.MINT, "before the walk");
 
 		CompletableFuture<HttpResponse<String>> walk = mcp.send("goto", target(FAR, FEET, ROW));
 		ctx.waitFor(mc -> mc.player.getX() > 1);
-		ctx.waitTicks(SHOWN);
-		// More than the trail and the ring can have: so the beam is there, too.
-		Beam beam = Beam.at(new Spot(FAR + 0.5, FEET, ROW + 0.5), FAR);
-		int others = trailAndRing(beam);
-		int shown = particles(ctx);
-		if (shown <= others) throw new AssertionError("the trail, the ring and the beam should be there, but there are only " + shown);
+		expectSome(ctx, Hue.MINT, Part.FLOOR, "the line on the floor during the walk");
+		expectSome(ctx, Hue.MINT, Part.HORIZON, "the goal during the walk");
 
 		ctx.getInput().pressKey(options -> options.keyToggleGui);
-		ctx.waitTicks(GONE);
-		expect(0, particles(ctx), "with the HUD hidden");
+		ctx.waitTick();
+		expectNone(ctx, Hue.MINT, "with the HUD hidden");
 		ctx.getInput().pressKey(options -> options.keyToggleGui);
-		ctx.waitTicks(SHOWN);
-		if (particles(ctx) == 0) throw new AssertionError("the lights should be back with the HUD");
+		ctx.waitTick();
+		expectSome(ctx, Hue.MINT, Part.FLOOR, "the line with the HUD back");
 
 		pause(ctx, mcp, "goto", walk);
-		ctx.waitTicks(GONE);
-		expect(0, particles(ctx), "after the walk");
+		expectNone(ctx, Hue.MINT, "after the walk");
 	}
 
-	/** Through a wall on the row, which is seen from all sides, while the player still walks up to it. */
+	/** Through a wall on the row, while the player still walks up to it. */
 	private static void showsWhatIsToBeDug(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		int wall = 8;
 		server.runCommand("fill " + wall + " " + FEET + " " + ROW + " " + wall + " " + (FEET + 3) + " " + ROW + " stone");
 		BlockScene.carry(ctx, server, 0, List.of("wooden_pickaxe"));
 		teleport(ctx, server, 0, FEET, ROW);
-		ctx.waitTicks(GONE);
-		expect(0, particles(ctx), "before the road");
+		expectNone(ctx, Hue.ORANGE, "before the road");
 
-		int end = wall + 4;
-		CompletableFuture<HttpResponse<String>> road = mcp.send("make_path", target(end, FEET, ROW));
+		CompletableFuture<HttpResponse<String>> road = mcp.send("make_path", target(wall + 4, FEET, ROW));
 		ctx.waitFor(mc -> mc.player.getX() > 1);
-		ctx.waitTicks(SHOWN / 2);
-		Beam beam = Beam.at(new Spot(end + 0.5, FEET, ROW + 0.5), end);
-		int others = trailAndRing(beam) + beam.motes();
-		int shown = particles(ctx);
-		if (shown <= others) throw new AssertionError("the lights around the opening should be there, but there are only " + shown + ", and " + others + " can be others");
+		expectSome(ctx, Hue.ORANGE, Part.ALL, "the line around the blocks to dig");
 
 		pause(ctx, mcp, "make_path", road);
-		ctx.waitTicks(GONE);
-		expect(0, particles(ctx), "after the road");
+		expectNone(ctx, Hue.ORANGE, "after the road");
 	}
 
 	/** With a bare hand, so that it takes a while. */
@@ -137,15 +168,30 @@ public class MarksGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 	}
 
-	/** The most lights that these can have, each of which is there at most twice. */
-	private static int trailAndRing(Beam beam) {
-		return 2 * (Trail.STEPS * Trail.MOTES_PER_STEP + beam.ring().size());
+	private static void expectSome(ClientGameTestContext ctx, Hue hue, Part part, String what) {
+		int pixels = pixels(ctx, hue, part);
+		if (pixels == 0) throw new AssertionError(what + " should be on the screen");
 	}
 
-	private static int particles(ClientGameTestContext ctx) {
-		// Vanilla: such as "SINGLE_QUADS: 12 T: 12", the last number of which counts all.
-		String count = ctx.computeOnClient(mc -> mc.particleEngine.countParticles());
-		return Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
+	private static void expectNone(ClientGameTestContext ctx, Hue hue, String when) {
+		expect(0, pixels(ctx, hue, Part.ALL), when);
+	}
+
+	/** How many pixels of this part of the screen have the color now. */
+	private static int pixels(ClientGameTestContext ctx, Hue hue, Part part) {
+		BufferedImage screen;
+		try {
+			screen = ImageIO.read(ctx.takeScreenshot(TestScreenshotOptions.of("marks").disableCounterPrefix()).toFile());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		int pixels = 0;
+		for (int y = screen.getHeight() * part.top() / 100; y < screen.getHeight() * part.bottom() / 100; y++) {
+			for (int x = screen.getWidth() * 35 / 100; x < screen.getWidth() * 65 / 100; x++) {
+				if (hue.has(screen.getRGB(x, y))) pixels++;
+			}
+		}
+		return pixels;
 	}
 
 	/** Which mobs around are drawn with an outline. */
