@@ -61,7 +61,15 @@ public final class RouteSearch {
 	public String otherwise(Goal goal) {
 		String target = goal.y() != null ? "the same target" : "the same x and z and with the y where your feet are to be";
 		String dig = "call make_path with " + target + ", which digs and places blocks";
-		return shut.isEmpty() ? dig : "open the door that is named here with switch_block, then call goto again; when that fails too, " + dig;
+		return shut.isEmpty() ? dig : opening() + ", then call goto again; when that fails too, " + dig;
+	}
+
+	/** How to get a door open that stays closed, or out of the way what keeps it so. Nobody opens one of iron by hand. */
+	private String opening() {
+		if (shut.keySet().stream().anyMatch(Door::byHand)) return "open the door that is named here with switch_block";
+		boolean holds = shut.keySet().stream().anyMatch(door -> door.holds() != null);
+		return holds ? "call break_block for what would come off or down with the door that is named here"
+			: "switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first";
 	}
 
 	/** An error that there is no way, with the doors that stay closed. */

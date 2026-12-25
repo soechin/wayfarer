@@ -516,6 +516,7 @@ Which way is chosen when there are doors, and what an error says about them.
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
+| `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | With a plate on one side there is a route from there and none back, and the closed door is no target |
 | `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | From the doorway of a closed iron door there is a route only to the side without the leaf, also with a plate on both sides |

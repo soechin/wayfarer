@@ -31,7 +31,8 @@ public final class GotoTool {
 				+ "a bed or an animal, choose the place beside it. When the target is farther away, call goto for one part of the way after the other. "
 				+ "When you are in water, it swims to the shore first and walks on from there. "
 				+ "A closed fence gate or trapdoor on the way: open it with switch_block first. An iron door opens by itself when a pressure plate of wood or stone is "
-				+ "right in front of it; for any other iron door, switch the lever or button beside it with switch_block first. "
+				+ "right in front of it. For any other iron door, switch the lever beside it with switch_block first; when there is none, place one right beside it "
+				+ "with place_block. A button lets the door close again before your next call, so place a lever there, too. "
 				+ "The reply comes when you are there, after " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds at the latest: pos= is where you are. left_open= is a "
 				+ "door that is still open behind you: close it with switch_block. one_way= is an iron door behind you that does not open from your side: take another "
 				+ "way back.",

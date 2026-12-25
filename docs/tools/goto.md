@@ -172,7 +172,7 @@ The error names the place nearest to the target among those the search reached, 
 
 When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.
 
-The error then says so, and its hint is to call [make_path](make_path.md) with the same target. Where a door stays closed, opening it with [switch_block](switch_block.md) comes first.
+The error then says so, and its hint is to call [make_path](make_path.md) with the same target. Where a [door stays closed](#opening-doors), what opens it comes first.
 
 ## The walk
 
@@ -239,6 +239,8 @@ When there is no other way, the error names each of these doors and says why:
 ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
 ```
 
+The hint for an iron door is another one, because it does not open by hand: to take off with [break_block](break_block.md) what the door holds, such as the torch. When the pressure plate did not open it, it is to switch a lever beside it, or to place one there first.
+
 A door that does not close again does not stop the player. The reply tells of it as [`left_open`](#reply). When the call ends early between opening a door and closing it, the error tells which one is open:
 
 ```
@@ -260,7 +262,7 @@ When a pressure plate of wood or stone is right in front of a door, the player d
 These iron doors stay walls:
 
 - those with a pressure plate of iron or gold. Such a plate goes up after at most 10 ticks, so the door could close in front of the player
-- those with a button or a lever, or with a plate that is farther away, on a step or on soul sand
+- those with a button or a lever, or with a plate that is farther away, on a step or on soul sand. A lever that is switched on with [switch_block](switch_block.md) keeps the door open for the next `goto`. A button does not: the door closes again after 1 to 1.5 seconds (vanilla), before the AI makes its next call
 
 ### Stairs and steps down
 
@@ -448,7 +450,8 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - A closed iron door, also with a pressure plate of iron in front of it: the `NO_PATH` error.
 - Through an iron door with a pressure plate on both sides, back with a turn on the plate, and through once more, with the leaf on either side of the block, the hinge on either side, and plates of stone and of oak: the plates close the door each time.
 - An iron door with a pressure plate on one side only: the reply names it as `one_way`, and there is no way back.
-- A pressure plate that does not open the door: the error says so after 3 seconds.
+- A pressure plate that does not open the door: the error says so after 3 seconds, and its hint names a lever.
+- An iron door with a pressure plate and a torch on it: it stays closed, and the hint is to break what is on the door. After `break_block` on the torch, the same `goto` goes through.
 - An oak door with a pressure plate only behind it: the player opens it, closes it while standing on that plate, and it stays closed.
 - A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error gives the same reason.
 - A door that the server does not let the player open: the error says so. With a gap in the wall the player goes around through that instead.

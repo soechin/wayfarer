@@ -80,6 +80,24 @@ class RouteSearchTest {
 			+ " which digs and places blocks", search.otherwise(Goal.at(END)));
 	}
 
+	/** Nobody opens it by hand, so the hint is no click on the door itself. */
+	@Test
+	void anIronDoorThatStaysClosedTakesItsPlateOrALever() {
+		Door holding = new Door(IRON.pos(), "iron_door", IRON.closed(), IRON.open(), false, Set.of(new Pos(0, 1, -1)), "wall_torch at 0,2,-1");
+		DoorScene.of(holding).find(search, START, END);
+		assertEquals("call break_block for what would come off or down with the door that is named here, then call goto again; when that fails too, call make_path"
+			+ " with the same target, which digs and places blocks", search.otherwise(Goal.at(END)));
+
+		RouteSearch another = new RouteSearch();
+		another.shut(DoorScene.iron(0, 0, new Pos(0, 1, -1)), "the pressure plate in front of it did not open it");
+		assertEquals("switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first, then call goto"
+			+ " again; when that fails too, call make_path with the same target, which digs and places blocks", another.otherwise(Goal.at(END)));
+
+		search.shut(DOOR, "a mob is in the way");
+		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target,"
+			+ " which digs and places blocks", search.otherwise(Goal.at(END)), "with one more that opens by hand");
+	}
+
 	@Test
 	void anIronDoorIsAWallThatNobodyNames() {
 		assertNull(DoorScene.of(IRON).find(search, START, END).route());

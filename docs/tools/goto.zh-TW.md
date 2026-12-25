@@ -172,7 +172,7 @@ OK pos=15,252,-5 one_way=12,64,-5
 
 沒有路，而且玩家走得到的地方都不在未載入區域的旁邊，就表示玩家被困住了，例如在屋頂上、坑裡，或鐵門關著的房間裡。
 
-這時錯誤訊息會直接說明，提示則是用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果有門打不開，會先提示用 [switch_block](switch_block.zh-TW.md) 開門。
+這時錯誤訊息會直接說明，提示則是用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果有門[沒打開](#開門)，會先提示怎麼開那扇門。
 
 ## 走路
 
@@ -239,6 +239,8 @@ OK pos=15,252,-5 one_way=12,64,-5
 ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
 ```
 
+鐵門的提示不一樣，因為鐵門不能用手開：會提示用 [break_block](break_block.zh-TW.md) 拿掉門上的東西，例如那支火把。如果是壓力板沒把門打開，就提示切換旁邊的控制桿，沒有的話先放一個。
+
 門關不回去時會繼續走，並寫在回傳內容的 [`left_open`](#回傳內容)。如果開了門、還沒關就提早結束，錯誤會寫出哪一扇還開著：
 
 ```
@@ -260,7 +262,7 @@ ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at
 這些鐵門還是當成牆：
 
 - 壓力板是鐵製或金製的：這種最多 10 tick 就彈起來，門可能在玩家面前關上
-- 用按鈕或控制桿開的，或是壓力板離得比較遠、在高一格的地方、在靈魂沙上的
+- 用按鈕或控制桿開的，或是壓力板離得比較遠、在高一格的地方、在靈魂沙上的。用 [switch_block](switch_block.zh-TW.md) 打開控制桿後，門會一直開著，下一次 `goto` 就走得過去。按鈕不行：1 到 1.5 秒後門就關上了（原版），AI 還來不及再呼叫
 
 ### 階梯和往下半格
 
@@ -448,7 +450,8 @@ goto 要等走路結束，才把結果回傳給 AI。下面任何一種情況發
 - 關著的鐵門，包括門前有鐵製壓力板的：`NO_PATH` 錯誤。
 - 兩側都有壓力板的鐵門：穿過去、在壓力板上轉彎走回來、再穿過去一次；門板在那一格的哪一側、門軸在左或右、石製和橡木壓力板都測。每次都由壓力板把門關上。
 - 只有一側有壓力板的鐵門：回傳內容的 `one_way` 會寫出那扇門，而且走不回來。
-- 壓力板打不開的門：3 秒後錯誤會說明。
+- 壓力板打不開的門：3 秒後錯誤會說明，提示是用控制桿。
+- 有壓力板、上面又有火把的鐵門：門不會打開，提示是破壞門上的東西。用 `break_block` 破壞火把後，同樣的 `goto` 就走得過去。
 - 只有門後有壓力板的橡木門：玩家打開它，站在那塊壓力板上把它關上，之後門一直關著。
 - 上面有火把的門：錯誤會寫出門和火把，火把還在原位；牆上有缺口時就從缺口繞過去。玩家走到一半才把火把放上去時，也不會開門，錯誤寫的原因一樣。
 - 伺服器不讓玩家開的門：錯誤會說明；牆上有缺口時，改從缺口過去。

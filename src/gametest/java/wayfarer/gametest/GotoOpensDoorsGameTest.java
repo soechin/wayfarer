@@ -45,7 +45,8 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		+ ": you cannot walk out of the area you are in; the nearest place you can reach is " + text(BEFORE);
 	private static final String ANOTHER_WAY = "call make_path with the same target, which digs and places blocks";
 	private static final String MAKE_PATH = " | hint=" + ANOTHER_WAY;
-	private static final String OPEN_IT = " | hint=open the door that is named here with switch_block, then call goto again; when that fails too, " + ANOTHER_WAY;
+	private static final String IN_VAIN = ", then call goto again; when that fails too, " + ANOTHER_WAY;
+	private static final String OPEN_IT = " | hint=open the door that is named here with switch_block" + IN_VAIN;
 	/** Blocks that the server lets nobody use, as in a protected area of a server. The client does not know of it. */
 	private static final Set<BlockPos> PROTECTED = ConcurrentHashMap.newKeySet();
 
@@ -70,6 +71,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			leavesADoorOpenThatWasOpen(ctx, server, mcp);
 			waitsOnAPressurePlate(ctx, server, mcp);
 			tellsOfADoorThatDoesNotOpenFromBehind(ctx, server, mcp);
+			leavesAnIronDoorClosedThatHoldsATorch(ctx, server, mcp);
 			closesAWoodenDoorFromAPressurePlate(ctx, server, mcp);
 			looksForAnotherWayWhenAPressurePlateDoesNothing(ctx, server, mcp);
 			takesAShortDetourInstead(ctx, server, mcp);
@@ -202,6 +204,20 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
+	/** Nobody opens it by hand, so the hint is to take off the torch. Then the pressure plate opens the door. */
+	private static void leavesAnIronDoorClosedThatHoldsATorch(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos torch = FRONT.north();
+		ironDoor(ctx, server, "facing=south", "stone_pressure_plate", BEFORE);
+		place(ctx, server, torch, "wall_torch[facing=north]");
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		expectOpened(false, goes(ctx, mcp, BEYOND, SHUT_IN + "; iron_door at " + text(FLOOR) + " stays closed, because wall_torch at " + text(torch)
+			+ " would come off or down with it | hint=call break_block for what would come off or down with the door that is named here" + IN_VAIN,
+			"with a torch on an iron door"), "an iron door with a torch");
+		GotoDriver.checkStart("OK broke=wall_torch pos=" + text(torch), mcp.call(ctx, "break_block", target(torch)), "for the torch on the door");
+		expectOpened(true, goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND) + " one_way=" + text(FLOOR), "after what the hint says"), "the iron door without the torch");
+		clear(ctx, server);
+	}
+
 	/** The plate behind it holds it open as well, but the player who stands there closes it, and it stays closed when they leave. */
 	private static void closesAWoodenDoorFromAPressurePlate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		wall(ctx, server, FLOOR);
@@ -219,7 +235,8 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		ironDoor(ctx, server, "facing=south,powered=true", "stone_pressure_plate", BEFORE);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
 		goes(ctx, mcp, BEYOND, SHUT_IN + "; iron_door at " + text(FLOOR) + " did not open: the pressure plate in front of it did not open it; stopped at "
-			+ text(BEFORE) + OPEN_IT, "with a pressure plate that does not open the door");
+			+ text(BEFORE) + " | hint=switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first" + IN_VAIN,
+			"with a pressure plate that does not open the door");
 
 		ironDoor(ctx, server, "facing=south", "heavy_weighted_pressure_plate", BEFORE);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
