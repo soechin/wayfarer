@@ -129,7 +129,7 @@ The first one that applies is the reason in the reply:
 2. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
 3. **What would come down on the player**: a block that keeps up gravel, sand, an anvil, hanging dripstone or the like above the player's body. A player who is already buried may dig all the same, because that is the only way out.
 4. **What nothing the player carries can break**: bedrock and the like; and any block when the hotbar holds nothing but items such as spears, and the rest of the inventory has neither a tool nor an empty slot.
-5. **What would take longer than 30 seconds** with the best tool the player carries.
+5. **What would take longer than 30 seconds** with the best tool the player carries. Obsidian drops only for a pickaxe of diamond or netherite. Without one, only a golden pickaxe, or one of stone, copper or iron with Efficiency II or more, is fast enough to break it (calculated).
 
 The hint says what to do then:
 
