@@ -66,6 +66,10 @@ public final class Dropping {
 		 * these is not found.
 		 */
 		private static final List<Float> PITCHES = List.of(0F, -30F, -55F);
+		/**
+		 * Design choice: the same, and two downward, for what lies below the player, such as lava in a pit. Cost: with a target between two of
+		 * these it lands beside it, and the reply tells where.
+		 */
 		private static final List<Float> PITCHES_TO_TARGET = List.of(0F, -30F, -55F, 30F, 60F);
 
 		private final Item item;
