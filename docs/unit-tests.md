@@ -1547,6 +1547,7 @@ Which stacks are thrown away, and which way.
 | `ofToolsTheMostWornOneGoesFirst` | Of plain tools, the one with the fewest uses left goes first |
 | `ofEqualStacksTheFirstOneGoes` | Of stacks between which nothing decides, the first one in the inventory goes |
 | `whatIsNotCarriedCannotBeDropped` | It is refused when the player does not carry it |
+| `exactlyAsManyAsAreCarriedCanGo` | As many as they carry go |
 | `whenThereAreTooFewNoneGoes` | It is refused when they carry fewer than asked for, and the reason says how many |
 | `itIsThrownAsFarAwayAsPossible` | Without a target the way that ends farthest away is taken |
 | `itIsThrownAsCloseToTheTargetAsPossible` | With a target the way that ends closest to it is taken |

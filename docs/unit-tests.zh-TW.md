@@ -1547,6 +1547,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `ofToolsTheMostWornOneGoesFirst` | 都沒附魔時，先丟剩餘次數最少的 |
 | `ofEqualStacksTheFirstOneGoes` | 條件都一樣時，先丟物品欄裡排在前面的那堆 |
 | `whatIsNotCarriedCannotBeDropped` | 沒帶著時拒絕 |
+| `exactlyAsManyAsAreCarriedCanGo` | 要丟的數量剛好等於帶著的數量時，全部丟掉 |
 | `whenThereAreTooFewNoneGoes` | 帶的比要丟的少時拒絕，原因寫出有幾個 |
 | `itIsThrownAsFarAwayAsPossible` | 沒有目標時，選最後離玩家最遠的方向 |
 | `itIsThrownAsCloseToTheTargetAsPossible` | 有目標時，選最後離目標最近的方向 |

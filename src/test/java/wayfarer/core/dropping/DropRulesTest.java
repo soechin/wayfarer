@@ -50,6 +50,11 @@ class DropRulesTest {
 	}
 
 	@Test
+	void exactlyAsManyAsAreCarriedCanGo() {
+		assertEquals(List.of(new Part(0, 5), new Part(1, 10)), choose("dirt", 15, stack("dirt", 5), stack("dirt", 10)).parts());
+	}
+
+	@Test
 	void whenThereAreTooFewNoneGoes() {
 		Choice choice = choose("dirt", 16, stack("dirt", 5), stack("dirt", 10));
 		assertEquals("ERR NO_ITEM | you carry only 15 dirt | hint=leave out count to drop all of it", choice.answer().text());
