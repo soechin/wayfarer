@@ -140,22 +140,22 @@ class SwitchRulesTest {
 	@Test
 	void anIronDoorDoesNotOpenByHand() {
 		assertEquals("ERR NOT_ALLOWED | iron_door at 1,2,3 does not open or close by hand"
-			+ " | hint=it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it",
+			+ " | hint=it takes a redstone signal: call switch_block for the button or lever beside it, or step on the pressure plate beside it with goto",
 			SwitchRules.answer(IRON, "open", SAFE).text());
 	}
 
 	@Test
 	void nothingOpensUnderAPlayerWhoWouldGetHurt() {
 		Block trapdoor = new Block("oak_trapdoor", "1,2,3", Kind.DOOR, "closed", true);
-		assertEquals("ERR NOT_ALLOWED | you would fall 4 blocks or more | hint=step off oak_trapdoor at 1,2,3 first",
+		assertEquals("ERR NOT_ALLOWED | you would fall 4 blocks or more | hint=step off oak_trapdoor at 1,2,3 with goto first, then call switch_block again",
 			SwitchRules.answer(trapdoor, "open", new BreakRules.Block(null, "4 blocks or more", false, null, null)).text());
 	}
 
 	@Test
 	void nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs() {
-		assertEquals("ERR NOT_ALLOWED | gravel at 1,4,3 would fall on you | hint=stand somewhere else first",
+		assertEquals("ERR NOT_ALLOWED | gravel at 1,4,3 would fall on you | hint=go somewhere else with goto first, then call switch_block again",
 			SwitchRules.answer(door("open"), "closed", new BreakRules.Block(null, null, false, null, "gravel at 1,4,3")).text());
-		assertEquals("ERR NOT_ALLOWED | gravel at 1,1,3 would give way under you | hint=stand somewhere else first",
+		assertEquals("ERR NOT_ALLOWED | gravel at 1,1,3 would give way under you | hint=go somewhere else with goto first, then call switch_block again",
 			SwitchRules.answer(DOOR, "open", new BreakRules.Block("gravel at 1,1,3", "4 blocks or more", false, null, null)).text());
 	}
 

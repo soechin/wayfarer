@@ -224,15 +224,15 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		BlockPos lever = FLOOR.east();
 		placeDoor(ctx, server, FLOOR, "iron_door", "");
 		place(ctx, server, lever, "lever[face=floor]");
-		check("ERR NOT_ALLOWED | iron_door at " + FLOOR_TEXT + " does not open or close by hand | hint=it takes a redstone signal: switch a button or"
-			+ " lever beside it, or step on a pressure plate beside it", call(ctx, mcp, FLOOR, "open"), "on an iron door");
+		check("ERR NOT_ALLOWED | iron_door at " + FLOOR_TEXT + " does not open or close by hand | hint=it takes a redstone signal: call switch_block for"
+			+ " the button or lever beside it, or step on the pressure plate beside it with goto", call(ctx, mcp, FLOOR, "open"), "on an iron door");
 		check("OK block=lever pos=" + text(lever) + " state=on", call(ctx, mcp, lever, "on"), "on a lever beside an iron door");
 		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).getValue(BlockStateProperties.OPEN));
 		check("OK block=iron_door pos=" + FLOOR_TEXT + " state=open changed=false", call(ctx, mcp, FLOOR, "open"), "on an open iron door");
 		clear(ctx, server);
 		place(ctx, server, FRONT, "iron_trapdoor");
-		check("ERR NOT_ALLOWED | iron_trapdoor at " + FRONT_TEXT + " does not open or close by hand | hint=it takes a redstone signal: switch a button or"
-			+ " lever beside it, or step on a pressure plate beside it", call(ctx, mcp, FRONT, "open"), "on an iron trapdoor");
+		check("ERR NOT_ALLOWED | iron_trapdoor at " + FRONT_TEXT + " does not open or close by hand | hint=it takes a redstone signal: call switch_block for"
+			+ " the button or lever beside it, or step on the pressure plate beside it with goto", call(ctx, mcp, FRONT, "open"), "on an iron trapdoor");
 		// A click on iron would place the cobblestone.
 		expectCarried(ctx, server, "cobblestone 2, iron_axe 1", "after iron");
 		clear(ctx, server);
@@ -271,7 +271,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, UNDERFOOT, "oak_trapdoor");
 		// Where the body touches the open trapdoor, which does not hold it all the same. A closed one is 3/16 high.
 		standAt(ctx, server, 0.5, Y + 0.1875, 0.65);
-		check("ERR NOT_ALLOWED | you would fall 4 blocks or more | hint=step off " + trapdoor + " first", call(ctx, mcp, UNDERFOOT, "open"), "over the void");
+		check("ERR NOT_ALLOWED | you would fall 4 blocks or more | hint=step off " + trapdoor + " with goto first, then call switch_block again",
+			call(ctx, mcp, UNDERFOOT, "open"), "over the void");
 		expect(server, UNDERFOOT, BlockStateProperties.OPEN, false, "the trapdoor under the player");
 		BlockPos ground = UNDERFOOT.below(3);
 		place(ctx, server, ground, "stone");
@@ -305,7 +306,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	/** Gravel that floats comes down as soon as a block beside it changes, also when that one closes. */
 	private static void letsNothingFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos above = new BlockPos(0, FEET + 2, 0);
-		String refused = "ERR NOT_ALLOWED | gravel at " + text(above) + " would fall on you | hint=stand somewhere else first";
+		String refused = "ERR NOT_ALLOWED | gravel at " + text(above) + " would fall on you | hint=go somewhere else with goto first, then call switch_block again";
 		place(ctx, server, above.south(), "oak_trapdoor");
 		BlockScene.placeAsGenerated(ctx, server, above, "gravel");
 		check(refused, call(ctx, mcp, above.south(), "open"), "beside gravel above the head");

@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.switching.Switching;
@@ -9,6 +10,8 @@ import wayfarer.mcp.ToolRegistry;
 
 /** {@code switch_block}: open or close a door, work a lever or a button, or set a repeater or the like, and answer when the server has confirmed it. */
 public final class SwitchBlockTool {
+	private static final int REACH = (int) Player.DEFAULT_BLOCK_INTERACTION_RANGE;
+
 	private SwitchBlockTool() {
 	}
 
@@ -18,19 +21,19 @@ public final class SwitchBlockTool {
 		props.add("x", Args.integerSchema("block x; east is +x"));
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status"));
 		props.add("z", Args.integerSchema("block z; south is +z, north is -z"));
-		props.add("state", Args.textSchema("what it shall be: open or closed for a door, trapdoor or fence gate, on or off for a lever, 1 to 4 for the "
+		props.add("state", Args.textSchema("what it is to be: open or closed for a door, trapdoor or fence gate, on or off for a lever, 1 to 4 for the "
 			+ "delay of a repeater, compare or subtract for a comparator, day or night for a daylight_detector. Leave it out for a button, and for a "
-			+ "lever that shall change in any case"));
+			+ "lever that is to change whatever it is now"));
 		registry.register("switch_block",
-			"Open or close a door, trapdoor or fence gate, switch a lever, press a button, or set a repeater, comparator or "
-				+ "daylight_detector, within reach of where you stand. Either half of a door will do. Does not walk there. When it is in that "
-				+ "state already, nothing is clicked (changed=false), so another call with the same state does no harm. What you have in hand "
-				+ "does not matter and is not used. iron_door and iron_trapdoor do not open by hand, but with a button, lever or pressure plate "
-				+ "beside them. A button goes off by itself after about a second. What a lever or button does elsewhere is not told, so look "
-				+ "there, such as with inspect_area. goto opens the doors on its way by itself, but walks through a "
-				+ "fence gate only when it is open. What was attached to the block, such as a torch or lantern, can come off, and drops lists it "
-				+ "then. Does not open a trapdoor under you when the fall would be dangerous; after a safe one, you= is where you are. Answers when "
-				+ "the server has confirmed it, with state= what it is now, or why it cannot be done, or when the player pauses you.",
+			"Opens or closes a door, trapdoor or fence gate, switches a lever, presses a button, or sets a repeater, comparator or "
+				+ "daylight_detector. Stand within reach of the block: at most " + REACH + " blocks away and in sight of it. Call goto first when you are "
+				+ "farther away. Either half of a door will do. For a door of wood or copper on your way, call goto alone: it opens and closes it by itself. "
+				+ "Open a fence gate or trapdoor here before you go through it with goto. For an iron_door or iron_trapdoor, switch the button or lever "
+				+ "beside it, or step on the pressure plate beside it with goto. "
+				+ "The reply: state= what it is now. changed=false: it was in that state already and stays so, so a call with the same state is safe to "
+				+ "repeat. A button goes off by itself after about a second. What a lever or button does elsewhere you see there, for example with "
+				+ "inspect_area. drops lists what came off the block, such as a torch or lantern that was on it, with pos= where it lies. you= is where you "
+				+ "are now, when a trapdoor has opened under you.",
 			ToolRegistry.Hints.SWITCH, Args.schema(props, "state"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String state = Args.optionalText(args, "state");
