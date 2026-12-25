@@ -20,6 +20,12 @@ public final class WaitLimits {
 	 * world takes longer.
 	 */
 	public static final int LOADING = 31 * SECOND;
+	/**
+	 * The longest that a call may take. Derived: the reply has to come before the AI gives up waiting for it, which it does after 150 seconds
+	 * when {@code bin/wayfarer-claude} has started it, and a busy game may take 5 of them to begin the call and 5 to end it ({@code
+	 * ClientThread.TIMEOUT_MS}). Cost: what takes longer needs several calls.
+	 */
+	public static final int LONGEST_CALL = 140 * SECOND;
 
 	/**
 	 * Design choice: how long to wait for a player in the air to land, such as one pushed off a step, before looking at the world: they

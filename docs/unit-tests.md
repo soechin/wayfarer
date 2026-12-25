@@ -2891,6 +2891,14 @@ The text of a success or an error.
 | `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
 | `errorNeedsAReason` | An error without a reason is refused |
 
+### WaitLimitsTest
+
+How long a call may take.
+
+| Test | What it checks |
+|---|---|
+| `theAiWaitsLongerThanTheLongestCallTakes` | The launch script has the AI wait longer than the 140 seconds that a call may take |
+
 ### ClickProgressTest
 
 What to do in each tick while a click changes a block, as when one is placed, from what the last tick brought.

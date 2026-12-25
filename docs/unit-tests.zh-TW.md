@@ -2891,6 +2891,14 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
+### WaitLimitsTest
+
+一次呼叫最多可以多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theAiWaitsLongerThanTheLongestCallTakes` | 啟動腳本讓 AI 等的時間，比一次呼叫最多的 140 秒還長 |
+
 ### ClickProgressTest
 
 點一下讓方塊改變時（例如放置方塊），依上一個 tick 的結果決定這個 tick 做什麼。

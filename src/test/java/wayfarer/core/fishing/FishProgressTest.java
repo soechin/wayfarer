@@ -77,10 +77,8 @@ class FishProgressTest {
 		assertTrue(progress.late());
 	}
 
-	/** 10 seconds less than {@code bin/wayfarer-claude} has the AI wait. */
 	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
-		assertEquals(140 * 20, FishProgress.MAX_TICKS);
 		assertEquals(FishProgress.BRING_IN, FishProgress.LAST_CAST + CastProgress.CAST_TICKS);
 		assertEquals(FishProgress.MAX_TICKS, FishProgress.BRING_IN + CastProgress.REEL_TICKS + ArrivalProgress.MAX_TICKS);
 	}

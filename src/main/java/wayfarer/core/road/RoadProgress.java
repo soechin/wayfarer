@@ -12,12 +12,11 @@ public final class RoadProgress {
 	 */
 	static final int WORK_TICKS = 120 * WaitLimits.SECOND;
 	/**
-	 * Design choice: what is still going on 20 seconds after {@link #WORK_TICKS} is stopped, because the reply has to come before the
-	 * AI gives up waiting for it, which it does after 150 seconds when {@code bin/wayfarer-claude} has started it. That is enough for
-	 * all but a block that takes nearly as long as {@code BreakProgress.MAX_SECONDS} allows. Cost: the next call has to begin with such
+	 * Design choice: as long as a call may take, so what is still going on 20 seconds after {@link #WORK_TICKS} is stopped. That is enough
+	 * for all but a block that takes nearly as long as {@code BreakProgress.MAX_SECONDS} allows. Cost: the next call has to begin with such
 	 * a block anew.
 	 */
-	public static final int MAX_TICKS = 140 * WaitLimits.SECOND;
+	public static final int MAX_TICKS = WaitLimits.LONGEST_CALL;
 	/** Derived: a straight line this long and the longest walk after it are still short enough for one {@code goto} back. */
 	public static final int MAX_DISTANCE = PathFinder.MAX_DISTANCE - RoadPlan.STEPS;
 	/**

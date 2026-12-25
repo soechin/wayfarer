@@ -108,6 +108,8 @@ pmd {
 
 test {
 	useJUnitPlatform()
+	// WaitLimitsTest reads it, so the tests run again when it has changed.
+	inputs.file('bin/wayfarer-claude').withPathSensitivity(PathSensitivity.RELATIVE)
 	finalizedBy jacocoTestReport
 }
 

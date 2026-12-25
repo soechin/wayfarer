@@ -7,11 +7,8 @@ import wayfarer.core.result.ToolResult;
 
 /** How long one call goes on fishing. */
 public final class FishProgress {
-	/**
-	 * Design choice: the reply has to come before the AI gives up waiting for it, which it does after 150 seconds when {@code bin/wayfarer-claude}
-	 * has started it. The same as for a road. Cost: for many catches the AI has to call several times.
-	 */
-	public static final int MAX_TICKS = 140 * WaitLimits.SECOND;
+	/** Design choice: as long as a call may take. Cost: for many catches the AI has to call several times. */
+	public static final int MAX_TICKS = WaitLimits.LONGEST_CALL;
 	/** Derived: when the line is reeled in now, whatever is on it, and what comes out of the water is followed, the reply comes in time. */
 	static final int BRING_IN = MAX_TICKS - CastProgress.REEL_TICKS - ArrivalProgress.MAX_TICKS;
 	/**

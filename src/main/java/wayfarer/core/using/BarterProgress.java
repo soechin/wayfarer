@@ -6,11 +6,8 @@ import wayfarer.core.result.ToolResult;
 
 /** How long one call goes on bartering. */
 public final class BarterProgress {
-	/**
-	 * Design choice: the reply has to come before the AI gives up waiting for it, which it does after 150 seconds when {@code bin/wayfarer-claude}
-	 * has started it. The same as for a road and for fishing. Cost: for many ingots the AI has to call several times.
-	 */
-	public static final int MAX_TICKS = 140 * WaitLimits.SECOND;
+	/** Design choice: as long as a call may take. Cost: for many ingots the AI has to call several times. */
+	public static final int MAX_TICKS = WaitLimits.LONGEST_CALL;
 	/** Derived: when an ingot is given now, and what the piglin throws for it is followed, the reply comes in time, however long all that takes. */
 	static final int LAST_GIFT = MAX_TICKS - GiftProgress.MAX_TICKS - ArrivalProgress.MAX_TICKS;
 
