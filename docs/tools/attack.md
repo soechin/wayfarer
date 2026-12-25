@@ -51,7 +51,7 @@ The rest follows from how vanilla works:
 For all of that:
 
 - They sprint only when they are not too hungry for it, as in vanilla.
-- In water and on a ladder they stay where they are and hit what comes.
+- In water and on a ladder they stay where they are, turn to the nearest mob and hit what comes.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others within 8.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - While the player has a screen open or uses an item, it waits, for at most 3 seconds.

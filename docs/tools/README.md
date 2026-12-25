@@ -314,6 +314,7 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
+- On a ladder, the player turns to a husk behind them.
 - They do nothing while paused, with the inventory open, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 

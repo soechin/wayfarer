@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
@@ -75,6 +76,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
+			turnsToTheMobOnALadder(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			tellsWithEveryReplyThatTakesNoAction(ctx, server, mcp);
 			tellsWhenThePlayerIsBackToLife(ctx, server, mcp);
@@ -217,6 +219,22 @@ public class DefenseGameTest implements FabricClientGameTest {
 		awaitKeyboard(ctx);
 		checkEnd("attacked by=husk killed=husk with=none health=18", mcp.call(ctx, "get_status"), "a look after a husk has died that the player had hit");
 		reset(ctx, server);
+	}
+
+	/** There they do not step anywhere, but a shield stops only what comes from the front. The husk is out of reach behind them. */
+	private static void turnsToTheMobOnALadder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		server.runCommand("setblock 1 " + FEET + " 0 stone");
+		server.runCommand("setblock 0 " + FEET + " 0 ladder[facing=west]");
+		ctx.waitFor(mc -> mc.player.onClimbable());
+		ctx.runOnClient(mc -> mc.player.setYRot(180));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> Math.abs(Mth.wrapDegrees(mc.player.getYRot())) < 10);
+		reset(ctx, server);
+		awaitKeyboard(ctx);
+		mcp.call(ctx, "get_status");
 	}
 
 	/** While the AI is paused, or is not there any more, or somebody uses the keyboard, the player does nothing by themselves. */
