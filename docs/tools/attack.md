@@ -124,7 +124,7 @@ Before it begins, the tool works out what it will likely cost:
 - **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
-One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
+One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. The golden hearts of absorption count as health here. With `anyway=true` it fights.
 
 During a fight the player works that out again every second, with the health that is left. When it is too much, they get away:
 
@@ -194,7 +194,7 @@ Killed, with the reply as expected:
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
-- A warden, with `anyway=true`.
+- A warden, with `anyway=true`, or without it when the player has 12 health more in golden hearts.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
 
 Not attacked:

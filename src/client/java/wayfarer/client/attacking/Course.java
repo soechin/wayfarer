@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.world.Health;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.Footwork;
@@ -99,7 +100,7 @@ final class Course {
 
 	private boolean isTooDangerous(List<Mob> mobs) {
 		List<Foe> foes = mobs.stream().map(one -> MobFacts.foe(player, one)).toList();
-		return !FightOdds.survives(foes, player.getHealth()) && FightOdds.canGetAway(foes, player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), player.getFoodData().hasEnoughFood());
+		return !FightOdds.survives(foes, Health.left(player)) && FightOdds.canGetAway(foes, player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), player.getFoodData().hasEnoughFood());
 	}
 
 	private boolean goToOneOf(List<Mob> mobs, Grid grid, Pos place) {

@@ -16,6 +16,7 @@ import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
+import wayfarer.client.world.Health;
 import wayfarer.client.world.Names;
 import wayfarer.core.eating.EatProgress;
 import wayfarer.core.eating.EatRules;
@@ -72,7 +73,7 @@ public final class Eating {
 	/** The best to have now for a player who is going to lose so much health, or null if nothing helps. */
 	public static Healing healing(LocalPlayer player, double loses) {
 		FoodData fed = player.getFoodData();
-		Food food = HealRules.choose(Foods.remedies(player), new HealRules.Body(player.getHealth() + player.getAbsorptionAmount(), fed.getFoodLevel(),
+		Food food = HealRules.choose(Foods.remedies(player), new HealRules.Body(Health.left(player), fed.getFoodLevel(),
 			fed.getSaturationLevel(), Effects.on(player)), loses);
 		if (food == null) return null;
 		Item item = player.getInventory().getItem(Carried.slot(player, stack -> food.equals(Foods.of(stack)))).getItem();

@@ -10,6 +10,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.WalkInput;
+import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Blast;
@@ -132,7 +133,7 @@ final class Steps {
 		List<Blast> blasts = IntStream.range(0, foes.size()).filter(i -> MobFacts.swells(mobs.get(i)))
 			.mapToObj(i -> new Blast(i, Shield.untilBlast((Creeper) mobs.get(i)), far -> MobFacts.blast(player, (Creeper) mobs.get(i), far))).toList();
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
-		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, player.getHealth(), me.hurt());
+		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, Health.left(player), me.hurt());
 		return Footwork.best(ground == null ? NO_GROUND : ground, place, PlayerMotion.of(player), player.getYRot(),
 			me.sent() == null && player.getFoodData().hasEnoughFood(), new Around(near, blasts, shots(mobs), goal, leaves, now, me.within()));
 	}

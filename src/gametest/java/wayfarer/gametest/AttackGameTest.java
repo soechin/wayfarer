@@ -225,6 +225,14 @@ public class AttackGameTest implements FabricClientGameTest {
 		// Vanilla: a single hit of a warden costs 30 health on normal difficulty.
 		check("ERR NOT_ALLOWED | fighting the warden with your bare hand could cost you 30 health, and you have 20 | hint=get away, or call again "
 			+ "with anyway=true", attack(ctx, mcp, "warden", false), "on a warden");
+		// Vanilla: 4 health for each level, which a hit takes first. That makes 32.
+		server.runCommand("effect give @a absorption infinite 2");
+		ctx.waitFor(mc -> mc.player.getAbsorptionAmount() == 12);
+		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", false), "on a warden with golden hearts");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getAbsorptionAmount() == 0);
+		reset(ctx, server);
+		summon(ctx, server, "warden", FLOOR, "NoAI:1b,Health:1f");
 		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", true), "on a warden anyway");
 		reset(ctx, server);
 		server.runCommand("attribute @p max_health base set 8");

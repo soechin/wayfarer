@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.eating.Eating;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Health;
 import wayfarer.core.escaping.EscapeProgress;
 import wayfarer.core.escaping.EscapeProgress.Next;
 import wayfarer.core.hud.HudText;
@@ -103,7 +104,7 @@ final class Escape implements Action {
 
 	/** Whether they go into water so many steps away now. If they would not get there, they eat first, and without food they try. */
 	private boolean isWorthIt(int steps) {
-		return healing == null || EscapeProgress.reaches(steps, player.getHealth() + player.getAbsorptionAmount());
+		return healing == null || EscapeProgress.reaches(steps, Health.left(player));
 	}
 
 	@Override

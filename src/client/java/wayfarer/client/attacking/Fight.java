@@ -9,6 +9,7 @@ import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
@@ -85,7 +86,7 @@ final class Fight implements Action {
 
 	private ToolResult tooDangerous(Mob mob) {
 		String weapon = Weapons.name(player.getInventory().getItem(Weapons.best(player, mob)));
-		return FightOdds.refusal(MobSight.id(kind), weapon, MobFacts.foes(player, mob), player.getHealth());
+		return FightOdds.refusal(MobSight.id(kind), weapon, MobFacts.foes(player, mob), Health.left(player));
 	}
 
 	@Override
