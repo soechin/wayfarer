@@ -12,7 +12,7 @@ public enum HudText {
 	/** With the key to resume. */
 	PAUSED,
 	/** With what the player does by themselves, and the key to stop. */
-	FIGHTING,
+	REACTING,
 	/** With anything else, such as what the player does for the AI. */
 	LINE,
 	/** With what the player does, and how far they have come, such as {@code 4/9}. */

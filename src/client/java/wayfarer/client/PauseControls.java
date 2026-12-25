@@ -58,16 +58,16 @@ public final class PauseControls {
 	 * Registers the key and the HUD line.
 	 *
 	 * @param running  says whether the MCP server started
-	 * @param fighting says whether the player is fighting off mobs by themselves
+	 * @param reacting says whether the player is doing something by themselves, such as fighting off mobs
 	 * @param doing    says what the player is doing, or null
 	 */
-	public static void register(Control control, BooleanSupplier running, BooleanSupplier fighting, Supplier<Phrase> doing,
+	public static void register(Control control, BooleanSupplier running, BooleanSupplier reacting, Supplier<Phrase> doing,
 		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			pause.tick();
-			if (!mc.isPaused()) HudLine.tick(control, fighting.getAsBoolean());
+			if (!mc.isPaused()) HudLine.tick(control, reacting.getAsBoolean());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
@@ -78,7 +78,7 @@ public final class PauseControls {
 				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
-			Phrase text = HudLine.text(running.getAsBoolean(), control, fighting.getAsBoolean(), doing.get(), key.getTranslatedKeyMessage().getString());
+			Phrase text = HudLine.text(running.getAsBoolean(), control, reacting.getAsBoolean(), doing.get(), key.getTranslatedKeyMessage().getString());
 			if (text != null) g.text(Minecraft.getInstance().font, Names.translated(text), HUD_X, HUD_Y, HUD_COLOR);
 		});
 	}

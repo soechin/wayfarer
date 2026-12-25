@@ -185,7 +185,7 @@ jacocoTestCoverageVerification {
 				'wayfarer.core.repairing.*', 'wayfarer.core.cutting.*', 'wayfarer.core.trading.*', 'wayfarer.core.attacking.*', 'wayfarer.core.notes.*',
 				'wayfarer.core.writing.*', 'wayfarer.core.switching.*', 'wayfarer.core.fishing.*', 'wayfarer.core.going.*',
 				'wayfarer.core.control.Answer*', 'wayfarer.core.control.ClickProgress*', 'wayfarer.core.control.InventoryProgress*',
-				'wayfarer.core.control.StationProgress*']
+				'wayfarer.core.control.StationProgress*', 'wayfarer.core.control.Reaction*', 'wayfarer.core.control.ReflexNews*']
 			limit {
 				counter = 'LINE'
 				minimum = 1.00

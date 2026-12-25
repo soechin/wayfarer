@@ -8,18 +8,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
-import wayfarer.client.control.Reflex;
 import wayfarer.core.control.Control;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -31,24 +29,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class PlayerControlGameTest implements FabricClientGameTest {
 	private static final ToolResult CANCELLED = ToolResult.error(ErrorCode.NOT_BROKEN, "the call was cancelled while waiting");
-
-	/** Nothing attacks the player here. */
-	private static final Reflex CALM = new Reflex() {
-		@Override
-		public Action defend(LocalPlayer player, Goal toward) {
-			return null;
-		}
-
-		@Override
-		public void ended(ToolResult reply, Throwable bug) {
-			throw new AssertionError("nothing began");
-		}
-
-		@Override
-		public ToolResult untold() {
-			return null;
-		}
-	};
 
 	/** An action that fails in its first tick. */
 	private record Broken(ClientInput input) implements Action {
@@ -161,7 +141,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		Control pause = new Control();
-		PlayerControl control = new PlayerControl(pause, CALM);
+		PlayerControl control = new PlayerControl(pause, List.of());
 		// A listener cannot be taken away again, and this control must not play on beside the real one in the scenarios that follow.
 		AtomicBoolean over = new AtomicBoolean();
 		ctx.runOnClient(_ -> ClientTickEvents.START_CLIENT_TICK.register(mc -> {

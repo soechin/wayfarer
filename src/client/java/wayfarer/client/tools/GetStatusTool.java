@@ -3,8 +3,8 @@ package wayfarer.client.tools;
 import wayfarer.client.ClientThread;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
-import wayfarer.core.attacking.FightNews;
 import wayfarer.core.control.Control;
+import wayfarer.core.control.ReflexNews;
 import wayfarer.core.observe.Condition;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.Durability;
@@ -35,7 +35,7 @@ public final class GetStatusTool {
 	private GetStatusTool() {
 	}
 
-	public static void register(ToolRegistry registry, Control control, FightNews fights) {
+	public static void register(ToolRegistry registry, Control control, ReflexNews reflexes) {
 		registry.register("get_status",
 			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
 				+ "your dimension, block position (x,y,z), health, food, armor, game mode and difficulty, and the items you carry. armor= is how well what "
@@ -55,7 +55,7 @@ public final class GetStatusTool {
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
 				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
-				fights.awaitEnd(LONGEST_FIGHT, cancelled);
+				reflexes.awaitEnd(LONGEST_FIGHT, cancelled);
 				return ClientThread.call(() -> read(control));
 			});
 	}

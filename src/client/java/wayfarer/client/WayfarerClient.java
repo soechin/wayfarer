@@ -46,10 +46,10 @@ import wayfarer.client.world.RoomWatch;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
 import wayfarer.client.world.WorldNotes;
-import wayfarer.core.attacking.FightNews;
 import wayfarer.core.brewing.BrewNews;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
+import wayfarer.core.control.ReflexNews;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Way;
@@ -71,6 +71,7 @@ import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 public class WayfarerClient implements ClientModInitializer {
@@ -90,8 +91,8 @@ public class WayfarerClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
-		FightNews fights = new FightNews();
-		PauseControls.register(control, () -> running, () -> fights.fighting() != null, this::doing, keys);
+		ReflexNews reflexes = new ReflexNews();
+		PauseControls.register(control, () -> running, reflexes::goesOn, this::doing, keys);
 		MouseKey.register(keys);
 		LostFocus.register(control);
 		Optional<Path> configured = RuntimeFile.home();
@@ -111,19 +112,19 @@ public class WayfarerClient implements ClientModInitializer {
 		BrewNews brews = new BrewNews();
 		BrewWatch.register(brews);
 		WearNews wear = new WearNews();
-		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting() != null));
+		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, reflexes.goesOn()));
 		RoomNews room = new RoomNews();
 		RoomWatch.register(room);
 		NotesNews notes = new NotesNews();
 		WorldNotes.register(notes);
-		Defending defending = new Defending(fights);
-		ToolRegistry registry = new ToolRegistry(control, fights, deaths, sky, furnaces, brews, wear, room, notes);
-		GetStatusTool.register(registry, control, fights);
+		Defending defending = new Defending(reflexes);
+		ToolRegistry registry = new ToolRegistry(control, reflexes, deaths, sky, furnaces, brews, wear, room, notes);
+		GetStatusTool.register(registry, control, reflexes);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
 		InspectAreaTool.register(registry);
 		LateScreens.register();
-		player = new PlayerControl(control, defending);
+		player = new PlayerControl(control, List.of(defending));
 		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
 		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);

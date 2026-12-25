@@ -1,0 +1,20 @@
+package wayfarer.core.control;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+
+/**
+ * Something that the player does by themselves, as the AI is told of it.
+ *
+ * @param error what an action answers from when it begins until the AI has been told how it went
+ * @param now   what the player is doing
+ * @param past  what has happened when it is over
+ * @param event the line about it while it goes on
+ */
+public record Reaction(ErrorCode error, String now, String past, String event) {
+	/** @param by the kinds of mobs that attack the player */
+	public static Reaction fight(String by) {
+		return new Reaction(ErrorCode.ATTACKED, "you are fighting off " + by, "you have been attacked by " + by,
+			Kv.of("attacked").put("by", by).put("fighting", true).toString());
+	}
+}

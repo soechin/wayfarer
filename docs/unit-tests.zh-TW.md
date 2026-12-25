@@ -2145,24 +2145,6 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `inShortItNamesKindsAndPlaces` | 事件裡先列種類，再列位置，每個位置一次 |
 | `inShortNothingIsLeftOut` | 什麼都沒有時，事件兩樣都不寫 |
 
-### FightNewsTest
-
-不是 AI 發動的戰鬥，要告訴它什麼。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `withoutAnAttackNothingIsToldOrRefused` | 沒被攻擊時沒有消息，動作也能開始 |
-| `duringAFightNoActionStarts` | 戰鬥中拒絕所有動作，原因會寫是哪些生物 |
-| `aFightThatGoesOnIsToldEachTime` | 還沒打完時，每次都說 |
-| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
-| `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
-| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
-| `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
-| `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |
-| `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
-| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
-| `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
-
 ## 吃喝（`core/eating`）
 
 ### EatRulesTest
@@ -2865,6 +2847,24 @@ AI 是不是正在玩，思考時也算。
 | `afterACallItMayThinkForAWhile` | 呼叫之後 30 秒內還算在玩 |
 | `theTimeBeginsWhenTheActionEnds` | 從呼叫的動作結束時開始算 |
 | `aCallThatIsRefusedDoesNotCount` | 暫停時被拒絕的呼叫不算 |
+
+### ReflexNewsTest
+
+玩家自己做的事要告訴 AI 什麼；這裡以不是 AI 發動的戰鬥為例。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAnAttackNothingIsToldOrRefused` | 沒被攻擊時沒有消息，動作也能開始 |
+| `duringAFightNoActionStarts` | 戰鬥中拒絕所有動作，原因會寫是哪些生物 |
+| `aFightThatGoesOnIsToldEachTime` | 還沒打完時，每次都說 |
+| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
+| `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
+| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
+| `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
+| `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |
+| `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
+| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
+| `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
 
 ## 給玩家看的文字（`core/hud`）
 

@@ -1,4 +1,4 @@
-package wayfarer.core.attacking;
+package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,11 +9,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class FightNewsTest {
+class ReflexNewsTest {
 	private static final String KILLED = "attacked by=zombie killed=zombie with=none health=20";
 
 	/** Milliseconds: longer than any of these tests waits. */
@@ -23,36 +24,36 @@ class FightNewsTest {
 	/** Seconds: far more than another thread needs to go on. */
 	private static final long SOON = 10;
 
-	private final FightNews news = new FightNews();
+	private final ReflexNews news = new ReflexNews();
 
 	@Test
 	void withoutAnAttackNothingIsToldOrRefused() {
-		assertNull(news.fighting());
+		assertFalse(news.goesOn());
 		assertNull(news.refusal());
 		assertEquals(List.of(), news.take());
 	}
 
 	@Test
 	void duringAFightNoActionStarts() {
-		news.begin("zombie,spider");
-		assertEquals("zombie,spider", news.fighting());
+		news.begin(Reaction.fight("zombie,spider"));
+		assertTrue(news.goesOn());
 		assertEquals("ERR ATTACKED | you are fighting off zombie,spider | hint=call get_status until the fight is over, then look around and go on",
 			news.refusal().text());
 	}
 
 	@Test
 	void aFightThatGoesOnIsToldEachTime() {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		assertEquals(List.of("attacked by=zombie fighting=true"), news.take());
 		assertEquals(List.of("attacked by=zombie fighting=true"), news.take());
 	}
 
 	@Test
 	void afterAFightNoActionStartsUntilTheAiHasBeenTold() {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		news.take();
 		news.over(KILLED);
-		assertNull(news.fighting());
+		assertFalse(news.goesOn());
 		assertEquals("ERR ATTACKED | you have been attacked by zombie | hint=call get_status to see how it went, then go on", news.refusal().text());
 		assertEquals(List.of(KILLED), news.take());
 		assertNull(news.refusal());
@@ -61,9 +62,9 @@ class FightNewsTest {
 
 	@Test
 	void aSecondFightIsToldWithTheFirst() {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		news.over(KILLED);
-		news.begin("spider");
+		news.begin(Reaction.fight("spider"));
 		assertEquals(List.of(KILLED, "attacked by=spider fighting=true"), news.take());
 	}
 
@@ -81,7 +82,7 @@ class FightNewsTest {
 
 	@Test
 	void whoeverWaitsGoesOnWhenTheFightIsOver() throws Exception {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		CompletableFuture<Boolean> waiting = waits(LONG, new CompletableFuture<>());
 		assertThrows(TimeoutException.class, () -> waiting.get(SHORT, TimeUnit.MILLISECONDS));
 		news.over(KILLED);
@@ -91,14 +92,14 @@ class FightNewsTest {
 
 	@Test
 	void whoeverWaitsGoesOnAfterTheLongestTime() throws Exception {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		assertTrue(waits(SHORT, new CompletableFuture<>()).get(SOON, TimeUnit.SECONDS));
-		assertEquals("zombie", news.fighting());
+		assertTrue(news.goesOn());
 	}
 
 	@Test
 	void whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft() throws Exception {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		CompletableFuture<Void> cancelled = new CompletableFuture<>();
 		CompletableFuture<Boolean> waiting = waits(LONG, cancelled);
 		cancelled.complete(null);
@@ -122,11 +123,11 @@ class FightNewsTest {
 
 	@Test
 	void anotherWorldBeginsAnew() {
-		news.begin("zombie");
+		news.begin(Reaction.fight("zombie"));
 		news.over(KILLED);
-		news.begin("spider");
+		news.begin(Reaction.fight("spider"));
 		news.forget();
-		assertNull(news.fighting());
+		assertFalse(news.goesOn());
 		assertNull(news.refusal());
 		assertEquals(List.of(), news.take());
 	}

@@ -9,6 +9,8 @@ import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 
@@ -30,13 +32,13 @@ public final class PlayerControl {
 		}
 	}
 
-	/** @param defends whether the player does it by themselves, and not for a call of the AI */
+	/** @param reacts whether the player does it by themselves, and not for a call of the AI */
 	private record Active(Action action, LocalPlayer player, ClientInput keyboard, CompletableFuture<ToolResult> done,
-		Future<?> cancelled, boolean defends) {
+		Future<?> cancelled, boolean reacts) {
 	}
 
 	private final Control control;
-	private final Reflex reflex;
+	private final List<Reflex> reflexes;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
@@ -44,12 +46,13 @@ public final class PlayerControl {
 	/**
 	 * Does nothing by itself until somebody calls {@link #tick}.
 	 *
-	 * @param control checked every tick, so pausing stops the action at once
-	 * @param reflex  asked every tick, so that the player defends themselves at once
+	 * @param control  checked every tick, so pausing stops the action at once
+	 * @param reflexes asked every tick, so that the player does at once what cannot wait for the AI. The first one that has something to do goes
+	 *                 first
 	 */
-	public PlayerControl(Control control, Reflex reflex) {
+	public PlayerControl(Control control, List<Reflex> reflexes) {
 		this.control = control;
-		this.reflex = reflex;
+		this.reflexes = reflexes;
 	}
 
 	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
@@ -63,9 +66,10 @@ public final class PlayerControl {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
 		// The next tick would end it.
-		if (active != null && active.defends() && mc.player.isDeadOrDying()) interrupt(Action.Interruption.DIED);
-		if (active != null && !active.defends()) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
-		return mc.player.isDeadOrDying() ? ToolResult.error(ErrorCode.DEAD, "you are dead") : reflex.untold();
+		if (active != null && active.reacts() && mc.player.isDeadOrDying()) interrupt(Action.Interruption.DIED);
+		if (active != null && !active.reacts()) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
+		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
+		return reflexes.stream().map(Reflex::untold).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
 	/**
@@ -118,20 +122,24 @@ public final class PlayerControl {
 		return new Started(null, handOver(player, action, cancelled, false), action.maxTicks());
 	}
 
-	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean defends) {
-		active = new Active(action, player, AfloatInput.without(player.input), new CompletableFuture<>(), cancelled, defends);
+	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {
+		active = new Active(action, player, AfloatInput.without(player.input), new CompletableFuture<>(), cancelled, reacts);
 		given = action.input();
 		player.input = given;
 		return active.done();
 	}
 
-	/** Lets the player defend themselves if they have to, in place of what the AI does or while it thinks. */
-	private void defend(LocalPlayer player) {
-		if (player.isDeadOrDying() || active != null && active.action().outlasts(Action.Interruption.ATTACKED)) return;
-		Action defense = reflex.defend(player, active == null ? null : active.action().toward());
-		if (defense == null) return;
-		if (active != null) interrupt(Action.Interruption.ATTACKED);
-		handOver(player, defense, new CompletableFuture<>(), true).whenComplete(reflex::ended);
+	/** Lets the player do by themselves what they have to at once, in place of what the AI does or while it thinks. */
+	private void react(LocalPlayer player) {
+		if (player.isDeadOrDying()) return;
+		for (Reflex reflex : reflexes) {
+			if (active != null && active.action().outlasts(reflex.why())) continue;
+			Action reaction = reflex.react(player, active == null ? null : active.action().toward());
+			if (reaction == null) continue;
+			if (active != null) interrupt(reflex.why());
+			handOver(player, reaction, new CompletableFuture<>(), true).whenComplete(reflex::ended);
+			return;
+		}
 	}
 
 	/**
@@ -170,8 +178,8 @@ public final class PlayerControl {
 
 	private void act(Minecraft mc) {
 		endIfCancelled();
-		if (!mc.isPaused()) control.playing().tick(active != null && !active.defends());
-		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) defend(mc.player);
+		if (!mc.isPaused()) control.playing().tick(active != null && !active.reacts());
+		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) react(mc.player);
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);
@@ -182,7 +190,7 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
-			defend(mc.player);
+			react(mc.player);
 			ToolResult result;
 			try {
 				result = active.action().tick();

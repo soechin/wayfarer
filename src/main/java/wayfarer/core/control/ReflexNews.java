@@ -1,0 +1,91 @@
+package wayfarer.core.control;
+
+import wayfarer.core.observe.News;
+import wayfarer.core.result.ToolResult;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+/**
+ * What the player has done by themselves, such as fighting mobs that attacked them. Until the AI has been told, it may not start an action,
+ * because what it has planned comes from before that. The client thread says what happens, and the MCP threads take the news when they answer.
+ */
+public final class ReflexNews implements News {
+	/** What the player is doing now, or null. */
+	private Reaction now;
+	/** The last one that is over and that the AI does not know of yet, or null. */
+	private Reaction past;
+	private final List<String> lines = new ArrayList<>();
+	/** Completes when what goes on is over. */
+	private CompletableFuture<Void> end = CompletableFuture.completedFuture(null);
+
+	public synchronized void begin(Reaction reaction) {
+		now = reaction;
+		end = new CompletableFuture<>();
+	}
+
+	/**
+	 * Waits until the player does nothing by themselves any more. Not on the client thread, which has to go on with it.
+	 *
+	 * @param most      the milliseconds after which it does not wait any longer
+	 * @param cancelled ends the wait as well when it completes
+	 */
+	public void awaitEnd(long most, CompletionStage<Void> cancelled) throws InterruptedException, ExecutionException {
+		CompletableFuture<Void> over;
+		synchronized (this) {
+			over = end;
+		}
+		try {
+			CompletableFuture.anyOf(over, cancelled.toCompletableFuture()).get(most, TimeUnit.MILLISECONDS);
+		} catch (TimeoutException _) {
+			// It goes on, which take() tells.
+		}
+	}
+
+	/** What went on is over; {@code line} tells how it went. */
+	public synchronized void over(String line) {
+		past = now;
+		now = null;
+		lines.add(line);
+		end.complete(null);
+	}
+
+	/** Tells of something that does not keep the AI from going on. */
+	public synchronized void tell(String line) {
+		lines.add(line);
+	}
+
+	/** Whether the player is doing something by themselves now. */
+	public synchronized boolean goesOn() {
+		return now != null;
+	}
+
+	/** Why the AI may not start an action now, or null. */
+	public synchronized ToolResult refusal() {
+		if (now != null) return ToolResult.error(now.error(), now.now());
+		return past == null ? null : ToolResult.error(past.error(), past.past(), "call get_status to see how it went, then go on");
+	}
+
+	/** The player has left the world. */
+	public synchronized void forget() {
+		now = null;
+		past = null;
+		lines.clear();
+		end.complete(null);
+	}
+
+	/** {@inheritDoc} What is not over yet is told each time. */
+	@Override
+	public synchronized List<String> take() {
+		List<String> told = new ArrayList<>(lines);
+		if (now != null) told.add(now.event());
+		lines.clear();
+		past = null;
+		return told;
+	}
+}

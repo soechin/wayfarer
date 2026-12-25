@@ -2145,24 +2145,6 @@ What the mobs of a fight have dropped and still lies there.
 | `inShortItNamesKindsAndPlaces` | In the event there are the kinds, then each place once |
 | `inShortNothingIsLeftOut` | When nothing has come, the event has neither |
 
-### FightNewsTest
-
-What the AI is told of fights that it did not begin.
-
-| Test | What it checks |
-|---|---|
-| `withoutAnAttackNothingIsToldOrRefused` | Without an attack there is no news, and actions can start |
-| `duringAFightNoActionStarts` | During a fight every action is refused, and the reason names the mobs |
-| `aFightThatGoesOnIsToldEachTime` | A fight that is not over is told again each time |
-| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
-| `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
-| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
-| `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
-| `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |
-| `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
-| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
-| `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
-
 ## Eating (`core/eating`)
 
 ### EatRulesTest
@@ -2865,6 +2847,24 @@ Whether the AI is playing, also while it thinks.
 | `afterACallItMayThinkForAWhile` | It still plays for 30 seconds after a call |
 | `theTimeBeginsWhenTheActionEnds` | That time begins when the action of the call ends |
 | `aCallThatIsRefusedDoesNotCount` | A call that is refused because of the pause does not count |
+
+### ReflexNewsTest
+
+What the AI is told of what the player does by themselves, here of fights that it did not begin.
+
+| Test | What it checks |
+|---|---|
+| `withoutAnAttackNothingIsToldOrRefused` | Without an attack there is no news, and actions can start |
+| `duringAFightNoActionStarts` | During a fight every action is refused, and the reason names the mobs |
+| `aFightThatGoesOnIsToldEachTime` | A fight that is not over is told again each time |
+| `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
+| `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
+| `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
+| `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
+| `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |
+| `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
+| `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
+| `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
 
 ## Texts for the player (`core/hud`)
 

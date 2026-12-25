@@ -13,7 +13,8 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
-import wayfarer.core.attacking.FightNews;
+import wayfarer.core.control.Reaction;
+import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
@@ -41,7 +42,7 @@ public final class Defending implements Reflex {
 	 */
 	private static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
 
-	private final FightNews news;
+	private final ReflexNews news;
 	private Harm harm;
 	/** The player that this is about; there is a new object after respawning. */
 	private LocalPlayer watched;
@@ -61,7 +62,7 @@ public final class Defending implements Reflex {
 	private final Set<Mob> told = Collections.newSetFromMap(new WeakHashMap<>());
 
 	/** To be made before the {@code PlayerControl} that asks it, so that it has seen what happened in a tick when it is asked. */
-	public Defending(FightNews news) {
+	public Defending(ReflexNews news) {
 		this.news = news;
 		ClientTickEvents.START_CLIENT_TICK.register(this::watch);
 		AttackEntityCallback.EVENT.register((_, level, _, entity, _) -> {
@@ -89,7 +90,12 @@ public final class Defending implements Reflex {
 	}
 
 	@Override
-	public Action defend(LocalPlayer player, Goal toward) {
+	public Action.Interruption why() {
+		return Action.Interruption.ATTACKED;
+	}
+
+	@Override
+	public Action react(LocalPlayer player, Goal toward) {
 		List<Mob> attackers = attackers(player);
 		// A push in the air throws the player farther, and one who jumps over a gap has to get to the other side first.
 		if (attackers.isEmpty() || !player.onGround() && !player.isInWater() && !player.onClimbable()) return null;
@@ -99,7 +105,7 @@ public final class Defending implements Reflex {
 			return null;
 		}
 		defense = new Defense(player, attackers, toward);
-		news.begin(defense.by());
+		news.begin(Reaction.fight(defense.by()));
 		return defense;
 	}
 

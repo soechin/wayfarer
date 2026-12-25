@@ -4,7 +4,7 @@
 	"key.wayfarer.mouse": "放開／收回滑鼠",
 	"hud.wayfarer.off": "AI：未連線",
 	"hud.wayfarer.paused": "AI：已暫停（按 %s 恢復）",
-	"hud.wayfarer.fighting": "AI：%s（按 %s 停止）",
+	"hud.wayfarer.reacting": "AI：%s（按 %s 停止）",
 	"hud.wayfarer.line": "AI：%s",
 	"hud.wayfarer.progress": "%s（%s）",
 	"hud.wayfarer.failed": "%s失敗：%s",

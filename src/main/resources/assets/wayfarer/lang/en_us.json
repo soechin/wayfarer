@@ -4,7 +4,7 @@
 	"key.wayfarer.mouse": "Let go of / take back the mouse",
 	"hud.wayfarer.off": "AI: off",
 	"hud.wayfarer.paused": "AI: paused (%s to resume)",
-	"hud.wayfarer.fighting": "AI: %s (%s to stop)",
+	"hud.wayfarer.reacting": "AI: %s (%s to stop)",
 	"hud.wayfarer.line": "AI: %s",
 	"hud.wayfarer.progress": "%s (%s)",
 	"hud.wayfarer.failed": "could not %s: %s",
