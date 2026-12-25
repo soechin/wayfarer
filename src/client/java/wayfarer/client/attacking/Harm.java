@@ -28,6 +28,7 @@ final class Harm {
 
 	/** The last hit, as far as it still matters for the next one. */
 	Hurt hurt(LocalPlayer player) {
-		return player.hurtTime > 0 ? new Hurt(player.hurtTime, cost) : Hurt.NOT;
+		int covers = player.hurtTime - Shield.SEEN_LATE;
+		return covers > 0 ? new Hurt(covers, cost) : Hurt.NOT;
 	}
 }

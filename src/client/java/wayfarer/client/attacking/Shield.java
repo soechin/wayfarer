@@ -33,7 +33,7 @@ final class Shield {
 	/** Vanilla: how far from its body a mob hits as a rule ({@code Mob.DEFAULT_ATTACK_REACH}). */
 	static final double MOB_REACH = Math.sqrt(2.04) - 0.6;
 	/** Derived: the client sees a blow a tick after it, and the server hears of what the player does then in the next one. */
-	private static final int SEEN_LATE = 2;
+	static final int SEEN_LATE = 2;
 
 	private final LocalPlayer player;
 	/** When each mob has hit last, in game time. */
