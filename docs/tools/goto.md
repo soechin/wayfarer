@@ -73,6 +73,8 @@ Calculated from vanilla physics, in ticks.
 
 A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
+Soul sand counts as any other floor, although a block of it takes 8.0 ticks (calculated). So the player walks across, also where a way around it would be quicker.
+
 A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more (24 walks). So a detour of 2 steps is taken there as well.
 
 ### Blocks

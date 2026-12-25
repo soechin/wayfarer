@@ -138,7 +138,9 @@ public final class Moves {
 	/**
 	 * Derived: the ticks of a move with this step, one block walked plus the time in the air: 4.6 when walked, 13.6 up,
 	 * and 9.6, 11.6 and 13.6 down 1, 2 and 3. Checked in the game, 8 steps minus 3 so that starting and stopping cancel
-	 * out: 4.6, 12.0, 10.0, 13.0 and 14.0.
+	 * out: 4.6, 12.0, 10.0, 13.0 and 14.0. Design choice: the same on every floor. Cost: on soul sand a block takes 8.0 ticks (derived: vanilla
+	 * keeps only 0.4 of the speed there each tick, {@code Block.getSpeedFactor}, which makes 0.098 / (1 - 0.4 * 0.546) blocks per tick), so a
+	 * way around it that would be quicker is not taken.
 	 */
 	public static double ticks(double step) {
 		double walk = Math.rint(Body.walkTicks() * PARTS) / PARTS;
