@@ -44,9 +44,10 @@ class EyeFlightTest {
 		assertTrue(flown(0.9, -0.45, 0, false).near());
 	}
 
+	/** Only one below y=0 does. Toward the east there is no corner of a chunk on its way, which would make it near as well. */
 	@Test
 	void anEyeThatRisesFasterThanItFliesToTheSideIsNear() {
-		assertTrue(flown(0.4, 1, 0, false).near());
+		assertTrue(rising(-60, 0.4, 1, 0, false).near());
 	}
 
 	@Test
