@@ -37,7 +37,7 @@ The server decides, as in vanilla:
 
 ### What the player carried
 
-- It fell where the player died, at `died_pos`, together with some of the experience.
+- It fell where the player died, at `died_pos` in the dimension `died_dim`, together with some of the experience. When `dim` is another one, the way back leads through a portal, with [enter_portal](enter_portal.md).
 - It disappears after 5 minutes. The time stands still while nobody is near.
 - With the game rule `keep_inventory` the player still has it.
 
