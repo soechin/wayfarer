@@ -28,7 +28,14 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 - 傳送門必須已經打開。[use](use.zh-TW.md) 可以點亮[地獄傳送門](use.zh-TW.md#點亮地獄傳送門)，也可以打開[終界傳送門](use.zh-TW.md#打開終界傳送門)。
 - 不支援 `end_gateway`。
-- 要離開終界，只能走終界裡的傳送門，或是死亡。
+- 要離開終界，只能走終界裡的傳送門，或是死亡。那個傳送門要等終界龍死了才會打開，而[沒有工具打得到牠](attack.zh-TW.md#不打哪些)。所以工具說明請 AI 先在床上睡過，再把想留下的東西放進箱子。
+
+### 怎麼找到終界傳送門
+
+1. [丟出去的終界之眼](use.zh-TW.md#找要塞)會說出要塞從哪裡開始，但不會說有多深。
+2. 到了那裡，用 [find_blocks](find_blocks.zh-TW.md) 找 `end_portal_frame` 和 `stone_bricks`，64 格內都找得到，在石頭裡也一樣。要塞的頂端至少比海平面低 10 格，最深可以接近世界底部（原版 `StructurePiecesBuilder.moveBelowSeaLevel`）。所以兩種都找不到時，AI 會往下走 50 格再找一次。
+3. [make_path](make_path.zh-TW.md) 會帶路過去，但不挖 `stone_bricks`，因為玩家也會拿它蓋東西。牆要用 [break_block](break_block.zh-TW.md) 打開。
+4. 傳送門可能離要塞的起點超過 100 格，所以 AI 在裡面一邊走一邊再找。
 
 ## 怎麼走過去
 

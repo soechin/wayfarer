@@ -28,7 +28,14 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 - The portal has to be open. [use](use.md) lights a [nether portal](use.md#lighting-a-nether-portal) and opens an [end portal](use.md#opening-the-end-portal).
 - An `end_gateway` is not supported.
-- Only the portal in the End or death leads out of the End.
+- Only the portal in the End or death leads out of the End. The portal opens when the ender dragon is dead, and [none of the tools can hit it](attack.md#what-it-does-not-hit). So the description tells the AI to sleep in a bed first, and to leave in a chest what it wants to keep.
+
+### Getting to the end portal
+
+1. An [ender eye that is thrown](use.md#finding-a-stronghold) tells where the stronghold begins, but not how deep.
+2. There, [find_blocks](find_blocks.md) looks for `end_portal_frame` and `stone_bricks`, up to 64 blocks away and through rock. The top of a stronghold is at least 10 blocks below the sea, and can be near the bottom of the world (vanilla `StructurePiecesBuilder.moveBelowSeaLevel`). So when it finds neither, the AI goes 50 blocks down and looks again.
+3. [make_path](make_path.md) leads there, but does not dig `stone_bricks`, which players build with, too. [break_block](break_block.md) opens the wall.
+4. The portal can be more than 100 blocks away from where the stronghold begins, so the AI looks again on the way through its rooms.
 
 ## How it gets there
 
