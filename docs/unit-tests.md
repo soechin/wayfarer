@@ -1087,7 +1087,7 @@ Which piece is put on, and what may not be put on or taken off.
 | `whatIsNotWornCannotBeTakenOff` | It is refused, and the reason names what is worn |
 | `theReplyNamesWhatWasTakenOffForIt` | The reply has what is worn, its uses and what was taken off |
 
-## Choosing between stacks (`core/items`)
+## Stacks, and items that come to the player (`core/items`)
 
 ### StackTest
 
@@ -1101,6 +1101,36 @@ Out of which of several stacks an item is taken, for `drop` and others.
 | `theBestHasTheMostEnchantmentsAndThenTheMostUses` | To get: most enchantments first, then most uses left, then the first |
 | `whatDoesNotWearOutLastsLongest` | One that does not wear out counts as having the most uses |
 | `withTooFewAllOfThemGo` | When there are fewer than asked for, all are taken |
+
+### ArrivalProgressTest
+
+How long to follow an item that comes to the player, such as a catch of `fish`.
+
+| Test | What it checks |
+|---|---|
+| `aCatchIsFollowedUntilThePlayerHasIt` | It is over as soon as the catch is in the inventory |
+| `aLineWithoutACatchIsOverSoon` | When nothing comes, it is over after half a second |
+| `aCatchCanBeInTheInventoryBeforeItIsSeen` | One that turns up in the inventory in that time counts, though it was never seen to fly |
+| `aCatchThatFloatsIsNotFollowedForever` | A catch that keeps moving is followed for 3 seconds |
+| `oneThatLiesOnTheGroundIsWatchedALittleLonger` | One that lies still is watched for 5 ticks |
+| `oneThatBouncesIsNotFollowedForever` | One that lies and moves in turns does not begin the count anew |
+| `theInventoryCanTakeSomeTicksToFollow` | A catch that is gone has half a second to turn up in the inventory |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### GainTest
+
+What has come into the inventory, for an item that the client never saw.
+
+| Test | What it checks |
+|---|---|
+| `anItemInAnEmptySlotIsNew` | An item in a slot that was empty |
+| `soIsMoreOfAStack` | One more in a stack, and only that one is told |
+| `whatFillsUpAStackAndBeginsAnotherIsOne` | 10 ink sacs that go into two slots are told as 10 |
+| `itIsToldAsItIsInItsSlot` | A bow beside one that was there before is told with its own enchantments and uses |
+| `aRodThatIsCaughtIsNotTakenForTheOneInHand` | The rod in hand wears out at the same time, but the other one is new |
+| `whatOnlyChangesItsPlaceIsNotNew` | Items that the player moves do not count |
+| `norIsWhatIsUsedUp` | Nor does a stack that gets smaller |
+| `countsHowManyMoreThereAreOfAnItem` | More, fewer or as many of an item, over all slots |
 
 ## Dropping items (`core/dropping`)
 
@@ -1186,6 +1216,7 @@ Which of several animals an item is used on.
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
+| `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already |
 | `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
 
 ### AnimalProgressTest
@@ -1200,6 +1231,63 @@ What to do in each game tick of using an item on an animal.
 | `onlySomeAnimalsAreTried` | After five of them it gives up |
 | `somethingThatStaysInTheWayEndsIt` | It ends when no click was possible for too long |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
+
+### BarterRulesTest
+
+When the player does not barter with piglins.
+
+| Test | What it checks |
+|---|---|
+| `givesFromOneToAStack` | 1 to 64 ingots, or none said, are fine; 0 and 65 are refused |
+| `needsSomethingThatCalmsPiglins` | Without gold armor it is refused, and the hint names a piece to equip, or one to craft |
+| `saysThatThereIsNoPiglin` | Without a piglin or a brute near, it says so |
+| `saysWhatKeepsThePlayerFromClicking` | The reason names what the player is busy with, or that something is in the way |
+| `saysWhyAPiglinCanLeaveTheGold` | When the piglin does not take the ingot, the hint tells the reasons that only the server knows |
+| `saysThatThePiglinKeepsLooking` | When it never puts the ingot away, the reason says so |
+
+### GiftProgressTest
+
+What to do in each tick with one gold ingot, from the click until the piglin has looked at it.
+
+| Test | What it checks |
+|---|---|
+| `isAnsweredOnceThePiglinHasPutTheGoldAway` | Click, wait, taken, wait while the piglin holds it, and answered when it does not any more |
+| `theServerCanAnswerTheClickBeforeTheNextTick` | It can be taken at once |
+| `thePiglinCanBeSeenWithTheGoldALittleLater` | The piglin has half a second to be seen with the ingot |
+| `doesNotClickAgainWhenThePiglinTakesNothing` | When it is not taken for 5 seconds, it ends without another click |
+| `norWhenTheKeyIsNoLongerSeenAsPressed` | Nor is there another one when the key no longer looks pressed |
+| `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
+| `doesNotWaitForeverForAPiglinThatKeepsLooking` | It ends when the piglin looks for twice as long as in vanilla |
+| `saysWhatIsNotKnownYet` | Nothing before the click, then whether it is taken, then what comes for it |
+| `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+
+### BarterProgressTest
+
+When a call to `barter` ends.
+
+| Test | What it checks |
+|---|---|
+| `goesOnUntilThereAreEnough` | It goes on until as many are given as asked for |
+| `enoughIsNotStoppedByAnythingElse` | With enough given, the reply has no `stopped`, also when the time is up and no gold is left |
+| `givesNoMoreWhenTheTimeIsNearlyUp` | `stopped=time_up` from the tick on in which one more could take too long |
+| `withoutGoldItDoesNotBegin` | Without an ingot, it is an error that says how to get one |
+| `norGoOn` | When they run out after the first, it is `stopped=no_gold` |
+| `theLastOneIsAnsweredInTime` | The last ingot and what comes for it fit into the 140 seconds |
+
+### BartersTest
+
+What the reply and the errors say of the ingots and of what came for them.
+
+| Test | What it checks |
+|---|---|
+| `listsWhatThePlayerGotAndWhereTheRestIs` | One line per kind that the player got, and one with `pos` for what lies somewhere |
+| `whatThePlayerGotOnlyAPartOfIsOneAllTheSame` | When the player got a part of a stack, that part and the rest have a line each, but count as one thing that came |
+| `whatBecameOfItCanBeToldAnew` | What was told before is forgotten, and does not count twice |
+| `saysHowManyBroughtNothing` | `for_nothing` counts the ingots for which nothing came |
+| `anErrorBeforeAnythingWasGivenStaysAsItIs` | An error before the first ingot adds nothing |
+| `anErrorSaysWhatWasGivenAndThrown` | One after that tells how many were given and what came, also what still flies |
+| `anErrorSaysThatThePiglinStillLooksAtTheLastOne` | It says when something can still come for the last one |
+| `anErrorSaysThatThePiglinMayHaveTakenOne` | It says when the server has not told yet whether the last one was taken, also when it is the first |
 
 ### BucketRulesTest
 
@@ -1314,6 +1402,129 @@ How long an ender eye is followed.
 | `norIsOneThatFallsVeryDeep` | One that keeps falling is followed for 3 seconds |
 | `anEyeOnTheGroundIsWatchedALittleLonger` | One that lies on the ground is watched for half a second, because fire or a cactus can still destroy it |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course ends within the number of ticks that the action states |
+
+## Switching blocks (`core/switching`)
+
+### SwitchRulesTest
+
+Which state a click brings a door, a lever, a repeater or the like into, when the player does not click, and what the replies say.
+
+| Test | What it checks |
+|---|---|
+| `eachKindHasItsOwnWords` | A door is open or closed, a lever and a button are on or off, and so on for the others |
+| `aClickGoesToTheNextState` | A click makes the delay of a repeater one longer, and after 4 comes 1 |
+| `aRepeaterTakesUpToThreeClicks` | How many clicks it takes at most, which the time limit depends on |
+| `onlyWhatIsSetNeedsBuilding` | Adventure mode rules out repeaters, comparators and daylight detectors, and not doors, levers and buttons |
+| `aRepeaterHasToBeTold` | A repeater without a delay, or with one that there is not, is refused |
+| `aDoorHasToBeTold` | A door without a state is refused, and the error says what it is now |
+| `aLeverAndAButtonNeedNotBeTold` | Levers and buttons work with a state and without |
+| `theStateHasToFitTheBlock` | A state of another kind of block is refused, and the hint says which ones there are |
+| `aButtonCannotBeSwitchedOff` | A button does not take `off`, because it goes off by itself |
+| `whatTheAiWantsIsTheTarget` | A state that is given is the one to get |
+| `withoutAWishALeverChangesAndAButtonGoesOn` | Without one, a lever changes, and a button is to be on, also when it is already |
+| `saysWhatThePlayerDoes` | What errors and the HUD call it |
+| `clicksWhenTheStateIsAnotherOne` | Nothing keeps the player from clicking on a door in another state |
+| `doesNotClickWhenTheStateIsRight` | In the right state nothing is clicked, also on an iron door |
+| `anIronDoorDoesNotOpenByHand` | An iron door is refused, and the hint says what opens it |
+| `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
+| `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | A block is not opened or closed when gravel would then fall on the player or give way under them |
+| `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
+| `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
+| `tellsWhatCameOff` | The reply lists what came off the block |
+| `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
+
+## Fishing (`core/fishing`)
+
+### FishRulesTest
+
+Which rod is used, for how many catches the AI can ask, and what the errors say.
+
+| Test | What it checks |
+|---|---|
+| `aCountOfOneTo64IsFine` | 1 to 64 catches can be asked for, and nothing has to be said |
+| `anyOtherCountIsRefused` | 0 and 65 are refused |
+| `withoutARodThereIsNoFishing` | Without a rod it is refused, and the hint says how to craft one |
+| `theRodInHandIsTaken` | Of equal rods, the one in hand is taken |
+| `otherwiseTheFirstOne` | When none is in hand, the first one is |
+| `theOneWithTheMostEnchantmentsComesFirst` | The rod with the most enchantments is taken, also when another one is in hand |
+| `anEnchantedOneKeepsItsLastUses` | An enchanted rod with 10 uses left is spared for a repair, and one with 11 is not |
+| `noRodIsUsedUntilItBreaks` | A plain rod with 5 uses left is not used, because a mob in the way of the bobber takes as many, and one with 6 is. When all rods are about to break, it is refused |
+| `oneThatDoesNotWearOutIsTaken` | An unbreakable rod can always be used |
+| `saysWhyNoCastIsPossible` | The errors without a place to stand, without water, and with water that a cast does not get into for sure |
+| `saysWhereTheBobberIsInstead` | The errors when the bobber is on a block or has caught a mob |
+
+### BobberTest
+
+How a bobber flies, which decides where the player looks for the cast.
+
+| Test | What it checks |
+|---|---|
+| `aLevelCastStartsAheadOfTheEyes` | Where a cast starts, and how fast |
+| `aSteepLookCastsNoSteeperThanVanilla` | Straight down and straight up, the cast is only as steep as vanilla lets it be |
+| `chanceMakesItFasterOrSlower` | How much chance changes the speed |
+| `itFallsAndSlowsDownInEveryTick` | Fall and drag in one tick |
+| `itFloatsOnForAWhile` | How far the bobber still goes in the water |
+| `thePitchGetsItToTheWater` | On a level shore, water 3 to 12 blocks away is hit to half a block |
+| `alsoFromHighAbove` | So is water that is 12 blocks below, 5 to 12 blocks away |
+| `nearerWaterNeedsALookFurtherDown` | The nearer the water, the further down the player looks |
+
+### CastProgressTest
+
+What to do in each tick from the cast until the line is in again.
+
+| Test | What it checks |
+|---|---|
+| `castsWaitsForABiteAndReelsIn` | Cast, wait, reel in at the bite, and end when the line is in |
+| `aBiteMayTakeLong` | A bobber that floats is waited for without a limit |
+| `theKeyIsPressedAgainOnlyUntilItWorks` | The key is asked for until it could be pressed, and never twice, because that would do the opposite |
+| `reelsInAlsoWhenTheBiteIsOver` | Reeling in goes on when the fish has let go meanwhile |
+| `aLineThatIsOutAlreadyIsNotCastAgain` | A line that is out at the start is used |
+| `aLineCanComeInByItselfWhileItIsReeledIn` | A line that is gone before the key was pressed counts as in |
+| `whatTheBobberCatchesOnTheWayIsReeledIn` | A bobber in a mob comes in, and it is known why |
+| `aBobberThatStaysOnABlockIsReeledIn` | So does one that lies on a block for more than 10 ticks |
+| `alsoWhenItIsNotAlwaysSeenToLieThere` | These ticks need not follow each other |
+| `oneThatOnlyTouchesItIsNot` | They begin anew when the bobber gets into the water |
+| `aBobberThatDoesNotComeDownIsReeledIn` | A bobber that is neither in the water nor on a block after 5 seconds comes in |
+| `oneThatWasInTheWaterMayBob` | One that was in the water does not have to be seen there all the time |
+| `reelsInWhenItIsTime` | The line comes in without a bite when the call has to end |
+| `aLineThatIsGoneEndsIt` | It ends when the bobber is gone and nobody has reeled it in |
+| `aPlayerWhoCannotPressTheKeyEndsIt` | It ends when the player cannot cast for too long |
+| `alsoWhenTheLineIsOut` | Or cannot reel in; what was waited for before the bite does not count |
+| `aServerThatDoesNotCastEndsIt` | It ends when no bobber comes after the click |
+| `oneThatDoesNotReelInDoesToo` | It ends when the bobber stays after the click |
+| `theLongestCastIsOutWithinItsTicks` | The slowest possible cast ends exactly at the most ticks it says it can take |
+| `theLongestPullEndsWithinItsTicks` | So does the slowest reeling in |
+
+### CatchesTest
+
+What the reply and the errors say of the catches.
+
+| Test | What it checks |
+|---|---|
+| `catchesOfAKindAreCountedTogether` | One line for each kind, and 10 ink sacs at once are one catch |
+| `whatThePlayerDoesNotHaveIsToldForEach` | A catch that lies somewhere has `pos`, and one that is gone has `lost=true` |
+| `theReplySaysWhyItEndedEarly` | `stopped` says why there are fewer than asked for |
+| `aRodThatDoesNotWearOutHasNoUses` | `uses` is left out for an unbreakable rod |
+| `theReplySaysWhereThereIsNoTreasure` | `treasure=false` is there only for water without treasure |
+| `anErrorTellsWhatWasCaughtBefore` | An error lists what was caught before it |
+| `itAlsoTellsWhatIsStillOnItsWay` | A catch that the player does not have yet when the call is stopped has `coming=true` |
+| `withoutACatchItStaysAsItIs` | Without a catch it is the plain error |
+
+### FishProgressTest
+
+Whether to cast once more.
+
+| Test | What it checks |
+|---|---|
+| `goesOnUntilThereAreEnough` | It goes on until there are as many catches as asked for |
+| `enoughIsNotStoppedByAnythingElse` | With enough catches there is no `stopped`, also when the time is up and the rod is used up |
+| `castsNoMoreWhenTheTimeIsNearlyUp` | There is no new cast when there would not be time to bring it in |
+| `withoutRoomItDoesNotBegin` | Without an empty slot it is refused |
+| `norGoOn` | When the last slot is filled by a catch, it ends with `inventory_full` |
+| `withoutARodItDoesNotBegin` | Without a rod to use it is refused |
+| `norGoOnWithoutOne` | When the last rod is used up meanwhile, it ends with `no_rod` |
+| `theLineComesInWhileThereIsTimeToAnswer` | From when on a line that is out has to come in |
+| `theLongestCourseEndsWithinTheMostTicks` | The last cast, reeling in and following the catch fit into 140 seconds |
 
 ## Attacking (`core/attacking`)
 
@@ -2123,6 +2334,7 @@ The text of a success or an error.
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
+| `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
 | `errorNeedsAReason` | An error without a reason is refused |
 
 ### ClickProgressTest

@@ -70,6 +70,8 @@ public enum ErrorCode {
 	NOT_DROPPED("call drop again, or call get_status to see what you carry"),
 	/** use stopped before the server confirmed that something has changed. */
 	NOT_USED("call use again, or pick another place"),
+	/** switch_block stopped before the server confirmed the state that the block was to get. */
+	NOT_SWITCHED("call switch_block again, with state so that it is not switched back"),
 	/** A mob attacks the player, or has attacked them since the AI looked last, so that they fight, or have fought, by themselves. */
 	ATTACKED("call get_status until the fight is over, then look around and go on"),
 	/** attack stopped before a mob was dead. */
@@ -78,6 +80,10 @@ public enum ErrorCode {
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */
 	NOT_SLEPT("call sleep again, or go on without sleeping"),
+	/** fish stopped before it had caught as many as it was asked for; the reason says what it has caught. */
+	NOT_CAUGHT("call fish again, or fish from another place on the shore"),
+	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
+	NOT_BARTERED("call barter again, or go to another piglin"),
 	/**
 	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
 	 * what is in the book on a lectern.

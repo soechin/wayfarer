@@ -1,4 +1,4 @@
-package wayfarer.client.breaking;
+package wayfarer.client.world;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,15 +8,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.breaking.Drops;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The items that lie or fly where those of a block, and of what comes off with it, can be. Client thread only. */
-final class ItemsAround {
+/** The items that lie or fly where those of a block that breaks or changes, and of what comes off with it, can be. Client thread only. */
+public final class ItemsAround {
 	/**
 	 * Derived: an item starts at most 0.25 blocks from the middle, with at most 0.1 blocks a tick to a side (vanilla
 	 * {@code Block.popResource} and the constructor of {@code ItemEntity}) and keeps 0.98 of its speed, so in
@@ -32,12 +31,15 @@ final class ItemsAround {
 	private final boolean alone;
 	private final AABB area;
 
-	/** Around the block at {@code pos}, before it breaks. */
-	ItemsAround(Level level, BlockPos pos) {
+	/**
+	 * Around the block at {@code pos}, before it breaks or changes.
+	 *
+	 * @param goesWith the places that become empty then, with or without its own
+	 */
+	public ItemsAround(Level level, BlockPos pos, List<BlockPos> goesWith) {
 		this.level = level;
 		AABB places = new AABB(pos);
-		List<BlockPos> goesWith = BlockSurroundings.goesWith(level, pos);
-		alone = goesWith.size() == 1;
+		alone = goesWith.stream().allMatch(pos::equals);
 		for (BlockPos place : goesWith) {
 			places = places.minmax(new AABB(place));
 			BlockState state = level.getBlockState(place);
@@ -47,18 +49,18 @@ final class ItemsAround {
 	}
 
 	/** Whether nothing else comes off or down with the block. */
-	boolean alone() {
+	public boolean alone() {
 		return alone;
 	}
 
-	List<Drops.Item> items() {
+	public List<Drops.Item> items() {
 		return level.getEntitiesOfClass(ItemEntity.class, area).stream()
 			.map(e -> new Drops.Item(e.getId(), BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toShortString(), e.getItem().getCount(),
 				e.getX(), e.getY(), e.getZ(), e.onGround())).toList();
 	}
 
 	/** Whether something still has to come off, as vines do one after the other, or falls and can drop where it lands, like dripstone. */
-	boolean moreToCome() {
+	public boolean moreToCome() {
 		return comesOff.entrySet().stream().anyMatch(block -> level.getBlockState(block.getKey()).is(block.getValue()))
 			|| !level.getEntitiesOfClass(FallingBlockEntity.class, area).isEmpty();
 	}

@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
-/** Which of several animals of a kind an item is used on, and what to say when it is none of them. */
+/** Which of several animals of a kind, or of the piglins, an item is used on, and what to say when it is none of them. */
 public final class AnimalRules {
 	/** Why an item is not used on an animal now. */
 	public enum Unfit implements Unsuited.Reason {
@@ -20,7 +20,13 @@ public final class AnimalRules {
 		ROLLED_UP("rolled up", "it unrolls some seconds after no undead mob and no sprinting or riding player is near"),
 		/** Vanilla: 600 game ticks after it was fed, or 6000 after it had young ({@code Animal.setInLove} and {@code finalizeSpawnChildFromBreeding}). */
 		NOT_HUNGRY("not hungry", "an animal eats again within 5 minutes after it was fed or had young"),
-		UNMOVED("no reaction", "the server may not allow it here");
+		UNMOVED("no reaction", "the server may not allow it here"),
+		/** Only piglins have this one and the next ones. */
+		BRUTE("a piglin_brute", "a piglin_brute never barters, and attacks everybody"),
+		/** Vanilla: it stays angry for 600 ticks ({@code PiglinAi.ANGER_DURATION}). */
+		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds"),
+		/** Vanilla: for 119 ticks ({@code PiglinAi.ADMIRE_DURATION}). */
+		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds, so try again then");
 
 		private final String text;
 		private final String note;

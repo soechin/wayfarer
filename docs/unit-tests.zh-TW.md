@@ -1087,7 +1087,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `whatIsNotWornCannotBeTakenOff` | 拒絕，原因會列出身上穿了什麼 |
 | `theReplyNamesWhatWasTakenOffForIt` | 回傳內容有穿上的東西、剩餘次數和換下來的東西 |
 
-## 選擇哪一疊（`core/items`）
+## 選擇哪一疊、東西到了哪裡（`core/items`）
 
 ### StackTest
 
@@ -1101,6 +1101,36 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `theBestHasTheMostEnchantmentsAndThenTheMostUses` | 要拿進來時：附魔最多的優先，再來是剩餘次數最多的，再來是排在前面的 |
 | `whatDoesNotWearOutLastsLongest` | 不會磨損的，當作剩餘次數最多 |
 | `withTooFewAllOfThemGo` | 比要的少時，全部拿走 |
+
+### ArrivalProgressTest
+
+飛向玩家的東西（例如 `fish` 釣到的）要追蹤多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aCatchIsFollowedUntilThePlayerHasIt` | 東西一進到物品欄就結束 |
+| `aLineWithoutACatchIsOverSoon` | 什麼都沒有時，半秒後結束 |
+| `aCatchCanBeInTheInventoryBeforeItIsSeen` | 這段時間裡出現在物品欄的也算，就算沒有看到它飛過來 |
+| `aCatchThatFloatsIsNotFollowedForever` | 一直在動的東西追蹤 3 秒 |
+| `oneThatLiesOnTheGroundIsWatchedALittleLonger` | 躺著不動的再看 5 刻 |
+| `oneThatBouncesIsNotFollowedForever` | 時而躺著、時而移動的，不會重新計算 |
+| `theInventoryCanTakeSomeTicksToFollow` | 東西消失後，有半秒的時間可以出現在物品欄 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程，剛好在自己說的最長時間結束 |
+
+### GainTest
+
+物品欄多了什麼，用在客戶端沒看到東西飛過來的時候。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemInAnEmptySlotIsNew` | 出現在空格裡的東西 |
+| `soIsMoreOfAStack` | 一疊多了一個，只說多的那一個 |
+| `whatFillsUpAStackAndBeginsAnotherIsOne` | 10 個墨囊分進兩格，會說是 10 個 |
+| `itIsToldAsItIsInItsSlot` | 原本就有一把弓時，新的那把會說它自己的附魔和剩餘次數 |
+| `aRodThatIsCaughtIsNotTakenForTheOneInHand` | 手上的釣竿同時會損耗，但新的是另一支 |
+| `whatOnlyChangesItsPlaceIsNotNew` | 玩家搬動的東西不算 |
+| `norIsWhatIsUsedUp` | 變少的也不算 |
+| `countsHowManyMoreThereAreOfAnItem` | 所有格子合計，某樣東西變多、變少或不變 |
 
 ## 丟東西（`core/dropping`）
 
@@ -1186,6 +1216,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
+| `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的 |
 | `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
 
 ### AnimalProgressTest
@@ -1200,6 +1231,63 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `onlySomeAnimalsAreTried` | 試過五隻就放棄 |
 | `somethingThatStaysInTheWayEndsIt` | 太久都沒辦法點時會結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
+
+### BarterRulesTest
+
+什麼時候不能和豬布林以物易物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `givesFromOneToAStack` | 1 到 64 個，或沒有寫，都可以；0 和 65 會拒絕 |
+| `needsSomethingThatCalmsPiglins` | 沒有穿黃金裝備會拒絕，提示會寫出可以穿上的，或可以合成的 |
+| `saysThatThereIsNoPiglin` | 附近沒有豬布林或豬布林蠻兵時，會直接說明 |
+| `saysWhatKeepsThePlayerFromClicking` | 原因會寫出玩家在忙什麼，或有東西擋著 |
+| `saysWhyAPiglinCanLeaveTheGold` | 豬布林沒有拿走金錠時，提示會說明只有伺服器才知道的原因 |
+| `saysThatThePiglinKeepsLooking` | 牠一直不把金錠收起來時，原因會說明 |
+
+### GiftProgressTest
+
+從點擊到豬布林看完一個金錠，每一刻要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `isAnsweredOnceThePiglinHasPutTheGoldAway` | 點擊、等待、拿走、在牠拿著時等待，不再拿著時就有結果 |
+| `theServerCanAnswerTheClickBeforeTheNextTick` | 可以馬上就被拿走 |
+| `thePiglinCanBeSeenWithTheGoldALittleLater` | 有半秒的時間，可以等到看見豬布林拿著金錠 |
+| `doesNotClickAgainWhenThePiglinTakesNothing` | 5 秒內沒有拿走就結束，不會再點一次 |
+| `norWhenTheKeyIsNoLongerSeenAsPressed` | 按鍵看起來不再按下時，也不會再點一次 |
+| `somethingThatStaysInTheWayEndsIt` | 3 秒內都沒辦法點就結束 |
+| `doesNotWaitForeverForAPiglinThatKeepsLooking` | 豬布林看的時間到原版的兩倍時就結束 |
+| `saysWhatIsNotKnownYet` | 點擊前沒有；之後是有沒有拿走；再來是會換到什麼 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程，剛好在自己說的最長時間結束 |
+
+### BarterProgressTest
+
+一次 `barter` 什麼時候結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesOnUntilThereAreEnough` | 一直到給完想要的數量 |
+| `enoughIsNotStoppedByAnythingElse` | 給夠了就不寫 `stopped`，就算時間到了、金錠也沒了 |
+| `givesNoMoreWhenTheTimeIsNearlyUp` | 再給一個可能來不及的那一刻起，就是 `stopped=time_up` |
+| `withoutGoldItDoesNotBegin` | 沒有金錠是錯誤，會說怎麼取得 |
+| `norGoOn` | 給了一個之後用完，是 `stopped=no_gold` |
+| `theLastOneIsAnsweredInTime` | 最後一個金錠和換到的東西，都來得及在 140 秒內回傳 |
+
+### BartersTest
+
+回傳內容和錯誤怎麼寫給了幾個金錠、換到什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `listsWhatThePlayerGotAndWhereTheRestIs` | 玩家拿到的每種一行，掉在別處的一行並寫 `pos` |
+| `whatThePlayerGotOnlyAPartOfIsOneAllTheSame` | 一疊只拿到一部分時，拿到的和剩下的各寫一行，但只算換到一樣東西 |
+| `whatBecameOfItCanBeToldAnew` | 之前說過的會清掉，不會重複計算 |
+| `saysHowManyBroughtNothing` | `for_nothing` 是什麼都沒換到的金錠有幾個 |
+| `anErrorBeforeAnythingWasGivenStaysAsItIs` | 還沒給第一個時的錯誤，不會多寫什麼 |
+| `anErrorSaysWhatWasGivenAndThrown` | 之後的錯誤會說給了幾個、換到什麼，還在飛的也算 |
+| `anErrorSaysThatThePiglinStillLooksAtTheLastOne` | 最後一個還可能換到東西時，會說明 |
+| `anErrorSaysThatThePiglinMayHaveTakenOne` | 伺服器還沒說最後一個有沒有被拿走時，會說明；第一個也一樣 |
 
 ### BucketRulesTest
 
@@ -1314,6 +1402,129 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `norIsOneThatFallsVeryDeep` | 一直往下掉的，最多看 3 秒 |
 | `anEyeOnTheGroundIsWatchedALittleLonger` | 躺在地上後再看半秒，因為火或仙人掌還可能毀掉它 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最久的情況也不會超過動作宣告的 tick 數 |
+
+## 切換方塊（`core/switching`）
+
+### SwitchRulesTest
+
+點一下會讓門、控制桿、中繼器之類的方塊變成什麼狀態，什麼時候不點，以及怎麼回報。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachKindHasItsOwnWords` | 門是 open 或 closed，控制桿和按鈕是 on 或 off，其他方塊也各有自己的說法 |
+| `aClickGoesToTheNextState` | 每點一下，中繼器的延遲多一級，4 之後回到 1 |
+| `aRepeaterTakesUpToThreeClicks` | 最多要點幾下，時間上限會用到 |
+| `onlyWhatIsSetNeedsBuilding` | 冒險模式不能設定中繼器、比較器和日光感應器，但可以用門、控制桿和按鈕 |
+| `aRepeaterHasToBeTold` | 中繼器沒有寫延遲，或寫了不存在的延遲，會拒絕 |
+| `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |
+| `aLeverAndAButtonNeedNotBeTold` | 控制桿和按鈕寫不寫狀態都可以 |
+| `theStateHasToFitTheBlock` | 別種方塊的狀態會拒絕，提示會說有哪些 |
+| `aButtonCannotBeSwitchedOff` | 按鈕不接受 `off`，因為它會自己彈起來 |
+| `whatTheAiWantsIsTheTarget` | 有寫狀態時，就是要變成那個狀態 |
+| `withoutAWishALeverChangesAndAButtonGoesOn` | 沒有寫時，控制桿會換成另一個狀態；按鈕則要變成 on，已經是 on 也一樣 |
+| `saysWhatThePlayerDoes` | 錯誤和畫面上的狀態列怎麼稱呼這個動作 |
+| `clicksWhenTheStateIsAnotherOne` | 門在另一個狀態時，沒有理由不點 |
+| `doesNotClickWhenTheStateIsRight` | 狀態已經對了就不點，鐵門也一樣 |
+| `anIronDoorDoesNotOpenByHand` | 鐵門會拒絕，提示會說怎麼打開 |
+| `nothingOpensUnderAPlayerWhoWouldGetHurt` | 玩家會掉太深時，腳下的地板門不打開 |
+| `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | 礫石會因此掉到玩家身上，或讓玩家腳下垮掉時，不打開也不關上 |
+| `tellsTheStateThatTheServerHasConfirmed` | 點下去之後的回傳內容 |
+| `tellsWhereThePlayerIsAfterAFall` | 玩家的位置變了時，回傳內容會說現在在哪裡 |
+| `tellsWhatCameOff` | 回傳內容會列出從方塊上掉下來的東西 |
+| `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
+
+## 釣魚（`core/fishing`）
+
+### FishRulesTest
+
+用哪一支釣竿、AI 可以要求釣幾次，以及錯誤怎麼說。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aCountOfOneTo64IsFine` | 可以要求釣 1 到 64 次，也可以不寫 |
+| `anyOtherCountIsRefused` | 0 和 65 會拒絕 |
+| `withoutARodThereIsNoFishing` | 沒有釣竿會拒絕，提示會說怎麼合成 |
+| `theRodInHandIsTaken` | 一樣的釣竿有好幾支時，用手上的 |
+| `otherwiseTheFirstOne` | 手上沒有時，用第一支 |
+| `theOneWithTheMostEnchantmentsComesFirst` | 用附魔最多的，就算手上拿的是另一支 |
+| `anEnchantedOneKeepsItsLastUses` | 有附魔的釣竿剩 10 次時留著等修理，剩 11 次時還能用 |
+| `noRodIsUsedUntilItBreaks` | 普通釣竿剩 5 次時不用，因為浮標勾到生物時會消耗這麼多；剩 6 次時還能用。全部都快壞時會拒絕 |
+| `oneThatDoesNotWearOutIsTaken` | 不會損壞的釣竿隨時能用 |
+| `saysWhyNoCastIsPossible` | 沒有站穩、沒有水，以及不一定拋得進水裡時的錯誤 |
+| `saysWhereTheBobberIsInstead` | 浮標落在方塊上或勾到生物時的錯誤 |
+
+### BobberTest
+
+浮標怎麼飛，用來決定拋的時候玩家要看哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aLevelCastStartsAheadOfTheEyes` | 拋出時從哪裡開始、有多快 |
+| `aSteepLookCastsNoSteeperThanVanilla` | 往正下方或正上方看時，拋出的角度不會比原版允許的更陡 |
+| `chanceMakesItFasterOrSlower` | 隨機會讓速度差多少 |
+| `itFallsAndSlowsDownInEveryTick` | 每一刻下墜多少、變慢多少 |
+| `itFloatsOnForAWhile` | 浮標進到水裡後還會漂多遠 |
+| `thePitchGetsItToTheWater` | 在平坦的岸邊，3 到 12 格外的水都拋得到，誤差在半格以內 |
+| `alsoFromHighAbove` | 水在下方 12 格、距離 5 到 12 格時也一樣 |
+| `nearerWaterNeedsALookFurtherDown` | 水越近，玩家要看得越低 |
+
+### CastProgressTest
+
+從拋出到收回，每一刻要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `castsWaitsForABiteAndReelsIn` | 拋出、等待、上鉤時收線，線收回後結束 |
+| `aBiteMayTakeLong` | 浮標浮著時，等多久都可以 |
+| `theKeyIsPressedAgainOnlyUntilItWorks` | 按鍵按成功之前會一直試，成功後不會再按，因為再按會有相反的效果 |
+| `reelsInAlsoWhenTheBiteIsOver` | 魚在這時跑掉了，還是會收線 |
+| `aLineThatIsOutAlreadyIsNotCastAgain` | 一開始線就在水裡時，直接用 |
+| `aLineCanComeInByItselfWhileItIsReeledIn` | 還沒按鍵線就不見了，也算收回 |
+| `whatTheBobberCatchesOnTheWayIsReeledIn` | 浮標勾到生物時會收回，並知道原因 |
+| `aBobberThatStaysOnABlockIsReeledIn` | 浮標落在方塊上超過 10 刻時也會收回 |
+| `alsoWhenItIsNotAlwaysSeenToLieThere` | 這幾刻不一定要連續 |
+| `oneThatOnlyTouchesItIsNot` | 浮標進到水裡後，會重新計算 |
+| `aBobberThatDoesNotComeDownIsReeledIn` | 過了 5 秒，浮標既不在水裡也不在方塊上，就會收回 |
+| `oneThatWasInTheWaterMayBob` | 進過水裡的浮標，不必每一刻都在水裡 |
+| `reelsInWhenItIsTime` | 該結束呼叫時，沒有魚上鉤也會收線 |
+| `aLineThatIsGoneEndsIt` | 沒有人收線，浮標卻不見了，就結束 |
+| `aPlayerWhoCannotPressTheKeyEndsIt` | 玩家太久不能拋竿就結束 |
+| `alsoWhenTheLineIsOut` | 太久不能收線也一樣；上鉤之前等的時間不算 |
+| `aServerThatDoesNotCastEndsIt` | 點擊後一直沒有浮標就結束 |
+| `oneThatDoesNotReelInDoesToo` | 點擊後浮標一直還在也結束 |
+| `theLongestCastIsOutWithinItsTicks` | 最慢的拋竿，剛好在自己說的最長時間結束 |
+| `theLongestPullEndsWithinItsTicks` | 最慢的收線也是 |
+
+### CatchesTest
+
+回傳內容和錯誤怎麼說釣到的東西。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `catchesOfAKindAreCountedTogether` | 每種一行；一次釣到 10 個墨囊算一次 |
+| `whatThePlayerDoesNotHaveIsToldForEach` | 掉在某處的有 `pos`，不見的有 `lost=true` |
+| `theReplySaysWhyItEndedEarly` | `stopped` 會說為什麼比要求的少 |
+| `aRodThatDoesNotWearOutHasNoUses` | 釣竿不會損壞時省略 `uses` |
+| `theReplySaysWhereThereIsNoTreasure` | 只有在沒有寶藏的水裡才寫 `treasure=false` |
+| `anErrorTellsWhatWasCaughtBefore` | 錯誤會列出之前釣到的東西 |
+| `itAlsoTellsWhatIsStillOnItsWay` | 被打斷時玩家還沒拿到的東西有 `coming=true` |
+| `withoutACatchItStaysAsItIs` | 什麼都沒釣到時，就是原本的錯誤 |
+
+### FishProgressTest
+
+要不要再拋一次。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesOnUntilThereAreEnough` | 釣到要求的次數才停 |
+| `enoughIsNotStoppedByAnythingElse` | 次數夠了就沒有 `stopped`，就算時間到了、釣竿也用完了 |
+| `castsNoMoreWhenTheTimeIsNearlyUp` | 來不及收回時，不再拋 |
+| `withoutRoomItDoesNotBegin` | 沒有空格會拒絕 |
+| `norGoOn` | 最後一格被釣到的東西占用時，以 `inventory_full` 結束 |
+| `withoutARodItDoesNotBegin` | 沒有可以用的釣竿會拒絕 |
+| `norGoOnWithoutOne` | 最後一支釣竿在途中用完時，以 `no_rod` 結束 |
+| `theLineComesInWhileThereIsTimeToAnswer` | 從什麼時候開始，還在水裡的線必須收回 |
+| `theLongestCourseEndsWithinTheMostTicks` | 最後一次拋竿、收線和追蹤釣到的東西，合起來不超過 140 秒 |
 
 ## 攻擊（`core/attacking`）
 
@@ -2123,6 +2334,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
+| `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
 ### ClickProgressTest

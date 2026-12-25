@@ -11,10 +11,12 @@
 		"DeathMessageMixin",
 		"FinishedItemMixin",
 		"FireBlockInvoker",
+		"FishingHookAccessor",
 		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
 		"ServerPoseMixin",
 		"SignScreenAccessor",
+		"TrapDoorInvoker",
 		"UseKeyMixin"
 	],
 	"injectors": {

@@ -60,7 +60,8 @@ public final class UseTool {
 				+ "What it eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one that eats now. Call it "
 				+ "twice, and the two have a young one if they are near each other. baby=true: a young one ate, and only grows faster. "
 				+ "Answers when done, with now= what is there, carry= what the bucket or bottle is now and left= how many you still have, or "
-				+ "why it cannot be used, or when the player pauses you. For blocks call place_block, for armor equip, for food and drink eat.",
+				+ "why it cannot be used, or when the player pauses you. For blocks call place_block, "
+				+ "for doors, levers and buttons switch_block, for armor equip, for food and drink eat.",
 			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "count", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),

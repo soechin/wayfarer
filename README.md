@@ -32,6 +32,9 @@ You watch in the same game, and can stop the AI at any time.
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
 | [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
+| [switch_block](docs/tools/switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters and the like within reach |
+| [fish](docs/tools/fish.md) | Fishes from the shore with a rod that the player carries |
+| [barter](docs/tools/barter.md) | Gives gold ingots to a piglin and tells what it throws for them |
 | [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals for food; warns first when a fight would likely kill the player |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |
@@ -109,7 +112,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `goto` answers when the walk ends, which can take more than a minute, and `make_path` can take 140 seconds. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
+- `goto` answers when the walk ends, which can take more than a minute, and `make_path`, `fish` and `barter` can take 140 seconds. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
 
 ## Development
 
