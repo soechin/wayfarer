@@ -3,7 +3,9 @@ package wayfarer.core.nav;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CellTest {
 	@Test
@@ -30,6 +32,14 @@ class CellTest {
 		assertEquals(Cell.WATER, Cell.of("seagrass", true, true, 0), "with a plant in it");
 		assertEquals(Cell.AVOID, Cell.of("bubble_column", true, true, 0));
 		assertEquals(Cell.AVOID, Cell.of("oak_slab", true, false, 0.5), "waterlogged");
+	}
+
+	@Test
+	void aWaterfallIsWaterToo() {
+		assertTrue(Cell.WATER.isWater());
+		assertTrue(Cell.WATERFALL.isWater());
+		assertFalse(Cell.AVOID.isWater());
+		assertFalse(Cell.WATERFALL.hasRoom(), "nobody walks through it");
 	}
 
 	@Test

@@ -28,6 +28,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		AVOID,
 		/** Avoided like that, except by a player who is in it already and swims out of it: {@link Swim}. Lava is as well for one who is {@link #inLava}. */
 		WATER,
+		/** Water that falls: the same, but whoever is in it gets down as well as up. */
+		WATERFALL,
 		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
 		PORTAL,
 		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
@@ -41,6 +43,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
 	public static final Cell WATER = new Cell(Kind.WATER, 0, 0, 0);
+	public static final Cell WATERFALL = new Cell(Kind.WATERFALL, 0, 0, 0);
 	public static final Cell PORTAL = new Cell(Kind.PORTAL, 0, 0, 0);
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
@@ -103,13 +106,19 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return kind == Kind.OPEN || kind == Kind.DOORWAY;
 	}
 
+	/** Whether a player who is in it swims. */
+	boolean isWater() {
+		return kind == Kind.WATER || kind == Kind.WATERFALL;
+	}
+
 	/** Whether the leaf of a door is on the side toward the neighbor at this offset, so that nobody can cross that side. */
 	public boolean bars(int x, int z) {
 		return !Gap.of(this).isOpenTo(x, z);
 	}
 
 	/**
-	 * The one place that decides what a loaded block is; only {@link #stairs} and a {@link #doorway} are told apart by the caller.
+	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway} and a {@link #WATERFALL} are told
+	 * apart by the caller.
 	 *
 	 * @param id          block id without {@code minecraft:}
 	 * @param fluid       whether the block holds water or lava, including waterlogged blocks

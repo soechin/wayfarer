@@ -46,8 +46,8 @@ public interface Grid {
 	default Grid intoWater() {
 		return (x, y, z) -> {
 			Cell cell = cell(x, y, z);
-			if (cell.kind() != Cell.Kind.WATER) return cell;
-			return cell(x, y + 1, z).kind() == Cell.Kind.WATER ? Cell.SOLID : Cell.OPEN;
+			if (!cell.isWater()) return cell;
+			return cell(x, y + 1, z).isWater() ? Cell.SOLID : Cell.OPEN;
 		};
 	}
 
@@ -101,7 +101,7 @@ public interface Grid {
 
 	/** Whether a player with the feet in {@code p} swims, or could, rather than stands there. */
 	default boolean swims(Pos p) {
-		return cell(p).kind() == Cell.Kind.WATER;
+		return cell(p).isWater();
 	}
 
 	/**

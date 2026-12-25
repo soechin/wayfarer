@@ -64,7 +64,8 @@ public final class Walking {
 				case WAY_CHANGED -> ToolResult.error(ErrorCode.STUCK, "the blocks on the way changed; stopped at " + here(player));
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
-					input.set(move.keys(), move.jump(), false);
+					if (move.dive()) input.dive();
+					else input.set(move.keys(), move.jump(), false);
 					yield null;
 				}
 			};

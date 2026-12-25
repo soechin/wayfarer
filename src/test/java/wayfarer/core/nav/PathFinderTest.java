@@ -208,6 +208,25 @@ class PathFinderTest {
 	}
 
 	@Test
+	void whoeverIsInAWaterfallGetsUpOrDownItToTheGoal() {
+		TestGrid cliff = cliffWithAWaterfall();
+		Pos middle = new Pos(1, 3, 0);
+		assertEquals(List.of(new Pos(1, 2, 0), new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), PathFinder.find(cliff, middle, new Goal(3, 1, 0)).steps());
+		assertEquals(List.of(new Pos(1, 4, 0), new Pos(0, 4, 0), new Pos(0, 5, 1)), PathFinder.find(cliff, middle, new Goal(0, 5, 1)).steps());
+	}
+
+	/** Ground with a cliff 4 blocks high on it to the west, over which a stream falls into a pool. */
+	private static TestGrid cliffWithAWaterfall() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int x = -5; x <= 0; x++) {
+			for (int z = -5; z <= 5; z++) g.column(x, 1, z, 4);
+		}
+		g.set(0, 4, 0, Cell.WATER).set(1, 4, 0, Cell.WATER);
+		for (int y = 1; y <= 3; y++) g.set(1, y, 0, Cell.WATERFALL);
+		return g.set(2, 1, 0, Cell.WATER).set(1, 1, 1, Cell.WATER).set(1, 1, -1, Cell.WATER);
+	}
+
+	@Test
 	void whoeverStandsDoesNotGoIntoWater() {
 		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(river(), START, new Goal(5, 1, 0)).failure());
 	}

@@ -132,9 +132,16 @@ When the player is in water, the route begins there, wherever that is:
 - It is not always the nearest shore, but the one from which the target is reached soonest, also over a river 13 blocks wide.
 - A shore is a place to stand that is not higher than the water: ground level with its surface, or up to a block lower. The edge of a pool that is one block higher is a wall, because nobody can jump that high from the water.
 - Above the water there have to be two blocks of air right at the shore, and one on the way to it. One is enough at the end of a flooded tunnel, where the water is one block deep and the floor goes on.
+- In a waterfall the player also gets down: they dive in the middle of it to the water at its foot, at 4.4 ticks for a block (derived), and swim ashore from there. So whoever a waterfall has carried up while the AI was thinking gets to a target below as well as to one above. Nobody dives anywhere else.
 - A current counts as still water. The player is faster than it is.
 
 It ends with `NO_PATH` when there is no such shore. The hint then says how to make one with [break_block](break_block.md) or [place_block](place_block.md), which both work from the water.
+
+### In the air
+
+A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it.
+
+Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor.
 
 ### Without a height
 
@@ -329,7 +336,6 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
-- From the middle of a waterfall the player can only swim up, so a target at its foot is a `NO_PATH` error.
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
@@ -346,7 +352,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand. The reason then names the block under them, as `get_surroundings` does.
+  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -488,7 +494,9 @@ In a deep river between two banks at y=250. What the player does in water by the
 - Pausing in the middle of the river stops with `ERR PAUSED` and gives the keyboard back.
 - With an edge that is one block higher than the water: the exact `NO_PATH` error from both tools. After `break_block` on the edge, or `place_block` in the water in front of it, `goto` gets out.
 - Under ice: the `NO_PATH` error.
-- Against a stream to its spring, and away from the foot of a waterfall.
+- Against a stream to its spring.
+- Away from the foot of a waterfall 5 blocks high, right after getting there and 5, 10, 20, 40, 60 and 100 ticks later. Meanwhile the water carries the player up into the middle of it, over the top and into the air beside it, and at last down and away.
+- From the stream above that waterfall down to the same target.
 - Out of a flooded tunnel that is two blocks high.
 
 ### GotoMazeGameTest

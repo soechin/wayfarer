@@ -14,6 +14,7 @@
 | `partialBlocksWithAFlatTopAreFloors` | 半磚是半格高的地面 |
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱、氣泡柱和含水的半磚要避開；水跟它們分得開，裡面長著植物也一樣 |
+| `aWaterfallIsWaterToo` | 在瀑布裡也是游泳，而且不能走過去 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 蜘蛛網（沒有碰撞）和脆冰（完整方塊）都要避開 |
 | `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | 地獄傳送門跟其他要避開的方塊分得開 |
@@ -254,6 +255,7 @@
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
 | `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | 從河裡出發，目標在比較遠的那一岸時，路線會往那一岸 |
+| `whoeverIsInAWaterfallGetsUpOrDownItToTheGoal` | 從瀑布中間出發，目標在底下就往下，在上面就往上 |
 | `whoeverStandsDoesNotGoIntoWater` | 從岸上沒有路可以過河 |
 | `waterIsNoGoalAndNotTheNearestPlace` | 目標在水裡時，原因是那裡不能站；不填高度時，岸邊是最近的位置 |
 | `ashoreIsTheNearestPlaceToStand` | 最近的能站的地方，不管在哪一側 |
@@ -378,6 +380,8 @@
 | `toRiseTakesLessTimeThanToSwimToASide` | 往上一格 5.7 tick，往旁邊一格 10.2 tick |
 | `underWaterItOnlyRises` | 上面還是水時，只能往上 |
 | `theFootOfAWaterfallHasAWayToASide` | 上面是水、旁邊那格水的上面是空氣時，也可以往旁邊 |
+| `aWaterfallHasAWayDown` | 從上面的水流往下到瀑布裡，再從瀑布往下到底下的水面，但不會潛到水底 |
+| `toDiveTakesLessTimeThanToRise` | 往下一格 4.4 tick |
 | `underACeilingThereIsNoWay` | 水上面有方塊時，哪裡都去不了 |
 | `doesNotSwimUnderACeiling` | 不會游進上面有方塊的水 |
 | `aShoreHigherThanTheWaterIsAWall` | 比水高一格或半格的地面不算岸 |
@@ -406,6 +410,19 @@
 | `eachPartOfTheWayGetsItsOwnTime` | 每一段最多 50 tick，超過就是卡住；`maxTicks` 把每一段都算進去 |
 | `theWayLeadsThroughTheWaterToTheGoal` | HUD 上的線和進度把游泳和走路算成同一條路 |
 | `whoeverSetsOutAshoreOnlyWalks` | 從岸上出發時就是一般走路 |
+
+### SwimmerWaterfallTest
+
+同樣的事，但路線是沿著瀑布往下，瀑布底下的水池就在上面那道水流的正下方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `thePoolBelowDoesNotCountBeforeThePlayerIsThere` | 在水流正下方的位置，玩家還在上面時不算走到 |
+| `divesInTheMiddleOfTheWaterfall` | 先往前越過邊緣，整個身體都在瀑布那一格裡之後才按潛行，而且只按潛行 |
+| `fromTheFootItGoesOnToTheSide` | 到了最下面那一格就往旁邊游 |
+| `whoeverSlipsOutHighUpGetsBackIn` | 在瀑布旁邊、又還沒到底時，會往瀑布回去，不按潛行 |
+| `whoeverHasFallenBesideItGoesOnFromThere` | 已經落到水池裡時，直接往岸邊去，不回瀑布底下 |
+| `eachBlockDownGetsItsOwnTime` | 往下每一格最多 50 tick，超過就是卡住 |
 
 ### WayTest
 

@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * The moves of a player who gets out of water, or out of lava, in which they swim in the same way, but slower: straight up to the surface, along it to the next block of water, and onto the shore. No route
- * leads into water from there. Design choice: nobody dives. Cost: there is no way out from under a ceiling, such as ice.
+ * The moves of a player who gets out of water, or out of lava, in which they swim in the same way, but slower: straight up to the surface, along it to the next block of water, and onto the shore. In a
+ * waterfall it is also straight down, to the water at its foot. No route leads into water from the shore. Design choice: nobody dives anywhere else.
+ * Cost: there is no way out from under a ceiling, such as ice.
  */
 final class Swim {
 	// The numbers are those for water. In lava every way takes about 3 to 5 times as long, whichever shore it leads to, so the nearest one is the same.
@@ -22,6 +23,11 @@ final class Swim {
 	static final double ALONG = (1 - DRAG) / PUSH;
 	/** Derived: ticks to rise one block at full speed, at 0.035 / (1 - 0.8) blocks per tick (5.7). */
 	static final double UP = (1 - DRAG) / (LIFT - WEIGHT);
+	/**
+	 * Derived: ticks to dive one block at full speed, at 0.045 / (1 - 0.8) blocks per tick (4.4). Vanilla: sneak adds as much downward as jump does upward
+	 * ({@code LivingEntity.goDownInWater}). Beside a wall a waterfall carries the player down even faster ({@code FlowingFluid.getFlow}).
+	 */
+	static final double DOWN = (1 - DRAG) / (LIFT + WEIGHT);
 
 	private Swim() {
 	}
@@ -31,6 +37,9 @@ final class Swim {
 		Pos above = from.up(1);
 		boolean atSurface = isFree(grid, above);
 		List<Moves.Move> out = new ArrayList<>();
+		Pos below = from.down(1);
+		// Also from the stream that runs over the edge, and into the lake that the waterfall ends in.
+		if (grid.swims(below) && (falls(grid, from) || falls(grid, below))) out.add(new Moves.Move(below, -1, DOWN));
 		if (grid.swims(above)) out.add(new Moves.Move(above, 1, UP));
 		else if (!atSurface) return out;
 		for (Pos side : from.beside()) {
@@ -56,6 +65,10 @@ final class Swim {
 			boolean rises = feet + Body.HEIGHT > surface + 1;
 			return (!rises || isFree(grid, from.up(2))) && place.room(feet).stream().allMatch(p -> isFree(grid, p));
 		}).orElse(null);
+	}
+
+	private static boolean falls(Grid grid, Pos p) {
+		return grid.cell(p).kind() == Cell.Kind.WATERFALL;
 	}
 
 	/** Not in a doorway either, because its leaf could be in the way. */

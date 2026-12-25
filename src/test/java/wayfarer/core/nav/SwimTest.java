@@ -46,6 +46,21 @@ class SwimTest {
 	}
 
 	@Test
+	void aWaterfallHasAWayDown() {
+		channel.set(0, 2, 0, Cell.WATER).set(0, 1, 0, Cell.WATERFALL).set(0, -1, 0, Cell.WATER);
+		assertMoves(Set.of(HERE.up(1)), HERE.up(2), "from the stream that runs over the edge");
+		assertMoves(Set.of(HERE.up(2), HERE), HERE.up(1), "into the lake");
+		assertMoves(Set.of(HERE.up(1), EAST, WEST), HERE, "not down to the bottom of the lake");
+	}
+
+	/** Derived: 0.225 blocks per tick. */
+	@Test
+	void toDiveTakesLessTimeThanToRise() {
+		channel.set(0, 1, 0, Cell.WATERFALL);
+		assertEquals(1 / 0.225, ticks(HERE.up(1), HERE), 1e-6);
+	}
+
+	@Test
 	void underACeilingThereIsNoWay() {
 		channel.set(0, 1, 0, Cell.SOLID);
 		assertMoves(Set.of(), HERE);
@@ -103,9 +118,13 @@ class SwimTest {
 	}
 
 	private void assertMoves(Set<Pos> expected, Pos from) {
+		assertMoves(expected, from, null);
+	}
+
+	private void assertMoves(Set<Pos> expected, Pos from, String when) {
 		List<Moves.Move> moves = Swim.from(channel, from);
-		assertEquals(expected, moves.stream().map(Moves.Move::to).collect(Collectors.toSet()));
-		assertEquals(expected.size(), moves.size());
+		assertEquals(expected, moves.stream().map(Moves.Move::to).collect(Collectors.toSet()), when);
+		assertEquals(expected.size(), moves.size(), when);
 	}
 
 	private double ticks(Pos from, Pos to) {

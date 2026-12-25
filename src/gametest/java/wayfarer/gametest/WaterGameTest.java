@@ -22,7 +22,7 @@ import static wayfarer.gametest.GotoDriver.checkStart;
 
 /**
  * The player in water, on a block of stone high in the air: they stay at the surface while the AI thinks, and {@code goto} and {@code make_path}
- * get them out of a deep river from the north to the south edge of the block, out of a stream and from the foot of a waterfall.
+ * get them out of a deep river from the north to the south edge of the block, out of a stream and out of a waterfall.
  */
 public class WaterGameTest implements FabricClientGameTest {
 	private static final int HALF = 12;
@@ -159,6 +159,7 @@ public class WaterGameTest implements FabricClientGameTest {
 		arrives(ctx, mcp, "goto", new BlockPos(-6, FEET, 0), "against a stream");
 	}
 
+	/** The water carries the player while the AI thinks: from the foot they get up into the middle of it, over the top and into the air beside it. */
 	private static void getsAwayFromTheFootOfAWaterfall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		solid(server);
 		int foot = Y - 4;
@@ -166,8 +167,13 @@ public class WaterGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + Y + " 0 0 " + Y + " 0 air");
 		place(ctx, server, new BlockPos(-1, Y, 0), "water");
 		ctx.waitTicks(RUNS);
-		into(ctx, server, 1, foot, 0);
-		arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the foot of a waterfall");
+		for (int thinks : new int[] {0, 5, 10, 20, 40, 60, 100}) {
+			into(ctx, server, 1, foot, 0);
+			ctx.waitTicks(thinks);
+			arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the foot of a waterfall, after " + thinks + " ticks there");
+		}
+		into(ctx, server, 0, Y, 0);
+		arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the stream above a waterfall");
 	}
 
 	/** Two blocks high, with a spring in the wall at the end and dry where the stream ends. */

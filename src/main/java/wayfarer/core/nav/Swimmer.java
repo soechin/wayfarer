@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Follows a route that begins in water or lava: swims to the shore, see {@link Swim}, and walks on from there as a {@link Walker}. Jump takes the player
- * up to the surface, keeps them there and lifts them onto the shore.
+ * up to the surface, keeps them there and lifts them onto the shore. Sneak takes them down a waterfall.
  */
 final class Swimmer implements Follower {
 	private final Grid grid;
@@ -45,12 +45,13 @@ final class Swimmer implements Follower {
 
 	private Walker.Move swim(Motion m) {
 		if (!grid.standable(places.get(shore))) return end(Walker.State.WAY_CHANGED);
-		for (int i = shore - 1; i >= next; i--) {
-			if (!m.over(places.get(i)) || m.y() < places.get(i).y()) continue;
-			next = i + 1;
-			ticksOnStep = 0;
+		// Also beside the waterfall, because whoever has slipped out of it does not have to get back in.
+		while (goesDown(next) && m.y() < places.get(next).y() + 1) reach(next);
+		for (int i = beforeFall(); i >= next; i--) {
+			if (m.over(places.get(i)) && m.y() >= places.get(i).y()) reach(i);
 		}
 		if (++ticksOnStep > Walker.STEP_TICKS) return end(Walker.State.STUCK);
+		if (goesDown(next)) return dive(m, places.get(next));
 		int ahead = ahead(m);
 		Pos target = places.get(ahead);
 		// Rises on the spot only where there is a wall beside them.
@@ -61,9 +62,35 @@ final class Swimmer implements Follower {
 		return new Walker.Move(Walker.State.WALKING, yaw(m, target), Keys.FORWARD, ahead == shore ? jumpsAshore(m) : m.y() < target.y() + 1);
 	}
 
+	private void reach(int index) {
+		next = index + 1;
+		ticksOnStep = 0;
+	}
+
+	/** Whether the way leads down a waterfall to the place with that index. The shore can be lower than the water, too, but nobody dives there. */
+	private boolean goesDown(int index) {
+		return index < shore && places.get(index).y() < places.get(index - 1).y();
+	}
+
+	/**
+	 * The index of the last place in the water before the way goes down, or before the shore. The places after a waterfall do not count until the player
+	 * is down there, because they can be right below the ones before it.
+	 */
+	private int beforeFall() {
+		int last = next - 1;
+		while (last + 1 < shore && !goesDown(last + 1)) last++;
+		return last;
+	}
+
+	/** Down in the middle of the waterfall: beside it nothing slows the fall, and on the edge that the water comes over, sneak would hold them back. */
+	private static Walker.Move dive(Motion m, Pos column) {
+		boolean inside = m.isInside(column);
+		return new Walker.Move(Walker.State.WALKING, inside ? Float.NaN : yaw(m, column), inside ? Keys.NONE : Keys.FORWARD, false, inside);
+	}
+
 	/** The index of the place to swim toward, which is the one after the last that they are above or below already. */
 	private int ahead(Motion m) {
-		for (int i = shore - 1; i >= next; i--) {
+		for (int i = beforeFall(); i >= next; i--) {
 			if (m.over(places.get(i))) return i + 1;
 		}
 		return next;

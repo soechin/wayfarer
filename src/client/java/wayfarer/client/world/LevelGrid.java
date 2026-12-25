@@ -80,6 +80,7 @@ public final class LevelGrid implements Grid {
 		boolean stairs = state.getBlock() instanceof StairBlock;
 		boolean full = stairs || state.isCollisionShapeFullBlock(level, pos);
 		Cell cell = Cell.of(id, !state.getFluidState().isEmpty(), shape.isEmpty(), full ? 1 : flatTop(shape));
+		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
 		if (state.getBlock() instanceof DoorBlock && state.getFluidState().isEmpty() && !shape.isEmpty()) return doorway(shape, cell);
 		boolean upright = stairs && state.getValue(StairBlock.HALF) == Half.BOTTOM;
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;

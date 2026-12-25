@@ -14,6 +14,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest, a bubble column and a waterlogged slab are avoided; water, also with a plant in it, is told apart from them |
+| `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
 | `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | A nether portal is told apart from other blocks to avoid |
@@ -254,6 +255,7 @@ Which routes there are and which one is chosen.
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
 | `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | From a river it leads to the farther shore when the target is on that side |
+| `whoeverIsInAWaterfallGetsUpOrDownItToTheGoal` | From the middle of a waterfall it leads down to a target at the foot, and up to one on top |
 | `whoeverStandsDoesNotGoIntoWater` | From a shore there is no route over the river |
 | `waterIsNoGoalAndNotTheNearestPlace` | A target in water has the reason that nobody can stand there; without a height, the shore is the nearest place |
 | `ashoreIsTheNearestPlaceToStand` | The nearest place to stand, whichever side it is on |
@@ -378,6 +380,8 @@ Where a player in water can get to, in a channel one block wide.
 | `toRiseTakesLessTimeThanToSwimToASide` | A block up takes 5.7 ticks and one to a side 10.2 |
 | `underWaterItOnlyRises` | With water above it, the only way is up |
 | `theFootOfAWaterfallHasAWayToASide` | With water above and air above the water beside it, there is a way to that side, too |
+| `aWaterfallHasAWayDown` | From the stream above it into the waterfall, and from there into the water below, but not to the bottom of that |
+| `toDiveTakesLessTimeThanToRise` | A block down takes 4.4 ticks |
 | `underACeilingThereIsNoWay` | With a block above the water there is no way at all |
 | `doesNotSwimUnderACeiling` | Water with a block above it is not swum into |
 | `aShoreHigherThanTheWaterIsAWall` | Ground one or half a block higher than the water is no shore |
@@ -406,6 +410,19 @@ What to press while swimming, and when it ends.
 | `eachPartOfTheWayGetsItsOwnTime` | Every part may take 50 ticks, then the player is stuck; `maxTicks` counts all parts |
 | `theWayLeadsThroughTheWaterToTheGoal` | The line and the progress on the HUD count the water and the walk as one way |
 | `whoeverSetsOutAshoreOnlyWalks` | From a shore the walk is an ordinary one |
+
+### SwimmerWaterfallTest
+
+The same on the way down a waterfall that ends right below the stream it comes from.
+
+| Test | What it checks |
+|---|---|
+| `thePoolBelowDoesNotCountBeforeThePlayerIsThere` | A place that is right below the stream does not count as reached from above |
+| `divesInTheMiddleOfTheWaterfall` | Forward over the edge, and only sneak once the whole body is in the column of the waterfall |
+| `fromTheFootItGoesOnToTheSide` | In the lowest block they swim on to the side |
+| `whoeverSlipsOutHighUpGetsBackIn` | Beside the waterfall and above its foot, they go back toward it, without sneak |
+| `whoeverHasFallenBesideItGoesOnFromThere` | Down in the pool they go on to the shore, and not back to the foot |
+| `eachBlockDownGetsItsOwnTime` | Every block down may take 50 ticks, then the player is stuck |
 
 ### WayTest
 

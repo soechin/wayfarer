@@ -70,8 +70,12 @@ public final class Walker implements Follower {
 	 *
 	 * @param yaw  Minecraft yaw in degrees (0 faces south, +z; 90 faces west, -x), or NaN to keep the current facing
 	 * @param jump whether to press jump
+	 * @param dive whether to press sneak, to get down in water
 	 */
-	public record Move(State state, float yaw, Keys keys, boolean jump) {
+	public record Move(State state, float yaw, Keys keys, boolean jump, boolean dive) {
+		Move(State state, float yaw, Keys keys, boolean jump) {
+			this(state, yaw, keys, jump, false);
+		}
 	}
 
 	private final Grid world;

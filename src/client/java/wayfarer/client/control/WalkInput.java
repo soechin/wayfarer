@@ -14,18 +14,26 @@ public final class WalkInput extends ClientInput {
 	private Keys keys = Keys.NONE;
 	private boolean jump;
 	private boolean sprint;
+	private boolean dive;
 
 	/** What to press from the next tick on. */
 	public void set(Keys keys, boolean jump, boolean sprint) {
 		this.keys = keys;
 		this.jump = jump;
 		this.sprint = sprint;
+		dive = false;
+	}
+
+	/** Lets go of all of that and presses sneak, which takes a player in water down. */
+	public void dive() {
+		set(Keys.NONE, false, false);
+		dive = true;
 	}
 
 	@Override
 	public void tick() {
 		keyPresses = new Input(keys.ahead() > 0, keys.ahead() < 0, keys.left() > 0, keys.left() < 0,
-			jump || keys == Keys.NONE && RestInput.sinks(Minecraft.getInstance().player), false, sprint);
+			jump || !dive && keys == Keys.NONE && RestInput.sinks(Minecraft.getInstance().player), dive, sprint);
 		moveVector = new Vec2(keys.left(), keys.ahead()).normalized();
 	}
 
