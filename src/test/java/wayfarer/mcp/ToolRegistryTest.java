@@ -76,6 +76,14 @@ class ToolRegistryTest {
 	}
 
 	@Test
+	void rejectsADescriptionThatTheClientWouldCutOff() {
+		String longest = "d".repeat(ToolRegistry.MAX_DESCRIPTION_LENGTH);
+		registry.register("longest", longest, ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		assertThrows(IllegalArgumentException.class,
+			() -> registry.register("longer", longest + "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK")));
+	}
+
+	@Test
 	void callPassesTheArguments() {
 		registry.register("echo", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("args=" + a));
 		JsonObject args = new JsonObject();

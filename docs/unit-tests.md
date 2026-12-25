@@ -3180,6 +3180,7 @@ Registering tools and running them.
 | `listsToolsInRegistrationOrder` | Tools are listed in the order they were registered |
 | `theClientIsToldWhatAToolTakesAndWhetherItOnlyReads` | The whole entry of a tool that only reads and of one that replaces something: name, description, arguments and hints |
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
+| `rejectsADescriptionThatTheClientWouldCutOff` | A description of 4,096 characters is taken, one that is longer is refused |
 | `callPassesTheArguments` | The tool gets its arguments |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |

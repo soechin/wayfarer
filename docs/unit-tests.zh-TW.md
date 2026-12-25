@@ -3180,6 +3180,7 @@ AI 是不是正在玩，思考時也算。
 | `listsToolsInRegistrationOrder` | 工具照註冊的順序列出 |
 | `theClientIsToldWhatAToolTakesAndWhetherItOnlyReads` | 只讀取的工具和會取代東西的工具，列出的完整內容：名稱、說明、參數和標示 |
 | `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
+| `rejectsADescriptionThatTheClientWouldCutOff` | 4,096 個字元的說明可以用，更長的會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |

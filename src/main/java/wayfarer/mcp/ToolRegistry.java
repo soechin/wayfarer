@@ -76,6 +76,11 @@ public final class ToolRegistry {
 	 * {@code mcp__wayfarer__<name>}, which leaves 49.
 	 */
 	public static final int MAX_NAME_LENGTH = 64 - "mcp__wayfarer__".length();
+	/**
+	 * Derived: Claude Code cuts off what a description has beyond this many characters and tells neither the AI nor anybody else
+	 * (code.claude.com/docs/en/mcp; 2,048 before its version 2.1.296).
+	 */
+	public static final int MAX_DESCRIPTION_LENGTH = 4096;
 	private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0," + (MAX_NAME_LENGTH - 1) + "}");
 
 	private final Map<String, Tool> tools = new LinkedHashMap<>();
@@ -106,6 +111,7 @@ public final class ToolRegistry {
 
 	public synchronized ToolRegistry register(String name, String description, Hints hints, JsonObject schema, LongHandler handler) {
 		if (!NAME.matcher(name).matches()) throw new IllegalArgumentException("bad tool name: " + name);
+		if (description.length() > MAX_DESCRIPTION_LENGTH) throw new IllegalArgumentException("the description of " + name + " is too long: " + description.length());
 		if (tools.containsKey(name)) throw new IllegalArgumentException("tool already registered: " + name);
 		tools.put(name, new Tool(name, description, hints, schema, handler));
 		return this;
