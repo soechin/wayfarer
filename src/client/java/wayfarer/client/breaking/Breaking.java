@@ -194,8 +194,8 @@ public final class Breaking {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + BlockSurroundings.text(pos)
 				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
 		}
-		if (sight.aim() == null) return Sight.tooFar(player, pos);
-		if (BlockSurroundings.outside(player.level(), pos)) return ToolResult.error(ErrorCode.NOT_ALLOWED, "that is outside the world");
+		ToolResult untouchable = sight.untouchable(player, pos);
+		if (untouchable != null) return untouchable;
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
 		if (Tools.best(player, state, pos) == null) {

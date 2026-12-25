@@ -22,7 +22,8 @@ interface OnTheBlock extends Use {
 		if (obstacle != null) return Aim.no(obstacle);
 		ToolResult refused = refusal(player, pos);
 		if (refused != null) return Aim.no(refused);
-		return sight.aim() == null ? Aim.no(Sight.tooFar(player, pos)) : new Aim(sight.aim(), null);
+		ToolResult untouchable = sight.untouchable(player, pos);
+		return untouchable != null ? Aim.no(untouchable) : new Aim(sight.aim(), null);
 	}
 
 	@Override

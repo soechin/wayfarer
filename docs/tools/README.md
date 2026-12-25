@@ -56,7 +56,7 @@ ERR CODE | reason | hint=next step
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
 | `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | call get_surroundings to look around, then pick another target |
 | `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call it again with the same target; when that fails too, pick another target |
-| `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
+| `NOT_ALLOWED` | The player must not or cannot do that, or the block is beyond the border of the world; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto, then call it again |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again; when that fails too, pick another block |
 | `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again; when that fails too, pick another block |

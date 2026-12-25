@@ -448,6 +448,7 @@ Bone meal:
 - On an oak sapling, which grows or not. The reply fits what happened, and the torch in the off hand is not placed.
 - `NOT_USED`: on a single dark oak sapling. None is used up.
 - `NOT_ALLOWED`: on ripe wheat, on stone, and on a `mangrove_propagule` that hangs from leaves and is fully grown. None is used up.
+- `NOT_ALLOWED`: on a `grass_block` beyond the border of the world. The same for a hoe on dirt and a bottle on water there.
 
 Ender eyes:
 

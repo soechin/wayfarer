@@ -270,6 +270,7 @@ Placed:
 - A place over the edge of the platform, with a block at the height of the eyes above it.
 - Stairs upside down with only a floor to place them on, and stairs that face to the side.
 - A torch that has to face to the north, with only a floor.
+- A place with nothing beside it but a block beyond the border of the world.
 
 `INVALID_ARGUMENT`:
 
@@ -289,7 +290,7 @@ Placed:
 - Over the edge of a slab, with dirt, also at the end of a bridge of slabs.
 - A torch on floating gravel that the player stands on.
 - A torch below a ceiling.
-- A place outside the world.
+- A place outside the world, above it and beyond its border.
 - Sand above the head.
 - Dirt beside floating gravel that reaches above the head.
 

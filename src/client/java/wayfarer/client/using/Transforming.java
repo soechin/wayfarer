@@ -47,6 +47,8 @@ record Transforming(Item item) implements Use {
 		if (sides.isEmpty()) return Aim.no(nothingToDo(player, pos));
 		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return Aim.no(obstacle);
+		ToolResult untouchable = sight.untouchable(player, pos);
+		if (untouchable != null) return Aim.no(untouchable);
 		if (sides.size() == Direction.values().length) return new Aim(sight.aim(), null);
 		return sides.stream().flatMap(side -> Sight.side(player, eye, pos, side).stream()).findFirst().map(hit -> new Aim(hit.getLocation(), null))
 			.orElseGet(() -> Aim.no(TargetRules.notFromBelow(Carried.id(item), BlockSurroundings.name(player.level(), pos))));

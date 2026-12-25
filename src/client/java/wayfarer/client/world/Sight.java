@@ -51,6 +51,8 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	private static final Vec3[] LOW_POINTS = {OFF.with(Direction.Axis.Y, -ASIDE), OFF, OFF.with(Direction.Axis.Z, -ASIDE),
 		OFF.with(Direction.Axis.Z, ASIDE), OFF.with(Direction.Axis.X, -ASIDE), OFF.with(Direction.Axis.X, ASIDE), OFF.with(Direction.Axis.Y, ASIDE)};
 
+	private static final String OUTSIDE = "that is outside the world";
+
 	/** What the player sees of the block as they stand now. */
 	public static Sight of(LocalPlayer player, BlockPos pos) {
 		return of(player, player.getEyePosition(), pos);
@@ -106,11 +108,11 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		return new Sight(null, seen ? null : blocker);
 	}
 
-	/** The points on one side of a block that the crosshair can meet and the hand can reach with the eyes at {@code eye}. */
+	/** The points on one side of a block that the player can click on with the eyes at {@code eye}, see {@link #untouchable}. */
 	public static List<BlockHitResult> side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
 		List<BlockHitResult> hits = new ArrayList<>();
 		VoxelShape shape = player.level().getBlockState(pos).getShape(player.level(), pos);
-		if (shape.isEmpty()) return hits;
+		if (shape.isEmpty() || BlockSurroundings.outside(player.level(), pos)) return hits;
 		AABB box = shape.bounds().move(pos);
 		Direction.Axis axis = side.getAxis();
 		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
@@ -172,6 +174,15 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 			+ BlockSurroundings.text(pos), wayPast(player));
 	}
 
+	/**
+	 * Why the player can neither click on the block at {@code pos} that this is the sight of nor hit it, although nothing is in front, or null. Vanilla does
+	 * nothing beyond the border of the world and does not say so ({@code MultiPlayerGameMode.useItemOn} and {@code startDestroyBlock}).
+	 */
+	public ToolResult untouchable(LocalPlayer player, BlockPos pos) {
+		if (aim == null) return tooFar(player, pos);
+		return BlockSurroundings.outside(player.level(), pos) ? ToolResult.error(ErrorCode.NOT_ALLOWED, OUTSIDE) : null;
+	}
+
 	/** What to do about the block in front. */
 	private String wayPast(LocalPlayer player) {
 		if (BlockSurroundings.isSource(player.level().getBlockState(blocker))) return "take that one instead, or go where you can see the one you want";
@@ -188,6 +199,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		Sight sight = of(player, eye, pos);
 		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return obstacle;
+		if (!spot && BlockSurroundings.outside(player.level(), pos)) return ToolResult.error(ErrorCode.NOT_ALLOWED, OUTSIDE, "pick another place");
 		if (BlockSurroundings.nothing(player.level(), pos)) return spot ? null : noSide(pos);
 		return sight.aim() == null ? tooFar(player, pos) : null;
 	}

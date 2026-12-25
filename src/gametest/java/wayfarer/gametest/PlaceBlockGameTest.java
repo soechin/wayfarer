@@ -97,6 +97,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			refusesWhatWouldFallOnThePlayer(ctx, server, mcp);
 			refusesWhatWouldTakeTheFloorAway(ctx, server, mcp);
 			refusesOutsideTheWorld(ctx, server, mcp);
+			placesAgainstNothingBeyondTheBorder(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			stopsInAJumpWhenPaused(ctx, server, mcp);
@@ -567,6 +568,19 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, highest + 1, 0);
 		refuses(ctx, mcp, new BlockPos(0, highest + 1, 2), "dirt", "that is outside the world");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** Vanilla sends no click there and does not say so. */
+	private static void placesAgainstNothingBeyondTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		place(ctx, server, FRONT, "stone");
+		GotoDriver.border(ctx, server, 2 * FRONT.getZ());
+		check("ERR CANNOT_REACH | you see no side of a block beside " + text(FRONT.north())
+			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first", placeBlock(ctx, mcp, FRONT.north(), "dirt"),
+			"against a block beyond the border");
+		refuses(ctx, mcp, FLOOR, "dirt", "that is outside the world");
+		GotoDriver.noBorder(ctx, server);
+		clear(ctx, server);
 	}
 
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

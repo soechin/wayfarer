@@ -48,14 +48,16 @@ public final class BlockClick implements Click {
 	 * @param there whether there is one
 	 */
 	public static ToolResult impossible(LocalPlayer player, BlockPos pos, String kind, boolean there) {
-		ToolResult obstacle = Sight.of(player, pos).obstacle(player, pos);
+		Sight sight = Sight.of(player, pos);
+		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return obstacle;
 		if (!there) {
 			String one = ("aeiou".indexOf(kind.charAt(0)) >= 0 ? "an " : "a ") + kind;
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " at " + BlockSurroundings.text(pos) + ", but "
 				+ BlockSurroundings.id(player.level().getBlockState(pos)), "name the position of " + one + ", or place one with place_block");
 		}
-		return spot(player, pos) == null ? Sight.tooFar(player, pos) : null;
+		ToolResult untouchable = sight.untouchable(player, pos);
+		return untouchable == null && spot(player, pos) == null ? Sight.tooFar(player, pos) : untouchable;
 	}
 
 	@Override

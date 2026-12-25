@@ -56,7 +56,7 @@ ERR CODE | 原因 | hint=下一步
 | `DEAD` | 玩家已經死亡時呼叫了 goto 之類的動作，或途中死亡，或 respawn 沒能讓玩家重生 | 呼叫 respawn |
 | `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 呼叫 get_surroundings 看看四周，再換個目標 |
 | `STUCK` | goto、make_path 或 enter_portal 還沒到就停下：某一步或整段路走太久，或走路、挖掘、放方塊被干擾 | 用同一個目標再呼叫一次；又失敗就換個目標 |
-| `NOT_ALLOWED` | 玩家不該或不能這樣做；原因會寫出是哪條規則 | 換一個方塊 |
+| `NOT_ALLOWED` | 玩家不該或不能這樣做，或方塊超出世界邊界；原因會寫出是哪條規則 | 換一個方塊 |
 | `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊、位置或動物，或那裡沒有工具需要的東西 | 用 goto 走近一點，再呼叫一次 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block；又失敗就換個方塊 |
 | `NOT_MINED` | mine 一塊都沒挖到就停下，或做到一半被中斷 | 再呼叫一次 mine；又失敗就換個方塊 |

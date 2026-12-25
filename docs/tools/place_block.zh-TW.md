@@ -270,6 +270,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 平台外面的位置，上方和眼睛一樣高的地方有方塊。
 - 只有地面可以靠時，倒放的階梯；還有朝向側邊的階梯。
 - 只有地面可以靠時，要朝向北邊的火把。
+- 旁邊只有一個方塊，而且超出世界邊界的位置。
 
 回傳 `INVALID_ARGUMENT`：
 
@@ -289,7 +290,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 站在半磚上，往邊緣外放泥土；用半磚搭的橋的末端也一樣。
 - 玩家站在懸空的礫石上，往上面插火把。
 - 天花板下的火把。
-- 世界外面的位置。
+- 世界外面的位置：太高，以及超出世界邊界。
 - 頭頂上的沙。
 - 旁邊浮著的礫石一路延伸到頭頂上方的泥土。
 

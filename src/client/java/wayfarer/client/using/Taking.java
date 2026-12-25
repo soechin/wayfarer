@@ -55,7 +55,8 @@ final class Taking {
 			return Use.Aim.no(BucketRules.noSource(Carried.id(empty), BlockSurroundings.name(player.level(), pos), flows,
 				sources(player, eye, pos, empty, flows ? there : null)));
 		}
-		return sight.aim() == null ? Use.Aim.no(Sight.tooFar(player, pos)) : new Use.Aim(sight.aim(), null);
+		ToolResult untouchable = sight.untouchable(player, pos);
+		return untouchable != null ? Use.Aim.no(untouchable) : new Use.Aim(sight.aim(), null);
 	}
 
 	private static boolean isSourceFor(Item empty, BlockState state) {

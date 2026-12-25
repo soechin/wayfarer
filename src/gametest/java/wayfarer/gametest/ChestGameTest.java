@@ -112,6 +112,7 @@ public class ChestGameTest implements FabricClientGameTest {
 			doesNotAngerPiglins(ctx, server, mcp);
 			opensEveryKind(ctx, server, mcp);
 			needsAChestInSight(ctx, server, mcp);
+			opensNoneBeyondTheBorder(ctx, server, mcp);
 			saysWhatItCannotDo(ctx, server, mcp);
 			saysWhenTheServerDoesNotAllowIt(ctx, server, mcp);
 			saysWhatTheServerLeftInTheChest(ctx, server, mcp);
@@ -348,6 +349,15 @@ public class ChestGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
 		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
 			+ " | hint=break that first, or go where you can see the block", look(ctx, mcp), "behind a wall");
+		clear(ctx, server);
+	}
+
+	/** Vanilla sends no click there and does not say so. */
+	private static void opensNoneBeyondTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		GotoDriver.border(ctx, server, 2 * FLOOR.getZ());
+		check("ERR NOT_ALLOWED | that is outside the world | hint=pick another block", look(ctx, mcp), "beyond the border");
+		GotoDriver.noBorder(ctx, server);
 		clear(ctx, server);
 	}
 

@@ -448,6 +448,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 用在橡木樹苗上，可能長也可能不長，回傳內容要和實際情況一致。副手的火把不會被放出去。
 - `NOT_USED`：只有一棵黑橡木樹苗，骨粉沒有用掉。
 - `NOT_ALLOWED`：成熟的小麥、石頭，以及掛在樹葉下、已經長好的 `mangrove_propagule`。骨粉沒有用掉。
+- `NOT_ALLOWED`：超出世界邊界的 `grass_block`。鋤頭用在那裡的泥土上、玻璃瓶用在那裡的水上也一樣。
 
 終界之眼：
 

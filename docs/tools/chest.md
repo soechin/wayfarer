@@ -186,7 +186,7 @@ Moved:
 Not moved:
 
 - `NO_ITEM`: a helmet that the player wears, bread in the off hand, 11 of 10 cobblestone, and the same out of the chest.
-- `NOT_ALLOWED`: no room in the chest or in the inventory, stone above it or above its other half, a sitting cat, stone above an ender chest and a trapped chest, glass beside a shulker box that faces it, a boat on a shulker box, a shulker box for another one, a piglin that sees the player, and anything in spectator mode.
+- `NOT_ALLOWED`: no room in the chest or in the inventory, stone above it or above its other half, a sitting cat, stone above an ender chest and a trapped chest, glass beside a shulker box that faces it, a boat on a shulker box, a shulker box for another one, a piglin that sees the player, a chest beyond the border of the world, and anything in spectator mode.
 - `CANNOT_REACH`: no chest, a furnace there, a chest too far away, and one behind glass.
 - `INVALID_ARGUMENT`: `put` with `take`, a `count` alone, for two items and of 0, a comma at the end, and an item that does not exist.
 

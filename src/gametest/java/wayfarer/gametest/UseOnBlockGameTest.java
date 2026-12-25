@@ -59,6 +59,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			growsGrass(ctx, server, mcp);
 			growsASapling(ctx, server, mcp);
 			growsNothingElse(ctx, server, mcp);
+			doesNothingBeyondTheBorder(ctx, server, mcp);
 			putsEyesIntoFrames(ctx, server, mcp);
 			throwsNoEyeWithoutAStronghold(ctx, server, mcp);
 			goesThroughTheEndPortal(ctx, server, mcp);
@@ -127,6 +128,18 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 			+ " | hint=it may be fully grown, or have a block above it; pick another one", use(ctx, mcp, "bone_meal", FRONT), "on a propagule that is fully grown");
 		expectCarried(ctx, server, "bone_meal 1", "after all that does not grow");
 		clear(ctx, server);
+	}
+
+	/** Vanilla sends no click there and does not say so, and of water the server gives nothing. */
+	private static void doesNothingBeyondTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("bone_meal", "iron_hoe", "glass_bottle"));
+		GotoDriver.border(ctx, server, 2 * GROUND.getZ());
+		for (String[] one : new String[][] {{"bone_meal", "grass_block"}, {"iron_hoe", "dirt"}, {"glass_bottle", "water"}}) {
+			place(ctx, server, GROUND, one[1]);
+			check("ERR NOT_ALLOWED | that is outside the world | hint=pick another block", use(ctx, mcp, one[0], GROUND), one[0] + " beyond the border");
+		}
+		GotoDriver.noBorder(ctx, server);
+		place(ctx, server, GROUND, "stone");
 	}
 
 	private static void putsEyesIntoFrames(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
