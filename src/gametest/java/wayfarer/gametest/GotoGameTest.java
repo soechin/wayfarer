@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -34,6 +35,12 @@ import static wayfarer.gametest.GotoDriver.teleport;
 public class GotoGameTest implements FabricClientGameTest {
 	/** The hint when no way is open. */
 	private static final String MAKE_PATH = "call make_path with the same target, which digs and places blocks";
+	/** The error for who stands on no floor, up to the name of what is under them. */
+	private static final String NO_FLOOR = "ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is ";
+	/** The hint for that. */
+	private static final String MAKE_A_FLOOR = " | hint=break the block under you with break_block, or the one above you when there are less than 2 blocks of room,"
+		+ " then call it again; when that block has to stay, such as a chest or a bed, call place_block for a block such as dirt right above it instead,"
+		+ " then call it again; when that fails too, ask the user to move you";
 	private static final int X = 12;
 	private static final int Z = -5;
 	/** High above any terrain, so only the blocks placed here matter. */
@@ -116,11 +123,10 @@ public class GotoGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
 			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 2) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
-			check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is oak_fence"
-				+ " | hint=break the block under you with break_block, or the one above you when there are less than 2 blocks of room, then call it again;"
-				+ " when that fails too, ask the user to move you", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
+			check(NO_FLOOR + "oak_fence" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
 			checkStart("OK broke=oak_fence", mcp.call(ctx, "break_block", target(ROW_START, FEET, Z)), "the fence under the player");
-			check("OK pos=" + ROW_START + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_START, FEET, FREE_ROW)), "from where the fence was");
+			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "after what the hint says");
+			getsDownFromAChest(ctx, server, mcp);
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
@@ -248,6 +254,22 @@ public class GotoGameTest implements FabricClientGameTest {
 		check("OK pos=" + far, mcp.call(ctx, "goto", target(ROW_START + 2, FEET + 1, z)), "over blocks with water in them");
 		check("OK pos=" + ROW_START + "," + FEET + "," + (z - 2), mcp.call(ctx, "goto", target(ROW_START, FEET, z - 2)), "down from them");
 		for (int i = 0; i < blocks.size(); i++) BlockScene.placeAsGenerated(ctx, server, new BlockPos(ROW_START + i, FEET, z), "air");
+	}
+
+	/** With dirt on top of it, so that the chest stays. */
+	private static void getsDownFromAChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos chest = new BlockPos(ROW_START, FEET, Z);
+		BlockScene.place(ctx, server, chest, "chest");
+		BlockScene.carry(ctx, server, 0, List.of("dirt 1"));
+		server.runCommand("tp @a " + (chest.getX() + 0.5) + " " + (chest.getY() + 2) + " " + (chest.getZ() + 0.5));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.blockPosition().equals(chest));
+		check(NO_FLOOR + "chest" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a chest");
+		JsonObject dirt = BlockScene.target(chest.above());
+		dirt.addProperty("block", "dirt");
+		checkStart("OK placed=dirt", mcp.call(ctx, "place_block", dirt), "the dirt on the chest");
+		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "down from the dirt on the chest");
+		BlockScene.expectOnServer(server, chest, "chest", "after the player got down");
+		for (BlockPos pos : List.of(chest.above(), chest)) BlockScene.placeAsGenerated(ctx, server, pos, "air");
 	}
 
 	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */

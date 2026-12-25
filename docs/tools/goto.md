@@ -362,7 +362,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence, the hint is to break it with [break_block](break_block.md), and [in lava](README.md#without-a-shore) to lower the edge.
+  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence, the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to lower the edge.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -415,7 +415,8 @@ Targets that cannot be walked to:
 - Above the wall, which cannot be climbed: the error says that there is no route at any height.
 - 64.4 blocks away: the exact error, with the distance rounded up.
 - 64 blocks away at the smallest render distance, where it is not loaded: the exact error.
-- From a fence: the error says that the player is not standing on a floor, names the fence, and gives the hint to break it. After `break_block` on it, `goto` works.
+- From a fence: the error says that the player is not standing on a floor, and names the fence. Once the fence is broken, as the hint says, the same `goto` arrives.
+- From a chest: the same error. With dirt placed right above the chest, as the hint says for it, `goto` arrives, and the chest is still there.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
 - The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place.
