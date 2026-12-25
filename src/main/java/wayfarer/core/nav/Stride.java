@@ -8,13 +8,16 @@ import java.util.List;
  * them as vanilla does ({@code LivingEntity.travelInAir}), with a jump where there is a step.
  */
 public final class Stride {
-	/** Vanilla: what {@code LivingEntity.SPEED_MODIFIER_SPRINTING} adds to the speed. */
+	/** Vanilla: how many times as fast a player is who sprints. {@code LivingEntity.SPEED_MODIFIER_SPRINTING} adds 0.3 of the speed. */
 	public static final double SPRINT = 1.3;
 	/** Vanilla: how much a jump adds to the speed of a player who sprints ({@code LivingEntity.jumpFromGround}). */
 	private static final double SPRINT_JUMP = 0.2;
 	/** Rounding must not count as more danger than there was before. */
 	private static final double EPSILON = 1e-6;
-	/** Design choice: a jump begins when the body is that close to a higher block. Derived: it walks 0.2 blocks in a tick. */
+	/**
+	 * Design choice: a jump begins when the body is that close to a higher block. Derived: it walks 0.2 blocks in a tick, and after 2 ticks a jump is still
+	 * lower than the block (0.42 and 0.75). Cost: whoever sprints, or comes nearer than that before they jump, runs against the block first and loses their speed.
+	 */
 	private static final double JUMP_BEFORE = 0.4;
 
 	/** The middle of the body after a tick. */

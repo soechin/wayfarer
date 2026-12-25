@@ -22,7 +22,11 @@ public enum Keys {
 		return left;
 	}
 
-	/** The x of the way that they lead to, which is one block long, or 0 without a key. Vanilla: two keys together are no faster ({@code KeyboardInput.tick}). */
+	/**
+	 * The x of the way that they lead to, which is one block long, or 0 without a key. Vanilla: two keys together are 2% faster than one, because
+	 * {@code LocalPlayer.modifyInputSpeedForSquareMovement} makes up for {@link Body#INPUT_SCALE}. Design choice: that is left out. Cost: in the 27 ticks that
+	 * a fight looks ahead, the player gets about 0.1 blocks farther with them than foreseen.
+	 */
 	double x(double yaw) {
 		return along(-Math.sin(Math.toRadians(yaw)), Math.cos(Math.toRadians(yaw)));
 	}

@@ -13,7 +13,8 @@ public final class Danger {
 	private static final double HURTS = 10;
 	/**
 	 * Design choice: less than {@link #HURTS}, because in the mountains there is a deep drop beside many ways. Measured on
-	 * a mountain, 3 instead of 2 hardly helps: 47% instead of 44% fewer steps beside danger, for longer routes.
+	 * a mountain, 3 instead of 2 hardly helps: 47% instead of 44% fewer steps beside danger, for longer routes. Cost: where the way around is longer by
+	 * more steps than there are beside the drop, the route goes along it, and whoever is pushed there falls.
 	 */
 	private static final double DEEP_DROP = 2;
 	private static final int[][] AROUND = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};

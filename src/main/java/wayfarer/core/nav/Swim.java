@@ -11,7 +11,7 @@ import java.util.stream.Stream;
  */
 final class Swim {
 	// The numbers are those for water. In lava every way takes about 3 to 5 times as long, whichever shore it leads to, so the nearest one is the same.
-	/** Vanilla: how much speed is left after a tick in water, up and down as well as to a side ({@code FlowingFluid.getDrag}, 0.8f). */
+	/** Vanilla: how much speed is left after a tick in water, up and down as well as to a side ({@code Fluid.getDrag}, which {@code Fluids} sets to 0.8f). */
 	private static final double DRAG = 0.8;
 	/** Vanilla: the speed that a tick of the walking keys adds in water ({@code LivingEntity.travelInWater}, 0.02f). */
 	private static final double PUSH = 0.02 * Body.INPUT_SCALE;

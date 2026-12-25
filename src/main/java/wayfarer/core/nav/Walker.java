@@ -18,13 +18,14 @@ import java.util.function.Predicate;
 public final class Walker implements Follower {
 	/**
 	 * Design choice: a bit more than the slowest step, which is on blue ice with a turn and a drop behind it: 44 ticks
-	 * (simulated), because the player brakes early and slides until the whole body is in the block. Others take 14 at most
-	 * ({@link Moves#ticks}). Cost: the player may push against something for 2.5 seconds before the walk gives up.
+	 * (simulated), and 48 with Speed II, because the player brakes early and slides until the whole body is in the block. On ordinary
+	 * ground it is 20 at most, for a drop of 3 after a turn. Cost: the player may push against something for 2.5 seconds before the walk
+	 * gives up.
 	 */
 	public static final int STEP_TICKS = 50;
 	/**
 	 * Design choice: the longest wait for the player to come to rest before a walk that failed answers. Braking from
-	 * walking speed on blue ice takes about 6 ticks (calculated), so this also covers a push. Cost: after a hard push on
+	 * walking speed on blue ice takes about 7 ticks (calculated), so this also covers a push. Cost: after a hard push on
 	 * ice, or a long fall, the player still moves when the keyboard comes back.
 	 */
 	static final int STOP_TICKS = 20;
