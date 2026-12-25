@@ -84,6 +84,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			goesOnInAnotherCallWhenTheTimeIsUp(ctx, server, mcp);
 			walksOutOfAFire(ctx, server, mcp);
 			walksOffAMagmaBlock(ctx, server, mcp);
+			staysWithinTheBorder(ctx, server, mcp);
 			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
@@ -417,6 +418,21 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "while the player rises");
 		checkKeyboard(ctx, "after waiting in vain for the player to come down");
 		server.runCommand("effect clear @a");
+	}
+
+	/** The straight way, along a wall, leads around its end beyond the border. The way around the other end is longer, and within it. */
+	private static void staysWithinTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int edge = LENGTH;
+		for (int z = -LENGTH; z <= 2; z++) row(server, "stone", 0, edge + 3, z);
+		server.runCommand("fill 3 " + FEET + " 0 " + edge + " " + (FEET + 1) + " 0 stone");
+		teleport(ctx, server, edge - 1, FEET, 1);
+		GotoDriver.border(ctx, server, 2 * edge);
+		arrivesAndStays(ctx, mcp, edge - 1, FEET, -1, "to the other side of a wall that ends beyond the border");
+		check("ERR NO_PATH | " + (edge + 1) + "," + FEET + ",-1 is beyond the border of the world | hint=pick another target, or call get_surroundings to look around", mcp.call(ctx, "goto", target(edge + 1, FEET, -1)),
+			"beyond the border");
+		teleport(ctx, server, edge + 1, FEET, -1);
+		arrivesAndStays(ctx, mcp, edge - 1, FEET, -1, "from beyond the border");
+		GotoDriver.noBorder(ctx, server);
 	}
 
 	private static void refusesWhenThePlayerCannotWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

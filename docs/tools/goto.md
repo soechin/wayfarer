@@ -99,7 +99,7 @@ Also:
 - A player who is already on a magma block walks off it.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
 - It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
-- Unloaded areas count as blocked.
+- Unloaded areas count as blocked, and so does everything beyond the border of the world. A player who is beyond it already can walk back.
 
 ### Doors
 
@@ -357,6 +357,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
+  - The target is beyond the border of the world.
   - The target is a closed door.
   - There is no route. The reason then names the doors that [did not open](#opening-doors).
   - The player cannot walk out of the area they are in.
@@ -460,6 +461,7 @@ On a platform:
 - The player walks around the place beside a trench on the straight way, once with lava in the trench and once with a deep drop.
 - From corner to corner of an open square, past a fire and past a deep hole beside the straight line, the player is never in a block next to it.
 - From the edge of a pit of lava, with the middle of the body over the lava, the player gets to the other side unhurt, although the way around is long.
+- Behind a wall whose near end is beyond the border of the world, the player walks around the far end. A target beyond the border gives `NO_PATH`. From beyond it the player walks back in.
 
 On rows one block wide:
 

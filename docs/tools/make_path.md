@@ -238,7 +238,8 @@ When it ends for any reason, the keyboard input comes back.
   - The target is outside the world.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NO_PATH`
-  - There is no way, or none was found within the search limit.
+  - There is no way, or none was found within the search limit. It neither digs nor walks beyond the border of the world.
+  - The target is beyond that border.
   - The player is in water without a [shore](goto.md#out-of-water) to swim to.
   - The player is not in a place to stand, or still in the air after 3 seconds. The reason then names the block under them.
   - The player is in a doorway. `goto` leads out of it.
@@ -284,6 +285,7 @@ Arriving:
 Not arriving:
 
 - Shut in by planks with an open door between them, with 64 cobblestone: the reply is exactly the `NO_PATH` error, which names blocks that are not natural. No plank is broken.
+- In front of a wall of bedrock that goes on as stone beyond the border of the world, and to a target beyond the border: the reply is exactly the `NO_PATH` error.
 - In the doorway of that door: the reply is exactly the `NO_PATH` error, which says so.
 - In a portal on a ledge 1 block wide, with 64 cobblestone: the `NO_PATH` error says that the portal is in front of where the floor has to go.
 - Pressing B while the player digs: `ERR PAUSED` with the position. The keyboard input is back, and the stone stays.

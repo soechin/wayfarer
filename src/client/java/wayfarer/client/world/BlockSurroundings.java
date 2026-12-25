@@ -88,7 +88,12 @@ public final class BlockSurroundings {
 
 	/** Whether {@link BreakRules} let the player break the block. An answer that tells them to break it has to ask this first. */
 	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
-		return BreakRules.refusal(of(player, pos)) == null;
+		return !outside(player.level(), pos) && BreakRules.refusal(of(player, pos)) == null;
+	}
+
+	/** Whether the place is above, below or beyond the border of the world, where vanilla lets no player change a block ({@code ServerLevel.mayInteract}). */
+	public static boolean outside(Level level, BlockPos pos) {
+		return level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos);
 	}
 
 	/**
@@ -110,7 +115,7 @@ public final class BlockSurroundings {
 		LevelWith after = placed == null ? null : Collapse.after(player.level(), pos, placed);
 		boolean falls = after != null && stands(player, body, player.level()) && !stands(player, end, after);
 		return new PlaceRules.Place(block, taken ? id(player.level().getBlockState(pos)) : null,
-			player.level().isOutsideBuildHeight(pos) || !player.level().getWorldBorder().isWithinBounds(pos), placed != null && !jump,
+			outside(player.level(), pos), placed != null && !jump,
 			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, true, null, null) : jump(player, pos, placed, top - player.getY()),
 			out == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY),
 			placed != null && !jump && end.intersects(new AABB(pos)) && cell(placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,

@@ -52,7 +52,8 @@ final class RoadGround implements Ground {
 	public Material material(Pos p) {
 		at.set(p.x(), p.y(), p.z());
 		Material material = known.computeIfAbsent(player.level().getBlockState(at), this::material);
-		return kept.contains(p) ? new Material(material.natural(), material.falls(), material.fluid(), false, Material.UNBREAKABLE) : material;
+		if (!kept.contains(p) && !BlockSurroundings.outside(player.level(), at)) return material;
+		return new Material(material.natural(), material.falls(), material.fluid(), false, Material.UNBREAKABLE);
 	}
 
 	@Override

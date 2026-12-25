@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 
 /** What the {@code goto} scenarios share: placing the player, the arguments, and checking the reply. */
@@ -41,6 +42,18 @@ final class GotoDriver {
 	static void lift(ClientGameTestContext ctx, TestServerContext server, int feet) {
 		server.runCommand("effect give @a levitation infinite");
 		ctx.waitFor(mc -> mc.player.getY() > feet + 2);
+	}
+
+	/** Puts the border of the world around its middle, {@code size} blocks from one side to the other, and waits until the client knows it. */
+	static void border(ClientGameTestContext ctx, TestServerContext server, int size) {
+		server.runCommand("worldborder set " + size);
+		ctx.waitFor(mc -> mc.level.getWorldBorder().getSize() == size);
+	}
+
+	/** As far away as in a new world. */
+	static void noBorder(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("worldborder set " + (int) WorldBorder.MAX_SIZE);
+		ctx.waitFor(mc -> mc.level.getWorldBorder().getSize() >= (int) WorldBorder.MAX_SIZE);
 	}
 
 	static JsonObject target(int x, int y, int z) {

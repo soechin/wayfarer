@@ -10,6 +10,7 @@ import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.hud.HudText;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -37,6 +38,8 @@ public final class RoadMaking {
 		if (!player.level().isInWorldBounds(target)) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, BlockSurroundings.text(target) + " is outside the world"));
 		}
+		ToolResult beyond = Walking.beyondBorder(player, Goal.at(BlockSurroundings.pos(target)));
+		if (beyond != null) return Started.answered(beyond);
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, target), cancelled);
 		RoadAim aim = new RoadAim(true, NaturalDigging::isNatural, Set.of(), new Torches(player), () -> false);
 		return control.start(player, toward(player, BlockSurroundings.pos(target), aim), cancelled);

@@ -88,6 +88,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			lightsADarkTunnel(ctx, server, mcp);
 			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
+			staysWithinTheBorder(ctx, server, mcp);
 			leavesAloneWhatPlayersBuild(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 		}
@@ -297,6 +298,28 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int x = ctx.computeOnClient(mc -> mc.player.getBlockX());
 		if (x <= RoadProgress.MAX_DISTANCE) throw new AssertionError("make_path on a long way ended at x=" + x + ": " + answer);
 		check("OK pos=" + text(new BlockPos(x, FEET, 0)) + " left=" + (end - x), answer, "on a long way");
+	}
+
+	/** A wall across the rock that does not break within the border, and would beyond it. */
+	private static void staysWithinTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int wall = 3;
+		int border = 6;
+		fill(server, new BlockPos(-SIDE, Y - DEPTH, wall), new BlockPos(border - 1, Y + ABOVE, wall), "bedrock");
+		fill(server, new BlockPos(border, FEET, wall), new BlockPos(SIDE, Y + ABOVE, wall), "stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(SIDE, Y + ABOVE, wall)).is(Blocks.STONE));
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		GotoDriver.border(ctx, server, 2 * border);
+		BlockPos behind = new BlockPos(0, FEET, border - 1);
+		check("ERR NO_PATH | no way to " + text(behind) + " by walking, digging and placing; the nearest place it can get to is "
+			+ text(new BlockPos(0, FEET, wall - 1)) + "; what it left alone, not always in the way: blocks that you cannot break, places without a"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack) and"
+			+ " call make_path again, or break_block what is not natural, or pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
+		BlockPos beyond = new BlockPos(0, FEET, -border - 1);
+		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=pick another target, or call get_surroundings to look around",
+			makePath(ctx, mcp, beyond), "beyond the border");
+		GotoDriver.noBorder(ctx, server);
 	}
 
 	private static void leavesAloneWhatPlayersBuild(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

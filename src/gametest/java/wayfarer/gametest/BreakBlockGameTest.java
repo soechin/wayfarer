@@ -82,6 +82,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			breaksAnyKindOfBlock(ctx, server, mcp);
 			saysWhatDrops(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
+			leavesAloneWhatIsBeyondTheBorder(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
@@ -208,6 +209,18 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "when paused while the log falls", "oak_log");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
+	}
+
+	/** Vanilla does nothing there and does not say so. */
+	private static void leavesAloneWhatIsBeyondTheBorder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Not where one was broken just now: vanilla goes on with such a place without looking for the border.
+		BlockPos beyond = FRONT.above();
+		place(ctx, server, beyond, "oak_log");
+		GotoDriver.border(ctx, server, 2 * beyond.getZ());
+		refuses(ctx, mcp, beyond, "that is outside the world");
+		GotoDriver.noBorder(ctx, server);
+		checkBroke("oak_log", beyond, breakBlock(ctx, mcp, beyond), "after the border has moved away", "oak_log");
+		clear(ctx, server);
 	}
 
 	private static void leavesAloneWhatItMustNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

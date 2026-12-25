@@ -193,6 +193,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - One of these comes true while breaking, for example when something pushes the player away.
 - `NOT_ALLOWED`
   - One of the rules above.
+  - The block is beyond the border of the world, where vanilla lets nobody break one.
   - The player is in adventure or spectator mode.
 - `NOT_BROKEN`
   - For 3 seconds something stayed in front of the block, the player had a [screen with items](README.md#while-a-screen-is-open) open and the tool was outside the hotbar, or the player was using an item.
@@ -254,6 +255,7 @@ Drops:
 `NOT_ALLOWED`:
 
 - Bedrock.
+- A log beyond the border of the world. It breaks once the border has moved away.
 - The block underfoot:
   - with nothing within 4 blocks below
   - with magma 3 blocks below, or with farmland 2 blocks below

@@ -1,6 +1,8 @@
 package wayfarer.client.world;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -10,6 +12,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
@@ -29,6 +32,12 @@ public final class LevelGrid implements Grid {
 	private final Map<BlockState, Cell> known = new IdentityHashMap<>();
 	/** What a block is instead of what {@link Cell#of} says, by its id, or null. */
 	private final Function<String, Cell> instead;
+	/**
+	 * The border that nobody gets through, or null for a player who is beyond it already and can come back. Design choice: a block counts as
+	 * beyond it when vanilla lets nobody change it ({@code WorldBorder.isWithinBounds}). Cost: with the border in the middle of a block, that is
+	 * one to the west and north where the player could still stand.
+	 */
+	private final WorldBorder border;
 
 	public LevelGrid(ClientLevel level) {
 		this(level, _ -> null);
@@ -37,6 +46,17 @@ public final class LevelGrid implements Grid {
 	private LevelGrid(ClientLevel level, Function<String, Cell> instead) {
 		this.level = level;
 		this.instead = instead;
+		border = holdsBack(Minecraft.getInstance().player) ? level.getWorldBorder() : null;
+	}
+
+	/** Whether the border of the world is a wall for the player. Vanilla: only from within ({@code WorldBorder.isInsideCloseToBorder}). */
+	private static boolean holdsBack(LocalPlayer player) {
+		return player.level().getWorldBorder().isWithinBounds(player.position());
+	}
+
+	/** Whether the player cannot get there because it is beyond the border of the world. */
+	public static boolean beyondBorder(LocalPlayer player, int x, int z) {
+		return holdsBack(player) && !player.level().getWorldBorder().isWithinBounds(x, z);
 	}
 
 	/** The same blocks for a player who is in lava. */
@@ -59,6 +79,7 @@ public final class LevelGrid implements Grid {
 		LevelChunk chunk = level.getChunkSource().getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z),
 			ChunkStatus.FULL, false);
 		if (chunk == null) return Cell.UNLOADED;
+		if (border != null && !border.isWithinBounds(x, z)) return Cell.AVOID;
 		pos.set(x, y, z);
 		BlockState state = chunk.getBlockState(pos);
 		Cell cell = known.get(state);

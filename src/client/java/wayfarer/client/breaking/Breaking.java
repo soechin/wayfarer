@@ -178,6 +178,7 @@ public final class Breaking {
 				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)), "pick another block");
 		}
 		if (sight.aim() == null) return Sight.tooFar(player, pos);
+		if (BlockSurroundings.outside(player.level(), pos)) return ToolResult.error(ErrorCode.NOT_ALLOWED, "that is outside the world");
 		String rule = BreakRules.refusal(BlockSurroundings.of(player, pos));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule);
 		if (Tools.best(player, state, pos) == null) {

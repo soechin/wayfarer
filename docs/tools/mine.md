@@ -134,6 +134,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - `NO_ITEM`: no tool is good enough, or the only one is about to break.
 - `CANNOT_REACH`: the block is not loaded, or the player is in water.
 - `NO_PATH`
+  - The block is beyond the border of the world.
   - The player does not stand on a floor, or is still in the air after 3 seconds.
   - The player is in a doorway. `goto` leads out of it.
 - `NOT_MINED`
