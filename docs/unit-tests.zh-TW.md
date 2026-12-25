@@ -86,6 +86,7 @@
 | `aJumpRisesJustOverOneBlock` | 跳躍最高 1.2522 格，所以能上 1 格 |
 | `aJumpBoostRaisesTheJump` | 有跳躍提升 I 時跳 1.836 格高，II 是 2.517 格 |
 | `movesTakeTheTimeVanillaPhysicsGives` | 走一格（4.633）、上一格（9）和掉 0 到 3 格（0、5、7、9）各要幾個 tick |
+| `isLevelWhereAFallTakesOneTickAtMost` | 土徑和草地算一樣平，靈魂砂不算 |
 | `keysPushLessOnIceAndLeastInTheAir` | 在一般地面、冰上和空中，按鍵每個 tick 加多少速度、保留多少速度 |
 
 ### MotionTest
@@ -164,6 +165,7 @@
 | `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
 | `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
 | `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
+| `looksSixStepsAheadOfWhereThePlayerIs` | 接下來 6 步裡，選直線走得到的最遠一步；都不行就選下一步 |
 
 ### EdgeTest
 

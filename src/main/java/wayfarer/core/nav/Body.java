@@ -90,6 +90,11 @@ public final class Body {
 		return ticks;
 	}
 
+	/** Whether that is hardly lower: a fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere. */
+	static boolean isLevel(double blocksDown) {
+		return fallTicks(blocksDown) <= 1;
+	}
+
 	/** Whole ticks from jumping to landing {@link #CLIMB} higher (9). */
 	static int climbTicks() {
 		int ticks = 0;

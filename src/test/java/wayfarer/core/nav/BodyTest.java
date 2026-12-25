@@ -3,6 +3,8 @@ package wayfarer.core.nav;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BodyTest {
 	@Test
@@ -25,6 +27,14 @@ class BodyTest {
 		assertEquals(5, Body.fallTicks(1));
 		assertEquals(7, Body.fallTicks(2));
 		assertEquals(9, Body.fallTicks(3));
+	}
+
+	@Test
+	void isLevelWhereAFallTakesOneTickAtMost() {
+		assertTrue(Body.isLevel(-1), "higher");
+		assertTrue(Body.isLevel(0));
+		assertTrue(Body.isLevel(0.0625), "a dirt path");
+		assertFalse(Body.isLevel(0.125), "soul sand");
 	}
 
 	@Test

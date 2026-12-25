@@ -86,6 +86,7 @@ The numbers calculated from vanilla physics.
 | `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
 | `aJumpBoostRaisesTheJump` | With Jump Boost I a jump rises 1.836 blocks, with II 2.517 |
 | `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
+| `isLevelWhereAFallTakesOneTickAtMost` | A dirt path is level with grass, soul sand is not |
 | `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
 
 ### MotionTest
@@ -164,6 +165,7 @@ Where to walk next on a way, without keeping to the middle of the blocks.
 | `leadsToTheNextPlaceInAnyCase` | At least to the next place |
 | `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
 | `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
+| `looksSixStepsAheadOfWhereThePlayerIs` | Of the next 6 steps, the farthest one that is straight ahead, or else the next one |
 
 ### EdgeTest
 

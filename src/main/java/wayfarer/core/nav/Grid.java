@@ -92,8 +92,7 @@ public interface Grid {
 	 */
 	default Pos start(Pos feet, double y, Pos ground) {
 		Pos here = nearestPlace(feet);
-		// A fall of a single tick, such as from grass onto a dirt path, does not carry the player anywhere.
-		boolean down = standable(here) && Body.fallTicks(y - floor(here)) <= 1;
+		boolean down = standable(here) && Body.isLevel(y - floor(here));
 		if (down || ground == null) return here;
 		Pos held = placeOn(ground);
 		return standable(held) ? held : here;
