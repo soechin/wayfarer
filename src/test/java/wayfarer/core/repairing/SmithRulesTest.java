@@ -68,6 +68,13 @@ class SmithRulesTest {
 		assertEquals("templates=5", choice.sign().toString());
 	}
 
+	/** The first slot has the number 0, and what is not there -1. */
+	@Test
+	void whatIsInTheFirstSlotIsUsedUpToo() {
+		assertNull(choose(some(COAST, 1, null), some("gold_ingot", 1, null), armor(9, null)).answer(), "the template");
+		assertNull(choose(some("gold_ingot", 1, null), some(COAST, 1, null), armor(9, null)).answer(), "the material");
+	}
+
 	private static int first(Piece... armor) {
 		return SmithRules.choose(TRIM, Stream.concat(Stream.of(armor), Stream.of(some(COAST, 1, null), some("gold_ingot", 1, null))).toList()).first();
 	}

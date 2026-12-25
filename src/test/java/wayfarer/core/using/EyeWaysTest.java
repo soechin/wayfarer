@@ -58,6 +58,12 @@ class EyeWaysTest {
 	}
 
 	@Test
+	void waysThatCrossBehindOnlyOneOfTheEyesTellOnlyTheWayToo() {
+		told(toward(0, 0, 0, -1600));
+		assertEquals("OK dir=se toward=867,64,67", told(toward(160, -640, 1600, 800)));
+	}
+
+	@Test
 	void anEyeIsComparedWithAllThatWereThrownBefore() {
 		told(toward(0, 0, 0, -1600));
 		told(toward(30, 0, 0, -1600));

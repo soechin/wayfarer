@@ -30,6 +30,15 @@ class CaveInTest {
 		assertEquals(List.of(EAST, EAST.offset(1, 0, 0)), dig(BLOCK).comesDown(), "over air and over a fluid");
 	}
 
+	/** Everywhere else in this class the block is at the origin, where a place and the way to it from there are the same. */
+	@Test
+	void itIsTheSameFarFromTheOrigin() {
+		Pos block = new Pos(12, 0, -12);
+		Pos east = block.offset(1, 0, 0);
+		ground.set(east, TestGround.GRAVEL).set(east.down(1), TestGround.AIR);
+		assertEquals(List.of(east), dig(block).comesDown());
+	}
+
 	@Test
 	void doesNotLookFarToTheSide() {
 		Pos far = new Pos(20, 0, 0);

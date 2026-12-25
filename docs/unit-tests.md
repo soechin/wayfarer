@@ -701,6 +701,7 @@ What happens around blocks that are dug one after another.
 |---|---|
 | `allTheGravelAboveComesDown` | All the gravel right above it comes down, up to the first block that stays |
 | `gravelThatFloatsBesideItComesDownWithItsNeighbors` | Gravel beside it comes down when there is air or a fluid under it, and takes floating gravel next to it along; gravel on stone stays |
+| `itIsTheSameFarFromTheOrigin` | Floating gravel beside a block at 12,0,-12 comes down, too |
 | `doesNotLookFarToTheSide` | Floating gravel within reach of the player counts, 20 blocks away it does not |
 | `nothingComesDownTwice` | What has come down already, or was gone from the beginning, does not come down again |
 | `aFluidInOrOnAnySideOfTheBlockFlows` | Water or lava in the block or on one of its six sides flows out |
@@ -1391,6 +1392,7 @@ What goes into a smithing table, why nothing does, why the player does not take 
 | `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
 | `whatIsNotCarriedCannotBeUsedUp` | The reason names the template, the material or both; those with a name do not count |
 | `oneOfEachGoesInOutOfTheSmallestStacks` | The item goes in first, then the material and the template; renamed ones stay, and the number of templates is told |
+| `whatIsInTheFirstSlotIsUsedUpToo` | The template and the material also count in the first slot |
 | `theBestOneIsChanged` | Of several the most enchanted one is changed, and then the least worn; another trim does not matter |
 | `oneThatHasTheTrimAlreadyIsChangedLast` | A better one that has this trim already comes after a plain one |
 | `whatChangesNothingIsRefused` | It is refused when nothing comes out, or the same as before; the reason says when the trim is there already |
@@ -1789,6 +1791,7 @@ Where the ways of two ender eyes cross.
 | `anEyeThatWasNotFollowedFarIsLessExact` | One that was followed for only a block does not either, 80 blocks to the side |
 | `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | A crossing that is not at the corner of a chunk is not told |
 | `waysThatCrossBehindTheEyesTellOnlyTheWay` | Nor is one behind the eyes |
+| `waysThatCrossBehindOnlyOneOfTheEyesTellOnlyTheWayToo` | Nor is one ahead of one eye and behind the other |
 | `anEyeIsComparedWithAllThatWereThrownBefore` | An eye is compared with all earlier ones, and not only with the last |
 | `theMostExactCrossingCounts` | Of two crossings, the more exact one is told |
 | `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | After forgetting, an eye tells only the way |

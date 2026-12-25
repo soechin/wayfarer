@@ -701,6 +701,7 @@
 |---|---|
 | `allTheGravelAboveComesDown` | 正上方的礫石會全部落下，直到第一個不會掉的方塊為止 |
 | `gravelThatFloatsBesideItComesDownWithItsNeighbors` | 旁邊的礫石底下是空氣或液體時會落下，並帶動隔壁懸空的礫石；底下是石頭就不會 |
+| `itIsTheSameFarFromTheOrigin` | 在 12,0,-12 挖一塊時，旁邊懸空的礫石也會落下 |
 | `doesNotLookFarToTheSide` | 玩家搆得到的懸空礫石要算，20 格外的不算 |
 | `nothingComesDownTwice` | 已經落下的，或一開始就當作不在的，不會再落下一次 |
 | `aFluidInOrOnAnySideOfTheBlockFlows` | 方塊裡面或六面任一面有水或熔岩，就會流出來 |
@@ -1391,6 +1392,7 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
 | `whatIsNotCarriedCannotBeUsedUp` | 原因會寫出少了模板、材料還是兩個都少；有名字的不算 |
 | `oneOfEachGoesInOutOfTheSmallestStacks` | 先放物品，再放材料和模板；改過名字的留著，也會說有幾個模板 |
+| `whatIsInTheFirstSlotIsUsedUpToo` | 模板和材料放在第一格也算 |
 | `theBestOneIsChanged` | 有好幾件時改附魔最多的，再來是磨損最少的；有別的紋飾沒關係 |
 | `oneThatHasTheTrimAlreadyIsChangedLast` | 比較好但已經有這種紋飾的，排在普通的後面 |
 | `whatChangesNothingIsRefused` | 什麼都做不出來，或和之前一樣時拒絕；已經有這種紋飾時原因會寫出來 |
@@ -1789,6 +1791,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anEyeThatWasNotFollowedFarIsLessExact` | 只看到它飛 1 格時，偏旁邊 80 格也不會說出位置 |
 | `waysToTwoStrongholdsDoNotCrossAtTheCornerOfAChunk` | 交叉點不在區塊角落時不會說 |
 | `waysThatCrossBehindTheEyesTellOnlyTheWay` | 交叉點在眼睛後方時也不會說 |
+| `waysThatCrossBehindOnlyOneOfTheEyesTellOnlyTheWayToo` | 交叉點在一顆的前方、另一顆的後方時也不會說 |
 | `anEyeIsComparedWithAllThatWereThrownBefore` | 會和之前每一顆比較，不只是上一顆 |
 | `theMostExactCrossingCounts` | 有兩個交叉點時，說出比較準確的那個 |
 | `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | 忘掉之後，下一顆只說出方向 |
