@@ -77,6 +77,17 @@ public class ChestGameTest implements FabricClientGameTest {
 	/** How many chests have opened on the client since then. */
 	private static int opened;
 
+	static {
+		// Once, also when the test runs again in the same game: they cannot be taken back, and would count a chest twice.
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() ? InteractionResult.PASS : answer());
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (opensIn >= 0 && opensIn-- == 0) player(s).openMenu(s.overworld().getBlockState(FLOOR).getMenuProvider(s.overworld(), FLOOR));
+		});
+		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
+			if (screen instanceof ContainerScreen) opened++;
+		});
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp;
@@ -85,13 +96,6 @@ public class ChestGameTest implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
-		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() ? InteractionResult.PASS : answer());
-		ServerTickEvents.END_SERVER_TICK.register(s -> {
-			if (opensIn >= 0 && opensIn-- == 0) player(s).openMenu(s.overworld().getBlockState(FLOOR).getMenuProvider(s.overworld(), FLOOR));
-		});
-		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			if (screen instanceof ContainerScreen) opened++;
-		});
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);

@@ -81,14 +81,8 @@ public class TradeGameTest implements FabricClientGameTest {
 	/** In how many ticks it opens the one that was clicked on; negative without one. */
 	private static volatile int opensIn = -1;
 
-	@Override
-	public void runTest(ClientGameTestContext ctx) {
-		McpTestClient mcp;
-		try {
-			mcp = McpTestClient.connect();
-		} catch (Exception e) {
-			throw new AssertionError("cannot connect to the MCP server", e);
-		}
+	static {
+		// Once, also when the test runs again in the same game: they cannot be taken back, and the villager would answer in half the time.
 		UseEntityCallback.EVENT.register((_, level, _, _, _) -> {
 			if (level.isClientSide() || !opensLate) return InteractionResult.PASS;
 			opensIn = LATE;
@@ -97,6 +91,16 @@ public class TradeGameTest implements FabricClientGameTest {
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (opensIn >= 0 && opensIn-- == 0) trader(s).interact(player(s), InteractionHand.MAIN_HAND, trader(s).position());
 		});
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
