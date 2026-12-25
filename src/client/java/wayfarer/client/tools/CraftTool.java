@@ -21,17 +21,20 @@ public final class CraftTool {
 		Crafting crafting = new Crafting(control);
 		JsonObject props = new JsonObject();
 		props.add("item", Args.textSchema("id of the item to make, such as oak_planks, stick or wooden_pickaxe"));
-		props.add("count", Args.integerSchema("how many to make, 1 to " + MAX_COUNT + "; 1 if left out. A recipe that makes several at once "
-			+ "can make more than that"));
+		props.add("count", Args.integerSchema("how many to make, 1 to " + MAX_COUNT + "; 1 when left out. A recipe is always done as a whole: one "
+			+ "that makes 4 at once makes 8 for count=5"));
 		registry.register("craft",
-			"Craft an item from what you carry, with the recipes in your recipe book. Makes only that item: craft what it is made of "
-				+ "first, such as planks and sticks for a pickaxe. A recipe that is too large for the 2x2 grid of the inventory needs a "
-				+ "crafting table that you see within reach of where you stand; it is used by itself. Does not walk there or place one. "
-				+ "If what you carry is not enough for count, nothing is made, and the error lists what is needed. Damaged, enchanted and "
-				+ "renamed items are not used up. Most recipes unlock when you first get something they are made of, some only with "
-				+ "something else, for example torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail "
-				+ "with a minecart, chest once 10 of your slots have something in them. Answers when everything is made, with n= how many, and carry= how many you carry now, or why it stopped, or "
-				+ "when the player pauses you.",
+			"Crafts one kind of item out of what is in your inventory, with any recipe that your recipe book has unlocked. Craft the materials "
+				+ "first, with a call for each: for a wooden_pickaxe first oak_planks, then stick, then wooden_pickaxe. Other tools make the rest: "
+				+ "smelt what takes a furnace, such as iron_ingot, charcoal or cooked food; cut_stone makes stone stairs out of fewer blocks; smith "
+				+ "makes netherite gear; anvil and grindstone repair. A recipe that is larger than 2x2 needs a crafting_table, which this tool opens "
+				+ "by itself. Stand within reach of the crafting_table: at most 4 blocks away and in sight of it. Call goto first when you are "
+				+ "farther away. When there is none, place one with place_block. When you carry too little for count, nothing is made, and the error "
+				+ "lists what is needed and how much of it you carry. Damaged, enchanted and renamed items, and what get_status marks with "
+				+ "offhand=true, do not count. Most recipes unlock as soon as you get one of their materials. Some need something else, for example "
+				+ "a stone_pickaxe for torch, being in water for boats, a water_bucket for cauldron, a minecart for rail, and something in 10 of "
+				+ "your slots for chest. The reply has n= how many were made, and carry= how many you carry now. When an error says that the server "
+				+ "may have made more, call get_status and look how many you carry before you craft the rest.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "count"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");

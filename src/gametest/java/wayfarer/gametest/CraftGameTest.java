@@ -215,7 +215,7 @@ public class CraftGameTest implements FabricClientGameTest {
 	/** The server lays out any bundle, and nothing comes out when it takes the one that is red already. */
 	private static void dyesOneBundleAtATime(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String refused = "ERR NOT_ALLOWED | to make red_bundle, the server can take one that is a red_bundle already, and then makes nothing"
-			+ " | hint=craft one at a time, and put each red_bundle into a chest before the next one";
+			+ " | hint=put each red_bundle that you carry into a chest, then call craft with count=1";
 		carry(ctx, server, 0, List.of("red_bundle", "blue_bundle", "red_dye"));
 		check(refused, craft(ctx, mcp, "red_bundle"), "with a red and a blue bundle");
 		carry(ctx, server, 0, List.of("blue_bundle", "blue_bundle", "red_dye 2"));
@@ -243,7 +243,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			craft(ctx, mcp, "torch"), "without the recipe");
 		// Unlocked by the logs before.
 		awaitRecipe(ctx, "charcoal");
-		check("ERR NO_RECIPE | charcoal is made in a furnace, not crafted | hint=use smelt", craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
+		check("ERR NO_RECIPE | charcoal is made in a furnace, not crafted | hint=call smelt", craft(ctx, mcp, "charcoal"), "with a recipe for a furnace");
 		for (String wrong : List.of("wooden_pickax", "Wooden Pickaxe")) {
 			check("ERR INVALID_ARGUMENT | there is no item " + wrong + BlockScene.NO_SUCH_ITEM, craft(ctx, mcp, wrong), "with a wrong id");
 		}
@@ -422,7 +422,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			if (crafting.isDone()) throw new AssertionError("craft should not be done before the chest is open");
 			ctx.waitTick();
 		}
-		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?(; the server may have made 4 more)?" + AGAIN.replace("|", "\\|"),
+		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?" + theRest(4),
 			mcp.await(ctx, "craft", crafting), "when the player opens a chest");
 		if (ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof ContainerScreen))) throw new AssertionError("the chest should stay open");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
@@ -551,8 +551,8 @@ public class CraftGameTest implements FabricClientGameTest {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		String reply = mcp.await(ctx, "craft", crafting);
-		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made" + MAYBE_MORE
-			+ AGAIN.replace("|", "\\|"), reply, "when the player closes the crafting table");
+		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made"
+			+ theRest(6), reply, "when the player closes the crafting table");
 		stopped(ctx, server, reply, "after the player closed the crafting table");
 		clear(ctx, server);
 	}
@@ -634,6 +634,11 @@ public class CraftGameTest implements FabricClientGameTest {
 	private static void awaitRecipe(ClientGameTestContext ctx, String item) {
 		ctx.waitFor(mc -> mc.player.getRecipeBook().getCollections().stream().flatMap(collection -> collection.getRecipes().stream())
 			.anyMatch(entry -> isItem(entry.display().result().resolveForFirstStack(SlotDisplayContext.fromLevel(mc.level)), item)));
+	}
+
+	/** In a pattern: how the error ends, also when the server was asked for one craft more, which makes so many, and has not told that it has done it. */
+	private static String theRest(int more) {
+		return "(" + AGAIN.replace("|", "\\|") + "|; the server may have made " + more + " more \\| hint=call get_status to see how many you carry, then call craft for the rest)";
 	}
 
 	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item) {

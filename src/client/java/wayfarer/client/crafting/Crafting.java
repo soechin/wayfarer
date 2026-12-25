@@ -60,7 +60,7 @@ public final class Crafting {
 		List<Recipe> recipes = RecipeBook.recipes(player, item);
 		if (recipes.isEmpty()) {
 			return Started.answered(RecipeBook.smelts(player, item)
-				? ToolResult.error(ErrorCode.NO_RECIPE, Carried.id(item) + " is made in a furnace, not crafted", "use smelt")
+				? ToolResult.error(ErrorCode.NO_RECIPE, Carried.id(item) + " is made in a furnace, not crafted", "call smelt")
 				: ToolResult.error(ErrorCode.NO_RECIPE, "your recipe book has no recipe for " + Carried.id(item)));
 		}
 		Recipe recipe = Recipe.choose(recipes, count);
@@ -72,7 +72,7 @@ public final class Crafting {
 			String id = Carried.id(item);
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED,
 				"to make " + id + ", the server can take one that is a " + id + " already, and then makes nothing",
-				"craft one at a time, and put each " + id + " into a chest before the next one"));
+				"put each " + id + " that you carry into a chest, then call craft with count=1"));
 		}
 		BlockPos table = recipe.table() ? CraftingTables.nearest(player) : null;
 		if (recipe.table() && table == null) {
@@ -221,7 +221,8 @@ public final class Crafting {
 		/** Adds to the error how many more the server may have made, so that the AI does not count on what it has not. */
 		private ToolResult unsure(ToolResult error) {
 			int more = progress.unconfirmed();
-			return more == 0 ? error : ToolResult.error(error.code(), error.reason() + "; the server may have made " + more + " more");
+			return more == 0 ? error : ToolResult.error(error.code(), error.reason() + "; the server may have made " + more + " more",
+				error.code() == ErrorCode.NOT_CRAFTED ? "call get_status to see how many you carry, then call craft for the rest" : null);
 		}
 
 		private String made() {
