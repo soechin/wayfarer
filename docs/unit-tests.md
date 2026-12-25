@@ -2404,6 +2404,7 @@ What a click on a bed brings, and what the replies say about it.
 | `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused |
 | `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
 | `aBedThatExplodesIsRefused` | A bed is refused where beds explode |
+| `aStrawBedBreaksWhereOthersExplode` | A straw bed is refused there, too, because it breaks |
 
 ### SleepProgressTest
 

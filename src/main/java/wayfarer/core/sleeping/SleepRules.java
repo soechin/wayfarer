@@ -48,12 +48,14 @@ public final class SleepRules {
 	}
 
 	/**
-	 * The answer when beds explode where the player is.
+	 * The answer where nobody can sleep, and a click destroys the bed. Vanilla ({@code StrawBedBlock.destroyOnUse}): one of straw does not explode.
 	 *
+	 * @param straw     whether it is a straw bed
 	 * @param dimension id of the dimension
 	 */
-	public static ToolResult explodes(String dimension) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "a bed explodes when you use it in " + dimension, "sleep in the overworld");
+	public static ToolResult destroyed(boolean straw, String dimension) {
+		String what = straw ? "a straw_bed breaks" : "a bed explodes";
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, what + " when you use it in " + dimension, "sleep in the overworld");
 	}
 
 	/** The answer when the server has refused, or {@link Refusal#NIGHT_STAYS} and the player got up again. */

@@ -49,7 +49,7 @@ The server decides, and the reply says why:
 - **Somebody else in the bed**, a player or a villager.
 - **Too far away**: the player can reach the bed, but is more than 3 blocks to the side or 2 up or down from both halves.
 
-In the **nether and the end** beds explode. The tool refuses there and does not touch the bed.
+In the **nether and the end** a bed explodes when somebody uses it, and a straw bed just breaks. The tool refuses there and does not touch the bed.
 
 ## How it sleeps
 
@@ -118,7 +118,7 @@ Refused:
 - `CANNOT_REACH`: a position without a bed, and a bed that is too far away to lie down in.
 - `NOT_ALLOWED`: stone above the head of the bed, and a bed that is occupied.
 - `NOT_ALLOWED`: a zombie near the bed. The error says where it is, and the spawn is set.
-- `NOT_ALLOWED`: a bed in the nether, which does not explode.
+- `NOT_ALLOWED`: a bed and a straw bed in the nether. Both stay.
 
 Leaving the bed:
 

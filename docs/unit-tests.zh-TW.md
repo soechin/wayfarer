@@ -2404,6 +2404,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕 |
 | `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
 | `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |
+| `aStrawBedBreaksWhereOthersExplode` | 在那裡也不能用乾草床，原因是它會壞掉 |
 
 ### SleepProgressTest
 

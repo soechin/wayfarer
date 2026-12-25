@@ -22,8 +22,8 @@ public final class SleepTool {
 			"Sleep in a bed within reach of where you stand, until the morning. That takes about 5 seconds, skips the dangerous night and ends a "
 				+ "thunderstorm. It also makes the bed your spawn, where you come back to life after you died. By day, when time in "
 				+ "get_surroundings is day, you do not sleep, and only the spawn is set: worth it before you go somewhere dangerous, such as "
-				+ "the nether. Not possible in the nether and the end, where beds explode, with a monster within 8 blocks of the bed, with a "
-				+ "block above it, or while somebody sleeps in it. A straw_bed does not set your spawn, and is gone after you slept in it. Does "
+				+ "the nether. Not possible in the nether and the end, where a bed explodes and a straw_bed breaks, with a monster "
+				+ "within 8 blocks of the bed, with a block above it, or while somebody sleeps in it. A straw_bed does not set your spawn, and is gone after you slept in it. Does "
 				+ "not walk there. Answers when you are awake, with slept= whether you slept and spawn=set or unchanged; or why you cannot "
 				+ "sleep, or when the night does not pass within 10 seconds because others are awake, or when the player pauses you. Then you "
 				+ "are out of the bed.",

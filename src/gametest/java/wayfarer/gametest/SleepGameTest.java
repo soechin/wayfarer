@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -61,7 +62,7 @@ public class SleepGameTest implements FabricClientGameTest {
 			saysWhenSomethingWokeThePlayer(ctx, server, mcp);
 			wakesUpInTheSameNightWhenTimeStandsStill(ctx, server, mcp);
 			server.runCommand("time set day");
-			refusesABedThatExplodes(ctx, server, mcp);
+			refusesBedsInTheNether(ctx, server, mcp);
 		}
 	}
 
@@ -208,17 +209,26 @@ public class SleepGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void refusesABedThatExplodes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void refusesBedsInTheNether(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
+		refusesInTheNether(ctx, server, mcp, "red_bed", "a bed explodes");
+		refusesInTheNether(ctx, server, mcp, "straw_bed", "a straw_bed breaks");
+	}
+
+	private static void refusesInTheNether(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String bed, String why) {
 		BlockPos foot = new BlockPos(0, GotoDriver.ABOVE_THE_NETHER, 2);
 		String setblock = "execute in minecraft:the_nether run setblock 0 " + foot.getY() + " ";
-		server.runCommand(setblock + "2 " + half("red_bed", "foot", "") + " strict");
-		server.runCommand(setblock + "3 " + half("red_bed", "head", "") + " strict");
-		ctx.waitFor(mc -> !mc.level.getBlockState(foot).isAir() && !mc.level.getBlockState(foot.south()).isAir());
-		check("ERR NOT_ALLOWED | a bed explodes when you use it in minecraft:the_nether | hint=sleep in the overworld", sleep(ctx, mcp, foot), "in the nether");
+		server.runCommand(setblock + "2 " + half(bed, "foot", "") + " strict");
+		server.runCommand(setblock + "3 " + half(bed, "head", "") + " strict");
+		ctx.waitFor(mc -> isBed(mc.level, foot, bed) && isBed(mc.level, foot.south(), bed));
+		check("ERR NOT_ALLOWED | " + why + " when you use it in minecraft:the_nether | hint=sleep in the overworld", sleep(ctx, mcp, foot), "in the nether in a " + bed);
 		// Longer than a click would take to reach the server.
 		ctx.waitTicks(5);
-		if (server.computeOnServer(s -> s.getLevel(Level.NETHER).getBlockState(foot).isAir())) throw new AssertionError("the bed should not have exploded");
+		if (!server.computeOnServer(s -> isBed(s.getLevel(Level.NETHER), foot, bed))) throw new AssertionError("the " + bed + " should still be there");
+	}
+
+	private static boolean isBed(Level level, BlockPos pos, String id) {
+		return BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath().equals(id);
 	}
 
 	/** Puts the player back to where they stood before they got out of the last bed, and a bed in front of them, with its head away from them. */
