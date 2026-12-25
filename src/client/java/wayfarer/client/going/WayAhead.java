@@ -16,6 +16,7 @@ import wayfarer.core.going.Route;
 import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
@@ -35,11 +36,22 @@ record WayAhead(Route route, ToolResult none) {
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = half -> closedDoor(player.level(), blocks, new BlockPos(half.x(), half.y(), half.z()));
-		RouteSearch.Found found = search.find(grid, doors, start, goal);
+		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, start, end);
+		RouteSearch.Found found = find.apply(goal);
 		if (found.route() != null) return new WayAhead(found.route(), null);
-		if (found.there() != null) return new WayAhead(null, found.there().noTarget(Walking.text(goal)));
-		return new WayAhead(null, search.withDoors(
-			Walking.noPath(player, start, goal, found.result(), other -> search.find(grid, doors, start, other).result())));
+		return new WayAhead(null, search.withDoors(none(player, start, goal, found, find)));
+	}
+
+	/**
+	 * The answer when there is none. {@link Walking#noPath} knows of no closed doors. As there, a height at which nobody can stand gets the same
+	 * answer as any height, when the player cannot walk to any.
+	 */
+	private static ToolResult none(LocalPlayer player, Pos start, Goal goal, RouteSearch.Found found, Function<Goal, RouteSearch.Found> find) {
+		if (found.there() != null) return found.there().noTarget(Walking.text(goal));
+		Goal anyHeight = new Goal(goal.x(), null, goal.z());
+		RouteSearch.Found other = found.result().failure() == PathFinder.Failure.GOAL_NOT_STANDABLE ? find.apply(anyHeight) : found;
+		return other.there() != null ? other.there().noTarget(Walking.text(anyHeight))
+			: Walking.noPath(player, start, goal, found.result(), _ -> other.result());
 	}
 
 	/** The closed door that has a half there, or null. */

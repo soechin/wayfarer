@@ -415,7 +415,8 @@
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
 | `anIronDoorIsAWallThatNobodyNames` | 鐵門會擋路，錯誤維持原樣 |
 | `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
-| `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，最近的位置在門旁邊 |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，並且跟有填時一樣會指出那扇門；牆或門後面的位置不會當成門 |
+| `whoStandsNowhereIsNotToldOfTheDoor` | 玩家所在的位置不能站時，原因就是這個，不會說是目標的門關著 |
 
 ### JourneyTest
 

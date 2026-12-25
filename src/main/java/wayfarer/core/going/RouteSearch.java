@@ -18,7 +18,7 @@ public final class RouteSearch {
 	 *
 	 * @param route  the way, or null if there is none
 	 * @param result the same as the path finder tells it, with the reason when there is none
-	 * @param there  the closed door that the goal is in, which is why there is none, or null
+	 * @param there  the closed door at the goal, in which no way ends, or null if there is none or the player has no place to set out from
 	 */
 	public record Found(Route route, PathFinder.Result result, Door there) {
 	}
@@ -39,8 +39,8 @@ public final class RouteSearch {
 			Goal end = doors.nearestPlace(goal);
 			PathFinder.Result result = PathFinder.find(doors, start, end);
 			if (!result.found()) {
-				boolean noPlace = result.failure() == PathFinder.Failure.GOAL_NOT_STANDABLE;
-				return new Found(null, result, noPlace ? doors.at(new Pos(end.x(), end.y(), end.z())) : null);
+				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
+				return new Found(null, result, stands ? doors.at(end) : null);
 			}
 			Route route = Route.of(doors, start, result.steps());
 			List<Door> holding = route.doors().stream().map(Route.Passage::door).filter(door -> door.holds() != null).toList();

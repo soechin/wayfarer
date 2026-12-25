@@ -1,11 +1,12 @@
 package wayfarer.core.going;
 
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -28,8 +29,8 @@ final class Doors implements Grid {
 	private final Grid world;
 	private final Function<Pos, Door> closed;
 	private final Collection<Door> shut;
-	/** The closed doors that were found, by each of their halves. */
-	private final Map<Pos, Door> known = new HashMap<>();
+	/** The closed doors that were found, by each of their halves, in the order in which they were. */
+	private final Map<Pos, Door> known = new LinkedHashMap<>();
 
 	/**
 	 * @param closed the closed door that has a half in that place, or null
@@ -67,6 +68,12 @@ final class Doors implements Grid {
 	Door at(Pos place) {
 		Door door = known.get(place);
 		return door != null ? door : known.get(place.up(1));
+	}
+
+	/** The closed door that a route to this goal would end in, or null. Without a height, it is the first one that was found at that x and z. */
+	Door at(Goal goal) {
+		if (goal.y() != null) return at(new Pos(goal.x(), goal.y(), goal.z()));
+		return known.values().stream().filter(door -> door.pos().x() == goal.x() && door.pos().z() == goal.z()).findFirst().orElse(null);
 	}
 
 	/** The door that the player has to open on the way through that place, or null; see {@link Door#bars}. */

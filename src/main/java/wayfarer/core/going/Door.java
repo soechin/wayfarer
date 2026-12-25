@@ -53,7 +53,11 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 		return id + " at " + text();
 	}
 
-	/** The answer to a player who wants to go into its doorway, and no farther. */
+	/**
+	 * The answer to a player who wants to go into its doorway, and no farther.
+	 *
+	 * @param target as the player has named it, with a height or without
+	 */
 	public ToolResult noTarget(String target) {
 		return ToolResult.error(ErrorCode.NO_PATH, target + " is not a place to stand, because the " + id + " there is closed",
 			"pick a place in front of the door or behind it");

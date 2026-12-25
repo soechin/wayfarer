@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -25,6 +26,10 @@ class RouteSearchTest {
 
 	private static int doors(RouteSearch.Found found) {
 		return found.route().doors().size();
+	}
+
+	private RouteSearch.Found atAnyHeight(DoorScene scene, Pos end) {
+		return search.find(scene.world, scene::closed, START, new Goal(end.x(), null, end.z()));
 	}
 
 	@Test
@@ -77,10 +82,21 @@ class RouteSearchTest {
 
 	@Test
 	void withoutAHeightItDoesNotEndInTheDoorEither() {
-		DoorScene scene = DoorScene.of(DOOR);
-		var found = search.find(scene.world, scene::closed, START, new Goal(0, null, 0));
+		var found = atAnyHeight(DoorScene.of(DOOR), DOOR.pos());
 		assertNull(found.route());
-		assertNull(found.there());
+		assertEquals(DOOR, found.there(), "it is the reason, as with a height");
 		assertEquals(1, found.result().nearest().stepsToColumn(DOOR.pos()));
+		assertEquals(IRON, atAnyHeight(DoorScene.of(IRON), IRON.pos()).there(), "one that no click opens");
+		assertNull(atAnyHeight(DoorScene.of(IRON), END).there(), "behind that one");
+		assertNull(atAnyHeight(DoorScene.of(IRON), new Pos(1, 1, 0)).there(), "the wall beside it");
+	}
+
+	@Test
+	void whoStandsNowhereIsNotToldOfTheDoor() {
+		DoorScene scene = DoorScene.of(DOOR);
+		scene.world.set(0, 0, 0, Cell.OPEN);
+		var found = scene.find(search, DOOR.pos(), DOOR.pos());
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, found.result().failure());
+		assertNull(found.there());
 	}
 }

@@ -292,13 +292,11 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 	private static void aClosedDoorIsNoTarget(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		wall(ctx, server, FLOOR);
 		teleport(ctx, server, START.getX(), FEET, START.getZ());
-		for (BlockPos half : List.of(FLOOR, FRONT)) {
-			goes(ctx, mcp, half, "ERR NO_PATH | " + text(half) + " is not a place to stand, because the oak_door there is closed"
-				+ " | hint=pick a place in front of the door or behind it", "to a closed door");
-		}
-		String anyHeight = "x=" + FLOOR.getX() + " z=" + FLOOR.getZ();
-		check("ERR NO_PATH | no walking route to " + anyHeight + " at any height: you cannot walk out of the area you are in; the nearest place you can reach is "
-			+ text(BEFORE) + INSIDE, mcp.call(ctx, "goto", GotoDriver.target(FLOOR.getX(), FLOOR.getZ())), "to a closed door, at any height");
+		String closed = " is not a place to stand, because the oak_door there is closed | hint=pick a place in front of the door or behind it";
+		for (BlockPos half : List.of(FLOOR, FRONT)) goes(ctx, mcp, half, "ERR NO_PATH | " + text(half) + closed, "to a closed door");
+		String anyHeight = "ERR NO_PATH | x=" + FLOOR.getX() + " z=" + FLOOR.getZ() + closed;
+		check(anyHeight, mcp.call(ctx, "goto", GotoDriver.target(FLOOR.getX(), FLOOR.getZ())), "to a closed door, at any height");
+		for (BlockPos beside : List.of(FLOOR.below(), FRONT.above())) goes(ctx, mcp, beside, anyHeight, "to a block below or above a closed door");
 		clear(ctx, server);
 	}
 

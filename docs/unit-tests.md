@@ -415,7 +415,8 @@ Which way is chosen when there are doors, and what an error says about them.
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door bars the way, and the error stays as it is |
 | `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
-| `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door, and the nearest place is beside it |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
+| `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
 
 ### JourneyTest
 

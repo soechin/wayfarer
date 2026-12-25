@@ -100,7 +100,7 @@ A door is a leaf on one side of its block, as high and as wide as the block and 
 - `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
 - An iron door that is closed bars the way, and so does an open door whose leaf is across it. The route then leads around.
 - Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
-- The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it.
+- The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
 - The route does not drop into a doorway, because the player could land on the leaf.
 
 ### Keeping away from danger
@@ -126,7 +126,7 @@ The route stays one block away from danger, where there is another way that is n
 When nobody can stand at the given `y`, the player does not move.
 
 - The hint names the height the player would get to without `y`, for example `at this x and z you can walk to y=139`.
-- If there is none, the error is the same as without `y`: there is no route at any height.
+- If there is none, the error is the same as without `y`: there is no route at any height, or a [closed door](#doors) is there.
 
 ### No route
 
@@ -396,7 +396,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - A door that the server does not let the player close again: the player arrives, and `left_open` names it.
 - A pause right after the click, and one in the doorway: the error names the door that is left open.
 - A door that somebody else closes right after the player has opened it: the walk ends, and the error names no door. One that the player could not close, but somebody else does while they walk on: there is no `left_open`.
-- A closed door as the target, by either half and without a height: the error.
+- A closed door as the target, by either half, without a height, and one block below or above it: the error names the door.
 
 ### GotoSafetyGameTest
 
