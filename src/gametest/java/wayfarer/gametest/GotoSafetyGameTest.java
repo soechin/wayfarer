@@ -84,6 +84,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			goesOnInAnotherCallWhenTheTimeIsUp(ctx, server, mcp);
 			walksOutOfAFire(ctx, server, mcp);
 			walksOffAMagmaBlock(ctx, server, mcp);
+			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
 		}
@@ -407,6 +408,15 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + (FEET + 0.5) + " " + (STONE_ROW + 0.5));
 		ctx.waitFor(mc -> mc.player.getX() == x && mc.player.getY() == FEET && mc.player.onGround()
 			&& mc.player.mainSupportingBlockPos.equals(Optional.of(ground)));
+	}
+
+	private static void refusesWhenThePlayerDoesNotComeDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		teleport(ctx, server, 0, FEET, STONE_ROW);
+		GotoDriver.lift(ctx, server, FEET);
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air | hint=ask the player, then try again",
+			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "while the player rises");
+		checkKeyboard(ctx, "after waiting in vain for the player to come down");
+		server.runCommand("effect clear @a");
 	}
 
 	private static void refusesWhenThePlayerCannotWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

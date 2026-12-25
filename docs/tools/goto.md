@@ -481,12 +481,12 @@ Errors:
 - A second goto gives `BUSY`.
 - A hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons.
 - With Slowness VI, a row of 64 blocks takes longer than 140 seconds: the reply is `STUCK` with the hint to go on, and the same goto, without the effect, then arrives.
-- Riding and spectator mode give `NO_PATH`.
+- Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 
 Keyboard:
 
-- The keyboard input is back after arriving, after a hole in the way, after getting stuck and after 140 seconds.
+- The keyboard input is back after arriving, after a hole in the way, after getting stuck, after 140 seconds and after waiting in vain for the player to come down.
 
 ### WaterGameTest
 
