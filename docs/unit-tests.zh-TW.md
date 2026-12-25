@@ -2044,7 +2044,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `mostDoWhatAllOfTheirKindDo` | 大多數生物的傷害整種都一樣，幼年的也是 |
 | `aWitherSkeletonDoesMoreThanOtherSkeletons` | 凋零骷髏不拿劍時的傷害是 4，不是 2 |
 | `theBiggerOnesDoMore` | 夜魅、史萊姆和岩漿立方怪越大，傷害越高 |
-| `theSmallestSlimesDoNothing` | 最小的史萊姆不會傷人 |
+| `theSmallestSlimesHurtNobody` | 最小的史萊姆不會傷人，大一點的和最小的岩漿立方怪會 |
+| `hostileAndNeutralMobsHurtPlayers` | 敵對和中立生物都會傷人，沒有攻擊力屬性的界伏蚌也會 |
+| `ofTheAnimalsOnlySomeHurtPlayers` | 動物裡山羊會傷人，牛不會，只獵食其他生物的青蛙和狐狸也不會 |
 | `theYoungOfSomeDoLess` | 幼年的豬布獸、豬布屍獸和山羊，傷害比成年的低 |
 | `someAttackFromAfarWhateverTheyHold` | 烈焰使者和界伏蚌不管手上拿什麼都會遠遠攻擊；骷髏、`frostbite` 和殭屍不是 |
 | `whatIsNoArrowHasADamageOfItsOwn` | 火球和冰球各有自己的傷害，其他的都當成箭 |

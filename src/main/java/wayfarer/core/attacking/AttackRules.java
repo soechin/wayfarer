@@ -36,7 +36,7 @@ public final class AttackRules {
 	public enum Trait {
 		/** It is of the kind that was asked for. The others are there because they are after the player. */
 		WANTED,
-		/** It can hurt the player in close combat. */
+		/** It can hurt the player. */
 		HITS_BACK,
 		/** It is after somebody now, as far as the client can tell. */
 		ANGRY,

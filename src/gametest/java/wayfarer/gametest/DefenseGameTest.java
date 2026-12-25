@@ -85,7 +85,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnAlthoughAnArrowHits(ctx, server, mcp);
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
-			letsTheAiGetAwayFromABlaze(ctx, server, mcp);
+			for (String kind : List.of("blaze", "ghast")) letsTheAiGetAwayFromWhatShoots(ctx, server, mcp, kind);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
@@ -216,15 +216,15 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** It shoots without holding anything, and from farther away than the player looks for mobs. */
-	private static void letsTheAiGetAwayFromABlaze(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Both shoot without holding anything, and from farther away than the player looks for mobs. */
+	private static void letsTheAiGetAwayFromWhatShoots(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind) {
 		var digging = dig(ctx, server, mcp, List.of());
-		summon(ctx, server, "blaze", new BlockPos(0, FEET, -20), "NoAI:1b");
-		hurt(ctx, server, "blaze");
-		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a blaze hits from afar");
+		summon(ctx, server, kind, new BlockPos(0, FEET, -20), "NoAI:1b");
+		hurt(ctx, server, kind);
+		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a " + kind + " hits from afar");
 		awaitKeyboard(ctx);
-		checkEnd("attacked by=blaze stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of a blaze that is far away");
-		walksAlthoughHurt(ctx, server, mcp, "blaze");
+		checkEnd("attacked by=" + kind + " stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of a " + kind + " that is far away");
+		walksAlthoughHurt(ctx, server, mcp, kind);
 		reset(ctx, server);
 	}
 

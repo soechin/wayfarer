@@ -83,7 +83,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 
 ### Hunting
 
-An animal that does not hit back runs away from the first hit, and does not come by itself. So the player goes after it:
+An animal that does not hit back runs away from the first hit, and does not come by itself. That includes those that only hunt others, such as a fox or a frog. So the player goes after it:
 
 - On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
 - They hit it with the full charge, which takes the fewest hits.
@@ -193,6 +193,7 @@ Killed, with the reply as expected:
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
 - A cow that is 5 blocks away, and not the calf next to the player. The reply tells how much meat lies where.
 - A cow that is free, although one in a fence is nearer.
+- A frog that is 5 blocks away.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.

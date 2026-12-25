@@ -62,6 +62,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
 			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
+			goesAfterAnAnimalThatHurtsOnlyItsPrey(ctx, server, mcp);
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
 			doesNotHitWhatIsSpared(ctx, server, mcp);
@@ -153,6 +154,14 @@ public class AttackGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** Vanilla: a frog has an attack damage of 10, but eats only slimes and magma cubes. */
+	private static void goesAfterAnAnimalThatHurtsOnlyItsPrey(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		summon(ctx, server, "frog", FAR, "NoAI:1b");
+		check("OK killed=frog pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "frog", false), "on a frog that is 5 blocks away");
+		reset(ctx, server);
 	}
 
 	private static void goesOnWithAnAnimalBesideAMobThatCannotCome(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

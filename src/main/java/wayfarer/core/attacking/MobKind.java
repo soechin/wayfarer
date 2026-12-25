@@ -36,6 +36,13 @@ public record MobKind(String id, boolean young, int size) {
 		Map.entry("dolphin", new Pace(1.2, 1)), Map.entry("fox", new Pace(1.2, 1)), Map.entry("panda", new Pace(1.2, 1)),
 		Map.entry("enderman", new Pace(1, (0.3 + 0.15) / 0.3)), Map.entry("zombified_piglin", new Pace(1, (0.23 + 0.05) / 0.23)));
 
+	/**
+	 * Vanilla: the animals that attack a player although they are no neutral mobs: the goals of {@code Dolphin} and {@code Panda}, {@code GoatAi} and {@code
+	 * NautilusAi}. All others with an attack damage, such as a frog, a cat and a fox, use it only on their prey or for a player whom they trust, and a
+	 * llama spits only once and for 1 health.
+	 */
+	private static final Set<String> ANIMALS_THAT_ATTACK = Set.of("dolphin", "goat", "nautilus", "panda", "zombie_nautilus");
+
 	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
 	public static final double ARROW = 4;
 	/**
@@ -49,6 +56,16 @@ public record MobKind(String id, boolean young, int size) {
 		Map.entry("shulker", 4.0), Map.entry("witch", 6.0), Map.entry("wither", 8.0));
 	/** Vanilla: which of them do so only with the right thing in hand ({@code DrownedTridentAttackGoal}, {@code RangedZombie.shouldDoRangedAttack}). */
 	private static final Set<String> SHOOT_WITH_A_WEAPON = Set.of("drowned", "frostbite");
+
+	/**
+	 * Whether it can hurt a player who fights it. Vanilla: the smallest slimes hurt nobody ({@code AbstractCubeMob.canDealDamage}), but the smallest magma
+	 * cubes do.
+	 *
+	 * @param fights whether it is a hostile or a neutral mob, as vanilla marks them
+	 */
+	public boolean hurtsPlayers(boolean fights) {
+		return id.equals("slime") ? size > 1 : fights || ANIMALS_THAT_ATTACK.contains(id);
+	}
 
 	/** Whether every one of its kind attacks from afar, whatever it holds. */
 	public boolean alwaysShoots() {
@@ -74,7 +91,7 @@ public record MobKind(String id, boolean young, int size) {
 	/**
 	 * What a blow of it does without a weapon, before difficulty and armor. Vanilla: {@code WitherSkeleton.finalizeSpawn}, {@code Phantom.updatePhantomSizeInfo},
 	 * {@code Slime.setSize}, {@code MagmaCube.setSize} and {@code getAttackDamage}, {@code Hoglin.ageBoundaryReached}, {@code Zoglin.setBaby} and {@code
-	 * Goat.ageBoundaryReached}. The smallest slimes hurt nobody ({@code AbstractCubeMob.canDealDamage}), but the smallest magma cubes do.
+	 * Goat.ageBoundaryReached}.
 	 *
 	 * @param usual the damage with which all of its kind begin
 	 */
@@ -82,7 +99,7 @@ public record MobKind(String id, boolean young, int size) {
 		return switch (id) {
 			case "wither_skeleton" -> 4;
 			case "phantom" -> 6 + size;
-			case "slime" -> size > 1 ? size : 0;
+			case "slime" -> size;
 			case "magma_cube" -> size + 2;
 			case "hoglin", "zoglin" -> young ? 0.5 : usual;
 			case "goat" -> young ? 1 : usual;

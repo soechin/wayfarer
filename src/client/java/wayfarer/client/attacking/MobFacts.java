@@ -100,9 +100,9 @@ final class MobFacts {
 		return mob instanceof EnderDragon ? Spared.IN_PARTS : null;
 	}
 
-	/** Whether it can hurt the player in close combat. */
-	static boolean hitsBack(LivingEntity mob) {
-		return usual(mob).hasAttribute(Attributes.ATTACK_DAMAGE);
+	/** Whether it can hurt the player. */
+	static boolean hitsBack(Mob mob) {
+		return kind(mob).hurtsPlayers(mob instanceof Enemy || mob instanceof NeutralMob);
 	}
 
 	/** Whether the player hits back when it hurts them. A goat or a llama does so only once, and may belong to somebody. */
@@ -187,7 +187,8 @@ final class MobFacts {
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
 		if (shoots(mob)) return shot(player, mob, mob);
-		double blow = kind(mob).damage(usual(mob).getValue(Attributes.ATTACK_DAMAGE));
+		// One that another mod adds need not have it.
+		double blow = kind(mob).damage(usual(mob).hasAttribute(Attributes.ATTACK_DAMAGE) ? usual(mob).getValue(Attributes.ATTACK_DAMAGE) : 0);
 		return hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
 			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, blow, EquipmentSlot.MAINHAND));
 	}

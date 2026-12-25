@@ -37,8 +37,25 @@ class MobKindTest {
 	}
 
 	@Test
-	void theSmallestSlimesDoNothing() {
-		assertEquals(0, sized("slime", 1).damage(MONSTER));
+	void theSmallestSlimesHurtNobody() {
+		assertFalse(sized("slime", 1).hurtsPlayers(true));
+		assertTrue(sized("slime", 2).hurtsPlayers(true));
+		assertTrue(sized("magma_cube", 1).hurtsPlayers(true));
+	}
+
+	@Test
+	void hostileAndNeutralMobsHurtPlayers() {
+		assertTrue(grown("shulker").hurtsPlayers(true));
+		assertTrue(grown("wolf").hurtsPlayers(true));
+	}
+
+	/** Both of the last have an attack damage. */
+	@Test
+	void ofTheAnimalsOnlySomeHurtPlayers() {
+		assertTrue(grown("goat").hurtsPlayers(false));
+		assertFalse(grown("cow").hurtsPlayers(false));
+		assertFalse(grown("frog").hurtsPlayers(false));
+		assertFalse(grown("fox").hurtsPlayers(false));
 	}
 
 	@Test

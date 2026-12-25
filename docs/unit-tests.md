@@ -2044,7 +2044,9 @@ What vanilla makes of a mob beyond what all of its kind have.
 | `mostDoWhatAllOfTheirKindDo` | Most do the damage of their kind, also the young |
 | `aWitherSkeletonDoesMoreThanOtherSkeletons` | A wither skeleton does 4 without its sword, and not 2 |
 | `theBiggerOnesDoMore` | Phantoms, slimes and magma cubes do more the bigger they are |
-| `theSmallestSlimesDoNothing` | The smallest slimes do nothing |
+| `theSmallestSlimesHurtNobody` | The smallest slimes hurt nobody, but bigger ones and the smallest magma cubes do |
+| `hostileAndNeutralMobsHurtPlayers` | Hostile and neutral mobs hurt players, also a shulker, which has no attack damage |
+| `ofTheAnimalsOnlySomeHurtPlayers` | Of the animals a goat does, but a cow does not, nor a frog and a fox, which only hunt others |
 | `theYoungOfSomeDoLess` | Young hoglins, zoglins and goats do less than the grown ones |
 | `someAttackFromAfarWhateverTheyHold` | A blaze and a shulker attack from afar whatever they hold; a skeleton, a frostbite and a zombie do not |
 | `whatIsNoArrowHasADamageOfItsOwn` | A fireball and an ice ball have a damage of their own, anything else counts as an arrow |
