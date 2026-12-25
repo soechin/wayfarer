@@ -484,6 +484,7 @@ A frame around each block to dig, to place or to use.
 | `onlyTheSidesTowardThePlayerHaveAFrame` | Straight before a block it is one square, from above a corner it is three sides, and from inside the block there is none |
 | `eachOfTheBlocksHasItsOwnFrame` | Blocks beside each other and behind each other all have one, and an edge that two of them share is drawn once |
 | `theLinesFaceThePlayerAndLookEquallyWide` | Each line is at right angles to where the player looks, and gets wider with the distance |
+| `theLinesGoPastTheCornersByHalfOfTheirWidth` | Lines that meet make a whole corner |
 | `anEdgeThatPointsAtTheEyesIsNotSeen` | Such a line has no width |
 
 ### LingeringTest

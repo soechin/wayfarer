@@ -12,7 +12,7 @@ import wayfarer.core.nav.Way;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows where the player is walking: a line on the floor along the rest of the way, and a glowing frame around the block of the goal. */
+/** Shows where the player is walking: a line on the floor along the rest of the way, and a frame around the block of the goal. */
 final class WayMarks {
 	/** Design choice: a pale mint, which neither grass, stone, sand nor snow has. RGB. */
 	static final int COLOR = 0xA0FFE4;

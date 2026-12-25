@@ -23,7 +23,8 @@ public final class Frames {
 	}
 
 	/**
-	 * The four corners of a line along each edge. It faces the player, and gets wider with the distance, so that it always looks as wide.
+	 * The four corners of a line along each edge. It faces the player, and gets wider with the distance, so that it always looks as wide. Its ends
+	 * go past those of the edge by half of the width, so that lines that meet make a whole corner.
 	 *
 	 * @param eyes      of the player
 	 * @param halfWidth half of the width of a line one block away
@@ -41,7 +42,10 @@ public final class Frames {
 			Vector side = to.minus(from).cross(eyes.minus(from)).withLength(halfWidth, new Vector(0, 0, 0));
 			Vector sideFrom = side.times(eyes.minus(from).length());
 			Vector sideTo = side.times(eyes.minus(to).length());
-			corners.addAll(List.of(from.plus(sideFrom), to.plus(sideTo), to.minus(sideTo), from.minus(sideFrom)));
+			// At right angles to the side and to where the player looks, and as long as the side.
+			Vector start = from.plus(side.cross(eyes.minus(from)));
+			Vector end = to.minus(side.cross(eyes.minus(to)));
+			corners.addAll(List.of(start.plus(sideFrom), end.plus(sideTo), end.minus(sideTo), start.minus(sideFrom)));
 		}
 		return corners;
 	}

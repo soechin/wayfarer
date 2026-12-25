@@ -484,6 +484,7 @@
 | `onlyTheSidesTowardThePlayerHaveAFrame` | 從正面看是一個方框，從角落上方看是三個面，人在方塊裡時沒有外框 |
 | `eachOfTheBlocksHasItsOwnFrame` | 相鄰和前後相疊的方塊各有外框，兩個方塊共用的邊只畫一次 |
 | `theLinesFaceThePlayerAndLookEquallyWide` | 每條線都和玩家的視線垂直，而且越遠越寬 |
+| `theLinesGoPastTheCornersByHalfOfTheirWidth` | 相接的線會組成完整的轉角 |
 | `anEdgeThatPointsAtTheEyesIsNotSeen` | 正對著眼睛的邊沒有寬度 |
 
 ### LingeringTest

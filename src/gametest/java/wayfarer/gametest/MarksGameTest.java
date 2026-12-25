@@ -40,7 +40,7 @@ public class MarksGameTest implements FabricClientGameTest {
 	private static final int WALL_ROW = 40;
 	/** More than the 15 ticks for which the frame of a short action stays. */
 	private static final int LINGERING = 20;
-	/** So far that the glowing line around the goal is higher on the screen than anything of the line on the floor. */
+	/** So far that the frame around the goal is higher on the screen than anything of the line on the floor. */
 	private static final int FAR = 45;
 	/** Vanilla: {@code Direction.EAST.toYRot()}. */
 	private static final float EAST = -90;

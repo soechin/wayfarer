@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Shows what the player is going to dig, to place and to use, also behind blocks: a glowing frame around each block, orange for those to dig and
+ * Shows what the player is going to dig, to place and to use, also behind blocks: a frame around each block, orange for those to dig and
  * otherwise mint like the goal of a walk, and see-through blocks where some will be placed.
  */
 final class WorkMarks {
