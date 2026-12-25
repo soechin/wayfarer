@@ -151,6 +151,8 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 
 	/** The only way through, because goto keeps out of a portal that is open. */
 	private static void goesThroughTheEndPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// All that clear() takes away stays loaded while the player is in the end. It could not do that where the server has yet to load the place again.
+		server.runCommand("forceload add -3 -3 3 6");
 		carry(ctx, server, 0, List.of("ender_eye"));
 		buildRing(ctx, server);
 		BlockPos middle = FLOOR.south(2);
