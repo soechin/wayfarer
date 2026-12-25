@@ -36,7 +36,7 @@ public class SmithGameTest implements FabricClientGameTest {
 	private static final String UPGRADE = "netherite_upgrade_smithing_template";
 	private static final String COAST = "coast_armor_trim_smithing_template";
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the smithing_table at " + text(FLOOR);
+	private static final String PAUSED = "ERR PAUSED | the user paused you while using the smithing_table at " + text(FLOOR);
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if smith without apply still says templates=2";
 	private static final String HOW = " | hint=for netherite, give a diamond tool, weapon or piece of armor as item, "
@@ -228,7 +228,7 @@ public class SmithGameTest implements FabricClientGameTest {
 		while (!using.isDone() && server.computeOnServer(s -> count(player(s), "netherite_sword")) == 0) ctx.waitTick();
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "smith", using);
-		String closed = "ERR NOT_CHANGED | the smithing_table was closed; the player did it, or it is out of reach or gone";
+		String closed = "ERR NOT_CHANGED | the smithing_table was closed; the user did it, or it is out of reach or gone";
 		List<String> possible = List.of(closed + MAYBE + AGAIN, closed + "; before that it was done: netherite_sword uses=1931" + AGAIN,
 			"OK done=true item=netherite_sword uses=1931 took=" + UPGRADE + ",netherite_ingot");
 		if (!possible.contains(reply)) throw new AssertionError("smith closed right after taking the sword: expected one of " + possible + " but was <" + reply + ">");

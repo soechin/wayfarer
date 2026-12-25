@@ -255,7 +255,7 @@ public class BarterGameTest implements FabricClientGameTest {
 		awaitLooking(ctx, true);
 		ctx.waitTicks(20);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while bartering with a piglin; given so far: 1 gold_ingot, for nothing" + LOOKS + RESUME,
+		check("ERR PAUSED | the user paused you while bartering with a piglin; given so far: 1 gold_ingot, for nothing" + LOOKS + RESUME,
 			mcp.await(ctx, "barter", bartering), "when paused while the piglin looks");
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -275,7 +275,7 @@ public class BarterGameTest implements FabricClientGameTest {
 		// So that the tool has seen it, too. The player cannot pick it up yet.
 		ctx.waitTicks(2);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while bartering with a piglin; given so far: 1 gold_ingot, for string n=4 coming=true" + RESUME,
+		check("ERR PAUSED | the user paused you while bartering with a piglin; given so far: 1 gold_ingot, for string n=4 coming=true" + RESUME,
 			mcp.await(ctx, "barter", bartering), "when paused while something flies");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "string") == 4);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

@@ -170,8 +170,8 @@ public final class Eating {
 				case EATEN -> null;
 				case DONE -> eaten();
 				case GIVEN_BACK -> notEaten("the server gave " + food.name() + " back; it may not allow " + doing());
-				case BLOCKED -> notEaten(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
-				case STOPPED -> notEaten("the player stopped " + doing() + ", such as by taking something else in hand");
+				case BLOCKED -> notEaten(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "your hands are busy, such as with breaking a block");
+				case STOPPED -> notEaten("the user stopped " + doing() + ", such as by taking something else in hand");
 				case UNCONFIRMED -> {
 					key().wayfarer$letGo();
 					yield notEaten("the server did not confirm " + doing() + "; it may not allow it");

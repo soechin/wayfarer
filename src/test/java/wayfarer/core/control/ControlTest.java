@@ -25,7 +25,7 @@ class ControlTest {
 		assertNull(control.admit("get_status"));
 		var refused = control.admit("get_surroundings");
 		assertEquals(ErrorCode.PAUSED, refused.code());
-		assertEquals("ERR PAUSED | the player paused the AI | hint=call get_status until it no longer says paused=true, then go on",
+		assertEquals("ERR PAUSED | the user paused you | hint=call get_status until it no longer says paused=true, then go on",
 			refused.text());
 	}
 

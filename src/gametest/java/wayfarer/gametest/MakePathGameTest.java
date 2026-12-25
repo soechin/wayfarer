@@ -351,7 +351,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int stone = count(server, Blocks.STONE);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "make_path", making);
-		String prefix = "ERR PAUSED | the player paused the AI while making a path to " + text(BESIDE_THE_PIT) + ", at ";
+		String prefix = "ERR PAUSED | the user paused you while making a path to " + text(BESIDE_THE_PIT) + ", at ";
 		if (!paused.startsWith(prefix)) throw new AssertionError("make_path when paused: expected <" + prefix + "...> but was <" + paused + ">");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);

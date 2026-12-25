@@ -218,7 +218,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		// Until the click is made.
 		ctx.waitTicks(2);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while using wheat on cow, after one use that the server had not confirmed yet"
+		check("ERR PAUSED | the user paused you while using wheat on cow, after one use that the server had not confirmed yet"
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "use", feeding), "when paused after the click");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();

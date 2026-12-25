@@ -121,7 +121,7 @@ When it ends for any reason:
 - When it ends after that and before the server has confirmed it, the reason says what was moved:
 
   ```
-  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=call get_status until it no longer says paused=true, then go on
+  ERR PAUSED | the user paused you while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=call get_status until it no longer says paused=true, then go on
   ```
 
 - The mouse stays free if it was, and the keyboard input comes back.

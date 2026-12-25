@@ -37,7 +37,7 @@ public interface Action extends Watchable {
 			return switch (this) {
 				case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while " + doing);
 				case RESPAWNED -> ToolResult.error(unfinished, "you respawned or changed dimension while " + doing);
-				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while " + doing);
+				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the user paused you while " + doing);
 				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing);
 				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);
 				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");

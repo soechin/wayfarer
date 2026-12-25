@@ -89,7 +89,7 @@ OK made=stone_slab n=10 carry=10 cut=stone used=5 left=59
 - 向伺服器要做出來的東西之後才停下時，原因會說切了多少，或可能已經做了：
 
   ```
-  ERR NOT_CUT | the stonecutter was closed; the player did it, or it is out of reach or gone; you took the stone_slab, so it may be done already; it is not if you still carry 64 stone | hint=call get_status to see what you carry
+  ERR NOT_CUT | the stonecutter was closed; the user did it, or it is out of reach or gone; you took the stone_slab, so it may be done already; it is not if you still carry 64 stone | hint=call get_status to see what you carry
   ```
 
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。

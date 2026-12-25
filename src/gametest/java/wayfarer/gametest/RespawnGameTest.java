@@ -112,7 +112,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		for (int i = 1; i <= 2; i++) {
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTick();
-			check("ERR PAUSED | the player paused the AI | hint=call get_status until it no longer says paused=true, then go on", mcp.call(ctx, "respawn"),
+			check("ERR PAUSED | the user paused you | hint=call get_status until it no longer says paused=true, then go on", mcp.call(ctx, "respawn"),
 				"after press " + i + " in the death screen");
 		}
 		expectDead(ctx, "while paused");

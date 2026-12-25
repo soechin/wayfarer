@@ -133,7 +133,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			String paused = mcp.await(ctx, "goto", walk);
-			String prefix = "ERR PAUSED | the player paused the AI; stopped at ";
+			String prefix = "ERR PAUSED | the user paused you; stopped at ";
 			checkStart(prefix, paused, "when paused");
 			checkKeyboard(ctx, "after pausing");
 			boolean shortOfTarget = ctx.computeOnClient(mc -> mc.player.blockPosition().getX() < ROW_END);

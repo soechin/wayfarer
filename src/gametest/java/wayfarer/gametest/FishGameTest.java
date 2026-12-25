@@ -278,7 +278,7 @@ public class FishGameTest implements FabricClientGameTest {
 		while (server.computeOnServer(s -> BlockScene.count(player(s), "cod")) == 0) biteAndTick(ctx, server);
 		awaitFloating(ctx, server, mcp, fishing);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod | hint=call get_status until it no longer says paused=true, then go on",
+		check("ERR PAUSED | the user paused you while fishing; caught so far: cod | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "fish", fishing), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -302,7 +302,7 @@ public class FishGameTest implements FabricClientGameTest {
 			biteAndTick(ctx, server);
 		}
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while fishing; caught so far: cod coming=true | hint=call get_status until it no longer says paused=true, then go on",
+		check("ERR PAUSED | the user paused you while fishing; caught so far: cod coming=true | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "fish", fishing), "when paused while a catch flies");
 		ctx.waitFor(mc -> BlockScene.count(mc.player, "cod") == 1);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -314,11 +314,11 @@ public class FishGameTest implements FabricClientGameTest {
 		var fishing = send(mcp, null);
 		awaitFloating(ctx, server, mcp, fishing);
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
-		check("ERR NOT_CAUGHT | the bobber is gone, such as because the player took something else in hand" + AGAIN, mcp.await(ctx, "fish", fishing),
+		check("ERR NOT_CAUGHT | the bobber is gone, such as because the user took something else in hand" + AGAIN, mcp.await(ctx, "fish", fishing),
 			"when the player takes something else in hand");
 		carry(ctx, server, 0, inTheInventory("fishing_rod"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_CAUGHT | the player has a screen open" + AGAIN, fish(ctx, mcp, null), "with the rod in the inventory, which stays open");
+		check("ERR NOT_CAUGHT | the user has a screen open" + AGAIN, fish(ctx, mcp, null), "with the rod in the inventory, which stays open");
 		ctx.setScreen(() -> null);
 		expectNoLine(ctx, server, "behind a screen that stays open");
 

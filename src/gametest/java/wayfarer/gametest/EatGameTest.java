@@ -176,7 +176,7 @@ public class EatGameTest implements FabricClientGameTest {
 		food(ctx, server, 10);
 		var eating = sendAndEat(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while eating bread | hint=call get_status until it no longer says paused=true, then go on",
+		check("ERR PAUSED | the user paused you while eating bread | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "eat", eating), "when paused");
 		expectNothingEaten(ctx, server, "when paused");
 		checkKeyboard(ctx, "after pausing");
@@ -211,7 +211,7 @@ public class EatGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, inTheInventory("bread"));
 		food(ctx, server, 10);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_EATEN | the player has a screen open" + AGAIN, eat(ctx, mcp, "bread"), "with the bread in the inventory, which stays open");
+		check("ERR NOT_EATEN | the user has a screen open" + AGAIN, eat(ctx, mcp, "bread"), "with the bread in the inventory, which stays open");
 		ctx.setScreen(() -> null);
 	}
 
@@ -220,14 +220,14 @@ public class EatGameTest implements FabricClientGameTest {
 		food(ctx, server, 10);
 		var eating = sendAndEat(ctx, server, mcp);
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
-		check("ERR NOT_EATEN | the player stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
+		check("ERR NOT_EATEN | the user stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
 			"when the player takes something else in hand");
 		expectCarried(ctx, server, "bread 2, dirt 1", "when the player takes something else in hand");
 		// The last one leaves the inventory, but nobody has eaten it.
 		carry(ctx, server, 0, List.of("bread"));
 		eating = sendAndEat(ctx, server, mcp);
 		ctx.getInput().pressKey(options -> options.keySwapOffhand);
-		check("ERR NOT_EATEN | the player stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
+		check("ERR NOT_EATEN | the user stopped eating bread, such as by taking something else in hand" + AGAIN, mcp.await(ctx, "eat", eating),
 			"when the player takes the last one in the off hand");
 		server.runCommand("item replace entity @a weapon.offhand with air");
 		carry(ctx, server, 0, List.of("bread 2", "dirt"));

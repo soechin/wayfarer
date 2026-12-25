@@ -332,7 +332,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			var walk = mcp.send("goto", target(BEYOND));
 			ctx.waitFor(mc -> mc.player.blockPosition().equals(place) && isOpen(mc.level, FLOOR));
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-			check("ERR PAUSED | the player paused the AI; stopped at " + text(place) + "; left open: " + DOOR
+			check("ERR PAUSED | the user paused you; stopped at " + text(place) + "; left open: " + DOOR
 				+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "goto", walk), "when paused at " + text(place));
 			checkKeyboard(ctx, "goto after a pause at " + text(place));
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

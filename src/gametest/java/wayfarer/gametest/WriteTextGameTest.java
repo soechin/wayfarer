@@ -227,7 +227,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> sign(s).setWaxed(true));
 		ctx.waitTicks(3);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while writing on the sign at " + text(FLOOR)
+		check("ERR PAUSED | the user paused you while writing on the sign at " + text(FLOOR)
 			+ "; the text may be there | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "write_text", writing), "when paused after the text was sent");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
@@ -241,7 +241,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		var writing = sendAndWaitForTheServer(ctx, server, mcp);
 		typed = 'b';
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while writing on the sign at " + text(FLOOR)
+		check("ERR PAUSED | the user paused you while writing on the sign at " + text(FLOOR)
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "write_text", writing), "when paused");
 		typed = 0;
 		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
@@ -274,7 +274,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 		ctx.getInput().pressKey(options -> options.keyUse);
 		ctx.waitForScreen(AbstractSignEditScreen.class);
-		check("ERR NOT_WRITTEN | the player has a screen open" + LOOK, write(ctx, mcp, "Home"), "before the player writes");
+		check("ERR NOT_WRITTEN | the user has a screen open" + LOOK, write(ctx, mcp, "Home"), "before the player writes");
 		var writing = mcp.send("write_text", arguments("Home"));
 		// It waits up to 3 seconds for the screen to close.
 		ctx.waitTicks(10);
@@ -287,7 +287,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		ctx.waitTicks(10);
 		typeB(ctx);
 		String placed = mcp.await(ctx, "place_block", placing);
-		if (!placed.startsWith("ERR NOT_PLACED | the player has a screen open")) throw new AssertionError("place_block while the player writes: " + placed);
+		if (!placed.startsWith("ERR NOT_PLACED | the user has a screen open")) throw new AssertionError("place_block while the player writes: " + placed);
 		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof AbstractSignEditScreen)) throw new AssertionError("the sign of the player should stay open");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(LATE);

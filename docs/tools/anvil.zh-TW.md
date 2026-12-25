@@ -108,7 +108,7 @@ OK done=true item=iron_sword uses=174 enchantments=sharpness:2 level=10 took=iro
 - 向伺服器要物品之後才停下時，原因會說做了什麼，或可能已經做了：
 
   ```
-  ERR NOT_CHANGED | the anvil was closed; the player did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5 | hint=call it again without apply to see what would come out
+  ERR NOT_CHANGED | the anvil was closed; the user did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5 | hint=call it again without apply to see what would come out
   ```
 
   之後不寫 `apply` 再呼叫一次就知道是哪一種，而且不花東西。已經做了的話，數字會不一樣，或會說沒有事情可做了。

@@ -121,7 +121,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 - 如果在移動之後、伺服器確認之前結束，原因會寫出移動了什麼：
 
   ```
-  ERR PAUSED | the player paused the AI while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=call get_status until it no longer says paused=true, then go on
+  ERR PAUSED | the user paused you while using the brewing_stand at 1,64,-3; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed | hint=call get_status until it no longer says paused=true, then go on
   ```
 
 - 滑鼠原本是釋放的就繼續釋放，玩家也可以重新用鍵盤控制。

@@ -36,7 +36,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 	private static final String GROUND_TEXT = text(GROUND);
 	private static final String FLOOR_TEXT = text(FLOOR);
 	/** How often a pie was used before a pause, and whether there was one more on its way. */
-	private static final Pattern PAUSED = Pattern.compile("ERR PAUSED \\| the player paused the AI while using pumpkin_pie at " + FLOOR_TEXT
+	private static final Pattern PAUSED = Pattern.compile("ERR PAUSED \\| the user paused you while using pumpkin_pie at " + FLOOR_TEXT
 		+ ", after ([1-4]) uses?( and one more that the server had not confirmed yet)? \\| .*");
 	private static final String HOE = " | hint=use it on another block: a hoe makes farmland of dirt, grass_block and dirt_path, and dirt of coarse_dirt and"
 		+ " rooted_dirt";

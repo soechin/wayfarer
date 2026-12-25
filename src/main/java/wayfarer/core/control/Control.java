@@ -50,7 +50,7 @@ public final class Control {
 	/** Null if the tool may run now, otherwise the error to return instead. */
 	public ToolResult admit(String tool) {
 		if (paused && !ALLOWED_WHILE_PAUSED.contains(tool)) {
-			return ToolResult.error(ErrorCode.PAUSED, "the player paused the AI");
+			return ToolResult.error(ErrorCode.PAUSED, "the user paused you");
 		}
 		lastTool = tool;
 		playing.called();

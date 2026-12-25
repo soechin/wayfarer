@@ -91,7 +91,7 @@ OK used=pumpkin_pie n=5 pos=12,64,-3 now=composter[level=7] left=5
 只要用過至少一次，不管為什麼結束，都會回傳 `OK` 和現在的樣子。只有玩家暫停 AI、死亡或受到攻擊時，才會回傳那個錯誤，並說明已經用了幾次：
 
 ```
-ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 還沒確認的那一次（one more）已經送往伺服器，伺服器幾乎都會照做，所以這裡一共用掉 3 個派。還剩幾個，用 [get_status](get_status.zh-TW.md) 查看。沒有給 `count` 時，錯誤也會說明這樣的一次。

@@ -52,9 +52,9 @@ class CatchesTest {
 		catches.items().carried(item("cod", 1));
 		catches.items().carried(item("cod", 1));
 		catches.items().lies(item("salmon", 1), 0, "1,2,3");
-		assertEquals("ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon pos=1,2,3"
+		assertEquals("ERR PAUSED | the user paused you while fishing; caught so far: cod n=2, salmon pos=1,2,3"
 			+ " | hint=call get_status until it no longer says paused=true, then go on",
-			catches.addTo(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while fishing")).text());
+			catches.addTo(ToolResult.error(ErrorCode.PAUSED, "the user paused you while fishing")).text());
 	}
 
 	@Test

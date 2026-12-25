@@ -154,8 +154,8 @@ public final class Crafting {
 				}
 				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
 					Room.PICK_UP);
-				case BLOCKED -> notCrafted(table == null ? "the player has a screen open" : table.obstacle());
-				case CLOSED -> unsure(notCrafted(table == null ? "the player opened something else, such as a chest" : table.closed()));
+				case BLOCKED -> notCrafted(table == null ? "the user has a screen open" : table.obstacle());
+				case CLOSED -> unsure(notCrafted(table == null ? "the user opened something else, such as a chest" : table.closed()));
 				case TAKEN_BACK -> notCrafted("the server took " + name() + " back; it may not allow crafting it");
 				case UNCONFIRMED -> unsure(notCrafted(grid == null ? "the crafting table did not open"
 					: "the server did not answer; it may not allow crafting " + name()));

@@ -67,7 +67,7 @@ public abstract class InventoryChange implements Action {
 				if (reply == null) progress = new InventoryProgress();
 				yield reply;
 			}
-			case BLOCKED -> ToolResult.error(unfinished, "the player has a screen open");
+			case BLOCKED -> ToolResult.error(unfinished, "the user has a screen open");
 			case UNCONFIRMED -> ToolResult.error(unfinished, "the server did not confirm " + doing() + "; it may not allow it");
 		};
 	}

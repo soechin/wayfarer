@@ -379,7 +379,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.waitTicks(2);
 		boolean moved = server.computeOnServer(s -> !stand(s.overworld().getBlockEntity(FLOOR)).getItem(0).isEmpty());
-		String paused = "ERR PAUSED | the player paused the AI while using the brewing_stand at " + text(FLOOR)
+		String paused = "ERR PAUSED | the user paused you while using the brewing_stand at " + text(FLOOR)
 			+ (moved ? "; before that you put in potion[water]:3,nether_wart:1 and blaze_powder:1 as fuel, which the server has not confirmed" : "")
 			+ " | hint=call get_status until it no longer says paused=true, then go on";
 		if (!(moved && reply.equals("OK " + FUELS_AND_BREWS_WATER))) check(paused, reply, when);

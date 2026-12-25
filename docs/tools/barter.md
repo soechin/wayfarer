@@ -61,7 +61,7 @@ Values of `stopped`. None of them is an error:
 - **When it is stopped**, because the player pauses the AI, a mob attacks or the AI cancels the call, the piglin goes on with the ingot that it has. The error tells what was given and thrown until then, and what is still open:
 
 ```
-ERR PAUSED | the player paused the AI while bartering with a piglin; given so far: 2 gold_ingot, for string n=4; the piglin still looks at the last one, and can throw something for it within some seconds | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while bartering with a piglin; given so far: 2 gold_ingot, for string n=4; the piglin still looks at the last one, and can throw something for it within some seconds | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 - It says `the piglin may have taken one more` instead when the server had not answered the last click yet, or when the player died before it did. [get_status](get_status.md) tells how many the player still has.

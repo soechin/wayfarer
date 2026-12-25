@@ -152,7 +152,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 		var reading = mcp.send("read_text", target(FLOOR));
 		ctx.waitForScreen(LecternScreen.class);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while reading the book on the lectern at " + text(FLOOR)
+		check("ERR PAUSED | the user paused you while reading the book on the lectern at " + text(FLOOR)
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "read_text", reading), "when paused");
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

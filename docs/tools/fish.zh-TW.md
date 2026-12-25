@@ -83,7 +83,7 @@ OK caught=2 uses=5 stopped=no_rod
 - **被打斷時**，不論是玩家暫停 AI、被怪物攻擊，還是 AI 取消呼叫，線都會留在水裡，下一次呼叫會接著用。不過還手時玩家會換拿武器，線就沒了。錯誤會說到那時為止釣到了什麼：
 
 ```
-ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while fishing; caught so far: cod n=2, salmon | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 ## 限制

@@ -91,7 +91,7 @@ When it ends for any reason:
 - When that happens after the button, the reason says which enchantments the item got, or that it may be enchanted already:
 
   ```
-  ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
+  ERR NOT_ENCHANTED | the enchanting_table was closed; the user did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
   ```
 
   `enchant` without `option` then tells which it is, and costs nothing: with as much lapis lazuli as before nothing has happened. With less it is done, and also when the reply says that the item is enchanted already or, after the only book, that there is none. Offers alone do not mean that nothing has happened, because they can be for another item of the kind that the player carries.

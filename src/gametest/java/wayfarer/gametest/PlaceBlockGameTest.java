@@ -443,7 +443,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		var placing = mcp.send("place_block", target(gap, "dirt"));
 		ctx.waitFor(mc -> mc.player.getX() > gap.getX() - 0.1);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(gap)
+		check("ERR PAUSED | the user paused you while placing dirt at " + text(gap)
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused at the edge");
 		checkKeyboard(ctx, "after pausing at the edge");
 		// Long enough to come to rest on blue ice, or to fall.
@@ -608,7 +608,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while placing dirt at " + FLOOR_TEXT
+		check("ERR PAUSED | the user paused you while placing dirt at " + FLOOR_TEXT
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		removeVillager(ctx, server, FLOOR);
@@ -624,7 +624,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		var placing = mcp.send("place_block", target(feet, "dirt"));
 		ctx.waitFor(mc -> !mc.player.onGround());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while placing dirt at " + text(feet)
+		check("ERR PAUSED | the user paused you while placing dirt at " + text(feet)
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "place_block", placing), "when paused in a jump");
 		checkKeyboard(ctx, "after pausing in a jump");
 		ctx.waitTicks(WAIT_TICKS);
@@ -668,7 +668,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		holdMouse(ctx, true);
 		ctx.getInput().holdKey(options -> options.keyUse);
 		ctx.waitFor(mc -> mc.player.isUsingItem());
-		check("ERR NOT_PLACED | the player is using an item, such as a shield" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"),
+		check("ERR NOT_PLACED | you are using an item, such as a shield" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"),
 			"behind the player's shield");
 		ctx.getInput().releaseKey(options -> options.keyUse);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
@@ -680,7 +680,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		items.add("dirt");
 		carry(ctx, server, 0, items);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_PLACED | the player has a screen open" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"), "with the dirt in the inventory, which stays open");
+		check("ERR NOT_PLACED | the user has a screen open" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"), "with the dirt in the inventory, which stays open");
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitTicks(WAIT_TICKS);
 		if (placing.isDone()) throw new AssertionError("place_block should wait while the inventory is open");

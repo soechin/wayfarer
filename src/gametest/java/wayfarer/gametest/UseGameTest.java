@@ -338,7 +338,7 @@ public class UseGameTest implements FabricClientGameTest {
 		var using = mcp.send("use", target("lava_bucket", HOLE));
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while using lava_bucket at " + HOLE_TEXT
+		check("ERR PAUSED | the user paused you while using lava_bucket at " + HOLE_TEXT
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "use", using), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		removeVillager(ctx, server, HOLE);

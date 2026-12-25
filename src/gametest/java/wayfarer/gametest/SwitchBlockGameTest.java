@@ -178,7 +178,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
 		var setting = clickOnce(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while switching repeater at " + FLOOR_TEXT + " to 4; repeater went from 1 to 2 before that"
+		check("ERR PAUSED | the user paused you while switching repeater at " + FLOOR_TEXT + " to 4; repeater went from 1 to 2 before that"
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "switch_block", setting), "when paused after the first click");
 		lowerShield(ctx);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -361,7 +361,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "switch_block", opening);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		if (!paused.equals("OK block=oak_fence_gate pos=" + FRONT_TEXT + " state=open") && !paused.startsWith("ERR PAUSED | the player paused the AI while"
+		if (!paused.equals("OK block=oak_fence_gate pos=" + FRONT_TEXT + " state=open") && !paused.startsWith("ERR PAUSED | the user paused you while"
 			+ " switching oak_fence_gate at " + FRONT_TEXT + " to open, after a click that the server had not confirmed yet | ")) {
 			throw new AssertionError("a pause after the click should not hide it, but the reply was " + paused);
 		}
@@ -375,7 +375,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		opening = mcp.send("switch_block", target(FLOOR, "open"));
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while switching oak_fence_gate at " + FLOOR_TEXT + " to open | hint="
+		check("ERR PAUSED | the user paused you while switching oak_fence_gate at " + FLOOR_TEXT + " to open | hint="
 			+ "call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "switch_block", opening), "when the player pauses it before the click");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "the gate behind the villager");

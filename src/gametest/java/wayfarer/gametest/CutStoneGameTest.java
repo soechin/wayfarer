@@ -39,7 +39,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 /** cut_stone lists what can be made, cuts all or nothing, and gives everything back whatever happens. */
 public class CutStoneGameTest implements FabricClientGameTest {
 	private static final String LOOK = " | hint=call get_status to see what you carry";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the stonecutter at " + text(FLOOR);
+	private static final String PAUSED = "ERR PAUSED | the user paused you while using the stonecutter at " + text(FLOOR);
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took the stone_slab, so it may be done already; it is not if you still carry 7 stone";
 	private static final String KNOWN = "; before that 5 stone became 10 stone_slab";
@@ -295,7 +295,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		while (!using.isDone() && server.computeOnServer(s -> count(player(s), "stone_slab")) == 0) ctx.waitTick();
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "cut_stone", using);
-		String closed = "ERR NOT_CUT | the stonecutter was closed; the player did it, or it is out of reach or gone";
+		String closed = "ERR NOT_CUT | the stonecutter was closed; the user did it, or it is out of reach or gone";
 		String when = "when closed right after taking the slabs";
 		expectOneOf(List.of(closed + MAYBE + LOOK, closed + KNOWN + LOOK, DONE), reply, when);
 		ctx.waitTicks(2);

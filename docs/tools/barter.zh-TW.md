@@ -61,7 +61,7 @@ OK given=2 left=0 stopped=no_gold
 - **被打斷時**，不論是玩家暫停 AI、被怪物攻擊，還是 AI 取消呼叫，豬布林都會繼續看牠手上的金錠。錯誤會說到那時為止給了幾個、換到什麼，以及還有什麼沒有結果：
 
 ```
-ERR PAUSED | the player paused the AI while bartering with a piglin; given so far: 2 gold_ingot, for string n=4; the piglin still looks at the last one, and can throw something for it within some seconds | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while bartering with a piglin; given so far: 2 gold_ingot, for string n=4; the piglin still looks at the last one, and can throw something for it within some seconds | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 - 如果伺服器還沒回應最後一次點擊，或玩家在它回應之前死掉，寫的會是 `the piglin may have taken one more`（可能又拿走了一個）。還剩幾個，用 [get_status](get_status.zh-TW.md) 看。

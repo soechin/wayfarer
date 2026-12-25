@@ -108,7 +108,7 @@ When it ends for any reason:
 - When that happens after the tool has asked for the item, the reason says what was done, or that it may be done:
 
   ```
-  ERR NOT_CHANGED | the anvil was closed; the player did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5 | hint=call it again without apply to see what would come out
+  ERR NOT_CHANGED | the anvil was closed; the user did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5 | hint=call it again without apply to see what would come out
   ```
 
   The same call without `apply` then tells which it is, and costs nothing. When it is done, it tells another number, or that there is nothing to do any more.

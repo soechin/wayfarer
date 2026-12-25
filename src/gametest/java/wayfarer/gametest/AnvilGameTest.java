@@ -47,7 +47,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class AnvilGameTest implements FabricClientGameTest {
 	private static final String ANVIL = "anvil at " + text(FLOOR);
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + ANVIL;
+	private static final String PAUSED = "ERR PAUSED | the user paused you while using the " + ANVIL;
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	/** What tells the AI whether it is done, when the player had 5 iron ingots. */
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if anvil without apply still says carried=5";
@@ -429,7 +429,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "anvil", repairing);
 		String when = "when the anvil is closed right after taking the sword";
-		String closed = "ERR NOT_CHANGED | the anvil was closed; the player did it, or it is out of reach or gone";
+		String closed = "ERR NOT_CHANGED | the anvil was closed; the user did it, or it is out of reach or gone";
 		List<String> possible = List.of(closed + MAYBE + AGAIN, closed + "; before that it was done: iron_sword uses=250" + AGAIN,
 			"OK done=true item=iron_sword uses=250 level=8 took=iron_ingot n=4" + anvil(server, "anvil"));
 		if (!possible.contains(reply)) throw new AssertionError("anvil " + when + ": expected one of " + possible + " but was <" + reply + ">");

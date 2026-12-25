@@ -34,7 +34,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 /** grindstone tells what comes out, takes enchantments off or joins two only when told to, and gives everything back whatever happens. */
 public class GrindstoneGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call it again without apply to see what would come out";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the grindstone at " + text(FLOOR);
+	private static final String PAUSED = "ERR PAUSED | the user paused you while using the grindstone at " + text(FLOOR);
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took what came out, so it may be done already; it is not if grindstone without apply still says enchanted=1";
 	private static final String SHARP_SWORD = "iron_sword[damage=50,enchantments={sharpness:2}]";
@@ -226,7 +226,7 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		}
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "grindstone", using);
-		String closed = "ERR NOT_CHANGED | the grindstone was closed; the player did it, or it is out of reach or gone";
+		String closed = "ERR NOT_CHANGED | the grindstone was closed; the user did it, or it is out of reach or gone";
 		List<String> possible = List.of(closed + MAYBE + AGAIN, closed + "; before that it was done: iron_sword uses=200" + AGAIN,
 			"OK done=true item=iron_sword uses=200 took_off=sharpness:2 xp=6-11");
 		if (!possible.contains(reply)) throw new AssertionError("grindstone closed right after taking the sword: expected one of " + possible + " but was <" + reply + ">");

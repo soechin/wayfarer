@@ -61,7 +61,7 @@ public class TradeGameTest implements FabricClientGameTest {
 	private static final String BUY_SWORD = offer("emerald", 7, "id:iron_sword,count:1", "maxUses:3");
 
 	private static final String LOOK = " | hint=call trade without item to see what is offered";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while trading with the farmer" + AT;
+	private static final String PAUSED = "ERR PAUSED | the user paused you while trading with the farmer" + AT;
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
 	private static final String MAYBE = "; you took emerald:3 for wheat:60, so that may be done already; it is not if you still carry 65 wheat";
 	private static final String KNOWN = "; before that you made 3 of 3 trades: emerald:3 for wheat:60";
@@ -524,7 +524,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		while (!trading.isDone() && server.computeOnServer(s -> trader(s).getOffers().getFirst().getUses()) == 0) ctx.waitTick();
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		String reply = mcp.await(ctx, "trade", trading);
-		String closed = "ERR NOT_TRADED | the trade with the farmer was closed; the player did it, or it is out of reach or gone";
+		String closed = "ERR NOT_TRADED | the trade with the farmer was closed; the user did it, or it is out of reach or gone";
 		String when = "when closed right after taking the emeralds";
 		expectOneOf(List.of(closed + MAYBE + LOOK, closed + KNOWN + LOOK, DONE), reply, when);
 		ctx.waitTicks(2);

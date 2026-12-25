@@ -67,7 +67,7 @@ public final class Station<S extends Screen> {
 
 	/** Why its screen is gone before the action is over. */
 	public String closed() {
-		return name + " was closed; the player did it, or it is out of reach or gone";
+		return name + " was closed; the user did it, or it is out of reach or gone";
 	}
 
 	/** For when the server has closed its screen: leaves the mouse as it was before that opened. Vanilla then takes the mouse. */

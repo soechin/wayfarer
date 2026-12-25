@@ -246,7 +246,7 @@ ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you ar
 門關不回去時會繼續走，並寫在回傳內容的 [`left_open`](#回傳內容)。如果開了門、還沒關就提早結束，錯誤會寫出哪一扇還開著：
 
 ```
-ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 如果那時別人已經把門關上，兩種都不會提到那扇門。

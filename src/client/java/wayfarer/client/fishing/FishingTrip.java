@@ -90,8 +90,8 @@ final class FishingTrip implements Action {
 				in = true;
 				yield follow();
 			}
-			case GONE -> notCaught("the bobber is gone, such as because the player took something else in hand");
-			case BLOCKED -> notCaught(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
+			case GONE -> notCaught("the bobber is gone, such as because the user took something else in hand");
+			case BLOCKED -> notCaught(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "your hands are busy, such as with breaking a block");
 			case UNCONFIRMED -> notCaught("the server did not answer the click with the fishing_rod; it may not allow it");
 		};
 	}

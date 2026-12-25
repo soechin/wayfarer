@@ -337,7 +337,7 @@ public class MineGameTest implements FabricClientGameTest {
 		var mining = mcp.send("mine", target(ORE));
 		ctx.waitFor(mc -> mc.gameMode.isDestroying());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint="
+		check("ERR PAUSED | the user paused you while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint="
 			+ "call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "mine", mining), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);

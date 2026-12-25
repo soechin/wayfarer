@@ -114,7 +114,7 @@ public final class SleepRules {
 	public static ToolResult awake(Bed bed, boolean morning, boolean stopped) {
 		if (stopped) return refused(Refusal.NIGHT_STAYS, bed);
 		return morning ? ToolResult.ok(slept(true, bed)) : ToolResult.error(ErrorCode.NOT_SLEPT, "you woke up in " + bed.name
-			+ " before the night was over, such as because something hurt you or the player got up" + bed.left());
+			+ " before the night was over, such as because something hurt you or the user got up" + bed.left());
 	}
 
 	/**

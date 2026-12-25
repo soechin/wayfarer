@@ -114,7 +114,7 @@ public class WaterGameTest implements FabricClientGameTest {
 		var walk = mcp.send("goto", target(EAST_BANK));
 		ctx.waitFor(mc -> mc.player.getX() > 0);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		checkStart("ERR PAUSED | the player paused the AI; stopped at ", mcp.await(ctx, "goto", walk), "when paused in water");
+		checkStart("ERR PAUSED | the user paused you; stopped at ", mcp.await(ctx, "goto", walk), "when paused in water");
 		checkKeyboard(ctx, "after pausing in water");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 	}

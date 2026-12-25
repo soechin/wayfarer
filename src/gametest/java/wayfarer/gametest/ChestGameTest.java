@@ -469,7 +469,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.waitTicks(2);
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, "cobblestone")) == 57;
-		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR) + (moved ? PUT_IN : "")
+		check("ERR PAUSED | the user paused you while using the " + kind + " at " + text(FLOOR) + (moved ? PUT_IN : "")
 			+ " | hint=call get_status until it no longer says paused=true, then go on", reply, when);
 		expectCarried(ctx, server, moved ? "cobblestone 57, dirt 3" : "cobblestone 64, dirt 3", when);
 		expectInChest(server, moved ? "cobblestone 7" : "", when);
@@ -485,7 +485,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		var putting = sendUntilClicked(ctx, mcp, arguments("put", "cobblestone", 7));
 		ctx.waitFor(mc -> count(mc.player, "cobblestone") == 57);
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
-		check("ERR NOT_MOVED | the chest was closed; the player did it, or it is out of reach or gone" + PUT_IN + AGAIN, mcp.await(ctx, "chest", putting),
+		check("ERR NOT_MOVED | the chest was closed; the user did it, or it is out of reach or gone" + PUT_IN + AGAIN, mcp.await(ctx, "chest", putting),
 			"when the player closes it");
 		expectCarried(ctx, server, "cobblestone 57", "after the player closed the chest");
 		expectInChest(server, "cobblestone 7", "after the player closed it");

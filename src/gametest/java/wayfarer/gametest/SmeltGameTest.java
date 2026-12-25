@@ -447,7 +447,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.gui.screen() == null);
 		ctx.waitTicks(2);
 		boolean moved = ctx.computeOnClient(mc -> count(mc.player, item)) == 2;
-		check("ERR PAUSED | the player paused the AI while using the " + kind + " at " + text(FLOOR)
+		check("ERR PAUSED | the user paused you while using the " + kind + " at " + text(FLOOR)
 			+ (moved ? "; before that you put in 7 " + item + " and 1 coal as fuel, which the server has not confirmed" : "")
 			+ " | hint=call get_status until it no longer says paused=true, then go on", reply, when);
 		expectCarried(ctx, server, sorted(moved ? List.of("coal 1", item + " 2") : List.of("coal 2", item + " 9")), when);

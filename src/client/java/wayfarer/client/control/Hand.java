@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.ContainerInput;
 
 /** Takes things from the inventory in hand. Client thread only. */
 public final class Hand {
-	private static final String SCREEN = "the player has a screen open";
+	private static final String SCREEN = "the user has a screen open";
 	/** Whether the last {@link #hold} wanted something from outside the hotbar. */
 	private static boolean outside;
 
@@ -17,7 +17,7 @@ public final class Hand {
 
 	/** What keeps the player from clicking, whatever they have in hand, or null. */
 	public static String busy(LocalPlayer player) {
-		return player.isUsingItem() ? "the player is using an item, such as a shield" : null;
+		return player.isUsingItem() ? "you are using an item, such as a shield" : null;
 	}
 
 	/** The same with what the last {@link #hold} was to take in hand. */

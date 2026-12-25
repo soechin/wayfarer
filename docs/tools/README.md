@@ -327,7 +327,7 @@ While a screen is open, B does nothing, as in vanilla. There are three exception
 
 Only B makes the AI stop. While the player looks at a screen, such as their inventory, the chat or the menu of Esc, the AI plays on: it walks, breaks, places, eats and fights, and the player still [fights back by themselves](#fighting-back). The screen stays open.
 
-Some things wait until it is closed, for at most 3 seconds. Then the error says `the player has a screen open`:
+Some things wait until it is closed, for at most 3 seconds. Then the error says `the user has a screen open`:
 
 - Taking something in hand from outside the hotbar, while the screen shows items, such as the inventory or a chest. The player may be moving them. In a fight the best weapon in the hotbar is used instead.
 - What moves items in the inventory, such as `craft` and `equip`.

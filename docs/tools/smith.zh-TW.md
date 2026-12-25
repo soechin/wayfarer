@@ -96,7 +96,7 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 - 向伺服器要物品之後才停下時，原因會說做了什麼，或可能已經做了：
 
   ```
-  ERR NOT_CHANGED | the smithing_table was closed; the player did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if smith without apply still says templates=2 | hint=call it again without apply to see what would come out
+  ERR NOT_CHANGED | the smithing_table was closed; the user did it, or it is out of reach or gone; you took what came out, so it may be done already; it is not if smith without apply still says templates=2 | hint=call it again without apply to see what would come out
   ```
 
   之後不寫 `apply` 再呼叫一次就知道是哪一種。已經做了的話，數字會不一樣，或會說少了什麼。

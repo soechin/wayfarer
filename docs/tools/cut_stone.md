@@ -89,7 +89,7 @@ When it ends for any reason:
 - When that happens after the tool has asked for what comes out, the reason says what was cut, or that it may be done:
 
   ```
-  ERR NOT_CUT | the stonecutter was closed; the player did it, or it is out of reach or gone; you took the stone_slab, so it may be done already; it is not if you still carry 64 stone | hint=call get_status to see what you carry
+  ERR NOT_CUT | the stonecutter was closed; the user did it, or it is out of reach or gone; you took the stone_slab, so it may be done already; it is not if you still carry 64 stone | hint=call get_status to see what you carry
   ```
 
 - The mouse stays free if it was, and the keyboard input comes back.

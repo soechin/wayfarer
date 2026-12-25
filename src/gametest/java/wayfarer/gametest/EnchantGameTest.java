@@ -49,7 +49,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class EnchantGameTest implements FabricClientGameTest {
 	private static final String TABLE = "enchanting_table at " + text(FLOOR);
 	private static final String AGAIN = " | hint=call enchant without option to see what the table offers";
-	private static final String PAUSED = "ERR PAUSED | the player paused the AI while using the " + TABLE;
+	private static final String PAUSED = "ERR PAUSED | the user paused you while using the " + TABLE;
 	/** What tells the AI whether the server has enchanted the item, when the player had 5 lapis lazuli. */
 	private static final String UNLESS = "; it is not if enchant without option still says lapis=5";
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
@@ -402,7 +402,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 	}
 
 	private static String closedAfterTheButton(String item) {
-		return "ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the "
+		return "ERR NOT_ENCHANTED | the enchanting_table was closed; the user did it, or it is out of reach or gone; you took option 1, so the "
 			+ item + " may be enchanted already" + UNLESS + AGAIN;
 	}
 

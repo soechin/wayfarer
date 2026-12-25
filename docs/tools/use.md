@@ -91,7 +91,7 @@ With `count`, one call uses the item on the same place again and again. It ends:
 Whatever ends it, the answer is `OK` once the item was used, and tells what is there now. Only when the player pauses the AI, dies or is attacked, it is the error for that, which says after how many uses:
 
 ```
-ERR PAUSED | the player paused the AI while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while using pumpkin_pie at 12,64,-3, after 2 uses and one more that the server had not confirmed yet | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 One more that is not confirmed was on its way to the server. The server nearly always carries it out, so 3 pies are gone here. [get_status](get_status.md) tells how many are left. Without `count`, the error tells of such a use, too.

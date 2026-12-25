@@ -499,7 +499,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var breaking = startOnALog(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while breaking oak_log at " + FRONT_TEXT
+		check("ERR PAUSED | the user paused you while breaking oak_log at " + FRONT_TEXT
 			+ " | hint=call get_status until it no longer says paused=true, then go on", mcp.await(ctx, "break_block", breaking), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.waitTicks(SETTLE_TICKS);
@@ -574,7 +574,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.mouseHandler.grabMouse());
 		ctx.getInput().holdKey(options -> options.keyUse);
 		ctx.waitFor(mc -> mc.player.isUsingItem());
-		check("ERR NOT_BROKEN | the player is using an item, such as a shield | hint=call break_block again; when that fails too, pick another block",
+		check("ERR NOT_BROKEN | you are using an item, such as a shield | hint=call break_block again; when that fails too, pick another block",
 			breakBlock(ctx, mcp, FRONT), "behind the player's shield");
 		ctx.getInput().releaseKey(options -> options.keyUse);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
@@ -648,7 +648,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, inHand, items);
 		place(ctx, server, FRONT, "stone");
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again; when that fails too, pick another block",
+		check("ERR NOT_BROKEN | the user has a screen open | hint=call break_block again; when that fails too, pick another block",
 			breakBlock(ctx, mcp, FRONT), "with the pickaxe in the inventory, which stays open");
 		var breaking = mcp.send("break_block", target(FRONT));
 		ctx.waitTicks(SCREEN_TICKS);

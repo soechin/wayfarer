@@ -201,7 +201,7 @@ public final class Walking {
 		return switch (why) {
 			case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while walking");
 			case RESPAWNED -> ToolResult.error(ErrorCode.STUCK, "the walk ended because you respawned or changed dimension");
-			case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the player paused the AI; stopped at " + here(player));
+			case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at " + here(player));
 			case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while walking at " + here(player));
 			case CANCELLED -> ToolResult.error(ErrorCode.STUCK, "the call was cancelled; stopped at " + here(player));
 			case ATTACKED, IN_LAVA -> why.reply("walking at " + here(player), ErrorCode.STUCK);

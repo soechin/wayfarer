@@ -83,7 +83,7 @@ Everywhere else there are only fish and things such as leather and string, and t
 - **When it is stopped**, because the player pauses the AI, a mob attacks or the AI cancels the call, the line stays out, and the next call uses it. In a fight the player takes a weapon in hand, so there it is gone. The error tells what was caught until then:
 
 ```
-ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, salmon | hint=call get_status until it no longer says paused=true, then go on
+ERR PAUSED | the user paused you while fishing; caught so far: cod n=2, salmon | hint=call get_status until it no longer says paused=true, then go on
 ```
 
 ## Limits

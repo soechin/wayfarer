@@ -39,7 +39,7 @@ class SleepRulesTest {
 
 	@Test
 	void wakingUpAtNightIsNoSleep() {
-		String woke = " before the night was over, such as because something hurt you or the player got up; ";
+		String woke = " before the night was over, such as because something hurt you or the user got up; ";
 		String hint = " | hint=call sleep again; when that fails too, go on without sleeping";
 		assertEquals("ERR NOT_SLEPT | you woke up in red_bed at 1,2,3" + woke + "the bed is your spawn now" + hint, SleepRules.awake(BED, false, false).text());
 		assertEquals("ERR NOT_SLEPT | you woke up in straw_bed at 1,2,3" + woke + "the bed is gone" + hint, SleepRules.awake(STRAW, false, false).text());

@@ -177,7 +177,7 @@ public class SleepGameTest implements FabricClientGameTest {
 		ctx.getInput().typeChar('b');
 		ctx.waitTick();
 		ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while sleeping in " + bed + " | hint=call get_status until it no longer says paused=true, then go on",
+		check("ERR PAUSED | the user paused you while sleeping in " + bed + " | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "sleep", sleeping), "when paused");
 		expectUp(ctx, server, "when paused");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
@@ -202,7 +202,7 @@ public class SleepGameTest implements FabricClientGameTest {
 		night(ctx, server);
 		var sleeping = sendAndSleep(ctx, server, mcp);
 		server.runCommand("damage @p 1");
-		check("ERR NOT_SLEPT | you woke up in " + BED + " before the night was over, such as because something hurt you or the player got up"
+		check("ERR NOT_SLEPT | you woke up in " + BED + " before the night was over, such as because something hurt you or the user got up"
 			+ SPAWN + " | hint=call sleep again; when that fails too, go on without sleeping", mcp.await(ctx, "sleep", sleeping), "when hurt");
 		expectUp(ctx, server, "when hurt");
 		clear(ctx, server);

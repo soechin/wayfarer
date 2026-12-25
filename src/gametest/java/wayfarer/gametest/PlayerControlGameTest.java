@@ -249,7 +249,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		expectGoingOn(ctx, control, paused, "while the player is dead");
 		pause.togglePause();
 		ctx.waitTick();
-		expect(ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while waiting"), ended.getNow(null), "paused while the player is dead");
+		expect(ToolResult.error(ErrorCode.PAUSED, "the user paused you while waiting"), ended.getNow(null), "paused while the player is dead");
 		pause.togglePause();
 
 		Endless running = new Endless(new ClientInput(), new AtomicInteger(), true);

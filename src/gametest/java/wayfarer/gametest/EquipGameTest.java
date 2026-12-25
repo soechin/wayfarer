@@ -214,7 +214,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		check("OK worn=iron_helmet uses=165", mcp.await(ctx, "equip", equipping), "after the screen was closed");
 
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_EQUIPPED | the player has a screen open" + AGAIN, takeOff(ctx, mcp, "iron_helmet"), "while a screen stays open");
+		check("ERR NOT_EQUIPPED | the user has a screen open" + AGAIN, takeOff(ctx, mcp, "iron_helmet"), "while a screen stays open");
 		ctx.setScreen(() -> null);
 		expectWorn(ctx, server, "iron_helmet", "after a screen stayed open");
 
@@ -246,7 +246,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		var equipping = mcp.send("equip", arguments("iron_helmet"));
 		ctx.waitTicks(WaitLimits.SECOND);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while putting on iron_helmet, which may be done by now"
+		check("ERR PAUSED | the user paused you while putting on iron_helmet, which may be done by now"
 				+ " | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "equip", equipping), "when paused");
 		checkKeyboard(ctx, "after pausing");

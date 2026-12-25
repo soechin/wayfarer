@@ -66,8 +66,8 @@ class MineReportTest {
 
 	@Test
 	void anErrorTellsHowManyAreMined() {
-		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the player paused the AI while mining iron_ore at 0,9,0");
-		assertEquals("the player paused the AI while mining iron_ore at 0,9,0; mined 1 of 2 iron_ore so far",
+		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the user paused you while mining iron_ore at 0,9,0");
+		assertEquals("the user paused you while mining iron_ore at 0,9,0; mined 1 of 2 iron_ore so far",
 			new MineReport(IRON, 2, List.of(new Left(new Pos(0, 9, 0), null))).addTo(paused).reason());
 	}
 }

@@ -91,7 +91,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 - 按下按鈕之後才停下時，原因會說物品得到了哪些附魔，或可能已經附魔：
 
   ```
-  ERR NOT_ENCHANTED | the enchanting_table was closed; the player did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
+  ERR NOT_ENCHANTED | the enchanting_table was closed; the user did it, or it is out of reach or gone; you took option 1, so the book may be enchanted already; it is not if enchant without option still says lapis=5 | hint=call enchant without option to see what the table offers
   ```
 
   之後不寫 `option` 再呼叫一次就知道是哪一種，而且不花東西：青金石和之前一樣多，就是沒有附魔；變少了，就是已經附魔。回傳內容說物品已經附魔過，或唯一的一本書不見了，也是已經附魔。只看到有選項，不能當成沒有附魔，因為那可能是給玩家帶著的另一件同種物品的。

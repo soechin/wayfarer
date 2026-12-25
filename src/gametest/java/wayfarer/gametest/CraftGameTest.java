@@ -392,7 +392,7 @@ public class CraftGameTest implements FabricClientGameTest {
 	private static void waitsForAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_log"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_CRAFTED | the player has a screen open" + AGAIN, craft(ctx, mcp, "oak_planks"), "behind a screen that stays open");
+		check("ERR NOT_CRAFTED | the user has a screen open" + AGAIN, craft(ctx, mcp, "oak_planks"), "behind a screen that stays open");
 		var crafting = mcp.send("craft", arguments("oak_planks"));
 		ctx.waitTicks(WAIT_TICKS);
 		if (crafting.isDone()) throw new AssertionError("craft should wait while a screen is open");
@@ -406,7 +406,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		var crafting = mcp.send("craft", arguments("honey_block", 4));
 		ctx.waitFor(mc -> count(mc.player, "honey_block") > 0);
 		ctx.setScreen(() -> new ChatScreen("", false));
-		checkPattern("ERR NOT_CRAFTED \\| the player has a screen open; [1-3] of 4 made" + AGAIN.replace("|", "\\|"),
+		checkPattern("ERR NOT_CRAFTED \\| the user has a screen open; [1-3] of 4 made" + AGAIN.replace("|", "\\|"),
 			mcp.await(ctx, "craft", crafting), "while the player writes in the chat");
 		ctx.setScreen(() -> null);
 		int blocks = ctx.computeOnClient(mc -> count(mc.player, "honey_block"));
@@ -422,7 +422,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			if (crafting.isDone()) throw new AssertionError("craft should not be done before the chest is open");
 			ctx.waitTick();
 		}
-		checkPattern("ERR NOT_CRAFTED \\| the player opened something else, such as a chest(; \\d+ of 64 made)?" + theRest(4),
+		checkPattern("ERR NOT_CRAFTED \\| the user opened something else, such as a chest(; \\d+ of 64 made)?" + theRest(4),
 			mcp.await(ctx, "craft", crafting), "when the player opens a chest");
 		if (ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof ContainerScreen))) throw new AssertionError("the chest should stay open");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
@@ -463,7 +463,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		ctx.getInput().holdKey(options -> options.keyUse);
 		ctx.waitFor(mc -> mc.player.isUsingItem());
 		place(ctx, server, FLOOR, "crafting_table");
-		check("ERR NOT_CRAFTED | the player is using an item, such as a shield" + AGAIN, craft(ctx, mcp, "wooden_pickaxe"), "behind the player's shield");
+		check("ERR NOT_CRAFTED | you are using an item, such as a shield" + AGAIN, craft(ctx, mcp, "wooden_pickaxe"), "behind the player's shield");
 		ctx.getInput().releaseKey(options -> options.keyUse);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		clear(ctx, server);
@@ -473,7 +473,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().holdKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "craft", crafting);
-		checkPattern("ERR PAUSED \\| the player paused the AI while crafting oak_slab \\(\\d+ of 66 made\\)" + MAYBE_MORE
+		checkPattern("ERR PAUSED \\| the user paused you while crafting oak_slab \\(\\d+ of 66 made\\)" + MAYBE_MORE
 			+ " \\| hint=call get_status until it no longer says paused=true, then go on", reply, "when paused");
 		// The crafting table is closed by now, and the player still holds the key.
 		PauseGameTest.repeatKey(ctx);
@@ -551,7 +551,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		var crafting = startSlabs(ctx, server, mcp);
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		String reply = mcp.await(ctx, "craft", crafting);
-		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the player did it, or it is out of reach or gone; \\d+ of 66 made"
+		checkPattern("ERR NOT_CRAFTED \\| the crafting table was closed; the user did it, or it is out of reach or gone; \\d+ of 66 made"
 			+ theRest(6), reply, "when the player closes the crafting table");
 		stopped(ctx, server, reply, "after the player closed the crafting table");
 		clear(ctx, server);
