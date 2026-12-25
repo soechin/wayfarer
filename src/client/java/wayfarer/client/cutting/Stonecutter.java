@@ -202,6 +202,7 @@ public final class Stonecutter {
 			return Carried.count(player, makes.getItem());
 		}
 
+		/** Derived: the server is asked to choose what comes out, and to cut. */
 		@Override
 		protected int goOnTicks() {
 			return 2 * Answer.MAX_TICKS;

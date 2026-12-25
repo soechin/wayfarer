@@ -149,9 +149,10 @@ abstract class BenchVisit<M extends AbstractContainerMenu> extends StationVisit<
 		reply = notChanged("the server did not do it, so nothing has changed; it may not allow it");
 	}
 
+	/** Derived: the server is asked for what comes out, once more when an anvil has lost the name since, and to give it. */
 	@Override
 	protected final int goOnTicks() {
-		return 2 * Answer.MAX_TICKS;
+		return 3 * Answer.MAX_TICKS;
 	}
 
 	@Override
