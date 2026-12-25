@@ -19,17 +19,19 @@ public final class DropTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Dropping dropping = new Dropping(control);
 		JsonObject props = new JsonObject();
-		props.add("item", Args.textSchema("id of what to throw away, such as diorite, gravel or stone_pickaxe"));
-		props.add("count", Args.integerSchema("how many of it; all that you carry if left out"));
-		props.add("x", Args.integerSchema("x of a block to throw it toward, such as lava to get rid of it; leave out x, y and z unless it matters where it goes"));
+		props.add("item", Args.textSchema("id of the item to throw away, such as diorite"));
+		props.add("count", Args.integerSchema("how many of it, such as 32; all that you carry when left out"));
+		props.add("x", Args.integerSchema("x of a block to throw it toward, for example of lava that burns it; leave out x, y and z to throw it as far away from you as it goes"));
 		props.add("y", Args.integerSchema("y of that block"));
 		props.add("z", Args.integerSchema("z of that block"));
 		registry.register("drop",
-			"Throw away items that you carry, to make room in the inventory. By itself it picks the direction in which they land farthest away, so "
-				+ "that you do not pick them up again; you do when you walk over them later. In a narrow place, such as a hole you have dug, it can "
-				+ "refuse because they would come back. One kind of item for each call. Small stacks go first, which makes the most room, and "
-				+ "of several tools the most worn one. Does not drop what you wear or have in the off hand. Answers when it is done, with n= how many "
-				+ "were dropped, pos= about where they land, left= how many you still carry, and free= the number of empty inventory slots.",
+			"Throws away any item from your inventory. Use it for any purpose, for example to make room, to burn something in lava or to give "
+				+ "something to another player. One call is for one kind of item: all of it, or count of it. It uses what is in your inventory. To throw "
+				+ "away what you wear, or the shield in your off hand, take it off with equip first. It throws the items where they land farthest from you, "
+				+ "or toward x, y and z. You pick them up again when you walk over them later. Call it where there is open floor around you: in a narrow "
+				+ "place, for example a hole that you have dug, they would come back to you, and the error says so. Of several tools of the same kind, the "
+				+ "one with the fewest enchantments goes first, then the most worn one. The reply has n= how many you threw away, pos= about where they lie, "
+				+ "left= how many you still carry, and free= the number of empty inventory slots.",
 			ToolRegistry.Hints.USE, Args.schema(props, "count", "x", "y", "z"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");

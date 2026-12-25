@@ -133,7 +133,7 @@ public class DropGameTest implements FabricClientGameTest {
 		standIn(ctx, server, HOLE);
 		carry(ctx, server, 0, List.of("cobblestone 64"));
 		check("ERR NOT_ALLOWED | there is too little room around you: it would land at " + HOLE + "," + FEET + ",0, where you would pick it up again"
-			+ " | hint=go where there is more room, then call drop again", drop(ctx, mcp, arguments("cobblestone")), "in a hole");
+			+ " | hint=go with goto to where there is more room, then call drop again", drop(ctx, mcp, arguments("cobblestone")), "in a hole");
 		expectCarried(ctx, server, "cobblestone 64", "in a hole");
 	}
 
