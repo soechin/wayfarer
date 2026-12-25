@@ -118,8 +118,7 @@ final class Steps {
 	void watch(List<Mob> mobs) {
 		for (Mob mob : mobs) still.merge(mob, 0, (before, _) -> mob.position().equals(places.get(mob)) ? before + 1 : 0);
 		for (Mob mob : mobs) places.put(mob, mob.position());
-		boolean begins = loaded.isEmpty();
-		for (Mob mob : mobs) loaded.merge(mob, CrossbowItem.isCharged(mob.getMainHandItem()) ? begins ? LOADED : 1 : 0, (before, now) -> now == 0 ? 0 : before + 1);
+		for (Mob mob : mobs) loaded.put(mob, Shot.loadedFor(loaded.get(mob), CrossbowItem.isCharged(mob.getMainHandItem()), LOADED));
 	}
 
 	/**

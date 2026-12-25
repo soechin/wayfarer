@@ -36,6 +36,17 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 		return new Shot(x, z, 0, 0, 0, in, within, spread, damage);
 	}
 
+	/**
+	 * For how many ticks a mob has held a loaded crossbow, as far as the player knows. One that they first see with it can have waited long enough already.
+	 *
+	 * @param before the same a tick ago, or null when they have not seen the mob before
+	 * @param enough after how many ticks it can shoot
+	 */
+	public static int loadedFor(Integer before, boolean loaded, int enough) {
+		if (!loaded) return 0;
+		return before == null ? enough : before + 1;
+	}
+
 	/** How likely it hits a player who goes along this path. */
 	double chance(Path path) {
 		return isComing() ? chanceWhenShot(path) : chanceInTheAir(path);

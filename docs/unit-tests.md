@@ -2149,6 +2149,7 @@ Whether an arrow hits.
 | `mostStrayByLittle` | Arrows stray to both sides, and mostly by little, as in vanilla |
 | `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
 | `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
+| `aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce` | A crossbow that is loaded when the player first sees it can shoot at once; one that they have seen being loaded needs its time |
 
 ### SeenBlowsTest
 

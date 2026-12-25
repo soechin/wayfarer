@@ -82,6 +82,15 @@ class ShotTest {
 		assertEquals(4, Shot.flying(8, 0, -1.6, 0, 9, 4).until(new At(0, 0)));
 	}
 
+	@Test
+	void aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce() {
+		assertEquals(19, Shot.loadedFor(null, true, 19));
+		assertEquals(0, Shot.loadedFor(null, false, 19));
+		assertEquals(1, Shot.loadedFor(0, true, 19), "the player has seen it load");
+		assertEquals(2, Shot.loadedFor(1, true, 19));
+		assertEquals(0, Shot.loadedFor(25, false, 19), "it has shot");
+	}
+
 	private static Path path(IntFunction<At> at) {
 		return new Path(at.apply(0), IntStream.rangeClosed(1, 12).mapToObj(at).toList());
 	}

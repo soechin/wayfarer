@@ -2149,6 +2149,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `mostStrayByLittle` | 箭會往兩邊偏，大多只偏一點，和原版一樣 |
 | `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
 | `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
+| `aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce` | 第一次看到時弩就已經上好弦的，隨時會射；看著它上弦的，還要等一段時間 |
 
 ### SeenBlowsTest
 
