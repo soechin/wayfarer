@@ -195,10 +195,12 @@ final class BlockScene {
 		placeAsGenerated(ctx, server, pos.above(), door + "[" + (properties.isEmpty() ? "" : properties + ",") + "half=upper]");
 	}
 
+	/** Waits for the kind of the block, and then until its state is the same on both sides, because one of the same kind may have been there. */
 	private static void place(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String block, String mode) {
 		server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block + " " + mode);
 		Identifier id = Identifier.parse(withoutDetails(block));
 		ctx.waitFor(mc -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).equals(id));
+		while (server.computeOnServer(s -> s.overworld().getBlockState(pos)) != ctx.computeOnClient(mc -> mc.level.getBlockState(pos))) ctx.waitTick();
 	}
 
 	/** A frame of obsidian around the empty place on the floor in front of the player, two wide and three high. */

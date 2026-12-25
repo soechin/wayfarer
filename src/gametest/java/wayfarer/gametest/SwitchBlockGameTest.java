@@ -11,9 +11,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ComparatorMode;
@@ -168,13 +170,15 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	/** What comes between the first and the second of three clicks. A screen that is open puts off the second one. */
+	/** What comes between the first and the second of three clicks. A raised shield puts off the second one. */
 	private static void tellsHowFarARepeaterHasGot(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
 		var setting = clickOnce(ctx, server, mcp);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the player paused the AI while switching repeater at " + FLOOR_TEXT + " to 4; repeater went from 1 to 2 before that"
 			+ " | hint=wait, and call get_status to see when you are resumed", mcp.await(ctx, "switch_block", setting), "when paused after the first click");
-		ctx.setScreen(() -> null);
+		lowerShield(ctx);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		expect(server, FLOOR, BlockStateProperties.DELAY, 2, "the repeater after a pause");
 
@@ -183,17 +187,19 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, between, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(between) + " is in front of " + FLOOR_TEXT + "; repeater went from 1 to 2 before that"
 			+ " | hint=break that first, or go where you can see the block", mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
-		ctx.setScreen(() -> null);
+		lowerShield(ctx);
 		clear(ctx, server);
 
 		setting = clickOnce(ctx, server, mcp);
 		place(ctx, server, FLOOR, "repeater[delay=4]");
 		check("OK block=repeater pos=" + FLOOR_TEXT + " state=4", mcp.await(ctx, "switch_block", setting), "when somebody else makes the other clicks");
-		ctx.setScreen(() -> null);
+		lowerShield(ctx);
 		clear(ctx, server);
+		server.runCommand("item replace entity @a weapon.offhand with air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty());
 	}
 
-	/** Has the AI set a repeater from 1 to 4, and answers the call once the server has confirmed the first click and a screen is open. */
+	/** Has the AI set a repeater from 1 to 4, and answers the call once the server has confirmed the first click and the shield is up. */
 	private static CompletableFuture<HttpResponse<String>> clickOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "air");
 		place(ctx, server, FLOOR, "repeater");
@@ -203,8 +209,15 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 			Inventory inventory = Minecraft.getInstance().player.getInventory();
 			return new CraftingScreen(new CraftingMenu(0, inventory), inventory, Component.empty());
 		});
+		// Vanilla does not lower it as long as a screen is open.
+		ctx.runOnClient(mc -> mc.player.startUsingItem(InteractionHand.OFF_HAND));
 		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$acknowledged() == ((BlockChanges) mc.level).wayfarer$lastSent());
 		return setting;
+	}
+
+	private static void lowerShield(ClientGameTestContext ctx) {
+		ctx.setScreen(() -> null);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
 	}
 
 	private static void anIronDoorNeedsASignal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
