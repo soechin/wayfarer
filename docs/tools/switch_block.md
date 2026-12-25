@@ -81,7 +81,7 @@ The reply tells only of the block itself. What a lever or button does to other b
 ## Limits
 
 - **It does not walk** to the block. Use [goto](goto.md) first.
-- **Going through**: [goto](goto.md#doors) walks through an open door or fence gate, but opens none.
+- **Going through**: [goto](goto.md#opening-doors) opens doors on its way in the same way and closes them again, but walks through a fence gate only when it is open.
 - **What a lever or button sets off** is not checked before, such as a trap.
 - **Water and lava**: that something comes off the block and lets them flow is not checked before.
 - **Right at the hinge** of a trapdoor in the upper half of its block, the open trapdoor would still hold the player. It counts as a fall all the same.

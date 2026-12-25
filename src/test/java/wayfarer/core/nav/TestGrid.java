@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** A drawn world: open everywhere except the blocks set here, and unloaded outside the given x and z range. */
-final class TestGrid implements Grid {
+public final class TestGrid implements Grid {
 	private final Map<Pos, Cell> cells = new HashMap<>();
 	private final int min;
 	private final int max;
@@ -16,7 +16,7 @@ final class TestGrid implements Grid {
 	}
 
 	/** A floor of full blocks at height y over the whole loaded area. */
-	static TestGrid flat(int min, int max, int y) {
+	public static TestGrid flat(int min, int max, int y) {
 		TestGrid g = new TestGrid(min, max);
 		for (int x = min; x <= max; x++) {
 			for (int z = min; z <= max; z++) g.set(x, y, z, Cell.SOLID);
@@ -24,19 +24,19 @@ final class TestGrid implements Grid {
 		return g;
 	}
 
-	TestGrid set(int x, int y, int z, Cell cell) {
+	public TestGrid set(int x, int y, int z, Cell cell) {
 		cells.put(new Pos(x, y, z), cell);
 		return this;
 	}
 
 	/** A wall of full blocks from y to y + height - 1. */
-	TestGrid column(int x, int y, int z, int height) {
+	public TestGrid column(int x, int y, int z, int height) {
 		for (int i = 0; i < height; i++) set(x, y + i, z, Cell.SOLID);
 		return this;
 	}
 
 	/** A door on the block at height y - 1, open or closed, with its leaf on the side toward the neighbor at this offset. */
-	TestGrid door(int x, int y, int z, int leafX, int leafZ) {
+	public TestGrid door(int x, int y, int z, int leafX, int leafZ) {
 		return set(x, y, z, Cell.doorway(leafX, leafZ)).set(x, y + 1, z, Cell.doorway(leafX, leafZ));
 	}
 

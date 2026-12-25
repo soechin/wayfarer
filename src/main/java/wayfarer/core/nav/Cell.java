@@ -84,7 +84,10 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return new Cell(Kind.STAIRS, 1, lowX, lowZ);
 	}
 
-	/** One half of a door, whose leaf is on the side toward the neighbor at this offset, whether that is because it is open or because it is closed. */
+	/**
+	 * One half of a door, whose leaf is on the side toward the neighbor at this offset, whether that is because it is open or because it is closed;
+	 * without an offset, one whose leaf is on no side.
+	 */
 	public static Cell doorway(int leafX, int leafZ) {
 		return new Cell(Kind.DOORWAY, 0, leafX, leafZ);
 	}

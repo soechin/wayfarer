@@ -358,6 +358,84 @@
 | `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
 | `theDistanceCountsAllDirections` | 到某個位置的距離也算上高度 |
 
+## 穿過門（`core/going`）
+
+### DoorTest
+
+路上關著的門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itHasTwoHalves` | 門占自己那一格和上面一格，沒有別的 |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | 門板擋住它那一側的進出，從旁邊經過則不擋；門打開後，改成擋另一側 |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | 從門口裡面出發時，只看往哪裡出去 |
+| `aClosedDoorIsNoTarget` | 目標在關著的門裡時的錯誤 |
+
+### DoorsTest
+
+對會開門的玩家來說，世界是什麼樣子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | 點了會開的門，上下兩半每一側都過得去；旁邊的牆還是牆 |
+| `otherDoorsAreAsTheyAre` | 鐵門和打開的門，門板維持原樣 |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
+| `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | 門打開後門板還是會擋住去路時，就不算路 |
+| `onlyWhatAClickOpensHasToBeOpened` | 鐵門和沒打開的門，不會再去開 |
+| `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
+
+### RouteTest
+
+一條路線和路上的門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | 找得出路上的門，並從門口前一格打開 |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | 從門口出發時，就在門口裡面開門 |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | 從沒有門板的那一側離開門口時，不用開門 |
+| `aDoorThatIsOpenIsOnlyADoorway` | 打開的門不用再開，但那個門口還是不能拿來停下 |
+| `behindDoorwaysThatFollowOneAnother` | 兩個門口緊接著時，門後的第一格是兩個都過了之後那一格 |
+| `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
+| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：接下來的幾格、終點，以及走了多少 |
+
+### RouteSearchTest
+
+有門時選哪條路，以及錯誤怎麼說明那些門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | 多走 2 步就有缺口時走缺口，要多走 4 步時就走門 |
+| `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
+| `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `anIronDoorIsAWallThatNobodyNames` | 鐵門會擋路，錯誤維持原樣 |
+| `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，最近的位置在門旁邊 |
+
+### JourneyTest
+
+玩家下一步做什麼，以及哪些門還開著。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutADoorItIsOneWalk` | 沒有門時，一次走到底 |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | 走到門前、開門、穿過去、關門，再繼續走 |
+| `leavesADoorThatSomebodyElseHasOpened` | 走到時已經打開的門不會去關，錯誤也不會提到 |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | 兩扇門中間有一格時，先關第一扇再開第二扇 |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | 兩扇門緊接著時，在第一扇的門口開第二扇，過去之後兩扇都關 |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | 門沒打開時，從玩家所在的位置換一條路 |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | 開門出了問題、但門是開的，玩家會把它關上 |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | 換路之前打開的門，離開門口後的第一格就會關 |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | 關不上的門會寫在回傳內容和錯誤裡，並繼續走 |
+| `namesEachDoorThatIsLeftOpen` | 有好幾扇時全都會寫出來，包括還沒去關的 |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | 關門出了問題、但門是關的，就不提 |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
+| `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick，以及超過時的錯誤 |
+
 ## 世界裡的標示（`core/marks`）
 
 ### TrailTest
@@ -1531,6 +1609,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `tellsWhereThePlayerIsAfterAFall` | 玩家的位置變了時，回傳內容會說現在在哪裡 |
 | `tellsWhatCameOff` | 回傳內容會列出從方塊上掉下來的東西 |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
+| `onlyAClickThatHasWorkedTellsOfAChange` | 點過之後的回傳內容表示有改變；不用點的回傳內容和錯誤都不算 |
 
 ## 釣魚（`core/fishing`）
 

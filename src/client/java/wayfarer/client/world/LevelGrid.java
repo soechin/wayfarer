@@ -66,7 +66,7 @@ public final class LevelGrid implements Grid {
 	}
 
 	/** What a block would be there. */
-	Cell cell(BlockState state, BlockPos pos) {
+	public Cell cell(BlockState state, BlockPos pos) {
 		String id = id(state);
 		Cell other = instead.apply(id);
 		if (other != null) return other;

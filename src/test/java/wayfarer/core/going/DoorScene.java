@@ -1,0 +1,70 @@
+package wayfarer.core.going;
+
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.TestGrid;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Flat ground with walls from west to east, and closed doors in them. The player comes from the north. */
+final class DoorScene {
+	static final Pos START = new Pos(0, 1, -2);
+	static final Pos END = new Pos(0, 1, 3);
+
+	final TestGrid world = TestGrid.flat(-6, 6, 0);
+	private final List<Door> doors = new ArrayList<>();
+
+	/** With one wall for each door, across the whole ground. */
+	static DoorScene of(Door... doors) {
+		DoorScene scene = new DoorScene();
+		for (Door door : doors) scene.wall(door.pos().z()).add(door);
+		return scene;
+	}
+
+	/** One made of oak, which is closed with the leaf to the north. When it is open, the leaf is to the west. */
+	static Door door(int x, int z) {
+		return new Door(new Pos(x, 1, z), "oak_door", Cell.doorway(0, -1), Cell.doorway(-1, 0), true, null);
+	}
+
+	DoorScene wall(int z) {
+		for (int x = -6; x <= 6; x++) world.column(x, 1, z, 3);
+		return this;
+	}
+
+	/** Two blocks high. */
+	DoorScene gap(int x, int z) {
+		world.set(x, 1, z, Cell.OPEN).set(x, 2, z, Cell.OPEN);
+		return this;
+	}
+
+	DoorScene add(Door door) {
+		doors.add(door);
+		return set(door, door.closed());
+	}
+
+	/** Somebody else has opened it. */
+	DoorScene open(Door door) {
+		doors.remove(door);
+		return set(door, door.open());
+	}
+
+	private DoorScene set(Door door, Cell leaf) {
+		Pos pos = door.pos();
+		world.door(pos.x(), pos.y(), pos.z(), leaf.sideX(), leaf.sideZ());
+		return this;
+	}
+
+	Door closed(Pos half) {
+		return doors.stream().filter(door -> door.has(half)).findFirst().orElse(null);
+	}
+
+	Doors look(List<Door> shut) {
+		return new Doors(world, this::closed, shut);
+	}
+
+	RouteSearch.Found find(RouteSearch search, Pos start, Pos end) {
+		return search.find(world, this::closed, start, Goal.at(end));
+	}
+}

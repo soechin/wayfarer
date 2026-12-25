@@ -1,6 +1,6 @@
 # goto
 
-Walks the player to a block position and answers when the walk ends.
+Walks the player to a block position, through doors that it opens and closes, and answers when the walk ends.
 
 ## Arguments
 
@@ -20,6 +20,12 @@ OK pos=15,252,-5
 - The whole body is inside that block, so the player stands on nothing else. A player who is in it already, but reaches over its side, moves inside first.
 - On a partial block, such as a slab or a dirt path, the feet are in that block itself, so `y` is its own `y`, not the one above.
 - A target that is half a block off is understood: the block of stairs means the place on top of them, and the block above a slab or a dirt path means the place on it.
+
+```
+OK pos=15,252,-5 left_open=12,64,-5
+```
+
+`left_open` is only there when the player has opened a door on the way that could not be closed again. It is the lower half of the door, and several are separated by `;`.
 
 ## The route
 
@@ -57,6 +63,9 @@ Calculated from vanilla physics, in ticks.
 | A drop of 1 block | 9.6 | 10.0 |
 | A drop of 2 blocks | 11.6 | 13.0 |
 | A drop of 3 blocks | 13.6 | 14.0 |
+| A closed door on the way | | 11 more |
+
+A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
 ### Blocks
 
@@ -88,9 +97,10 @@ Also:
 A door is a leaf on one side of its block, as high and as wide as the block and 3/16 thick. The rest of the block is room for the body, whether the door is open or closed and whatever it is made of.
 
 - The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
-- `goto` opens no doors. [switch_block](switch_block.md) does.
-- An open door whose leaf is across the way bars it. The route then leads around, as for a closed one.
-- A doorway is a place to stand like any other: the player can set out in one and stop in one, also beside the leaf of a closed door.
+- `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
+- An iron door that is closed bars the way, and so does an open door whose leaf is across it. The route then leads around.
+- Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
+- The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it.
 - The route does not drop into a doorway, because the player could land on the leaf.
 
 ### Keeping away from danger
@@ -128,7 +138,7 @@ The error names the place nearest to the target among those the search reached, 
 
 ### No way out
 
-When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed door.
+When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.
 
 The error then says so, and its hint is to pick a target inside that area.
 
@@ -173,6 +183,35 @@ The leaf of a door leaves 0.8125 blocks, and the body is 0.6 wide. In the middle
 - brakes a slide to a side that would end at the leaf
 
 When somebody closes the door on the way, the walk ends because the blocks changed.
+
+### Opening doors
+
+- The player stops in front of the door and opens it as [switch_block](switch_block.md) does, by the same rules. In a doorway, they open the next door from there.
+- They walk through and stop at the first place behind it that is in no doorway. There they turn round and close it the same way.
+- A door that is open when they come stays open, also when somebody else or a pressure plate has just opened it.
+- Of a double door, only the leaf on the route is opened.
+
+A door stays closed when something would come off or down with it, such as a torch on it. The route then leads around it, or through another door.
+
+When a door does not open, it counts as a wall until the call ends, and the player looks for another way from where they are. That is so when:
+
+- `switch_block` would refuse to open it
+- something is in front of it for 3 seconds, such as a mob
+- the server takes it back, as in a protected area
+
+When there is no other way, the error names each of these doors and says why:
+
+```
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=pick a target inside it
+```
+
+A door that does not close again does not stop the player. The reply tells of it as [`left_open`](#reply). When the call ends early between opening a door and closing it, the error tells which one is open:
+
+```
+ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at 0,64,2 | hint=wait, and call get_status to see when you are resumed
+```
+
+It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 2 minutes more than the first route can take, the call ends as `STUCK`.
 
 ### Stairs and steps down
 
@@ -236,7 +275,7 @@ When the walk ends for any reason, the keyboard input comes back.
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
 
-The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen). They show the route from block to block, so beside a straight way they are a little off the line.
+The player sees the way and the target as particles, see [On the screen](README.md#on-the-screen). They show the route from block to block, also behind doors that are still closed, so beside a straight way they are a little off the line.
 
 ## Limits
 
@@ -245,6 +284,7 @@ The player sees the way and the target as particles, see [On the screen](README.
 - It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
+- It opens doors whatever is behind them, such as mobs.
 
 ### Known problems
 
@@ -254,6 +294,8 @@ The player sees the way and the target as particles, see [On the screen](README.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
+- When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
+- When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
 
 ## Errors
 
@@ -265,14 +307,16 @@ The player sees the way and the target as particles, see [On the screen](README.
   - The player is not in a place to stand. The reason then names the block under them, as `get_surroundings` does.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
-  - There is no route.
+  - The target is a closed door.
+  - There is no route. The reason then names the doors that [did not open](#opening-doors).
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
   - The player is riding something or is a spectator.
-- `STUCK`: the reason says where the player stopped.
+- `STUCK`: the reason says where the player stopped, and which door they have left open.
   - A step took more than 2.5 seconds.
   - Something moved the player off the route, to where no level way leads back.
   - The blocks on the way changed.
+  - Doors did not open, and the time for other ways is up.
   - The player respawned or changed dimension.
   - The AI cancelled the call, ended its session or connected again. It does not see this reply.
 - `DEAD`
@@ -331,6 +375,24 @@ On a platform at y=250, with a wall across it and a door in the wall.
 - Up a step with an open door on it, down behind it, and back.
 - An open door with its leaf across the way, and a closed iron door: the error says that the player cannot walk out of the area. With a gap in the wall, the player walks around through that.
 
+### GotoOpensDoorsGameTest
+
+On the same platform. The whole reply is exactly as expected each time, and the doors are checked on the server afterwards.
+
+- Through a closed oak door into a closed room and out again, with the leaf on either side of the block and the hinge on either side: the door is closed behind the player.
+- Through an oak door and a copper door, there and back, with room between them and right behind each other: both are closed afterwards.
+- Over a step with a closed door on it, and back.
+- Out of the doorway of a closed door: to the side of the leaf it is opened and closed, to the other side it stays closed.
+- An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
+- With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
+- A closed iron door: the `NO_PATH` error.
+- A door with a torch on it: the error names both, the torch stays where it is, and with a gap in the wall the player walks around. When the torch is put on the door only while the player walks up to it, the door stays closed, too, and the error says why.
+- A door that the server does not let the player open: the error says so. With a gap in the wall the player goes around through that instead.
+- A door behind a villager: the error says so after 3 seconds.
+- A door that the server does not let the player close again: the player arrives, and `left_open` names it.
+- A pause right after the click, and one in the doorway: the error names the door that is left open.
+- A closed door as the target, by either half and without a height: the error.
+
 ### GotoSafetyGameTest
 
 At y=250.
@@ -380,7 +442,7 @@ The player walks 45 legs between named places. On each leg:
 All legs are walked, then every problem is reported at once.
 
 - **Cellar**
-  - A labyrinth whose shortcuts are a closed door, a fence, a chest, brittle ice about to break and a gap one block high.
+  - A labyrinth whose shortcuts are a closed iron door, a fence, a chest, brittle ice about to break and a gap one block high.
   - A causeway over lava past a gap, magma and water.
   - A low ceiling past a step it leaves no room to climb.
 - **Garden**

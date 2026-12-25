@@ -16,7 +16,7 @@ public final class SwitchRules {
 	/** The kinds of blocks that a click switches, with the words for their states in the order in which clicks go through them. */
 	public enum Kind {
 		/** A door, trapdoor or fence gate. */
-		DOOR("closed", OPEN),
+		DOOR(CLOSED, OPEN),
 		LEVER("off", ON),
 		/** Vanilla: it goes off by itself, and a click on one that is on does nothing ({@code ButtonBlock.useWithoutItem}). */
 		BUTTON("off", ON),
@@ -67,8 +67,12 @@ public final class SwitchRules {
 		}
 	}
 
-	private static final String OPEN = "open";
+	/** The states of a door. */
+	public static final String OPEN = "open";
+	public static final String CLOSED = "closed";
 	private static final String ON = "on";
+	/** How a reply ends when nothing was clicked. */
+	private static final String UNCHANGED = " changed=false";
 
 	/** What the blocks are called altogether, for the error when there is none. */
 	public static final String KINDS = "door, trapdoor, fence gate, lever, button, repeater, comparator or daylight detector";
@@ -143,7 +147,7 @@ public final class SwitchRules {
 	 * @param goes what happens to the player with the click, by the same rules as when the block breaks
 	 */
 	public static ToolResult answer(Block block, String target, BreakRules.Block goes) {
-		if (block.state.equals(target)) return ToolResult.ok(state(block, target).put("changed", false));
+		if (block.state.equals(target)) return ToolResult.ok(state(block, target) + UNCHANGED);
 		if (!block.byHand) {
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, block.name() + " does not open or close by hand",
 				"it takes a redstone signal: switch a button or lever beside it, or step on a pressure plate beside it");
@@ -163,6 +167,11 @@ public final class SwitchRules {
 	 */
 	public static ToolResult reply(Block block, String target, String you, List<String> drops) {
 		return ToolResult.ok(state(block, target).put("you", you) + (drops.isEmpty() ? "" : "\n" + Section.of(Kv.of("drops"), drops)));
+	}
+
+	/** Whether an answer or a reply tells that a click has changed the block, rather than that it was in the state already, or that it is not in it. */
+	public static boolean tellsOfChange(ToolResult reply) {
+		return reply.ok() && !reply.text().endsWith(UNCHANGED);
 	}
 
 	private static Kv state(Block block, String state) {

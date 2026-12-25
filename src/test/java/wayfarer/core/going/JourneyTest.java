@@ -1,0 +1,245 @@
+package wayfarer.core.going;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.going.Journey.Next;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static wayfarer.core.going.DoorScene.END;
+import static wayfarer.core.going.DoorScene.START;
+
+class JourneyTest {
+	private static final Door DOOR = DoorScene.door(0, 0);
+	/** Right behind it, with no place in between. */
+	private static final Door NEXT = DoorScene.door(0, 1);
+	private static final ToolResult SWITCHED = ToolResult.ok("OK block=oak_door pos=0,1,0 state=open");
+	private static final ToolResult UNCHANGED = ToolResult.ok("OK block=oak_door pos=0,1,0 state=open changed=false");
+	private static final ToolResult REFUSED = ToolResult.error(ErrorCode.NOT_SWITCHED, "something is in the way");
+	private static final ToolResult STUCK = ToolResult.error(ErrorCode.STUCK, "stuck", "try again");
+
+	private final RouteSearch search = new RouteSearch();
+
+	private Journey journey(DoorScene scene) {
+		return new Journey(search, scene.find(search, START, END).route());
+	}
+
+	/** A walk along the middle, from one z to another. */
+	private static Next walk(int from, int to) {
+		return new Next.Walk(at(from), IntStream.rangeClosed(from + 1, to).mapToObj(JourneyTest::at).toList());
+	}
+
+	private static Pos at(int z) {
+		return new Pos(0, 1, z);
+	}
+
+	private static void walks(Journey journey, int from, int to) {
+		assertEquals(walk(from, to), journey.next());
+		journey.walked();
+	}
+
+	private static void opens(Journey journey, Door door, ToolResult reply, boolean open) {
+		assertEquals(new Next.Open(door), journey.next());
+		journey.opened(reply, open);
+	}
+
+	private static void closes(Journey journey, Door door, ToolResult reply, boolean open) {
+		assertEquals(new Next.Close(door), journey.next());
+		journey.closed(reply, open);
+	}
+
+	@Test
+	void withoutADoorItIsOneWalk() {
+		Journey journey = journey(DoorScene.of());
+		walks(journey, -2, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
+		assertEquals(STUCK, journey.ended(STUCK));
+	}
+
+	@Test
+	void opensADoorAndClosesItFromTheFirstPlaceBehindIt() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		walks(journey, 1, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
+	}
+
+	@Test
+	void leavesADoorThatSomebodyElseHasOpened() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, UNCHANGED, true);
+		assertEquals(STUCK, journey.ended(STUCK));
+		walks(journey, -1, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+	}
+
+	@Test
+	void closesTheFirstDoorBeforeItOpensTheSecond() {
+		Door second = DoorScene.door(0, 2);
+		Journey journey = journey(DoorScene.of(DOOR, second));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		walks(journey, 1, 1);
+		opens(journey, second, SWITCHED, true);
+		walks(journey, 1, 3);
+		closes(journey, second, SWITCHED, false);
+		walks(journey, 3, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+	}
+
+	@Test
+	void withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond() {
+		Journey journey = journey(DoorScene.of(DOOR, NEXT));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 0);
+		opens(journey, NEXT, SWITCHED, true);
+		walks(journey, 0, 2);
+		closes(journey, DOOR, SWITCHED, false);
+		walks(journey, 2, 2);
+		closes(journey, NEXT, SWITCHED, false);
+		walks(journey, 2, 3);
+		assertEquals(new Next.Arrived(), journey.next());
+	}
+
+	@Test
+	void looksForAnotherWayWhenADoorDoesNotOpen() {
+		DoorScene scene = DoorScene.of(DOOR).gap(2, 0);
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, REFUSED, false);
+		assertEquals(new Next.LookAgain(), journey.next());
+		assertNull(journey.way(scene.world, 0, 5));
+		assertEquals(STUCK, journey.ended(STUCK), "the door is not open");
+		Route around = scene.find(search, at(-1), END).route();
+		journey.goOn(around);
+		assertEquals(new Next.Walk(at(-1), around.places().subList(1, 9)), journey.next());
+		journey.walked();
+		assertEquals(new Next.Arrived(), journey.next());
+	}
+
+	@Test
+	void aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose() {
+		DoorScene scene = DoorScene.of(DOOR).gap(2, 0);
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, REFUSED, true);
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", journey.ended(STUCK).text());
+		journey.goOn(scene.find(search, at(-1), END).route());
+		walks(journey, -1, -1);
+		closes(journey, DOOR, SWITCHED, false);
+		assertEquals(STUCK, journey.ended(STUCK));
+	}
+
+	@Test
+	void onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway() {
+		DoorScene scene = DoorScene.of(DOOR, NEXT).gap(6, 0).gap(6, 1);
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 0);
+		opens(journey, NEXT, REFUSED, false);
+		journey.goOn(scene.open(DOOR).find(search, at(0), END).route());
+		assertEquals(new Next.Walk(at(0), List.of(at(-1))), journey.next());
+		journey.walked();
+		closes(journey, DOOR, SWITCHED, false);
+	}
+
+	@Test
+	void tellsOfADoorThatDidNotCloseAndGoesOn() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, REFUSED, true);
+		walks(journey, 1, 3);
+		assertEquals("OK pos=0,1,3 left_open=0,1,0", journey.arrived("0,1,3").text());
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0 | hint=try again", journey.ended(STUCK).text());
+	}
+
+	@Test
+	void namesEachDoorThatIsLeftOpen() {
+		Journey journey = journey(DoorScene.of(DOOR, NEXT));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 0);
+		opens(journey, NEXT, SWITCHED, true);
+		walks(journey, 0, 2);
+		closes(journey, DOOR, REFUSED, true);
+		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0, oak_door at 0,1,1 | hint=try again", journey.ended(STUCK).text(),
+			"one that did not close, and one that it had yet to close");
+		walks(journey, 2, 2);
+		closes(journey, NEXT, REFUSED, true);
+		assertEquals("OK pos=0,1,3 left_open=0,1,0;0,1,1", journey.arrived("0,1,3").text());
+	}
+
+	@Test
+	void aDoorThatIsClosedAllTheSameIsNotLeftOpen() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, REFUSED, false);
+		assertEquals("OK pos=0,1,3", journey.arrived("0,1,3").text());
+	}
+
+	@Test
+	void aDoorThatItClosesLaterIsNoLongerLeftOpen() {
+		DoorScene scene = DoorScene.of(DOOR);
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, REFUSED, true);
+		// Somebody else has closed it, and a door farther on has sent the player back.
+		journey.goOn(scene.find(search, at(1), START).route());
+		assertEquals(new Next.Walk(at(1), List.of()), journey.next());
+		journey.walked();
+		opens(journey, DOOR, SWITCHED, true);
+		assertEquals(new Next.Walk(at(1), List.of(at(0), at(-1))), journey.next());
+		journey.walked();
+		closes(journey, DOOR, SWITCHED, false);
+		assertEquals("OK pos=0,1,-2", journey.arrived("0,1,-2").text());
+	}
+
+	@Test
+	void showsTheWholeWayAlsoInFrontOfADoor() {
+		DoorScene scene = DoorScene.of(DOOR);
+		Journey journey = journey(scene);
+		assertEquals("0/5", journey.way(scene.world, 1, 5).progress());
+		assertEquals(6, journey.way(scene.world, 1, 5).ahead().size());
+		walks(journey, -2, -1);
+		assertEquals("1/5", journey.way(scene.world, 0, 5).progress(), "while it opens the door");
+		journey.opened(SWITCHED, true);
+		assertEquals("1/5", journey.way(scene.world, 3, 5).progress(), "with one more step to the middle of the place where it is");
+		assertEquals("2/5", journey.way(scene.world, 1, 5).progress());
+	}
+
+	@Test
+	void hasTimeForOtherWaysOnlyWhenThereIsADoor() {
+		Route open = DoorScene.of().find(search, START, END).route();
+		assertEquals(open.maxTicks(), new Journey(search, open).maxTicks());
+		Route route = DoorScene.of(DOOR).find(search, START, END).route();
+		Journey journey = new Journey(search, route);
+		assertEquals(route.maxTicks() + Journey.DETOUR_TICKS, journey.maxTicks());
+		for (int i = 1; i < journey.maxTicks(); i++) assertFalse(journey.tick());
+		assertTrue(journey.tick());
+		assertEquals("ERR STUCK | found no way to 0,1,3 in time, because doors did not open; stopped at 0,1,-1 | hint=call goto again, or pick another target",
+			Journey.tooLate("0,1,3", "0,1,-1").text());
+	}
+}

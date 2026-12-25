@@ -171,7 +171,12 @@ public final class Walker {
 	 * at most {@link #STOP_TICKS}. The tick that reaches a step already counts toward the next one.
 	 */
 	public int maxTicks() {
-		return steps.size() * STEP_TICKS + 1 + STOP_TICKS;
+		return maxTicks(steps.size());
+	}
+
+	/** The same for a walk of so many steps. */
+	public static int maxTicks(int steps) {
+		return steps * STEP_TICKS + 1 + STOP_TICKS;
 	}
 
 	/** How far the walk has come, with at most {@code most} of the next steps. */

@@ -32,7 +32,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 ## How it gets there
 
-- It walks like [goto](goto.md), with the same limits: at most 64 blocks, without digging, placing or opening doors. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
+- It walks like [goto](goto.md), with the same limits: at most 64 blocks, without digging or placing. Unlike `goto`, it opens no doors. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
 - In a nether portal it goes to the lowest block of the column that was asked for, and stands there.
 - Into an end portal it walks over the frames around it. In a stronghold there is lava below the portal, but the player is gone before they fall into it.
 - A portal of the other kind stays avoided on the way.

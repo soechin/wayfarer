@@ -32,7 +32,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 ## 怎麼走過去
 
-- 走法和限制都跟 [goto](goto.zh-TW.md) 一樣：最多 64 格，不挖也不放方塊，也不開門。太遠或走不到時，先用 `goto` 或 [make_path](make_path.zh-TW.md) 到附近。
+- 走法和限制都跟 [goto](goto.zh-TW.md) 一樣：最多 64 格，不挖也不放方塊。但跟 `goto` 不同，不會開門。太遠或走不到時，先用 `goto` 或 [make_path](make_path.zh-TW.md) 到附近。
 - 地獄傳送門會走到指定那一欄最下面的一格，站在裡面等。
 - 終界傳送門會從周圍的框架上面走過去。要塞的傳送門下面是熔岩，但玩家掉下去之前就已經傳走了。
 - 路上會避開另一種傳送門。

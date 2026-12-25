@@ -358,6 +358,84 @@ How far a walk has come.
 | `progressIsWhatIsDoneOfAll` | Such as `14/25` |
 | `theDistanceCountsAllDirections` | The distance to a place counts the height as well |
 
+## Going through doors (`core/going`)
+
+### DoorTest
+
+A closed door on the way.
+
+| Test | What it checks |
+|---|---|
+| `itHasTwoHalves` | A door is in its block and the one above it, and in no other |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | The leaf bars the way in and out on its side, and not past it; once the door is open, it does so on another side |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | From inside the doorway only the way out counts |
+| `aClosedDoorIsNoTarget` | The error for a target in a closed door |
+
+### DoorsTest
+
+The world as it is for a player who opens doors.
+
+| Test | What it checks |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click opens are room to every side; the wall beside it is a wall |
+| `otherDoorsAreAsTheyAre` | An iron door and an open door keep their leaf |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
+| `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
+| `onlyWhatAClickOpensHasToBeOpened` | Iron doors and doors that did not open are not to be opened |
+| `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
+
+### RouteTest
+
+A route with the doors on it.
+
+| Test | What it checks |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | The door is found on the route, and is opened from the place before its doorway |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | A player who sets out in the doorway opens it from there |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
+| `aDoorThatIsOpenIsOnlyADoorway` | An open door is not to be opened, but its doorway is no place to stop in |
+| `behindDoorwaysThatFollowOneAnother` | The first place behind two doorways in a row is the one after both |
+| `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
+| `showsWhatIsAheadToTheEnd` | What is shown of it: the next places, where it ends and how much is done |
+
+### RouteSearchTest
+
+Which way is chosen when there are doors, and what an error says about them.
+
+| Test | What it checks |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | A gap 2 steps farther is taken instead of the door, one 4 steps farther is not |
+| `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
+| `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `anIronDoorIsAWallThatNobodyNames` | An iron door bars the way, and the error stays as it is |
+| `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door, and the nearest place is beside it |
+
+### JourneyTest
+
+What the player does next on the way, and which doors they have left open.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorItIsOneWalk` | Without a door it is one walk to the end |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | Walk up to the door, open it, walk through, close it, and go on |
+| `leavesADoorThatSomebodyElseHasOpened` | A door that was open when the player came is not closed, and no error tells of it |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | With one place between two doors, the first is closed before the second is opened |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | The second is opened from the doorway of the first, and both are closed behind it |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | After a door that did not open comes another route, from where the player is |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | When the click went wrong but the door is open, the player closes it |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | A door that was opened before the route changed is closed from the first place out of a doorway |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | A door that did not close is in the reply and in errors, and the walk goes on |
+| `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | When the click went wrong but the door is closed, nothing is told |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
+| `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take, and the error when they are over |
+
 ## Marks in the world (`core/marks`)
 
 ### TrailTest
@@ -1531,6 +1609,7 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
 | `tellsWhatCameOff` | The reply lists what came off the block |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
+| `onlyAClickThatHasWorkedTellsOfAChange` | A reply after a click tells of a change; one that nothing was clicked, and an error, do not |
 
 ## Fishing (`core/fishing`)
 

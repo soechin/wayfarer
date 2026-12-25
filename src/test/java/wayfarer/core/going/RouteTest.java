@@ -1,0 +1,86 @@
+package wayfarer.core.going;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Walker;
+import wayfarer.core.nav.Way;
+import wayfarer.core.switching.SwitchRules;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class RouteTest {
+	private static final Door DOOR = DoorScene.door(0, 0);
+
+	/** From north to south through the middle. */
+	private static Route route(DoorScene scene, int from, int to) {
+		Pos start = new Pos(0, 1, from);
+		return scene.find(new RouteSearch(), start, new Pos(0, 1, to)).route();
+	}
+
+	@Test
+	void aDoorIsOpenedFromThePlaceBeforeIt() {
+		Route route = route(DoorScene.of(DOOR), -2, 2);
+		assertEquals(List.of(new Pos(0, 1, -2), new Pos(0, 1, -1), new Pos(0, 1, 0), new Pos(0, 1, 1), new Pos(0, 1, 2)), route.places());
+		assertEquals(List.of(new Route.Passage(DOOR, 2)), route.doors());
+		assertEquals(1, route.doors().getFirst().from());
+		assertEquals(Set.of(2), route.doorways());
+	}
+
+	@Test
+	void fromItsDoorwayWhenThePlayerSetsOutThere() {
+		Route route = route(DoorScene.of(DOOR), 0, -2);
+		assertEquals(List.of(new Route.Passage(DOOR, 0)), route.doors());
+		assertEquals(0, route.doors().getFirst().from());
+	}
+
+	@Test
+	void aDoorWhoseLeafIsNotInTheWayStaysClosed() {
+		Route route = route(DoorScene.of(DOOR), 0, 2);
+		assertEquals(List.of(), route.doors(), "out of the doorway to the other side");
+		assertEquals(Set.of(0), route.doorways());
+	}
+
+	@Test
+	void aDoorThatIsOpenIsOnlyADoorway() {
+		Route route = route(DoorScene.of(DOOR).open(DOOR), -2, 2);
+		assertEquals(List.of(), route.doors());
+		assertEquals(Set.of(2), route.doorways());
+	}
+
+	@Test
+	void behindDoorwaysThatFollowOneAnother() {
+		Route route = route(DoorScene.of(DOOR, DoorScene.door(0, 1)), -2, 3);
+		assertEquals(Set.of(2, 3), route.doorways());
+		assertEquals(4, route.beyond(2));
+		assertEquals(0, route.beyond(-1), "the start is in none");
+		assertEquals(route.last(), route.beyond(route.last()));
+	}
+
+	@Test
+	void theLastDoorwayCanBeTheEnd() {
+		Door second = DoorScene.door(0, 1);
+		Route route = route(DoorScene.of(DOOR, second).open(second), -2, 1);
+		assertEquals(Set.of(2, 3), route.doorways());
+		assertEquals(3, route.beyond(2));
+	}
+
+	@Test
+	void eachDoorAddsTwoClicksAndTwoWalksToThem() {
+		assertEquals(4 * Walker.STEP_TICKS + Walker.maxTicks(1), route(DoorScene.of(), -2, 2).maxTicks());
+		assertEquals(4 * Walker.STEP_TICKS + 3 * Walker.maxTicks(1) + 2 * SwitchRules.Kind.DOOR.maxTicks(), route(DoorScene.of(DOOR), -2, 2).maxTicks());
+	}
+
+	@Test
+	void showsWhatIsAheadToTheEnd() {
+		DoorScene scene = DoorScene.of(DOOR);
+		Route route = route(scene, -2, 2);
+		Way way = route.way(scene.world, 1, 2);
+		assertEquals(List.of(new Way.Spot(0.5, 1, -0.5), new Way.Spot(0.5, 1, 0.5), new Way.Spot(0.5, 1, 1.5)), way.ahead());
+		assertEquals(new Way.Spot(0.5, 1, 2.5), way.goal());
+		assertEquals("1/4", way.progress());
+		assertEquals(1, route.way(scene.world, 4, 2).ahead().size(), "at the end");
+	}
+}
