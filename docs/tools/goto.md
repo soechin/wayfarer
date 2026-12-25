@@ -168,6 +168,8 @@ The error names the place nearest to the target among those the search reached, 
 - One beside it means that something is in between.
 - When the search stopped at its limit, there may be a nearer one.
 
+The hint is to call [make_path](make_path.md) with the same target. When the search stopped at its limit, it is to go to that nearest place first and to call `goto` again from there, and `make_path` comes after that.
+
 ### No way out
 
 When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.

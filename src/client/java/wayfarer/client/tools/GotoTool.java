@@ -23,10 +23,12 @@ public final class GotoTool {
 			+ "that is reached soonest, whatever its height, which can also be a cave below"));
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("goto",
-			"Walks to a block position up to " + PathFinder.MAX_DISTANCE + " blocks away on ways that are open: around obstacles, up steps of " + Body.CLIMB
-				+ " block, down drops of up to " + Body.MAX_DROP + " blocks, and through doors of wood or copper, which it opens and closes again by itself. "
-				+ "To get somewhere, call goto first. When the way leads through rock or a wall, up a cliff, or over water, lava or a gap, call make_path with "
-				+ "the same target: it digs and places blocks. To go into a portal, call enter_portal. "
+			"Walks to a block position up to " + PathFinder.MAX_DISTANCE + " blocks away horizontally, at any height, on ways that are open: around obstacles, "
+				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks, and through doors of wood or copper, which it opens and "
+				+ "closes again by itself. "
+				+ "To get somewhere, call goto first. When the way leads through rock or earth, up a cliff, or over water, lava or a gap, call make_path with the "
+				+ "same target: it digs and places blocks. When a wall that somebody has built is in the way, such as one of planks or cobblestone, goto finds the "
+				+ "door in it by itself; when there is none, make an opening 2 blocks high with break_block. To go into a portal, call enter_portal. "
 				+ "Choose a place where you can stand: on stairs or on a block with a flat top, with 2 blocks of room for your body. For something such as a chest, "
 				+ "a bed or an animal, choose the place beside it. When the target is farther away, call goto for one part of the way after the other. "
 				+ "When you are in water, it swims to the shore first and walks on from there. "
