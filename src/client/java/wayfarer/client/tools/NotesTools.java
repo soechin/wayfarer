@@ -37,7 +37,7 @@ public final class NotesTools {
 				+ "a portal or the mine is, with the position and the dimension, and what the user has asked you for. Leave out what changes all the "
 				+ "time and what get_status tells, such as health and items. A note with the same name is replaced, so write all of it again, and do so "
 				+ "as soon as it is no longer true. Without text the note is removed. All notes together can have " + Notes.MAX_TOTAL + " characters. "
-				+ "Only in singleplayer worlds; each has notes of its own. n= is how many there are now, and was= the text that the note had "
+				+ "Each world has notes of its own, and so has each server. n= is how many there are now, and was= the text that the note had "
 				+ "before. damaged= means that the file with the old notes could not be read, and was kept under that name: tell the user.",
 			ToolRegistry.Hints.NOTE, Args.schema(props, "text"), args -> {
 				String name = Args.text(args, "name");

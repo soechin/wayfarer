@@ -37,12 +37,12 @@ public final class Notes {
 	/**
 	 * Why there are no notes where the player is, or null if there are.
 	 *
-	 * @param singleplayer whether the save folder of the world is on this computer
+	 * @param known whether the world can be told from others
 	 */
-	public static ToolResult placeRefusal(boolean inWorld, boolean singleplayer) {
+	public static ToolResult placeRefusal(boolean inWorld, boolean known) {
 		if (!inWorld) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
-		return singleplayer ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"notes are kept in the save folder of a singleplayer world, and this world is on a server", "go on without notes");
+		return known ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
+			"the game does not say which server this is, so its notes could not be found again", "go on without notes");
 	}
 
 	/**

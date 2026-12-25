@@ -2338,7 +2338,18 @@ What the AI can write down, and how it is told again.
 | `aTextThatShowsNothingIsRefused` | One of only characters that cannot be seen |
 | `allNotesTogetherAreLimitedByTheLengthOfTheReply` | A reply of 8000 characters is fine, 8001 are not; one note can still be replaced or removed then |
 | `whatIsNotThereCannotBeRemoved` | Removing a note that does not exist is refused |
-| `thereAreNotesOnlyInASingleplayerWorld` | Outside a world and on a server there are none, each with its reason |
+| `thereAreNotesOnlyInAWorldThatCanBeToldFromOthers` | Outside a world and on a server that the game does not know there are none, each with its reason |
+
+### ServerKeyTest
+
+How a world on a server is known again.
+
+| Test | What it checks |
+|---|---|
+| `theSameWorldHasTheSameKeyAfterARestart` | The key of a LAN world, a Realm and a server, letter by letter |
+| `anotherWorldHasAnotherKey` | Another player, world, port or address gives another one, and so does the same text of another kind |
+| `capitalLettersInAnAddressDoNotCount` | The same address in capitals has the same key |
+| `aKeyCanBeTheNameOfAFolderWhateverIsInTheName` | It has only small letters, digits and `-`, and at most 43 of them, also with slashes, `..`, Chinese or 300 letters in the name |
 
 ### NotesNewsTest
 
@@ -2373,6 +2384,8 @@ Reading and writing the file with the notes, in a real folder.
 | `whenItCannotBeWrittenTheOldNotesStay` | The error says so, and the notes from before can be read |
 | `whenItCannotBeReadNothingIsWritten` | Every call gives the error, which does not tell where the folder is on this computer |
 | `aWorldThatIsGoneIsNotMadeAnew` | The folder of a world that was deleted is not created again |
+| `eachWorldOnAServerHasAFileOfItsOwnInTheFolderOfTheGame` | Two worlds do not share their notes, nor with a save folder in the same place; reading makes no folder |
+| `theUserIsToldWhereADamagedFileOfAServerIs` | The hint has the way from the folder of the game, and the copy is next to the file |
 | `notesWrittenAtTheSameTimeAreAllKept` | 20 calls at once write 20 notes |
 
 ## Signs and books (`core/writing`)

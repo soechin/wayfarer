@@ -12,9 +12,11 @@
 		"FastTicks",
 		"FewShownFrames",
 		"FilteredClicks",
+		"JoinedServer",
 		"NoSound",
 		"OneTickPerFrame",
 		"OtherWindow",
+		"OwnServer",
 		"UncappedFrames"
 	],
 	"injectors": {

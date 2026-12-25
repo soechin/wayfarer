@@ -50,7 +50,7 @@ The description tells the AI that a note can be out of date, that it should look
 
 ## Errors
 
-- `NOT_ALLOWED`: the world is [on a server](write_note.md#limits).
+- `NOT_ALLOWED`: the game does not say [which server](write_note.md#on-a-server) this is.
 - `NOT_READ`: the file cannot be read, or it is [damaged](write_note.md#a-damaged-file). The reason says what is wrong with it.
 - `NOT_IN_WORLD`: outside a world.
 - `PAUSED`: while paused.

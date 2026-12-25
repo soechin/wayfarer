@@ -50,7 +50,7 @@ events
 
 ## 錯誤
 
-- `NOT_ALLOWED`：世界[在伺服器上](write_note.zh-TW.md#限制)。
+- `NOT_ALLOWED`：遊戲沒有說這是[哪一台伺服器](write_note.zh-TW.md#在伺服器上)。
 - `NOT_READ`：檔案讀不了，或已經[損壞](write_note.zh-TW.md#損壞的檔案)。原因會寫出哪裡有問題。
 - `NOT_IN_WORLD`：不在世界裡。
 - `PAUSED`：暫停時。

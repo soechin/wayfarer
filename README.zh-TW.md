@@ -41,7 +41,7 @@
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 | [write_text](docs/tools/write_text.zh-TW.md) | 在搆得到的告示牌上或玩家帶著的書裡寫字，也能替書簽名；AI 明說可以蓋掉時，才會蓋掉原本的字 |
-| [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；只能在單人世界使用 |
+| [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；每個世界各有自己的筆記 |
 | [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 
 AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊會[自己還手](docs/tools/README.zh-TW.md#自己還手)，碰到熔岩也會[自己離開](docs/tools/README.zh-TW.md#離開熔岩)。暫停 AI 的按鍵也會讓這些動作停下來。

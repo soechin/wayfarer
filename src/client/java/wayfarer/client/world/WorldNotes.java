@@ -2,8 +2,11 @@ package wayfarer.client.world;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.world.level.storage.LevelResource;
 import wayfarer.core.notes.NotesNews;
+import wayfarer.core.notes.ServerKey;
 import wayfarer.notes.Notebook;
 
 import java.util.OptionalInt;
@@ -13,9 +16,23 @@ public final class WorldNotes {
 	private WorldNotes() {
 	}
 
-	/** Null on a server, because the world is not on this computer. */
+	/** Null on a server that the game knows nothing of: vanilla always does, but another mod can connect without telling. */
 	public static Notebook here(Minecraft mc) {
-		return mc.getSingleplayerServer() == null ? null : new Notebook(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		if (mc.getSingleplayerServer() != null) return Notebook.ofSave(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		ServerData server = mc.getCurrentServer();
+		return server == null ? null : Notebook.ofServer(mc.gameDirectory.toPath(), key(server));
+	}
+
+	/** A world on LAN whose address the player has typed in is {@code OTHER}, like every server that is not from a list of the game's own. */
+	private static String key(ServerData server) {
+		return switch (server.type()) {
+			case LAN -> ServerKey.lan(server.name);
+			case REALM -> ServerKey.realm(server.name);
+			case OTHER -> {
+				ServerAddress address = ServerAddress.parseString(server.ip);
+				yield ServerKey.server(address.getHost(), address.getPort());
+			}
+		};
 	}
 
 	/** Tells {@code news} when the player enters or leaves a world. */

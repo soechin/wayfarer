@@ -41,7 +41,7 @@ You watch in the same game, and can stop the AI at any time.
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
 | [write_text](docs/tools/write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; replaces a text that is there only when it says so |
-| [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; only in singleplayer worlds |
+| [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; each world has its own |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 
 While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, and gets [out of lava](docs/tools/README.md#out-of-lava), because the AI needs seconds to answer. The key that pauses the AI stops that, too.

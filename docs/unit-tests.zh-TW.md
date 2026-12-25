@@ -2338,7 +2338,18 @@ AI 能寫下什麼，以及怎麼再告訴它。
 | `aTextThatShowsNothingIsRefused` | 只有看不見的字元時會拒絕 |
 | `allNotesTogetherAreLimitedByTheLengthOfTheReply` | 回傳內容 8000 個字元可以，8001 個不行；這時仍能取代或刪除其中一則 |
 | `whatIsNotThereCannotBeRemoved` | 刪除不存在的筆記會拒絕 |
-| `thereAreNotesOnlyInASingleplayerWorld` | 不在世界裡和在伺服器上都沒有筆記，原因各不相同 |
+| `thereAreNotesOnlyInAWorldThatCanBeToldFromOthers` | 不在世界裡，以及遊戲不知道是哪一台伺服器時，都沒有筆記，原因各不相同 |
+
+### ServerKeyTest
+
+怎麼認出伺服器上的世界。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theSameWorldHasTheSameKeyAfterARestart` | 區域網路世界、Realm 和伺服器的資料夾名稱，每個字都要一樣 |
+| `anotherWorldHasAnotherKey` | 玩家、世界、連接埠或位址不同，名稱就不同；同樣的文字用在不同種類也不同 |
+| `capitalLettersInAnAddressDoNotCount` | 位址換成大寫，名稱還是一樣 |
+| `aKeyCanBeTheNameOfAFolderWhateverIsInTheName` | 只有小寫字母、數字和 `-`，最多 43 個字元；世界名稱裡有斜線、`..`、中文或長達 300 個字也一樣 |
 
 ### NotesNewsTest
 
@@ -2373,6 +2384,8 @@ AI 什麼時候會知道有筆記。
 | `whenItCannotBeWrittenTheOldNotesStay` | 錯誤會說明，之前的筆記都還讀得到 |
 | `whenItCannotBeReadNothingIsWritten` | 每次呼叫都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
 | `aWorldThatIsGoneIsNotMadeAnew` | 世界已經刪除時，不會重新建立它的資料夾 |
+| `eachWorldOnAServerHasAFileOfItsOwnInTheFolderOfTheGame` | 兩個世界不會共用筆記，也不會和同一個位置的存檔資料夾共用；讀取不會產生資料夾 |
+| `theUserIsToldWhereADamagedFileOfAServerIs` | 提示會寫出從遊戲資料夾開始的路徑，複製的檔案就在原本的檔案旁邊 |
 | `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
 
 ## 告示牌和書（`core/writing`）

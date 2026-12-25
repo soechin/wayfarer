@@ -21,12 +21,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
-/**
- * The file with the notes of one world: a JSON object with the names and their texts. It is in a folder of its own in the save folder of the
- * world, so that it is copied, backed up and deleted together with it, and nothing is written anywhere else.
- */
+/** The file with the notes of one world: a JSON object with the names and their texts. It is in a folder of its own. */
 final class NotesFile {
-	static final String FOLDER = "wayfarer";
 	static final String NAME = "notes.json";
 	/**
 	 * Derived: a character has at most 4 bytes in UTF-8, and what JSON puts around a note is shorter than what {@link Notes#describe} does. So
@@ -44,13 +40,18 @@ final class NotesFile {
 		}
 	}
 
+	private final Path place;
 	private final Path folder;
 	private final Path file;
 
-	/** @param world the save folder of the world */
-	NotesFile(Path world) {
-		folder = world.resolve(FOLDER);
-		file = folder.resolve(NAME);
+	/**
+	 * @param place  a folder that is there
+	 * @param folder where the file is from there; made when there is something to write
+	 */
+	NotesFile(Path place, String folder) {
+		this.place = place;
+		this.folder = place.resolve(folder);
+		file = this.folder.resolve(NAME);
 	}
 
 	/** The notes; none when there is no file yet. */
@@ -101,8 +102,12 @@ final class NotesFile {
 	 * files of a world with ({@code NbtIo.SYNC_OUTPUT_OPTIONS}): otherwise the new name could be on the disk before the text is.
 	 */
 	void save(Notes notes) throws IOException {
-		// Not the folder of the world: when that is gone, the world has been deleted.
-		if (!Files.isDirectory(folder)) Files.createDirectory(folder);
+		// Not the place itself: when the save folder of a world is gone, the world has been deleted.
+		Path made = place;
+		for (Path part : place.relativize(folder)) {
+			made = made.resolve(part);
+			if (!Files.isDirectory(made)) Files.createDirectory(made);
+		}
 		Path unfinished = folder.resolve(NAME + ".tmp");
 		Files.writeString(unfinished, GSON.toJson(notes.texts()), StandardOpenOption.SYNC, StandardOpenOption.WRITE, StandardOpenOption.CREATE,
 			StandardOpenOption.TRUNCATE_EXISTING);

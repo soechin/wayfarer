@@ -21,10 +21,31 @@ public final class Notebook {
 	private static final Object ONE_AT_A_TIME = new Object();
 
 	private final NotesFile file;
+	/** For the user, who may have to repair the file. */
+	private final String where;
 
-	/** @param world the save folder of the world */
-	public Notebook(Path world) {
-		file = new NotesFile(world);
+	private Notebook(Path place, String folder, String placeName) {
+		file = new NotesFile(place, folder);
+		where = folder + "/" + NotesFile.NAME + " in " + placeName;
+	}
+
+	/**
+	 * The notes of a world on this computer. They are in its save folder, so that they are copied, backed up and deleted together with it.
+	 *
+	 * @param save the save folder of the world
+	 */
+	public static Notebook ofSave(Path save) {
+		return new Notebook(save, "wayfarer", "the save folder of this world");
+	}
+
+	/**
+	 * The notes of a world on a server. They are on this computer, too, and nobody else there can read them.
+	 *
+	 * @param game the folder of the game, which has the saves in it as well
+	 * @param key  tells the world from others, see {@link wayfarer.core.notes.ServerKey}
+	 */
+	public static Notebook ofServer(Path game, String key) {
+		return new Notebook(game, "wayfarer/notes/" + key, "the folder of the game");
 	}
 
 	/** All notes, for {@code read_notes}. */
@@ -83,9 +104,9 @@ public final class Notebook {
 		}
 	}
 
-	private static ToolResult damaged(NotesFile.Damaged why) {
+	private ToolResult damaged(NotesFile.Damaged why) {
 		return ToolResult.error(ErrorCode.NOT_READ, "the file with the notes is damaged: " + why.getMessage(), "tell the user, who can repair "
-			+ NotesFile.FOLDER + "/" + NotesFile.NAME + " in the save folder of this world; write_note keeps a copy of it and begins a new one");
+			+ where + "; write_note keeps a copy of it and begins a new one");
 	}
 
 	private static ToolResult unreadable(IOException why) {
