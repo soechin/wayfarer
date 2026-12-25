@@ -264,7 +264,8 @@ public class LavaGameTest implements FabricClientGameTest {
 		if (!told.endsWith("\n- in_lava way_out=false")) throw new AssertionError("without a shore: " + told);
 		double y = ctx.computeOnClient(mc -> mc.player.getY());
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
-		if (mcp.call(ctx, "goto", target(TARGET)).startsWith("ERR IN_LAVA")) throw new AssertionError("without a shore the AI should be able to act");
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is lava | hint=lower the edge to the height of"
+			+ " the lava with break_block, then call get_status until it says that you are out", mcp.call(ctx, "goto", target(TARGET)), "without a shore");
 		stand(ctx, server);
 	}
 

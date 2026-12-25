@@ -145,7 +145,7 @@ It ends with `NO_PATH` when there is no such shore. The hint then says how to ma
 
 A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it.
 
-Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there.
+Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there. So the hint is to call it again, and to ask the player only when that fails too.
 
 ### Without a height
 
@@ -358,7 +358,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang.
+  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence, the hint is to break it with [break_block](break_block.md), and [in lava](README.md#without-a-shore) to lower the edge.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is not loaded yet.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -411,7 +411,7 @@ Targets that cannot be walked to:
 - Above the wall, which cannot be climbed: the error says that there is no route at any height.
 - 64.4 blocks away: the exact error, with the distance rounded up.
 - 64 blocks away at the smallest render distance, where it is not loaded: the exact error.
-- From a fence: the error says that the player is not standing on a floor, and names the fence.
+- From a fence: the error says that the player is not standing on a floor, names the fence, and gives the hint to break it. After `break_block` on it, `goto` works.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
 - The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place.
@@ -490,7 +490,7 @@ Errors:
 - A second goto gives `BUSY`.
 - A hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons.
 - With Slowness VI, a row of 64 blocks takes longer than 140 seconds: the reply is `STUCK` with the hint to go on, and the same goto, without the effect, then arrives.
-- Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down.
+- Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down, with the hint to call it again.
 - A player who hangs in a cobweb above the ground gets the `NO_PATH` error that names it. After `break_block` there, the same goto arrives.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 

@@ -447,7 +447,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static void refusesWhenThePlayerDoesNotComeDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		GotoDriver.lift(ctx, server, FEET);
-		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air | hint=ask the user to change that, then call it again",
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air"
+				+ " | hint=call it again; when that fails too, ask the user to bring you down to the ground",
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "while the player rises");
 		checkKeyboard(ctx, "after waiting in vain for the player to come down");
 		server.runCommand("effect clear @a");

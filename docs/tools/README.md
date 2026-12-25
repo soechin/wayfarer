@@ -485,7 +485,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - In a fight with a husk, the fight ends with `stopped=in_lava`, and then the player gets out. A `goto` meanwhile ends with `ERR IN_LAVA`.
 - Pressing B on the way ends it at once and gives the keyboard back.
 - They do nothing while paused, and while a key to walk is held.
-- In a pool with an edge that is too high, the event says `way_out=false`, the player stays at the surface, and `goto` does not end with `ERR IN_LAVA`.
+- In a pool with an edge that is too high, the event says `way_out=false`, the player stays at the surface, and `goto` ends with `NO_PATH` and the hint to lower the edge.
 - In that pool the player drinks a potion of Fire Resistance with `eat`. After `break_block` on the edge they get out by themselves.
 
 ### LostFocusGameTest
