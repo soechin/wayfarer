@@ -41,7 +41,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
- * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -79,6 +79,8 @@ public class MineGameTest implements FabricClientGameTest {
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
 			doesNotBeginInADoorway(ctx, server, mcp);
 			doesNotGoOnInADoorway(ctx, server, mcp);
+			goesOnAfterAPushIntoWater(ctx, server, mcp);
+			saysThatThereIsNoShore(ctx, server, mcp);
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
@@ -189,6 +191,34 @@ public class MineGameTest implements FabricClientGameTest {
 		check("ERR NOT_MINED | could not mine any iron_ore: you are in a doorway, and mine leads around doors; you are at " + text(doorway)
 			+ " | hint=call mine again, or pick another block", mcp.await(ctx, "mine", mining), "after a push into a doorway");
 		expectOnServer(server, ore, "iron_ore", "after a push into a doorway");
+	}
+
+	/** Something pushes the player into a pool while they fell a tree: they swim ashore and go on. */
+	private static void goesOnAfterAPushIntoWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		checkAll(mineUntilPushedIntoAPool(ctx, server, mcp, Y), "oak_log", 4, "oak_log", "after a push into water");
+		checkCount(server, Blocks.OAK_LOG, 0, "logs after a push into water");
+	}
+
+	/** The edge of this pool is too high to get out of it. */
+	private static void saysThatThereIsNoShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String answer = mineUntilPushedIntoAPool(ctx, server, mcp, Y - 1);
+		String expected = "ERR NO_PATH \\| you are in water, and no shore was found that you can swim to; mined [0-3] of 4 oak_log so far \\| hint=.*";
+		if (!answer.matches(expected)) throw new AssertionError("mine in a pool without a shore: expected <" + expected + "> but was <" + answer + ">");
+	}
+
+	/** @param surface the height of the highest blocks of water in the pool; the rock around it is as high as {@link BlockScene#Y} */
+	private static String mineUntilPushedIntoAPool(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int surface) {
+		rock(server);
+		BlockPos bottom = new BlockPos(-5, Y - 3, 0);
+		fill(server, bottom, new BlockPos(-3, Y, 2), "air");
+		fill(server, bottom, new BlockPos(-3, surface, 2), "water");
+		tree(ctx, server, 4, 1);
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		var mining = mcp.send("mine", target(TRUNK));
+		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		server.runCommand("tp @a -3.5 " + (surface - 1) + " 1.5");
+		return mcp.await(ctx, "mine", mining);
 	}
 
 	private static void keepsOreForABetterPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

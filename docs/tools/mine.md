@@ -68,7 +68,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 
 On the way to ore it puts up torches where it is dark, as long as the player carries any, in the same places as [make_path](make_path.md#light), also while the player walks through a cave or an old tunnel. It puts none on ore of the kind that it mines, and none at trees.
 
-A player in the air [comes down first](goto.md#in-the-air), as with `goto`.
+A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
 
 The player can walk back with [goto](goto.md):
 
@@ -138,6 +138,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - The block is beyond the border of the world.
   - The player does not stand on a floor, or is still in the air after 3 seconds.
   - The player is in a doorway. `goto` leads out of it.
+  - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
 - `NOT_MINED`
   - Not a single block could be mined; the reason says why.
   - There is no room in the inventory.
@@ -156,6 +157,7 @@ On a rock at y=250.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.
 - From an open doorway: the exact error, and the ore stays. The same when the player gets into the doorway on the way to the ore.
+- When the player is moved into a pool in the middle of a tree of 4 logs, they swim ashore, and all logs are gone at the end. With an edge one block higher than the water: the `NO_PATH` error with the number of logs so far.
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
 - Ore above lava stays.

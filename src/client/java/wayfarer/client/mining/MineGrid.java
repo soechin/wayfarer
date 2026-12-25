@@ -12,7 +12,7 @@ import wayfarer.core.nav.Pos;
 /**
  * The blocks the client knows, for one who walks around a vein or a tree. Design choice: it leads only where the player can walk back, so never further
  * down than a jump gets them up again, around doors, and not over leaves, which go once the logs are gone. Cost: what can only be reached over those
- * counts as out of reach. Client thread only.
+ * counts as out of reach. Whoever got into water gets out of it wherever they can. Client thread only.
  */
 final class MineGrid implements Grid {
 	private final LocalPlayer player;
@@ -36,6 +36,6 @@ final class MineGrid implements Grid {
 
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
-		return Moves.canClimb(place(next), place(place)) ? 0 : Double.POSITIVE_INFINITY;
+		return swims(place) || Moves.canClimb(place(next), place(place)) ? 0 : Double.POSITIVE_INFINITY;
 	}
 }

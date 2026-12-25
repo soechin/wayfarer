@@ -44,6 +44,11 @@ public final class MineProgress {
 		failures = 0;
 	}
 
+	/** Whether one thing after another went wrong. */
+	public boolean isStuck() {
+		return failures >= RoadProgress.MAX_FAILURES;
+	}
+
 	/**
 	 * Why no further block may be begun, or null.
 	 *
@@ -54,7 +59,7 @@ public final class MineProgress {
 		if (outcome == ToolChoice.Outcome.NO_DROP) return Stop.NO_TOOL;
 		if (outcome == ToolChoice.Outcome.WEARS_OUT) return Stop.TOOL_WEARS_OUT;
 		if (!room) return Stop.INVENTORY_FULL;
-		if (failures >= RoadProgress.MAX_FAILURES) return Stop.STUCK;
+		if (isStuck()) return Stop.STUCK;
 		return hasTimeFor(0) ? null : Stop.TIME_UP;
 	}
 }

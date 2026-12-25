@@ -19,7 +19,7 @@ public interface Follower {
 	 * @param grid         the world, read again on the way
 	 * @param feet         the block that the feet are in
 	 * @param start        where the route starts: a place to stand, or one in water
-	 * @param route        the route, without the start; none when the player only has to get inside the start
+	 * @param route        the route, without the start; none when the player only has to get inside the start, which nobody has to in water
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	static Follower of(Grid grid, Pos feet, Pos start, List<Pos> route, boolean keepsToSteps) {

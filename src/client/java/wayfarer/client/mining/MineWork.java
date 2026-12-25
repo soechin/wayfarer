@@ -34,6 +34,7 @@ import wayfarer.core.mining.MineRules;
 import wayfarer.core.mining.Stop;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -199,12 +200,13 @@ final class MineWork implements Action {
 
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
 	private ToolResult next() {
+		Grid grid = new MineGrid(player);
+		Pos place = Walking.place(player, grid);
+		if (grid.swims(place)) return ashore(grid, place);
 		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far.
 		boolean settled = player.onGround() && player.getPose() == Pose.STANDING;
 		unsettled = settled ? 0 : unsettled + 1;
 		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
-		Grid grid = new MineGrid(player);
-		Pos place = Walking.place(player, grid);
 		if (!pillar.holds(place)) pillar.leave();
 		List<Pos> open = left().stream().filter(attempts::isOpen)
 			.sorted(Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition())))
@@ -217,6 +219,23 @@ final class MineWork implements Action {
 			|| mend()
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
 		return busy ? null : report();
+	}
+
+	/**
+	 * Begins to swim to the shore from which the vein seems soonest reached, for a player whom something has pushed into water; answers the reply when
+	 * they do not get there. What there is to do is looked for anew on the shore.
+	 */
+	private ToolResult ashore(Grid grid, Pos place) {
+		if (progress.isStuck()) {
+			stop = Stop.STUCK;
+			return report();
+		}
+		PathFinder.Result way = PathFinder.ashore(grid, place, p -> p.distance(vein.getFirst()) * Moves.ticks(0));
+		if (!way.found()) return report(left()).addTo(Walking.noShore(""));
+		wanted = null;
+		base = null;
+		walk(grid, place, way.steps());
+		return null;
 	}
 
 	/**

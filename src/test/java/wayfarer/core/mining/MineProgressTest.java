@@ -67,7 +67,9 @@ class MineProgressTest {
 		progress.worked();
 		for (int i = 1; i < RoadProgress.MAX_FAILURES; i++) progress.failed();
 		assertNull(progress.stop(Outcome.DROPS, true));
+		assertFalse(progress.isStuck());
 		progress.failed();
+		assertTrue(progress.isStuck());
 		assertEquals(Stop.STUCK, progress.stop(Outcome.DROPS, true));
 	}
 }
