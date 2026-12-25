@@ -38,9 +38,10 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	private static final double CLEAR = 1;
 	/**
 	 * Design choice: how far away the point is that shows the direction. Far enough that rounding it to a block does not matter, and near enough
-	 * not to be past the nearest strongholds, seen from the middle of the world. Derived: those are 88 to 168 chunks from there, 1408 to
-	 * 2688 blocks (vanilla {@code ChunkGeneratorStructureState.generateRingPositions}). Cost: from elsewhere it can be past one, so the
-	 * AI has to throw again on the way.
+	 * not to be past the nearest strongholds, seen from the middle of the world. Derived: those are about 1250 to 2850 blocks from
+	 * there. Vanilla ({@code ChunkGeneratorStructureState.generateRingPositions}): a ring 88 to 168 chunks away, 1408 to 2688 blocks, from
+	 * which each is moved to a fitting biome by up to 112 blocks along each axis, 158 in a straight line. Cost: from elsewhere it can be past
+	 * one, so the AI has to throw again on the way.
 	 */
 	public static final int AHEAD = 1000;
 
