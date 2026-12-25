@@ -5,7 +5,10 @@ import wayfarer.core.result.ErrorCode;
 import java.util.List;
 import java.util.Locale;
 
-/** The texts of the HUD line. Each language file has all of them, and in the same file a phrase for each tool and for each error. */
+/**
+ * The texts of the HUD line. Each language file has all of them, and in the same file a phrase for each tool and for each error that the line
+ * shows, see {@link wayfarer.core.control.Notice}.
+ */
 public enum HudText {
 	/** The AI cannot connect. */
 	OFF,
