@@ -68,6 +68,27 @@ class PathFinderTest {
 	}
 
 	@Test
+	void goesThroughADoorway() {
+		TestGrid g = wall().door(2, 1, 0, 0, 1);
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), PathFinder.find(g, START, new Goal(3, 1, 0)).steps());
+	}
+
+	@Test
+	void doesNotGoThroughTheLeafOfADoor() {
+		TestGrid g = wall().door(2, 1, 0, 1, 0);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(g, START, new Goal(3, 1, 0)).failure());
+		g.set(2, 1, 4, Cell.OPEN).set(2, 2, 4, Cell.OPEN);
+		assertEquals(11, PathFinder.find(g, START, new Goal(3, 1, 0)).steps().size(), "around, through a gap 4 blocks to the side");
+	}
+
+	/** Across the whole ground, at 2 blocks to the east. */
+	private static TestGrid wall() {
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		for (int z = -5; z <= 5; z++) g.column(2, 1, z, 3);
+		return g;
+	}
+
+	@Test
 	void prefersFlatGroundOverABumpOfTheSameNumberOfSteps() {
 		TestGrid g = TestGrid.flat(-5, 5, 0).set(1, 1, 0, Cell.SOLID);
 		var r = PathFinder.find(g, START, new Goal(2, 1, 1));

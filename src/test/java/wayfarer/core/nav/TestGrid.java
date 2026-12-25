@@ -35,6 +35,11 @@ final class TestGrid implements Grid {
 		return this;
 	}
 
+	/** A door on the block at height y - 1, open or closed, with its leaf on the side toward the neighbor at this offset. */
+	TestGrid door(int x, int y, int z, int leafX, int leafZ) {
+		return set(x, y, z, Cell.doorway(leafX, leafZ)).set(x, y + 1, z, Cell.doorway(leafX, leafZ));
+	}
+
 	@Override
 	public Cell cell(int x, int y, int z) {
 		if (x < min || x > max || z < min || z > max) return Cell.UNLOADED;

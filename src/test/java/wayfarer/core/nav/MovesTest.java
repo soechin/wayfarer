@@ -80,6 +80,38 @@ class MovesTest {
 	}
 
 	@Test
+	void theLeafOfADoorBarsOneSideOnly() {
+		Pos doorway = new Pos(5, 1, 5);
+		for (Pos leaf : doorway.beside()) {
+			TestGrid g = TestGrid.flat(0, 9, 0).door(5, 1, 5, leaf.x() - 5, leaf.z() - 5);
+			for (Pos side : doorway.beside()) {
+				double step = side.equals(leaf) ? Double.NaN : 0;
+				assertEquals(step, Moves.step(g, side, doorway), "in from " + side + " with the leaf at " + leaf);
+				assertEquals(step, Moves.step(g, doorway, side), "out to " + side + " with the leaf at " + leaf);
+			}
+		}
+	}
+
+	/** On soul sand the feet are below the door, and only the rest of the body is beside its leaf. */
+	@Test
+	void theLeafBarsAlsoAboveTheFeet() {
+		grid.set(0, 0, 0, Cell.floor(0.875)).door(0, 1, 0, 1, 0).set(1, 0, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(new Pos(0, 0, 0)));
+		grid.door(0, 1, 0, -1, 0);
+		assertEquals(List.of(START.offset(1, 0, 0)), reached(new Pos(0, 0, 0)));
+	}
+
+	@Test
+	void stepsUpIntoADoorwayButDoesNotDropIntoOne() {
+		grid.set(1, 1, 0, Cell.SOLID).door(1, 2, 0, 0, 1);
+		assertEquals(List.of(new Pos(1, 2, 0)), reached(START));
+		grid.set(1, 1, 0, Cell.OPEN).set(1, 2, 0, Cell.OPEN).set(1, 3, 0, Cell.OPEN).set(1, -1, 0, Cell.SOLID).door(1, 0, 0, 0, 1);
+		assertEquals(List.of(), reached(START), "it could land on the leaf");
+		grid.set(1, 0, 0, Cell.OPEN).set(1, 1, 0, Cell.OPEN);
+		assertEquals(List.of(new Pos(1, 0, 0)), reached(START), "without the door");
+	}
+
+	@Test
 	void stairsAreTwoHalfStepsFromTheirLowSideOnly() {
 		Pos beside = new Pos(0, 1, 1);
 		Pos onStairs = new Pos(1, 2, 1);

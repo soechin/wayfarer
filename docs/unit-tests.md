@@ -36,12 +36,26 @@ Where the feet are, and what room the body needs there.
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
 | `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | Whoever is held up by a block is in the fire on it, wherever the middle of the body is, and can walk out |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | A lower block that hurts, or one that does not hold the player up, is no floor |
+| `aPlayerStandsInADoorway` | Beside the leaf of a door there is room to stand, if there is some for the head, too |
+| `aDoorwayIsNoPlaceForWhoLeadsAroundDoors` | For a road, which leads around doors, a doorway is avoided, and the place beside it is not |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
+
+### GapTest
+
+What the leaf of a door leaves free of its block.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorAllOfABlockIsFree` | Without a door, all of a block is free |
+| `theLeafOfADoorTakesThreeSixteenthsOfItsSide` | The leaf takes 3/16 of the block on its side |
+| `onlyTheSideOfTheLeafIsNotOpen` | Every side but the one with the leaf is open |
+| `theLeavesOfTwoDoorsTakeBothTheirParts` | Of two leaves, both count, and the middle is that of what is left |
+| `aPlaceHasTheGapAtAnyHeightOfTheBody` | A door counts also where only the upper part of the body is beside it |
 
 ### MovesTest
 
@@ -58,6 +72,9 @@ Which moves to a neighboring block are possible, and what they cost.
 | `dropsLessThanFourBlocks` | A drop of 3 blocks is a single step, and so is one of 3.5 onto a slab; 4 blocks is too deep |
 | `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
 | `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
+| `theLeafOfADoorBarsOneSideOnly` | In and out of a doorway on every side but the one with the leaf, whichever that is |
+| `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
+| `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
@@ -72,7 +89,7 @@ Which falls straight down are safe when the floor goes away.
 | `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
-| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, harmful and unloaded ones are refused by name |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
 | `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not for a step down onto it |
 | `theHighestFloorUnderTheBodyStopsIt` | A body over two blocks stops at the higher floor, and only that one counts |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | Something bad at the height of the floor is refused, and deeper it does not matter |
@@ -103,6 +120,7 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
+| `theLeafOfADoorTakesAPartOfTheBlock` | With a leaf on one side, the body reaches over that side and slides out sooner, and the middle is that of what is free |
 | `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | The block of the feet is the one that the middle of the body is over |
 | `theDistanceToABlockIsMeasuredToItsMiddle` | The distance to a block is the one to its middle, seen from above |
 | `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | Of the speed, the part to a side of the way to a block, or away from it |
@@ -143,6 +161,10 @@ What is around a player who walks freely, not from block to block.
 | `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
 | `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for; none is needed behind it or past its end |
 | `aWayAtAnAngleHasRoomOnBothSides` | The same on a way at 45 degrees |
+| `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | The body runs into the leaf like into a wall, and into nothing beside it |
+| `theLeafIsAWallOnWhicheverSideItIs` | The same for a player in the doorway, with the leaf on each side |
+| `aStraightWayLeadsThroughNoDoorway` | A way through or out of a doorway is neither clear nor level nor open; one beside it is |
+| `aDoorwayKeepsNobodyOutOfWhatIsUnderIt` | A magma block under a door is danger beside the way |
 
 ### StrideTest
 
@@ -153,6 +175,7 @@ Where the player gets to when they hold keys for a while.
 | `walksAndSprintsAsFastAsVanilla` | 4.3 blocks a second, and 5.6 in a sprint |
 | `slidesOnWithoutKeys` | Without keys the player slides on |
 | `isStoppedByAWallButSlidesAlongIt` | A wall stops them, but not along it |
+| `getsOutOfADoorwayButNotThroughItsLeaf` | From a doorway they get out as fast as on open ground, but not through the leaf or the frame |
 | `getsOutOfAWall` | Who is pressed into a wall gets out of it |
 | `jumpsBeforeAStep` | They jump in front of a step |
 | `aJumpOntoAStepTakesTime` | That takes longer than to walk on flat ground |
@@ -173,6 +196,7 @@ Where to walk next on a way, without keeping to the middle of the blocks.
 |---|---|
 | `leadsAsFarAheadAsItIsClear` | Straight to the farthest of the next 6 places to which it is clear |
 | `doesNotCutACornerThatIsInTheWay` | Not across a corner that is in the way |
+| `leadsThroughADoorwayStepByStep` | To the block before a doorway, into it, out of it, and straight on from there |
 | `leadsToTheNextPlaceInAnyCase` | At least to the next place |
 | `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
 | `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
@@ -200,6 +224,8 @@ Which routes there are and which one is chosen.
 | `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | With floors above each other at the target, it goes up to the one at the given height |
 | `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
+| `goesThroughADoorway` | A door in a wall whose leaf is at the side of the way is walked through |
+| `doesNotGoThroughTheLeafOfADoor` | With the leaf across the way there is no route, or one around through a gap |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
 | `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
@@ -306,6 +332,19 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
 | `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | It does not when only the straight way ends, and the route goes on in the same direction |
+
+### WalkerDoorwayTest
+
+How the player gets through a doorway.
+
+| Test | What it checks |
+|---|---|
+| `goesPastTheLeafInTheMiddleOfWhatIsFree` | Into the doorway and out of it, it faces the middle of what the leaf leaves free |
+| `linesUpBeforeItGoesIn` | Where the body would touch the leaf, it goes to the side first |
+| `brakesASlideTowardTheLeaf` | It brakes a slide that would end at the leaf, and no slower one |
+| `runsIntoNeitherLeafNorFrame` | Moved as in vanilla, from 21 places on one side to 3 on the other, in every direction and with either leaf, it arrives and nothing ever stops it |
+| `setsOutInADoorway` | The same from inside the doorway |
+| `endsWhenTheDoorIsClosedInItsWay` | When the leaf turns across the way, the walk ends because the blocks changed |
 
 ### WayTest
 

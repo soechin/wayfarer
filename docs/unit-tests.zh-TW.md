@@ -36,12 +36,26 @@
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | 已經站在岩漿塊上的玩家算是站在那裡，所以走得下來；旁邊的岩漿塊還是要避開 |
 | `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | 被方塊撐著的玩家，不管身體中心在哪裡，都算在那塊上面的火裡，所以走得出來 |
 | `whatHurtsAndIsNoFullBlockIsNoFloor` | 會傷人、但比較矮或沒有撐住玩家的方塊，不算地面 |
+| `aPlayerStandsInADoorway` | 門板旁邊站得下人，但頭的高度也要有空間 |
+| `aDoorwayIsNoPlaceForWhoLeadsAroundDoors` | 做路時要繞過門，所以門口要避開，旁邊那格不用 |
 | `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | 腳在階梯那一格時，算是站在它上面那一格 |
 | `feetHeldUpBesideAPartialBlockBelongToIt` | 腳在半磚上面那一格時，算是站在半磚上；換成很矮的方塊就不算，因為往下超過一步的高度 |
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
+
+### GapTest
+
+門板佔掉之後，那一格還剩下哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutADoorAllOfABlockIsFree` | 沒有門時，整格都是空的 |
+| `theLeafOfADoorTakesThreeSixteenthsOfItsSide` | 門板佔掉它那一側的 3/16 格 |
+| `onlyTheSideOfTheLeafIsNotOpen` | 除了有門板的那一側，其他側都過得去 |
+| `theLeavesOfTwoDoorsTakeBothTheirParts` | 有兩片門板時兩片都算，中間是剩下那一段的中間 |
+| `aPlaceHasTheGapAtAnyHeightOfTheBody` | 只有上半身在門旁邊時，門也算數 |
 
 ### MovesTest
 
@@ -58,6 +72,9 @@
 | `dropsLessThanFourBlocks` | 掉 3 格只算一步，掉 3.5 格落在半磚上也是；掉 4 格不行 |
 | `doesNotStepOffALedgeWithoutHeadroom` | 走出邊緣時，頭的高度有方塊擋住就不行 |
 | `doesNotFallIntoWhatItAvoids` | 不會往下穿過要避開的方塊 |
+| `theLeafOfADoorBarsOneSideOnly` | 除了有門板的那一側，門口的每一側都能進出，四個方向的門板都測 |
+| `theLeafBarsAlsoAboveTheFeet` | 站在靈魂砂上、腳比門低時也一樣 |
+| `stepsUpIntoADoorwayButDoesNotDropIntoOne` | 可以往上跳進門口，不會往下掉進門口 |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
@@ -72,7 +89,7 @@
 | `lessThanFourBlocksDownIsSafe` | 掉 3.75 格安全，4 格不行 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
 | `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
-| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平的方塊、門、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
 | `aFallDestroysCropsButAStepDoesNot` | 不掉到耕地上，但只是往下踩一小階可以 |
 | `theHighestFloorUnderTheBodyStopsIt` | 身體在兩格上方時，停在比較高的地面，也只看那一格 |
 | `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | 和地面同高的危險方塊會拒絕，更深的不管 |
@@ -103,6 +120,7 @@
 | `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | 身體寬 0.6 格，離路的側邊不到 0.3 格就算伸出去；前後兩側不算 |
 | `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | 稍微超出方塊的角落時，身體還碰得到它；往四側任何一邊超出 0.3 格以上就碰不到 |
 | `excessIsTheSpeedThatTakesTheBodyOverTheSide` | 整個身體都在格子裡時是 0；否則是往超出那一側的速度，四側都測 |
+| `theLeafOfADoorTakesAPartOfTheBlock` | 有門板的那一側會更早碰到、更早算滑出去，中間也改成門板以外那一段的中間 |
 | `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | 腳所在的格子，就是身體中心下方那一格 |
 | `theDistanceToABlockIsMeasuredToItsMiddle` | 到一格的距離算到它的中心，只看水平 |
 | `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | 速度裡往旁邊偏、或離那一格越來越遠的部分 |
@@ -143,6 +161,10 @@
 | `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險，才算空曠 |
 | `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠；後面和終點之後不需要 |
 | `aWayAtAnAngleHasRoomOnBothSides` | 45 度的直線也一樣 |
+| `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | 身體碰到門板就像碰到牆，門板旁邊則什麼都碰不到 |
+| `theLeafIsAWallOnWhicheverSideItIs` | 玩家站在門口、門板在任何一側時也一樣 |
+| `aStraightWayLeadsThroughNoDoorway` | 穿過門口或從門口出來的直線都不算走得通、平的或空曠；從旁邊經過的算 |
+| `aDoorwayKeepsNobodyOutOfWhatIsUnderIt` | 門下面的岩漿塊也算路邊的危險 |
 
 ### StrideTest
 
@@ -153,6 +175,7 @@
 | `walksAndSprintsAsFastAsVanilla` | 每秒 4.3 格，衝刺 5.6 格 |
 | `slidesOnWithoutKeys` | 沒按鍵時會繼續滑 |
 | `isStoppedByAWallButSlidesAlongIt` | 牆會擋住，但能沿著牆走 |
+| `getsOutOfADoorwayButNotThroughItsLeaf` | 走出門口和在空地上一樣快，但穿不過門板和門框 |
 | `getsOutOfAWall` | 貼進牆裡的走得出來 |
 | `jumpsBeforeAStep` | 在階梯前會跳 |
 | `aJumpOntoAStepTakesTime` | 跳上去比走平地久 |
@@ -173,6 +196,7 @@
 |---|---|
 | `leadsAsFarAheadAsItIsClear` | 直接往後 6 格中走得通的最遠一格 |
 | `doesNotCutACornerThatIsInTheWay` | 不會切過擋路的轉角 |
+| `leadsThroughADoorwayStepByStep` | 先到門口前一格，再進門口、出門口，然後直直往前 |
 | `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
 | `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
 | `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
@@ -200,6 +224,8 @@
 | `standingOnTheGoalIsAnEmptyRoute` | 已經站在目標上時，路線是空的 |
 | `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | 目標的位置上下有好幾層地面時，會走到指定高度的那一層 |
 | `goesAroundAWallTooHighToClimb` | 2 格高的牆會繞過去，不會穿過去 |
+| `goesThroughADoorway` | 牆上的門，門板在路的側邊時走得過去 |
+| `doesNotGoThroughTheLeafOfADoor` | 門板擋住去路時沒有路；牆上有缺口就從缺口繞 |
 | `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | 同樣是 3 步時，選平的那條 |
 | `walksAroundADipWhenThatIsFaster` | 會選平走四步，不選「掉下去再爬上來」；後者步數少但比較慢 |
 | `avoidedBlocksAreNotWalkedThroughOrOn` | 整排要避開的方塊，不管在腳下、腳的高度或頭的高度，都走不過去 |
@@ -306,6 +332,19 @@
 | `brakesAtTheEndOfAStraightWay` | 到目標時，快要滑出去就煞車；整個身體在格內才算到達 |
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | 在藍冰上會滑過目標時，提早好幾格就煞車 |
 | `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | 只是直線結束、路線還往同一個方向走時，不煞車 |
+
+### WalkerDoorwayTest
+
+玩家怎麼穿過門口。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesPastTheLeafInTheMiddleOfWhatIsFree` | 進出門口時，都面向門板以外那一段的中間 |
+| `linesUpBeforeItGoesIn` | 身體會碰到門板時，先往旁邊移 |
+| `brakesASlideTowardTheLeaf` | 會滑到門板上時才煞車，滑不到的不管 |
+| `runsIntoNeitherLeafNorFrame` | 照原版的方式移動，從一側的 21 個位置走到另一側的 3 個位置，四個方向、兩種門板都測：都走得到，途中什麼都沒撞到 |
+| `setsOutInADoorway` | 從門口裡面出發時也一樣 |
+| `endsWhenTheDoorIsClosedInItsWay` | 門板轉過來擋住去路時，走路結束，原因是方塊變了 |
 
 ### WayTest
 

@@ -16,9 +16,6 @@ package wayfarer.core.nav;
  */
 public record Motion(double x, double y, double z, double vx, double vy, double vz, boolean onGround, boolean blocked, double push,
 	double keep) {
-	/** Derived: a block is one unit wide, so its center is half a block in from its corner. */
-	private static final double BLOCK_CENTER = 0.5;
-
 	/** Whether the middle of the body is in the block's column, at any height. */
 	boolean over(Pos block) {
 		return Math.floor(x) == block.x() && Math.floor(z) == block.z();
@@ -52,35 +49,35 @@ public record Motion(double x, double y, double z, double vx, double vy, double 
 		return coast(speed());
 	}
 
-	/** How far it is along x from the middle of the body to the middle of the block. */
-	double toMiddleX(Pos block) {
-		return block.x() + BLOCK_CENTER - x;
+	/** How far it is along x from the middle of the body to the middle of what is free in the block. */
+	double toMiddleX(Pos block, Gap gap) {
+		return block.x() + gap.middleX() - x;
 	}
 
 	/** Like {@link #toMiddleX}, for z. */
-	double toMiddleZ(Pos block) {
-		return block.z() + BLOCK_CENTER - z;
+	double toMiddleZ(Pos block, Gap gap) {
+		return block.z() + gap.middleZ() - z;
 	}
 
 	/** How far the middle of the body is from the middle of the block, seen from above. */
 	double distance(Pos block) {
-		return Math.hypot(toMiddleX(block), toMiddleZ(block));
+		return Math.hypot(toMiddleX(block, Gap.WHOLE), toMiddleZ(block, Gap.WHOLE));
 	}
 
 	/** The part of the x speed that does not lead straight to the middle of the block: to a side of the way there, or away from it. */
 	double asideX(Pos block) {
-		return vx - leading(block) * toMiddleX(block);
+		return vx - leading(block) * toMiddleX(block, Gap.WHOLE);
 	}
 
 	/** Like {@link #asideX}, for z. */
 	double asideZ(Pos block) {
-		return vz - leading(block) * toMiddleZ(block);
+		return vz - leading(block) * toMiddleZ(block, Gap.WHOLE);
 	}
 
 	/** Which part of the way to the middle of the block the speed takes the player in a tick; 0 when it leads away. */
 	private double leading(Pos block) {
-		double toX = toMiddleX(block);
-		double toZ = toMiddleZ(block);
+		double toX = toMiddleX(block, Gap.WHOLE);
+		double toZ = toMiddleZ(block, Gap.WHOLE);
 		double square = toX * toX + toZ * toZ;
 		return square == 0 ? 0 : Math.max(0, (vx * toX + vz * toZ) / square);
 	}
@@ -132,25 +129,28 @@ public record Motion(double x, double y, double z, double vx, double vy, double 
 		return to.z() > from.z() ? inZ : 1 - inZ;
 	}
 
-	/** Whether part of the body is beside the straight way from the block {@code from} to its neighbor {@code to}. */
-	boolean reachesOverSide(Pos from, Pos to) {
-		double across = to.x() != from.x() ? z - from.z() : x - from.x();
-		return across < Body.HALF_WIDTH || across > 1 - Body.HALF_WIDTH;
+	/** Whether part of the body is beside the straight way from the block {@code from} to its neighbor {@code to}, which is as wide as what is free in both. */
+	boolean reachesOverSide(Pos from, Pos to, Gap gap) {
+		return to.x() != from.x() ? reachesOver(z - from.z(), gap.minZ(), gap.maxZ()) : reachesOver(x - from.x(), gap.minX(), gap.maxX());
 	}
 
-	/** The part of the x speed that would carry the body's side past the side of {@code block}, or 0 if it stays in. */
-	double excessX(Pos block) {
-		return excess(x - block.x(), vx);
+	private static boolean reachesOver(double inBlock, double min, double max) {
+		return inBlock < min + Body.HALF_WIDTH || inBlock > max - Body.HALF_WIDTH;
+	}
+
+	/** The part of the x speed that would carry the body's side past the side of what is free in {@code block}, or 0 if it stays in. */
+	double excessX(Pos block, Gap gap) {
+		return excess(x - block.x(), vx, gap.minX(), gap.maxX());
 	}
 
 	/** Like {@link #excessX}, for z. */
-	double excessZ(Pos block) {
-		return excess(z - block.z(), vz);
+	double excessZ(Pos block, Gap gap) {
+		return excess(z - block.z(), vz, gap.minZ(), gap.maxZ());
 	}
 
-	private double excess(double inBlock, double speed) {
+	private double excess(double inBlock, double speed, double min, double max) {
 		double rest = inBlock + coast(speed);
-		boolean over = speed > 0 ? rest > 1 - Body.HALF_WIDTH : rest < Body.HALF_WIDTH;
+		boolean over = speed > 0 ? rest > max - Body.HALF_WIDTH : rest < min + Body.HALF_WIDTH;
 		return over ? speed : 0;
 	}
 }

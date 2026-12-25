@@ -26,6 +26,15 @@ class GuideTest {
 		assertNext(new Pos(9, 1, 0), flat().column(8, 1, 1, 2), 7.5, 0.5);
 	}
 
+	@Test
+	void leadsThroughADoorwayStepByStep() {
+		TestGrid door = flat().door(5, 1, 0, 0, 1);
+		assertNext(new Pos(4, 1, 0), door, 0.5, 0.5);
+		assertNext(new Pos(5, 1, 0), door, 4.5, 0.5);
+		assertNext(new Pos(6, 1, 0), door, 5.5, 0.5);
+		assertNext(GUIDE.end(), door, 6.5, 0.5);
+	}
+
 	/** After a push, the next place counts even when something is in between: the player has to get back somehow. */
 	@Test
 	void leadsToTheNextPlaceInAnyCase() {

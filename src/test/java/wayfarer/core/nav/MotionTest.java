@@ -58,9 +58,9 @@ class MotionTest {
 		Pos east = BLOCK.offset(1, 0, 0);
 		Pos south = BLOCK.offset(0, 0, 1);
 		Motion m = standing(0.8, 0.6); // the body is 0.6 wide
-		assertFalse(m.reachesOverSide(BLOCK, east), "going east, only north and south count");
-		assertTrue(m.reachesOverSide(BLOCK, south), "going south, over the east side");
-		assertTrue(standing(0.5, 0.2).reachesOverSide(BLOCK, east), "going east, over the north side");
+		assertFalse(m.reachesOverSide(BLOCK, east, Gap.WHOLE), "going east, only north and south count");
+		assertTrue(m.reachesOverSide(BLOCK, south, Gap.WHOLE), "going south, over the east side");
+		assertTrue(standing(0.5, 0.2).reachesOverSide(BLOCK, east, Gap.WHOLE), "going east, over the north side");
 	}
 
 	@Test
@@ -74,12 +74,27 @@ class MotionTest {
 
 	@Test
 	void excessIsTheSpeedThatTakesTheBodyOverTheSide() {
-		assertEquals(0, sliding(0.05, 0).excessX(BLOCK), "the body stays in");
-		assertEquals(0.2, sliding(0.2, 0).excessX(BLOCK), "east");
-		assertEquals(-0.2, sliding(-0.2, 0).excessX(BLOCK), "west");
-		assertEquals(0, sliding(0, 0.05).excessZ(BLOCK), "the body stays in");
-		assertEquals(0.2, sliding(0, 0.2).excessZ(BLOCK), "south");
-		assertEquals(-0.2, sliding(0, -0.2).excessZ(BLOCK), "north");
+		assertEquals(0, sliding(0.05, 0).excessX(BLOCK, Gap.WHOLE), "the body stays in");
+		assertEquals(0.2, sliding(0.2, 0).excessX(BLOCK, Gap.WHOLE), "east");
+		assertEquals(-0.2, sliding(-0.2, 0).excessX(BLOCK, Gap.WHOLE), "west");
+		assertEquals(0, sliding(0, 0.05).excessZ(BLOCK, Gap.WHOLE), "the body stays in");
+		assertEquals(0.2, sliding(0, 0.2).excessZ(BLOCK, Gap.WHOLE), "south");
+		assertEquals(-0.2, sliding(0, -0.2).excessZ(BLOCK, Gap.WHOLE), "north");
+	}
+
+	/** The leaf of a door is on the east side, so the body may be from 0.3 to 0.5125 into the block. */
+	@Test
+	void theLeafOfADoorTakesAPartOfTheBlock() {
+		Gap east = Gap.of(Cell.doorway(1, 0));
+		Pos south = BLOCK.offset(0, 0, 1);
+		assertFalse(standing(0.51, 0.6).reachesOverSide(BLOCK, south, east));
+		assertTrue(standing(0.52, 0.6).reachesOverSide(BLOCK, south, east), "it would run into the leaf");
+		assertTrue(standing(0.29, 0.6).reachesOverSide(BLOCK, south, east), "over the other side");
+		assertEquals(0, sliding(0.005, 0).excessX(BLOCK, east), "0.51 into it");
+		assertEquals(0.01, sliding(0.01, 0).excessX(BLOCK, east), "0.52 into it");
+		assertEquals(0, sliding(0, 0.05).excessZ(BLOCK, east), "along the leaf");
+		assertEquals(0.40625 - 0.5, standing(0.5, 0.5).toMiddleX(BLOCK, east), 1e-9, "the middle of what is free");
+		assertEquals(0, standing(0.5, 0.5).toMiddleZ(BLOCK, east), 1e-9);
 	}
 
 	@Test
@@ -91,8 +106,8 @@ class MotionTest {
 	@Test
 	void theDistanceToABlockIsMeasuredToItsMiddle() {
 		assertEquals(5, standing(0.5, 0.5).distance(BLOCK.offset(3, 7, -4)), 1e-9, "whatever its height");
-		assertEquals(-0.3, standing(0.8, 0.1).toMiddleX(BLOCK), 1e-9);
-		assertEquals(0.4, standing(0.8, 0.1).toMiddleZ(BLOCK), 1e-9);
+		assertEquals(-0.3, standing(0.8, 0.1).toMiddleX(BLOCK, Gap.WHOLE), 1e-9);
+		assertEquals(0.4, standing(0.8, 0.1).toMiddleZ(BLOCK, Gap.WHOLE), 1e-9);
 	}
 
 	@Test

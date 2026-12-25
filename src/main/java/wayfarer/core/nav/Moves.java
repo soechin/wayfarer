@@ -32,8 +32,9 @@ public final class Moves {
 		List<Move> out = new ArrayList<>();
 		Place start = grid.place(from);
 		if (start == null) return out;
+		Gap gap = Gap.of(grid, start.room(start.floor()));
 		for (Pos side : from.beside()) {
-			Move move = toward(grid, start, side);
+			Move move = gap.isOpenTo(side.x() - from.x(), side.z() - from.z()) ? toward(grid, start, side) : null;
 			if (move != null) out.add(move);
 		}
 		return out;
@@ -65,13 +66,28 @@ public final class Moves {
 			Place to = Place.of(pos, in, below);
 			if (to != null) {
 				double step = step(from, to);
-				if (!Double.isNaN(step) && grid.open(room(from, to))) return new Move(pos, step);
+				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step);
 			}
-			// The body passes through the block above the feet, so nothing below can be reached if that is not open.
-			if (pos.y() <= y + 1 && in.kind() != Cell.Kind.OPEN) return null;
+			// The body passes through the block above the feet, so nothing below can be reached if there is no room.
+			if (pos.y() <= y + 1 && !in.hasRoom()) return null;
 			in = below;
 		}
 		return null;
+	}
+
+	/**
+	 * Whether there is room for the body all the way, without the leaf of a door in between. Design choice: it never drops into a doorway,
+	 * because it could land on the edge of the leaf. Cost: hardly any, as there is a wall above most doors.
+	 */
+	private static boolean isFree(Grid grid, Place from, Place to, double step) {
+		boolean drops = step < -Body.STEP_HEIGHT;
+		for (Pos p : room(from, to)) {
+			Cell cell = grid.cell(p);
+			Pos other = p.sameColumn(to.pos()) ? from.pos() : to.pos();
+			if (!cell.hasRoom() || !Gap.of(cell).isOpenTo(other.x() - p.x(), other.z() - p.z())) return false;
+			if (drops && cell.kind() == Cell.Kind.DOORWAY) return false;
+		}
+		return true;
 	}
 
 	/** How high the feet can get with one move: a jump reaches the next block above them, and not the one after that. */
@@ -80,7 +96,7 @@ public final class Moves {
 	}
 
 	/**
-	 * The blocks that have to be open for a move to a neighboring place, from the top down, and those above {@code from} first. A
+	 * The blocks that need room for the body for a move to a neighboring place, from the top down, and those above {@code from} first. A
 	 * move that does not go up needs no more room there than the body has already.
 	 */
 	public static List<Pos> room(Place from, Place to) {

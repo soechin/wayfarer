@@ -43,6 +43,19 @@ class StrideTest {
 		assertTrue(end(ahead, Keys.FORWARD, false).z() <= 0.7);
 	}
 
+	/** In a doorway to the south, with its leaf on the east side. */
+	@Test
+	void getsOutOfADoorwayButNotThroughItsLeaf() {
+		TestGrid doorway = flat().door(0, 1, 0, 1, 0).column(1, 1, 0, 3).column(-1, 1, 0, 3);
+		assertTrue(of(doorway, standing(), Keys.FORWARD).goes());
+		assertEquals(end(flat(), Keys.FORWARD, false), end(doorway, Keys.FORWARD, false));
+		assertEquals(end(flat(), Keys.BACK, false), end(doorway, Keys.BACK, false));
+		assertEquals(0.5, end(doorway, Keys.LEFT, false).x(), 0.0125 + 1e-6, "the leaf");
+		assertEquals(0.3, end(doorway, Keys.RIGHT, false).x(), 0.21, "the frame");
+		TestGrid shut = flat().door(0, 1, 0, 0, 1);
+		assertEquals(0.5, end(shut, Keys.FORWARD, false).z(), 0.0125 + 1e-6, "closed");
+	}
+
 	/** As after a push into the corner of a block; vanilla lets them out. */
 	@Test
 	void getsOutOfAWall() {

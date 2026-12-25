@@ -299,9 +299,11 @@ public final class Walker {
 	}
 
 	private Move walk(Motion m, Pos target) {
-		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn. On a
-		// straight way there is none.
-		Pos aim = straightFrom == null && m.over(last) && m.reachesOverSide(last, target) ? last : target;
+		// What the leaf of a door leaves free at both ends of the step. A straight way leads through no doorway.
+		Gap gap = straightFrom == null ? Gap.at(grid, last).and(Gap.at(grid, target)) : Gap.WHOLE;
+		// Going on while the body reaches over a side would drag it through the block at the inner corner, which may burn, or against the
+		// leaf of a door. On a straight way there is none.
+		Pos aim = straightFrom == null && m.over(last) && m.reachesOverSide(last, target, gap) ? last : target;
 		if (slidesAside && canBrake(m, Math.hypot(m.asideX(aim), m.asideZ(aim)))) return brake(m.asideX(aim), m.asideZ(aim));
 		slidesAside = false;
 
@@ -309,8 +311,8 @@ public final class Walker {
 		// player has to land, stop or turn, both axes matter, already on the way there: on ice, braking inside is too late.
 		// Not during a jump until it is over the block, because it needs its speed to get there.
 		boolean bothAxes = staysIn && (m.onGround() || !climbs || m.over(target));
-		double overX = bothAxes || target.x() == last.x() ? m.excessX(target) : 0;
-		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target) : 0;
+		double overX = bothAxes || target.x() == last.x() ? m.excessX(target, gap) : 0;
+		double overZ = bothAxes || target.z() == last.z() ? m.excessZ(target, gap) : 0;
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
 		boolean onLedge = lands && m.over(target) && m.onGround() && m.y() > floor + EPSILON;
@@ -318,8 +320,8 @@ public final class Walker {
 		boolean slidesOff = onLedge && m.speed() > 0 && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
-		double dx = m.toMiddleX(aim);
-		double dz = m.toMiddleZ(aim);
+		double dx = m.toMiddleX(aim, gap);
+		double dz = m.toMiddleZ(aim, gap);
 		float yaw = Math.hypot(dx, dz) < EPSILON ? Float.NaN : yaw(dx, dz);
 		boolean jump = climbs && aim.equals(target) && m.onGround() && m.blocked() && floor - m.y() > Body.STEP_HEIGHT;
 		return new Move(State.WALKING, yaw, Keys.FORWARD, jump);

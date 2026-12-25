@@ -42,6 +42,14 @@ public interface Grid {
 		};
 	}
 
+	/** The same world for whoever leads around doors: a doorway is avoided, whether the door is open or not. */
+	default Grid withoutDoorways() {
+		return (x, y, z) -> {
+			Cell cell = cell(x, y, z);
+			return cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
+		};
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));
@@ -53,10 +61,10 @@ public interface Grid {
 		return place == null ? Double.NaN : place.floor();
 	}
 
-	/** Whether all of these blocks are open, such as the {@link Place#room} for a body. */
+	/** Whether a body can be in all of these blocks, such as its {@link Place#room}. */
 	default boolean open(List<Pos> room) {
 		for (Pos p : room) {
-			if (cell(p).kind() != Cell.Kind.OPEN) return false;
+			if (!cell(p).hasRoom()) return false;
 		}
 		return true;
 	}
