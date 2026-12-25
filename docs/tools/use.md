@@ -136,7 +136,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
-- A hoe and a shovel do nothing to the bottom of a block.
+- A hoe and a shovel do nothing to the bottom of the ground. Only a hoe on `rooted_dirt` works from any side.
 - To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
 - The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
@@ -251,7 +251,7 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 
 - **To take** water or lava, it looks at a point of it that is in sight, near its surface if possible.
 - **To pour or to light something**, it looks at the side of a block beside the place, as [place_block](place_block.md) does.
-- **For everything else on a place**, it looks at the block itself, at any point that is in sight. For a hoe and a shovel, that is not on its bottom.
+- **For everything else on a place**, it looks at the block itself, at any point that is in sight. For a hoe and a shovel on the ground, that is not on its bottom, except for a hoe on `rooted_dirt`.
 - **For an animal**, it looks at any point of its body that is in sight, and follows it in each tick while it walks.
 - The server itself looks from the eyes of the player for what a bucket or a bottle meets. So before one is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
 - For these it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
@@ -400,7 +400,7 @@ Taken:
 Poured:
 
 - Water beside a chest, which stays closed and dry.
-- Water on the ground 3 blocks away while the client does 3 ticks at once, as at 10 frames a second. It comes to that place and not to the one behind it.
+- Water on the ground 3 blocks away while the client does 3 ticks at once, one more than at 10 frames a second. It comes to that place and not to the one behind it.
 - Water beside lava, which becomes obsidian.
 - Lava beside water, which becomes obsidian.
 
