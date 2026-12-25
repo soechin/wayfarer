@@ -10,6 +10,7 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
@@ -98,7 +99,7 @@ public final class Switching {
 		private final ItemsAround around;
 		/** Follows what comes off with the block, and the player who falls, after the last click. */
 		private final Drops drops = new Drops();
-		private final ClientInput standing = new ClientInput();
+		private final ClientInput standing = new RestInput();
 		private BlockClick click;
 		private ClickProgress progress;
 		/** The state that this click is to bring, or null before the player has aimed. */

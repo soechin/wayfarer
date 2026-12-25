@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockSurroundings;
@@ -51,7 +52,7 @@ final class GivingGold implements Action {
 	private static final int NEW = 10;
 
 	private final LocalPlayer player;
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	private final BarterProgress progress;
 	private final Barters barters = new Barters();
 	private GiftProgress gift = new GiftProgress();

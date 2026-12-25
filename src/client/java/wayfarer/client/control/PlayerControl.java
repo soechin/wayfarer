@@ -121,7 +121,7 @@ public final class PlayerControl {
 	}
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean defends) {
-		active = new Active(action, player, player.input, new CompletableFuture<>(), cancelled, defends);
+		active = new Active(action, player, AfloatInput.without(player.input), new CompletableFuture<>(), cancelled, defends);
 		given = action.input();
 		player.input = given;
 		return active.done();
@@ -143,7 +143,7 @@ public final class PlayerControl {
 	 */
 	private boolean isLeftToTheAi(Minecraft mc) {
 		if (!control.plays() || mc.player.isSleeping() || mc.player.isUsingItem()) return false;
-		Input keys = mc.player.input.keyPresses;
+		Input keys = AfloatInput.without(mc.player.input).keyPresses;
 		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}
 
@@ -152,6 +152,21 @@ public final class PlayerControl {
 	}
 
 	private void tick(Minecraft mc) {
+		act(mc);
+		if (active == null && mc.player != null) keepAfloat(mc);
+	}
+
+	/**
+	 * Presses jump for a player who would sink while the AI thinks. Measured: they sink a block in 40 ticks, and do not come up again by themselves.
+	 * One who sneaks wants to dive.
+	 */
+	private void keepAfloat(Minecraft mc) {
+		ClientInput input = mc.player.input;
+		boolean sinks = RestInput.sinks(mc.player) && isLeftToTheAi(mc) && !AfloatInput.without(input).keyPresses.shift();
+		mc.player.input = sinks ? AfloatInput.with(input) : AfloatInput.without(input);
+	}
+
+	private void act(Minecraft mc) {
 		endIfCancelled();
 		if (!mc.isPaused()) control.playing().tick(active != null && !active.defends());
 		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) defend(mc.player);

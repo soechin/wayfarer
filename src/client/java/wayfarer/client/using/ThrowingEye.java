@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
@@ -51,7 +52,7 @@ final class ThrowingEye implements Action {
 
 	private final LocalPlayer player;
 	private final EyeWays ways;
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	private final ClickProgress click = new ClickProgress();
 	private final EyeProgress progress = new EyeProgress();
 	/** The eyes in the air before the click, or null before that. */

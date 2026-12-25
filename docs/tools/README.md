@@ -191,6 +191,17 @@ In the fight:
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
+## In water
+
+A player who presses nothing sinks 1 block in 2 seconds (measured), and does not come up again. So while the AI plays, the player holds jump by themselves in water that is too deep to stand in, and stays at the surface, where they can breathe:
+
+- While the AI thinks, for up to 30 seconds after its last call.
+- During an action in which the player does not walk, such as eating or crafting, and in a fight.
+
+It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
+
+None of this holds for lava.
+
 ## On the screen
 
 What the player sees of the AI. It needs nothing from the AI, only what the mod itself is doing.
@@ -385,6 +396,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - The reply of a `drop` that makes room has none. When the slot is filled again, the event comes again.
 - With a full inventory there is none after coming to the nether, or when the server says some ticks late what is in it.
 - An event that was not told before the world was left is not told after entering it again with a full inventory.
+
+### WaterGameTest
+
+- While the AI thinks for 5 seconds after `get_status`, the player stays at the surface with all their air, and also while they eat.
+- Sneaking takes them down, and when the key is let go they come up again.
+- While paused they sink, with keyboard input, and after resuming they come up again.
 
 ### LostFocusGameTest
 

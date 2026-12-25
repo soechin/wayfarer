@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.Station;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
@@ -82,7 +83,7 @@ public final class Crafting {
 		private final Station<CraftingScreen> table;
 		private final Work work;
 		private final CraftProgress progress;
-		private final ClientInput input = new ClientInput();
+		private final ClientInput input = new RestInput();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
 		private OpenGrid grid;
 

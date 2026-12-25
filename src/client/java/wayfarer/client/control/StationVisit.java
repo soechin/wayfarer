@@ -28,7 +28,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	private final ErrorCode unfinished;
 	private final Station<AbstractContainerScreen<? extends M>> station;
 	private final StationProgress progress = new StationProgress();
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	private final String doing;
 	private final Phrase title;
 	/** The block that is opened, or null when it is a mob. */

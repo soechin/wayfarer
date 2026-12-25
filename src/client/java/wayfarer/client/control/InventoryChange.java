@@ -16,7 +16,7 @@ public abstract class InventoryChange implements Action {
 	/** The error when it stops before the server has done it. */
 	private final ErrorCode unfinished;
 	private InventoryProgress progress = new InventoryProgress();
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 
 	protected InventoryChange(LocalPlayer player, ErrorCode unfinished) {
 		this.player = player;

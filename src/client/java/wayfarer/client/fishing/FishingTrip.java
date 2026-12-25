@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.mixin.FishingHookAccessor;
 import wayfarer.client.world.ArrivingItem;
@@ -35,7 +36,7 @@ import java.util.List;
 /** Casts and reels in from one place until there are enough catches, or it is time to answer. The player stands still. */
 final class FishingTrip implements Action {
 	private final LocalPlayer player;
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	private final FishProgress progress;
 	private final Catches catches = new Catches();
 	private CastProgress cast = new CastProgress();

@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -37,7 +38,7 @@ final class UsingOnAnimal implements Action {
 	private final EntityType<?> kind;
 	private final Item item;
 	private final OnAnimal use;
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	private final AnimalProgress progress = new AnimalProgress();
 	/** Those with which nothing has come of a click. */
 	private final Set<Animal> unmoved = new HashSet<>();

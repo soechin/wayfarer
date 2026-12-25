@@ -13,6 +13,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
@@ -93,8 +94,8 @@ public final class Entering {
 		private final BlockPos pos;
 		private final Action walk;
 		private final PortalProgress progress = new PortalProgress();
-		/** Presses nothing. */
-		private final ClientInput rest = new ClientInput();
+		/** For when the player does not walk. */
+		private final ClientInput rest = new RestInput();
 		/** Whether the player is through with the walk, because they are in the portal. */
 		private boolean entered;
 		/** Whether that is an end portal, which they fall through while the server answers. */

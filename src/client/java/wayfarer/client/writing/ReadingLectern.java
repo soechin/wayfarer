@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.Station;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Books;
@@ -31,7 +32,7 @@ final class ReadingLectern implements Action {
 	private final int from;
 	private final Station<LecternScreen> station;
 	private final StationProgress progress = new StationProgress();
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 
 	ReadingLectern(LocalPlayer player, BlockPos pos, int from) {
 		this.player = player;

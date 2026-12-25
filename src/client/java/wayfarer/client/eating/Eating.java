@@ -11,6 +11,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
@@ -70,7 +71,7 @@ public final class Eating {
 		/** What is left of it when it is eaten, such as a bowl, or null. */
 		private final Item rest;
 		private final EatProgress progress;
-		private final ClientInput input = new ClientInput();
+		private final ClientInput input = new RestInput();
 		private Food food;
 		/** How it was before the first bite. */
 		private int rests;

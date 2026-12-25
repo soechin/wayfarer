@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
@@ -30,7 +31,7 @@ final class UsingOnPlace implements Action {
 	private final Item item;
 	private final Use use;
 	private final SneakInput sneaking = new SneakInput();
-	private final ClientInput standing = new ClientInput();
+	private final ClientInput standing = new RestInput();
 	/** How often to use it at most. */
 	private final int times;
 	private ClickProgress progress = new ClickProgress();

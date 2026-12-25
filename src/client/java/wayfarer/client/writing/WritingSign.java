@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.Station;
 import wayfarer.client.mixin.SignScreenAccessor;
 import wayfarer.client.world.BlockChanges;
@@ -39,7 +40,7 @@ final class WritingSign implements Action {
 	private final WriteOrder order;
 	private final Station<AbstractSignEditScreen> station;
 	private final SignProgress progress = new SignProgress();
-	private final ClientInput input = new ClientInput();
+	private final ClientInput input = new RestInput();
 	/** Which side to write on, and what is to be there; known once it can be done. */
 	private String side;
 	private List<String> lines;

@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.world.BlockSurroundings;
@@ -71,8 +72,8 @@ final class RoadWork implements Action {
 	private final RoadProgress progress;
 	/** The places where a block could not be dug or placed, so that the road leads around them from then on. */
 	private final Set<Pos> kept = new HashSet<>();
-	/** Presses nothing. */
-	private final ClientInput rest = new ClientInput();
+	/** For when the player does not walk. */
+	private final ClientInput rest = new RestInput();
 	private RoadPlan plan;
 	/** The search for the next part of the road, or null while there is still something to do on this one. */
 	private WideningSearch search;

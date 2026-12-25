@@ -2744,6 +2744,17 @@ How long the screen of a block or a mob is still expected after the action that 
 | `fiveSecondsAfterAClickThatIsNeverAnsweredNoneIsExpected` | After these five seconds it is over |
 | `whatOpensAfterTheClickThatFollowsOneThatIsNeverAnsweredStaysOpen` | When the player has clicked on a mob again, the next screen is for that click |
 
+### AfloatTest
+
+When a player presses jump by themselves in water.
+
+| Test | What it checks |
+|---|---|
+| `whoeverSwimsPressesJump` | At the surface, below it, and on the bottom with the head under water |
+| `whoeverHasTheHeadOutOnTheirFeetDoesNot` | Not in shallow water with the head out |
+| `outOfWaterNobodyDoes` | Not on land |
+| `whoeverRidesOrFliesDoesNot` | Not in a boat, on an animal or while flying |
+
 ### ControlTest
 
 Which tools may run, which one ran last, and whether the AI plays.

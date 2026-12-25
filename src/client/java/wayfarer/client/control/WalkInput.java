@@ -1,5 +1,6 @@
 package wayfarer.client.control;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
@@ -7,7 +8,7 @@ import wayfarer.core.nav.Keys;
 
 /**
  * Stands in for the keyboard while the AI walks: the player's movement comes from here, and vanilla physics does
- * the rest.
+ * the rest. In deep water, a player who stands still in a fight stays at the surface.
  */
 public final class WalkInput extends ClientInput {
 	private Keys keys = Keys.NONE;
@@ -23,7 +24,8 @@ public final class WalkInput extends ClientInput {
 
 	@Override
 	public void tick() {
-		keyPresses = new Input(keys.ahead() > 0, keys.ahead() < 0, keys.left() > 0, keys.left() < 0, jump, false, sprint);
+		keyPresses = new Input(keys.ahead() > 0, keys.ahead() < 0, keys.left() > 0, keys.left() < 0,
+			jump || keys == Keys.NONE && RestInput.sinks(Minecraft.getInstance().player), false, sprint);
 		moveVector = new Vec2(keys.left(), keys.ahead()).normalized();
 	}
 

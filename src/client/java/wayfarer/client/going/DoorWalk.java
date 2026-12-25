@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.switching.Switches;
 import wayfarer.client.switching.Switching;
@@ -31,8 +32,8 @@ final class DoorWalk implements Action {
 	private final Goal goal;
 	private final RouteSearch search;
 	private final Journey journey;
-	/** Presses nothing. */
-	private final ClientInput rest = new ClientInput();
+	/** For when the player does not walk. */
+	private final ClientInput rest = new RestInput();
 	/** The blocks around the player when they last set out. */
 	private Grid grid;
 	private Journey.Next next;

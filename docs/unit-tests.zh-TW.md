@@ -2744,6 +2744,17 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `fiveSecondsAfterAClickThatIsNeverAnsweredNoneIsExpected` | 過了這五秒就不再等 |
 | `whatOpensAfterTheClickThatFollowsOneThatIsNeverAnsweredStaysOpen` | 玩家又點了一次生物時，下一個畫面屬於新的那一次，不會關掉 |
 
+### AfloatTest
+
+玩家在水裡什麼時候會自己按跳躍。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverSwimsPressesJump` | 在水面、水面下，以及頭在水裡站在水底時 |
+| `whoeverHasTheHeadOutOnTheirFeetDoesNot` | 站在淺水裡、頭在外面時不按 |
+| `outOfWaterNobodyDoes` | 在陸地上不按 |
+| `whoeverRidesOrFliesDoesNot` | 在船上、騎著動物或飛行時不按 |
+
 ### ControlTest
 
 哪些工具能執行、最近執行的是哪個，以及 AI 是不是在玩。

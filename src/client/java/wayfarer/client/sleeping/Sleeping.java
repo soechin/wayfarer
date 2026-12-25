@@ -19,6 +19,7 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.RestInput;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.DayTime;
@@ -91,7 +92,7 @@ public final class Sleeping {
 		private final BlockClick click;
 		private final SleepProgress progress = new SleepProgress();
 		private final MouseHold mouse = new MouseHold();
-		private final ClientInput input = new ClientInput();
+		private final ClientInput input = new RestInput();
 
 		Rest(LocalPlayer player, BlockPos pos) {
 			this.player = player;
