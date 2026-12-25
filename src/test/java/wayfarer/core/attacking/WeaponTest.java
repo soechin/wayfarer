@@ -2,6 +2,8 @@ package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
 
+import wayfarer.core.attacking.Weapon.Charge;
+
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -69,6 +71,15 @@ class WeaponTest {
 		List<Weapon> weapons = List.of(HAND, HAND, HAND);
 		assertEquals(2, Weapon.best(weapons, 2, ZOMBIE, true, false, UnaryOperator.identity()));
 		assertEquals(0, Weapon.best(weapons, 5, ZOMBIE, true, false, UnaryOperator.identity()));
+	}
+
+	/** What counts is the time since the last hit, on whichever mob. */
+	@Test
+	void theChargeOfAHitIsComparedToOneThatComesAsSoonAsItCounts() {
+		Charge charge = new Charge(1.6, 4);
+		assertEquals(1, charge.after(6));
+		assertEquals(STONE_SWORD.damageAfter(4) / STONE_SWORD.damageAfter(10), charge.after(0), 1e-9);
+		assertEquals(STONE_SWORD.damageAfter(12) / STONE_SWORD.damageAfter(10), charge.between(12), 1e-9);
 	}
 
 	/** The best one while something else is in hand. */

@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Strikes;
 
 import java.util.Collections;
 import java.util.List;
@@ -11,27 +12,28 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static wayfarer.core.attacking.Fights.foe;
 
 /** The numbers of the mobs are those of vanilla on normal difficulty, for a player without armor. */
 class FightOddsTest {
-	private static final Foe ZOMBIE = new Foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, false);
-	private static final Foe ZOMBIE_ON_STAIRS = new Foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, false);
-	private static final Foe ANGRY_ENDERMAN = new Foe(11, 7, 0.45, 0, true, 1.25, Attack.HITS, false);
+	private static final Foe ZOMBIE = foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, false);
+	private static final Foe ZOMBIE_ON_STAIRS = foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, false);
+	private static final Foe ANGRY_ENDERMAN = foe(11, 7, 0.45, 0, true, 1.25, Attack.HITS, false);
 	/** What pushes it does not lift it, so it is back before the next hit. */
-	private static final Foe ENDERMAN_BELOW_A_CEILING = new Foe(11, 7, 0.45, 0, true, 0.1, Attack.HITS, false);
-	private static final Foe HOGLIN = new Foe(11, 6, 0.3, 0.6, true, 1.25, Attack.HITS, false);
-	private static final Foe SKELETON = new Foe(6, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false);
+	private static final Foe ENDERMAN_BELOW_A_CEILING = foe(11, 7, 0.45, 0, true, 0.1, Attack.HITS, false);
+	private static final Foe HOGLIN = foe(11, 6, 0.3, 0.6, true, 1.25, Attack.HITS, false);
+	private static final Foe SKELETON = foe(6, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false);
 
 	@Test
 	void whatIsPushedAwayCostsNothing() {
 		assertLoss(0, ZOMBIE);
 		// The fastest one that never got to the player when it was measured, a vindicator.
-		assertLoss(0, new Foe(7, 14, 0.35, 0, true, 1.25, Attack.HITS, false));
+		assertLoss(0, foe(7, 14, 0.35, 0, true, 1.25, Attack.HITS, false));
 	}
 
 	@Test
 	void aLittleResistanceDoesNotMatter() {
-		assertLoss(0, new Foe(6, 3, 0.23, 0.05, true, 1.25, Attack.HITS, false));
+		assertLoss(0, foe(6, 3, 0.23, 0.05, true, 1.25, Attack.HITS, false));
 	}
 
 	/** The player goes back meanwhile. */
@@ -54,6 +56,8 @@ class FightOddsTest {
 	@Test
 	void whereThereIsRoomTheyAllHitAtOnce() {
 		assertLoss((11 + 22) * 10 / 20.0 * 7, ENDERMAN_BELOW_A_CEILING, ENDERMAN_BELOW_A_CEILING);
+		// Only one hit in 10 ticks counts, so the third one does not make it worse.
+		assertLoss((11 + 22 + 22) * 10 / 20.0 * 7, ENDERMAN_BELOW_A_CEILING, ENDERMAN_BELOW_A_CEILING, ENDERMAN_BELOW_A_CEILING);
 	}
 
 	@Test
@@ -76,15 +80,54 @@ class FightOddsTest {
 
 	@Test
 	void aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt() {
-		assertLoss(14.7, new Foe(6, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, false));
-		assertLoss(0, new Foe(6, 7.6, 0.25, 0, true, 1.25, Attack.EXPLODES, false));
-		assertLoss(0, new Foe(1, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, false));
+		assertLoss(14.7, foe(6, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, false));
+		assertLoss(0, foe(6, 7.6, 0.25, 0, true, 1.25, Attack.EXPLODES, false));
+		assertLoss(0, foe(1, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, false));
 	}
 
 	@Test
-	void aShieldStopsAnExplosionAndMostHitsWhereThereIsNoRoom() {
-		assertLoss(0, new Foe(6, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, true));
-		assertLoss(6 * 10 / 60.0 * 3, new Foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, true));
+	void aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom() {
+		assertLoss(0, foe(6, 14.7, 0.25, 0, false, 1.25, Attack.EXPLODES, true));
+		assertLoss(0, foe(6, 3, 0.23, 0, false, 1.25, Attack.HITS, true));
+	}
+
+	/** Its blow does not come alone: the player hits each right after its own blow, and the others strike whenever they do. */
+	@Test
+	void theMoreMobsStrikeTheFewerGapsThereAreForAHit() {
+		Foe slow = foe(1, 7, 0.45, 0, true, 0.1, Attack.HITS, true);
+		assertLoss(0, slow, slow, slow);
+		assertLoss(7 * (FightOdds.withoutGap(4, 20) + FightOdds.withoutGap(3, 20)), slow, slow, slow, slow, slow);
+	}
+
+	/** By the formula for points on a circle, written out for a few. */
+	@Test
+	void howLikelyThereIsNoGap() {
+		assertEquals(0, FightOdds.withoutGap(0, 20));
+		assertEquals(0, FightOdds.withoutGap(1, 20));
+		assertEquals(0, FightOdds.withoutGap(2, 20), 1e-9);
+		assertEquals(1 - 3 * 0.65 * 0.65 + 3 * 0.3 * 0.3, FightOdds.withoutGap(3, 20), 1e-9);
+		assertEquals(1, FightOdds.withoutGap(1, 7), "it strikes again before the shield is up");
+		assertTrue(FightOdds.withoutGap(5, 40) < FightOdds.withoutGap(5, 20));
+	}
+
+	/** As a slime, which hurts whoever it touches. */
+	@Test
+	void whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt() {
+		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, true, false));
+		assertLoss(6 * 4, slime);
+	}
+
+	@Test
+	void whatStrikesSeldomCostsLess() {
+		Foe hoglin = new Foe(11, 0.3, 0.6, false, 1.25, new Strikes(Attack.HITS, 6, 40, false, false));
+		assertLoss(11 * 10 / 40.0 * 6, hoglin);
+	}
+
+	@Test
+	void aHitIsWorthWhatItSaves() {
+		assertEquals(10 / 20.0 * 3, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), 1e-9);
+		assertEquals(0, FightOdds.worth(List.of(ZOMBIE), 0));
+		assertEquals(8, FightOdds.worth(List.of(foe(1, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false)), 0), "it was the last one");
 	}
 
 	@Test

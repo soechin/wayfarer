@@ -27,8 +27,31 @@ public record Weapon(double damage, double speed, boolean sweeps, boolean toRepa
 
 	/** The damage of a hit so many game ticks after the last one, before armor. */
 	double damageAfter(int ticks) {
+		return damage * share(speed, ticks);
+	}
+
+	/** Which part of its damage a weapon with that speed does so many game ticks after the last hit. */
+	private static double share(double speed, int ticks) {
 		double charge = Math.min(1, (ticks + PARTIAL_TICK) * speed / TICKS_PER_SECOND);
-		return damage * (LEAST + (1 - LEAST) * charge * charge);
+		return LEAST + (1 - LEAST) * charge * charge;
+	}
+
+	/**
+	 * How strong the next hits are. Vanilla: the charge begins anew with each hit, whichever mob it is on ({@code Player.resetAttackStrengthTicker}).
+	 *
+	 * @param speed how often the weapon is fully charged in a second
+	 * @param since how many game ticks ago the last hit was
+	 */
+	public record Charge(double speed, int since) {
+		/** A hit in so many ticks, as a part of one that comes as soon as it counts on the same mob. */
+		double after(int ticks) {
+			return between(since + ticks);
+		}
+
+		/** The same of a hit so many ticks after another one. */
+		double between(int ticks) {
+			return share(speed, ticks) / share(speed, RECOVERY);
+		}
 	}
 
 	/** The game ticks from one hit to the next: as soon as it counts against mobs that hit back, otherwise at full charge. */

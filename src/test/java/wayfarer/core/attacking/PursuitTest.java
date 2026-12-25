@@ -97,6 +97,6 @@ class PursuitTest {
 	}
 
 	private static Foe foe(double speed, double resistance, double above) {
-		return new Foe(6, 3, speed, resistance, true, above, Attack.HITS, false);
+		return Fights.foe(6, 3, speed, resistance, true, above, Attack.HITS, false);
 	}
 }

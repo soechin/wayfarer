@@ -28,14 +28,17 @@ OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
 
 When a mob attacks during another tool or between two calls, the player [fights back by themselves](README.md#fighting-back) in the same way.
 
-The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a second ahead. What comes first in this list matters more:
+The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a little more than a second ahead. For each they work out which blows, arrows and explosions would land and when: from where the mobs are and how they walk, how often their kind strikes, and when each of them struck last. What comes first in this list matters more:
 
-1. Not to slide or be pushed into lava, fire or a deep drop.
-2. To hit something in that time, instead of only staying away.
-3. To lose the least health to blows, arrows and explosions.
-4. To hit as soon as possible.
-5. To keep the mobs farther away than they reach.
-6. To get to where they want to be: at the mob, or behind something.
+1. Not to slide into lava, fire or a deep drop.
+2. Not to die.
+3. To hit something or to get closer, when they have waited for a second without either.
+4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. A blow that would throw them into lava, fire or a deep drop counts as all of their health.
+5. To hit as soon as possible.
+6. To keep the mobs farther away than they reach.
+7. To get to where they want to be: at the mob, or behind something.
+
+Neither to step aside nor to block comes first by rule. Where there is room to go back, that costs less, and where there is none, the shield does.
 
 The rest follows from how vanilla works:
 
@@ -56,11 +59,11 @@ For all of that:
 
 ### The shield
 
-With a shield in the off hand, where [equip](equip.md) puts it, the player raises it by themselves when they stand while a mob attacks them. In vanilla they can hardly walk behind it, so they stand there only where moving is no better, as in a tunnel or on a stairway:
+With a shield in the off hand, where [equip](equip.md) puts it, the player raises it by themselves when they stand while a mob attacks them, also before the first blow. In vanilla they can hardly walk behind it, so they stand there only where moving is no better, as in a tunnel or on a stairway:
 
-- They face the nearest one. A shield stops only what comes from the front.
+- A shield stops only what comes from the front. So they face between the mobs when all that is coming is in front then, and otherwise what comes next.
 - To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
-- They do not hit when a blow, an arrow or an explosion could come before that, but wait for it, for at most 20 ticks.
+- They hit when that saves more health in the rest of the fight than it costs now. That is mostly right after a blow. When they have got nowhere for a second, they take the next moment in which they reach a mob.
 - An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
 
 ### Hunting
@@ -98,12 +101,12 @@ Everything else can be attacked. An animal of the player in a fence looks like a
 Before it begins, the tool works out what it will likely cost:
 
 - **What one hit costs**, from the damage of the mob and its weapon, the difficulty, and the armor of the player.
-- **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it hits all the time.
+- **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it strikes as often as its kind can: most mobs once a second, a hoglin every 2 seconds, and a slime all the time.
 - **How many there are**: each one after the fourth is counted with one hit.
 - **Arrows**: one from each archer, and one more.
 - **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
-- **What a shield stops**, when the player holds one: explosions, and most hits of what is not pushed away, except with an axe.
+- **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
 One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. With `anyway=true` it fights.
@@ -118,7 +121,7 @@ During a fight the player works that out again every second, with the health tha
 ## Limits
 
 - **Not every blow can be avoided.** On open ground, a single mob as a rule costs no health. These still hit now and then:
-  - An archer from close by or in a narrow place, and several of them.
+  - An archer from close by or in a narrow place, and several of them. Those hit about twice as often as the player expects, most of all on hard.
   - Many mobs at once.
   - A fast or heavy mob, such as an enderman or a ravager, in a small room or with a wall, a drop or lava behind the player.
   - A mob that is right beside the player when the fight begins.
@@ -190,6 +193,7 @@ Not attacked:
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - They get more than 16 blocks away from a warden. The event says `stopped=got_away`.
+- With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
 
 ### Not checked in the game
 

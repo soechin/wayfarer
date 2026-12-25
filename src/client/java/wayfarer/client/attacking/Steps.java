@@ -13,14 +13,18 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Blast;
+import wayfarer.core.attacking.FightOdds;
+import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.Footwork.Around;
+import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
+import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.attacking.Footwork.Step;
+import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Melee;
-import wayfarer.core.attacking.ShieldTiming;
 import wayfarer.core.attacking.Shot;
-import wayfarer.core.attacking.Weapon;
+import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
@@ -30,6 +34,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** Moves the player in a fight as {@link Footwork} says. Client thread only. */
@@ -54,6 +60,21 @@ final class Steps {
 	private static final double SWELLS_WITHIN = 3;
 	/** Design choice: what is slower lies in the ground, or falls down before it gets anywhere. */
 	private static final double FLIES = 0.3;
+
+	/** For when there is nothing to hit. */
+	private static final Charge NO_WEAPON = new Charge(1, 0);
+
+	/**
+	 * How far the player is with their hits.
+	 *
+	 * @param sent    the mob that they have hit without an answer yet, or null
+	 * @param since   how many ticks ago that was
+	 * @param open    those that they could hit right now
+	 * @param hurt    the last hit that they have taken
+	 * @param presses whether they have waited long enough for a better moment
+	 */
+	record Fighter(Mob sent, int since, Set<Mob> open, Hurt hurt, boolean presses) {
+	}
 
 	private final LocalPlayer player;
 	private final Shield shield;
@@ -91,32 +112,27 @@ final class Steps {
 		for (Mob mob : mobs) loaded.merge(mob, CrossbowItem.isCharged(mob.getMainHandItem()) ? begins ? LOADED : 1 : 0, (before, now) -> now == 0 ? 0 : before + 1);
 	}
 
-	/** Whether something could hurt the player before their shield is up again when they hit this mob now. */
-	boolean isOpenAfterHitting(Mob hit, List<Mob> mobs) {
-		At here = new At(player.getX(), player.getZ());
-		return mobs.stream().filter(MobFacts::swells).anyMatch(mob -> Shield.untilBlast((Creeper) mob) <= ShieldTiming.OPEN)
-			|| mobs.stream().filter(mob -> !MobFacts.shoots(mob)).anyMatch(mob -> melee(mob, mob == hit).arrives(here, ShieldTiming.OPEN))
-			|| shots(mobs).stream().anyMatch(shot -> shot.until(here) <= ShieldTiming.OPEN);
-	}
-
 	/**
-	 * Takes the step that is best now. In water and on a ladder the player stays where they are, because the rules are those for the ground.
+	 * What is best now, on the ground.
 	 *
-	 * @param mobs   those that are after the player
+	 * @param mobs   those that are after the player, the nearest first
 	 * @param goal   where to go, or null
 	 * @param leaves whether they only want to get there
-	 * @param hit    the mob that the player hits right now, so that they have to look at it, or null
 	 */
-	void take(List<Mob> mobs, Ground ground, Pos place, Goal goal, boolean leaves, Mob hit) {
-		if (player.isInWater() || player.onClimbable()) {
-			rest();
-			return;
-		}
-		List<Melee> near = mobs.stream().filter(mob -> !MobFacts.swells(mob) && !MobFacts.shoots(mob)).map(mob -> melee(mob, mob == hit)).toList();
-		List<Blast> blasts = mobs.stream().filter(MobFacts::swells).map(mob -> new Blast(mob.getX(), mob.getZ(), Shield.untilBlast((Creeper) mob), MobFacts.foe(player, mob).damage())).toList();
-		Step step = Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), hit == null && player.getFoodData().hasEnoughFood(),
-			new Around(near, blasts, shots(mobs), goal, leaves, shield.untilUp()));
-		if (step.sprints()) player.setYRot((float) step.yaw());
+	Choice choose(List<Mob> mobs, Ground ground, Pos place, Goal goal, boolean leaves, Fighter me) {
+		List<Foe> foes = mobs.stream().map(mob -> MobFacts.foe(player, mob)).toList();
+		List<Melee> near = IntStream.range(0, foes.size()).mapToObj(i -> melee(mobs.get(i), foes.get(i), FightOdds.worth(foes, i), me)).toList();
+		List<Blast> blasts = IntStream.range(0, foes.size()).filter(i -> MobFacts.swells(mobs.get(i)))
+			.mapToObj(i -> new Blast(mobs.get(i).getX(), mobs.get(i).getZ(), Shield.untilBlast((Creeper) mobs.get(i)), foes.get(i).damage())).toList();
+		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
+		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, player.getHealth(), me.hurt());
+		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), me.sent() == null && player.getFoodData().hasEnoughFood(),
+			new Around(near, blasts, shots(mobs), goal, leaves, now, me.presses()));
+	}
+
+	/** Takes that step. */
+	void take(Step step) {
+		if (step.sprints() || step.stands()) player.setYRot((float) step.yaw());
 		press(step);
 	}
 
@@ -131,19 +147,22 @@ final class Steps {
 		input.set(step.keys(), step.jumps() && player.onGround(), step.sprints());
 	}
 
-	private Melee melee(Mob mob, boolean hit) {
+	private Melee melee(Mob mob, Foe foe, double worth, Fighter me) {
 		double half = mob.getBbWidth() / 2;
 		AABB inside = MobSight.inside(mob);
 		double higher = player.getEyeY() - Math.clamp(player.getEyeY(), inside.minY, inside.maxY);
 		double range = player.entityInteractionRange();
+		// A creeper that swells and an archer stay where they are.
+		boolean stays = still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
 		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Shield.MOB_REACH + HALF_WIDTH,
-			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, hit ? Weapon.RECOVERY : mob.hurtTime, shield.quiet(mob),
-			still.get(mob) > STANDS ? MobFacts.foe(player, mob).standing() : MobFacts.foe(player, mob));
+			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, shield.quiet(mob),
+			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
 	}
 
 	private List<Shot> shots(List<Mob> mobs) {
 		Stream<Shot> coming = mobs.stream().filter(mob -> untilShot(mob) < DRAWN && player.hasLineOfSight(mob))
-			.map(mob -> Shot.coming(mob.getX(), mob.getZ(), untilShot(mob), loaded.get(mob) == 0 ? 0 : LOADED, MobFacts.arrow(player, mob)));
+			.map(mob -> Shot.coming(mob.getX(), mob.getZ(), untilShot(mob), loaded.get(mob) == 0 ? 0 : LOADED, MobFacts.difficulty(player).spread(),
+				MobFacts.arrow(player, mob)));
 		List<Shot> shots = new ArrayList<>(coming.toList());
 		for (Projectile one : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(SHOTS_WITHIN), one -> one.getOwner() != player)) {
 			Vec3 v = one.getDeltaMovement();

@@ -1,0 +1,114 @@
+package wayfarer.core.attacking;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.attacking.Footwork.Around;
+import wayfarer.core.attacking.Footwork.Goal;
+import wayfarer.core.attacking.Footwork.Me;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Ground;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static wayfarer.core.attacking.Fights.CHARGED;
+import static wayfarer.core.attacking.Fights.FEET;
+import static wayfarer.core.attacking.Fights.ZOMBIE;
+import static wayfarer.core.attacking.Fights.around;
+import static wayfarer.core.attacking.Fights.me;
+import static wayfarer.core.attacking.Fights.noFalls;
+import static wayfarer.core.attacking.Fights.path;
+import static wayfarer.core.attacking.Fights.zombie;
+
+/** The player is at 0 0 and looks south, and a zombie comes from there that would cost 3 health. */
+class ForecastTest {
+	private static final Path STANDING = path(0, 20);
+
+	@Test
+	void theFartherAheadTheServerIsTheMoreBlowsLand() {
+		List<List<Blow>> courses = new Forecast(STANDING, noFalls(STANDING), around(List.of(at(2.2)), List.of(), List.of(), null, false, 0))
+			.courses(Hits.none(List.of(at(2.2))));
+		assertEquals(Melee.UNSEEN + 1, courses.size());
+		assertTrue(courses.getLast().getFirst().tick() < courses.getFirst().getFirst().tick());
+	}
+
+	@Test
+	void theBlowsOfAllAreInTheOrderInWhichTheyLand() {
+		Shot arrow = Shot.coming(0, 8, 2, 0, 0.1, 4);
+		Blast blast = new Blast(0, 3, 1, 20);
+		Around all = around(List.of(at(1)), List.of(blast), List.of(arrow), null, false, 0);
+		List<Blow> blows = new Forecast(STANDING, noFalls(STANDING), all).courses(Hits.none(all.mobs())).getFirst();
+		assertEquals(List.of(1, 2, 2 + 5 + 1), blows.stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList());
+	}
+
+	@Test
+	void theLossIsWhatItIsOnAverage() {
+		assertEquals(3, of(around(List.of(at(1)), List.of(), List.of(), null, false, 0)).loss(), 0.5, "it may strike again too soon");
+		double some = of(around(List.of(at(3.9)), List.of(), List.of(), null, false, 0)).loss();
+		assertTrue(some > 0 && some < 3, "but was " + some);
+		assertEquals(0, new Forecast(STANDING, noFalls(STANDING), around(List.of(at(1)), List.of(), List.of(), null, false, 0)).outlook(0, Hits.none(List.of(at(1))), _ -> 1).loss());
+	}
+
+	@Test
+	void tellsHowLikelyItKillsThePlayer() {
+		assertEquals(0, dies(20, at(1)));
+		assertEquals(1, dies(3, at(1)), 1e-9);
+		double maybe = dies(3, at(3.9));
+		assertTrue(maybe > 0 && maybe < 1, "but was " + maybe);
+	}
+
+	@Test
+	void toBeThrownOverADropCostsAllOfTheirHealth() {
+		Ground edge = new Ground((_, y, z) -> y == 0 && z >= 0 ? Cell.SOLID : Cell.OPEN);
+		Around zombie = around(List.of(at(1)), List.of(), List.of(), null, false, 0);
+		Forecast thrown = new Forecast(STANDING, new Falls(edge, FEET, STANDING, 20), zombie);
+		assertTrue(thrown.outlook(0, Hits.none(zombie.mobs()), _ -> 0).loss() >= 20);
+		Around arrow = around(List.of(), List.of(), List.of(Shot.coming(0, 8, 2, 0, 0.1, 4)), null, false, 0);
+		assertEquals(24, new Forecast(STANDING, new Falls(edge, FEET, STANDING, 20), arrow).outlook(0, Hits.none(List.of()), _ -> 0).loss(), 1e-9);
+	}
+
+	@Test
+	void whatIsNearEnoughToTheGoalIsAsGood() {
+		assertEquals(0, of(around(List.of(), List.of(), List.of(), new Goal(0, 2, 3), false, 0)).far());
+		assertEquals(0, of(around(List.of(), List.of(), List.of(), null, false, 0)).far());
+	}
+
+	@Test
+	void whoLeavesDoesNotCareAboutHits() {
+		Outlook leaving = of(around(List.of(at(9)), List.of(), List.of(), new Goal(0, -9, 2), true, 0));
+		assertEquals(0, leaving.landing());
+		assertEquals(7, leaving.far());
+	}
+
+	@Test
+	void whoHasWaitedLongEnoughHasToGetOn() {
+		assertFalse(of(around(List.of(at(2)), List.of(), List.of(), null, false, 0)).idle());
+		assertTrue(presses(STANDING, null, Hits.none(List.of(at(2)))).idle());
+		assertFalse(presses(STANDING, null, new Hits(0, new int[] {2}, 0)).idle(), "they hit it");
+		assertTrue(presses(STANDING, new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle());
+		assertFalse(presses(path(0.2, 20), new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle(), "they go on");
+	}
+
+	@Test
+	void theMobHadBetterStayInTheMiddleOfTheWindow() {
+		assertEquals(0, of(around(List.of(at(9)), List.of(), List.of(), null, false, 0)).room());
+		assertTrue(of(around(List.of(at(2)), List.of(), List.of(), null, false, 0)).room() < 0);
+	}
+
+	private static double dies(double health, Melee mob) {
+		return of(new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, 0, CHARGED, health, Hurt.NOT), false)).dies();
+	}
+
+	private static Outlook presses(Path path, Goal goal, Hits hits) {
+		return new Forecast(path, noFalls(path), new Around(List.of(at(2)), List.of(), List.of(), goal, false, me(0), true)).outlook(0, hits, _ -> 0);
+	}
+
+	private static Outlook of(Around around) {
+		return new Forecast(STANDING, noFalls(STANDING), around).outlook(0, Hits.none(around.mobs()), _ -> 0);
+	}
+
+	private static Melee at(double z) {
+		return zombie(0, z, 0, 0, ZOMBIE);
+	}
+}

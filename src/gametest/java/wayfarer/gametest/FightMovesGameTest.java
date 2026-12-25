@@ -51,6 +51,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesToAnArcher(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			getsAwayFromWhatWouldKill(ctx, server, mcp);
+			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 		}
 	}
 
@@ -118,6 +119,25 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
 		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the warden, but is only " + far + " blocks");
 		removeMobs(ctx, server);
+	}
+
+	/**
+	 * They cannot step back, and a push does not carry the husks up the stairs. So they have to hit from behind the shield, also when no moment is safe,
+	 * or the fight would never end.
+	 */
+	private static void fightsBehindTheShieldOnAStairway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -2 " + FEET + " -2 2 " + (FEET + 7) + " 6 stone");
+		server.runCommand("fill 0 " + FEET + " -1 0 " + (FEET + 2) + " 0 air");
+		for (int i = 1; i <= 4; i++) server.runCommand("fill 0 " + (FEET + i) + " " + i + " 0 " + (FEET + i + 2) + " " + i + " air");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(2, FEET + 7, 6)) && mc.level.isEmptyBlock(new BlockPos(0, FEET + 6, 4)));
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		for (int i = 3; i <= 4; i++) summon(ctx, server, "husk", new BlockPos(0, FEET + i, i), "PersistenceRequired:1b,IsBaby:0b");
+		checkFight(ctx, mcp, "- attacked by=husk killed=husk n=2 with=stone_sword health=\\S+");
+		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped a blow");
+		removeMobs(ctx, server);
+		server.runCommand("fill -2 " + FEET + " -2 2 " + (FEET + 7) + " 6 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(2, FEET + 7, 6)));
 	}
 
 	/** Puts the player in the middle with full health, and has the AI look, so that they defend themselves. */

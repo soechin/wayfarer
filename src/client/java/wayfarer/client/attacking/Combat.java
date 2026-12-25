@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.Hand;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.attacking.Steps.Fighter;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.AttackRules;
@@ -20,7 +21,9 @@ import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Trait;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.Click;
+import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
+import wayfarer.core.attacking.Patience;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Ground;
@@ -31,8 +34,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -74,7 +79,7 @@ final class Combat {
 	private final Steps steps;
 	private final Shield shield;
 	private boolean steppingBack;
-	/** Those that the player has hit and that were alive in the last tick. */
+	/** Those that the player has hit. */
 	private final Set<Mob> struck = new HashSet<>();
 	/** Those that have been after somebody in this fight. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
 	private final Set<Mob> angry;
@@ -84,14 +89,19 @@ final class Combat {
 	private Mob clicked;
 	/** Whether that was in the last tick. */
 	private boolean justClicked;
+	/** How many ticks ago that was. */
+	private int sinceClick;
+	private final Patience patience = new Patience();
+	/** How far it was in the last tick to where the player goes. */
+	private double far;
 	/** The kinds of those that the player has killed, one for each. */
 	private final List<EntityType<?>> killed = new ArrayList<>();
 	/** Where the last one of the wanted kind died, or null. */
 	private BlockPos place;
-	/** Whether a creeper has blown up. */
-	private boolean blewUp;
 	/** The kinds of those that have died of something else meanwhile, one for each. */
 	private final List<EntityType<?>> died = new ArrayList<>();
+	/** Whether a creeper has blown up. */
+	private boolean blewUp;
 	/** Whether one has gone away. */
 	private boolean gone;
 	/** Those of which one of these is noted already. */
@@ -173,39 +183,69 @@ final class Combat {
 		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
 		steps.rest();
 		if (state != FightProgress.State.FIGHTING || steppingBack) return state;
-		List<Mob> threats = threats();
-		shield.watch(threats);
-		steps.watch(alive());
-		boolean hits = found.mob() != null && progress.mayHit() && isReady(found.mob()) && steps.pushesAway(found.mob())
-			&& shield.mayHit(steps.isOpenAfterHitting(found.mob(), threats));
-		if (hits) hit(found);
-		if (!found.isHunt()) step(threats, hits);
-		if (!threats.isEmpty() && steps.stands()) shield.raise();
+		sinceClick++;
+		List<Mob> mobs = foes(found);
+		shield.watch(mobs);
+		steps.watch(Stream.concat(mobs.stream(), alive().stream()).distinct().toList());
+		boolean hits = false;
+		if (player.isInWater() || player.onClimbable() || mobs.isEmpty() && found.mob() != null) hits = hitNow(found);
+		else if (!found.isHunt()) hits = step(mobs);
+		if (!hits && !mobs.isEmpty() && steps.stands()) shield.raise();
 		else shield.lower();
 		return state;
 	}
 
+	/** Those that can hurt the player and are to be reckoned with, the nearest first. */
+	private List<Mob> foes(Found found) {
+		Stream<Mob> mobs = Stream.concat(alive().stream(), Stream.ofNullable(found.mob())).distinct();
+		return mobs.filter(mob -> MobFacts.hitsBack(mob) && (mob.getType() == wanted || comes(mob)))
+			.sorted(Comparator.comparing(mob -> mob.position().subtract(player.position()).horizontalDistanceSqr())).toList();
+	}
+
 	/**
-	 * Moves the player, who looks at the body of the mob that is about to come into reach, or else where they go. Vanilla: an enderman does not come as
-	 * long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
+	 * Hits the mob in reach as soon as that is best: where the rules for steps do not hold, because the player swims or climbs, or when nothing threatens
+	 * them.
 	 */
-	private void step(List<Mob> threats, boolean hits) {
-		List<Mob> mobs = alive().stream().filter(mob -> MobFacts.hitsBack(mob) && (mob.getType() == wanted || comes(mob))).toList();
+	private boolean hitNow(Found found) {
+		if (found.mob() == null || !progress.mayHit() || !isReady(found.mob()) || !steps.pushesAway(found.mob())) return false;
+		hit(found.mob(), found.aim());
+		return true;
+	}
+
+	/**
+	 * Does what is best now; answers whether that is a hit. The player looks at the body of the mob that they can hit or that is next, or else where they
+	 * go. Vanilla: an enderman does not come as long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
+	 */
+	private boolean step(List<Mob> mobs) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		course.tick(mobs, grid, place);
 		Ground ground = new Ground(grid);
 		Goal goal = course.goal(ground, place);
-		Mob next = threats.stream().filter(mob -> !course.isLeaving() && !MobFacts.shoots(mob) && comes(mob)).findFirst().orElse(null);
-		if (!hits && next != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, next.getBoundingBox().getCenter());
-		else if (!hits && goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
-		steps.take(mobs, ground, place, goal, course.isLeaving(), hits || !progress.mayHit() ? clicked : null);
-		if (!hits && steps.stands() && !threats.isEmpty()) player.lookAt(EntityAnchorArgument.Anchor.EYES, threats.getFirst().getBoundingBox().getCenter());
-	}
-
-	/** The mobs that attack the player and that they see, the nearest first. */
-	private List<Mob> threats() {
-		return alive().stream().filter(mob -> MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)).sorted(Comparator.comparing(player::distanceToSqr)).toList();
+		Map<Mob, Vec3> open = new HashMap<>();
+		for (Mob mob : mobs) {
+			Vec3 aim = isReady(mob) && steps.pushesAway(mob) ? MobSight.of(player, mob).aim() : null;
+			if (aim != null) open.put(mob, aim);
+		}
+		Mob next = mobs.stream().filter(open::containsKey).findFirst()
+			.orElseGet(() -> mobs.stream().filter(mob -> !course.isLeaving() && !MobFacts.shoots(mob) && player.hasLineOfSight(mob)).findFirst().orElse(null));
+		if (next != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, next.getBoundingBox().getCenter());
+		else if (goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
+		double before = goal == null ? 0 : Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ());
+		Choice choice = steps.choose(mobs, ground, place, goal, course.isLeaving(),
+			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), harm.hurt(player), patience.isOver()));
+		steps.take(choice.step());
+		if (choice.hit() == Choice.NOBODY) {
+			// A mob that comes nearer by itself does not get the player on.
+			boolean goes = !choice.step().stands() && before < far;
+			far = before;
+			patience.tick(goes || goal == null && !choice.could());
+			return false;
+		}
+		Mob mob = mobs.get(choice.hit());
+		hit(mob, open.get(mob));
+		patience.hit();
+		return true;
 	}
 
 	/** Takes note of those that are not there any more, and why. */
@@ -228,12 +268,13 @@ final class Combat {
 		return mob.hurtTime == 0 && (MobFacts.hitsBack(mob) || player.getAttackStrengthScale(0) >= 1);
 	}
 
-	private void hit(Found found) {
+	private void hit(Mob mob, Vec3 aim) {
 		shield.lower();
-		Hand.hold(player, Weapons.best(player, found.mob()));
-		player.lookAt(EntityAnchorArgument.Anchor.EYES, found.aim());
-		clicked = found.mob();
+		Hand.hold(player, Weapons.best(player, mob));
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
+		clicked = mob;
 		justClicked = true;
+		sinceClick = 0;
 		((AttackKey) Minecraft.getInstance()).wayfarer$attack(clicked);
 	}
 

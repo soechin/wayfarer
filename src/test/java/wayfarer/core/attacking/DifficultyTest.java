@@ -17,4 +17,12 @@ class DifficultyTest {
 	void aSmallHitIsNotRaisedWhenItIsEasy() {
 		assertEquals(1, Difficulty.EASY.scale(1));
 	}
+
+	/** By the vanilla formula with 10, 6 and 2. */
+	@Test
+	void arrowsFlyStraighterWhenItIsHarder() {
+		assertEquals(0.172, Difficulty.EASY.spread(), 0.001);
+		assertEquals(0.103, Difficulty.NORMAL.spread(), 0.001);
+		assertEquals(0.034, Difficulty.HARD.spread(), 0.001);
+	}
 }

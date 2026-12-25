@@ -117,6 +117,30 @@ public final class Ground {
 		return area;
 	}
 
+	/**
+	 * Which part of a body that is thrown from there comes over danger at most, from 0 to 1. A wall stops it, and above a deep drop it is too late.
+	 *
+	 * @param feet   where the feet are, also in the air
+	 * @param toX    how far it is thrown along x for each block
+	 * @param toZ    the same along z
+	 * @param blocks how far it is thrown
+	 */
+	public double dangerWhenThrown(Pos feet, double x, double z, double toX, double toZ, int blocks) {
+		Pos at = below(feet);
+		double danger = 0;
+		for (int far = 1; far <= blocks && at != null; far++) {
+			danger = Math.max(danger, danger(at, x + far * toX, z + far * toZ));
+			at = onward(at, x + far * toX, z + far * toZ);
+		}
+		return danger;
+	}
+
+	/** Where the feet of a body are that goes on to there from the block beside it, also in the air, or null when it does not get there. */
+	public Pos onward(Pos feet, double x, double z) {
+		Pos from = below(feet);
+		return from == null ? null : column(from, (int) Math.floor(x), (int) Math.floor(z)).feet();
+	}
+
 	private static int first(double middle) {
 		return (int) Math.floor(middle - Body.HALF_WIDTH + EPSILON);
 	}

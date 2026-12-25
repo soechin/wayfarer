@@ -10,8 +10,6 @@ import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.UseKey;
 import wayfarer.core.attacking.Footwork;
-import wayfarer.core.attacking.Melee;
-import wayfarer.core.attacking.ShieldTiming;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -38,7 +36,6 @@ final class Shield {
 	private static final int SEEN_LATE = 2;
 
 	private final LocalPlayer player;
-	private final ShieldTiming timing = new ShieldTiming();
 	/** When each mob has hit last, in game time. */
 	private final Map<Mob, Long> blows = new HashMap<>();
 	/** Those that the player has seen hitting in the last tick. */
@@ -62,22 +59,13 @@ final class Shield {
 
 	/** For how many ticks the mob cannot hit, because the player has just seen it hit. */
 	int quiet(Mob mob) {
-		return blows.containsKey(mob) ? (int) Math.max(0, blows.get(mob) + Melee.BETWEEN_BLOWS - SEEN_LATE - player.level().getGameTime()) : 0;
-	}
-
-	/**
-	 * Whether the player may hit now, for which they are open for a moment.
-	 *
-	 * @param danger whether something can hurt them meanwhile
-	 */
-	boolean mayHit(boolean danger) {
-		return !isUp() || timing.mayHit(danger);
+		return blows.containsKey(mob) ? (int) Math.max(0, blows.get(mob) + MobFacts.every(mob) - SEEN_LATE - player.level().getGameTime()) : 0;
 	}
 
 	/** In how many ticks it blocks when the player stands behind it from now on, or {@link Footwork#UNGUARDED}. */
 	int untilUp() {
-		if (isUp()) return Math.max(0, ShieldTiming.OPEN - player.getTicksUsingItem());
-		return isReady(player) ? ShieldTiming.OPEN : Footwork.UNGUARDED;
+		if (isUp()) return Math.max(0, Footwork.OPEN - player.getTicksUsingItem());
+		return isReady(player) ? Footwork.OPEN : Footwork.UNGUARDED;
 	}
 
 	/** In how many ticks a creeper that swells explodes. */

@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -20,7 +21,9 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -37,10 +40,12 @@ import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
+import wayfarer.core.attacking.FightOdds.Strikes;
 import wayfarer.core.nav.Body;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -58,6 +63,18 @@ final class MobFacts {
 	/** Vanilla: how far beside a mob a sword also hits, and how far from the player ({@code Player.doSweepAttack}). */
 	private static final AABB SWEEP = new AABB(-1, -0.25, -1, 1, 0.25, 1);
 	private static final double SWEEP_REACH = 3;
+
+	/**
+	 * How many game ticks after a blow the next one can come, for those that do not do it like most. Vanilla: {@code MeleeAttack.create} in {@code
+	 * HoglinAi}, {@code Zoglin}, {@code CreakingAi} and {@code WardenAi}, the goal in {@code Frostbite}, and {@code AbstractCubeMob.playerTouch}, which
+	 * hurts whenever the player touches it.
+	 */
+	private static final Map<EntityType<?>, Integer> EVERY = Map.of(EntityTypes.HOGLIN, 40, EntityTypes.ZOGLIN, 40, EntityTypes.CREAKING, 40,
+		EntityTypes.WARDEN, 18, EntityTypes.FROSTBITE, 30, EntityTypes.SLIME, 1, EntityTypes.MAGMA_CUBE, 1, EntityTypes.SULFUR_CUBE, 1);
+	/** Vanilla: the same for the young of hoglins and zoglins ({@code HoglinAi}, {@code Zoglin}). */
+	private static final int EVERY_WHEN_YOUNG = 15;
+	/** Vanilla: the same for all others ({@code MeleeAttackGoal}). */
+	private static final int EVERY_AS_A_RULE = 20;
 
 	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
 	private static final double ARROW = 4;
@@ -129,10 +146,18 @@ final class MobFacts {
 	static Foe foe(LocalPlayer player, Mob mob) {
 		boolean angry = !(mob instanceof NeutralMob) || mob.isAggressive();
 		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
-		return new Foe(Weapons.hits(player, mob), damage(player, mob, room), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS,
-			// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
-			Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0);
+		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
+		boolean blocked = Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
+		// Vanilla: Hoglin.blockedByItem, Zoglin.blockedByItem and Ravager.blockedByItem.
+		boolean hurls = mob instanceof HoglinBase && !mob.isBaby() || mob instanceof Ravager;
+		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
+		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (angry ? 1 : FASTER_WHEN_ANGRY),
+			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, damage(player, mob, room), every(mob), blocked, hurls));
+	}
+
+	/** How many game ticks after a blow of it the next one can come. */
+	static int every(Mob mob) {
+		return mob instanceof HoglinBase && mob.isBaby() ? EVERY_WHEN_YOUNG : EVERY.getOrDefault(mob.getType(), EVERY_AS_A_RULE);
 	}
 
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
@@ -140,12 +165,16 @@ final class MobFacts {
 		if (shoots(mob)) return arrow(player, mob);
 		double damage = mob instanceof Creeper creeper ? FightOdds.blast(creeper.isPowered() ? BLAST_RADIUS * TIMES_WHEN_CHARGED : BLAST_RADIUS, room)
 			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, usual(mob).getValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
-		return Weapons.afterArmor(player, Difficulty.valueOf(player.level().getDifficulty().name()).scale(damage), player.damageSources().mobAttack(mob));
+		return Weapons.afterArmor(player, difficulty(player).scale(damage), player.damageSources().mobAttack(mob));
 	}
 
 	/** What an arrow or the like costs the player with what they wear, whoever has shot it. */
 	static double arrow(LocalPlayer player, Entity shooter) {
-		return Weapons.afterArmor(player, Difficulty.valueOf(player.level().getDifficulty().name()).scale(ARROW), player.damageSources().thrown(shooter, shooter));
+		return Weapons.afterArmor(player, difficulty(player).scale(ARROW), player.damageSources().thrown(shooter, shooter));
+	}
+
+	static Difficulty difficulty(LocalPlayer player) {
+		return Difficulty.valueOf(player.level().getDifficulty().name());
 	}
 
 	/** What every one of its kind begins with, because the server does not tell all of what this one has. */

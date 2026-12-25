@@ -48,6 +48,27 @@ class GroundTest {
 	}
 
 	@Test
+	void followsTheFeetFromBlockToBlock() {
+		Ground ground = new Ground(flat().set(1, 1, 0, Cell.SOLID).column(-1, 1, 0, 2));
+		assertEquals(new Pos(1, 2, 0), ground.onward(FEET, 1.5, 0.5));
+		assertEquals(new Pos(1, 2, 0), ground.onward(FEET.up(2), 1.5, 0.5), "from above the ground");
+		assertNull(ground.onward(FEET, -0.5, 0.5), "a wall");
+		assertNull(ground.onward(FEET.up(9), 1.5, 0.5), "too deep a fall");
+	}
+
+	/** From x = 3 on there is no ground. */
+	@Test
+	void whoIsThrownComesOverDangerUnlessAWallStopsThem() {
+		TestGrid edge = new TestGrid(-5, 5);
+		for (int x = -5; x < 3; x++) edge.set(x, 0, 0, Cell.SOLID).set(x, 0, 1, Cell.SOLID).set(x, 0, -1, Cell.SOLID);
+		assertEquals(0, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 2));
+		assertEquals(1, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3), 1e-9);
+		assertEquals(1, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 9), 1e-9, "farther on it is too late");
+		assertEquals(0, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, -1, 0, 3));
+		assertEquals(0, new Ground(edge.column(2, 1, 0, 2)).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3));
+	}
+
+	@Test
 	void theBodyTouchesWhatIsWithinHalfItsWidth() {
 		Ground ground = new Ground(flat().column(1, 1, 0, 2));
 		assertTrue(ground.touches(FEET, 0.71, 0.5, Side.WALL));

@@ -5,7 +5,6 @@ import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -16,23 +15,28 @@ import java.util.stream.IntStream;
  * @param half       half its width
  * @param reach      how near its middle is to that of the player when it can hurt them, along x and along z: the area is a square
  * @param mine       how far the player reaches from their middle to its body, level with the ground
- * @param recovering in how many game ticks the next hit on it counts, {@link Weapon#RECOVERY} when it is hit right now
+ * @param recovering in how many game ticks the next hit on it counts
  * @param quiet      for how many game ticks it cannot hit, because it has just done so
+ * @param sent       in how many game ticks the hit lands that the player has sent already, or {@link #NOT_SENT}
+ * @param open       whether the player could hit it right now, as far as nothing is in between
+ * @param worth      the health that the player saves when a hit at full strength lands on it, see {@link FightOdds#worth}
  */
-public record Melee(At at, double half, double reach, double mine, int recovering, int quiet, Foe foe) {
-	/** Vanilla: how often a mob hits that stays at the player ({@code MeleeAttackGoal.resetAttackCooldown}). */
-	public static final int BETWEEN_BLOWS = 20;
+public record Melee(At at, double half, double reach, double mine, int recovering, int quiet, int sent, boolean open, double worth, Foe foe) {
+	/** No hit is on its way. */
+	public static final int NOT_SENT = -1;
 	/**
 	 * Vanilla: the server tells the client where a mob is every 3 ticks ({@code EntityType.updateInterval}), so it can be up to that much ahead of
 	 * what is shown. Design choice: one more, for news that come late. Cost: the player keeps a little farther away.
 	 */
 	static final int UNSEEN = 3 + 1;
+	/** Vanilla: half the width of the player ({@code Avatar.STANDING_DIMENSIONS}). */
+	private static final double HALF_WIDTH = 0.3;
 	/** Derived: a mob is seen in reach, the click is sent in that tick, and the server handles it in the next one. */
-	static final int UNTIL_HIT = 2;
+	public static final int UNTIL_HIT = 2;
 
-	/** What it costs the player when it gets to them. A creeper only begins to swell then. */
+	/** What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots. */
 	double damage() {
-		return foe.attack() == Attack.EXPLODES ? 0 : foe.damage();
+		return foe.attack() == Attack.HITS ? foe.damage() : 0;
 	}
 
 	/** Half of how much farther the player reaches than the mob: when it is there, there is as much time to hit it as to get away. */
@@ -51,45 +55,57 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		return walk;
 	}
 
-	/** Whether the player at that tick can hit one that is shown there. */
+	/** Whether the player at that place can hit one that is shown there. */
 	boolean isInReach(Pursuit mob, At player) {
 		return Math.hypot(Math.max(0, Math.abs(mob.x() - player.x()) - half), Math.max(0, Math.abs(mob.z() - player.z()) - half)) < mine;
 	}
 
 	/**
-	 * How likely it gets to the player before the next hit on it lands, and before the one after that. What the client shows is up to {@link #UNSEEN}
-	 * ticks old, and each age as likely.
-	 *
-	 * @param landing when the next hit on it lands
+	 * Measured: of the mobs that struck a player who stood still, zombies, vindicators and wither skeletons struck again before their time after 33 of 195
+	 * blows, and any tick from the 6th on was about as likely. Vanilla: their goal ends when they are where they wanted to go, and begins anew without
+	 * a wait ({@code MeleeAttackGoal.start}). Spiders, hoglins and piglin brutes did not do so in 133. Design choice: to reckon with it for all. Cost: the
+	 * player is a little more careful with those than they need to be.
 	 */
-	double chance(List<Pursuit> walk, Path player, int landing) {
-		return IntStream.rangeClosed(0, UNSEEN).filter(age -> room(walk, player, landing, age) < 0 || comesBack(walk.get(landing + age), player, landing)).count()
-			/ (UNSEEN + 1.0);
-	}
+	private static final int SOONEST = 6;
+	private static final double EARLY = 33.0 / 195 / (20 - 2 - SOONEST);
 
-	/** Whether it can get to the player in so many ticks when they stand there. */
-	public boolean arrives(At player, int ticks) {
-		Path stands = new Path(player, Collections.nCopies(ticks, player));
-		return room(walk(stands), stands, ticks, UNSEEN) < 0;
-	}
-
-	/** How likely it gets to a player who stands there before their shield is up. */
-	double chanceBefore(List<Pursuit> walk, Path player, int guard) {
-		return IntStream.rangeClosed(0, UNSEEN).filter(age -> guard > 0 && room(walk, player, guard, age) < 0).count() / (UNSEEN + 1.0);
-	}
-
-	/** How much farther it stays from the player than it reaches at least until then, as long as it can hit, when what is shown is that old. */
-	double room(List<Pursuit> walk, Path player, int until, int age) {
-		return IntStream.rangeClosed(quiet + 1, until).mapToDouble(t -> room(walk.get(t + age), player.at(t))).min().orElse(halfWindow());
-	}
-
-	private boolean comesBack(Pursuit mob, Path player, int landing) {
-		Pursuit pushed = mob.hit(player.at(landing));
-		for (int t = landing + 1; t <= Math.min(player.ticks(), landing + Weapon.RECOVERY + UNTIL_HIT); t++) {
-			pushed = pushed.next(player.at(t));
-			if (t > quiet && room(pushed, player.at(t)) < 0) return true;
+	/**
+	 * What it does to the player until the hit after the next one lands, or as far as the path goes when the player does not hit it.
+	 *
+	 * @param falls   what it costs to be thrown
+	 * @param age     how many ticks the server is ahead of what the client shows, up to {@link #UNSEEN}, each as likely
+	 * @param landing when the next hit on it lands, or later than the path goes
+	 */
+	List<Blow> blows(List<Pursuit> walk, Path player, Falls falls, int age, int landing) {
+		List<Blow> blows = new ArrayList<>();
+		int until = Math.min(player.ticks(), landing + Weapon.RECOVERY + UNTIL_HIT);
+		int next = quiet + 1;
+		double toward = Blow.toward(at.x() - player.now().x(), at.z() - player.now().z());
+		Pursuit mob = walk.get(age);
+		if (landing == 0) mob = mob.hit(player.now());
+		for (int t = 1; t <= until; t++) {
+			mob = t <= landing ? walk.get(t + age) : mob.next(player.at(t));
+			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
+			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
+			if (t >= next - foe.every() + SOONEST && damage() > 0 && room(mob, player.at(t)) < 0) {
+				double likely = t >= next ? 1 : EARLY;
+				double fall = falls.cost(t, toward);
+				blows.add(new Blow(t, toward, 0, damage() + fall, likely, foe.blocked()));
+				if (foe.strikes().hurls() && fall > 0) blows.add(new Blow(t, toward, 0, fall, likely, false));
+				if (t >= next) next = t + foe.every();
+			}
+			if (t == landing) mob = mob.hit(player.at(t));
 		}
-		return false;
+		return blows;
+	}
+
+	/**
+	 * How much farther it stays from the player than it reaches at least until then, as long as it can hit, when the server is furthest ahead. It does
+	 * not matter how near an archer is.
+	 */
+	double room(List<Pursuit> walk, Path player, int until) {
+		if (foe.attack() == Attack.SHOOTS) return halfWindow();
+		return IntStream.rangeClosed(quiet + 1, until).mapToDouble(t -> room(walk.get(t + UNSEEN), player.at(t))).min().orElse(halfWindow());
 	}
 
 	private double room(Pursuit mob, At player) {

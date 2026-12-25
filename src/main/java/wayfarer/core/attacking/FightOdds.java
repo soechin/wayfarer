@@ -6,8 +6,10 @@ import wayfarer.core.nav.Stride.At;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * What a fight can cost, for a player who steps out of the way of blows and arrows and hits each time it counts, see {@link Footwork}. The rules
@@ -21,17 +23,27 @@ public final class FightOdds {
 	}
 
 	/**
+	 * How a mob hurts the player.
+	 *
+	 * @param damage  what one hit, arrow or explosion of it costs them
+	 * @param every   how many game ticks after one hit the next one can come
+	 * @param blocked whether they have a shield that stops it
+	 * @param hurls   whether it throws them also when their shield stops it
+	 */
+	public record Strikes(Attack attack, double damage, int every, boolean blocked, boolean hurls) {
+	}
+
+	/**
 	 * A mob that hits back.
 	 *
 	 * @param hits       how many hits kill it
-	 * @param damage     what one hit, arrow or explosion of it costs the player
 	 * @param speed      its movement speed, as the attribute
 	 * @param resistance the part of a push that it does not feel, from 0 to 1
 	 * @param room       whether there is room to push it away
 	 * @param above      how much room is above it, because a push also lifts it, and in the air it hardly walks
-	 * @param blocked    whether the player has a shield that stops its hits
+	 * @param strikes    how it hurts the player
 	 */
-	public record Foe(int hits, double damage, double speed, double resistance, boolean room, double above, Attack attack, boolean blocked) {
+	public record Foe(int hits, double speed, double resistance, boolean room, double above, Strikes strikes) {
 		/** How far it walks in a game tick. */
 		public double step() {
 			return Pursuit.step(speed);
@@ -39,7 +51,33 @@ public final class FightOdds {
 
 		/** The same one while something keeps it from coming. */
 		public Foe standing() {
-			return new Foe(hits, damage, 0, resistance, room, above, attack, blocked);
+			return new Foe(hits, 0, resistance, room, above, strikes);
+		}
+
+		/** The same one after one more hit. */
+		private Foe hit() {
+			return new Foe(hits - 1, speed, resistance, room, above, strikes);
+		}
+
+		Attack attack() {
+			return strikes.attack();
+		}
+
+		public double damage() {
+			return strikes.damage();
+		}
+
+		int every() {
+			return strikes.every();
+		}
+
+		boolean blocked() {
+			return strikes.blocked();
+		}
+
+		/** Whether it gets to the player between two hits, and strikes them there. */
+		private boolean stays() {
+			return attack() == Attack.HITS && !isKeptOff();
 		}
 
 		/** The part of a push that it feels. */
@@ -56,8 +94,9 @@ public final class FightOdds {
 			if (!room) return false;
 			double closer = (Melee.UNSEEN + Melee.UNTIL_HIT) * Math.max(0, step() - WALK);
 			Path back = new Path(new At(0, 0), IntStream.rangeClosed(1, Weapon.RECOVERY + Melee.UNTIL_HIT).mapToObj(t -> new At(0, -t * WALK)).toList());
-			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, MOB_REACH + 2 * HALF_WIDTH, PLAYER_REACH, Weapon.RECOVERY, 0, this);
-			return hit.room(hit.walk(back), back, back.ticks(), Melee.UNSEEN) > 0;
+			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, MOB_REACH + 2 * HALF_WIDTH, PLAYER_REACH, Weapon.RECOVERY, 0,
+				Melee.NOT_SENT, false, 0, this);
+			return hit.room(hit.walk(back), back, back.ticks()) > 0;
 		}
 	}
 
@@ -68,8 +107,6 @@ public final class FightOdds {
 	private static final double HALF_WIDTH = 0.3;
 	/** Derived: how far the player walks in a tick, also back. */
 	private static final double WALK = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / (1 - Body.keep(true, Body.FRICTION));
-	/** Measured: how often a mob that stays at the player gets a hit past their shield, at most. */
-	private static final double TICKS_PER_BLOW_BEHIND_SHIELD = 60;
 	/**
 	 * Measured: 4 zombies did not get to the player in 24 fights, and 8 zombies got in one hit in 4 of 24. Design choice: each one above this number
 	 * counts as one hit. Cost: that is more than it was.
@@ -103,31 +140,67 @@ public final class FightOdds {
 	}
 
 	/**
-	 * The health that a fight against all of them costs. Measured: it cost no more than this, or one hit more, and often much less.
+	 * The health that a fight against all of them costs.
 	 *
 	 * @param foes in the order in which the player kills them
 	 */
 	static double loss(List<Foe> foes) {
 		double loss = 0;
-		double ticks = 0;
 		int held = 0;
-		for (Foe foe : foes) {
-			double own = (double) foe.hits() * Weapon.RECOVERY;
-			ticks += own;
+		for (int i = 0; i < foes.size(); i++) {
+			Foe foe = foes.get(i);
 			if (foe.attack() == Attack.SHOOTS) {
 				loss += foe.damage();
 			} else if (foe.attack() == Attack.EXPLODES) {
 				// Measured: with room the player gets away from it in time, in 31 of 32 fights. On a stairway one of 16 cost 16 health, and behind a
 				// shield none of 8 in a tunnel or on flat ground cost anything.
 				loss += foe.hits() > 1 && !foe.room() && !foe.blocked() ? foe.damage() : 0;
-			} else if (!foe.isKeptOff()) {
-				// Where there is no room, as on a stairway, they come one after the other.
-				loss += foe.damage() * (foe.room() ? ticks : own) / (foe.blocked() ? TICKS_PER_BLOW_BEHIND_SHIELD : Melee.BETWEEN_BLOWS);
-			} else if (++held > HELD_AT_ONCE) {
+			} else if (foe.isKeptOff() && ++held > HELD_AT_ONCE) {
 				loss += foe.damage();
 			}
+			// Where there is no room, as on a stairway, they come one after the other.
+			loss += foe.hits() * price(foe, foes.subList(i + 1, foes.size()).stream().filter(Foe::room).toList());
 		}
 		return loss + ARROWS_MORE * worst(foes.stream().filter(foe -> foe.attack() == Attack.SHOOTS).toList());
+	}
+
+	/**
+	 * The health that one hit costs the player, who gets it in as soon as it counts, or behind a shield in the best moment of a round.
+	 *
+	 * @param target the one that they hit
+	 * @param others those that can get to the player meanwhile
+	 */
+	private static double price(Foe target, List<Foe> others) {
+		List<Foe> open = Stream.concat(Stream.of(target), others.stream()).filter(foe -> foe.stays() && !foe.blocked()).toList();
+		// The player hits the target right after it has struck.
+		Stream<Foe> again = Stream.of(target).filter(foe -> foe.every() <= Footwork.OPEN);
+		List<Foe> held = Stream.concat(again, others.stream()).filter(foe -> foe.stays() && foe.blocked()).toList();
+		// Vanilla: however many strike, only one hit in 10 ticks counts, or the worst one (LivingEntity.hurtServer).
+		double unguarded = Math.min(worst(open), open.stream().mapToDouble(foe -> foe.damage() * Weapon.RECOVERY / foe.every()).sum());
+		return unguarded + worst(held) * withoutGap(held.size(), held.stream().mapToInt(Foe::every).min().orElse(1));
+	}
+
+	/**
+	 * How likely there is no moment in which the player can lower the shield for a hit without being struck. Derived: so many mobs that strike once in a
+	 * round, each at any time of it, leave no gap as long as {@link Footwork#OPEN} with the likelihood that points on a circle leave none ({@code 1 -
+	 * sum (-1)^k (n over k) (1 - k * gap / round)^(n-1)}). The player sees when each has struck, so they find a gap when there is one.
+	 */
+	static double withoutGap(int mobs, int round) {
+		double gap = 0;
+		double ways = 1;
+		for (int k = 1; k <= mobs && k * Footwork.OPEN < round; k++) {
+			ways *= (double) (mobs - k + 1) / k;
+			gap += (k % 2 == 1 ? 1 : -1) * ways * Math.pow(1 - (double) k * Footwork.OPEN / round, mobs - 1);
+		}
+		return mobs == 0 ? 0 : 1 - gap;
+	}
+
+	/** The health that one more hit on that one of them saves the player. */
+	public static double worth(List<Foe> foes, int mob) {
+		List<Foe> after = new ArrayList<>(foes);
+		if (foes.get(mob).hits() > 1) after.set(mob, foes.get(mob).hit());
+		else after.remove(mob);
+		return loss(foes) - loss(after);
 	}
 
 	/** The most that a single hit of any of them costs. */

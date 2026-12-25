@@ -124,6 +124,8 @@ What is around a player who walks freely, not from block to block.
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
+| `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
+| `whoIsThrownComesOverDangerUnlessAWallStopsThem` | Whether a body that is thrown comes over danger, unless a wall stops it |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
 | `theBodyRunsIntoWhatIsHigherThanItsFeet` | It runs into a block unless its feet are high enough |
 | `theBodyLandsOnTheHighestFloorBelowIt` | It lands on the highest floor below it |
@@ -1593,6 +1595,7 @@ What a weapon does, and which one is taken.
 | `whatHitsNothingIsNotTaken` | A spear, which does not hit what is clicked on, is not taken |
 | `ofEqualOnesWhatDoesNotWearOutIsTaken` | Of equal ones, what does not wear out is taken |
 | `ofEqualOnesTheOneInHandIsTakenThenTheFirst` | Then the one in hand, then the first one |
+| `theChargeOfAHitIsComparedToOneThatComesAsSoonAsItCounts` | How strong a hit is some ticks after the last one, as a part of one after 10 ticks |
 
 ### DifficultyTest
 
@@ -1602,6 +1605,7 @@ What a hit does on each difficulty.
 |---|---|
 | `aHitDependsOnTheDifficulty` | A hit of 3 does 0, 2.5, 3 and 4.5 from peaceful to hard |
 | `aSmallHitIsNotRaisedWhenItIsEasy` | On easy a small hit does not do more than on normal |
+| `arrowsFlyStraighterWhenItIsHarder` | Arrows spread the less the harder it is |
 
 ### FightOddsTest
 
@@ -1619,7 +1623,12 @@ How much health a fight will likely cost.
 | `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
 | `archersHitOnceEachAndOnceMore` | Archers hit once each, and once more altogether |
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
-| `aShieldStopsAnExplosionAndMostHitsWhereThereIsNoRoom` | Behind a shield an explosion costs nothing there, and a zombie hits every 60 ticks |
+| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield neither an explosion nor a single zombie costs anything there |
+| `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | Up to three that strike leave a gap in which to hit from behind a shield, more leave one less often |
+| `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
+| `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | What strikes all the time, as a slime does, gets in a blow with each hit |
+| `whatStrikesSeldomCostsLess` | A mob that strikes every 40 ticks costs half as much as one that does so every 20 |
+| `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `farEnoughAwayAnExplosionDoesNextToNothing` | An explosion that does not reach the player does 1 damage by the formula |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
@@ -1646,21 +1655,25 @@ How a mob walks, and flies when it is hit.
 
 ### MeleeTest
 
-What a mob that hits does while the player goes one way.
+When a mob strikes while the player goes one way.
 
 | Test | What it checks |
 |---|---|
-| `onlyACreeperDoesNotHurtByComingClose` | A creeper does not hurt by coming close, others do |
+| `onlyACreeperOrAnArcherDoesNotHurtByComingClose` | A creeper and an archer do not hurt by coming close, others do |
 | `theMiddleOfTheWindowIsHalfwayBetweenBothReaches` | Half of how much farther the player reaches than the mob |
 | `walksToWhereThePlayerWas` | It walks to where the player was a moment ago |
 | `fliesOnWhenItWasHit` | One that was just hit flies on first |
 | `isInReachWithTheNearestPartOfItsBody` | The nearest part of its body counts for whether the player reaches it |
-| `theLongerTheNextHitTakesTheLikelierItGetsThere` | The longer the next hit takes, the likelier it hits the player first |
-| `whatHitsPushesAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
+| `strikesAsSoonAsItIsNearEnough` | It strikes when it is near enough, which may be sooner than it is seen there |
+| `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
+| `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
+| `sometimesStrikesAgainBeforeItsTime` | With a small likelihood it does so sooner, as was measured |
+| `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
 | `whatIsKeptFromMovingNeitherComesNorIsPushed` | One that is stuck stays, and one without room is not pushed |
-| `doesNotHitAgainAtOnce` | After a blow it does not hit again for 20 ticks |
-| `arrivesWhenItIsNearEnoughForTheTime` | Whether it gets to the player within some ticks |
-| `aShieldThatIsUpInTimeStopsIt` | Only a blow before the shield is up costs anything |
+| `whatTouchesThePlayerStillComesFromTheSameSide` | One that touches the player does not get past them to the other side |
+| `aShieldStopsWhatItCanStop` | Whether a shield can stop its blows |
+| `whatHurlsThePlayerOverADropDoesSoBehindAShieldToo` | A mob that hurls the player does so behind a shield, too, which costs all of their health at a deep drop |
+| `theRoomIsTheLeastUntilThen` | How far it stays out of its reach at least, as long as it can strike |
 
 ### ShotTest
 
@@ -1699,23 +1712,95 @@ Where the player goes in a fight.
 | `awayIsRatherWhereThePlayerWasGoing` | It rather leads where the player was going |
 | `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
 
-### OutlookTest
+### BlowTest
 
-What comes of it when the player goes one way, and which way is better.
+What one blow costs, and several in a row.
 
 | Test | What it checks |
 |---|---|
-| `whatMattersMoreIsComparedFirst` | The order: danger, only avoiding mobs, health, the time of the next hit, room, the goal |
-| `roundingDoesNotMatter` | Rounding makes no way better |
-| `aHitLandsAsSoonAsTheMobIsInReachAndItCounts` | When the next hit lands |
-| `oneMobIsHitAfterTheOther` | Of two mobs, one is hit after the other |
-| `whoTurnsAwayDoesNotHit` | Who turns away does not hit |
-| `toGetOutOfTheWayOfAnArrowOrABlastIsNoEvasion` | To get out of the way of an arrow or a blast is better than to go on hitting nothing |
-| `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
+| `theDirectionIsWhereThePlayerWouldHaveToLook` | The direction of a blow is where the player has to look to face it |
+| `turnsTheShorterWayAround` | A turn goes the shorter way around |
+| `aShieldStopsWhatComesFromTheHalfInFront` | A shield stops what comes from the half in front |
+| `whatMayStrikeBesideItsDirectionIsStoppedInPart` | An arrow may enter the body beside its direction, so it is stopped in part unless the player faces it |
+| `ofTwoBlowsAtOnceOnlyTheWorseOneCounts` | Within 10 ticks only the worst blow counts, as in vanilla |
+| `theLastHitStillCovers` | So does the last hit that the player has taken |
+| `whatTheShieldStopsNeitherCostsNorCovers` | What the shield stops costs nothing, and the next blow counts |
+| `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
+
+### FacingTest
+
+Where to look behind a shield.
+
+| Test | What it checks |
+|---|---|
+| `looksWhereItDidWhenNothingComesThatAShieldStops` | Where it was, when nothing comes that a shield stops |
+| `looksBetweenThoseThatAreAllInFrontThen` | Between all of them, when all are in front then |
+| `looksAtWhatComesFirstAndThenAtTheNextOne` | Otherwise at what comes first, then at the next |
+| `ofTwoThatComeTogetherItStopsTheWorseOne` | At the worse one when two come at once from opposite sides |
+| `directionsThatAreAboutTheSameCountAsOne` | Directions that are about the same count as one |
+| `looksRightAtAnArrow` | Right at an arrow, which could get past the shield otherwise |
+
+### FallsTest
+
+What it costs to be thrown.
+
+| Test | What it checks |
+|---|---|
+| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
+| `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
+| `followsTheFeet` | Their feet are followed over steps on the way |
+
+### HitsTest
+
+Which mobs the player hits next, and when.
+
+| Test | What it checks |
+|---|---|
+| `hitsAtOnceWhatIsInReach` | What is in reach is hit at once, and the hit lands 2 ticks later |
+| `waitsUntilItComesOrTheNextHitCounts` | Anything else when it comes into reach or the hit counts |
+| `hitsTheNearestFirstAndTheNextOneInTheNextTick` | The nearest first, and the next one in the next tick |
+| `waitsForTheAnswerToTheLastHit` | Not before the last hit has been answered |
+| `whatWasSentAlreadyLandsWithoutAnotherHit` | A hit that was sent already lands by itself |
+| `whatIsBehindSomethingCannotBeHitNow` | What is behind something cannot be hit now, but maybe later |
+| `aHitSavesAsMuchAsItsChargeAllows` | A hit right after another one does little, and saves as little |
+| `oneHitAtSomeMomentOrNone` | A single hit at some moment, or none |
+
+### ForecastTest
+
+What hurts the player on one way.
+
+| Test | What it checks |
+|---|---|
+| `theFartherAheadTheServerIsTheMoreBlowsLand` | The farther the server is ahead of what is shown, the sooner a blow lands |
+| `theBlowsOfAllAreInTheOrderInWhichTheyLand` | Blows, arrows and explosions are in the order in which they land |
+| `theLossIsWhatItIsOnAverage` | The loss is the average of what may happen, less what a shield stops |
+| `tellsHowLikelyItKillsThePlayer` | How likely it is that the player loses all of their health |
+| `toBeThrownOverADropCostsAllOfTheirHealth` | To be thrown over a deep drop costs all of it, by a blow or an arrow |
 | `whatIsNearEnoughToTheGoalIsAsGood` | Near enough to the goal is as good as there |
+| `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
+| `whoHasWaitedLongEnoughHasToGetOn` | Who has waited long enough has to hit something or go on |
 | `theMobHadBetterStayInTheMiddleOfTheWindow` | A mob had better stay well out of its reach |
-| `behindAShieldOnlyWhatComesBeforeItIsUpCosts` | A shield stops blows from the front of who stands, as soon as it is up |
-| `aShieldAlsoStopsArrowsAndBlasts` | The same goes for arrows and blasts |
+
+### OutlookTest
+
+Which of two ways to go on is better.
+
+| Test | What it checks |
+|---|---|
+| `whatMattersMoreIsComparedFirst` | The order: danger, death, getting nowhere, health, the time of the next hit, room, the goal |
+| `whatAHitSavesMakesUpForWhatItCosts` | A hit is worth it when it saves more health later than it costs now |
+| `roundingDoesNotMatter` | Rounding makes no way better |
+
+### PatienceTest
+
+How long the player waits for a better moment.
+
+| Test | What it checks |
+|---|---|
+| `isOverWhenAWholeRoundHasBroughtNothing` | After 20 ticks without getting on, it is over |
+| `aHitBeginsANewRound` | A hit begins anew |
+| `stepsMakeUpForWhatWasWaited` | Each step makes up for three ticks |
+| `whoGoesOnNowAndThenMayWaitInBetween` | Who goes on in a quarter of the time may wait in between |
 
 ### FootworkTest
 
@@ -1732,22 +1817,18 @@ Which way the player steps in a fight.
 | `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
+| `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
+| `behindTheShieldHitsBetweenTheBlows` | Behind a shield they hit right after a blow, and not when one is coming |
+| `aShieldStopsNothingUntilItIsUp` | A shield that is not up yet stops nothing |
+| `whoHasWaitedLongEnoughHitsAnyway` | After waiting for long enough they hit all the same |
+| `whoLeavesDoesNotStandBehindTheShieldToHit` | Who gets away does not stop to hit |
+| `looksAtTheArrowBehindTheShield` | Behind a shield they turn to an arrow |
 | `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |
 | `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
 | `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
 | `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells, until it is far enough |
 | `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |
 | `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | After a sprint they hit only what they have looked at, because the push goes that way |
-
-### ShieldTimingTest
-
-When a player with a shield lowers it to hit.
-
-| Test | What it checks |
-|---|---|
-| `thePlayerHitsWhenNothingCanHurtThemMeanwhile` | They hit when nothing can hurt them before the shield blocks again |
-| `whenNoBlowComesTheyHitAllTheSame` | After 20 ticks they do so all the same |
-| `afterAHitTheyWaitAsLongAgain` | After each hit that wait starts anew |
 
 ### HuntProgressTest
 

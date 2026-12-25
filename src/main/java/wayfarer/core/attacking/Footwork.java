@@ -1,5 +1,6 @@
 package wayfarer.core.attacking;
 
+import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Keys;
 import wayfarer.core.nav.Motion;
@@ -8,17 +9,26 @@ import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
- * Which way the player steps in a fight, against every kind of mob alike. They reach farther than most mobs, and a hit on a mob counts only 10 ticks
- * after the last one. So they hit it as soon as that counts, and walk meanwhile so that it is in their reach by then, but they are not in its reach.
+ * What the player does in the next tick of a fight, against every kind of mob alike: to step somewhere or to stand, behind their shield if they have
+ * one, and to hit or not. For that they try, in thought, to stand and to go each way for a moment, and to hit now or later, and take what has the best
+ * {@link Outlook}: what costs the least health until the end of the fight.
  *
- * <p>For that they try, in thought, to stand and to go each way for a moment, and take what has the best {@link Outlook}.
+ * <p>Neither to step aside nor to block comes first by rule. Whoever has room to go back pays less by that, and whoever has none pays less behind the
+ * shield.
  */
 public final class Footwork {
-	/** Derived: until a mob that was just hit can be hit again and that lands, and as long again as it takes to be seen, for one that comes from afar. */
-	private static final int TICKS = Weapon.RECOVERY + 2 * (Melee.UNSEEN + 1);
+	/**
+	 * How long the player is open to blows after a hit. Vanilla: a shield blocks 5 ticks after it was raised ({@code BlocksAttacks.blockDelaySeconds}).
+	 * Design choice: 2 more for the way to the server and back. Cost: on a slower server some blows get through.
+	 */
+	public static final int OPEN = 5 + 2;
+	/** Derived: how far to look ahead, to see each moment of a round for a hit and what comes until the shield is up again. */
+	private static final int TICKS = Patience.ROUND + OPEN;
 	/** Derived: in so many ticks the player gets nearly as fast as they can, {@code 1 - 0.546^4} = 0.91 of it. */
 	static final int RUN_UP = 4;
 	/** Derived: how long before a mob comes into reach the player has to begin with this, to be on their way when they hit it. */
@@ -32,19 +42,32 @@ public final class Footwork {
 	/**
 	 * What matters around the player.
 	 *
-	 * @param mobs   those that come to them
-	 * @param blasts creepers that are about to explode
-	 * @param shots  arrows and the like
-	 * @param goal   where the player wants to be, or null
-	 * @param leaves whether they only want to get there, and not to hit what comes
-	 * @param guard  in how many game ticks a shield blocks for a player who stands from now on, or {@link #UNGUARDED}
+	 * @param mobs    those that come to them
+	 * @param blasts  creepers that are about to explode
+	 * @param shots   arrows and the like
+	 * @param goal    where the player wants to be, or null
+	 * @param leaves  whether they only want to get there, and not to hit what comes
+	 * @param me      the player
+	 * @param presses whether they have waited long enough, see {@link Patience}
 	 */
-	public record Around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, int guard) {
+	public record Around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, Me me, boolean presses) {
 		/** Only what comes so soon that they have to begin with something against it now: before that it only takes them out of their way. */
 		List<Shot> dueShots() {
-			int notice = guard == UNGUARDED ? RUN_UP : ShieldTiming.OPEN;
+			int notice = me.guard() == UNGUARDED ? RUN_UP : OPEN;
 			return shots.stream().filter(shot -> shot.in() <= notice).toList();
 		}
+	}
+
+	/**
+	 * How the player is.
+	 *
+	 * @param guard  in how many game ticks a shield blocks for a player who stands from now on, or {@link #UNGUARDED}
+	 * @param ready  in how many they can hit again, because the last hit has not been answered yet
+	 * @param charge how strong their next hits are
+	 * @param health what they have left
+	 * @param hurt   the last hit that they have taken
+	 */
+	public record Me(int guard, int ready, Charge charge, double health, Hurt hurt) {
 	}
 
 	/** @param within how near to it is near enough */
@@ -52,7 +75,7 @@ public final class Footwork {
 	}
 
 	/**
-	 * What to do in the coming tick.
+	 * How to go in the coming tick.
 	 *
 	 * @param yaw where to look for it
 	 */
@@ -62,6 +85,20 @@ public final class Footwork {
 		public boolean stands() {
 			return keys == Keys.NONE;
 		}
+	}
+
+	/**
+	 * What to do in the coming tick.
+	 *
+	 * @param hit   the index of the mob to hit right now, or {@link #NOBODY}
+	 * @param could whether some way would let the player hit one soon
+	 */
+	public record Choice(Step step, int hit, boolean could, Outlook outlook) {
+		public static final int NOBODY = Hits.NOBODY;
+	}
+
+	/** One thing to do, and what comes of it. */
+	private record Plan(Step step, Hits hits, Outlook outlook) {
 	}
 
 	private Footwork() {
@@ -78,24 +115,50 @@ public final class Footwork {
 	}
 
 	/**
-	 * The best step for a player who moves like this.
+	 * What is best now for a player who moves like this.
 	 *
 	 * @param place   where they belong in the grid
 	 * @param yaw     where they look, which is at the mob that they fight
 	 * @param sprints whether they may sprint; they turn for that, and cannot hit unless they sprint at the mob
 	 */
-	public static Step best(Ground ground, Pos place, Motion m, double yaw, boolean sprints, Around around) {
-		Step best = Step.NONE;
-		Outlook brightest = null;
+	public static Choice best(Ground ground, Pos place, Motion m, double yaw, boolean sprints, Around around) {
+		List<Plan> plans = new ArrayList<>();
 		for (Step step : steps(yaw, sprints)) {
 			Stride.Result way = Stride.of(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
 			if (!step.stands() && !way.goes()) continue;
-			Outlook outlook = Outlook.of(way.danger(), new Path(new At(m.x(), m.z()), way.path()), yaw, step, around);
-			if (brightest != null && brightest.compareTo(outlook) <= 0) continue;
-			brightest = outlook;
-			best = new Step(step.keys(), step.yaw(), step.sprints(), way.climbs());
+			Path path = new Path(new At(m.x(), m.z()), way.path());
+			Forecast forecast = new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
+			if (step.stands() && around.me().guard() != UNGUARDED && !around.leaves()) {
+				plans.addAll(guarded(way.danger(), path, yaw, forecast, around));
+				continue;
+			}
+			Hits hits = step.yaw() == yaw ? Hits.soon(around, path, forecast.walks()) : Hits.none(around.mobs());
+			plans.add(new Plan(new Step(step.keys(), step.yaw(), step.sprints(), way.climbs()), hits, forecast.outlook(way.danger(), hits, _ -> 0)));
 		}
-		return best;
+		Plan best = plans.stream().min(Comparator.comparing(Plan::outlook)).orElseThrow();
+		int soonest = plans.stream().mapToInt(plan -> plan.hits().next(around.mobs())).min().orElseThrow();
+		return new Choice(best.step(), best.hits().first(), soonest <= Weapon.RECOVERY, best.outlook());
+	}
+
+	/** To stand behind the shield and hold out, or to hit one of the mobs at some moment. */
+	private static List<Plan> guarded(double danger, Path path, double yaw, Forecast forecast, Around around) {
+		Hits none = Hits.none(around.mobs());
+		double[] faces = Facing.of(forecast.courses(none), path.ticks(), yaw);
+		Step step = new Step(Keys.NONE, faces[1], false, false);
+		ToDoubleFunction<Blow> held = blow -> blow.tick() > around.me().guard() ? blow.stopped(faces[Math.min(blow.tick(), path.ticks())]) : 0;
+		List<Plan> plans = new ArrayList<>();
+		plans.add(new Plan(step, none, forecast.outlook(danger, none, held)));
+		for (int i = 0; i < around.mobs().size(); i++) {
+			for (int t = around.me().ready(); t <= Patience.ROUND; t++) {
+				if (!Hits.canHit(around.mobs().get(i), forecast.walks().get(i), path, t)) continue;
+				Hits hit = Hits.one(around, i, t);
+				int down = t;
+				plans.add(new Plan(step, hit, forecast.outlook(danger, hit, blow -> blow.tick() > down && blow.tick() <= down + OPEN ? 0 : held.applyAsDouble(blow))));
+				// Whoever has waited long enough takes the first moment.
+				if (around.presses()) break;
+			}
+		}
+		return plans;
 	}
 
 	/** To stand comes first and to sprint last, so that the player does no more than is needed. */

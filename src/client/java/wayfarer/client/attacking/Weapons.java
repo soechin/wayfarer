@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import wayfarer.client.world.Carried;
 import wayfarer.core.attacking.Weapon;
+import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.observe.Durability;
 
 import java.util.List;
@@ -32,6 +33,12 @@ final class Weapons {
 	static int hits(LocalPlayer player, Mob mob) {
 		return carried(player).get(best(player, mob)).hits(mob.getHealth(), MobFacts.hitsBack(mob),
 			damage -> afterArmor(mob, damage, player.damageSources().playerAttack(player)));
+	}
+
+	/** How strong the next hits with that are. */
+	static Charge charge(LocalPlayer player, Mob mob) {
+		int since = Math.round(player.getAttackStrengthScale(0) * player.getCurrentItemAttackStrengthDelay());
+		return new Charge(carried(player).get(best(player, mob)).speed(), since);
 	}
 
 	/** Its id, or none for the bare hand. */
