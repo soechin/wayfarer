@@ -20,7 +20,7 @@ public final class AttackTool {
 			"Kill a mob of a kind, to defend yourself or for food. You hit what is within 3 blocks with the best weapon that you carry and move by "
 				+ "yourself: out of the way of blows and arrows, up to a mob or an archer that does not come, behind something when you cannot get to an archer, "
 				+ "and away from a creeper while it swells. Each hit pushes a mob away, so a single one on open ground as a rule costs no health, even with a bare "
-				+ "hand: do not run from it, but attack it as soon as it comes. Others that attack you meanwhile are fought, too. An animal that does not hit back you go after by yourself, on ways that goto takes, up to 16 blocks from where you "
+				+ "hand: do not run from it, but attack it as soon as it comes. Others that attack you meanwhile are fought, too. An animal that does not hit back you go after by yourself, on ways that goto takes, but without opening doors, up to 16 blocks from where you "
 				+ "are now; when it gets farther away, the answer tells where it is. Grown ones come first, because young ones drop nothing. "
 				+ "When the fight would likely kill you, nothing happens but an answer with about how much health it could cost, without "
 				+ "fireballs; and when it gets that bad during the fight, you get away if you are faster, and the answer says where you are. A stairway, a small "
