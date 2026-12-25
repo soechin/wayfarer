@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Watchable.Work;
 import wayfarer.client.marks.Quads.Corner;
+import wayfarer.core.marks.Frames.Sides;
 import wayfarer.core.marks.Opening;
 import wayfarer.core.nav.Pos;
 
@@ -26,12 +27,14 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Shows what the player is going to dig, to place and to use, also behind blocks: a frame around each block, orange for those to dig and
- * otherwise mint like the goal of a walk, and see-through blocks where some will be placed.
+ * Shows what the player is going to dig, to place and to use, also behind blocks: an orange frame around those to dig, a violet one around the
+ * others, and see-through blocks where some will be placed.
  */
 final class WorkMarks {
 	/** Design choice: an orange that neither the way nor most blocks have. RGB. */
 	private static final int DIG = 0xFFA050;
+	/** Design choice: a pale violet for the blocks to place and to use, so that they are not taken for the goal of a walk. RGB. */
+	private static final int OTHERS = 0xC8A0FF;
 	/** Design choice: the same orange over the blocks to dig, so faint that they still look like themselves. ARGB. */
 	private static final int TINT = 0x20FF9640;
 	/** Design choice: how much of the blocks to place is seen behind others. ARGB. */
@@ -69,8 +72,9 @@ final class WorkMarks {
 
 	void draw(LevelSubmitContext context) {
 		Quads.fill(context, tint);
-		Quads.frames(context, dig, Vec3.ZERO, DIG);
-		Quads.frames(context, others, Vec3.ZERO, WayMarks.COLOR);
+		// The tint lets the blocks to dig look like glass. On the solid ones the lines behind them would be in the way.
+		Quads.frames(context, dig, Sides.ALL, Vec3.ZERO, DIG);
+		Quads.frames(context, others, Sides.SEEN, Vec3.ZERO, OTHERS);
 		if (ghosts.isEmpty()) return;
 		List<BlockStateModelPart> parts = parts(block);
 		Vec3 eyes = context.levelState().cameraRenderState.pos;

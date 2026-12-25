@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.marks.Quads.Corner;
+import wayfarer.core.marks.Frames.Sides;
 import wayfarer.core.marks.Trail.Vector;
 import wayfarer.core.marks.Trail;
 import wayfarer.core.nav.Pos;
@@ -15,7 +16,7 @@ import java.util.List;
 /** Shows where the player is walking: a line on the floor along the rest of the way, and a frame around the block of the goal. */
 final class WayMarks {
 	/** Design choice: a pale mint, which neither grass, stone, sand nor snow has. RGB. */
-	static final int COLOR = 0xA0FFE4;
+	private static final int COLOR = 0xA0FFE4;
 	/** Design choice: how opaque the line is where it is strongest and behind blocks. Of 255. */
 	private static final int BEHIND = 0xA8;
 	/**
@@ -47,7 +48,7 @@ final class WayMarks {
 	void draw(LevelSubmitContext context) {
 		Quads.fillThroughWalls(context, behind);
 		Quads.fill(context, inSight);
-		if (goal != null) Quads.frames(context, BLOCK, goal, COLOR);
+		if (goal != null) Quads.frames(context, BLOCK, Sides.SEEN, goal, COLOR);
 	}
 
 	private static List<Corner> line(List<Trail.Slice> slices, int opaque) {

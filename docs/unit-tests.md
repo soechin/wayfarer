@@ -519,12 +519,15 @@ The line on the floor along the rest of a walk.
 
 ### FramesTest
 
-A frame around each block to dig, to place or to use.
+The frame around the blocks to dig, to place or to use.
 
 | Test | What it checks |
 |---|---|
-| `onlyTheSidesTowardThePlayerHaveAFrame` | Straight before a block it is one square, from above a corner it is three sides, and from inside the block there is none |
-| `eachOfTheBlocksHasItsOwnFrame` | Blocks beside each other and behind each other all have one, and an edge that two of them share is drawn once |
+| `allSidesOfABlockMakeTwelveLines` | A block to dig shows all of its edges, from wherever the player looks |
+| `theSidesThatAreSeenAreThoseTowardThePlayer` | The other frames are one square from straight before a block and three sides from above a corner, and from inside the block there is none |
+| `blocksThatTouchHaveOneFrameTogether` | There are no lines between them, beside each other or behind each other |
+| `theFrameFollowsTheShapeOfTheBlocks` | Three blocks in the shape of an L have lines at each corner of it, and none elsewhere |
+| `blocksThatDoNotTouchHaveAFrameEach` | Also when they only have an edge in common, which is drawn once |
 | `theLinesFaceThePlayerAndLookEquallyWide` | Each line is at right angles to where the player looks, and gets wider with the distance |
 | `theLinesGoPastTheCornersByHalfOfTheirWidth` | Lines that meet make a whole corner |
 | `anEdgeThatPointsAtTheEyesIsNotSeen` | Such a line has no width |

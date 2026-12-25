@@ -519,12 +519,15 @@
 
 ### FramesTest
 
-要挖、要放或要使用的方塊，各自的外框。
+要挖、要放或要使用的方塊的外框。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `onlyTheSidesTowardThePlayerHaveAFrame` | 從正面看是一個方框，從角落上方看是三個面，人在方塊裡時沒有外框 |
-| `eachOfTheBlocksHasItsOwnFrame` | 相鄰和前後相疊的方塊各有外框，兩個方塊共用的邊只畫一次 |
+| `allSidesOfABlockMakeTwelveLines` | 要挖的方塊會畫出全部的邊，從哪裡看都一樣 |
+| `theSidesThatAreSeenAreThoseTowardThePlayer` | 其他外框從正面看是一個方框，從角落上方看是三個面，人在方塊裡時沒有外框 |
+| `blocksThatTouchHaveOneFrameTogether` | 不管相鄰或前後相疊，方塊之間都沒有線 |
+| `theFrameFollowsTheShapeOfTheBlocks` | 排成 L 形的三個方塊，只在每個轉角有線，其他地方沒有 |
+| `blocksThatDoNotTouchHaveAFrameEach` | 只共用一條邊時也一樣，共用的邊只畫一次 |
 | `theLinesFaceThePlayerAndLookEquallyWide` | 每條線都和玩家的視線垂直，而且越遠越寬 |
 | `theLinesGoPastTheCornersByHalfOfTheirWidth` | 相接的線會組成完整的轉角 |
 | `anEdgeThatPointsAtTheEyesIsNotSeen` | 正對著眼睛的邊沒有寬度 |

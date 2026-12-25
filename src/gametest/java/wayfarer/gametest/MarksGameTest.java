@@ -51,7 +51,8 @@ public class MarksGameTest implements FabricClientGameTest {
 	 */
 	private enum Hue {
 		MINT(0.43F, 0.48F),
-		ORANGE(0.06F, 0.09F);
+		ORANGE(0.06F, 0.09F),
+		VIOLET(0.71F, 0.76F);
 
 		/** Design choice: gray has none. Measured: 0.3 to 0.7 in the marks, except where the line fades. */
 		private static final float LEAST_SATURATION = 0.2F;
@@ -177,7 +178,7 @@ public class MarksGameTest implements FabricClientGameTest {
 
 		CompletableFuture<HttpResponse<String>> road = mcp.send("make_path", target(wall + 4, FEET, ROW));
 		ctx.waitFor(mc -> mc.player.getX() > 1);
-		expectSome(ctx, Hue.ORANGE, Part.ALL, "the line around the blocks to dig");
+		expectSome(ctx, Hue.ORANGE, Part.ALL, "the frame around the blocks to dig");
 
 		pause(ctx, mcp, "make_path", road);
 		expectNone(ctx, Hue.ORANGE, "after the road");
@@ -194,15 +195,16 @@ public class MarksGameTest implements FabricClientGameTest {
 		checkStart("OK", mcp.await(ctx, "break_block", breaking), "breaking");
 		ctx.waitTicks(LINGERING);
 		expectNone(ctx, Hue.ORANGE, "after the block is broken");
+		expectNone(ctx, Hue.VIOLET, "before the block is placed");
 
 		JsonObject block = BlockScene.target(BlockScene.FLOOR);
 		block.addProperty("block", "cobblestone");
 		CompletableFuture<HttpResponse<String>> placing = mcp.send("place_block", block);
 		ctx.waitFor(mc -> !mc.level.getBlockState(BlockScene.FLOOR).isAir());
-		expectSome(ctx, Hue.MINT, Part.ALL, "the frame around the block that is placed");
+		expectSome(ctx, Hue.VIOLET, Part.ALL, "the frame around the block that is placed");
 		checkStart("OK", mcp.await(ctx, "place_block", placing), "placing");
 		ctx.waitTicks(LINGERING);
-		expectNone(ctx, Hue.MINT, "after the block is placed");
+		expectNone(ctx, Hue.VIOLET, "after the block is placed");
 		BlockScene.clear(ctx, server);
 	}
 

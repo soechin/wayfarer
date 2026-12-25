@@ -227,15 +227,15 @@ In the world there are marks that only this player sees:
 |---|---|
 | A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`; with `make_path` it goes as far as nothing has to be dug or placed |
 | A mint frame around the block of the target | All of the time with these three tools |
-| An orange frame around each block to dig, and a faint orange tint on it | `make_path` and `break_block` |
-| A see-through block in a mint frame where one will be placed | `make_path` and `place_block` |
-| A mint frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
+| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path` and `break_block` |
+| A see-through block in a violet frame where one will be placed | `make_path` and `place_block` |
+| A violet frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
 | A red outline around one mob, as vanilla has for glowing ones | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 
 - None of them flickers or moves by itself. The line on the floor begins half a step before the player and moves along with them.
 - From more than 8 blocks away the line on the floor stands up and faces the player, and from 32 on it gets wider, so that it is never thinner than a pixel.
 - The lines of a frame are as thin as those that vanilla draws around the block the player looks at, from afar as from up close, and have a thin dark rim. So a target 100 blocks away is a very small square.
-- Blocks beside each other have a frame each. It shows the edges of the sides toward the player, also of a block behind another one.
+- Blocks that touch have one frame together, which follows their shape. Around the blocks to dig it has all of its edges, as if they were made of glass; the others only have those of the sides toward the player.
 - `make_path` plans about 8 steps of its road at a time, and shows these. After them there are no marks until it has found the next ones. When it finds another way, the marks change with it.
 - All of them can be seen through blocks, but for the orange tint. The part of the line on the floor that is behind something is fainter, and so are the see-through blocks.
 - They are gone as soon as the action ends, except the frame of something that is done at once, such as placing a block: it stays for three quarters of a second. After a pause it is gone at once, too.
@@ -339,7 +339,7 @@ A `make_path` through a wall:
 
 A `break_block` and a `place_block`:
 
-- The block has an orange frame while it is broken, and a mint one just after it is placed. Both are gone soon after.
+- The block has an orange frame while it is broken, and a violet one just after it is placed. Both are gone soon after.
 
 An `attack` on a husk with a cow beside it:
 

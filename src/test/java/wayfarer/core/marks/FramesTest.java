@@ -1,6 +1,7 @@
 package wayfarer.core.marks;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.marks.Frames.Sides;
 import wayfarer.core.marks.Trail.Vector;
 import wayfarer.core.nav.Pos;
 
@@ -36,23 +37,41 @@ class FramesTest {
 	}
 
 	@Test
-	void onlyTheSidesTowardThePlayerHaveAFrame() {
-		List<Line> front = lines(BEFORE, BLOCK);
+	void allSidesOfABlockMakeTwelveLines() {
+		assertEquals(12, lines(BEFORE, BLOCK).size());
+		assertEquals(12, lines(new Vector(3.5, 64.5, 0.5), BLOCK).size(), "in the block");
+	}
+
+	@Test
+	void theSidesThatAreSeenAreThoseTowardThePlayer() {
+		List<Line> front = lines(Sides.SEEN, BEFORE, BLOCK);
 		assertEquals(4, front.size());
 		for (Line line : front) {
 			assertEquals(3, line.from().corner().x());
 			assertEquals(3, line.to().corner().x());
 		}
-		assertEquals(9, lines(new Vector(-2, 70, 9), BLOCK).size(), "three sides, which share three edges");
-		assertTrue(lines(new Vector(3.5, 64.5, 0.5), BLOCK).isEmpty(), "in the block");
+		assertEquals(9, lines(Sides.SEEN, new Vector(-2, 70, 9), BLOCK).size(), "three sides, which share three edges");
+		assertTrue(lines(Sides.SEEN, new Vector(3.5, 64.5, 0.5), BLOCK).isEmpty(), "in the block");
 	}
 
 	@Test
-	void eachOfTheBlocksHasItsOwnFrame() {
-		Vector between = new Vector(-2, 65, 0.5);
-		assertEquals(7, lines(between, BLOCK, BLOCK.up(1)).size(), "with the edge between them, but only once");
-		assertEquals(4 + 4, lines(BEFORE, BLOCK, BLOCK.offset(1, 0, 0)).size(), "one behind the other");
+	void blocksThatTouchHaveOneFrameTogether() {
+		assertEquals(4 * (1 + 1 + 2), lines(BEFORE, BLOCK, BLOCK.up(1)).size(), "without lines around the middle");
+		assertEquals(2 * (1 + 2), lines(Sides.SEEN, new Vector(-2, 65, 0.5), BLOCK, BLOCK.up(1)).size(), "the front of both");
+		assertEquals(4, lines(Sides.SEEN, BEFORE, BLOCK, BLOCK.offset(1, 0, 0)).size(), "one behind the other");
 		assertTrue(lines(BEFORE).isEmpty());
+	}
+
+	/** Three blocks in the shape of an L: eight lines around each of its two flat sides, and one across at each of its six corners. */
+	@Test
+	void theFrameFollowsTheShapeOfTheBlocks() {
+		assertEquals(8 + 8 + 6, lines(BEFORE, BLOCK, BLOCK.offset(1, 0, 0), BLOCK.offset(1, 1, 0)).size());
+	}
+
+	@Test
+	void blocksThatDoNotTouchHaveAFrameEach() {
+		assertEquals(12 + 12, lines(BEFORE, BLOCK, BLOCK.offset(2, 0, 0)).size());
+		assertEquals(12 + 11, lines(BEFORE, BLOCK, BLOCK.offset(1, 1, 0)).size(), "with one edge that is the same");
 	}
 
 	@Test
@@ -94,7 +113,11 @@ class FramesTest {
 	}
 
 	private static List<Line> lines(Vector eyes, Pos... blocks) {
-		List<Vector> corners = Frames.of(List.of(blocks), eyes, HALF_WIDTH);
+		return lines(Sides.ALL, eyes, blocks);
+	}
+
+	private static List<Line> lines(Sides sides, Vector eyes, Pos... blocks) {
+		List<Vector> corners = Frames.of(List.of(blocks), sides, eyes, HALF_WIDTH);
 		List<Line> lines = new ArrayList<>();
 		for (int i = 0; i < corners.size(); i += 4) {
 			lines.add(new Line(End.of(corners.get(i), corners.get(i + 3)), End.of(corners.get(i + 1), corners.get(i + 2))));
