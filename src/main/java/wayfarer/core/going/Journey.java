@@ -20,7 +20,8 @@ import java.util.stream.Stream;
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
  * front of each door to open it, and close it behind them, see {@link Route#beyond}. One that a pressure plate opens they only wait for, and the
- * plate closes it again. It comes to an end, because each door is on a route only once, and each new route has one door less that opens.
+ * plate closes it again. It comes to an end, because each door is on a route only once, and each new route has one door less that opens;
+ * and at the latest when the time for a call is over.
  */
 public final class Journey {
 	/** What the player does next. */
@@ -46,12 +47,6 @@ public final class Journey {
 		record Arrived() implements Next {
 		}
 	}
-
-	/**
-	 * Design choice: 2 more minutes, for other ways when a door does not open. That is enough for about 500 steps ({@code Moves.ticks}). Cost: the
-	 * AI can wait that much longer for a player who goes from door to door and finds none that opens.
-	 */
-	static final int DETOUR_TICKS = 120 * WaitLimits.SECOND;
 
 	/**
 	 * A door that the player has opened and is to close.
@@ -83,7 +78,8 @@ public final class Journey {
 	public Journey(RouteSearch search, Route route) {
 		this.search = search;
 		this.route = route;
-		maxTicks = route.maxTicks() + (route.doors().isEmpty() ? 0 : DETOUR_TICKS);
+		// Nobody knows how long the other ways are when a door does not open.
+		maxTicks = route.doors().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
 	}
 
 	/** The most game ticks that it can take. */
@@ -220,12 +216,14 @@ public final class Journey {
 	}
 
 	/**
-	 * The error when the time is up.
+	 * The error when the time is up, with the doors that did not open. The next call goes on from there, and tries them again.
 	 *
 	 * @param target where the player was to go
 	 * @param pos    where they are
 	 */
-	public static ToolResult tooLate(String target, String pos) {
-		return ToolResult.error(ErrorCode.STUCK, "found no way to " + target + " in time, because doors did not open; stopped at " + pos);
+	public ToolResult tooLate(String target, String pos) {
+		return search.withDoors(ToolResult.error(ErrorCode.STUCK, "still on the way to " + target + " after "
+			+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds, the most that a call takes; stopped at " + pos,
+			"call goto again with the same target to go on from there"));
 	}
 }

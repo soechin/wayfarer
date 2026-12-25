@@ -9,7 +9,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
-| [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused |
+| [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
 | [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
@@ -55,7 +55,7 @@ ERR CODE | reason | hint=next step
 | `PAUSED` | The player paused the AI | wait, and call get_status to see when you are resumed |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
 | `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | pick another target, or call get_surroundings to look around |
-| `STUCK` | goto, make_path or enter_portal stopped before the target: a step took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
+| `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call goto again, or pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |

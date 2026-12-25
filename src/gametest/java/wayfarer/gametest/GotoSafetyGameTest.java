@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import wayfarer.core.nav.PathFinder;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -32,6 +33,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** Where the player slid the farthest past the end of a row of blue ice, at normal speed and with Speed II; see the scenario. */
 	private static final int SLIDING_LENGTH = 13;
 	private static final int FAST_LENGTH = 8;
+	private static final int LONG_ROW = 20;
 	private static final int DROP_ROW = 30;
 	private static final int STONE_ROW = 40;
 	private static final int DANGER_ROW = 60;
@@ -78,6 +80,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
+			goesOnInAnotherCallWhenTheTimeIsUp(ctx, server, mcp);
 			walksOutOfAFire(ctx, server, mcp);
 			walksOffAMagmaBlock(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
@@ -348,6 +351,24 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			+ " | hint=call goto again, or pick another target", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when unable to move");
 		checkKeyboard(ctx, "after getting stuck");
 		server.runCommand("attribute @p minecraft:movement_speed base reset");
+	}
+
+	/** With Slowness VI a block takes 46 ticks, still less than a step may, and the whole row 2963 (calculated), of which a call has 2800. */
+	private static void goesOnInAnotherCallWhenTheTimeIsUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int end = PathFinder.MAX_DISTANCE;
+		row(server, "stone", 0, end, LONG_ROW);
+		teleport(ctx, server, 0, FEET, LONG_ROW);
+		server.runCommand("effect give @a slowness infinite 5");
+		ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
+		String reply = mcp.call(ctx, "goto", target(end, FEET, LONG_ROW));
+		String hint = " | hint=call goto again with the same target to go on from there";
+		checkStart("ERR STUCK | still on the way to " + end + "," + FEET + "," + LONG_ROW + " after 140 seconds, the most that a call takes; stopped at ",
+			reply, "over a row that takes too long");
+		if (!reply.endsWith(hint)) throw new AssertionError("goto should tell how to go on, but was <" + reply + ">");
+		checkKeyboard(ctx, "after the longest call");
+		server.runCommand("effect clear @a");
+		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+		arrivesAndStays(ctx, mcp, end, FEET, LONG_ROW, "over the rest of the row");
 	}
 
 	/**

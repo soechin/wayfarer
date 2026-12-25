@@ -164,7 +164,7 @@ final class DoorWalk implements Action {
 
 	private ToolResult tooLate() {
 		if (running != null) stop(Interruption.CANCELLED);
-		return Journey.tooLate(Walking.text(goal), here());
+		return journey.tooLate(Walking.text(goal), here());
 	}
 
 	/** Ends the walk or the click where it is. A walk has nothing to say to that. */

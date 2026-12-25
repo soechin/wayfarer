@@ -526,7 +526,9 @@ What the player does next on the way, and which doors they have left open.
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
 | `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
-| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take, and the error when they are over |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
+| `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |
+| `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | The error when they are over says where the player is, which doors did not open, and how to go on |
 
 ## Marks in the world (`core/marks`)
 

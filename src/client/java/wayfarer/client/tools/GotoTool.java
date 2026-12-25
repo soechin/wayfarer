@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.going.Going;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.PathFinder;
@@ -29,7 +30,8 @@ public final class GotoTool {
 				+ "through it. Does not open other iron doors, fence gates or trapdoors, nor a door with something on it that would come off, "
 				+ "such as a torch. Gets you out of water, but never into it. Does not dig, place or jump over gaps, does not walk into portals "
 				+ "(enter_portal does), and stands only on stairs and blocks with a flat top. The target must be at most " + PathFinder.MAX_DISTANCE
-				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you.",
+				+ " blocks away horizontally. Answers when you arrive, get stuck, or the player pauses you, and after "
+				+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds at the latest: call it again with the same target to go on.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
 				return ActionCall.runOnceDown("walking", cancelled, stop -> going.start(goal, stop));

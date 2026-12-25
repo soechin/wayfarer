@@ -243,7 +243,7 @@ ERR PAUSED | the player paused the AI; stopped at 0,64,2; left open: oak_door at
 
 Neither of them names a door that somebody else has closed by then.
 
-It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 2 minutes more than the first route can take, the call ends as `STUCK`.
+It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 140 seconds the call [ends](#ending) in any case.
 
 ### Pressure plates
 
@@ -312,13 +312,14 @@ The tool answers the AI only when the walk is over. The walk is over when:
 - the player has come to rest with the whole body in the target
 - a step takes more than 50 ticks (2.5 seconds)
 - a check on the way fails
+- 140 seconds are over, so that the AI gets its answer. The same `goto` then goes on from there
 - the player pauses the AI
 - the AI cancels the call, ends its session or connects again
 
 When the walk ends for any reason, the keyboard input comes back.
 
 - A walk that fails brakes first, for at most 20 ticks.
-- Pausing and cancelling give the keyboard back at once, without braking, and a new goto can start right away.
+- Pausing, cancelling and the end of the 140 seconds give the keyboard back at once, without braking, and a new goto can start right away.
 
 The player sees a line along the way and a mark at the target, see [On the screen](README.md#on-the-screen). The line shows the route from block to block, also behind doors that are still closed, so the player, who walks straight where they can, may be a little beside it.
 
@@ -365,7 +366,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - A step took more than 2.5 seconds.
   - Something moved the player off the route, to where no level way leads back.
   - The blocks on the way changed.
-  - Doors did not open, and the time for other ways is up.
+  - The walk took 140 seconds. The reason then also names the doors that [did not open](#opening-doors), and the hint is to call the same `goto` again.
   - The player respawned or changed dimension.
   - The AI cancelled the call, ended its session or connected again. It does not see this reply.
 - `DEAD`
@@ -477,12 +478,13 @@ Errors:
 
 - A second goto gives `BUSY`.
 - A hole in the way, a teleport off the route and being unable to move give `STUCK` with their reasons.
+- With Slowness VI, a row of 64 blocks takes longer than 140 seconds: the reply is `STUCK` with the hint to go on, and the same goto, without the effect, then arrives.
 - Riding and spectator mode give `NO_PATH`.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 
 Keyboard:
 
-- The keyboard input is back after arriving, after a hole in the way and after getting stuck.
+- The keyboard input is back after arriving, after a hole in the way, after getting stuck and after 140 seconds.
 
 ### WaterGameTest
 

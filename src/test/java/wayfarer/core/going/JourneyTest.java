@@ -8,6 +8,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -317,12 +318,28 @@ class JourneyTest {
 	void hasTimeForOtherWaysOnlyWhenThereIsADoor() {
 		Route open = DoorScene.of().find(search, START, END).route();
 		assertEquals(open.maxTicks(), new Journey(search, open).maxTicks());
-		Route route = DoorScene.of(DOOR).find(search, START, END).route();
+		assertEquals(WaitLimits.LONGEST_CALL, journey(DoorScene.of(DOOR)).maxTicks());
+	}
+
+	/** It has no door, but each of its steps may take 50 ticks. */
+	@Test
+	void takesNoLongerThanACallMayOnALongWay() {
+		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of());
+		assertTrue(route.maxTicks() > WaitLimits.LONGEST_CALL);
 		Journey journey = new Journey(search, route);
-		assertEquals(route.maxTicks() + Journey.DETOUR_TICKS, journey.maxTicks());
+		assertEquals(WaitLimits.LONGEST_CALL, journey.maxTicks());
 		for (int i = 1; i < journey.maxTicks(); i++) assertFalse(journey.tick());
 		assertTrue(journey.tick());
-		assertEquals("ERR STUCK | found no way to 0,1,3 in time, because doors did not open; stopped at 0,1,-1 | hint=call goto again, or pick another target",
-			Journey.tooLate("0,1,3", "0,1,-1").text());
+	}
+
+	@Test
+	void whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		String late = "ERR STUCK | still on the way to 0,1,3 after 140 seconds, the most that a call takes; stopped at 0,1,-1";
+		String hint = " | hint=call goto again with the same target to go on from there";
+		assertEquals(late + hint, journey.tooLate("0,1,3", "0,1,-1").text());
+		walks(journey, -2, -1);
+		opens(journey, DOOR, REFUSED, false);
+		assertEquals(late + "; oak_door at 0,1,0 did not open: something is in the way" + hint, journey.tooLate("0,1,3", "0,1,-1").text());
 	}
 }

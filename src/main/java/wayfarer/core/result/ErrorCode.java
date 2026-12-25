@@ -14,8 +14,8 @@ public enum ErrorCode {
 	/** goto or enter_portal found no walking route, or make_path no way for a road. */
 	NO_PATH("pick another target, or call get_surroundings to look around"),
 	/**
-	 * goto, make_path or enter_portal stopped before the target: a step took too long, or something disturbed the walk, the digging or the
-	 * placing.
+	 * goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the
+	 * digging or the placing.
 	 */
 	STUCK("call goto again, or pick another target"),
 	/** The player must not or cannot do that; the reason names the rule. */
