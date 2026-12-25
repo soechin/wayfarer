@@ -1977,6 +1977,7 @@ Which mob is hit, and what the AI is told when it is none.
 | `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
 | `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
 | `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
+| `sendsNobodyToLookForAnotherOneThatNoToolCanHit` | For the ender dragon, the hint says to go on with something else |
 | `anAnimalOutOfReachIsPrey` | The player goes after the nearest grown animal that is out of reach |
 | `theOneThatWasHitIsFollowed` | One that was hit comes before a nearer one |
 | `aYoungOneInReachIsLeftForAGrownOne` | A young one in reach is not hit when there is a grown one to go after |

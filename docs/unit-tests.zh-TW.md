@@ -1977,6 +1977,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫是什麼擋住 |
 | `saysWhenThereIsNoneOfTheKind` | 沒有這種生物時會說明，即使有別的生物在攻擊 |
 | `countsWhyNoneMayBeHit` | 全都不能打時，依原因寫出各有幾隻 |
+| `sendsNobodyToLookForAnotherOneThatNoToolCanHit` | 遇到終界龍時，提示會說去做別的事 |
 | `anAnimalOutOfReachIsPrey` | 搆不到時，去追最近的成年動物 |
 | `theOneThatWasHitIsFollowed` | 打過的比更近的優先 |
 | `aYoungOneInReachIsLeftForAGrownOne` | 有成年的可以追時，不打範圍內的幼年動物 |

@@ -1,6 +1,6 @@
 # attack
 
-Kills a mob of a kind, in defense or for food, and answers when it is dead and nothing else is after the player.
+Fights mobs of a kind for any purpose, such as defense, food or a drop, and answers when one of them is dead and nothing else is after the player.
 
 ## Arguments
 
@@ -107,9 +107,9 @@ It takes what kills the mob the soonest, from the whole inventory, as [break_blo
 - Players.
 - Villagers, wandering traders, golems and allays.
 - Mobs that are tame, have a name or are on a lead.
-- The ender dragon, which cannot be aimed at as a whole.
+- The ender dragon, which cannot be aimed at as a whole. The hint says to go on with something else, and not to look for another one.
 
-Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to ask.
+Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to keep away from the fence, so that they go to one outside, and to ask the user first when all of them are in a fence.
 
 ## When the fight would kill the player
 

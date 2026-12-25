@@ -95,8 +95,15 @@ class AttackRulesTest {
 
 	@Test
 	void countsWhyNoneMayBeHit() {
-		assertEquals("ERR NOT_ALLOWED | attack does not hit the zombie near you (tame: 1, has a name: 2) | hint=look for others farther away",
+		assertEquals("ERR NOT_ALLOWED | attack does not hit the zombie near you (tame: 1, has a name: 2)"
+			+ " | hint=go on with goto, and call get_surroundings to look for others",
 			refused(spared(1, Spared.NAMED), spared(1, Spared.TAME), spared(2, Spared.NAMED)));
+	}
+
+	@Test
+	void sendsNobodyToLookForAnotherOneThatNoToolCanHit() {
+		assertEquals("ERR NOT_ALLOWED | attack does not hit the zombie near you (cannot be aimed at as a whole: 1)"
+			+ " | hint=go on with something else; none of your tools can hit it", refused(spared(1, Spared.IN_PARTS)));
 	}
 
 	@Test

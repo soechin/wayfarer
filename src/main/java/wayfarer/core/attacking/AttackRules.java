@@ -147,6 +147,7 @@ public final class AttackRules {
 		Map<Spared, Long> reasons = mobs.stream()
 			.collect(Collectors.groupingBy(Candidate::spared, () -> new EnumMap<>(Spared.class), Collectors.counting()));
 		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "attack does not hit the " + kind + " near you (" + why + ")", "look for others farther away");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "attack does not hit the " + kind + " near you (" + why + ")", reasons.containsKey(Spared.IN_PARTS)
+			? "go on with something else; none of your tools can hit it" : "go on with goto, and call get_surroundings to look for others");
 	}
 }

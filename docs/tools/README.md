@@ -30,7 +30,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors within reach; answers with the state that the server has confirmed, or why it cannot be done |
 | [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [barter](barter.md) | Gives gold ingots to a piglin within reach, one after the other; answers what it threw for them and where that lies, or what stopped it |
-| [attack](attack.md) | Fights a kind of mob, in defense or for food; answers when it is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
+| [attack](attack.md) | Fights mobs of a kind, such as for defense, food or a drop; answers when one is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |

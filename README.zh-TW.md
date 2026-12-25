@@ -36,7 +36,7 @@
 | [switch_block](docs/tools/switch_block.zh-TW.md) | 開關搆得到的門、地板門和柵欄門，切換控制桿，按下按鈕，設定中繼器之類的方塊 |
 | [fish](docs/tools/fish.zh-TW.md) | 用玩家帶著的釣竿在岸邊釣魚 |
 | [barter](docs/tools/barter.zh-TW.md) | 把金錠給豬布林，回傳牠丟出什麼 |
-| [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或去獵動物取得食物；很可能會打死玩家時會先警告 |
+| [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或去獵動物，例如為了自衛、食物或掉落物；很可能會打死玩家時會先警告 |
 | [enter_portal](docs/tools/enter_portal.zh-TW.md) | 穿過打開的地獄或終界傳送門，到另一個維度 |
 | [eat](docs/tools/eat.zh-TW.md) | 吃掉玩家帶著的食物，或喝掉牛奶、藥水；有害的不吃 |
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |

@@ -191,13 +191,14 @@ class FightOddsTest {
 	@Test
 	void aFightThatCouldKillThePlayerIsRefused() {
 		assertEquals("ERR NOT_ALLOWED | fighting the zombie with stone_sword could cost you 12 health, and you have 12"
-			+ " | hint=get away, or call again with anyway=true", FightOdds.refusal("zombie", "stone_sword", List.of(ZOMBIE_ON_STAIRS), 11.5).text());
+			+ " | hint=go away from it with goto; to fight although it may kill you, call attack again with anyway=true",
+			FightOdds.refusal("zombie", "stone_sword", List.of(ZOMBIE_ON_STAIRS), 11.5).text());
 	}
 
 	@Test
 	void namesTheBareHandAndHowManyOthersThereAre() {
 		assertEquals("ERR NOT_ALLOWED | fighting the zombie and the 2 other mobs that are after you with your bare hand could cost you 21 health,"
-			+ " and you have 12 | hint=get away, or call again with anyway=true",
+			+ " and you have 12 | hint=go away from it with goto; to fight although it may kill you, call attack again with anyway=true",
 			FightOdds.refusal("zombie", "none", List.of(ZOMBIE_ON_STAIRS, ZOMBIE_ON_STAIRS, ZOMBIE), 12).text());
 	}
 

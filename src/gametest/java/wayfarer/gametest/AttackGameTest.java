@@ -42,7 +42,7 @@ public class AttackGameTest implements FabricClientGameTest {
 	private static final BlockPos BESIDE = FLOOR.east();
 	/** Out of reach. */
 	private static final BlockPos FAR = FLOOR.south(3);
-	private static final String AWAY = " | hint=look for others farther away";
+	private static final String AWAY = " | hint=go on with goto, and call get_surroundings to look for others";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -232,8 +232,8 @@ public class AttackGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of());
 		summon(ctx, server, "warden", FLOOR, "NoAI:1b,Health:1f");
 		// Vanilla: a single hit of a warden costs 30 health on normal difficulty.
-		check("ERR NOT_ALLOWED | fighting the warden with your bare hand could cost you 30 health, and you have 20 | hint=get away, or call again "
-			+ "with anyway=true", attack(ctx, mcp, "warden", false), "on a warden");
+		check("ERR NOT_ALLOWED | fighting the warden with your bare hand could cost you 30 health, and you have 20 | hint=go away from it with goto; to fight"
+			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "warden", false), "on a warden");
 		// Vanilla: 4 health for each level, which a hit takes first. That makes 32.
 		server.runCommand("effect give @a absorption infinite 2");
 		ctx.waitFor(mc -> mc.player.getAbsorptionAmount() == 12);
@@ -248,8 +248,8 @@ public class AttackGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getHealth() == 8);
 		summon(ctx, server, "wither_skeleton", FLOOR, "NoAI:1b,equipment:{mainhand:{id:stone_sword}}");
 		// Vanilla: 4 of its own, which is more than its kind begins with, and 4 of the sword.
-		check("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | hint=get away, or call again "
-			+ "with anyway=true", attack(ctx, mcp, "wither_skeleton", false), "on a wither skeleton");
+		check("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | hint=go away from it with goto; to fight"
+			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "wither_skeleton", false), "on a wither skeleton");
 		server.runCommand("attribute @p max_health base reset");
 		server.runCommand("effect give @a instant_health 1 5 true");
 		ctx.waitFor(mc -> mc.player.getHealth() == 20);

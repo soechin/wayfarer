@@ -124,18 +124,21 @@ final class Fight implements Action {
 
 	private ToolResult gotAway() {
 		return ToolResult.error(ErrorCode.NOT_KILLED, "you have got away from the mobs, because they would have killed you; you are at "
-			+ BlockSurroundings.text(player.blockPosition()) + " with health=" + player.getHealth(), "eat or get better equipment first, or keep away from them");
+			+ BlockSurroundings.text(player.blockPosition()) + " with health=" + player.getHealth(), "eat and make better weapons and armor before you attack them again");
 	}
 
 	private ToolResult gaveUp(FightProgress.State state) {
 		String name = MobSight.id(kind);
 		return switch (state) {
 			case FIGHTING -> throw new IllegalStateException("the fight goes on");
-			case NONE_CAME -> ToolResult.error(ErrorCode.NOT_KILLED, "no " + name + " has come into reach", "go closer with goto, or away from it");
-			case HURT_FROM_AFAR -> ToolResult.error(ErrorCode.NOT_KILLED, "you were hurt while no " + name + " was in reach", "go where nothing can shoot at you");
+			case NONE_CAME -> ToolResult.error(ErrorCode.NOT_KILLED, "no " + name + " has come into reach",
+				"go closer with goto, then call attack again; when that fails too, leave it and go on");
+			case HURT_FROM_AFAR -> ToolResult.error(ErrorCode.NOT_KILLED, "you were hurt while no " + name + " was in reach",
+				"go with goto to where blocks are between you and what shoots");
 			case BLOCKED -> ToolResult.error(ErrorCode.NOT_KILLED, Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing());
-			case NO_EFFECT -> ToolResult.error(ErrorCode.NOT_KILLED, "your hits do nothing to the " + name, "get away from it; the server may not allow it here");
-			case TOO_LONG -> ToolResult.error(ErrorCode.NOT_KILLED, "the " + name + " is still alive after a minute", "call attack again, or get away from it");
+			case NO_EFFECT -> ToolResult.error(ErrorCode.NOT_KILLED, "your hits do nothing to the " + name,
+				"go away from it with goto; the server may not allow it here");
+			case TOO_LONG -> ToolResult.error(ErrorCode.NOT_KILLED, "the " + name + " is still alive after a minute", "call attack again to go on");
 		};
 	}
 

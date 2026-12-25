@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
+import net.minecraft.world.entity.player.Player;
 import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.attacking.HuntProgress;
@@ -9,33 +10,40 @@ import wayfarer.mcp.ToolRegistry;
 
 /** {@code attack}: fight a kind of mob and answer when one is dead. */
 public final class AttackTool {
+	private static final int REACH = (int) Player.DEFAULT_ENTITY_INTERACTION_RANGE;
+
 	private AttackTool() {
 	}
 
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Attacking attacking = new Attacking(control);
 		JsonObject props = new JsonObject();
-		props.add("entity", Args.textSchema("kind of mob to attack, such as zombie or cow"));
-		props.add("anyway", Args.flagSchema("true to fight even if that would likely kill you; leave it out at first"));
+		props.add("entity", Args.textSchema("kind of mob to fight, such as zombie, enderman or cow"));
+		props.add("anyway", Args.flagSchema("true to fight although that would likely kill you. Leave it out at first: such a fight is then refused, and the error says "
+			+ "about how much health it could cost"));
 		registry.register("attack",
-			"Kill a mob of a kind, to defend yourself or for food. You hit what is within 3 blocks with the best weapon that you carry and move by "
-				+ "yourself: out of the way of blows and arrows, up to a mob or an archer that does not come, behind something when you cannot get to an archer, "
-				+ "and away from a creeper while it swells. Each hit pushes a mob away, so a single one on open ground as a rule costs no health, even with a bare "
-				+ "hand: do not run from it, but attack it as soon as it comes. Others that attack you meanwhile are fought, too. An animal that does not "
-				+ "hit back you go after by yourself, on ways that goto takes, but without opening doors, up to " + HuntProgress.FARTHEST + " blocks from where you "
-				+ "are now; when it gets farther away, the answer tells where it is. Grown ones come first, because young ones drop nothing. "
-				+ "When the fight would likely kill you, nothing happens but an answer with about how much health it could cost, without "
-				+ "fireballs; and when it gets that bad during the fight, you get away if you are faster, and the answer says where you are. A stairway, a small "
-				+ "room or a place beside a drop is bad, because you cannot step back there and mobs cannot be pushed away. "
-				+ "With a shield, which equip puts into your off hand, you raise it by yourself where moving is no better: it stops blows, arrows and explosions "
-				+ "from the front, but not the axe of a vindicator or piglin brute. "
-				+ "Never hits players, villagers, golems, or mobs that are tame, have a name or are on a lead. It leaves out animals that you find no way to, but "
-				+ "any animal in a fence may belong to the player, so ask first. Zombified piglins, wolves and bees call the others of their kind. "
-				+ "Answers when the mob is dead and nothing else is after you, with n= how many of the kind if more than one, pos= where the last one died, "
-				+ "also= other kinds that you killed, with= the weapon, and your health, then the drops that lie there now, with pos= where, so go there to pick them "
-				+ "up; or why it stopped, or when the player pauses you. "
-				+ "When a mob attacks you during another tool or while you think, you fight back by yourself: that tool answers ERR ATTACKED, and so does every "
-				+ "other action until get_status has told you in an event how it went.",
+			"Fights mobs of any kind until one of the kind is dead and nothing else is after you. Use it for any purpose, for example defense, food, or "
+				+ "a drop that you need, such as ender_pearl from an enderman, string from a spider or feather from a chicken. It leaves out only players, "
+				+ "villagers, wandering traders, golems, allays, the ender_dragon, and mobs that are tame, have a name or are on a lead. One call does the "
+				+ "whole fight: it takes the best weapon that you carry, moves you, and fights whatever else attacks you. For one more of the kind, call it "
+				+ "again. "
+				+ "A mob that hits back, such as a zombie: when it comes at you, call attack at once and stay, even with a bare hand. On open ground, each "
+				+ "hit pushes a single one away before it reaches you. When it is calm or has not seen you, the answer is CANNOT_REACH: go within " + REACH
+				+ " blocks of it with goto, then call attack again. When you attack one of a group, such as zombified_piglin, wolf or bee, the others near it "
+				+ "attack you, too. Open ground is the best place: on a stairway, in a small room or beside a drop you cannot step back and are hit more "
+				+ "often. When you carry a shield, put it on with equip first: it stops blows, arrows and explosions from the front, except the axe of a "
+				+ "vindicator or piglin_brute. "
+				+ "A mob that does not hit back, such as a cow: it goes after one by itself where the way is open, up to " + HuntProgress.FARTHEST + " blocks "
+				+ "from where you are now. Go through a closed door with goto first. Young ones drop nothing, so it takes them last. Animals in a fence may "
+				+ "belong to the user: stand more than " + REACH + " blocks away from the fence, and it goes to those outside. When the answer is NO_PATH "
+				+ "because all of them are in a fence, ask the user first; when the user agrees, stand beside the fence and call attack. When the fight would "
+				+ "likely kill you, the answer is NOT_ALLOWED with about how much health it could cost; fire and poison come on top. When it gets that bad "
+				+ "during the fight, you get away if you are faster, and the answer says where you are. "
+				+ "The reply: killed= the kind, or died= when something else killed it; n= how many of it if more than one; pos= where the last one died; "
+				+ "also= other kinds that you killed; with= your weapon, none for a bare hand; health= what you have left. Then drops lists what lies there "
+				+ "now, with pos= and others= where: go there with goto to pick it up. "
+				+ "When a mob attacks you during another tool or while you think, you fight back by yourself. That tool and every other action then answer "
+				+ "ERR ATTACKED until get_status has told you how it went, so call get_status first.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");

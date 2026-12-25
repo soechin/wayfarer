@@ -75,6 +75,6 @@ final class Hunt {
 
 	private static ToolResult gotAway(Mob prey) {
 		return ToolResult.error(ErrorCode.NOT_KILLED, "the " + MobSight.id(prey.getType()) + " got away; it is at " + BlockSurroundings.text(prey.blockPosition()),
-			"call attack again to go on after it, or look for another one");
+			"go to it with goto, then call attack again");
 	}
 }

@@ -36,7 +36,7 @@ You watch in the same game, and can stop the AI at any time.
 | [switch_block](docs/tools/switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters and the like within reach |
 | [fish](docs/tools/fish.md) | Fishes from the shore with a rod that the player carries |
 | [barter](docs/tools/barter.md) | Gives gold ingots to a piglin and tells what it throws for them |
-| [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals for food; warns first when a fight would likely kill the player |
+| [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals, for example for defense, food or a drop; warns first when a fight would likely kill the player |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
 | [eat](docs/tools/eat.md) | Eats food or drinks milk or a potion that the player carries; refuses what is harmful |
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
