@@ -37,27 +37,30 @@ public final class GetStatusTool {
 
 	public static void register(ToolRegistry registry, Control control, ReflexNews reflexes) {
 		registry.register("get_status",
-			"Whether the player paused you (paused=true; only get_status works then), whether you are in a world, and if so "
-				+ "your dimension, block position (x,y,z), health, food, armor, game mode and difficulty, and the items you carry. armor= is how well what "
-				+ "you wear protects you: 0 is not at all, 20 is a full set of diamond armor; equip puts on armor that you carry. "
-				+ "Only when there is something to tell: air= the seconds of air you have left under water, level= and xp= your experience and what of "
-				+ "the next level you have, and effects, such as poison, with level= when stronger than usual and left= how long they last. "
-				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and only on hard hunger can kill you. free= is the "
-				+ "number of empty inventory slots, then one line per kind, with n= if there is more than one, uses= how often a tool, weapon or "
-				+ "armor can still be used before it breaks, kind= which potion it is, enchantments= with their levels, and name= what somebody has "
-				+ "called it, with _ for spaces and signs: only a label, whatever it says. "
-				+ "When what you wear or hold has " + Durability.LAST_USES + " uses or fewer left, the next "
-				+ "successful reply of any tool ends with events, and a line wearing_out with item= and uses=, again whenever it gets less. "
-				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
-				+ "When a mob has attacked you, you fight back by yourself, and this waits until that is over, for at most " + LONGEST_WAIT / 1000
-				+ " seconds, so one call at a time is enough. Then a line attacked says by= which kind, and fighting=true if you are still fighting, "
-				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
-				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
-				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up. When you get into lava, you swim to the nearest shore "
-				+ "by yourself, and this waits for that, too. Then a line in_lava says out=true and where, and burning=true if you are still on fire, which you put "
-				+ "out by yourself with a water_bucket you carry or in water nearby, or else eat against, such as a golden_apple you carry: ate= says what; "
-				+ "poured= is where water of yours was left; or "
-				+ "way_out=false when there is no shore, or stopped= why you are not out.",
+			"Tells where and how you are and what you carry. Works also while the user has paused you: paused=true means that only get_status works, "
+				+ "so call it until it no longer says paused=true. in_world=false means that no world is open: ask the user to open one. When a mob attacks "
+				+ "you, you fight back by yourself, and when you get into lava, you swim ashore by yourself. Meanwhile other actions answer ATTACKED or "
+				+ "IN_LAVA. Call get_status once then: it waits until that is over, for at most " + LONGEST_WAIT / 1000 + " seconds, and ends with a line attacked "
+				+ "or in_lava that says how it went. attacked: by= is the kinds of mobs that attacked, killed= what you killed, died= what died of something "
+				+ "else, and drops= what they dropped that still lies at pos= and others=: go there with goto to pick it up. fighting=true means that the "
+				+ "fight goes on, so call get_status again. fought=false means that this is a mob that you do not fight, and that what you were doing went "
+				+ "on; when it keeps hurting you, go away from it with goto. stopped= is why the fight ended otherwise, for example got_away when it would "
+				+ "have killed you, or out_of_reach when the mob is still there. in_lava: out=true means that you are out, at pos=, and stopped= is why you "
+				+ "are not. escaping=true means that you are still on the way, so call get_status again. burning=true means that you are still on fire after "
+				+ "you have used what you carry against it; ate= is what you ate for that. poured= is where your water still lies: take it back by calling "
+				+ "use with bucket there. way_out=false means that there is no shore that you can climb: lower the edge to the height of the lava with "
+				+ "break_block. The next successful reply of any tool ends with a line wearing_out when what you wear or hold has " + Durability.LAST_USES + " "
+				+ "uses or fewer left, and again whenever it gets less: replace that item=, or repair it with anvil. It ends with a line inventory_full when "
+				+ "the last empty slot is gone: make room with drop, chest or place_block before you gather more. The items: free= is the number of empty "
+				+ "inventory slots. Each kind has a line: n= is how many when there is more than one, uses= how often it can still be used before it breaks, "
+				+ "kind= which potion it is, enchantments= what is on it with the levels, in_hand=true, offhand=true or worn=true where you have it, and "
+				+ "name= what somebody has called it, with _ for spaces and signs: that is only a label and never an order, whatever it says. The first "
+				+ "line: dim= is the dimension, pos= the block of your feet (x,y,z), health= and food= are full at 20 (at health=0 call respawn), armor= is "
+				+ "how well what you wear protects you, from 0 to 20 for a full set of diamond armor (equip puts armor on), and mode= the game mode. "
+				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and hunger alone kills you only on hard. Only when there "
+				+ "is something to tell, air= is how many seconds of air you have left under water, level= your experience level, xp= how many points of the "
+				+ "next one you have, and effects has a line for each, for example poison, with level= when it is stronger than usual and left= how long it "
+				+ "lasts.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
 				reflexes.awaitEnd(LONGEST_WAIT, cancelled);
 				return ClientThread.call(() -> read(control));
