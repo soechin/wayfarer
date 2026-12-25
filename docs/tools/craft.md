@@ -77,7 +77,7 @@ A larger one needs a crafting table:
 
 For each craft, the server lays out the recipe, and the player takes out what it makes. Only when the server says that this and what is left in the grid are in the inventory, the next one follows.
 
-A craft takes 4 game ticks, and a crafting table 3 more in all (measured with a server on the same computer). With a server that is far away, each craft takes two round trips.
+A craft takes 4 game ticks. A call takes 2 more, and with a crafting table 5 (measured with 1 to 16 crafts and a server on the same computer). With a server that is far away, each craft takes two round trips.
 
 ### Something in the way
 
