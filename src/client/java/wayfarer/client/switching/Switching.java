@@ -134,6 +134,11 @@ public final class Switching {
 		}
 
 		@Override
+		public Work work() {
+			return Work.using(pos);
+		}
+
+		@Override
 		public ClientInput input() {
 			return standing;
 		}

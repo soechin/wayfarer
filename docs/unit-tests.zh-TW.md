@@ -475,9 +475,31 @@
 | `straightUpItStaysAsWide` | 在梯子上和走過去的路上一樣寬，從梯子底下開始走時也是 |
 | `aRoadCanBeginWithTheSamePlaceTwice` | 第一步還在同一個地方也不會出錯 |
 
+### FramesTest
+
+要挖、要放或要使用的方塊，各自的外框。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyTheSidesTowardThePlayerHaveAFrame` | 從正面看是一個方框，從角落上方看是三個面，人在方塊裡時沒有外框 |
+| `eachOfTheBlocksHasItsOwnFrame` | 相鄰和前後相疊的方塊各有外框，兩個方塊共用的邊只畫一次 |
+| `theLinesFaceThePlayerAndLookEquallyWide` | 每條線都和玩家的視線垂直，而且越遠越寬 |
+| `anEdgeThatPointsAtTheEyesIsNotSeen` | 正對著眼睛的邊沒有寬度 |
+
+### LingeringTest
+
+只出現一下子的標示會留多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsThereForAMomentStaysForAWhile` | 從出現開始算，顯示 15 個 tick |
+| `whatIsThereForLongerGoesAtOnce` | 超過 15 個 tick 的，結束的那個 tick 就消失 |
+| `somethingNewIsShownAtOnceAndHasItsOwnTime` | 新的標示會取代還留著的，並重新算 15 個 tick |
+| `afterClearingNothingStays` | 暫停或隱藏 HUD 時，還留著的也會消失 |
+
 ### OpeningTest
 
-挖掉方塊後那個洞的各個面。線就圍在這些面的外圍。
+挖掉方塊後那個洞的各個面。淡橘色就畫在這些面上。
 
 | 測試 | 檢查什麼 |
 |---|---|

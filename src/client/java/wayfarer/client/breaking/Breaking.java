@@ -89,6 +89,11 @@ public final class Breaking {
 		}
 
 		@Override
+		public Work work() {
+			return drops.watching() ? null : Work.digging(pos);
+		}
+
+		@Override
 		public int maxTicks() {
 			return progress.maxTicks() + Drops.MAX_TICKS;
 		}

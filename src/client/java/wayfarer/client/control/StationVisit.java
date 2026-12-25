@@ -31,6 +31,8 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	private final ClientInput input = new ClientInput();
 	private final String doing;
 	private final Phrase title;
+	/** The block that is opened, or null when it is a mob. */
+	private final Work work;
 	/** Null before the server has sent what is in it. */
 	private M menu;
 
@@ -38,10 +40,12 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
 			ErrorCode unfinished) {
 		this(player, new BlockClick(player, pos, "the " + kind, true), kind, "using the " + kind + " at " + BlockSurroundings.text(pos),
-			HudText.USING.of(Names.of(player.level().getBlockState(pos))), screen, unfinished);
+			HudText.USING.of(Names.of(player.level().getBlockState(pos))), Work.using(pos), screen, unfinished);
 	}
 
 	/**
+	 * A visit to a mob.
+	 *
 	 * @param click  opens it
 	 * @param kind   what the AI calls it, such as {@code furnace}
 	 * @param doing  what the player does meanwhile, such as {@code using the furnace at 1,2,3}
@@ -50,12 +54,18 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	 */
 	protected StationVisit(LocalPlayer player, Click click, String kind, String doing, Phrase title,
 			Class<? extends AbstractContainerScreen<? extends M>> screen, ErrorCode unfinished) {
+		this(player, click, kind, doing, title, null, screen, unfinished);
+	}
+
+	private StationVisit(LocalPlayer player, Click click, String kind, String doing, Phrase title, Work work,
+			Class<? extends AbstractContainerScreen<? extends M>> screen, ErrorCode unfinished) {
 		this.player = player;
 		this.kind = kind;
 		this.unfinished = unfinished;
 		this.station = new Station<>(player, click, "the " + kind, screen);
 		this.doing = doing;
 		this.title = title;
+		this.work = work;
 	}
 
 	/**
@@ -124,6 +134,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	@Override
 	public final Phrase title() {
 		return title;
+	}
+
+	@Override
+	public final Work work() {
+		return work;
 	}
 
 	@Override

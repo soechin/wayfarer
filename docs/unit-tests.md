@@ -475,9 +475,31 @@ The line on the floor along the rest of a walk.
 | `straightUpItStaysAsWide` | On a ladder it is as wide as on the way there, also when the walk begins at its foot |
 | `aRoadCanBeginWithTheSamePlaceTwice` | A first step to the same place does no harm |
 
+### FramesTest
+
+A frame around each block to dig, to place or to use.
+
+| Test | What it checks |
+|---|---|
+| `onlyTheSidesTowardThePlayerHaveAFrame` | Straight before a block it is one square, from above a corner it is three sides, and from inside the block there is none |
+| `eachOfTheBlocksHasItsOwnFrame` | Blocks beside each other and behind each other all have one, and an edge that two of them share is drawn once |
+| `theLinesFaceThePlayerAndLookEquallyWide` | Each line is at right angles to where the player looks, and gets wider with the distance |
+| `anEdgeThatPointsAtTheEyesIsNotSeen` | Such a line has no width |
+
+### LingeringTest
+
+How long a mark stays that is there only for a moment.
+
+| Test | What it checks |
+|---|---|
+| `whatIsThereForAMomentStaysForAWhile` | It is shown for 15 ticks from its beginning |
+| `whatIsThereForLongerGoesAtOnce` | After 15 ticks it is gone in the tick in which it ends |
+| `somethingNewIsShownAtOnceAndHasItsOwnTime` | The next mark takes the place of one that stays, and has 15 ticks of its own |
+| `afterClearingNothingStays` | A pause or a hidden HUD takes away what stays |
+
 ### OpeningTest
 
-The sides of the hole that is left when the blocks are dug. The line goes around these.
+The sides of the hole that is left when the blocks are dug. These get the tint.
 
 | Test | What it checks |
 |---|---|

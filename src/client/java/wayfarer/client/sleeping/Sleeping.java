@@ -116,6 +116,11 @@ public final class Sleeping {
 		}
 
 		@Override
+		public Work work() {
+			return Work.using(pos);
+		}
+
+		@Override
 		public ClientInput input() {
 			return input;
 		}

@@ -1,7 +1,9 @@
 package wayfarer.client.control;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -11,13 +13,25 @@ import java.util.List;
 /** What there is to show of an {@link Action} to the player who watches it. Each is null when there is nothing of the kind. */
 public interface Watchable {
 	/**
-	 * Blocks that the player is going to change.
+	 * Blocks that the player is going to do something with.
 	 *
 	 * @param dig   those to dig
 	 * @param place the places that get a block
 	 * @param block what they get, or null when there are none
+	 * @param use   those to use, such as a chest
 	 */
-	record Work(List<Pos> dig, List<Pos> place, BlockState block) {
+	record Work(List<Pos> dig, List<Pos> place, BlockState block, List<Pos> use) {
+		public static Work digging(BlockPos pos) {
+			return new Work(List.of(BlockSurroundings.pos(pos)), List.of(), null, List.of());
+		}
+
+		public static Work placing(BlockPos pos, BlockState block) {
+			return new Work(List.of(), List.of(BlockSurroundings.pos(pos)), block, List.of());
+		}
+
+		public static Work using(BlockPos pos) {
+			return new Work(List.of(), List.of(), null, List.of(BlockSurroundings.pos(pos)));
+		}
 	}
 
 	/** What the player is doing, for the AI, such as {@code walking to 1,2,3}. Never null. */
@@ -31,7 +45,7 @@ public interface Watchable {
 		return null;
 	}
 
-	/** What the player is going to dig and to place. */
+	/** What the player is going to dig, to place and to use. */
 	default Work work() {
 		return null;
 	}

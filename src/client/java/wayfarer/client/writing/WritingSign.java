@@ -96,6 +96,11 @@ final class WritingSign implements Action {
 	}
 
 	@Override
+	public Work work() {
+		return Work.using(pos);
+	}
+
+	@Override
 	public ClientInput input() {
 		return input;
 	}

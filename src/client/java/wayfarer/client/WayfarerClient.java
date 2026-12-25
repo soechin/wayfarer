@@ -123,7 +123,7 @@ public class WayfarerClient implements ClientModInitializer {
 		InspectAreaTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, defending);
-		Marks.register(player::watched);
+		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
 		MakePathTool.register(registry, player);

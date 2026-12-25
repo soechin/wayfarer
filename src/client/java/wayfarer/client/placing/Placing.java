@@ -110,6 +110,8 @@ public final class Placing {
 		private BlockState before;
 		/** What the last click was to put there, or null before the first one. */
 		private BlockState placed;
+		/** What the next click is to put there, or null when that is not known, or the last click may still have done it. */
+		private BlockState coming;
 		/** Whether that does not stay there, as sand without a block below. */
 		private boolean comesDown;
 		/** Whether the player has jumped for it. */
@@ -144,6 +146,11 @@ public final class Placing {
 		}
 
 		@Override
+		public Work work() {
+			return coming == null ? null : Work.placing(pos, coming);
+		}
+
+		@Override
 		public ClientInput input() {
 			return input;
 		}
@@ -157,6 +164,7 @@ public final class Placing {
 		public ToolResult tick() {
 			input.rest();
 			mouse.remember();
+			coming = null;
 			if (failed == null && !confirmed) failed = place();
 			if (failed != null || confirmed) OwnScreens.forget();
 			if (failed == null && !confirmed || !settled() && ending++ < ENDING_TICKS) return null;
@@ -238,6 +246,7 @@ public final class Placing {
 			Spot spot = Spot.find(player, pos, item, block);
 			ToolResult refused = refusal(player, pos, block, item, spot, jumped && !player.onGround());
 			if (refused != null) return refused;
+			coming = spot.placed();
 			Hand.hold(player, slot);
 			boolean steady = look(spot);
 			boolean busy = busy() != null;
@@ -259,7 +268,7 @@ public final class Placing {
 			opens = spot.placed().getBlock() instanceof SignBlock;
 			if (busy() != null) return null;
 			before = now;
-			placed = spot.placed();
+			placed = coming;
 			comesDown = BlockSurroundings.comesDown(player.level(), pos, placed);
 			// Without the click, it is one that the player has open.
 			if (placed.getBlock() instanceof SignBlock) OwnScreens.expect(screen -> clicked() && screen instanceof AbstractSignEditScreen);

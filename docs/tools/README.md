@@ -214,17 +214,19 @@ In the world there are marks that only this player sees:
 | Mark | When |
 |---|---|
 | A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`; with `make_path` it goes as far as nothing has to be dug or placed |
-| A glowing mint line around the block of the target | All of the time with these three tools |
-| A glowing orange line around all blocks to dig together, like a door frame, and a faint orange tint on them | `make_path` |
-| See-through blocks where some will be placed | `make_path` |
+| A glowing mint frame around the block of the target | All of the time with these three tools |
+| A glowing orange frame around each block to dig, and a faint orange tint on it | `make_path` and `break_block` |
+| A see-through block in a glowing mint frame where one will be placed | `make_path` and `place_block` |
+| A glowing mint frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
 | A red outline around one mob, as vanilla has for glowing ones | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 
 - None of them flickers or moves by itself. The line on the floor begins half a step before the player and moves along with them.
 - From more than 8 blocks away the line on the floor stands up and faces the player, and from 32 on it gets wider, so that it is never thinner than a pixel.
 - The glowing lines are the vanilla outline of glowing entities, and as thin from afar as from up close. So a target 100 blocks away is a very small square.
+- Blocks beside each other have a frame each. It shows the edges of the sides toward the player, also of a block behind another one.
 - `make_path` plans about 8 steps of its road at a time, and shows these. After them there are no marks until it has found the next ones. When it finds another way, the marks change with it.
 - All of them can be seen through blocks, but for the orange tint. The part of the line on the floor that is behind something is fainter, and so are the see-through blocks.
-- They are gone as soon as the action ends.
+- They are gone as soon as the action ends, except the frame of something that is done at once, such as placing a block: it stays for three quarters of a second. After a pause it is gone at once, too.
 - F1, which hides the HUD, hides them too.
 
 ### Language
@@ -320,14 +322,18 @@ A `goto` to a target 45 blocks away:
 
 A `make_path` through a wall:
 
-- Before it nothing is orange. While the player walks up to the wall, the line around the blocks to dig is there.
-- After pausing it is gone.
+- Before it nothing is orange. While the player walks up to the wall, the frames around the blocks to dig are there.
+- After pausing they are gone.
+
+A `break_block` and a `place_block`:
+
+- The block has an orange frame while it is broken, and a mint one just after it is placed. Both are gone soon after.
 
 An `attack` on a husk with a cow beside it:
 
 - During the fight only the husk has the outline; before it and after pausing neither has.
 
-The see-through blocks are not checked. That the line on the floor moves along without a jump is, by unit tests.
+The see-through blocks are not checked, nor are the frames around blocks to use. That the line on the floor moves along without a jump is, by unit tests.
 
 ### PlayerControlGameTest
 

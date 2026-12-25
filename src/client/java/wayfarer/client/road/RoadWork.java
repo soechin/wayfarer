@@ -161,7 +161,7 @@ final class RoadWork implements Action {
 		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream()).map(at -> Way.Spot.of(ground, at)).toList();
 		int all = progress.trip().left(progress.trip().origin());
 		way = new Way(ahead, Way.Spot.of(ground, target()), Math.max(0, all - progress.trip().left(place)), all);
-		work = new Work(left.dig(), left.place(), floorBlock().map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null));
+		work = new Work(left.dig(), left.place(), floorBlock().map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null), List.of());
 	}
 
 	/** Goes on with the small thing, and takes note of how it ended if it did. In the {@code last} tick it ends in any case. */

@@ -8,7 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The hole that is left when some blocks are dug: the sides of them, but none between two of them. */
+/** The hole that is left when some blocks are dug: the sides of them, but none between two of them. For a single block, these are all its sides. */
 public final class Opening {
 	private static final List<Pos> SIDES = List.of(new Pos(1, 0, 0), new Pos(-1, 0, 0), new Pos(0, 1, 0), new Pos(0, -1, 0),
 		new Pos(0, 0, 1), new Pos(0, 0, -1));

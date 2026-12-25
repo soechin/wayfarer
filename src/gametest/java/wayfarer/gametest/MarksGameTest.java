@@ -29,14 +29,17 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * What the player sees in the world of what the AI does, in a place high in the air with nothing but stone and the sky: the way of a
- * {@code goto} and its goal, also behind a wall, the blocks that {@code make_path} is going to dig, all by their colors on screenshots, and the
- * outline of the mob that {@code attack} hits. All of it is gone after the action. The blocks to place are not checked.
+ * {@code goto} and its goal, also behind a wall, the blocks that {@code make_path} and {@code break_block} are going to dig, the one that
+ * {@code place_block} has just placed, all by their colors on screenshots, and the outline of the mob that {@code attack} hits. All of it is
+ * gone after the action. The see-through blocks are not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
 	private static final int ROW = 20;
 	/** The middle of a floor with a wall across it. */
 	private static final int WALL_ROW = 40;
+	/** More than the 15 ticks for which the frame of a short action stays. */
+	private static final int LINGERING = 20;
 	/** So far that the glowing line around the goal is higher on the screen than anything of the line on the floor. */
 	private static final int FAR = 45;
 	/** Vanilla: {@code Direction.EAST.toYRot()}. */
@@ -111,6 +114,7 @@ public class MarksGameTest implements FabricClientGameTest {
 			showsTheWayBehindAWall(ctx, server, mcp, false);
 			showsTheWayBehindAWall(ctx, server, mcp, true);
 			showsWhatIsToBeDug(ctx, server, mcp);
+			showsTheBlockThatIsBrokenAndPlaced(ctx, server, mcp);
 			outlinesTheMobInAFight(ctx, server, mcp);
 		}
 	}
@@ -177,6 +181,29 @@ public class MarksGameTest implements FabricClientGameTest {
 
 		pause(ctx, mcp, "make_path", road);
 		expectNone(ctx, Hue.ORANGE, "after the road");
+	}
+
+	/** The frame stays for a moment, because a block is placed too fast to notice it. */
+	private static void showsTheBlockThatIsBrokenAndPlaced(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockScene.place(ctx, server, BlockScene.FRONT, "stone");
+		BlockScene.carry(ctx, server, 0, List.of("wooden_pickaxe", "cobblestone"));
+		teleport(ctx, server, 0, FEET, 0);
+		CompletableFuture<HttpResponse<String>> breaking = mcp.send("break_block", BlockScene.target(BlockScene.FRONT));
+		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		expectSome(ctx, Hue.ORANGE, Part.ALL, "the frame around the block to break");
+		checkStart("OK", mcp.await(ctx, "break_block", breaking), "breaking");
+		ctx.waitTicks(LINGERING);
+		expectNone(ctx, Hue.ORANGE, "after the block is broken");
+
+		JsonObject block = BlockScene.target(BlockScene.FLOOR);
+		block.addProperty("block", "cobblestone");
+		CompletableFuture<HttpResponse<String>> placing = mcp.send("place_block", block);
+		ctx.waitFor(mc -> !mc.level.getBlockState(BlockScene.FLOOR).isAir());
+		expectSome(ctx, Hue.MINT, Part.ALL, "the frame around the block that is placed");
+		checkStart("OK", mcp.await(ctx, "place_block", placing), "placing");
+		ctx.waitTicks(LINGERING);
+		expectNone(ctx, Hue.MINT, "after the block is placed");
+		BlockScene.clear(ctx, server);
 	}
 
 	/** With a bare hand, so that it takes a while. */

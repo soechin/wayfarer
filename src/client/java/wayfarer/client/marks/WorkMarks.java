@@ -25,10 +25,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Shows what the player is going to dig and to place, also behind blocks: a glowing orange line around each opening, and see-through blocks. */
+/**
+ * Shows what the player is going to dig, to place and to use, also behind blocks: a glowing frame around each block, orange for those to dig and
+ * otherwise mint like the goal of a walk, and see-through blocks where some will be placed.
+ */
 final class WorkMarks {
-	/** Design choice: an orange that neither the way nor most blocks have. ARGB. */
-	private static final int COLOR = 0xFFFFA050;
+	/** Design choice: an orange that neither the way nor most blocks have. RGB. */
+	private static final int DIG = 0xFFA050;
 	/** Design choice: the same orange over the blocks to dig, so faint that they still look like themselves. ARGB. */
 	private static final int TINT = 0x20FF9640;
 	/** Design choice: how much of the blocks to place is seen behind others. ARGB. */
@@ -44,22 +47,30 @@ final class WorkMarks {
 
 	/** What to draw in each frame until the next game tick. */
 	private List<Corner> tint = List.of();
-	private List<Corner> around = List.of();
+	private List<Pos> dig = List.of();
+	/** Where to place blocks, and those to use. */
+	private List<Pos> others = List.of();
 	private List<Ghost> ghosts = List.of();
 	private BlockState block;
 
-	/** @param work what to show from now on, or null */
-	void show(ClientLevel level, Work work) {
-		Opening opening = new Opening(work == null ? List.of() : work.dig());
-		tint = Quads.of(opening.faces(), Vec3.ZERO, TINT);
-		around = Quads.of(opening.faces(), Vec3.ZERO, COLOR);
+	/**
+	 * What to show from now on.
+	 *
+	 * @param framed what gets frames, or null
+	 * @param work   the same, or null when it is done: then the blocks are gone or there, and only the frames stay
+	 */
+	void show(ClientLevel level, Work framed, Work work) {
+		dig = framed == null ? List.of() : framed.dig();
+		others = framed == null ? List.of() : Stream.concat(framed.place().stream(), framed.use().stream()).toList();
+		tint = work == null ? List.of() : Quads.of(new Opening(work.dig()).faces(), TINT);
 		block = work == null ? null : work.block();
 		ghosts = block == null ? List.of() : work.place().stream().map(place -> new Ghost(place, LightCoordsUtil.getLightCoords(level, pos(place)))).toList();
 	}
 
 	void draw(LevelSubmitContext context) {
 		Quads.fill(context, tint);
-		Quads.glow(context, around);
+		Quads.frames(context, dig, Vec3.ZERO, DIG);
+		Quads.frames(context, others, Vec3.ZERO, WayMarks.COLOR);
 		if (ghosts.isEmpty()) return;
 		List<BlockStateModelPart> parts = parts(block);
 		Vec3 eyes = context.levelState().cameraRenderState.pos;

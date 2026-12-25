@@ -80,6 +80,7 @@ public final class Crafting {
 		private final Recipe recipe;
 		/** The crafting table, or null without one. */
 		private final Station<CraftingScreen> table;
+		private final Work work;
 		private final CraftProgress progress;
 		private final ClientInput input = new ClientInput();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
@@ -90,6 +91,7 @@ public final class Crafting {
 			this.item = item;
 			this.recipe = recipe;
 			this.table = table == null ? null : new Station<>(player, table, "the crafting table", CraftingScreen.class);
+			this.work = table == null ? null : Work.using(table);
 			this.progress = new CraftProgress(recipe.table(), recipe.makes(), recipe.crafts(count));
 			this.grid = recipe.table() ? null : new OpenGrid(player, player.inventoryMenu);
 		}
@@ -103,6 +105,11 @@ public final class Crafting {
 		public Phrase title() {
 			Phrase crafting = HudText.CRAFTING.of(Names.of(item));
 			return progress.made() == 0 ? crafting : HudText.PROGRESS.of(crafting, progress.made() + "/" + progress.wanted());
+		}
+
+		@Override
+		public Work work() {
+			return work;
 		}
 
 		@Override
