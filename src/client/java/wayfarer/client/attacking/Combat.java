@@ -375,7 +375,7 @@ final class Combat {
 
 	/** Whether it is after the player: a hostile mob, or one of a kind that has hurt them already, as the others of a pack of wolves. */
 	private boolean isAngry(Mob mob) {
-		return MobFacts.attacks(mob) || mob.isAggressive() && MobFacts.mayFight(mob) && angry.stream().anyMatch(other -> other.getType() == mob.getType());
+		return MobFacts.attacks(player, mob) || mob.isAggressive() && MobFacts.mayFight(mob) && angry.stream().anyMatch(other -> other.getType() == mob.getType());
 	}
 
 	private Set<Trait> traits(Mob mob, boolean inReach, boolean cutOff) {

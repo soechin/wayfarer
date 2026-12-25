@@ -12,6 +12,7 @@ import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -86,6 +87,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			goesOnWithAnAttack(ctx, server, mcp);
 			letsTheAiGetAway(ctx, server, mcp);
 			for (String kind : List.of("blaze", "ghast")) letsTheAiGetAwayFromWhatShoots(ctx, server, mcp, kind);
+			hitsASlimeBeforeItTouchesThem(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
@@ -188,6 +190,21 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
+	/** Vanilla: slimes never look angry. The smallest ones, into which it splits, hurt nobody. */
+	private static void hitsASlimeBeforeItTouchesThem(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "slime", FLOOR, "NoAI:1b,Size:1");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=slime killed=slime with=stone_sword health=20", mcp.call(ctx, "get_status"), "a look after a slime");
+		// It splits when its body is gone, which takes a second.
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Slime.class, new AABB(FLOOR).inflate(8)).stream().anyMatch(slime -> slime.getSize() == 1));
+		ctx.waitTicks(2);
+		GotoDriver.checkKeyboard(ctx, "beside the smallest slimes");
+		reset(ctx, server);
+	}
+
 	/** Longer than {@code attack} would go on. {@code get_status} waits for the end meanwhile. */
 	private static void goesOnUntilItIsOver(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
@@ -223,7 +240,11 @@ public class DefenseGameTest implements FabricClientGameTest {
 		hurt(ctx, server, kind);
 		check(INTERRUPTED, mcp.await(ctx, "break_block", digging), "a call during which a " + kind + " hits from afar");
 		awaitKeyboard(ctx);
-		checkEnd("attacked by=" + kind + " stopped=out_of_reach with=none health=19", mcp.call(ctx, "get_status"), "after a hit of a " + kind + " that is far away");
+		// The server tells of the hit before it tells the health that is left, and the fight can be over by then.
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s)OK.*\nevents\n- attacked by=" + kind + " stopped=out_of_reach with=none health=(19|20)")) {
+			throw new AssertionError("after a hit of a " + kind + " that is far away: " + told);
+		}
 		walksAlthoughHurt(ctx, server, mcp, kind);
 		reset(ctx, server);
 	}

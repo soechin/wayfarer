@@ -79,6 +79,14 @@ class MobKindTest {
 	}
 
 	@Test
+	void someDoNotShowThatTheyAreAfterThePlayer() {
+		assertTrue(grown("slime").showsNothing());
+		assertTrue(grown("witch").showsNothing());
+		assertFalse(grown("zombie").showsNothing());
+		assertFalse(grown("warden").showsNothing());
+	}
+
+	@Test
 	void whatIsNoArrowHasADamageOfItsOwn() {
 		assertEquals(MobKind.ARROW, grown("skeleton").shot());
 		assertEquals(5, grown("blaze").shot());

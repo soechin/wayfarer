@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.warden.AngerLevel;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
@@ -18,6 +20,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
+import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.anger;
@@ -58,6 +61,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
 			getsAwayFromWhatWouldKill(ctx, server, mcp);
+			getsAwayBeforeAWardenStrikes(ctx, server, mcp);
 			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 			fightsInADoorway(ctx, server, mcp);
 			goesThroughADoorway(ctx, server, mcp);
@@ -149,6 +153,19 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=19");
 		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
 		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the warden, but is only " + far + " blocks");
+		removeMobs(ctx, server);
+	}
+
+	/**
+	 * Vanilla: a warden never looks angry as others do, but tells how angry it is. It roars for 4 seconds before it comes, and gets a little calmer in each,
+	 * so it has to be angrier than just angry.
+	 */
+	private static void getsAwayBeforeAWardenStrikes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		summon(ctx, server, "warden", NEAR, "PersistenceRequired:1b");
+		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Warden.class, new AABB(NEAR)).getFirst()
+			.increaseAngerAt(player(s), AngerLevel.ANGRY.getMinimumAnger() + 20, false));
+		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=20");
 		removeMobs(ctx, server);
 	}
 

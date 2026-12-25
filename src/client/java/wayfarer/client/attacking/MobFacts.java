@@ -29,10 +29,14 @@ import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.breeze.Breeze;
+import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.monster.warden.AngerLevel;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.zombie.RangedZombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.CrossbowItem;
@@ -123,11 +127,23 @@ final class MobFacts {
 	}
 
 	/**
-	 * Whether it is a hostile mob that is after somebody now, which near the player is as a rule the player. Vanilla: one with a crossbow does not look
-	 * angry ({@code RangedCrossbowAttackGoal}).
+	 * Whether it is a hostile mob near the player that is after somebody now, which is as a rule the player. Design choice: one that does not show it is
+	 * after them when they see it. Vanilla: a slime looks for players that it sees within 16 blocks every half second on average ({@code
+	 * NearestAttackableTargetGoal}). Cost: now and then an action ends for one that has not noticed the player yet.
 	 */
-	static boolean attacks(Mob mob) {
-		return mob instanceof Enemy && (mob.isAggressive() || swells(mob) || aims(mob)) && hitsBack(mob) && spared(mob) == null;
+	static boolean attacks(LocalPlayer player, Mob mob) {
+		return mob instanceof Enemy && (looksAngry(mob) || swells(mob) || aims(mob) || kind(mob).showsNothing() && player.hasLineOfSight(mob))
+			&& hitsBack(mob) && spared(mob) == null;
+	}
+
+	/** Vanilla: some have a sign of their own instead of the one that most have, which their goals and behaviors never set ({@code Mob.isAggressive}). */
+	private static boolean looksAngry(Mob mob) {
+		return switch (mob) {
+			case Creaking creaking -> creaking.isActive();
+			case Vex vex -> vex.isCharging();
+			case Warden warden -> AngerLevel.byAnger(warden.getClientAngerLevel()).isAngry();
+			default -> mob.isAggressive();
+		};
 	}
 
 	/** Whether it is about to shoot, as far as that is seen. Some do not show it, such as a witch. */
@@ -157,7 +173,7 @@ final class MobFacts {
 		// Vanilla: when a neutral mob is hurt, the others of its kind get angry, too (HurtByTargetGoal.setAlertOthers); only endermen fight alone.
 		boolean calls = mob instanceof NeutralMob && !(mob instanceof Enderman);
 		Stream<Mob> others = Nearby.of(Mob.class, player).stream()
-			.filter(other -> other != mob && (attacks(other) || calls && other.getType() == mob.getType() && spared(other) == null));
+			.filter(other -> other != mob && (attacks(player, other) || calls && other.getType() == mob.getType() && spared(other) == null));
 		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).map(one -> foe(player, one)).toList();
 	}
 
@@ -253,11 +269,11 @@ final class MobFacts {
 		swept = new AABB(swept.minX + SWEEP.minX, swept.minY + SWEEP.minY, swept.minZ + SWEEP.minZ, swept.maxX + SWEEP.maxX, swept.maxY + SWEEP.maxY,
 			swept.maxZ + SWEEP.maxZ);
 		return !player.level().getEntitiesOfClass(LivingEntity.class, swept, beside -> beside != player && beside != mob && beside.isAlive()
-			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(beside, mob.getType())).isEmpty();
+			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(player, beside, mob.getType())).isEmpty();
 	}
 
-	private static boolean mayBeHit(LivingEntity beside, EntityType<?> kind) {
+	private static boolean mayBeHit(LocalPlayer player, LivingEntity beside, EntityType<?> kind) {
 		if (!(beside instanceof Mob mob) || spared(mob) != null) return false;
-		return mob.getType() == kind || mob instanceof Enemy && !(mob instanceof NeutralMob) || attacks(mob);
+		return mob.getType() == kind || mob instanceof Enemy && !(mob instanceof NeutralMob) || attacks(player, mob);
 	}
 }

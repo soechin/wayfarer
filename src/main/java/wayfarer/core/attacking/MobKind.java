@@ -43,6 +43,12 @@ public record MobKind(String id, boolean young, int size) {
 	 */
 	private static final Set<String> ANIMALS_THAT_ATTACK = Set.of("dolphin", "goat", "nautilus", "panda", "zombie_nautilus");
 
+	/**
+	 * Vanilla: the hostile mobs of which the client is not told whether they are after somebody: their goals set no flag that it gets ({@code
+	 * AbstractCubeMob.CubeMobAttackGoal}, {@code Phantom.PhantomSweepAttackGoal}, and {@code RangedAttackGoal} for a {@code Witch}).
+	 */
+	private static final Set<String> SHOW_NOTHING = Set.of("magma_cube", "phantom", "slime", "witch");
+
 	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
 	public static final double ARROW = 4;
 	/**
@@ -65,6 +71,11 @@ public record MobKind(String id, boolean young, int size) {
 	 */
 	public boolean hurtsPlayers(boolean fights) {
 		return id.equals("slime") ? size > 1 : fights || ANIMALS_THAT_ATTACK.contains(id);
+	}
+
+	/** Whether a hostile mob of its kind never shows that it is after somebody. */
+	public boolean showsNothing() {
+		return SHOW_NOTHING.contains(id);
 	}
 
 	/** Whether every one of its kind attacks from afar, whatever it holds. */

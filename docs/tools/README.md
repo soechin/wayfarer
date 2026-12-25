@@ -171,7 +171,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 What begins a fight:
 
 - A hostile or neutral mob has hurt the player, also with an arrow.
-- A hostile mob in sight is about to hurt the player: it is after them and nearly in reach, a creeper swells, or an archer aims at them. After the first blow it would be too late to step out of the way. A neutral mob counts when it has hurt the player before or they have hit it.
+- A hostile mob in sight is about to hurt the player: it is after them and nearly in reach, a creeper swells, or an archer aims at them. After the first blow it would be too late to step out of the way. Slimes, magma cubes, phantoms and witches do not show whether they are after somebody, so for them it is enough to be nearly in reach. A neutral mob counts when it has hurt the player before or they have hit it.
 
 What does not:
 
@@ -427,6 +427,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Against a husk with 1000 health the player fights on after more than a minute. A `get_status` that is called meanwhile answers when the husk is dead.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - The same after a hit of a blaze or a ghast 20 blocks away. The event says `stopped=out_of_reach`.
+- The player kills a slime of size 2 beside them before it has hurt them, and leaves the smallest ones alone into which it splits.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.

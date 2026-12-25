@@ -126,7 +126,7 @@ public final class Defending implements Reflex {
 	/** The one that has just hurt the player, and those that are about to. One that did not come begins no other fight before it is in reach. */
 	private List<Mob> attackers(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
-		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(mob)
+		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(player, mob)
 			&& MobFacts.isAboutToHurt(player, mob) && !(isLeftAlone(absent, mob) && MobSight.of(player, mob).aim() == null));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
 			.filter(mob -> !isLeftAlone(undefeated, mob)).toList();
