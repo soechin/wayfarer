@@ -23,7 +23,7 @@ OK dropped=cobblestone n=80 pos=10,251,3 left=58 free=34
 | `dropped` | What was thrown away |
 | `n` | How many |
 | `pos` | The block in which they come to rest. It is worked out before, so it can be off by a block |
-| `left` | How many of it the player still carries |
+| `left` | How many of it the player carries now, also what they have just picked up because there is room again |
 | `free` | Empty inventory slots now, as in [get_status](get_status.md) |
 
 ## How it drops
@@ -91,6 +91,7 @@ Dropped:
 
 - In a tunnel one block wide, facing its closed end: 80 of 138 cobblestone in three stacks, then the rest. After 3 seconds they still lie within 1.5 blocks of `pos`, and the player has picked up none. The keyboard input is back.
 - At the foot of a stairway in the stone, cobblestone onto the second step. Whether it stays there is left to chance, so that is not checked.
+- With 36 full stacks of cobblestone and one more at the feet: the reply is `OK`, although the player picks that one up into the empty slot before the next tick of the game.
 - Toward lava three blocks away: it burns.
 - One of three stone pickaxes: the most worn one without an enchantment. One of two enchanted books: the one that holds fewer enchantments.
 

@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.InventoryChange;
@@ -30,7 +29,6 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.concurrent.Future;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** Throws away what the player carries, one {@link Throwing} at a time. Client thread only. */
@@ -74,8 +72,6 @@ public final class Dropping {
 		private final Integer count;
 		private final BlockPos target;
 		private List<Part> parts;
-		/** What was in the slots of the parts before. */
-		private List<Integer> before;
 		private Vec2 look;
 		private String lands;
 
@@ -101,7 +97,6 @@ public final class Dropping {
 			Choice choice = DropRules.choose(Carried.id(item), count, player.getInventory().getNonEquipmentItems().stream().map(Carried::stack).toList());
 			if (choice.answer() != null) return choice.answer();
 			parts = choice.parts();
-			before = parts.stream().map(this::left).toList();
 			Flight flight = new Flight(player);
 			List<Vec2> looks = looks(flight.hand());
 			List<Landing> landings = looks.stream().map(look -> landing(flight, look)).toList();
@@ -110,12 +105,6 @@ public final class Dropping {
 			look = looks.get(way.landing());
 			lands = landings.get(way.landing()).pos();
 			return null;
-		}
-
-		/** How many of the item are in the slot of the part. */
-		private int left(Part part) {
-			ItemStack stack = player.getInventory().getItem(part.stack());
-			return stack.is(item) ? stack.getCount() : 0;
 		}
 
 		/** Every way it could be thrown: how far down and which way the player looks. */
@@ -144,9 +133,9 @@ public final class Dropping {
 			player.setXRot(look.x);
 			player.setYRot(look.y);
 			player.connection.send(new ServerboundMovePlayerPacket.Rot(look.y, look.x, player.onGround(), player.horizontalCollision));
-			for (int i = 0; i < parts.size(); i++) {
-				Part part = parts.get(i);
-				if (part.count() == before.get(i)) {
+			losses().wayfarer$watch();
+			for (Part part : parts) {
+				if (part.count() == player.getInventory().getItem(part.stack()).getCount()) {
 					click(part.stack(), ALL, ContainerInput.THROW);
 				} else {
 					// As a player does who presses the key once for each. Cost: they fly one by one, up to 63 of them.
@@ -157,7 +146,11 @@ public final class Dropping {
 
 		@Override
 		protected boolean moved() {
-			return IntStream.range(0, parts.size()).allMatch(i -> left(parts.get(i)) <= before.get(i) - parts.get(i).count());
+			return parts.stream().allMatch(part -> losses().wayfarer$gone(part.stack()) >= part.count());
+		}
+
+		private SlotLosses losses() {
+			return (SlotLosses) player.getInventory();
 		}
 
 		@Override

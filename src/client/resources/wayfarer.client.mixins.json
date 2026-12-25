@@ -17,6 +17,7 @@
 		"LostFocusMixin",
 		"ServerPoseMixin",
 		"SignScreenAccessor",
+		"SlotLossesMixin",
 		"TrapDoorInvoker",
 		"UseKeyMixin"
 	],
