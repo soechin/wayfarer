@@ -1759,6 +1759,7 @@ What it costs to be thrown.
 |---|---|
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
 | `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
+| `inAnyDirectionItCostsWhatItDoesOnAverage` | To be thrown in any direction costs the average of all of them |
 | `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
 | `followsTheFeet` | Their feet are followed over steps on the way |
 

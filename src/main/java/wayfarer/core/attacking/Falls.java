@@ -5,13 +5,15 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 /** What it costs the player when a blow throws them over a drop or into lava, wherever they are on their path then. */
 final class Falls {
 	/**
-	 * Derived: how many blocks a blow throws a player who stands on the ground. Vanilla: 0.4 blocks a tick to the side and up ({@code
-	 * LivingEntity.dealDefaultKnockback}), which keeps them in the air for 11 ticks, and there they keep 0.91 of it in each: {@code 0.4 * (1 - 0.91^11) /
-	 * 0.09} = 2.9.
+	 * How many blocks a blow throws a player. Vanilla: 0.4 blocks a tick to the side and up ({@code LivingEntity.dealDefaultKnockback}), which keeps them
+	 * in the air for 11 ticks. Of that the ground takes all but 0.546 in the first tick, and the air all but 0.91 in each other one. Derived: {@code 0.4 *
+	 * (1 + 0.546 * (1 - 0.91^10) / 0.09)} = 1.9 when they stand, and 4 when they go that way and do not let go of the keys. What a hoglin does behind a
+	 * shield ({@code HoglinBase.throwTarget}) comes to 2 on average and 4 at most. Design choice: between them. Cost: a drop 4 blocks away can still kill.
 	 */
 	private static final int THROWN = 3;
 	/** Design choice: in so many directions it is looked for. Cost: a gap that is narrower than a block at the end of the throw can be missed. */
@@ -25,6 +27,7 @@ final class Falls {
 	private final double health;
 	/** What is known already, for each tick and direction. */
 	private final double[][] known;
+	private final double[] knownAnywhere;
 
 	/**
 	 * @param place  where the player belongs in the grid now
@@ -40,6 +43,8 @@ final class Falls {
 		for (int t = 1; t < feet.length; t++) feet[t] = after(feet[t - 1], path.at(t));
 		known = new double[path.ticks() + 1][WAYS];
 		for (double[] ways : known) Arrays.fill(ways, Double.NaN);
+		knownAnywhere = new double[path.ticks() + 1];
+		Arrays.fill(knownAnywhere, Double.NaN);
 	}
 
 	private Pos after(Pos before, At at) {
@@ -50,8 +55,17 @@ final class Falls {
 
 	/** What a blow in that tick costs that comes from there and throws the player the other way. */
 	double cost(int tick, double toward) {
+		return cost(Math.min(tick, path.ticks()), Math.floorMod(Math.round(toward / WAY), WAYS));
+	}
+
+	/** What it costs on average to be thrown in that tick in any direction. */
+	double anywhere(int tick) {
 		int at = Math.min(tick, path.ticks());
-		int way = Math.floorMod(Math.round(toward / WAY), WAYS);
+		if (Double.isNaN(knownAnywhere[at])) knownAnywhere[at] = IntStream.range(0, WAYS).mapToDouble(way -> cost(at, way)).average().orElseThrow();
+		return knownAnywhere[at];
+	}
+
+	private double cost(int at, int way) {
 		if (Double.isNaN(known[at][way])) known[at][way] = health * danger(feet[at], path.at(at), Math.toRadians(way * WAY));
 		return known[at][way];
 	}

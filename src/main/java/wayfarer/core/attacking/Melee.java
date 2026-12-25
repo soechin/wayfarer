@@ -104,9 +104,9 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
 			if (t < soonest(next) || damage() == 0 || room(mob, player.at(t)) >= 0) continue;
 			double likely = t >= next ? 1 : EARLY;
-			double fall = falls.cost(t, toward);
-			blows.add(new Blow(t, toward, 0, damage(), fall, likely, foe.blocked()));
-			if (foe.strikes().hurls() && fall > 0) blows.add(new Blow(t, toward, 0, 0, fall, likely, false));
+			double hurled = foe.strikes().hurls() ? falls.anywhere(t) : 0;
+			blows.add(new Blow(t, toward, 0, damage(), Math.max(falls.cost(t, toward), hurled), likely, foe.blocked()));
+			if (foe.blocked() && hurled > 0) blows.add(new Blow(t, toward, 0, 0, hurled, likely, false));
 			if (t >= next) next = t + foe.every();
 		}
 		return blows;

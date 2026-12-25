@@ -1759,6 +1759,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `aBlowFromTheOtherSideThrowsThemOverTheEdge` | 會把人打下深洞的攻擊，算失去全部血量 |
 | `itDependsOnWhereTheyAreThen` | 看打中的時候人在哪裡 |
+| `inAnyDirectionItCostsWhatItDoesOnAverage` | 可能往任何方向飛時，取各方向的平均 |
 | `waterAndFencesAreNoFall` | 掉進水裡或撞到柵欄不會損血，掉進熔岩算失去全部血量 |
 | `followsTheFeet` | 途中上下階梯時，會跟著算腳的高度 |
 

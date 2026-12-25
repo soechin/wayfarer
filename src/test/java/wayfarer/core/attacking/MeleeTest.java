@@ -144,7 +144,7 @@ class MeleeTest {
 		assertTrue(blows(kind(1, BLOCKED_ZOMBIE), STANDING, noFalls(STANDING), 0, Hits.NEVER).getFirst().stops());
 	}
 
-	/** Vanilla: a hoglin hurls whoever it strikes, also behind a shield. Behind the player, to the north, there is no ground. */
+	/** Vanilla: a hoglin hurls whoever it strikes in any direction, also behind a shield. Behind the player, to the north, there is no ground. */
 	@Test
 	void whatHurlsThePlayerOverADropDoesSoBehindAShieldToo() {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= 0 ? Cell.SOLID : Cell.OPEN);
@@ -154,7 +154,8 @@ class MeleeTest {
 		assertEquals(20, hurled.getFirst().fall(), 1e-9);
 		assertFalse(hurled.getLast().stops());
 		assertEquals(0, hurled.getLast().damage(), "the shield stops the rest");
-		assertEquals(20, hurled.getLast().fall(), 1e-9);
+		double fall = hurled.getLast().fall();
+		assertTrue(fall > 5 && fall < 15, "in any direction, but was " + fall);
 		assertEquals(1, atTheEdge(Fights.FLAT, true).size(), "nothing is lost by it");
 	}
 

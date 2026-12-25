@@ -7,8 +7,10 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The player stands in the middle of the block at 0 0 with 20 health. To the south, from z = 2 on, there is no ground. */
 class FallsTest {
@@ -26,6 +28,16 @@ class FallsTest {
 		assertEquals(20, falls.cost(1, 180), 1e-9);
 		assertEquals(0, falls.cost(3, 180));
 		assertEquals(0, falls.cost(9, 180), "they stay where the path ends");
+	}
+
+	/** To be thrown to the west, east or north costs nothing: 7 of the 16 ways lead over the edge far enough. */
+	@Test
+	void inAnyDirectionItCostsWhatItDoesOnAverage() {
+		Falls falls = falls(EDGE, new At(0.5, 0.5));
+		double average = IntStream.range(0, 16).mapToDouble(way -> falls.cost(1, way * 22.5)).average().orElseThrow();
+		assertEquals(average, falls.anywhere(1), 1e-9);
+		assertEquals(average, falls.anywhere(1), 1e-9, "also when it is asked again");
+		assertTrue(average > 5 && average < 10, "but was " + average);
 	}
 
 	@Test
