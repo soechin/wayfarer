@@ -178,6 +178,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
 - After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
 - Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so `n` is too low.
+- When the player pauses the AI right after the last hit, before the server has answered, the block still breaks. The error then tells of that hit.
 - Turtle eggs break one at a time. While some are left, the reply is `NOT_BROKEN`, as if the server had put them back.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
 - The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
@@ -280,6 +281,7 @@ Waiting and stopping:
 - Behind a villager it gives up after 3 seconds and does not hit them.
 - While the player holds up a shield, it gives up after 3 seconds and says so.
 - Pressing B while breaking stops it: the block stays, and the keyboard input is back.
+- A log whose call is cancelled right after the last hit: the reply tells of that hit, and the log is gone.
 - When lava comes beside the block while breaking, it stops with the `NOT_ALLOWED` error for that, and the block stays.
 - When the block turns into another one, or mining fatigue makes it take over 30 seconds, it stops and says so.
 - When the inventory opens in the middle of a log, that is broken all the same, and so is another one while it stays open. When the AI cancels the call then, the player stops hitting.

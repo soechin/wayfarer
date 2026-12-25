@@ -89,6 +89,18 @@ class BreakProgressTest {
 		assertFalse(progress.hitting());
 	}
 
+	/** When the player pauses the AI, for example. */
+	@Test
+	void anEarlyEndTellsOfALastHitWithoutAnAnswer() {
+		for (State state : State.values()) {
+			String told = switch (state) {
+				case CONFIRMING, UNCONFIRMED -> "breaking dirt, after the last hit, which the server had not confirmed yet";
+				case HITTING, BROKEN, BLOCKED, TOO_LONG, PUT_BACK -> "breaking dirt";
+			};
+			assertEquals(told, BreakProgress.soFar("breaking dirt", state));
+		}
+	}
+
 	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;

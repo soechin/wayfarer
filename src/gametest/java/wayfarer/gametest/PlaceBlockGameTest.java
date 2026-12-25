@@ -179,8 +179,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR).is(Blocks.OAK_SIGN));
 		mcp.cancelLast();
 		ctx.waitTicks(WAIT_TICKS);
-		check("ERR NOT_PLACED | the call was cancelled while placing oak_sign at " + FLOOR_TEXT + AGAIN, mcp.await(ctx, "place_block", placing),
-			"when the call is cancelled");
+		String cancelled = mcp.await(ctx, "place_block", placing);
+		if (!cancelled.startsWith("OK placed=oak_sign") && !cancelled.equals("ERR NOT_PLACED | the call was cancelled while placing oak_sign at " + FLOOR_TEXT
+			+ ", after a click that the server had not confirmed yet" + AGAIN)) {
+			throw new AssertionError("a call that is cancelled after the click should not hide it, but the reply was " + cancelled);
+		}
 		expectOnServer(server, FLOOR, "oak_sign", "after the call was cancelled");
 		checkNoScreen(ctx, false, "a sign after the call was cancelled");
 		holdMouse(ctx, true);

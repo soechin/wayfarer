@@ -51,6 +51,18 @@ class ClickProgressTest {
 		assertEquals(State.UNCONFIRMED, progress.tick(true, true, SENT, SENT - 1));
 	}
 
+	/** When the player pauses the AI, for example. */
+	@Test
+	void anEarlyEndTellsOfAClickWithoutAnAnswer() {
+		for (State state : State.values()) {
+			String told = switch (state) {
+				case CONFIRMING, UNCONFIRMED -> "placing dirt, after a click that the server had not confirmed yet";
+				case CLICKING, DONE, BLOCKED, TAKEN_BACK -> "placing dirt";
+			};
+			assertEquals(told, ClickProgress.soFar("placing dirt", state));
+		}
+	}
+
 	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 0;

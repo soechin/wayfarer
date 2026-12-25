@@ -49,4 +49,12 @@ public final class ClickProgress {
 		if (acknowledged < sent) return ++waited > WaitLimits.UNCONFIRMED ? State.UNCONFIRMED : State.CONFIRMING;
 		return changed ? State.DONE : State.TAKEN_BACK;
 	}
+
+	/**
+	 * What the player was doing, for the AI, when the action ends early with the click in this state. The server nearly always goes on with
+	 * a click that it has not answered yet.
+	 */
+	public static String soFar(String doing, State state) {
+		return doing + (state == State.CONFIRMING || state == State.UNCONFIRMED ? ", after a click that the server had not confirmed yet" : "");
+	}
 }

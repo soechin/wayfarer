@@ -83,6 +83,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			saysWhatDrops(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatIsBeyondTheBorder(ctx, server, mcp);
+			tellsOfTheLastHitWhenCancelledRightAfterIt(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
@@ -220,6 +221,21 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		refuses(ctx, mcp, beyond, "that is outside the world");
 		GotoDriver.noBorder(ctx, server);
 		checkBroke("oak_log", beyond, breakBlock(ctx, mcp, beyond), "after the border has moved away", "oak_log");
+		clear(ctx, server);
+	}
+
+	/** The block is gone only on the client so far. The server breaks it all the same, so the reply must not sound as if it stayed. */
+	private static void tellsOfTheLastHitWhenCancelledRightAfterIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		var breaking = startOnALog(ctx, server, mcp);
+		ctx.waitFor(mc -> mc.level.getBlockState(FRONT).isAir());
+		mcp.cancelLast();
+		String cancelled = mcp.await(ctx, "break_block", breaking);
+		if (!cancelled.startsWith("OK broke=oak_log pos=" + FRONT_TEXT) && !cancelled.equals("ERR NOT_BROKEN | the call was cancelled while breaking oak_log at "
+			+ FRONT_TEXT + ", after the last hit, which the server had not confirmed yet | hint=call break_block again, or pick another block")) {
+			throw new AssertionError("a call that is cancelled after the last hit should not hide it, but the reply was " + cancelled);
+		}
+		ctx.waitFor(mc -> ((BlockChanges) mc.level).wayfarer$acknowledged() == ((BlockChanges) mc.level).wayfarer$lastSent());
+		expectOnServer(server, FRONT, "air", "after a cancel right after the last hit");
 		clear(ctx, server);
 	}
 

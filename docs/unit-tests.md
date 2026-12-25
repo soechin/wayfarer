@@ -641,6 +641,7 @@ What to do in each tick while breaking a block, from what the last tick brought.
 | `aBlockTheServerBreaksLaterIsBroken` | A block that comes back and then goes away is broken |
 | `aBlockTheServerPutsBackForGoodIsNotBroken` | A block that comes back and stays is not |
 | `aServerMayPutTheBlockBackBeforeTheNextTick` | A block that is back before the next tick is waited for in the same way, not hit again |
+| `anEarlyEndTellsOfALastHitWithoutAnAnswer` | When something ends the action early, the reply tells of a last hit that the server has not answered yet |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### DropsTest
@@ -2966,6 +2967,7 @@ What to do in each tick while a click changes a block, as when one is placed, fr
 | `aChangeTheServerTakesBackIsNone` | A change that is gone when the server answers does not count |
 | `aServerMayTakeTheChangeBackBeforeTheNextTick` | The same when the server has answered before the next tick |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
+| `anEarlyEndTellsOfAClickWithoutAnAnswer` | When something ends the action early, the reply tells of a click that the server has not answered yet |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### InventoryProgressTest

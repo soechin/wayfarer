@@ -102,20 +102,14 @@ public final class Breaking {
 		@Override
 		public ToolResult tick() {
 			if (drops.watching()) return watch();
-			Minecraft mc = Minecraft.getInstance();
-			BlockState now = player.level().getBlockState(pos);
-			boolean gone = !now.is(state.getBlock());
-			if (progress.hitting()) {
-				// Ice becomes water when it breaks.
-				if (gone && !BlockSurroundings.nothing(player.level(), pos)) return notBroken("the block turned into " + BlockSurroundings.id(now));
-				ToolResult refused = gone ? null : refusal(player, pos);
+			if (replaced()) return notBroken("the block turned into " + BlockSurroundings.id(player.level().getBlockState(pos)));
+			if (progress.hitting() && !gone()) {
+				ToolResult refused = refusal(player, pos);
 				if (refused != null) return refused;
 			}
-			AttackKey key = (AttackKey) mc;
-			BlockChanges changes = (BlockChanges) player.level();
-			return switch (progress.tick(key.wayfarer$attacked(), key.wayfarer$broke(), gone, changes.wayfarer$lastSent(),
-				changes.wayfarer$acknowledged())) {
+			return switch (goOn()) {
 				case HITTING -> {
+					AttackKey key = (AttackKey) Minecraft.getInstance();
 					drops.before(around.items());
 					boolean inHand = Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
@@ -134,6 +128,21 @@ public final class Breaking {
 			};
 		}
 
+		private boolean gone() {
+			return !player.level().getBlockState(pos).is(state.getBlock());
+		}
+
+		/** Whether another block has come to the place before this one was broken. Ice becomes water when it breaks. */
+		private boolean replaced() {
+			return progress.hitting() && gone() && !BlockSurroundings.nothing(player.level(), pos);
+		}
+
+		private BreakProgress.State goOn() {
+			AttackKey key = (AttackKey) Minecraft.getInstance();
+			BlockChanges changes = (BlockChanges) player.level();
+			return progress.tick(key.wayfarer$attacked(), key.wayfarer$broke(), gone(), changes.wayfarer$lastSent(), changes.wayfarer$acknowledged());
+		}
+
 		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
 			boolean falling = stood && !BlockSurroundings.stands(player);
@@ -149,10 +158,18 @@ public final class Breaking {
 				+ Section.of(Kv.of("drops").put("none", lines.isEmpty() ? true : null), lines));
 		}
 
-		/** Once the block is gone, the reply says so, with what it has dropped so far. */
+		/**
+		 * Once the block is gone, the reply says so, with what it has dropped so far. Once the server has been told that it is, it breaks it
+		 * all the same, so the reply says that too.
+		 */
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			return drops.watching() ? broken() : why.reply(doing(), ErrorCode.NOT_BROKEN);
+			if (drops.watching()) return broken();
+			if (replaced()) return why.reply(doing(), ErrorCode.NOT_BROKEN);
+			BreakProgress.State state = goOn();
+			if (state != BreakProgress.State.BROKEN) return why.reply(BreakProgress.soFar(doing(), state), ErrorCode.NOT_BROKEN);
+			watch();
+			return broken();
 		}
 
 		private String name() {

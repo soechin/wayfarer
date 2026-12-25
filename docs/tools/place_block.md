@@ -188,6 +188,7 @@ The first one that applies is the reason in the reply:
 - **Water, lava and fire** are not blocks to place. The error for them points to [use](use.md) with a bucket or flint and steel.
 - **Riding**: refused, because a player who sneaks gets off.
 - **Flying** in creative mode: a player who sneaks sinks, for the few ticks that it takes.
+- **Paused right after the click**, before the server has answered: the block is still placed. The error then says that there was a click.
 - **When the server takes a block back**:
   - Vanilla does not tell the client that the player still has it. Until the server next sends that inventory slot, one too few is counted, and the last one is not found.
   - If it was sand with nothing below, the reply is `OK` with `falls=true` all the same. Sand that was placed falls at once, so the place is empty either way, and the tool does not tell the two apart. When the server took it back, no sand has come down below, and the player still has it.
@@ -235,7 +236,7 @@ Placed:
 - With a full hotbar, dirt from the inventory changes places with what is in hand, on the server too.
 - Dirt against a chest, which stays closed.
 - Two signs one after the other, with the mouse in the game and with the mouse free. The screen to write on them closes, and the mouse stays as it was.
-- A sign whose call is cancelled right after the click. The screen, which opens only after that, closes too.
+- A sign whose call is cancelled right after the click: the reply tells of the click. The screen, which opens only after that, closes too.
 - B in the very tick in which the screen of a sign opens, while the call goes on and after it was cancelled. It pauses the AI, and the screen closes.
 - Dirt replaces grass and water.
 - A second slab goes onto the first.

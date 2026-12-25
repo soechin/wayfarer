@@ -641,6 +641,7 @@
 | `aBlockTheServerBreaksLaterIsBroken` | 方塊回來後又不見，算破壞 |
 | `aBlockTheServerPutsBackForGoodIsNotBroken` | 方塊回來後一直在，不算破壞 |
 | `aServerMayPutTheBlockBackBeforeTheNextTick` | 在下一個 tick 之前就回來的方塊也一樣會等，不會再敲 |
+| `anEarlyEndTellsOfALastHitWithoutAnAnswer` | 中途被打斷時，回傳會寫出伺服器還沒回應的最後一下 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ### DropsTest
@@ -2966,6 +2967,7 @@ AI 給 `count` 這類數字時，可以給多少。
 | `aChangeTheServerTakesBackIsNone` | 伺服器回應時已經變回原樣，不算完成 |
 | `aServerMayTakeTheChangeBackBeforeTheNextTick` | 伺服器在下一個 tick 之前就回應也一樣 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
+| `anEarlyEndTellsOfAClickWithoutAnAnswer` | 中途被打斷時，回傳會寫出伺服器還沒回應的那次點擊 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的情況，剛好在宣稱的最多 tick 數結束 |
 
 ### InventoryProgressTest

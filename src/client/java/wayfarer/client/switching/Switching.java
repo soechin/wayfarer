@@ -229,8 +229,7 @@ public final class Switching {
 				reached = next;
 				if (reached.equals(target)) return switched();
 			}
-			boolean unanswered = state == ClickProgress.State.CONFIRMING || state == ClickProgress.State.UNCONFIRMED;
-			return withSoFar(why.reply(doing() + (unanswered ? ", after a click that the server had not confirmed yet" : ""), ErrorCode.NOT_SWITCHED));
+			return withSoFar(why.reply(ClickProgress.soFar(doing(), state), ErrorCode.NOT_SWITCHED));
 		}
 	}
 }

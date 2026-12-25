@@ -94,6 +94,14 @@ public final class BreakProgress {
 		return ++back > maxBack() ? State.PUT_BACK : State.CONFIRMING;
 	}
 
+	/**
+	 * What the player was doing, for the AI, when the action ends early in this state. The server nearly always breaks a block that is gone
+	 * on the client, or goes on breaking it by itself.
+	 */
+	public static String soFar(String doing, State state) {
+		return doing + (state == State.CONFIRMING || state == State.UNCONFIRMED ? ", after the last hit, which the server had not confirmed yet" : "");
+	}
+
 	private State hit(boolean hit) {
 		blocked = hit ? 0 : blocked + 1;
 		if (blocked > WaitLimits.BLOCKED) return State.BLOCKED;

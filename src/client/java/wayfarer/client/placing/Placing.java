@@ -188,12 +188,8 @@ public final class Placing {
 
 		/** Goes on with placing the block; answers why that is no longer possible, or null. */
 		private ToolResult place() {
-			BlockState now = player.level().getBlockState(pos);
-			// Not whether it is the block itself: a sponge becomes a wet one, and a second slab makes a double one of the first.
-			boolean there = comesDown || !now.equals(before);
-			BlockChanges changes = (BlockChanges) player.level();
-			return switch (progress.tick(clicked(), there, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged())) {
-				case CLICKING -> aim(now);
+			return switch (goOn()) {
+				case CLICKING -> aim(player.level().getBlockState(pos));
 				case CONFIRMING -> null;
 				case DONE -> {
 					confirmed = true;
@@ -210,6 +206,13 @@ public final class Placing {
 					yield notPlaced("the server did not answer whether " + name() + " is placed");
 				}
 			};
+		}
+
+		private ClickProgress.State goOn() {
+			// Not whether it is the block itself: a sponge becomes a wet one, and a second slab makes a double one of the first.
+			boolean there = comesDown || !player.level().getBlockState(pos).equals(before);
+			BlockChanges changes = (BlockChanges) player.level();
+			return progress.tick(clicked(), there, changes.wayfarer$lastSent(), changes.wayfarer$acknowledged());
 		}
 
 		/** Whether the server has been sent the click. */
@@ -297,12 +300,14 @@ public final class Placing {
 			input.walk(Edge.out(PlayerMotion.of(player), beyond.offset(-way.getStepX(), 0, -way.getStepZ()), beyond));
 		}
 
+		/** Once the server has been told of the click, it goes on with it, so the reply says how far that has got. */
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			if (confirmed) return placed();
+			ClickProgress.State state = goOn();
 			if (failed == null) closeSign();
 			OwnScreens.forget();
-			return why.reply(doing(), ErrorCode.NOT_PLACED);
+			return state == ClickProgress.State.DONE ? placed() : why.reply(ClickProgress.soFar(doing(), state), ErrorCode.NOT_PLACED);
 		}
 
 		private String name() {
