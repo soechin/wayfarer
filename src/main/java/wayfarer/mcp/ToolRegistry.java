@@ -135,7 +135,8 @@ public final class ToolRegistry {
 
 	/**
 	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
-	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success.
+	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success. So it does when
+	 * the client has cancelled the call, because then nobody reads the answer.
 	 *
 	 * @param name      a tool that is registered, see {@link #has}
 	 * @param cancelled completes when the client cancels the call
@@ -148,9 +149,10 @@ public final class ToolRegistry {
 		ToolResult refused = control.admit(name);
 		if (refused != null) return refused;
 		ToolResult result = run(t, args, cancelled);
+		// Nobody reads it, and a call that the AI has cancelled itself has not failed.
+		if (cancelled.toCompletableFuture().isDone()) return result;
 		if (result.ok()) return withNews(result);
-		// A call that the AI has cancelled itself has not failed.
-		if (!cancelled.toCompletableFuture().isDone()) control.notice().failed(name, result.code());
+		control.notice().failed(name, result.code());
 		return result;
 	}
 

@@ -3132,6 +3132,7 @@ AI 是不是正在玩，思考時也算。
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |
 | `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
+| `newsWaitsWhenNobodyReadsTheSuccess` | AI 已經取消的呼叫，成功了也不附事件；下一次成功最後會附上 |
 | `timeoutsBecomeTimeoutErrors` | 逾時變成 `TIMEOUT`，附上原本的訊息或預設訊息 |
 | `otherExceptionsBecomeInternalErrors` | 其他例外變成 `INTERNAL`，並附上類型 |
 

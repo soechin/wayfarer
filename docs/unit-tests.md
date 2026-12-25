@@ -3132,6 +3132,7 @@ Registering tools and running them.
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |
 | `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
+| `newsWaitsWhenNobodyReadsTheSuccess` | A success of a call that the AI has cancelled has no events; the next success ends with them |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
 | `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |
 

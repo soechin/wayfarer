@@ -351,7 +351,8 @@ When the AI cancels a call (MCP `notifications/cancelled`):
 
 - A running action, such as a `goto`, stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.
-- The other tools answer at once, so there is nothing to stop.
+- A `get_status` that waits for the end of a fight, or until the player is out of lava, stops waiting. The other tools answer at once, so there is nothing to stop.
+- The AI does not see the reply any more, so the [events](#events) wait for the next success.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.
 
