@@ -75,7 +75,7 @@ The player can walk back with [goto](goto.md):
 - It never walks further down at once than a jump goes up, which is a block and a quarter. So it does go from stone down onto mud or soul sand 1.125 blocks lower.
 - The blocks on which the player has walked are not dug to get at something else. Where one of them was ore, it places a block in the hole, the same kind as `make_path` would.
 
-It goes around doors, and not over leaves, which go when the logs are gone.
+It goes around doors, open or not, and does not begin in a doorway. It does not go over leaves either, which go when the logs are gone.
 
 ### High trees
 
@@ -133,7 +133,9 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - The player is in adventure or spectator mode, or rides something.
 - `NO_ITEM`: no tool is good enough, or the only one is about to break.
 - `CANNOT_REACH`: the block is not loaded, or the player is in water.
-- `NO_PATH`: the player does not stand on a floor, or is still in the air after 3 seconds.
+- `NO_PATH`
+  - The player does not stand on a floor, or is still in the air after 3 seconds.
+  - The player is in a doorway. `goto` leads out of it.
 - `NOT_MINED`
   - Not a single block could be mined; the reason says why.
   - There is no room in the inventory.
@@ -151,6 +153,7 @@ On a rock at y=250.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.
+- From an open doorway: the exact error, and the ore stays.
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
 - Ore above lava stays.

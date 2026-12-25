@@ -22,6 +22,7 @@ import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -40,7 +41,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
- * walks down no further than a jump goes up; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * walks down no further than a jump goes up; does not begin in a doorway; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -76,6 +77,7 @@ public class MineGameTest implements FabricClientGameTest {
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
+			doesNotBeginInADoorway(ctx, server, mcp);
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
@@ -160,6 +162,16 @@ public class MineGameTest implements FabricClientGameTest {
 		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as"
 			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + " | hint=call mine again, or pick another block", mine(ctx, mcp, log), "a log 1.875 blocks below");
 		expectOnServer(server, log, "oak_log", "1.875 blocks below");
+	}
+
+	/** The doorway stands open, so that {@code goto} would lead out of it. */
+	private static void doesNotBeginInADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		placeAsGenerated(ctx, server, ORE, "iron_ore");
+		placeDoor(ctx, server, new BlockPos(0, FEET, 0), "oak_door", "facing=south,open=true");
+		carry(ctx, server, 0, List.of("stone_pickaxe"));
+		check("ERR NO_PATH | you are in a doorway, and mine leads around doors | hint=leave it with goto first", mine(ctx, mcp, ORE), "from a doorway");
+		expectOnServer(server, ORE, "iron_ore", "from a doorway");
 	}
 
 	private static void keepsOreForABetterPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

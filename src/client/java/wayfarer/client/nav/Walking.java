@@ -118,6 +118,19 @@ public final class Walking {
 	}
 
 	/**
+	 * The answer to a player from whose {@link #place} nothing begins that leads around doors: they are in a doorway, or nowhere that {@code goto}
+	 * could begin either.
+	 *
+	 * @param tool the name of the tool that leads around doors
+	 * @param more what else to say, after the reason
+	 */
+	public static ToolResult noStart(LocalPlayer player, String tool, String more) {
+		Grid blocks = around(player);
+		if (!blocks.standable(place(player, blocks))) return notStanding(player, more);
+		return ToolResult.error(ErrorCode.NO_PATH, "you are in a doorway, and " + tool + " leads around doors" + more, "leave it with goto first");
+	}
+
+	/**
 	 * The answer to a player in water who gets to no shore.
 	 *
 	 * @param more what else to say, after the reason

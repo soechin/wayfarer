@@ -11,8 +11,6 @@ import wayfarer.client.world.Carried;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.result.ErrorCode;
-import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.Ground;
 import wayfarer.core.road.Material;
@@ -43,17 +41,6 @@ final class RoadGround implements Ground {
 		this.kept = kept;
 		grid = Walking.around(player).withoutDoorways();
 		blocks = !aim.places() ? 0 : FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
-	}
-
-	/**
-	 * Why no road begins where the player is: in a doorway, or nowhere that {@code goto} could begin either.
-	 *
-	 * @param more what else to say, after the reason
-	 */
-	static ToolResult noStart(LocalPlayer player, String more) {
-		Grid blocks = Walking.around(player);
-		if (!blocks.standable(Walking.place(player, blocks))) return Walking.notStanding(player, more);
-		return ToolResult.error(ErrorCode.NO_PATH, "you are in a doorway, and make_path leads around doors" + more, "leave it with goto first");
 	}
 
 	@Override

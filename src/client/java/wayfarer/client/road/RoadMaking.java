@@ -46,7 +46,7 @@ public final class RoadMaking {
 	public static Ready toward(LocalPlayer player, Pos target, RoadAim aim) {
 		RoadGround ground = new RoadGround(player, aim, aim.kept());
 		Pos start = Walking.place(player, ground);
-		if (!ground.standable(start) && !ground.swims(start)) return Ready.answered(RoadGround.noStart(player, ""));
+		if (!ground.standable(start) && !ground.swims(start)) return Ready.answered(Walking.noStart(player, "make_path", ""));
 		return Ready.to(new RoadWork(player, new RoadProgress(start, ground.nearestPlace(target)), aim));
 	}
 

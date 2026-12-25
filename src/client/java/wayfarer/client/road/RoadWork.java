@@ -295,7 +295,7 @@ final class RoadWork implements Action {
 	}
 
 	private ToolResult noWay(Pos place, RoadSearch.Result result) {
-		if (result.failure() == RoadSearch.Failure.START_NOT_STANDABLE) return RoadGround.noStart(player, soFar(place));
+		if (result.failure() == RoadSearch.Failure.START_NOT_STANDABLE) return Walking.noStart(player, "make_path", soFar(place));
 		String limit = result.failure() == RoadSearch.Failure.SEARCH_LIMIT ? " found within the search limit" : "";
 		String obstacles = result.obstacles().stream().map(this::text).collect(Collectors.joining(", "));
 		String hint = result.obstacles().contains(Obstacle.NO_BLOCKS) ? GET_BLOCKS : GO_ON_OTHERWISE;

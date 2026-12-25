@@ -70,7 +70,7 @@ public final class Mining {
 			return Ready.to(new Landing(player, null, "mining " + lode.name() + " at " + BlockSurroundings.text(pos), HudText.MINING.of(Names.of(state))));
 		}
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());
-		if (!grid.standable(place)) return Ready.answered(Walking.notStanding(player, ""));
+		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
 		boolean goesOn = world.refersTo(player.level()) && last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
 		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> hasLeaves(player, BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
