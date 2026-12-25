@@ -5,15 +5,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.UseKey;
 import wayfarer.core.attacking.Footwork;
+import wayfarer.core.attacking.SeenBlows;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -33,10 +32,7 @@ final class Shield {
 	static final int SEEN_LATE = 2;
 
 	private final LocalPlayer player;
-	/** When each mob has hit last, in game time. */
-	private final Map<Mob, Long> blows = new HashMap<>();
-	/** Those that the player has seen hitting in the last tick. */
-	private Set<Mob> hitting = Set.of();
+	private final SeenBlows<Mob> blows = new SeenBlows<>();
 
 	Shield(LocalPlayer player) {
 		this.player = player;
@@ -44,17 +40,17 @@ final class Shield {
 
 	/**
 	 * Takes note of which of these mobs hit; to be called in every tick. Vanilla: {@code MeleeAttackGoal} and {@code MeleeAttack} let a mob swing an arm with
-	 * its blow, also a hoglin, which has none. The blows of a polar bear, a slime and a magma cube are not seen.
+	 * its blow, also a hoglin, which has none. A polar bear stands on its hind legs for the last half second before it can strike and comes down when it does,
+	 * or when it begins to wait anew ({@code PolarBearMeleeAttackGoal}). Others show nothing, such as a slime, a phantom and a vex.
 	 */
 	void watch(Collection<Mob> mobs) {
-		Set<Mob> now = mobs.stream().filter(Mob::isSwinging).collect(Collectors.toSet());
-		now.stream().filter(mob -> !hitting.contains(mob)).forEach(mob -> blows.put(mob, player.level().getGameTime()));
-		hitting = now;
+		blows.watch(mobs.stream().filter(Mob::isSwinging).collect(Collectors.toSet()),
+			mobs.stream().filter(mob -> mob instanceof PolarBear bear && bear.isStanding()).collect(Collectors.toSet()), player.level().getGameTime());
 	}
 
 	/** For how many ticks the mob cannot hit, because the player has just seen it hit. */
 	int quiet(Mob mob) {
-		return blows.containsKey(mob) ? (int) Math.max(0, blows.get(mob) + MobFacts.every(mob) - SEEN_LATE - player.level().getGameTime()) : 0;
+		return blows.quiet(mob, MobFacts.every(mob) - SEEN_LATE, player.level().getGameTime());
 	}
 
 	/** In how many ticks it blocks when the player stands behind it from now on, or {@link Footwork#UNGUARDED}. */

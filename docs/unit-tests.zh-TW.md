@@ -2150,6 +2150,16 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
 | `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
 
+### SeenBlowsTest
+
+玩家看到的，每隻生物上次是什麼時候攻擊的。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aMobStrikesWhenItBeginsToSwingAnArm` | 開始揮手的那一刻算攻擊，揮到一半不會再算一次 |
+| `aMobOnItsHindLegsStrikesWhenItComesDown` | 北極熊站起來之後，放下來的那一刻算攻擊 |
+| `whatHasRestedOrWasNotSeenMayStrikeAtAnyTime` | 休息夠久的，或沒看到牠攻擊過的，隨時都可能出手 |
+
 ### BlastTest
 
 苦力怕爆炸會損失多少血。

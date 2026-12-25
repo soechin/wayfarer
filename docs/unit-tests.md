@@ -2150,6 +2150,16 @@ Whether an arrow hits.
 | `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
 | `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
 
+### SeenBlowsTest
+
+When a mob has struck last, as far as the player sees that.
+
+| Test | What it checks |
+|---|---|
+| `aMobStrikesWhenItBeginsToSwingAnArm` | A mob strikes when it begins to swing an arm, not in each tick in which it does |
+| `aMobOnItsHindLegsStrikesWhenItComesDown` | A polar bear strikes when it comes down from its hind legs |
+| `whatHasRestedOrWasNotSeenMayStrikeAtAnyTime` | One that has rested long enough, or was not seen to strike, may do so at any time |
+
 ### BlastTest
 
 What the blast of a creeper costs.
