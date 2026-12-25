@@ -54,7 +54,8 @@ public final class GetStatusTool {
 				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
 				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
 				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up. When you get into lava, you swim to the nearest shore "
-				+ "by yourself, and this waits for that, too. Then a line in_lava says out=true and where, and burning=true if you are still on fire; or "
+				+ "by yourself, and this waits for that, too. Then a line in_lava says out=true and where, and burning=true if you are still on fire, which you put "
+				+ "out by yourself with a water_bucket you carry or in water nearby; poured= is where water of yours was left; or "
 				+ "way_out=false when there is no shore, or stopped= why you are not out.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
 				reflexes.awaitEnd(LONGEST_WAIT, cancelled);

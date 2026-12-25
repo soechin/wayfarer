@@ -267,6 +267,14 @@ class PathFinderTest {
 	}
 
 	@Test
+	void toWaterIsTheNearestPlaceInIt() {
+		TestGrid deep = river();
+		for (int x = 1; x <= 3; x++) deep.set(x, -1, 0, Cell.WATER);
+		assertEquals(List.of(new Pos(4, 1, 0), new Pos(3, 0, 0)), PathFinder.toWater(deep, new Pos(5, 1, 0)).steps());
+		assertFalse(PathFinder.toWater(TestGrid.flat(-5, 5, 0), new Pos(0, 1, 0)).found());
+	}
+
+	@Test
 	void aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand() {
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.search(river(), new Pos(1, 0, 0), new Goal(5, 1, 0), 100).failure());
 	}

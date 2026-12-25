@@ -42,6 +42,15 @@ public interface Grid {
 		};
 	}
 
+	/** The same world for a player who is to get into water: at its surface there is room for them, and what is below holds them up. */
+	default Grid intoWater() {
+		return (x, y, z) -> {
+			Cell cell = cell(x, y, z);
+			if (cell.kind() != Cell.Kind.WATER) return cell;
+			return cell(x, y + 1, z).kind() == Cell.Kind.WATER ? Cell.SOLID : Cell.OPEN;
+		};
+	}
+
 	/** The same world for whoever leads around doors: a doorway is avoided, whether the door is open or not. */
 	default Grid withoutDoorways() {
 		return (x, y, z) -> {

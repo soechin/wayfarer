@@ -38,6 +38,13 @@ public final class PathFinder {
 	 */
 	private static final int MAX_AWAY = 60;
 
+	/**
+	 * Design choice: how many places to try for one in water, which are those within about 20 steps on open ground. Derived: walking there takes
+	 * 5 seconds (20 * 4.63 ticks), of the 15 for which a player burns who has been in lava (vanilla: {@code Entity.lavaIgnite}). Cost: water that
+	 * is farther away is not used, although it would still save a little.
+	 */
+	private static final int MAX_TO_WATER = 1000;
+
 	/** Why there is no route. */
 	public enum Failure {
 		/** The player is not in a place to stand. */
@@ -146,6 +153,14 @@ public final class PathFinder {
 	/** The way from {@code start}, where the player stands, to the nearest place with nothing beside it that hurts. */
 	public static Result away(Grid grid, Pos start) {
 		return search(grid, start, new Nearest(p -> !Danger.isBesideHarm(grid, p)), MAX_AWAY);
+	}
+
+	/**
+	 * The way from {@code start}, where the player stands, to the nearest place in water. Whoever walks it needs the world {@link Grid#intoWater},
+	 * too.
+	 */
+	public static Result toWater(Grid grid, Pos start) {
+		return search(grid.intoWater(), start, new Nearest(grid::swims), MAX_TO_WATER);
 	}
 
 	/**

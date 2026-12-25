@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -65,10 +66,13 @@ public class LavaGameTest implements FabricClientGameTest {
 			getsOutAtOnceWhileTheAiThinks(ctx, server, mcp);
 			getsOutFromTheBottom(ctx, server, mcp);
 			getsOutOfLavaThatFlowsOverTheFloor(ctx, server, mcp);
+			putsOutTheFireWithABucketOfWater(ctx, server, mcp);
+			walksIntoWaterToPutOutTheFire(ctx, server, mcp);
 			comesBeforeAFight(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			saysWhenThereIsNoShore(ctx, server, mcp);
+			keepsTheWaterInTheNether(ctx, server, mcp);
 		}
 	}
 
@@ -128,6 +132,32 @@ public class LavaGameTest implements FabricClientGameTest {
 		String told = mcp.call(ctx, "get_status");
 		if (!told.contains("- in_lava out=true ")) throw new AssertionError("when lava comes over the floor: " + told);
 		if (ctx.computeOnClient(mc -> mc.player.isInLava())) throw new AssertionError("the player is still in the lava that flows");
+	}
+
+	/** The bucket is not in the hotbar. */
+	private static void putsOutTheFireWithABucketOfWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of());
+		server.runCommand("item replace entity @p inventory.5 with water_bucket");
+		ctx.waitFor(mc -> BlockScene.count(mc.player, "water_bucket") == 1);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		awaitKeyboardAgain(ctx);
+		checkPutOut(ctx, mcp.call(ctx, "get_status"), "with a bucket of water");
+		expectCarried(ctx, server, "water_bucket 1", "after putting out the fire");
+		if (ctx.computeOnClient(mc -> !mc.level.isEmptyBlock(AWAY))) throw new AssertionError("no water should be left");
+		carry(ctx, server, 0, List.of());
+	}
+
+	private static void walksIntoWaterToPutOutTheFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		server.runCommand("fill 9 " + (Y - 2) + " 4 11 " + Y + " 6 water");
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		awaitKeyboardAgain(ctx);
+		checkPutOut(ctx, mcp.call(ctx, "get_status"), "in water nearby");
 	}
 
 	private static void comesBeforeAFight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -193,6 +223,25 @@ public class LavaGameTest implements FabricClientGameTest {
 		stand(ctx, server);
 	}
 
+	/** Water evaporates there. This comes last, because the player stays there: on a block of stone above the bedrock. */
+	private static void keepsTheWaterInTheNether(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int surface = GotoDriver.ABOVE_THE_NETHER + 2;
+		String inNether = "execute in minecraft:the_nether run ";
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("water_bucket"));
+		GotoDriver.teleportAboveTheNether(ctx, server, TARGET.getX(), TARGET.getZ());
+		server.runCommand(inNether + "fill -5 " + GotoDriver.ABOVE_THE_NETHER + " -5 5 " + surface + " 5 stone");
+		server.runCommand(inNether + "fill -1 " + surface + " -1 1 " + surface + " 1 lava");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, surface, 0)).is(Blocks.LAVA));
+		mcp.call(ctx, "get_status");
+		server.runCommand(inNether + "tp @a 1.5 " + (surface + 0.1) + " 0.5");
+		ctx.waitFor(mc -> mc.player.isInLava());
+		awaitKeyboardAgain(ctx);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\\n- in_lava out=true pos=\\S+ health=\\S+ burning=true$")) throw new AssertionError("in the nether: " + told);
+		expectCarried(ctx, server, "water_bucket 1", "in the nether");
+	}
+
 	private static void solid(TestServerContext server) {
 		server.runCommand("fill -" + HALF + " " + FEET + " -" + HALF + " " + HALF + " " + (FEET + 2) + " " + HALF + " air");
 		server.runCommand("fill -" + HALF + " " + (Y - DEPTH) + " -" + HALF + " " + HALF + " " + Y + " " + HALF + " stone");
@@ -235,6 +284,13 @@ public class LavaGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 			checkKeyboard(ctx, "in lava " + when);
 		}
+	}
+
+	/** That the player is out and does not burn any more. */
+	private static void checkPutOut(ClientGameTestContext ctx, String actual, String when) {
+		if (!actual.matches("(?s).*\\n- in_lava out=true pos=\\S+ health=\\S+$")) throw new AssertionError(when + ": the player should be out, without fire, but was <" + actual + ">");
+		ctx.waitTicks(5);
+		if (ctx.computeOnClient(mc -> mc.player.isOnFire())) throw new AssertionError(when + ": the player still burns");
 	}
 
 	/** That the last line begins with this event. */

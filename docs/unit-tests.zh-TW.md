@@ -47,6 +47,7 @@
 | `inWaterTheWalkStartsWhereThePlayerSwims` | 在水底或剛跳出水面時從水裡開始，踩在岸邊時從岸上開始 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
 | `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
+| `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | 要走進水裡的玩家，水面那一格有空間，下面的水當成地面 |
 
 ### GapTest
 
@@ -260,6 +261,7 @@
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | 游上岸時，不會為了避開旁邊會傷人的東西而繞路 |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走 |
 | `awayIsNoLongWalk` | 在熔岩上很長的堤道上，附近沒有這樣的位置 |
+| `toWaterIsTheNearestPlaceInIt` | 從岸邊走進河裡；附近沒有水就沒有路 |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | 戰鬥用的搜尋不會從水裡開始 |
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
@@ -2164,6 +2166,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `ashoreFirstAndThenAwayFromTheEdge` | 先游上岸，再離開岸邊，然後就結束 |
 | `whoeverGetsBackIntoItBeginsAnew` | 途中又掉進熔岩時，重新游上岸 |
 | `whoeverDoesNotGetOutGivesUp` | 游了 5 次還是出不去就停止 |
+| `whoeverBurnsPoursWaterAndTakesItBack` | 離開岸邊後身上還著火，就倒水再收回來 |
+| `whoeverStillBurnsAfterThatWalksIntoWater` | 這樣還沒熄掉就走進水裡，之後就結束 |
 
 ## 吃喝（`core/eating`）
 

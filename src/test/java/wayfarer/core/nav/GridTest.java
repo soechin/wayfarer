@@ -158,4 +158,14 @@ class GridTest {
 		assertEquals(Goal.at(IN), grid.nearestPlace(Goal.at(ABOVE)));
 		assertEquals(new Goal(0, null, 0), grid.nearestPlace(new Goal(0, null, 0)), "at any height");
 	}
+
+	@Test
+	void onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp() {
+		TestGrid pool = TestGrid.flat(-1, 1, 0).set(0, 0, 0, Cell.WATER).set(0, -1, 0, Cell.WATER);
+		Grid into = pool.intoWater();
+		assertEquals(Cell.OPEN, into.cell(0, 0, 0));
+		assertEquals(Cell.SOLID, into.cell(0, -1, 0));
+		assertEquals(Cell.SOLID, into.cell(1, 0, 0), "the same as ever");
+		assertTrue(into.standable(new Pos(0, 0, 0)));
+	}
 }

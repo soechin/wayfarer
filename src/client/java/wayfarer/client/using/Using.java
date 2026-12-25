@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.control.Ready;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.result.ToolResult;
@@ -74,10 +75,14 @@ public final class Using {
 			ToolResult impossible = action.refusal();
 			return impossible != null ? Started.answered(impossible) : control.start(player, action, cancelled);
 		}
+		return control.start(player, onPlace(player, item, pos, count == null ? 1 : count), cancelled);
+	}
+
+	/** Uses an item that the player carries on a place, up to so many times; or why that is not possible. */
+	public static Ready onPlace(LocalPlayer player, Item item, BlockPos pos, int times) {
 		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		if (impossible != null) return Started.answered(impossible);
-		return control.start(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count), cancelled);
+		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, use, times));
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */

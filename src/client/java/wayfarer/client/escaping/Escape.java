@@ -2,8 +2,11 @@ package wayfarer.client.escaping;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.escaping.EscapeProgress;
+import wayfarer.core.escaping.EscapeProgress.Next;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Coords;
@@ -12,12 +15,14 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Locale;
 
-/** The player gets out of lava and away from its edge. Nobody waits for the reply, so that is the line of news about it. */
+/** The player gets out of lava, away from its edge, and out of the fire if they can. Nobody waits for the reply, so that is the line of news about it. */
 final class Escape implements Action {
 	private final LocalPlayer player;
 	private final EscapeProgress progress;
-	/** The part of the way that they are on. */
-	private Action walk;
+	private final Dousing dousing;
+	/** What they are doing of it now, and how. */
+	private Next now = Next.ASHORE;
+	private Action part;
 
 	/**
 	 * @param progress has said that they swim ashore first
@@ -26,7 +31,8 @@ final class Escape implements Action {
 	Escape(LocalPlayer player, EscapeProgress progress, Action ashore) {
 		this.player = player;
 		this.progress = progress;
-		walk = ashore;
+		dousing = new Dousing(player);
+		part = ashore;
 	}
 
 	@Override
@@ -41,7 +47,7 @@ final class Escape implements Action {
 
 	@Override
 	public ClientInput input() {
-		return walk.input();
+		return part.input();
 	}
 
 	/** Nobody waits for it. */
@@ -58,20 +64,29 @@ final class Escape implements Action {
 
 	@Override
 	public ToolResult tick() {
-		if (walk.tick() == null) return null;
-		return switch (progress.next(player.isInLava())) {
-			case ASHORE -> goOn(Shore.ashore(player), "no_shore");
-			case AWAY -> goOn(Shore.away(player), null);
-			case OUT -> over(null);
-			case STUCK -> over("stuck");
-		};
+		boolean over = part.tick() != null || now == Next.BATHE && !Dousing.burns(player);
+		return over ? next() : null;
 	}
 
-	/** Goes on along the way, or answers the reply when there is none. */
-	private ToolResult goOn(Shore.Way way, String otherwise) {
-		if (way.walk() == null) return over(otherwise);
-		walk = way.walk();
-		return null;
+	/** Begins what comes next, or answers the reply when that is nothing. */
+	private ToolResult next() {
+		now = progress.next(player.isInLava(), Dousing.burns(player));
+		part = switch (now) {
+			case ASHORE -> Shore.ashore(player).walk();
+			case AWAY -> Shore.away(player).walk();
+			case POUR -> dousing.pour();
+			case TAKE_BACK -> dousing.takeBack();
+			case BATHE -> Shore.toWater(player).walk();
+			case OUT, STUCK -> null;
+		};
+		if (part != null) return null;
+		return switch (now) {
+			case ASHORE -> over("no_shore");
+			case STUCK -> over("stuck");
+			case OUT -> over(null);
+			// What is not possible, such as to pour without a bucket, is left out.
+			case AWAY, POUR, TAKE_BACK, BATHE -> next();
+		};
 	}
 
 	@Override
@@ -81,8 +96,9 @@ final class Escape implements Action {
 
 	/** @param stopped why it is over although the player is not out, or null */
 	private ToolResult over(String stopped) {
+		BlockPos poured = dousing.left();
 		return ToolResult.ok(Kv.of("in_lava").put("out", stopped == null ? true : null).put("stopped", stopped)
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ())).put("health", player.getHealth())
-			.put("burning", player.isOnFire() ? true : null));
+			.put("burning", Dousing.burns(player) ? true : null).put("poured", poured == null ? null : BlockSurroundings.text(poured)));
 	}
 }

@@ -47,6 +47,7 @@ Where the feet are, and what room the body needs there.
 | `inWaterTheWalkStartsWhereThePlayerSwims` | On the bottom and leaping out of the water it starts in the water, on the edge of the shore on that |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 | `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |
+| `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | For a player who is to get into water, there is room at its surface, and the water below holds them up |
 
 ### GapTest
 
@@ -260,6 +261,7 @@ Which routes there are and which one is chosen.
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none |
 | `awayIsNoLongWalk` | On a long causeway over lava there is none near enough |
+| `toWaterIsTheNearestPlaceInIt` | From the bank into the river, and nowhere without water |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | The search that a fight uses does not begin in water |
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
@@ -2164,6 +2166,8 @@ What a player who is in lava does next.
 | `ashoreFirstAndThenAwayFromTheEdge` | Swims ashore, walks away from the edge, and is out |
 | `whoeverGetsBackIntoItBeginsAnew` | Back in lava on the way, they swim ashore again |
 | `whoeverDoesNotGetOutGivesUp` | After 5 swims that did not get them out they stop |
+| `whoeverBurnsPoursWaterAndTakesItBack` | Away from the edge, one who burns pours water and takes it back |
+| `whoeverStillBurnsAfterThatWalksIntoWater` | If that has not helped, they walk into water, and after that they are done |
 
 ## Eating (`core/eating`)
 

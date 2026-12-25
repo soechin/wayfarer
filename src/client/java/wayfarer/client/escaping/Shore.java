@@ -10,7 +10,7 @@ import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
-/** The ways out of lava, from where the player is now. Client thread only. */
+/** The ways out of lava and out of the fire, from where the player is now. Client thread only. */
 final class Shore {
 	/**
 	 * How the search for a way went.
@@ -37,6 +37,13 @@ final class Shore {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		return along(player, grid, place, PathFinder.away(grid, place));
+	}
+
+	/** Into water nearby. */
+	static Way toWater(LocalPlayer player) {
+		Grid grid = Walking.around(player);
+		Pos place = Walking.place(player, grid);
+		return along(player, grid.intoWater(), place, PathFinder.toWater(grid, place));
 	}
 
 	private static Way along(LocalPlayer player, Grid grid, Pos place, PathFinder.Result way) {

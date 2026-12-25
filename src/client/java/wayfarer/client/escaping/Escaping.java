@@ -54,7 +54,7 @@ public final class Escaping implements Reflex {
 		if (way.none()) news.tell(Kv.of("in_lava").put("way_out", false).toString());
 		if (way.walk() == null) return null;
 		EscapeProgress progress = new EscapeProgress();
-		progress.next(true);
+		progress.next(true, true);
 		news.begin(Reaction.escape());
 		return new Escape(player, progress, way.walk());
 	}
