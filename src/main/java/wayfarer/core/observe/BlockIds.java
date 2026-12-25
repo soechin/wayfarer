@@ -32,12 +32,12 @@ public final class BlockIds {
 	/** Why the AI cannot look for these, or null if it can. One wrong id is enough, so that it is not taken for a block that is not there. */
 	public static ToolResult refusal(List<Asked> asked) {
 		if (asked.isEmpty()) return refused("no block is named", "give ids such as iron_ore,deepslate_iron_ore");
-		if (asked.size() > MAX) return refused("these are " + asked.size() + " kinds of blocks", "name at most " + MAX + " in one call");
+		if (asked.size() > MAX) return refused("these are " + asked.size() + " kinds of blocks", "name at most " + MAX + " in one call, and the others in the next");
 		String unknown = asked.stream().filter(block -> !block.known()).map(Asked::id).collect(Collectors.joining(", "));
 		if (!unknown.isEmpty()) {
 			return refused("there is no block " + unknown, "write the id of the block, which can differ from that of its item, such as wheat for wheat_seeds");
 		}
-		return asked.stream().anyMatch(Asked::air) ? refused("air is almost everywhere", "leave it out") : null;
+		return asked.stream().anyMatch(Asked::air) ? refused("air is almost everywhere", "leave it out; to see which places are air, call inspect_area") : null;
 	}
 
 	private static ToolResult refused(String reason, String hint) {

@@ -49,7 +49,7 @@ class BoxTest {
 	}
 
 	private static void assertRefused(String what, Box box) {
-		assertEquals("ERR INVALID_ARGUMENT | " + what + " has more than 1000 blocks | hint=ask for a smaller box, or for one part after the other",
+		assertEquals("ERR INVALID_ARGUMENT | " + what + " has more than 1000 blocks | hint=call it once for each part of the box",
 			box.refusal().text());
 	}
 }

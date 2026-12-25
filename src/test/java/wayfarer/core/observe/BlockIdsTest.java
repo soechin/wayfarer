@@ -32,7 +32,7 @@ class BlockIdsTest {
 
 	@Test
 	void moreAreRefused() {
-		assertRefused("these are 9 kinds of blocks | hint=name at most 8 in one call", Collections.nCopies(BlockIds.MAX + 1, block("stone")));
+		assertRefused("these are 9 kinds of blocks | hint=name at most 8 in one call, and the others in the next", Collections.nCopies(BlockIds.MAX + 1, block("stone")));
 	}
 
 	@Test
@@ -48,7 +48,7 @@ class BlockIdsTest {
 
 	@Test
 	void airIsRefused() {
-		assertRefused("air is almost everywhere | hint=leave it out", List.of(block("lava"), new Asked("cave_air", true, true)));
+		assertRefused("air is almost everywhere | hint=leave it out; to see which places are air, call inspect_area", List.of(block("lava"), new Asked("cave_air", true, true)));
 	}
 
 	private static Asked block(String id) {

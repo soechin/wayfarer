@@ -38,15 +38,16 @@ public final class FindBlocksTool {
 
 	public static void register(ToolRegistry registry) {
 		JsonObject props = new JsonObject();
-		props.add("blocks", Args.textSchema("ids of 1 to " + BlockIds.MAX + " kinds of blocks, separated by commas, such as obsidian,lava or "
-			+ "diamond_ore,deepslate_diamond_ore; an ore has an id of its own in deepslate"));
+		props.add("blocks", Args.textSchema("ids of 1 to " + BlockIds.MAX + " kinds of blocks, separated by commas, such as obsidian,lava. "
+			+ "Ore in deepslate has an id of its own, so name both: diamond_ore,deepslate_diamond_ore. For a crop, give the id of the block: wheat for wheat_seeds"));
 		registry.register("find_blocks",
-			"Find the nearest blocks of the kinds you name, up to " + BlockSearch.RADIUS + " blocks away in every direction, even those hidden in "
-				+ "rock or behind other blocks. Call it before you walk or dig around to look for something. One line per kind as in "
-				+ "get_surroundings, nearest first: n= is how many there are, pos=, dir= and dist= are for the nearest one, and others= has the "
-				+ "positions of the next nearest. A line not_found has the kinds of which there is none: go somewhere else and call "
-				+ "this again. Of water and lava only sources count, which is what a bucket takes. partly_loaded=true means that the game "
-				+ "has not loaded all of that area, so there can be more. Does not walk or dig: goto and make_path take you there.",
+			"Finds the nearest blocks of any kinds that you name, up to " + BlockSearch.RADIUS + " blocks away in every direction, also those hidden in rock or behind "
+				+ "other blocks. Call it first whenever you look for a block, for example ore, logs, sugar_cane, a chest or a nether_portal. Then, for ore and "
+				+ "trees, call mine with the pos= of the reply. For any other block, go beside it with goto, or with make_path when it is in rock. "
+				+ "The reply has one line per kind, nearest first: n= is how many there are, pos=, dir= and dist= are the position, compass direction and distance "
+				+ "of the nearest one, and others= the positions of the next nearest. Water and lava count only as sources, which a bucket can take. "
+				+ "not_found blocks= names the kinds of which there is none here: go to another place or another height with goto or make_path, and "
+				+ "call it again. partly_loaded=true means that a part of the area is still unknown: when nothing here fits, go on toward it with goto and call it again.",
 			ToolRegistry.Hints.READ, Args.schema(props), args -> find(Args.text(args, "blocks"), FRAME_NANOS));
 	}
 

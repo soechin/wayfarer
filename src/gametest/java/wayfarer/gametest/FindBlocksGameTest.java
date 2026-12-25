@@ -85,7 +85,7 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 
 			check("ERR INVALID_ARGUMENT | there is no block wheat_seeds, Stone | hint=write the id of the block, which can differ from that of its item, "
 				+ "such as wheat for wheat_seeds", find(ctx, mcp, "stone,wheat_seeds,Stone"), "for what is no block");
-			check("ERR INVALID_ARGUMENT | air is almost everywhere | hint=leave it out", find(ctx, mcp, "cave_air"), "for air");
+			check("ERR INVALID_ARGUMENT | air is almost everywhere | hint=leave it out; to see which places are air, call inspect_area", find(ctx, mcp, "cave_air"), "for air");
 
 			// As when the server does not send it, because the view distance is too short.
 			ctx.runOnClient(mc -> mc.level.getChunkSource().drop(ChunkPos.containing(FAR_CLAY)));

@@ -27,7 +27,7 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 		// The product can be too large for a long.
 		if ((double) length(x1, x2) * length(y1, y2) * length(z1, z2) <= MAX_BLOCKS) return null;
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "a box of " + length(x1, x2) + " by " + length(y1, y2) + " by " + length(z1, z2)
-			+ " has more than " + MAX_BLOCKS + " blocks", "ask for a smaller box, or for one part after the other");
+			+ " has more than " + MAX_BLOCKS + " blocks", "call it once for each part of the box");
 	}
 
 	/** How many blocks it has, if it is not refused. */

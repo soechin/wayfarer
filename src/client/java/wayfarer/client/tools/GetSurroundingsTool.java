@@ -36,18 +36,23 @@ public final class GetSurroundingsTool {
 
 	public static void register(ToolRegistry registry) {
 		registry.register("get_surroundings",
-			"What is around you: your block position (x,y,z), the block you stand on, the biome, in the overworld the time (day; dusk: it gets dark, and you can sleep; "
-				+ "night: monsters appear in the open; dawn: no more of them appear, but those that are there do not burn yet) and the "
-				+ "weather, the animals, such as cows and sheep, within " + Nearby.ANIMAL_RADIUS + " blocks, and within " + Nearby.RADIUS
-				+ " blocks the other mobs (players are not listed; villagers have their profession in brackets, such as villager[farmer]), the drops (items that lie around, such as what you lost when you died; n= "
-				+ "counts the items, not the piles) and the logs, ores, water and lava (sources and what flows from them alike), fire, obsidian, "
-				+ "crafting tables, furnaces, blast furnaces, smokers, enchanting tables, bookshelves, sugar cane, anvils, grindstones, smithing "
-				+ "tables, stonecutters, brewing stands, nether wart, chests, beds, signs and lecterns (read them with read_text), portals, end portal frames, melons, pumpkins and other crops "
-				+ "that are fully grown (harvest them with break_block), even those hidden behind other blocks. One line per kind, nearest first, "
-				+ "with the nearest one's position, compass direction and distance, and the positions of the next nearest of that kind in others=. "
-				+ "To look for any other kind of block, or farther away, call find_blocks; to see every block of a place, call inspect_area. When "
-				+ "the time or the weather changes later, the next successful reply of any tool ends with events, and a line time_changed or "
-				+ "weather_changed with what it is now.",
+			"Tells what is around you now. Call it when you come to a new place, before you cross a gap or fight, and to know the time or the weather. "
+				+ "Its first line has pos=, your block position (x,y,z), under=, the block you stand on, and biome=. In the overworld it also has weather= and "
+				+ "time=: day; dusk, when it gets dark and you can sleep; night, when monsters appear in the open; dawn, when no more of them appear, but those "
+				+ "that are there do not burn yet. "
+				+ "Four lists follow, each with the distance r= up to which it looks, and none=true when it is empty. animals has those that are friendly, such as "
+				+ "cows and sheep, up to " + Nearby.ANIMAL_RADIUS + " blocks away; the others look " + Nearby.RADIUS + " blocks far. mobs has all other mobs, with the "
+				+ "profession of a villager in brackets, such as villager[farmer]; other players are in no list. drops has the items that lie around, such as "
+				+ "what you lost when you died, and n= counts items, not piles: go to them with goto to pick them up. "
+				+ "blocks has only these kinds, also those hidden behind other blocks: logs, crimson and warped stems, ores, ancient debris, water and lava (sources "
+				+ "and what flows from them), fire, obsidian, crafting tables, furnaces, blast furnaces, smokers, enchanting tables, bookshelves, sugar cane, anvils, "
+				+ "grindstones, smithing tables, stonecutters, brewing stands, nether wart, chests, barrels, shulker boxes, beds, signs, lecterns, portals, end portal "
+				+ "frames, melons, pumpkins, and wheat, carrots, potatoes, beetroots, sweet berries and cocoa that are fully grown. For any other kind, or farther "
+				+ "away, call find_blocks; to see every block of a place, call inspect_area. Read signs and lecterns with read_text, harvest the grown crops with "
+				+ "break_block, and go through a portal with enter_portal. Each list has one line per kind, nearest first: pos=, dir= (compass direction) and dist= "
+				+ "are for the nearest one, and others= has the positions of the next nearest. "
+				+ "When the time or the weather changes later, the next successful reply of any tool ends with the line time_changed or weather_changed, which says "
+				+ "what it is now.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(GetSurroundingsTool::read));
 	}
 

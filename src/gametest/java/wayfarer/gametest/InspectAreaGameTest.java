@@ -71,7 +71,7 @@ public class InspectAreaGameTest implements FabricClientGameTest {
 			int top = ctx.computeOnClient(mc -> mc.level.getMaxY());
 			check("OK from=0," + top + ",0 to=0," + (top + 2) + ",0 air=1\noutside_world n=2 at=0," + (top + 1) + ".." + (top + 2) + ",0",
 				inspect(ctx, mcp, 0, top, 0, 0, top + 2, 0), "at the top of the world");
-			check("ERR INVALID_ARGUMENT | a box of 10 by 11 by 10 has more than 1000 blocks | hint=ask for a smaller box, or for one part after the other",
+			check("ERR INVALID_ARGUMENT | a box of 10 by 11 by 10 has more than 1000 blocks | hint=call it once for each part of the box",
 				inspect(ctx, mcp, 0, 0, 0, 9, 10, 9), "of too many blocks");
 
 			// As when the server does not send it, because the view distance is too short.
