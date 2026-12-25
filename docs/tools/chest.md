@@ -160,6 +160,8 @@ ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fig
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while using the chest.
 - `BUSY`: another action is already running.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or while using the chest.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 

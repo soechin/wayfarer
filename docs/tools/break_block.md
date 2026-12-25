@@ -204,6 +204,8 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died while breaking.
 - `BUSY`: another action is already running.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or while breaking.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 

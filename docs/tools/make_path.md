@@ -252,6 +252,8 @@ When it ends for any reason, the keyboard input comes back.
   - The player is riding something, and would get off to place a block.
 - `DEAD`: the player is dead, or died meanwhile. The reason then says where.
 - `BUSY`: another action is already running.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or during the work. In the latter case the reason says where the player is.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 
