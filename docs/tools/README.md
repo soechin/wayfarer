@@ -162,9 +162,9 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `fighting` | `true` while the fight goes on |
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
-| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `in_lava` when they [got into lava](#out-of-lava), or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `other_dimension` when a portal took them away, `in_lava` when they [got into lava](#out-of-lava), or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
-| `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
+| `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none, or when the player is in another dimension by now. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
 | `pos`, `others` | The blocks in which they lie, the nearest first |
 | `fought` | `false` when the player did not fight and the action went on |
 
@@ -227,8 +227,8 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 |---|---|
 | `escaping` | `true` while the player is still on the way |
 | `out` | `true` when they are out |
-| `stopped` | Why they are not: `no_shore`, `stuck` after 5 tries, `paused`, or `died` |
-| `pos`, `health` | Where they are then, and their health |
+| `stopped` | Why they are not: `no_shore`, `stuck` after 5 tries, `paused`, `died`, or `other_dimension` when a portal took them away |
+| `pos`, `health` | Where they are then, left out after `other_dimension`, and their health |
 | `burning` | `true` when they are still on fire, and it hurts them |
 | `poured` | Where the water still is that they have poured, when they could not take it back |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
@@ -439,6 +439,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - When a fight with a shield ends behind the chat, the shield is down.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
+- When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.
 
 ### GetSurroundingsGameTest
 
@@ -472,6 +473,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - With a `water_bucket` that is not in the hotbar, they put out the fire and have it again afterwards, and no water is left.
 - Without one, they put it out in water nearby.
 - In the nether they keep the bucket of water, and the event says `burning=true`.
+- When they get there from the lava of the overworld, the event says `stopped=other_dimension` and no place.
 - Where there is no water, a hungry player with enough health eats until they are full, and keeps their `golden_apple`.
 - A player with 20 health and no other way eats the `golden_apple`, and lives until the fire is out.
 - They walk away from lava that flows over the floor to them.

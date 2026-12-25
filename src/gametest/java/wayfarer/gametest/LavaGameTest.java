@@ -74,6 +74,7 @@ public class LavaGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			saysWhenThereIsNoShore(ctx, server, mcp);
+			tellsWhenThePlayerIsInAnotherDimension(ctx, server, mcp);
 			keepsTheWaterInTheNether(ctx, server, mcp);
 		}
 	}
@@ -262,6 +263,17 @@ public class LavaGameTest implements FabricClientGameTest {
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
 		if (mcp.call(ctx, "goto", target(TARGET)).startsWith("ERR IN_LAVA")) throw new AssertionError("without a shore the AI should be able to act");
 		stand(ctx, server);
+	}
+
+	/** The place in the lava is not told, because the player is in the nether by then. */
+	private static void tellsWhenThePlayerIsInAnotherDimension(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 0, Y);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
+		checkEvent("in_lava stopped=other_dimension health=", mcp.call(ctx, "get_status"), "a look from the nether");
 	}
 
 	/** Water evaporates there. This comes last, because the player stays there: on a block of stone above the bedrock. */

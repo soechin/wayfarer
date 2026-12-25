@@ -99,6 +99,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			turnsToTheMobOnALadder(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			tellsWithEveryReplyThatTakesNoAction(ctx, server, mcp);
+			tellsWhenThePlayerIsInAnotherDimension(ctx, server, mcp);
 			tellsWhenThePlayerIsBackToLife(ctx, server, mcp);
 		}
 	}
@@ -449,6 +450,26 @@ public class DefenseGameTest implements FabricClientGameTest {
 		awaitKeyboard(ctx);
 		checkTold(mcp.call(ctx, "inspect_area", box(sign)), "inspect_area after a fight");
 		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after inspect_area has told of the fight");
+		reset(ctx, server);
+	}
+
+	/** As a portal does in the middle of a fight. The ingot that lies where the zombie has died is not told, because nobody can go there from the nether. */
+	private static void tellsWhenThePlayerIsInAnotherDimension(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, STURDY);
+		summon(ctx, server, "zombie", AWAY.east(), "NoAI:1b");
+		anger(ctx, server, AWAY.east());
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("summon item -2.5 " + FEET + " 3.5 {Item:{id:iron_ingot}}");
+		ctx.waitFor(mc -> !items(mc).isEmpty());
+		server.runCommand("kill @e[type=zombie]");
+		ctx.waitTicks(5);
+		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk died=zombie stopped=other_dimension with=none health=19", mcp.call(ctx, "get_status"), "a look from the nether");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		reset(ctx, server);
 	}
 

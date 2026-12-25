@@ -1,9 +1,13 @@
 package wayfarer.client.control;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+
+import java.util.Locale;
 
 /** Something the player does for the AI over several ticks, such as a walk. {@link PlayerControl} runs it on the client thread. */
 public interface Action extends Watchable {
@@ -19,6 +23,9 @@ public interface Action extends Watchable {
 		ATTACKED,
 		/** The player is in lava, and gets out of it now. */
 		IN_LAVA;
+
+		/** The {@link #word} for a player who is in another dimension now, where no place of the one that they have left is of any use. */
+		public static final String OTHER_DIMENSION = "other_dimension";
 
 		/**
 		 * The reply for an action that ends where it is.
@@ -36,6 +43,18 @@ public interface Action extends Watchable {
 				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");
 				case IN_LAVA -> ToolResult.error(ErrorCode.IN_LAVA, "you got into lava while " + doing + "; you are getting out of it");
 			};
+		}
+
+		/**
+		 * The same in one word, for the news about what a {@link Reflex} has begun.
+		 *
+		 * @param player with whom the action began
+		 */
+		public String word(LocalPlayer player) {
+			if (this != RESPAWNED) return name().toLowerCase(Locale.ROOT);
+			boolean moved = Minecraft.getInstance().player.level().dimension() != player.level().dimension();
+			// Where somebody comes back to life can be another dimension, too.
+			return moved && !player.isDeadOrDying() ? OTHER_DIMENSION : DIED.word(player);
 		}
 	}
 

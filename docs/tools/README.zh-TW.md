@@ -162,9 +162,9 @@ events
 | `fighting` | 還在打時是 `true` |
 | `killed`、`n` | 殺死的種類；總共超過一隻時寫幾隻 |
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
-| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、[碰到熔岩](#離開熔岩)的 `in_lava`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
+| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、傳送門把玩家帶走的 `other_dimension`、[碰到熔岩](#離開熔岩)的 `in_lava`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
 | `with`、`health` | 和 attack 的回傳內容相同 |
-| `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
+| `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有，或玩家已經換了維度時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
 | `pos`、`others` | 掉在哪些方塊，近的在前 |
 | `fought` | 沒有還手、原本的動作繼續時是 `false` |
 
@@ -227,8 +227,8 @@ events
 |---|---|
 | `escaping` | 還在離開的路上時是 `true` |
 | `out` | 已經離開時是 `true` |
-| `stopped` | 沒有離開的原因：`no_shore`（沒有岸）、試了 5 次還是出不去的 `stuck`、`paused` 或 `died` |
-| `pos`、`health` | 當時的位置和血量 |
+| `stopped` | 沒有離開的原因：`no_shore`（沒有岸）、試了 5 次還是出不去的 `stuck`、`paused`、`died`，或傳送門把玩家帶走的 `other_dimension` |
+| `pos`、`health` | 當時的位置和血量；`other_dimension` 時省略位置 |
 | `burning` | 身上還著火而且會受傷時是 `true` |
 | `poured` | 倒出來的水沒能收回時，水在哪裡 |
 | `ate` | 依序吃了或喝了什麼，例如 `cooked_beef,golden_apple` |
@@ -439,6 +439,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 開著聊天欄、拿著盾牌打完之後，盾牌已經放下。
 - 暫停時、按著走路鍵時，以及最後一次呼叫 30 秒之後，玩家都不會自己還手。
 - 戰鬥中，不算動作的工具都會成功，也都會說明正在打；用 `read_text` 讀講台上的書則回傳 `ERR ATTACKED`。打完後 `inspect_area` 會說明結果，玩家死亡時 `respawn` 也會。兩者之後 `goto` 都能用。
+- 戰鬥中到了地獄時，事件寫 `stopped=other_dimension`，不會說生物死掉的地方有什麼。
 
 ### GetSurroundingsGameTest
 
@@ -472,6 +473,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - `water_bucket` 不在快捷欄也能用來熄火，用完水桶還是滿的，地上也沒有留下水。
 - 沒有水桶時，走進附近的水裡熄火。
 - 在地獄不會倒水，水桶還是滿的，事件寫 `burning=true`。
+- 從主世界的熔岩到了地獄時，事件寫 `stopped=other_dimension`，沒有位置。
 - 附近沒有水時，血量足夠但餓了的玩家會吃到飽，`golden_apple` 會留著。
 - 血量 20、沒有其他辦法的玩家會吃 `golden_apple`，活到火熄掉。
 - 熔岩沿著地面流過來時會走開。

@@ -104,7 +104,7 @@ final class Defense implements Action {
 	/** Cost: a click that was sent still counts. */
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		return over(why.name().toLowerCase(Locale.ROOT));
+		return over(why.word(player));
 	}
 
 	/** @param stopped why it is over although nothing was killed or something is left, or null */
@@ -112,8 +112,9 @@ final class Defense implements Action {
 		String killed = combat.killed().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
 		int count = combat.killed().size();
 		String died = combat.died().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
-		return ToolResult.ok(combat.addLootTo(Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
+		Kv line = Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
 			.put("died", died.isEmpty() ? null : died)
-			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth())));
+			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth());
+		return ToolResult.ok(Interruption.OTHER_DIMENSION.equals(stopped) ? line : combat.addLootTo(line));
 	}
 }

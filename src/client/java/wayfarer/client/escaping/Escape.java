@@ -17,7 +17,6 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** The player gets out of lava, away from its edge, and out of the fire if they can. Nobody waits for the reply, so that is the line of news about it. */
 final class Escape implements Action {
@@ -111,14 +110,15 @@ final class Escape implements Action {
 	public ToolResult interrupted(Interruption why) {
 		// It lets go of the keys.
 		part.interrupted(why);
-		return over(why.name().toLowerCase(Locale.ROOT));
+		return over(why.word(player));
 	}
 
 	/** @param stopped why it is over although the player is not out, or null */
 	private ToolResult over(String stopped) {
-		BlockPos poured = dousing.left();
+		boolean here = !Interruption.OTHER_DIMENSION.equals(stopped);
+		BlockPos poured = here ? dousing.left() : null;
 		return ToolResult.ok(Kv.of("in_lava").put("out", stopped == null ? true : null).put("stopped", stopped)
-			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ())).put("health", player.getHealth())
+			.put("pos", here ? Coords.block(player.getX(), player.getY(), player.getZ()) : null).put("health", player.getHealth())
 			.put("burning", Dousing.burns(player) ? true : null)
 			.put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured)));
 	}
