@@ -42,7 +42,7 @@ The server decides, and the reply says why:
 - **Monsters** less than 8 blocks to the side and 5 up or down from the head of the bed. The error lists them like [get_surroundings](get_surroundings.md#lines):
 
   ```
-  ERR NOT_ALLOWED | you cannot sleep while monsters are near red_bed at 0,64,2: zombie pos=3,64,0 dir=e dist=3; the bed is your spawn now | hint=sleep in a bed that is farther away from them
+  ERR NOT_ALLOWED | you cannot sleep while monsters are near red_bed at 0,64,2: zombie pos=3,64,0 dir=e dist=3; the bed is your spawn now | hint=attack them, then call sleep again; when that fails too, sleep in a bed that is farther than 8 blocks away from them
   ```
 
 - **A block above the bed** that leaves no room, such as stone. Glass does not matter.

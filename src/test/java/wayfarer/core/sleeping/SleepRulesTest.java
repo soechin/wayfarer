@@ -74,7 +74,8 @@ class SleepRulesTest {
 	@Test
 	void namesTheMonsters() {
 		checkRefused("NOT_ALLOWED | you cannot sleep while monsters are near red_bed at 1,2,3: zombie dist=3; creeper dist=5; the bed is your spawn now"
-			+ " | hint=sleep in a bed that is farther away from them", Refusal.MONSTERS, bed(null, List.of("zombie dist=3", "creeper dist=5")));
+			+ " | hint=attack them, then call sleep again; when that fails too, sleep in a bed that is farther than 8 blocks away from them",
+			Refusal.MONSTERS, bed(null, List.of("zombie dist=3", "creeper dist=5")));
 	}
 
 	@Test

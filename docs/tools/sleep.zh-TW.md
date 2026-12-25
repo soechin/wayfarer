@@ -42,7 +42,7 @@ OK slept=true spawn=unchanged bed=gone
 - **附近有怪物**：離床頭水平 8 格、上下 5 格以內。錯誤會列出牠們，格式和 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同：
 
   ```
-  ERR NOT_ALLOWED | you cannot sleep while monsters are near red_bed at 0,64,2: zombie pos=3,64,0 dir=e dist=3; the bed is your spawn now | hint=sleep in a bed that is farther away from them
+  ERR NOT_ALLOWED | you cannot sleep while monsters are near red_bed at 0,64,2: zombie pos=3,64,0 dir=e dist=3; the bed is your spawn now | hint=attack them, then call sleep again; when that fails too, sleep in a bed that is farther than 8 blocks away from them
   ```
 
 - **床的上方被擋住**，例如有石頭。玻璃沒關係。

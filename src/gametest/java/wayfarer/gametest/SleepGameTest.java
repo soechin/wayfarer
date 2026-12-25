@@ -128,7 +128,8 @@ public class SleepGameTest implements FabricClientGameTest {
 		server.runCommand("summon zombie 3.5 " + FEET + " 0.5 {NoAI:1b}");
 		ctx.waitFor(mc -> !zombies(mc.level).isEmpty());
 		check("ERR NOT_ALLOWED | you cannot sleep while monsters are near " + BED + ": zombie pos=3," + FEET + ",0 dir=e dist=3" + SPAWN
-			+ " | hint=sleep in a bed that is farther away from them", sleep(ctx, mcp, FOOT), "with a monster near");
+			+ " | hint=attack them, then call sleep again; when that fails too, sleep in a bed that is farther than 8 blocks away from them",
+			sleep(ctx, mcp, FOOT), "with a monster near");
 		expectSpawn(server, HEAD, "with a monster near");
 		expectUp(ctx, server, "with a monster near");
 		// It takes the zombie away.

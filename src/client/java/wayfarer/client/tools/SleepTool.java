@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.sleeping.Sleeping;
+import wayfarer.core.sleeping.SleepRules;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -18,15 +19,15 @@ public final class SleepTool {
 		props.add("x", Args.integerSchema("block x of either half of the bed; east is +x"));
 		props.add("y", Args.integerSchema("block y of the bed"));
 		props.add("z", Args.integerSchema("block z of either half of the bed; south is +z, north is -z"));
+		// Vanilla: 3 blocks to each side of either half, and 2 up or down (ServerPlayer.isReachableBedBlock).
 		registry.register("sleep",
-			"Sleep in a bed within reach of where you stand, until the morning. That takes about 5 seconds, skips the dangerous night and ends a "
-				+ "thunderstorm. It also makes the bed your spawn, where you come back to life after you died. By day, when time in "
-				+ "get_surroundings is day, you do not sleep, and only the spawn is set: worth it before you go somewhere dangerous, such as "
-				+ "the nether. Not possible in the nether and the end, where a bed explodes and a straw_bed breaks, with a monster "
-				+ "within 8 blocks of the bed, with a block above it, or while somebody sleeps in it. A straw_bed does not set your spawn, and is gone after you slept in it. Does "
-				+ "not walk there. Answers when you are awake, with slept= whether you slept and spawn=set or unchanged; or why you cannot "
-				+ "sleep, or when the night does not pass within 10 seconds because others are awake, or when the player pauses you. Then you "
-				+ "are out of the bed.",
+			"Sleeps in a bed until the morning and makes the bed your spawn, where you come back to life after you died. When time in get_surroundings "
+				+ "is dusk, night or dawn, this skips the dangerous night. In a thunderstorm it works by day too, and ends the storm. When time is day, it "
+				+ "sets only the spawn (slept=false): do that before you go somewhere dangerous, such as the nether. "
+				+ "Stand at most 3 blocks away from the bed and in sight of it. Call goto first when you are farther away. When there is none, place one with "
+				+ "place_block. It works only in the overworld, because a bed explodes in the nether and the end. First break a solid block that is right "
+				+ "above the bed, and attack monsters within " + SleepRules.MONSTERS_ASIDE + " blocks of it. A straw_bed is only for one night: your spawn "
+				+ "stays where it was (spawn=unchanged), and the bed is gone afterwards (bed=gone).",
 			ToolRegistry.Hints.USE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("sleeping", cancelled, stop -> sleeping.start(pos, stop));

@@ -8,6 +8,12 @@ import java.util.List;
 
 /** What a click on a bed brings, and what the replies say about it. Whether the player can sleep is up to the server. */
 public final class SleepRules {
+	/**
+	 * Vanilla: how far from the head of the bed a monster keeps the player from sleeping, to each side (literal in
+	 * {@code ServerPlayer.startSleepInBed}).
+	 */
+	public static final int MONSTERS_ASIDE = 8;
+
 	/** What the server says to a click on a bed when the player cannot sleep, or not through the night. */
 	public enum Refusal {
 		TOO_FAR,
@@ -80,7 +86,8 @@ public final class SleepRules {
 					"go on, and sleep when time in get_surroundings is dusk or night");
 			case MONSTERS -> bed.monsters.isEmpty() ? notAllowed("a monster was near " + bed.name + ", but is gone" + bed.spawn(), "call sleep again")
 				: notAllowed("you cannot sleep while monsters are near " + bed.name + ": " + String.join("; ", bed.monsters) + bed.spawn(),
-					"sleep in a bed that is farther away from them");
+					"attack them, then call sleep again; when that fails too, sleep in a bed that is farther than " + MONSTERS_ASIDE
+						+ " blocks away from them");
 			case NIGHT_STAYS -> notAllowed("nobody can sleep through the night in this world" + bed.left(), "go on without sleeping");
 		};
 	}
