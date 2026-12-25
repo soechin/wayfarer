@@ -30,8 +30,10 @@ import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.resources.Identifier;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.OwnScreens;
+import wayfarer.client.world.Names;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
+import wayfarer.core.hud.Phrase;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -56,16 +58,16 @@ public final class PauseControls {
 	 * Registers the key and the HUD line.
 	 *
 	 * @param running  says whether the MCP server started
-	 * @param fighting says which kinds of mobs the player is fighting off by themselves, or null
-	 * @param doing    says what the player is doing for the AI, or null
+	 * @param fighting says whether the player is fighting off mobs by themselves
+	 * @param doing    says what the player is doing, or null
 	 */
-	public static void register(Control control, BooleanSupplier running, Supplier<String> fighting, Supplier<String> doing,
+	public static void register(Control control, BooleanSupplier running, BooleanSupplier fighting, Supplier<Phrase> doing,
 		KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			pause.tick();
-			if (!mc.isPaused()) HudLine.tick(control, fighting.get());
+			if (!mc.isPaused()) HudLine.tick(control, fighting.getAsBoolean());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
@@ -76,8 +78,8 @@ public final class PauseControls {
 				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
-			String text = HudLine.text(running.getAsBoolean(), control, fighting.get(), doing.get(), key.getTranslatedKeyMessage().getString());
-			if (text != null) g.text(Minecraft.getInstance().font, text, HUD_X, HUD_Y, HUD_COLOR);
+			Phrase text = HudLine.text(running.getAsBoolean(), control, fighting.getAsBoolean(), doing.get(), key.getTranslatedKeyMessage().getString());
+			if (text != null) g.text(Minecraft.getInstance().font, Names.translated(text), HUD_X, HUD_Y, HUD_COLOR);
 		});
 	}
 

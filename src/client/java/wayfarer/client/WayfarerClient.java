@@ -49,6 +49,8 @@ import wayfarer.core.attacking.FightNews;
 import wayfarer.core.brewing.BrewNews;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.HudLine;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Way;
 import wayfarer.core.notes.NotesNews;
 import wayfarer.core.observe.RoomNews;
@@ -87,7 +89,7 @@ public class WayfarerClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
 		FightNews fights = new FightNews();
-		PauseControls.register(control, () -> running, fights::fighting, this::doing, keys);
+		PauseControls.register(control, () -> running, () -> fights.fighting() != null, this::doing, keys);
 		MouseKey.register(keys);
 		Optional<Path> configured = RuntimeFile.home();
 		if (configured.isEmpty()) {
@@ -106,7 +108,7 @@ public class WayfarerClient implements ClientModInitializer {
 		BrewNews brews = new BrewNews();
 		BrewWatch.register(brews);
 		WearNews wear = new WearNews();
-		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting()));
+		WearWatch.register(wear, control.notice(), () -> HudLine.showsNotice(control, fights.fighting() != null));
 		RoomNews room = new RoomNews();
 		RoomWatch.register(room);
 		NotesNews notes = new NotesNews();
@@ -169,11 +171,11 @@ public class WayfarerClient implements ClientModInitializer {
 		});
 	}
 
-	/** For the HUD line: what the player is doing and how far they have come, such as {@code walking to 1,2,3 (4/9)}, or null. */
-	private String doing() {
+	/** For the HUD line: what the player is doing and how far they have come, or null. */
+	private Phrase doing() {
 		Watchable watched = player == null ? null : player.watched();
 		if (watched == null) return null;
 		Way way = watched.way();
-		return watched.doing() + (way == null ? "" : " (" + way.progress() + ")");
+		return way == null ? watched.title() : HudText.PROGRESS.of(watched.title(), way.progress());
 	}
 }

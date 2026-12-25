@@ -16,10 +16,13 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Station;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Names;
 import wayfarer.core.crafting.CraftProgress;
 import wayfarer.core.crafting.CraftProgress.Grid;
 import wayfarer.core.crafting.CraftProgress.Taking;
 import wayfarer.core.crafting.Recipe;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -94,6 +97,12 @@ public final class Crafting {
 		@Override
 		public String doing() {
 			return "crafting " + name() + (progress.made() == 0 ? "" : " (" + made() + ")");
+		}
+
+		@Override
+		public Phrase title() {
+			Phrase crafting = HudText.CRAFTING.of(Names.of(item));
+			return progress.made() == 0 ? crafting : HudText.PROGRESS.of(crafting, progress.made() + "/" + progress.wanted());
 		}
 
 		@Override

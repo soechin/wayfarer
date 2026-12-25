@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.core.control.Notice;
+import wayfarer.core.hud.HudText;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.observe.WearNews;
@@ -36,8 +37,8 @@ public final class WearWatch {
 			}
 			List<ItemList.Item> used = used(mc.player);
 			news.see(used);
-			String line = warning.see(used, shown.getAsBoolean() && !mc.gui.hud.isHidden());
-			if (line != null) notice.tell(line);
+			ItemList.Item worn = warning.see(used, shown.getAsBoolean() && !mc.gui.hud.isHidden());
+			if (worn != null) notice.tell(HudText.WEARS_OUT.of(Names.of(Carried.item(worn.id())), String.valueOf(worn.uses())));
 		});
 	}
 

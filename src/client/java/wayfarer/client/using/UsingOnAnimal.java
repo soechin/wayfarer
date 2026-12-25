@@ -14,7 +14,10 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -53,6 +56,11 @@ final class UsingOnAnimal implements Action {
 	@Override
 	public String doing() {
 		return "using " + Carried.id(item) + " on " + MobSight.id(kind);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.USING_ON.of(Names.of(item), Names.of(kind));
 	}
 
 	@Override

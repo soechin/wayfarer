@@ -25,6 +25,8 @@ import wayfarer.core.fishing.Catches;
 import wayfarer.core.fishing.FishProgress;
 import wayfarer.core.fishing.FishRules;
 import wayfarer.core.fishing.FishRules.Choice;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -56,6 +58,11 @@ final class FishingTrip implements Action {
 	@Override
 	public String doing() {
 		return "fishing";
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.FISHING.of();
 	}
 
 	@Override

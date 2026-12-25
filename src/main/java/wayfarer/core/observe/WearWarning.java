@@ -14,17 +14,17 @@ public final class WearWarning {
 	private final Set<String> told = new HashSet<>();
 
 	/**
-	 * What to tell now, or null.
+	 * The item to tell of now, or null.
 	 *
 	 * @param now   what the player wears and holds; what does not wear out does not matter
 	 * @param shown whether the player would see it now; otherwise it is told as soon as they would
 	 */
-	public String see(List<Item> now, boolean shown) {
-		String warning = null;
+	public Item see(List<Item> now, boolean shown) {
+		Item warning = null;
 		for (Item item : now) {
 			if (item.uses() == null) continue;
 			if (item.uses() > Durability.LAST_USES) told.remove(item.id());
-			else if (shown && told.add(item.id())) warning = item.id() + " is about to break (uses left: " + item.uses() + ")";
+			else if (shown && told.add(item.id())) warning = item;
 		}
 		return warning;
 	}

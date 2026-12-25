@@ -1,0 +1,91 @@
+package wayfarer.core.hud;
+
+import wayfarer.core.result.ErrorCode;
+
+import java.util.List;
+import java.util.Locale;
+
+/** The texts of the HUD line. Each language file has all of them, and in the same file a phrase for each tool and for each error. */
+public enum HudText {
+	/** The AI cannot connect. */
+	OFF,
+	/** With the key to resume. */
+	PAUSED,
+	/** With what the player does by themselves, and the key to stop. */
+	FIGHTING,
+	/** With anything else, such as what the player does for the AI. */
+	LINE,
+	/** With what the player does, and how far they have come, such as {@code 4/9}. */
+	PROGRESS,
+	/** With the tool and the error. */
+	FAILED,
+	/** With the item and how many uses are left. */
+	WEARS_OUT,
+	/** With two things. */
+	AND,
+
+	/** With the mob. */
+	ATTACKING,
+	BARTERING,
+	/** With the block. */
+	BREAKING,
+	/** With the item. */
+	CRAFTING,
+	/** With the item. */
+	DROPPING,
+	/** With the item. */
+	EATING,
+	ENTERING_PORTAL,
+	/** With the kinds of mobs. */
+	FIGHTING_OFF,
+	FISHING,
+	FOLLOWING_EYE,
+	/** With the position. */
+	MAKING_PATH,
+	/** With the item, such as a block or seeds. */
+	PLACING,
+	/** With the item. */
+	PUTTING_ON,
+	READING_BOOK,
+	RESPAWNING,
+	SLEEPING,
+	/** With the block. */
+	SWITCHING,
+	/** With the item. */
+	TAKING_OFF,
+	THROWING_EYE,
+	/** With the mob. */
+	TRADING,
+	/** With the item or the block. */
+	USING,
+	/** With the item and the mob. */
+	USING_ON,
+	/** With the position. */
+	WALKING,
+	WRITING_BOOK,
+	WRITING_SIGN;
+
+	/** @param args what stands in its places, as for {@link Phrase} */
+	public Phrase of(Object... args) {
+		return new Phrase("hud.wayfarer." + lowerCase(this), args);
+	}
+
+	/** What the AI does with this tool. */
+	public static Phrase tool(String name) {
+		return new Phrase("tool.wayfarer." + name);
+	}
+
+	/** What went wrong, without the details. */
+	public static Phrase error(ErrorCode code) {
+		return new Phrase("error.wayfarer." + lowerCase(code));
+	}
+
+	/** All of these, of which there is at least one. */
+	public static Phrase all(List<Phrase> phrases) {
+		return phrases.stream().reduce((before, last) -> AND.of(before, last)).orElseThrow();
+	}
+
+	private static String lowerCase(Enum<?> name) {
+		return name.name().toLowerCase(Locale.ROOT);
+	}
+}

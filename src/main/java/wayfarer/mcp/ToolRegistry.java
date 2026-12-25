@@ -149,7 +149,7 @@ public final class ToolRegistry {
 		ToolResult result = run(t, args, cancelled);
 		if (result.ok()) return withNews(result);
 		// A call that the AI has cancelled itself has not failed.
-		if (!cancelled.toCompletableFuture().isDone()) control.notice().failed(name, result);
+		if (!cancelled.toCompletableFuture().isDone()) control.notice().failed(name, result.code());
 		return result;
 	}
 

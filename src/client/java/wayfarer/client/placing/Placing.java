@@ -27,10 +27,14 @@ import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.LevelGrid;
+import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.ClickProgress;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
@@ -132,6 +136,11 @@ public final class Placing {
 		@Override
 		public String doing() {
 			return "placing " + name();
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.PLACING.of(Names.of(Carried.item(block.id())));
 		}
 
 		@Override

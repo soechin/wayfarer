@@ -71,4 +71,6 @@ Wayfarer 讓 AI（Claude Code）透過 MCP 以一般玩家身分玩 Minecraft Ja
 - `docs/tools/` 每個工具一頁（用途、回傳範例、錯誤、測試檢查了什麼），共用規則寫在 README；改了工具就要更新它那一頁。
 - `docs/unit-tests.md` 用一行寫出每個單元測試檢查什麼；改了單元測試就要更新它那一行。
 - 進版控的內容一律用英文：程式碼、註解、commit 訊息與文件。
-- 唯一的例外是繁體中文版 `*.zh-TW.md`：`README.md`、本檔和 `docs/` 的每一頁都有一份。改了其中一種語言，另一種就要一起更新；兩者不一致時以英文版為準。
+- 有兩個例外，不一致時都以英文版為準：
+  - 繁體中文版 `*.zh-TW.md`：`README.md`、本檔和 `docs/` 的每一頁都有一份。改了其中一種語言，另一種就要一起更新。
+  - `src/main/resources/assets/wayfarer/lang/` 裡 `en_us.json` 以外的語言檔。玩家看到的文字都來自這些檔案，AI 收到的永遠是英文。

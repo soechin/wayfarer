@@ -14,10 +14,13 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
+import wayfarer.client.world.Names;
 import wayfarer.core.eating.EatProgress;
 import wayfarer.core.eating.EatRules;
 import wayfarer.core.eating.EatRules.Choice;
 import wayfarer.core.eating.EatRules.Food;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Effect;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -97,6 +100,11 @@ public final class Eating {
 		@Override
 		public String doing() {
 			return "eating " + food.name();
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.EATING.of(Names.of(item));
 		}
 
 		@Override

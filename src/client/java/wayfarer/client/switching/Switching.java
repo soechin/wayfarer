@@ -13,8 +13,11 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
+import wayfarer.client.world.Names;
 import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.ClickProgress;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
@@ -123,6 +126,11 @@ public final class Switching {
 		@Override
 		public String doing() {
 			return SwitchRules.doing(block, target);
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.SWITCHING.of(Names.of(player.level().getBlockState(pos)));
 		}
 
 		@Override

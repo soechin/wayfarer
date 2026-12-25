@@ -6,8 +6,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Names;
 import wayfarer.core.control.StationProgress;
 import wayfarer.core.control.StationProgress.Menu;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -27,28 +30,32 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	private final StationProgress progress = new StationProgress();
 	private final ClientInput input = new ClientInput();
 	private final String doing;
+	private final Phrase title;
 	/** Null before the server has sent what is in it. */
 	private M menu;
 
 	/** @param screen what the server opens for such a block */
 	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
 			ErrorCode unfinished) {
-		this(player, new BlockClick(player, pos, "the " + kind, true), kind, "using the " + kind + " at " + BlockSurroundings.text(pos), screen, unfinished);
+		this(player, new BlockClick(player, pos, "the " + kind, true), kind, "using the " + kind + " at " + BlockSurroundings.text(pos),
+			HudText.USING.of(Names.of(player.level().getBlockState(pos))), screen, unfinished);
 	}
 
 	/**
 	 * @param click  opens it
 	 * @param kind   what the AI calls it, such as {@code furnace}
 	 * @param doing  what the player does meanwhile, such as {@code using the furnace at 1,2,3}
+	 * @param title  the same for the player
 	 * @param screen what the server opens for it
 	 */
-	protected StationVisit(LocalPlayer player, Click click, String kind, String doing, Class<? extends AbstractContainerScreen<? extends M>> screen,
-			ErrorCode unfinished) {
+	protected StationVisit(LocalPlayer player, Click click, String kind, String doing, Phrase title,
+			Class<? extends AbstractContainerScreen<? extends M>> screen, ErrorCode unfinished) {
 		this.player = player;
 		this.kind = kind;
 		this.unfinished = unfinished;
 		this.station = new Station<>(player, click, "the " + kind, screen);
 		this.doing = doing;
+		this.title = title;
 	}
 
 	/**
@@ -112,6 +119,11 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	@Override
 	public final String doing() {
 		return doing;
+	}
+
+	@Override
+	public final Phrase title() {
+		return title;
 	}
 
 	@Override

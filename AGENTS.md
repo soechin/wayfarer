@@ -69,4 +69,6 @@ A slice is done only when all of these hold:
 - `docs/tools/` has one page per tool (purpose, sample reply, errors, what the tests check) and a README for shared rules; a change to a tool updates its page.
 - `docs/unit-tests.md` says in one line what each unit test checks; a change to a unit test updates its line.
 - Everything committed to the repository is in English: code, comments, commit messages, and documentation.
-- The one exception is the Traditional Chinese translation, `*.zh-TW.md`, of `README.md`, this file and every page in `docs/`. A change to one updates the other; where they differ, the English one counts.
+- There are two exceptions, and in both the English one counts where they differ:
+  - The Traditional Chinese translation, `*.zh-TW.md`, of `README.md`, this file and every page in `docs/`. A change to one updates the other.
+  - The language files other than `en_us.json`, in `src/main/resources/assets/wayfarer/lang/`. What the player sees comes from these files, what the AI is told is always English.

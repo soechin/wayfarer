@@ -16,6 +16,8 @@ import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.control.ClickProgress;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -74,6 +76,11 @@ final class ThrowingEye implements Action {
 	@Override
 	public String doing() {
 		return thrown() ? "following the ender_eye that you threw" : "throwing an ender_eye";
+	}
+
+	@Override
+	public Phrase title() {
+		return (thrown() ? HudText.FOLLOWING_EYE : HudText.THROWING_EYE).of();
 	}
 
 	@Override

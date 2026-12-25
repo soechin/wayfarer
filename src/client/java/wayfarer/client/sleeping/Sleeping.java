@@ -19,6 +19,8 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.DayTime;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -106,6 +108,11 @@ public final class Sleeping {
 		@Override
 		public String doing() {
 			return "sleeping in " + bed.name();
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.SLEEPING.of();
 		}
 
 		@Override

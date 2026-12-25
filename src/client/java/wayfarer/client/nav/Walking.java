@@ -9,6 +9,8 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -30,6 +32,11 @@ public final class Walking {
 		@Override
 		public String doing() {
 			return "walking to " + text(goal);
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.WALKING.of(text(goal));
 		}
 
 		@Override

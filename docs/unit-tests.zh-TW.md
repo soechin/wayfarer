@@ -2745,16 +2745,16 @@ HUD 的文字。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `offWhenTheServerDidNotStart` | 伺服器沒啟動時是 `AI: off`，暫停中也一樣 |
+| `offWhenTheServerDidNotStart` | 伺服器沒啟動時顯示 AI 未連線，暫停中也一樣 |
 | `nothingWhileTheAiDoesNotPlay` | 第一次呼叫之前，以及最後一次呼叫的 30 秒之後，都不顯示文字 |
-| `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近工具的名稱 |
-| `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具名稱 |
+| `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近的工具做了什麼 |
+| `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具 |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 失敗或警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
 | `aNoticeHasRoomOnlyWhenTheLineShowsIt` | 判斷能不能顯示失敗或警告的結果，和實際有沒有顯示一致：AI 正在玩時可以，戰鬥或暫停時不行 |
 | `aNoticeFromRightBeforeAFightIsSeenAfterIt` | 戰鬥和暫停的時間不算在它的 4 秒裡 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
-| `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 `AI: paused` |
+| `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 AI 已暫停 |
 
 ### NoticeTest
 
@@ -2764,8 +2764,7 @@ HUD 短暫顯示的失敗或警告。
 |---|---|
 | `itIsShownForFourSeconds` | 顯示 4 秒，之後消失 |
 | `onlyTheLastOneIsShownAndForItsWholeTime` | 新的會取代舊的，而且一樣顯示滿 4 秒 |
-| `aFailureNamesTheToolAndTheReasonWithoutTheDetails` | 工具名稱，加上第一個分號之前的原因 |
-| `aLongReasonEndsAfterAWholeWord` | 超過 60 個字元的原因會在一個完整的字之後截斷；單一個字就太長時，從字中間截斷 |
+| `aFailureNamesTheToolAndTheKindOfError` | 工具要做的事，加上是哪一種錯誤 |
 | `whatTheLineTellsByItselfIsLeftOut` | 暫停和被攻擊不算要顯示的失敗 |
 
 ### PlayingTest
@@ -2778,6 +2777,21 @@ AI 是不是正在玩，思考時也算。
 | `afterACallItMayThinkForAWhile` | 呼叫之後 30 秒內還算在玩 |
 | `theTimeBeginsWhenTheActionEnds` | 從呼叫的動作結束時開始算 |
 | `aCallThatIsRefusedDoesNotCount` | 暫停時被拒絕的呼叫不算 |
+
+## 給玩家看的文字（`core/hud`）
+
+### HudTextTest
+
+語言檔，玩家看到的文字都在裡面。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `everyLanguageHasTheSameTextsAsEnglish` | 每種語言都不缺文字，也沒有多餘的 |
+| `theirTextsHaveTheSamePlaces` | 每段文字裡放名稱和數字的位置，數量和英文一樣，順序可以不同 |
+| `thereIsATextForEverythingThatTheLineSays` | HUD 的每一種文字都在語言檔裡，也沒有多餘的 |
+| `thereIsATextForEveryToolAndNoOther` | 模組的每個工具也一樣 |
+| `thereIsATextForEveryErrorThatIsShown` | 每種錯誤也一樣，暫停和被攻擊除外 |
+| `severalThingsAreListed` | 只有一樣時單獨寫，多樣時照順序列出 |
 
 ## MCP 伺服器（`mcp`）
 

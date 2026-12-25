@@ -15,9 +15,11 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Carried.Named;
 import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
 import wayfarer.client.world.Professions;
 import wayfarer.core.control.Answer;
+import wayfarer.core.hud.HudText;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.trading.Deal;
@@ -126,7 +128,7 @@ public final class Trading {
 
 		Visit(LocalPlayer player, AbstractVillager mob, Wish wish) {
 			super(player, new EntityClick(player, mob, "the " + place(mob)), "trade with the " + name(mob), "trading with the " + place(mob),
-				MerchantScreen.class, ErrorCode.NOT_TRADED);
+				HudText.TRADING.of(Names.of(mob.getType())), MerchantScreen.class, ErrorCode.NOT_TRADED);
 			this.mob = mob;
 			this.wish = wish;
 		}

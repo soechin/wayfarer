@@ -2745,16 +2745,16 @@ The HUD text.
 
 | Test | What it checks |
 |---|---|
-| `offWhenTheServerDidNotStart` | `AI: off` when the server is not running, even while paused |
+| `offWhenTheServerDidNotStart` | It says that the AI is off when the server is not running, even while paused |
 | `nothingWhileTheAiDoesNotPlay` | No text before the first call, nor 30 seconds after the last one |
-| `showsTheLastToolWhileTheAiThinks` | The name of the last tool while no action runs |
-| `showsWhatThePlayerDoes` | What the running action does, instead of the name of the tool |
+| `showsTheLastToolWhileTheAiThinks` | What the last tool does, while no action runs |
+| `showsWhatThePlayerDoes` | What the running action does, instead of the tool |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A failure or warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
 | `aNoticeHasRoomOnlyWhenTheLineShowsIt` | There is room for a failure or warning exactly when the line shows it: while the AI plays, but not in a fight or a pause |
 | `aNoticeFromRightBeforeAFightIsSeenAfterIt` | A fight and a pause do not use up its 4 seconds |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
-| `pausedComesBeforeAFight` | `AI: paused` also when a fight has not ended yet |
+| `pausedComesBeforeAFight` | It says that the AI is paused also when a fight has not ended yet |
 
 ### NoticeTest
 
@@ -2764,8 +2764,7 @@ The failure or warning that the HUD shows for a moment.
 |---|---|
 | `itIsShownForFourSeconds` | It is there for 4 seconds, and gone after them |
 | `onlyTheLastOneIsShownAndForItsWholeTime` | A new one replaces the one before and gets its own 4 seconds |
-| `aFailureNamesTheToolAndTheReasonWithoutTheDetails` | The tool and the reason up to the first semicolon |
-| `aLongReasonEndsAfterAWholeWord` | A reason longer than 60 characters is cut after a whole word, or within one that is too long itself |
+| `aFailureNamesTheToolAndTheKindOfError` | What the tool was to do, and the kind of error |
 | `whatTheLineTellsByItselfIsLeftOut` | A pause and an attack are no failures to show |
 
 ### PlayingTest
@@ -2778,6 +2777,21 @@ Whether the AI is playing, also while it thinks.
 | `afterACallItMayThinkForAWhile` | It still plays for 30 seconds after a call |
 | `theTimeBeginsWhenTheActionEnds` | That time begins when the action of the call ends |
 | `aCallThatIsRefusedDoesNotCount` | A call that is refused because of the pause does not count |
+
+## Texts for the player (`core/hud`)
+
+### HudTextTest
+
+The language files, which have every text that the player sees.
+
+| Test | What it checks |
+|---|---|
+| `everyLanguageHasTheSameTextsAsEnglish` | No text is missing in a language, and none is left over |
+| `theirTextsHaveTheSamePlaces` | Each text has as many places for names and numbers as the English one, in whatever order |
+| `thereIsATextForEverythingThatTheLineSays` | Each text of the HUD line is in the files, and no other |
+| `thereIsATextForEveryToolAndNoOther` | The same for the tools that the mod has |
+| `thereIsATextForEveryErrorThatIsShown` | The same for the errors, but for a pause and an attack |
+| `severalThingsAreListed` | One thing stands alone, and more are listed in their order |
 
 ## MCP server (`mcp`)
 

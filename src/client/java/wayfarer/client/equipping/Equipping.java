@@ -15,8 +15,11 @@ import wayfarer.client.control.InventoryChange;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Names;
 import wayfarer.core.equipping.EquipRules;
 import wayfarer.core.equipping.EquipRules.Piece;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -103,6 +106,11 @@ public final class Equipping {
 		}
 
 		@Override
+		public Phrase title() {
+			return HudText.PUTTING_ON.of(Names.of(item));
+		}
+
+		@Override
 		protected ToolResult prepare() {
 			Inventory inventory = player.getInventory();
 			List<Integer> slots = IntStream.range(0, Inventory.INVENTORY_SIZE)
@@ -151,6 +159,11 @@ public final class Equipping {
 		@Override
 		public String doing() {
 			return "taking off " + name();
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.TAKING_OFF.of(Names.of(item));
 		}
 
 		@Override

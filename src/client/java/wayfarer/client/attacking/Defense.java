@@ -7,9 +7,12 @@ import net.minecraft.world.entity.Mob;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
 import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Names;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.State;
 import wayfarer.core.breaking.Drops;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -23,6 +26,7 @@ import java.util.stream.Collectors;
 final class Defense implements Action {
 	private final LocalPlayer player;
 	private final String by;
+	private final Phrase title;
 	private final Combat combat;
 	/** Whether the player had to stop although a mob was still there. */
 	private boolean gaveUp;
@@ -36,6 +40,7 @@ final class Defense implements Action {
 	Defense(LocalPlayer player, List<Mob> attackers, Goal toward) {
 		this.player = player;
 		by = attackers.stream().map(mob -> MobSight.id(mob.getType())).distinct().collect(Collectors.joining(","));
+		title = HudText.FIGHTING_OFF.of(HudText.all(attackers.stream().map(mob -> Names.of(mob.getType())).distinct().toList()));
 		combat = new Combat(player, null, attackers, new Course(player, toward, true));
 	}
 
@@ -57,6 +62,11 @@ final class Defense implements Action {
 	@Override
 	public String doing() {
 		return "fighting off " + by;
+	}
+
+	@Override
+	public Phrase title() {
+		return title;
 	}
 
 	@Override

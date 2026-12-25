@@ -15,10 +15,13 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Names;
 import wayfarer.core.dropping.DropRules;
 import wayfarer.core.dropping.DropRules.Choice;
 import wayfarer.core.dropping.DropRules.Landing;
 import wayfarer.core.dropping.DropRules.Way;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.items.Stack.Part;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
@@ -86,6 +89,11 @@ public final class Dropping {
 		@Override
 		public String doing() {
 			return "dropping " + Carried.id(item);
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.DROPPING.of(Names.of(item));
 		}
 
 		@Override

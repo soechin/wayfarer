@@ -14,6 +14,8 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -103,6 +105,11 @@ final class RoadWork implements Action {
 	@Override
 	public String doing() {
 		return "making a path to " + text(target());
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.MAKING_PATH.of(text(target()));
 	}
 
 	@Override

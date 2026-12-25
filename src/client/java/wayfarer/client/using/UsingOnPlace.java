@@ -14,7 +14,10 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Names;
 import wayfarer.core.control.ClickProgress;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -55,6 +58,11 @@ final class UsingOnPlace implements Action {
 	@Override
 	public String doing() {
 		return "using " + Carried.id(item) + " at " + BlockSurroundings.text(pos);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.USING.of(Names.of(item));
 	}
 
 	@Override

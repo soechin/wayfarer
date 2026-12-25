@@ -13,6 +13,8 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.going.Door;
 import wayfarer.core.going.Journey;
 import wayfarer.core.going.RouteSearch;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -48,6 +50,11 @@ final class DoorWalk implements Action {
 	@Override
 	public String doing() {
 		return "walking to " + Walking.text(goal);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.WALKING.of(Walking.text(goal));
 	}
 
 	@Override

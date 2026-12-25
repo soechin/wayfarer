@@ -10,10 +10,13 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.breaking.Drops;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -43,6 +46,11 @@ final class Fight implements Action {
 	@Override
 	public String doing() {
 		return "attacking " + MobSight.id(kind);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.ATTACKING.of(Names.of(kind));
 	}
 
 	@Override

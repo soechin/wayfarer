@@ -13,6 +13,8 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Books;
 import wayfarer.core.control.StationProgress;
 import wayfarer.core.control.StationProgress.Menu;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.Book;
@@ -53,6 +55,11 @@ final class ReadingLectern implements Action {
 	@Override
 	public String doing() {
 		return "reading the book on the lectern at " + BlockSurroundings.text(pos);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.READING_BOOK.of();
 	}
 
 	@Override

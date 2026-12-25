@@ -94,7 +94,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
    -Dwayfarer.home=/path/to/folder
    ```
 
-   沒有設定時，AI 無法連線，畫面上會顯示 `AI: off`。
+   沒有設定時，AI 無法連線，畫面上會顯示 `AI：未連線`。
 4. 用同一個資料夾啟動 Claude Code：
 
    ```bash

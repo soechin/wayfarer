@@ -14,6 +14,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Reflex;
 import wayfarer.core.control.Control;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -55,6 +56,11 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 
 		@Override
+		public Phrase title() {
+			return new Phrase(doing());
+		}
+
+		@Override
 		public int maxTicks() {
 			return 1;
 		}
@@ -79,6 +85,11 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		@Override
 		public String doing() {
 			return "waiting";
+		}
+
+		@Override
+		public Phrase title() {
+			return new Phrase(doing());
 		}
 
 		@Override
@@ -110,6 +121,11 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		@Override
 		public String doing() {
 			return "waiting";
+		}
+
+		@Override
+		public Phrase title() {
+			return new Phrase(doing());
 		}
 
 		@Override

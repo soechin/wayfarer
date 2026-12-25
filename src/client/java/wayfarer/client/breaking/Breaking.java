@@ -15,10 +15,13 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
+import wayfarer.client.world.Names;
 import wayfarer.client.world.Sight;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.Drops;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -78,6 +81,11 @@ public final class Breaking {
 		@Override
 		public String doing() {
 			return "breaking " + name();
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.BREAKING.of(Names.of(state));
 		}
 
 		@Override

@@ -11,6 +11,8 @@ import net.minecraft.world.inventory.ContainerInput;
 import wayfarer.client.control.InventoryChange;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.Books;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.Book;
@@ -65,6 +67,11 @@ final class WritingBook extends InventoryChange {
 	@Override
 	public String doing() {
 		return sent ? "writing in a book, which may be done by now" : "writing in a book";
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.WRITING_BOOK.of();
 	}
 
 	/** Derived: once to bring the book into the hotbar, and once to write in it. */

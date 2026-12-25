@@ -17,6 +17,8 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
@@ -107,6 +109,11 @@ public final class Entering {
 		@Override
 		public String doing() {
 			return "going into the portal at " + BlockSurroundings.text(pos);
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.ENTERING_PORTAL.of();
 		}
 
 		@Override

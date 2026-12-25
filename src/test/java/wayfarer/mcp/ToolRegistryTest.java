@@ -2,6 +2,7 @@ package wayfarer.mcp;
 
 import wayfarer.core.control.Control;
 import com.google.gson.JsonObject;
+import wayfarer.core.hud.HudText;
 import wayfarer.core.observe.DayTime;
 import wayfarer.core.observe.Sky;
 import wayfarer.core.observe.SkyNews;
@@ -85,7 +86,7 @@ class ToolRegistryTest {
 		registry.call("goto", new JsonObject(), CompletableFuture.completedFuture(null));
 		assertNull(control.notice().text());
 		call("goto");
-		assertEquals("goto failed: stuck", control.notice().text());
+		assertEquals(HudText.FAILED.of(HudText.tool("goto"), HudText.error(ErrorCode.STUCK)), control.notice().text());
 	}
 
 	@Test

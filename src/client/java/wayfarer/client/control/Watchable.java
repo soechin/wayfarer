@@ -2,6 +2,7 @@ package wayfarer.client.control;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 
@@ -19,8 +20,11 @@ public interface Watchable {
 	record Work(List<Pos> dig, List<Pos> place, BlockState block) {
 	}
 
-	/** What the player is doing, for a call that has to wait, such as {@code walking to 1,2,3}. Never null. */
+	/** What the player is doing, for the AI, such as {@code walking to 1,2,3}. Never null. */
 	String doing();
+
+	/** The same for the player, in their language and shorter. Never null. */
+	Phrase title();
 
 	/** Where the player is walking. */
 	default Way way() {

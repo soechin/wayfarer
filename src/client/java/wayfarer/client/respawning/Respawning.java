@@ -6,6 +6,8 @@ import net.minecraft.client.player.LocalPlayer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.respawning.DeathCause;
 import wayfarer.core.respawning.DeathNews;
@@ -55,6 +57,11 @@ public final class Respawning {
 		@Override
 		public String doing() {
 			return "respawning";
+		}
+
+		@Override
+		public Phrase title() {
+			return HudText.RESPAWNING.of();
 		}
 
 		/** A mob that attacks at once has to wait until the player can move. */

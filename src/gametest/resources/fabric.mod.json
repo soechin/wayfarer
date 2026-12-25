@@ -25,6 +25,7 @@
 			"wayfarer.gametest.GotoOpensDoorsGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",
 			"wayfarer.gametest.GotoMazeGameTest",
+			"wayfarer.gametest.LanguageGameTest",
 			"wayfarer.gametest.MarksGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.MakePathGameTest",

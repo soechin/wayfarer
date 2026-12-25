@@ -20,6 +20,8 @@ import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Nearby;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -71,6 +73,11 @@ final class GivingGold implements Action {
 	@Override
 	public String doing() {
 		return "bartering with a piglin";
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.BARTERING.of();
 	}
 
 	@Override

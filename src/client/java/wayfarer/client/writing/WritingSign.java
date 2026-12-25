@@ -17,6 +17,8 @@ import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Signs;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.writing.Lines;
@@ -86,6 +88,11 @@ final class WritingSign implements Action {
 	@Override
 	public String doing() {
 		return "writing on the sign at " + BlockSurroundings.text(pos);
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.WRITING_SIGN.of();
 	}
 
 	@Override

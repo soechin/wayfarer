@@ -184,7 +184,7 @@ While no action is running, because the AI thinks about its next call, they do s
 
 In the fight:
 
-- The HUD line shows `AI: fighting off zombie (B to stop)`.
+- The HUD line shows `AI: fighting off Zombie (B to stop)`.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - One in the air lands first.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
@@ -194,15 +194,15 @@ In the fight:
 
 What the player sees of the AI. It needs nothing from the AI, only what the mod itself is doing.
 
-The HUD line in the top-left corner:
+The HUD line in the top-left corner, in the [language of the game](#language):
 
 | Text | When |
 |---|---|
 | `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, and `make_path` how many steps of the straight way it is nearer |
-| `AI: goto failed: no way to 120,64,-35` | A call has just failed. It is shown for 4 seconds, without the details of the reason. A fight or a pause does not count |
-| `AI: iron_pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
-| `AI: get_surroundings` | The AI thinks about its next call; this was the last one |
-| `AI: fighting off zombie (B to stop)` | The player [fights back](#fighting-back) |
+| `AI: could not walk there: no way found` | A call has just failed. It is shown for 4 seconds, with the kind of error only; the AI is told the details. A fight or a pause does not count |
+| `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
+| `AI: look around` | The AI thinks about its next call; this is what the last one did |
+| `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI does not play: it has not called a tool yet, or not for 30 seconds |
@@ -226,6 +226,12 @@ In the world there are marks that only this player sees:
 - All of them can be seen through blocks, but for the orange tint. The part of the line on the floor that is behind something is fainter, and so are the see-through blocks.
 - They are gone as soon as the action ends.
 - F1, which hides the HUD, hides them too.
+
+### Language
+
+What the player sees is in the language that is chosen in the options of the game: English or Traditional Chinese (`zh_tw`). In any other language it is English, but the names of blocks, items and mobs are always those of the game. What the AI is told is English in any case.
+
+Another language takes one more file beside [en_us.json](../../src/main/resources/assets/wayfarer/lang/en_us.json).
 
 ## Pause
 
@@ -283,6 +289,12 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - Holding B pauses once, and does not resume.
 - Pressing B in a loading screen pauses, and so does pressing it just before that screen opens.
 - What the HUD draws is not checked by a game test; its text is, by unit tests.
+
+### LanguageGameTest
+
+- In English, a text has the English name of the block in it.
+- After choosing Traditional Chinese, the same text is Chinese, and so is the name. Where Chinese has another order, the item and the animal are in the right places.
+- Choosing English again brings the English text back.
 
 ### MarksGameTest
 
