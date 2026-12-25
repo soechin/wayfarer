@@ -1,6 +1,7 @@
 package wayfarer.core.escaping;
 
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Body;
 
 /**
  * How far a player has come who gets out of lava: ashore first, then away from the edge, and then out of the fire. Measured: without getting health
@@ -35,8 +36,6 @@ public final class EscapeProgress {
 
 	/** Vanilla: whoever was in lava burns for 15 seconds after that ({@code Entity.lavaIgnite}). Cost: with Fire Protection it is less. */
 	private static final int FIRE = 15 * WaitLimits.SECOND;
-	/** Derived: ticks for a step on flat ground, see {@code Body}. */
-	private static final double STEP = 4.63;
 
 	/** Ticks since the player was in lava. */
 	private int dry;
@@ -57,7 +56,7 @@ public final class EscapeProgress {
 
 	/** Whether one who burns lives until they are in water so many steps away. Vanilla: the fire takes 1 health every 20 ticks ({@code Entity.baseTick}). */
 	public static boolean reaches(int steps, double health) {
-		return health > 1 + steps * STEP / WaitLimits.SECOND;
+		return health > 1 + steps * Body.walkTicks() / WaitLimits.SECOND;
 	}
 
 	/** To be called once a tick. */

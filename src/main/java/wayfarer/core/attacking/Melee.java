@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.FightOdds.Hurl;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
@@ -32,8 +33,6 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	 * what is shown. Design choice: one more, for news that come late. Cost: the player keeps a little farther away.
 	 */
 	static final int UNSEEN = 3 + 1;
-	/** Vanilla: half the width of the player ({@code Avatar.STANDING_DIMENSIONS}). */
-	private static final double HALF_WIDTH = 0.3;
 	/** Derived: a mob is seen in reach, the click is sent in that tick, and the server handles it in the next one. */
 	public static final int UNTIL_HIT = 2;
 
@@ -67,7 +66,7 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		return IntStream.rangeClosed(1, player.ticks()).filter(t -> {
 			Pursuit mob = walk.get(t);
 			double far = player.at(t).distance(mob.x(), mob.z());
-			return far < half + HALF_WIDTH && far < player.at(t - 1).distance(mob.x(), mob.z());
+			return far < half + Body.HALF_WIDTH && far < player.at(t - 1).distance(mob.x(), mob.z());
 		}).findFirst().orElse(Hits.NEVER);
 	}
 
@@ -117,7 +116,7 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		for (int t = 1; t <= until; t++) {
 			Pursuit mob = course.get(t);
 			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
-			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
+			if (player.at(t).distance(mob.x(), mob.z()) > half + Body.HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
 			if (t < soonest(next) || damage() == 0 || room(mob, player.at(t)) >= 0) continue;
 			double likely = t >= next ? 1 : EARLY;
 			Hurl hurl = foe.strikes().hurl();

@@ -26,6 +26,7 @@ import wayfarer.core.attacking.Melee;
 import wayfarer.core.attacking.Shot;
 import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
@@ -41,8 +42,6 @@ import java.util.stream.Stream;
 
 /** Moves the player in a fight as {@link Footwork} says. Client thread only. */
 final class Steps {
-	/** Derived: half the width of the player, {@code Avatar.STANDING_DIMENSIONS}. */
-	private static final double HALF_WIDTH = 0.3;
 	/**
 	 * How soon after a mob has aimed the client is told of it. Measured: 77 arrows passed 0.12 blocks beside where the player was one tick before they were
 	 * first seen, but 0.27 and 0.23 beside where they were a tick later or sooner; the bow was then shown as drawn for 19 ticks.
@@ -163,7 +162,7 @@ final class Steps {
 		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
 		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
-		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Shield.MOB_REACH + HALF_WIDTH,
+		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Shield.MOB_REACH + Body.HALF_WIDTH,
 			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
 	}

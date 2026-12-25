@@ -123,10 +123,10 @@ public final class FightOdds {
 	/** Vanilla: how far the player reaches from their eyes, and a mob from its body ({@code Attributes.ENTITY_INTERACTION_RANGE}, {@code Mob.DEFAULT_ATTACK_REACH}). */
 	private static final double PLAYER_REACH = 3;
 	private static final double MOB_REACH = 0.83;
-	/** Vanilla: half the width of the player and of most mobs ({@code Avatar.STANDING_DIMENSIONS}). Derived: a wider one reaches and is reached as much farther. */
-	private static final double HALF_WIDTH = 0.3;
+	/** Vanilla: most mobs are as wide as the player, such as a zombie ({@code EntityTypes.ZOMBIE}). Derived: a wider one reaches and is reached as much farther. */
+	private static final double HALF_WIDTH = Body.HALF_WIDTH;
 	/** Derived: how far the player walks in a tick, also back. */
-	private static final double WALK = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / (1 - Body.keep(true, Body.FRICTION));
+	private static final double WALK = 1 / Body.walkTicks();
 	/**
 	 * Measured: 4 zombies did not get to the player in 24 fights, and 8 zombies got in one hit in 4 of 24. Design choice: each one above this number
 	 * counts as one hit. Cost: that is more than it was.

@@ -8,7 +8,7 @@ public final class Body {
 	/** Vanilla: {@code Avatar.STANDING_DIMENSIONS} is {@code EntityDimensions.scalable(0.6f, 1.8f)}. */
 	public static final double HEIGHT = 1.8;
 	/** Vanilla: half the width of 0.6 in {@code Avatar.STANDING_DIMENSIONS}. */
-	static final double HALF_WIDTH = 0.6 / 2;
+	public static final double HALF_WIDTH = 0.6 / 2;
 	/** Vanilla: the default of {@code Attributes.STEP_HEIGHT}, how high the player walks up without a jump. */
 	static final double STEP_HEIGHT = 0.6;
 	/** Vanilla: the default of {@code Attributes.JUMP_STRENGTH} (0.41999998688697815), the upward speed of a jump. */
@@ -75,7 +75,7 @@ public final class Body {
 	 * {@link #keep}, which settles at 0.098 / (1 - 0.546) = 0.216 blocks per tick, or 4.63 ticks per block. Ice is
 	 * hardly slower: 0.208 blocks per tick.
 	 */
-	static double walkTicks() {
+	public static double walkTicks() {
 		return (1 - keep(true, FRICTION)) / push(true, MOVEMENT_SPEED, FRICTION);
 	}
 

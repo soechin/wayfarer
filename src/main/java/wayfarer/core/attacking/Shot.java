@@ -1,5 +1,7 @@
 package wayfarer.core.attacking;
 
+import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.stream.IntStream;
@@ -15,8 +17,6 @@ import java.util.stream.IntStream;
  * @param damage about what it costs the player
  */
 public record Shot(double x, double z, double vx, double vz, int age, int in, int within, double spread, double damage) {
-	/** Vanilla: half the width of the player ({@code Avatar.STANDING_DIMENSIONS}). */
-	private static final double HALF_WIDTH = 0.3;
 	/** Vanilla: an arrow hits what is this near to it at most, but less in its first ticks and nothing in the first two ({@code ProjectileUtil.computeMargin}). */
 	private static final double MARGIN = 0.3;
 	private static final double MARGIN_PER_TICK = 1 / 20.0;
@@ -24,7 +24,7 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 	/** Vanilla: how fast skeletons shoot an arrow ({@code AbstractSkeleton.performRangedAttack}), in blocks per tick. */
 	private static final double SPEED = 1.6;
 	/** Design choice: how far the player sprints in a tick, because over a network they may be that much later. Cost: they step aside farther than needed. */
-	private static final double LATE = 0.28;
+	static final double LATE = Stride.SPRINT / Body.walkTicks();
 
 	/** An arrow in the air. */
 	public static Shot flying(double x, double z, double vx, double vz, int age, double damage) {
@@ -52,7 +52,7 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 	 * the client shows it in one tick, compared with where the player was in that same tick, tells best which of 365 arrows hit.
 	 */
 	private static int flight(double far, double speed) {
-		return Math.max(1, (int) Math.ceil((far - HALF_WIDTH) / speed));
+		return Math.max(1, (int) Math.ceil((far - Body.HALF_WIDTH) / speed));
 	}
 
 	private boolean isComing() {
@@ -92,7 +92,7 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 
 	/** Derived: how far from the middle of the player it passes by when it just misses. Their body is a square, wider for one that comes across. */
 	private static double width(double toX, double toZ, int age) {
-		return (HALF_WIDTH + Math.clamp((age - NO_MARGIN) * MARGIN_PER_TICK, 0, MARGIN)) * (Math.abs(toX) + Math.abs(toZ));
+		return (Body.HALF_WIDTH + Math.clamp((age - NO_MARGIN) * MARGIN_PER_TICK, 0, MARGIN)) * (Math.abs(toX) + Math.abs(toZ));
 	}
 
 	/**

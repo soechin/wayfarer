@@ -19,7 +19,7 @@ class ShotTest {
 	void oneInTheAirHitsWhoeverStandsInItsWay() {
 		assertEquals(1, flying(0).chance(STANDING));
 		assertEquals(1, flying(0.4).chance(STANDING), 1e-9, "within the width of the body");
-		assertEquals(0.5, flying(0.6 + 0.28 / 2).chance(STANDING), 1e-9, "it may");
+		assertEquals(0.5, flying(0.6 + Shot.LATE / 2).chance(STANDING), 1e-9, "it may");
 		assertEquals(0, flying(1.2).chance(STANDING), 1e-9, "past them");
 	}
 

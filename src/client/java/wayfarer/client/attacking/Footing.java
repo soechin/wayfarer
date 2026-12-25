@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.material.LavaFluid;
 import wayfarer.client.control.SneakInput;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
@@ -15,9 +16,6 @@ import wayfarer.core.nav.Pos;
  * are there when they place a block at the edge, or after a push. Client thread only.
  */
 final class Footing {
-	/** Vanilla: a fall hurts from the fourth block on ({@code Attributes.SAFE_FALL_DISTANCE}). */
-	private static final int SAFE_FALL = 3;
-
 	private final SneakInput input = new SneakInput();
 	/** The block to get back onto, or null while the player stands well. */
 	private Pos block;
@@ -58,7 +56,7 @@ final class Footing {
 	}
 
 	private static boolean isDrop(LocalPlayer player, BlockPos feet) {
-		for (int down = 1; down <= SAFE_FALL; down++) {
+		for (int down = 1; down <= Body.MAX_DROP; down++) {
 			BlockPos below = feet.below(down);
 			if (player.level().getFluidState(below).getType() instanceof LavaFluid) return true;
 			if (!player.level().getBlockState(below).getCollisionShape(player.level(), below).isEmpty()) return false;

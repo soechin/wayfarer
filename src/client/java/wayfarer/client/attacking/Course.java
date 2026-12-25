@@ -11,6 +11,7 @@ import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.Refuge;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Ground;
@@ -37,8 +38,8 @@ final class Course {
 	private static final double WIDTH = 0.4;
 	/** Vanilla: the height of the eyes of the player ({@code Avatar.STANDING_DIMENSIONS}). */
 	private static final double EYES = 1.62;
-	/** Vanilla: half the width of the player there. Design choice: so near to the middle of a block they are in place. Cost: more would be seen. */
-	private static final double HALF_WIDTH = 0.3;
+	/** Half the width of the player. Design choice: so near to the middle of a block they are in place. Cost: more would be seen. */
+	private static final double HALF_WIDTH = Body.HALF_WIDTH;
 
 	private final LocalPlayer player;
 	private final Goal toward;
