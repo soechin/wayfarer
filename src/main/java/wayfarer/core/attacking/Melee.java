@@ -33,6 +33,8 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	 * what is shown. Design choice: one more, for news that come late. Cost: the player keeps a little farther away.
 	 */
 	static final int UNSEEN = 3 + 1;
+	/** Vanilla: how far from its body a mob hits as a rule ({@code Mob.DEFAULT_ATTACK_REACH}). */
+	public static final double MOB_REACH = Math.sqrt(2.04) - 0.6;
 	/** Derived: a mob is seen in reach, the click is sent in that tick, and the server handles it in the next one. */
 	public static final int UNTIL_HIT = 2;
 

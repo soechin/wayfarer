@@ -42,6 +42,7 @@ import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
+import wayfarer.core.attacking.Patience;
 import wayfarer.core.nav.Body;
 
 import java.util.Comparator;
@@ -66,7 +67,7 @@ final class MobFacts {
 	private static final double SWEEP_REACH = 3;
 
 	/**
-	 * How many game ticks after a blow the next one can come, for those that do not do it like most. Vanilla: {@code MeleeAttack.create} in {@code
+	 * How many game ticks after a blow the next one can come, for those that do not strike once in a {@link Patience#ROUND} like most. Vanilla: {@code MeleeAttack.create} in {@code
 	 * HoglinAi}, {@code Zoglin}, {@code CreakingAi} and {@code WardenAi}, the goal in {@code Frostbite}, and {@code AbstractCubeMob.playerTouch}, which
 	 * hurts whenever the player touches it.
 	 */
@@ -74,8 +75,6 @@ final class MobFacts {
 		EntityTypes.WARDEN, 18, EntityTypes.FROSTBITE, 30, EntityTypes.SLIME, 1, EntityTypes.MAGMA_CUBE, 1, EntityTypes.SULFUR_CUBE, 1);
 	/** Vanilla: the same for the young of hoglins and zoglins ({@code HoglinAi}, {@code Zoglin}). */
 	private static final int EVERY_WHEN_YOUNG = 15;
-	/** Vanilla: the same for all others ({@code MeleeAttackGoal}). */
-	private static final int EVERY_AS_A_RULE = 20;
 
 	/** Measured: an arrow of a skeleton or a pillager costs 3 to 5 health on normal difficulty without armor. */
 	private static final double ARROW = 4;
@@ -163,7 +162,7 @@ final class MobFacts {
 
 	/** How many game ticks after a blow of it the next one can come. */
 	static int every(Mob mob) {
-		return mob instanceof HoglinBase && mob.isBaby() ? EVERY_WHEN_YOUNG : EVERY.getOrDefault(mob.getType(), EVERY_AS_A_RULE);
+		return mob instanceof HoglinBase && mob.isBaby() ? EVERY_WHEN_YOUNG : EVERY.getOrDefault(mob.getType(), Patience.ROUND);
 	}
 
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */

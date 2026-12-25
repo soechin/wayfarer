@@ -30,8 +30,6 @@ final class Shield {
 	/** Vanilla: when it counts as swollen altogether ({@code Creeper.getSwelling}). */
 	private static final int SWOLLEN = FUSE - 2;
 
-	/** Vanilla: how far from its body a mob hits as a rule ({@code Mob.DEFAULT_ATTACK_REACH}). */
-	static final double MOB_REACH = Math.sqrt(2.04) - 0.6;
 	/** Derived: the client sees a blow a tick after it, and the server hears of what the player does then in the next one. */
 	static final int SEEN_LATE = 2;
 

@@ -114,15 +114,14 @@ public final class FightOdds {
 			if (!room) return false;
 			double closer = (Melee.UNSEEN + Melee.UNTIL_HIT) * Math.max(0, step() - WALK);
 			Path back = new Path(new At(0, 0), IntStream.rangeClosed(1, Weapon.RECOVERY + Melee.UNTIL_HIT).mapToObj(t -> new At(0, -t * WALK)).toList());
-			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, MOB_REACH + 2 * HALF_WIDTH, PLAYER_REACH, Weapon.RECOVERY, 0,
+			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, Melee.MOB_REACH + 2 * HALF_WIDTH, PLAYER_REACH, Weapon.RECOVERY, 0,
 				Melee.NOT_SENT, false, 0, this);
 			return hit.room(hit.walk(back), back, back.ticks()) > 0;
 		}
 	}
 
-	/** Vanilla: how far the player reaches from their eyes, and a mob from its body ({@code Attributes.ENTITY_INTERACTION_RANGE}, {@code Mob.DEFAULT_ATTACK_REACH}). */
+	/** Vanilla: how far the player reaches from their eyes ({@code Attributes.ENTITY_INTERACTION_RANGE}). */
 	private static final double PLAYER_REACH = 3;
-	private static final double MOB_REACH = 0.83;
 	/** Vanilla: most mobs are as wide as the player, such as a zombie ({@code EntityTypes.ZOMBIE}). Derived: a wider one reaches and is reached as much farther. */
 	private static final double HALF_WIDTH = Body.HALF_WIDTH;
 	/** Derived: how far the player walks in a tick, also back. */

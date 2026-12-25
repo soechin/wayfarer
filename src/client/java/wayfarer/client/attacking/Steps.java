@@ -162,7 +162,7 @@ final class Steps {
 		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
 		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
-		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Shield.MOB_REACH + Body.HALF_WIDTH,
+		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Melee.MOB_REACH + Body.HALF_WIDTH,
 			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
 	}

@@ -6,7 +6,7 @@ package wayfarer.core.attacking;
  */
 public final class Patience {
 	/** Vanilla: most mobs strike once in this time ({@code MeleeAttackGoal}), so whatever gap there is has come by then. */
-	static final int ROUND = 20;
+	public static final int ROUND = 20;
 	/**
 	 * Design choice: whoever goes on in a quarter of the time gets on well enough, as between the arrows of several archers. Cost: the way to them takes
 	 * up to four times as long.
