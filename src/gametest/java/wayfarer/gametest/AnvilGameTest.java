@@ -302,7 +302,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 		}
 		check("ERR NOT_CHANGED | you picked up something, and there is no room any more for what you put in, so it falls on the ground"
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies",
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up",
 			mcp.await(ctx, "anvil", looking), "when the room is gone");
 		ctx.waitTicks(2);
 		expectCarried(ctx, server, "dirt 1, iron_ingot 5, stone_pickaxe 34", "after the room was gone");

@@ -384,19 +384,19 @@ public class TradeGameTest implements FabricClientGameTest {
 		String fall = "ERR NOT_TRADED | you picked up something, and there is no room any more for everything, so a part of it falls on the ground";
 		// The dirt takes the slot of the wheat, before the player takes the emeralds, or after that.
 		check(fall
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(PAYING, dirt)), "when the room is gone before trading");
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, dirt)), "when the room is gone before trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before trading");
 		check(fall + KNOWN
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(TAKING, dirt)), "when the room is gone while trading");
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, dirt)), "when the room is gone while trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone while trading");
 		// It takes the slot after the client has heard of the emeralds, and before the server puts them there.
 		check(fall + KNOWN
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(TAKING, _ -> {
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, _ -> {
 		}), new Event(NEXT, dirt)), "when the room is gone after trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone after trading");
 		// The same with the wheat, which comes back because the price has risen.
 		check(fall
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(PAYING, TradeGameTest::raisePrice), new Event(NEXT, dirt)),
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, TradeGameTest::raisePrice), new Event(NEXT, dirt)),
 			"when the room is gone before the wheat comes back");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before the wheat comes back");
 		// Now there is room for the wheat, but not for the emeralds.

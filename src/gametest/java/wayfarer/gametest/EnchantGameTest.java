@@ -337,7 +337,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 			if (inventory.getItem(0).isEmpty() && player(s).containerMenu instanceof EnchantmentMenu) inventory.setItem(0, Items.DIRT.getDefaultInstance());
 		}));
 		check("ERR NOT_ENCHANTED | you picked up something, and there is no room for the iron_sword any more, so it falls on the ground"
-			+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", reply, "when the room is gone");
+			+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", reply, "when the room is gone");
 		expectCarried(ctx, server, "dirt 1, stone_pickaxe 35", "after the room was gone");
 		if (!server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
 			.anyMatch(item -> item.getItem().is(Items.IRON_SWORD)))) throw new AssertionError("the sword should lie on the ground");

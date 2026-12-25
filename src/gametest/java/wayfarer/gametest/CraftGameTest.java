@@ -366,7 +366,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			server.runOnServer(_ -> SlowServer.goOn());
 		}
 		check("ERR NOT_CRAFTED | you picked up something, and there is no room any more for " + falls + ", so it falls on the ground; "
-			+ (item.equals("oak_planks") ? "4 of 4" : "1 of 1") + " made | hint=make room with drop, then pick it up: get_surroundings tells where it lies", mcp.await(ctx, "craft", crafting), when);
+			+ (item.equals("oak_planks") ? "4 of 4" : "1 of 1") + " made | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", mcp.await(ctx, "craft", crafting), when);
 		expectCarried(ctx, server, after + ", stone_pickaxe " + full, when);
 		check(falls, server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
 			.map(ItemEntity::getItem).collect(Collectors.groupingBy(stack -> Carried.id(stack.getItem()), Collectors.summingInt(ItemStack::getCount))))

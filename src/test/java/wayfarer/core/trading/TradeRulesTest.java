@@ -141,9 +141,9 @@ class TradeRulesTest {
 	@Test
 	void whatFallsOnTheGroundIsTold() {
 		String fell = "ERR NOT_TRADED | you picked up something, and there is no room any more for everything, so a part of it falls on the ground";
-		assertEquals(fell + " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", TradeRules.falls(DEAL, NOTHING).text());
+		assertEquals(fell + " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", TradeRules.falls(DEAL, NOTHING).text());
 		assertEquals(fell + "; before that you made 5 of 5 trades: bread:30 for emerald:5"
-				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", TradeRules.falls(DEAL, new Made(5, List.of(5))).text());
+				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up", TradeRules.falls(DEAL, new Made(5, List.of(5))).text());
 	}
 
 	@Test
