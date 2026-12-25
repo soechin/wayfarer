@@ -10,6 +10,7 @@ import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockChanges;
 
 import java.util.List;
@@ -239,6 +240,8 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_USED | you respawned or changed dimension while using flint_and_steel at " + FLOOR_TEXT
 			+ " | hint=call use again, or pick another place", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		// Before the server has loaded the villager again, it finds none to move away.
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());
 		removeVillager(ctx, server, FLOOR);
 	}
 
