@@ -1169,7 +1169,7 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `whatIsSmeltedCannotBurnAsWell` | 要拿去燒的原木不能又算成燃料 |
 | `fuelThatDoesNotFitIsRefused` | 燃料超過一格的上限時拒絕 |
 | `aFurnaceWithSomethingElseIsLeftAlone` | 不動熔爐裡別的東西；原因會寫是什麼，以及有沒有缺燃料 |
-| `whatDoesNotFitIsNotPutIn` | 熔爐裡已有同樣的物品，剩下的空間放不下時拒絕 |
+| `whatDoesNotFitIsNotPutIn` | 熔爐裡已有同樣的物品，剩下的空間放不下時拒絕；還放得下幾個時，提示會寫出數量 |
 | `anEmptyFurnaceTakesNoMoreThanAStack` | 空的熔爐也不能一次放兩個不能堆疊的物品 |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | 物品帶得不夠時，不打開熔爐就拒絕 |
 | `whatDoesNotBurnIsNoFuel` | 指定的燃料不能燒時，不打開熔爐就拒絕 |

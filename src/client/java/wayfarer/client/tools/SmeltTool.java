@@ -10,6 +10,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.smelting.BurnTimes;
 import wayfarer.core.smelting.FurnaceKind;
 import wayfarer.core.smelting.FurnaceNews;
 import wayfarer.mcp.Args;
@@ -19,6 +20,11 @@ import wayfarer.mcp.ToolRegistry;
 public final class SmeltTool {
 	/** Vanilla: a slot of a furnace holds one stack. */
 	private static final int MAX_COUNT = Item.DEFAULT_MAX_STACK_SIZE;
+	/**
+	 * Up to how many items the AI is told to keep in one furnace. Derived: as many as one coal smelts, because in several furnaces they would take
+	 * several. Cost: that many are done after 80 seconds, and not after 10.
+	 */
+	private static final int ONE_FURNACE = BurnTimes.ticks("minecraft:cooking/time_coal", FurnaceKind.FURNACE) / FurnaceKind.FURNACE.itemTicks();
 
 	private SmeltTool() {
 	}
@@ -41,19 +47,20 @@ public final class SmeltTool {
 			"Smelts or cooks items in a furnace, blast_furnace or smoker. Each call takes out what is done, puts in item and fuel, and answers at "
 				+ "once while it burns. Stand within reach of the furnace: at most 4 blocks away and in sight of it. Call goto first when you are "
 				+ "farther away. When there is none, place one with place_block. A furnace takes everything that can be smelted and needs "
-				+ seconds(FurnaceKind.FURNACE) + " seconds for each item. A blast_furnace takes only ores, raw metal, and tools and armor of metal, and a smoker only food; they "
-				+ "need " + seconds(FurnaceKind.SMOKER) + " seconds for each item. Put everything else into a furnace. When there are several "
-				+ "furnaces, split the items over them, with one call for each: they are done sooner. Go on with something else until everything is "
-				+ "done. The next successful reply of any tool then ends with the line smelt_done. Call smelt again then: with only the position it "
-				+ "takes everything out; with item it also starts the next ones. The line smelt_stopped says that the furnace went out too early "
-				+ "(reason=went_out: call smelt with fuel), or that it is gone (reason=gone). A furnace goes on while you are at most "
-				+ BlockPlaces.WORKS_WITHIN + " blocks away; farther away it can stand still until you are back. The tool puts in all of count and enough fuel, or nothing; the "
-				+ "error then says what is missing, which fuels you carry, and for how many items each is enough. Damaged, enchanted and renamed "
-				+ "items, and what get_status marks with offhand=true, do not count. The reply has took= what was done and is in your inventory now, "
-				+ "with n= how many and carry= how many of it you carry; fuel_added= how many of fuel were put in; fuel_back= what came out of the "
-				+ "place for the fuel, such as another fuel; smelting= what is being smelted, or none, with left= how many; fuel_for= for how many "
-				+ "of them there is fuel, when it is too little for all: call smelt with fuel; and done= how many are done and still in the furnace: "
-				+ "the next call takes them out.",
+				+ seconds(FurnaceKind.FURNACE) + " seconds for each item. A blast_furnace takes only ores, raw metal, and tools and armor of metal, "
+				+ "and a smoker only food; they need " + seconds(FurnaceKind.SMOKER) + " seconds for each item. Put everything else into a furnace. "
+				+ "To get more than " + ONE_FURNACE + " items done sooner, split them over several furnaces, with one call for each; each furnace "
+				+ "needs fuel of its own. Go on with something else until everything is done. The next successful reply of any tool then ends with "
+				+ "the line smelt_done. Call smelt again then: with only the position it takes out what is done; with item it also starts the next "
+				+ "ones. The line smelt_stopped says that the furnace went out too early (reason=went_out: call smelt with fuel), or that it is gone "
+				+ "(reason=gone). A furnace goes on while you are at most " + BlockPlaces.WORKS_WITHIN + " blocks away. Farther away or in another "
+				+ "dimension it can stand still; then smelt_done comes only after you are back. The tool puts in all of count and enough fuel, or "
+				+ "nothing; the error then says what is missing, which fuels you carry, and for how many items each is enough. Damaged, enchanted "
+				+ "and renamed items, and what get_status marks with offhand=true, do not count. The reply has took= what was done and is in your "
+				+ "inventory now, with n= how many and carry= how many of it you carry; fuel_added= how many of fuel were put in; fuel_back= what "
+				+ "came out of the place for the fuel, such as another fuel; smelting= what is being smelted, or none, with left= how many; "
+				+ "fuel_for= for how many of them there is fuel, when it is too little for all: call smelt with fuel; and done= how many are done "
+				+ "and still in the furnace: the next call takes them out.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "count", "fuel"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.optionalText(args, "item");

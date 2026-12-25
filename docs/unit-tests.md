@@ -1169,7 +1169,7 @@ What to put into a furnace, or why nothing is.
 | `whatIsSmeltedCannotBurnAsWell` | Logs that are smelted are not counted as fuel |
 | `fuelThatDoesNotFitIsRefused` | More fuel than one slot holds is refused |
 | `aFurnaceWithSomethingElseIsLeftAlone` | Something else in the furnace is not touched; the reason says what it is, and whether it lacks fuel |
-| `whatDoesNotFitIsNotPutIn` | More items than there is room for next to the same ones are refused |
+| `whatDoesNotFitIsNotPutIn` | More items than there is room for next to the same ones are refused; the hint says how many fit, if any do |
 | `anEmptyFurnaceTakesNoMoreThanAStack` | Two items that do not stack are refused also by an empty furnace |
 | `whatThePlayerDoesNotCarryIsRefusedAtOnce` | Too few items are refused before the furnace is opened |
 | `whatDoesNotBurnIsNoFuel` | A fuel that does not burn is refused before the furnace is opened |

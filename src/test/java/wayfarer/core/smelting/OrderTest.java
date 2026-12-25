@@ -156,9 +156,12 @@ class OrderTest {
 		Furnace full = furnace(new Stack("raw_iron", 60, 0), null, null, 0, 0);
 		assertNull(load(full, 4, coal(8)).refused());
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and fuel for none of them, and room for 4 more"
-			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(full, 5, coal(8)));
+			+ " | hint=call smelt with count=4 or less, or use another furnace", load(full, 5, coal(8)));
+		Stack fuel = new Stack("coal", 8, COAL);
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and room for 4 more"
-			+ " | hint=use another furnace, or call smelt again when a reply has ended with smelt_done", load(furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
+			+ " | hint=call smelt with count=4 or less, or use another furnace", load(furnace(full.input(), fuel, null, 0, 0), 5, coal(8)));
+		expectRefused("ERR NOT_ALLOWED | the furnace still has 64 raw_iron to smelt, and room for 0 more"
+			+ " | hint=use another furnace, or call smelt again when a reply has ended with smelt_done", load(furnace(new Stack("raw_iron", 64, 0), fuel, null, 0, 0), 5, coal(8)));
 	}
 
 	@Test

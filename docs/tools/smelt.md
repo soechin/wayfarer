@@ -81,7 +81,7 @@ ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker d
 
 - The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
 - It does not walk there and does not place one.
-- A furnace makes one item after the other. The description tells the AI that a large load is done sooner when it is split over several furnaces, with one call for each; the tool does not split it by itself.
+- A furnace makes one item after the other. The description tells the AI to split more than 8 items over several furnaces to have them done sooner, with one call for each. One coal is enough for 8, and each furnace needs fuel of its own. The tool does not split anything by itself.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then. When the fuel is just being lit, it closes a tick later: the server tells first that the fuel is gone, and then that it burns.
 
@@ -136,7 +136,7 @@ When it ends for any reason:
 ## Limits
 
 - **Events are reckoned.** The server only says what is in a furnace while it is open. From afar the player just sees whether it burns, so what another player puts in or takes out is not noticed.
-- **Far away a furnace stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, a furnace can be done earlier than the AI hears.
+- **Far away or in another dimension a furnace stands still**, as in vanilla, and so does the reckoning. The event comes after the player is back. Near the edge of the simulation distance, a furnace can be done earlier than the AI hears.
 - **Data packs**: a fuel that one adds is not known as a fuel, and all recipes and fuels are taken to be as fast as in vanilla.
 - **A full inventory** stops it before anything is moved, even if putting something in would make room.
 - **A furnace that burns with nothing in it** or with the last item nearly done, may get one fuel more than it needs, because it burns for nothing until the server hears of the new items.

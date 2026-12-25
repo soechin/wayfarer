@@ -68,7 +68,8 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 			if (count > room) {
 				if (input == null) return refuse(ErrorCode.NOT_ALLOWED, "a " + kind.id() + " has room for only " + room + " " + item.id(), "smelt fewer at a time");
 				return refuse(ErrorCode.NOT_ALLOWED, furnace.busy() + (same ? ", and room for " + room + " more" : ""),
-					furnace.fueled() == furnace.left() ? "use another furnace, or call smelt again when a reply has ended with smelt_done"
+					room > 0 ? "call smelt with count=" + room + " or less, or use another furnace"
+						: furnace.fueled() == furnace.left() ? "use another furnace, or call smelt again when a reply has ended with smelt_done"
 						: "call smelt with only fuel to finish that first, or use another furnace");
 			}
 		}
