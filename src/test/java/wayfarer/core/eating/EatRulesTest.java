@@ -26,7 +26,7 @@ class EatRulesTest {
 
 	@Test
 	void aPlayerWhoIsNotHungryCannotEat() {
-		assertEquals("ERR NOT_ALLOWED | you are not hungry, and can eat bread only when you are | hint=go on, and eat when food in get_status is lower",
+		assertEquals("ERR NOT_ALLOWED | you are not hungry, and can eat bread only when you are | hint=go on, and eat when food in get_status is below 20",
 			answer("bread", List.of(BREAD), false));
 	}
 
@@ -37,7 +37,7 @@ class EatRulesTest {
 
 	@Test
 	void whatIsNotCarriedCannotBeEaten() {
-		assertEquals("ERR NO_ITEM | you carry no bread; you carry to eat or drink: apple, potion[healing] | hint=eat something you carry, or get it first",
+		assertEquals("ERR NO_ITEM | you carry no bread; you carry to eat or drink: apple, potion[healing] | hint=eat one of those, or get it first",
 			answer("bread", List.of(APPLE, HEALING, APPLE), true));
 	}
 
@@ -50,7 +50,7 @@ class EatRulesTest {
 	@Test
 	void whatIsNoFoodCannotBeEaten() {
 		assertEquals("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry to eat or drink: bread"
-			+ " | hint=name something to eat or drink", EatRules.choose("stick", false, List.of(BREAD), true).answer().text());
+			+ " | hint=name one of those", EatRules.choose("stick", false, List.of(BREAD), true).answer().text());
 		assertEquals("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry nothing good to eat or drink"
 			+ " | hint=get something to eat or drink first", EatRules.choose("stick", false, List.of(), true).answer().text());
 	}

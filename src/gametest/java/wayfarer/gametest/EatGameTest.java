@@ -87,7 +87,7 @@ public class EatGameTest implements FabricClientGameTest {
 	private static void eatsOnlyWhenHungry(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("bread", "golden_apple 2"));
 		food(ctx, server, FoodConstants.MAX_FOOD);
-		check("ERR NOT_ALLOWED | you are not hungry, and can eat bread only when you are | hint=go on, and eat when food in get_status is lower",
+		check("ERR NOT_ALLOWED | you are not hungry, and can eat bread only when you are | hint=go on, and eat when food in get_status is below 20",
 			eat(ctx, mcp, "bread"), "without being hungry");
 		check("OK ate=golden_apple food=20 effects=absorption:120s,regeneration:5s left=1", eat(ctx, mcp, "golden_apple"), "a golden apple");
 		expectCarried(ctx, server, "bread 1, golden_apple 1", "after a golden apple");
@@ -139,10 +139,10 @@ public class EatGameTest implements FabricClientGameTest {
 	private static void saysWhatCannotBeEaten(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("apple", "spider_eye", "stick"));
 		food(ctx, server, 10);
-		check("ERR NO_ITEM | you carry no bread; you carry to eat or drink: apple | hint=eat something you carry, or get it first",
+		check("ERR NO_ITEM | you carry no bread; you carry to eat or drink: apple | hint=eat one of those, or get it first",
 			eat(ctx, mcp, "bread"), "without the item");
 		check("ERR INVALID_ARGUMENT | stick is nothing to eat or drink from the hand; you carry to eat or drink: apple"
-			+ " | hint=name something to eat or drink", eat(ctx, mcp, "stick"), "a stick");
+			+ " | hint=name one of those", eat(ctx, mcp, "stick"), "a stick");
 		check("ERR INVALID_ARGUMENT | there is no item bred" + BlockScene.NO_SUCH_ITEM, eat(ctx, mcp, "bred"), "with a wrong item");
 		// Armadillos eat spider eyes.
 		UseDriver.check("ERR INVALID_ARGUMENT | use does not work with apple; of what you carry it works with: spider_eye | hint=call eat for it",

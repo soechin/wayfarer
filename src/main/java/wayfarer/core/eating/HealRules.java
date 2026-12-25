@@ -10,7 +10,7 @@ import java.util.List;
 /** What a player who goes on losing health, as one who burns, eats or drinks to live. What is enough and not needed for more goes first. */
 public final class HealRules {
 	/** Vanilla: with so many food points the player is not hungry ({@code FoodData.needsFood}), and heals fastest ({@code FoodData.tick}). */
-	private static final int FULL = 20;
+	static final int FULL = 20;
 	/**
 	 * Derived: how much saturation 1 health costs. Vanilla: each adds 6 exhaustion, and 4 of that take 1 saturation ({@code FoodData.tick}). With 6
 	 * saturation or more it comes every 10 ticks, which is twice as fast as fire hurts, and with less, only a part of it. Cost: the last health comes more

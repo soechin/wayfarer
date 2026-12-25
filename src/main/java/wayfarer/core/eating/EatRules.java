@@ -72,19 +72,19 @@ public final class EatRules {
 		Food food = good.getFirst();
 		if (!hungry && !food.anyTime()) {
 			return new Choice(ToolResult.error(ErrorCode.NOT_ALLOWED, "you are not hungry, and can eat " + food.name() + " only when you are",
-				"go on, and eat when food in get_status is lower"), null);
+				"go on, and eat when food in get_status is below " + HealRules.FULL), null);
 		}
 		return new Choice(null, food);
 	}
 
 	private static ToolResult notFood(String wanted, List<Food> carried) {
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, wanted + " is nothing to eat or drink from the hand" + others(carried),
-			good(carried).isEmpty() ? GET_SOME : "name something to eat or drink");
+			good(carried).isEmpty() ? GET_SOME : "name one of those");
 	}
 
 	private static ToolResult missing(String wanted, List<Food> carried) {
 		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + wanted + others(carried),
-			good(carried).isEmpty() ? GET_SOME : "eat something you carry, or get it first");
+			good(carried).isEmpty() ? GET_SOME : "eat one of those, or get it first");
 	}
 
 	/** Tells what else there is, without what is harmful. */
