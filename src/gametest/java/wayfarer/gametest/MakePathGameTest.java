@@ -60,6 +60,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 	private static final BlockPos BEHIND_THE_GAP = new BlockPos(0, FEET, GAP_END + 3);
 	/** Longer than stone takes with a wooden pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
+	private static final String GO_ON_OTHERWISE = " | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block"
+		+ " where a floor is missing; when that fails too, make the path to a place more than 16 blocks to one side first";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -238,8 +240,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, ledge)) + "; what it left alone, not always in the way: blocks that you cannot break; one block could not be"
 			+ " placed: nether_portal at " + text(new BlockPos(0, FEET + 1, ledge)) + " is in front of " + text(new BlockPos(0, Y, ledge - 1))
-			+ " | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that"
-			+ " fails too, pick another target",
+			+ GO_ON_OTHERWISE,
 			makePath(ctx, mcp, BEHIND_THE_GAP), "out of a portal on a ledge");
 	}
 
@@ -334,8 +335,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int planks = count(server, Blocks.OAK_PLANKS);
 		BlockPos outside = new BlockPos(0, FEET, SOUTH);
 		check("ERR NO_PATH | no way to " + text(outside) + " by walking, digging and placing; the nearest place it can get to is "
-			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural | hint=call make_path to"
-			+ " that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that fails too, pick another target", makePath(ctx, mcp, outside), "out of a house of planks with an open door");
+			+ text(new BlockPos(0, FEET, 1)) + "; what it left alone, not always in the way: blocks that are not natural"
+			+ GO_ON_OTHERWISE, makePath(ctx, mcp, outside), "out of a house of planks with an open door");
 		checkCount(server, Blocks.OAK_PLANKS, planks, "no planks should be broken");
 		teleport(ctx, server, 0, FEET, 2);
 		check("ERR NO_PATH | you are in a doorway, and make_path leads around doors | hint=call goto to a place in front of the door or behind it first, then"

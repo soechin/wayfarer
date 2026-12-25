@@ -4,6 +4,9 @@ import wayfarer.core.nav.Pos;
 
 /** Looks for the next part of a road in one {@link Corridor} after the other, a wider one only when there is no way in the last. */
 public final class WideningSearch {
+	/** How many blocks to each side of the straight line to the target the widest of them goes. */
+	public static final int FARTHEST_ASIDE = Corridor.RADII.getLast();
+
 	private final Ground ground;
 	private final Trip trip;
 	private final Pos before;

@@ -24,7 +24,8 @@ public final class MakePathTool {
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("make_path",
 			"Gets you to a block position at any distance, on the surface, underground or in the Nether: walks where it can, digs through rock, earth and trees, and "
-				+ "places blocks over gaps, lakes and lava. Use it for example to get out of a pit, down to ores, through a hill or across a ravine. "
+				+ "places blocks over gaps, lakes and seas of lava. It leads around water and lava that flows. Use it for example to get out of a pit, down to "
+				+ "ores, through a hill or across a ravine. "
 				+ "When the way is open, call goto instead, and also to go through a door. To go into a portal, make the path to a place beside it, then call "
 				+ "enter_portal. To gather ore or wood, call mine, which picks up what drops. To get to a place right below or right above you, up to 3 blocks away, dig "
 				+ "down with break_block or build up with place_block. "

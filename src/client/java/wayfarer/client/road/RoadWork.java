@@ -56,7 +56,8 @@ final class RoadWork implements Action {
 	private static final String CALL_AGAIN = "call make_path again with the same target; when that fails too, pick another target";
 	/** The hint when there is no way without other means. */
 	private static final String GO_ON_OTHERWISE = "call make_path to that nearest place, then break_block what is not natural in the way, or"
-		+ " place_block where a floor is missing; when that fails too, pick another target";
+		+ " place_block where a floor is missing; when that fails too, make the path to a place more than " + WideningSearch.FARTHEST_ASIDE
+		+ " blocks to one side first";
 	/** The hint when more blocks could make a way. */
 	private static final String GET_BLOCKS = "get more blocks to place (" + String.join(", ", FloorBlocks.ALL) + "), then call make_path"
 		+ " again; when that fails too, pick another target";

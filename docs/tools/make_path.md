@@ -38,10 +38,11 @@ OK pos=1,40,3 left=85 dug=43 placed=21 torches=2
 Without a way, the error says how near to the target it can get and what it left alone:
 
 ```
-ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that fails too, pick another target
+ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest place it can get to is 3,60,2; what it left alone, not always in the way: water or lava, blocks that are not natural; you got as far as 1,60,2, dug=12 | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block where a floor is missing; when that fails too, make the path to a place more than 16 blocks to one side first
 ```
 
 - What it left alone is all that was not dug or placed anywhere in the search. It can be to the side of the way to the target.
+- From a place farther to one side, the straight line to the target is another one, and so is [where it looks](#how-far-it-looks). That is the way past a wide flow of lava, or a wide wall that nothing breaks.
 - `places without a floor, for which you carry too few blocks` is listed when more blocks could have made a way. The hint then is to get more of them, and names those that it places. A player who carries none sees this nearly always, also when something else is in the way.
 - A drop is never listed: it places no floor for [a step down](#steps).
 - When digging or placing a block went wrong in this call, the error says why, such as a mob in front of it.
