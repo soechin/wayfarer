@@ -76,7 +76,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use；又失敗就換個位置 |
 | `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並給 state，這樣已經切換好的會保持不變 |
 | `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
-| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到它說已經離開岩漿為止，再呼叫 get_surroundings，然後繼續 |
+| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到它說已經離開熔岩為止，再呼叫 get_surroundings，然後繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
 | `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep；又失敗就不睡，繼續做別的 |

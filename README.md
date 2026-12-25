@@ -32,7 +32,7 @@ You watch in the same game, and can stop the AI at any time.
 | [trade](docs/tools/trade.md) | Buys from and sells to a villager or wandering trader within reach, or lists what they offer, at which price and how often |
 | [equip](docs/tools/equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off |
 | [drop](docs/tools/drop.md) | Throws away items to make room in the inventory |
-| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws one to find a stronghold; shears, milks and feeds animals |
+| [use](docs/tools/use.md) | Takes water and lava with a bucket and pours them, also to make obsidian; fills bottles; lights fire and nether portals; uses bone meal and ender eyes, tills, strips, waxes and carves blocks, makes bone meal in a composter, and throws an ender eye to find a stronghold; shears, milks and feeds animals |
 | [switch_block](docs/tools/switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters and the like within reach |
 | [fish](docs/tools/fish.md) | Fishes from the shore with a rod that the player carries |
 | [barter](docs/tools/barter.md) | Gives gold ingots to a piglin and tells what it throws for them |
