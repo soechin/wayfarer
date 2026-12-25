@@ -19,13 +19,14 @@ public final class MineTool {
 	public static void register(ToolRegistry registry, PlayerControl control) {
 		Mining mining = new Mining(control);
 		JsonObject props = new JsonObject();
-		props.add("x", Args.integerSchema("x of one block of the vein or of one log of the tree, such as 12; east is +x"));
+		props.add("x", Args.integerSchema("x of one block of the vein, or of one log or stem, such as 12; east is +x"));
 		props.add("y", Args.integerSchema("y of that block, such as 58"));
 		props.add("z", Args.integerSchema("z of that block, such as -5; south is +z, north is -z"));
 		registry.register("mine",
-			"Mines a whole vein of ore or fells a whole tree, and picks up what drops. Name one ore block, or one log of a tree with leaves, as find_blocks and "
-				+ "get_surroundings list them, up to " + PathFinder.MAX_DISTANCE + " blocks away. It goes there by itself and takes that block and all of the same "
-				+ "kind that touch it or each other, also at a corner; iron_ore and deepslate_iron_ore are one kind. "
+			"Mines a whole vein of ore or fells a whole tree, and picks up what drops. Name one ore block, one log of a tree with leaves, or one crimson_stem or "
+				+ "warped_stem of a huge fungus, as find_blocks and get_surroundings list them, up to " + PathFinder.MAX_DISTANCE + " blocks away. It goes there "
+				+ "by itself and takes that block and all of the same kind that touch it or each other, also at a corner; iron_ore and deepslate_iron_ore are one "
+				+ "kind. "
 				+ "To ore it digs its own way through natural blocks, to a tree it walks. When something else lies in between, such as a gap, water, lava or a building, call "
 				+ "make_path to a place beside it first. For any other block, such as stone, sand or a melon, call break_block. "
 				+ "Before you call it for ore, carry a pickaxe that is good enough: without one nothing is dug, and the error names the one to craft. Craft torches before "
