@@ -29,7 +29,7 @@ public final class EatRules {
 	 */
 	public record Food(String id, String name, boolean anyTime, List<String> harm, boolean teleports, boolean secret) {
 		/** Why the player should not have it, or null. */
-		private String danger() {
+		String danger() {
 			if (secret) return name + " does not show which effect it has, and that can be poison";
 			if (teleports) return name + " teleports you to a random place nearby, which can be a dangerous one";
 			List<String> bad = harm.stream().filter(effect -> !effect.equals(HUNGER)).toList();

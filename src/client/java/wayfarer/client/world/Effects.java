@@ -3,6 +3,7 @@ package wayfarer.client.world;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import wayfarer.core.observe.Effect;
 
 import java.util.List;
@@ -14,8 +15,11 @@ public final class Effects {
 
 	/** Those that are on the player now. */
 	public static List<Effect> on(LocalPlayer player) {
-		return player.getActiveEffects().stream().map(effect -> new Effect(id(effect.getEffect().value()), effect.getAmplifier(),
-			effect.isInfiniteDuration() ? Effect.ENDLESS : effect.getDuration())).toList();
+		return player.getActiveEffects().stream().map(Effects::of).toList();
+	}
+
+	public static Effect of(MobEffectInstance effect) {
+		return new Effect(id(effect.getEffect().value()), effect.getAmplifier(), effect.isInfiniteDuration() ? Effect.ENDLESS : effect.getDuration());
 	}
 
 	/** The id as the AI is told it, without {@code minecraft:}. */

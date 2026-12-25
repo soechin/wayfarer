@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseRemainder;
@@ -20,6 +21,7 @@ import wayfarer.core.eating.EatProgress;
 import wayfarer.core.eating.EatRules;
 import wayfarer.core.eating.EatRules.Choice;
 import wayfarer.core.eating.EatRules.Food;
+import wayfarer.core.eating.HealRules;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Effect;
@@ -57,6 +59,24 @@ public final class Eating {
 		Choice choice = choose(player, wanted.item(), wanted.name());
 		return choice.answer() != null ? Started.answered(choice.answer())
 			: control.start(player, new Meal(player, wanted.item(), wanted.name(), choice.food()), cancelled);
+	}
+
+	/**
+	 * What a player who goes on losing health eats or drinks to live, see {@link HealRules#choose}.
+	 *
+	 * @param name what the AI calls it
+	 */
+	public record Healing(String name, Action meal) {
+	}
+
+	/** The best to have now for a player who is going to lose so much health, or null if nothing helps. */
+	public static Healing healing(LocalPlayer player, double loses) {
+		FoodData fed = player.getFoodData();
+		Food food = HealRules.choose(Foods.remedies(player), new HealRules.Body(player.getHealth() + player.getAbsorptionAmount(), fed.getFoodLevel(),
+			fed.getSaturationLevel(), Effects.on(player)), loses);
+		if (food == null) return null;
+		Item item = player.getInventory().getItem(Carried.slot(player, stack -> food.equals(Foods.of(stack)))).getItem();
+		return new Healing(food.name(), new Meal(player, item, food.name(), food));
 	}
 
 	private static Choice choose(LocalPlayer player, Item item, String wanted) {

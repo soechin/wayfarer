@@ -2168,6 +2168,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whoeverDoesNotGetOutGivesUp` | 游了 5 次還是出不去就停止 |
 | `whoeverBurnsPoursWaterAndTakesItBack` | 離開岸邊後身上還著火，就倒水再收回來 |
 | `whoeverStillBurnsAfterThatWalksIntoWater` | 這樣還沒熄掉就走進水裡，之後就結束 |
+| `withoutWaterTheyEatAndThenLookForItAgain` | 走不到水裡就吃東西，每吃完一樣再找一次水，火熄了就停 |
+| `theFireTakesOneHealthASecondForFifteenSeconds` | 從最後一次碰到熔岩算起，知道火還會扣多少血 |
+| `whatBurnsLongerIsNoReasonToEat` | 過了這段時間還在燒，就不再為了火吃東西 |
+| `waterIsNearEnoughIfTheyGetThereAlive` | 血量撐得到水邊，才算來得及 |
 
 ## 吃喝（`core/eating`）
 
@@ -2194,6 +2198,21 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `tellsTheEffectsThatCame` | 照固定順序列出新的效果，各附上秒數 |
 | `anEffectCountsAgainWhenItIsLongerOrStronger` | 原本就有的效果，變久或變強時也會列出 |
 | `tellsNothingWhenNoEffectCame` | 沒有新的效果時不列 |
+
+### HealRulesTest
+
+身上著火的玩家要吃什麼、喝什麼才能活下來。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverWillLiveEatsWhatFillsMost` | 血量足夠時，吃飽和度最高的食物 |
+| `whoeverWillLiveKeepsWhatIsGoodForMore` | 會活下來就留著金蘋果和藥水，靠自然回血才活下來也一樣 |
+| `whoeverWouldDieHasWhatIsJustEnough` | 從夠用的裡面挑補得最少的 |
+| `somethingOrdinaryGoesFirstIfItIsEnough` | 牛排也救得了時，先吃牛排，不吃金蘋果 |
+| `ifNothingIsEnoughWhatGivesMostGoesFirst` | 都不夠時吃補最多的；吃了還不飽的食物暫時不算有補血 |
+| `foodThatDoesNotMakeThemFullIsBetterThanNothing` | 但沒有別的東西時還是會吃 |
+| `anEffectThatTheyHaveDoesNotCountTwice` | 金蘋果的效果還在時，不會再吃一個 |
+| `whatDoesNotHelpStaysInTheInventory` | 有害的、對血量沒有幫助的、現在吃不下的，都不吃 |
 
 ### EatProgressTest
 

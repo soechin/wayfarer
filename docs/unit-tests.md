@@ -2168,6 +2168,10 @@ What a player who is in lava does next.
 | `whoeverDoesNotGetOutGivesUp` | After 5 swims that did not get them out they stop |
 | `whoeverBurnsPoursWaterAndTakesItBack` | Away from the edge, one who burns pours water and takes it back |
 | `whoeverStillBurnsAfterThatWalksIntoWater` | If that has not helped, they walk into water, and after that they are done |
+| `withoutWaterTheyEatAndThenLookForItAgain` | Eats when there is no way into water, looks for one again after each meal, and stops when the fire is out |
+| `theFireTakesOneHealthASecondForFifteenSeconds` | Knows how much health the fire still takes, counted from the last time in lava |
+| `whatBurnsLongerIsNoReasonToEat` | After that time they do not eat against a fire |
+| `waterIsNearEnoughIfTheyGetThereAlive` | Water counts only if the health lasts for the way there |
 
 ## Eating (`core/eating`)
 
@@ -2194,6 +2198,21 @@ What the player may eat or drink now, and what the reply says about its effects.
 | `tellsTheEffectsThatCame` | The new effects in a fixed order, each with its seconds |
 | `anEffectCountsAgainWhenItIsLongerOrStronger` | An effect that the player had already is told when it is longer or stronger now |
 | `tellsNothingWhenNoEffectCame` | Without a new effect there is nothing to tell |
+
+### HealRulesTest
+
+What a player who burns eats or drinks to live.
+
+| Test | What it checks |
+|---|---|
+| `whoeverWillLiveEatsWhatFillsMost` | One with enough health eats the food with the most saturation |
+| `whoeverWillLiveKeepsWhatIsGoodForMore` | They keep golden apples and potions, also when they live only because health comes back |
+| `whoeverWouldDieHasWhatIsJustEnough` | Of what is enough, the one that gives the least |
+| `somethingOrdinaryGoesFirstIfItIsEnough` | Beef before a golden apple if it saves them, too |
+| `ifNothingIsEnoughWhatGivesMostGoesFirst` | Otherwise what gives the most; food that does not make them full gives nothing yet |
+| `foodThatDoesNotMakeThemFullIsBetterThanNothing` | But without anything else they eat that |
+| `anEffectThatTheyHaveDoesNotCountTwice` | No second golden apple while the first one works |
+| `whatDoesNotHelpStaysInTheInventory` | Not what is harmful, does nothing for the health, or cannot be eaten now |
 
 ### EatProgressTest
 

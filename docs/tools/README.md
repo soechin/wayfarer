@@ -210,7 +210,8 @@ Lava kills a player without armor within about 3 seconds (measured), and the AI 
 
 1. They swim to the nearest shore. What a shore is, and how they get there, is the same as [in water](goto.md#out-of-water), only slower: about 27 ticks for a block to a side and 30 for one up (measured).
 2. Then they walk on to the nearest place without lava, or anything else that hurts, on any of its 8 sides, if there is one within about 5 steps.
-3. If they burn then, they put out the fire. With a `water_bucket` in the inventory, they pour the water where they stand and take it back. Without one, they walk into the nearest water within about 20 steps, if there is any.
+3. If they burn then, they put out the fire. With a `water_bucket` in the inventory, they pour the water where they stand and take it back. Without one, they walk into the nearest water within about 20 steps, if they get there alive.
+4. If they cannot, they eat at once until they are full, because a full player gets health back. If they would die all the same, they have something stronger, such as a `golden_apple` or a potion of healing or fire resistance: the weakest that is enough. After every meal they look whether they get to the water now.
 
 For the AI it is like [fighting back](#fighting-back): a running action ends with `ERR IN_LAVA`, the others answer that until the AI has been told, `get_status` waits until it is over, and the next success tells how it went. It comes before a fight, which ends with `stopped=in_lava`.
 
@@ -227,6 +228,7 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 | `pos`, `health` | Where they are then, and their health |
 | `burning` | `true` when they are still on fire, and it hurts them |
 | `poured` | Where the water still is that they have poured, when they could not take it back |
+| `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
 | `way_out` | `false` when there is no shore. The action went on then |
 
 What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
@@ -237,7 +239,14 @@ What it costs in all, without armor and without getting health back meanwhile (m
 | 2 blocks | 18 | 19 | up to 31 |
 | 3 blocks | the lava alone takes about 21 | the same | the same |
 
-So a `water_bucket` is worth carrying wherever there is lava, except in the nether, where water evaporates and the fire goes on.
+What is left of 20 health when the fire is out, without armor, for a player who gets health back as usual (measured):
+
+| From the shore | Full, with nothing | `cooked_beef`, food 14 | Full, with a `golden_apple` | Full, with a potion of fire resistance |
+|---|---|---|---|---|
+| 1 block | 3 | 8 | 14 | 15 |
+| 2 blocks | dies | dies | 8 | 6 |
+
+So a `water_bucket` is worth carrying wherever there is lava. In the nether water evaporates, and only the food helps.
 
 - **Without a shore**, as in a pit whose edge is a block higher than the lava, the player stays at the surface, and the AI can act, which helps only one with a potion of Fire Resistance. They look for a way again after 10 seconds.
 - While no action is running, it needs the same as fighting back: the AI has called something in the last 30 seconds, is not paused, and nobody plays by hand.
@@ -455,6 +464,8 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - With a `water_bucket` that is not in the hotbar, they put out the fire and have it again afterwards, and no water is left.
 - Without one, they put it out in water nearby.
 - In the nether they keep the bucket of water, and the event says `burning=true`.
+- Where there is no water, a hungry player with enough health eats until they are full, and keeps their `golden_apple`.
+- A player with 20 health and no other way eats the `golden_apple`, and lives until the fire is out.
 - They walk away from lava that flows over the floor to them.
 - In a fight with a husk, the fight ends with `stopped=in_lava`, and then the player gets out.
 - Pressing B on the way ends it at once and gives the keyboard back.

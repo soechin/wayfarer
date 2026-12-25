@@ -68,6 +68,8 @@ public class LavaGameTest implements FabricClientGameTest {
 			getsOutOfLavaThatFlowsOverTheFloor(ctx, server, mcp);
 			putsOutTheFireWithABucketOfWater(ctx, server, mcp);
 			walksIntoWaterToPutOutTheFire(ctx, server, mcp);
+			eatsWhereThereIsNoWater(ctx, server, mcp);
+			livesThroughTheFireWithAGoldenApple(ctx, server, mcp);
 			comesBeforeAFight(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
@@ -158,6 +160,42 @@ public class LavaGameTest implements FabricClientGameTest {
 		into(ctx, server, POOL, Y);
 		awaitKeyboardAgain(ctx);
 		checkPutOut(ctx, mcp.call(ctx, "get_status"), "in water nearby");
+	}
+
+	/** They have enough health, so they eat until they are full and keep the golden apple. */
+	private static void eatsWhereThereIsNoWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("golden_apple", "cooked_beef 3"));
+		feed(ctx, server, 10);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		awaitKeyboardAgain(ctx);
+		checkAte("cooked_beef,cooked_beef", mcp.call(ctx, "get_status"), "a hungry player");
+		expectCarried(ctx, server, "cooked_beef 1, golden_apple 1", "after eating against the fire");
+		feed(ctx, server, 20);
+	}
+
+	/**
+	 * With 20 health and without getting any back, the fire kills them: one block from the shore, lava takes 8, and the fire 14 more (measured). The
+	 * apple gives 8.
+	 */
+	private static void livesThroughTheFireWithAGoldenApple(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("golden_apple"));
+		server.runOnServer(s -> {
+			BlockScene.player(s).setHealth(20);
+			BlockScene.player(s).getFoodData().setSaturation(0);
+		});
+		// What has hurt them before would put off the first burn.
+		ctx.waitTicks(20);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		awaitKeyboardAgain(ctx);
+		checkAte("golden_apple", mcp.call(ctx, "get_status"), "a player who would die");
+		ctx.waitFor(mc -> !mc.player.isOnFire() || mc.player.isDeadOrDying(), ESCAPE);
+		if (ctx.computeOnClient(mc -> mc.player.isDeadOrDying())) throw new AssertionError("the golden apple should have saved the player");
+		server.runCommand("effect clear @p");
 	}
 
 	private static void comesBeforeAFight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -283,6 +321,21 @@ public class LavaGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 20; i++) {
 			ctx.waitTick();
 			checkKeyboard(ctx, "in lava " + when);
+		}
+	}
+
+	private static void feed(ClientGameTestContext ctx, TestServerContext server, int points) {
+		server.runOnServer(s -> {
+			BlockScene.player(s).getFoodData().setFoodLevel(points);
+			BlockScene.player(s).getFoodData().setSaturation(0);
+		});
+		ctx.waitFor(mc -> mc.player.getFoodData().getFoodLevel() == points);
+	}
+
+	/** That the player is out, still burns, and has eaten just this. */
+	private static void checkAte(String ate, String actual, String when) {
+		if (!actual.matches("(?s).*\\n- in_lava out=true pos=" + text(AWAY) + " health=\\S+ burning=true ate=" + ate + "$")) {
+			throw new AssertionError(when + ": expected to have eaten " + ate + " but was <" + actual + ">");
 		}
 	}
 

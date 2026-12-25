@@ -4,6 +4,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
+import wayfarer.client.eating.Eating;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.escaping.EscapeProgress;
 import wayfarer.core.escaping.EscapeProgress.Next;
@@ -13,6 +14,8 @@ import wayfarer.core.observe.Coords;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** The player gets out of lava, away from its edge, and out of the fire if they can. Nobody waits for the reply, so that is the line of news about it. */
@@ -23,6 +26,9 @@ final class Escape implements Action {
 	/** What they are doing of it now, and how. */
 	private Next now = Next.ASHORE;
 	private Action part;
+	/** What they can have now against what the fire takes, or null. */
+	private Eating.Healing healing;
+	private final List<String> ate = new ArrayList<>();
 
 	/**
 	 * @param progress has said that they swim ashore first
@@ -64,19 +70,25 @@ final class Escape implements Action {
 
 	@Override
 	public ToolResult tick() {
-		boolean over = part.tick() != null || now == Next.BATHE && !Dousing.burns(player);
-		return over ? next() : null;
+		progress.tick(player.isInLava());
+		boolean over = now == Next.BATHE && !Dousing.burns(player) || now == Next.EAT && player.isInLava();
+		ToolResult result = over ? part.interrupted(Interruption.IN_LAVA) : part.tick();
+		if (result == null) return null;
+		if (now == Next.EAT && result.ok()) ate.add(healing.name());
+		return next();
 	}
 
 	/** Begins what comes next, or answers the reply when that is nothing. */
 	private ToolResult next() {
-		now = progress.next(player.isInLava(), Dousing.burns(player));
+		healing = Eating.healing(player, progress.loses());
+		now = progress.next(player.isInLava(), Dousing.burns(player), healing != null);
 		part = switch (now) {
 			case ASHORE -> Shore.ashore(player).walk();
 			case AWAY -> Shore.away(player).walk();
 			case POUR -> dousing.pour();
 			case TAKE_BACK -> dousing.takeBack();
-			case BATHE -> Shore.toWater(player).walk();
+			case BATHE -> Shore.toWater(player, this::isWorthIt).walk();
+			case EAT -> healing.meal();
 			case OUT, STUCK -> null;
 		};
 		if (part != null) return null;
@@ -85,12 +97,19 @@ final class Escape implements Action {
 			case STUCK -> over("stuck");
 			case OUT -> over(null);
 			// What is not possible, such as to pour without a bucket, is left out.
-			case AWAY, POUR, TAKE_BACK, BATHE -> next();
+			case AWAY, POUR, TAKE_BACK, BATHE, EAT -> next();
 		};
+	}
+
+	/** Whether they go into water so many steps away now. If they would not get there, they eat first, and without food they try. */
+	private boolean isWorthIt(int steps) {
+		return healing == null || EscapeProgress.reaches(steps, player.getHealth() + player.getAbsorptionAmount());
 	}
 
 	@Override
 	public ToolResult interrupted(Interruption why) {
+		// It lets go of the keys.
+		part.interrupted(why);
 		return over(why.name().toLowerCase(Locale.ROOT));
 	}
 
@@ -99,6 +118,7 @@ final class Escape implements Action {
 		BlockPos poured = dousing.left();
 		return ToolResult.ok(Kv.of("in_lava").put("out", stopped == null ? true : null).put("stopped", stopped)
 			.put("pos", Coords.block(player.getX(), player.getY(), player.getZ())).put("health", player.getHealth())
-			.put("burning", Dousing.burns(player) ? true : null).put("poured", poured == null ? null : BlockSurroundings.text(poured)));
+			.put("burning", Dousing.burns(player) ? true : null)
+			.put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured)));
 	}
 }

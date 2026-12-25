@@ -10,13 +10,15 @@ import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
+import java.util.function.IntPredicate;
+
 /** The ways out of lava and out of the fire, from where the player is now. Client thread only. */
 final class Shore {
 	/**
 	 * How the search for a way went.
 	 *
 	 * @param walk the way, or null if there is none
-	 * @param none whether there is none, rather than that nobody can tell yet, because the player is in the air beside the lava
+	 * @param none whether there is none, rather than that nobody can tell yet, because the player is in the air beside the lava, or that it is too long
 	 */
 	record Way(Action walk, boolean none) {
 	}
@@ -39,11 +41,16 @@ final class Shore {
 		return along(player, grid, place, PathFinder.away(grid, place));
 	}
 
-	/** Into water nearby. */
-	static Way toWater(LocalPlayer player) {
+	/**
+	 * Into water nearby.
+	 *
+	 * @param near whether that is worth it when it is so many steps away
+	 */
+	static Way toWater(LocalPlayer player, IntPredicate near) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
-		return along(player, grid.intoWater(), place, PathFinder.toWater(grid, place));
+		PathFinder.Result way = PathFinder.toWater(grid, place);
+		return way.found() && !near.test(way.steps().size()) ? new Way(null, false) : along(player, grid.intoWater(), place, way);
 	}
 
 	private static Way along(LocalPlayer player, Grid grid, Pos place, PathFinder.Result way) {
