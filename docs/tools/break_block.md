@@ -93,7 +93,7 @@ Every tick, the block must still be in reach and in sight, and [rules](#what-it-
 It waits, for at most 3 seconds, while:
 
 - a mob is in front of the block
-- the player has a screen open
+- the player has a [screen with items](README.md#while-a-screen-is-open) open and the tool is outside the hotbar
 - the player uses an item, such as a shield
 
 ### Confirming
@@ -195,7 +195,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - One of the rules above.
   - The player is in adventure or spectator mode.
 - `NOT_BROKEN`
-  - For 3 seconds something stayed in front of the block, the player had a screen open or the player was using an item.
+  - For 3 seconds something stayed in front of the block, the player had a [screen with items](README.md#while-a-screen-is-open) open and the tool was outside the hotbar, or the player was using an item.
   - It was not broken after 30 seconds.
   - It turned into another block.
   - The server put it back, or did not answer within 5 seconds. When it is the block underfoot, the server also puts the player back on it.
@@ -278,8 +278,9 @@ Waiting and stopping:
 - Pressing B while breaking stops it: the block stays, and the keyboard input is back.
 - When lava comes beside the block while breaking, it stops with the `NOT_ALLOWED` error for that, and the block stays.
 - When the block turns into another one, or mining fatigue makes it take over 30 seconds, it stops and says so.
-- While the inventory stays open, it gives up after 3 seconds and says so.
-- The same block is then broken after all, although the inventory is open for a second in between.
+- When the inventory opens in the middle of a log, that is broken all the same, and so is another one while it stays open. When the AI cancels the call then, the player stops hitting.
+- While the inventory stays open and the pickaxe for a stone is outside the hotbar, it gives up after 3 seconds and says so.
+- When it is closed after a second, the stone is broken with that pickaxe.
 
 Choosing the tool:
 

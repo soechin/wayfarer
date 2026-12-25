@@ -98,6 +98,8 @@ public final class Placing {
 		private final WantedBlock block;
 		private final SneakInput input = new SneakInput();
 		private final ClickProgress progress = new ClickProgress();
+		/** Whether the click opens a screen, as that of a sign does. */
+		private boolean opens;
 		private final MouseHold mouse = new MouseHold();
 		private final BlockPos from;
 		/** What was in the place before the last click. */
@@ -181,7 +183,7 @@ public final class Placing {
 					closeSign();
 					yield null;
 				}
-				case BLOCKED -> notPlaced(Hand.busy(player) != null ? Hand.busy(player)
+				case BLOCKED -> notPlaced(busy() != null ? busy()
 					: out != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
 					: "something is in the way of " + name() + ", such as a mob");
@@ -205,7 +207,7 @@ public final class Placing {
 		private void closeSign() {
 			if (!clicked() || !(placed.getBlock() instanceof SignBlock)) return;
 			if (Minecraft.getInstance().gui.screen() instanceof AbstractSignEditScreen sign) mouse.close(sign);
-			else LateScreens.expect(player, AbstractSignEditScreen.class, mouse, new BlockClick(player, pos, name()));
+			else LateScreens.expect(player, AbstractSignEditScreen.class, mouse, new BlockClick(player, pos, name(), true));
 		}
 
 		/** The server may have turned the block in another way than the client expected, so the reply tells what is there now. */
@@ -229,7 +231,7 @@ public final class Placing {
 			if (refused != null) return refused;
 			Hand.hold(player, slot);
 			boolean steady = look(spot);
-			boolean busy = Hand.busy(player) != null;
+			boolean busy = busy() != null;
 			if (spot.out() != null) {
 				// In the air, sneaking does not hold the player back at the edge.
 				if (!busy && player.onGround()) leanOut(spot.out());
@@ -245,6 +247,8 @@ public final class Placing {
 				}
 				return null;
 			}
+			opens = spot.placed().getBlock() instanceof SignBlock;
+			if (busy() != null) return null;
 			before = now;
 			placed = spot.placed();
 			comesDown = BlockSurroundings.comesDown(player.level(), pos, placed);
@@ -252,6 +256,11 @@ public final class Placing {
 			if (placed.getBlock() instanceof SignBlock) OwnScreens.expect(screen -> clicked() && screen instanceof AbstractSignEditScreen);
 			((UseKey) Minecraft.getInstance()).wayfarer$use(spot.hit().getBlockPos(), spot.hit().getDirection());
 			return null;
+		}
+
+		/** What keeps the player from clicking, or null. */
+		private String busy() {
+			return opens ? Hand.busyToOpen(player) : Hand.busyWithIt(player);
 		}
 
 		/** Looks at the spot, or on the way to the edge straight back at the block; answers whether that is as in the last tick. */

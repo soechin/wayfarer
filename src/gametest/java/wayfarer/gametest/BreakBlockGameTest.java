@@ -92,8 +92,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			stopsWhenLavaComesBesideTheBlock(ctx, server, mcp);
 			stopsWhenTheBlockChanges(ctx, server, mcp);
 			givesUpWhenItTakesTooLong(ctx, server, mcp);
-			givesUpBehindAScreen(ctx, server, mcp);
-			goesOnAfterAScreen(ctx, server, mcp);
+			goesOnBehindAScreen(ctx, server, mcp);
 			waitsWhileThePlayerUsesAnItem(ctx, server, mcp);
 			breaksWithTheBestTool(ctx, server, mcp);
 			choosesTheTool(ctx, server, mcp);
@@ -484,14 +483,6 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void givesUpBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		place(ctx, server, FRONT, "oak_log");
-		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again, or pick another block",
-			breakBlock(ctx, mcp, FRONT), "behind a screen that stays open");
-		ctx.setScreen(() -> null);
-	}
-
 	/** Starts to break a log in front of the player, and waits until the first hit. */
 	private static CompletableFuture<HttpResponse<String>> startOnALog(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FRONT, "oak_log");
@@ -500,14 +491,20 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		return breaking;
 	}
 
-	/** Vanilla makes a player who closes a screen press the attack key again; the AI cannot, so it has to go on by itself. */
-	private static void goesOnAfterAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Vanilla handles no keys while a screen is open, and makes a player who closes it press the attack key again. */
+	private static void goesOnBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var breaking = startOnALog(ctx, server, mcp);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		ctx.waitTicks(SCREEN_TICKS);
-		if (breaking.isDone()) throw new AssertionError("break_block should wait while a screen is open");
+		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "when a screen opens meanwhile", "oak_log");
+		place(ctx, server, FRONT, "oak_log");
+		checkBroke("oak_log", FRONT, breakBlock(ctx, mcp, FRONT), "behind a screen", "oak_log");
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen)) throw new AssertionError("the screen of the player should stay open");
+		breaking = startOnALog(ctx, server, mcp);
+		mcp.cancelLast();
+		ctx.waitFor(mc -> !mc.gameMode.isDestroying());
+		breaking.cancel(true);
 		ctx.setScreen(() -> null);
-		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "after a screen", "oak_log");
+		clear(ctx, server);
 	}
 
 	/** Vanilla ignores the attack key meanwhile. */
@@ -594,6 +591,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, inHand, items);
 		place(ctx, server, FRONT, "stone");
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_BROKEN | the player has a screen open | hint=call break_block again, or pick another block",
+			breakBlock(ctx, mcp, FRONT), "with the pickaxe in the inventory, which stays open");
 		var breaking = mcp.send("break_block", target(FRONT));
 		ctx.waitTicks(SCREEN_TICKS);
 		boolean moved = ctx.computeOnClient(mc -> !mc.player.getMainHandItem().is(Items.OAK_PLANKS));

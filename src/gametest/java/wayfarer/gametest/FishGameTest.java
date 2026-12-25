@@ -36,6 +36,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
+import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.text;
@@ -303,8 +304,9 @@ public class FishGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
 		check("ERR NOT_CAUGHT | the bobber is gone, such as because the player took something else in hand" + AGAIN, mcp.await(ctx, "fish", fishing),
 			"when the player takes something else in hand");
+		carry(ctx, server, 0, inTheInventory("fishing_rod"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_CAUGHT | the player has a screen open" + AGAIN, fish(ctx, mcp, null), "behind a screen that stays open");
+		check("ERR NOT_CAUGHT | the player has a screen open" + AGAIN, fish(ctx, mcp, null), "with the rod in the inventory, which stays open");
 		ctx.setScreen(() -> null);
 		expectNoLine(ctx, server, "behind a screen that stays open");
 

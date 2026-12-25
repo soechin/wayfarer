@@ -95,7 +95,7 @@ final class ThrowingEye implements Action {
 			case CLICKING -> throwIt();
 			case CONFIRMING -> null;
 			case DONE -> progress.over(seen()) ? followed() : null;
-			case BLOCKED -> notUsed(Hand.busy(player) != null ? Hand.busy(player) : "the player's hands are busy, such as with breaking a block");
+			case BLOCKED -> notUsed(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
 			case TAKEN_BACK -> EyeRules.noneFlew();
 			case UNCONFIRMED -> notUsed("the server did not answer whether " + doing() + " has worked");
 		};

@@ -88,7 +88,7 @@ ERR PAUSED | the player paused the AI while bartering with a piglin; given so fa
 - `NOT_BARTERED`
   - 豬布林沒有拿走金錠。
   - 牠看著金錠超過 12 秒，可能是伺服器很慢。
-  - 有東西擋著、玩家開著畫面或正在使用別的物品，超過 3 秒。
+  - 有東西擋著、玩家開著[有物品的畫面](README.zh-TW.md#開著畫面時)而金錠不在快捷欄，或正在使用別的物品，超過 3 秒。
   - 玩家重生或換了維度。
   - AI 取消了呼叫。AI 收不到這個結果。
 - `DEAD`：玩家已經死亡，或途中死亡。

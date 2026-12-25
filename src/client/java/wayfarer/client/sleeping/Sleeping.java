@@ -96,7 +96,7 @@ public final class Sleeping {
 			this.pos = pos;
 			this.bed = Beds.read(player, pos);
 			this.time = time();
-			this.click = new BlockClick(player, pos, "the bed");
+			this.click = new BlockClick(player, pos, "the bed", true);
 		}
 
 		private long time() {

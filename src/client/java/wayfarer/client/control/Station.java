@@ -22,7 +22,7 @@ public final class Station<S extends Screen> {
 	private S screen;
 
 	public Station(LocalPlayer player, BlockPos pos, String name, Class<? extends S> kind) {
-		this(player, new BlockClick(player, pos, name), name, kind);
+		this(player, new BlockClick(player, pos, name, true), name, kind);
 	}
 
 	Station(LocalPlayer player, Click click, String name, Class<? extends S> kind) {

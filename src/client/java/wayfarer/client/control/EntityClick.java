@@ -34,10 +34,8 @@ public final class EntityClick implements Click {
 	public void click() {
 		Vec3 aim = MobSight.of(player, mob).aim();
 		int harmless = Carried.slot(player, stack -> !changesMobs(stack));
-		if (aim == null || harmless < 0) return;
-		Hand.hold(player, harmless);
+		if (aim == null || harmless < 0 || Hand.busyToOpen(player) != null || !Hand.hold(player, harmless)) return;
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
-		if (changesMobs(player.getMainHandItem())) return;
 		((UseKey) Minecraft.getInstance()).wayfarer$use(mob);
 		pressed = true;
 	}
@@ -58,7 +56,7 @@ public final class EntityClick implements Click {
 
 	@Override
 	public String obstacle() {
-		String busy = Hand.busy(player);
+		String busy = Hand.busyToOpen(player);
 		return busy != null ? busy : "something is in the way of " + name;
 	}
 

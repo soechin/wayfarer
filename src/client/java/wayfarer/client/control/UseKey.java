@@ -8,7 +8,8 @@ import net.minecraft.world.entity.Entity;
 public interface UseKey {
 	/**
 	 * Presses the key in the coming tick if the player then looks at this side of {@code block}. Nothing happens when something
-	 * is in front of it, a screen is open, or the player is using an item.
+	 * is in front of it, or the player is using an item. What opens a screen is not to be clicked on while the player looks at another one, see
+	 * {@link Hand#busyToOpen}.
 	 */
 	void wayfarer$use(BlockPos block, Direction side);
 
@@ -17,8 +18,8 @@ public interface UseKey {
 
 	/**
 	 * Presses the key in the coming tick as if there were nothing in the crosshair, so that no chest opens and no mob is touched, but the
-	 * item in hand is used. For one that looks for its target by itself, such as a bucket. Nothing happens when a screen is open, or the
-	 * player is using an item.
+	 * item in hand is used. For one that looks for its target by itself, such as a bucket. Nothing happens when the player is
+	 * using an item.
 	 */
 	void wayfarer$useInHand();
 
@@ -38,8 +39,7 @@ public interface UseKey {
 	void wayfarer$hold();
 
 	/**
-	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick, but
-	 * not while a screen is open.
+	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick.
 	 */
 	void wayfarer$letGo();
 }

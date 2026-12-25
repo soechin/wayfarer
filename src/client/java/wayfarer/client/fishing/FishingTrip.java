@@ -83,7 +83,7 @@ final class FishingTrip implements Action {
 				yield follow();
 			}
 			case GONE -> notCaught("the bobber is gone, such as because the player took something else in hand");
-			case BLOCKED -> notCaught(Hand.busy(player) != null ? Hand.busy(player) : "the player's hands are busy, such as with breaking a block");
+			case BLOCKED -> notCaught(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
 			case UNCONFIRMED -> notCaught("the server did not answer the click with the fishing_rod; it may not allow it");
 		};
 	}
@@ -109,7 +109,7 @@ final class FishingTrip implements Action {
 		if (Hand.busy(player) != null) return null;
 		ToolResult end = prepare();
 		if (end != null) return end;
-		Hand.hold(player, rod().stack());
+		if (!Hand.hold(player, rod().stack())) return null;
 		player.setXRot(look.x);
 		player.setYRot(look.y);
 		press();
@@ -124,7 +124,7 @@ final class FishingTrip implements Action {
 		if (Hand.busy(player) != null) return null;
 		Choice rod = rod();
 		if (rod.answer() != null) return catches.addTo(rod.answer());
-		Hand.hold(player, rod.stack());
+		if (!Hand.hold(player, rod.stack())) return null;
 		if (cast.strayed()) strayed = stray(player.fishing);
 		else haul = haul();
 		press();

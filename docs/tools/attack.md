@@ -56,7 +56,7 @@ For all of that:
 - In water and on a ladder they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others within 8.
 - A player who leans out over a drop, as to place a block there, first steps back.
-- While the player has a screen open or uses an item, it waits, for at most 3 seconds.
+- While the player uses an item, it waits, for at most 3 seconds. An [open screen](README.md#while-a-screen-is-open) does not matter.
 - The mob that is hit has a red outline, see [On the screen](README.md#on-the-screen).
 
 ### The shield
@@ -83,7 +83,7 @@ Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 bl
 
 ### The weapon
 
-It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools.
+It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools. While a [screen with items](README.md#while-a-screen-is-open) is open, it takes only what is in the hotbar.
 
 - What is precious or enchanted and has 10 uses or fewer left comes last.
 - A sword also hits what stands beside the mob. It is not used when that is something that must not be hit, or a calm neutral mob.
@@ -157,7 +157,7 @@ During a fight the player works that out again every second, with the health tha
   - The creeper blew up.
   - The animal got away.
   - 5 hits in a row did nothing.
-  - The player had a screen open or used an item for 3 seconds.
+  - The player used an item for 3 seconds.
   - It took more than a minute.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.

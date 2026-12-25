@@ -91,7 +91,7 @@ final class GivingGold implements Action {
 		return switch (state) {
 			case CLICKING, ANSWERED -> give(known);
 			case WAITING, TAKEN -> null;
-			case BLOCKED -> ended(BarterRules.blocked(Hand.busy(player)), Open.NOTHING);
+			case BLOCKED -> ended(BarterRules.blocked(Hand.busyWithIt(player)), Open.NOTHING);
 			case REFUSED -> ended(BarterRules.refused(at(piglin)), Open.NOTHING);
 			case UNANSWERED -> ended(BarterRules.unanswered(at(piglin)), Open.ANSWER);
 		};

@@ -177,7 +177,7 @@ While no action is running, because the AI thinks about its next call, they do s
 
 - The last call or action of the AI was at most 30 seconds ago. In real play it never thought for more than 22.
 - The AI is not paused.
-- Nobody plays by hand: no screen is open, no item is in use, and no key is held to walk, jump or hit.
+- Nobody plays by hand: no item is in use, no key is held to walk, jump or hit, and the player does not lie in bed. An [open screen](#while-a-screen-is-open) does not count.
 
 In the fight:
 
@@ -237,6 +237,18 @@ While a screen is open, B does nothing, as in vanilla. There are three exception
 - The screens that the AI opens itself, such as that of a crafting table. While the player types into the search field of the recipe book, a name at an anvil that they have opened, or on a sign, B is a letter like any other.
 - The chat that vanilla opens in bed, for [sleep](sleep.md#keys-in-bed), as long as nothing is written in it.
 - The death screen and the loading screen, because `respawn` goes through them.
+
+## While a screen is open
+
+Only B makes the AI stop. While the player looks at a screen, such as their inventory, the chat or the menu of Esc, the AI plays on: it walks, breaks, places, eats and fights, and the player still [fights back by themselves](#fighting-back). The screen stays open.
+
+Some things wait until it is closed, for at most 3 seconds. Then the error says `the player has a screen open`:
+
+- Taking something in hand from outside the hotbar, while the screen shows items, such as the inventory or a chest. The player may be moving them. In a fight the best weapon in the hotbar is used instead.
+- What moves items in the inventory, such as `craft` and `equip`.
+- What opens a screen itself, such as a chest, a bed or a sign. It would take the place of the one that the player looks at.
+
+In a singleplayer world that is not open to LAN, the menu of Esc stops the whole game, as in vanilla. Then mobs do nothing either, and everything goes on when it is closed.
 
 ## Mouse
 
@@ -315,7 +327,9 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
 - On a ladder, the player turns to a husk behind them.
-- They do nothing while paused, with the inventory open, while a key to walk is held, and 30 seconds after the last call.
+- They do so too with the inventory open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
+- When a fight with a shield ends behind the chat, the shield is down.
+- They do nothing while paused, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 
 ### GetSurroundingsGameTest

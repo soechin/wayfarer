@@ -22,15 +22,18 @@ public final class BlockClick implements Click {
 	private final BlockPos pos;
 	/** What the player calls the block, such as {@code the crafting table}. */
 	private final String name;
+	private final boolean opens;
 	/** Whether the player has looked at the block for a tick, in which the server heard that they do not sneak. */
 	private boolean looked;
 	/** Whether the use key has been pressed on it. */
 	private boolean pressed;
 
-	public BlockClick(LocalPlayer player, BlockPos pos, String name) {
+	/** @param opens whether it opens a screen, so that it waits until the player has closed theirs */
+	public BlockClick(LocalPlayer player, BlockPos pos, String name, boolean opens) {
 		this.player = player;
 		this.pos = pos;
 		this.name = name;
+		this.opens = opens;
 	}
 
 	/** A point on the block to click on, or null if the player cannot see or reach any. */
@@ -58,7 +61,7 @@ public final class BlockClick implements Click {
 	@Override
 	public void click() {
 		BlockHitResult spot = spot(player, pos);
-		if (spot == null) return;
+		if (spot == null || opens && Hand.busyToOpen(player) != null) return;
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.getLocation());
 		if (looked) {
 			((UseKey) Minecraft.getInstance()).wayfarer$use(pos, spot.getDirection());
@@ -74,7 +77,7 @@ public final class BlockClick implements Click {
 
 	@Override
 	public String obstacle() {
-		String busy = Hand.busy(player);
+		String busy = opens ? Hand.busyToOpen(player) : Hand.busy(player);
 		return busy != null ? busy : "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
 	}
 

@@ -22,6 +22,8 @@ import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockChanges;
 
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -124,6 +126,13 @@ final class BlockScene {
 		List<String> ids = items.stream().map(BlockScene::id).toList();
 		ctx.waitFor(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(item -> !item.isEmpty())
 			.map(item -> item.getItem().toString()).toList().equals(ids));
+	}
+
+	/** For {@link #carry}: the item in the first slot outside the hotbar, which is full of sticks. */
+	static List<String> inTheInventory(String item) {
+		List<String> items = new ArrayList<>(Collections.nCopies(Inventory.SELECTION_SIZE, "stick"));
+		items.add(item);
+		return items;
 	}
 
 	static boolean isItem(ItemStack stack, String item) {

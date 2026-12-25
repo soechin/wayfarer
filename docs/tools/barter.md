@@ -88,7 +88,7 @@ ERR PAUSED | the player paused the AI while bartering with a piglin; given so fa
 - `NOT_BARTERED`
   - The piglin did not take the ingot.
   - It has looked at it for 12 seconds. The server may be slow.
-  - Something was in the way, the player had a screen open, or was using something else, for 3 seconds.
+  - Something was in the way, the player had a [screen with items](README.md#while-a-screen-is-open) open and the gold was outside the hotbar, or they were using something else, for 3 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.

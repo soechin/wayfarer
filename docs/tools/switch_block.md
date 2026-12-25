@@ -47,7 +47,7 @@ drops
 
 - The player looks at the block, clicks on it and stands still.
 - It does not matter what they have in hand, and nothing of it is used: vanilla asks the block first, and the item only when the block does nothing. So a door opens with a block in hand, and an axe does not scrape a copper door.
-- While something is in the way it waits, for at most 3 seconds: a mob in front of the block, a screen that the player has open, or an item in use, such as a shield.
+- While something is in the way it waits, for at most 3 seconds: a mob in front of the block, or an item in use, such as a shield.
 - Before the click it looks at the block again in every tick. When somebody else has opened the door by then, it does not close it again.
 - The client changes most blocks by itself first, and the server can undo that. So it answers only when the server has.
 
@@ -102,7 +102,7 @@ The reply tells only of the block itself. What a lever or button does to other b
   - The player would fall, or something would fall on them.
   - The player is in spectator mode, or in adventure mode for repeaters, comparators and daylight detectors.
 - `NOT_SWITCHED`
-  - The player had a screen open or used an item, or something was in the way, such as a mob, for 3 seconds.
+  - The player used an item, or something was in the way, such as a mob, for 3 seconds.
   - The server undid it or did not do it. The error says what is there now.
   - The server did not answer for 5 seconds.
   - The player respawned or changed dimension before the server confirmed it.
@@ -124,6 +124,7 @@ Switched:
 - A trapdoor and a fence gate, opened and closed.
 - All of these with cobblestone in hand, which is still there afterwards, and a rusty copper door with an axe in hand, which leaves the rust on it.
 - A gate in a wall across the platform, and then a door. `goto` gets through each of them afterwards.
+- A door, while the inventory is open.
 - A lever, on and off, without a state.
 - A button. A lamp beside it, which changes with each signal, is lit, and the button goes off by itself.
 - A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.
@@ -147,7 +148,7 @@ Refused:
 
 Waiting and stopping:
 
-- `NOT_SWITCHED`: the inventory stays open, or a villager stays in front, for 3 seconds. The door is still closed.
+- `NOT_SWITCHED`: a villager stays in front for 3 seconds. The door is still closed.
 - `NOT_SWITCHED`: the server undoes it.
 - Pressing B after the first of three clicks on a repeater, or a stone that comes in front of it then. The error says that it went from 1 to 2.
 - Pressing B while a villager is in the way stops it, and the gate stays closed.

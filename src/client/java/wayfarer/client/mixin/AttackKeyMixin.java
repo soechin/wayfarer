@@ -1,6 +1,7 @@
 package wayfarer.client.mixin;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,11 +23,14 @@ import wayfarer.client.control.AttackKey;
 
 /**
  * Lets the AI press and hold the attack key. Vanilla hits only while the key is down and the game has the mouse
- * ({@code Minecraft.handleKeybinds}), but the player may use the mouse elsewhere while the AI plays. Everything after that
- * decision is vanilla's, so the server gets the same packets as from a player.
+ * ({@code Minecraft.handleKeybinds}), but the player may use the mouse elsewhere or look at a screen while the AI plays. Everything after
+ * that decision is vanilla's, so the server gets the same packets as from a player.
  */
 @Mixin(Minecraft.class)
 public abstract class AttackKeyMixin implements AttackKey {
+	@Shadow
+	@Final
+	public Gui gui;
 	@Shadow
 	public HitResult hitResult;
 	@Shadow
@@ -53,6 +58,12 @@ public abstract class AttackKeyMixin implements AttackKey {
 	/** Whether the attack broke the block at once. */
 	@Shadow
 	protected abstract boolean startAttack();
+
+	@Shadow
+	protected abstract void continueAttack(boolean held);
+
+	@Shadow
+	public abstract boolean isPaused();
 
 	@Override
 	public void wayfarer$attack(BlockPos block) {
@@ -105,6 +116,18 @@ public abstract class AttackKeyMixin implements AttackKey {
 		// Vanilla tells the server to start on a block when the key goes down. Holding it does so only for another block than
 		// the last one, so a block that was left half broken would not start again.
 		return gameMode.isDestroying() || !startAttack();
+	}
+
+	/**
+	 * Vanilla does not handle the keys while a screen is open. The key goes up here, too, when the AI stops in the middle of a block. Cost: a block that the
+	 * player was breaking by hand when they opened the screen begins anew at once, and not only when they close it.
+	 */
+	@SuppressWarnings("unused") // Mixin calls it
+	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;",
+		ordinal = 1))
+	private void wayfarer$pressBehindScreen(CallbackInfo ci) {
+		if (gui.screen() == null || player == null || isPaused()) return;
+		if (wayfarer$entity != null || wayfarer$block != null || gameMode.isDestroying()) continueAttack(false);
 	}
 
 	@SuppressWarnings("unused") // Mixin calls it

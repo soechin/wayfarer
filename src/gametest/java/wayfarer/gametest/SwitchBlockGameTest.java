@@ -309,8 +309,9 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 	private static void waitsWhileSomethingIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		placeDoor(ctx, server, FLOOR, "oak_door", "");
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_SWITCHED | the player has a screen open" + AGAIN, call(ctx, mcp, FLOOR, "open"), "with the inventory open");
+		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=open", call(ctx, mcp, FLOOR, "open"), "with the inventory open");
 		ctx.setScreen(() -> null);
+		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=closed", call(ctx, mcp, FLOOR, "closed"), "after that");
 		BlockPos between = FLOOR.north();
 		BlockScene.summonVillager(ctx, server, between);
 		check("ERR NOT_SWITCHED | something is in the way of oak_door at " + FLOOR_TEXT + ", such as a mob" + AGAIN, call(ctx, mcp, FLOOR, "open"),

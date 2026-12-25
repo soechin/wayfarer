@@ -138,10 +138,11 @@ public final class PlayerControl {
 
 	/**
 	 * Whether the AI has only stopped to think, so that nobody else moves the player. Design choice: whoever sits at the keyboard comes first,
-	 * and gets the player with any key that moves them or hits. Cost: mobs hurt the player while such a key is held.
+	 * and gets the player with any key that moves them or hits. Cost: mobs hurt the player while such a key is held. A screen does not count: mobs
+	 * go on behind it, unless the game is paused. Cost: the player walks while somebody reads or sorts items.
 	 */
 	private boolean isLeftToTheAi(Minecraft mc) {
-		if (!control.playing().goesOn() || control.paused() || mc.gui.screen() != null || mc.player.isUsingItem()) return false;
+		if (!control.playing().goesOn() || control.paused() || mc.player.isSleeping() || mc.player.isUsingItem()) return false;
 		Input keys = mc.player.input.keyPresses;
 		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}

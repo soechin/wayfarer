@@ -21,8 +21,8 @@ public interface AttackKey {
 	void wayfarer$forget();
 
 	/**
-	 * Whether the last {@link #wayfarer$attack} met its block or entity; otherwise something was in front of it, a screen was open, or
-	 * the player was using an item.
+	 * Whether the last {@link #wayfarer$attack} met its block or entity; otherwise something was in front of it, or the player was
+	 * using an item.
 	 */
 	boolean wayfarer$attacked();
 

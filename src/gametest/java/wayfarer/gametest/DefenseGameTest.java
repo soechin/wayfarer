@@ -5,11 +5,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
@@ -22,6 +24,7 @@ import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.BlockScene.target;
@@ -75,6 +78,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 			letsTheAiGetAway(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
 			fightsWhileTheAiThinks(ctx, server, mcp);
+			fightsBehindAScreen(ctx, server, mcp);
+			lowersTheShieldBehindAScreen(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
@@ -200,6 +205,44 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
+	/** While the inventory is open, the iron sword outside the hotbar stays there. The chat stands for all that show no items, such as the menu of Esc on a LAN. */
+	private static void fightsBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = inTheInventory("iron_sword");
+		items.set(1, "stone_sword");
+		for (boolean inventory : new boolean[] {true, false}) {
+			carry(ctx, server, 0, items);
+			mcp.call(ctx, "get_status");
+			ctx.runOnClient(mc -> mc.gui.setScreen(inventory ? new InventoryScreen(mc.player) : new ChatScreen("", false)));
+			summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+			hurt(ctx, server, "husk");
+			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+			awaitKeyboard(ctx);
+			checkEnd("attacked by=husk killed=husk with=" + (inventory ? "stone" : "iron") + "_sword health=19", mcp.call(ctx, "get_status"),
+				"a fight behind " + (inventory ? "the inventory" : "the chat"));
+			if (ctx.computeOnClient(mc -> mc.gui.screen() == null)) throw new AssertionError("the screen of the player should stay open");
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			reset(ctx, server);
+		}
+	}
+
+	/** Vanilla lets go of nothing while a screen is open. The husk cannot be hurt, so the fight ends while the player still guards against it. */
+	private static void lowersTheShieldBehindAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		mcp.call(ctx, "get_status");
+		ctx.runOnClient(mc -> mc.gui.setScreen(new ChatScreen("", false)));
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Invulnerable:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> mc.player.isUsingItem());
+		awaitKeyboard(ctx);
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the shield should be down after the fight");
+		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "a fight with a shield behind the chat");
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		reset(ctx, server);
+	}
+
 	/** The player has not killed it, as when one burns in the sun, unless they have hit it shortly before. */
 	private static void tellsOfAMobThatDiesByItself(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
@@ -237,7 +280,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "get_status");
 	}
 
-	/** While the AI is paused, or is not there any more, or somebody uses the keyboard, the player does nothing by themselves. */
+	/** While the AI is paused, or is not there any more, or somebody uses the keys that move them, the player does nothing by themselves. */
 	private static void leavesThePlayerAlone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		mcp.call(ctx, "get_status");
@@ -247,9 +290,6 @@ public class DefenseGameTest implements FabricClientGameTest {
 		checkLeftAlone(ctx, server, "while paused");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		ctx.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
-		checkLeftAlone(ctx, server, "with the inventory open");
-		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		// The player walks against a block.
 		place(ctx, server, new BlockPos(0, FEET, -1), "stone");
 		ctx.getInput().holdKey(options -> options.keyDown);

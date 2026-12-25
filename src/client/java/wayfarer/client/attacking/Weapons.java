@@ -9,8 +9,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import wayfarer.client.control.Hand;
 import wayfarer.client.world.Carried;
 import wayfarer.core.attacking.Weapon;
 import wayfarer.core.attacking.Weapon.Charge;
@@ -46,8 +48,10 @@ final class Weapons {
 		return item.isEmpty() ? "none" : Carried.id(item.getItem());
 	}
 
+	/** What they can take in hand now, by its slot: only the hotbar while they may be moving items themselves. */
 	private static List<Weapon> carried(LocalPlayer player) {
-		return player.getInventory().getNonEquipmentItems().stream().map(item -> weapon(player, item)).toList();
+		int slots = Hand.showsItems() ? Inventory.SELECTION_SIZE : Inventory.INVENTORY_SIZE;
+		return player.getInventory().getNonEquipmentItems().stream().limit(slots).map(item -> weapon(player, item)).toList();
 	}
 
 	/** What the item does. Cost: enchantments do not count, because only the server works out what they add. */

@@ -80,7 +80,7 @@ final class UsingOnAnimal implements Action {
 			case DONE -> used();
 			case NEXT -> nothingCame() ? aim() : unconfirmed();
 			case GIVEN_UP -> nothingCame() ? triedEnough() : unconfirmed();
-			case BLOCKED -> ToolResult.error(ErrorCode.NOT_USED, Hand.busy(player) != null ? Hand.busy(player)
+			case BLOCKED -> ToolResult.error(ErrorCode.NOT_USED, Hand.busyWithIt(player) != null ? Hand.busyWithIt(player)
 				: "something is in the way of " + doing());
 		};
 	}

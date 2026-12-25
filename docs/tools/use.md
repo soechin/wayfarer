@@ -266,7 +266,7 @@ An item from elsewhere in the inventory changes places with what is in hand. Wha
 
 It waits for at most 3 seconds:
 
-- While the player has a screen open, or uses an item such as a shield.
+- While the player has a [screen with items](README.md#while-a-screen-is-open) open and the item is outside the hotbar, or uses an item such as a shield.
 - While a mob is where lava is to become obsidian, or where the fire is to be.
 - While a mob is in front of the block that the item is used on.
 
@@ -372,7 +372,7 @@ Campfires, candles and tnt are not lit.
 - `NOT_USED`
   - There is no room for the full bucket or bottle.
   - 5 animals did not eat, and there is another one; the hint says where.
-  - For 3 seconds something was in the way, the player had a screen open or the player was using an item.
+  - For 3 seconds something was in the way, the player had a [screen with items](README.md#while-a-screen-is-open) open and the item was outside the hotbar, or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
   - The ender eye did not fly, because there is no stronghold, or it was not in sight for long enough to tell the way.
   - The player respawned or changed dimension before the server had confirmed it. When it was confirmed, the answer is `OK`, as for the last ender eye from inside the ring.
@@ -504,7 +504,7 @@ On the same platform, in a flat world with structures. The test asks the server 
 - Pressing B once the eye is 2 blocks away: the reply still tells the way. Pressing it at once: `PAUSED`. Either way only one eye has flown.
 - 200 blocks to the side of the eyes before: the reply has the exact place of the stronghold.
 - Less than 12 blocks beside the stronghold: `near=true` with the exact place, from high above and from below y=0. Pressing B while the eye is on its way there: the same place, from both heights.
-- `NOT_USED`: an eye that is gone at once, and a screen that stays open.
+- `NOT_USED`: an eye that is gone at once, and the inventory that stays open with the eye outside the hotbar.
 - `NOT_ALLOWED`: in the nether.
 
 `UseOnBlockGameTest`, whose world has no structures, checks that no eye flies there and none is used up.

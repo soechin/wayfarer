@@ -137,7 +137,8 @@ This works with the mouse free, too, and the player's own mouse movements do not
 It waits, for at most 3 seconds, while:
 
 - a mob is in the place or in front of it
-- the player has a screen open
+- the player has a [screen with items](README.md#while-a-screen-is-open) open and the block is outside the hotbar
+- the player has any screen open and the block is a sign, which opens one itself
 - the player uses an item, such as a shield
 
 ### Checks on the way
@@ -210,7 +211,7 @@ The first one that applies is the reason in the reply:
   - A lily pad or frogspawn.
   - The player is riding, or in adventure or spectator mode.
 - `NOT_PLACED`
-  - For 3 seconds something was in the way, no jump got the player out of the place, they did not get to the edge, the player had a screen open or the player was using an item.
+  - For 3 seconds something was in the way, no jump got the player out of the place, they did not get to the edge, the player had a [screen with items](README.md#while-a-screen-is-open) open and the block was outside the hotbar, or the player was using an item.
   - The server took the block back, or did not answer within 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -294,8 +295,8 @@ Waiting and stopping:
 - Where a villager stands it gives up after 3 seconds. When they go away before that, the block is placed.
 - Pressing B stops it: nothing is placed, and the keyboard input is back. The same in the middle of a jump, and at the edge of blue ice, where the player does not slide off.
 - When the dirt is gone from the inventory, or another block comes to the place, it stops with the error for that.
-- While the inventory is open it waits and moves nothing.
-- While the inventory stays open, or the player holds up a shield, it gives up after 3 seconds and says so.
+- While the inventory is open, dirt from the hotbar is placed. For dirt from outside it waits and moves nothing.
+- While the inventory then stays open, or the player holds up a shield, it gives up after 3 seconds and says so.
 
 The server and game modes:
 

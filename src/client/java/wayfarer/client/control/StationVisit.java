@@ -33,7 +33,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	/** @param screen what the server opens for such a block */
 	protected StationVisit(LocalPlayer player, BlockPos pos, String kind, Class<? extends AbstractContainerScreen<? extends M>> screen,
 			ErrorCode unfinished) {
-		this(player, new BlockClick(player, pos, "the " + kind), kind, "using the " + kind + " at " + BlockSurroundings.text(pos), screen, unfinished);
+		this(player, new BlockClick(player, pos, "the " + kind, true), kind, "using the " + kind + " at " + BlockSurroundings.text(pos), screen, unfinished);
 	}
 
 	/**

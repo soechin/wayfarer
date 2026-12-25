@@ -103,14 +103,16 @@ public final class Breaking {
 				changes.wayfarer$acknowledged())) {
 				case HITTING -> {
 					drops.before(around.items());
-					Hand.hold(player, Tools.best(player, state, pos).slot());
+					boolean inHand = Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
-					key.wayfarer$attack(pos);
+					// With something else, the block could drop nothing.
+					if (inHand) key.wayfarer$attack(pos);
+					else key.wayfarer$forget();
 					yield null;
 				}
 				case CONFIRMING -> null;
 				case BROKEN -> watch();
-				case BLOCKED -> notBroken(Hand.busy(player) != null ? Hand.busy(player)
+				case BLOCKED -> notBroken(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player)
 					: "something is in front of " + name() + ", such as a mob");
 				case TOO_LONG -> notBroken(name() + " was not broken after " + BreakProgress.MAX_SECONDS + " seconds");
 				case PUT_BACK -> notBroken("the server put " + name() + " back; it may not allow breaking blocks here");

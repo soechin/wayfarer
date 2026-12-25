@@ -107,7 +107,7 @@ ERR PAUSED | the player paused the AI while fishing; caught so far: cod n=2, sal
   - The bobber landed on a block. The error says where.
   - The bobber caught a mob or an item. The error says what it is and where.
   - The bobber is gone, for example because the player took something else in hand.
-  - The player had a screen open, or was using something else, for 3 seconds.
+  - The player had a [screen with items](README.md#while-a-screen-is-open) open and the rod was outside the hotbar, or they were using something else, for 3 seconds.
   - The server did not answer the click for 5 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -151,7 +151,7 @@ Stopped:
 - `NOT_CAUGHT`: the pond gets a lid of glass while the bobber flies, and a cow appears in front of the bobber. The errors say where they are, and the line is in afterwards. The cow takes 5 of the 6 uses of the rod, which does not break.
 - Pressing B after the first catch: the error tells of it, and the keyboard input is back. The next call uses the line that is still out.
 - Pressing B while a catch flies: the error says `coming=true`, and the player gets it.
-- `NOT_CAUGHT`: the player takes something else in hand, or a screen stays open.
+- `NOT_CAUGHT`: the player takes something else in hand, or the inventory stays open with the rod outside the hotbar.
 - When nothing bites, the answer `stopped=time_up` comes in time, and the line is in.
 
 ### Not checked in the game

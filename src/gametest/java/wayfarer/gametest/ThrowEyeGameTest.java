@@ -40,6 +40,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.text;
@@ -84,7 +85,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			tellsTheWayWhenPaused(ctx, server, mcp, way);
 			throwsOnlyOneWhenPausedAtOnce(ctx, server, mcp);
 			saysWhenTheEyeIsGoneAtOnce(ctx, server, mcp);
-			waitsForAScreen(ctx, server, mcp);
+			waitsForTheInventory(ctx, server, mcp);
 			tellsWhereTwoWaysCross(ctx, server, mcp, stronghold);
 			tellsThatTheStrongholdIsNear(ctx, server, mcp, stronghold);
 			tellsThatItIsNearWhenPaused(ctx, server, mcp, stronghold);
@@ -235,13 +236,13 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			mcp.await(ctx, "use", using), "when the eye is gone at once");
 	}
 
-	private static void waitsForAScreen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("ender_eye"));
+	private static void waitsForTheInventory(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, inTheInventory("ender_eye"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		check("ERR NOT_USED | the player has a screen open | hint=call use again, or pick another place", mcp.call(ctx, "use", eye()),
-			"behind a screen that stays open");
+			"with the eye in the inventory, which stays open");
 		ctx.setScreen(() -> null);
-		expectCarried(ctx, server, "ender_eye 1", "behind a screen that stays open");
+		expectCarried(ctx, server, "ender_eye 1, stick 9", "with the eye in the inventory, which stays open");
 	}
 
 	/** The eyes before were thrown in the middle of the platform. */

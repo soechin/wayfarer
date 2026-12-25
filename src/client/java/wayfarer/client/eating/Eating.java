@@ -119,7 +119,7 @@ public final class Eating {
 				}
 				case EATEN -> null;
 				case DONE -> eaten();
-				case BLOCKED -> notEaten(Hand.busy(player) != null ? Hand.busy(player) : "the player's hands are busy, such as with breaking a block");
+				case BLOCKED -> notEaten(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
 				case STOPPED -> notEaten("the player stopped " + doing() + ", such as by taking something else in hand");
 				case UNCONFIRMED -> {
 					key().wayfarer$letGo();

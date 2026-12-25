@@ -26,6 +26,7 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
+import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -189,7 +190,12 @@ public class EatGameTest implements FabricClientGameTest {
 		var eating = sendAndEat(ctx, server, mcp);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		check("OK ate=bread food=15 left=1", mcp.await(ctx, "eat", eating), "while the player opens a screen");
-		check("ERR NOT_EATEN | the player has a screen open" + AGAIN, eat(ctx, mcp, "bread"), "while a screen stays open");
+		check("OK ate=bread food=20 left=0", eat(ctx, mcp, "bread"), "behind a screen");
+		ctx.setScreen(() -> null);
+		carry(ctx, server, 0, inTheInventory("bread"));
+		food(ctx, server, 10);
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_EATEN | the player has a screen open" + AGAIN, eat(ctx, mcp, "bread"), "with the bread in the inventory, which stays open");
 		ctx.setScreen(() -> null);
 	}
 

@@ -59,7 +59,7 @@ The tool reads from the item which effects it can give, and refuses it when one 
 - The food is taken in hand from anywhere in the inventory, and changes places with what was there. The off hand is not used.
 - It does not matter what the player looks at: no chest opens, and no animal is fed.
 - It eats exactly one. The key is let go as soon as the server has confirmed it.
-- While the player has a screen open it waits, for at most 3 seconds. One that opens during the meal does not matter, except for the pause menu, with which the game ends the meal. Nothing is lost then.
+- While the player has a [screen with items](README.md#while-a-screen-is-open) open and the food is outside the hotbar it waits, for at most 3 seconds. A screen that opens during the meal does not matter, unless it stops the whole game, as the menu of Esc does in singleplayer. That ends the meal. Nothing is lost then.
 - When the player pauses the AI, or the AI cancels the call, the key is let go at once. Nothing is eaten, and nothing is lost.
 
 ## Limits
@@ -83,7 +83,7 @@ The tool reads from the item which effects it can give, and refuses it when one 
   - The player is not hungry, and it cannot be eaten any time.
   - The player is in creative or spectator mode.
 - `NOT_EATEN`
-  - The player had a screen open, or was using something else, for 3 seconds.
+  - The player had a [screen with items](README.md#while-a-screen-is-open) open and the food was outside the hotbar, or they were using something else, for 3 seconds.
   - The player took something else in hand or opened the pause menu during the meal.
   - The server did not confirm it for 5 seconds after it should have been eaten.
   - The player respawned or changed dimension.
@@ -107,7 +107,7 @@ Eaten:
 - Milk, which ends an effect and leaves a bucket.
 - One of two bottles of honey.
 - One of two kinds of potion. When it is not said which one, the error names both.
-- Bread while the inventory opens in the middle of it.
+- Bread while the inventory opens in the middle of it, and another one while it stays open.
 
 Refused:
 

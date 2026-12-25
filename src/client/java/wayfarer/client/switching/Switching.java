@@ -116,7 +116,7 @@ public final class Switching {
 		}
 
 		private void startClick() {
-			click = new BlockClick(player, pos, block.id());
+			click = new BlockClick(player, pos, block.id(), false);
 			progress = new ClickProgress();
 		}
 

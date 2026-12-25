@@ -3,6 +3,7 @@ package wayfarer.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,12 +27,15 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 
 /**
- * Lets the AI press and hold the use key, also while the player uses the mouse elsewhere. It is pressed where vanilla handles the keys,
- * after the crosshair has been brought up to date in this tick. Everything after that is vanilla's, so the server gets the
+ * Lets the AI press and hold the use key, also while the player uses the mouse elsewhere or looks at a screen. It is pressed where vanilla handles the
+ * keys, after the crosshair has been brought up to date in this tick. Everything after that is vanilla's, so the server gets the
  * same packets as from a player.
  */
 @Mixin(Minecraft.class)
 public abstract class UseKeyMixin implements UseKey {
+	@Shadow
+	@Final
+	public Gui gui;
 	@Shadow
 	public HitResult hitResult;
 	@Shadow
@@ -57,12 +62,18 @@ public abstract class UseKeyMixin implements UseKey {
 	/** Whether the AI holds the key in this tick. */
 	@Unique
 	private boolean wayfarer$held;
+	/** Whether the item in use is one that the AI has begun to use, such as a shield. */
+	@Unique
+	private boolean wayfarer$begun;
 	/** Whether the key that is being handled is the AI's. */
 	@Unique
 	private boolean wayfarer$pressing;
 
 	@Shadow
 	protected abstract void startUseItem();
+
+	@Shadow
+	public abstract boolean isPaused();
 
 	@Override
 	public void wayfarer$use(BlockPos block, Direction side) {
@@ -118,6 +129,19 @@ public abstract class UseKeyMixin implements UseKey {
 		return !wayfarer$held;
 	}
 
+	/**
+	 * Vanilla does not handle the keys while a screen is open, neither to press them nor to let go. What the player has begun to use themselves
+	 * goes on, as in vanilla. It comes after the attack key ({@code AttackKeyMixin}), as there.
+	 */
+	@SuppressWarnings("unused") // Mixin calls it
+	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;",
+		ordinal = 1, shift = At.Shift.AFTER))
+	private void wayfarer$pressBehindScreen(CallbackInfo ci) {
+		if (gui.screen() == null || player == null || isPaused()) return;
+		if (wayfarer$begun && !wayfarer$held && player.isUsingItem()) gameMode.releaseUsingItem(player);
+		wayfarer$pressUse(ci);
+	}
+
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleKeybinds", at = @At("TAIL"))
 	private void wayfarer$pressUse(CallbackInfo ci) {
@@ -131,6 +155,7 @@ public abstract class UseKeyMixin implements UseKey {
 		wayfarer$pressing = true;
 		startUseItem();
 		wayfarer$pressing = false;
+		wayfarer$begun = player.isUsingItem();
 		if (changes.wayfarer$lastSent() != before) wayfarer$used = true;
 		hitResult = crosshair;
 	}
@@ -177,5 +202,6 @@ public abstract class UseKeyMixin implements UseKey {
 		wayfarer$clickedEntity = null;
 		wayfarer$hand = null;
 		wayfarer$held = false;
+		if (player == null || !player.isUsingItem()) wayfarer$begun = false;
 	}
 }

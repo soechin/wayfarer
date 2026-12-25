@@ -637,9 +637,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		// The pickaxe in hand does nothing when the use key is held; the dirt would be placed.
 		carry(ctx, server, 0, List.of("stone_pickaxe", "dirt"));
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		check("ERR NOT_PLACED | the player has a screen open" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"), "behind a screen that stays open");
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "dirt"), "behind a screen");
 		ctx.setScreen(() -> null);
+		clear(ctx, server);
 
+		carry(ctx, server, 0, List.of("stone_pickaxe", "dirt"));
 		server.runCommand("item replace entity @a weapon.offhand with shield");
 		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
 		holdMouse(ctx, true);
@@ -657,9 +659,10 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		items.add("dirt");
 		carry(ctx, server, 0, items);
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		check("ERR NOT_PLACED | the player has a screen open" + AGAIN, placeBlock(ctx, mcp, FLOOR, "dirt"), "with the dirt in the inventory, which stays open");
 		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
 		ctx.waitTicks(WAIT_TICKS);
-		if (placing.isDone()) throw new AssertionError("place_block should wait while a screen is open");
+		if (placing.isDone()) throw new AssertionError("place_block should wait while the inventory is open");
 		if (ctx.computeOnClient(mc -> !mc.player.getMainHandItem().is(Items.STONE_PICKAXE))) {
 			throw new AssertionError("no item should move while the inventory is open");
 		}
