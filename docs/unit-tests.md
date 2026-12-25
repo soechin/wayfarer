@@ -1328,13 +1328,14 @@ What goes into an anvil, why nothing does, why the player does not take what com
 | `aNameThatTheGameDoesNotAllowIsRefused` | A name with a character that the game leaves out, and one with a character too many, are refused |
 | `whatIsNotInTheInventoryIsRefused` | The hint tells what to do with something that is worn |
 | `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | A new sword with more enchantments is left alone, and so are renamed ingots |
+| `whatIsNotMeantStaysInTheInventory` | A pickaxe that is worn more is not repaired, dirt is not used up, and dirt is not named |
 | `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | As many ingots as quarters are missing, but no more than the stack or `count` has |
 | `whatIsChangedGoesInFirst` | The sword goes in before the ingots, and a name tag alone |
 | `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | Such a thing gets one use for each ingot |
 | `whatIsNotWornIsNotRepaired` | A sword with all its uses is refused |
 | `whatDoesNotFitIsRefused` | Dirt for a sword is refused, and so are two of something that does not wear out |
 | `whatIsNotCarriedCannotBeUsedUp` | The reason names the ingots, the second sword or the enchantment that is missing; those with a name do not count |
-| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | Of three swords the enchanted one is kept, and the most worn plain one goes |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | Of three swords the enchanted one is kept, and the most worn plain one goes; different enchantments need no choice |
 | `theOneWithANameIsKept` | A renamed sword is kept even if the other one is better, and two renamed ones are not joined |
 | `theOnlyKindOfBookIsUsed` | Two equal books need no choice, and a renamed one does not count |
 | `ofSeveralKindsOfBooksTheAiHasToSayWhich` | The reason lists the books; with the enchantment, also with `minecraft:` in front, the right one goes in |

@@ -1328,13 +1328,14 @@ AI 什麼時候會知道釀造台釀好或停下。
 | `aNameThatTheGameDoesNotAllowIsRefused` | 名字有遊戲會去掉的字元，或多了一個字元，都會拒絕 |
 | `whatIsNotInTheInventoryIsRefused` | 提示會說明穿著的東西要怎麼辦 |
 | `theMostEnchantedAndThenTheMostWornIsRepairedOutOfTheLargestStack` | 附魔更多但全新的劍不會動，改過名字的鐵錠也不會動 |
+| `whatIsNotMeantStaysInTheInventory` | 磨損更多的鎬不會被拿去修，泥土不會被用掉，也不會被取名字 |
 | `noMoreIsUsedThanItTakesOrIsThereOrIsAllowed` | 缺幾個四分之一就用幾個鐵錠，但不超過那一疊或 `count` 的數量 |
 | `whatIsChangedGoesInFirst` | 先放劍再放鐵錠；命名牌單獨放 |
 | `somethingThatLastsLessThanFourUsesIsRepairedOneByOne` | 這種東西一個鐵錠修好一次 |
 | `whatIsNotWornIsNotRepaired` | 次數全滿的劍會拒絕 |
 | `whatDoesNotFitIsRefused` | 拿泥土修劍會拒絕，把兩個不會磨損的東西合在一起也會拒絕 |
 | `whatIsNotCarriedCannotBeUsedUp` | 原因會說缺的是鐵錠、第二把劍還是哪種附魔；有名字的不算 |
-| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | 三把劍裡留下附魔過的，用掉沒附魔、磨損最多的 |
+| `theBetterOfTwoIsKeptAndThePlainestIsUsedUp` | 三把劍裡留下附魔過的，用掉沒附魔、磨損最多的；附魔不同也不必選 |
 | `theOneWithANameIsKept` | 改過名字的劍就算比較差也會留下；兩把都改過名字時不會合在一起 |
 | `theOnlyKindOfBookIsUsed` | 兩本一樣的書不用選，改過名字的書不算 |
 | `ofSeveralKindsOfBooksTheAiHasToSayWhich` | 原因會列出有哪些書；寫了附魔就放進對的那本，前面加上 `minecraft:` 也可以 |

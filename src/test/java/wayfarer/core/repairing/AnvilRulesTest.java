@@ -96,6 +96,14 @@ class AnvilRulesTest {
 	}
 
 	@Test
+	void whatIsNotMeantStaysInTheInventory() {
+		Piece pickaxe = new Piece(new Stack("iron_pickaxe", 1, 0, 10), LASTS, null, List.of(), 0, null);
+		assertChosen(1, 2, 4, "carried=9", choose(REPAIR, pickaxe, SWORD, ingots(9)));
+		assertChosen(0, 2, 1, "carried=2", choose(REPAIR, sword(200), plain("dirt", 64, null), ingots(2)));
+		assertChosen(1, -1, 0, "has_name=0", choose(NAME, plain("dirt", 1, null), plain("name_tag", 1, null)));
+	}
+
+	@Test
 	void noMoreIsUsedThanItTakesOrIsThereOrIsAllowed() {
 		// A quarter of 250, rounded down, is 62.
 		assertEquals(1, choose(REPAIR, sword(LASTS - 62), ingots(9)).count());
@@ -144,6 +152,7 @@ class AnvilRulesTest {
 	@Test
 	void theBetterOfTwoIsKeptAndThePlainestIsUsedUp() {
 		assertChosen(1, 2, 1, "carried=3", choose(JOIN, sword(200), sword(20, "sharpness:1"), sword(30)));
+		assertChosen(0, 1, 1, "carried=2", choose(JOIN, sword("mine", 20), sword(30), sword(200, "sharpness:1")));
 	}
 
 	@Test
