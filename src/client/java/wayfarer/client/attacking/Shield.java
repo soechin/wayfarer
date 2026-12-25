@@ -6,7 +6,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.UseKey;
 import wayfarer.core.attacking.Footwork;
@@ -43,16 +42,14 @@ final class Shield {
 		this.player = player;
 	}
 
-	/** Takes note of which of these mobs hit; to be called in every tick. */
+	/**
+	 * Takes note of which of these mobs hit; to be called in every tick. Vanilla: {@code MeleeAttackGoal} and {@code MeleeAttack} let a mob swing an arm with
+	 * its blow, also a hoglin, which has none. The blows of a polar bear, a slime and a magma cube are not seen.
+	 */
 	void watch(Collection<Mob> mobs) {
-		Set<Mob> now = mobs.stream().filter(Shield::isHitting).collect(Collectors.toSet());
+		Set<Mob> now = mobs.stream().filter(Mob::isSwinging).collect(Collectors.toSet());
 		now.stream().filter(mob -> !hitting.contains(mob)).forEach(mob -> blows.put(mob, player.level().getGameTime()));
 		hitting = now;
-	}
-
-	/** Vanilla: hoglins and zoglins have no arm to swing. */
-	private static boolean isHitting(Mob mob) {
-		return mob.isSwinging() || mob instanceof HoglinBase hoglin && hoglin.getAttackAnimationRemainingTicks() > 0;
 	}
 
 	/** For how many ticks the mob cannot hit, because the player has just seen it hit. */
