@@ -40,7 +40,7 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 
 	/** Whether the leaf is on the side of the doorway that is toward this neighbor. */
 	private static boolean isToward(Cell leaf, Pos doorway, Pos beside) {
-		return beside != null && beside.x() - doorway.x() == leaf.sideX() && beside.z() - doorway.z() == leaf.sideZ();
+		return beside != null && leaf.bars(beside.x() - doorway.x(), beside.z() - doorway.z());
 	}
 
 	/** Its lower half, as positions are written in replies. */

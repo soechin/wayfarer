@@ -84,7 +84,7 @@ public final class Moves {
 		for (Pos p : room(from, to)) {
 			Cell cell = grid.cell(p);
 			Pos other = p.sameColumn(to.pos()) ? from.pos() : to.pos();
-			if (!cell.hasRoom() || !Gap.of(cell).isOpenTo(other.x() - p.x(), other.z() - p.z())) return false;
+			if (!cell.hasRoom() || cell.bars(other.x() - p.x(), other.z() - p.z())) return false;
 			if (drops && cell.kind() == Cell.Kind.DOORWAY) return false;
 		}
 		return true;

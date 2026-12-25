@@ -97,6 +97,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return kind == Kind.OPEN || kind == Kind.DOORWAY;
 	}
 
+	/** Whether the leaf of a door is on the side toward the neighbor at this offset, so that nobody can cross that side. */
+	public boolean bars(int x, int z) {
+		return !Gap.of(this).isOpenTo(x, z);
+	}
+
 	/**
 	 * The one place that decides what a loaded block is; only {@link #stairs} and a {@link #doorway} are told apart by the caller.
 	 *
