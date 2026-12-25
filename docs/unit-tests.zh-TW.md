@@ -3015,6 +3015,7 @@ AI 給 `count` 這類數字時，可以給多少。
 | `aScreenThatOpensAfterwardsDoesNotMatter` | 提出要求之後才打開的畫面不影響 |
 | `aScreenThatStaysOpenEndsIt` | 畫面開著太久時結束 |
 | `aServerThatDoesNotMoveThemEndsIt` | 伺服器沒有移動物品時結束 |
+| `onceTheServerHasBeenAskedItMayBeDone` | 途中被停下時，只有在已經請伺服器移動之後，才會在原因裡說可能已經移好了 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
 
 ### StationProgressTest

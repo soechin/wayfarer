@@ -41,6 +41,14 @@ class InventoryProgressTest {
 	}
 
 	@Test
+	void onceTheServerHasBeenAskedItMayBeDone() {
+		progress.tick(true, false);
+		assertEquals("dropping dirt", progress.soFar("dropping dirt"));
+		progress.tick(false, false);
+		assertEquals("dropping dirt, which may be done by now", progress.soFar("dropping dirt"));
+	}
+
+	@Test
 	void theLongestCourseEndsWithinTheMostTicks() {
 		int ticks = 1;
 		for (int i = 0; i < WaitLimits.BLOCKED; i++, ticks++) progress.tick(true, false);

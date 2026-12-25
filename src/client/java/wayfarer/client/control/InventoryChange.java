@@ -72,10 +72,14 @@ public abstract class InventoryChange implements Action {
 		};
 	}
 
-	/** Cost: once the server has been asked, it goes on with it. */
+	/** What the player was doing, for the AI, when it ends early: also whether it may be done all the same. */
+	protected String soFar() {
+		return progress.soFar(doing());
+	}
+
 	@Override
 	public final ToolResult interrupted(Interruption why) {
-		return why.reply(doing(), unfinished);
+		return why.reply(soFar(), unfinished);
 	}
 
 	/**

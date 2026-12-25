@@ -246,7 +246,8 @@ public class EquipGameTest implements FabricClientGameTest {
 		var equipping = mcp.send("equip", arguments("iron_helmet"));
 		ctx.waitTicks(WaitLimits.SECOND);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check("ERR PAUSED | the player paused the AI while putting on iron_helmet | hint=call get_status until it no longer says paused=true, then go on",
+		check("ERR PAUSED | the player paused the AI while putting on iron_helmet, which may be done by now"
+				+ " | hint=call get_status until it no longer says paused=true, then go on",
 			mcp.await(ctx, "equip", equipping), "when paused");
 		checkKeyboard(ctx, "after pausing");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

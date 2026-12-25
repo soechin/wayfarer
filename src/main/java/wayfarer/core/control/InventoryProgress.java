@@ -37,4 +37,9 @@ public final class InventoryProgress {
 		if (moved) return State.DONE;
 		return ++waited > WaitLimits.UNCONFIRMED ? State.UNCONFIRMED : State.WAITING;
 	}
+
+	/** What the player was doing, for the AI, when the action ends early. The server goes on with what it has been asked for. */
+	public String soFar(String doing) {
+		return doing + (asked ? ", which may be done by now" : "");
+	}
 }

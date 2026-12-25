@@ -3015,6 +3015,7 @@ What to do in each tick while items are moved in the inventory, such as by `equi
 | `aScreenThatOpensAfterwardsDoesNotMatter` | Once the server has been asked, a screen does not hold it up |
 | `aScreenThatStaysOpenEndsIt` | It ends when a screen is open for too long |
 | `aServerThatDoesNotMoveThemEndsIt` | It ends when the server does not move the items |
+| `onceTheServerHasBeenAskedItMayBeDone` | When it is stopped, the reason says that the items may have moved, but only once the server has been asked |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
 
 ### StationProgressTest

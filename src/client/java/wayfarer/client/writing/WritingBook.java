@@ -69,6 +69,12 @@ final class WritingBook extends InventoryChange {
 		return sent ? "writing in a book, which may be done by now" : "writing in a book";
 	}
 
+	/** While the server only brings the book into the hotbar, nothing is written yet. */
+	@Override
+	protected String soFar() {
+		return doing();
+	}
+
 	@Override
 	public Phrase title() {
 		return HudText.WRITING_BOOK.of();

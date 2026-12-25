@@ -76,7 +76,7 @@ What has this curse cannot be taken off once it is worn. [get_status](get_status
 - **What is in the off hand** is not put on, as with the other tools, and only a shield is taken off from there.
 - **Enchantments** are only counted. Neither their level nor what they are good for matters, as when a mob picks up armor in vanilla.
 - **Armor that wears out** stays on until the AI calls the tool again, also when it is about to break. An [event](README.md#events) says so then.
-- **Paused right after the call**, once the server has been asked: the items still move.
+- **Paused right after the call**, once the server has been asked: the items still move. The reason says `which may be done by now`.
 
 ## Errors
 
@@ -135,7 +135,7 @@ Waiting and stopping:
 - While the inventory is open it waits, and puts on the helmet when it closes. When it stays open, it gives up after 3 seconds.
 - When the helmet is gone by the time the inventory closes, the reply says so, and what the player wears stays on.
 - When the server ignores the clicks, the reply says so, and the helmet is still in the inventory.
-- Pressing B while it waits for the server stops it, and the keyboard input is back.
+- Pressing B while it waits for the server stops it. The reply says that it may be done by now, and the keyboard input is back.
 
 ### Not checked in the game
 
