@@ -303,5 +303,6 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - 時間到，或出太多差錯而結束。什麼時候該結束，在 `RoadProgressTest` 各有自己的規則；回傳的內容沒有檢查。
 - 做到一半才挖失敗或放失敗、又繞不過去時的錯誤，以及伺服器拒絕放方塊時會怎樣。
 - 在空中往上走、懸崖邊和水面上的地板、繞過流動的熔岩，以及方塊在半路用完。這些規則在 `PavingTest`、`DiggingTest` 和 `RoadSearchTest` 裡檢查。
+- 白天和地獄裡不插火把。這在 `DarknessTest` 有自己的一條規則。
 - 天然地形，以及玩家探身時被生物推擠。
 - 死亡、換維度和取消。`PlayerControlGameTest` 對所有動作一起檢查。
