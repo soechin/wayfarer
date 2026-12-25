@@ -24,8 +24,11 @@ public final class ArrivingItem {
 	 * moment can be taken for it.
 	 */
 	private static final double AROUND = 3;
-	/** As for an ender eye that joins another one: vanilla joins items that are half a block apart ({@code ItemEntity.mergeWithNeighbours}). */
-	private static final double JOINED = 1;
+	/**
+	 * Vanilla: an item joins another of its kind that is half a block away ({@code ItemEntity.mergeWithNeighbours}). Design choice: looked for
+	 * within this many blocks, as the client can be a tick behind. Cost: when an item is destroyed this near to another one, that is taken for it.
+	 */
+	public static final double JOINED = 1;
 
 	private final LocalPlayer player;
 	private final Vec3 from;
@@ -99,7 +102,7 @@ public final class ArrivingItem {
 		got = Math.clamp(Gain.of(what.id(), before, inventory(player)), got, what.count());
 		if (got == what.count()) seen = Seen.CARRIED;
 		else if (item.isRemoved()) seen = Seen.GONE;
-		else seen = new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround()).lies() ? Seen.LYING : Seen.MOVING;
+		else seen = ItemFlight.of(item).lies() ? Seen.LYING : Seen.MOVING;
 	}
 
 	/** It has been destroyed, or it has joined another one, which lies there in its place. */

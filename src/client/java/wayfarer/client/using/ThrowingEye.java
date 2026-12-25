@@ -13,9 +13,11 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
+import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.ItemFlight;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
@@ -42,13 +44,6 @@ final class ThrowingEye implements Action {
 	 * the eye takes 15 ticks for the first 3 blocks. Cost: when another player beside this one throws one at the same time, that can be taken for it.
 	 */
 	private static final double AROUND = 3;
-	/**
-	 * Vanilla: an item joins another of its kind that is half a block away ({@code ItemEntity.mergeWithNeighbours}). Design choice: looked for
-	 * within this many blocks, as the client can be a tick behind. Cost: when the eye is destroyed this near to another one, that is taken for it.
-	 */
-	private static final double JOINED = 1;
-	/** Vanilla: slower than this an item on the ground lies still, squared ({@code ItemEntity.tick}). */
-	private static final double STILL = 1e-5;
 
 	private final LocalPlayer player;
 	private final EyeWays ways;
@@ -160,7 +155,7 @@ final class ThrowingEye implements Action {
 		if (!eye.isRemoved()) return EyeProgress.Eye.FLYING;
 		if (pickedUp()) return EyeProgress.Eye.SETTLED;
 		if (item == null || item.isRemoved()) return EyeProgress.Eye.GONE;
-		return item.onGround() && item.getDeltaMovement().horizontalDistanceSqr() < STILL ? EyeProgress.Eye.LYING : EyeProgress.Eye.FALLING;
+		return ItemFlight.of(item).lies() ? EyeProgress.Eye.LYING : EyeProgress.Eye.FALLING;
 	}
 
 	private boolean pickedUp() {
@@ -186,7 +181,7 @@ final class ThrowingEye implements Action {
 	private String fate(boolean ended) {
 		if (pickedUp()) return "picked_up";
 		// An item that is gone has been destroyed, as by lava, or it has joined another one.
-		ItemEntity there = item != null && item.isRemoved() ? lying(item.position(), JOINED, _ -> true) : item;
+		ItemEntity there = item != null && item.isRemoved() ? lying(item.position(), ArrivingItem.JOINED, _ -> true) : item;
 		if (there != null) return BlockSurroundings.text(there.blockPosition());
 		return ended ? "broken" : null;
 	}

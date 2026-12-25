@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +42,11 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 	/** One that starts there. */
 	public static ItemFlight from(Vec3 at, Vec3 speed) {
 		return new ItemFlight(at, speed, false);
+	}
+
+	/** One that is in the world. */
+	public static ItemFlight of(ItemEntity item) {
+		return new ItemFlight(item.position(), item.getDeltaMovement(), item.onGround());
 	}
 
 	/** Where an item has to be for the player to pick it up. */
