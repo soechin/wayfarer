@@ -295,6 +295,13 @@ public final class BlockSurroundings {
 		return null;
 	}
 
+	/** The lava into which something falls straight down from {@code pos}, as {@code lava at 1,2,3}, or null. */
+	public static String lavaBelow(Level level, BlockPos pos) {
+		BlockPos at = pos.below();
+		while (!level.isOutsideBuildHeight(at) && level.getFluidState(at).isEmpty() && level.getBlockState(at).getCollisionShape(level, at).isEmpty()) at = at.below();
+		return level.getBlockState(at).is(Blocks.LAVA) ? name(level, at) : null;
+	}
+
 	/** Id of the water or lava, or null if there is none. */
 	public static String name(FluidState fluid) {
 		return fluid.isEmpty() ? null : id(fluid.createLegacyBlock());

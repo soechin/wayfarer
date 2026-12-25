@@ -43,6 +43,8 @@ public enum HudText {
 	LEAVING_LAVA,
 	/** With the position. */
 	MAKING_PATH,
+	/** With the block. */
+	MINING,
 	/** With the item, such as a block or seeds. */
 	PLACING,
 	/** With the item. */

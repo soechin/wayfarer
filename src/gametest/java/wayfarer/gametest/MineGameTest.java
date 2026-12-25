@@ -1,0 +1,300 @@
+package wayfarer.gametest;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.PauseControls;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.count;
+import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.teleport;
+import static wayfarer.gametest.RockScene.ABOVE;
+import static wayfarer.gametest.RockScene.SIDE;
+import static wayfarer.gametest.RockScene.checkCount;
+import static wayfarer.gametest.RockScene.fill;
+import static wayfarer.gametest.RockScene.rock;
+
+/**
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, and a tree higher than the player reaches;
+ * digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
+ */
+public class MineGameTest implements FabricClientGameTest {
+	/** Where a wall begins that has ore in it. */
+	private static final int WALL = 4;
+	private static final BlockPos ORE = new BlockPos(0, FEET + 1, WALL);
+	/** The lowest log of a tree. */
+	private static final BlockPos TRUNK = new BlockPos(0, FEET, 6);
+	private static final String GROWN = "oak_leaves[persistent=false,distance=1]";
+	private static final Pattern LEFT = Pattern.compile("\nleft\n- \\w+(?: n=\\d+)? pos=(-?\\d+),(-?\\d+),(-?\\d+)");
+	/**
+	 * Measured: the high tree takes 316 ticks. It took 934 when the player placed logs and dug them again, on and on, and had them all in the end, too.
+	 * Design choice: about twice as long as it takes. Cost: a player who is a little slow is not noticed.
+	 */
+	private static final int HIGH_TREE_TICKS = 600;
+	/** Longer than ore takes with a stone pickaxe (23 ticks). */
+	private static final int SETTLE_TICKS = 40;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			minesAVeinBehindStone(ctx, server, mcp);
+			digsDownToAVeinAndCanWalkBack(ctx, server, mcp);
+			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
+			keepsOreForABetterPickaxe(ctx, server, mcp);
+			leavesOreBesideLava(ctx, server, mcp);
+			leavesOreAboveLava(ctx, server, mcp);
+			goesOnInASecondCall(ctx, server, mcp);
+			stopsWhenTheInventoryIsFull(ctx, server, mcp);
+			stopsWhenTheToolIsGone(ctx, server, mcp);
+			keepsAGoodToolFromBreaking(ctx, server, mcp);
+			leavesAloneWhatIsNoVeinOrTree(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+		}
+	}
+
+	/** Four blocks, each of which touches the next one only at an edge or a corner; one shows, and the last two are in deepslate. */
+	private static void minesAVeinBehindStone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		placeAsGenerated(ctx, server, ORE, "iron_ore");
+		placeAsGenerated(ctx, server, ORE.offset(1, 1, 1), "iron_ore");
+		placeAsGenerated(ctx, server, ORE.offset(1, 2, 2), "deepslate_iron_ore");
+		placeAsGenerated(ctx, server, ORE.offset(2, 3, 3), "deepslate_iron_ore");
+		carry(ctx, server, 0, List.of("stone_pickaxe"));
+		String answer = mine(ctx, mcp, ORE);
+		checkAll(answer, "iron_ore", 4, "raw_iron", "a vein behind stone");
+		checkCount(server, Blocks.IRON_ORE, 0, "iron ore after mining");
+		checkCount(server, Blocks.DEEPSLATE_IRON_ORE, 0, "deepslate iron ore after mining");
+		checkHas(server, "raw_iron", 4, "a vein behind stone");
+		checkKeyboard(ctx, "after mining a vein");
+	}
+
+	/** Then {@code goto}, which never digs, takes the player up again. */
+	private static void digsDownToAVeinAndCanWalkBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos ore = new BlockPos(0, Y - 6, 0);
+		placeAsGenerated(ctx, server, ore, "coal_ore");
+		placeAsGenerated(ctx, server, ore.east(), "coal_ore");
+		placeAsGenerated(ctx, server, ore.below(), "coal_ore");
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkAll(mine(ctx, mcp, ore), "coal_ore", 3, "coal", "a vein deep below");
+		checkHas(server, "coal", 3, "a vein deep below");
+		BlockPos above = new BlockPos(5, FEET, 5);
+		GotoDriver.check("OK pos=" + text(above), mcp.call(ctx, "goto", target(above)), "after mining a vein deep below");
+	}
+
+	/** Nine logs, of which seven are in reach from the ground. Without other blocks, the player stands on the logs, and takes them away again. */
+	private static void fellsATreeHigherThanThePlayerReaches(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 9;
+		tree(ctx, server, height, 1);
+		teleport(ctx, server, 0, FEET, -2);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		long start = time(ctx);
+		checkAll(mine(ctx, mcp, TRUNK), "oak_log", height, "oak_log", "a high tree");
+		long ticks = time(ctx) - start;
+		if (ticks > HIGH_TREE_TICKS) throw new AssertionError("a high tree should be felled within " + HIGH_TREE_TICKS + " ticks, but took " + ticks);
+		checkCount(server, Blocks.OAK_LOG, 0, "logs after felling a tree");
+		checkHas(server, "oak_log", height, "a high tree");
+		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
+		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
+	}
+
+	private static void keepsOreForABetterPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		placeAsGenerated(ctx, server, ORE, "iron_ore");
+		carry(ctx, server, 0, List.of("wooden_pickaxe"));
+		check("ERR NO_ITEM | with what you carry, iron_ore would break and drop nothing; you need a stone_pickaxe or a better one"
+			+ " | hint=craft one first, then call mine again", mine(ctx, mcp, ORE), "with a wooden pickaxe");
+		ctx.waitTicks(SETTLE_TICKS);
+		expectOnServer(server, ORE, "iron_ore", "with a wooden pickaxe");
+		expectCarried(ctx, server, "wooden_pickaxe 1", "with a wooden pickaxe");
+	}
+
+	/** Three blocks side by side, the last of which has lava behind it. */
+	private static void leavesOreBesideLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		for (int x = 0; x <= 2; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
+		BlockPos kept = ORE.east(2);
+		placeAsGenerated(ctx, server, kept.south(), "lava");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String answer = mine(ctx, mcp, ORE);
+		String start = "OK mined=iron_ore n=2 left=1 pos=";
+		String left = "\nleft\n- iron_ore pos=" + text(kept) + " why=\"there is lava in or beside it, which would flow out\"";
+		if (!answer.startsWith(start) || !answer.endsWith(left)) throw new AssertionError("beside lava: expected <" + start + "..." + left + "> but was <" + answer + ">");
+		checkHas(server, "raw_iron", 2, "beside lava");
+		ctx.waitTicks(SETTLE_TICKS);
+		expectOnServer(server, kept, "iron_ore", "beside lava");
+		checkCount(server, Blocks.LAVA, 1, "lava should not flow");
+	}
+
+	private static void leavesOreAboveLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		BlockPos ore = new BlockPos(0, FEET + 2, WALL - 1);
+		BlockPos lava = new BlockPos(0, Y, WALL - 1);
+		placeAsGenerated(ctx, server, ore, "nether_quartz_ore");
+		placeAsGenerated(ctx, server, lava, "lava");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		check("ERR NOT_MINED | could not mine any nether_quartz_ore: the quartz from it would fall into lava at " + text(lava) + "; you are at " + text(new BlockPos(0, FEET, 0))
+			+ " | hint=call mine again, or pick another block", mine(ctx, mcp, ore), "above lava");
+		expectOnServer(server, ore, "nether_quartz_ore", "above lava");
+	}
+
+	/** Sixteen logs by hand take 48 seconds without the walking. */
+	private static void goesOnInASecondCall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 4;
+		tree(ctx, server, height, 2);
+		teleport(ctx, server, 0, FEET, 3);
+		carry(ctx, server, 0, List.of());
+		String first = mine(ctx, mcp, TRUNK);
+		if (!first.contains(" stopped=time_up ")) throw new AssertionError("many logs by hand should take two calls, but the first said <" + first + ">");
+		int gone = 4 * height - RockScene.count(server, Blocks.OAK_LOG);
+		if (!first.startsWith("OK mined=oak_log n=" + gone + " left=" + (4 * height - gone) + " ")) throw new AssertionError(gone + " logs are gone, but the reply was <" + first + ">");
+		checkAll(mine(ctx, mcp, left(first)), "oak_log", 4 * height - gone, "oak_log", "the rest of a tree");
+		checkCount(server, Blocks.OAK_LOG, 0, "logs after the second call");
+		checkHas(server, "oak_log", 4 * height, "in two calls");
+	}
+
+	/** With room for two more of what the ore drops, and then for none. */
+	private static void stopsWhenTheInventoryIsFull(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		for (int x = -1; x <= 2; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
+		List<String> items = new ArrayList<>(List.of("iron_pickaxe", "raw_iron 62"));
+		// As many as there are slots besides these two.
+		items.addAll(Collections.nCopies(34, "stick 64"));
+		carry(ctx, server, 0, items);
+		String answer = mine(ctx, mcp, ORE);
+		if (!answer.startsWith("OK mined=iron_ore n=2 left=2 stopped=inventory_full ")) throw new AssertionError("with room for two: " + answer);
+		checkHas(server, "raw_iron", 64, "with room for two");
+		check("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=drop or place something you carry first",
+			mine(ctx, mcp, left(answer)), "with a full inventory");
+		checkCount(server, Blocks.IRON_ORE, 2, "ore with a full inventory");
+	}
+
+	/** Vanilla: a stone pickaxe lasts for 131 blocks. */
+	private static void stopsWhenTheToolIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		for (int x = 0; x <= 2; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
+		carry(ctx, server, 0, List.of("stone_pickaxe[damage=129]", "wooden_pickaxe"));
+		String answer = mine(ctx, mcp, ORE);
+		if (!answer.startsWith("OK mined=iron_ore n=2 left=1 stopped=no_tool ")) throw new AssertionError("with a pickaxe for two blocks: " + answer);
+		checkCount(server, Blocks.IRON_ORE, 1, "ore without a stone pickaxe");
+	}
+
+	/** Vanilla: a diamond pickaxe lasts for 1561 blocks. */
+	private static void keepsAGoodToolFromBreaking(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		placeAsGenerated(ctx, server, ORE, "iron_ore");
+		carry(ctx, server, 0, List.of("diamond_pickaxe[damage=1551]"));
+		check("ERR NO_ITEM | the only tool you carry with which iron_ore drops anything is about to break, and one that is enchanted or made of diamond or"
+			+ " netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one", mine(ctx, mcp, ORE), "with a worn diamond pickaxe");
+		expectOnServer(server, ORE, "iron_ore", "with a worn diamond pickaxe");
+	}
+
+	/** A wall of logs with leaves that a player has placed on it, and a stone. */
+	private static void leavesAloneWhatIsNoVeinOrTree(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		fill(server, TRUNK.west(2), TRUNK.offset(2, 2, 0), "oak_log");
+		placeAsGenerated(ctx, server, TRUNK.above(3), "oak_leaves[persistent=true]");
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		check("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=look for a tree with leaves, or call break_block"
+			+ " for each block that you want", mine(ctx, mcp, TRUNK), "at a wall of logs");
+		checkCount(server, Blocks.OAK_LOG, 15, "logs of a building");
+		BlockPos stone = new BlockPos(0, Y, 2);
+		check("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=find_blocks tells where those are; call"
+			+ " break_block for any other block", mine(ctx, mcp, stone), "at a stone");
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		placeAsGenerated(ctx, server, ORE, "iron_ore");
+		placeAsGenerated(ctx, server, ORE.east(), "iron_ore");
+		carry(ctx, server, 0, List.of("stone_pickaxe"));
+		var mining = mcp.send("mine", target(ORE));
+		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the player paused the AI while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint=wait, and call get_status"
+			+ " to see when you are resumed", mcp.await(ctx, "mine", mining), "when paused");
+		checkKeyboard(ctx, "after pausing");
+		ctx.waitTicks(SETTLE_TICKS);
+		checkCount(server, Blocks.IRON_ORE, 2, "a paused AI should leave the ore");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+	}
+
+	/** The rock with a wall of stone on it, as high as anything there is, and the player in front of it. */
+	private static void wall(ClientGameTestContext ctx, TestServerContext server) {
+		rock(server);
+		fill(server, new BlockPos(-SIDE, FEET, WALL), new BlockPos(SIDE, Y + ABOVE, WALL + 4), "stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(ORE).is(Blocks.STONE));
+		teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** A trunk so high and so wide, in a crown that begins two blocks above the ground and reaches above it. */
+	private static void tree(ClientGameTestContext ctx, TestServerContext server, int height, int width) {
+		fill(server, TRUNK.offset(-2, 2, -2), TRUNK.offset(width + 1, height - 1, width + 1), GROWN);
+		fill(server, TRUNK, TRUNK.offset(width - 1, height - 1, width - 1), "oak_log");
+		ctx.waitFor(mc -> mc.level.getBlockState(TRUNK.above(height - 1)).is(Blocks.OAK_LOG));
+	}
+
+	private static long time(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.level.getGameTime());
+	}
+
+	private static String mine(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos) {
+		return mcp.call(ctx, "mine", target(pos));
+	}
+
+	/** The first block that the reply says is left. */
+	private static BlockPos left(String answer) {
+		Matcher left = LEFT.matcher(answer);
+		if (!left.find()) throw new AssertionError("something should be left, but the reply was <" + answer + ">");
+		return new BlockPos(Integer.parseInt(left.group(1)), Integer.parseInt(left.group(2)), Integer.parseInt(left.group(3)));
+	}
+
+	/** Where the player ends, and what else has come along, depends on the way. */
+	private static void checkAll(String answer, String mined, int n, String drop, String when) {
+		String start = "OK mined=" + mined + " n=" + n + " pos=";
+		if (!answer.startsWith(start) || !(answer + "\n").contains("\n- " + drop + " n=" + n + "\n") || answer.contains("\ndrops")) {
+			throw new AssertionError("mine " + when + ": expected <" + start + "...> with " + drop + " n=" + n + " and nothing left lying but was <" + answer + ">");
+		}
+	}
+
+	private static void checkHas(TestServerContext server, String item, int expected, String when) {
+		int has = server.computeOnServer(s -> count(BlockScene.player(s), item));
+		if (has != expected) throw new AssertionError(when + ": the player should have " + expected + " " + item + " but has " + has);
+	}
+
+	private static void check(String expected, String actual, String when) {
+		if (!expected.equals(actual)) throw new AssertionError("mine " + when + ": expected <" + expected + "> but was <" + actual + ">");
+	}
+}

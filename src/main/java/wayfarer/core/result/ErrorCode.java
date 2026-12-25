@@ -25,6 +25,11 @@ public enum ErrorCode {
 	/** break_block stopped before the block was gone for good. */
 	NOT_BROKEN("call break_block again, or pick another block"),
 	/**
+	 * mine could not mine a single block, or there was no room for one, or something ended it before it was done; the reason says how many are
+	 * mined.
+	 */
+	NOT_MINED("call mine again, or pick another block"),
+	/**
 	 * The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says
 	 * what there is.
 	 */

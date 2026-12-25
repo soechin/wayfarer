@@ -11,6 +11,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
+| [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, and picks up what drops; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, and places blocks over gaps, water and lava; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
@@ -58,6 +59,7 @@ ERR CODE | reason | hint=next step
 | `NOT_ALLOWED` | The player must not or cannot do that; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal from here, or what the tool needs is not there | go closer with goto |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again, or pick another block |
+| `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again, or pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry, or get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again, or pick another place |
 | `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
@@ -261,7 +263,7 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 
 | Text | When |
 |---|---|
-| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, and `make_path` how many steps of the straight way it is nearer |
+| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, and `mine` how many blocks are gone |
 | `AI: could not walk there: no way found` | A call has just failed. It is shown for 4 seconds, with the kind of error only; the AI is told the details. A fight or a pause does not count |
 | `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
@@ -277,10 +279,10 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`; with `make_path` it goes as far as nothing has to be dug or placed |
-| A mint frame around the block of the target | All of the time with these three tools |
-| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path` and `break_block` |
-| A see-through block in a violet frame where one will be placed | `make_path` and `place_block` |
+| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine` on each way that it walks; with `make_path` it goes as far as nothing has to be dug or placed |
+| A mint frame around the block of the target | All of the time that these tools walk |
+| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine` and `break_block` |
+| A see-through block in a violet frame where one will be placed | `make_path`, `mine` and `place_block` |
 | A violet frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
 | A red outline around one mob, as vanilla has for glowing ones | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 

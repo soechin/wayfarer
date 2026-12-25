@@ -29,10 +29,12 @@ public final class NaturalBlocks {
 		"deepslate_copper_ore", "gold_ore", "deepslate_gold_ore", "redstone_ore", "deepslate_redstone_ore", "lapis_ore",
 		"deepslate_lapis_ore", "diamond_ore", "deepslate_diamond_ore", "emerald_ore", "deepslate_emerald_ore",
 		"nether_quartz_ore", "ancient_debris");
-	private static final Set<String> TREES = Set.of("oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log",
-		"mangrove_log", "cherry_log", "pale_oak_log", "poplar_log", "crimson_stem", "warped_stem", "mangrove_roots", "oak_leaves",
-		"spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
-		"pale_oak_leaves", "azalea_leaves", "flowering_azalea_leaves", "red_poplar_leaves", "orange_poplar_leaves",
+	/** The logs of trees, and the stems of the huge fungi in the Nether, which grow like trees. */
+	public static final Set<String> LOGS = Set.of("oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log",
+		"mangrove_log", "cherry_log", "pale_oak_log", "poplar_log", "crimson_stem", "warped_stem");
+	/** What else trees, huge fungi and huge mushrooms are made of. */
+	public static final Set<String> TREES = Set.of("mangrove_roots", "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+		"acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves", "azalea_leaves", "flowering_azalea_leaves", "red_poplar_leaves", "orange_poplar_leaves",
 		"yellow_poplar_leaves", "mangrove_propagule", "nether_wart_block", "warped_wart_block", "shroomlight", "brown_mushroom_block",
 		"red_mushroom_block", "mushroom_stem", "shelf_mushroom");
 	private static final Set<String> PLANTS = Set.of("short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "bush",
@@ -47,7 +49,7 @@ public final class NaturalBlocks {
 		"closed_eyeblossom", "sunflower", "lilac", "peony", "rose_bush", "pink_petals", "wildflowers");
 
 	/** Every id in the table. */
-	public static final Set<String> ALL = Stream.of(GROUND, STONE, ORES, TREES, PLANTS, FLOWERS).flatMap(Set::stream)
+	public static final Set<String> ALL = Stream.of(GROUND, STONE, ORES, LOGS, TREES, PLANTS, FLOWERS).flatMap(Set::stream)
 		.collect(Collectors.toUnmodifiableSet());
 
 	private NaturalBlocks() {

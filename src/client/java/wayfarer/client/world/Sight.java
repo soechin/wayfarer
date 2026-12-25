@@ -75,8 +75,16 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		return of(player, eye, pos, ClipContext.Fluid.SOURCE_ONLY);
 	}
 
+	/** What the player would see of the block, and reach, if they stood elsewhere with the eyes at {@code eye}. */
+	public static Sight from(LocalPlayer player, Vec3 eye, BlockPos pos) {
+		return inReach(player, eye, pos) ? look(player, eye, pos, ClipContext.Fluid.NONE) : new Sight(null, null);
+	}
+
 	private static Sight of(LocalPlayer player, Vec3 eye, BlockPos pos, ClipContext.Fluid fluids) {
-		if (!inReach(player, pos)) return new Sight(null, null);
+		return inReach(player, player.getEyePosition(), pos) ? look(player, eye, pos, fluids) : new Sight(null, null);
+	}
+
+	private static Sight look(LocalPlayer player, Vec3 eye, BlockPos pos, ClipContext.Fluid fluids) {
 		BlockGetter level = player.level();
 		boolean source = fluids == ClipContext.Fluid.SOURCE_ONLY;
 		VoxelShape shape = source ? level.getFluidState(pos).getShape(level, pos) : level.getBlockState(pos).getShape(level, pos);
@@ -158,7 +166,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 
 	/** Why the player cannot get at the block at {@code pos} that this is the sight of: too far away, or something is in front. */
 	public ToolResult obstacle(LocalPlayer player, BlockPos pos) {
-		if (!inReach(player, pos)) return tooFar(player, pos);
+		if (!inReach(player, player.getEyePosition(), pos)) return tooFar(player, pos);
 		if (blocker == null) return null;
 		return ToolResult.error(ErrorCode.CANNOT_REACH, BlockSurroundings.name(player.level(), blocker) + " is in front of "
 			+ BlockSurroundings.text(pos), wayPast(player));
@@ -191,12 +199,12 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	}
 
 	/**
-	 * Whether the hand can reach some part of the place. Like vanilla's {@code Player.isWithinBlockInteractionRange}, whose box of the
+	 * Whether the hand can reach some part of the place with the eyes there. Like vanilla's {@code Player.isWithinBlockInteractionRange}, whose box of the
 	 * last block that an {@code int} can name wraps around, though, and then has the player in it.
 	 */
-	private static boolean inReach(LocalPlayer player, BlockPos pos) {
+	private static boolean inReach(LocalPlayer player, Vec3 eye, BlockPos pos) {
 		AABB place = AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos));
-		return place.distanceToSqr(player.getEyePosition()) < Mth.square(player.blockInteractionRange());
+		return place.distanceToSqr(eye) < Mth.square(player.blockInteractionRange());
 	}
 
 	public static ToolResult tooFar(LocalPlayer player, BlockPos pos) {

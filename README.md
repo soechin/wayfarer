@@ -17,6 +17,7 @@ You watch in the same game, and can stop the AI at any time.
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
+| [mine](docs/tools/mine.md) | Mines a whole vein of ore or fells a whole tree, and picks up what drops |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
@@ -50,6 +51,7 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
 
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
 - `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
+- `mine` takes logs only where leaves have grown on them, so that it leaves log cabins alone. On the way to ore it digs through natural blocks, like `make_path`.
 - `attack` kills animals in reach, also yours, unless they are tame, have a name or are on a lead. It cannot tell them from wild ones.
 - `chest` cannot tell whose chest it is. Tell the AI which ones it may use.
 - You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
@@ -116,7 +118,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `goto` answers when the walk ends, which can take more than a minute, and `make_path`, `fish` and `barter` can take 140 seconds. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
+- `goto` answers when the walk ends, which can take more than a minute, `mine` can take 55 seconds, and `make_path`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 150 seconds.
 
 ## Development
 

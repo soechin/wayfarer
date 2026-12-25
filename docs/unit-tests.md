@@ -617,6 +617,8 @@ Which of the items the player carries to break a block with.
 | `noSlotWillDo` | -1 when no slot will do |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | Few uses left of a good tool count more than silk touch and its material |
+| `theBlockDropsSomethingOnlyWithTheRightTool` | Whether the block drops anything depends on whether a tool that is good enough is carried |
+| `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | That only a tool is left that is worth a repair is told when there is no other that is good enough |
 
 ### BreakProgressTest
 
@@ -885,6 +887,93 @@ When a call ends before the target.
 | `isOverBeforeTheWayBackIsTooLongForAWalk` | Farther than 56 blocks from the start in a straight line it is over; the height does not count |
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
+
+## Mining (`core/mining`)
+
+### LodeTest
+
+Which blocks are ore or logs, what is one kind, and what it drops.
+
+| Test | What it checks |
+|---|---|
+| `anOreIsTheSameInDeepslate` | Iron ore in stone and in deepslate is one kind, and gold ore another |
+| `theLogsOfATreeAreOfOneKind` | Oak logs are of a tree and drop themselves, and birch logs are another kind |
+| `everyNaturalOreAndLogIsOne` | Every ore and log that a road may dig, nether gold ore, ancient debris and crimson stems can be mined |
+| `otherBlocksAreNone` | Stone, blocks of raw iron, planks, stripped logs, mushroom stems and the like cannot |
+| `itGivesWhatIsInItOrWithSilkTouchItself` | Diamond ore gives diamonds or itself, not cobblestone |
+
+### VeinTest
+
+Which blocks belong to one vein or tree.
+
+| Test | What it checks |
+|---|---|
+| `blocksThatTouchAtASideAnEdgeOrACornerAreConnected` | Blocks that touch at a side, an edge or a corner belong together, and one with a gap does not |
+| `theNamedBlockComesFirstAndThenTheNearestSteps` | They are listed from the named block outward |
+| `thereIsAMostThatIsTaken` | At most 256 are taken |
+| `whatBelongedToItCountsAlthoughItIsNoLongerConnected` | Blocks that are left of the last vein belong together although what was between them is gone |
+
+### MineRulesTest
+
+What is refused before the first block or left where it is, and what the errors say.
+
+| Test | What it checks |
+|---|---|
+| `onlyOresAndLogsAreMined` | A stone is refused, and the hint names `break_block` |
+| `logsWithoutLeavesAreLeftAlone` | Logs without leaves are refused as a possible building |
+| `oreIsNotWastedAndTheToolItNeedsIsNamed` | When nothing carried makes the ore drop, it is refused, and the error names the pickaxe if one is known |
+| `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused |
+| `thereMustBeRoomForWhatDrops` | Without room in the inventory it is refused |
+| `nobodyMinesInWater` | In water it is refused |
+| `whatWouldFallIntoLavaStays` | Ore above lava has to stay, and other ore does not |
+| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | For a log that is too high, the reason says whether the player carried anything to stand on |
+
+### MineProgressTest
+
+When to begin no further block.
+
+| Test | What it checks |
+|---|---|
+| `itGoesOnWhileThereIsATimeAToolAndRoom` | With time, a tool and room it goes on |
+| `theLastTickIsTold` | The tick at which everything has to be over is told |
+| `noBlockIsBegunLate` | After 42 seconds no block is begun |
+| `aBlockThatWouldTakeTooLongEndsTheCall` | A block that would take longer than what is left of the 55 seconds is not begun, and nothing after it |
+| `itStopsWithoutAToolThatMakesItDrop` | It stops when no tool is left that is good enough |
+| `itStopsBeforeAGoodToolBreaks` | It stops when the only one left is about to break and worth a repair |
+| `itStopsWithoutRoom` | It stops when the inventory is full |
+| `itStopsWhenOneThingAfterAnotherGoesWrong` | It stops after three failures in a row, and a success in between starts the count again |
+
+### AttemptsTest
+
+From which places a block was tried in vain.
+
+| Test | What it checks |
+|---|---|
+| `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
+| `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
+| `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
+
+### AroundTest
+
+Looking for a place that fits, near a block.
+
+| Test | What it checks |
+|---|---|
+| `theWalkEndsAtTheFirstPlaceThatFits` | The way leads to the nearest place that fits |
+| `withoutAPlaceThatFitsTheNearestIsTold` | When none fits, the search tells the place nearest to the block |
+| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | The estimate of what is left counts only the way to where the block is in reach, and nothing when it is |
+
+### MineReportTest
+
+What the reply says.
+
+| Test | What it checks |
+|---|---|
+| `allOfItIsMined` | When all is mined, neither `left` nor `stopped` is there |
+| `whatIsLeftIsListedByReason` | Blocks that are left are in one line for each reason |
+| `onlyTheFirstOfManyPlacesAreListed` | At most 6 places are listed; `got none=true`, `stopped` and `drops` are there when they apply |
+| `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
+| `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |
 
 ## Placing (`core/placing`)
 

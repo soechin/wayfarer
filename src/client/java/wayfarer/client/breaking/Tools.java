@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -20,6 +21,9 @@ import java.util.OptionalInt;
 
 /** Finds the tool for a block among all that the player carries. Client thread only. */
 public final class Tools {
+	/** Those that an ordinary player gets one after the other, the simplest first. One of copper or gold is as good as one of them. */
+	private static final List<Item> PICKAXES = List.of(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE);
+
 	/**
 	 * The item to break a block with.
 	 *
@@ -38,6 +42,16 @@ public final class Tools {
 		if (tool == null) return OptionalInt.empty();
 		int ticks = BreakProgress.ticks(tool.progress());
 		return BreakProgress.tooSlow(ticks) ? OptionalInt.empty() : OptionalInt.of(ticks);
+	}
+
+	/** What comes of breaking the block with the best tool. */
+	public static ToolChoice.Outcome outcome(LocalPlayer player, BlockState state, BlockPos pos) {
+		return ToolChoice.outcome(slots(player, state, pos), player.getInventory().getSelectedSlot());
+	}
+
+	/** Id of the simplest pickaxe with which the block drops something, or null if none does. */
+	public static String needed(BlockState state) {
+		return PICKAXES.stream().filter(pickaxe -> new ItemStack(pickaxe).isCorrectToolForDrops(state)).findFirst().map(Carried::id).orElse(null);
 	}
 
 	/** The best tool for the block, or null if nothing breaks it. */

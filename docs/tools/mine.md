@@ -1,0 +1,161 @@
+# mine
+
+Mines a whole vein of ore, or fells a whole tree. The AI names one block; the player digs it and all blocks of the same kind that are connected with it, and picks up what drops.
+
+[break_block](break_block.md) breaks one block, whatever it is. This tool takes only ores and logs, and never wastes ore.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `x`, `y`, `z` | Whole numbers: any block of the vein or log of the tree, at most 64 blocks away, seen from above. [find_blocks](find_blocks.md) tells where they are, also those hidden in the rock |
+
+## Reply
+
+```
+OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5
+got
+- raw_iron n=5
+- cobblestone n=4
+left
+- iron_ore pos=14,41,-6 why="there is lava in or beside it, which would flow out"
+- iron_ore n=2 pos=15,42,-6 others=15,43,-6
+drops
+- raw_iron pos=13,38,-6
+```
+
+| Key | Meaning |
+|---|---|
+| `mined` | What it is; ore in deepslate is called the same as in stone |
+| `n` | How many blocks of it are mined |
+| `left` | How many are still there; left out when there are none |
+| `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
+| `pos` | Where the player is now |
+
+- `got` lists what came into the inventory, whatever it came from, such as cobblestone from the way or saplings from the leaves. When nothing did, the line is `got none=true`.
+- `left` lists the blocks that are still there, those with the same reason in one line, with at most 6 positions. `why` is what kept them there; without it, it was not their turn yet.
+- `drops` lists what the blocks dropped and still lies there, because the player did not get to it or had no room for it.
+- When not a single block was mined, the reply is an error with the reason.
+
+To go on after `stopped=time_up`, the AI calls it again with one of the blocks under `left`. That call takes all that was left, also what is no longer connected.
+
+## What belongs together
+
+- **Ores**: coal, iron, copper, gold, redstone, lapis lazuli, diamond and emerald ore, also in deepslate, where one vein can have both; nether quartz ore, nether gold ore and ancient debris.
+- **Trees**: logs of one kind, and the stems of huge fungi in the Nether. Stripped logs, wood and mushroom blocks do not count.
+- Blocks are connected when they touch at a side, an edge or a corner. Many veins go on like that, and so do the branches of trees. Two trees whose logs touch are one.
+- At most 256 blocks are taken for one vein or tree.
+
+## What it refuses
+
+Before the first block:
+
+- **Ore that would drop nothing**, because no pickaxe that the player carries is good enough. The error names the simplest one that is.
+- **Ore for which there is only a tool that is about to break and worth a repair**: one of diamond or netherite, or with an enchantment, with 10 uses or fewer left.
+- **Logs on which no leaves have grown**, because they may be a part of a house. Leaves that a player has placed do not count. This is wrong for a tree that lies on the ground; `break_block` takes those.
+- Anything that is no ore and no log.
+- When there is no room in the inventory for what it drops, or the player is in water.
+
+## How it works
+
+Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
+
+1. It digs the nearest block that is in sight and reach, with the tool that [break_block](break_block.md#tool) would take. When there is none, it digs a natural block in front of one, such as stone or leaves.
+2. It waits for what dropped, and goes to where it lies. An item that lies on leaves or the like up in the tree falls when it digs these.
+3. It walks to the nearest place from which it gets at one of the other blocks, right beside it if possible, so that the drops come to the player.
+4. When it cannot walk there, it digs a way to ore, like `make_path`, but without placing blocks. To a tree it digs none.
+
+A player in the air [comes down first](goto.md#in-the-air), as with `goto`.
+
+The player can walk back with [goto](goto.md):
+
+- It never walks down more than one block at once.
+- The blocks on which the player has walked are not dug to get at something else. Where one of them was ore, it places a block in the hole, the same kind as `make_path` would.
+
+It goes around doors, and not over leaves, which go when the logs are gone.
+
+### High trees
+
+From the ground the player reaches the first 7 logs of a trunk. For more, they place up to 3 blocks under their own feet, and take them away again afterward.
+
+- They use what `make_path` places (cobblestone, cobbled deepslate, dirt or netherrack), or the logs that they have just got: of these, what they can take away the soonest.
+- It places none where vines or other plants grow that one can climb, because a player hangs in them instead of jumping.
+- The pillar is not higher, because a fall of 3 blocks does not hurt. So of a tree with more than 10 logs above each other, such as a large jungle tree or spruce, the rest is left.
+
+## What it leaves alone
+
+Each block that has to stay is listed under `left`, and the others are mined all the same:
+
+- What `break_block` [refuses](break_block.md#what-it-leaves-alone) to keep the player safe: a block that holds back water or lava, one without which the player would fall too deep, or that keeps gravel from falling on them. As the last two depend on where the player stands, it tries up to 3 places.
+- Ore from which the drop would fall into lava.
+- The block that the player stands on; it digs that from beside it.
+
+What is in the way is dug only when it is [natural](make_path.md#what-it-digs), nothing that a player may have put there comes off with it, such as a torch, and it is no other ore for which the pickaxe is not good enough.
+
+## When it stops
+
+| `stopped` | When |
+|---|---|
+| `time_up` | After 42 seconds it begins with no further block, but still gets down from its pillar and picks up what lies there. It answers after 55 seconds at the latest, because Claude Code waits 60 for a tool when nobody has told it otherwise |
+| `inventory_full` | There is no room for one more of what drops |
+| `no_tool` | The last pickaxe that is good enough has broken |
+| `tool_wears_out` | Only a tool is left that is about to break and worth a repair |
+| `stuck` | Three things in a row went wrong, such as blocks that the server puts back |
+
+A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are mined: `; mined 3 of 7 iron_ore so far`.
+
+## On the screen
+
+`AI: mining Iron Ore (3/7)`: how many blocks are gone, and how many there were. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing.
+
+## Limits
+
+- What lay there before and is of the same kind is picked up as well.
+- What other blocks drop that are in the way comes along only by chance.
+- Whether a drop falls into lava is looked up straight below the block only.
+- Without a block to place, a hole stays where ore was a part of the way back. [make_path](make_path.md) leads out then.
+- A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`.
+- When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
+- A vein to which two ways in a row could not be dug is left.
+- Adult piglins within 16 blocks attack the player who breaks gold ore, also in the Nether, see [break_block](break_block.md#limits).
+- It does not watch out for mobs, and does not light up the place.
+
+## Errors
+
+- `INVALID_ARGUMENT`: an argument is missing or not a whole number, or the block is more than 64 blocks away.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
+- `NOT_ALLOWED`
+  - The block is no ore and no log, or no leaves grow on it.
+  - The player is in adventure or spectator mode, or rides something.
+- `NO_ITEM`: no tool is good enough, or the only one is about to break.
+- `CANNOT_REACH`: the block is not loaded, or the player is in water.
+- `NO_PATH`: the player does not stand on a floor, or is still in the air after 3 seconds.
+- `NOT_MINED`
+  - Not a single block could be mined; the reason says why.
+  - There is no room in the inventory.
+  - The player respawned or changed dimension, or the AI cancelled the call.
+- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
+
+## Tests
+
+### MineGameTest
+
+On a rock at y=250.
+
+- A vein of four blocks that touch only at edges and corners, one of which shows in a wall while two are in deepslate behind it: all are mined, and the player has what they dropped.
+- A vein 6 blocks below the player: afterward `goto` brings them up again.
+- A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
+- Iron ore with a wooden pickaxe: the exact error, and the ore stays.
+- Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
+- Ore above lava stays.
+- 16 logs by hand: the first call ends with `stopped=time_up` and the right numbers, and the second one, for a block under `left`, takes the rest.
+- With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
+- With a stone pickaxe that lasts for two blocks and a wooden one, it stops after two.
+- With only a diamond pickaxe that is about to break, it refuses.
+- A wall of logs with leaves that a player has placed, and a stone, are refused.
+- Pressing B while it digs stops it: the ore stays, and the keyboard input is back.
+
+### Not checked in the game
+
+- A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
+- `stopped=stuck` and `stopped=tool_wears_out`. They are rules of `MineProgressTest`.

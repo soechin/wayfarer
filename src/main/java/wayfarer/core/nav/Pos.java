@@ -14,7 +14,7 @@ public record Pos(int x, int y, int z) {
 	}
 
 	/** How far the middles of the two are from each other, seen from above. */
-	double distance(Pos other) {
+	public double distance(Pos other) {
 		return Math.hypot(other.x - x, other.z - z);
 	}
 

@@ -31,7 +31,7 @@ not_found blocks=spawner
 
 ## What it finds
 
-- Blocks hidden behind others are found as well, such as ore inside the rock. How to get there is up to [goto](goto.md) or [make_path](make_path.md).
+- Blocks hidden behind others are found as well, such as ore inside the rock. How to get there is up to [goto](goto.md) or [make_path](make_path.md); [mine](mine.md) goes to ore and trees by itself.
 - The distance is from the block of the player's feet to the block, at most 64 in a straight line, including up and down. So every one of them is near enough for one `goto`.
 - Each block counts: a bed and a large chest are two.
 - Of water and lava only sources count. What flows does not fill a bucket or become obsidian. Water inside other blocks, such as kelp or a waterlogged slab, is not found.

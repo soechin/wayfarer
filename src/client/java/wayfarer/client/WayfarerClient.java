@@ -30,6 +30,7 @@ import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.GrindstoneTool;
 import wayfarer.client.tools.InspectAreaTool;
 import wayfarer.client.tools.MakePathTool;
+import wayfarer.client.tools.MineTool;
 import wayfarer.client.tools.NotesTools;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.ReadTextTool;
@@ -53,7 +54,6 @@ import wayfarer.core.control.HudLine;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.nav.Way;
 import wayfarer.core.notes.NotesNews;
 import wayfarer.core.observe.RoomNews;
 import wayfarer.core.observe.SkyNews;
@@ -130,6 +130,7 @@ public class WayfarerClient implements ClientModInitializer {
 		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);
+		MineTool.register(registry, player);
 		MakePathTool.register(registry, player);
 		PlaceBlockTool.register(registry, player);
 		CraftTool.register(registry, player);
@@ -181,7 +182,7 @@ public class WayfarerClient implements ClientModInitializer {
 	private Phrase doing() {
 		Watchable watched = player == null ? null : player.watched();
 		if (watched == null) return null;
-		Way way = watched.way();
-		return way == null ? watched.title() : HudText.PROGRESS.of(watched.title(), way.progress());
+		String howFar = watched.howFar();
+		return howFar == null ? watched.title() : HudText.PROGRESS.of(watched.title(), howFar);
 	}
 }

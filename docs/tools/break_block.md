@@ -2,7 +2,7 @@
 
 Breaks one block that the player can see and reach, and answers when the server has confirmed that it is gone.
 
-It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it.
+It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore.
 
 ## Arguments
 

@@ -41,6 +41,16 @@ public final class ToolChoice {
 		}
 	}
 
+	/** What comes of breaking a block with the best item. */
+	public enum Outcome {
+		/** It drops what it can drop. */
+		DROPS,
+		/** The same, but a tool may break that is worth a repair. */
+		WEARS_OUT,
+		/** Nothing breaks it, or not so that it drops anything. */
+		NO_DROP
+	}
+
 	private ToolChoice() {
 	}
 
@@ -65,5 +75,12 @@ public final class ToolChoice {
 			.filter(i -> slots.get(i).progress() > 0 && slots.get(i).rightTool() == right)
 			.filter(i -> slots.get(i).wear().compareTo(Wear.NONE) >= 0 || slots.get(i).progress() > without)
 			.boxed().min(order).orElse(-1);
+	}
+
+	/** What comes of it with the {@link #best} of these. */
+	public static Outcome outcome(List<Slot> slots, int inHand) {
+		int best = best(slots, inHand);
+		if (best < 0 || !slots.get(best).rightTool()) return Outcome.NO_DROP;
+		return slots.get(best).wear() == Wear.NEARLY_BROKEN ? Outcome.WEARS_OUT : Outcome.DROPS;
 	}
 }

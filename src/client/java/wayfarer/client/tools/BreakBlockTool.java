@@ -21,8 +21,8 @@ public final class BreakBlockTool {
 		registry.register("break_block",
 			"Break one block that you can see and reach from where you stand, with the best tool you carry. Breaks any kind of block, "
 				+ "also what a player built, and even if nothing drops, as from stone without a pickaxe. Does not walk there or pick up "
-				+ "what drops. You can dig down: the block you stand on breaks when you fall less than 4 blocks, onto something you can "
-				+ "stand on; you= is where you are then. Refuses, to keep you safe, blocks without which you would fall deeper or onto "
+				+ "what drops; for ore and trees, mine does. You can dig down: the block you stand on breaks when you fall less than 4 "
+				+ "blocks, onto something you can stand on; you= is where you are then. Refuses, to keep you safe, blocks without which you would fall deeper or onto "
 				+ "something bad, that hold back water or lava, or that keep something such as gravel from falling on you. Answers "
 				+ "when the block is gone, with the items it dropped and where they lie, or when it cannot be broken, or the player "
 				+ "pauses you.",

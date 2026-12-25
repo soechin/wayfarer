@@ -45,7 +45,12 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 
 	/** Where an item has to be for the player to pick it up. */
 	public static AABB pickup(LocalPlayer player) {
-		return player.getBoundingBox().inflate(PICKUP, PICKUP_UP, PICKUP);
+		return pickup(player.getBoundingBox());
+	}
+
+	/** The same for a player whose body is there. */
+	public static AABB pickup(AABB body) {
+		return body.inflate(PICKUP, PICKUP_UP, PICKUP);
 	}
 
 	/** The same item a tick later. */

@@ -45,7 +45,12 @@ public final class ItemsAround {
 			BlockState state = level.getBlockState(place);
 			if (!place.equals(pos) && !BlockSurroundings.falls(state)) comesOff.put(place, state.getBlock());
 		}
-		area = places.inflate(SIDE).expandTowards(0, SIDE - DOWN, 0);
+		area = area(places);
+	}
+
+	/** Where the items of blocks can get that break in these places. */
+	public static AABB area(AABB places) {
+		return places.inflate(SIDE).expandTowards(0, SIDE - DOWN, 0);
 	}
 
 	/** Whether nothing else comes off or down with the block. */

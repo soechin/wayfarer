@@ -45,6 +45,11 @@ public interface Watchable {
 		return null;
 	}
 
+	/** How far they have come with it, such as {@code 4/9}. */
+	default String howFar() {
+		return way() == null ? null : way().progress();
+	}
+
 	/** What the player is going to dig, to place and to use. */
 	default Work work() {
 		return null;

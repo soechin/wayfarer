@@ -31,6 +31,7 @@
 			"wayfarer.gametest.LanguageGameTest",
 			"wayfarer.gametest.MarksGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
+			"wayfarer.gametest.MineGameTest",
 			"wayfarer.gametest.MakePathGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.CraftGameTest",

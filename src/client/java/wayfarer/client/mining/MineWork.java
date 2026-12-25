@@ -1,0 +1,481 @@
+package wayfarer.client.mining;
+
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.breaking.Breaking;
+import wayfarer.client.breaking.Tools;
+import wayfarer.client.control.Action;
+import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
+import wayfarer.client.nav.Walking;
+import wayfarer.client.placing.Placing;
+import wayfarer.client.road.NaturalDigging;
+import wayfarer.client.road.RoadAim;
+import wayfarer.client.road.RoadBlocks;
+import wayfarer.client.road.RoadMaking;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Names;
+import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
+import wayfarer.core.mining.Around;
+import wayfarer.core.mining.Attempts;
+import wayfarer.core.mining.Lode;
+import wayfarer.core.mining.MineProgress;
+import wayfarer.core.mining.MineReport;
+import wayfarer.core.mining.MineRules;
+import wayfarer.core.mining.Stop;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Way;
+import wayfarer.core.placing.WantedBlock;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Mining a vein or felling a tree. Like a road, it is made of small things: again and again the player digs one block, walks to a place, places a block
+ * under their feet, or waits for what has dropped, and then looks at the world as it is by then.
+ */
+final class MineWork implements Action {
+	/**
+	 * Design choice: a place counts as beside a block when it is not farther away than a corner of it (derived: the square root of 2 is 1.41). What drops
+	 * comes to the player there, so such places are looked for first. Cost: a longer way than to the next place from which the block is in reach.
+	 */
+	private static final double BESIDE = 1.5;
+	/**
+	 * Design choice: how far away a block is at first, seen from above, for one search to look at as many places as for {@code goto}. For a nearer one it looks
+	 * at fewer, because it is done again and again. Cost: a longer way around than {@link #FEW_PLACES} shows is not found, so that a road is dug, or a log left.
+	 */
+	private static final int FAR = 8;
+	/** Measured for {@link PathFinder#MAX_VISITED}: half of all targets within 64 blocks are found within 1,000 places. Design choice: five times that. */
+	private static final int FEW_PLACES = 5_000;
+	/** Design choice: a vein to which two roads were not found is left. Cost: a third one could have led to another part of it. */
+	private static final int MAX_ROADS = 2;
+
+	private final LocalPlayer player;
+	private final Lode lode;
+	private final Phrase name;
+	/** All blocks that there were at first, the named one first. */
+	private final List<Pos> vein;
+	private final MineProgress progress = new MineProgress();
+	private final Attempts attempts = new Attempts();
+	private final Access access;
+	private final Gathering gathering;
+	private final Pillar pillar;
+	private final ClientInput rest = new RestInput();
+	/** The small thing that the player is doing, or null while they look at the world. */
+	private Action running;
+	/** What to do with how it ended. */
+	private Consumer<ToolResult> ended;
+	/** Why no further block is begun, or null. */
+	private Stop stop;
+	/** The block for which the player has walked to where they are, or null. */
+	private Pos wanted;
+	/** Where to begin a pillar, or null. */
+	private Pos base;
+	/**
+	 * Where no block is placed for one any more: it was not possible, or the player has been on top of that block until there was nothing more to dig. What
+	 * still seems to be in reach from up there is hidden by the pillar itself.
+	 */
+	private final Set<Pos> done = new HashSet<>();
+	/** The blocks on which the player has stood. They stay, so that the way back does. */
+	private final Set<Pos> trail = new HashSet<>();
+	/** Ore on which the player has stood, and which is gone. */
+	private final Deque<Pos> holes = new ArrayDeque<>();
+	private int failedRoads;
+	private int unsettled;
+
+	MineWork(LocalPlayer player, Lode lode, List<Pos> vein) {
+		this.player = player;
+		this.lode = lode;
+		this.vein = vein;
+		name = Names.of(player.level().getBlockState(Access.at(vein.getFirst())));
+		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
+		gathering = new Gathering(player, lode, vein);
+		pillar = new Pillar(player, lode);
+	}
+
+	/** Whether the inventory has room for what one block drops. */
+	boolean hasRoom() {
+		return gathering.hasRoom();
+	}
+
+	@Override
+	public String doing() {
+		return "mining " + lode.name() + " at " + BlockSurroundings.text(Access.at(vein.getFirst()));
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.MINING.of(name);
+	}
+
+	@Override
+	public Way way() {
+		return running == null ? null : running.way();
+	}
+
+	@Override
+	public String howFar() {
+		return vein.size() - left().size() + "/" + vein.size();
+	}
+
+	@Override
+	public Work work() {
+		return running == null ? null : running.work();
+	}
+
+	@Override
+	public ClientInput input() {
+		return running == null ? rest : running.input();
+	}
+
+	@Override
+	public int maxTicks() {
+		return MineProgress.MAX_TICKS;
+	}
+
+	@Override
+	public ToolResult tick() {
+		boolean last = progress.tick();
+		if (player.onGround()) trail.add(BlockSurroundings.pos(player.getOnPos()));
+		if (running != null) goOn();
+		ToolResult reply = running == null ? next() : null;
+		if (reply != null || !last) return reply;
+		if (running != null) running.interrupted(Interruption.CANCELLED);
+		if (stop == null) stop = Stop.TIME_UP;
+		return report();
+	}
+
+	private void goOn() {
+		ToolResult result = running.tick();
+		if (result == null) return;
+		running = null;
+		ended.accept(result);
+	}
+
+	@Override
+	public ToolResult interrupted(Interruption why) {
+		if (running != null) running.interrupted(why);
+		return report(left()).addTo(why.reply(doing(), ErrorCode.NOT_MINED));
+	}
+
+	/** Begins with a small thing, so that it goes on in this tick already. */
+	private void begin(Ready ready, Consumer<ToolResult> ended) {
+		this.ended = ended;
+		running = ready.action();
+		if (running == null) ended.accept(ready.answer());
+		else goOn();
+	}
+
+	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
+	private ToolResult next() {
+		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far.
+		boolean settled = player.onGround() && player.getPose() == Pose.STANDING;
+		unsettled = settled ? 0 : unsettled + 1;
+		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
+		Grid grid = new MineGrid(player);
+		Pos place = Walking.place(player, grid);
+		if (!pillar.holds(place)) pillar.leave();
+		List<Pos> open = left().stream().filter(attempts::isOpen).sorted(Comparator.comparingDouble(pos -> Access.at(pos).distToCenterSqr(player.getEyePosition())))
+			.toList();
+		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
+		boolean busy = stop == null && dig(place, open)
+			|| pillar.holds(place) && climb(grid, place, open)
+			|| fetch(grid, place)
+			|| mend()
+			|| stop == null && !open.isEmpty() && approach(grid, place, open);
+		return busy ? null : report();
+	}
+
+	/** All blocks that belonged to it at first, whether they are still there or not. */
+	List<Pos> vein() {
+		return vein;
+	}
+
+	private List<Pos> left() {
+		return vein.stream().filter(pos -> !pillar.has(pos)).filter(pos -> lode.has(BlockSurroundings.id(player.level().getBlockState(Access.at(pos))))).toList();
+	}
+
+	private Stop stop(Pos next) {
+		BlockPos pos = Access.at(next);
+		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), gathering.hasRoom());
+	}
+
+	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */
+	private boolean dig(Pos place, List<Pos> open) {
+		Target target = target(place, open);
+		if (target == null) return false;
+		Pos block = target.block();
+		String never = never(block);
+		if (never != null) {
+			attempts.giveUp(block, never);
+			return true;
+		}
+		BlockPos dig = target.dig();
+		boolean itself = dig.equals(Access.at(block));
+		if (!progress.hasTimeFor(Tools.ticks(player, player.level().getBlockState(dig), dig).orElse(0))) return true;
+		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
+		wanted = null;
+		begin(itself ? Breaking.ready(player, dig, false) : NaturalDigging.ready(player, dig, access::isNatural), result -> {
+			if (result.ok()) {
+				progress.worked();
+				failedRoads = 0;
+				if (itself) gathering.expect();
+				if (itself && !lode.tree() && trail.contains(block)) holes.add(block);
+				return;
+			}
+			attempts.failed(block, place, inFront + result.reason());
+			// Whatever is not allowed is known before anything is tried.
+			if (result.code() == ErrorCode.NOT_BROKEN) progress.failed();
+		});
+		return true;
+	}
+
+	/** @param dig what to dig for the block: itself, or what is in front of it */
+	private record Target(Pos block, BlockPos dig) {
+	}
+
+	/** The nearest block that the player sees and reaches from where they are, or else one behind something that can be dug, or null. */
+	private Target target(Pos place, List<Pos> open) {
+		Vec3 eye = player.position().add(0, player.getEyeHeight(Pose.STANDING), 0);
+		Target hidden = null;
+		for (Pos block : open) {
+			BlockPos dig = attempts.mayTry(block, place) ? access.toDig(eye, block, place.down(1)) : null;
+			if (dig == null) continue;
+			if (dig.equals(Access.at(block))) return new Target(block, dig);
+			if (hidden == null) hidden = new Target(block, dig);
+		}
+		return hidden;
+	}
+
+	/** Why the block has to stay wherever the player stands, or null. */
+	private String never(Pos block) {
+		BlockPos pos = Access.at(block);
+		BreakRules.Block surroundings = BlockSurroundings.of(player, pos);
+		return surroundings.fluid() != null ? BreakRules.refusal(surroundings) : MineRules.lost(lode, BlockSurroundings.lavaBelow(player.level(), pos));
+	}
+
+	/** Goes one block up on the pillar when that brings another log into reach, otherwise down. */
+	private boolean climb(Grid grid, Pos place, List<Pos> open) {
+		if (stop == null && height(grid, place, open) > 0) {
+			raise(place);
+			return true;
+		}
+		// Now is the time for what lies so high in the tree that nobody gets at it from the ground.
+		if (stop == null && gathering.lyingThere().anyMatch(item -> shakeFromHere(place, item))) return true;
+		done.add(place.down(1));
+		begin(pillar.lower(), result -> {
+			if (result.ok()) {
+				pillar.lowered();
+			} else {
+				progress.failed();
+				pillar.leave();
+			}
+		});
+		return true;
+	}
+
+	private void raise(Pos place) {
+		begin(pillar.raise(place), result -> {
+			if (result.ok()) {
+				pillar.raised(place);
+				progress.worked();
+			} else {
+				done.add(place);
+				progress.failed();
+			}
+		});
+	}
+
+	/** How many blocks the player needs under their feet there to get at one of the logs, or 0 if that does not help. */
+	private int height(Grid grid, Pos place, List<Pos> open) {
+		if (!lode.tree()) return 0;
+		int most = pillar.growth();
+		for (int blocks = 1; blocks <= most && !done.contains(place.up(blocks - 1)) && pillar.fits(grid, place, blocks); blocks++) {
+			if (within(grid, place, open, player.blockInteractionRange(), blocks) != null) return blocks;
+		}
+		return 0;
+	}
+
+	/** Waits for what has dropped, or goes to where it lies; answers whether there is anything to do for it. */
+	private boolean fetch(Grid grid, Pos place) {
+		if (gathering.waits()) return true;
+		ItemEntity item = gathering.next();
+		if (item == null) return false;
+		Pos at = BlockSurroundings.pos(item.blockPosition());
+		PathFinder.Result route = PathFinder.search(grid, place, new Around(at, BESIDE, p -> access.picksUp(grid, p, item.getBoundingBox())), FEW_PLACES);
+		if (route.found()) {
+			gathering.goesFor(item);
+			walk(grid, place, route.steps());
+			return true;
+		}
+		Pos under = BlockSurroundings.pos(item.getOnPos());
+		if (access.isInTree(under)) {
+			shakeDown(grid, place, item, under);
+			return true;
+		}
+		// A road could lead up into the tree.
+		if (lode.tree()) {
+			gathering.giveUp(item);
+			return true;
+		}
+		gathering.goesFor(item);
+		// The item can lie on the edge of a block with its middle beside it, where there may be no floor.
+		begin(road(under.up(1), () -> gathering.isNear(item)), result -> {
+			if (!result.ok()) gathering.giveUp(item);
+		});
+		return true;
+	}
+
+	/** Digs what the item lies on up in the tree, such as leaves, or what is in front of that, so that it falls; or goes to where the player gets at it. */
+	private void shakeDown(Grid grid, Pos place, ItemEntity item, Pos under) {
+		if (shakeFromHere(place, item)) return;
+		PathFinder.Result route = search(grid, place, under, p -> {
+			Vec3 eye = access.eyes(grid, p, 0);
+			return access.reaches(eye, under) && toShake(eye, p, under) != null;
+		});
+		if (route.found()) {
+			gathering.goesFor(item);
+			walk(grid, place, route.steps());
+		} else {
+			gathering.giveUp(item);
+		}
+	}
+
+	/** Begins to dig what the item lies on, or what is in front of that, if the player gets at it from where they are; answers whether they do. */
+	private boolean shakeFromHere(Pos place, ItemEntity item) {
+		BlockPos dig = toShake(player.getEyePosition(), place, BlockSurroundings.pos(item.getOnPos()));
+		if (dig == null) return false;
+		begin(NaturalDigging.ready(player, dig, access::isNatural), result -> {
+			if (result.ok()) gathering.isFreer(item);
+			else gathering.giveUp(item);
+		});
+		return true;
+	}
+
+	/** What to dig from there so that nothing is left at {@code under}, or null. */
+	private BlockPos toShake(Vec3 eye, Pos place, Pos under) {
+		return access.isInTree(under) ? access.toDig(eye, under, place.down(1)) : null;
+	}
+
+	/** Places a block where ore was a part of the way back, so that there is no hole in it; answers whether there was one and the player has a block. */
+	private boolean mend() {
+		Pos hole = holes.poll();
+		Optional<String> block = RoadBlocks.first(player);
+		if (hole == null || block.isEmpty()) return false;
+		// When it cannot be placed, there is a hole.
+		begin(Placing.ready(player, Access.at(hole), new WantedBlock(block.get(), Map.of())), _ -> {
+		});
+		return true;
+	}
+
+	/** Goes to where the player gets at one of the blocks; answers whether there may be such a place. */
+	private boolean approach(Grid grid, Pos place, List<Pos> open) {
+		if (!PlayerMotion.of(player).isInside(place)) {
+			walk(grid, place, List.of());
+			return true;
+		}
+		if (place.equals(base)) {
+			base = null;
+			raise(place);
+			return true;
+		}
+		if (wanted != null) attempts.failed(wanted, place, "you do not see or reach it from where you should");
+		wanted = null;
+		Pos nearest = open.getFirst();
+		if (walkTo(grid, place, nearest, p -> within(grid, p, open, BESIDE, 0))
+			|| walkTo(grid, place, nearest, p -> within(grid, p, open, player.blockInteractionRange(), 0))) return true;
+		if (lode.tree()) {
+			PathFinder.Result route = search(grid, place, nearest, p -> height(grid, p, open) > 0);
+			if (route.found()) {
+				base = end(place, route.steps());
+				walk(grid, place, route.steps());
+			} else {
+				open.forEach(block -> attempts.giveUp(block, MineRules.tooHigh(pillar.growth() > 0)));
+			}
+			return true;
+		}
+		begin(road(nearest, this::isAtOne), result -> {
+			if (result.ok()) return;
+			attempts.giveUp(nearest, result.reason());
+			if (++failedRoads == MAX_ROADS) open.forEach(block -> attempts.giveUp(block, result.reason()));
+		});
+		return true;
+	}
+
+	/** Goes to the nearest place from which the player gets at the block that {@code wanted} finds for it; answers whether there is one. */
+	private boolean walkTo(Grid grid, Pos place, Pos nearest, Function<Pos, Pos> gets) {
+		PathFinder.Result route = search(grid, place, nearest, p -> gets.apply(p) != null);
+		if (!route.found()) return false;
+		wanted = gets.apply(end(place, route.steps()));
+		walk(grid, place, route.steps());
+		return true;
+	}
+
+	private PathFinder.Result search(Grid grid, Pos place, Pos nearest, Predicate<Pos> fits) {
+		return PathFinder.search(grid, place, new Around(nearest, player.blockInteractionRange(), fits),
+			place.distance(nearest) > FAR ? PathFinder.MAX_VISITED : FEW_PLACES);
+	}
+
+	private static Pos end(Pos place, List<Pos> steps) {
+		return steps.isEmpty() ? place : steps.getLast();
+	}
+
+	/** The nearest of the blocks that the player gets at from that place, standing on so many blocks there, and that is so near seen from above, or null. */
+	private Pos within(Grid grid, Pos place, List<Pos> open, double aside, int higher) {
+		Vec3 eye = access.eyes(grid, place, higher);
+		Pos feet = place.up(higher);
+		for (Pos block : open) {
+			if (block.distance(place) <= aside && access.reaches(eye, block) && attempts.mayTry(block, feet) && access.toDig(eye, block, feet.down(1)) != null) return block;
+		}
+		return null;
+	}
+
+	/** Whether the player gets at one of the blocks from where they are. */
+	private boolean isAtOne() {
+		return target(Walking.place(player, new MineGrid(player)), left().stream().filter(attempts::isOpen).toList()) != null;
+	}
+
+	private Ready road(Pos target, BooleanSupplier enough) {
+		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
+		return RoadMaking.toward(player, target, new RoadAim(false, access::isNatural, kept, enough));
+	}
+
+	private void walk(Grid grid, Pos place, List<Pos> steps) {
+		begin(Ready.to(Walking.along(player, grid, Goal.at(end(place, steps)), place, steps, true)), result -> {
+			if (!result.ok()) progress.failed();
+		});
+	}
+
+	private ToolResult report() {
+		return report(left()).told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), gathering.got(), gathering.lying()));
+	}
+
+	private MineReport report(List<Pos> left) {
+		return new MineReport(lode, vein.size(), left.stream().map(block -> new MineReport.Left(block, attempts.why(block))).toList());
+	}
+}

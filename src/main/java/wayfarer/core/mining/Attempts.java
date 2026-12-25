@@ -1,0 +1,51 @@
+package wayfarer.core.mining;
+
+import wayfarer.core.nav.Pos;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** Remembers what went wrong with the blocks of a vein, so that each is tried from other places, but not for ever. */
+public final class Attempts {
+	/**
+	 * Design choice: whether a block may be dug depends on where the player stands, such as when gravel would fall on them, so another place
+	 * can help. Cost: one that cannot be dug from three places is left, although a fourth could do.
+	 */
+	static final int MAX_PLACES = 3;
+
+	/** From where each block was tried in vain. */
+	private final Map<Pos, Set<Pos>> tried = new HashMap<>();
+	private final Map<Pos, String> reasons = new HashMap<>();
+	private final Set<Pos> givenUp = new HashSet<>();
+
+	/** Takes note that the block could not be dug from {@code place}. */
+	public void failed(Pos block, Pos place, String why) {
+		Set<Pos> places = tried.computeIfAbsent(block, _ -> new HashSet<>());
+		places.add(place);
+		reasons.put(block, why);
+		if (places.size() == MAX_PLACES) givenUp.add(block);
+	}
+
+	/** Leaves the block, because it can be dug from nowhere. */
+	public void giveUp(Pos block, String why) {
+		givenUp.add(block);
+		reasons.put(block, why);
+	}
+
+	/** Whether the block may still be tried from somewhere. */
+	public boolean isOpen(Pos block) {
+		return !givenUp.contains(block);
+	}
+
+	/** Whether the block may be tried from {@code place}. */
+	public boolean mayTry(Pos block, Pos place) {
+		return isOpen(block) && !tried.getOrDefault(block, Set.of()).contains(place);
+	}
+
+	/** What went wrong with it last, or null if nothing did. */
+	public String why(Pos block) {
+		return reasons.get(block);
+	}
+}

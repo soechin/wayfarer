@@ -1,6 +1,7 @@
 package wayfarer.core.breaking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.breaking.ToolChoice.Outcome;
 import wayfarer.core.breaking.ToolChoice.Slot;
 import wayfarer.core.breaking.ToolChoice.Wear;
 import wayfarer.core.observe.Durability;
@@ -86,5 +87,19 @@ class ToolChoiceTest {
 	@Test
 	void aToolIsSparedMostOfAllWhenItIsToBeRepaired() {
 		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, Durability.LAST_USES));
+	}
+
+	@Test
+	void theBlockDropsSomethingOnlyWithTheRightTool() {
+		assertEquals(Outcome.DROPS, ToolChoice.outcome(List.of(WRONG_TOOL, SLOW_TOOL), 0));
+		assertEquals(Outcome.NO_DROP, ToolChoice.outcome(List.of(WRONG_TOOL), 0));
+		assertEquals(Outcome.NO_DROP, ToolChoice.outcome(List.of(CANNOT_BREAK), 0));
+	}
+
+	@Test
+	void aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo() {
+		Slot nearlyBroken = new Slot(0.8f, true, Wear.NEARLY_BROKEN);
+		assertEquals(Outcome.WEARS_OUT, ToolChoice.outcome(List.of(WRONG_TOOL, nearlyBroken), 0));
+		assertEquals(Outcome.DROPS, ToolChoice.outcome(List.of(nearlyBroken, SLOW_TOOL), 0));
 	}
 }

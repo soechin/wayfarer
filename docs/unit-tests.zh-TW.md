@@ -617,6 +617,8 @@
 | `noSlotWillDo` | 沒有一格可用時回傳 -1 |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | 好工具快壞時，這點比絲綢之觸和材質優先算 |
+| `theBlockDropsSomethingOnlyWithTheRightTool` | 方塊會不會掉東西，看有沒有帶夠好的工具 |
+| `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | 沒有別的夠好的工具時，才說只剩值得修的那一把 |
 
 ### BreakProgressTest
 
@@ -885,6 +887,93 @@
 | `isOverBeforeTheWayBackIsTooLongForAWalk` | 離起點的直線距離超過 56 格就結束，高度不算 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
+
+## 挖礦和砍樹（`core/mining`）
+
+### LodeTest
+
+哪些方塊是礦石或原木、哪些算同一種、會掉什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anOreIsTheSameInDeepslate` | 石頭裡和深板岩裡的鐵礦算同一種，金礦是另一種 |
+| `theLogsOfATreeAreOfOneKind` | 橡木原木屬於樹，掉的是自己；樺木原木是另一種 |
+| `everyNaturalOreAndLogIsOne` | 開路時可以挖的每一種礦石和原木，以及地獄金礦、遠古遺骸和緋紅蕈柄，都可以挖 |
+| `otherBlocksAreNone` | 石頭、鐵原礦方塊、木材、剝皮的原木、蘑菇柄之類的不行 |
+| `itGivesWhatIsInItOrWithSilkTouchItself` | 鑽石礦給鑽石或自己，不給鵝卵石 |
+
+### VeinTest
+
+哪些方塊屬於同一條礦脈或同一棵樹。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `blocksThatTouchAtASideAnEdgeOrACornerAreConnected` | 一面、一邊或一角碰到的算在一起，隔了一格的不算 |
+| `theNamedBlockComesFirstAndThenTheNearestSteps` | 從指定的那一塊往外列 |
+| `thereIsAMostThatIsTaken` | 最多算 256 塊 |
+| `whatBelongedToItCountsAlthoughItIsNoLongerConnected` | 上一條礦脈剩下的方塊，中間的挖掉後，還是算在一起 |
+
+### MineRulesTest
+
+哪些在挖第一塊之前就拒絕、哪些留在原地，以及錯誤怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyOresAndLogsAreMined` | 石頭會被拒絕，提示寫出 `break_block` |
+| `logsWithoutLeavesAreLeftAlone` | 沒有樹葉的原木會被拒絕，因為可能是建築 |
+| `oreIsNotWastedAndTheToolItNeedsIsNamed` | 帶的東西都挖不出礦石的掉落物時拒絕；知道要用哪種鎬子時會寫出來 |
+| `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕 |
+| `thereMustBeRoomForWhatDrops` | 物品欄放不下時拒絕 |
+| `nobodyMinesInWater` | 在水裡時拒絕 |
+| `whatWouldFallIntoLavaStays` | 熔岩上方的礦石要留著，其他的不用 |
+| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | 原木太高時，原因會寫出玩家有沒有帶可以墊腳的方塊 |
+
+### MineProgressTest
+
+什麼時候不再挖下一塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itGoesOnWhileThereIsATimeAToolAndRoom` | 有時間、有工具、放得下，就繼續 |
+| `theLastTickIsTold` | 全部都要結束的那一刻會說出來 |
+| `noBlockIsBegunLate` | 42 秒後不再開始挖 |
+| `aBlockThatWouldTakeTooLongEndsTheCall` | 剩下的時間（到 55 秒為止）不夠挖的那一塊不會開始挖，之後的也不會 |
+| `itStopsWithoutAToolThatMakesItDrop` | 沒有夠好的工具時停下 |
+| `itStopsBeforeAGoodToolBreaks` | 只剩快壞又值得修的工具時停下 |
+| `itStopsWithoutRoom` | 物品欄滿了就停下 |
+| `itStopsWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就停下；中間成功一次就重新算 |
+
+### AttemptsTest
+
+在哪些地方試過、挖不到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
+| `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
+| `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
+
+### AroundTest
+
+在方塊附近找合適的地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
+| `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
+| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
+
+### MineReportTest
+
+回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `allOfItIsMined` | 全部挖掉時，沒有 `left` 也沒有 `stopped` |
+| `whatIsLeftIsListedByReason` | 留下的方塊按原因分行 |
+| `onlyTheFirstOfManyPlacesAreListed` | 最多列 6 個位置；`got none=true`、`stopped` 和 `drops` 在該出現時才有 |
+| `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | 一塊都沒挖到時，錯誤寫出第一個有原因的方塊為什麼留下；都沒有原因時，寫出為什麼結束 |
+| `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |
 
 ## 放置方塊（`core/placing`）
 
