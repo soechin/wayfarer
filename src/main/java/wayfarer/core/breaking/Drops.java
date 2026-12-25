@@ -21,7 +21,7 @@ public final class Drops {
 	 * above a block that drops nothing itself. Design choice: 3 ticks more, for a connection that delivers the two apart. Cost:
 	 * a block that drops nothing is answered that much later.
 	 */
-	static final int NOTHING_TICKS = 3;
+	public static final int NOTHING_TICKS = 3;
 	/**
 	 * Measured: most items lie still after 10 to 20 ticks, those of bamboo 12 blocks high after 40. Design choice: no longer than
 	 * that. Cost: an item that still falls or floats then is listed where it is at that moment.
@@ -90,14 +90,19 @@ public final class Drops {
 	/** One line per kind. Where it lies is left out when it is gone again, as when the player has picked it up. */
 	public List<String> lines() {
 		List<String> lines = new ArrayList<>();
-		dropped.forEach((kind, n) -> {
-			List<String> places = left.stream().filter(item -> item.kind().equals(kind)).map(item -> Coords.block(item.x(), item.y(), item.z()))
-				.distinct().toList();
-			lines.add(Kv.of(kind)
-				.put("n", n > 1 ? n : null)
-				.put("pos", places.isEmpty() ? null : places.getFirst())
-				.put("others", places.size() > 1 ? places.stream().skip(1).collect(Collectors.joining(";")) : null).toString());
-		});
+		dropped.forEach((kind, n) -> lines.add(line(kind, n, left.stream().filter(item -> item.kind().equals(kind)).toList())));
 		return lines;
+	}
+
+	/** What the AI is told of a kind, of which so many dropped and these still lie there. */
+	public static String line(String kind, int n, List<Item> lying) {
+		return places(Kv.of(kind).put("n", n > 1 ? n : null), lying).toString();
+	}
+
+	/** Adds the blocks in which these items lie. */
+	public static Kv places(Kv line, List<Item> lying) {
+		List<String> places = lying.stream().map(item -> Coords.block(item.x(), item.y(), item.z())).distinct().toList();
+		return line.put("pos", places.isEmpty() ? null : places.getFirst())
+			.put("others", places.size() > 1 ? places.stream().skip(1).collect(Collectors.joining(";")) : null);
 	}
 }

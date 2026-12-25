@@ -5,11 +5,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -31,6 +33,7 @@ import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 import static wayfarer.gametest.MobScene.widen;
@@ -65,6 +68,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			allowMonsters(server);
+			dropLoot(server, false);
 			widen(ctx, server);
 			// The replies tell the health.
 			server.runCommand("gamerule natural_health_regeneration false");
@@ -80,6 +84,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
 			lowersTheShieldBehindAScreen(ctx, server, mcp);
+			tellsWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
@@ -241,6 +246,27 @@ public class DefenseGameTest implements FabricClientGameTest {
 		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "a fight with a shield behind the chat");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		reset(ctx, server);
+	}
+
+	/** It drops what it holds, and nothing by chance. The stick has been there before. */
+	private static void tellsWhatAMobHasDropped(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		mcp.call(ctx, "get_status");
+		server.runCommand("summon item -2.5 " + FEET + " 3.5 {Item:{id:stick}}");
+		ctx.waitFor(mc -> !items(mc).isEmpty());
+		dropLoot(server, true);
+		summon(ctx, server, "husk", AWAY, "NoAI:1b,DeathLootTable:\"minecraft:empty\",equipment:{mainhand:{id:iron_ingot}},drop_chances:{mainhand:2f}");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+		dropLoot(server, false);
+		String lies = ctx.computeOnClient(mc -> text(items(mc).stream().filter(item -> item.getItem().is(Items.IRON_INGOT)).findFirst().orElseThrow().blockPosition()));
+		checkEnd("attacked by=husk killed=husk with=stone_sword health=19 drops=iron_ingot pos=" + lies, mcp.call(ctx, "get_status"), "a look after a husk with an ingot");
+		reset(ctx, server);
+	}
+
+	private static List<ItemEntity> items(Minecraft mc) {
+		return mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(AWAY).inflate(8));
 	}
 
 	/** The player has not killed it, as when one burns in the sun, unless they have hit it shortly before. */

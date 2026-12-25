@@ -148,7 +148,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 ```
 - attacked by=zombie fighting=true
-- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 drops=rotten_flesh,string pos=84,68,-17 others=83,68,-16
 ```
 
 | Key | Meaning |
@@ -159,6 +159,8 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
 | `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
+| `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
+| `pos`, `others` | The blocks in which they lie, the nearest first |
 | `fought` | `false` when the player did not fight and the action went on |
 
 What begins a fight:
@@ -326,6 +328,7 @@ The tint and the see-through blocks are not checked: no test sees what is drawn.
 - After a fight against an invulnerable husk, `goto` gets away although it hurts the player again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
+- After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
 - On a ladder, the player turns to a husk behind them.
 - They do so too with the inventory open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.

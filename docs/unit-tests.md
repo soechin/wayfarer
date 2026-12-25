@@ -2067,6 +2067,21 @@ When the player looks for a new way to an animal, and when they let it go.
 | `itEndsWithinTheMostTicks` | So it is after 30 seconds |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
 
+### LootTest
+
+What the mobs of a fight have dropped and still lies there.
+
+| Test | What it checks |
+|---|---|
+| `waitsForWhatComesLate` | It waits a few ticks after the last death, also when nothing lies there |
+| `waitsUntilItLies` | And as long as something still flies |
+| `doesNotWaitForWhatWasThereBefore` | But not for an item from before the fight |
+| `doesNotWaitLongerForWhatNeverLies` | Nor longer than the most ticks, as for one that floats in water |
+| `tellsOnlyWhatHasCome` | One line for each kind, with how many and all places, without what lay there before |
+| `countsWhatWasAddedToAStack` | When new ones join a stack that lay there, only those count |
+| `inShortItNamesKindsAndPlaces` | In the event there are the kinds, then each place once |
+| `inShortNothingIsLeftOut` | When nothing has come, the event has neither |
+
 ### FightNewsTest
 
 What the AI is told of fights that it did not begin.

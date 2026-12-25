@@ -22,6 +22,11 @@ final class MobScene {
 		server.runCommand("time set midnight");
 	}
 
+	/** Whether mobs drop what they do in vanilla, which depends on chance. */
+	static void dropLoot(TestServerContext server, boolean drop) {
+		server.runCommand("gamerule mob_drops " + drop);
+	}
+
 	/** Lays more floor to the north, so that a mob that the player pushes away there does not fall down, and that they can get away from it. */
 	static void widen(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("fill -12 " + BlockScene.Y + " -30 12 " + BlockScene.Y + " -1 stone");

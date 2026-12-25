@@ -148,7 +148,7 @@ events
 
 ```
 - attacked by=zombie fighting=true
-- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 drops=rotten_flesh,string pos=84,68,-17 others=83,68,-16
 ```
 
 | 鍵 | 意思 |
@@ -159,6 +159,8 @@ events
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
 | `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
 | `with`、`health` | 和 attack 的回傳內容相同 |
+| `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
+| `pos`、`others` | 掉在哪些方塊，近的在前 |
 | `fought` | 沒有還手、原本的動作繼續時是 `false` |
 
 什麼時候會開打：
@@ -326,6 +328,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 打不傷無敵的屍殼之後，即使牠再打傷玩家，`goto` 也走得掉。
 - 玩家探出地板邊緣時，會退回地板上。
 - 呼叫 `get_status` 之後，玩家會殺死來攻擊的屍殼，下一個 `goto` 回傳 `ERR ATTACKED`。
+- 拿著鐵錠的屍殼被打死後，事件會說鐵錠掉在哪裡，不會提到本來就在地上的木棒。
 - 來攻擊的屍殼被指令殺死時，事件寫的是 `died=husk`，不是 `killed`；玩家不久前打過牠時，寫的是 `killed=husk`。
 - 玩家在梯子上時，會轉向背後的屍殼。
 - 開著物品欄時也一樣會還手，用快捷欄裡的劍，不會去拿快捷欄以外更好的那把；開著聊天欄時則會拿更好的。畫面都會繼續開著。

@@ -29,6 +29,7 @@ import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 import static wayfarer.gametest.MobScene.widen;
@@ -53,6 +54,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			allowMonsters(server);
+			dropLoot(server, false);
 			widen(ctx, server);
 			takesTheBestWeapon(ctx, server, mcp);
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
@@ -116,10 +118,18 @@ public class AttackGameTest implements FabricClientGameTest {
 		// The young one is nearer.
 		summon(ctx, server, "cow", FLOOR.south(1), "NoAI:1b,Age:-24000");
 		summon(ctx, server, "cow", FAR, "NoAI:1b");
-		check("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow that is 5 blocks away");
-		boolean meat = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(2)).stream()
-			.anyMatch(item -> isItem(item.getItem(), "beef")));
-		if (!meat) throw new AssertionError("the cow should have dropped its meat");
+		dropLoot(server, true);
+		String killed = attack(ctx, mcp, "cow", false);
+		dropLoot(server, false);
+		if (!killed.startsWith("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20\ndrops\n- ")) {
+			throw new AssertionError("attack on a cow that is 5 blocks away: " + killed);
+		}
+		// How much it drops depends on chance, and there can be leather, too.
+		ItemEntity beef = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(3)).stream()
+			.filter(item -> isItem(item.getItem(), "beef")).findFirst().orElseThrow());
+		int count = beef.getItem().getCount();
+		String line = "\n- beef " + (count > 1 ? "n=" + count + " " : "") + "pos=" + text(beef.blockPosition());
+		if (!(killed + "\n").contains(line + "\n")) throw new AssertionError("the reply should tell of the meat with " + line + ", but was " + killed);
 		reset(ctx, server);
 		// Around the cow, so that there is no way to it.
 		for (BlockPos fence : List.of(FAR.north(), FAR.south(), FAR.east(), FAR.west())) place(ctx, server, fence, "oak_fence");

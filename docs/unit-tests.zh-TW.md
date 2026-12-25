@@ -2067,6 +2067,21 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `itEndsWithinTheMostTicks` | 追了 30 秒也放棄 |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | 連續 3 次找不到路就換一隻，新的那隻也有 3 次機會 |
 
+### LootTest
+
+戰鬥中生物掉了什麼、還在地上的有哪些。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `waitsForWhatComesLate` | 最後一隻死後會等幾個 tick，就算什麼都還沒有 |
+| `waitsUntilItLies` | 還有東西在空中時會繼續等 |
+| `doesNotWaitForWhatWasThereBefore` | 不等戰鬥前就在的物品 |
+| `doesNotWaitLongerForWhatNeverLies` | 也不會等超過上限，例如浮在水裡的物品 |
+| `tellsOnlyWhatHasCome` | 每種一行，寫出數量和所有位置，不含原本就在的 |
+| `countsWhatWasAddedToAStack` | 新的併進原本那一疊時，只算新的 |
+| `inShortItNamesKindsAndPlaces` | 事件裡先列種類，再列位置，每個位置一次 |
+| `inShortNothingIsLeftOut` | 什麼都沒有時，事件兩樣都不寫 |
+
 ### FightNewsTest
 
 不是 AI 發動的戰鬥，要告訴它什麼。

@@ -54,9 +54,13 @@ public final class ItemsAround {
 	}
 
 	public List<Drops.Item> items() {
-		return level.getEntitiesOfClass(ItemEntity.class, area).stream()
-			.map(e -> new Drops.Item(e.getId(), BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toShortString(), e.getItem().getCount(),
-				e.getX(), e.getY(), e.getZ(), e.onGround())).toList();
+		return read(level.getEntitiesOfClass(ItemEntity.class, area));
+	}
+
+	/** What the rules have to know about these. */
+	public static List<Drops.Item> read(List<ItemEntity> items) {
+		return items.stream().map(e -> new Drops.Item(e.getId(), BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toShortString(),
+			e.getItem().getCount(), e.getX(), e.getY(), e.getZ(), e.onGround())).toList();
 	}
 
 	/** Whether something still has to come off, as vines do one after the other, or falls and can drop where it lands, like dripstone. */

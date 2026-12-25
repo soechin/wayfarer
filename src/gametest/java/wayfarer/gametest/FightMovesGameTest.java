@@ -22,6 +22,7 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 import static wayfarer.gametest.MobScene.widen;
@@ -45,6 +46,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			allowMonsters(server);
+			dropLoot(server, false);
 			// The replies tell the health.
 			server.runCommand("gamerule natural_health_regeneration false");
 			// A creeper that explodes leaves the floor as it is.

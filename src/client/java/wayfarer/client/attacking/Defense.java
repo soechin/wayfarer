@@ -9,6 +9,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.State;
+import wayfarer.core.breaking.Drops;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -70,7 +71,7 @@ final class Defense implements Action {
 
 	@Override
 	public int maxTicks() {
-		return FightProgress.MAX_TICKS;
+		return FightProgress.MAX_TICKS + Drops.MAX_TICKS;
 	}
 
 	@Override
@@ -81,6 +82,7 @@ final class Defense implements Action {
 	@Override
 	public ToolResult tick() {
 		Found found = combat.look(Set.of());
+		if (!found.more() && combat.awaitsLoot()) return null;
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return null;
 		gaveUp = state != State.NONE_CAME;
@@ -101,8 +103,8 @@ final class Defense implements Action {
 		String killed = combat.killed().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
 		int count = combat.killed().size();
 		String died = combat.died().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
-		return ToolResult.ok(Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
+		return ToolResult.ok(combat.addLootTo(Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
 			.put("died", died.isEmpty() ? null : died)
-			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
+			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth())));
 	}
 }

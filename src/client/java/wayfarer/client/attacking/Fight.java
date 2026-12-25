@@ -13,8 +13,10 @@ import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
+import wayfarer.core.breaking.Drops;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
+import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
@@ -55,7 +57,7 @@ final class Fight implements Action {
 
 	@Override
 	public int maxTicks() {
-		return FightProgress.MAX_TICKS;
+		return FightProgress.MAX_TICKS + Drops.MAX_TICKS;
 	}
 
 	/** It fights whatever else attacks the player. */
@@ -81,7 +83,10 @@ final class Fight implements Action {
 	@Override
 	public ToolResult tick() {
 		Found found = combat.look(hunt.cutOff());
-		if (!found.more() && combat.place() != null) return won();
+		if (!found.more() && combat.place() != null) {
+			hunt.rest();
+			return combat.awaitsLoot() ? null : won();
+		}
 		if (!found.more() && combat.gotAway()) return gotAway();
 		if (!found.more() && !found.isHunt() && found.refused() != null) {
 			if (combat.blewUp()) return gone();
@@ -97,9 +102,11 @@ final class Fight implements Action {
 	private ToolResult won() {
 		long count = combat.killed().stream().filter(one -> one == kind).count();
 		String others = combat.killed().stream().filter(one -> one != kind).map(MobSight::id).distinct().collect(Collectors.joining(","));
-		return ToolResult.ok(Kv.of("OK").put(count > 0 ? "killed" : "died", MobSight.id(kind)).put("n", count > 1 ? count : null)
+		Kv first = Kv.of("OK").put(count > 0 ? "killed" : "died", MobSight.id(kind)).put("n", count > 1 ? count : null)
 			.put("pos", BlockSurroundings.text(combat.place())).put("also", others.isEmpty() ? null : others)
-			.put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
+			.put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth());
+		List<String> loot = combat.loot();
+		return ToolResult.ok(loot.isEmpty() ? first.toString() : first + "\n" + Section.of(Kv.of("drops"), loot));
 	}
 
 	private ToolResult gone() {

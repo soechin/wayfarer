@@ -43,7 +43,8 @@ public final class GetStatusTool {
 				+ "A line inventory_full there says that the last empty slot is gone: drop or place something before you gather more. "
 				+ "When a mob has attacked you, a line attacked says by= which kind, and fighting=true while you are still fighting back by yourself, "
 				+ "so call this again; or killed= what you killed, died= what died of something else, or stopped= why it ended otherwise, such as got_away when the fight "
-				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight.",
+				+ "would have killed you, or out_of_reach when it is still there; or fought=false when you did not fight. After a kill, drops= tells what the mobs "
+				+ "have dropped that still lies there, and pos= and others= where, so go there to pick it up.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(() -> read(control)));
 	}
 

@@ -13,16 +13,28 @@ Kills a mob of a kind, in defense or for food, and answers when it is dead and n
 
 ```
 OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
+drops
+- rotten_flesh n=3 pos=84,68,-17 others=82,68,-15
+- string pos=83,68,-16
 ```
 
 | Key | Meaning |
 |---|---|
 | `killed` | The kind that was asked for. `died` instead when the player killed none of it, but something else did |
 | `n` | How many of it were killed; left out when it is one |
-| `pos` | Where the last one of it died. What it dropped lies there |
+| `pos` | Where the last one of it died |
 | `also` | Other kinds that attacked the player meanwhile and were killed; left out when there are none |
 | `with` | What is in hand now, `none` for the bare hand |
 | `health` | The health that is left |
+
+### Drops
+
+One line per kind of item, with the same keys as for [break_block](break_block.md#drops):
+
+- Everything within 16 blocks is listed that lies there now and did not when the fight began, whichever mob it is from. What something else has dropped meanwhile cannot be told apart.
+- What the player has picked up during the fight is not listed.
+- When nothing lies there, the `drops` line is left out.
+- The answer waits until it lies on the ground, for at most 2 seconds. The player stands still meanwhile, and fights on when another mob comes.
 
 ## How it fights
 
@@ -132,7 +144,7 @@ During a fight the player works that out again every second, with the health tha
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** breaks blocks when it explodes.
 - **Mobs that fly** are only hit when they come into reach.
-- **What an animal dropped** stays where it died. The AI goes there with `goto`.
+- **What a mob dropped** is not picked up. The AI goes there with `goto`.
 - **Knockback** can push the player off an edge or into lava.
 - **Enchantments** do not count, neither for the weapon nor for the armor.
 - **Paused right after a click**: that hit still counts.
@@ -176,7 +188,7 @@ Killed, with the reply as expected:
 
 - A husk and a cow, with a stone sword from the inventory instead of the cobblestone in hand.
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
-- A cow that is 5 blocks away, and not the calf next to the player. Its meat lies there.
+- A cow that is 5 blocks away, and not the calf next to the player. The reply tells how much meat lies where.
 - A cow that is free, although one in a fence is nearer.
 - A cow in reach, although a husk in a cage nearby has hurt the player.
 - A cow behind a wall with an open door in it.
