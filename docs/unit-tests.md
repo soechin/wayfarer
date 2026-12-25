@@ -378,6 +378,7 @@ Where a player in water can get to, in a channel one block wide.
 | `aShoreCanBeLowerThanTheWater` | Ground a little lower than the water, or a whole block, is one |
 | `theShoreNeedsRoomForTheBody` | A shore needs room for the head, and nothing on it that hurts |
 | `toGetOutItNeedsRoomAboveTheWater` | With a block two above the water, nobody gets out there, but they can swim on |
+| `inAFloodedTunnelThePlayerWalksOutOnTheBottom` | Under a low ceiling, water one block deep has a way out onto a floor as low as its own, but deeper water has none |
 | `aDoorwayIsNoShore` | A shore with a door on it is none |
 | `whoeverStandsAshoreDoesNotGoIntoTheWater` | From the shore no step leads into the water |
 
@@ -390,6 +391,7 @@ What to press while swimming, and when it ends.
 | `risesFirst` | Only jump until the feet are in the water at the surface, then forward as well |
 | `holdsJumpAlongTheSurface` | Along the surface jump is held, but not while the feet are above the water |
 | `climbsOntoTheShoreAndWalksOn` | Forward and jump until the feet are on the edge, then without jump, and as an ordinary walk to the target |
+| `walksOntoAShoreThatIsLowerThanTheWater` | Onto a lower shore the player jumps only while the feet are below it |
 | `theFloorOfThePoolIsNoShore` | A player on the floor of the pool still jumps at the shore |
 | `whoeverIsCarriedOnGoesOnFromThere` | Whoever a current has carried past a place goes on to the next |
 | `endsWhenTheShoreIsGone` | A block on the shore ends it |

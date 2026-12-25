@@ -82,6 +82,16 @@ class SwimTest {
 	}
 
 	@Test
+	void inAFloodedTunnelThePlayerWalksOutOnTheBottom() {
+		channel.set(0, 0, 1, Cell.OPEN).set(0, -1, 1, Cell.SOLID).set(0, 2, 0, Cell.SOLID).set(0, 2, 1, Cell.SOLID).set(0, 1, -1, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST), HERE);
+		channel.set(0, -1, 0, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST, new Pos(0, 0, 1)), HERE);
+		channel.set(0, 1, 1, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST), HERE);
+	}
+
+	@Test
 	void aDoorwayIsNoShore() {
 		channel.door(0, 1, 1, 1, 0);
 		assertMoves(Set.of(EAST, WEST, NORTH_SHORE), HERE);

@@ -58,6 +58,7 @@ public class WaterGameTest implements FabricClientGameTest {
 			findsNoWayOutUnderIce(ctx, server, mcp);
 			swimsAgainstAStream(ctx, server, mcp);
 			getsAwayFromTheFootOfAWaterfall(ctx, server, mcp);
+			walksOutOfAFloodedTunnel(ctx, server, mcp);
 		}
 	}
 
@@ -167,6 +168,19 @@ public class WaterGameTest implements FabricClientGameTest {
 		ctx.waitTicks(RUNS);
 		into(ctx, server, 1, foot, 0);
 		arrives(ctx, mcp, "goto", new BlockPos(9, foot, 4), "from the foot of a waterfall");
+	}
+
+	/** Two blocks high, with a spring in the wall at the end and dry where the stream ends. */
+	private static void walksOutOfAFloodedTunnel(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		solid(server);
+		int floor = Y - 4;
+		server.runCommand("fill -11 " + floor + " 0 11 " + (floor + 1) + " 0 air");
+		place(ctx, server, new BlockPos(-11, floor, 0), "water");
+		ctx.waitTicks(RUNS);
+		for (int x : new int[] {-10, -5}) {
+			into(ctx, server, x, floor, 0);
+			arrives(ctx, mcp, "goto", new BlockPos(9, floor, 0), "out of a flooded tunnel");
+		}
 	}
 
 	private static void solid(TestServerContext server) {

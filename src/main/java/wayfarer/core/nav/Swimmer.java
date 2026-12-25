@@ -56,7 +56,13 @@ final class Swimmer implements Follower {
 		if (target.sameColumn(places.get(next - 1))) return new Walker.Move(Walker.State.WALKING, Float.NaN, Keys.NONE, true);
 		// Held all along the surface, where they leap out of the water a little. Measured: 70 ticks against a stream and 67 through a tunnel, but 77
 		// and 72 when it is held only in the lower half of the block. Not above the block: in a waterfall it would take them up.
-		return new Walker.Move(Walker.State.WALKING, yaw(m, target), Keys.FORWARD, next == shore ? !isOnEdge(m) : m.y() < target.y() + 1);
+		return new Walker.Move(Walker.State.WALKING, yaw(m, target), Keys.FORWARD, next == shore ? jumpsAshore(m) : m.y() < target.y() + 1);
+	}
+
+	/** Not higher than onto a shore that is lower than the water, because the ceiling may be low there. */
+	private boolean jumpsAshore(Motion m) {
+		double floor = grid.floor(places.get(shore));
+		return floor < places.get(shore - 1).y() + 1 ? m.y() < floor - Walker.EPSILON : !isOnEdge(m);
 	}
 
 	/** Whether the player is held up by the edge of the shore already, where they would only hop with jump. */

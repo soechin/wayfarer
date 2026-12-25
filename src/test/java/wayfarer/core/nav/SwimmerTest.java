@@ -45,6 +45,14 @@ class SwimmerTest {
 	}
 
 	@Test
+	void walksOntoAShoreThatIsLowerThanTheWater() {
+		pool.set(2, 0, 0, Cell.OPEN).set(2, -1, 0, Cell.SOLID);
+		Follower wades = Follower.of(pool, MIDDLE, MIDDLE, List.of(new Pos(2, 0, 0)), false);
+		assertMove(EAST, Keys.FORWARD, true, wades.tick(motion(1.5, -0.2, false)));
+		assertMove(EAST, Keys.FORWARD, false, wades.tick(motion(1.5, 0, true)));
+	}
+
+	@Test
 	void theFloorOfThePoolIsNoShore() {
 		swims(0.5, 0.1);
 		assertTrue(swimmer.tick(motion(1.5, 0, true)).jump());

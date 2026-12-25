@@ -378,6 +378,7 @@
 | `aShoreCanBeLowerThanTheWater` | 比水低一點或低一格的地面算岸 |
 | `theShoreNeedsRoomForTheBody` | 岸上要容得下頭，也不能有會傷人的東西 |
 | `toGetOutItNeedsRoomAboveTheWater` | 水面上方第二格有方塊時不能從那裡上岸，但可以繼續游 |
+| `inAFloodedTunnelThePlayerWalksOutOnTheBottom` | 天花板很低時，一格深的水可以走到跟水底一樣低的地面上，更深的水就不行 |
 | `aDoorwayIsNoShore` | 有門的地方不算岸 |
 | `whoeverStandsAshoreDoesNotGoIntoTheWater` | 從岸上沒有任何一步會走進水裡 |
 
@@ -390,6 +391,7 @@
 | `risesFirst` | 只按跳躍，直到腳到了水面那一格，之後也往前 |
 | `holdsJumpAlongTheSurface` | 沿著水面時按住跳躍，但腳高過水面時不按 |
 | `climbsOntoTheShoreAndWalksOn` | 往前並按跳躍，直到腳踩上岸邊，之後不再跳，照一般走路走到目標 |
+| `walksOntoAShoreThatIsLowerThanTheWater` | 岸比水面低時，腳低於岸才跳 |
 | `theFloorOfThePoolIsNoShore` | 站在池底的玩家到了岸邊還是會跳 |
 | `whoeverIsCarriedOnGoesOnFromThere` | 被水流帶過某一格時，直接往下一格去 |
 | `endsWhenTheShoreIsGone` | 岸上多了方塊時會結束 |

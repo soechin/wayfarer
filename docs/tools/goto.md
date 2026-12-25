@@ -130,7 +130,7 @@ When the player is in water, the route begins there, wherever that is:
 - Up to the surface first, and then along it to a shore. A block up counts as 5.7 ticks, and one to a side as 10.2, a little more than twice as long as to walk (derived from the vanilla physics).
 - It is not always the nearest shore, but the one from which the target is reached soonest, also over a river 13 blocks wide.
 - A shore is a place to stand that is not higher than the water: ground level with its surface, or up to a block lower. The edge of a pool that is one block higher is a wall, because nobody can jump that high from the water.
-- Above the water there have to be two blocks of air right at the shore, and one on the way to it.
+- Above the water there have to be two blocks of air right at the shore, and one on the way to it. One is enough at the end of a flooded tunnel, where the water is one block deep and the floor goes on.
 - A current counts as still water. The player is faster than it is.
 
 It ends with `NO_PATH` when there is no such shore. The hint then says how to make one with [break_block](break_block.md) or [place_block](place_block.md), which both work from the water.
@@ -488,6 +488,7 @@ In a deep river between two banks at y=250. What the player does in water by the
 - With an edge that is one block higher than the water: the exact `NO_PATH` error from both tools. After `break_block` on the edge, or `place_block` in the water in front of it, `goto` gets out.
 - Under ice: the `NO_PATH` error.
 - Against a stream to its spring, and away from the foot of a waterfall.
+- Out of a flooded tunnel that is two blocks high.
 
 ### GotoMazeGameTest
 

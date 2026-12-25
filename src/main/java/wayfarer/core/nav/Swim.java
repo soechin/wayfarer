@@ -35,7 +35,7 @@ final class Swim {
 		for (Pos side : from.beside()) {
 			// Also from the foot of a waterfall, which is no surface itself.
 			if (grid.swims(side) && isFree(grid, side.up(1))) out.add(new Moves.Move(side, 0, ALONG));
-			Place shore = atSurface && isFree(grid, from.up(2)) ? shore(grid, side) : null;
+			Place shore = atSurface ? shore(grid, from, side) : null;
 			if (shore != null) out.add(new Moves.Move(shore.pos(), shore.floor() - from.y(), ALONG));
 		}
 		return out;
@@ -44,12 +44,17 @@ final class Swim {
 	/**
 	 * The place to stand that a swimmer gets onto from the water beside it, or null: on the block that is as high as the water, or on one that is
 	 * lower. Vanilla: whoever swims against a block is lifted by about a block ({@code LivingEntity.jumpOutOfFluid}), so one that is higher is a
-	 * wall. The head has to have room at the height of the water.
+	 * wall. The body has to have room at the height of the water, on both sides of the edge. Where the water is only one block deep the player
+	 * stands on the bottom, and does not have to get higher than the shore, as in a flooded tunnel.
 	 */
-	private static Place shore(Grid grid, Pos side) {
-		double surface = side.y() + 1;
-		return Stream.of(side.up(1), side).map(grid::place).filter(place -> place != null && place.floor() <= surface).findFirst()
-			.filter(place -> place.room(surface).stream().allMatch(p -> isFree(grid, p))).orElse(null);
+	private static Place shore(Grid grid, Pos from, Pos side) {
+		double surface = from.y() + 1;
+		boolean stands = grid.cell(from.down(1)).top() == 1;
+		return Stream.of(side.up(1), side).map(grid::place).filter(place -> place != null && place.floor() <= surface).findFirst().filter(place -> {
+			double feet = stands ? place.floor() : surface;
+			boolean rises = feet + Body.HEIGHT > surface + 1;
+			return (!rises || isFree(grid, from.up(2))) && place.room(feet).stream().allMatch(p -> isFree(grid, p));
+		}).orElse(null);
 	}
 
 	/** Not in a doorway either, because its leaf could be in the way. */
