@@ -23,7 +23,7 @@ OK pos=15,252,-5
 
 ## The route
 
-A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Of routes that take equally long, it is the one nearest to the straight line to the target.
+A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Among routes that take equally long, it keeps near the straight line to the target.
 
 A place to stand is a floor with room for the body above it (the player is 1.8 tall).
 
@@ -77,7 +77,7 @@ Also:
 
 - Farmland is walked on, but never dropped onto: a fall tramples the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
-- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to where the player is on the way, as from the fireball of a blaze.
+- The same holds for a player who is already in something that hurts, such as a fire or lava. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
 - A player who is already on a magma block walks off it.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in. Nor does it get out of lava that is a block or more lower than the floor around it.
 - Unloaded areas count as blocked.

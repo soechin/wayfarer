@@ -56,9 +56,12 @@ public final class Walker {
 		ARRIVED,
 		/** A step took more than {@link #STEP_TICKS}. */
 		STUCK,
-		/** The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above. */
+		/**
+		 * The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above, and gets straight to
+		 * none of the next steps on level ground.
+		 */
 		OFF_ROUTE,
-		/** The blocks changed, so the next step can no longer be made or stood on. */
+		/** The blocks changed, so the next step can no longer be made or stood on, or a straight way no longer leads to any of the next ones. */
 		WAY_CHANGED
 	}
 
