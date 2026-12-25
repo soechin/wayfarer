@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
@@ -81,6 +82,7 @@ public class FishGameTest implements FabricClientGameTest {
 			buildPond(ctx, server);
 			catchesAsManyAsAskedFor(ctx, server, mcp);
 			tellsWhereThereIsNoTreasure(ctx, server, mcp);
+			castsPastFlowingWater(ctx, server, mcp);
 			catchesFromABoat(ctx, server, mcp);
 			reelsInWithARodAfterThePlayerTookSomethingElse(ctx, server, mcp);
 			waitsForABiteThatChanceBrings(ctx, server, mcp);
@@ -145,6 +147,16 @@ public class FishGameTest implements FabricClientGameTest {
 		NextLoot.set(new ItemStack(Items.COD));
 		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "in shallow water");
 		if (treasure) throw new AssertionError("the server should have no treasure in shallow water");
+	}
+
+	/** The row of the shallow pond that is next to the player flows, and pulls a bobber from the next row to the bank, which holds back the catch. */
+	private void castsPastFlowingWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -5 " + Y + " 4 5 " + Y + " 4 air");
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-5, Y, 4, 5, Y, 4).map(mc.level::getFluidState)
+			.allMatch(water -> water.is(Fluids.WATER) && !water.isSource()));
+		carry(ctx, server, 0, List.of("fishing_rod"));
+		NextLoot.set(new ItemStack(Items.COD));
+		check("OK caught=1 uses=" + (NEW - 1) + " treasure=false\n- cod", awaitBiting(ctx, server, mcp, send(mcp, null)), "behind flowing water");
 		buildPond(ctx, server);
 	}
 

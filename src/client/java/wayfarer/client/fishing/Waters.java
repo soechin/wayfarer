@@ -122,6 +122,14 @@ final class Waters {
 		return fluid.isSourceOfType(Fluids.WATER) && level.getFluidState(pos.above()).isEmpty() && isOpen(pos) && isOpen(pos.above());
 	}
 
+	/**
+	 * Whether the water there carries along what floats in it, such as to a bank that holds back the catch. Vanilla: a source does so, too, with lower
+	 * water beside it ({@code FlowingFluid.getFlow}).
+	 */
+	private boolean flows(BlockPos water) {
+		return level.getFluidState(water).getFlow(level, water).lengthSqr() > 0;
+	}
+
 	private boolean isOpen(BlockPos pos) {
 		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
@@ -146,11 +154,13 @@ final class Waters {
 		Vec3 at = place(ahead, bobber.along(), bobber.up());
 		if (!level.noCollision(box(at))) return null;
 		while (at.y > level.getMinY()) {
-			if (level.getFluidState(BlockPos.containing(at)).is(Fluids.WATER)) {
+			BlockPos in = BlockPos.containing(at);
+			if (level.getFluidState(in).is(Fluids.WATER)) {
 				// The bank may stop it.
 				Vec3 rest = at.add(moved(at, place(ahead, bobber.rest(), bobber.up())));
 				BlockPos water = BlockPos.containing(rest);
-				return isSurface(water) ? rest.with(Direction.Axis.Y, water.getY() + level.getFluidState(water).getOwnHeight()) : null;
+				if (flows(in) || flows(water) || !isSurface(water)) return null;
+				return rest.with(Direction.Axis.Y, water.getY() + level.getFluidState(water).getOwnHeight());
 			}
 			bobber = bobber.next();
 			Vec3 to = place(ahead, bobber.along(), bobber.up());

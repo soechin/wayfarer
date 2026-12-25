@@ -50,7 +50,7 @@ Values of `stopped`. None of them is an error, and `caught` can be 0 with `time_
 - The player stands on something or rides, with their head above water.
 - The water is at most 12 blocks away, to the side and down, and no higher than their eyes. It is a source, not flowing, with air above it.
 - The nearest water is taken, with [treasure](#treasure) before any other, for which both of these hold, whatever chance does to the speed of the cast:
-  - The bobber gets into it, past everything that is in between.
+  - The bobber gets into it, past everything that is in between. That includes water that flows or has lower water beside it, because it carries the bobber along.
   - A catch gets from there to the player. It comes flying in an arc, and a high bank holds it back. On level ground, so does one that is more than 9 blocks away.
 - So the best place is right at the edge of the water and not high above it. Two blocks above a pond that is only two blocks wide, there is no such water one step behind the edge.
 
@@ -131,6 +131,7 @@ Caught:
 
 - Three catches of two kinds, with the rod outside the hotbar and a chest in front of the player. No screen opens, the mouse stays free, the line is in afterwards, and the keyboard input is back.
 - In the same pond when it is one block deep: the reply says `treasure=false`. In both cases the server is asked whether it agrees.
+- In that shallow pond when its nearest row flows: the bobber lands farther out, and the player gets the catch.
 - 10 ink sacs at once, with a bite that comes when chance brings it.
 - With an enchanted rod that has 10 uses left and a plain one that has 6: the plain one catches one, and the reply says `stopped=no_rod`.
 - With one empty slot: `stopped=inventory_full` after one catch.
