@@ -87,7 +87,8 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 			mob = t <= landing ? walk.get(t + age) : mob.next(player.at(t));
 			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
 			if (player.at(t).distance(mob.x(), mob.z()) > half + HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
-			if (t >= next - foe.every() + SOONEST && damage() > 0 && room(mob, player.at(t)) < 0) {
+			// What strikes without a pause, as a slime, never does so before its time.
+			if (t >= Math.min(next, next - foe.every() + SOONEST) && damage() > 0 && room(mob, player.at(t)) < 0) {
 				double likely = t >= next ? 1 : EARLY;
 				double fall = falls.cost(t, toward);
 				blows.add(new Blow(t, toward, 0, damage() + fall, likely, foe.blocked()));

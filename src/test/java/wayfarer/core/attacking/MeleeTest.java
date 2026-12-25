@@ -9,6 +9,7 @@ import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,6 +76,13 @@ class MeleeTest {
 		Foe slow = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 25, false, false));
 		assertEquals(List.of(1, 26), strikes(kind(1, slow), longer, 0, Hits.NEVER));
 		assertEquals(List.of(6), strikes(zombie(0, 1, 0, 5, ZOMBIE), STANDING, 0, Hits.NEVER), "it has just struck");
+	}
+
+	/** As a slime, which hurts whoever it touches. */
+	@Test
+	void strikesAllTheTimeWhenItNeedsNoPause() {
+		Foe slime = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, 3, 1, false, false));
+		assertEquals(IntStream.rangeClosed(1, STANDING.ticks()).boxed().toList(), strikes(kind(1, slime), STANDING, 0, Hits.NEVER));
 	}
 
 	@Test

@@ -1666,6 +1666,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `isInReachWithTheNearestPartOfItsBody` | 搆不搆得到，看牠身體最近的地方 |
 | `strikesAsSoonAsItIsNearEnough` | 夠近就會打，可能比畫面上看到的早 |
 | `strikesAgainAfterItsOwnInterval` | 隔多久再打，看牠是哪一種 |
+| `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
 | `sometimesStrikesAgainBeforeItsTime` | 有小小的機會提早打，數字是實測的 |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |

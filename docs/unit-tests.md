@@ -1666,6 +1666,7 @@ When a mob strikes while the player goes one way.
 | `isInReachWithTheNearestPartOfItsBody` | The nearest part of its body counts for whether the player reaches it |
 | `strikesAsSoonAsItIsNearEnough` | It strikes when it is near enough, which may be sooner than it is seen there |
 | `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
+| `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
 | `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
 | `sometimesStrikesAgainBeforeItsTime` | With a small likelihood it does so sooner, as was measured |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
