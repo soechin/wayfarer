@@ -32,8 +32,9 @@ class BlowTest {
 	void whatMayStrikeBesideItsDirectionIsStoppedInPart() {
 		Blow arrow = new Blow(1, 0, 90, 4, 1, true);
 		assertEquals(1, arrow.stopped(0));
-		assertEquals(0.75, arrow.stopped(45), 1e-9);
+		assertEquals(1 - 0.5 * 0.5 / 2, arrow.stopped(45), 1e-9);
 		assertEquals(0.5, arrow.stopped(90), 1e-9);
+		assertEquals(0.5 * 0.5 / 2, arrow.stopped(135), 1e-9);
 		assertEquals(0, arrow.stopped(180));
 	}
 

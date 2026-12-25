@@ -2,7 +2,6 @@ package wayfarer.core.attacking;
 
 import wayfarer.core.nav.Stride.At;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
 /**
@@ -10,24 +9,22 @@ import java.util.stream.IntStream;
  *
  * @param vx     its x speed, in blocks per tick; 0 like {@code vz} when it is not in the air yet
  * @param age    for how many game ticks it has been in the air
- * @param in     in how many game ticks it is shot at the soonest, 0 when it is in the air
- * @param within in how many more ticks after that it is shot, each as likely
+ * @param in     in how many game ticks it is aimed at the player at the soonest, 0 when it is in the air
+ * @param within in how many more ticks after that it is aimed, each as likely
  * @param spread how far to the side it flies at most for each block ahead, see {@link Difficulty#spread}; 0 when it is in the air
  * @param damage about what it costs the player
  */
 public record Shot(double x, double z, double vx, double vz, int age, int in, int within, double spread, double damage) {
 	/** Vanilla: half the width of the player ({@code Avatar.STANDING_DIMENSIONS}). */
 	private static final double HALF_WIDTH = 0.3;
-	/** Vanilla: an arrow hits what is this near to it at most, but less in its first ticks ({@code ProjectileUtil.computeMargin}). */
+	/** Vanilla: an arrow hits what is this near to it at most, but less in its first ticks and nothing in the first two ({@code ProjectileUtil.computeMargin}). */
 	private static final double MARGIN = 0.3;
 	private static final double MARGIN_PER_TICK = 1 / 20.0;
+	private static final int NO_MARGIN = 2;
 	/** Vanilla: how fast skeletons shoot an arrow ({@code AbstractSkeleton.performRangedAttack}), in blocks per tick. */
 	private static final double SPEED = 1.6;
-	/**
-	 * Derived: how far the player sprints in two ticks: the client is told of an arrow a tick after it was shot, and the server knows a tick later
-	 * where the player is.
-	 */
-	private static final double LATE = 2 * 0.28;
+	/** Design choice: how far the player sprints in a tick, because over a network they may be that much later. Cost: they step aside farther than needed. */
+	private static final double LATE = 0.28;
 
 	/** An arrow in the air. */
 	public static Shot flying(double x, double z, double vx, double vz, int age, double damage) {
@@ -40,55 +37,70 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 	}
 
 	/** How likely it hits a player who goes along this path. */
-	double chance(List<At> path) {
+	double chance(Path path) {
 		return isComing() ? chanceWhenShot(path) : chanceInTheAir(path);
 	}
 
-	/** In how many ticks it is at a player who is there. */
-	public int until(At player) {
-		return in + (int) (player.distance(x, z) / (isComing() ? SPEED : Math.hypot(vx, vz)));
+	/** After how many ticks it is at a player who stays there. */
+	int until(At player) {
+		double far = player.distance(x, z);
+		return isComing() ? in + flight(far, SPEED) : flight(far, Math.hypot(vx, vz)) - 1;
+	}
+
+	/**
+	 * In how many ticks an arrow is at the body of a player whose middle is that far away. Measured: the way of an arrow as
+	 * the client shows it in one tick, compared with where the player was in that same tick, tells best which of 365 arrows hit.
+	 */
+	private static int flight(double far, double speed) {
+		return Math.max(1, (int) Math.ceil((far - HALF_WIDTH) / speed));
 	}
 
 	private boolean isComing() {
 		return vx == 0 && vz == 0;
 	}
 
-	private double chanceWhenShot(List<At> path) {
-		return IntStream.rangeClosed(in, Math.max(in, Math.min(in + within, path.size() / 2))).mapToDouble(t -> chanceWhenShot(path, t)).average().orElseThrow();
+	private double chanceWhenShot(Path path) {
+		return IntStream.rangeClosed(in, Math.max(in, Math.min(in + within, path.ticks() / 2))).mapToDouble(t -> chanceWhenShot(path, t)).average().orElseThrow();
 	}
 
 	/** How likely it hits after the player has gone on from where it was aimed at. */
-	private double chanceWhenShot(List<At> path, int shot) {
-		At aim = path.get(shot);
+	private double chanceWhenShot(Path path, int shot) {
+		At aim = path.at(shot);
 		double far = aim.distance(x, z);
 		double toX = (aim.x() - x) / far;
 		double toZ = (aim.z() - z) / far;
-		int flight = (int) Math.ceil(far / SPEED);
-		At then = path.get(Math.min(path.size() - 1, shot + flight));
+		int flight = flight(far, SPEED);
+		At then = path.at(Math.min(path.ticks(), shot + flight));
 		double miss = Math.abs((then.x() - aim.x()) * toZ - (then.z() - aim.z()) * toX);
-		return chance(miss, width(toX, toZ, flight), spread * far);
+		double width = width(toX, toZ, flight);
+		double aside = spread * far;
+		return below((width - miss) / aside) - below((-width - miss) / aside);
 	}
 
-	private double chanceInTheAir(List<At> path) {
+	private double chanceInTheAir(Path path) {
 		double speed = Math.hypot(vx, vz);
 		double chance = 0;
-		for (int t = 0; t < path.size(); t++) {
-			double toX = path.get(t).x() - x - t * vx;
-			double toZ = path.get(t).z() - z - t * vz;
+		for (int t = 0; t <= path.ticks(); t++) {
+			double toX = path.at(t).x() - x - t * vx;
+			double toZ = path.at(t).z() - z - t * vz;
 			double part = Math.clamp((toX * vx + toZ * vz) / (speed * speed), 0, 1);
 			double miss = Math.hypot(toX - part * vx, toZ - part * vz);
-			chance = Math.max(chance, chance(miss, width(vx / speed, vz / speed, age + t), LATE));
+			chance = Math.max(chance, Math.clamp((width(vx / speed, vz / speed, age + t + 1) + LATE - miss) / LATE, 0, 1));
 		}
 		return chance;
 	}
 
 	/** Derived: how far from the middle of the player it passes by when it just misses. Their body is a square, wider for one that comes across. */
 	private static double width(double toX, double toZ, int age) {
-		return (HALF_WIDTH + Math.min(MARGIN, age * MARGIN_PER_TICK)) * (Math.abs(toX) + Math.abs(toZ));
+		return (HALF_WIDTH + Math.clamp((age - NO_MARGIN) * MARGIN_PER_TICK, 0, MARGIN)) * (Math.abs(toX) + Math.abs(toZ));
 	}
 
-	/** Certain within the width, and less likely up to where it cannot get any more. */
-	private static double chance(double miss, double width, double unsure) {
-		return Math.clamp((width + unsure - miss) / unsure, 0, 1);
+	/**
+	 * How likely an arrow strays less than so far to one side, where 1 is as far as it can and what is below 0 lies on the other side. Vanilla: it strays by
+	 * the difference of two random numbers ({@code RandomSource.triangle}), so mostly by little.
+	 */
+	static double below(double part) {
+		double left = 1 - Math.min(1, Math.abs(part));
+		return part > 0 ? 1 - left * left / 2 : left * left / 2;
 	}
 }

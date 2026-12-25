@@ -1684,9 +1684,10 @@ Whether an arrow hits.
 | `oneInTheAirHitsWhoeverStandsInItsWay` | One in the air hits who stands in its way |
 | `oneInTheAirMissesWhoeverGetsOutOfItsWay` | But not who gets out of its way |
 | `oneThatIsPastThePlayerDoesNotMatter` | One that has flown past does not matter |
-| `oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine` | One about to be shot hits who stands or walks along its line |
+| `oneThatWillBeShotMostlyHitsWhoeverStandsOrWalksInItsLine` | One about to be shot mostly hits who stands or walks along its line, but it strays |
 | `oneThatWillBeShotMissesWhoeverRunsAcross` | It misses who runs across, if there is time for it |
 | `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | When it is not known when it is shot, each moment is as likely |
+| `mostStrayByLittle` | Arrows stray to both sides, and mostly by little, as in vanilla |
 | `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
 | `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
 

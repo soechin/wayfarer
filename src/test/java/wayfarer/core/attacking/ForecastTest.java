@@ -24,6 +24,8 @@ import static wayfarer.core.attacking.Fights.zombie;
 /** The player is at 0 0 and looks south, and a zombie comes from there that would cost 3 health. */
 class ForecastTest {
 	private static final Path STANDING = path(0, 20);
+	/** It is aimed in 2 ticks, flies for 5, and strays by so little that it hits whoever stands. */
+	private static final Shot ARROW = Shot.coming(0, 8, 2, 0, 0.03, 4);
 
 	@Test
 	void theFartherAheadTheServerIsTheMoreBlowsLand() {
@@ -35,11 +37,10 @@ class ForecastTest {
 
 	@Test
 	void theBlowsOfAllAreInTheOrderInWhichTheyLand() {
-		Shot arrow = Shot.coming(0, 8, 2, 0, 0.1, 4);
 		Blast blast = new Blast(0, 3, 1, 20);
-		Around all = around(List.of(at(1)), List.of(blast), List.of(arrow), null, false, 0);
+		Around all = around(List.of(at(1)), List.of(blast), List.of(ARROW), null, false, 0);
 		List<Blow> blows = new Forecast(STANDING, noFalls(STANDING), all).courses(Hits.none(all.mobs())).getFirst();
-		assertEquals(List.of(1, 2, 2 + 5 + 1), blows.stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList());
+		assertEquals(List.of(1, 2, 2 + 5), blows.stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList());
 	}
 
 	@Test
@@ -64,7 +65,7 @@ class ForecastTest {
 		Around zombie = around(List.of(at(1)), List.of(), List.of(), null, false, 0);
 		Forecast thrown = new Forecast(STANDING, new Falls(edge, FEET, STANDING, 20), zombie);
 		assertTrue(thrown.outlook(0, Hits.none(zombie.mobs()), _ -> 0).loss() >= 20);
-		Around arrow = around(List.of(), List.of(), List.of(Shot.coming(0, 8, 2, 0, 0.1, 4)), null, false, 0);
+		Around arrow = around(List.of(), List.of(), List.of(ARROW), null, false, 0);
 		assertEquals(24, new Forecast(STANDING, new Falls(edge, FEET, STANDING, 20), arrow).outlook(0, Hits.none(List.of()), _ -> 0).loss(), 1e-9);
 	}
 

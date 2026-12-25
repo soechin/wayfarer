@@ -43,12 +43,14 @@ final class Steps {
 	/** Derived: half the width of the player, {@code Avatar.STANDING_DIMENSIONS}. */
 	private static final double HALF_WIDTH = 0.3;
 	/**
-	 * Vanilla: a skeleton shoots when it has drawn its bow for 20 ticks ({@code RangedBowAttackGoal.tick}). Design choice: 2 less, because the
-	 * client sees it later.
+	 * How soon after a mob has aimed the client is told of it. Measured: 77 arrows passed 0.12 blocks beside where the player was one tick before they were
+	 * first seen, but 0.27 and 0.23 beside where they were a tick later or sooner; the bow was then shown as drawn for 19 ticks.
 	 */
-	private static final int DRAWN = 20 - 2;
+	private static final int TOLD_LATE = 1;
+	/** Vanilla: a skeleton shoots when it has drawn its bow for so long ({@code RangedBowAttackGoal.tick}). */
+	private static final int DRAWN = 20 - TOLD_LATE;
 	/** Vanilla: a mob waits at least this long with a loaded crossbow, and up to as long again ({@code RangedCrossbowAttackGoal.tick}). */
-	private static final int LOADED = 20;
+	private static final int LOADED = 20 - TOLD_LATE;
 	/** Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}). Design choice: a little more. */
 	private static final double SHOTS_WITHIN = 20;
 	/**
@@ -171,7 +173,7 @@ final class Steps {
 		return shots;
 	}
 
-	/** In how many ticks it can shoot, or {@link #DRAWN} when it does not draw. */
+	/** In how many ticks it can aim, or {@link #DRAWN} when it does not draw. */
 	private int untilShot(Mob mob) {
 		if (mob.isUsingItem() && mob.getUseItem().getItem() instanceof BowItem) return Math.max(0, DRAWN - mob.getTicksUsingItem());
 		return loaded.get(mob) == 0 ? DRAWN : Math.max(0, LOADED - loaded.get(mob));

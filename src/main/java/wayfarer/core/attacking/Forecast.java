@@ -38,8 +38,8 @@ final class Forecast {
 			blast.cost(path.after()), 1, true));
 		Stream<Blow> shots = around.dueShots().stream().map(shot -> {
 			double toward = Blow.toward(shot.x() - now.x(), shot.z() - now.z());
-			int tick = shot.until(now) + 1;
-			return new Blow(tick, toward, ARROW_WIDE, shot.damage() + falls.cost(tick, toward), shot.chance(path.after()), true);
+			int tick = Math.max(1, shot.until(now));
+			return new Blow(tick, toward, ARROW_WIDE, shot.damage() + falls.cost(tick, toward), shot.chance(path), true);
 		});
 		others = Stream.concat(blasts, shots).toList();
 	}

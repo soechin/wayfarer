@@ -1684,9 +1684,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `oneInTheAirHitsWhoeverStandsInItsWay` | 飛行中的會射中站在路線上的 |
 | `oneInTheAirMissesWhoeverGetsOutOfItsWay` | 走開就射不中 |
 | `oneThatIsPastThePlayerDoesNotMatter` | 已經飛過去的不算 |
-| `oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine` | 即將射出的會射中站著或沿著射線走的 |
+| `oneThatWillBeShotMostlyHitsWhoeverStandsOrWalksInItsLine` | 即將射出的多半會射中站著或沿著射線走的，但箭會偏 |
 | `oneThatWillBeShotMissesWhoeverRunsAcross` | 來得及的話，橫著跑就射不中 |
 | `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | 不知道何時射出時，每一刻的機會都一樣 |
+| `mostStrayByLittle` | 箭會往兩邊偏，大多只偏一點，和原版一樣 |
 | `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
 | `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
 

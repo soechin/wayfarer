@@ -3,24 +3,23 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Stride.At;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Arrows that come from 8 blocks to the south, where they need 5 ticks to the player,. */
+/** Arrows that come from 8 blocks to the south, where they need 5 ticks to the player. */
 class ShotTest {
-	private static final List<At> STANDING = Collections.nCopies(12, new At(0, 0));
+	private static final Path STANDING = path(t -> new At(0, 0));
 	/** To the east, 0.28 blocks in a tick. */
-	private static final List<At> SPRINTING = IntStream.rangeClosed(1, 12).mapToObj(t -> new At(0.28 * t, 0)).toList();
+	private static final Path SPRINTING = path(t -> new At(0.28 * t, 0));
 
 	@Test
 	void oneInTheAirHitsWhoeverStandsInItsWay() {
 		assertEquals(1, flying(0).chance(STANDING));
 		assertEquals(1, flying(0.4).chance(STANDING), 1e-9, "within the width of the body");
-		assertEquals(0.5, flying(0.88).chance(STANDING), 1e-9, "it may");
+		assertEquals(0.5, flying(0.6 + 0.28 / 2).chance(STANDING), 1e-9, "it may");
 		assertEquals(0, flying(1.2).chance(STANDING), 1e-9, "past them");
 	}
 
@@ -36,25 +35,38 @@ class ShotTest {
 	}
 
 	@Test
-	void oneThatWillBeShotHitsWhoeverStandsOrWalksInItsLine() {
-		assertEquals(1, Shot.coming(0, 8, 3, 0, 0.103, 4).chance(STANDING));
-		List<At> closer = IntStream.rangeClosed(1, 12).mapToObj(t -> new At(0, 0.2 * t)).toList();
-		assertEquals(1, Shot.coming(0, 8, 3, 0, 0.103, 4).chance(closer));
+	void oneThatWillBeShotMostlyHitsWhoeverStandsOrWalksInItsLine() {
+		// It is there after 5 ticks, when it hits what is 0.15 blocks beside it, and strays by up to 0.103 * 8 blocks.
+		double standing = Shot.coming(0, 8, 3, 0, 0.103, 4).chance(STANDING);
+		assertEquals(1 - Math.pow(1 - 0.45 / (0.103 * 8), 2), standing, 1e-9);
+		assertTrue(Shot.coming(0, 8, 3, 0, 0.103, 4).chance(path(t -> new At(0, 0.2 * t))) > standing, "it strays less on a shorter way");
+		assertEquals(1, Shot.coming(0, 8, 3, 0, 0.034, 4).chance(STANDING), "it does not stray past them");
 	}
 
 	@Test
 	void oneThatWillBeShotMissesWhoeverRunsAcross() {
-		assertEquals(0, Shot.coming(0, 8, 3, 0, 0.103, 4).chance(SPRINTING), 0.025);
-		assertEquals(1, Shot.coming(0, 1, 3, 0, 0.103, 4).chance(SPRINTING.subList(0, 5)), 0.125, "there is no time for it");
+		assertEquals(0, Shot.coming(0, 8, 3, 0, 0.103, 4).chance(SPRINTING), 1e-9);
+		assertEquals(1, Shot.coming(0, 1, 3, 0, 0.103, 4).chance(SPRINTING), 1e-9, "there is no time for it");
 	}
 
 	/** As one with a loaded crossbow, that waits for 0 to 20 ticks. */
 	@Test
 	void oneThatMayBeShotAnyMomentIsAsLikelyInEach() {
-		List<At> stops = IntStream.rangeClosed(1, 12).mapToObj(t -> new At(0.28 * Math.min(4, t), 0)).toList();
+		Path stops = path(t -> new At(0.28 * Math.min(4, t), 0));
 		double soon = Shot.coming(0, 8, 0, 0, 0.103, 4).chance(stops);
-		assertEquals(1, Shot.coming(0, 8, 4, 0, 0.103, 4).chance(stops));
-		assertTrue(Shot.coming(0, 8, 0, 20, 0.103, 4).chance(stops) > soon && Shot.coming(0, 8, 0, 20, 0.103, 4).chance(stops) < 1);
+		double late = Shot.coming(0, 8, 4, 0, 0.103, 4).chance(stops);
+		double any = Shot.coming(0, 8, 0, 20, 0.103, 4).chance(stops);
+		assertTrue(soon < any && any < late, soon + " " + any + " " + late);
+	}
+
+	/** Vanilla: it strays by the difference of two random numbers, so half of all stray to each side and few of them far. */
+	@Test
+	void mostStrayByLittle() {
+		assertEquals(0.5, Shot.below(0));
+		assertEquals(0.5 * 0.5 / 2, Shot.below(-0.5));
+		assertEquals(1 - 0.5 * 0.5 / 2, Shot.below(0.5));
+		assertEquals(0, Shot.below(-2));
+		assertEquals(1, Shot.below(2));
 	}
 
 	/** Vanilla: it hits what is up to 0.3 blocks beside it, but less in its first ticks. */
@@ -65,9 +77,13 @@ class ShotTest {
 
 	@Test
 	void tellsWhenItIsAtThePlayer() {
-		assertEquals(5, flying(0).until(new At(0, 0)));
+		assertEquals(4, flying(0).until(new At(0, 0)), "it gets there in the fifth tick from now, on its way from where it is after four");
 		assertEquals(3 + 5, Shot.coming(0, 8, 3, 0, 0.103, 4).until(new At(0, 0)));
-		assertEquals(5, Shot.flying(8, 0, -1.6, 0, 9, 4).until(new At(0, 0)));
+		assertEquals(4, Shot.flying(8, 0, -1.6, 0, 9, 4).until(new At(0, 0)));
+	}
+
+	private static Path path(IntFunction<At> at) {
+		return new Path(at.apply(0), IntStream.rangeClosed(1, 12).mapToObj(at).toList());
 	}
 
 	private static Shot flying(double x) {
