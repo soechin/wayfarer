@@ -119,7 +119,8 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 
 - A crop such as wheat grows each time, by some steps. It takes several to make it ripe.
 - A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again, or give a [`count`](#using-it-several-times).
-- A tree also needs room. Without it, bone meal is used up and nothing comes of it.
+- A sapling takes two uses that work, each with a chance of 45% (vanilla). With `count=16`, only about 1 in 1000 is still a sapling afterwards (derived).
+- A tree also needs room. Without it, bone meal is used up and nothing comes of it. So a sapling that is still there after 16 uses needs what is above and beside it to go first.
 - On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
 - A tall flower stays as it is, too. It drops another one.
 - When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
@@ -172,9 +173,9 @@ With neither a position nor an animal, one `ender_eye` is thrown into the air. I
 | `stronghold` | The `x` and `z` where it begins. Only with `near`, or instead of `toward` when [the ways of two eyes cross](#where-two-ways-cross) |
 | `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone: one in five breaks, and one that falls into lava or fire or on a cactus is destroyed; `picked_up` when the player has it again |
 
-- The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. Or go only a part of the way, some hundred blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
+- The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. When it does not, go only a part of the way, some 300 blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
 - With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up. Then about one eye in 1000 that only shows the way is taken for one that is near.
-- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. The portal can be more than 100 blocks away from there. [find_blocks](find_blocks.md) finds `end_portal_frame` up to 64 blocks away, also in rock.
+- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. How to get from there to the portal is described with [enter_portal](enter_portal.md#getting-to-the-end-portal).
 - The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
 - While it still falls after 3 seconds, as down a cliff, `eye` is where it is then.
 - One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way or the place all the same, only without `eye`, unless that is known already. The next call or an [event](README.md#events) tells what has happened.
@@ -201,7 +202,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 ```
 
 - Each of the twelve frames takes one eye. The last one has `opened=end_portal` in its reply.
-- To go to the End, call [enter_portal](enter_portal.md) when you are ready.
+- The portal stays open. Before the AI goes in with [enter_portal](enter_portal.md), it has to prepare, because there is [no simple way back](enter_portal.md#which-portals).
 - Stand outside the ring when you put in the last eye: a player inside it is taken to the End at once.
 
 ## Which animal
