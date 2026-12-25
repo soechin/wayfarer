@@ -163,6 +163,7 @@ Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
 - With room for a honey block but not for its empty bottles, it makes nothing.
+- When the client sees only a part of what is laid out at first, a honey block is made and its empty bottles are back all the same, and planks find room where their log was.
 - When the player picks up planks or dirt before or in the moment when the server crafts, the reply says what falls on the ground, and that is what lies there: two of four planks, the bottles of a honey block, or a pickaxe at a crafting table.
 - Behind a villager it gives up after 3 seconds. When they go away before that, the pickaxe is made. Of two crafting tables, it uses the nearer one.
 - While the inventory is open it waits. When it stays open, it gives up after 3 seconds.

@@ -38,15 +38,19 @@ final class OpenGrid {
 		return menu;
 	}
 
-	/** Asks the server to lay out one craft, not as many as there are materials for. */
+	/**
+	 * Asks the server to lay out one craft, not as many as there are materials for, and then to tell everything. By itself it tells of one slot after
+	 * the other at the end of its tick ({@code AbstractContainerMenu.broadcastChanges}), and if the client ticks in between, it sees only a part.
+	 */
 	void lay(RecipeDisplayId recipe) {
 		before = lies();
 		Minecraft.getInstance().gameMode.handlePlaceRecipe(menu.containerId, recipe, false);
+		clicks.askForEverything();
 	}
 
 	/**
-	 * Whether the server has laid out a recipe that makes the item. It sends what that makes at once, and what is in the grid at the end of its
-	 * tick: only then has it sent all changes. With something on the mouse, which only the player can have put there, nothing can be taken out.
+	 * Whether the server has laid out a recipe that makes the item. It sends what that makes at once, and what is in the grid only after that,
+	 * with all other changes. With something on the mouse, which only the player can have put there, nothing can be taken out.
 	 */
 	boolean isLaidOut(Item item) {
 		return menu.getResultSlot().getItem().is(item) && hasChanged(before) && menu.getCarried().isEmpty();
@@ -80,13 +84,16 @@ final class OpenGrid {
 	 * a shift-click it would throw what does not fit on the ground at once, and nothing would show that ({@code CraftingMenu.quickMoveStack},
 	 * {@code InventoryMenu.quickMoveStack}). So the mouse picks it up and puts it into a slot of the grid, from where a shift-click leaves what does
 	 * not fit, and picks up the rest. The server tells everything after each of these clicks, as they come with an old state id.
+	 *
+	 * <p>Every slot of the grid is put away, also one that seems to be empty: the client can still see only a part when the server has heard of the
+	 * recipe and of the question in {@link #lay} in two ticks. Cost: one more answer with everything for each slot.
 	 */
 	void take() {
 		laid = lies();
 		List<Slot> grid = menu.getInputGridSlots();
 		int first = grid.getFirst().index;
 		clicks.askForEverythingAfter(menu.getResultSlot().index);
-		grid.stream().filter(slot -> leaves(slot.getItem()).findAny().isPresent()).forEach(slot -> putAway(slot.index));
+		grid.forEach(slot -> putAway(slot.index));
 		clicks.askForEverythingAfter(first);
 		putAway(first);
 		clicks.askForEverythingAfter(first);

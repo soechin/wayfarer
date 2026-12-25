@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -106,6 +107,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			needsACraftingTableInSight(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			needsRoomForWhatACraftLeaves(ctx, server, mcp);
+			waitsUntilAllIsLaidOut(ctx, server, mcp);
 			saysWhatFallsOnTheGround(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
@@ -256,6 +258,46 @@ public class CraftGameTest implements FabricClientGameTest {
 		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=drop or place something you carry first",
 			craft(ctx, mcp, "honey_block"), "without room for the empty bottles");
 		expectCarried(ctx, server, "honey_bottle 4, stone_pickaxe 35", "without room for the empty bottles");
+	}
+
+	private static void waitsUntilAllIsLaidOut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		craftsWhenToldInParts(ctx, server, mcp, "honey_block", List.of("honey_bottle 4"), false,
+			"OK crafted=honey_block n=1 carry=1", "glass_bottle 4, honey_block 1", "with one of four bottles laid out at first");
+		craftsWhenToldInParts(ctx, server, mcp, "honey_block", List.of("honey_bottle 4"), true,
+			"OK crafted=honey_block n=1 carry=1", "glass_bottle 4, honey_block 1", "with one of four bottles laid out until it is made");
+		List<String> full = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
+		full.add("oak_log");
+		craftsWhenToldInParts(ctx, server, mcp, "oak_planks", full, false,
+			"OK crafted=oak_planks n=4 carry=4\nevents\n- inventory_full", "oak_planks 4, stone_pickaxe 35", "while the log also seems to be where it was");
+	}
+
+	/**
+	 * Crafts the item once while the client sees only the first slot of what is laid out. In the real game that happens when it ticks
+	 * between two packets of the server; here all of a tick comes together.
+	 *
+	 * @param late whether the server hears only some time later of all the clicks that come after the recipe
+	 */
+	private static void craftsWhenToldInParts(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String item, List<String> items,
+			boolean late, String reply, String after, String when) {
+		carry(ctx, server, 0, items);
+		server.runOnServer(s -> {
+			player(s).inventoryMenu.suppressRemoteUpdates();
+			if (late) SlowServer.holdFrom(_ -> true);
+		});
+		var crafting = mcp.send("craft", arguments(item));
+		while (!crafting.isDone() && !server.computeOnServer(s -> player(s).inventoryMenu.getSlot(InventoryMenu.CRAFT_SLOT_START).hasItem())) ctx.waitTick();
+		server.runOnServer(s -> {
+			InventoryMenu menu = player(s).inventoryMenu;
+			ItemStack first = menu.getSlot(InventoryMenu.CRAFT_SLOT_START).getItem().copy();
+			player(s).connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), InventoryMenu.CRAFT_SLOT_START, first));
+		});
+		ctx.waitTicks(10);
+		server.runOnServer(s -> {
+			player(s).inventoryMenu.resumeRemoteUpdates();
+			SlowServer.goOn();
+		});
+		check(reply, mcp.await(ctx, "craft", crafting), when);
+		expectCarried(ctx, server, after, when);
 	}
 
 	/** There is room for everything until the player picks up something, just before the server hears that they take what the recipe makes. */
