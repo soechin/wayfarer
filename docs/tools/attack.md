@@ -192,6 +192,9 @@ Not attacked:
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - They get more than 16 blocks away from a warden. The event says `stopped=got_away`.
+- When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
+- They go through an open door to such a husk, with the hinge on either side.
+- Behind a closed door they do not try to walk through it. The event says `stopped=out_of_reach`.
 
 ### Not checked in the game
 

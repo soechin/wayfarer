@@ -17,6 +17,7 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -51,6 +52,9 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesToAnArcher(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			getsAwayFromWhatWouldKill(ctx, server, mcp);
+			fightsInADoorway(ctx, server, mcp);
+			goesThroughADoorway(ctx, server, mcp);
+			knowsThatALeafIsInTheWay(ctx, server, mcp);
 		}
 	}
 
@@ -118,6 +122,47 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
 		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the warden, but is only " + far + " blocks");
 		removeMobs(ctx, server);
+	}
+
+	/** The husk does not come, so they have to leave the doorway to hit it. */
+	private static void fightsInADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int z : new int[] {-4, 4}) {
+			doorway(ctx, server, 0, "facing=south,open=true");
+			fightAHusk(ctx, server, mcp, z, "- attacked by=husk killed=husk with=stone_sword health=19");
+		}
+	}
+
+	private static void goesThroughADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String hinge : List.of("left", "right")) {
+			doorway(ctx, server, -2, "facing=south,open=true,hinge=" + hinge);
+			fightAHusk(ctx, server, mcp, -6, "- attacked by=husk killed=husk with=stone_sword health=19");
+		}
+	}
+
+	/** The door is closed, with its leaf to the north of the player, who stands beside it in the same block. */
+	private static void knowsThatALeafIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		doorway(ctx, server, 0, "facing=south");
+		fightAHusk(ctx, server, mcp, -4, "- attacked by=husk stopped=out_of_reach with=stone_sword health=19");
+	}
+
+	/** One that does not move and has just hurt the player, who is not pushed. */
+	private static void fightAHusk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int z, String event) {
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		summon(ctx, server, "husk", new BlockPos(0, FEET, z), "NoAI:1b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		checkFight(ctx, mcp, event);
+		server.runCommand("attribute @p knockback_resistance base reset");
+		removeMobs(ctx, server);
+		server.runCommand("fill -12 " + FEET + " -2 12 " + (FEET + 2) + " 0 air");
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-12, FEET, -2, 12, FEET + 2, 0).allMatch(mc.level::isEmptyBlock));
+	}
+
+	/** A wall from west to east with a door in it. */
+	private static void doorway(ClientGameTestContext ctx, TestServerContext server, int z, String properties) {
+		server.runCommand("fill -12 " + FEET + " " + z + " 12 " + (FEET + 2) + " " + z + " stone");
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-12, FEET, z, 12, FEET + 2, z).noneMatch(mc.level::isEmptyBlock));
+		placeDoor(ctx, server, new BlockPos(0, FEET, z), "oak_door", properties);
 	}
 
 	/** Puts the player in the middle with full health, and has the AI look, so that they defend themselves. */
