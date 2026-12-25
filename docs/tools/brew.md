@@ -81,7 +81,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 - [get_status](get_status.md) tells which potion it is with `kind=`. When there are no bottles as the AI has named, the reason lists which ones the player carries, and apart from them those that stay in the brewing stand:
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], call use with glass_bottle on water
   ```
 
 All of this is vanilla:

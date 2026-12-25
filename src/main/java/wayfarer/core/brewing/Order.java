@@ -71,13 +71,13 @@ public record Order(String ingredient, String bottles) {
 	public Load load(Stand stand, Supplies supplies) {
 		if (ingredient == null) return new Load(null, null, 0, 0);
 		if (stand.brews()) {
-			return refuse(ErrorCode.NOT_ALLOWED, "the brewing_stand is still brewing " + stand.made(), "come back when it is done, or use another brewing_stand");
+			return refuse(ErrorCode.NOT_ALLOWED, "the brewing_stand is still brewing " + stand.made(), "use another brewing_stand, or call brew again when a reply has ended with brew_done");
 		}
 		List<String> asked = supplies.bottles().stream().filter(name -> Brews.means(bottles, name)).toList();
 		if (asked.isEmpty()) {
 			String others = supplies.where(_ -> true);
 			return refuse(ErrorCode.NO_ITEM, "you carry no " + bottles + (others.isEmpty() ? "" : "; " + others),
-				"name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water");
+				"name bottles that you carry, or get some first; to get potion[water], call use with glass_bottle on water");
 		}
 		List<String> kinds = asked.stream().distinct().filter(name -> !Brews.after(name, ingredient).equals(name)).toList();
 		if (kinds.isEmpty()) return new Load(unchanged(String.join(", ", asked.stream().distinct().toList())), null, 0, 0);

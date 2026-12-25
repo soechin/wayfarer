@@ -156,7 +156,8 @@ public class BrewGameTest implements FabricClientGameTest {
 		checkNoScreen(ctx, false, "using a brewing stand");
 
 		check("OK " + BREWS_WATER, brew(ctx, mcp, null, null), "while it brews");
-		check("ERR NOT_ALLOWED | the brewing_stand is still brewing potion[awkward]:3 | hint=come back when it is done, or use another brewing_stand",
+		check("ERR NOT_ALLOWED | the brewing_stand is still brewing potion[awkward]:3 | hint=use another brewing_stand,"
+			+ " or call brew again when a reply has ended with brew_done",
 			brew(ctx, mcp, "nether_wart", "potion[water]"), "with more while it brews");
 		waitUntilDone(ctx, server);
 		check("OK took=potion[awkward]:3 brewing=potion[awkward]:3 ingredient=magma_cream:1 makes=potion[fire_resistance]:3 fuel=18",
@@ -256,7 +257,7 @@ public class BrewGameTest implements FabricClientGameTest {
 	private static void movesNothingWithoutEverything(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "brewing_stand");
 		putIntoStand(server, 1, AWKWARD);
-		String others = " | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water";
+		String others = " | hint=name bottles that you carry, or get some first; to get potion[water], call use with glass_bottle on water";
 		String fuel = " | hint=craft blaze_powder out of a blaze_rod";
 		carry(ctx, server, 0, List.of(WATER, "nether_wart 1", "blaze_powder 1"));
 		check("ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1" + others,
@@ -287,7 +288,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | there is no item warts" + BlockScene.NO_SUCH_ITEM, brew(ctx, mcp, "warts", "potion[water]"), "with a wrong ingredient");
 		check("ERR INVALID_ARGUMENT | there is no item bottle[water]" + BlockScene.NO_SUCH_ITEM, brew(ctx, mcp, "nether_wart", "bottle[water]"),
 			"with wrong bottles");
-		String both = "ERR INVALID_ARGUMENT | ingredient and bottles need each other | hint=give both, or none to only take out what is done";
+		String both = "ERR INVALID_ARGUMENT | ingredient and bottles need each other | hint=give both, or leave out both to take out what is done";
 		check(both, brew(ctx, mcp, "nether_wart", null), "without bottles");
 		check(both, brew(ctx, mcp, null, "potion[water]"), "without an ingredient");
 		gameMode(ctx, server, GameType.SPECTATOR);

@@ -81,7 +81,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 - [get_status](get_status.zh-TW.md) 用 `kind=` 說是哪一種藥水。沒有 AI 指定的瓶子時，原因會列出玩家實際帶著哪幾種，還留在釀造台裡的會分開寫：
 
   ```
-  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], use a glass_bottle on water
+  ERR NO_ITEM | you carry no potion[healing]; you carry potion[water]:1; the brewing_stand still holds potion[awkward]:1 | hint=name bottles that you carry, or get some first; to get potion[water], call use with glass_bottle on water
   ```
 
 下面都是原版的規則：
