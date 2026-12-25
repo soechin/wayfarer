@@ -55,7 +55,7 @@ class FishRulesTest {
 	void noRodIsUsedUntilItBreaks() {
 		assertRod(1, 0, rod(0, 5), rod(0, 6));
 		assertRefused("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
-			+ " | hint=repair it, or craft one from 3 stick and 2 string", rod(0, 5), rod(1, 10));
+			+ " | hint=repair it with anvil, or craft one from 3 stick and 2 string", rod(0, 5), rod(1, 10));
 	}
 
 	@Test
@@ -68,17 +68,17 @@ class FishRulesTest {
 		assertEquals("ERR CANNOT_REACH | you can only fish while you stand on something or ride, with your head above water"
 			+ " | hint=go to the shore with goto, and call fish again", FishRules.noFooting().text());
 		assertEquals("ERR CANNOT_REACH | there is no still water with air above it within 12 blocks of you, at most as high as your eyes"
-			+ " | hint=find_blocks tells where water is; go to its shore with goto", FishRules.noWater().text());
+			+ " | hint=call find_blocks with water, then go to its shore with goto", FishRules.noWater().text());
 		assertEquals("ERR CANNOT_REACH | you cannot fish well from here: the bobber may miss the water, the nearest of which is at 1,2,3, or its bank may hold"
-			+ " back what you catch | hint=stand right at the edge of the water, not high above it, with nothing in between, and call fish again; if you do,"
-			+ " look for wider water", FishRules.noWay("1,2,3").text());
+			+ " back what you catch | hint=go right to the edge of the water, where its bank is lowest and nothing is in between, and call fish again;"
+			+ " when that fails too, go to wider water", FishRules.noWay("1,2,3").text());
 	}
 
 	@Test
 	void saysWhereTheBobberIsInstead() {
 		assertEquals("ERR NOT_CAUGHT | the bobber landed at 1,2,3 on stone and not in the water" + ELSEWHERE, FishRules.ashore("stone", "1,2,3").text());
 		assertEquals("ERR NOT_CAUGHT | the bobber did not get into the water, but caught this at 1,2,3: cow"
-			+ " | hint=wait until it is out of the way, or fish from another place on the shore", FishRules.hooked("cow", "1,2,3").text());
+			+ " | hint=go to another place on the shore, away from it, and call fish again", FishRules.hooked("cow", "1,2,3").text());
 	}
 
 	private static Stack rod(int enchantments, int uses) {

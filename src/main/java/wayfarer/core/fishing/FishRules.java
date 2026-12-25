@@ -56,7 +56,7 @@ public final class FishRules {
 		Comparator<Integer> order = Comparator.comparing((Integer i) -> -carried.get(i).enchantments()).thenComparing(i -> i != inHand);
 		return rods.stream().filter(i -> lasts(carried.get(i))).min(order).map(i -> new Choice(i, null))
 			.orElseGet(() -> new Choice(-1, ToolResult.error(ErrorCode.NO_ITEM, "the " + ROD + " you carry is about to break, and one with enchantments"
-				+ " keeps its last " + Durability.LAST_USES + " uses for a repair", "repair it, or " + CRAFT)));
+				+ " keeps its last " + Durability.LAST_USES + " uses for a repair", "repair it with anvil, or " + CRAFT)));
 	}
 
 	private static boolean lasts(Stack rod) {
@@ -77,14 +77,14 @@ public final class FishRules {
 	/** The answer when there is no water. */
 	public static ToolResult noWater() {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no still water with air above it within " + Bobber.REACH + " blocks of you, at most as high as "
-			+ "your eyes", "find_blocks tells where water is; go to its shore with goto");
+			+ "your eyes", "call find_blocks with water, then go to its shore with goto");
 	}
 
 	/** The answer when there is some, the nearest at {@code pos}, but none that a cast gets into for sure and from which a catch gets to the player. */
 	public static ToolResult noWay(String pos) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "you cannot fish well from here: the bobber may miss the water, the nearest of which is at " + pos
-			+ ", or its bank may hold back what you catch", "stand right at the edge of the water, not high above it, with nothing in between, and call"
-			+ " fish again; if you do, look for wider water");
+			+ ", or its bank may hold back what you catch", "go right to the edge of the water, where its bank is lowest and nothing is in between,"
+			+ " and call fish again; when that fails too, go to wider water");
 	}
 
 	/** The answer when the bobber is on a block, or did not come down. */
@@ -95,6 +95,6 @@ public final class FishRules {
 	/** The answer when the bobber is stuck in a mob or an item. */
 	public static ToolResult hooked(String entity, String pos) {
 		return ToolResult.error(ErrorCode.NOT_CAUGHT, "the bobber did not get into the water, but caught this at " + pos + ": " + entity,
-			"wait until it is out of the way, or fish from another place on the shore");
+			"go to another place on the shore, away from it, and call fish again");
 	}
 }

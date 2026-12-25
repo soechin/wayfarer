@@ -105,7 +105,7 @@ public class FishGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | count must be from 1 to 64", fish(ctx, mcp, 65), "for too many");
 		carry(ctx, server, 0, List.of("fishing_rod"));
 		check("ERR CANNOT_REACH | there is no still water with air above it within 12 blocks of you, at most as high as your eyes"
-			+ " | hint=find_blocks tells where water is; go to its shore with goto", fish(ctx, mcp, null), "without water");
+			+ " | hint=call find_blocks with water, then go to its shore with goto", fish(ctx, mcp, null), "without water");
 		check("ERR INVALID_ARGUMENT | use does not work with fishing_rod, nor with anything else you carry | hint=call fish for it",
 			UseDriver.use(ctx, mcp, "fishing_rod", CHEST), "with the tool for buckets and the like");
 		gameMode(ctx, server, GameType.SPECTATOR);
@@ -200,7 +200,7 @@ public class FishGameTest implements FabricClientGameTest {
 		NextLoot.set(new ItemStack(Items.COD));
 		check("OK caught=1 uses=5 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=5 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
 		check("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
-			+ " | hint=repair it, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
+			+ " | hint=repair it with anvil, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
 		expectCarried(ctx, server, "cod 1, fishing_rod 2", "with rods that are about to break");
 	}
 
@@ -225,8 +225,8 @@ public class FishGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "fishing_rod 1", "when a wall holds up the catch");
 
 		check("ERR CANNOT_REACH | you cannot fish well from here: the bobber may miss the water, the nearest of which is at 0," + Y + ",4, or its bank may hold"
-			+ " back what you catch | hint=stand right at the edge of the water, not high above it, with nothing in between, and call fish again; if you do,"
-			+ " look for wider water", fish(ctx, mcp, null), "from behind a wall");
+			+ " back what you catch | hint=go right to the edge of the water, where its bank is lowest and nothing is in between, and call fish again;"
+			+ " when that fails too, go to wider water", fish(ctx, mcp, null), "from behind a wall");
 		wall(ctx, server, "air");
 	}
 
@@ -263,7 +263,7 @@ public class FishGameTest implements FabricClientGameTest {
 		BlockPos cow = server.computeOnServer(s -> BlockPos.containing(player(s).fishing.position().add(0, -1, 1.5)));
 		server.runCommand("summon cow " + (cow.getX() + 0.5) + " " + cow.getY() + " " + (cow.getZ() + 0.5) + " {NoAI:1b,NoGravity:1b}");
 		check("ERR NOT_CAUGHT | the bobber did not get into the water, but caught this at " + text(cow) + ": cow"
-			+ " | hint=wait until it is out of the way, or fish from another place on the shore", withoutEvents(mcp.await(ctx, "fish", fishing)),
+			+ " | hint=go to another place on the shore, away from it, and call fish again", withoutEvents(mcp.await(ctx, "fish", fishing)),
 			"when a cow is in the way");
 		expectCarried(ctx, server, "fishing_rod 1", "when a cow is in the way");
 		expectNoLine(ctx, server, "when a cow is in the way");
