@@ -137,8 +137,12 @@ What is around a player who walks freely, not from block to block.
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
 | `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is |
+| `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | A carpet alone is level with the ground, but not with a dirt path on the same way |
+| `aWayIsNotLevelThroughTheCornerOfABlock` | It is not level when only a corner of the body gets into a block |
+| `whatTheBodyIsOverNowBelongsToTheWay` | What the body is over at the start counts, also when it is there already |
 | `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
-| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for; none is needed behind it or past its end |
+| `aWayAtAnAngleHasRoomOnBothSides` | The same on a way at 45 degrees |
 
 ### StrideTest
 
@@ -285,6 +289,9 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | Beside the route, too, it walks on out of a fire that comes to where it is |
 | `goesOnWhenItIsPushedAsideOnOpenGround` | After a push on open ground it goes straight on from there |
 | `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | The same while it is still in the air |
+| `goesBackWhereItsSlideHasRoom` | Back to the route, it skips steps that it does not get to, and one where it would slide into a fire beside the way |
+| `brakesFirstWhenNoWayBackHasRoomForItsSlide` | When there is no other, it stops its slide first and then goes back |
+| `endsRatherThanGoBackThroughTheCornerOfAFire` | The walk ends when each way back would take a corner of the body through a fire |
 | `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |

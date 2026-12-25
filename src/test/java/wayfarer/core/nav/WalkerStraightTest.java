@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class WalkerStraightTest {
 	private static final Pos START = new Pos(0, 1, 0);
 	private static final List<Pos> CORNER = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(3, 1, 1), new Pos(3, 1, 2), new Pos(3, 1, 3));
+	/** Another one, 6 blocks to the east. */
+	private static final List<Pos> ROW = List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(5, 1, 0), new Pos(6, 1, 0));
 	private static final float EAST = -90;
 	private static final float SOUTH_EAST = -45;
 
@@ -64,14 +66,14 @@ class WalkerStraightTest {
 		assertHeadsFor(new Pos(3, 1, 3), "with a block in between", g -> g.set(0, 1, 4, Cell.HARMFUL).set(-1, 0, 3, Cell.OPEN));
 	}
 
-	/** The body would pass 0.2 blocks beside the wall; it slides 0.3 blocks to that side. */
+	/** The body would pass 0.28 blocks beside the wall; it slides 0.31 blocks to that side. */
 	@Test
 	void setsOutOnlyWhereItsSlideHasRoom() {
 		ground.column(0, 1, 2, 2);
 		assertEquals(SOUTH_EAST, firstYaw(CORNER), 1e-3);
 		Walker.Move m = walker(CORNER).tick(moving(0.5, 0.5, 0, 0.2));
 		assertEquals(Keys.FORWARD, m.keys());
-		assertEquals(yaw(3, 1), m.yaw(), 1e-3, "farther away from the wall");
+		assertEquals(yaw(3, 2), m.yaw(), 1e-3, "farther away from the wall");
 	}
 
 	@Test
@@ -151,6 +153,32 @@ class WalkerStraightTest {
 	void goesOnWhenItIsPushedIntoTheAirAboveOpenGround() {
 		Motion inTheAir = new Motion(0.5, 1.4, 2.5, 0, 0, 0, false, false, 0.026, 0.91);
 		assertEquals(Walker.State.WALKING, walker(CORNER).tick(inTheAir).state());
+	}
+
+	/** Beside the fire, the way straight back has 0.05 blocks of room, and the player still slides 0.09 blocks toward the fire. */
+	@Test
+	void goesBackWhereItsSlideHasRoom() {
+		ground.set(2, 1, 1, Cell.HARMFUL);
+		assertEquals(yaw(3.5 - 3.35, -2), walker(ROW).tick(at(3.35, 2.5)).yaw(), 1e-3, "straight back, past the steps behind the fire");
+		Walker.Move m = walker(ROW).tick(moving(3.35, 2.5, -0.04, 0));
+		assertEquals(Keys.FORWARD, m.keys());
+		assertEquals(yaw(4.5 - 3.35, -2), m.yaw(), 1e-3, "farther away from the fire");
+	}
+
+	@Test
+	void brakesFirstWhenNoWayBackHasRoomForItsSlide() {
+		ground.set(2, 1, 1, Cell.HARMFUL).set(4, 1, 1, Cell.HARMFUL);
+		Walker w = walker(ROW);
+		Walker.Move m = w.tick(moving(3.5, 2.5, -0.2, 0));
+		assertEquals(Keys.BACK, m.keys());
+		assertEquals(90, m.yaw(), 1e-3, "facing west, the way it slides");
+		assertEquals(new Walker.Move(Walker.State.WALKING, yaw(0.1, -2), Keys.FORWARD, false), w.tick(at(3.4, 2.5)), "back between the fires");
+	}
+
+	@Test
+	void endsRatherThanGoBackThroughTheCornerOfAFire() {
+		ground.set(1, 1, 2, Cell.HARMFUL);
+		assertEquals(Walker.State.OFF_ROUTE, walker(ROW).tick(at(1.9, 3.3)).state());
 	}
 
 	@Test

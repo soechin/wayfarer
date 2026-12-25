@@ -137,8 +137,12 @@
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
 | `aWayIsLevelWithoutAStepUpOrDown` | 不必上下、身體不會碰到牆或危險，才算平的；土徑不算要上下，靈魂砂算 |
+| `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | 只有地毯時算平的，但同一條直線上又有土徑就不算 |
+| `aWayIsNotLevelThroughTheCornerOfABlock` | 只有身體一角會碰到方塊，也不算平的 |
+| `whatTheBodyIsOverNowBelongsToTheWay` | 出發時身體下方的東西也算，已經在終點時也一樣 |
 | `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險，才算空曠 |
-| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠 |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠；後面和終點之後不需要 |
+| `aWayAtAnAngleHasRoomOnBothSides` | 45 度的直線也一樣 |
 
 ### StrideTest
 
@@ -285,6 +289,9 @@
 | `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | 在路線旁邊時腳下起火，也會繼續走出去 |
 | `goesOnWhenItIsPushedAsideOnOpenGround` | 在空曠的地方被推開時，直接從那裡繼續走 |
 | `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | 被推到空中、還沒落地時也一樣 |
+| `goesBackWhereItsSlideHasRoom` | 走回路線時，跳過走不到的那幾步，也跳過會滑進路邊火裡的那一步 |
+| `brakesFirstWhenNoWayBackHasRoomForItsSlide` | 沒有別的選擇時，先停下滑動再走回去 |
+| `endsRatherThanGoBackThroughTheCornerOfAFire` | 每條回去的直線都會讓身體一角碰到火時，走路結束 |
 | `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | 被推到比較高的地方、低一格的地方、深落差上方、太遠的地方或牆後面時，走路結束 |
 | `isStuckWhenItDoesNotGetOnOnAStraightWay` | 走直線時動不了，也是 50 tick 後算卡住 |
 | `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | 每經過一步就重新計時 |

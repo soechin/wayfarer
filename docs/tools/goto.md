@@ -133,9 +133,9 @@ The player's input is replaced while walking.
 
 ### Straight ways
 
-Over open ground the player walks in a straight line at any angle. Each tick it looks at the next 6 steps of the route and heads for the farthest one with an open way to it. The way is open when all that the body passes over
+Over open ground the player walks in a straight line at any angle. Each tick it looks at the next 6 steps of the route and heads for the farthest one with an open way to it. The way is open when all that the body passes over, to the very corners,
 
-- is level: at most 1/16 of a block higher or lower, as from grass onto a dirt path
+- is level: nothing in it is more than 1/16 of a block higher than the rest, as grass is beside a dirt path
 - is not beside [danger](#keeping-away-from-danger), so the player keeps the same distance from it as the route does
 
 When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more.
@@ -190,7 +190,7 @@ Every tick:
 
 On a straight way the player is beside these steps instead, and the way must still be open. When it no longer is, the player heads for a nearer step, or goes on from block to block.
 
-A player who is beside the steps after that, or after a push, goes straight to the first of the next 6 steps that it gets to on level ground.
+A player who is beside the steps after that, or after a push, goes straight to the first of the next 6 steps that it gets to on level ground. One where the slide to a side has room comes first, because there may be a fire beside the way.
 
 Otherwise the walk ends.
 

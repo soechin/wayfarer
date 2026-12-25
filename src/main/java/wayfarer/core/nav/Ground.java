@@ -1,8 +1,10 @@
 package wayfarer.core.nav;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -32,7 +34,10 @@ public final class Ground {
 
 	/** Small enough that a body that stands exactly at a wall does not touch it because of rounding. */
 	private static final double EPSILON = 1e-6;
-	/** Design choice: closer together than the body is wide, so that nothing is missed in between. */
+	/**
+	 * Design choice: closer together than the body is wide, so that no block is missed in between. Cost: the corner of one can be, by up to
+	 * 0.18 blocks (derived: at 45 degrees, half of the 0.35 blocks along x and z between two samples). A fight looks again every tick.
+	 */
 	private static final double SAMPLE = 0.5;
 
 	private static final Column WALL = new Column(Side.WALL, null, Double.POSITIVE_INFINITY);
@@ -75,33 +80,6 @@ public final class Ground {
 
 	/** Whether a body gets straight from there to the middle of {@code to} without touching a wall or danger on the way. */
 	boolean isClear(Pos feet, double x, double z, Pos to) {
-		return leads(feet, x, z, to, 0, (_, column) -> column.feet() != null);
-	}
-
-	/** The same without any step up or down on the way, see {@link Body#isLevel}. */
-	boolean isLevel(Pos feet, double x, double z, Pos to) {
-		return leads(feet, x, z, to, 0, this::isLevel);
-	}
-
-	/**
-	 * The same as {@link #isLevel}, and nothing is beside the way that a route keeps away from.
-	 *
-	 * @param room how much of it there has to be on each side of the body
-	 */
-	boolean isOpen(Pos feet, double x, double z, Pos to, double room) {
-		return leads(feet, x, z, to, room, (at, column) -> isLevel(at, column) && Danger.factor(grid, column.feet()) == 1);
-	}
-
-	private boolean isLevel(Pos at, Column column) {
-		return column.feet() != null && Body.isLevel(Math.abs(column.floor() - grid.floor(at)));
-	}
-
-	/**
-	 * Whether a body gets straight from there to the middle of {@code to}.
-	 *
-	 * @param goes whether it may be over that column, coming from that place
-	 */
-	private boolean leads(Pos feet, double x, double z, Pos to, double room, BiPredicate<Pos, Column> goes) {
 		double toX = to.x() + 0.5;
 		double toZ = to.z() + 0.5;
 		int samples = (int) Math.ceil(Math.hypot(toX - x, toZ - z) / SAMPLE);
@@ -109,51 +87,97 @@ public final class Ground {
 		for (int i = 1; i <= samples; i++) {
 			double midX = x + (toX - x) * i / samples;
 			double midZ = z + (toZ - z) * i / samples;
-			Pos from = at;
-			if (!under(from, midX, midZ, Body.HALF_WIDTH + room).allMatch(column -> goes.test(from, column))) return false;
-			at = column(from, (int) Math.floor(midX), (int) Math.floor(midZ)).feet();
+			if (touches(at, midX, midZ, Side.WALL) || touches(at, midX, midZ, Side.DANGER)) return false;
+			at = column(at, (int) Math.floor(midX), (int) Math.floor(midZ)).feet();
 		}
 		return at.y() == to.y();
 	}
 
+	/**
+	 * Whether a body gets straight from there to the middle of {@code to} without any step up or down: everything that it passes over is
+	 * equally high, see {@link Body#isLevel}, including what it is over now. Unlike in {@link #isClear}, no corner is missed.
+	 *
+	 * @param room how much of that there has to be on each side of the body
+	 */
+	boolean isLevel(Pos feet, double x, double z, Pos to, double room) {
+		return isLevel(feet, x, z, to, room, _ -> true);
+	}
+
+	/** The same, and nothing is beside the way that a route keeps away from. */
+	boolean isOpen(Pos feet, double x, double z, Pos to, double room) {
+		return isLevel(feet, x, z, to, room, pos -> Danger.factor(grid, pos) == 1);
+	}
+
+	private boolean isLevel(Pos feet, double x, double z, Pos to, double room, Predicate<Pos> isGood) {
+		if (!to.equals(column(feet, to.x(), to.z()).feet())) return false;
+		double lowest = Double.POSITIVE_INFINITY;
+		double highest = Double.NEGATIVE_INFINITY;
+		for (Pos pos : passed(x, z, to, room)) {
+			Column column = column(feet, pos.x(), pos.z());
+			if (column.feet() == null || !isGood.test(column.feet())) return false;
+			lowest = Math.min(lowest, column.floor());
+			highest = Math.max(highest, column.floor());
+		}
+		return Body.isLevel(highest - lowest);
+	}
+
+	/** The blocks, as high as {@code to}, in whose columns a body gets on the straight way to the middle of {@code to}, with that much room on each side. */
+	private static List<Pos> passed(double x, double z, Pos to, double room) {
+		double wayX = to.x() + 0.5 - x;
+		double wayZ = to.z() + 0.5 - z;
+		// Not 0, for a body that is right there.
+		double length = Math.max(Math.hypot(wayX, wayZ), EPSILON);
+		double roomX = room * Math.abs(wayZ) / length;
+		double roomZ = room * Math.abs(wayX) / length;
+		// Derived: seen along the way, a square is as wide as its side times (|x| + |z|) / length of the way, and the body and a block touch
+		// when their middles are less than half of both widths apart. Here all of it is multiplied by the length.
+		double touching = (Body.HALF_WIDTH + 0.5 - EPSILON) * (Math.abs(wayX) + Math.abs(wayZ)) + room * length;
+		List<Pos> passed = new ArrayList<>();
+		for (int cx = first(Math.min(x, x + wayX) - roomX); cx <= last(Math.max(x, x + wayX) + roomX); cx++) {
+			for (int cz = first(Math.min(z, z + wayZ) - roomZ); cz <= last(Math.max(z, z + wayZ) + roomZ); cz++) {
+				double apart = Math.abs((cx + 0.5 - x) * wayZ - (cz + 0.5 - z) * wayX);
+				if (apart <= touching) passed.add(new Pos(cx, to.y(), cz));
+			}
+		}
+		return passed;
+	}
+
 	/** Whether a part of the body whose middle is there, and that comes from {@code feet}, is over a column like that. */
 	boolean touches(Pos feet, double x, double z, Side side) {
-		return under(feet, x, z, Body.HALF_WIDTH).anyMatch(column -> column.side() == side);
+		return under(feet, x, z).anyMatch(column -> column.side() == side);
 	}
 
 	/** Whether that body runs into something there when its feet are at height {@code y}. */
 	boolean isBlocked(Pos feet, double x, double z, double y) {
-		return under(feet, x, z, Body.HALF_WIDTH).anyMatch(column -> column.floor() > y + EPSILON);
+		return under(feet, x, z).anyMatch(column -> column.floor() > y + EPSILON);
 	}
 
 	/** How high the floor is on which that body lands from height {@code y}. */
 	double floor(Pos feet, double x, double z, double y) {
-		return under(feet, x, z, Body.HALF_WIDTH).mapToDouble(Column::floor).filter(floor -> floor <= y + EPSILON).max().orElse(Double.NEGATIVE_INFINITY);
+		return under(feet, x, z).mapToDouble(Column::floor).filter(floor -> floor <= y + EPSILON).max().orElse(Double.NEGATIVE_INFINITY);
 	}
 
-	/** The columns that are at most {@code half} beside there. */
-	private Stream<Column> under(Pos feet, double x, double z, double half) {
-		return IntStream.rangeClosed(first(x, half), last(x, half)).boxed()
-			.flatMap(cx -> IntStream.rangeClosed(first(z, half), last(z, half)).mapToObj(cz -> column(feet, cx, cz)));
+	private Stream<Column> under(Pos feet, double x, double z) {
+		return IntStream.rangeClosed(first(x), last(x)).boxed().flatMap(cx -> IntStream.rangeClosed(first(z), last(z)).mapToObj(cz -> column(feet, cx, cz)));
 	}
 
 	/** Which part of that body is over danger, from 0 to 1. */
 	double danger(Pos feet, double x, double z) {
 		double area = 0;
-		for (int cx = first(x, Body.HALF_WIDTH); cx <= last(x, Body.HALF_WIDTH); cx++) {
-			for (int cz = first(z, Body.HALF_WIDTH); cz <= last(z, Body.HALF_WIDTH); cz++) {
+		for (int cx = first(x); cx <= last(x); cx++) {
+			for (int cz = first(z); cz <= last(z); cz++) {
 				if (column(feet, cx, cz).side() == Side.DANGER) area += overlap(x, cx) * overlap(z, cz);
 			}
 		}
 		return area;
 	}
 
-	private static int first(double middle, double half) {
-		return (int) Math.floor(middle - half + EPSILON);
+	private static int first(double middle) {
+		return (int) Math.floor(middle - Body.HALF_WIDTH + EPSILON);
 	}
 
-	private static int last(double middle, double half) {
-		return (int) Math.floor(middle + half - EPSILON);
+	private static int last(double middle) {
+		return (int) Math.floor(middle + Body.HALF_WIDTH - EPSILON);
 	}
 
 	/** Which part of the width of the body is in that block. */

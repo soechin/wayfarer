@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Follows a route one game tick at a time: says which way to face and which keys to press.
@@ -209,7 +210,7 @@ public final class Walker {
 		Pos target = steps.get(next);
 		if (wayChanged(m, target)) return State.WAY_CHANGED;
 		if (onRoute(m, target)) return null;
-		return before != null && !new Straight(grid, before).isLevel(headedFor) ? State.WAY_CHANGED : State.OFF_ROUTE;
+		return before != null && !new Straight(grid, before).isLevel(headedFor, 0) ? State.WAY_CHANGED : State.OFF_ROUTE;
 	}
 
 	/** Makes the step after the one that the player heads for the next one, when that is reached. */
@@ -220,18 +221,14 @@ public final class Walker {
 
 	/**
 	 * Goes straight as far ahead as possible, where the ground is open. Elsewhere, a player who is on no step, because the
-	 * ground was open until now or something pushed them, goes straight to the first step that they get to on level ground.
+	 * ground was open until now or something pushed them, goes straight back to one that they get to on level ground.
 	 */
 	private boolean goesStraight(Motion m, Pos headedFor) {
 		Straight way = new Straight(grid, m);
 		// Only when they set out, or turn: a player who is on that way already has a part of the slide behind them.
 		int index = Guide.ahead(steps, next - 1, to -> way.isOpen(to, to.equals(headedFor) ? 0 : m.coastAside(to) + SIDE_MARGIN));
-		if (index == next) {
-			if (onRoute(m, steps.get(next))) return false;
-			int end = Math.min(next + Guide.AHEAD, steps.size());
-			while (index < end && !way.isLevel(steps.get(index))) index++;
-			if (index == end) return false;
-		}
+		if (index == next) index = onRoute(m, steps.get(next)) ? -1 : back(m, way);
+		if (index < 0) return false;
 		Pos target = steps.get(index);
 		// A step beside the way is passed when the player is as near to the end of the way as the step is.
 		while (next < index && m.distance(target) <= steps.get(next).distance(target)) head(steps.get(next), next + 1);
@@ -243,6 +240,22 @@ public final class Walker {
 		staysIn = !goesStraightOn();
 		slidesAside = !way.isOpen(target, m.coastAside(target));
 		return true;
+	}
+
+	/**
+	 * The first of the next steps that the player gets to on level ground, or -1. One where their slide to a side has room comes first,
+	 * because there may be a fire beside the way.
+	 */
+	private int back(Motion m, Straight way) {
+		int roomy = firstAhead(to -> way.isLevel(to, m.coastAside(to)));
+		return roomy < 0 ? firstAhead(to -> way.isLevel(to, 0)) : roomy;
+	}
+
+	private int firstAhead(Predicate<Pos> isGood) {
+		for (int i = next; i < Math.min(next + Guide.AHEAD, steps.size()); i++) {
+			if (isGood.test(steps.get(i))) return i;
+		}
+		return -1;
 	}
 
 	/**

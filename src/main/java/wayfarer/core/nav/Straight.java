@@ -31,9 +31,9 @@ final class Straight {
 		return stands && m.distance(to) <= REACH && ground.isOpen(feet, m.x(), m.z(), to, room);
 	}
 
-	/** Whether the player gets to the middle of that place without a step up or down, or touching something. In the air, once they have landed. */
-	boolean isLevel(Pos to) {
+	/** The same without a look at what is beside the way, see {@link Ground#isLevel}. In the air, once they have landed. */
+	boolean isLevel(Pos to, double room) {
 		boolean lands = feet != null && !m.onGround();
-		return (stands || lands) && m.distance(to) <= REACH && ground.isLevel(feet, m.x(), m.z(), to);
+		return (stands || lands) && m.distance(to) <= REACH && ground.isLevel(feet, m.x(), m.z(), to, room);
 	}
 }

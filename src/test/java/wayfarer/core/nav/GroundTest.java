@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Ground.Column;
 import wayfarer.core.nav.Ground.Side;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -114,6 +116,35 @@ class GroundTest {
 		assertFalse(isLevel(flat().column(2, 1, 1, 2), to), "a wall");
 		assertFalse(isLevel(flat().set(2, 0, 1, Cell.HARMFUL), to), "danger");
 		assertTrue(isLevel(flat().set(3, 0, 1, Cell.HARMFUL), to), "danger beside it");
+		assertFalse(isLevel(flat(), to.up(1)), "above the ground");
+	}
+
+	/** On the edge of the carpet, the feet are an eighth of a block above the dirt path. */
+	@Test
+	void aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower() {
+		Pos to = new Pos(3, 1, 3);
+		assertTrue(isLevel(flat().set(1, 1, 1, Cell.floor(0.0625)), to), "a carpet");
+		assertFalse(isLevel(flat().set(1, 1, 1, Cell.floor(0.0625)).set(2, 0, 2, Cell.floor(0.9375)), to), "and a dirt path");
+	}
+
+	/** On the way to the middle of 3, 3, a corner of the body gets 0.16 blocks into the column at 1, 0. */
+	@Test
+	void aWayIsNotLevelThroughTheCornerOfABlock() {
+		Pos to = new Pos(3, 1, 3);
+		Ground corner = new Ground(flat().set(1, 1, 0, Cell.HARMFUL));
+		assertFalse(corner.isLevel(FEET, 0.35, 0.68, to, 0));
+		assertTrue(corner.isLevel(FEET, 0.35, 1.1, to, 0), "past it");
+	}
+
+	@Test
+	void whatTheBodyIsOverNowBelongsToTheWay() {
+		Ground ground = new Ground(flat().set(-1, 0, 0, Cell.HARMFUL));
+		Pos east = new Pos(3, 1, 0);
+		assertFalse(ground.isLevel(FEET, 0.29, 0.5, east, 0));
+		assertTrue(ground.isLevel(FEET, 0.3, 0.5, east, 0), "right beside it");
+		assertFalse(ground.isLevel(FEET, 0.29, 0.5, FEET, 0), "a way to where they are");
+		Pos there = new Pos(3, 1, 3);
+		assertTrue(new Ground(flat().set(0, 1, 0, Cell.HARMFUL)).isLevel(there, 3.5, 3.5, there, 0.3), "right where they are");
 	}
 
 	@Test
@@ -132,10 +163,25 @@ class GroundTest {
 		Pos east = new Pos(3, 1, 0);
 		assertTrue(isOpen(wall, east, 0.2), "right at the wall");
 		assertFalse(isOpen(wall, east, 0.21));
+		Pos south = new Pos(0, 1, 3);
+		assertTrue(isOpen(wall, south, 0.2), "on the other side");
+		assertFalse(isOpen(wall, south, 0.21));
+		assertTrue(isOpen(flat().column(-1, 1, 0, 2).column(4, 1, 0, 2), east, 0.3), "none behind it or past its end");
+		assertTrue(isOpen(flat().column(0, 1, -1, 2).column(0, 1, 4, 2), south, 0.3), "nor on this one");
+	}
+
+	/** Seen along the way, the middles of the wall and of the body are 1.41 blocks apart, and 1.13 when they touch. */
+	@Test
+	void aWayAtAnAngleHasRoomOnBothSides() {
+		Pos to = new Pos(3, 1, 3);
+		for (Pos wall : List.of(new Pos(2, 1, 0), new Pos(0, 1, 2))) {
+			assertTrue(isOpen(flat().column(wall.x(), 1, wall.z(), 2), to, 0.28), "beside " + wall);
+			assertFalse(isOpen(flat().column(wall.x(), 1, wall.z(), 2), to, 0.29), "beside " + wall);
+		}
 	}
 
 	private static boolean isLevel(Grid grid, Pos to) {
-		return new Ground(grid).isLevel(FEET, 0.5, 0.5, to);
+		return new Ground(grid).isLevel(FEET, 0.5, 0.5, to, 0);
 	}
 
 	private static boolean isOpen(Grid grid, Pos to, double room) {
