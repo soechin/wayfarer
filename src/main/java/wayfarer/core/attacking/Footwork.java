@@ -126,7 +126,8 @@ public final class Footwork {
 		for (Step step : steps(yaw, sprints)) {
 			Stride.Result way = Stride.of(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
 			if (!step.stands() && !way.goes()) continue;
-			Path path = new Path(new At(m.x(), m.z()), way.path());
+			Path free = new Path(new At(m.x(), m.z()), way.path());
+			Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));
 			Forecast forecast = new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
 			if (step.stands() && around.me().guard() != UNGUARDED && !around.leaves()) {
 				plans.addAll(guarded(way.danger(), path, yaw, forecast, around));

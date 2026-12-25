@@ -116,6 +116,15 @@ class FootworkTest {
 		for (int quiet = 0; quiet < JUST_STRUCK; quiet++) assertEquals(Choice.NOBODY, onStairs(Patience.ANY_TIME, quiet, 0, 20).hit(), "at " + quiet);
 	}
 
+	/** With a bare hand, right after a hit, at the end of a corridor. Behind the mob they would be safe, but they do not get there. */
+	@Test
+	void doesNotTryToRunThroughAMob() {
+		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), zombie(0.5, 0.5 + 0.7, 10, 16, ZOMBIE_ON_STAIRS));
+		Me me = new Me(5, 0, new Charge(4, 2), 20, Hurt.NOT);
+		Ground corridor = new Ground((x, y, z) -> y == 0 || x != 0 || z < 0 ? Cell.SOLID : Cell.OPEN);
+		assertTrue(choose(corridor, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME)).step().stands());
+	}
+
 	/** It may strike again before its time, but so seldom that to wait for something better would be to wait forever. */
 	@Test
 	void takesThatMomentAlsoWithLittleHealth() {

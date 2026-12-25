@@ -1673,6 +1673,7 @@ When a mob strikes while the player goes one way.
 | `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
 | `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
 | `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
+| `tellsWhenThePlayerRunsIntoIt` | When the player runs into it, because they do not get through |
 | `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | A calm one does not strike, and need not be kept away |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | Only a kind that strikes every 20 ticks may do so too early |
@@ -1842,6 +1843,7 @@ Which way the player steps in a fight.
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
 | `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
 | `behindTheShieldHitsRightAfterABlow` | Behind a shield they hit right after a blow, and not when one is coming |
+| `doesNotTryToRunThroughAMob` | They do not lower the shield to run through a mob that is in their way |
 | `takesThatMomentAlsoWithLittleHealth` | They also do so with little health left |
 | `aWholeFightBehindTheShieldCostsNothing` | Tick by tick, a whole fight behind the shield: one hit after each blow, and none gets through |
 | `aShieldStopsNothingUntilItIsUp` | A shield that is not up yet stops nothing |

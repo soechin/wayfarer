@@ -1673,6 +1673,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `strikesAgainAfterItsOwnInterval` | 隔多久再打，看牠是哪一種 |
 | `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
+| `tellsWhenThePlayerRunsIntoIt` | 玩家什麼時候會撞上牠，因為穿不過去 |
 | `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | 沒有生氣的不會打人，也不用跟牠保持距離 |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | 只有每 20 刻打一次的種類才可能提早打 |
@@ -1842,6 +1843,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | 後退也沒有用時，站在盾牌後面 |
 | `hitsWhatIsInReachAtOnce` | 搆得到就馬上打 |
 | `behindTheShieldHitsRightAfterABlow` | 舉盾時，在擋下一擊之後打，快要挨打時不打 |
+| `doesNotTryToRunThroughAMob` | 不會放下盾，想從擋路的生物身上穿過去 |
 | `takesThatMomentAlsoWithLittleHealth` | 血量很少時也一樣 |
 | `aWholeFightBehindTheShieldCostsNothing` | 一刻一刻算完整場舉盾的戰鬥：每擋一下就打一下，沒有一下打中玩家 |
 | `aShieldStopsNothingUntilItIsUp` | 盾牌還沒舉好時什麼都擋不住 |

@@ -91,6 +91,16 @@ class MeleeTest {
 		assertEquals(List.of(), blows(creeper, STANDING, noFalls(STANDING), 0, Hits.NEVER));
 	}
 
+	/** The mob stays where it is, 2 blocks away. They touch at 0.6. */
+	@Test
+	void tellsWhenThePlayerRunsIntoIt() {
+		Melee mob = kind(2, ZOMBIE.standing());
+		assertEquals(5, mob.meets(path(0.3, 20)));
+		assertEquals(Hits.NEVER, mob.meets(path(0.3, 4)), "not yet");
+		assertEquals(Hits.NEVER, mob.meets(path(-0.2, 20)));
+		assertEquals(Hits.NEVER, kind(0.5, ZOMBIE.standing()).meets(path(-0.2, 20)), "they get away from one that touches them");
+	}
+
 	@Test
 	void whatIsKilledDoesNotStrikeAgain() {
 		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, 3, 5, false, false)));

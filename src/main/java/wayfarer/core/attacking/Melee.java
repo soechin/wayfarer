@@ -57,6 +57,19 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		return walk;
 	}
 
+	/**
+	 * In which tick the player runs into the mob. Vanilla: bodies that touch push each other away ({@code LivingEntity.pushEntities}). Design choice: so
+	 * nobody gets through. Cost: a player who could squeeze past a mob does not think of it.
+	 */
+	int meets(Path player) {
+		List<Pursuit> walk = walk(player);
+		return IntStream.rangeClosed(1, player.ticks()).filter(t -> {
+			Pursuit mob = walk.get(t);
+			double far = player.at(t).distance(mob.x(), mob.z());
+			return far < half + HALF_WIDTH && far < player.at(t - 1).distance(mob.x(), mob.z());
+		}).findFirst().orElse(Hits.NEVER);
+	}
+
 	/** Whether the player at that place can hit one that is shown there. */
 	boolean isInReach(Pursuit mob, At player) {
 		return Math.hypot(Math.max(0, Math.abs(mob.x() - player.x()) - half), Math.max(0, Math.abs(mob.z() - player.z()) - half)) < mine;
