@@ -5,6 +5,8 @@
 	"client": [
 		"BarterFate",
 		"BiteFate",
+		"CallBegins",
+		"CallWaits",
 		"CatchFate",
 		"EntityManager",
 		"EntitySections",
@@ -13,6 +15,7 @@
 		"FewShownFrames",
 		"FilteredClicks",
 		"JoinedServer",
+		"LookWaits",
 		"NoSound",
 		"OneTickPerFrame",
 		"OtherWindow",

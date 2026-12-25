@@ -14,7 +14,9 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 
 /** Stands in for the AI: calls the mod's tools over HTTP, using the connection info the mod wrote. */
 public final class McpTestClient {
@@ -26,6 +28,12 @@ public final class McpTestClient {
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 	/** Design choice: connecting to 127.0.0.1 is immediate; a few seconds only covers a busy machine. */
 	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+	/** Design choice: how often the test looks whether a call is still on its way. It takes some 5 ms, so this costs next to nothing. */
+	private static final long LOOK_NANOS = 100_000;
+	/** The call that was sent last. */
+	private static volatile Call sent;
+	/** The call that a thread of the server runs. */
+	private static final ThreadLocal<Call> RUNS = new ThreadLocal<>();
 
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 	private final AtomicInteger ids = new AtomicInteger();
@@ -63,19 +71,35 @@ public final class McpTestClient {
 		return await(ctx, tool, send(tool, args));
 	}
 
-	/** Sends a tool call without waiting, so the test can act in the game while the tool runs. */
+	/** To be called on the thread that runs a tool call, before it does anything. */
+	public static void begins() {
+		RUNS.set(sent);
+	}
+
+	/** To be called on the thread that runs a tool call when it begins to wait for something that happens in the game. */
+	public static void waitsFor(Future<?> event) {
+		Call call = RUNS.get();
+		// A test can also run a tool by itself.
+		if (call != null) call.event = event;
+	}
+
+	/** Sends a tool call without waiting for the reply, so the test can act in the game while the tool runs. */
 	public CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args) {
 		JsonObject params = new JsonObject();
 		params.addProperty("name", tool);
 		params.add("arguments", args);
 		JsonObject request = request("tools/call", params);
-		return CompletableFuture.supplyAsync(() -> {
+		Call call = new Call();
+		sent = call;
+		CompletableFuture.runAsync(() -> {
 			try {
-				return post(request);
+				call.complete(post(request));
 			} catch (Exception e) {
-				throw new AssertionError(tool + " did not answer", e);
+				call.completeExceptionally(new AssertionError(tool + " did not answer", e));
 			}
 		});
+		call.arrive();
+		return call;
 	}
 
 	/** Cancels the call sent last, as an AI does that no longer wants the answer. */
@@ -115,5 +139,26 @@ public final class McpTestClient {
 			.POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body)));
 		if (session != null) b.header("Mcp-Session-Id", session);
 		return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	/**
+	 * The reply to a call. The game goes on only while the call waits for something in it, and stands still while the call or the reply is on its way:
+	 * otherwise it would go on meanwhile, for the more ticks the busier the computer is.
+	 */
+	private static final class Call extends CompletableFuture<HttpResponse<String>> {
+		/** What it waits for in the game, or has waited for last; null before that. */
+		private volatile Future<?> event;
+
+		/** Waits until it needs the game, or is answered, which some are without the game. */
+		void arrive() {
+			while (!super.isDone() && (event == null || event.isDone())) LockSupport.parkNanos(LOOK_NANOS);
+		}
+
+		/** Whoever asks this lets the game go on until it is so. */
+		@Override
+		public boolean isDone() {
+			arrive();
+			return super.isDone();
+		}
 	}
 }

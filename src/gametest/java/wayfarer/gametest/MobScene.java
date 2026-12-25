@@ -43,7 +43,7 @@ final class MobScene {
 
 	/**
 	 * Summons a mob, calls {@code attack} on it once it is after the player, and answers the reply. The mob cannot walk before the player has begun with
-	 * that: if it came nearer and the call was late, they would already be defending themselves.
+	 * that: how near it comes before it looks angry depends on chance, and they could already be defending themselves.
 	 */
 	static String attackAsItComes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, BlockPos pos, String details) {
 		summon(ctx, server, kind, pos, details + ",attributes:[{id:movement_speed,base:0}]");
