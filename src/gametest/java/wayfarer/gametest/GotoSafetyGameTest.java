@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Walker;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -46,8 +47,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static final int UNDER_WAY = 2;
 	/** Longer than a slide or a fall off the row takes to show. */
 	private static final int SETTLE_TICKS = 40;
-	/** Longer than one step may take (50 ticks), so counting ticks while paused would end the walk. */
-	private static final int PAUSED_TICKS = 60;
+	/** Longer than one step may take, so counting ticks while paused would end the walk. */
+	private static final int PAUSED_TICKS = Walker.STEP_TICKS + 10;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
