@@ -3128,6 +3128,7 @@ AI 是不是正在玩，思考時也算。
 |---|---|
 | `pausedRefusesWithoutRunningTheHandler` | 暫停時工具完全不會執行 |
 | `listsToolsInRegistrationOrder` | 工具照註冊的順序列出 |
+| `theClientIsToldWhatAToolTakesAndWhetherItOnlyReads` | 只讀取的工具和會取代東西的工具，列出的完整內容：名稱、說明、參數和標示 |
 | `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |

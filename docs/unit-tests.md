@@ -3128,6 +3128,7 @@ Registering tools and running them.
 |---|---|
 | `pausedRefusesWithoutRunningTheHandler` | While paused the tool does not run at all |
 | `listsToolsInRegistrationOrder` | Tools are listed in the order they were registered |
+| `theClientIsToldWhatAToolTakesAndWhetherItOnlyReads` | The whole entry of a tool that only reads and of one that replaces something: name, description, arguments and hints |
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
 | `callPassesTheArguments` | The tool gets its arguments |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |

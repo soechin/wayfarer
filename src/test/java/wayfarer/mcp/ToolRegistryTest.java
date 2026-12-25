@@ -54,6 +54,19 @@ class ToolRegistryTest {
 	}
 
 	@Test
+	void theClientIsToldWhatAToolTakesAndWhetherItOnlyReads() {
+		JsonObject x = new JsonObject();
+		x.add("x", Args.integerSchema("Where to go"));
+		registry.register("get_status", "Looks", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		registry.register("write_note", "Writes", ToolRegistry.Hints.NOTE, Args.schema(x), _ -> ToolResult.ok("OK"));
+		assertEquals("[{\"name\":\"get_status\",\"description\":\"Looks\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},"
+			+ "\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},"
+			+ "{\"name\":\"write_note\",\"description\":\"Writes\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"integer\",\"description\":\"Where to go\"}},"
+			+ "\"required\":[\"x\"],\"additionalProperties\":false},"
+			+ "\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}}]", registry.listJson().toString());
+	}
+
+	@Test
 	void rejectsBadOrDuplicateNames() {
 		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
 		assertThrows(IllegalArgumentException.class,
