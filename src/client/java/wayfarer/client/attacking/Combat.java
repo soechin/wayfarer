@@ -69,6 +69,8 @@ final class Combat {
 	 * and begins anew when it is there.
 	 */
 	private static final int SOON = 3 * WaitLimits.SECOND;
+	/** Vanilla: for so many ticks after a hit of a player a mob that dies counts as killed by them ({@code LivingEntity.resolvePlayerResponsibleForDamage}). */
+	private static final int CREDIT = 100;
 	private final LocalPlayer player;
 	/** The kind that the AI wants to be attacked, or null when the player only defends themselves. */
 	private final EntityType<?> wanted;
@@ -79,8 +81,8 @@ final class Combat {
 	private final Steps steps;
 	private final Shield shield;
 	private boolean steppingBack;
-	/** Those that the player has hit. */
-	private final Set<Mob> struck = new HashSet<>();
+	/** Those that the player has hit, and when they did so last, in game time. */
+	private final Map<Mob, Long> struck = new HashMap<>();
 	/** Those that have been after somebody in this fight. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
 	private final Set<Mob> angry;
 	/** The one to hit or to go after, or the last such one as long as it is alive, or null. */
@@ -162,7 +164,7 @@ final class Combat {
 
 	/** Those that are after the player or were hit, and are still alive. */
 	List<Mob> alive() {
-		return Stream.concat(angry.stream(), struck.stream()).filter(Mob::isAlive).distinct().toList();
+		return Stream.concat(angry.stream(), struck.keySet().stream()).filter(Mob::isAlive).distinct().toList();
 	}
 
 	/** Those of them that shoot and are still near, such as one from which the player hides. */
@@ -248,12 +250,20 @@ final class Combat {
 		return true;
 	}
 
+	/**
+	 * Whether the player has killed it. The client is not always told of the last hit: vanilla does not tell it of one that comes within 10 ticks after
+	 * another one, as after the fire of the sun ({@code LivingEntity.hurtServer}). So the last hit of the player counts for as long as in vanilla.
+	 */
+	private boolean isKill(Mob mob) {
+		DamageSource source = mob.getLastDamageSource();
+		return source != null && source.getEntity() == player || struck.containsKey(mob) && player.level().getGameTime() - struck.get(mob) <= CREDIT;
+	}
+
 	/** Takes note of those that are not there any more, and why. */
 	private void countOver() {
-		for (Mob mob : Stream.concat(angry.stream(), struck.stream()).filter(mob -> !mob.isAlive() && over.add(mob)).distinct().toList()) {
+		for (Mob mob : Stream.concat(angry.stream(), struck.keySet().stream()).filter(mob -> !mob.isAlive() && over.add(mob)).distinct().toList()) {
 			if (mob.isDeadOrDying()) {
-				DamageSource source = mob.getLastDamageSource();
-				(source != null && source.getEntity() == player ? killed : died).add(mob.getType());
+				(isKill(mob) ? killed : died).add(mob.getType());
 				if (mob.getType() == wanted) place = mob.blockPosition();
 			} else if (mob instanceof Creeper creeper && creeper.getSwelling(1) > 0) {
 				blewUp = true;
@@ -284,7 +294,7 @@ final class Combat {
 	 * @param cutOff those that the player cannot walk to
 	 */
 	Found look(Set<Mob> cutOff) {
-		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.add(clicked);
+		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.put(clicked, player.level().getGameTime());
 		countOver();
 		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
 		List<Mob> mobs = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)).toList();
@@ -313,7 +323,7 @@ final class Combat {
 		if (mob.getType() == wanted) traits.add(Trait.WANTED);
 		if (MobFacts.hitsBack(mob)) traits.add(Trait.HITS_BACK);
 		if (angry.contains(mob) && (mob.getType() == wanted || inReach || comes(mob))) traits.add(Trait.ANGRY);
-		if (struck.contains(mob)) traits.add(Trait.STRUCK);
+		if (struck.containsKey(mob)) traits.add(Trait.STRUCK);
 		if (mob.hurtTime > 0) traits.add(Trait.RECOVERING);
 		if (mob.isBaby()) traits.add(Trait.YOUNG);
 		if (cutOff) traits.add(Trait.CUT_OFF);

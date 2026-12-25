@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
 import java.net.http.HttpResponse;
@@ -196,7 +198,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** The player has not killed it, as when one burns in the sun. */
+	/** The player has not killed it, as when one burns in the sun, unless they have hit it shortly before. */
 	private static void tellsOfAMobThatDiesByItself(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
 		mcp.call(ctx, "get_status");
@@ -206,6 +208,14 @@ public class DefenseGameTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=husk]");
 		awaitKeyboard(ctx);
 		checkEnd("attacked by=husk died=husk with=none health=19", mcp.call(ctx, "get_status"), "a look after the husk has died");
+		removeMobs(ctx, server);
+		// It would take the bare hand 20 hits.
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Husk.class, new AABB(FLOOR)).stream().anyMatch(husk -> husk.hurtTime > 0));
+		server.runCommand("kill @e[type=husk]");
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=husk killed=husk with=none health=18", mcp.call(ctx, "get_status"), "a look after a husk has died that the player had hit");
 		reset(ctx, server);
 	}
 
