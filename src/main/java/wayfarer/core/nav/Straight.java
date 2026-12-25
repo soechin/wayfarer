@@ -3,10 +3,10 @@ package wayfarer.core.nav;
 /** The straight ways from where the player is in one tick. */
 final class Straight {
 	/**
-	 * Derived: the farthest that a player is from a step within {@link Guide#AHEAD} of the one they are on, a step more because they need not be
+	 * Derived: the farthest that a player is from a step within {@link Walker#AHEAD} of the one they are on, a step more because they need not be
 	 * in the middle of it. Farther away than that, something has moved them.
 	 */
-	private static final double REACH = Guide.AHEAD + 1;
+	private static final double REACH = Walker.AHEAD + 1;
 
 	private final Ground ground;
 	private final Motion m;

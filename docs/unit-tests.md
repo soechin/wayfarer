@@ -213,7 +213,7 @@ Where to walk next on a way, without keeping to the middle of the blocks.
 | `leadsToTheNextPlaceInAnyCase` | At least to the next place |
 | `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
 | `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
-| `looksSixStepsAheadOfWhereThePlayerIs` | Of the next 6 steps, the farthest one that is straight ahead, or else the next one |
+| `looksSoManyStepsAheadOfWhereThePlayerIs` | Of the next steps, as many as the player looks ahead, the farthest one that is straight ahead, or else the next one |
 
 ### EdgeTest
 
@@ -2244,6 +2244,7 @@ Which way the player steps in a fight.
 |---|---|
 | `standsWhenNothingIsToBeDone` | They stand when nothing is around |
 | `sprintsToWhereThePlayerWantsToBe` | They sprint to where they want to be, and stop near enough |
+| `sprintsAllAlongARoute` | On a route to somewhere farther away, straight or at an angle, they sprint in every tick |
 | `takesASmallStepToAPlaceNearby` | They also take a small step, when they could go past the place |
 | `walksWhenThePlayerMayNotSprint` | They walk when they may not sprint |
 | `turnsAroundToSprint` | They turn around to sprint |

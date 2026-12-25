@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import wayfarer.core.attacking.Weapon.Charge;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Keys;
 import wayfarer.core.nav.Motion;
@@ -32,6 +33,12 @@ public final class Footwork {
 	public static final int OPEN = 5 + 2;
 	/** Derived: how far to look ahead, to see each moment of a round for a hit and what comes until the shield is up again. */
 	private static final int TICKS = Patience.ROUND + OPEN;
+	/**
+	 * Derived: how many steps ahead on a route the player wants to be, so far that they do not get there in {@link #TICKS} when they sprint. What they get to
+	 * by walking, too, is no reason to sprint, so they would slow down again and again. At 1.3 / 4.63 blocks in a tick they get 7.6 blocks far: 10.7 steps
+	 * where the route goes to a side as often as ahead.
+	 */
+	public static final int AHEAD = (int) Math.ceil(TICKS / Body.walkTicks() * Stride.SPRINT * Math.sqrt(2));
 	/** Derived: in so many ticks the player gets nearly as fast as they can, {@code 1 - 0.546^4} = 0.91 of it. */
 	static final int RUN_UP = 4;
 	/** Derived: how long before a mob comes into reach the player has to begin with this, to be on their way when they hit it. */

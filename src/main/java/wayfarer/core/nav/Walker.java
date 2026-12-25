@@ -40,6 +40,11 @@ public final class Walker implements Follower {
 	 */
 	static final double LEDGE_MARGIN = 0.05;
 	/**
+	 * Design choice: how many steps of the route the player looks ahead for a straight way over open ground. Cost: they see only then that they can cut
+	 * off a turn, so the way is a little longer than the shortest one.
+	 */
+	static final int AHEAD = 6;
+	/**
 	 * Design choice: when the player sets out on a straight way, it has this much more room on each side than the player
 	 * slides, so that a small push does not end it at once. Cost: past a wall or a step, the player sets out a little later.
 	 */
@@ -241,7 +246,7 @@ public final class Walker implements Follower {
 	private boolean goesStraight(Motion m, Pos headedFor) {
 		Straight way = new Straight(grid, m);
 		// Only when they set out, or turn: a player who is on that way already has a part of the slide behind them.
-		int index = Guide.ahead(steps, next - 1, to -> way.isOpen(to, to.equals(headedFor) ? 0 : m.coastAside(to) + SIDE_MARGIN));
+		int index = Guide.ahead(steps, next - 1, AHEAD, to -> way.isOpen(to, to.equals(headedFor) ? 0 : m.coastAside(to) + SIDE_MARGIN));
 		// A straight way goes on to the middle of its last step, so that the player does not turn to a side right before it.
 		boolean open = index > next || straightFrom != null && way.isOpen(steps.get(next), 0);
 		if (!open) index = onRoute(m, steps.get(next)) ? -1 : back(m, way);
@@ -269,7 +274,7 @@ public final class Walker implements Follower {
 	}
 
 	private int firstAhead(Predicate<Pos> isGood) {
-		for (int i = next; i < Math.min(next + Guide.AHEAD, steps.size()); i++) {
+		for (int i = next; i < Math.min(next + AHEAD, steps.size()); i++) {
 			if (isGood.test(steps.get(i))) return i;
 		}
 		return -1;

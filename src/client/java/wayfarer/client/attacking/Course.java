@@ -111,7 +111,7 @@ final class Course {
 	private boolean find(Grid grid, Pos place, PathFinder.Target target) {
 		PathFinder.Result way = PathFinder.search(grid, place, target, MOST_PLACES);
 		if (!way.found()) return false;
-		guide = new Guide(way.steps().isEmpty() ? List.of(place) : way.steps());
+		guide = new Guide(way.steps().isEmpty() ? List.of(place) : way.steps(), Footwork.AHEAD);
 		return true;
 	}
 

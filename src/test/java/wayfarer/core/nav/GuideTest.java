@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** A way that leads 9 blocks to the east, and from there 3 to the south. */
 class GuideTest {
 	private static final Guide GUIDE = new Guide(Stream.concat(IntStream.rangeClosed(1, 9).mapToObj(x -> new Pos(x, 1, 0)),
-		IntStream.rangeClosed(1, 3).mapToObj(z -> new Pos(9, 1, z))).toList());
+		IntStream.rangeClosed(1, 3).mapToObj(z -> new Pos(9, 1, z))).toList(), 6);
 
 	@Test
 	void leadsAsFarAheadAsItIsClear() {
@@ -50,16 +50,16 @@ class GuideTest {
 
 	@Test
 	void aWayOfOnePlaceLeadsThere() {
-		assertEquals(new Pos(1, 1, 0), new Guide(List.of(new Pos(1, 1, 0))).next(new Ground(flat()), new Pos(0, 1, 0), 0.5, 0.5));
+		assertEquals(new Pos(1, 1, 0), new Guide(List.of(new Pos(1, 1, 0)), 6).next(new Ground(flat()), new Pos(0, 1, 0), 0.5, 0.5));
 	}
 
 	@Test
-	void looksSixStepsAheadOfWhereThePlayerIs() {
+	void looksSoManyStepsAheadOfWhereThePlayerIs() {
 		List<Pos> steps = IntStream.range(0, 9).mapToObj(x -> new Pos(x, 1, 0)).toList();
-		assertEquals(5, Guide.ahead(steps, -1, _ -> true), "before the first step");
-		assertEquals(8, Guide.ahead(steps, 4, _ -> true), "no farther than the last");
-		assertEquals(4, Guide.ahead(steps, 1, to -> to.x() <= 4), "the farthest one that is straight");
-		assertEquals(2, Guide.ahead(steps, 1, _ -> false), "the next one in any case");
+		assertEquals(5, Guide.ahead(steps, -1, 6, _ -> true), "before the first step");
+		assertEquals(8, Guide.ahead(steps, 4, 6, _ -> true), "no farther than the last");
+		assertEquals(4, Guide.ahead(steps, 1, 6, to -> to.x() <= 4), "the farthest one that is straight");
+		assertEquals(2, Guide.ahead(steps, 1, 6, _ -> false), "the next one in any case");
 	}
 
 	private static TestGrid flat() {

@@ -14,11 +14,15 @@ import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
+import wayfarer.core.nav.Guide;
 import wayfarer.core.nav.Keys;
 import wayfarer.core.nav.Motion;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -54,6 +58,28 @@ class FootworkTest {
 	void sprintsToWhereThePlayerWantsToBe() {
 		assertEquals(new Step(Keys.FORWARD, 0, true, false), best(to(0.5, 9.5, 0)));
 		assertEquals(Step.NONE, best(to(0.5, 3.5, 3)), "it is near enough");
+	}
+
+	/** Straight on, and to a side after each step, where so many steps ahead are nearest. */
+	@Test
+	void sprintsAllAlongARoute() {
+		assertSprintsAlong(IntStream.rangeClosed(1, 80).mapToObj(i -> new Pos(0, 1, i)).toList());
+		assertSprintsAlong(IntStream.rangeClosed(1, 80).mapToObj(i -> new Pos(i / 2, 1, (i + 1) / 2)).toList());
+	}
+
+	/** Tick by tick, as somebody who gets away from a fight. */
+	private static void assertSprintsAlong(List<Pos> steps) {
+		Guide guide = new Guide(steps, Footwork.AHEAD);
+		Motion m = standing();
+		for (int t = 0; t < 100; t++) {
+			Pos place = new Pos((int) Math.floor(m.x()), 1, (int) Math.floor(m.z()));
+			Pos next = guide.next(FLAT, place, m.x(), m.z());
+			Goal goal = new Goal(next.x() + 0.5, next.z() + 0.5, Body.HALF_WIDTH);
+			Step step = Footwork.best(FLAT, place, m, 0, true, Fights.around(List.of(), List.of(), List.of(), goal, true, Footwork.UNGUARDED)).step();
+			assertTrue(step.sprints(), "in tick " + t + " at " + m);
+			At at = Stride.of(FLAT, place, m, step.keys(), step.yaw(), true, 1).path().getFirst();
+			m = new Motion(at.x(), 1, at.z(), (at.x() - m.x()) * keep(), 0, (at.z() - m.z()) * keep(), true, false, push(), keep());
+		}
 	}
 
 	/** They can stop there, although a whole second would take them past it. */

@@ -213,7 +213,7 @@
 | `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
 | `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
 | `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
-| `looksSixStepsAheadOfWhereThePlayerIs` | 接下來 6 步裡，選直線走得到的最遠一步；都不行就選下一步 |
+| `looksSoManyStepsAheadOfWhereThePlayerIs` | 往後看幾步，就在那幾步裡選直線走得到的最遠一步；都不行就選下一步 |
 
 ### EdgeTest
 
@@ -2244,6 +2244,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `standsWhenNothingIsToBeDone` | 周圍沒事時站著 |
 | `sprintsToWhereThePlayerWantsToBe` | 衝刺到目的地，夠近就停 |
+| `sprintsAllAlongARoute` | 沿著路線去比較遠的地方時，不管直走還是斜走，每個 tick 都在衝刺 |
 | `takesASmallStepToAPlaceNearby` | 目的地很近、一直走會走過頭時，也會走一小步過去 |
 | `walksWhenThePlayerMayNotSprint` | 不能衝刺時用走的 |
 | `turnsAroundToSprint` | 會轉身衝刺 |
