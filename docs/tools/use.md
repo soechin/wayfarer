@@ -242,6 +242,7 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 | `frog` | `slime_ball` |
 | `axolotl` | `tropical_fish_bucket` |
 | `armadillo` | `spider_eye` |
+| `camel` | `cactus` |
 | `sniffer` | `torchflower_seeds` |
 | `strider` | `warped_fungus` |
 
@@ -480,6 +481,7 @@ Used:
 - A bucket on a cow, a mooshroom and a goat, and one of two buckets.
 - Wheat twice on two cows, with one call each. When they have AI again, there is a calf.
 - Wheat on a cow behind a calf, and then on the calf.
+- A cactus on a camel. The player does not get on it.
 - Wheat on a cow with AI that walks to the player.
 
 Refused:

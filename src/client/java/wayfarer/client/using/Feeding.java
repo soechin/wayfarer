@@ -23,11 +23,13 @@ record Feeding(Item food) implements OnAnimal {
 	/**
 	 * What animals eat to have young. Vanilla: {@code isFood} of their classes. Not here: those that have to be tamed or won over first, such
 	 * as wolves, horses and ocelots; hoglins, which attack; happy ghasts, of which only young ones eat; and pandas, which eat bamboo also when
-	 * nothing comes of it.
+	 * nothing comes of it. A camel counts as tamed from the start ({@code Camel.isTamed}), and does not take the player on its back when they
+	 * hold what it eats.
 	 */
 	private static final Map<EntityType<?>, TagKey<Item>> FOOD = Map.ofEntries(Map.entry(EntityTypes.ARMADILLO, ItemTags.ARMADILLO_FOOD),
 		Map.entry(EntityTypes.AXOLOTL, ItemTags.AXOLOTL_FOOD), Map.entry(EntityTypes.BEE, ItemTags.BEE_FOOD),
-		Map.entry(EntityTypes.CHICKEN, ItemTags.CHICKEN_FOOD), Map.entry(EntityTypes.COW, ItemTags.COW_FOOD),
+		Map.entry(EntityTypes.CAMEL, ItemTags.CAMEL_FOOD), Map.entry(EntityTypes.CHICKEN, ItemTags.CHICKEN_FOOD),
+		Map.entry(EntityTypes.COW, ItemTags.COW_FOOD),
 		Map.entry(EntityTypes.FOX, ItemTags.FOX_FOOD), Map.entry(EntityTypes.FROG, ItemTags.FROG_FOOD),
 		Map.entry(EntityTypes.GOAT, ItemTags.GOAT_FOOD), Map.entry(EntityTypes.MOOSHROOM, ItemTags.COW_FOOD),
 		Map.entry(EntityTypes.PIG, ItemTags.PIG_FOOD), Map.entry(EntityTypes.RABBIT, ItemTags.RABBIT_FOOD),

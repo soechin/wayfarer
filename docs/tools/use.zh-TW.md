@@ -242,6 +242,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 | `frog` | `slime_ball` |
 | `axolotl` | `tropical_fish_bucket` |
 | `armadillo` | `spider_eye` |
+| `camel` | `cactus` |
 | `sniffer` | `torchflower_seeds` |
 | `strider` | `warped_fungus` |
 
@@ -480,6 +481,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 用桶子擠牛、哞菇和山羊的奶，以及用兩個桶子中的一個擠奶。
 - 呼叫兩次，用小麥餵兩隻牛，每次餵到不同的一隻。讓牠們恢復 AI 後，生下一隻小牛。
 - 用小麥餵小牛後面的牛，再餵那隻小牛。
+- 用仙人掌餵駱駝，玩家不會騎上去。
 - 用小麥餵有 AI、正走向玩家的牛。
 
 拒絕的：

@@ -71,6 +71,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 			milksWithAStackOfBuckets(ctx, server, mcp);
 			feedsTwoCowsThatHaveACalf(ctx, server, mcp);
 			feedsTheGrownOneFirst(ctx, server, mcp);
+			feedsACamel(ctx, server, mcp);
 			feedsACowThatWalks(ctx, server, mcp);
 			countsNoFoodThatComesIn(ctx, server, mcp);
 			saysWhenItMayBeUsed(ctx, server, mcp);
@@ -168,6 +169,18 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("OK used=wheat on=cow pos=" + BESIDE_TEXT + " left=2", use(ctx, mcp, "wheat", "cow"), "on a cow behind a calf");
 		check("OK used=wheat on=cow pos=" + NEAR_TEXT + " baby=true left=1", use(ctx, mcp, "wheat", "cow"), "on a calf");
 		expectCarried(ctx, server, "stick 1, wheat 1", "after a calf was fed");
+		removeAnimals(ctx, server);
+	}
+
+	/** It is one that can be ridden, but needs no taming. The player must not get on. */
+	private static void feedsACamel(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "cactus 2"));
+		summon(ctx, server, "camel", NEAR, "Age:0");
+		check("OK used=cactus on=camel pos=" + NEAR_TEXT + " left=1", use(ctx, mcp, "cactus", "camel"), "on a camel");
+		check("ERR NOT_ALLOWED | cactus does nothing now to the camel near you (not hungry: 1); the nearest is at " + NEAR_TEXT
+			+ EATS_LATER, use(ctx, mcp, "cactus", "camel"), "on a fed camel");
+		expectCarried(ctx, server, "cactus 1, stick 1", "after a camel was fed");
+		if (ctx.computeOnClient(mc -> mc.player.isPassenger())) throw new AssertionError("the player should not get on the camel");
 		removeAnimals(ctx, server);
 	}
 
