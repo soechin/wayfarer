@@ -21,6 +21,7 @@
 		"OneTickPerFrame",
 		"OtherWindow",
 		"OwnServer",
+		"RefusedMeal",
 		"UncappedFrames"
 	],
 	"injectors": {

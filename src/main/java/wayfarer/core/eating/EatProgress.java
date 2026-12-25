@@ -13,6 +13,8 @@ public final class EatProgress {
 		EATEN,
 		/** Everything is known. */
 		DONE,
+		/** The server has said that it is eaten, and has not done it. */
+		GIVEN_BACK,
 		/** The player could not start for a while. */
 		BLOCKED,
 		/** The player no longer eats, and it is not eaten. */
@@ -56,9 +58,12 @@ public final class EatProgress {
 	 * @param using    whether the player is eating it, which the client knows as soon as the key is pressed
 	 * @param finished whether the server has said that it is eaten. That there is less of it says nothing: the player can have thrown it away
 	 *                 or taken it in the other hand.
+	 * @param used     whether the player has less of it now, or more food points, than just before that. Vanilla: the server says it first and does
+	 *                 it then ({@code ServerPlayer.completeUsingItem}). When something on the server stops it in between, the client, which eats at
+	 *                 that word, gets back what it had.
 	 */
-	public State tick(boolean using, boolean finished) {
-		if (started && finished) return ++settled > SETTLING ? State.DONE : State.EATEN;
+	public State tick(boolean using, boolean finished, boolean used) {
+		if (started && finished) return ++settled <= SETTLING ? State.EATEN : used ? State.DONE : State.GIVEN_BACK;
 		if (!started && !using) return ++blocked > WaitLimits.BLOCKED ? State.BLOCKED : State.STARTING;
 		started = true;
 		// What the server tells about the item in hand can come before it says that this one is eaten. Cost: the AI hears later that they stopped.

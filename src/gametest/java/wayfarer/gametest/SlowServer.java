@@ -7,13 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-/** What the server does with clicks into a menu while a test makes it slow or strict, and what the player finds while one closes. Server thread only. */
+/**
+ * What the server does with clicks into a menu and with meals while a test makes it slow or strict, and what the player finds while one closes. Server
+ * thread only.
+ */
 public final class SlowServer {
 	/** With which click it begins, by the number of its slot, or null for a server as usual. */
 	private static IntPredicate first;
 	/** Whether it answers those clicks at once with everything as it was, and does nothing with them. */
 	private static boolean refuses;
 	private static final List<Runnable> HELD = new ArrayList<>();
+	private static boolean refusesMeals;
 	private static ItemStack found = ItemStack.EMPTY;
 
 	private SlowServer() {
@@ -29,6 +33,15 @@ public final class SlowServer {
 	static void refuseAll() {
 		first = _ -> true;
 		refuses = true;
+	}
+
+	/** Whether it takes back every meal at its end. */
+	static void refuseMeals(boolean refuses) {
+		refusesMeals = refuses;
+	}
+
+	public static boolean refusesMeals() {
+		return refusesMeals;
 	}
 
 	/** Whether there are clicks that it has not heard of yet. */

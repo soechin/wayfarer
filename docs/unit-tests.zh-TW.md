@@ -2384,6 +2384,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 |---|---|
 | `theKeyIsHeldUntilItIsEaten` | 按下按鍵、按住，伺服器說吃完了就放開 |
 | `theRestOfTheAnswerIsWaitedFor` | 等效果也送到之後才算完成 |
+| `whatTheServerGivesBackIsNotEaten` | 最後和原本一樣多時，就是沒有吃到 |
 | `whatWasEatenBeforeTheFirstBiteDoesNotCount` | 還沒開始吃就聽說吃完了，指的是別的，不算 |
 | `thePlayerMaySeemToStopForAMoment` | 晚一點才知道已經吃完時，會繼續等 |
 | `aPlayerWhoStopsEndsIt` | 玩家不再吃時結束 |

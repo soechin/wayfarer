@@ -98,6 +98,9 @@ public final class Eating {
 		private int finished;
 		private int rests;
 		private List<Effect> effects;
+		/** How it was in the last tick before it was eaten, so that what the player picks up during the meal does not matter. */
+		private int carried;
+		private int points;
 
 		Meal(LocalPlayer player, Item item, String wanted, Food food) {
 			this.player = player;
@@ -115,6 +118,16 @@ public final class Eating {
 			finished = finished();
 			rests = rests();
 			effects = Effects.on(player);
+			watch();
+		}
+
+		private void watch() {
+			carried = Foods.count(player, food);
+			points = player.getFoodData().getFoodLevel();
+		}
+
+		private boolean used() {
+			return Foods.count(player, food) < carried || player.getFoodData().getFoodLevel() > points;
 		}
 
 		private int finished() {
@@ -147,14 +160,16 @@ public final class Eating {
 
 		@Override
 		public ToolResult tick() {
-			return switch (progress.tick(using(), finished() > finished)) {
+			return switch (progress.tick(using(), finished() > finished, used())) {
 				case STARTING -> begin();
 				case EATING -> {
+					watch();
 					key().wayfarer$hold();
 					yield null;
 				}
 				case EATEN -> null;
 				case DONE -> eaten();
+				case GIVEN_BACK -> notEaten("the server gave " + food.name() + " back; it may not allow " + doing());
 				case BLOCKED -> notEaten(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "the player's hands are busy, such as with breaking a block");
 				case STOPPED -> notEaten("the player stopped " + doing() + ", such as by taking something else in hand");
 				case UNCONFIRMED -> {
@@ -191,7 +206,7 @@ public final class Eating {
 		/** Cost: what the server finishes at that very moment is eaten, although the reply says that it was interrupted. */
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			if (progress.eaten()) return eaten();
+			if (progress.eaten() && used()) return eaten();
 			if (using()) key().wayfarer$letGo();
 			return why.reply(doing(), ErrorCode.NOT_EATEN);
 		}

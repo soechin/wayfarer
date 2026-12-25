@@ -85,7 +85,7 @@ The tool reads from the item which effects it can give, and refuses it when one 
 - `NOT_EATEN`
   - The player had a [screen with items](README.md#while-a-screen-is-open) open and the food was outside the hotbar, or they were using something else, for 3 seconds.
   - The player took something else in hand or opened the pause menu during the meal.
-  - The server did not confirm it for 5 seconds after it should have been eaten.
+  - The server did not confirm it for 5 seconds after it should have been eaten, or gave it back in the end, as one with a plugin can.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -126,7 +126,7 @@ Stopped:
 - Pressing B in the middle of it: the player lets go of the key at once, on the server too. Nothing is eaten afterwards, and the keyboard input is back.
 - Cancelling while the inventory is open, in the middle of it and at the first bite: the same.
 - `NOT_EATEN`: the player takes something else in hand, or takes the last bread in the off hand, or the inventory stays open.
-- `NOT_EATEN`: the server does not let the player eat. The key is let go.
+- `NOT_EATEN`: the server does not let the player eat, from the first bite on or only at the end. The key is let go.
 
 ### Not checked in the game
 

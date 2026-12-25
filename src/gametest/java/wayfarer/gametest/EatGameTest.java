@@ -238,6 +238,13 @@ public class EatGameTest implements FabricClientGameTest {
 		check("ERR NOT_EATEN | the server did not confirm eating bread; it may not allow it" + AGAIN, eat(ctx, mcp, "bread"), "when the server refuses");
 		if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("eat should let go of the key when the server refuses");
 		expectCarried(ctx, server, "bread 2, dirt 1", "when the server refuses");
+
+		food(ctx, server, 10);
+		server.runOnServer(_ -> SlowServer.refuseMeals(true));
+		check("ERR NOT_EATEN | the server gave bread back; it may not allow eating bread" + AGAIN, eat(ctx, mcp, "bread"), "when the server refuses it at the end");
+		server.runOnServer(_ -> SlowServer.refuseMeals(false));
+		expectCarried(ctx, server, "bread 2, dirt 1", "when the server refuses it at the end");
+		expectFood(ctx, server, 10, "when the server refuses it at the end");
 	}
 
 	/** Has the player eat bread, and waits until they are in the middle of it on the client and on the server. */

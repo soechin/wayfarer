@@ -2384,6 +2384,7 @@ What to do in each tick while the player eats, from what the last tick brought.
 |---|---|
 | `theKeyIsHeldUntilItIsEaten` | Press the key, hold it, and let go when the server has said that it is eaten |
 | `theRestOfTheAnswerIsWaitedFor` | It is done only after the ticks in which the effects arrive |
+| `whatTheServerGivesBackIsNotEaten` | It is not eaten when the player has as much as before in the end |
 | `whatWasEatenBeforeTheFirstBiteDoesNotCount` | Something that was eaten before the first bite does not count |
 | `thePlayerMaySeemToStopForAMoment` | It goes on when it hears only a moment later that it is eaten |
 | `aPlayerWhoStopsEndsIt` | It ends when the player no longer eats |
