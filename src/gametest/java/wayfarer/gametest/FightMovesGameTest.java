@@ -1,6 +1,5 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -22,6 +21,7 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.attackAsItComes;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -71,9 +71,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	 */
 	private static void backsOffFromACreeper(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of("stone_sword"));
-		summon(ctx, server, "creeper", FAR, "PersistenceRequired:1b");
-		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(FAR).inflate(6)).stream().anyMatch(Mob::isAggressive));
-		String reply = attack(ctx, mcp, "creeper");
+		String reply = attackAsItComes(ctx, server, mcp, "creeper", FAR, "PersistenceRequired:1b");
 		if (!reply.startsWith("OK killed=creeper ") && !reply.startsWith("ERR NOT_KILLED | the creeper has blown up")) {
 			throw new AssertionError("attack on a creeper: " + reply);
 		}
@@ -233,11 +231,5 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
 		String told = mcp.call(ctx, "get_status");
 		if (!told.matches("(?s).*\n" + event)) throw new AssertionError("a look after the fight should tell " + event + ", but told " + told);
-	}
-
-	private static String attack(ClientGameTestContext ctx, McpTestClient mcp, String entity) {
-		JsonObject args = new JsonObject();
-		args.addProperty("entity", entity);
-		return mcp.call(ctx, "attack", args);
 	}
 }

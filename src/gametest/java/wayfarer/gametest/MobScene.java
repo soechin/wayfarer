@@ -1,7 +1,9 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
@@ -37,6 +39,21 @@ final class MobScene {
 	static void summon(ClientGameTestContext ctx, TestServerContext server, String kind, BlockPos pos, String details) {
 		server.runCommand("summon " + kind + " " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5) + " {" + details + "}");
 		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(Mob.class, new AABB(pos)).isEmpty());
+	}
+
+	/**
+	 * Summons a mob, calls {@code attack} on it once it is after the player, and answers the reply. The mob cannot walk before the player has begun with
+	 * that: if it came nearer and the call was late, they would already be defending themselves.
+	 */
+	static String attackAsItComes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, BlockPos pos, String details) {
+		summon(ctx, server, kind, pos, details + ",attributes:[{id:movement_speed,base:0}]");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(pos)).stream().anyMatch(Mob::isAggressive));
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", kind);
+		var fight = mcp.send("attack", args);
+		while (!fight.isDone() && ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) ctx.waitTick();
+		server.runCommand("attribute @e[type=" + kind + ",limit=1] movement_speed base reset");
+		return mcp.await(ctx, "attack", fight);
 	}
 
 	/** Also what they have dropped, which the player would pick up. */

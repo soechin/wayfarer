@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -30,6 +29,7 @@ import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.BEHIND;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.attackAsItComes;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -83,16 +83,8 @@ public class AttackGameTest implements FabricClientGameTest {
 	/** The way the fight works: each hit pushes the zombie away before it is near enough to hit. */
 	private static void keepsAZombieOffWithABareHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
-		// It would take 22 hits to kill a healthy one, which pushes it farther than there is floor. It cannot walk yet: if the call came late, the player
-		// would already be defending themselves.
-		summon(ctx, server, "zombie", BEHIND, "IsBaby:0b,Health:6f,attributes:[{id:movement_speed,base:0}]");
-		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(mc.player.blockPosition()).inflate(8)).stream().anyMatch(Mob::isAggressive));
-		JsonObject args = new JsonObject();
-		args.addProperty("entity", "zombie");
-		var fight = mcp.send("attack", args);
-		while (!fight.isDone() && ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) ctx.waitTick();
-		server.runCommand("attribute @e[type=zombie,limit=1] movement_speed base reset");
-		String reply = mcp.await(ctx, "attack", fight);
+		// It would take 22 hits to kill a healthy one, which pushes it farther than there is floor.
+		String reply = attackAsItComes(ctx, server, mcp, "zombie", BEHIND, "IsBaby:0b,Health:6f");
 		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20")) throw new AssertionError("attack on a zombie that comes: " + reply);
 		reset(ctx, server);
 	}
