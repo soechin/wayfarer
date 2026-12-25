@@ -343,7 +343,7 @@ After the menu has gone away, a click into the game takes the mouse back.
 
 The player presses **Left Alt** to let go of the mouse and use other windows while the AI plays on, and again to take it back. The key can be changed in the same place.
 
-A click into the game takes the mouse back too; in vanilla that click also counts as an attack.
+A click into the game takes the mouse back too. As in vanilla, a left click does not hit anything then, but a right click uses what the player holds.
 
 ## Cancelling
 
