@@ -1,6 +1,7 @@
 package wayfarer.core.cutting;
 
 import wayfarer.core.cutting.CutOrder.Cut;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -77,7 +78,7 @@ public final class CutRules {
 
 	/** The error when everything was cut, but so many of what came out fell on the ground, or null when none did. */
 	public static ToolResult fell(CutOrder order, int fallen) {
-		return fallen == 0 ? null : ToolResult.error(ErrorCode.NOT_CUT, became(order, order.count(), fallen), "make room, and pick it up");
+		return fallen == 0 ? null : ToolResult.error(ErrorCode.NOT_CUT, became(order, order.count(), fallen), Room.PICK_UP);
 	}
 
 	/** For an error that comes after the result was taken, and before the server has confirmed it. */

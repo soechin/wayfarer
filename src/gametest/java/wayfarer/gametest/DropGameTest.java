@@ -201,7 +201,7 @@ public class DropGameTest implements FabricClientGameTest {
 		incomplete.addProperty("x", 0);
 		check("ERR INVALID_ARGUMENT | missing y", drop(ctx, mcp, incomplete), "with half a position");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot drop items in spectator mode | hint=ask the player, then try again", drop(ctx, mcp, arguments("dirt")),
+		check("ERR NOT_ALLOWED | you cannot drop items in spectator mode | hint=ask the user to change that, then call it again", drop(ctx, mcp, arguments("dirt")),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expectCarried(ctx, server, "dirt 3", "after nothing could be dropped");

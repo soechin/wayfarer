@@ -226,7 +226,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		Map<String, Object> tag = Map.of("item", "name_tag", "name", "Bessie");
 		check("OK done=false item=name_tag named=true costs_levels=1 level=12 has_name=0\nevents\n- inventory_full", look(ctx, mcp, tag),
 			"without room");
-		check("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=drop or place something you carry first", apply(ctx, mcp, tag), "without room");
+		check("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=make room with drop, then call it again", apply(ctx, mcp, tag), "without room");
 		expectCarried(ctx, server, "name_tag 2, stone_pickaxe 35", "after refusing without room");
 		check(List.of("none"), names(server, "name_tag"), "the names without room");
 		clear(ctx, server);
@@ -268,7 +268,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | the name has a character that the game does not allow in one", look(ctx, mcp, Map.of("item", "iron_sword", "name", "\u00a7cRed")),
 			"with a color in the name");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use an anvil in spectator mode | hint=ask the player, then try again", look(ctx, mcp, REPAIR), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot use an anvil in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", look(ctx, mcp, REPAIR), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		clear(ctx, server);
 	}
@@ -300,7 +301,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTick();
 		}
-		check("ERR NOT_CHANGED | you picked up something, and there is no room any more for what you put in, so it falls on the ground | hint=make room, and pick it up",
+		check("ERR NOT_CHANGED | you picked up something, and there is no room any more for what you put in, so it falls on the ground"
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies",
 			mcp.await(ctx, "anvil", looking), "when the room is gone");
 		ctx.waitTicks(2);
 		expectCarried(ctx, server, "dirt 1, iron_ingot 5, stone_pickaxe 34", "after the room was gone");

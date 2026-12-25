@@ -36,7 +36,7 @@ class MineRulesTest {
 
 	@Test
 	void thereMustBeRoomForWhatDrops() {
-		assertEquals("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=drop or place something you carry first",
+		assertEquals("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=make room with drop, then call it again",
 			MineRules.noRoom(IRON).text());
 	}
 

@@ -159,7 +159,8 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "grindstone");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, call(ctx, mcp, "sword", false, false), "with a wrong item");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a grindstone in spectator mode | hint=ask the player, then try again", call(ctx, mcp, "iron_sword", false, false),
+		check("ERR NOT_ALLOWED | you cannot use a grindstone in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", call(ctx, mcp, "iron_sword", false, false),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		serverAllows = false;

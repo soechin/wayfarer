@@ -26,7 +26,8 @@ class BarterRulesTest {
 
 	@Test
 	void saysThatThereIsNoPiglin() {
-		assertEquals("ERR CANNOT_REACH | there is no piglin near you | hint=get_surroundings lists the mobs around you", BarterRules.nobody().text());
+		assertEquals("ERR CANNOT_REACH | there is no piglin near you"
+				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", BarterRules.nobody().text());
 	}
 
 	@Test

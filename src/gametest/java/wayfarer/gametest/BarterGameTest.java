@@ -54,7 +54,7 @@ public class BarterGameTest implements FabricClientGameTest {
 	/** For those that are refused before they would do anything. */
 	private static final String STATUE = "NoAI:1b";
 	private static final String RESUME = " | hint=call get_status until it no longer says paused=true, then go on";
-	private static final String NOBODY = " | hint=get_surroundings lists the mobs around you";
+	private static final String NOBODY = " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto";
 	private static final String LOOKS = "; the piglin still looks at the last one, and can throw something for it within some seconds";
 	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up\n(?s:.*)");
 	/** Whether the server allows no click on a mob, as some do in parts of their world. */
@@ -111,7 +111,7 @@ public class BarterGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | use does not work with gold_ingot, nor with anything else you carry | hint=call barter for it",
 			UseDriver.use(ctx, mcp, "gold_ingot", NEAR), "with the tool for buckets and the like");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot barter in spectator mode | hint=ask the player, then try again", barter(ctx, mcp, null), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot barter in spectator mode | hint=ask the user to change that, then call it again", barter(ctx, mcp, null), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expectCarried(ctx, server, "gold_ingot 1", "after refusing");
 	}

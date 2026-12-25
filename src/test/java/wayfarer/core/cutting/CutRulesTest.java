@@ -69,7 +69,7 @@ class CutRulesTest {
 		assertEquals(0, CutRules.fallen(ORDER, 5, 10));
 		assertEquals(0, CutRules.fallen(ORDER, 5, 11));
 		assertEquals("ERR NOT_CUT | 5 stone became 10 stone_slab, but you picked up something and there was no room any more for 1 of them, "
-			+ "which fell on the ground | hint=make room, and pick it up", CutRules.fell(ORDER, 1).text());
+			+ "which fell on the ground | hint=make room with drop, then pick it up: get_surroundings tells where it lies", CutRules.fell(ORDER, 1).text());
 		assertNull(CutRules.fell(ORDER, 0));
 	}
 

@@ -164,7 +164,8 @@ public class SmithGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "smithing_table");
 		check("ERR INVALID_ARGUMENT | there is no item netherite" + BlockScene.NO_SUCH_ITEM, call(ctx, mcp, "diamond_sword", UPGRADE, "netherite", false), "with a wrong material");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a smithing_table in spectator mode | hint=ask the player, then try again", upgrade(ctx, mcp, false), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot use a smithing_table in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", upgrade(ctx, mcp, false), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		serverAllows = false;
 		try {

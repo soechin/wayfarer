@@ -288,7 +288,7 @@ public class MineGameTest implements FabricClientGameTest {
 		String answer = mine(ctx, mcp, ORE);
 		if (!answer.startsWith("OK mined=iron_ore n=2 left=2 stopped=inventory_full ")) throw new AssertionError("with room for two: " + answer);
 		checkHas(server, "raw_iron", 64, "with room for two");
-		check("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=make room with drop, then call it again",
 			mine(ctx, mcp, left(answer)), "with a full inventory");
 		checkCount(server, Blocks.IRON_ORE, 2, "ore with a full inventory");
 	}

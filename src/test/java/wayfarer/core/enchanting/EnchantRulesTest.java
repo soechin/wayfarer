@@ -100,7 +100,7 @@ class EnchantRulesTest {
 	void aBookOutOfAStackNeedsAFreeSlotOnceItIsEnchanted() {
 		assertChosen(0, take(1, plain("book", 2, null), PURSE, 1));
 		assertChosen(0, take(1, plain("book", 1, null), PURSE, 0));
-		assertRefused("ERR NOT_ALLOWED | there is no room in the inventory for the enchanted book | hint=drop or place something you carry first",
+		assertRefused("ERR NOT_ALLOWED | there is no room in the inventory for the enchanted book | hint=make room with drop, then call it again",
 			take(1, plain("book", 2, null), PURSE, 0));
 	}
 

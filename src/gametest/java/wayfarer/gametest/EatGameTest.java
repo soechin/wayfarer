@@ -152,7 +152,7 @@ public class EatGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | in creative mode you do not get hungry, and nothing you eat is used up | hint=go on without eating",
 			eat(ctx, mcp, "apple"), "in creative mode");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot eat in spectator mode | hint=ask the player, then try again", eat(ctx, mcp, "apple"), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot eat in spectator mode | hint=ask the user to change that, then call it again", eat(ctx, mcp, "apple"), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 

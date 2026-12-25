@@ -245,7 +245,7 @@ public class TradeGameTest implements FabricClientGameTest {
 	}
 
 	private static void needsRoomForEverything(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String full = " | hint=trade fewer times, or drop or place something you carry first";
+		String full = " | hint=trade fewer times, or make room with drop, then call it again";
 		farmer(ctx, server, BUY_BREAD);
 		// Every slot is taken, and six more loaves find room, or twelve once all emeralds are paid.
 		carry(ctx, server, 0, Stream.concat(Stream.of("emerald 11", "bread 57"), Collections.nCopies(34, "dirt 64").stream()).toList());
@@ -267,7 +267,8 @@ public class TradeGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | pay needs item, which says what to get", trade(ctx, mcp, null, "wheat", null), "with pay alone");
 		for (int count : new int[]{0, 65}) check("ERR INVALID_ARGUMENT | count must be from 1 to 64", trade(ctx, mcp, "emerald", null, count), "with " + count);
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot trade in spectator mode | hint=ask the player, then try again", trade(ctx, mcp, null, null, null), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot trade in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", trade(ctx, mcp, null, null, null), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		// As while another player trades with it.
 		server.runOnServer(s -> trader(s).setTradingPlayer(player(s)));
@@ -280,7 +281,8 @@ public class TradeGameTest implements FabricClientGameTest {
 
 	private static void tradesOnlyWithThoseWhoDo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String others = " | hint=look for others farther away";
-		check("ERR CANNOT_REACH | there is no villager near you | hint=get_surroundings lists the mobs around you", trade(ctx, mcp, null, null, null), "without a villager");
+		check("ERR CANNOT_REACH | there is no villager near you"
+				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", trade(ctx, mcp, null, null, null), "without a villager");
 		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + others,
 			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + others + "; a nitwit never trades",
 			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR) + others
@@ -326,7 +328,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, "villager", FLOOR.south(), librarian);
 		MobScene.summon(ctx, server, "iron_golem", FLOOR, "NoAI:1b");
 		check("ERR CANNOT_REACH | iron_golem at " + text(FLOOR) + " is in front of the librarian at " + text(FLOOR.south())
-			+ " | hint=go where nothing is between you and it", trade(ctx, mcp, null, null, null), "with one behind a mob");
+			+ " | hint=go with goto to where nothing is between you and it, then call it again", trade(ctx, mcp, null, null, null), "with one behind a mob");
 		clean(ctx, server);
 	}
 
@@ -381,16 +383,20 @@ public class TradeGameTest implements FabricClientGameTest {
 		Consumer<MinecraftServer> dirt = s -> player(s).getInventory().add(new ItemStack(Items.DIRT, 64));
 		String fall = "ERR NOT_TRADED | you picked up something, and there is no room any more for everything, so a part of it falls on the ground";
 		// The dirt takes the slot of the wheat, before the player takes the emeralds, or after that.
-		check(fall + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, dirt)), "when the room is gone before trading");
+		check(fall
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(PAYING, dirt)), "when the room is gone before trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before trading");
-		check(fall + KNOWN + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, dirt)), "when the room is gone while trading");
+		check(fall + KNOWN
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(TAKING, dirt)), "when the room is gone while trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone while trading");
 		// It takes the slot after the client has heard of the emeralds, and before the server puts them there.
-		check(fall + KNOWN + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(TAKING, _ -> {
+		check(fall + KNOWN
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(TAKING, _ -> {
 		}), new Event(NEXT, dirt)), "when the room is gone after trading");
 		expectOnTheGround(ctx, server, "dirt 2304", "3 minecraft:emerald", "when the room is gone after trading");
 		// The same with the wheat, which comes back because the price has risen.
-		check(fall + " | hint=make room, and pick it up", meanwhile(ctx, server, mcp, full, new Event(PAYING, TradeGameTest::raisePrice), new Event(NEXT, dirt)),
+		check(fall
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", meanwhile(ctx, server, mcp, full, new Event(PAYING, TradeGameTest::raisePrice), new Event(NEXT, dirt)),
 			"when the room is gone before the wheat comes back");
 		expectOnTheGround(ctx, server, "dirt 2304", "60 minecraft:wheat", "when the room is gone before the wheat comes back");
 		// Now there is room for the wheat, but not for the emeralds.

@@ -83,13 +83,14 @@ class AttackRulesTest {
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
-		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=go where nothing is between you and it",
+		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=go with goto to where nothing is between you and it, then call it again",
 			refused(far(2, "glass at 4,5,6", WANTED, HITS_BACK)));
 	}
 
 	@Test
 	void saysWhenThereIsNoneOfTheKind() {
-		assertEquals("ERR CANNOT_REACH | there is no zombie near you | hint=get_surroundings lists the mobs around you", refused(near(1, HITS_BACK, ANGRY)));
+		assertEquals("ERR CANNOT_REACH | there is no zombie near you"
+				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", refused(near(1, HITS_BACK, ANGRY)));
 	}
 
 	@Test

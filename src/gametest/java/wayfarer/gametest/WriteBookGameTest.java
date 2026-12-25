@@ -240,7 +240,8 @@ public class WriteBookGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | missing text | hint=give text, or a title to sign a book as it is", write(ctx, mcp, Map.of()), "without a text");
 		carry(ctx, server, 0, List.of("writable_book"));
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot write in a book in spectator mode | hint=ask the player, then try again", write(ctx, mcp, Map.of("text", "Day 1")),
+		check("ERR NOT_ALLOWED | you cannot write in a book in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", write(ctx, mcp, Map.of("text", "Day 1")),
 			"as a spectator");
 		check("[]", pages(server, 0), "as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);

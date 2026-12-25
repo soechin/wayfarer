@@ -268,7 +268,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of(WATER, "nether_wart 1"));
 		check("ERR NO_ITEM | the brewing_stand has no fuel, and you carry no blaze_powder" + fuel, brew(ctx, mcp, "nether_wart", "potion[water]"), "without fuel");
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
-		check("ERR NOT_BREWED | there is no room for potion[awkward] in the inventory | hint=drop or place something you carry first", brew(ctx, mcp, null, null),
+		check("ERR NOT_BREWED | there is no room for potion[awkward] in the inventory | hint=make room with drop, then call it again", brew(ctx, mcp, null, null),
 			"without room");
 		expectInStand(ctx, server, "-, potion[awkward], -, -, -", "after refusing everything");
 		clear(ctx, server);
@@ -291,7 +291,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		check(both, brew(ctx, mcp, "nether_wart", null), "without bottles");
 		check(both, brew(ctx, mcp, null, "potion[water]"), "without an ingredient");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a brewing_stand in spectator mode | hint=ask the player, then try again", brew(ctx, mcp, null, null),
+		check("ERR NOT_ALLOWED | you cannot use a brewing_stand in spectator mode | hint=ask the user to change that, then call it again", brew(ctx, mcp, null, null),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expectAllThere(ctx, server, false, "after refusing what cannot be brewed");
@@ -309,7 +309,7 @@ public class BrewGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
 		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first, or go where you can see the block", brew(ctx, mcp, null, null), "behind a wall");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", brew(ctx, mcp, null, null), "behind a wall");
 		clear(ctx, server);
 	}
 

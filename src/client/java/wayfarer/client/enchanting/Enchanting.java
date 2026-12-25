@@ -17,6 +17,7 @@ import wayfarer.core.enchanting.EnchantProgress;
 import wayfarer.core.enchanting.EnchantRules;
 import wayfarer.core.enchanting.EnchantRules.Purse;
 import wayfarer.core.enchanting.Offer;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -148,7 +149,7 @@ public final class Enchanting {
 			if (table.isStuck()) {
 				String known = unconfirmed();
 				return ToolResult.error(ErrorCode.NOT_ENCHANTED, "you picked up something, and there is no room for the " + item
-					+ " any more, so it falls on the ground" + (known == null ? "" : "; " + known), "make room, and pick it up");
+					+ " any more, so it falls on the ground" + (known == null ? "" : "; " + known), Room.PICK_UP);
 			}
 			return enchantments == null ? reply : EnchantRules.enchanted(enchanted, enchantments, OpenTable.purse(player));
 		}

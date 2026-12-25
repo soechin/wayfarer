@@ -348,7 +348,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
 		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first, or go where you can see the block", look(ctx, mcp), "behind a wall");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", look(ctx, mcp), "behind a wall");
 		clear(ctx, server);
 	}
 
@@ -376,7 +376,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | put must have something before and after each comma", put(ctx, mcp, "dirt,", null), "with a comma at the end");
 		check("ERR INVALID_ARGUMENT | there is no item dirty" + BlockScene.NO_SUCH_ITEM, put(ctx, mcp, "dirt,dirty", null), "with a wrong item");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a chest in spectator mode | hint=ask the player, then try again", look(ctx, mcp), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot use a chest in spectator mode | hint=ask the user to change that, then call it again", look(ctx, mcp), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expectCarried(ctx, server, "dirt 3", "after wrong arguments");
 		clear(ctx, server);

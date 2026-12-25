@@ -49,7 +49,7 @@ class FishProgressTest {
 
 	@Test
 	void withoutRoomItDoesNotBegin() {
-		assertEquals("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=drop or place something you carry first", end(0, ROD).text());
+		assertEquals("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=make room with drop, then call it again", end(0, ROD).text());
 	}
 
 	@Test

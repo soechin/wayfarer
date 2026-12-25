@@ -32,13 +32,15 @@ class TraderRulesTest {
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
-		assertEquals("ERR CANNOT_REACH | oak_fence at 4,5,6 is in front of the wandering_trader at 1,2,3 | hint=go where nothing is between you and it",
+		assertEquals("ERR CANNOT_REACH | oak_fence at 4,5,6 is in front of the wandering_trader at 1,2,3"
+				+ " | hint=go with goto to where nothing is between you and it, then call it again",
 			refused(new Candidate("wandering_trader", new SeenMob("1,2,3", 2, false, "oak_fence at 4,5,6"), null)));
 	}
 
 	@Test
 	void saysWhenThereIsNone() {
-		assertEquals("ERR CANNOT_REACH | there is no villager near you | hint=get_surroundings lists the mobs around you", refused());
+		assertEquals("ERR CANNOT_REACH | there is no villager near you"
+				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", refused());
 	}
 
 	@Test

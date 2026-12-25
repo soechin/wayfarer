@@ -160,11 +160,11 @@ public class UseGameTest implements FabricClientGameTest {
 		BlockPos wall = FLOOR.north();
 		place(ctx, server, wall, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of " + HOLE_TEXT
-			+ " | hint=break that first, or go where you can see the block", use(ctx, mcp, "bucket", HOLE), "behind a stone");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", use(ctx, mcp, "bucket", HOLE), "behind a stone");
 		clear(ctx, server);
 		// To break this one is refused, because the water below would flow out.
 		place(ctx, server, FLOOR, "stone");
-		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT + " | hint=go where you can see the block",
+		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT + " | hint=go with goto to where you can see the block",
 			use(ctx, mcp, "bucket", HOLE), "below a stone");
 		check("ERR NOT_ALLOWED | stone is already there | hint=name the empty place beside it instead", use(ctx, mcp, "water_bucket", FLOOR),
 			"on a stone beside water");
@@ -172,7 +172,7 @@ public class UseGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, FRONT, "water");
 		placeAsGenerated(ctx, server, FRONT.north(), "water");
 		check("ERR CANNOT_REACH | water at " + text(FRONT.north()) + " is in front of " + FRONT_TEXT
-			+ " | hint=take that one instead, or go where you can see the one you want", use(ctx, mcp, "bucket", FRONT), "behind other water");
+			+ " | hint=take that one instead, or go with goto to where you can see the one you want", use(ctx, mcp, "bucket", FRONT), "behind other water");
 		clear(ctx, server);
 	}
 
@@ -181,7 +181,7 @@ public class UseGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(36, "stone_pickaxe"));
 		items.set(3, "bucket 2");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_USED | there is no room for water_bucket in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_USED | there is no room for water_bucket in the inventory | hint=make room with drop, then call it again",
 			use(ctx, mcp, "bucket", HOLE), "with two buckets and no room");
 		items.set(3, "bucket");
 		carry(ctx, server, 0, items);
@@ -201,7 +201,7 @@ public class UseGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(36, "stone_pickaxe"));
 		items.set(3, "glass_bottle 2");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_USED | there is no room for potion in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_USED | there is no room for potion in the inventory | hint=make room with drop, then call it again",
 			use(ctx, mcp, "glass_bottle", HOLE), "with two bottles and no room");
 
 		carry(ctx, server, 0, List.of("glass_bottle"));

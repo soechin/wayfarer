@@ -115,7 +115,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 2) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
 			check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is oak_fence"
-				+ " | hint=ask the player, then try again", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
+				+ " | hint=ask the user to change that, then call it again", mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));

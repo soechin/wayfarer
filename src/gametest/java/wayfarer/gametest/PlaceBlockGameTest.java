@@ -711,7 +711,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		server.runCommand("summon pig 0.5 " + FEET + " 0.5 {NoAI:1b}");
 		server.runCommand("ride @p mount @e[type=pig,limit=1]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
-		check("ERR NOT_ALLOWED | you are riding something, and would get off to place a block | hint=ask the player, then try again",
+		check("ERR NOT_ALLOWED | you are riding something, and would get off to place a block | hint=ask the user to change that, then call it again",
 			placeBlock(ctx, mcp, FLOOR, "dirt"), "on a pig");
 		server.runCommand("ride @p dismount");
 		server.runCommand("kill @e[type=pig]");
@@ -722,7 +722,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	private static void goesByTheGameMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
 		gameMode(ctx, server, GameType.ADVENTURE);
-		check("ERR NOT_ALLOWED | you cannot place blocks in adventure mode | hint=ask the player, then try again",
+		check("ERR NOT_ALLOWED | you cannot place blocks in adventure mode | hint=ask the user to change that, then call it again",
 			placeBlock(ctx, mcp, FLOOR, "dirt"), "in adventure mode");
 		gameMode(ctx, server, GameType.CREATIVE);
 		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "dirt"), "in creative mode");

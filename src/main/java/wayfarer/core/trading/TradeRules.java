@@ -141,7 +141,7 @@ public final class TradeRules {
 	public static ToolResult falls(Deal deal, Made made) {
 		String known = confirmed(deal, made);
 		return ToolResult.error(ErrorCode.NOT_TRADED, "you picked up something, and there is no room any more for everything, so a part of it falls on the ground"
-			+ (known == null ? "" : "; " + known), "make room, and pick it up");
+			+ (known == null ? "" : "; " + known), Room.PICK_UP);
 	}
 
 	/** For an error that comes after some trades, or null if there was none. */

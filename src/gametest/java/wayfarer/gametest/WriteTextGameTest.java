@@ -184,7 +184,8 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | side must be front or back", write(ctx, mcp, "Home", args -> args.addProperty("side", "north")), "on a side that there is not");
 		check("ERR INVALID_ARGUMENT | the text has a character that the game does not allow in one", write(ctx, mcp, "\u00A7cHome"), "with a color");
 		gameMode(ctx, server, GameType.ADVENTURE);
-		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode | hint=ask the player, then try again", write(ctx, mcp, "Home"), "in adventure mode");
+		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode"
+				+ " | hint=ask the user to change that, then call it again", write(ctx, mcp, "Home"), "in adventure mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		checkSign(server, SignTextSlot.FRONT, EMPTY, "after all that was refused");
 		clear(ctx, server);

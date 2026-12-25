@@ -18,7 +18,8 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 	 * @param listed what to look for instead, such as {@code animals}
 	 */
 	public static ToolResult none(String kind, String listed) {
-		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "get_surroundings lists the " + listed + " around you");
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you",
+			"call get_surroundings to look for one among the " + listed + " around you; when there is none, go somewhere else with goto");
 	}
 
 	/**
@@ -29,7 +30,8 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 	 */
 	public ToolResult outOfReach(String kind, String purpose, double reach) {
 		if (blocker != null) {
-			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos, "go where nothing is between you and it");
+			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos,
+				"go with goto to where nothing is between you and it, then call it again");
 		}
 		// Rounded up, so that it never looks as if it were in reach.
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "the next " + kind + " " + purpose + " is at " + pos + ", " + Math.ceil(distance * 10) / 10

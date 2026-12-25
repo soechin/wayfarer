@@ -153,7 +153,7 @@ public final class Crafting {
 					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", Carried.count(player, item)));
 				}
 				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
-					"make room, and pick it up");
+					Room.PICK_UP);
 				case BLOCKED -> notCrafted(table == null ? "the player has a screen open" : table.obstacle());
 				case CLOSED -> unsure(notCrafted(table == null ? "the player opened something else, such as a chest" : table.closed()));
 				case TAKEN_BACK -> notCrafted("the server took " + name() + " back; it may not allow crafting it");
@@ -172,7 +172,8 @@ public final class Crafting {
 		private ToolResult take() {
 			ItemStack tooMuch = grid.tooMuch();
 			if (tooMuch != null) {
-				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory", Room.MAKE);
+				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory",
+					"make room with drop, then call craft again for the rest");
 			}
 			grid.take();
 			return null;

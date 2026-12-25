@@ -172,7 +172,8 @@ public class CutStoneGameTest implements FabricClientGameTest {
 			cut(ctx, mcp, "stone", null, null), "without a stonecutter");
 		place(ctx, server, FLOOR, "stonecutter");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a stonecutter in spectator mode | hint=ask the player, then try again", slabs(ctx, mcp), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot use a stonecutter in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", slabs(ctx, mcp), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		serverAllows = false;
 		try {
@@ -210,7 +211,7 @@ public class CutStoneGameTest implements FabricClientGameTest {
 	/** The room ends in the middle of what comes out of the last block, so all of them are cut, and one slab falls on the ground. */
 	private static void saysWhatFellOnTheGround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String fell = "ERR NOT_CUT | 5 stone became 10 stone_slab, but you picked up something and there was no room any more for 1 of them, "
-			+ "which fell on the ground | hint=make room, and pick it up";
+			+ "which fell on the ground | hint=make room with drop, then pick it up: get_surroundings tells where it lies";
 		// The dirt takes the last free slot, and there is room for nine slabs.
 		List<String> dirt = Collections.nCopies(33, "dirt 64");
 		check(fell, pickUpMeanwhile(ctx, server, mcp, Stream.concat(Stream.of("stone 7", "stone_slab 55"), dirt.stream()).toList(), new ItemStack(Items.DIRT, 64)),

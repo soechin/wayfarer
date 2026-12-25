@@ -127,7 +127,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, behind, "oak_log");
 		place(ctx, server, FRONT, "oak_leaves[persistent=true]");
 		check("ERR CANNOT_REACH | oak_leaves at " + FRONT_TEXT + " is in front of " + text(behind)
-			+ " | hint=break that first, or go where you can see the block", breakBlock(ctx, mcp, behind), "behind leaves");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", breakBlock(ctx, mcp, behind), "behind leaves");
 		clear(ctx, server);
 		// It does not flow.
 		placeAsGenerated(ctx, server, FRONT, "water");
@@ -687,7 +687,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("diamond_sword"));
 		place(ctx, server, FRONT, "stone");
 		gameMode(ctx, server, GameType.ADVENTURE);
-		check("ERR NOT_ALLOWED | you cannot break blocks in adventure mode | hint=ask the player, then try again",
+		check("ERR NOT_ALLOWED | you cannot break blocks in adventure mode | hint=ask the user to change that, then call it again",
 			breakBlock(ctx, mcp, FRONT), "in adventure mode");
 		gameMode(ctx, server, GameType.CREATIVE);
 		checkBroke("stone", FRONT, breakBlock(ctx, mcp, FRONT), "in creative mode");

@@ -47,13 +47,15 @@ class AnimalRulesTest {
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
-		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3 | hint=go where nothing is between you and it",
+		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3"
+				+ " | hint=go with goto to where nothing is between you and it, then call it again",
 			refused(new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null)));
 	}
 
 	@Test
 	void saysWhenThereIsNone() {
-		assertEquals("ERR CANNOT_REACH | there is no cow near you | hint=get_surroundings lists the animals around you", refused());
+		assertEquals("ERR CANNOT_REACH | there is no cow near you"
+				+ " | hint=call get_surroundings to look for one among the animals around you; when there is none, go somewhere else with goto", refused());
 	}
 
 	@Test

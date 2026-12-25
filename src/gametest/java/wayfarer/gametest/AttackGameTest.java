@@ -223,7 +223,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.north(), "glass");
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		check("ERR CANNOT_REACH | glass at " + text(FRONT.north()) + " is in front of the husk at " + FLOOR_TEXT
-			+ " | hint=go where nothing is between you and it", attack(ctx, mcp, "husk", false), "on a husk behind glass");
+			+ " | hint=go with goto to where nothing is between you and it, then call it again", attack(ctx, mcp, "husk", false), "on a husk behind glass");
 		reset(ctx, server);
 		clear(ctx, server);
 	}
@@ -257,14 +257,16 @@ public class AttackGameTest implements FabricClientGameTest {
 	}
 
 	private static void reachesNoMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		check("ERR CANNOT_REACH | there is no zombie near you | hint=get_surroundings lists the mobs around you", attack(ctx, mcp, "zombie", false), "on nothing");
+		check("ERR CANNOT_REACH | there is no zombie near you"
+				+ " | hint=call get_surroundings to look for one among the mobs around you; when there is none, go somewhere else with goto", attack(ctx, mcp, "zombie", false), "on nothing");
 		check("ERR INVALID_ARGUMENT | there is no mob dragonfly | hint=write its id, such as zombie; get_surroundings lists the ids of what is around you",
 			attack(ctx, mcp, "dragonfly", false), "on what does not exist");
 		summon(ctx, server, "husk", FAR, "NoAI:1b");
 		String reply = attack(ctx, mcp, "husk", false);
 		if (!reply.startsWith("ERR CANNOT_REACH | the next husk to attack is at " + text(FAR) + ", ")) throw new AssertionError("attack on a husk far away: " + reply);
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot attack in spectator mode | hint=ask the player, then try again", attack(ctx, mcp, "husk", false), "as a spectator");
+		check("ERR NOT_ALLOWED | you cannot attack in spectator mode"
+				+ " | hint=ask the user to change that, then call it again", attack(ctx, mcp, "husk", false), "as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		reset(ctx, server);
 	}

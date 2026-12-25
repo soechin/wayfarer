@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
@@ -78,8 +79,6 @@ public final class Walking {
 		}
 	}
 
-	/** The hint when only the player can make walking possible. */
-	private static final String ASK_PLAYER = "ask the player, then try again";
 	/** The hint in water without a shore, where the edge is too high as a rule. Under ice it is no help: break_block breaks nothing above water. */
 	private static final String MAKE_A_SHORE = "break_block the edge down to the height of the water, or place_block a block into the water at the edge,"
 		+ " then try again";
@@ -101,8 +100,8 @@ public final class Walking {
 
 	/** Why the player cannot walk at all now, or not that far from {@code start}, their {@link #place}, or null. */
 	public static ToolResult unable(LocalPlayer player, Pos start, Goal goal) {
-		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", ASK_PLAYER);
-		if (player.isPassenger()) return ToolResult.error(ErrorCode.NO_PATH, "you are riding something", ASK_PLAYER);
+		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", PlayerControl.ASK_USER);
+		if (player.isPassenger()) return ToolResult.error(ErrorCode.NO_PATH, "you are riding something", PlayerControl.ASK_USER);
 		return !PathFinder.tooFar(start, goal) ? beyondBorder(player, goal) : ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 			+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + " blocks away; goto goes at most "
 			+ PathFinder.MAX_DISTANCE, GO_PART_WAY);
@@ -123,7 +122,7 @@ public final class Walking {
 		if (web != null) return ToolResult.error(ErrorCode.NO_PATH, "you hang in a cobweb at " + BlockSurroundings.text(web) + more,
 			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then try again" : ASK_PLAYER);
 		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
-			+ " under you is " + BlockSurroundings.under(player) + more, ASK_PLAYER);
+			+ " under you is " + BlockSurroundings.under(player) + more, PlayerControl.ASK_USER);
 	}
 
 	/**

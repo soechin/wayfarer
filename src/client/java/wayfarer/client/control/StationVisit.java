@@ -11,6 +11,7 @@ import wayfarer.core.control.StationProgress;
 import wayfarer.core.control.StationProgress.Menu;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Room;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -190,7 +191,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 	protected final ToolResult falls() {
 		String known = unconfirmed();
 		return ToolResult.error(unfinished, "you picked up something, and there is no room any more for what you put in, so it falls on the ground"
-			+ (known == null ? "" : "; " + known), "make room, and pick it up");
+			+ (known == null ? "" : "; " + known), Room.PICK_UP);
 	}
 
 	/** Adds to the error what has been moved, so that the AI does not move it again. */

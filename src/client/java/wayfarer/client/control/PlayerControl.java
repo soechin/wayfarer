@@ -19,6 +19,9 @@ import java.util.concurrent.Future;
  * comes from the action; when it ends for any reason, the keyboard input is put back. Client thread only.
  */
 public final class PlayerControl {
+	/** The next step when only the user can change what the reason of an error names, for its hint. */
+	public static final String ASK_USER = "ask the user to change that, then call it again";
+
 	/**
 	 * How a call to start an action went.
 	 *
@@ -82,15 +85,14 @@ public final class PlayerControl {
 		if (unavailable != null) return unavailable;
 		GameType mode = Minecraft.getInstance().gameMode.getPlayerMode();
 		return !mode.isBlockPlacingRestricted() ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"you cannot " + change + " blocks in " + mode.getName() + " mode", "ask the player, then try again");
+			"you cannot " + change + " blocks in " + mode.getName() + " mode", ASK_USER);
 	}
 
 	/** The same for one in which the player sneaks, which gets them off what they ride. */
 	public ToolResult unavailableToSneakAnd(String change) {
 		ToolResult unavailable = unavailableTo(change);
 		if (unavailable != null || !Minecraft.getInstance().player.isPassenger()) return unavailable;
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to " + change + " a block",
-			"ask the player, then try again");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to " + change + " a block", ASK_USER);
 	}
 
 	/**
@@ -101,7 +103,7 @@ public final class PlayerControl {
 	public ToolResult unavailableToSpectators(String what) {
 		ToolResult unavailable = unavailable();
 		if (unavailable != null || !Minecraft.getInstance().player.isSpectator()) return unavailable;
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot " + what + " in spectator mode", "ask the player, then try again");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot " + what + " in spectator mode", ASK_USER);
 	}
 
 	/** Starts the action as below if there is one, or answers the reply why there is none. */

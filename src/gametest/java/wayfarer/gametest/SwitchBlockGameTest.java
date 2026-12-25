@@ -155,7 +155,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		expect(server, FLOOR, BlockStateProperties.DELAY, 1, "the repeater");
 		check(repeater + "1 changed=false", call(ctx, mcp, FLOOR, "1"), "on a repeater that is right");
 		gameMode(ctx, server, GameType.ADVENTURE);
-		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode | hint=ask the player, then try again", call(ctx, mcp, FLOOR, "2"),
+		check("ERR NOT_ALLOWED | you cannot change blocks in adventure mode | hint=ask the user to change that, then call it again", call(ctx, mcp, FLOOR, "2"),
 			"on a repeater in adventure mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		clear(ctx, server);
@@ -186,7 +186,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		setting = clickOnce(ctx, server, mcp);
 		place(ctx, server, between, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(between) + " is in front of " + FLOOR_TEXT + "; repeater went from 1 to 2 before that"
-			+ " | hint=break that first, or go where you can see the block", mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
 		lowerShield(ctx);
 		clear(ctx, server);
 
@@ -243,7 +243,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | state is missing for oak_door at " + FLOOR_TEXT + ", which is closed now | hint=give the state closed or open",
 			call(ctx, mcp, FLOOR, null), "without a state");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot switch blocks in spectator mode | hint=ask the player, then try again", call(ctx, mcp, FLOOR, "open"),
+		check("ERR NOT_ALLOWED | you cannot switch blocks in spectator mode | hint=ask the user to change that, then call it again", call(ctx, mcp, FLOOR, "open"),
 			"as a spectator");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "a door that was not switched");
@@ -255,7 +255,8 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		BlockPos behind = FRONT.south();
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, behind, "oak_trapdoor");
-		check("ERR CANNOT_REACH | stone at " + FRONT_TEXT + " is in front of " + text(behind) + " | hint=break that first, or go where you can see the block",
+		check("ERR CANNOT_REACH | stone at " + FRONT_TEXT + " is in front of " + text(behind)
+				+ " | hint=break that first with break_block, or go with goto to where you can see the block",
 			call(ctx, mcp, behind, "open"), "behind a stone");
 		clear(ctx, server);
 		BlockPos far = FLOOR.south(4);

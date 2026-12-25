@@ -94,7 +94,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		expectWorn(ctx, server, "iron_helmet", "with another helmet on");
 		expectCarried(ctx, server, "leather_helmet 1, stone_pickaxe 35", "with another helmet on");
 
-		check("ERR NOT_EQUIPPED | there is no room for iron_helmet in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_EQUIPPED | there is no room for iron_helmet in the inventory | hint=make room with drop, then call it again",
 			takeOff(ctx, mcp, "iron_helmet"), "without room");
 		expectWorn(ctx, server, "iron_helmet", "without room");
 	}
@@ -199,7 +199,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		wrong.addProperty("take_off", "yes");
 		check("ERR INVALID_ARGUMENT | take_off must be true or false", mcp.call(ctx, "equip", wrong), "with a wrong take_off");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot change what you wear in spectator mode | hint=ask the player, then try again", equip(ctx, mcp, "iron_boots"),
+		check("ERR NOT_ALLOWED | you cannot change what you wear in spectator mode | hint=ask the user to change that, then call it again", equip(ctx, mcp, "iron_boots"),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}

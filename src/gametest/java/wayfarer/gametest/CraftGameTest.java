@@ -270,7 +270,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(34, "stone_pickaxe"));
 		items.addAll(List.of("oak_log 3", "oak_planks 60"));
 		carry(ctx, server, 0, items);
-		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=drop or place something you carry first",
+		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=make room with drop, then call craft again for the rest",
 			craft(ctx, mcp, "oak_planks", 8), "without room");
 		expectCarried(ctx, server, "oak_log 2, oak_planks 64, stone_pickaxe 34", "without room");
 	}
@@ -281,7 +281,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
 		items.add("honey_bottle 4");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_CRAFTED | there is no room for glass_bottle in the inventory | hint=make room with drop, then call craft again for the rest",
 			craft(ctx, mcp, "honey_block"), "without room for the empty bottles");
 		expectCarried(ctx, server, "honey_bottle 4, stone_pickaxe 35", "without room for the empty bottles");
 	}
@@ -366,7 +366,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			server.runOnServer(_ -> SlowServer.goOn());
 		}
 		check("ERR NOT_CRAFTED | you picked up something, and there is no room any more for " + falls + ", so it falls on the ground; "
-			+ (item.equals("oak_planks") ? "4 of 4" : "1 of 1") + " made | hint=make room, and pick it up", mcp.await(ctx, "craft", crafting), when);
+			+ (item.equals("oak_planks") ? "4 of 4" : "1 of 1") + " made | hint=make room with drop, then pick it up: get_surroundings tells where it lies", mcp.await(ctx, "craft", crafting), when);
 		expectCarried(ctx, server, after + ", stone_pickaxe " + full, when);
 		check(falls, server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
 			.map(ItemEntity::getItem).collect(Collectors.groupingBy(stack -> Carried.id(stack.getItem()), Collectors.summingInt(ItemStack::getCount))))
@@ -619,7 +619,7 @@ public class CraftGameTest implements FabricClientGameTest {
 	private static void goesByTheGameMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_log"));
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot craft in spectator mode | hint=ask the player, then try again", craft(ctx, mcp, "oak_planks"),
+		check("ERR NOT_ALLOWED | you cannot craft in spectator mode | hint=ask the user to change that, then call it again", craft(ctx, mcp, "oak_planks"),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.CREATIVE);
 		check("OK crafted=oak_planks n=4 carry=4", craft(ctx, mcp, "oak_planks"), "in creative mode");

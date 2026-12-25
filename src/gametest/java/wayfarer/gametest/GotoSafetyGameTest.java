@@ -447,7 +447,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static void refusesWhenThePlayerDoesNotComeDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		teleport(ctx, server, 0, FEET, STONE_ROW);
 		GotoDriver.lift(ctx, server, FEET);
-		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air | hint=ask the player, then try again",
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air | hint=ask the user to change that, then call it again",
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "while the player rises");
 		checkKeyboard(ctx, "after waiting in vain for the player to come down");
 		server.runCommand("effect clear @a");
@@ -473,12 +473,12 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		server.runCommand("summon pig 0.5 " + FEET + " " + (STONE_ROW + 0.5) + " {NoAI:1b}");
 		server.runCommand("ride @p mount @e[type=pig,limit=1,sort=nearest]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
-		check("ERR NO_PATH | you are riding something | hint=ask the player, then try again",
+		check("ERR NO_PATH | you are riding something | hint=ask the user to change that, then call it again",
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "while riding");
 		server.runCommand("ride @p dismount");
 		server.runCommand("gamemode spectator @a");
 		ctx.waitFor(mc -> mc.player.isSpectator());
-		check("ERR NO_PATH | you are in spectator mode | hint=ask the player, then try again",
+		check("ERR NO_PATH | you are in spectator mode | hint=ask the user to change that, then call it again",
 			mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "as a spectator");
 	}
 

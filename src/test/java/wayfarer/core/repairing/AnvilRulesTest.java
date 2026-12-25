@@ -303,7 +303,7 @@ class AnvilRulesTest {
 
 	@Test
 	void whatComesOutNeedsRoom() {
-		assertEquals("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=drop or place something you carry first",
+		assertEquals("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=make room with drop, then call it again",
 			BenchRules.noRoom(plain("name_tag", 1, "Bessie")).text());
 	}
 

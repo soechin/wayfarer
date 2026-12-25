@@ -364,7 +364,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		expectInFurnace(ctx, server, "beef 2, -, iron_ingot 3", "with something else in it");
 
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
-		check("ERR NOT_SMELTED | there is no room for iron_ingot in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_SMELTED | there is no room for iron_ingot in the inventory | hint=make room with drop, then call it again",
 			smelt(ctx, mcp, null, null, null), "without room");
 		expectInFurnace(ctx, server, "beef 2, -, iron_ingot 3", "without room");
 		clear(ctx, server);
@@ -384,7 +384,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
 		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first, or go where you can see the block", smelt(ctx, mcp, null, null, null), "behind a wall");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", smelt(ctx, mcp, null, null, null), "behind a wall");
 		clear(ctx, server);
 	}
 
@@ -400,7 +400,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 			check("ERR INVALID_ARGUMENT | count must be from 1 to 64", smelt(ctx, mcp, "raw_iron", count, null), "with count " + count);
 		}
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use a furnace in spectator mode | hint=ask the player, then try again", smelt(ctx, mcp, null, null, null),
+		check("ERR NOT_ALLOWED | you cannot use a furnace in spectator mode | hint=ask the user to change that, then call it again", smelt(ctx, mcp, null, null, null),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		clear(ctx, server);

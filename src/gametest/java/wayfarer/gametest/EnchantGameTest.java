@@ -160,7 +160,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, "sword"), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | missing item", call(ctx, mcp, target(FLOOR)), "without an item");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use an enchanting_table in spectator mode | hint=ask the player, then try again", look(ctx, mcp, "dirt"),
+		check("ERR NOT_ALLOWED | you cannot use an enchanting_table in spectator mode | hint=ask the user to change that, then call it again", look(ctx, mcp, "dirt"),
 			"in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		clear(ctx, server);
@@ -174,7 +174,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
 		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first, or go where you can see the block", look(ctx, mcp, "iron_sword"), "behind a wall");
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", look(ctx, mcp, "iron_sword"), "behind a wall");
 		clear(ctx, server);
 	}
 
@@ -275,7 +275,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 
 		carry(ctx, server, 0, Stream.concat(Stream.of("book 3", "lapis_lazuli 5"), Collections.nCopies(Inventory.INVENTORY_SIZE - 2, "stone_pickaxe").stream())
 			.toList());
-		check("ERR NOT_ALLOWED | there is no room in the inventory for the enchanted book | hint=drop or place something you carry first",
+		check("ERR NOT_ALLOWED | there is no room in the inventory for the enchanted book | hint=make room with drop, then call it again",
 			take(ctx, mcp, "book", 1), "without room");
 		expectCarried(ctx, server, "book 3, lapis_lazuli 5, stone_pickaxe 34", "after refusing without room");
 		clear(ctx, server);
@@ -337,7 +337,7 @@ public class EnchantGameTest implements FabricClientGameTest {
 			if (inventory.getItem(0).isEmpty() && player(s).containerMenu instanceof EnchantmentMenu) inventory.setItem(0, Items.DIRT.getDefaultInstance());
 		}));
 		check("ERR NOT_ENCHANTED | you picked up something, and there is no room for the iron_sword any more, so it falls on the ground"
-			+ " | hint=make room, and pick it up", reply, "when the room is gone");
+			+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", reply, "when the room is gone");
 		expectCarried(ctx, server, "dirt 1, stone_pickaxe 35", "after the room was gone");
 		if (!server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(5)).stream()
 			.anyMatch(item -> item.getItem().is(Items.IRON_SWORD)))) throw new AssertionError("the sword should lie on the ground");

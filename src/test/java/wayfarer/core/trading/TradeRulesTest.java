@@ -108,7 +108,7 @@ class TradeRulesTest {
 
 	@Test
 	void everythingThatComesOutNeedsRoom() {
-		assertEquals("ERR NOT_ALLOWED | you have room for only 4 of 5 trades, bread:6 each | hint=trade fewer times, or drop or place something you carry first",
+		assertEquals("ERR NOT_ALLOWED | you have room for only 4 of 5 trades, bread:6 each | hint=trade fewer times, or make room with drop, then call it again",
 			TradeRules.noRoom(DEAL, 4).text());
 		assertNull(TradeRules.noRoom(DEAL, 5));
 	}
@@ -141,8 +141,9 @@ class TradeRulesTest {
 	@Test
 	void whatFallsOnTheGroundIsTold() {
 		String fell = "ERR NOT_TRADED | you picked up something, and there is no room any more for everything, so a part of it falls on the ground";
-		assertEquals(fell + " | hint=make room, and pick it up", TradeRules.falls(DEAL, NOTHING).text());
-		assertEquals(fell + "; before that you made 5 of 5 trades: bread:30 for emerald:5 | hint=make room, and pick it up", TradeRules.falls(DEAL, new Made(5, List.of(5))).text());
+		assertEquals(fell + " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", TradeRules.falls(DEAL, NOTHING).text());
+		assertEquals(fell + "; before that you made 5 of 5 trades: bread:30 for emerald:5"
+				+ " | hint=make room with drop, then pick it up: get_surroundings tells where it lies", TradeRules.falls(DEAL, new Made(5, List.of(5))).text());
 	}
 
 	@Test

@@ -141,7 +141,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		List<String> items = new ArrayList<>(Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
 		items.set(1, "bucket 2");
 		carry(ctx, server, 0, items);
-		check("ERR NOT_USED | there is no room for milk_bucket in the inventory | hint=drop or place something you carry first",
+		check("ERR NOT_USED | there is no room for milk_bucket in the inventory | hint=make room with drop, then call it again",
 			use(ctx, mcp, "bucket", "cow"), "with two buckets and no room");
 		removeAnimals(ctx, server);
 	}
@@ -264,7 +264,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 
 	private static void reachesNoAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "wheat"));
-		check("ERR CANNOT_REACH | there is no cow near you | hint=get_surroundings lists the animals around you", use(ctx, mcp, "wheat", "cow"),
+		check("ERR CANNOT_REACH | there is no cow near you"
+				+ " | hint=call get_surroundings to look for one among the animals around you; when there is none, go somewhere else with goto", use(ctx, mcp, "wheat", "cow"),
 			"without a cow");
 		summon(ctx, server, "cow", FAR, "Age:0");
 		check("ERR CANNOT_REACH | the next cow to use wheat on is at " + text(FAR) + ", 4.7 blocks away; you reach 3.0 blocks from your eyes"
@@ -275,13 +276,13 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		BlockPos between = NEAR.north();
 		summonVillager(ctx, server, between);
 		check("ERR CANNOT_REACH | villager at " + text(between) + " is in front of the cow at " + NEAR_TEXT
-			+ " | hint=go where nothing is between you and it", use(ctx, mcp, "wheat", "cow"), "behind a villager");
+			+ " | hint=go with goto to where nothing is between you and it, then call it again", use(ctx, mcp, "wheat", "cow"), "behind a villager");
 		removeVillager(ctx, server, between);
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 stone");
 		BlockPos wall = FRONT.north();
 		ctx.waitFor(mc -> !mc.level.getBlockState(wall.above().east()).isAir());
 		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of the cow at " + NEAR_TEXT
-			+ " | hint=go where nothing is between you and it", use(ctx, mcp, "wheat", "cow"), "behind a wall");
+			+ " | hint=go with goto to where nothing is between you and it, then call it again", use(ctx, mcp, "wheat", "cow"), "behind a wall");
 		expectCarried(ctx, server, "stick 1, wheat 1", "after no cow was in reach");
 		removeAnimals(ctx, server);
 		clear(ctx, server);
@@ -312,7 +313,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 
 	private static void doesNothingAsASpectator(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot use items in spectator mode | hint=ask the player, then try again", use(ctx, mcp, "wheat", "cow"),
+		check("ERR NOT_ALLOWED | you cannot use items in spectator mode | hint=ask the user to change that, then call it again", use(ctx, mcp, "wheat", "cow"),
 			"in spectator mode");
 	}
 

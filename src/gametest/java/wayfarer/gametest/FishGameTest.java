@@ -109,7 +109,7 @@ public class FishGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | use does not work with fishing_rod, nor with anything else you carry | hint=call fish for it",
 			UseDriver.use(ctx, mcp, "fishing_rod", CHEST), "with the tool for buckets and the like");
 		gameMode(ctx, server, GameType.SPECTATOR);
-		check("ERR NOT_ALLOWED | you cannot fish in spectator mode | hint=ask the player, then try again", fish(ctx, mcp, null), "in spectator mode");
+		check("ERR NOT_ALLOWED | you cannot fish in spectator mode | hint=ask the user to change that, then call it again", fish(ctx, mcp, null), "in spectator mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 		expectCarried(ctx, server, "fishing_rod 1", "after refusing");
 	}
@@ -208,7 +208,7 @@ public class FishGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, Stream.concat(Stream.of("fishing_rod"), Collections.nCopies(34, "dirt").stream()).toList());
 		NextLoot.set(new ItemStack(Items.LEATHER));
 		check("OK caught=1 uses=" + (NEW - 1) + " stopped=inventory_full\n- leather\nevents\n- inventory_full", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with one empty slot");
-		check("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=drop or place something you carry first", fish(ctx, mcp, null),
+		check("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=make room with drop, then call it again", fish(ctx, mcp, null),
 			"without an empty slot");
 	}
 
