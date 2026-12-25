@@ -17,8 +17,8 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
 | `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
-| `hazardsAreAvoidedWhateverTheirShape` | Cobwebs, which have no shape, and brittle ice, which is a full block, are both avoided |
-| `aNetherPortalIsToldApartFromWhatIsAlwaysAvoided` | A nether portal is told apart from other blocks to avoid |
+| `hazardsAreAvoidedWhateverTheirShape` | End gateways, which have no shape, and brittle ice, which is a full block, are both avoided |
+| `whatAPlayerWalksOutOfIsToldApartFromWhatIsAlwaysAvoided` | A nether portal and a cobweb are told apart from other blocks to avoid |
 | `aNetherPortalIsRoomOnTheWayIntoOne` | For a player who is to get into a nether portal, its blocks are open |
 | `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | For a player who is to get into an end portal, it is a floor, and the frames around it are solid |
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
@@ -35,6 +35,7 @@ Where the feet are, and what room the body needs there.
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
+| `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
 | `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | Whoever is held up by a block is in the fire on it, wherever the middle of the body is, and can walk out |

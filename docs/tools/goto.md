@@ -97,7 +97,7 @@ Also:
 - Farmland is walked on, but never dropped onto, nor stepped down onto from a slab or stairs half a block above it: a fall of more than half a block can trample the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
 - The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
-- A player who is already on a magma block walks off it.
+- A player who is already on a magma block walks off it, and one who is in a cobweb out of it, at a quarter of the speed. In a cobweb above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
 - It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
 - Unloaded areas count as blocked, and so does everything beyond the border of the world. A player who is beyond it already can walk back.
@@ -479,6 +479,7 @@ On rows one block wide:
 - From the side of stairs, held up by their lower half, the player walks to the other end of the row.
 - To the block it is in, but reaching over the side of, the player moves inside.
 - Out of a fire that was lit where the player stands, to the other end of the row. The same from the end of the row, with the middle of the body over the drop and the fire on the block that holds it up, and off a magma block.
+- Out of a cobweb two blocks high, from its middle and from the edge of the block that holds the player up.
 - A walk waits through the pause menu and then arrives, and does not sprint.
 
 Errors:

@@ -36,6 +36,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		PORTAL,
 		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
 		HARMFUL,
+		/** Avoided like a portal: a cobweb, in which the player gets on at a quarter of the speed (vanilla {@code WebBlock.entityInside}), and cannot jump. */
+		COBWEB,
 		/** Not loaded on the client, so unknown. */
 		UNLOADED
 	}
@@ -49,6 +51,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static final Cell BUBBLES = new Cell(Kind.BUBBLES, 0, 0, 0);
 	public static final Cell PORTAL = new Cell(Kind.PORTAL, 0, 0, 0);
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
+	public static final Cell COBWEB = new Cell(Kind.COBWEB, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
 
 	/** Vanilla: its id without {@code minecraft:}, whether it flows or not. */
@@ -69,11 +72,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
 
 	/**
-	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: cobwebs trap, portals and gateways move the player to
+	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: end portals and gateways move the player to
 	 * another place, a big dripleaf tips over, brittle ice cracks with every step and breaks at the fourth
 	 * ({@code CrackingIceBlock.MAX_AGE}), and sculk sensors and shriekers are set off by whoever steps on them, which can call a warden.
 	 */
-	private static final Set<String> HAZARDS = Set.of("cobweb", "end_portal", "end_gateway", "big_dripleaf", "brittle_ice",
+	private static final Set<String> HAZARDS = Set.of("end_portal", "end_gateway", "big_dripleaf", "brittle_ice",
 		"sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
 
 	/** Vanilla: the water above a magma block or soul sand. */
@@ -135,6 +138,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		if (HARMFUL_BLOCKS.contains(id)) return HARMFUL;
 		if (id.equals(NETHER_PORTAL)) return PORTAL;
 		if (id.equals(BUBBLE_COLUMN)) return BUBBLES;
+		if (id.equals("cobweb")) return COBWEB;
 		if (HAZARDS.contains(id)) return AVOID;
 		if (noCollision) return fluid ? WATER : OPEN;
 		if (flatTop == 0 || flatTop > 1 || fluid && flatTop < 1) return AVOID;

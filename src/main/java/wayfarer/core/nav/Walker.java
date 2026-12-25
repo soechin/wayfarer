@@ -19,8 +19,8 @@ public final class Walker implements Follower {
 	/**
 	 * Design choice: a bit more than the slowest step, which is on blue ice with a turn and a drop behind it: 44 ticks
 	 * (simulated), and 48 with Speed II, because the player brakes early and slides until the whole body is in the block. On ordinary
-	 * ground it is 20 at most, for a drop of 3 after a turn. Cost: the player may push against something for 2.5 seconds before the walk
-	 * gives up.
+	 * ground it is 20 at most, for a drop of 3 after a turn, and out of a cobweb 41 (measured: 0.0245 blocks a tick there). Cost: the player
+	 * may push against something for 2.5 seconds before the walk gives up.
 	 */
 	public static final int STEP_TICKS = 50;
 	/**

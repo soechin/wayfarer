@@ -85,6 +85,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			walksOutOfAFire(ctx, server, mcp);
 			walksOffAMagmaBlock(ctx, server, mcp);
 			staysWithinTheBorder(ctx, server, mcp);
+			walksOutOfACobweb(ctx, server, mcp);
 			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
@@ -402,6 +403,19 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		fallOnto(ctx, server, 0.5, magma);
 		arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "off a magma block");
 		row(server, "stone", 0, 0, STONE_ROW);
+	}
+
+	/** From the middle of it, and from the edge, where it is the farthest way out. */
+	private static void walksOutOfACobweb(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String web = " " + FEET + " " + STONE_ROW + " ";
+		for (double x : new double[] {0.5, LENGTH + 1.2}) {
+			int block = Math.min((int) x, LENGTH);
+			fallOnto(ctx, server, x, new BlockPos(block, Y, STONE_ROW));
+			server.runCommand("fill " + block + web + block + web.replace("" + FEET, "" + (FEET + 1)) + "cobweb");
+			ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(block, FEET + 1, STONE_ROW)).is(Blocks.COBWEB));
+			arrivesAndStays(ctx, mcp, LENGTH - block, FEET, STONE_ROW, "out of a cobweb from x=" + x);
+			server.runCommand("fill " + block + web + block + web.replace("" + FEET, "" + (FEET + 1)) + "air");
+		}
 	}
 
 	/** Because right after a teleport on the ground the client still has the block that held the player up before, or none for a tick. */

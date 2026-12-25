@@ -12,17 +12,18 @@ public interface Grid {
 	}
 
 	/**
-	 * The same world for a player with the feet in {@code feet}. When they are in a nether portal there, or in something that hurts, such as
-	 * a fire, they are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does what
-	 * hurts below the feet, because at the edge of a pit of lava the middle of the body can be above the lava, and above the head, where a
-	 * jump would get into it.
+	 * The same world for a player with the feet in {@code feet}. When they are in a nether portal there, in a cobweb or in something that hurts,
+	 * such as a fire, they are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does
+	 * what hurts or holds them below the feet, because at the edge of a pit of lava the middle of the body can be above the lava, and above the
+	 * head, where a jump would get into it.
 	 */
 	default Grid leaving(Pos feet) {
 		return (x, y, z) -> {
 			Cell cell = cell(x, y, z);
 			if (x != feet.x() || z != feet.z()) return cell;
 			boolean inBody = y >= feet.y() && y < feet.y() + Body.HEIGHT;
-			return cell.kind() == Cell.Kind.PORTAL || cell.kind() == Cell.Kind.HARMFUL && inBody ? Cell.OPEN : cell;
+			boolean leaves = cell.kind() == Cell.Kind.PORTAL || (cell.kind() == Cell.Kind.HARMFUL || cell.kind() == Cell.Kind.COBWEB) && inBody;
+			return leaves ? Cell.OPEN : cell;
 		};
 	}
 

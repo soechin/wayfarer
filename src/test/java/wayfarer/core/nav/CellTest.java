@@ -57,13 +57,14 @@ class CellTest {
 
 	@Test
 	void hazardsAreAvoidedWhateverTheirShape() {
-		assertEquals(Cell.AVOID, Cell.of("cobweb", false, true, 0));
+		assertEquals(Cell.AVOID, Cell.of("end_gateway", false, true, 0));
 		assertEquals(Cell.AVOID, Cell.of("brittle_ice", false, false, 1));
 	}
 
 	@Test
-	void aNetherPortalIsToldApartFromWhatIsAlwaysAvoided() {
+	void whatAPlayerWalksOutOfIsToldApartFromWhatIsAlwaysAvoided() {
 		assertEquals(Cell.PORTAL, Cell.of("nether_portal", false, true, 0));
+		assertEquals(Cell.COBWEB, Cell.of("cobweb", false, true, 0));
 	}
 
 	@Test

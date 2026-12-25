@@ -48,6 +48,15 @@ class GridTest {
 	}
 
 	@Test
+	void aPlayerInACobwebStandsThereButOthersDoNot() {
+		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.COBWEB).set(x, 2, 0, Cell.COBWEB).set(x, 3, 0, Cell.COBWEB);
+		Grid leaving = grid.leaving(ABOVE);
+		assertTrue(leaving.standable(ABOVE));
+		assertFalse(leaving.standable(new Pos(1, 1, 0)), "the cobweb beside it");
+		assertEquals(Cell.COBWEB, leaving.cell(ABOVE.up(2)), "above the head");
+	}
+
+	@Test
 	void whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided() {
 		for (int y = 0; y <= 3; y++) grid.set(0, y, 0, Cell.HARMFUL);
 		Grid leaving = grid.leaving(ABOVE);
