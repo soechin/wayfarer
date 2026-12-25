@@ -107,8 +107,8 @@ class OrderTest {
 	void withoutFuelNothingIsPutIn() {
 		expectRefused("ERR NO_ITEM | the furnace has no fuel for 9 raw_iron; you carry the fuels coal n=1 (for 8), oak_planks n=3 (for 4)"
 			+ " | hint=call smelt again with fuel", load(EMPTY, 9, null, coal(1), planks(3)));
-		expectRefused("ERR NO_ITEM | the furnace has no fuel for 9 raw_iron; you carry no fuel | hint=get fuel first, or smelt fewer", load(EMPTY, 9, null));
-		expectRefused("ERR NO_ITEM | the furnace has fuel for only 8 of 9 raw_iron; you carry no fuel | hint=get fuel first, or smelt fewer",
+		expectRefused("ERR NO_ITEM | the furnace has no fuel for 9 raw_iron; you carry no fuel | hint=get fuel first, such as coal, charcoal or oak_planks, or smelt fewer", load(EMPTY, 9, null));
+		expectRefused("ERR NO_ITEM | the furnace has fuel for only 8 of 9 raw_iron; you carry no fuel | hint=get fuel first, such as coal, charcoal or oak_planks, or smelt fewer",
 			load(furnace(null, new Stack("coal", 1, COAL), null, 0, 0), 9, null));
 	}
 
@@ -125,7 +125,7 @@ class OrderTest {
 		expectRefused("ERR NO_ITEM | 3 oak_log take 2 oak_log more, and you carry 1 besides; you carry the fuels oak_log n=1 (for 1)"
 			+ " | hint=use another fuel, or get more fuel first, or smelt fewer", new Order(logs, 3, logs, List.of(logs)).load(EMPTY));
 		expectRefused("ERR NO_ITEM | the furnace has no fuel for 4 oak_log; you carry no fuel besides the 4 oak_log to smelt"
-			+ " | hint=get fuel first, or smelt fewer", new Order(logs, 4, null, List.of(logs)).load(EMPTY));
+			+ " | hint=get fuel first, such as coal, charcoal or oak_planks, or smelt fewer", new Order(logs, 4, null, List.of(logs)).load(EMPTY));
 	}
 
 	@Test
@@ -144,7 +144,7 @@ class OrderTest {
 	void aFurnaceWithSomethingElseIsLeftAlone() {
 		Stack copper = new Stack("raw_copper", 5, 0);
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt"
-			+ " | hint=come back when it is done, or use another furnace", load(furnace(copper, null, null, 1600, 0), 1, coal(4)));
+			+ " | hint=use another furnace, or call smelt again when a reply has ended with smelt_done", load(furnace(copper, null, null, 1600, 0), 1, coal(4)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, and fuel for only 2 of them"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(furnace(copper, null, null, 401, 0), 1, coal(4)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 5 raw_copper to smelt, and fuel for none of them"
@@ -158,7 +158,7 @@ class OrderTest {
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and fuel for none of them, and room for 4 more"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", load(full, 5, coal(8)));
 		expectRefused("ERR NOT_ALLOWED | the furnace still has 60 raw_iron to smelt, and room for 4 more"
-			+ " | hint=come back when it is done, or use another furnace", load(furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
+			+ " | hint=use another furnace, or call smelt again when a reply has ended with smelt_done", load(furnace(full.input(), new Stack("coal", 8, COAL), null, 0, 0), 5, coal(8)));
 	}
 
 	@Test
@@ -178,7 +178,8 @@ class OrderTest {
 	@Test
 	void whatDoesNotBurnIsNoFuel() {
 		assertNull(new Order(null, 0, coal(4), List.of(coal(4))).impossible(FurnaceKind.FURNACE));
-		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=4 (for 32) | hint=name another fuel",
+		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=4 (for 32) | hint=name another fuel;"
+			+ " when you carry none, get some first, such as coal, charcoal or oak_planks",
 			new Order(null, 0, iron(1), List.of(coal(4))).impossible(FurnaceKind.FURNACE).text());
 	}
 
@@ -206,7 +207,8 @@ class OrderTest {
 			+ " | hint=use another fuel, or get more fuel first, or smelt fewer", new Order(iron(64), 9, coal, List.of(coal)).load(blast));
 		expectRefused("ERR NO_ITEM | the blast_furnace has fuel for only 8 of 9 raw_iron; you carry the fuels coal n=1 (for 8) | hint=call smelt again with fuel",
 			new Order(iron(64), 9, null, List.of(coal)).load(new Furnace(FurnaceKind.BLAST_FURNACE, null, null, null, COAL / 2 + 21, 0)));
-		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=1 (for 8) | hint=name another fuel",
+		assertEquals("ERR INVALID_ARGUMENT | raw_iron is no fuel; you carry the fuels coal n=1 (for 8) | hint=name another fuel;"
+			+ " when you carry none, get some first, such as coal, charcoal or oak_planks",
 			new Order(null, 0, iron(1), List.of(coal)).impossible(FurnaceKind.BLAST_FURNACE).text());
 	}
 

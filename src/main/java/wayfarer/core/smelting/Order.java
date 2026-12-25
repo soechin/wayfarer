@@ -42,6 +42,9 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 	 */
 	private static final int BURNS_AWAY = WaitLimits.REACTION;
 
+	/** Which fuels an ordinary player gets first. */
+	private static final String FUELS = "such as coal, charcoal or oak_planks";
+
 	/** Why the player cannot do it with any furnace of this kind, or null. */
 	public ToolResult impossible(FurnaceKind kind) {
 		if (item != null && item.carried() < count) {
@@ -49,7 +52,7 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 				"smelt fewer, or get more first");
 		}
 		if (fuel != null && fuel.burns() == 0) {
-			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, fuel.id() + " is no fuel; " + choice(kind), "name another fuel");
+			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, fuel.id() + " is no fuel; " + choice(kind), "name another fuel; when you carry none, get some first, " + FUELS);
 		}
 		return null;
 	}
@@ -65,7 +68,7 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 			if (count > room) {
 				if (input == null) return refuse(ErrorCode.NOT_ALLOWED, "a " + kind.id() + " has room for only " + room + " " + item.id(), "smelt fewer at a time");
 				return refuse(ErrorCode.NOT_ALLOWED, furnace.busy() + (same ? ", and room for " + room + " more" : ""),
-					furnace.fueled() == furnace.left() ? "come back when it is done, or use another furnace"
+					furnace.fueled() == furnace.left() ? "use another furnace, or call smelt again when a reply has ended with smelt_done"
 						: "call smelt with only fuel to finish that first, or use another furnace");
 			}
 		}
@@ -79,7 +82,7 @@ public record Order(Supply item, int count, Supply fuel, List<Supply> fuels) {
 		if (fuel == null) {
 			int enough = all - Math.ceilDiv(missing, kind.itemTicks());
 			return refuse(ErrorCode.NO_ITEM, "the " + kind.id() + " has " + (enough <= 0 ? "no fuel for " : "fuel for only " + enough + " of ") + all + " " + smelted(input)
-				+ "; " + choice(kind), fuels.stream().anyMatch(one -> spare(one) > 0) ? "call smelt again with fuel" : orFewer("get fuel first"));
+				+ "; " + choice(kind), fuels.stream().anyMatch(one -> spare(one) > 0) ? "call smelt again with fuel" : orFewer("get fuel first, " + FUELS));
 		}
 		boolean other = old != null && !old.id().equals(fuel.id());
 		if (other) missing += old.count() * old.burns();

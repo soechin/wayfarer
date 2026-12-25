@@ -58,7 +58,9 @@ public enum FurnaceKind {
 	public ToolResult refusal(String item, Set<FurnaceKind> takes) {
 		if (takes.contains(this)) return null;
 		String not = "a " + id + " does not smelt " + item;
-		if (takes.isEmpty()) return ToolResult.error(ErrorCode.NO_RECIPE, not, "name another item");
+		if (takes.isEmpty()) {
+			return ToolResult.error(ErrorCode.NO_RECIPE, not, "name what goes in, such as raw_iron to get iron_ingot; to make something without a furnace, call craft");
+		}
 		return ToolResult.error(ErrorCode.NO_RECIPE, not + ", but a " + takes.stream().sorted().map(kind -> kind.id).collect(Collectors.joining(" or a "))
 			+ " does", "name the position of one that does, or place one with place_block");
 	}

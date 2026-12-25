@@ -391,11 +391,13 @@ public class SmeltGameTest implements FabricClientGameTest {
 	private static void saysWhatItCannotSmelt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "furnace");
 		carry(ctx, server, 0, List.of("dirt 2", "raw_iron 1"));
-		check("ERR NO_RECIPE | a furnace does not smelt dirt | hint=name another item", smelt(ctx, mcp, "dirt", 1, null), "with dirt");
-		check("ERR INVALID_ARGUMENT | dirt is no fuel; you carry no fuel | hint=name another fuel", smelt(ctx, mcp, "raw_iron", 1, "dirt"), "burning dirt");
+		check("ERR NO_RECIPE | a furnace does not smelt dirt | hint=name what goes in, such as raw_iron to get iron_ingot;"
+			+ " to make something without a furnace, call craft", smelt(ctx, mcp, "dirt", 1, null), "with dirt");
+		check("ERR INVALID_ARGUMENT | dirt is no fuel; you carry no fuel | hint=name another fuel; when you carry none, get some first,"
+			+ " such as coal, charcoal or oak_planks", smelt(ctx, mcp, "raw_iron", 1, "dirt"), "burning dirt");
 		check("ERR INVALID_ARGUMENT | there is no item iron_ore_dust" + BlockScene.NO_SUCH_ITEM, smelt(ctx, mcp, "iron_ore_dust", 1, null), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | there is no item char coal" + BlockScene.NO_SUCH_ITEM, smelt(ctx, mcp, null, null, "char coal"), "with a wrong fuel");
-		check("ERR INVALID_ARGUMENT | count needs item", smelt(ctx, mcp, null, 3, null), "with only a count");
+		check("ERR INVALID_ARGUMENT | count needs item, which says what to put in", smelt(ctx, mcp, null, 3, null), "with only a count");
 		for (int count : List.of(0, 65)) {
 			check("ERR INVALID_ARGUMENT | count must be from 1 to 64", smelt(ctx, mcp, "raw_iron", count, null), "with count " + count);
 		}

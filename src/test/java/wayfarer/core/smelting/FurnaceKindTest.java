@@ -42,6 +42,7 @@ class FurnaceKindTest {
 
 	@Test
 	void whatNoKindTakesIsRefusedAsWell() {
-		assertEquals("ERR NO_RECIPE | a furnace does not smelt dirt | hint=name another item", FURNACE.refusal("dirt", Set.of()).text());
+		assertEquals("ERR NO_RECIPE | a furnace does not smelt dirt | hint=name what goes in, such as raw_iron to get iron_ingot;"
+			+ " to make something without a furnace, call craft", FURNACE.refusal("dirt", Set.of()).text());
 	}
 }
