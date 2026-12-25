@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import wayfarer.client.PauseControls;
@@ -27,6 +26,16 @@ import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.teleport;
+import static wayfarer.gametest.RockScene.ABOVE;
+import static wayfarer.gametest.RockScene.CORNER;
+import static wayfarer.gametest.RockScene.DEPTH;
+import static wayfarer.gametest.RockScene.OPPOSITE;
+import static wayfarer.gametest.RockScene.SIDE;
+import static wayfarer.gametest.RockScene.SOUTH;
+import static wayfarer.gametest.RockScene.checkCount;
+import static wayfarer.gametest.RockScene.count;
+import static wayfarer.gametest.RockScene.fill;
+import static wayfarer.gametest.RockScene.rock;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
@@ -36,14 +45,6 @@ import static wayfarer.gametest.GotoDriver.teleport;
  * Which way it takes is not checked, only what holds for every good one.
  */
 public class MakePathGameTest implements FabricClientGameTest {
-	/** The rock reaches this far to the west, north and east of the middle, and its top is the floor at {@link BlockScene#Y}. */
-	private static final int SIDE = 8;
-	private static final int SOUTH = 12;
-	private static final int DEPTH = 12;
-	/** As high as anything that a scenario builds on the rock. */
-	private static final int ABOVE = 8;
-	private static final BlockPos CORNER = new BlockPos(-SIDE, Y - DEPTH, -SIDE);
-	private static final BlockPos OPPOSITE = new BlockPos(SIDE, Y + ABOVE, SOUTH);
 	/** Too deep to jump out, and for a fall that does not hurt. */
 	private static final int PIT = 6;
 	private static final BlockPos BOTTOM = new BlockPos(0, FEET - PIT, 0);
@@ -354,26 +355,6 @@ public class MakePathGameTest implements FabricClientGameTest {
 				throw new AssertionError("the bridge should be 3 blocks wide, but at z=" + row + " it is, from the ground up, " + floors);
 			}
 		}
-	}
-
-	private static void rock(TestServerContext server) {
-		fill(server, CORNER, new BlockPos(SIDE, Y, SOUTH), "stone");
-		fill(server, new BlockPos(-SIDE, FEET, -SIDE), OPPOSITE, "air");
-	}
-
-	private static void fill(TestServerContext server, BlockPos from, BlockPos to, String block) {
-		server.runCommand("fill " + text(from).replace(',', ' ') + " " + text(to).replace(',', ' ') + " " + block);
-	}
-
-	/** How many of these blocks there are in the rock and above it, on the server. */
-	private static int count(TestServerContext server, Block block) {
-		return server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(CORNER, OPPOSITE).filter(pos -> s.overworld().getBlockState(pos).is(block))
-			.count());
-	}
-
-	private static void checkCount(TestServerContext server, Block block, int expected, String what) {
-		int count = count(server, block);
-		if (count != expected) throw new AssertionError(what + ": expected " + expected + " but there are " + count);
 	}
 
 	private static String makePath(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos) {
