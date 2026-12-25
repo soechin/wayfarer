@@ -138,7 +138,7 @@ Over open ground the player walks in a straight line at any angle. Each tick it 
 - is level: nothing in it is more than 1/16 of a block higher than the rest, as grass is beside a dirt path
 - is not beside [danger](#keeping-away-from-danger), so the player keeps the same distance from it as the route does
 
-When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more.
+When the player sets out on it, there is also room on both sides for the slide to a side and 0.1 blocks more. A straight way goes on to the middle of its last step, so on open ground the player does not turn to a side right before the target.
 
 Everywhere else, such as on stairs and slabs, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
 
@@ -147,9 +147,11 @@ Measured in the game, on a stone platform and on natural ground (windswept hills
 | Walk | From block to block | Straight |
 |---|---|---|
 | 40 blocks along a row | 188 ticks | 188 ticks |
-| 28 blocks east and 28 south | 264 ticks | 195 ticks |
-| 36 blocks east and 18 south | 255 ticks | 195 ticks |
-| 65 walks of about 40 blocks on natural ground | 20,456 ticks | 18,633 ticks, and none was slower |
+| 28 blocks east and 28 south | 264 ticks | 187 ticks |
+| 36 blocks east and 18 south | 255 ticks | 190 ticks |
+| 67 walks of about 40 blocks on natural ground | 21,173 ticks | 18,959 ticks |
+
+The 67 are all the walks that arrived both times. The generated ground was not quite the same in the two runs. In 61 of the walks the route had as many steps and height changes both times: they took 19,104 and 17,216 ticks, and none was slower. Of the other 6, one was slower, on a longer route.
 
 ### Stairs and steps down
 

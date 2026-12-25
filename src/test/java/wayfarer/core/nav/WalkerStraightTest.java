@@ -29,6 +29,17 @@ class WalkerStraightTest {
 		assertEquals(SOUTH_EAST, firstYaw(longer));
 	}
 
+	/** Two blocks to the east for each one to the south. */
+	@Test
+	void facesTheSameWayUpToTheTarget() {
+		Walker w = walker(List.of(new Pos(1, 1, 0), new Pos(1, 1, 1), new Pos(2, 1, 1), new Pos(3, 1, 1), new Pos(3, 1, 2), new Pos(4, 1, 2)));
+		for (int i = 0; i < 19; i++) {
+			Walker.Move m = w.tick(at(0.5 + i * 0.2, 0.5 + i * 0.1));
+			assertEquals(Keys.FORWARD, m.keys());
+			assertEquals(yaw(2, 1), m.yaw(), 1e-3, "after " + i + " ticks");
+		}
+	}
+
 	@Test
 	void goesOnStraightFromWhereverItIs() {
 		Walker w = walker(CORNER);

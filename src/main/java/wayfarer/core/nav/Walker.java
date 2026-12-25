@@ -227,7 +227,9 @@ public final class Walker {
 		Straight way = new Straight(grid, m);
 		// Only when they set out, or turn: a player who is on that way already has a part of the slide behind them.
 		int index = Guide.ahead(steps, next - 1, to -> way.isOpen(to, to.equals(headedFor) ? 0 : m.coastAside(to) + SIDE_MARGIN));
-		if (index == next) index = onRoute(m, steps.get(next)) ? -1 : back(m, way);
+		// A straight way goes on to the middle of its last step, so that the player does not turn to a side right before it.
+		boolean open = index > next || straightFrom != null && way.isOpen(steps.get(next), 0);
+		if (!open) index = onRoute(m, steps.get(next)) ? -1 : back(m, way);
 		if (index < 0) return false;
 		Pos target = steps.get(index);
 		// A step beside the way is passed when the player is as near to the end of the way as the step is.

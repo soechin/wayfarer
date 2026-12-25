@@ -274,6 +274,7 @@ When the player leaves the steps to walk straight over open ground, and when not
 |---|---|
 | `goesStraightAcrossOpenGround` | Over open ground it heads straight for the end of the route |
 | `looksSixStepsAheadAtMost` | It heads for the sixth step at most |
+| `facesTheSameWayUpToTheTarget` | At a slope of 2:1, it faces the same way at every place up to the target |
 | `goesOnStraightFromWhereverItIs` | Beside the route it goes on straight |
 | `keepsToTheStepsWhenItHasTo` | A walk that has to keep to the steps, as on a road, never goes straight |
 | `goesFromStepToStepWhereTheGroundIsNotOpen` | With a wall, a step up or down, a slab, soul sand, a deep drop, fire or water in between, it goes from step to step |

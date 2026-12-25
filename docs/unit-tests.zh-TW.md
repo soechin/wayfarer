@@ -274,6 +274,7 @@
 |---|---|
 | `goesStraightAcrossOpenGround` | 在空曠的地方直直朝路線終點走 |
 | `looksSixStepsAheadAtMost` | 最多朝第六步走 |
+| `facesTheSameWayUpToTheTarget` | 斜率 2:1 時，到目標之前每個位置都面向同一個方向 |
 | `goesOnStraightFromWhereverItIs` | 走在路線旁邊時，照樣直直往前 |
 | `keepsToTheStepsWhenItHasTo` | 必須照著格子走時（例如鋪路），不會走直線 |
 | `goesFromStepToStepWhereTheGroundIsNotOpen` | 中間有牆、高一格、低一格、半磚、靈魂砂、深落差、火或水時，一格一格走 |
