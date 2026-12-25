@@ -38,7 +38,7 @@ When the player already wears the best piece of that item, nothing happens, and 
 
 ### Which piece
 
-- It puts on only what is asked for, and does not look for better armor by itself.
+- It puts on only what is asked for, also over something better, and does not look for better armor by itself.
 - When the player wears one of that item already, it is changed only for a better one.
 
 Of several pieces of that item, the best is the first by this order:
