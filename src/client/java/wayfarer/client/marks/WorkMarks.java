@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,8 +36,8 @@ final class WorkMarks {
 	private static final int DIG = 0xFFA050;
 	/** Design choice: a pale violet for the blocks to place and to use, so that they are not taken for the goal of a walk. RGB. */
 	private static final int OTHERS = 0xC8A0FF;
-	/** Design choice: the same orange over the blocks to dig, so faint that they still look like themselves. ARGB. */
-	private static final int TINT = 0x20FF9640;
+	/** The same orange over the blocks to dig. Design choice: an eighth of it, so faint that they still look like themselves. ARGB. */
+	private static final int TINT = ARGB.color(0x20, DIG);
 	/** Design choice: how much of the blocks to place is seen behind others. ARGB. */
 	private static final int BEHIND = 0x48FFFFFF;
 	/** Design choice: what is added where nothing is before them. Both together are see-through enough not to be taken for a block that is there. ARGB. */
