@@ -74,6 +74,7 @@ The player can walk back with [goto](goto.md):
 
 - It never walks further down at once than a jump goes up, which is a block and a quarter. So it does go from stone down onto mud or soul sand 1.125 blocks lower.
 - The blocks on which the player has walked are not dug to get at something else. Where one of them was ore, it places a block in the hole, the same kind as `make_path` would.
+- Only from a field that lies lower than the ground around it there is no way back: it steps up from the farmland, and `goto` [never drops onto farmland](goto.md#blocks).
 
 It goes around doors, open or not, and does not begin in a doorway. It does not go over leaves either, which go when the logs are gone.
 
