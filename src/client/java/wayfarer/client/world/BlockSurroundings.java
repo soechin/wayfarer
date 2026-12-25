@@ -12,6 +12,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
@@ -39,6 +40,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.placing.PlaceRules;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -71,8 +73,9 @@ public final class BlockSurroundings {
 		Entity carrier = player.getRootVehicle();
 		AABB carried = carrier.getBoundingBox();
 		LevelWith holding = withoutOpen(after);
-		boolean falls = stands(carrier, carried, player.level()) && !stands(carrier, carried, holding);
-		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(carrier, holding) : null, buries, fluid,
+		boolean hangs = !stands(carrier, carried, player.level()) && cobweb(carrier, player.level()) != null && cobweb(carrier, holding) == null;
+		boolean falls = (hangs || stands(carrier, carried, player.level())) && !stands(carrier, carried, holding);
+		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(carrier, holding, hangs) : null, buries, fluid,
 			falling(after, player.getBoundingBox(), pos, false));
 	}
 
@@ -340,6 +343,21 @@ public final class BlockSurroundings {
 		return Shapes.collide(Direction.Axis.Y, body, level.getBlockCollisions(entity, below(body, JUST_BELOW)), -JUST_BELOW) > -JUST_BELOW;
 	}
 
+	/**
+	 * The cobweb in which the player hangs, or what they ride, or null. Of several, the one nearest to the eyes, because a look out of one meets that first.
+	 */
+	public static BlockPos cobweb(LocalPlayer player) {
+		return cobweb(player.getRootVehicle(), player.level());
+	}
+
+	/** Vanilla: whoever is in one sinks slowly ({@code WebBlock.entityInside}), but not a player who flies ({@code Player.makeStuckInBlock}). */
+	private static BlockPos cobweb(Entity entity, BlockGetter level) {
+		if (entity instanceof Player player && player.getAbilities().flying) return null;
+		Vec3 eye = entity.getEyePosition();
+		return BlockPos.betweenClosedStream(entity.getBoundingBox()).filter(pos -> level.getBlockState(pos).is(Blocks.COBWEB) && entity.getBoundingBox()
+			.intersects(new AABB(pos))).map(BlockPos::immutable).min(Comparator.comparingDouble(pos -> new AABB(pos).distanceToSqr(eye))).orElse(null);
+	}
+
 	/** Not a part of the body: what that is in already, such as a gate that closed on the player, does not hold it. */
 	private static AABB below(AABB body, double depth) {
 		return body.setMinY(body.minY - depth).setMaxY(body.minY);
@@ -371,14 +389,20 @@ public final class BlockSurroundings {
 		return melts && level.getBlockState(broken).getBlock() instanceof IceBlock ice ? ice.meltsInto() : Blocks.AIR.defaultBlockState();
 	}
 
-	/** What is bad about the fall of a player, or of what they ride, that has lost the floor, or null. */
-	private static String fall(Entity carrier, LevelWith after) {
+	/**
+	 * What is bad about the fall of a player, or of what they ride, that has lost the floor, or null.
+	 *
+	 * @param hangs whether they hung in a cobweb rather than stood on a floor. Design choice: another one below catches them then, so that they can get out of
+	 *              several, one after the other. Cost: none, they are stuck already.
+	 */
+	private static String fall(Entity carrier, LevelWith after, boolean hangs) {
 		AABB body = carrier.getBoundingBox();
 		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
 		Grid left = (x, y, z) -> {
 			BlockPos at = new BlockPos(x, y, z);
 			BlockState changed = after.changes().get(at);
-			return changed == null ? blocks.cell(x, y, z) : blocks.cell(changed, at);
+			Cell cell = changed == null ? blocks.cell(x, y, z) : blocks.cell(changed, at);
+			return hangs && cell.kind() == Cell.Kind.COBWEB ? Cell.SOLID : cell;
 		};
 		int y = Mth.ceil(body.minY) - 1;
 		List<Pos> floor = BlockPos.betweenClosedStream(Mth.floor(body.minX), y, Mth.floor(body.minZ), Mth.floor(body.maxX), y,

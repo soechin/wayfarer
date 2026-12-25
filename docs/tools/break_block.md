@@ -125,7 +125,7 @@ Any kind of block is broken, also what a player built and blocks of other mods. 
 
 The first one that applies is the reason in the reply:
 
-1. **What holds up the player**, unless the fall is safe; see below.
+1. **What holds up the player**, also a cobweb that they hang in, unless the fall is safe; see below.
 2. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
 3. **What would come down on the player**: a block that keeps up gravel, sand, an anvil, hanging dripstone or the like above the player's body. A player who is already buried may dig all the same, because that is the only way out.
 4. **What nothing the player carries can break**: bedrock and the like; and any block when the hotbar holds nothing but items such as spears, and the rest of the inventory has neither a tool nor an empty slot.
@@ -146,6 +146,7 @@ The player can dig down. They stand still and fall straight down, so it looks at
 - Onto stairs, the fall counts down to their lower half, which the body can meet at an edge.
 - Ice on another block becomes water when it breaks, so it is refused as a fall onto water. Brittle ice does not.
 - At an edge, the body can be over something bad that the player would just miss. That is refused as well; `goto` to the block underfoot puts the player in the middle of it.
+- Out of a cobweb, another one below catches the player.
 
 ### What goes with the block
 
@@ -175,7 +176,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - Silverfish come out of infested stone.
   - Ice becomes water when there is a block below it.
   - Adult piglins within 16 blocks attack the player who breaks something of gold, such as gold ore, or a chest, barrel or shulker box, whether they see it or not.
-- It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block.
+- It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block or hangs in a cobweb.
 - After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
 - Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so `n` is too low.
 - When the player pauses the AI right after the last hit, before the server has answered, the block still breaks. The error then tells of that hit.
@@ -245,6 +246,7 @@ Digging down:
 - Glass underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
 - A block that the body covers only partly, while the one beside it holds the player: nobody falls.
 - Glass underfoot, by a player without gravity: the reply comes although they never land.
+- A cobweb in which the player hangs, with another one below, and then that one with a floor below.
 
 Drops:
 
@@ -264,6 +266,7 @@ Drops:
   - with magma 3 blocks below, or with farmland 2 blocks below
   - with floating gravel right below
   - when it is ice on stone
+- A cobweb in which the player hangs, with nothing within 4 blocks below, or with magma 3 blocks below.
 - The block beside a ladder on top of which the player stands.
 - The scaffolding on the floor, from the end of an arm of scaffolding.
 - The block beside a glass pane, when the player stands on both and would not be over the post that is left.

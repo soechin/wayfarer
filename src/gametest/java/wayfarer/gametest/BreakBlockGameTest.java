@@ -86,6 +86,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			tellsOfTheLastHitWhenCancelledRightAfterIt(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
 			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
+			knowsThatACobwebHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
@@ -366,6 +367,25 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, FRONT.east().below(), "water");
 		checkGone("oak_leaves", FRONT, breakBlock(ctx, mcp, FRONT), "with a vine that hangs down to water");
 		clear(ctx, server);
+	}
+
+	/** In place of the floor, so that the player sinks into it and falls once it is gone. Without a sword it takes too long. */
+	private static void knowsThatACobwebHoldsThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("item replace entity @a hotbar.0 with iron_sword");
+		placeAsGenerated(ctx, server, UNDER, "cobweb");
+		ctx.waitFor(mc -> !mc.player.onGround() && mc.player.getY() < FEET);
+		refuses(ctx, mcp, UNDER, "you would fall 4 blocks or more");
+		placeAsGenerated(ctx, server, UNDER.below(3), "magma_block");
+		refuses(ctx, mcp, UNDER, "you would fall onto magma_block at " + text(UNDER.below(3)));
+		placeAsGenerated(ctx, server, UNDER.below(3), "stone");
+		placeAsGenerated(ctx, server, UNDER.below(), "cobweb");
+		check("OK broke=cobweb pos=" + text(UNDER), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow().replaceFirst(" you=.*", ""),
+			"above another one that catches the player");
+		check("OK broke=cobweb pos=" + text(UNDER.below()) + " you=" + text(UNDER.below(2)), breakBlock(ctx, mcp, UNDER.below()).lines().findFirst().orElseThrow(),
+			"in which the player hangs above a floor");
+		placeAsGenerated(ctx, server, UNDER, "stone");
+		teleport(ctx, server, 0, FEET, 0);
+		placeAsGenerated(ctx, server, UNDER.below(3), "air");
 	}
 
 	/** Down through the floor, on blocks that hang in the air below it. */
