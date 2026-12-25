@@ -47,7 +47,7 @@ public class RespawnGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().adjustSettings(settings -> settings.setGameMode(SelectedGameMode.HARDCORE)).create()) {
 			ctx.waitFor(mc -> mc.player != null && mc.player.onGround());
 			die(ctx, world.getServer());
-			check("ERR NOT_ALLOWED | you cannot come back to life in a hardcore world | hint=ask the player what to do",
+			check("ERR NOT_ALLOWED | you cannot come back to life in a hardcore world | hint=ask the user what to do",
 				mcp.call(ctx, "respawn"), "in a hardcore world");
 			expectDead(ctx, "in a hardcore world");
 		}

@@ -15,12 +15,12 @@ public final class RespawnTool {
 		// Vanilla: a dropped item disappears after 6000 game ticks, 5 minutes (ItemEntity.LIFETIME). They only count while a player is
 		// near enough for it to move (ServerLevel.tick).
 		registry.register("respawn",
-			"Come back to life after you died, which an error DEAD or health=0 in get_status tells. You come back at the bed you "
-				+ "last used with sleep, or at the spawn point of the world. What you carried fell where you died, and disappears after 5 minutes, "
-				+ "which only pass while a player is near it, unless the world lets you keep it. Not possible in a hardcore world. "
-				+ "Answers when you can go on, with dim= and pos= where you are, died_dim= and died_pos= where you died, "
-				+ "died_of= what killed you, such as fall, mob, or lava, which also burns what falls into it, and killer= the kind of mob that did it or "
-				+ "that you were fighting, if there was one.",
+			"Brings you back to life after you died. Call it when an error says DEAD, or get_status says health=0. You come back at the bed that you "
+				+ "last used with sleep, or at the spawn point of the world. The reply: dim= and pos= where you are now, died_dim= and died_pos= where you "
+				+ "died, died_of= what killed you, such as fall, mob or lava, and killer= the kind of mob that did it or that you were fighting, which may "
+				+ "still be there. What you carried lies where you died: go there with goto or make_path to get it back. It disappears after 5 minutes, which "
+				+ "pass only while a player is near it. After died_of=lava, get new things instead, because lava burns what falls into it. When get_status "
+				+ "still lists your things, the world has let you keep them.",
 			ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), (_, cancelled) -> ActionCall.run("respawning", cancelled, respawning::start));
 	}
 }

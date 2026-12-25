@@ -41,7 +41,7 @@ public final class Respawning {
 		// nothing with these tools. Design choice: whether to look around like that is up to the player.
 		if (mc.level.getLevelData().isHardcore()) {
 			return Started.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "you cannot come back to life in a hardcore world",
-				"ask the player what to do"));
+				"ask the user what to do"));
 		}
 		DeathCause cause = ((CauseOfDeath) mc.player).wayfarer$causeOfDeath();
 		// The dead do not move, so the keyboard stays.
@@ -88,7 +88,7 @@ public final class Respawning {
 				case DONE -> respawned(player);
 				case DIED_AGAIN -> ToolResult.error(ErrorCode.DEAD, "you came back to life, but died again");
 				case NOT_LOADED -> ToolResult.error(ErrorCode.TIMEOUT, "you are alive again, but the world around you has not loaded",
-					"wait, then call get_status");
+					"call get_status");
 				case UNCONFIRMED -> ToolResult.error(ErrorCode.DEAD, "you are still dead, because the server did not answer");
 			};
 		}
