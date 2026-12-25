@@ -30,7 +30,7 @@ Choose the next feature in this order:
 - `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package. It fails below 100% of both in what the last rule in `build.gradle` lists, such as the rules for changing the world and what the player carries; a new package with rules of that kind is added there.
 - `mcp` (the server) and `notes` (the file with the notes) use nothing but `core`.
 - The packages in `wayfarer.client`: world reading, actions, behavior, tools; may use Minecraft.
-- Dependencies point downward only: `tools` → behavior (`attacking`, `going`, `mining`, `portal`) → `road` → actions (such as `breaking`) and `nav` → `control` → `world` → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
+- Dependencies point downward only: `tools` → behavior (`attacking`, `escaping`, `going`, `mining`, `portal`) → `road` → actions (such as `breaking`) and `nav` → `control` → `world` → `core`. Packages on the same layer do not reference each other; shared code moves one layer down.
 - `control` runs one action at a time and holds the keys, clicks and screens that the actions share.
 - `mixin` stands beside the layers: it ties the packages to places inside Minecraft, and gives them access to what Minecraft keeps private.
 - Client-only code goes in `src/client`; shared code in `src/main`.
