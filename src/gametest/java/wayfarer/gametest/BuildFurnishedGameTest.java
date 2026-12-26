@@ -69,6 +69,8 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			hangsOnWhatIsNew(ctx, server, mcp);
 			saysWhatCannotStandThere(ctx, server, mcp);
 			saysWhatNoClickMakesOfIt(ctx, server, mcp);
+			growsVines(ctx, server, mcp);
+			laysRails(ctx, server, mcp);
 			furnishesBehindADoor(ctx, server, mcp);
 			goesOnInside(ctx, server, mcp);
 			leavesTheDoorForWhatIsMissing(ctx, server, mcp);
@@ -166,6 +168,26 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: it can only become candle[candles=1] and not candle[candles=3] by being placed; ", reply, "three candles");
 		checkEnd(" | hint=name it as it can stand, then call build again", reply, "three candles");
 		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** All but the last block of such a plant turn into another one as soon as the next is placed. */
+	private static void growsVines(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("twisting_vines 9", "dirt 8"));
+		String vines = "twisting_vines at=0,251..253,0";
+		checkFinished(3, mcp.call(ctx, "build", blocks(vines)), "vines");
+		checkThere(server, "vines", "twisting_vines_plant at=0,251..252,0\ntwisting_vines at=0,253,0");
+		checkStart("OK built=0 already_there=3 ", mcp.call(ctx, "build", blocks(vines)), "vines that are there");
+	}
+
+	/** A single one lies along the way in which the player looks. */
+	private static void laysRails(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (String rails : List.of("rail[shape=east_west] at=0,251,0\npowered_rail[shape=east_west] at=3,251,0", "rail[shape=north_south] at=0,251,0\npowered_rail[shape=north_south] at=3,251,0")) {
+			build(ctx, server, 0, -3);
+			carry(ctx, server, 0, List.of("rail 1", "powered_rail 1"));
+			checkFinished(2, mcp.call(ctx, "build", blocks(rails)), rails);
+			checkThere(server, rails, rails);
+		}
 	}
 
 	/** The house stands already, and its door is closed. */

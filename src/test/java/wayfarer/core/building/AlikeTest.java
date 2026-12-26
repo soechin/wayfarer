@@ -37,6 +37,16 @@ class AlikeTest {
 	}
 
 	@Test
+	void aPlantThatHasGrownOnIsTheOneThatWasPlaced() {
+		assertEquals("stone", Alike.placedAs("stone"));
+		for (String plant : List.of("weeping_vines", "twisting_vines", "cave_vines", "kelp")) {
+			assertEquals(plant, Alike.placedAs(plant));
+			assertEquals(plant, Alike.placedAs(plant + "_plant"));
+			for (String wanted : List.of(plant, plant + "_plant")) assertTrue(isThere(wanted, plant, plant, Map.of("age", "7")), wanted);
+		}
+	}
+
+	@Test
 	void whatIsAskedForOfHowItStandsHasToBeSo() {
 		assertTrue(isThere("oak_stairs[facing=east]", "oak_stairs", "oak_stairs", Map.of("facing", "east", "half", "top")));
 		assertFalse(isThere("oak_stairs[facing=west]", "oak_stairs", "oak_stairs", Map.of("facing", "east", "half", "top")));

@@ -1169,6 +1169,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theBlockIsThereWithTheIdOfTheBlockOrOfItsItem` | 寫 `torch` 時牆上的火把也算；寫 `wall_torch` 時地上的火把不算 |
 | `whatIsAskedForOfHowItStandsHasToBeSo` | 朝另一邊的階梯不算 |
 | `theOtherHalfOfADoorIsNotTheDoor` | 門的上半和床頭都不算是那個方塊 |
+| `aPlantThatHasGrownOnIsTheOneThatWasPlaced` | 藤蔓和海帶下面幾節，算是當初放的那一種 |
 
 ### NeedTest
 

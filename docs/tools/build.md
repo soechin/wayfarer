@@ -113,9 +113,9 @@ missing
 
 ## What counts as done
 
-A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt. So the same call again goes on where the last one has stopped.
+A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. So the same call again goes on where the last one has stopped.
 
-What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`).
+What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
 
 ## What it refuses
 
@@ -304,6 +304,8 @@ On the same floor.
 - Torches on a wall and on the floor, a ladder, lanterns, carpets, a flower and a button on blocks of the same design that are named after them.
 - A door and a bed whose second place is taken, a ladder that could only stand in another way, and a torch in the air: each is left with its reason.
 - A furnace whose front would face a wall, and three candles in one place: the errors with the next step.
+- Vines of the Nether, 3 high: finished, and the same call again has nothing to do.
+- Rails that lie from east to west and from north to south, with the player on the same side each time.
 - A house whose door is closed: from outside the error says that a door is in the way and names a place inside to which `goto` leads. From there the furniture is placed.
 - Pressing B while the player furnishes a house inside: the next call finishes it.
 - A house without its chest, because the player carries none: the door is left as well, with the reason, and what is missing is told. With the chest and the door it is finished.

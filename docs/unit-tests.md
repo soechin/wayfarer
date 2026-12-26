@@ -1169,6 +1169,7 @@ Which block does for one that is wanted.
 | `theBlockIsThereWithTheIdOfTheBlockOrOfItsItem` | A torch at a wall is there for `torch`, and one on the floor is none for `wall_torch` |
 | `whatIsAskedForOfHowItStandsHasToBeSo` | Stairs that face another way are not there |
 | `theOtherHalfOfADoorIsNotTheDoor` | Neither the upper half of a door nor the head of a bed is taken for the block itself |
+| `aPlantThatHasGrownOnIsTheOneThatWasPlaced` | The lower parts of vines and kelp are what was placed there |
 
 ### NeedTest
 

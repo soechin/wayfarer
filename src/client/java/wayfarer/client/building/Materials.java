@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +44,9 @@ final class Materials {
 	/** The same for fences, panes and walls, but not for what hangs on these sides. */
 	private static final Set<String> SIDES = Set.of("north", "east", "south", "west", "up", "down");
 
+	/** Vanilla: how far a vine or kelp still grows is a matter of chance when it is placed ({@code GrowingPlantHeadBlock.getStateForPlacement}). */
+	private static final String AGE_OF_VINE = "age";
+
 	private Materials() {
 	}
 
@@ -57,10 +61,15 @@ final class Materials {
 
 	private static BuildRules.Asked asked(String id) {
 		Item item = placedAs(id);
-		Block named = BlockSurroundings.block(id);
+		Block named = named(id);
 		// Vanilla: a cauldron with water in it belongs to the item of the empty one. A torch and a sign have one for the wall, too, which that item places.
 		boolean other = named != null && item instanceof BlockItem placing && !(item instanceof StandingAndWallBlockItem) && placing.getBlock() != named;
 		return new BuildRules.Asked(id, item != null, item instanceof BlockItem && !other, other ? Carried.id(item) : null);
+	}
+
+	/** The block with that id, or null. */
+	private static Block named(String id) {
+		return BlockSurroundings.block(Alike.placedAs(id));
 	}
 
 	/**
@@ -85,7 +94,7 @@ final class Materials {
 
 	/** The item that places what the AI calls so, which can be the id of a block or of an item, or null if there is neither. Air when no item does. */
 	private static Item placedAs(String id) {
-		Block block = BlockSurroundings.block(id);
+		Block block = named(id);
 		if (block != null) return block.asItem();
 		return Carried.item(id) instanceof BlockItem item ? item : null;
 	}
@@ -98,7 +107,7 @@ final class Materials {
 	/** The blocks that the item can become, such as a torch on the floor and one on a wall, the one with that id first. */
 	private static Stream<Block> blocks(String id) {
 		Item item = placedAs(id);
-		Block named = BlockSurroundings.block(id);
+		Block named = named(id);
 		return Stream.concat(Stream.of(named == null ? ((BlockItem) item).getBlock() : named),
 			Item.BY_BLOCK.entrySet().stream().filter(entry -> entry.getValue() == item).map(Map.Entry::getKey)).distinct();
 	}
@@ -124,7 +133,8 @@ final class Materials {
 	static WantedBlock complete(WantedBlock wanted, Block block) {
 		Map<String, String> state = new LinkedHashMap<>(wanted.state());
 		boolean hangs = block instanceof VineBlock || block instanceof MultifaceBlock;
-		state.keySet().removeIf(name -> BY_NEIGHBORS.contains(name) || !hangs && SIDES.contains(name) || block instanceof ChestBlock && name.equals(HALF_OF_CHEST));
+		state.keySet().removeIf(name -> BY_NEIGHBORS.contains(name) || !hangs && SIDES.contains(name) || block instanceof ChestBlock && name.equals(HALF_OF_CHEST)
+			|| block instanceof GrowingPlantHeadBlock && name.equals(AGE_OF_VINE));
 		Map<String, String> usual = BlockSurroundings.properties(block.defaultBlockState());
 		USUAL.stream().filter(block.defaultBlockState()::hasProperty).forEach(property -> state.putIfAbsent(property.getName(), usual.get(property.getName())));
 		return new WantedBlock(wanted.id(), state);

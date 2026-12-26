@@ -1,12 +1,15 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -19,11 +22,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /** What there is to know of one kind of block in a design, which is the same for all places where it goes. Client thread only. */
 final class Kind {
 	/** What a click and a look alone decide, whatever is around the place. */
 	private static final Set<String> CLICKED = Set.of("facing", "axis", "half", "type", "rotation", "orientation");
+
+	/** Vanilla: the property that says how a rail lies. That of stairs with the same name is a matter of the ones beside them. */
+	private static final String LINE = "shape";
 
 	/** The id of the item that places it. */
 	final String item;
@@ -35,6 +42,8 @@ final class Kind {
 	final boolean held;
 	private final Block block;
 	private final WantedBlock wanted;
+	/** Along which axis a rail is to lie, or null when that does not matter. */
+	private final Direction.Axis line;
 	/** Which blocks do for it, as far as that was asked before: to compare their names takes much longer than to read them. */
 	private final Map<BlockState, Boolean> there = new IdentityHashMap<>();
 	/** What clicks do, when that is the same everywhere; otherwise null. */
@@ -45,6 +54,7 @@ final class Kind {
 		stack = new ItemStack(Carried.item(item));
 		block = Materials.block(asked);
 		wanted = Materials.complete(asked, block);
+		line = block instanceof BaseRailBlock ? line(asked.state().get(LINE)) : null;
 		placed = Materials.placed(wanted, block);
 		held = Materials.isHeld(player, placed);
 		boolean looksAround = held || block instanceof AbstractBedBlock || block instanceof ChestBlock || !CLICKED.containsAll(wanted.state().keySet());
@@ -53,13 +63,33 @@ final class Kind {
 
 	/** Whether that block is as the design wants it. */
 	boolean isThere(BlockState state) {
-		return there.computeIfAbsent(state, there -> Alike.isThere(wanted, BlockSurroundings.id(there), Carried.id(there.getBlock().asItem()),
-			BlockSurroundings.properties(there)));
+		return there.computeIfAbsent(state, there -> {
+			String id = Alike.placedAs(BlockSurroundings.id(there));
+			return Alike.isThere(wanted, id, Carried.id(BlockSurroundings.block(id).asItem()), BlockSurroundings.properties(there));
+		});
 	}
 
 	/** Whether that is the first one of two slabs that the design wants in one place. */
 	boolean isBegun(BlockState state) {
 		return isDouble() && state.is(block) && !isThere(state);
+	}
+
+	/**
+	 * Whether a rail comes to lie along the wanted line. Vanilla: that goes by where the player looks ({@code BaseRailBlock.getStateForPlacement}), and the
+	 * rails beside it can turn it afterwards, so it matters only while it is placed, and not for a curve.
+	 */
+	private boolean isAlong(BlockState state) {
+		return line == null || line.equals(line(BlockSurroundings.properties(state).get(LINE)));
+	}
+
+	/** Along which axis a rail of that shape lies, or null for a curve and when nothing is said about it. */
+	private static Direction.Axis line(String shape) {
+		RailShape rail = Stream.of(RailShape.values()).filter(known -> known.getName().equals(shape)).findFirst().orElse(null);
+		return switch (rail) {
+			case NORTH_SOUTH, ASCENDING_NORTH, ASCENDING_SOUTH -> Direction.Axis.Z;
+			case EAST_WEST, ASCENDING_EAST, ASCENDING_WEST -> Direction.Axis.X;
+			case null, default -> null;
+		};
 	}
 
 	private boolean isDouble() {
@@ -81,7 +111,7 @@ final class Kind {
 	Predicate<BlockState> next(BlockState before) {
 		if (!isTurned()) return _ -> true;
 		boolean first = isDouble() && !isBegun(before);
-		return state -> isThere(state) || first && state.is(block);
+		return state -> isThere(state) && isAlong(state) || first && state.is(block);
 	}
 
 	/** What is known already of clicks for a place where that block is, or null when each place is a matter of its own. */
