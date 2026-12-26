@@ -447,6 +447,18 @@
 | `whoeverHasFallenBesideItGoesOnFromThere` | 已經落到水池裡時，直接往岸邊去，不回瀑布底下 |
 | `eachBlockDownGetsItsOwnTime` | 往下每一格最多 50 tick，超過就是卡住 |
 
+### GazeTest
+
+走路時視線抬高或放低多少。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onLevelGroundThePlayerLooksStraightAhead` | 不抬頭也不低頭 |
+| `upStairsTheyLookUpAndDownStairsDown` | 每步升降一格的階梯上，抬頭或低頭 45 度 |
+| `whatIsFartherAwayDoesNotCountYet` | 7 步之後才往上的一階不影響 |
+| `nearTheEndTheLookLevelsOut` | 只剩兩階往上時，抬得比一直往上的階梯少；到終點時平視 |
+| `theLookTurnsSlowly` | 每 tick 轉 5 度，不會轉過頭 |
+
 ### WayTest
 
 走到哪裡了。

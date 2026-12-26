@@ -213,10 +213,11 @@ public class GotoGameTest implements FabricClientGameTest {
 			});
 	}
 
-	/** Along the straight line, which is a quarter shorter than one row to the east and one to the south. */
+	/** Along the straight line, which is a quarter shorter than one row to the east and one to the south. The player looks down at first, as after digging. */
 	private static void straightAcross(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		server.runCommand("fill " + X + " " + Y + " " + OPEN_Z + " " + (X + OPEN_EAST) + " " + Y + " " + (OPEN_Z + OPEN_SOUTH) + " stone");
 		teleport(ctx, server, X, FEET, OPEN_Z);
+		ctx.runOnClient(mc -> mc.player.setXRot(90));
 		var walk = mcp.send("goto", target(X + OPEN_EAST, FEET, OPEN_Z + OPEN_SOUTH));
 		int ticks = 0;
 		while (!walk.isDone()) {
@@ -227,6 +228,8 @@ public class GotoGameTest implements FabricClientGameTest {
 			if (beside > 1) throw new AssertionError("goto should walk straight across, but was " + beside + " blocks beside the line");
 		}
 		check("OK pos=" + (X + OPEN_EAST) + "," + FEET + "," + (OPEN_Z + OPEN_SOUTH), mcp.await(ctx, "goto", walk), "straight across");
+		float pitch = ctx.computeOnClient(mc -> mc.player.getXRot());
+		if (pitch != 0) throw new AssertionError("goto should look straight ahead on level ground, but looks " + pitch + " degrees down");
 		double alongTheRows = (OPEN_EAST + OPEN_SOUTH) * Moves.ticks(0);
 		if (ticks >= alongTheRows) throw new AssertionError("goto took " + ticks + " ticks straight across; along the rows it would take " + alongTheRows);
 	}
