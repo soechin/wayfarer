@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Input;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.Aside;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.control.Control;
 import wayfarer.core.hud.Phrase;
@@ -143,7 +144,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 		Control pause = new Control();
 		AtomicBoolean aside = new AtomicBoolean();
-		PlayerControl control = new PlayerControl(pause, List.of(_ -> aside.get()), List.of());
+		PlayerControl control = new PlayerControl(pause, List.of(_ -> aside.get() ? Aside.Taken.STANDING : Aside.Taken.NO), List.of());
 		// A listener cannot be taken away again, and this control must not play on beside the real one in the scenarios that follow.
 		AtomicBoolean over = new AtomicBoolean();
 		ctx.runOnClient(_ -> ClientTickEvents.START_CLIENT_TICK.register(mc -> {

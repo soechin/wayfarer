@@ -60,6 +60,7 @@
 			"wayfarer.gametest.SwitchBlockGameTest",
 			"wayfarer.gametest.FishGameTest",
 			"wayfarer.gametest.BarterGameTest",
+			"wayfarer.gametest.FallingGameTest",
 			"wayfarer.gametest.FarmingGameTest",
 			"wayfarer.gametest.ThrowEyeGameTest",
 			"wayfarer.gametest.AttackGameTest",

@@ -97,6 +97,7 @@ Which falls straight down are safe when the floor goes away.
 | Test | What it checks |
 |---|---|
 | `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
+| `whoCanFallFartherIsHurtFromFartherUp` | A player who can fall 5 blocks unhurt is hurt from 6 on, and not from 4 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
@@ -2465,6 +2466,19 @@ When a player who is in lava looks for a way out.
 | `bobbingUpDoesNotEndTheWait` | One who bobs up into the air and falls back goes on waiting |
 | `whoeverWasOutLooksAtOnce` | One who stood outside and gets into lava again looks at once |
 | `whoeverGotOutByThemselvesLooksAtOnceToo` | So does one who fell back in right after getting out, even from the air |
+
+### SplashTest
+
+What a player who falls does with a bucket of water, and when.
+
+| Test | What it checks |
+|---|---|
+| `doesNothingWhenTheFallDoesNotHurt` | A fall that does not hurt is left alone |
+| `getsReadyUntilTheGroundIsWithinReach` | They take the bucket in hand, and pour as soon as a click puts the water there |
+| `takesTheWaterBackOnceTheyAreInIt` | They wait until they are down, take the water back, and are done when it is gone |
+| `givesUpWaterThatStaysThere` | After 20 tries the water stays there |
+| `triesAsOftenWithTheNextWater` | After the next fall they have 20 tries again |
+| `countsTheTriesAlsoWhenTheWaterIsGoneInBetween` | When the server puts the water back each time, it is over after 20 tries, too |
 
 ## Eating (`core/eating`)
 

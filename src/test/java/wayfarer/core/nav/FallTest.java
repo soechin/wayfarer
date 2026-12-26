@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FallTest {
 	/** The floor that is gone, in the column of the body and in the one beside it. */
@@ -23,6 +25,15 @@ class FallTest {
 		assertNull(danger(0.25, GONE), "3.75 blocks down, from one partial block onto another");
 		grid.set(0, -3, 0, Cell.SOLID);
 		assertNull(danger(1, GONE), "3 blocks down");
+	}
+
+	@Test
+	void whoCanFallFartherIsHurtFromFartherUp() {
+		assertTrue(Fall.hurts(4, Body.SAFE_FALL_DISTANCE));
+		assertFalse(Fall.hurts(3.99, Body.SAFE_FALL_DISTANCE));
+		assertTrue(Fall.hurts(3.9999999, Body.SAFE_FALL_DISTANCE), "vanilla adds a little");
+		assertFalse(Fall.hurts(5.9, 5));
+		assertTrue(Fall.hurts(6, 5));
 	}
 
 	@Test

@@ -32,16 +32,16 @@ public final class Blocking implements Aside {
 	private AbstractHurtingProjectile blocked;
 
 	@Override
-	public boolean takes(LocalPlayer player) {
+	public Taken takes(LocalPlayer player) {
 		// One who jumps over a gap has to get to the other side, and one in lava out of it.
 		boolean goesOn = player.isSpectator() || PlayerMotion.inTheAir(player) || player.isInLava();
 		blocked = goesOn || !Shield.isReady(player) ? null : next(player);
-		if (blocked == null) return false;
+		if (blocked == null) return Taken.NO;
 		new Shield(player).raise();
 		// Vanilla: what counts is on which side of the player it is when it hits, and that can be behind them when it comes from above.
 		Vec3 hit = meets(blocked, player.getBoundingBox().inflate(MARGIN), Vec3.ZERO);
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, hit == null ? blocked.position() : hit);
-		return true;
+		return Taken.STANDING;
 	}
 
 	/** The nearest that hits, or that the player has stopped for and that has not flown by: whoever lowered the shield and went on could walk into it. */

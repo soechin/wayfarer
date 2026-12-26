@@ -40,14 +40,22 @@ public final class PlayerControl {
 		Future<?> cancelled, boolean reacts) {
 	}
 
+	/**
+	 * What stands in for the player's keys for a tick.
+	 *
+	 * @param before what did so before, or the keyboard
+	 */
+	private record Rest(LocalPlayer player, ClientInput before, ClientInput input) {
+	}
+
 	private final Control control;
 	private final List<Aside> asides;
 	private final List<Reflex> reflexes;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
-	/** The same while an {@link Aside} takes the player, or null. */
-	private ClientInput rest;
+	/** Set while an {@link Aside} has taken their keys, or null. */
+	private Rest rest;
 
 	/**
 	 * Does nothing by itself until somebody calls {@link #tick}.
@@ -130,6 +138,7 @@ public final class PlayerControl {
 	}
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {
+		goOnAfterAnAside();
 		active = new Active(action, player, AfloatInput.without(player.input), new CompletableFuture<>(), cancelled, reacts);
 		given = action.input();
 		player.input = given;
@@ -219,20 +228,23 @@ public final class PlayerControl {
 
 	/** Whether an {@link Aside} takes the player in this tick, in which the action gets none. */
 	private boolean isTaken(LocalPlayer player) {
-		if (player.isDeadOrDying() || asides.stream().noneMatch(aside -> aside.takes(player))) return false;
-		if (active != null && player.input == given) {
-			rest = new RestInput(given.keyPresses.shift());
-			player.input = rest;
+		if (player.isDeadOrDying()) return false;
+		Aside.Taken taken = asides.stream().map(aside -> aside.takes(player)).filter(how -> how != Aside.Taken.NO).findFirst().orElse(Aside.Taken.NO);
+		if (taken == Aside.Taken.NO) return false;
+		boolean sneaks = taken == Aside.Taken.SNEAKING;
+		// While the AI thinks nobody presses anything, or it would not come to this.
+		if (active == null ? sneaks : player.input == given) {
+			rest = new Rest(player, player.input, new RestInput(sneaks || player.input.keyPresses.shift()));
+			player.input = rest.input();
 		}
 		return true;
 	}
 
 	private void goOnAfterAnAside() {
-		if (active != null && rest != null) {
-			if (active.player().input == rest) active.player().input = given;
-			active.action().afterAnAside();
-		}
+		if (rest == null) return;
+		if (rest.player().input == rest.input()) rest.player().input = rest.before();
 		rest = null;
+		if (active != null) active.action().afterAnAside();
 	}
 
 	private void interrupt(Action.Interruption why) {

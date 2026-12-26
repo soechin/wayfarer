@@ -33,8 +33,8 @@ public final class HittingBack implements Aside {
 	private Projectile aimed;
 
 	@Override
-	public boolean takes(LocalPlayer player) {
-		if (player.isSpectator()) return false;
+	public Taken takes(LocalPlayer player) {
+		if (player.isSpectator()) return Taken.NO;
 		AttackKey attack = (AttackKey) Minecraft.getInstance();
 		// Once is enough. Over a slow connection it goes on flying at the player for a while, and another hit would send it where they look by then.
 		Projectile shot = player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(WITHIN), one -> one.isPickable()
@@ -42,7 +42,7 @@ public final class HittingBack implements Aside {
 			.stream().min(Comparator.comparing(player::distanceToSqr)).orElse(null);
 		HitBack move = shot == null ? HitBack.NONE : move(player, shot);
 		aimed = shot;
-		if (move == HitBack.NONE) return false;
+		if (move == HitBack.NONE) return Taken.NO;
 		UseKey use = (UseKey) Minecraft.getInstance();
 		if (move == HitBack.HIT) {
 			// Vanilla: nobody hits while they use an item, such as a shield.
@@ -52,7 +52,7 @@ public final class HittingBack implements Aside {
 			use.wayfarer$hold();
 		}
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, move == HitBack.HIT ? nearest(player, shot) : away(player, shot));
-		return true;
+		return Taken.STANDING;
 	}
 
 	private HitBack move(LocalPlayer player, Projectile shot) {

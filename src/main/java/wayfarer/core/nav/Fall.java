@@ -16,7 +16,16 @@ public final class Fall {
 
 	/** Whether a fall of that many blocks can hurt, see {@link Body#MAX_DROP}. */
 	static boolean hurts(double blocks) {
-		return blocks >= Body.MAX_DROP + 1;
+		return hurts(blocks, Body.SAFE_FALL_DISTANCE);
+	}
+
+	/**
+	 * The same for a player who can fall farther, as with a potion for jumping. Vanilla: {@code LivingEntity.calculateFallPower}, also the small rest.
+	 *
+	 * @param safe their {@code Attributes.SAFE_FALL_DISTANCE}
+	 */
+	public static boolean hurts(double blocks, double safe) {
+		return blocks + 1.0E-6 - safe >= 1;
 	}
 
 	/** Whether coming down that many blocks onto {@code ground} can destroy a crop. */

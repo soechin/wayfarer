@@ -220,6 +220,27 @@ Its limits:
 - Food that the player is eating has to wait: they begin with it anew.
 - The server hears of the hit later over a slow connection, and the fireball of a ghast flies more than a block in a tick. Measured while building, with delays there and back: with 50 ms 19% still hit instead of 59%, with 100 ms 46% instead of 55%, and with 200 ms 73% instead of 79%.
 
+## Falls
+
+A player who falls so far that it hurts, which is 4 blocks or more, pours a bucket of water where they come down, falls into it and takes it back. As with a [fireball](#fireballs), what they are doing waits and goes on, nobody is told, and it holds under the same conditions while the AI thinks.
+
+- In the last second of the fall they take the bucket in hand and sneak, because water would go into leaves or a slab otherwise. They pour it as soon as the ground is within reach.
+- They need a bucket of water anywhere in the inventory, and a game mode in which they may place blocks.
+- They leave it when they come down in water or lava, glide, fly, ride, fall slowly, or are where water evaporates, as in the nether.
+
+Measured:
+
+| Falls | Unhurt, and the bucket is full again |
+|---|---|
+| Straight down 4 to 250 blocks, onto the middle or the edge of 10 kinds of ground such as leaves, a slab, a chest and a fence; 48 of them with a delay of 200 ms there and back | 248 of 248 |
+| 9 to 38 blocks with a speed to the side, onto level and rough ground; 90 of them with that delay | 268 of 270 |
+
+Its limits:
+
+- Of the two, one died: they came down on the last 2 hundredths of a block, and slid off it before they touched the water. The other lost 2 health, because the server put them back into the air after they had poured it.
+- The water washes away what it always does, such as a torch or a flower where they come down.
+- Food that the player is eating has to wait: they begin with it anew.
+
 ## In water
 
 A player who presses nothing sinks 1 block in 2 seconds (measured), and does not come up again. So while the AI plays, the player holds jump by themselves in water that is too deep to stand in, and stays at the surface, where they can breathe:
@@ -488,6 +509,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - While the AI thinks, during `goto`, `make_path` over a drop, `break_block`, `eat` and a fight, the player hits the fireball of a ghast back. It kills the ghast, the player keeps all of their health, and the action succeeds.
 - The same with three shots of a blaze and a shield, which hurt them neither and set nobody on fire.
 - While the AI is paused, the fireball hits the player.
+
+### FallingGameTest
+
+- A player who falls 30 blocks onto the edge of stone, of leaves and of a fence while the AI thinks keeps all of their health, carries the bucket of water again, leaves no water behind, and is moved by the keyboard. So does one who is eating, and the meal succeeds.
+- After 3 blocks, and in water, they still have their pickaxe in hand.
+- Without water, and in the nether with it, a fall of 10 blocks costs 7 health, and the pickaxe is still in hand.
 
 ### GetSurroundingsGameTest
 

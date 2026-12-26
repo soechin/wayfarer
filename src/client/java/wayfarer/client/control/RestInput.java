@@ -20,9 +20,14 @@ public final class RestInput extends ClientInput {
 		this(false);
 	}
 
-	/** @param sneaks whether the player goes on sneaking, as one who leans out over a drop has to */
+	/**
+	 * Vanilla: whether the player crouches is decided by the keys of the last tick, so they are there from the start ({@code LocalPlayer.aiStep}).
+	 *
+	 * @param sneaks whether the player goes on sneaking, as one who leans out over a drop has to
+	 */
 	RestInput(boolean sneaks) {
 		this.sneaks = sneaks;
+		if (sneaks) keyPresses = SNEAK;
 	}
 
 	/** Whether a player who presses nothing would sink. */

@@ -97,6 +97,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `lessThanFourBlocksDownIsSafe` | 掉 3.75 格安全，4 格不行 |
+| `whoCanFallFartherIsHurtFromFartherUp` | 掉 5 格也不會受傷的玩家，從 6 格起才會受傷，4 格不會 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
 | `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平的方塊、門、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
@@ -2465,6 +2466,19 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `bobbingUpDoesNotEndTheWait` | 浮出熔岩到空中又落回去，要繼續等 |
 | `whoeverWasOutLooksAtOnce` | 在外面站穩過，再掉進去就馬上找 |
 | `whoeverGotOutByThemselvesLooksAtOnceToo` | 剛出來就又掉回去也一樣，從空中掉回去也算 |
+
+### SplashTest
+
+墜落的玩家什麼時候用水桶、怎麼用。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `doesNothingWhenTheFallDoesNotHurt` | 不會受傷的墜落不管 |
+| `getsReadyUntilTheGroundIsWithinReach` | 先拿好水桶，一搆得到落點就倒 |
+| `takesTheWaterBackOnceTheyAreInIt` | 等落地才把水收回來，水不見了就結束 |
+| `givesUpWaterThatStaysThere` | 試了 20 次還收不回來，就留著 |
+| `triesAsOftenWithTheNextWater` | 下一次墜落又可以試 20 次 |
+| `countsTheTriesAlsoWhenTheWaterIsGoneInBetween` | 伺服器每次都把水放回去時，也是試 20 次就結束 |
 
 ## 吃喝（`core/eating`）
 

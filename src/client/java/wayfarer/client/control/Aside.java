@@ -7,9 +7,18 @@ import net.minecraft.client.player.LocalPlayer;
  * {@link PlayerControl} asks it on the client thread.
  */
 public interface Aside {
+	/** What it does with the player in the coming tick. */
+	enum Taken {
+		/** Nothing. */
+		NO,
+		/** They press no keys to move, but go on sneaking when they do. */
+		STANDING,
+		SNEAKING
+	}
+
 	/**
-	 * Asked before anything else in every tick in which nothing keeps the player from it. When it answers true, it has turned the player and pressed what it
-	 * needs for the coming tick, in which they do not walk.
+	 * Asked before anything else in every tick in which nothing keeps the player from it. When it takes them, it has turned them and pressed what it needs for
+	 * the coming tick.
 	 */
-	boolean takes(LocalPlayer player);
+	Taken takes(LocalPlayer player);
 }
