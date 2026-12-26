@@ -1,0 +1,192 @@
+package wayfarer.client.building;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.breaking.Tools;
+import wayfarer.client.control.Ready;
+import wayfarer.client.road.Access;
+import wayfarer.client.road.Pillar;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.building.BlockLines.Block;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.road.HelperBlocks;
+
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+/**
+ * The blocks that are there only for the work: the pillar that the player stands on, and those beside a place that touches nothing else. Client thread
+ * only.
+ */
+final class Helpers {
+	/** Estimated, not measured: how many ticks it takes to walk to a helper block besides breaking it, from anywhere around a house. */
+	private static final int WALK = 60;
+	/** Estimated, not measured: how many ticks it takes to jump and to place a block under the feet, and to fall down when it is gone. */
+	private static final int RAISE = 15;
+
+	private final LocalPlayer player;
+	private final Site site;
+	private final Pillar pillar;
+	private final Access access;
+	/** Those beside a place, and which place that is; null for the rest of a pillar that the player has fallen from. */
+	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
+	/** Those that could not be taken away. */
+	private final Set<Pos> stay = new HashSet<>();
+
+	Helpers(LocalPlayer player, Site site, HelperBlocks blocks) {
+		this.player = player;
+		this.site = site;
+		pillar = new Pillar(player, blocks);
+		access = new Access(player, _ -> false);
+	}
+
+	/** Takes note of where the player stands now, and of what somebody else has taken away. */
+	void look(Pos place) {
+		if (!pillar.holds(place)) fallen();
+		beside.keySet().removeIf(block -> !site.isSolid(block));
+	}
+
+	/** Takes note that the player does not get down from the pillar block by block any more. What is there of it counts as the others do. */
+	void fallen() {
+		pillar.blocks().forEach(block -> beside.put(block, null));
+		pillar.leave();
+	}
+
+	/** Whether the player stands on the pillar. */
+	boolean hold(Pos place) {
+		return pillar.holds(place);
+	}
+
+	/** The place where the pillar stands, or the same place when the player does not stand on it. */
+	Pos foot(Pos place) {
+		return hold(place) ? pillar.blocks().getFirst() : place;
+	}
+
+	/** The blocks of the pillar. */
+	List<Pos> pillar() {
+		return pillar.blocks();
+	}
+
+	private Stream<Pos> all() {
+		return Stream.concat(beside.keySet().stream(), pillar.blocks().stream());
+	}
+
+	boolean has(Pos block) {
+		return beside.containsKey(block) || pillar.has(block);
+	}
+
+	/** Whether none is there any more. */
+	boolean isGone() {
+		return all().noneMatch(site::isSolid);
+	}
+
+	/** How many more the player can stand on with what they carry. */
+	int growth() {
+		return pillar.growth();
+	}
+
+	/** How many ticks it takes about to place one more under the player's feet and to take it away again. */
+	double each(Pos place) {
+		return RAISE + (growth() == 0 ? 0 : pillar.breaking(place));
+	}
+
+	/** Whether they can stand there on so many more, and take these away again. */
+	boolean fit(Grid grid, Pos place, int higher) {
+		return pillar.fits(grid, place, higher) && Stream.iterate(place, block -> block.up(1)).limit(higher).noneMatch(site::isWet);
+	}
+
+	/**
+	 * Placing one there. It counts as one of them from now on, because the server can still place it when the player is stopped meanwhile.
+	 *
+	 * @param target the place that it is for, or null for one to stand on
+	 */
+	Ready place(Pos block, Pos target) {
+		Ready ready = pillar.raise(block);
+		if (ready.action() != null) beside.put(block, target);
+		return ready;
+	}
+
+	/** Takes note that the player stands on the one that was placed last. */
+	void raised(Pos place) {
+		beside.remove(place);
+		pillar.raised(place);
+	}
+
+	/** Taking away the one that the player stands on. */
+	Ready lower() {
+		return pillar.lower();
+	}
+
+	void lowered() {
+		pillar.lowered();
+	}
+
+	/** How many ticks it takes about to take all of them away. */
+	int ticks() {
+		return beside.keySet().stream().filter(block -> !stay.contains(block)).mapToInt(block -> WALK + breaking(block)).sum()
+			+ pillar.blocks().stream().mapToInt(this::breaking).sum();
+	}
+
+	private int breaking(Pos block) {
+		BlockPos at = BlockSurroundings.at(block);
+		return Tools.ticks(player, player.level().getBlockState(at), at).orElse(0);
+	}
+
+	/** Those beside places that are no longer needed, because these have got their block. */
+	private List<Pos> done(Predicate<Pos> isLeft) {
+		return beside.entrySet().stream().filter(block -> !stay.contains(block.getKey()) && (block.getValue() == null || !isLeft.test(block.getValue())))
+			.map(Map.Entry::getKey).toList();
+	}
+
+	/** The first of them that is no longer needed and that the player can take away from where they are, or null. */
+	Pos toClear(Pos place, Predicate<Pos> isLeft) {
+		Vec3 eye = player.position().add(0, player.getEyeHeight(Pose.STANDING), 0);
+		return done(isLeft).stream().filter(block -> isInSight(eye, block, place)).findFirst().orElse(null);
+	}
+
+	/**
+	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none stay.
+	 *
+	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
+	 */
+	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft) {
+		for (Pos block : done(isLeft)) {
+			PathFinder.Result way = access.way(grid, place, block, from -> !(here && from.equals(place)) && isInSight(access.eyes(grid, from, 0), block, from));
+			if (way.found()) return way.steps();
+			stay.add(block);
+		}
+		return null;
+	}
+
+	private boolean isInSight(Vec3 eye, Pos block, Pos place) {
+		return access.reaches(eye, block) && BlockSurroundings.at(block).equals(access.toDig(eye, block, place.down(1)));
+	}
+
+	void cleared(Pos block) {
+		beside.remove(block);
+	}
+
+	/** Leaves it where it is, because it could not be taken away. */
+	void giveUp(Pos block) {
+		stay.add(block);
+	}
+
+	/** For the reply. */
+	List<Block> told() {
+		return all().filter(site::isSolid).sorted(Pos.UPWARD).map(block -> new Block(block, BlockSurroundings.id(state(block)), null)).toList();
+	}
+
+	private BlockState state(Pos block) {
+		return player.level().getBlockState(BlockSurroundings.at(block));
+	}
+}

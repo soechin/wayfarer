@@ -4,6 +4,8 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.escaping.Escaping;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
+import wayfarer.client.world.WorldNotes;
+import wayfarer.core.building.Remembered;
 import wayfarer.core.control.Control;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
@@ -16,6 +18,8 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.ToolRegistry;
+import wayfarer.notes.BuildingMemory;
+import wayfarer.notes.WorldFolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -61,6 +65,9 @@ public final class GetStatusTool {
 				+ "when there is something to tell, air= is how many seconds of air you have left under water, level= your experience level, xp= how "
 				+ "many points of the next one you have, and effects has a line for each, for example poison, with level= when it is stronger than "
 				+ "usual and left= how long it lasts.\n"
+				+ "unfinished_build is a building that you have begun with build: at= is the box around it, dim= the dimension, and missing= what you "
+				+ "still have to get for it, left out when you carry enough. To go on, call build without blocks. unreadable=true means that its file "
+				+ "cannot be read: call build without blocks, which says what to do.\n"
 				+ "The items: free= is the number of empty inventory slots. Each kind has a line: n= is how many when there is more than one, uses= "
 				+ "how often it can still be used before it breaks, kind= which potion it is, enchantments= what is on it with the levels, "
 				+ "in_hand=true, offhand=true or worn=true where you have it, and name= what somebody has called it, with _ for spaces and signs: "
@@ -70,11 +77,14 @@ public final class GetStatusTool {
 				+ "inventory_full when the last empty slot is gone: make room with drop, chest or place_block.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
 				reflexes.awaitEnd(LONGEST_WAIT, cancelled);
-				return ClientThread.call(() -> read(control));
+				// The disk is read on the thread of the call.
+				WorldFolder world = ClientThread.call(() -> WorldNotes.folder(Minecraft.getInstance()));
+				Remembered building = new BuildingMemory(world).recall();
+				return ClientThread.call(() -> read(control, building));
 			});
 	}
 
-	private static ToolResult read(Control control) {
+	private static ToolResult read(Control control, Remembered building) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		Kv kv = Kv.of("OK").put("paused", control.paused() ? true : null);
@@ -88,7 +98,12 @@ public final class GetStatusTool {
 		condition(player).addTo(kv)
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName())
 			.put("difficulty", mc.level.getDifficulty().getSerializedName());
-		return ToolResult.ok(kv + "\n" + effects(player) + items(player));
+		return ToolResult.ok(kv + "\n" + building(player, building) + effects(player) + items(player));
+	}
+
+	private static String building(LocalPlayer player, Remembered building) {
+		String line = building.line(item -> Carried.count(player, Carried.item(item)));
+		return line == null ? "" : line + "\n";
 	}
 
 	/** Vanilla keeps the points only as a part of what the next level needs. */

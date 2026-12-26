@@ -20,6 +20,7 @@
 | [mine](docs/tools/mine.zh-TW.md) | 挖掉整條礦脈或砍下整棵樹，並撿起掉落物 |
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
+| [build](docs/tools/build.zh-TW.md) | 把 AI 設計的東西整個蓋出來，例如房子、牆或傳送門框，並記住還沒蓋完的部分 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
 | [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，釀好時會收到通知 |
@@ -118,7 +119,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`make_path`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。
+- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。
 
 ## 開發
 

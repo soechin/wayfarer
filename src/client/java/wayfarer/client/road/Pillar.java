@@ -18,6 +18,7 @@ import wayfarer.core.road.HelperBlocks;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 
 /** The blocks that the player places under their own feet to get at what is higher, and takes away again. Client thread only. */
@@ -43,6 +44,11 @@ public final class Pillar {
 		return placed.contains(block);
 	}
 
+	/** Those that are there, the highest last. */
+	public List<Pos> blocks() {
+		return List.copyOf(placed);
+	}
+
 	/** How many more blocks it can get with what the player carries. */
 	public int growth() {
 		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.kinds().stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum());
@@ -58,10 +64,18 @@ public final class Pillar {
 		return true;
 	}
 
-	/** Placing one more where the player stands. */
+	/** Placing one more where the player stands, or anywhere else, to place another block against it. Asks {@link #growth} first. */
 	public Ready raise(Pos place) {
-		String material = blocks.choose(id -> Carried.count(player, Carried.item(id)) > 0, id -> ticks(Carried.item(id), place)).orElseThrow();
-		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(material, Map.of()));
+		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(material(place), Map.of()));
+	}
+
+	/** How many ticks it takes to take away the one that comes next, when it is placed there. Asks {@link #growth} first, too. */
+	public int breaking(Pos place) {
+		return ticks(Carried.item(material(place)), place);
+	}
+
+	private String material(Pos place) {
+		return blocks.choose(id -> Carried.count(player, Carried.item(id)) > 0, id -> ticks(Carried.item(id), place)).orElseThrow();
 	}
 
 	public void raised(Pos place) {

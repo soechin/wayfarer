@@ -24,7 +24,7 @@ public final class WorldNotes {
 	}
 
 	/** Null on a server that the game knows nothing of: vanilla always does, but another mod can connect without telling. */
-	private static WorldFolder folder(Minecraft mc) {
+	public static WorldFolder folder(Minecraft mc) {
 		if (mc.getSingleplayerServer() != null) return WorldFolder.ofSave(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		ServerData server = mc.getCurrentServer();
 		return server == null ? null : WorldFolder.ofServer(mc.gameDirectory.toPath(), key(server));

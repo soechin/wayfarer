@@ -20,6 +20,7 @@ You watch in the same game, and can stop the AI at any time.
 | [mine](docs/tools/mine.md) | Mines a whole vein of ore or fells a whole tree, and picks up what drops |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
+| [build](docs/tools/build.md) | Places all blocks of what the AI has designed, such as a house, a wall or a portal frame, and remembers what is not finished |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
 | [brew](docs/tools/brew.md) | Brews potions in a brewing stand within reach, out of bottles and ingredients that the player carries, and hears when they are done |
@@ -118,7 +119,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `make_path`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds.
+- `mine` can take 55 seconds, and `goto`, `make_path`, `build`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds.
 
 ## Development
 

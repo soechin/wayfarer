@@ -74,6 +74,23 @@ items free=36
 | `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式 |
 | `difficulty` | `peaceful`、`easy`、`normal` 或 `hard`。越高時生物打得越痛；只有 `hard` 會餓死 | 客戶端世界的難度 |
 
+## 沒蓋完的建築
+
+這個世界記住了 [build](build.zh-TW.md#沒蓋完的建築) 沒蓋完的東西時，第二行會寫出來：
+
+```
+unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_planks:770,glass:44
+```
+
+| 鍵 | 意思 |
+|---|---|
+| `at` | 它的範圍：`x,y,z`，每個是範圍或一個數字 |
+| `dim` | 它在哪個維度 |
+| `missing` | 每種方塊還要再拿到幾塊：上次 `build` 結束時還沒放的，減掉玩家現在身上有的。夠用時省略 |
+| `unreadable` | 存它的檔案壞掉時，只寫 `true`，沒有別的。不寫 `blocks` 呼叫 `build`，會說怎麼繼續 |
+
+內容只來自那個檔案，不看世界，因為它可能在很遠的地方。
+
 ## 效果
 
 玩家身上有效果時才有 `effects` 這行，好的壞的都算。下面每種效果一行，依 id 排序：
@@ -124,6 +141,8 @@ items free=36
 - `TIMEOUT`：遊戲忙碌時，例如正在載入世界。
 
 ## 測試
+
+沒蓋完的建築那一行，由 [BuildStopsGameTest](build.zh-TW.md#buildstopsgametest) 檢查。
 
 ### GetStatusGameTest
 

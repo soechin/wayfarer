@@ -26,9 +26,10 @@ public final class PlaceBlockTool {
 			+ "commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
 		registry.register("place_block",
 			"Places one block of any kind that you carry, for example a building block, a torch, a crafting_table, a bed, a sign, seeds or a sapling. "
-				+ "To get over a gap, up a cliff, out of a pit or to another place, call make_path, which places many blocks by itself. For water, "
-				+ "lava and fire, call use with water_bucket, lava_bucket or flint_and_steel. Stand at most 4 blocks away from the position, and in "
-				+ "sight of the side of a block next to it, which the new block is placed against. What gives way to a block, such as short_grass, "
+				+ "For a whole wall, floor, roof or house, call build, which places all of its blocks. To get over a gap, up a cliff, out of a pit "
+				+ "or to another place, call make_path, which places many blocks by itself. For water, lava and fire, call use with water_bucket, "
+				+ "lava_bucket or flint_and_steel. Stand at most 4 blocks away from the position, and in sight of the side of a block next to it, "
+				+ "which the new block is placed against. What gives way to a block, such as short_grass, "
 				+ "water or lava, is replaced. To build a bridge from blocks of your choice, place one beside the one you stand on, to the north, "
 				+ "east, south or west: you lean out over the edge and end up on the new block, ready for the next one. To get higher on the spot, "
 				+ "for example to a high log, place one at the y of your feet where you stand: you jump and get it below you, 1 block higher each "

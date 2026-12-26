@@ -4,7 +4,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 | Tool | What it tells the AI |
 |---|---|
-| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience and effects |
+| [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience, effects and the unfinished building |
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
@@ -14,6 +14,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
+| [build](build.md) | Places all blocks of a design that the AI writes, such as a house, a wall or a portal frame, goes around it by itself and remembers what is not finished; answers when it is done, or after a part of it, with what is left, why, and what is missing |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once, and an event tells when it is done |
@@ -271,7 +272,7 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 
 | Text | When |
 |---|---|
-| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, and `mine` how many blocks are gone |
+| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, `mine` how many blocks are gone, and `build` how many are there |
 | `AI: could not walk there: no way found` | A call has just failed. It is shown for 4 seconds, with the kind of error only; the AI is told the details. A fight or a pause does not count |
 | `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
@@ -287,10 +288,10 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine` on each way that it walks; with `make_path` it goes as far as nothing has to be dug or placed |
+| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine` and `build` on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
 | A mint frame around the block of the target | All of the time that these tools walk |
-| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine` and `break_block` |
-| A see-through block in a violet frame where one will be placed | `make_path`, `mine` and `place_block` |
+| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine`, `build` and `break_block` |
+| A see-through block in a violet frame where one will be placed | `make_path`, `mine`, `build` and `place_block` |
 | A violet frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
 | A red outline around one mob, as vanilla has for glowing ones | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 

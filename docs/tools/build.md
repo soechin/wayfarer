@@ -1,0 +1,203 @@
+# build
+
+Builds what the AI has designed: it says which block goes where, and the player places all of them, one after the other. What is not finished is remembered, also after a restart.
+
+[place_block](place_block.md) places one block within reach. For a road, a bridge or stairs that lead to another place, there is [make_path](make_path.md).
+
+## Arguments
+
+All three may be left out.
+
+| Name | Meaning |
+|---|---|
+| `blocks` | What goes where, see [below](#the-design). Without it, the call goes on with the building that is remembered |
+| `only_count` | `true` to place nothing and only be told how many blocks it takes. The design is remembered then |
+| `forget` | `true`, without the other two, to no longer remember the building. The blocks that are there stay |
+
+### The design
+
+One line for each kind of block, in the form in which [inspect_area](inspect_area.md) answers:
+
+```
+cobblestone at=10..18,64..69,-5..3
+open at=11..17,65..68,-4..2;14,65..66,3
+glass at=14,66,-5
+```
+
+- A position is `x,y,z`, each a number or a range `from..to`. A `;` stands between positions.
+- Where two lines name the same place, the later one counts. So a house is one box and then what is different in it.
+- `open` takes places out again: nothing is placed there, and what is there stays.
+- The id is that of the block or of the item that places it. `minecraft:` in front, a leading `-` and an `n=` do no harm, so lines of `inspect_area` can be copied.
+- At most 32,768 places in all boxes together, and at most 4,000 blocks that are still to be placed.
+
+## Reply
+
+```
+OK built=120 left=168 stopped=no_blocks pos=9,65,2
+left
+- cobblestone n=165 at=10..18,68..69,-5..3 cut=true
+- glass at=14,66,-5 why="stone is there, and build digs nothing but plants"
+missing
+- cobblestone n=101
+```
+
+| Key | Meaning |
+|---|---|
+| `built` | How many blocks this call has placed |
+| `already_there` | How many there were already, when none was left to place |
+| `left` | How many are still to be placed; left out when it is finished |
+| `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
+| `pos` | Where the player is now |
+| `closed_in` | `true` when the player is in a closed room now, such as a shelter for the night. Doors count as ways out. Left out otherwise |
+
+- `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. A long `at` is cut, with `cut=true`.
+- `missing` tells how many more of each kind the player needs.
+- `helper_blocks` are blocks to stand on that it could not take away any more.
+- `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
+- When not a single block was placed although some were to be, the reply is an error with the reason.
+
+With `only_count=true`:
+
+```
+OK blocks=288 left=288
+needed
+- cobblestone n=286 left=286 carried=185
+- glass n=2 left=2 carried=2
+missing
+- cobblestone n=101
+```
+
+- `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has.
+- `not_loaded` in the first line is how many of the places are too far away for the game to know them. They count as still to be placed.
+- Without `blocks`, a section `design` gives back the remembered design, for an AI that no longer knows it.
+
+## The unfinished building
+
+- There is one for each world, in a file next to the [notes](write_note.md).
+- A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
+- When it is finished, it is no longer remembered.
+- [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
+
+## What counts as done
+
+A block that is there already as the design wants it. `dirt` and `grass_block` count as the same, because grass grows over dirt. So the same call again goes on where the last one has stopped.
+
+## What it refuses
+
+Before the first block:
+
+- A block that has to stand in a certain way (with a state in brackets, such as `oak_stairs[facing=east]`), takes two places (doors and beds), or holds only on certain blocks (such as torches, carpets and flowers). It does not place these yet; [place_block](place_block.md) does.
+- An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one.
+- `air`: it takes nothing away.
+- More than 4,000 blocks that are still to be placed.
+
+## How it works
+
+Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
+
+1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it.
+2. When there is none, it goes to where the way takes the least time for each block that can be placed from there. That can also be on what it has built, or on up to 3 helper blocks.
+3. A plant in a place, such as a flower, is dug first. Short grass and the like give way to the block.
+
+Which blocks come first:
+
+- Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that nothing is missing further down than it has to.
+- Those that close a way come last, such as the last gap in a wall. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
+- When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
+- A block that cannot be placed is tried from up to 3 places.
+
+A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
+
+At the building the player never walks further down at once than a jump goes up. It goes around doors, open or not, and does not begin in a doorway.
+
+### Helper blocks
+
+- The player places up to 3 blocks under their own feet to get at what is higher. The pillar is not higher, because a fall of 3 blocks does not hurt.
+- A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that.
+- They are of what `make_path` places ([the same list](make_path.md#what-it-places)), rather of a kind that is not in the design, and of these, what the player can take away the soonest.
+- It places none in or beside water and lava, because it could not take them away again.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends.
+
+## When it stops
+
+| `stopped` | When |
+|---|---|
+| `time_up` | After 2 minutes it begins with no further block, but still takes the helper blocks away. It answers after 140 seconds at the latest |
+| `no_blocks` | The player carries none of the blocks that are still to be placed |
+| `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again |
+
+A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`.
+
+How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows took 113 seconds, which is one call.
+
+## On the screen
+
+`AI: building (120/288)`: how many of the blocks are there, and how many the design has. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing. The next blocks of the same kind that the player can place from there are marked as well, up to four.
+
+## Limits
+
+- It gets to the building only over open ways. Where there is none, [make_path](make_path.md) makes one first.
+- It opens no doors, so it cannot furnish a house with a closed door from outside. When the player is inside, it can.
+- It digs only plants, and these only where a block goes.
+- It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
+- When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
+- When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
+- `closed_in` goes by how far the player can walk, up to 2,000 places. On an island hardly larger than the building it can be `true` on the roof, too.
+- It does not watch out for mobs.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - `blocks` cannot be read; the reason names the word.
+  - It names [what is not placed](#what-it-refuses), or too many blocks.
+  - `forget` stands with another argument.
+  - The nearest block that is still to be placed is more than 64 blocks away, as far as `goto` goes. The hint says how to get closer.
+  - Without `blocks`, no building is remembered.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
+- `NOT_ALLOWED`: the player is in adventure or spectator mode, or rides something.
+- `CANNOT_REACH`: the remembered building is in another dimension.
+- `NOT_READ`: the file with the remembered building is damaged. The hint says how to go on.
+- `NO_PATH`
+  - The nearest place is beyond the border of the world.
+  - The player does not stand on a floor, or is still in the air after 3 seconds.
+  - The player is in a doorway. `goto` leads out of it.
+  - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
+- `NOT_BUILT`
+  - Not a single block could be placed; the reason says why.
+  - The player respawned or changed dimension, or the AI cancelled the call.
+- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
+
+## Tests
+
+After each scenario everything on the floor, 25 by 25 blocks and 13 high, is compared with what should be there: no block is missing, there is none too many, and no helper block is left.
+
+### BuildGameTest
+
+On a floor at y=250.
+
+- A house of 9 by 9 blocks with a floor, walls, a flat roof, a doorway and two windows: finished after at most two calls.
+- A wall with a doorway across a corridor.
+- A portal frame that stands on the ground, and one without corners, which needs helper blocks.
+- A pool of 5 by 5 blocks is filled.
+- A row of blocks where a flower and short grass grow.
+- A room without a door around the player: it is finished from outside.
+- The mouth of a tunnel in which the player stands: it is closed from outside.
+
+### BuildStopsGameTest
+
+On the same floor.
+
+- `only_count=true`: the exact reply, with and without `blocks`; nothing is placed, and `get_status` has the building. After `forget=true` it does not.
+- Five blocks for a wall of nine: none is missing in the lowest layer, and `get_status` tells how many are missing. Without any blocks: the error. With the rest, `build` without `blocks` finishes it, and it is no longer remembered. The same design again: `already_there=9`.
+- A stone in the way stays, with the reason; the rest is built.
+- A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
+- Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
+- A hut that covers a whole island: finished, with `closed_in=true`.
+- Sand with nothing below it is left with the reason.
+- The errors for what is not placed yet, an unknown id, water, no remembered building, and a place without a way to it.
+
+### Not checked in the game
+
+- A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
+- `stopped=stuck` and `stopped=time_up`. They are rules of `WorkProgressTest`.
+- That the building is remembered after a restart, in another dimension, and when its file is damaged. `BuildingMemoryTest` and `UnfinishedTest` check that.

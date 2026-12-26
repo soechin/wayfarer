@@ -32,7 +32,7 @@ Wayfarer 讓 AI（Claude Code）透過 MCP 以一般玩家身分玩 Minecraft Ja
 - `wayfarer.core`：純邏輯、知識表、結果與錯誤碼。**不引用 `net.minecraft`**，用 JUnit 驗證：每條規則、每個拒絕或停止的原因都有測試。任何類別的行覆蓋率或任何套件的分支覆蓋率低於 90%，建置就失敗。`build.gradle` 最後一條規則列出的套件和類別，兩者都要 100%，例如管「怎麼改變世界」和「玩家帶著什麼」的規則；新增這類規則的套件時也要加進去。
 - `mcp`（伺服器）和 `notes`（存筆記和還沒蓋完的建築的檔案）只引用 `core`。
 - `wayfarer.client` 底下的套件：讀世界、動作、行為、工具，可以用 Minecraft。
-- 只往下引用：`tools` → 行為（`attacking`、`escaping`、`going`、`mining`、`portal`）→ `road` → 動作（例如 `breaking`）和 `nav` → `control` → `world` → `core`。同層套件不互相引用，共用的東西往下放一層。
+- 只往下引用：`tools` → 行為（`attacking`、`building`、`escaping`、`going`、`mining`、`portal`）→ `road` → 動作（例如 `breaking`）和 `nav` → `control` → `world` → `core`。同層套件不互相引用，共用的東西往下放一層。
 - `control` 一次只執行一個動作，並放各個動作共用的按鍵、點擊和畫面處理。
 - `mixin` 不在這些層裡：它把其他套件接到 Minecraft 內部，也讓它們用到 Minecraft 不公開的東西。
 - 客戶端專用程式放 `src/client`，共用程式放 `src/main`。

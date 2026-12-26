@@ -32,6 +32,7 @@ public enum HudText {
 	BARTERING,
 	/** With the block. */
 	BREAKING,
+	BUILDING,
 	/** With the item. */
 	CRAFTING,
 	/** With the item. */

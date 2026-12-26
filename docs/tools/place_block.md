@@ -1,6 +1,6 @@
 # place_block
 
-Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there.
+Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. For many blocks, such as a wall or a house, there is [build](build.md).
 
 ## Arguments
 
