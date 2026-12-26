@@ -47,6 +47,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			takesThemAwayWhenTheTimeIsUp(ctx, server, mcp);
 			placesNoneInWater(ctx, server, mcp);
 			tellsWhatTouchesNothing(ctx, server, mcp);
+			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
 	}
 
@@ -134,6 +135,19 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 8"));
 		checkStart("ERR NOT_BUILT | no block was placed, and 9 are left: nothing is next to it to place it against; you are at ",
 			mcp.call(ctx, "build", blocks("oak_planks at=0..2,255,0..2")), "a platform in the air");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** Beside thousands of places there is room for one, but nothing to place it against. */
+	private static void looksForThemWithoutHoldingTheGame(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		carry(ctx, server, 0, List.of("oak_planks 64", "dirt 8"));
+		long begin = System.nanoTime();
+		checkStart("ERR NOT_BUILT | no block was placed, and 3125 are left: nothing is next to it to place it against; ",
+			mcp.call(ctx, "build", blocks("oak_planks at=-12..12,259..263,-12..12")), "a large roof in the air");
+		long ms = (System.nanoTime() - begin) / 1_000_000;
+		// Measured: 40 ms, and 6,300 when each of these places was looked at from everywhere on the floor.
+		if (ms > 3_000) throw new AssertionError("a large roof in the air: the game stood still for up to " + ms + " ms");
 		mcp.call(ctx, "build", flag("forget"));
 	}
 }

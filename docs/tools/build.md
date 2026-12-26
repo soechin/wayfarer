@@ -222,7 +222,7 @@ On the same floor.
 - The same with one block of dirt: the reason names a pillar of one block.
 - One block too few, and the time of a call that is up while the player goes from pillar to pillar: no helper block is left.
 - A block whose only neighbor would be a helper block in water: none is placed there.
-- A platform with nothing next to it: the error says so.
+- A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
 ### Not checked in the game
 

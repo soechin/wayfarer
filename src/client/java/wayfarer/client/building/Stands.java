@@ -93,22 +93,22 @@ final class Stands {
 	 * @param arrived whether the player is at the building, so that they go farther down than they get up again only to where they can walk away from it
 	 */
 	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived) {
+		if (tasks.touching().findAny().isEmpty()) return null;
 		Map<Pos, Double> places = look.region().ticks();
 		StandChoice best = StandChoice.best(places, helpers.growth(), helpers.each(look.place),
 			(place, higher) -> count(look.grid, tasks, stage, place, higher), (place, higher) -> isUseful(look.grid, tasks, may, place, higher));
 		if (best == null) best = StandChoice.best(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true);
 		if (best != null) return new Stand(look.grid, PathFinder.find(look.grid, look.place, Goal.at(best.place())).steps(), best.higher());
-		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look.grid, look.place, tasks, stage, may, _ -> true);
-		return far.or(() -> far(look.blocks, look.place, tasks, stage, may, end -> !arrived || look.leavesWayOut(end))).orElse(null);
+		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look, look.grid, tasks, stage, may, _ -> true);
+		return far.or(() -> far(look, look.blocks, tasks, stage, may, end -> !arrived || look.leavesWayOut(end))).orElse(null);
 	}
 
-	/** The nearest place from which something can be done, however far away, of those to which the player may go. */
-	private Optional<Stand> far(Grid grid, Pos place, Reachable tasks, Stage stage, May may, Predicate<Pos> mayGo) {
-		return tasks.touching().map(Task::pos).min(Comparator.comparingDouble(place::distance)).flatMap(nearest -> {
-			PathFinder.Result way = PathFinder.search(grid, place, new Around(nearest, player.blockInteractionRange(),
-				end -> higher(grid, tasks, stage, may, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
-			Pos end = way.steps().isEmpty() ? place : way.steps().getLast();
-			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, end))) : Optional.empty();
+	/** The nearest place from which something can be done, farther away than the region, of those to which the player may go. */
+	private Optional<Stand> far(Look look, Grid grid, Reachable tasks, Stage stage, May may, Predicate<Pos> mayGo) {
+		return tasks.touching().map(Task::pos).min(Comparator.comparingDouble(look.place::distance)).flatMap(nearest -> {
+			PathFinder.Result way = PathFinder.search(grid, look.place, new Around(nearest, player.blockInteractionRange(),
+				end -> !look.region().has(end) && higher(grid, tasks, stage, may, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
+			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, way.steps().getLast()))) : Optional.empty();
 		});
 	}
 
@@ -144,7 +144,9 @@ final class Stands {
 	/** Whether one of the tasks could be done from somewhere if that block were there, as far as that can be told without looking what is in between. */
 	boolean wouldHelp(Look look, Pos target, Pos block) {
 		Reachable then = new Reachable(player, List.of(Task.placing(target, "")), other -> other.equals(block));
-		return look.region().ticks().keySet().stream()
+		// The side to click on is half a block from the middle of the target.
+		double near = player.blockInteractionRange() + 0.5;
+		return look.region().ticks().keySet().stream().filter(place -> place.distance(target) < near)
 			.anyMatch(place -> IntStream.rangeClosed(0, helpers.growth() - 1).anyMatch(higher -> then.count(look.grid, place, higher) > 0));
 	}
 }

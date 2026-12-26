@@ -78,8 +78,8 @@ final class BuildWork implements Action {
 	private Stage stage = Stage.LOWEST;
 	/** The helper block that a place needs beside it, or null. */
 	private Task help;
-	/** The places for which none of these helps, until something is done. */
-	private final Set<Pos> helpless = new HashSet<>();
+	/** Those that were looked at for that, until something is done. */
+	private final Set<Task> helpless = new HashSet<>();
 	private int built;
 	/** How many blocks were still to be placed at the last look. */
 	private int left;
@@ -349,22 +349,30 @@ final class BuildWork implements Action {
 		return true;
 	}
 
-	/** Looks for a helper block that connects a place with what is there; answers whether there is one. */
+	/**
+	 * Looks for a helper block that connects a place with what is there; answers whether there is one, or more to look at in the next tick. Measured on a
+	 * floor of 25 x 25 blocks with a house on it: to find out that the player cannot place one from anywhere takes up to 50 ms, which is a tick, so that is
+	 * done for one at a time.
+	 */
 	private boolean findHelp(Look look, Tasks tasks) {
 		if (helpers.growth() == 0) return false;
-		for (Task task : tasks.of(Stage.ANY).touchingNothing().filter(task -> !helpless.contains(task.pos())).toList()) {
+		for (Task task : tasks.of(Stage.ANY).touchingNothing().toList()) {
 			for (Direction way : Direction.values()) {
 				Pos beside = task.pos().offset(way.getStepX(), way.getStepY(), way.getStepZ());
-				if (site.has(beside) || !site.isFree(beside) || site.isWet(beside) || !attempts.isOpen(beside) || !stands.wouldHelp(look, task.pos(), beside)) continue;
 				Task found = Task.helping(beside, task.pos());
+				if (!helpless.add(found) || !canHelp(look, found)) continue;
 				Reachable reachable = new Reachable(player, List.of(found), site::isSolid);
-				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> helpers.haveMoreThan(higher) && may(look, Stage.ANY, it, place, higher), true) == null) continue;
-				help = found;
+				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> helpers.haveMoreThan(higher) && may(look, Stage.ANY, it, place, higher), true) != null) help = found;
 				return true;
 			}
-			helpless.add(task.pos());
 		}
 		return false;
+	}
+
+	/** Whether that block could be placed, and the one that it is for after it, as far as that can be told quickly. */
+	private boolean canHelp(Look look, Task help) {
+		Pos pos = help.pos();
+		return !site.has(pos) && site.isFree(pos) && !site.isWet(pos) && attempts.isOpen(pos) && Hold.touches(pos, site::isSolid) && stands.wouldHelp(look, help.target(), pos);
 	}
 
 	/** Whether something is in the way that may go away. */
