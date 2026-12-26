@@ -104,9 +104,10 @@ public class FallingGameTest implements FabricClientGameTest {
 		land(ctx);
 	}
 
+	/** Puts them up there, and waits until they fall: in the first tick they are still in the water in which they were before. */
 	private static void drop(ClientGameTestContext ctx, TestServerContext server, double x, int blocks) {
 		server.runCommand("tp @a " + x + " " + (FEET + blocks) + " 0.5");
-		ctx.waitFor(mc -> !mc.player.onGround() && mc.player.getY() > FEET + 1);
+		ctx.waitFor(mc -> !mc.player.onGround() && !mc.player.isInWater() && mc.player.getY() > FEET + 1);
 	}
 
 	/** Waits until they are down, and what they poured is back. */
