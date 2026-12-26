@@ -1350,6 +1350,7 @@ What comes of digging a natural block.
 |---|---|
 | `whatAlwaysDropsTheSameIsKnown` | Cobblestone from stone, dirt from grass, raw iron from its ore, and sand and logs themselves |
 | `whatDropsNowThisAndNowThatIsNot` | Gravel, clay, leaves, grass and flowers |
+| `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | An item that has lain there for as long as a call takes comes first, a younger one does not |
 
 ### LevelReportTest
 

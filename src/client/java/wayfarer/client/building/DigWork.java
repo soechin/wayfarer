@@ -10,6 +10,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
 import wayfarer.core.building.DigOrder;
+import wayfarer.core.building.DugItems;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.nav.Grid;
@@ -62,6 +63,10 @@ abstract class DigWork implements Action {
 	private final Set<Pos> outOfReach = new HashSet<>();
 	/** What the player gets away over, so that it stays. */
 	private final Set<Pos> steps = new HashSet<>();
+	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
+	private boolean saving;
+	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
+	private final Set<Integer> farOff = new HashSet<>();
 	/** Whether something was done since that was looked at. */
 	private boolean changed;
 	private boolean arrived;
@@ -174,6 +179,7 @@ abstract class DigWork implements Action {
 		List<Task> tasks = tasks();
 		if (stop == null) stop = progress.stop(null);
 		over |= stop != null;
+		if (!over && !helpers.hold(look.place) && save(look)) return null;
 		Reachable reachable = reachable(tasks);
 		if (!over && (act(look, reachable) || doBesides(look))) return null;
 		if (helpers.hold(look.place)) {
@@ -323,13 +329,29 @@ abstract class DigWork implements Action {
 		if (gathering.waits()) return true;
 		ItemEntity item = gathering.next();
 		if (item == null) return false;
-		PathFinder.Result route = access.way(look.grid, look.place, item);
-		if (route.found()) {
-			gathering.goesFor(item);
-			moving.walk(look.grid, look.place, route.steps());
-		} else {
-			gathering.giveUp(item);
+		if (!goFor(look, item)) gathering.giveUp(item);
+		return true;
+	}
+
+	/** Goes for what lies there when some of it would vanish soon; answers whether there is anything like that. */
+	private boolean save(Look look) {
+		List<ItemEntity> items = gathering.lyingThere().filter(item -> !farOff.contains(item.getId())).toList();
+		saving |= items.stream().anyMatch(item -> DugItems.vanishesSoon(item.getAge()));
+		if (!saving) return false;
+		for (ItemEntity item : items) {
+			if (goFor(look, item)) return true;
+			farOff.add(item.getId());
 		}
+		saving = false;
+		return false;
+	}
+
+	/** Goes to where that item lies; answers whether there is a way. */
+	private boolean goFor(Look look, ItemEntity item) {
+		PathFinder.Result route = access.way(look.grid, look.place, item);
+		if (!route.found()) return false;
+		gathering.goesFor(item);
+		moving.walk(look.grid, look.place, route.steps());
 		return true;
 	}
 

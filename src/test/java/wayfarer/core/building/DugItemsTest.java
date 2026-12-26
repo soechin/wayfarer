@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DugItemsTest {
 	@Test
@@ -19,5 +21,12 @@ class DugItemsTest {
 	@Test
 	void whatDropsNowThisAndNowThatIsNot() {
 		for (String id : new String[] {"gravel", "clay", "oak_leaves", "short_grass", "poppy"}) assertEquals(Optional.empty(), DugItems.of(id), id);
+	}
+
+	@Test
+	void whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes() {
+		assertFalse(DugItems.vanishesSoon(0));
+		assertFalse(DugItems.vanishesSoon(WorkProgress.MAX_TICKS - 1), "a call that can finish the work is not held up");
+		assertTrue(DugItems.vanishesSoon(WorkProgress.MAX_TICKS));
 	}
 }

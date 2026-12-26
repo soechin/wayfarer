@@ -1350,6 +1350,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `whatAlwaysDropsTheSameIsKnown` | 石頭掉鵝卵石、草地掉泥土、鐵礦掉生鐵，沙子和原木掉自己 |
 | `whatDropsNowThisAndNowThatIsNot` | 礫石、黏土、樹葉、草和花 |
+| `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | 掉落物躺了一次呼叫那麼久就先撿，還沒那麼久的不先撿 |
 
 ### LevelReportTest
 
