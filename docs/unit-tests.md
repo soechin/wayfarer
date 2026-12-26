@@ -1311,9 +1311,20 @@ Where `level_ground` works.
 | `aHeightOfNothingOrTooMuchIsRefused` | From 1 to 32 blocks |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to dig and to place, and one more is refused |
 
+### DigOrderTest
+
+In which order many blocks are dug, and from where.
+
+| Test | What it checks |
+|---|---|
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
+| `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | Ground up to 5 above the feet can be begun, higher ground cannot |
+| `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
+
 ### LevelRulesTest
 
-What `level_ground` digs and fills, in which order, and why it leaves some blocks where they are.
+What `level_ground` digs and fills, and why it leaves some blocks where they are.
 
 | Test | What it checks |
 |---|---|
@@ -1328,10 +1339,6 @@ What `level_ground` digs and fills, in which order, and why it leaves some block
 | `whatTheGameDoesNotKnowStays` | What is not loaded is neither dug nor filled |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
-| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
-| `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
-| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | Ground up to 5 above the feet can be begun, higher ground cannot |
-| `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
 

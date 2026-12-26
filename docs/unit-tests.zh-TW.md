@@ -1311,9 +1311,20 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aHeightOfNothingOrTooMuchIsRefused` | 1 到 32 格 |
 | `moreThanTheLimitCannotBeLeft` | 還要挖和放的最多 4,000 塊，多一塊就拒絕 |
 
+### DigOrderTest
+
+挖很多方塊時的先後順序，以及站在哪裡挖。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
+| `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 比腳高 5 格以內的地面可以開始挖，更高的不行 |
+| `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
+
 ### LevelRulesTest
 
-`level_ground` 挖什麼、填什麼、先後順序，以及為什麼有些方塊留在原地。
+`level_ground` 挖什麼、填什麼，以及為什麼有些方塊留在原地。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -1328,10 +1339,6 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatTheGameDoesNotKnowStays` | 沒載入的地方不挖也不填 |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
-| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
-| `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
-| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 比腳高 5 格以內的地面可以開始挖，更高的不行 |
-| `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
 

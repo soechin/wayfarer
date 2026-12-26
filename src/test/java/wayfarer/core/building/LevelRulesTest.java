@@ -6,16 +6,13 @@ import wayfarer.core.building.LevelRules.Around;
 import wayfarer.core.building.LevelRules.Kind;
 import wayfarer.core.building.LevelRules.Plan;
 import wayfarer.core.building.LevelRules.Work;
-import wayfarer.core.nav.Pos;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelRulesTest {
 	private static final Around DRY = new Around(true, null, null);
@@ -115,35 +112,6 @@ class LevelRulesTest {
 	void aFloorThatIsThereStaysAsItIs() {
 		for (Kind floor : List.of(STONE, PLANKS)) assertPlan(Work.NONE, null, LevelRules.floor(floor, BY_WATER));
 		assertPlan(Work.DIG, null, LevelRules.floor(POPPY, DRY));
-	}
-
-	@Test
-	void nothingIsDugUnderThePlayerNorDeeperThanAStep() {
-		Pos place = new Pos(0, 64, 0);
-		assertFalse(LevelRules.mayDigFrom(place, new Pos(0, 63, 0)));
-		assertTrue(LevelRules.mayDigFrom(place, new Pos(1, 63, 0)));
-		assertFalse(LevelRules.mayDigFrom(place, new Pos(1, 62, 0)));
-		assertTrue(LevelRules.mayDigFrom(place, new Pos(0, 66, 0)));
-	}
-
-	@Test
-	void theHighestLayersComeFirst() {
-		assertEquals(64, LevelRules.lowestWith(69));
-	}
-
-	@Test
-	void aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow() {
-		assertFalse(LevelRules.isTooHigh(64, 69));
-		assertTrue(LevelRules.isTooHigh(64, 70));
-	}
-
-	@Test
-	void theHighestBlockComesFirstAndThenTheNearest() {
-		Pos high = new Pos(4, 66, 0);
-		Pos near = new Pos(1, 65, 0);
-		Pos far = new Pos(3, 65, 0);
-		Pos low = new Pos(1, 64, 0);
-		assertEquals(List.of(high, near, far, low), Stream.of(low, far, near, high).sorted(LevelRules.order(new Pos(0, 64, 0))).toList());
 	}
 
 	@Test
