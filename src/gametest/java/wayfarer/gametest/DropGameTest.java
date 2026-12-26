@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,16 +41,6 @@ public class DropGameTest implements FabricClientGameTest {
 	/** How far from the middle of the block that the reply names the items may lie: chance makes each throw a little different. */
 	private static final double NEAR = 1.5;
 	private static final Pattern POS = Pattern.compile(" pos=(-?\\d+),(-?\\d+),(-?\\d+) ");
-
-	/** Whether the server tells at the end of a tick what the player has picked up in it, and not in the next one. */
-	private static volatile boolean tellsAtOnce;
-
-	static {
-		// Once, also when the test runs again in the same game: it cannot be taken back.
-		ServerTickEvents.END_SERVER_TICK.register(s -> {
-			if (tellsAtOnce) s.getPlayerList().getPlayers().forEach(player -> player.containerMenu.broadcastChanges());
-		});
-	}
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -115,17 +105,24 @@ public class DropGameTest implements FabricClientGameTest {
 
 	/**
 	 * The player stands on more of it, for which there was no room before. In the real game, a frame that takes longer than a tick brings both to the
-	 * client between two of its ticks: that the slot was empty, and that it is full again. Here the two take turns, so the server tells both in one.
+	 * client between two of its ticks: that the slot was empty, and that it is full again. Here the server hears of the click and lets the player pick
+	 * up what lies there in one go, so that no tick of the client can come between, however fast the game runs.
 	 */
 	private static void picksUpMoreOfItAtOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		standIn(ctx, server, TUNNEL);
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "cobblestone 64"));
 		server.runCommand("summon item " + (TUNNEL + 0.5) + " " + FEET + " 0.5 {Item:{id:\"minecraft:cobblestone\",count:64}}");
 		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, mc.player.getBoundingBox()).isEmpty());
-		tellsAtOnce = true;
-		check("OK dropped=cobblestone n=64 left=2304 free=0\nevents\n- inventory_full", withoutPos(drop(ctx, mcp, arguments("cobblestone", 64))),
-			"with more of it at the feet");
-		tellsAtOnce = false;
+		server.runOnServer(_ -> SlowServer.holdFrom(_ -> true));
+		var dropping = mcp.send("drop", arguments("cobblestone", 64));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		server.runOnServer(s -> {
+			SlowServer.goOn();
+			ServerPlayer player = player(s);
+			player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox()).forEach(item -> item.playerTouch(player));
+			player.containerMenu.broadcastChanges();
+		});
+		check("OK dropped=cobblestone n=64 left=2304 free=0\nevents\n- inventory_full", withoutPos(mcp.await(ctx, "drop", dropping)), "with more of it at the feet");
 		expectCarried(ctx, server, "cobblestone 2304", "with more of it at the feet");
 	}
 
