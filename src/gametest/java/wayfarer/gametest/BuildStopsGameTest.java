@@ -56,6 +56,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			countsOnly(ctx, server, mcp);
 			goesOnWithMoreBlocks(ctx, server, mcp);
+			beginsAtTheBottom(ctx, server, mcp);
 			leavesWhatIsInTheWay(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			leavesGapForAMob(ctx, server, mcp);
@@ -100,6 +101,16 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkThere(server, "a wall in two parts", WALL);
 		expectRemembered(null, mcp.call(ctx, "get_status"), "after the second part");
 		checkStart("OK built=0 already_there=9 ", mcp.call(ctx, "build", blocks(WALL)), "a wall that is there");
+	}
+
+	/** Of columns so far apart that the player cannot place all from one place, nor walk over them from one to the next. */
+	private static void beginsAtTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5"));
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-10,251..252,0;-5,251..252,0;0,251..252,0;5,251..252,0;10,251..252,0"));
+		checkStart("OK built=5 left=5 stopped=no_blocks ", reply, "columns with too few blocks");
+		checkThere(server, "columns with too few blocks", "oak_planks at=-10,251,0;-5,251,0;0,251,0;5,251,0;10,251,0");
+		mcp.call(ctx, "build", flag("forget"));
 	}
 
 	private static void leavesWhatIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -206,6 +206,7 @@ On the same floor.
 
 - `only_count=true`: the exact reply, with and without `blocks`; nothing is placed, and `get_status` has the building. After `forget=true` it does not.
 - Five blocks for a wall of nine: none is missing in the lowest layer, and `get_status` tells how many are missing. Without any blocks: the error. With the rest, `build` without `blocks` finishes it, and it is no longer remembered. The same design again: `already_there=9`.
+- Five columns of 2 blocks far apart, with 5 blocks: the lowest layer is complete, and nothing is above it.
 - A stone in the way stays, with the reason; the rest is built.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
