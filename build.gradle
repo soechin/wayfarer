@@ -38,8 +38,9 @@ afterEvaluate {
 		// Prefer OpenGL to avoid the GPU resets seen with MoltenVK during client tests.
 		run.programArgs '--graphicsBackend', 'opengl'
 		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir('wayfarer-home-test').get().asFile.absolutePath}"
-		// Ticks per second, see TickRate. Design choice: 200, ten times the normal speed; -PtestTickRate=20 is the normal speed.
-		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 200}"
+		// Ticks per second, see TickRate; -PtestTickRate=20 is the normal speed. Design choice: 1000, which no computer has to reach. Measured with
+		// MakePathGameTest on an Apple M6: 480 to 560 ticks per second, and no more of them with 10000. Cost: 50 ms of real time are up to 50 ticks.
+		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 1000}"
 	}
 }
 
