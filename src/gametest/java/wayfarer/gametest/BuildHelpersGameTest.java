@@ -5,14 +5,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.expectCarried;
-import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
@@ -44,7 +42,6 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			standsOnWhatIsLeftOver(ctx, server, mcp);
 			tellsThatThereAreTooFew(ctx, server, mcp);
 			takesThemAwayWhenTheBlocksRunOut(ctx, server, mcp);
-			takesThemAwayWhenTheTimeIsUp(ctx, server, mcp);
 			placesNoneInWater(ctx, server, mcp);
 			tellsWhatTouchesNothing(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
@@ -90,23 +87,6 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkStart("OK built=4 left=1 stopped=no_blocks ", reply, "a column with a block too few");
 		checkEnd("\nleft\n- oak_planks at=0,255,0\nmissing\n- oak_planks n=1", reply, "a column with a block too few");
 		checkThere(server, "a column with a block too few", "oak_planks at=0,251..254,0");
-	}
-
-	/** So many columns that the player goes from one pillar to the next until the end. */
-	private static void takesThemAwayWhenTheTimeIsUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		build(ctx, server, 0, -12);
-		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 64", "oak_planks 64", "oak_planks 64", "oak_planks 64", "dirt 16"));
-		StringBuilder columns = new StringBuilder("oak_planks at=");
-		for (int x = -11; x <= 11; x += 2) {
-			for (int z = -9; z <= 11; z += 4) columns.append(x).append(",251..255,").append(z).append(';');
-		}
-		String reply = mcp.call(ctx, "build", blocks(columns.toString()));
-		if (!reply.contains(" stopped=time_up ")) throw new AssertionError("the time should be up, but was <" + reply + ">");
-		if (reply.contains("helper_blocks")) throw new AssertionError("no helper block should be left, but was <" + reply + ">");
-		boolean dirt = server.computeOnServer(s -> BlockPos.betweenClosedStream(-SIDE, FEET, -SIDE, SIDE, FEET + 5, SIDE)
-			.anyMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.DIRT)));
-		if (dirt) throw new AssertionError("a helper block is still there, and the reply does not say so");
-		mcp.call(ctx, "build", flag("forget"));
 	}
 
 	/** Water stands beside every place of a pillar, and in the only place for a block that connects another. It does not flow until something changes. */

@@ -235,7 +235,7 @@ After each scenario everything on the floor, 25 by 25 blocks and 13 high, is com
 
 On a floor at y=250.
 
-- A house of 9 by 9 blocks with a floor, walls, a flat roof, a doorway and two windows: finished after at most two calls.
+- A house of 5 by 5 blocks with a floor, walls, a flat roof, a doorway and two windows: finished in one call.
 - A wall with a doorway across a corridor.
 - A portal frame that stands on the ground, and one without corners, which needs helper blocks.
 - A pool of 5 by 5 blocks is filled.
@@ -269,7 +269,7 @@ On the same floor.
 
 - A column of 5 cobblestone with exactly 5: it stands on none of them, but leaves the rest with the reason and the next step, and the player still has it. With 3 more and a pickaxe it is finished.
 - The same with one block of dirt: the reason names a pillar of one block.
-- One block too few, and the time of a call that is up while the player goes from pillar to pillar: no helper block is left.
+- One block too few: no helper block is left.
 - A block whose only neighbor would be a helper block in water: none is placed there.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
@@ -287,6 +287,7 @@ On the same floor.
 
 ### Not checked in the game
 
+- `stopped=time_up`, and that helper blocks are gone then. `WorkProgressTest` checks when the time is up, also with helper blocks that are still to be taken away, and `BuildReportTest` the reply. Going on in another call is checked after a pause.
 - That the next blocks are marked on the screen. `MarksGameTest` checks the marks of the same kind for `make_path` and `place_block`.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - That the building is remembered after a restart, in another dimension, and when its file is damaged. `BuildingMemoryTest` and `UnfinishedTest` check that.

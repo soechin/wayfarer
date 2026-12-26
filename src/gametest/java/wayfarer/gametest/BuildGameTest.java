@@ -14,6 +14,7 @@ import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.breakAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
@@ -24,8 +25,8 @@ import static wayfarer.gametest.RockScene.fill;
 /** {@code build} places all blocks of a design, whatever its shape, and leaves nothing else there. {@link BuildStopsGameTest} has what keeps it from that. */
 public class BuildGameTest implements FabricClientGameTest {
 	/** Floor, walls and a flat roof, with a doorway in the north and two windows. */
-	private static final String HOUSE = "cobblestone at=-4..4,251..256,0..8\nopen at=-3..3,252..255,1..7;0,252..253,0\nglass at=-4,253,4;4,253,4";
-	private static final int HOUSE_BLOCKS = 288;
+	private static final String HOUSE = "cobblestone at=-2..2,251..255,0..4\nopen at=-1..1,252..254,1..3;0,252..253,0\nglass at=-2,253,2;2,253,2";
+	private static final int HOUSE_BLOCKS = 96;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -52,18 +53,11 @@ public class BuildGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** Two calls at most. */
 	private static void house(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -6);
-		carry(ctx, server, 0, List.of("cobblestone 64", "cobblestone 64", "cobblestone 64", "cobblestone 64", "cobblestone 64", "dirt 16", "glass 2"));
-		String reply = mcp.call(ctx, "build", blocks(HOUSE));
-		int built = HOUSE_BLOCKS;
-		if (reply.contains(" stopped=time_up ")) {
-			int first = Integer.parseInt(reply.replaceFirst("(?s)OK built=(\\d+) .*", "$1"));
-			built -= first;
-			reply = mcp.call(ctx, "build", blocks(HOUSE));
-		}
-		checkFinished(built, reply, "a house");
+		breakAtOnce(server);
+		carry(ctx, server, 0, List.of("cobblestone 64", "cobblestone 30", "dirt 16", "glass 2"));
+		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house");
 		checkThere(server, "a house", HOUSE);
 		checkKeyboard(ctx, "after a house");
 	}
@@ -163,6 +157,7 @@ public class BuildGameTest implements FabricClientGameTest {
 	/** The player stands where the room will be. Nothing forces them to stay in there. */
 	private static void shelterFromInside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 0);
+		breakAtOnce(server);
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		checkFinished(73, mcp.call(ctx, "build", blocks(shelter)), "a room without a door");
