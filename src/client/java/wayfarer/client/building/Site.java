@@ -14,6 +14,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
+import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Blueprint;
@@ -42,7 +43,7 @@ final class Site extends Plot {
 	enum Space {
 		/** Nothing, or what gives way to a block, such as water or short grass. */
 		FREE,
-		/** What has to be dug first, and may be. */
+		/** What has to be dug first, and may be: wild plants, and leaves that have grown, which are in the way of nearly every house in a forest. */
 		PLANT,
 		/** Anything else, which stays. */
 		TAKEN
@@ -160,6 +161,7 @@ final class Site extends Plot {
 
 	private Space spaceAt(Pos place) {
 		BlockState there = state(place);
+		if (Trees.areGrownLeaves(there) && NaturalDigging.isNatural(there)) return Space.PLANT;
 		if (!there.getCollisionShape(player.level(), BlockSurroundings.at(place)).isEmpty()) return Space.TAKEN;
 		if (there.canBeReplaced()) return Space.FREE;
 		return grid.cell(place).kind() == Cell.Kind.OPEN && NaturalDigging.isNatural(there) ? Space.PLANT : Space.TAKEN;

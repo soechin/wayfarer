@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
+import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.BlockLines;
@@ -124,9 +125,9 @@ final class Terrain extends Plot {
 		return BlockSurroundings.name(state(place.up(1)).getFluidState());
 	}
 
-	/** Whether it is one of the leaves that go when no log is near them. Vanilla: those that a player has placed are persistent. */
+	/** Whether it is one of the leaves that go when no log is near them. */
 	boolean goesByItself(Pos place) {
-		return isLeaves(place) && !state(place).getValue(LeavesBlock.PERSISTENT);
+		return Trees.areGrownLeaves(state(place));
 	}
 
 	private static boolean isLeaves(BlockState state) {

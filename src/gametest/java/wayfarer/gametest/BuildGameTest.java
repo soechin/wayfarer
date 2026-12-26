@@ -12,14 +12,18 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
-import static wayfarer.gametest.BuildScene.digAsUsual;
-import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
+import static wayfarer.gametest.BuildScene.flag;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.checkStart;
 import static wayfarer.gametest.GotoDriver.teleport;
 import static wayfarer.gametest.RockScene.fill;
 
@@ -45,6 +49,7 @@ public class BuildGameTest implements FabricClientGameTest {
 			portalFrameWithoutCorners(ctx, server, mcp);
 			fillsAPool(ctx, server, mcp);
 			digsPlants(ctx, server, mcp);
+			digsLeavesOfATree(ctx, server, mcp);
 			shelterFromInside(ctx, server, mcp);
 			closesATunnel(ctx, server, mcp);
 			comesDownToGoOn(ctx, server, mcp);
@@ -154,6 +159,21 @@ public class BuildGameTest implements FabricClientGameTest {
 		String row = "oak_planks at=-1..1,251,0";
 		checkFinished(3, mcp.call(ctx, "build", blocks(row)), "a row on plants");
 		checkThere(server, "a row on plants", "grass_block at=-1..1,250,0", row);
+	}
+
+	/** Those in places of the wall go. The one among them that somebody has placed stays, as do the others of the tree. */
+	private static void digsLeavesOfATree(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(server, new BlockPos(0, FEET, 1), new BlockPos(0, FEET + 2, 1), "oak_log");
+		fill(server, new BlockPos(-2, FEET + 1, 0), new BlockPos(2, FEET + 2, 0), "oak_leaves[persistent=false,distance=1]");
+		fill(server, new BlockPos(1, FEET + 1, 1), new BlockPos(2, FEET + 2, 1), "oak_leaves[persistent=false,distance=1]");
+		place(ctx, server, new BlockPos(2, FEET + 1, 0), "oak_leaves[persistent=true]");
+		carry(ctx, server, 0, List.of("oak_planks 15", "dirt 8"));
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-2..2,251..253,0"));
+		checkStart("OK built=14 left=1 pos=", reply, "a wall among leaves");
+		checkEnd("\nleft\n- oak_planks at=2,252,0 why=\"oak_leaves is there, and build does not dig that\"", reply, "a wall among leaves");
+		checkThere(server, "a wall among leaves", "oak_planks at=-2..2,251,0;-2..1,252,0;-2..2,253,0\noak_leaves at=2,252,0;1..2,252..253,1\noak_log at=0,251..253,1");
+		mcp.call(ctx, "build", flag("forget"));
 	}
 
 	/** The player stands where the room will be. Nothing forces them to stay in there. */

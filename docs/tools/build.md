@@ -136,7 +136,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 
 1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it. When it matters which way the block stands, it does so from where a click turns it that way.
 2. When there is none, it goes to where the way takes the least time for each block that can be placed from there. That can also be on what it has built, or on up to 3 helper blocks.
-3. A plant in a place, such as a flower, is dug first. Short grass and the like give way to the block.
+3. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
 
 Which blocks come first:
 
@@ -211,7 +211,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - A column that stands alone gets 5 blocks high. For the sixth, the player would have to see the top of the fifth, which is above their eyes even on 3 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
 - Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
-- It digs only wild plants that do no harm and that nobody has planted, such as flowers, and these only where a block goes. Berry bushes, saplings, crops and wither roses stay, with the reason.
+- It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
@@ -254,6 +254,7 @@ On a floor at y=250.
 - A portal frame that stands on the ground, and one without corners, which needs helper blocks.
 - A pool of 5 by 5 blocks is filled.
 - A row of blocks where a flower and short grass grow.
+- A wall that goes through the leaves of a tree: those in its places are dug, one that a player has placed stays with the reason, and so does the rest of the tree.
 - A room without a door around the player: it is finished from outside.
 - The mouth of a tunnel in which the player stands: it is closed from outside.
 - A wall that is begun from a rock 2 and 3 blocks high beside it: the player comes down and finishes it in the same call.
