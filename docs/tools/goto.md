@@ -183,7 +183,7 @@ The error then says so, and its hint is to call [make_path](make_path.md) with t
 The player's input is replaced while walking.
 
 - Each tick the player faces the center of the next block, or of one farther on where the ground is open, and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
-- The player walks and never sprints, and the auto-jump option does nothing meanwhile.
+- Over open ground they [sprint](#sprinting). The auto-jump option does nothing meanwhile.
 - They look along the next 6 steps of the way: straight ahead on level ground, up on the way up and down on the way down. The look turns up or down by 5 degrees a tick, so that it does not jump after digging or placing. This makes no difference to the walk.
 - A block counts as reached when the player is in it, at most 0.6 blocks above its floor.
 
@@ -208,6 +208,27 @@ Measured in the game, on a stone platform and on natural ground (windswept hills
 | 67 walks of about 40 blocks on natural ground | 21,173 ticks | 18,959 ticks |
 
 The 67 are all the walks that arrived both times. The generated ground was not quite the same in the two runs. In 61 of the walks the route had as many steps and height changes both times: they took 19,104 and 17,216 ticks, and none was slower. Of the other 6, one was slower, on a longer route.
+
+### Sprinting
+
+On a [straight way](#straight-ways) the player sprints as long as
+
+- they have 19 food points or more. A block at a sprint adds 0.1 exhaustion, and 4 of that take one point of saturation or then of food (vanilla), so 40 blocks cost one point. With 18 or more the player heals, so a sprint never takes the food that they need for that
+- they would come to rest more than a block before the end of that way. So they are at walking speed again when they get to a turn, a jump, a drop, a door or the target
+
+They begin only with room for two blocks of it, so that they do not begin again and again on uneven ground.
+
+Everywhere else they walk, so nothing changes on stairs, on ledges and past danger. The route is chosen by the times at a walk.
+
+Measured in the game, each walk once with 18 food points and once with 20:
+
+| Walk | At a walk | At a sprint |
+|---|---|---|
+| 40 blocks along a row on flat ground | 188 ticks | 147 ticks |
+| 12 walks of 40 blocks on flat ground, at any angle | 2,228 ticks | 1,734 ticks |
+| 18 walks to places 40 blocks away on natural ground | 5,537 ticks | 5,030 ticks |
+
+The 18 are all that arrived out of 24, and none was slower at a sprint. The shortest sprint in them lasted 8 ticks.
 
 ### Doorways
 
@@ -340,12 +361,14 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
 - It opens doors whatever is behind them, such as mobs.
+- Only `goto` sprints. The other tools that walk, such as [make_path](make_path.md) and [enter_portal](enter_portal.md), do not.
 
 ### Known problems
 
 - A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
+- An armadillo rolls up when the player sprints within 7 blocks of it (vanilla `Armadillo.isScaredBy`). [use](use.md) then says that it unrolls some seconds later.
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - With Slowness VI, as from a strong potion of the Turtle Master, a block takes 46 ticks (measured), and a step may take 50. So before a turn, and between reaching the target block and being inside it with the whole body, the walk can end as `STUCK`. The same `goto` then goes on from there.
 - A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
@@ -408,7 +431,7 @@ In a world, on a stone platform at y=250:
 - Stairs at an inner corner read as high on every side, upside-down stairs as a full block, with water in them or not, and other stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
 - From mangrove roots over a slab in the upper half of its block onto leaves, all with water in them, and down from them.
-- Across an open platform, 16 blocks to the east and 8 to the south, the player, who looks at their feet at first, looks straight ahead at the end. They stay within a block of the straight line and arrive sooner than they could along the rows.
+- Across an open platform, 16 blocks to the east and 8 to the south, the player, who looks at their feet at first, looks straight ahead at the end. They stay within a block of the straight line and arrive sooner than they could along the rows at a sprint.
 
 Targets that cannot be walked to:
 
@@ -490,7 +513,11 @@ On rows one block wide:
 - To the block it is in, but reaching over the side of, the player moves inside.
 - Out of a fire that was lit where the player stands, to the other end of the row. The same from the end of the row, with the middle of the body over the drop and the fire on the block that holds it up, and off a magma block.
 - Out of a cobweb two blocks high, from its middle and from the edge of the block that holds the player up.
-- A walk waits through the pause menu and then arrives, and does not sprint.
+- A walk waits through the pause menu and then arrives, and does not sprint beside the drop.
+
+Over open ground:
+
+- With 19 food points the player sprints and arrives sooner than with 18, with which they walk. Both times they stand in the target with the whole body.
 
 Errors:
 

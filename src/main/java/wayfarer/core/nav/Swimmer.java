@@ -85,7 +85,7 @@ final class Swimmer implements Follower {
 	/** Down in the middle of the waterfall: beside it nothing slows the fall, and on the edge that the water comes over, sneak would hold them back. */
 	private static Walker.Move dive(Motion m, Pos column) {
 		boolean inside = m.isInside(column);
-		return new Walker.Move(Walker.State.WALKING, inside ? Float.NaN : yaw(m, column), inside ? Keys.NONE : Keys.FORWARD, false, inside);
+		return new Walker.Move(Walker.State.WALKING, inside ? Float.NaN : yaw(m, column), inside ? Keys.NONE : Keys.FORWARD, false, inside, false);
 	}
 
 	/** The index of the place to swim toward, which is the one after the last that they are above or below already. */

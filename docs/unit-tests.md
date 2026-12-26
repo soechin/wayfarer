@@ -370,6 +370,21 @@ When the player leaves the steps to walk straight over open ground, and when not
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
 | `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | It does not when only the straight way ends, and the route goes on in the same direction |
 
+### WalkerSprintTest
+
+Where the player sprints on the way.
+
+| Test | What it checks |
+|---|---|
+| `sprintsStraightOverOpenGround` | On a straight way over open ground there is room to sprint |
+| `walksFromStepToStep` | Not from step to step: past fire, or when it has to keep to the steps |
+| `beginsNoShortSprint` | It begins only with room for two blocks of it |
+| `walksTheEndOfAStraightWay` | It stops sprinting where it would come to rest within a block of the end of the straight way |
+| `slowsDownEarlierOnIce` | On blue ice, where it slides 2.5 blocks, it stops sprinting that much earlier |
+| `walksBackToTheRouteAfterAPush` | Beside a fire after a push, it walks back to the route |
+| `walksOnWhereTheStraightWayEnds` | It stops sprinting when fire appears beside the way |
+| `touchesNothingAtASprint` | Moved as in vanilla, over random ground with walls, fires and deep holes, of stone and of blue ice, it arrives and its body never gets into any of them |
+
 ### WalkerDoorwayTest
 
 How the player gets through a doorway.

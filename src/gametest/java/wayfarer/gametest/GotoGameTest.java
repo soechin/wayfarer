@@ -14,6 +14,7 @@ import wayfarer.client.world.LevelGrid;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Stride;
 
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -230,8 +231,8 @@ public class GotoGameTest implements FabricClientGameTest {
 		check("OK pos=" + (X + OPEN_EAST) + "," + FEET + "," + (OPEN_Z + OPEN_SOUTH), mcp.await(ctx, "goto", walk), "straight across");
 		float pitch = ctx.computeOnClient(mc -> mc.player.getXRot());
 		if (pitch != 0) throw new AssertionError("goto should look straight ahead on level ground, but looks " + pitch + " degrees down");
-		double alongTheRows = (OPEN_EAST + OPEN_SOUTH) * Moves.ticks(0);
-		if (ticks >= alongTheRows) throw new AssertionError("goto took " + ticks + " ticks straight across; along the rows it would take " + alongTheRows);
+		double alongTheRows = (OPEN_EAST + OPEN_SOUTH) * Moves.ticks(0) / Stride.SPRINT;
+		if (ticks >= alongTheRows) throw new AssertionError("goto took " + ticks + " ticks straight across; along the rows a sprint would take " + alongTheRows);
 	}
 
 	/** Up and along upside-down stairs, as on the edge of a roof: from their open side, from behind and from the side. */

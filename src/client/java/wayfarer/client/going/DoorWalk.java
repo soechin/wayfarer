@@ -118,7 +118,7 @@ final class DoorWalk implements Action {
 		return switch (next) {
 			case Journey.Next.Walk(Pos from, List<Pos> steps) -> {
 				grid = Walking.around(player);
-				yield begin(Ready.to(Walking.along(player, grid, goal, from, steps, false)));
+				yield begin(Ready.to(Walking.sprinting(player, grid, goal, from, steps)));
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;

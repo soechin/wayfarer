@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
+import net.minecraft.world.food.FoodConstants;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.going.Going;
 import wayfarer.core.control.WaitLimits;
@@ -26,6 +27,7 @@ public final class GotoTool {
 			"Walks to a block position up to " + PathFinder.MAX_DISTANCE + " blocks away horizontally, at any height, on ways that are open: around obstacles, "
 				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks, and through doors of wood or copper, which it opens and "
 				+ "closes again by itself. "
+				+ "On open, level ground it sprints while food in get_status is above " + FoodConstants.HEAL_LEVEL + ", which uses up food; otherwise it walks. "
 				+ "To get somewhere, call goto first. When the way leads through rock or earth, up a cliff, or over water, lava or a gap, call make_path with the "
 				+ "same target: it digs and places blocks. When a wall that somebody has built is in the way, such as one of planks or cobblestone, goto finds the "
 				+ "door in it by itself; when there is none, make an opening 2 blocks high with break_block. To go into a portal, call enter_portal. "

@@ -3,6 +3,7 @@ package wayfarer.client.nav;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.food.FoodConstants;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Ready;
@@ -31,7 +32,7 @@ import java.util.function.Function;
 /** Finds routes for the player and walks them, one {@link Walk} at a time. Client thread only. */
 public final class Walking {
 	/** One walk: a {@link Follower} says every tick which keys the {@link WalkInput} presses. */
-	private record Walk(LocalPlayer player, Goal goal, Follower route, WalkInput input) implements Action {
+	private record Walk(LocalPlayer player, Goal goal, Follower route, boolean sprints, WalkInput input) implements Action {
 		@Override
 		public String doing() {
 			return "walking to " + text(goal);
@@ -69,7 +70,7 @@ public final class Walking {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
 					player.setXRot(Gaze.pitch(route.way(), player.getXRot()));
 					if (move.dive()) input.dive();
-					else input.set(move.keys(), move.jump(), false);
+					else input.set(move.keys(), move.jump(), sprints && move.sprint() && hasFoodToSprint(player));
 					yield null;
 				}
 			};
@@ -191,7 +192,25 @@ public final class Walking {
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
-		return new Walk(player, goal, Follower.of(grid, BlockSurroundings.pos(player.blockPosition()), start, route, keepsToSteps), new WalkInput());
+		return along(player, grid, goal, start, route, keepsToSteps, false);
+	}
+
+	/** The same for a player who does not keep to the steps, and sprints where there is room and as long as they have the food for it. */
+	public static Action sprinting(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
+		return along(player, grid, goal, start, route, false, true);
+	}
+
+	private static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps, boolean sprints) {
+		return new Walk(player, goal, Follower.of(grid, BlockSurroundings.pos(player.blockPosition()), start, route, keepsToSteps), sprints, new WalkInput());
+	}
+
+	/**
+	 * Design choice: a sprint takes only food points that the player does not need to heal. Vanilla: they heal with {@code HEAL_LEVEL} or more, and could
+	 * sprint with more than {@code SPRINT_LEVEL}. A block at a sprint adds 0.1 exhaustion and one at a walk none ({@code EXHAUSTION_SPRINT},
+	 * {@code EXHAUSTION_WALK}), and 4 of that take one point of saturation, or then of food. Cost: with 18 points or fewer they walk.
+	 */
+	private static boolean hasFoodToSprint(LocalPlayer player) {
+		return player.getFoodData().getFoodLevel() > FoodConstants.HEAL_LEVEL;
 	}
 
 	private static ToolResult arrived(LocalPlayer player) {
