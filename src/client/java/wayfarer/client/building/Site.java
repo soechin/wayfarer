@@ -9,9 +9,6 @@ import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.client.control.Ready;
@@ -40,7 +37,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** A design in the world: which of its blocks are still to be placed, and what is in their places. It looks anew each time. Client thread only. */
-final class Site {
+final class Site extends Plot {
 	/** What is in a place that needs a block. */
 	enum Space {
 		/** Nothing, or what gives way to a block, such as water or short grass. */
@@ -59,7 +56,6 @@ final class Site {
 	private record Around(List<BlockState> blocks, Map<Turning.Click, Boolean> clicks) {
 	}
 
-	private final LocalPlayer player;
 	private final Blueprint design;
 	private final Box box;
 	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
@@ -69,12 +65,13 @@ final class Site {
 	private final Map<BlockState, Set<Pos>> shut = new IdentityHashMap<>();
 
 	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
-		this.player = player;
+		super(player);
 		this.design = design;
 		box = design.box();
 		this.grid = grid;
 	}
 
+	@Override
 	Box box() {
 		return box;
 	}
@@ -91,10 +88,6 @@ final class Site {
 	/** What the design wants there. */
 	Kind kind(Pos place) {
 		return kind(design.blocks().get(place));
-	}
-
-	private BlockState state(Pos place) {
-		return player.level().getBlockState(BlockSurroundings.at(place));
 	}
 
 	boolean isLoaded(Pos place) {
@@ -134,6 +127,7 @@ final class Site {
 	}
 
 	/** What the block at {@code place} means for walking, in each place that it takes, for one who goes around doors. */
+	@Override
 	Map<Pos, Cell> cells(Pos place) {
 		if (!isWanted(place)) return Map.of(place, Cell.SOLID);
 		Cell cell = grid.cell(kind(place).placed, BlockSurroundings.at(place));
@@ -149,6 +143,7 @@ final class Site {
 	}
 
 	/** Whether a door goes there, or a gate, which is to be opened to go through. */
+	@Override
 	boolean isDoor(Pos place) {
 		return isWanted(place) && (kind(place).placed.getBlock() instanceof DoorBlock || kind(place).placed.getBlock() instanceof FenceGateBlock);
 	}
@@ -188,6 +183,7 @@ final class Site {
 	}
 
 	/** How clicks turn the block at {@code place}, or null when it is all the same, or something is in the way that has to be waited for. */
+	@Override
 	Turning turning(Pos place) {
 		Kind kind = kind(place);
 		if (!kind.isTurned() || isOccupied(place)) return null;
@@ -226,12 +222,6 @@ final class Site {
 		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), kind.next(state(place)));
 	}
 
-	/** Whether a click on that point brings it there as it is to stand, for a player who has the eyes at {@code eye}. */
-	boolean brings(Pos place, Vec3 eye, BlockHitResult hit) {
-		Kind kind = kind(place);
-		return Placing.brings(player, eye, BlockSurroundings.at(place), kind.stack, hit, kind.next(state(place)));
-	}
-
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
 		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed);
@@ -242,12 +232,6 @@ final class Site {
 		return kind(place).placed.getBlock() instanceof CarvedPumpkinBlock pumpkin && pumpkin.canSpawnGolem(player.level(), BlockSurroundings.at(place));
 	}
 
-	/** Whether there is a block to place others against. */
-	boolean isSolid(Pos place) {
-		BlockState there = state(place);
-		return !there.canBeReplaced() && !there.getShape(player.level(), BlockSurroundings.at(place)).isEmpty();
-	}
-
 	/** Whether the block that is there fills the whole side toward the place {@code beside}, as a closed door does with the one where its leaf is. */
 	boolean shuts(Pos place, Pos beside) {
 		return shut.computeIfAbsent(state(place), there -> {
@@ -255,18 +239,6 @@ final class Site {
 			return Stream.of(Direction.values()).filter(side -> Block.isFaceFull(shape, side)).map(side -> new Pos(side.getStepX(), side.getStepY(), side.getStepZ()))
 				.collect(Collectors.toSet());
 		}).contains(new Pos(beside.x() - place.x(), beside.y() - place.y(), beside.z() - place.z()));
-	}
-
-	/** Whether something is there that keeps blocks out and may go away, such as a mob. */
-	boolean isOccupied(Pos place) {
-		return !player.level().getEntities(player, new AABB(BlockSurroundings.at(place)), entity -> entity.blocksBuilding).isEmpty();
-	}
-
-	/** Whether water or lava is there or beside it, so that whoever takes a block away there lets it flow. */
-	boolean isWet(Pos place) {
-		BlockPos at = BlockSurroundings.at(place);
-		return BlockPos.betweenClosedStream(at.offset(-1, -1, -1), at.offset(1, 1, 1)).filter(near -> near.distManhattan(at) <= 1)
-			.anyMatch(near -> !player.level().getFluidState(near).isEmpty());
 	}
 
 	/** What the design takes now. */

@@ -4,6 +4,8 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.Blueprint;
@@ -42,9 +44,22 @@ final class BuildScene {
 			&& BlockPos.betweenClosedStream(-SIDE, Y, -SIDE, SIDE, Y, SIDE).noneMatch(mc.level::isEmptyBlock));
 	}
 
-	/** Lets the player break helper blocks at once, for a scene that is not about them. The next one begins without. */
-	static void breakAtOnce(TestServerContext server) {
+	/** Fills a box with a block and waits until the client knows it. */
+	static void fill(ClientGameTestContext ctx, TestServerContext server, BlockPos from, BlockPos to, String block) {
+		RockScene.fill(server, from, to, block);
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(from, to).allMatch(pos -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath()
+			.equals(BlockScene.withoutDetails(block))));
+	}
+
+	/** The scenes between this and {@link #digAsUsual} do not check how long digging takes. */
+	static void digAtOnce(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("effect give @a haste infinite 255 true");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.HASTE));
+	}
+
+	static void digAsUsual(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("effect clear @a haste");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.HASTE));
 	}
 
 	static JsonObject blocks(String blocks) {

@@ -9,8 +9,8 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.Aim;
-import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Clicks.Side;
+import wayfarer.core.building.Clicks;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
 
@@ -73,6 +73,11 @@ final class Turning implements Clicks.Turn {
 	@Override
 	public boolean comes(Side side, boolean upper, double x, double y, double z) {
 		return known(new Click(isItself(side), side.way(), upper, Aim.of(x, y, z)), () -> placed(side, upper, new Vec3(x, y, z)).anyMatch(kind.next(before)));
+	}
+
+	/** Whether a click on that point brings the block there as it is to stand, for a player who has the eyes at {@code eye}. */
+	boolean brings(Vec3 eye, BlockHitResult hit) {
+		return Placing.brings(player, eye, BlockSurroundings.at(place), kind.stack, hit, kind.next(before));
 	}
 
 	/** The ways in which the block can stand there after a click on that side. */

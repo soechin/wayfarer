@@ -20,7 +20,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BuildScene.blocks;
-import static wayfarer.gametest.BuildScene.breakAtOnce;
+import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
@@ -81,7 +81,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 	/** Stairs, slabs and logs in every way in which they can stand, and a large chest. */
 	private static void turns(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		String wall = "stone at=-5..5,251..252,3";
 		fill(server, new BlockPos(-5, FEET, 3), new BlockPos(5, FEET + 1, 3), "stone");
 		carry(ctx, server, 0, List.of("oak_stairs 8", "oak_slab 4", "oak_log 6", "chest 2", "dirt 8"));
@@ -209,7 +209,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 
 	private static void goesOnInside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carryHut(ctx, server, "chest 1");
 		var building = mcp.send("build", blocks(FURNISHED));
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET, -1)).is(Blocks.CHEST) && mc.player.getX() > -1 && mc.player.getX() < 2
@@ -225,7 +225,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 
 	private static void leavesTheDoorForWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carryHut(ctx, server, "dirt 1");
 		String reply = mcp.call(ctx, "build", blocks(FURNISHED));
 		checkStart("OK built=" + (HUT_BLOCKS + 1) + " left=2 pos=", reply, "a house without its chest");
@@ -243,7 +243,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 
 	private static void house(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 6);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("cobblestone 58", "oak_planks 64", "oak_planks 64", "oak_planks 16", "glass 6", "oak_stairs 3", "oak_door 1", "chest 1", "furnace 1",
 			"crafting_table 1", "red_bed 1", "torch 4", "dirt 8"));
 		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house with two storeys");

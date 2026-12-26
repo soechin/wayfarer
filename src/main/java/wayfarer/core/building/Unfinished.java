@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -7,6 +8,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
@@ -77,6 +79,16 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 	/** What the reply says of it when another building has taken its place, whose design does not say what is to become of all of it. */
 	public String forgottenLine() {
 		return place("forgotten_build").put("left", left.entrySet().stream().map(kind -> kind.getKey() + ":" + kind.getValue()).collect(Collectors.joining(","))).toString();
+	}
+
+	/** Whether one of its blocks belongs in one of these places. */
+	boolean isIn(String where, Set<Pos> places) {
+		return dimension.equals(where) && places.stream().anyMatch(design.blocks()::containsKey);
+	}
+
+	/** What the reply says of it after blocks of it were taken down. */
+	String stillThere() {
+		return place(Remembered.LINE).put("still_remembered", true).quote("hint", "to no longer remember it, call build with only forget=true; to go on with it, call build without blocks").toString();
 	}
 
 	/** Where it is, behind some words. */

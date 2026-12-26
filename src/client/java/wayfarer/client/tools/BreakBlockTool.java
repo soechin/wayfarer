@@ -21,7 +21,8 @@ public final class BreakBlockTool {
 		registry.register("break_block",
 			"Breaks one block of any kind with the best tool you carry: natural ones and those that a player has built or placed. Use it for example "
 				+ "to take stone, sand or a ripe crop, to open a wall, to dig down, or to take a crafting_table with you. For ore and trees, call "
-				+ "mine, which takes all of them and picks up what drops. To dig a way to a place, call make_path. Stand at most 4 blocks away from "
+				+ "mine, which takes all of them and picks up what drops. For many blocks that somebody has placed, such as a wall or a whole house, "
+				+ "call tear_down. To dig a way to a place, call make_path. Stand at most 4 blocks away from "
 				+ "the block and in sight of it. Stone and ore need a pickaxe that is good enough: they break also with a wrong tool, but then drop "
 				+ "nothing. For obsidian, that is a diamond_pickaxe or netherite_pickaxe. Shears and tools with silk touch are used last, so leaves, "
 				+ "vines and glass drop what they drop by hand. To dig down, break the block you stand on: you land on the floor below, when that is "

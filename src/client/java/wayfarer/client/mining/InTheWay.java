@@ -2,7 +2,6 @@ package wayfarer.client.mining;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.block.state.BlockState;
-import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.breaking.ToolChoice;
@@ -16,7 +15,7 @@ record InTheWay(LocalPlayer player, Lode lode) {
 	boolean isNatural(BlockState state) {
 		String id = BlockSurroundings.id(state);
 		return (lode.has(id) || NaturalDigging.isNatural(state))
-			&& (Lode.of(id) == null || Tools.outcome(player, state, player.blockPosition()) == ToolChoice.Outcome.DROPS);
+			&& NaturalDigging.outcome(player, state) == ToolChoice.Outcome.DROPS;
 	}
 
 	/** Whether what lies on that block lies up in a tree or a huge fungus: it is a part of one, or something natural on one, such as moss. */

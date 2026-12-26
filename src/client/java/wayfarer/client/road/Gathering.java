@@ -2,6 +2,9 @@ package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockSurroundings;
@@ -16,9 +19,12 @@ import wayfarer.core.result.Kv;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -33,6 +39,8 @@ public final class Gathering {
 	private final Predicate<String> kinds;
 	private final AABB area;
 	private final List<ItemList.Item> before;
+	/** Items that are no matter of this work, by their numbers. */
+	private final Set<Integer> others = new HashSet<>();
 	/** How often the player has gone for each item. */
 	private final Map<Integer, Integer> tries = new HashMap<>();
 	/** How many ticks something can still appear or begin to fall because of the last block. */
@@ -50,10 +58,38 @@ public final class Gathering {
 		before = ArrivingItem.inventory(player);
 	}
 
+	/**
+	 * Leaves alone what lies there now, as if it were not there, such as what the player has thrown away to make room.
+	 *
+	 * @param known the numbers of those that count all the same
+	 */
+	public void leaveOthers(Set<Integer> known) {
+		around().stream().map(ItemEntity::getId).filter(id -> !known.contains(id)).forEach(others::add);
+	}
+
+	/** The numbers of those that still lie there. */
+	public Set<Integer> numbers() {
+		return around().stream().map(ItemEntity::getId).collect(Collectors.toSet());
+	}
+
 	/** Whether the inventory has room for one of the item with this id, besides those that lie there. */
 	public boolean hasRoom(String item) {
-		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()),
-			Stream.of(Carried.item(item).getDefaultInstance()))) == null;
+		return hasRoom(Carried.item(item));
+	}
+
+	/** Whether it has room for one of any item. */
+	public boolean hasRoomForAny() {
+		// It does not stack, so it needs a slot of its own.
+		return hasRoom(Items.SHEARS);
+	}
+
+	private boolean hasRoom(Item item) {
+		return hasRoom(Stream.of(item.getDefaultInstance()));
+	}
+
+	/** Whether it has room for all of these, besides those that lie there. */
+	public boolean hasRoom(Stream<ItemStack> items) {
+		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), items)) == null;
 	}
 
 	/** To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. */
@@ -113,7 +149,7 @@ public final class Gathering {
 	}
 
 	private List<ItemEntity> around() {
-		return player.level().getEntitiesOfClass(ItemEntity.class, area, item -> kinds.test(Carried.id(item.getItem().getItem())));
+		return player.level().getEntitiesOfClass(ItemEntity.class, area, item -> kinds.test(Carried.id(item.getItem().getItem())) && !others.contains(item.getId()));
 	}
 
 	/** One line for each kind of item of which the player has more than at first, whatever it came from. */

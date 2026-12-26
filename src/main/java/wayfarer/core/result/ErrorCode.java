@@ -39,6 +39,12 @@ public enum ErrorCode {
 	/** build could not place a single block, or something ended it before it was done; the reason says how many it has placed. */
 	NOT_BUILT("call build again with the same arguments; when that fails too, place the next block with place_block"),
 	/**
+	 * level_ground could not dig or place a single block, or something ended it before it was done; the reason says how many it has dug and placed.
+	 */
+	NOT_LEVELED("call level_ground again with the same arguments; when that fails too, dig the next block with break_block or fill the next hole with place_block"),
+	/** tear_down could not take a single block away, or something ended it before it was done; the reason says how many it has broken. */
+	NOT_TORN_DOWN("call tear_down again with the same arguments; when that fails too, take the next block away with break_block"),
+	/**
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.
 	 */

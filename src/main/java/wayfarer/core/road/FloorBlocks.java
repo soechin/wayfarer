@@ -28,7 +28,7 @@ public final class FloorBlocks {
 	}
 
 	/** What looks most like that block of all that a player gets by digging: what it drops. Not each of them is one that a road places. */
-	static String like(String id) {
+	public static String like(String id) {
 		return DROPS.getOrDefault(id, id);
 	}
 }

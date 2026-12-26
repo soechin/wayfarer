@@ -21,9 +21,9 @@ public final class BuildRules {
 	public static final int MAX_LEFT = 4_000;
 	private static final String TAKEN = " is there, and build does not dig that";
 	private static final String FALLS = " would fall from there, because nothing is below it";
-	private static final String NO_WAY = "no open way leads to a place from which you see and reach it";
+	static final String NO_WAY = "no open way leads to a place from which you see and reach it";
 	private static final String OTHERWISE = "you reach it, but only from where it would get to stand in another way";
-	private static final String NO_HOLD = "nothing is next to it to place it against";
+	static final String NO_HOLD = "nothing is next to it to place it against";
 	private static final String WAITS = "what it is to be placed against is still missing";
 	private static final String NOT_HELD = " there: it needs a certain block below, above or beside it";
 	private static final String NOT_LIKE_THAT = " with the blocks that are there now";
@@ -123,16 +123,25 @@ public final class BuildRules {
 	 * @param higher on how many helper blocks they can stand with what they carry
 	 */
 	public static String outOfReach(int higher) {
+		return noWay(higher) + tooFewHelpers(higher);
+	}
+
+	/** The same without a word about too few helper blocks. */
+	static String noWay(int higher) {
 		return NO_WAY + onPillar(", also not", higher);
 	}
 
 	/** Why a block is not placed that would face elsewhere from all places from which the player sees and reaches its place. */
 	public static String onlyOtherwise(int higher) {
-		return OTHERWISE + onPillar(", also", higher);
+		return OTHERWISE + onPillar(", also", higher) + tooFewHelpers(higher);
 	}
 
 	private static String onPillar(String also, int higher) {
-		return (higher == 0 ? "" : also + " on a pillar of " + higher + (higher == 1 ? " block" : " blocks")) + (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
+		return higher == 0 ? "" : also + " on a pillar of " + higher + (higher == 1 ? " block" : " blocks");
+	}
+
+	private static String tooFewHelpers(int higher) {
+		return higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "";
 	}
 
 	/**

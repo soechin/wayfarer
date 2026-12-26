@@ -16,11 +16,15 @@ import java.util.stream.Stream;
  * blocks, bone blocks, potent sulfur and mossy cobblestone. What is common in the world stays in, such as sandstone and glowstone.
  */
 public final class NaturalBlocks {
-	private static final Set<String> GROUND = Set.of("dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium", "mud",
+	/** Why one stays that carries something else, after the name of that. */
+	public static final String GOES_WITH_IT = " would come off or down with it";
+	/** What the ground is made of besides rock. */
+	public static final Set<String> GROUND = Set.of("dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium", "mud",
 		"muddy_mangrove_roots", "moss_block", "pale_moss_block", "crimson_nylium", "warped_nylium", "sand", "red_sand", "gravel", "clay",
 		"snow", "snow_block", "powder_snow", "packed_ice", "blue_ice", "brittle_ice", "icicle", "ice_crystal",
 		"soul_sand", "soul_soil", "sculk", "sculk_vein");
-	private static final Set<String> STONE = Set.of("stone", "granite", "diorite", "andesite", "tuff", "deepslate", "calcite",
+	/** What the rock is made of besides ore, and what grows on it. */
+	public static final Set<String> STONE = Set.of("stone", "granite", "diorite", "andesite", "tuff", "deepslate", "calcite",
 		"dripstone_block", "pointed_dripstone", "sulfur", "sulfur_spike", "cinnabar", "sandstone", "red_sandstone", "terracotta",
 		"white_terracotta", "yellow_terracotta", "orange_terracotta", "red_terracotta", "brown_terracotta", "light_gray_terracotta",
 		"netherrack", "basalt", "smooth_basalt", "blackstone", "magma_block", "glowstone", "end_stone", "amethyst_block", "small_amethyst_bud",

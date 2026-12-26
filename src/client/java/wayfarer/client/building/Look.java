@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** The world around the player in one tick, and where they get to in it. Client thread only. */
 final class Look {
@@ -28,7 +29,7 @@ final class Look {
 	/** The same for one who does. */
 	final Grid grid;
 	final Pos place;
-	private final Site site;
+	private final Plot plot;
 	/** The world without the pillar on which the player stands, because it goes before they walk. */
 	final Grid ground;
 	private final Pos foot;
@@ -37,9 +38,14 @@ final class Look {
 	private final List<Region> below = new ArrayList<>();
 	private Region region;
 
-	Look(LocalPlayer player, Site site, Helpers helpers) {
-		this.site = site;
-		blocks = Walking.around(player).withoutDoorways();
+	Look(LocalPlayer player, Plot plot, Helpers helpers) {
+		this(player, plot, helpers, Walking.around(player).withoutDoorways());
+	}
+
+	/** @param blocks as {@link #blocks} */
+	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
+		this.plot = plot;
+		this.blocks = blocks;
 		grid = blocks.andBack();
 		place = Walking.place(player, grid);
 		helpers.look(place);
@@ -54,34 +60,60 @@ final class Look {
 		return region;
 	}
 
-	/** Those of these places to which they still get when the building is finished, but for its doors: from outside when there is one there. */
-	List<Pos> lasting() {
-		Grid finished = WaysOut.with(ground, site.finished()).andBack();
-		List<Pos> places = region().ticks().keySet().stream().filter(finished::standable).toList();
+	/**
+	 * Those of these places to which they still get when the work is done, but for its doors: from outside when there is one there.
+	 *
+	 * @param finished what the work means for walking by then
+	 */
+	List<Pos> lasting(Map<Pos, Cell> finished) {
+		Grid then = WaysOut.with(ground, finished).andBack();
+		List<Pos> places = region().ticks().keySet().stream().filter(then::standable).toList();
 		if (places.isEmpty()) return List.of();
-		Pos outside = places.stream().filter(place -> !WaysOut.isAt(site.box(), place)).findFirst().orElse(places.getFirst());
-		Region then = Region.around(finished, outside, AROUND);
-		return places.stream().filter(then::has).toList();
+		Pos outside = places.stream().filter(place -> !plot.isWithin(place)).findFirst().orElse(places.getFirst());
+		Region reached = Region.around(then, outside, AROUND);
+		return places.stream().filter(reached::has).toList();
 	}
 
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
 	boolean closes(Pos block) {
-		return closing.computeIfAbsent(block, _ -> site.isDoor(block) || WaysOut.parts(ground, site.cells(block), region()::has));
+		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), region()::has));
 	}
 
 	/** Whether a player at {@code from} can still get away from the building when that block is there. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		return !WaysOut.isClosedIn(after(from, block), region().ticks().size(), site.box());
+		return !WaysOut.isClosedIn(after(from, block), region().ticks().size(), plot::isWithin);
 	}
 
 	/** The same as the world is now, for a place from which they may not get back to where they are. */
 	boolean leavesWayOut(Pos from) {
-		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), site.box());
+		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), plot::isWithin);
+	}
+
+	/**
+	 * Whether a player who comes down to {@code last}, because the blocks under their feet go one after the other, gets away from there, or does not get
+	 * away from where they are now, either.
+	 */
+	boolean leavesWayDown(Pos last) {
+		Grid after = (x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z);
+		Region now = Region.around(blocks, place, AROUND);
+		return WaysOut.isClosedIn(now, 0, plot::isWithin) || !WaysOut.isClosedIn(Region.around(after, last, AROUND), now.ticks().size(), plot::isWithin);
+	}
+
+	/**
+	 * Whether a player at {@code from} gets no more to where others of these blocks are under their feet once that one is gone, although they do now.
+	 *
+	 * @param isLeft whether a block is one of them
+	 */
+	boolean cutsOff(Pos from, Pos block, Predicate<Pos> isLeft) {
+		Grid after = WaysOut.with(ground, plot.cells(block)).andBack();
+		Predicate<Pos> isOn = place -> isLeft.test(place.down(1)) || isLeft.test(place);
+		return WaysOut.cutOff(after, block, region()::has, after(from, block)).stream()
+			.anyMatch(place -> after(place, block).ticks().keySet().stream().anyMatch(isOn));
 	}
 
 	/** Where the player gets to from there when that block has closed a way. */
 	Region after(Pos from, Pos block) {
-		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, site.cells(block)), from);
+		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, plot.cells(block)), from);
 	}
 
 	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */
@@ -104,8 +136,8 @@ final class Look {
 	}
 
 	/** Whether the player is in a closed room now. They can open its doors. */
-	static boolean isClosedIn(LocalPlayer player, Site site, int widest) {
+	static boolean isClosedIn(LocalPlayer player, Plot plot, int widest) {
 		Grid blocks = throughDoors(player);
-		return WaysOut.isClosedIn(Region.around(blocks, Walking.place(player, blocks), AROUND), widest, site.box());
+		return WaysOut.isClosedIn(Region.around(blocks, Walking.place(player, blocks), AROUND), widest, plot.box());
 	}
 }

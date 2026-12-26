@@ -8,9 +8,12 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Which ways a building leaves open to the player, so that nobody walls themselves in while there is something else to do. */
 public final class WaysOut {
@@ -52,7 +55,7 @@ public final class WaysOut {
 	}
 
 	/**
-	 * Whether a block would part places beside it between which one can walk now.
+	 * Whether a block would part places beside it between which one can walk now. The same when it is {@link Cell#OPEN}, for one that is dug.
 	 *
 	 * @param grid    the world as it is
 	 * @param cells   what the block means for walking, in each place that it takes
@@ -61,16 +64,30 @@ public final class WaysOut {
 	public static boolean parts(Grid grid, Map<Pos, Cell> cells, Predicate<Pos> reached) {
 		Grid after = with(grid, cells).andBack();
 		Set<Pos> near = new HashSet<>();
-		for (Pos block : cells.keySet()) {
+		for (Map.Entry<Pos, Cell> block : cells.entrySet()) {
 			// It is in the way of whoever has the feet or the head there, or jumps from two blocks below, and each of them gets one block up or down.
-			for (int y = -2; y <= 1; y++) {
-				Pos at = block.up(y);
+			// One that is dug holds up whoever stands on it, who gets as far.
+			int highest = block.getValue().equals(Cell.OPEN) ? 2 : 1;
+			for (int y = -2; y <= highest; y++) {
+				Pos at = block.getKey().up(y);
 				near.add(at);
 				near.addAll(at.beside());
 			}
 		}
 		near.removeIf(place -> !reached.test(place) || !after.standable(place));
 		return near.size() > 1 && !PathFinder.search(after, near.iterator().next(), new Each(near), AROUND).found();
+	}
+
+	/**
+	 * The places right at a block that the player gets to now, and no more once that has changed.
+	 *
+	 * @param after   the world by then
+	 * @param reached where the player gets to now
+	 * @param then    where they get to by then
+	 */
+	public static List<Pos> cutOff(Grid after, Pos block, Predicate<Pos> reached, Region then) {
+		return IntStream.rangeClosed(-2, 2).mapToObj(block::up).flatMap(at -> Stream.concat(Stream.of(at), at.beside().stream()))
+			.filter(place -> reached.test(place) && !then.has(place) && after.standable(place)).toList();
 	}
 
 	/**
@@ -82,7 +99,16 @@ public final class WaysOut {
 	 * @param box    what the building takes up
 	 */
 	public static boolean isClosedIn(Region now, int widest, Box box) {
-		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(place -> isAt(box, place)));
+		return isClosedIn(now, widest, place -> isAt(box, place));
+	}
+
+	/**
+	 * The same for work that takes up something else than a box.
+	 *
+	 * @param within whether a place is no way out, because it belongs to the work
+	 */
+	public static boolean isClosedIn(Region now, int widest, Predicate<Pos> within) {
+		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(within));
 	}
 
 	/** Whether the place is on, above or below the ground that the building takes up. */

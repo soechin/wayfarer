@@ -22,7 +22,7 @@ import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.BuildScene.blocks;
-import static wayfarer.gametest.BuildScene.breakAtOnce;
+import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
@@ -216,7 +216,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-side, Y, 3), new BlockPos(side, Y, side), "water");
 		fill(server, new BlockPos(-side, Y, -2), new BlockPos(-3, Y, 2), "water");
 		fill(server, new BlockPos(3, Y, -2), new BlockPos(side, Y, 2), "water");
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		String reply = mcp.call(ctx, "build", blocks(shelter));

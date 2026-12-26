@@ -43,6 +43,12 @@ class CellTest {
 	}
 
 	@Test
+	void aFloorIsNoDeeperThanAStep() {
+		for (Cell floor : new Cell[] {Cell.SOLID, Cell.floor(0.5), Cell.stairs(1, 0), new Cell(Cell.Kind.FARMLAND, 0.9375, 0, 0)}) assertTrue(floor.isFloor(), floor.toString());
+		for (Cell none : new Cell[] {Cell.OPEN, Cell.AVOID, Cell.HARMFUL, Cell.floor(0.25)}) assertFalse(none.isFloor(), none.toString());
+	}
+
+	@Test
 	void aWaterfallIsWaterToo() {
 		assertTrue(Cell.WATER.isWater());
 		assertTrue(Cell.WATERFALL.isWater());

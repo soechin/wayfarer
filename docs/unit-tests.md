@@ -15,6 +15,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest and a waterlogged slab are avoided; water, also with a plant in it, and a bubble column are told apart from them |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
+| `aFloorIsNoDeeperThanAStep` | Full blocks, slabs, stairs and farmland are floors that one gets up from without a jump; thinner ones, air and what does harm are not |
 | `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | End gateways, which have no shape, and brittle ice, which is a full block, are both avoided |
@@ -278,6 +279,7 @@ Which routes there are and which one is chosen.
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
 | `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
+| `aSearchInPartsFindsTheSame` | A search that is made a part at a time ends like one made at once |
 | `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
 | `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 
@@ -1287,6 +1289,16 @@ Where to go next.
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | A place from which nothing can be placed after all is not taken |
 | `thereIsNoneWhereNothingCanBePlaced` | No place at all |
 | `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
+| `withoutTimeItLooksAtOnePlaceEachTime` | The search can be made in parts, and finds the same |
+
+### VicinityTest
+
+Which places are near enough to some blocks to look at them more closely.
+
+| Test | What it checks |
+|---|---|
+| `wherePlayersReachABlockIsNeverLeftOut` | Wherever a block is, all places from which the hand gets there belong to it |
+| `whatIsFarFromAllOfThemIsLeftOut` | Places far from all of the blocks do not |
 
 ### WaysOutTest
 
@@ -1298,11 +1310,13 @@ Which ways a building leaves open.
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
+| `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |
 | `whoeverDoesNotStandIsNot` | Whoever swims or is in the air gets to no place, and is not closed in |
 | `whoeverGetsFartherThanTheSearchIsNot` | Whoever gets to more places than are looked at has a way out |
+| `whoTakesABridgeAwayCutsOffWhatIsBehindIt` | Which places at a block the player gets to no more once it is gone, from the bridge and from the land |
 
 ### WorkProgressTest
 
@@ -1352,6 +1366,135 @@ What the reply of `build` says.
 | `countingWhatIsRememberedAlsoTellsTheDesign` | The design is there in the form in which it can be given again |
 | `countingTellsHowManyPlacesAreNotLoaded` | `not_loaded=` when a part is too far away to see |
 
+### LevelAreaTest
+
+Where `level_ground` works.
+
+| Test | What it checks |
+|---|---|
+| `bothCornersBelongToItAndTheFloorDoesNotCountAsHeight` | The two corners in any order; three layers above a floor at 63 are 64 to 66 |
+| `whatIsAboveTheFloorGetsFree` | From corner to corner, but not the floor nor what is outside |
+| `anAreaThatIsTooLongIsRefused` | 32 by 32 is allowed, and one more on either side is refused |
+| `aHeightOfNothingOrTooMuchIsRefused` | From 1 to 32 blocks |
+| `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to dig and to place, and one more is refused |
+
+### DigOrderTest
+
+In which order many blocks are dug, and from where.
+
+| Test | What it checks |
+|---|---|
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
+| `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
+| `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
+
+### ColumnsTest
+
+How high the blocks reach that lie on top of each other and are still to be dug.
+
+| Test | What it checks |
+|---|---|
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | A column that ends up to 5 above the feet can be begun, a higher one cannot |
+| `whatIsAboveAGapIsNoPartOfTheColumn` | What is below the gap can be begun, although the blocks above it are too high |
+| `aBlockCarriesTheOneRightOnTopOfIt` | Not the highest one, nor one that is not to be dug |
+| `itKnowsWhichBlocksAreLeft` | Which ones are among them, and whether there are any |
+
+### LevelRulesTest
+
+What `level_ground` digs and fills, and why it leaves some blocks where they are.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNaturalAboveTheFloorIsDug` | Stone, grass, flowers and logs; where there is air, nothing is done |
+| `whatIsNotNaturalStays` | Planks and chests, above the floor and in it |
+| `aLogWithoutLeavesStays` | It counts as built |
+| `whatCarriesABuildingStaysDownToTheFloor` | The ground below a chest and all below that, but not what is below air, water or a tree |
+| `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | Planks and logs without leaves right above the area, but not stone, a tree or water |
+| `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |
+| `whatHoldsWaterOrLavaBackStays` | What they are beside, above the floor and in it |
+| `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes, or with one that is about to break; in the floor it does no harm |
+| `ofTheGroundOnlyWhatTakesAPickaxeIsNotWasted` | Stone stays without a pickaxe, snow does not stay without a shovel |
+| `torchesOnTheFloorAreInNobodysWay` | They stay without a word right above the floor, but not higher up |
+| `whatTheGameDoesNotKnowStays` | What is not loaded is neither dug nor filled |
+| `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
+| `holesComeFirstWithEnoughBlocksForThem` | With a block for each hole, or with 8 for more of them |
+| `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
+| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
+| `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | A hole in the floor of a pond that is too wide to reach across |
+| `whatIsInFrontOfABlockIsNamed` | A painting that stays, and a mob that has not gone away |
+| `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
+
+### DugItemsTest
+
+What comes of digging a natural block.
+
+| Test | What it checks |
+|---|---|
+| `whatAlwaysDropsTheSameIsKnown` | Cobblestone from stone, dirt from grass, raw iron from its ore, and sand and logs themselves |
+| `whatDropsNowThisAndNowThatIsNot` | Gravel, clay, leaves, grass and flowers |
+| `whatSomebodyHasPlacedDropsTheItemThatPlacesIt` | A torch from a `wall_torch`; nothing certain for a bookshelf or a pot with a plant in it |
+| `glassDropsNothing` | Glass and panes of every color and a cake, but not `tinted_glass` |
+| `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | An item that has lain there for as long as a call takes comes first, a younger one does not |
+| `someBlocksDropMoreThanOne` | A double slab two, candles and sea pickles as many as there are |
+
+### LevelReportTest
+
+What the reply of `level_ground` says.
+
+| Test | What it checks |
+|---|---|
+| `aLevelAreaTakesOneLineAndWhatCameOfIt` | How many are dug and placed, of what, the blocks on top, torches, and what has come of it; no `left` nor `stopped` |
+| `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
+| `whatIsLeftIsToldWithTheReasonAndTheNextStep` | The next step of the first reason, a section with the places, and helper blocks that are still there |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | When the time is over, the inventory is full or there are no blocks to fill holes with; otherwise that of the reason, or the usual one |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | The first reason with its block, or why the call ended, or that nothing was reached |
+| `anErrorNamesAllThatStayForTheSameReason` | How many blocks they are and where, out of all that are left |
+| `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how much is dug, placed and left, and names the helper blocks |
+
+### TearListTest
+
+What `tear_down` is to take away.
+
+| Test | What it checks |
+|---|---|
+| `linesForTheSamePlaceAddUp` | Two boxes around a house, one for each kind: either kind may go from there, no other one and nothing outside |
+| `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | `torch` also names a `wall_torch`, whichever way it faces, but not the other way around |
+| `openTakesPlacesOutOfTheLinesBefore` | A line that comes after `open` names its places again |
+| `aListThatCannotBeReadOrNamesNothingIsRefused` | An empty text, and one in which `open` takes every place |
+| `theTwoHalvesOfADoorOrABedBelongTogether` | Which half comes off with the other one, and where each finds the other |
+
+### TearRulesTest
+
+Which of the named blocks stay, why, and what to do about it.
+
+| Test | What it checks |
+|---|---|
+| `whatSomebodyHasPlacedGoes` | Planks, with and without `natural=true` |
+| `whatTheWorldMakesStaysUnlessTheAiSaysSo` | Dirt goes only with `natural=true` |
+| `whatCanHaveSomethingInItStaysAlways` | A chest, also with `natural=true` |
+| `waterAndLavaStayAndWhatHoldsThemBack` | Water itself, stairs with water in them, and planks beside lava |
+| `whatWouldBeWastedStays` | Cobblestone without a pickaxe |
+| `theLightOfAPortalGoesOnlyWithItsFrame` | It stays with its own reason, also with `natural=true` |
+| `whatTheGameDoesNotKnowStays` | A place that is not loaded |
+| `theBlockUnderTheFeetGoesOnlyWithAFloorRightBelow` | Not over a drop of two blocks, nor over something that hurts |
+| `anIdThatIsNoBlockIsRefused` | All of them are named |
+| `moreThanTheLimitCannotBeTakenDownAtOnce` | 4,000 blocks may be left, and one more is refused |
+| `whatKeepsABlockThereIsToldFirstAndWhatStaysOnPurposeLast` | The block at the top before those below it, then what can have something in it, and natural blocks at the end |
+| `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
+
+### TearReportTest
+
+What the reply of `tear_down` says.
+
+| Test | What it checks |
+|---|---|
+| `whenAllIsGoneItTakesOneLineAndWhatCameOfIt` | How many are broken, what the player has got and what lies there; no `left` nor `stopped` |
+| `whereNothingOfItStandsIsNoError` | `none_there=true` |
+| `whatStaysOnPurposeIsToldAfterTheRest` | The order under `left`, the next step for the first one, and helper blocks that are still there |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | When the time is over or the inventory is full; otherwise that of the reason, or the usual one |
+| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | The first reason with its block, or why the call ended |
+| `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how many are broken and left, and names the helper blocks |
+
 ### UnfinishedTest
 
 A building to go on with later.
@@ -1376,6 +1519,7 @@ What there is to go on with.
 | `aBuildingCanBeGoneOnWith` | One that is there has a line for `get_status` |
 | `withoutOneThereIsNoLine` | None has no line, and going on is refused |
 | `oneThatCannotBeReadHasALineThatSaysSo` | `unreadable=true`, and going on is refused with the reason |
+| `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | One more line in the reply of `tear_down`, with the next step; none for blocks beside it, in another dimension, or after an error |
 
 ### KeptTest
 

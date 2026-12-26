@@ -1,9 +1,11 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 /**
@@ -35,5 +37,15 @@ public record Remembered(Unfinished building, ToolResult refusal) {
 	public String line(ToIntFunction<String> carried) {
 		if (building != null) return building.line(carried);
 		return refusal.code() == ErrorCode.NOT_READ ? Kv.of(LINE).put("unreadable", true).toString() : null;
+	}
+
+	/**
+	 * The reply when blocks were taken down, with a line about the building when some of them were a part of it: it stays remembered. An error stays as it is,
+	 * because the AI calls again.
+	 *
+	 * @param dimension id of the one in which they were
+	 */
+	public ToolResult addTo(ToolResult reply, String dimension, Set<Pos> gone) {
+		return reply.ok() && building != null && building.isIn(dimension, gone) ? ToolResult.ok(reply.text() + "\n" + building.stillThere()) : reply;
 	}
 }

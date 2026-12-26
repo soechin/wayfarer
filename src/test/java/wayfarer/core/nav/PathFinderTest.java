@@ -386,6 +386,20 @@ class PathFinderTest {
 			PathFinder.search(TestGrid.flat(-5, 5, 0), START.up(1), FAR_FROM_THE_START, 100).failure());
 	}
 
+	@Test
+	void aSearchInPartsFindsTheSame() {
+		Grid ground = TestGrid.flat(-5, 5, 0);
+		var parts = new PathFinder.Search(ground, START, FAR_FROM_THE_START, 100);
+		PathFinder.Result end = null;
+		int times = 0;
+		while (end == null) {
+			end = parts.goOn(() -> false);
+			times++;
+		}
+		assertEquals(PathFinder.search(ground, START, FAR_FROM_THE_START, 100), end);
+		assertTrue(times > 3, "it tries one place at a time without more time, and the way there has three, but it took " + times);
+	}
+
 	/** Flat ground with a place that takes longer to go through from the west to the east, and where no route can end. */
 	private record Toll(Pos place, double delay) implements Grid {
 		private static final Grid GROUND = TestGrid.flat(-5, 5, 0);

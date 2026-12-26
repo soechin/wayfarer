@@ -19,7 +19,7 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
-import static wayfarer.gametest.BuildScene.breakAtOnce;
+import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
@@ -68,7 +68,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 	/** Its stairs hang on each other, and each is seen only as long as others are missing. Helper blocks beside them have to come out again. */
 	private static void gabledRoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -6);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("oak_planks 38", "oak_stairs 20", "oak_slab 5", "oak_door 1", "dirt 8"));
 		String hut = """
 			oak_planks at=-2..2,251..252,-2..2
@@ -85,7 +85,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
 	private static void ladderToTheUpperFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 29", "ladder 3", "oak_door 1", "torch 1", "dirt 8"));
 		String tower = """
 			oak_planks at=-2..2,251..256,-2..1
@@ -100,7 +100,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 	/** From inside, too, where they would be walled in without a way to the chest that they lack. */
 	private static void staysOutsideOfARoomThatLacksSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 0);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nchest[facing=south] at=-1,251,-1";
 		String reply = mcp.call(ctx, "build", blocks(room));
@@ -132,7 +132,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 	/** It is too deep to jump into, so its floor and walls come from its rim, with helper blocks only where they are of use. */
 	private static void cellar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		fill(server, new BlockPos(-4, Y - 7, -4), new BlockPos(4, Y, 4), "stone");
 		fill(server, new BlockPos(-2, Y - 4, -2), new BlockPos(2, Y, 2), "air");
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 32", "dirt 8"));

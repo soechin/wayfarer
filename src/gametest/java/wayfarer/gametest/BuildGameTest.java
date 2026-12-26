@@ -14,7 +14,7 @@ import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
-import static wayfarer.gametest.BuildScene.breakAtOnce;
+import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
@@ -55,7 +55,7 @@ public class BuildGameTest implements FabricClientGameTest {
 
 	private static void house(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -6);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("cobblestone 64", "cobblestone 30", "dirt 16", "glass 2"));
 		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house");
 		checkThere(server, "a house", HOUSE);
@@ -157,7 +157,7 @@ public class BuildGameTest implements FabricClientGameTest {
 	/** The player stands where the room will be. Nothing forces them to stay in there. */
 	private static void shelterFromInside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 0);
-		breakAtOnce(server);
+		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		checkFinished(73, mcp.call(ctx, "build", blocks(shelter)), "a room without a door");
