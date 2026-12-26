@@ -279,6 +279,7 @@
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
+| `aSearchInPartsFindsTheSame` | 分成好幾段找，結果和一次找完一樣 |
 | `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
 | `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 
@@ -1237,6 +1238,16 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | 其實一塊都放不了的地方不選 |
 | `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
 | `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
+| `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |
+
+### VicinityTest
+
+哪些地方離要處理的方塊夠近，值得仔細看。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `wherePlayersReachABlockIsNeverLeftOut` | 不管方塊在哪裡，手搆得到它的地方全都算進去 |
+| `whatIsFarFromAllOfThemIsLeftOut` | 離所有方塊都遠的地方不算 |
 
 ### WaysOutTest
 

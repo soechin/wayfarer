@@ -279,6 +279,7 @@ Which routes there are and which one is chosen.
 | `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
 | `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
 | `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
+| `aSearchInPartsFindsTheSame` | A search that is made a part at a time ends like one made at once |
 | `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
 | `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 
@@ -1237,6 +1238,16 @@ Where to go next.
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | A place from which nothing can be placed after all is not taken |
 | `thereIsNoneWhereNothingCanBePlaced` | No place at all |
 | `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
+| `withoutTimeItLooksAtOnePlaceEachTime` | The search can be made in parts, and finds the same |
+
+### VicinityTest
+
+Which places are near enough to some blocks to look at them more closely.
+
+| Test | What it checks |
+|---|---|
+| `wherePlayersReachABlockIsNeverLeftOut` | Wherever a block is, all places from which the hand gets there belong to it |
+| `whatIsFarFromAllOfThemIsLeftOut` | Places far from all of the blocks do not |
 
 ### WaysOutTest
 

@@ -16,14 +16,28 @@ import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * How the player gets at the work: over the ground, up on helper blocks and down again, which they take away when nobody needs them any more. Each of
  * these is one of the {@link SmallThings}. Client thread only.
  */
 final class Moving {
+	/**
+	 * Design choice: for so long the player looks for a place to stand in one tick, in nanoseconds, which is less than half of the tick. Cost: a search
+	 * among many hidden blocks or far around takes some ticks in which they stand still. Without a limit the game would stand still for as long.
+	 */
+	private static final long LOOKING = 20_000_000;
+
+	/** What a search is for. The same is asked again and again until something changes. */
+	private record Question(Pos from, Stage stage, boolean arrived, int highest, Set<Pos> tasks) {
+	}
+
 	private final LocalPlayer player;
 	private final SmallThings doing;
 	private final Helpers helpers;
@@ -33,6 +47,8 @@ final class Moving {
 	private boolean useful;
 	/** How many ticks the player has been in the air without doing anything. */
 	private int unsettled;
+	/** The searches that go on, and those that have found nothing. */
+	private final Map<Question, StandSearch> searches = new HashMap<>();
 
 	Moving(LocalPlayer player, SmallThings doing, Helpers helpers, Stands stands, WorkProgress progress) {
 		this.player = player;
@@ -45,16 +61,31 @@ final class Moving {
 	/** Takes note that something is done, so that it can look different from everywhere. */
 	void worked() {
 		progress.worked();
-		stands.worked();
+		hasChanged();
 		useful = true;
 	}
 
-	/** Goes to the best place for these tasks, or steps up on a helper block there; answers whether there is one. The arguments are those of {@link Stands#next}. */
+	/** Takes note that the place looks different now, so that there can be something to do where there was nothing. */
+	void hasChanged() {
+		stands.worked();
+		searches.clear();
+	}
+
+	/**
+	 * Goes to the best place for these tasks, or steps up on a helper block there; answers whether there is one, or the player still looks for it. The
+	 * arguments are those of {@link Stands#search}.
+	 */
 	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest) {
 		boolean here = PlayerMotion.of(player).isInside(look.place);
 		if (here) stands.isBare(look.place, stage);
-		Stands.Stand stand = stands.next(look, tasks, stage, may, arrived, highest);
+		Question question = new Question(look.place, stage, arrived, highest, tasks.touching().map(Task::pos).collect(Collectors.toSet()));
+		searches.keySet().removeIf(before -> !before.from().equals(look.place));
+		StandSearch search = searches.computeIfAbsent(question, _ -> stands.search(look, tasks, stage, may, arrived, highest));
+		long until = System.nanoTime() + LOOKING;
+		if (!search.goOn(() -> System.nanoTime() < until)) return true;
+		Stands.Stand stand = search.stand();
 		if (stand == null) return false;
+		searches.clear();
 		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
 		else if (stand.higher() > 0) raise(look.place);
 		return true;
@@ -125,6 +156,7 @@ final class Moving {
 		if (block == null) return false;
 		if (!isUpright()) return true;
 		doing.begin(Breaking.ready(player, BlockSurroundings.at(block), false), result -> {
+			searches.clear();
 			if (result.ok()) helpers.cleared(block);
 			else helpers.giveUp(block);
 		});

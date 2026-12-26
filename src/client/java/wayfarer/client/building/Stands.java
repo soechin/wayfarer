@@ -2,6 +2,7 @@ package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
 import wayfarer.core.building.StandChoice;
+import wayfarer.core.building.Vicinity;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -9,14 +10,17 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.road.Around;
 import wayfarer.core.road.HelperBlocks;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 
 /** Where the player goes to do more, on how many helper blocks they stand there, and where that was of no use. Client thread only. */
@@ -93,28 +97,76 @@ final class Stands {
 	 * @param arrived whether the player is at the building, so that they go farther down than they get up again only to where they can walk away from it
 	 */
 	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived) {
-		return next(look, tasks, stage, may, arrived, helpers.growth());
+		StandSearch search = search(look, tasks, stage, may, arrived, helpers.growth());
+		search.goOn(() -> true);
+		return search.stand();
 	}
 
-	/** @param highest on how many helper blocks they stand at most */
-	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
-		if (tasks.touching().findAny().isEmpty()) return null;
+	/**
+	 * Begins to look for that place, which can take longer than one tick.
+	 *
+	 * @param highest on how many helper blocks they stand at most
+	 */
+	StandSearch search(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
+		if (tasks.touching().findAny().isEmpty() || !look.grid.standable(look.place)) return new StandSearch(List.of());
+		Vicinity near = new Vicinity(tasks.touching().map(Task::pos), player.blockInteractionRange());
 		Map<Pos, Double> places = look.region().ticks();
-		StandChoice best = StandChoice.best(places, highest, helpers.each(look.place),
-			(place, higher) -> count(look.grid, tasks, stage, place, higher), (place, higher) -> isUseful(look.grid, tasks, may, place, higher));
-		if (best == null) best = StandChoice.best(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true);
-		if (best != null) return new Stand(look.grid, PathFinder.find(look.grid, look.place, Goal.at(best.place())).steps(), best.higher());
-		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look, look.grid, tasks, stage, may, highest, _ -> true);
-		return far.or(() -> far(look, look.blocks, tasks, stage, may, highest, end -> !arrived || look.leavesWayOut(end))).orElse(null);
+		Predicate<Pos> elsewhere = end -> near.has(end) && !look.region().has(end);
+		List<Supplier<StandSearch.Way>> ways = new ArrayList<>();
+		ways.add(() -> new Choice(look, new StandChoice.Search(places, highest, helpers.each(look.place),
+			(place, higher) -> near.has(place) ? count(look.grid, tasks, stage, place, higher) : 0, (place, higher) -> isUseful(look.grid, tasks, may, place, higher))));
+		ways.add(() -> new Choice(look, new StandChoice.Search(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true)));
+		if (!look.region().whole()) ways.add(() -> new Far(look, look.grid, tasks, place -> elsewhere.test(place) ? higher(look.grid, tasks, stage, may, highest, place) : -1));
+		ways.add(() -> new Far(look, look.blocks, tasks, place -> {
+			int higher = elsewhere.test(place) ? higher(look.blocks, tasks, stage, may, highest, place) : -1;
+			return arrived && higher >= 0 && !look.leavesWayOut(place) ? -1 : higher;
+		}));
+		return new StandSearch(ways);
 	}
 
-	/** The nearest place from which something can be done, farther away than the region, of those to which the player may go. */
-	private Optional<Stand> far(Look look, Grid grid, Reachable tasks, Stage stage, May may, int highest, Predicate<Pos> mayGo) {
-		return tasks.touching().map(Task::pos).min(Comparator.comparingDouble(look.place::distance)).flatMap(nearest -> {
-			PathFinder.Result way = PathFinder.search(grid, look.place, new Around(nearest, player.blockInteractionRange(),
-				end -> !look.region().has(end) && higher(grid, tasks, stage, may, highest, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
-			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, highest, way.steps().getLast()))) : Optional.empty();
-		});
+	/** The best of the places around. */
+	private record Choice(Look look, StandChoice.Search search) implements StandSearch.Way {
+		@Override
+		public boolean goOn(BooleanSupplier hasTime) {
+			return search.goOn(hasTime);
+		}
+
+		@Override
+		public Stand found() {
+			StandChoice best = search.best();
+			return best == null ? null : new Stand(look.grid, PathFinder.find(look.grid, look.place, Goal.at(best.place())).steps(), best.higher());
+		}
+	}
+
+	/** The nearest place from which something can be done, of those farther away. */
+	private final class Far implements StandSearch.Way {
+		private final Grid grid;
+		private final PathFinder.Search search;
+		/** On how many helper blocks they stand there. */
+		private int higher;
+		private List<Pos> way;
+
+		/** @param highest on how many helper blocks something can be done in a place, or -1 when it does not count */
+		Far(Look look, Grid grid, Reachable tasks, ToIntFunction<Pos> highest) {
+			this.grid = grid;
+			Pos nearest = tasks.touching().map(Task::pos).min(Comparator.comparingDouble(look.place::distance)).orElseThrow();
+			search = new PathFinder.Search(grid, look.place, new Around(nearest, player.blockInteractionRange(), end -> {
+				higher = highest.applyAsInt(end);
+				return higher >= 0;
+			}), PathFinder.MAX_VISITED);
+		}
+
+		@Override
+		public boolean goOn(BooleanSupplier hasTime) {
+			PathFinder.Result end = search.goOn(hasTime);
+			if (end != null && end.found()) way = end.steps();
+			return end != null;
+		}
+
+		@Override
+		public Stand found() {
+			return way == null ? null : new Stand(grid, way, higher);
+		}
 	}
 
 	/** On how many helper blocks something can be done there, or -1. */
