@@ -102,12 +102,12 @@ How much one call digs, measured where there was more than enough to dig:
 
 | | Blocks |
 |---|---|
-| Dirt with an iron shovel | 252 |
+| Dirt with an iron shovel | 253 |
 | Stone with an iron pickaxe | 166 |
 | Stone with a stone pickaxe | 130 |
 | Dirt by hand | 111 |
 
-A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls and 162 seconds in all with iron shovels. A room of 7 by 7 by 3 in stone, 147 blocks, took 114 seconds with an iron pickaxe.
+A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls and about 165 seconds in all with iron shovels. A room of 7 by 7 by 3 in stone, 147 blocks, took 114 seconds with an iron pickaxe.
 
 ## On the screen
 
