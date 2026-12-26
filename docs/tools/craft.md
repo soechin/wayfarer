@@ -111,7 +111,7 @@ When it ends for any reason:
 - **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
 - **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next call once the chest is closed, whatever that is to make, or when the player opens and closes their inventory.
-- **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
+- **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more, which get_status shows`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
 
 ## Errors
 
@@ -119,7 +119,7 @@ When it ends for any reason:
   - `item` is missing or not a text, or `count` is not a whole number from 1 to 64.
   - There is no such item.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while crafting.
-- `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, there is none, or it is one for a furnace, which the reason says.
+- `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, there is none, or it is one for a furnace, which the reason says. The hint tells what unlocks a recipe.
 - `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
 - `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
 - `NOT_ALLOWED`

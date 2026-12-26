@@ -58,7 +58,7 @@ public class ChestGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call chest with only the position to see what is in it";
 	private static final String CHEST = "chest at " + text(FLOOR);
 	/** What an error says after 7 cobblestone were moved. */
-	private static final String PUT_IN = "; before that you put in 7 cobblestone, which the server has not confirmed";
+	private static final String PUT_IN = "; before that you put in 7 cobblestone, which the server has not confirmed: look into it with chest before you do that again";
 	private static final String AFTER_THE_FIGHT = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 	/** The other half of the large chest that {@link #placeLargeChest} places. */
 	private static final BlockPos OTHER_HALF = FLOOR.east();

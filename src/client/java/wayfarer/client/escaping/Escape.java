@@ -20,6 +20,7 @@ import java.util.List;
 
 /** The player gets out of lava, away from its edge, and out of the fire if they can. Nobody waits for the reply, so that is the line of news about it. */
 final class Escape implements Action {
+	private static final String NO_SHORE = "no_shore";
 	private final LocalPlayer player;
 	private final EscapeProgress progress;
 	private final Dousing dousing;
@@ -93,7 +94,7 @@ final class Escape implements Action {
 		};
 		if (part != null) return null;
 		return switch (now) {
-			case ASHORE -> over("no_shore");
+			case ASHORE -> over(NO_SHORE);
 			case STUCK -> over("stuck");
 			case OUT -> over(null);
 			// What is not possible, such as to pour without a bucket, is left out.
@@ -120,6 +121,7 @@ final class Escape implements Action {
 		return ToolResult.ok(Kv.of("in_lava").put("out", stopped == null ? true : null).put("stopped", stopped)
 			.put("pos", here ? Coords.block(player.getX(), player.getY(), player.getZ()) : null).put("health", player.getHealth())
 			.put("burning", Dousing.burns(player) ? true : null)
-			.put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured)));
+			.put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured))
+			.quote("hint", NO_SHORE.equals(stopped) ? Escaping.WITHOUT_A_SHORE : null));
 	}
 }

@@ -151,7 +151,7 @@ public final class ChestRules {
 	/** What was moved, for an error that comes before the server has confirmed it, or null if nothing was. */
 	public static String unconfirmed(Way way, List<Load> loads) {
 		return loads.isEmpty() ? null : "before that you " + (way == Way.PUT ? "put in " : "took out ")
-			+ loads.stream().map(load -> load.count() + " " + load.item).collect(Collectors.joining(", ")) + ", which the server has not confirmed";
+			+ loads.stream().map(load -> load.count() + " " + load.item).collect(Collectors.joining(", ")) + ", which the server has not confirmed: look into it with chest before you do that again";
 	}
 
 	/** What the server has put back, for an error, and what it has not, so that the AI does not move that again. */

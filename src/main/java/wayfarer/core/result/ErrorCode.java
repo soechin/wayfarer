@@ -40,7 +40,8 @@ public enum ErrorCode {
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.
 	 */
-	NO_RECIPE("get what it is made of, which unlocks most recipes"),
+	NO_RECIPE("get what it is made of, which unlocks most recipes; some unlock with something else, for example torch with a stone_pickaxe, boats when you are in"
+		+ " water, cauldron with a water_bucket, rail with a minecart, and chest with something in 10 of your slots"),
 	/** craft stopped before everything was made; the reason says how much is. */
 	NOT_CRAFTED("call craft again for the rest"),
 	/** smelt stopped before the server confirmed what it did with the furnace. */

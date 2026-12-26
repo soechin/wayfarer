@@ -72,7 +72,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class CraftGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call craft again for the rest";
 	/** In a pattern: one craft of slabs that the server was asked for, and has not told that it has done it. */
-	private static final String MAYBE_MORE = "(; the server may have made 6 more)?";
+	private static final String MAYBE_MORE = "(; the server may have made 6 more, which get_status shows)?";
 	private static final String TABLE_TEXT = text(FLOOR);
 	/** Between the player and the crafting table. */
 	private static final BlockPos BETWEEN = FLOOR.north();
@@ -239,7 +239,8 @@ public class CraftGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("coal", "stick"));
 		server.runCommand("recipe take @a torch");
 		ctx.waitTicks(WAIT_TICKS);
-		check("ERR NO_RECIPE | your recipe book has no recipe for torch | hint=get what it is made of, which unlocks most recipes",
+		check("ERR NO_RECIPE | your recipe book has no recipe for torch | hint=get what it is made of, which unlocks most recipes; some unlock with something else, for example torch"
+				+ " with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail with a minecart, and chest with something in 10 of your slots",
 			craft(ctx, mcp, "torch"), "without the recipe");
 		// Unlocked by the logs before.
 		awaitRecipe(ctx, "charcoal");
@@ -638,7 +639,7 @@ public class CraftGameTest implements FabricClientGameTest {
 
 	/** In a pattern: how the error ends, also when the server was asked for one craft more, which makes so many, and has not told that it has done it. */
 	private static String theRest(int more) {
-		return "(" + AGAIN.replace("|", "\\|") + "|; the server may have made " + more + " more \\| hint=call get_status to see how many you carry, then call craft for the rest)";
+		return "(" + AGAIN.replace("|", "\\|") + "|; the server may have made " + more + " more, which get_status shows \\| hint=call get_status to see how many you carry, then call craft for the rest)";
 	}
 
 	private static String craft(ClientGameTestContext ctx, McpTestClient mcp, String item) {

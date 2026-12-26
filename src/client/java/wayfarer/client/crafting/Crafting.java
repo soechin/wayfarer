@@ -221,7 +221,7 @@ public final class Crafting {
 		/** Adds to the error how many more the server may have made, so that the AI does not count on what it has not. */
 		private ToolResult unsure(ToolResult error) {
 			int more = progress.unconfirmed();
-			return more == 0 ? error : ToolResult.error(error.code(), error.reason() + "; the server may have made " + more + " more",
+			return more == 0 ? error : ToolResult.error(error.code(), error.reason() + "; the server may have made " + more + " more, which get_status shows",
 				error.code() == ErrorCode.NOT_CRAFTED ? "call get_status to see how many you carry, then call craft for the rest" : null);
 		}
 

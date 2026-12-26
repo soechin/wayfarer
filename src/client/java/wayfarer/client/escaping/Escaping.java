@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
+import wayfarer.client.nav.Walking;
 import wayfarer.core.control.Reaction;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
@@ -22,6 +23,9 @@ public final class Escaping implements Reflex {
 	 * it. Cost: a way out that opens meanwhile is not taken before that.
 	 */
 	public static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
+	/** The hint in the line of news when there is no shore. The potion comes first, because it is what keeps the player alive meanwhile. */
+	static final String WITHOUT_A_SHORE = "when you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance] first; then "
+		+ Walking.LOWER_THE_EDGE;
 
 	private final ReflexNews news;
 	/** Whether the player has tried since they got into the lava, or looked for a way in vain. */
@@ -51,7 +55,7 @@ public final class Escaping implements Reflex {
 		if (now < nextTry) return null;
 		Shore.Way way = Shore.ashore(player);
 		tried = way.walk() != null || way.none();
-		if (way.none()) news.tell(Kv.of("in_lava").put("way_out", false).toString());
+		if (way.none()) news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", WITHOUT_A_SHORE).toString());
 		if (way.walk() == null) return null;
 		EscapeProgress progress = new EscapeProgress();
 		progress.next(true, true, false);

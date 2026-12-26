@@ -124,7 +124,7 @@ ERR NOT_MOVED | the server put back 10 dirt, but not 20 cobblestone, which the c
 - 東西移動之後、伺服器還來不及反對時就結束的話，錯誤會寫出移動了什麼：
 
 ```
-ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fighting it off; before that you put in 20 cobblestone, which the server has not confirmed | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on
+ERR ATTACKED | a mob attacked you while using the chest at 12,64,-5; you are fighting it off; before that you put in 20 cobblestone, which the server has not confirmed: look into it with chest before you do that again | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on
 ```
 
 ## 限制

@@ -147,9 +147,9 @@ class ChestRulesTest {
 
 	@Test
 	void anErrorAfterTheMoveSaysWhatWasMoved() {
-		assertEquals("before that you put in 74 dirt, 5 bread, which the server has not confirmed",
+		assertEquals("before that you put in 74 dirt, 5 bread, which the server has not confirmed: look into it with chest before you do that again",
 			ChestRules.unconfirmed(Way.PUT, choose(Way.PUT, null, "dirt", "bread").loads()));
-		assertEquals("before that you took out 12 dirt, which the server has not confirmed",
+		assertEquals("before that you took out 12 dirt, which the server has not confirmed: look into it with chest before you do that again",
 			ChestRules.unconfirmed(Way.TAKE, choose(Way.TAKE, 12, "dirt").loads()));
 		assertNull(ChestRules.unconfirmed(Way.PUT, List.of()));
 		assertNull(ChestRules.unconfirmed(null, List.of()));

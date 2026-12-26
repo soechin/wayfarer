@@ -111,7 +111,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 - **物品掉在地上**：伺服器正在合成的那一刻，玩家剛好撿到東西，做出來的或配方剩下的一部分可能掉在地上。錯誤會說掉了什麼、有幾個。但呼叫在那一份做完之前就停下時，例如按了暫停鍵或工作台被關掉，做出來的東西或擺好的材料可能掉在地上，回傳內容不會提到。
 - **玩家死亡或離開世界時**，當時在合成格裡的東西會掉在地上，和原版一樣。
 - **玩家做到一半打開儲物箱時**，物品欄合成格裡的東西會留在那裡。關掉儲物箱之後，下一次呼叫時就會回來，不論要做什麼；玩家打開再關掉物品欄時也會。
-- **一份做到一半時停下**，例如按了暫停鍵，伺服器可能做了那一份，也可能沒有。它不算做好，但錯誤的最後會寫 `the server may have made 4 more`，表示伺服器可能多做了 4 個。下一次合成的 `carry` 或 [get_status](get_status.zh-TW.md) 會顯示實際有多少。
+- **一份做到一半時停下**，例如按了暫停鍵，伺服器可能做了那一份，也可能沒有。它不算做好，但錯誤的最後會寫 `the server may have made 4 more, which get_status shows`，表示伺服器可能多做了 4 個。下一次合成的 `carry` 或 [get_status](get_status.zh-TW.md) 會顯示實際有多少。
 
 ## 錯誤
 
@@ -119,7 +119,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
   - 缺 `item` 或它不是文字，或 `count` 不是 1 到 64 的整數。
   - 沒有這種物品。
 - `NOT_IN_WORLD`：不在世界裡，或做到一半離開世界。
-- `NO_RECIPE`：配方手冊裡沒有這種物品的配方，可能是還沒解鎖、根本沒有配方，或要用熔爐燒；要用熔爐時，原因會寫出來。
+- `NO_RECIPE`：配方手冊裡沒有這種物品的配方，可能是還沒解鎖、根本沒有配方，或要用熔爐燒；要用熔爐時，原因會寫出來。提示會說怎麼解鎖配方。
 - `NO_ITEM`：材料不夠，原因會列出需要什麼。
 - `CANNOT_REACH`：配方需要工作台，但沒有看得到又搆得到的。
 - `NOT_ALLOWED`

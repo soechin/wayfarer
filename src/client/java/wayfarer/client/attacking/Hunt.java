@@ -20,6 +20,14 @@ import java.util.Set;
 
 /** Goes after an animal until it is in reach, on ways that {@code goto} would take, too. Client thread only. */
 final class Hunt {
+	/**
+	 * The hint when there is no way to any of them. Design choice: what is cut off is likely an animal in a fence, which may belong to the user, and the
+	 * usual hint would lead the AI in to it. Cost: it also asks for one that only stands on a ledge.
+	 */
+	private static final String TO_OTHERS = "go to others, which get_surroundings lists also farther away, and call attack there; when there are none, ask"
+		+ " the user first, because this one may be the user's in a fence; when the user agrees, open the fence gate with switch_block, go in with goto,"
+		+ " then call attack again";
+
 	private final LocalPlayer player;
 	private final Vec3 start;
 	private final HuntProgress progress = new HuntProgress();
@@ -66,7 +74,7 @@ final class Hunt {
 
 	private void look(Mob prey) {
 		end = prey.blockPosition();
-		Ready ready = Walking.to(player, Walking.around(player), new Goal(end.getX(), end.getY(), end.getZ()), null);
+		Ready ready = Walking.to(player, Walking.around(player), new Goal(end.getX(), end.getY(), end.getZ()), TO_OTHERS);
 		walk = ready.action();
 		if (!progress.isCutOff(walk != null)) return;
 		cutOff.add(prey);

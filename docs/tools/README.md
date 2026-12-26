@@ -62,7 +62,7 @@ ERR CODE | reason | hint=next step
 | `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again; when that fails too, pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry; when none of them fits, get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again; when that fails too, pick another place |
-| `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes |
+| `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes; some unlock with something else, for example torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail with a minecart, and chest with something in 10 of your slots |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
 | `NOT_BREWED` | brew stopped before the server confirmed what it did with the brewing stand, or there was no room for what comes out of it | call brew with only the position to see what is in the brewing_stand |
@@ -233,6 +233,7 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 | `poured` | Where the water still is that they have poured, when they could not take it back |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
 | `way_out` | `false` when there was [no shore](#without-a-shore) from the beginning. The action went on then |
+| `hint` | What to do [without a shore](#without-a-shore), after `way_out=false` and `stopped=no_shore` |
 
 What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
 
@@ -257,7 +258,7 @@ So a `water_bucket` is worth carrying wherever there is lava. In the nether wate
 
 ### Without a shore
 
-In a pit whose edge is a block higher than the lava there is no shore. The player stays at the surface, and the AI can act: `get_status` tells it to [drink](eat.md) a potion of Fire Resistance if there is one, and to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
+In a pit whose edge is a block higher than the lava there is no shore. The player stays at the surface, and the AI can act: the `hint` in the event tells it to [drink](eat.md) a potion of Fire Resistance if there is one, and to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
 
 Without armor and without such a potion that comes too late, because the lava kills within the 3 seconds from above.
 

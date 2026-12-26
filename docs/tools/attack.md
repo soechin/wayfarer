@@ -109,7 +109,7 @@ It takes what kills the mob the soonest, from the whole inventory, as [break_blo
 - Mobs that are tame, have a name or are on a lead.
 - The ender dragon, which cannot be aimed at as a whole. The hint says to go on with something else, and not to look for another one.
 
-Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to keep away from the fence, so that they go to one outside. When all of them are in a fence, it looks for others farther away, and only when there are none, it asks the user first. When the user agrees, it goes in through the gate, because from outside the player reaches only what is next to the fence.
+Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to stand farther away from the fence, so that they go to one outside. When there is no way to any of them, the hint of `NO_PATH` tells it to look for others farther away, and only when there are none, to ask the user first. When the user agrees, it goes in through the gate, because from outside the player reaches only what is next to the fence.
 
 ## When the fight would kill the player
 
@@ -158,7 +158,7 @@ During a fight the player works that out again every second, with the health tha
   - There is none of the kind near the player.
   - It is out of reach and not after the player, unless it is an [animal to go after](#hunting).
   - Something is in front of it.
-- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest.
+- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit).
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
   - The fight would likely kill the player, and `anyway` is not `true`.

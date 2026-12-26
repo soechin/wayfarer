@@ -139,7 +139,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		summon(ctx, server, "cow", FAR, "NoAI:1b");
 		String reply = attack(ctx, mcp, "cow", false);
-		if (!reply.startsWith("ERR NO_PATH | no walking route to " + text(FAR))) throw new AssertionError("attack on a cow in a fence: " + reply);
+		if (!reply.startsWith("ERR NO_PATH | no walking route to " + text(FAR)) || !reply.contains(" | hint=go to others, ") || !reply.contains("ask the user first")) throw new AssertionError("attack on a cow in a fence: " + reply);
 		// Farther away than that one.
 		BlockPos free = new BlockPos(-3, FEET, 6);
 		summon(ctx, server, "cow", free, "NoAI:1b");

@@ -35,6 +35,9 @@ import static wayfarer.gametest.MobScene.summon;
  * so much health that they live through all of it.
  */
 public class LavaGameTest implements FabricClientGameTest {
+	/** The end of a reply when there is no shore. */
+	private static final String NO_SHORE = "\n- in_lava way_out=false hint=\"when you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance]"
+		+ " first; then lower the edge to the height of the lava with break_block, then call get_status until it says that you are out\"";
 	private static final int HALF = 12;
 	private static final int DEPTH = 9;
 	/** Lava from here to here, 3 blocks deep and level with the floor. */
@@ -261,7 +264,7 @@ public class LavaGameTest implements FabricClientGameTest {
 		into(ctx, server, 0, Y);
 		ctx.waitTicks(40);
 		String told = mcp.call(ctx, "get_status");
-		if (!told.endsWith("\n- in_lava way_out=false")) throw new AssertionError("without a shore: " + told);
+		if (!told.endsWith(NO_SHORE)) throw new AssertionError("without a shore: " + told);
 		double y = ctx.computeOnClient(mc -> mc.player.getY());
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
 		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is lava | hint=lower the edge to the height of"
@@ -277,7 +280,7 @@ public class LavaGameTest implements FabricClientGameTest {
 		JsonObject potion = new JsonObject();
 		potion.addProperty("item", "potion[fire_resistance]");
 		String drunk = mcp.call(ctx, "eat", potion);
-		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !drunk.endsWith("\n- in_lava way_out=false")) throw new AssertionError("to drink in the lava: " + drunk);
+		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !drunk.endsWith(NO_SHORE)) throw new AssertionError("to drink in the lava: " + drunk);
 		String broken = mcp.call(ctx, "break_block", target(new BlockPos(POOL + 1, FEET, 0)));
 		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("the edge from within the lava: " + broken);
 		// A second more than they wait before they look again.
