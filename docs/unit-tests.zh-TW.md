@@ -1187,6 +1187,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `forgetStandsAlone` | `forget=true` 和其他參數一起寫時會拒絕 |
 | `whatIsNoBlockIsRefused` | 不是方塊的 id 會一次全部寫出來 |
 | `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
+| `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`，下一步跟 `water` 一樣 |
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
 | `whatIsNotPlacedYetIsNamed` | 門、火把之類的會一次全部寫出來，並說要改用什麼 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |

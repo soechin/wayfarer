@@ -1187,6 +1187,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `forgetStandsAlone` | `forget=true` with any other argument is refused |
 | `whatIsNoBlockIsRefused` | All ids that are no block are named at once |
 | `aBlockThatNoItemPlacesIsRefused` | Water is refused with what to use instead, and a portal without |
+| `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`, with the same next step as `water` |
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
 | `whatIsNotPlacedYetIsNamed` | Doors, torches and the like are all named at once, with what to call for them |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |

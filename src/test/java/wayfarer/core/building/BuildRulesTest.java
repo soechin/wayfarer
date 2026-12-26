@@ -29,9 +29,16 @@ class BuildRulesTest {
 
 	@Test
 	void aBlockThatNoItemPlacesIsRefused() {
-		assertEquals("ERR INVALID_ARGUMENT | no item places water | hint=leave it out, and call use with water_bucket when the rest is built",
+		assertEquals("ERR INVALID_ARGUMENT | no item places water | hint=write open instead of water, in a line after the one with the box around it,"
+			+ " and call use with water_bucket when the rest is built",
 			BuildRules.unknown(List.of(new Asked("stone", true, true), new Asked("water", true, false))).text());
-		assertEquals("ERR INVALID_ARGUMENT | no item places nether_portal | hint=leave it out", BuildRules.unknown(List.of(new Asked("nether_portal", true, false))).text());
+		assertEquals("ERR INVALID_ARGUMENT | no item places nether_portal | hint=write open instead of nether_portal, in a line after the one with the box around it", BuildRules.unknown(List.of(new Asked("nether_portal", true, false))).text());
+	}
+
+	@Test
+	void anItemThatIsUsedInsteadIsRefusedWithThat() {
+		assertEquals("ERR INVALID_ARGUMENT | water_bucket is an item and no block | hint=write open instead of water_bucket, in a line after the one with the box around it,"
+			+ " and call use with water_bucket when the rest is built", BuildRules.unknown(List.of(new Asked("water_bucket", false, false))).text());
 	}
 
 	@Test
@@ -42,8 +49,9 @@ class BuildRulesTest {
 	@Test
 	void whatIsNotPlacedYetIsNamed() {
 		assertNull(BuildRules.notYet(List.of()));
-		assertEquals("ERR INVALID_ARGUMENT | build places no block yet that has to stand in a certain way, takes two places or holds only on certain blocks: oak_door, torch"
-			+ " | hint=leave these out, and call place_block for each of them when the rest is built", BuildRules.notYet(List.of("oak_door", "torch")).text());
+		assertEquals("ERR INVALID_ARGUMENT | build places no block yet that can stand in more than one way, takes two places or holds only on certain blocks: oak_door, torch"
+			+ " | hint=write open instead of these ids, in a line after the one with the box around it, and for a door or a bed at both of its places;"
+			+ " call place_block for each of them when the rest is built", BuildRules.notYet(List.of("oak_door", "torch")).text());
 	}
 
 	@Test

@@ -88,8 +88,10 @@ A block that is there already as the design wants it. `dirt` and `grass_block` c
 
 Before the first block:
 
-- A block that has to stand in a certain way (with a state in brackets, such as `oak_stairs[facing=east]`), takes two places (doors and beds), or holds only on certain blocks (such as torches, carpets and flowers). It does not place these yet; [place_block](place_block.md) does.
-- An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one.
+- A block that can stand in more than one way (such as stairs, slabs, logs, chests and furnaces, with a state in brackets or without), takes two places (doors and beds), or holds only on certain blocks (such as torches, carpets and flowers). It does not place these yet; [place_block](place_block.md) does.
+- An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one, also for `water_bucket`.
+
+  For both, the hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
 - `air`: it takes nothing away.
 - More than 4,000 blocks that are still to be placed.
 
@@ -212,7 +214,7 @@ On the same floor.
 - A hut that covers a whole island: finished, with `closed_in=true`.
 - Sand with nothing below it is left with the reason.
 - A server that takes every block back: the error says so.
-- The errors for what is not placed yet, an unknown id, water, no remembered building, and a place without a way to it.
+- The errors for what is not placed yet, an unknown id, water, a water bucket, no remembered building, and a place without a way to it.
 
 ### BuildHelpersGameTest
 

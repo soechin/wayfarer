@@ -20,6 +20,8 @@ public final class BuildRules {
 	private static final String NO_WAY = "no open way leads to a place from which you see and reach it";
 	private static final String NO_HOLD = "nothing is next to it to place it against";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
+	/** A line that is left out would give the place back to the box around it. */
+	private static final String LATER = ", in a line after the one with the box around it";
 	/** Derived: as many as the player stands on at most, and one beside a place that touches nothing. */
 	public static final int HELPERS = HelperBlocks.MAX_PILLAR + 1;
 
@@ -47,24 +49,26 @@ public final class BuildRules {
 
 	/** Why these cannot be placed, whatever the player carries, or null. */
 	public static ToolResult unknown(List<Asked> asked) {
-		String unknown = asked.stream().filter(block -> !block.known()).map(Asked::id).collect(Collectors.joining(", "));
+		String unknown = asked.stream().filter(block -> !block.known() && CarriedBlocks.instead(block.id()) == null).map(Asked::id).collect(Collectors.joining(", "));
 		if (!unknown.isEmpty()) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no block " + unknown, "write the id of the block, as inspect_area and get_status tell it");
 		}
 		return asked.stream().filter(block -> !block.placed()).findFirst().map(block -> {
 			String instead = CarriedBlocks.instead(block.id());
-			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "no item places " + block.id(), "leave it out" + (instead == null ? "" : ", and " + instead + " when the rest is built"));
+			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, block.known() ? "no item places " + block.id() : block.id() + " is an item and no block",
+				"write open instead of " + block.id() + LATER + (instead == null ? "" : ", and " + instead + " when the rest is built"));
 		}).orElse(null);
 	}
 
 	/**
 	 * Why these are not placed, or null when there are none.
 	 *
-	 * @param blocks those that have to stand in a certain way, take two places, or hold only on certain blocks
+	 * @param blocks those that can stand in more than one way, take two places, or hold only on certain blocks
 	 */
 	public static ToolResult notYet(List<String> blocks) {
-		return blocks.isEmpty() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "build places no block yet that has to stand in a certain way, takes two places or"
-			+ " holds only on certain blocks: " + String.join(", ", blocks), "leave these out, and call place_block for each of them when the rest is built");
+		return blocks.isEmpty() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "build places no block yet that can stand in more than one way, takes two places or"
+			+ " holds only on certain blocks: " + String.join(", ", blocks), "write open instead of these ids" + LATER + ", and for a door or a bed at both of its places; call place_block for each"
+			+ " of them when the rest is built");
 	}
 
 	/** Why so many blocks cannot be left to place, or null. */
