@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
@@ -45,6 +46,8 @@ public class BuildGameTest implements FabricClientGameTest {
 			shelterFromInside(ctx, server, mcp);
 			closesATunnel(ctx, server, mcp);
 			comesDownToGoOn(ctx, server, mcp);
+			buildsOverAnEdge(ctx, server, mcp);
+			goesOnAfterAPushIntoWater(ctx, server, mcp);
 			house(ctx, server, mcp);
 		}
 	}
@@ -77,6 +80,34 @@ public class BuildGameTest implements FabricClientGameTest {
 			checkFinished(18, mcp.call(ctx, "build", blocks(wall)), "a wall from a rock " + height + " high");
 			checkThere(server, "a wall from a rock " + height + " high", wall, rock);
 		}
+	}
+
+	/** Off the floor, where the only side to place the first block against is that of the block below the player. */
+	private static void buildsOverAnEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, SIDE - 2, 0);
+		carry(ctx, server, 0, List.of("oak_planks 3"));
+		BlockPos first = new BlockPos(SIDE + 1, Y, 0);
+		checkFinished(3, mcp.call(ctx, "build", blocks("oak_planks at=13..15,250,0")), "a plank over the edge");
+		checkThere(server, "beside a plank over the edge");
+		if (!server.computeOnServer(s -> BlockPos.betweenClosedStream(first, first.east(2)).allMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.OAK_PLANKS)))) {
+			throw new AssertionError("three planks should reach out over the edge");
+		}
+		fill(server, first, first.east(2), "air");
+	}
+
+	/** Something pushes the player into a pool, which is deep enough to swim, while they build a wall. */
+	private static void goesOnAfterAPushIntoWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		String pool = "water at=-9..-7,249..250,-1..1";
+		fill(server, new BlockPos(-10, Y - 2, -2), new BlockPos(-6, Y - 2, 2), "stone");
+		fill(server, new BlockPos(-9, Y - 1, -1), new BlockPos(-7, Y, 1), "water");
+		carry(ctx, server, 0, List.of("oak_planks 18"));
+		String wall = "oak_planks at=-4..4,251..252,0";
+		var building = mcp.send("build", blocks(wall));
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-4, FEET, 0, 4, FEET, 0).anyMatch(pos -> !mc.level.isEmptyBlock(pos)));
+		server.runCommand("tp @a -7.5 " + (Y - 1) + " 0.5");
+		checkFinished(18, mcp.await(ctx, "build", building), "a wall after a push into water");
+		checkThere(server, "a wall after a push into water", pool, wall);
 	}
 
 	private static void wallInACorridor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

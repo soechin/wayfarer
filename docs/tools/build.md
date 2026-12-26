@@ -199,6 +199,8 @@ On a floor at y=250.
 - A room without a door around the player: it is finished from outside.
 - The mouth of a tunnel in which the player stands: it is closed from outside.
 - A wall that is begun from a rock 2 and 3 blocks high beside it: the player comes down and finishes it in the same call.
+- Three planks that reach out over the edge of the floor.
+- Something pushes the player into a pool while they build a wall: they swim ashore and finish it.
 
 ### BuildStopsGameTest
 
@@ -229,5 +231,6 @@ On the same floor.
 
 ### Not checked in the game
 
+- That the next blocks are marked on the screen. `MarksGameTest` checks the marks of the same kind for `make_path` and `place_block`.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - That the building is remembered after a restart, in another dimension, and when its file is damaged. `BuildingMemoryTest` and `UnfinishedTest` check that.
