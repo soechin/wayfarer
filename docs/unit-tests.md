@@ -1105,6 +1105,66 @@ How the AI says which way a block has to stand, and what it is told when that do
 | `listsWhatThereIsToChooseFrom` | The ways the block can stand are listed, each once |
 | `saysWhenThereIsNothingToChooseFrom` | When it has the property only in other places, such as a torch on a wall, the reason says so |
 
+## Building (`core/building`)
+
+### BlueprintTest
+
+Which block goes where, out of what the AI has written.
+
+| Test | What it checks |
+|---|---|
+| `theBlocksComeLayerByLayerFromTheBottomUp` | From the bottom up, there from north to south and from west to east, in whatever order they are written |
+| `whereTwoEntriesNameTheSamePlaceTheLaterOneCounts` | Glass after the wall replaces a stone, and glass before it does not |
+| `openTakesPlacesOutOfTheEntriesBeforeIt` | Nothing is placed there, unless a later entry names it again |
+| `itsBoxHasAllThatIsPlaced` | The smallest box around all blocks; what is taken out again does not count |
+| `itsLinesCanBeReadAgain` | What was written, a line for each entry, gives the same design again |
+| `twoAreEqualWhenTheSameBlocksGoToTheSamePlaces` | Written in another way it is the same; with another place or block it is not |
+| `aDoorMakesRoomForItsUpperHalf` | A door in a wall takes the place above it as well |
+| `aBedMakesRoomForItsHead` | A bed takes the place on the side to which it faces; without `facing=` nothing around it changes |
+| `bothPlacesInOneRangeAreOneDoorOrBed` | A range over both places is one door or bed, whichever way it lies, and its neighbors stay |
+| `theSecondHalfIsLeftOutWhenTheFirstOneIsNamed` | Both halves as `inspect_area` tells them are one door or bed, also a bed that faces north, of which it does not say so |
+| `theSecondHalfAloneIsRefused` | An upper half or a head without the other half in the right place is refused, and the hint says which half to name |
+| `aSecondHalfThatIsTakenOutAgainDoesNoHarm` | A later entry in its place makes up for it |
+| `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | A trapdoor takes one place |
+| `aDesignThatPlacesNothingIsRefused` | Only places to leave alone, or all blocks taken out again |
+| `whatCannotBeReadIsRefused` | The refusal of the reader is passed on |
+
+### AlikeTest
+
+Which block does for one that is wanted.
+
+| Test | What it checks |
+|---|---|
+| `anItemDoesForItself` | Stone is placed for stone and for nothing else |
+| `dirtAndGrassDoForEachOther` | Dirt and grass blocks count as the same, carried and in place |
+| `theBlockIsThereWithTheIdOfTheBlockOrOfItsItem` | A torch at a wall is there for `torch`, and one on the floor is none for `wall_torch` |
+| `whatIsAskedForOfHowItStandsHasToBeSo` | Stairs that face another way are not there |
+| `theOtherHalfOfADoorIsNotTheDoor` | Neither the upper half of a door nor the head of a bed is taken for the block itself |
+
+### NeedTest
+
+How many blocks a design takes.
+
+| Test | What it checks |
+|---|---|
+| `eachKindIsCountedWithWhatIsLeftAndCarried` | In the order in which they are placed |
+| `whatTheSameItemPlacesIsOneKind` | Torches on the floor and at walls are counted together |
+| `dirtAndGrassAreOneKind` | Both are counted as dirt, needed and carried |
+| `onlyWhatIsNotCarriedIsMissing` | What is left less what is carried, and never less than nothing |
+
+### BuildRulesTest
+
+What `build` refuses before the first block, and why it leaves some out.
+
+| Test | What it checks |
+|---|---|
+| `forgetStandsAlone` | `forget=true` with any other argument is refused |
+| `whatIsNoBlockIsRefused` | All ids that are no block are named at once |
+| `aBlockThatNoItemPlacesIsRefused` | Water is refused with what to use instead, and a portal without |
+| `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
+| `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
+| `eachReasonHasANextStep` | For what is in the way, what would fall and what is out of reach, each with its text; other reasons have the usual one |
+
 ## Crafting (`core/crafting`)
 
 ### RecipeTest

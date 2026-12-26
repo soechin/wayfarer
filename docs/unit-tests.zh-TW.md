@@ -1105,6 +1105,66 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `listsWhatThereIsToChooseFrom` | 列出能放成哪些樣子，每種只列一次 |
 | `saysWhenThereIsNothingToChooseFrom` | 只在別的位置才有的屬性（例如牆上的火把），會說明這裡沒有 |
 
+## 蓋建築（`core/building`）
+
+### BlueprintTest
+
+AI 寫下的內容裡，哪裡要放什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theBlocksComeLayerByLayerFromTheBottomUp` | 不管怎麼寫，都一層一層由下往上，每層由北到南、由西到東 |
+| `whereTwoEntriesNameTheSamePlaceTheLaterOneCounts` | 寫在牆後面的玻璃會取代石頭，寫在前面的不會 |
+| `openTakesPlacesOutOfTheEntriesBeforeIt` | 那裡不放東西，除非後面又寫到 |
+| `itsBoxHasAllThatIsPlaced` | 包住全部方塊的最小範圍；後來拿掉的不算 |
+| `itsLinesCanBeReadAgain` | 寫過的內容，一項一行，讀回來是同樣的設計 |
+| `twoAreEqualWhenTheSameBlocksGoToTheSamePlaces` | 寫法不同也算一樣；位置或方塊不同就不一樣 |
+| `aDoorMakesRoomForItsUpperHalf` | 牆上的門也會占用上面那一格 |
+| `aBedMakesRoomForItsHead` | 床會占用它朝向的那一格；沒有寫 `facing=` 時，周圍都不變 |
+| `bothPlacesInOneRangeAreOneDoorOrBed` | 範圍包含兩格時算一扇門或一張床，不管朝哪邊，旁邊的方塊都不變 |
+| `theSecondHalfIsLeftOutWhenTheFirstOneIsNamed` | 照 `inspect_area` 列出的兩半都寫，也是一扇門或一張床；朝北的床沒有寫出朝向，也一樣 |
+| `theSecondHalfAloneIsRefused` | 只有門的上半或床頭，而另一半不在該在的位置時，會拒絕，提示會說要寫哪一半 |
+| `aSecondHalfThatIsTakenOutAgainDoesNoHarm` | 後面的內容蓋過它時就沒關係 |
+| `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | 地板門只占一格 |
+| `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
+| `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
+
+### AlikeTest
+
+哪些方塊可以當成想要的那一種。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemDoesForItself` | 石頭就是石頭 |
+| `dirtAndGrassDoForEachOther` | 泥土和草地算同一種，身上的和放好的都是 |
+| `theBlockIsThereWithTheIdOfTheBlockOrOfItsItem` | 寫 `torch` 時牆上的火把也算；寫 `wall_torch` 時地上的火把不算 |
+| `whatIsAskedForOfHowItStandsHasToBeSo` | 朝另一邊的階梯不算 |
+| `theOtherHalfOfADoorIsNotTheDoor` | 門的上半和床頭都不算是那個方塊 |
+
+### NeedTest
+
+一個設計要用多少方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachKindIsCountedWithWhatIsLeftAndCarried` | 依照放置的順序 |
+| `whatTheSameItemPlacesIsOneKind` | 地上和牆上的火把一起算 |
+| `dirtAndGrassAreOneKind` | 都算成泥土，要用的和身上的都是 |
+| `onlyWhatIsNotCarriedIsMissing` | 還沒放的減掉身上的，不會少於零 |
+
+### BuildRulesTest
+
+`build` 在放第一塊之前拒絕什麼，以及為什麼有些沒放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `forgetStandsAlone` | `forget=true` 和其他參數一起寫時會拒絕 |
+| `whatIsNoBlockIsRefused` | 不是方塊的 id 會一次全部寫出來 |
+| `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
+| `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
+| `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
+| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的，各有自己的說明；其他原因用一般的提示 |
+
 ## 合成（`core/crafting`）
 
 ### RecipeTest
