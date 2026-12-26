@@ -740,9 +740,10 @@ Which block the player places only to stand on it, and takes away again.
 
 | Test | What it checks |
 |---|---|
+| `allKindsCountTogether` | How many the player can place, of whatever kind |
 | `whatIsGoneTheSoonestIsTaken` | Of cobblestone, a log and dirt it is the dirt, and without dirt the log |
 | `ofTwoThatTakeEquallyLongTheFirstIsTaken` | Of cobblestone and andesite it is cobblestone, which comes first |
-| `whatIsNeededForSomethingElseComesLast` | Dirt that is needed elsewhere stays while there is cobblestone, and is taken when there is nothing else |
+| `whatCannotBeSparedIsNotTaken` | Dirt that is needed elsewhere stays, also when there is nothing else |
 | `withoutAFittingBlockThereIsNone` | Planks are not placed |
 
 ### DarknessTest

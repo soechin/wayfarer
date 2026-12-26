@@ -21,6 +21,7 @@ import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.road.RoadMaking;
 import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
@@ -112,7 +113,8 @@ final class MineWork implements Action {
 		access = new Access(player, this::mayDig);
 		holes = new Holes(player, access);
 		gathering = new Gathering(player, lode::gives, vein);
-		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(), Set.of()));
+		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(),
+			id -> Carried.count(player, Carried.item(id))));
 		torches = new Torches(player);
 	}
 

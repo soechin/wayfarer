@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -15,27 +14,37 @@ class HelperBlocksTest {
 
 	@Test
 	void whatIsGoneTheSoonestIsTaken() {
-		check("dirt", Set.of(), "cobblestone", "oak_log", "dirt");
-		check("oak_log", Set.of(), "cobblestone", "oak_log");
+		check("dirt", Map.of("cobblestone", 9, "oak_log", 9, "dirt", 1));
+		check("oak_log", Map.of("cobblestone", 9, "oak_log", 9));
 	}
 
 	@Test
 	void ofTwoThatTakeEquallyLongTheFirstIsTaken() {
-		check("cobblestone", Set.of(), "andesite", "cobblestone");
+		check("cobblestone", Map.of("andesite", 9, "cobblestone", 9));
 	}
 
 	@Test
-	void whatIsNeededForSomethingElseComesLast() {
-		check("cobblestone", Set.of("dirt", "oak_log"), "cobblestone", "oak_log", "dirt");
-		check("dirt", Set.of("dirt", "oak_log"), "oak_log", "dirt");
+	void whatCannotBeSparedIsNotTaken() {
+		check("cobblestone", Map.of("cobblestone", 1, "oak_log", 0, "dirt", 0));
+		check(null, Map.of("dirt", 0));
 	}
 
 	@Test
 	void withoutAFittingBlockThereIsNone() {
-		check(null, Set.of(), "oak_planks");
+		check(null, Map.of("oak_planks", 9));
 	}
 
-	private static void check(String expected, Set<String> kept, String... carried) {
-		assertEquals(Optional.ofNullable(expected), new HelperBlocks(KINDS, kept).choose(List.of(carried)::contains, TICKS::get));
+	@Test
+	void allKindsCountTogether() {
+		assertEquals(5, blocks(Map.of("cobblestone", 3, "dirt", 2, "oak_planks", 9)).all());
+		assertEquals(0, blocks(Map.of()).all());
+	}
+
+	private static HelperBlocks blocks(Map<String, Integer> spare) {
+		return new HelperBlocks(KINDS, id -> spare.getOrDefault(id, 0));
+	}
+
+	private static void check(String expected, Map<String, Integer> spare) {
+		assertEquals(Optional.ofNullable(expected), blocks(spare).choose(TICKS::get));
 	}
 }

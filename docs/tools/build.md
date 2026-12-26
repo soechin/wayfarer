@@ -114,7 +114,8 @@ At the building the player never walks further down at once than a jump goes up.
 
 - The player places up to 3 blocks under their own feet to get at what is higher. The pillar is not higher, because a fall of 3 blocks does not hurt.
 - A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that.
-- They are of what `make_path` places ([the same list](make_path.md#what-it-places)), rather of a kind that is not in the design, and of these, what the player can take away the soonest.
+- They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
+- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 4 they can stand as high as they ever do and place one beside a place.
 - It places none in or beside water and lava, because it could not take them away again.
 - It takes them away as soon as they are no longer needed, and all of them before the call ends.
 

@@ -34,6 +34,21 @@ class NeedTest {
 		assertEquals(0, new Need("stone", 9, 5, 64).missing());
 	}
 
+	@Test
+	void whatTheDesignStillTakesIsNotToSpare() {
+		List<Need> needs = List.of(new Need("dirt", 9, 5, 7), new Need("cobblestone", 9, 5, 4), new Need("tuff", 9, 0, 3));
+		assertEquals(0, Need.spare(needs, "cobblestone", 4), "fewer than it takes");
+		assertEquals(3, Need.spare(needs, "tuff", 3), "it has all of them already");
+		assertEquals(8, Need.spare(needs, "granite", 8), "it takes none");
+	}
+
+	@Test
+	void ofDirtAndGrassTogetherTheRestIsToSpare() {
+		List<Need> needs = List.of(new Need("dirt", 9, 5, 7));
+		assertEquals(2, Need.spare(needs, "dirt", 4));
+		assertEquals(1, Need.spare(needs, "dirt", 1), "the others are grass blocks");
+	}
+
 	private static List<Need> needs(String design, Set<Pos> left, Map<String, Integer> carried) {
 		return Need.of(Blueprint.read(design).design().blocks(), left, id -> id.replace("wall_", ""), item -> carried.getOrDefault(item, 0));
 	}

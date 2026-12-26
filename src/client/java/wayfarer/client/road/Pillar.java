@@ -49,9 +49,9 @@ public final class Pillar {
 		return List.copyOf(placed);
 	}
 
-	/** How many more blocks it can get with what the player carries. */
+	/** How many more blocks it can get with what the player can spare. */
 	public int growth() {
-		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.kinds().stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum());
+		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.all());
 	}
 
 	/** Whether there is room for the player there on so many blocks more, and a whole floor under them. In vines they would hang instead of jump. */
@@ -75,7 +75,7 @@ public final class Pillar {
 	}
 
 	private String material(Pos place) {
-		return blocks.choose(id -> Carried.count(player, Carried.item(id)) > 0, id -> ticks(Carried.item(id), place)).orElseThrow();
+		return blocks.choose(id -> ticks(Carried.item(id), place)).orElseThrow();
 	}
 
 	public void raised(Pos place) {

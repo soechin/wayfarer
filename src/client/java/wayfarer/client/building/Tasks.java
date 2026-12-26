@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.core.building.Need;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
@@ -31,11 +32,12 @@ final class Tasks {
 	private boolean lacksBlocks;
 
 	/**
+	 * @param needs what the design still takes
 	 * @param now  whether something may be done at that place now
 	 * @param ever whether it may be done at all
 	 * @param help the helper block that a place needs beside it, or null
 	 */
-	Tasks(LocalPlayer player, Site site, List<Pos> left, Predicate<Pos> now, Predicate<Pos> ever, Task help) {
+	Tasks(LocalPlayer player, Site site, List<Pos> left, List<Need> needs, Predicate<Pos> now, Predicate<Pos> ever, Task help) {
 		this.player = player;
 		this.site = site;
 		this.left = new HashSet<>(left);
@@ -48,7 +50,7 @@ final class Tasks {
 		}
 		lacksBlocks = !open.isEmpty() && open.stream().allMatch(place -> carried.apply(place) == null);
 		// With too few blocks, nothing is missing further down than it has to.
-		ahead = site.needs(open).stream().allMatch(need -> need.missing() == 0) ? AHEAD : 0;
+		ahead = needs.stream().allMatch(need -> need.missing() == 0) ? AHEAD : 0;
 		if (help != null) all.addFirst(help);
 	}
 

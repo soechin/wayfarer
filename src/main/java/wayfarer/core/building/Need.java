@@ -36,6 +36,16 @@ public record Need(String item, int all, int left, int carried) {
 		return needs.values().stream().map(need -> need.with(carried)).toList();
 	}
 
+	/**
+	 * How many of an item the player carries besides what a design still takes.
+	 *
+	 * @param needs   what the design takes
+	 * @param carried how many of the item they carry
+	 */
+	public static int spare(List<Need> needs, String item, int carried) {
+		return needs.stream().filter(need -> need.item.equals(Alike.counted(item))).findFirst().map(need -> Math.clamp(need.carried - need.left, 0, carried)).orElse(carried);
+	}
+
 	private Need with(ToIntFunction<String> has) {
 		return new Need(item, all, left, Alike.carried(item, has));
 	}

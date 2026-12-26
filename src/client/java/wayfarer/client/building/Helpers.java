@@ -11,9 +11,11 @@ import wayfarer.client.road.Access;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines.Block;
+import wayfarer.core.building.Need;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
 import java.util.HashSet;
@@ -36,18 +38,44 @@ final class Helpers {
 
 	private final LocalPlayer player;
 	private final Site site;
+	private final HelperBlocks blocks;
 	private final Pillar pillar;
 	private final Access access;
 	/** Those beside a place, and which place that is; null for the rest of a pillar that the player has fallen from. */
 	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
 	/** Those that could not be taken away. */
 	private final Set<Pos> stay = new HashSet<>();
+	/** What the building still takes, which none of them is made of. */
+	private List<Need> needs = List.of();
+	private int most;
 
-	Helpers(LocalPlayer player, Site site, HelperBlocks blocks) {
+	Helpers(LocalPlayer player, Site site) {
 		this.player = player;
 		this.site = site;
+		blocks = new HelperBlocks(FloorBlocks.ALL, id -> Need.spare(needs, id, Materials.count(player, id)));
 		pillar = new Pillar(player, blocks);
 		access = new Access(player, _ -> false);
+	}
+
+	/** Leaves to the building what it still takes from now on. */
+	void leave(List<Need> needs) {
+		this.needs = needs;
+		most = Math.max(most, Math.min(HelperBlocks.MAX_PILLAR, blocks.all()));
+	}
+
+	/** On how many the player could stand when they had the most of them. What they have just taken away comes back to them only a moment later. */
+	int most() {
+		return most;
+	}
+
+	/** Whether the player has a block for one more. */
+	boolean haveSpare() {
+		return haveMoreThan(0);
+	}
+
+	/** Whether they have more blocks for them than that. */
+	boolean haveMoreThan(int few) {
+		return blocks.all() > few;
 	}
 
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */

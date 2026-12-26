@@ -35,7 +35,6 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.Attempts;
-import wayfarer.core.road.HelperBlocks;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -92,11 +91,11 @@ final class BuildWork implements Action {
 	private boolean useful;
 
 	/** @param remember is told what is left when the work ends, right before the reply */
-	BuildWork(LocalPlayer player, Site site, HelperBlocks blocks, Consumer<Unfinished> remember) {
+	BuildWork(LocalPlayer player, Site site, Consumer<Unfinished> remember) {
 		this.player = player;
 		this.site = site;
 		this.remember = remember;
-		helpers = new Helpers(player, site, blocks);
+		helpers = new Helpers(player, site);
 		stands = new Stands(player, helpers);
 		left = site.left().size();
 	}
@@ -184,6 +183,8 @@ final class BuildWork implements Action {
 		left = places.size();
 		if (left == 0 && helpers.isGone()) return report();
 		progress.hasTimeFor(helpers.ticks());
+		List<Need> needs = site.needs(places);
+		helpers.leave(needs);
 		Look look = new Look(player, site, helpers);
 		if (look.grid.swims(look.place)) return ashore(look);
 		unsettled = player.onGround() ? 0 : unsettled + 1;
@@ -355,7 +356,7 @@ final class BuildWork implements Action {
 				if (site.has(beside) || !site.isFree(beside) || site.isWet(beside) || !attempts.isOpen(beside) || !stands.wouldHelp(look, task.pos(), beside)) continue;
 				Task found = Task.helping(beside, task.pos());
 				Reachable reachable = new Reachable(player, List.of(found), site::isSolid);
-				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> may(look, Stage.ANY, it, place, higher), true) == null) continue;
+				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> helpers.haveMoreThan(higher) && may(look, Stage.ANY, it, place, higher), true) == null) continue;
 				help = found;
 				return true;
 			}

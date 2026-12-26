@@ -19,14 +19,11 @@ import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.FloorBlocks;
-import wayfarer.core.road.HelperBlocks;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /** Builds what the AI has designed, one {@link BuildWork} at a time, or counts what it takes. Client thread only. */
 public final class Building {
@@ -66,8 +63,7 @@ public final class Building {
 			if (Landing.isNeeded(player)) return Ready.to(new Landing(player, null, "building at " + design.box().text(), HudText.BUILDING.of()));
 			if (!grid.standable(place) && !grid.swims(place)) return Ready.answered(Walking.noStart(player, "build", ""));
 		}
-		return Ready.to(new BuildWork(player, site, new HelperBlocks(FloorBlocks.ALL, design.blocks().values().stream().distinct().map(block -> Materials.item(block.id()))
-			.collect(Collectors.toSet())), remember));
+		return Ready.to(new BuildWork(player, site, remember));
 	}
 
 	/** The answer when the AI only wants to know how many blocks it takes; the arguments are those of {@link #start}. */

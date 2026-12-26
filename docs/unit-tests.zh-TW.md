@@ -740,9 +740,10 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
+| `allKindsCountTogether` | 玩家放得出幾塊，不分種類 |
 | `whatIsGoneTheSoonestIsTaken` | 鵝卵石、原木和泥土之中用泥土；沒有泥土就用原木 |
 | `ofTwoThatTakeEquallyLongTheFirstIsTaken` | 鵝卵石和安山岩一樣久，用排在前面的鵝卵石 |
-| `whatIsNeededForSomethingElseComesLast` | 別處要用的泥土，有鵝卵石時就不動；沒有別的時才用 |
+| `whatCannotBeSparedIsNotTaken` | 別處要用的泥土不動，沒有別的時也一樣 |
 | `withoutAFittingBlockThereIsNone` | 不放木材 |
 
 ### DarknessTest
