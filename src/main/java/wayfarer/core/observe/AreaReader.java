@@ -126,7 +126,7 @@ public final class AreaReader {
 		}
 		if (block.id().equals(AreaList.AIR)) {
 			throw new Refused("air is no block", "leave it out; for places where the lines before it are to change nothing, write open instead of air, such as open at=11..17,65..68,-4..2;"
-				+ " to take away what is there, call break_block");
+				+ " to take away what is there, call break_block for a single block, level_ground for ground, tear_down for what somebody has built");
 		}
 		return block;
 	}

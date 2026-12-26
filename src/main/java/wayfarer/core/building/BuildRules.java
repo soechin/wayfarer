@@ -170,7 +170,8 @@ public final class BuildRules {
 	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */
 	static String hint(String why) {
 		if (why.endsWith(TAKEN)) {
-			return "take it away first with break_block, or leave it there with a line that begins with open at=; then call build again";
+			return "take it away first, a single block with break_block, ground with level_ground, what somebody has built with tear_down, or leave it there with a line"
+				+ " that begins with open at=; then call build again";
 		}
 		if (why.endsWith(FALLS)) return "name a block below it as well, then call build again";
 		if (why.equals(NO_HOLD)) return "name blocks that connect it to the ground or to the rest of the building as well, then call build again";

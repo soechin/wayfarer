@@ -78,7 +78,8 @@ class BuildRulesTest {
 
 	@Test
 	void eachReasonHasANextStep() {
-		assertHint("take it away first with break_block, or leave it there with a line that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
+		assertHint("take it away first, a single block with break_block, ground with level_ground, what somebody has built with tear_down, or leave it there with a line"
+			+ " that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
 		assertHint("name a block below it as well, then call build again", "sand would fall from there, because nothing is below it", BuildRules.falls("sand"));
 		String road = "call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments";
 		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(false, 3));

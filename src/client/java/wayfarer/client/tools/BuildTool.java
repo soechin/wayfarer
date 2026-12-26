@@ -59,7 +59,7 @@ public final class BuildTool {
 				+ "house, a wall with a doorway, stairs, furniture or the frame of a nether portal. It walks there and around the place by itself, finds "
 				+ "the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " blocks "
 				+ "such as dirt or cobblestone besides what the design takes. It only places blocks, also into water, and digs nothing but wild plants such "
-				+ "as a poppy: to make the ground flat, or a room inside a hill, dig with break_block first. For a road, a bridge or stairs that lead to another "
+				+ "as a poppy: to make the ground flat, or a room inside a hill, call level_ground. For a road, a bridge or stairs that lead to another "
 				+ "place, call make_path. For one or two blocks, call place_block. A block that is already there as you want it counts as done, so the same "
 				+ "call again goes on where the last one has stopped. When you carry too few blocks, it places what you have, beginning at the bottom, and "
 				+ "says what is missing. A building that is not finished is remembered, also after a restart, and get_status shows it as unfinished_build: "
