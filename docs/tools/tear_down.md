@@ -69,6 +69,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
 | What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
+| The light in the frame of a nether portal, when only that is named | Name the `obsidian` of the frame: the light goes with it |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting on another block or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
@@ -159,6 +160,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
 - A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
+- A lit nether portal: with the light alone, the reply says that it goes with its frame. With the obsidian, all 14 blocks go, and the light with them.
 - Two blocks with an item frame on the lower one: the player waits until the frame comes off, and has it with the diamond that was in it.
 - A wall with a painting and an armor stand in front of it: all of it goes, taken from the free side, and the player has the painting.
 - A wall with an item frame on both sides of each block: all 36 blocks go, and the player has all 72 frames.

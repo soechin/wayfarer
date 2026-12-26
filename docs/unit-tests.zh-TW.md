@@ -1419,6 +1419,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCanHaveSomethingInItStaysAlways` | 儲物箱，有 `natural=true` 也不拆 |
 | `waterAndLavaStayAndWhatHoldsThemBack` | 水本身、含水的階梯，以及熔岩旁邊的木板 |
 | `whatWouldBeWastedStays` | 沒有鎬子時的鵝卵石 |
+| `theLightOfAPortalGoesOnlyWithItsFrame` | 有自己的原因，寫 `natural=true` 也一樣留著 |
 | `whatTheGameDoesNotKnowStays` | 沒載入的地方 |
 | `theBlockUnderTheFeetGoesOnlyWithAFloorRightBelow` | 會掉兩格，或下面是會受傷的東西時，就不挖 |
 | `anIdThatIsNoBlockIsRefused` | 會寫出每一個 |

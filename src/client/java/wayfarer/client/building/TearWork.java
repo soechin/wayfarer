@@ -117,9 +117,9 @@ final class TearWork extends DigWork {
 		});
 	}
 
-	/** Whether a block may come off or down with another one: when it is to go as well, or is natural. */
+	/** Whether a block may come off or down with another one: when it is to go as well, is natural, or is no more than the light in a portal. */
 	private boolean mayGo(Pos pos) {
-		return todo.go().contains(pos) || NaturalDigging.isNatural(site.state(pos)) || Optional.ofNullable(site.otherHalf(pos)).filter(todo.go()::contains).isPresent();
+		return TearRules.isPortal(site.there(pos)) || todo.go().contains(pos) || NaturalDigging.isNatural(site.state(pos)) || Optional.ofNullable(site.otherHalf(pos)).filter(todo.go()::contains).isPresent();
 	}
 
 	/** What the inventory has to have room for when the block there goes. */

@@ -1419,6 +1419,7 @@ Which of the named blocks stay, why, and what to do about it.
 | `whatCanHaveSomethingInItStaysAlways` | A chest, also with `natural=true` |
 | `waterAndLavaStayAndWhatHoldsThemBack` | Water itself, stairs with water in them, and planks beside lava |
 | `whatWouldBeWastedStays` | Cobblestone without a pickaxe |
+| `theLightOfAPortalGoesOnlyWithItsFrame` | It stays with its own reason, also with `natural=true` |
 | `whatTheGameDoesNotKnowStays` | A place that is not loaded |
 | `theBlockUnderTheFeetGoesOnlyWithAFloorRightBelow` | Not over a drop of two blocks, nor over something that hurts |
 | `anIdThatIsNoBlockIsRefused` | All of them are named |

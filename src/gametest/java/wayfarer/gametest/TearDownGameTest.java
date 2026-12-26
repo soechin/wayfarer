@@ -61,6 +61,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
+			takesDownALitPortal(ctx, server, mcp);
 			picksUpWhatHungOnABlock(ctx, server, mcp);
 			getsPastWhatHangsAndStandsInFront(ctx, server, mcp);
 			getsPastItemFramesOnBothSides(ctx, server, mcp);
@@ -194,6 +195,21 @@ public class TearDownGameTest implements FabricClientGameTest {
 		if (!reply.contains(" why=\"it is a part of the last way down or away from there\"")) throw new AssertionError("a trench: it should say that a way out is left, but was <" + reply + ">");
 		mcp.call(ctx, "tear_down", trench);
 		check("OK pos=5,251,5", mcp.call(ctx, "goto", GotoDriver.target(5, FEET, 5)), "out of the trench");
+	}
+
+	/** The light in it goes with the first block of the frame. */
+	private static void takesDownALitPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-2, FEET, 0), new BlockPos(1, FEET + 4, 0), "obsidian");
+		BlockPos low = new BlockPos(-1, FEET + 1, 0);
+		BlockPos high = new BlockPos(0, FEET + 3, 0);
+		fill(ctx, server, low, high, "nether_portal[axis=x] strict");
+		carry(ctx, server, 0, List.of("diamond_pickaxe"));
+		String light = mcp.call(ctx, "tear_down", blocks("nether_portal at=-1..0,252..254,0"));
+		check("ERR NOT_TORN_DOWN | nothing was taken down, and 6 blocks are left: nether_portal n=6 at=-1..0,252..254,0 why=\"nothing breaks it, but it goes with the frame that it"
+			+ " is in\"; you are at 0,251,-4 | hint=name the obsidian of its frame in blocks as well and call tear_down again", light, "only the light of a portal");
+		checkStart("OK broke=14 pos=", mcp.call(ctx, "tear_down", blocks("obsidian at=-2..1,251..255,0")), "a lit portal");
+		checkThere(server, "after a lit portal");
 	}
 
 	/** It comes off a moment after the last block is gone. */

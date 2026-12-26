@@ -14,6 +14,7 @@ public final class TearRules {
 	private static final String CAN_HOLD = "it can have something in it";
 	private static final String NATURAL = "the world itself makes blocks of this kind, and natural=true is not set";
 	private static final String IN_IT = " is in it";
+	private static final String PORTAL = "nothing breaks it, but it goes with the frame that it is in";
 	private static final String LAST_WAY = "it is a part of the last way down or away from there";
 	private static final String HOLDS_YOU = "you stand on it, and there is no floor right below it";
 	private static final String AGAIN = "call tear_down again with the same arguments";
@@ -45,6 +46,11 @@ public final class TearRules {
 			+ " are allowed in one call", "name a part of them first, such as one storey, and the next part when that is gone");
 	}
 
+	/** Whether that is the light in the frame of a nether portal. It belongs to the frame, so it goes with any block of that. */
+	public static boolean isPortal(String id) {
+		return id.equals("nether_portal");
+	}
+
 	/**
 	 * Why a named block stays wherever the player stands, or null when it may go.
 	 *
@@ -53,6 +59,7 @@ public final class TearRules {
 	 */
 	public static String stays(Kind there, String beside, boolean natural) {
 		if (there.id().equals(LevelRules.UNKNOWN)) return LevelRules.NOT_LOADED;
+		if (isPortal(there.id())) return PORTAL;
 		if (there.holds()) return CAN_HOLD;
 		if (there.natural() && !natural) return NATURAL;
 		if (there.id().equals(there.fluid())) return TAKES_NO + there.fluid();
@@ -80,7 +87,7 @@ public final class TearRules {
 	 * what stays on purpose comes last.
 	 */
 	static int rank(BlockLines.Block block) {
-		return block.why() == null ? 0 : List.of(LevelRules.carriesOthers(), CAN_HOLD, NATURAL).indexOf(block.why()) + 1;
+		return block.why() == null ? 0 : List.of(LevelRules.carriesOthers(), PORTAL, CAN_HOLD, NATURAL).indexOf(block.why()) + 1;
 	}
 
 	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */
@@ -89,6 +96,7 @@ public final class TearRules {
 		if (why.equals(CAN_HOLD)) return "take out what is in it, then break it with break_block; or leave it there";
 		if (why.equals(NATURAL)) return "leave what belongs to the ground or to a tree; to take down the others, call tear_down with natural=true and lines for only these";
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT)) return "when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there";
+		if (why.equals(PORTAL)) return "name the obsidian of its frame in blocks as well and call tear_down again";
 		String tool = LevelRules.getTool(why);
 		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		String past = LevelRules.getPast(why, "tear_down");

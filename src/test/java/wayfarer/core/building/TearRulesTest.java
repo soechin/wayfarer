@@ -20,6 +20,7 @@ class TearRulesTest {
 	private static final Kind PLANKS = new Kind("oak_planks", null, false, false, null);
 	private static final Kind DIRT = new Kind("dirt", null, true, false, null);
 	private static final Kind CHEST = new Kind("chest", null, false, true, null);
+	private static final Kind PORTAL = new Kind("nether_portal", null, false, false, null);
 	private static final Kind WATER = new Kind("water", "water", false, false, null);
 	private static final Kind STAIRS_IN_WATER = new Kind("oak_stairs", "water", false, false, null);
 	private static final String AGAIN = ", then call tear_down again with the same arguments";
@@ -68,6 +69,13 @@ class TearRulesTest {
 	}
 
 	@Test
+	void theLightOfAPortalGoesOnlyWithItsFrame() {
+		assertTrue(TearRules.isPortal("nether_portal"));
+		assertFalse(TearRules.isPortal("obsidian"));
+		assertEquals("nothing breaks it, but it goes with the frame that it is in", TearRules.stays(PORTAL, null, true));
+	}
+
+	@Test
 	void anIdThatIsNoBlockIsRefused() {
 		assertNull(TearRules.unknown(List.of()));
 		assertEquals("ERR INVALID_ARGUMENT | there is no block cobbelstone, stick | hint=write the id of the block, as inspect_area tells it",
@@ -85,9 +93,10 @@ class TearRulesTest {
 	void whatKeepsABlockThereIsToldFirstAndWhatStaysOnPurposeLast() {
 		assertEquals(0, rank(null));
 		assertEquals(0, rank(TearRules.lastWay()));
-		assertEquals(2, rank(TearRules.stays(CHEST, null, false)));
-		assertEquals(3, rank(TearRules.stays(DIRT, null, false)));
 		assertEquals(1, rank(LevelRules.carriesOthers()));
+		assertEquals(2, rank(TearRules.stays(PORTAL, null, false)));
+		assertEquals(3, rank(TearRules.stays(CHEST, null, false)));
+		assertEquals(4, rank(TearRules.stays(DIRT, null, false)));
 	}
 
 	private static int rank(String why) {
@@ -104,6 +113,7 @@ class TearRulesTest {
 		assertHint(fluid, TearRules.stays(WATER, null, true));
 		assertHint(fluid, TearRules.stays(STAIRS_IN_WATER, null, false));
 		assertHint(fluid, TearRules.stays(PLANKS, "water", false));
+		assertHint("name the obsidian of its frame in blocks as well and call tear_down again", TearRules.stays(PORTAL, null, false));
 		assertHint("craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "wooden_shovel"));
 		assertHint("go on with something else; when that has gone away, call tear_down again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
