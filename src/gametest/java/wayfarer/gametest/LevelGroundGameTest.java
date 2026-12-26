@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
@@ -47,16 +48,18 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("difficulty peaceful");
 			digsTheBlocksForTheHoles(ctx, server, mcp);
-			goesOnWithASlopeInASecondCall(ctx, server, mcp);
+			takesAwayASlope(ctx, server, mcp);
 			fillsHolesAndTakesATree(ctx, server, mcp);
 			leavesWhatGoesByItself(ctx, server, mcp);
+			digAtOnce(ctx, server);
 			hollowsOutARoom(ctx, server, mcp);
 			climbsAHillToDigItFromTheTop(ctx, server, mcp);
+			leavesAWayOutOfAPit(ctx, server, mcp);
+			digAsUsual(ctx, server);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
 			digsWhatFalls(ctx, server, mcp);
-			leavesAWayOutOfAPit(ctx, server, mcp);
 			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
 			climbsOnlyWithRoomForWhatItDigs(ctx, server, mcp);
 			tellsThatBlocksForHolesAreMissing(ctx, server, mcp);
@@ -85,20 +88,25 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			.equals(BlockScene.withoutDetails(block))));
 	}
 
-	/** One call digs a little less than this in its time. */
-	private static void goesOnWithASlopeInASecondCall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		build(ctx, server, -8, 0);
-		for (int x = -3; x <= 6; x++) fill(ctx, server, new BlockPos(x, FEET, -6), new BlockPos(x, Y + (x + 6) / 3 - x / 6, 6), "dirt");
-		carry(ctx, server, 0, List.of("iron_shovel", "iron_shovel"));
-		JsonObject area = area(-6, -6, 6, 6, Y, 3);
-		String first = mcp.call(ctx, "level_ground", area);
-		checkStart("OK dug=2", first, "a slope");
-		if (!first.contains(" stopped=time_up ") || !first.contains(" hint=\"call level_ground again with the same arguments\"\n")) {
-			throw new AssertionError("a slope that takes more than a call: was <" + first + ">");
-		}
-		checkStart("OK dug=", mcp.call(ctx, "level_ground", area), "the rest of a slope");
+	/** The scenes between this and {@link #digAsUsual} do not check how long digging takes. */
+	private static void digAtOnce(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("effect give @a haste infinite 255 true");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.HASTE));
+	}
+
+	private static void digAsUsual(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("effect clear @a haste");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.HASTE));
+	}
+
+	/** One step up after the other, 1 + 2 + 3 high and 5 wide. The first shovel breaks after 10 of these blocks. */
+	private static void takesAwayASlope(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -5, 0);
+		for (int x = 1; x <= 3; x++) fill(ctx, server, new BlockPos(x, FEET, -2), new BlockPos(x, Y + x, 2), "dirt");
+		carry(ctx, server, 0, List.of("iron_shovel[damage=240]", "iron_shovel"));
+		checkStart("OK dug=30 placed=0 pos=", mcp.call(ctx, "level_ground", area(-1, -2, 3, 2, Y, 3)), "a slope");
 		checkThere(server, "after a slope");
-		expectCarried(ctx, server, "dirt 273, iron_shovel 1", "after a slope");
+		expectCarried(ctx, server, "dirt 30, iron_shovel 1", "after a slope");
 	}
 
 	/** Leaves outside of the area stay for as long as they do without a log. */

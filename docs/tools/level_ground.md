@@ -147,9 +147,9 @@ A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls 
 
 ### LevelGroundGameTest
 
-On a floor or a rock at y=250. After each area that gets flat, every block on the floor and in it is as expected, and nothing else is changed.
+On a floor or a rock at y=250. After each area that gets flat, every block on the floor and in it is as expected, and nothing else is changed. The room, the hill and the pit are dug with haste, because how long digging takes is not checked there.
 
-- A slope of 13 by 13 blocks and up to 3 high: the first call ends with `stopped=time_up`, a second one with the same arguments does the rest, and the player carries all of it.
+- A slope of 3 by 5 blocks and up to 3 high, with a shovel that breaks on the way: all of it is gone, the player goes on with another shovel, and carries every block of it.
 - A hole, a pond of 3 by 3 in the floor, a flower, and a tree whose leaves reach out of the area: the holes are filled, the tree is gone, and the leaves outside stay.
 - Leaves too high to reach: they are left with the reason, and the next step is to come back later.
 - Holes in the floor beside dirt, with no block to fill them: the player digs the dirt first and fills them with it.
@@ -169,5 +169,6 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 ### Not checked in the game
 
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
+- `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `LevelReportTest` check it, and the scene with the pause checks that the same call goes on.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `LevelRulesTest`.
 - The next step after each reason, see `LevelRulesTest` in [unit-tests.md](../unit-tests.md).
