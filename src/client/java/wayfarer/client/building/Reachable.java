@@ -47,6 +47,8 @@ final class Reachable {
 	private final LocalPlayer player;
 	private final Predicate<Pos> solid;
 	private final Map<Pos, Task> tasks;
+	/** Whether nothing is to be placed. One stands to dig, and gets a little higher up than one who sneaks to place something. */
+	private final boolean onlyDigs;
 	private final Clicks clicks;
 	private final Heights heights;
 	/** Those that may be done from a height, where that makes a difference. */
@@ -62,6 +64,7 @@ final class Reachable {
 		this.solid = solid;
 		this.heights = heights;
 		this.tasks = tasks.stream().collect(Collectors.toMap(Task::pos, task -> task, (one, _) -> one, LinkedHashMap::new));
+		onlyDigs = tasks.stream().allMatch(Task::digs);
 		clicks = clicks(this.tasks.values());
 	}
 
@@ -123,7 +126,9 @@ final class Reachable {
 		return SneakInput.eyes(player, new Vec3(place.x() + 0.5, grid.floor(place) + higher, place.z() + 0.5));
 	}
 
-	private static Clicks.Eye eye(Vec3 eye) {
+	/** @param sneaking where the eyes of the player are when they sneak there */
+	private Clicks.Eye eye(Vec3 sneaking) {
+		Vec3 eye = onlyDigs ? upright(sneaking) : sneaking;
 		return new Clicks.Eye(eye.x, eye.y, eye.z);
 	}
 
