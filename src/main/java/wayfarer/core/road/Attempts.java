@@ -1,4 +1,4 @@
-package wayfarer.core.mining;
+package wayfarer.core.road;
 
 import wayfarer.core.nav.Pos;
 
@@ -7,11 +7,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Remembers what went wrong with the blocks of a vein, so that each is tried from other places, but not for ever. */
+/** Remembers what went wrong with the blocks to dig or to place, so that each is tried from other places, but not for ever. */
 public final class Attempts {
 	/**
-	 * Design choice: whether a block may be dug depends on where the player stands, such as when gravel would fall on them, so another place
-	 * can help. Cost: one that cannot be dug from three places is left, although a fourth could do.
+	 * Design choice: whether a block may be dug or placed depends on where the player stands, such as when gravel would fall on them, so another
+	 * place can help. Cost: one that fails from three places is left, although a fourth could do.
 	 */
 	static final int MAX_PLACES = 3;
 
@@ -20,7 +20,7 @@ public final class Attempts {
 	private final Map<Pos, String> reasons = new HashMap<>();
 	private final Set<Pos> givenUp = new HashSet<>();
 
-	/** Takes note that the block could not be dug from {@code place}. */
+	/** Takes note that it did not work from {@code place}. */
 	public void failed(Pos block, Pos place, String why) {
 		Set<Pos> places = tried.computeIfAbsent(block, _ -> new HashSet<>());
 		places.add(place);
@@ -28,7 +28,7 @@ public final class Attempts {
 		if (places.size() == MAX_PLACES) givenUp.add(block);
 	}
 
-	/** Leaves the block, because it can be dug from nowhere. */
+	/** Leaves the block, because it works from nowhere. */
 	public void giveUp(Pos block, String why) {
 		givenUp.add(block);
 		reasons.put(block, why);

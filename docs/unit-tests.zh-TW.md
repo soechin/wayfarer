@@ -954,6 +954,16 @@
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
 
+### AttemptsTest
+
+在哪些地方試過、挖不到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
+| `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
+| `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
+
 ### AroundTest
 
 在方塊附近找合適的地方。
@@ -1018,16 +1028,6 @@
 | `itStopsBeforeAGoodToolBreaks` | 只剩快壞又值得修的工具時停下 |
 | `itStopsWithoutRoom` | 物品欄滿了就停下 |
 | `itStopsWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就停下；中間成功一次就重新算 |
-
-### AttemptsTest
-
-在哪些地方試過、挖不到。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
-| `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
-| `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
 
 ### MineReportTest
 

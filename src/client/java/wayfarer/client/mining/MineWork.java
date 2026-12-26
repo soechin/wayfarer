@@ -27,7 +27,6 @@ import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.mining.Attempts;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineProgress;
 import wayfarer.core.mining.MineReport;
@@ -41,6 +40,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Attempts;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 

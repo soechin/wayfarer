@@ -954,6 +954,16 @@ When a call ends before the target.
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
 
+### AttemptsTest
+
+From which places a block was tried in vain.
+
+| Test | What it checks |
+|---|---|
+| `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
+| `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
+| `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
+
 ### AroundTest
 
 Looking for a place that fits, near a block.
@@ -1018,16 +1028,6 @@ When to begin no further block.
 | `itStopsBeforeAGoodToolBreaks` | It stops when the only one left is about to break and worth a repair |
 | `itStopsWithoutRoom` | It stops when the inventory is full |
 | `itStopsWhenOneThingAfterAnotherGoesWrong` | It stops after three failures in a row, and a success in between starts the count again |
-
-### AttemptsTest
-
-From which places a block was tried in vain.
-
-| Test | What it checks |
-|---|---|
-| `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
-| `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
-| `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
 
 ### MineReportTest
 

@@ -1,4 +1,4 @@
-package wayfarer.core.mining;
+package wayfarer.core.road;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Pos;
