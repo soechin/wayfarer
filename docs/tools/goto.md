@@ -184,6 +184,7 @@ The player's input is replaced while walking.
 
 - Each tick the player faces the center of the next block, or of one farther on where the ground is open, and walks forward, jumping when blocked before a higher block. Vanilla physics does the rest.
 - The player walks and never sprints, and the auto-jump option does nothing meanwhile.
+- They look along the next 6 steps of the way: straight ahead on level ground, up on the way up and down on the way down. The look turns up or down by 5 degrees a tick, so that it does not jump after digging or placing. This makes no difference to the walk.
 - A block counts as reached when the player is in it, at most 0.6 blocks above its floor.
 
 ### Straight ways
@@ -407,7 +408,7 @@ In a world, on a stone platform at y=250:
 - Stairs at an inner corner read as high on every side, upside-down stairs as a full block, with water in them or not, and other stairs with water in them as something to avoid.
 - Up and along upside-down stairs, as on the edge of a roof, and back down.
 - From mangrove roots over a slab in the upper half of its block onto leaves, all with water in them, and down from them.
-- Across an open platform, 16 blocks to the east and 8 to the south, the player stays within a block of the straight line and arrives sooner than it could along the rows.
+- Across an open platform, 16 blocks to the east and 8 to the south, the player, who looks at their feet at first, looks straight ahead at the end. They stay within a block of the straight line and arrive sooner than they could along the rows.
 
 Targets that cannot be walked to:
 

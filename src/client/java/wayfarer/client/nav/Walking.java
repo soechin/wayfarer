@@ -13,6 +13,7 @@ import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Follower;
+import wayfarer.core.nav.Gaze;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -66,6 +67,7 @@ public final class Walking {
 				case WAY_CHANGED -> ToolResult.error(ErrorCode.STUCK, "the blocks on the way changed; stopped at " + here(player));
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
+					player.setXRot(Gaze.pitch(route.way(), player.getXRot()));
 					if (move.dive()) input.dive();
 					else input.set(move.keys(), move.jump(), false);
 					yield null;

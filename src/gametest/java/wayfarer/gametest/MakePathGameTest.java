@@ -1,13 +1,16 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import wayfarer.client.PauseControls;
+import wayfarer.client.road.Torches;
 import wayfarer.core.road.RoadProgress;
 
 import java.util.List;
@@ -44,7 +47,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
  * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
- * over a lake of lava, says when there are no blocks for one, lights a dark tunnel, answers after a part of a long way, leaves alone what a player has built,
+ * over a lake of lava, says when there are no blocks for one, lights a dark tunnel and gets back into it at a torch, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
  */
@@ -83,11 +86,13 @@ public class MakePathGameTest implements FabricClientGameTest {
 			setsOutFromAPortal(ctx, server, mcp);
 			walksOnOutOfAFire(ctx, server, mcp);
 			bridgesAGap(ctx, server, mcp);
+			bridgesAGapWithStoneOfOtherDimensions(ctx, server, mcp);
 			tellsToGetBlocksForAGap(ctx, server, mcp);
 			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
 			widensTheRoadAtATargetInGrass(ctx, server, mcp);
 			bridgesALakeOfLava(ctx, server, mcp);
 			lightsADarkTunnel(ctx, server, mcp);
+			joinsAWayAtATorch(ctx, server, mcp);
 			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			staysWithinTheBorder(ctx, server, mcp);
@@ -210,12 +215,22 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
 		int lava = count(server, Blocks.LAVA);
 		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "over a gap");
-		checkBridge(server);
+		checkBridge(server, Blocks.COBBLESTONE);
 		waitForLava(ctx, server);
 		checkCount(server, Blocks.LAVA, lava, "lava below a bridge should not flow");
 		for (BlockPos end : List.of(BEFORE_THE_GAP, BEHIND_THE_GAP)) {
 			GotoDriver.check("OK pos=" + text(end), mcp.call(ctx, "goto", target(end)), "over a bridge");
 		}
+	}
+
+	/** With what digging brings in basalt deltas and in the end, where there is hardly any other stone. It takes 18 blocks, so some of each. */
+	private static void bridgesAGapWithStoneOfOtherDimensions(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y - 3);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "basalt 6", "blackstone 6", "end_stone 64"));
+		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "with stone of other dimensions");
+		checkBridge(server, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.END_STONE);
+		checkCount(server, Blocks.BASALT, 6, "basalt in the bridge");
+		checkCount(server, Blocks.BLACKSTONE, 6, "blackstone in the bridge");
 	}
 
 	private static void tellsToGetBlocksForAGap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -224,7 +239,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int air = count(server, Blocks.AIR);
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, GAP - 1)) + "; what it left alone, not always in the way: blocks that are not natural, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff, dirt, netherrack), then"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff,"
+			+ " basalt, blackstone, end_stone, dirt, netherrack), then"
 			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
 		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
 	}
@@ -266,7 +282,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET + 1, GAP_END)).is(Blocks.PALE_HANGING_MOSS));
 		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
 		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "over a lake of lava");
-		checkBridge(server);
+		checkBridge(server, Blocks.COBBLESTONE);
 		waitForLava(ctx, server);
 		int flowing = server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(CORNER, OPPOSITE).map(pos -> s.overworld().getFluidState(pos))
 			.filter(fluid -> !fluid.isEmpty() && !fluid.isSource()).count());
@@ -279,6 +295,22 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", "torch 5"));
 		BlockPos end = TUNNEL.south(TUNNEL_LENGTH - 1);
 		check("OK pos=" + text(end) + " dug=" + 2 * (TUNNEL_LENGTH - 1) + " torches=2", makePath(ctx, mcp, end), "through the dark");
+		checkTunnelIsLit(server);
+	}
+
+	/** From a hole in the rock beside the tunnel of the scenario before, to the torch that {@code find_blocks} names, and on along the tunnel. */
+	private static void joinsAWayAtATorch(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos torch = TUNNEL.south(Torches.LIGHT);
+		BlockPos hole = torch.offset(-5, 0, -4);
+		fill(server, hole, hole.above(), "air");
+		teleport(ctx, server, hole.getX(), hole.getY(), hole.getZ());
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		JsonObject blocks = new JsonObject();
+		blocks.addProperty("blocks", "torch");
+		String found = mcp.call(ctx, "find_blocks", blocks);
+		if (!found.contains("- torch n=2 pos=" + text(torch) + " ")) throw new AssertionError("the nearest torch should be at " + text(torch) + ": " + found);
+		checkArrived(torch, makePath(ctx, mcp, torch), "to a torch");
+		check("OK pos=" + text(TUNNEL), mcp.call(ctx, "goto", target(TUNNEL)), "along the tunnel with the torch");
 		checkTunnelIsLit(server);
 	}
 
@@ -316,7 +348,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 		BlockPos behind = new BlockPos(0, FEET, border - 1);
 		check("ERR NO_PATH | no way to " + text(behind) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, wall - 1)) + "; what it left alone, not always in the way: blocks that you cannot break, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff, dirt, netherrack), then"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff,"
+			+ " basalt, blackstone, end_stone, dirt, netherrack), then"
 			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
 		BlockPos beyond = new BlockPos(0, FEET, -border - 1);
 		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=call get_surroundings to look around, then pick another target",
@@ -394,12 +427,12 @@ public class MakePathGameTest implements FabricClientGameTest {
 		ctx.waitTicks(server.computeOnServer(s -> Fluids.LAVA.getTickDelay(s.overworld())) + 1);
 	}
 
-	/** That each row of the gap has a place to walk with a floor on both sides of it, at whatever height the bridge is. */
-	private static void checkBridge(TestServerContext server) {
+	/** That each row of the gap has a place to walk with a floor of these blocks on both sides of it, at whatever height the bridge is. */
+	private static void checkBridge(TestServerContext server, Block... of) {
 		for (int z = GAP; z <= GAP_END; z++) {
 			int row = z;
 			List<String> floors = server.computeOnServer(s -> IntStream.rangeClosed(Y, Y + ABOVE).mapToObj(y -> IntStream.rangeClosed(-SIDE, SIDE)
-				.mapToObj(x -> s.overworld().getBlockState(new BlockPos(x, y, row)).is(Blocks.COBBLESTONE) ? "#" : ".").collect(Collectors.joining())).toList());
+				.mapToObj(x -> List.of(of).contains(s.overworld().getBlockState(new BlockPos(x, y, row)).getBlock()) ? "#" : ".").collect(Collectors.joining())).toList());
 			if (floors.stream().noneMatch(floor -> floor.contains("###"))) {
 				throw new AssertionError("the bridge should be 3 blocks wide, but at z=" + row + " it is, from the ground up, " + floors);
 			}

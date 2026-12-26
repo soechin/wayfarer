@@ -460,6 +460,18 @@ The same on the way down a waterfall that ends right below the stream it comes f
 | `whoeverHasFallenBesideItGoesOnFromThere` | Down in the pool they go on to the shore, and not back to the foot |
 | `eachBlockDownGetsItsOwnTime` | Every block down may take 50 ticks, then the player is stuck |
 
+### GazeTest
+
+How far up or down the player looks on a walk.
+
+| Test | What it checks |
+|---|---|
+| `onLevelGroundThePlayerLooksStraightAhead` | Neither up nor down |
+| `upStairsTheyLookUpAndDownStairsDown` | 45 degrees on stairs that go up or down one block with each step |
+| `whatIsFartherAwayDoesNotCountYet` | A step up after 7 steps does not change it |
+| `nearTheEndTheLookLevelsOut` | With two steps up left, less than on stairs that go on; at the end, straight ahead |
+| `theLookTurnsSlowly` | By 5 degrees a tick, and not past where it belongs |
+
 ### WayTest
 
 How far a walk has come.
@@ -716,6 +728,7 @@ Which blocks a road places.
 | Test | What it checks |
 |---|---|
 | `onTheGroundTheNaturalOnesComeFirst` | On the ground the natural blocks come before the two that are not, and none is missing |
+| `whatTheFireballOfAGhastDestroysHangsOnlyWithoutAnyOther` | Dirt and netherrack are the last two for a floor that hangs |
 | `aBlockIsLikeWhatItDrops` | Cobblestone counts as like stone, dirt as like grass, and diorite as like itself |
 
 ### FlooringTest

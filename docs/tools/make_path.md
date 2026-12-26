@@ -155,11 +155,11 @@ It places like [place_block](place_block.md#how-it-places): the player sneaks, l
 
 ### What it places
 
-`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
+`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `basalt`, `blackstone`, `end_stone`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
 
 - **On the ground**, so that it looks as before, the first of these:
   1. The same as below, or else as beside it. For stone that is cobblestone, for deepslate cobbled deepslate, for grass dirt: what they drop.
-  2. Another natural one: andesite, diorite, granite, tuff, dirt, netherrack.
+  2. Another natural one: andesite, diorite, granite, tuff, basalt, blackstone, end stone, dirt, netherrack.
   3. Cobblestone, then cobbled deepslate.
 - **Where the floor hangs**, over a deep drop, lava or water, the first in the order at the top. Cobblestone and cobbled deepslate are not natural, so a later road does not dig them away. The fireball of a ghast destroys only dirt and netherrack (calculated).
 
@@ -189,6 +189,8 @@ Monsters appear in the dark. So the player puts up a torch on the floor where th
 - There is nothing else in the place, such as grass, and a torch holds on the floor.
 
 It takes only `torch`, no lanterns or other torches. Without any, or when one cannot be placed, the road goes on without light. A torch takes about 6 ticks, and all of them together 1 to 2% of the time of a road (measured on 3 roads through natural rock, from the surface down to y=14, with 7 torches each: of 276 places without daylight none was dark).
+
+So each torch marks a place on the road where the player can stand, and `x`, `y`, `z` can be its position. The description suggests this for getting back onto a road from beside it, such as out of a cave: [find_blocks](find_blocks.md) lists the torches, `make_path` goes to one of them, and `goto` goes on from there. Which torch is on the road that it wants is up to the AI: others can stand on the floor of a house, and a road in the Nether has none. `find_blocks` counts torches on walls, such as those in mineshafts, as another kind, `wall_torch`.
 
 ## Ending
 
@@ -268,6 +270,7 @@ Bridges:
 
 - Over a gap 6 blocks wide with lava 3 blocks below, with 64 cobblestone: it arrives, each row of the gap has 3 blocks side by side, and there is as much lava as before. Then `goto` walks back over the bridge and there again.
 - Over a lake of lava 6 blocks wide, where planks above keep the bridge on the lake and pale hanging moss hides where to click. It arrives, the bridge is 3 blocks wide, and no lava flows.
+- Over the first gap with 6 basalt, 6 blackstone and 64 end stone: it arrives, each row has 3 of these side by side, and all the basalt and blackstone are in the bridge.
 - Over the first gap without blocks: the reply is exactly the `NO_PATH` error, which says which blocks to get. Nothing is dug or placed.
 - To the edge of the gap, where the target is in grass: the grass is dug, and a block placed beyond the edge.
 
@@ -283,6 +286,7 @@ Arriving:
 - On from a fire that comes to where the player is on the way, in the same call.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 - 17 blocks straight through dark rock, with 5 torches: it puts up exactly 2, says so, and no place on the way is without light.
+- From a hole in the rock beside that tunnel to the torch that `find_blocks` names as the nearest. The torch is still there, and `goto` goes on along the tunnel.
 - Through dark rock where the torch is taken back, as by a server that does not allow it: it arrives, and does not try another one.
 
 Not arriving:
