@@ -125,7 +125,7 @@ class AreaReaderTest {
 	void airIsRefusedAndTheHintNamesOpen() {
 		for (String air : List.of("air", "minecraft:air")) {
 			assertRefused("air is no block", "leave it out; for places where the lines before it are to change nothing, write open instead of air, such as open"
-				+ " at=11..17,65..68,-4..2; to take away what is there, call level_ground for natural blocks and tear_down for others", "stone at=1,2,3 " + air + " at=1,2,3");
+				+ " at=11..17,65..68,-4..2; to take away what is there, call break_block", "stone at=1,2,3 " + air + " at=1,2,3");
 		}
 	}
 
