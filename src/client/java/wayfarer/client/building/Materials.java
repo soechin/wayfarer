@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DiodeBlock;
@@ -16,6 +17,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.building.Alike;
 import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.Directions;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ToolResult;
 
@@ -50,24 +52,28 @@ final class Materials {
 		ToolResult unknown = BuildRules.unknown(kinds.stream().map(WantedBlock::id).distinct().map(Materials::asked).toList());
 		if (unknown != null) return unknown;
 		return kinds.stream().map(kind -> BuildRules.misnamed(kind, properties(kind.id()))).filter(Objects::nonNull).findFirst()
-			.orElseGet(() -> BuildRules.undirected(kinds.stream().map(kind -> undirected(player, kind)).filter(Objects::nonNull).distinct().toList()));
+			.orElseGet(() -> Directions.refusal(kinds.stream().map(kind -> undirected(player, kind)).filter(Objects::nonNull).distinct().toList()));
 	}
 
 	private static BuildRules.Asked asked(String id) {
 		Item item = placedAs(id);
-		return new BuildRules.Asked(id, item != null, item instanceof BlockItem);
+		Block named = BlockSurroundings.block(id);
+		// Vanilla: a cauldron with water in it belongs to the item of the empty one. A torch and a sign have one for the wall, too, which that item places.
+		boolean other = named != null && item instanceof BlockItem placing && !(item instanceof StandingAndWallBlockItem) && placing.getBlock() != named;
+		return new BuildRules.Asked(id, item != null, item instanceof BlockItem && !other, other ? Carried.id(item) : null);
 	}
 
 	/**
-	 * The block with what the design has to say of it, such as {@code oak_stairs[facing=]}, or null when it says enough. What something holds, such as a
+	 * What the design has to say of the block, or null when it says enough. What something holds, such as a
 	 * ladder, goes by that, but a door, a repeater and what can be turned a little, such as a sign, stands on the ground in any direction.
 	 */
-	private static String undirected(LocalPlayer player, WantedBlock wanted) {
+	private static Directions.Block undirected(LocalPlayer player, WantedBlock wanted) {
 		BlockState placed = block(wanted).defaultBlockState();
 		Property<?> direction = DIRECTIONS.stream().filter(placed::hasProperty).findFirst().orElse(null);
 		if (direction == null || wanted.state().containsKey(direction.getName())) return null;
 		boolean free = placed.getBlock() instanceof DoorBlock || placed.getBlock() instanceof DiodeBlock || direction == BlockStateProperties.ROTATION_16;
-		return isHeld(player, placed) && !free ? null : wanted.id() + "[" + direction.getName() + "=]";
+		return isHeld(player, placed) && !free ? null
+			: new Directions.Block(wanted.id(), direction.getName(), values(direction), BlockSurroundings.properties(placed).get(direction.getName()));
 	}
 
 	/**

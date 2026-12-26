@@ -1208,6 +1208,17 @@ Whether the eyes of the player can be in the same room as a place.
 | `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | The answer for one place shortens the search for the next |
 | `aHallThatIsTooLargeCountsAsOneWithAWayOut` | Beyond the limit nothing is ruled out |
 
+### DirectionsTest
+
+What `build` says about blocks of which the design does not say which way they stand.
+
+| Test | What it checks |
+|---|---|
+| `withoutSuchBlocksNothingIsRefused` | There is no error then |
+| `eachBlockIsNamedWithWhatItsDirectionMeans` | All of them at once, each with its property, what that means, its values and the usual one |
+| `blocksForWhichTheSameIsToBeSaidAreToldTogether` | One sentence for two kinds of stairs, and one for a chest and a furnace |
+| `whatFacingMeansGoesByTheKindOfBlock` | A trapdoor, a door, a bed, a gate, a repeater, a comparator and a crafter, and the front or tip of all others |
+
 ### BuildRulesTest
 
 What `build` refuses before the first block, and why it leaves some out.
@@ -1217,13 +1228,14 @@ What `build` refuses before the first block, and why it leaves some out.
 | `forgetStandsAlone` | `forget=true` with any other argument is refused |
 | `whatIsNoBlockIsRefused` | All ids that are no block are named at once |
 | `aBlockThatNoItemPlacesIsRefused` | Water is refused with what to use instead, and a portal without |
+| `whatIsMadeOfAPlacedBlockIsRefusedWithThatOne` | `water_cauldron`, with the cauldron that it is made of |
 | `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`, with the same next step as `water` |
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
-| `whatHasNoDirectionIsNamed` | All of them at once, and the hint says what a direction means for stairs, a door, a bed and a chest |
 | `whatABlockCannotBeIsRefused` | A property that it does not have, or a value, with those that there are |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
 | `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach and what touches nothing, each with its text; other reasons have the usual one |
 | `whatCannotStandThereHasANextStep` | A block that nothing holds, and one that could only stand in another way |
+| `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | Three candles in one place, for which no block beside them helps |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door, and what would close the way to blocks that are missing |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 
@@ -1321,6 +1333,7 @@ What the reply of `build` says.
 | Test | What it checks |
 |---|---|
 | `aFinishedBuildingTakesOneLine` | Neither `left` nor `stopped` is there, even when the time was just up; `closed_in=true` when no way leads out |
+| `whoeverIsClosedInIsToldTheWayOutAfterTheNextStep` | The way out is the next step of a finished building, and otherwise comes after that of what is left |
 | `whatWasThereAlreadyIsTold` | When there was nothing to do, `already_there=` says how many blocks stand |
 | `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`, `stopped=`, the next step and a section with the places and why |
 | `twoSlabsInOnePlaceAreCountedAsTwo` | `left=` counts what is to be placed, and not the places |

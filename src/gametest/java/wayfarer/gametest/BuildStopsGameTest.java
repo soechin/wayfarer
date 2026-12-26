@@ -218,7 +218,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		String reply = mcp.call(ctx, "build", blocks(shelter));
 		checkStart("OK built=73 pos=", reply, "a shelter on an island");
-		checkEnd(" closed_in=true", reply, "a shelter on an island");
+		checkEnd(" closed_in=true hint=\"to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block\"", reply,
+			"a shelter on an island");
 		checkThere(server, "a shelter on an island", "water at=-12..12,250,-12..12\nstone at=-2..2,250,-2..2", shelter);
 	}
 
@@ -248,7 +249,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		build(ctx, server, 0, -3);
 		carry(ctx, server, 0, List.of("oak_planks 9", "oak_stairs", "torch", "oak_door", "red_bed"));
 		checkStart("ERR INVALID_ARGUMENT | the design does not say which way these are to stand: oak_door[facing=], red_bed[facing=], oak_stairs[facing=], oak_trapdoor[facing=],"
-			+ " chest[facing=], repeater[facing=], oak_sign[rotation=] | hint=write that in brackets behind each id, such as oak_stairs[facing=east].", mcp.call(ctx, "build",
+			+ " chest[facing=], repeater[facing=], oak_sign[rotation=] | hint=write that in brackets behind each id, such as oak_door[facing=east]. facing= of oak_door is the way one looks who walks in from"
+			+ " outside: north, south, west, east; a line of inspect_area without it means north. ", mcp.call(ctx, "build",
 			blocks("oak_planks at=0,251,0 oak_door at=2,251,0 red_bed at=4,251,0 oak_stairs[half=top] at=0,253,0 oak_stairs[facing=east] at=0,254,0 oak_slab at=0,255,0"
 				+ " oak_log at=0,256,0 oak_trapdoor at=0,257,0 chest at=0,258,0 repeater at=0,259,0 oak_sign at=0,260,0 oak_sign[facing=east] at=1,260,0"
 				+ " torch at=0,261,0 ladder at=0,262,0 lantern at=0,263,0 stone_button at=0,264,0 white_carpet at=0,265,0 poppy at=0,266,0")), "blocks without a direction");
@@ -256,6 +258,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			blocks("oak_stairs[facing=up] at=0,251,0")), "a direction that there is not");
 		checkStart("ERR INVALID_ARGUMENT | there is no block oak_plank | ", mcp.call(ctx, "build", blocks("oak_plank at=0,251,0")), "an unknown block");
 		checkStart("ERR INVALID_ARGUMENT | no item places water | ", mcp.call(ctx, "build", blocks("water at=0,251,0")), "what no item places");
+		check("ERR INVALID_ARGUMENT | no item places water_cauldron, only cauldron | hint=write cauldron instead of water_cauldron", mcp.call(ctx, "build",
+			blocks("cauldron at=1,251,0\nwater_cauldron at=0,251,0")), "what is made of a placed block");
 		checkStart("ERR INVALID_ARGUMENT | water_bucket is an item and no block | ", mcp.call(ctx, "build", blocks("water_bucket at=0,251,0")), "an item that is used");
 		checkStart("ERR INVALID_ARGUMENT | no unfinished building is remembered in this world | ", mcp.call(ctx, "build", new JsonObject()), "nothing to go on with");
 		checkThere(server, "after refusals");

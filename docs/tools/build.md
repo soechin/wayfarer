@@ -51,8 +51,12 @@ Every other block that a click turns, such as stairs, doors, beds, chests, furna
 | Door | The way one looks who walks in from outside |
 | Bed | The way from its foot to its head |
 | Chest, furnace | The side on which its front is |
+| Trapdoor | The side away from its hinge |
+| Fence gate | A way through it |
+| Hopper | The side to which it hands things on |
+| Repeater, comparator | The side from which the signal comes |
 
-`rotation` is the side from which one reads the sign: 0 south, 4 west, 8 north, 12 east.
+`rotation` is the side from which one reads the sign: 0 south, 4 west, 8 north, 12 east. When a direction is missing, the [error](#what-it-refuses) says all this for the blocks of the design.
 
 ## Reply
 
@@ -73,7 +77,7 @@ missing
 | `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
 | `pos` | Where the player is now |
 | `closed_in` | `true` when no way on foot leads away from the building from where the player is now, such as out of a shelter for the night. Doors count as ways out. Left out otherwise |
-| `hint` | The next step when some are left: after `time_up` and `no_blocks` for all of them, otherwise for the first one that has a `why` |
+| `hint` | The next step when some are left: after `time_up` and `no_blocks` for all of them, otherwise for the first one that has a `why`. With `closed_in=true` also how to get out |
 
 - `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. A long `at` is cut, with `cut=true`.
 - `missing` tells how many more of each kind the player needs.
@@ -120,7 +124,7 @@ Before the first block:
 - Blocks [without the direction that they need](#which-way-a-block-stands). The error names all of them at once, such as `oak_stairs[facing=]`, and the hint says what `facing` means.
 - A property that the block does not have, or a value of it, such as `oak_stairs[facing=up]`. The error names those that there are.
 - Two blocks for one place because one of them is a door or a bed, which takes a second place.
-- An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one, also for `water_bucket`.
+- An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one, also for `water_bucket`, and for `water_cauldron` the `cauldron` that can be placed.
 
   The hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
 - `air`: it takes nothing away.
@@ -175,10 +179,12 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
 | One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 4 blocks such as dirt |
-| A door is on the way to it | Go to a place behind the door with `goto`, which opens doors, and call it again there |
+| The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
+| A door is on the way to it; the reason names a place behind it | Go to that place with `goto`, which opens doors, and call it again there |
 | It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
 | Nothing holds it, such as a torch in the air | Name the block that is to hold it as well |
 | It could only stand in another way there; the reason lists how | Name it like that, or a block beside it that it can be placed against |
+| It cannot be placed like that at all, such as three candles at once | Name it as it can stand |
 | What it is to be placed against is still missing | That of the block that is missing |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
@@ -263,10 +269,10 @@ On the same floor.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
-- A hut that covers a whole island: finished, with `closed_in=true`.
+- A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.
 - A server that takes every block back: the error says so.
-- The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, no remembered building, and a place without a way to it.
+- The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it.
 
 ### BuildHelpersGameTest
 
@@ -297,7 +303,8 @@ On the same floor.
 - Stairs to all four sides, also upside down, slabs of all three kinds, logs along all three axes, and the two halves of a large chest. Stairs with `facing=east` are high in the east.
 - Torches on a wall and on the floor, a ladder, lanterns, carpets, a flower and a button on blocks of the same design that are named after them.
 - A door and a bed whose second place is taken, a ladder that could only stand in another way, and a torch in the air: each is left with its reason.
-- A house whose door is closed: from outside the error says that a door is in the way and to go in with `goto`. From inside the furniture is placed.
+- A furnace whose front would face a wall, and three candles in one place: the errors with the next step.
+- A house whose door is closed: from outside the error says that a door is in the way and names a place inside to which `goto` leads. From there the furniture is placed.
 - Pressing B while the player furnishes a house inside: the next call finishes it.
 - A house without its chest, because the player carries none: the door is left as well, with the reason, and what is missing is told. With the chest and the door it is finished.
 - A house with two storeys, stairs, windows, a door, a bed, a chest, a furnace, a crafting table and torches on walls and on the floor, 220 blocks: finished in one call. The door is on the outer side of its place, and `goto` walks up the stairs.

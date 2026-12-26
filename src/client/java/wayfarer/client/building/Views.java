@@ -170,6 +170,11 @@ final class Views {
 		return search(from, place, outside(place), null, block, 0, (_, _) -> true) != null;
 	}
 
+	/** Whether the player can place something there, whichever way it stands then. */
+	boolean isReached(Pos place) {
+		return search(from, place, around(place, null, false), null, null, highest, (_, _) -> true) != null;
+	}
+
 	private View search(Collection<Pos> from, Pos place, Pos block, boolean later, int highest, BiPredicate<Pos, Integer> may) {
 		if (helpers.has(place)) return search(from, place, outside(place), null, block, 0, may);
 		Turning turn = turns.computeIfAbsent(place, site::turning);

@@ -153,7 +153,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		longest = 0;
 		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-10..10,251..260,-10..8\nopen at=-9..9,252..259,-9..7;0,251..253,8"));
 		checkLongest("a hall behind a door");
-		checkStart("ERR NOT_BUILT | no block was placed, and 1403 are left: a door is on the way to it, and build goes around doors, open or not; ",
+		checkStart("ERR NOT_BUILT | no block was placed, and 1403 are left: a door is on the way to it, and build goes around doors, open or not; it can be placed from ",
 			reply, "a hall behind a door");
 		mcp.call(ctx, "build", flag("forget"));
 	}

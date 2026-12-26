@@ -1208,6 +1208,17 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | 知道一格的答案後，找下一格就比較快 |
 | `aHallThatIsTooLargeCountsAsOneWithAWayOut` | 超過上限時，什麼都不排除 |
 
+### DirectionsTest
+
+設計沒寫方塊朝哪邊時，`build` 怎麼說。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutSuchBlocksNothingIsRefused` | 沒有這種方塊就沒有錯誤 |
+| `eachBlockIsNamedWithWhatItsDirectionMeans` | 一次全部寫出來，每種都有屬性、意思、可以寫的值和平常的值 |
+| `blocksForWhichTheSameIsToBeSaidAreToldTogether` | 兩種階梯一句，箱子和熔爐一句 |
+| `whatFacingMeansGoesByTheKindOfBlock` | 地板門、門、床、柵欄門、紅石中繼器、紅石比較器、合成器，其他的則是正面或尖端 |
+
 ### BuildRulesTest
 
 `build` 在放第一塊之前拒絕什麼，以及為什麼有些沒放。
@@ -1217,13 +1228,14 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `forgetStandsAlone` | `forget=true` 和其他參數一起寫時會拒絕 |
 | `whatIsNoBlockIsRefused` | 不是方塊的 id 會一次全部寫出來 |
 | `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
+| `whatIsMadeOfAPlacedBlockIsRefusedWithThatOne` | `water_cauldron`，並說要寫它原本的鍋釜 |
 | `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`，下一步跟 `water` 一樣 |
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
-| `whatHasNoDirectionIsNamed` | 沒寫方向的一次全部寫出來，提示會說方向對階梯、門、床和箱子是什麼意思 |
 | `whatABlockCannotBeIsRefused` | 方塊沒有的屬性或值，並寫出有哪些 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
 | `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
 | `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
+| `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | 同一格三根蠟燭，旁邊多放方塊也沒用 |
 | `whatIsBehindAnotherBlockHasANextStep` | 在門後面的，以及放了會擋住缺料方塊的 |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
 
@@ -1321,6 +1333,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `aFinishedBuildingTakesOneLine` | 沒有 `left` 也沒有 `stopped`，就算時間剛好到了也一樣；走不出去時有 `closed_in=true` |
+| `whoeverIsClosedInIsToldTheWayOutAfterTheNextStep` | 蓋完時，下一步就是怎麼出去；還有沒放的時，接在那個下一步後面 |
 | `whatWasThereAlreadyIsTold` | 沒有事要做時，`already_there=` 會寫出已經有幾塊 |
 | `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`、下一步，以及一段寫出位置和原因 |
 | `twoSlabsInOnePlaceAreCountedAsTwo` | `left=` 算的是還要放幾塊，不是幾格 |

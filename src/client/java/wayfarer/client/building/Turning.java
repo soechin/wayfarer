@@ -12,6 +12,7 @@ import wayfarer.core.building.Aim;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Clicks.Side;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.placing.WantedBlock;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,8 +76,8 @@ final class Turning implements Clicks.Turn {
 	}
 
 	/** The ways in which the block can stand there after a click on that side. */
-	Stream<String> ways(Side side) {
-		return LOOKS.stream().filter(look -> sees(look, side)).flatMap(look -> Stream.of(false, true).flatMap(upper -> placed(side, upper, look))).map(kind::describe).distinct();
+	Stream<WantedBlock> ways(Side side) {
+		return LOOKS.stream().filter(look -> sees(look, side)).flatMap(look -> Stream.of(false, true).flatMap(upper -> placed(side, upper, look))).map(kind::as).distinct();
 	}
 
 	private boolean known(Click click, BooleanSupplier asked) {

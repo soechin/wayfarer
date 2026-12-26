@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuildReportTest {
 	private static final String POS = "1.5,64,2.5";
+	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
 	private static final List<Need> DONE = enough(0);
 	private static final List<Need> TOO_FEW = List.of(new Need("stone", 9, 2, 0), new Need("glass", 3, 0, 0), new Need("torch", 4, 4, 1));
 	private static final List<Block> NOT_YET = List.of(block(1, null), block(2, null));
@@ -21,7 +22,13 @@ class BuildReportTest {
 	@Test
 	void aFinishedBuildingTakesOneLine() {
 		assertEquals("OK built=286 pos=" + POS, new BuildReport(286, List.of(), DONE, List.of()).told(null, POS, false).text());
-		assertEquals("OK built=6 pos=" + POS + " closed_in=true", new BuildReport(6, List.of(), DONE, List.of()).told(Stop.TIME_UP, POS, true).text());
+		assertEquals("OK built=6 pos=" + POS + " closed_in=true hint=\"" + OUT + "\"", new BuildReport(6, List.of(), DONE, List.of()).told(Stop.TIME_UP, POS, true).text());
+	}
+
+	@Test
+	void whoeverIsClosedInIsToldTheWayOutAfterTheNextStep() {
+		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " closed_in=true hint=\"call build again with the same arguments; " + OUT + "\"\nleft\n- stone n=2 at=1..2,64,0",
+			new BuildReport(7, NOT_YET, enough(2), List.of()).told(Stop.TIME_UP, POS, true).text());
 	}
 
 	/** What a building of 286 blocks takes when so many are left, and the player carries them. */
@@ -93,7 +100,7 @@ class BuildReportTest {
 
 	@Test
 	void withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst() {
-		List<Block> left = List.of(block(1, null), block(2, BuildRules.outOfReach(false, 3)), block(3, BuildRules.taken("dirt")));
+		List<Block> left = List.of(block(1, null), block(2, BuildRules.outOfReach(3)), block(3, BuildRules.taken("dirt")));
 		assertEquals("ERR NOT_BUILT | no block was placed, and 3 are left: no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks;"
 				+ " you are at " + POS + "; helper_blocks that are still there: dirt n=2 at=7,64..65,0"
 				+ " | hint=call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments",

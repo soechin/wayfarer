@@ -24,7 +24,8 @@ class BuildRulesTest {
 
 	@Test
 	void whatIsNoBlockIsRefused() {
-		List<Asked> asked = List.of(new Asked("stone", true, true), new Asked("cobble", false, false), new Asked("water", true, false), new Asked("stick", false, false));
+		List<Asked> asked = List.of(new Asked("stone", true, true, null), new Asked("cobble", false, false, null), new Asked("water", true, false, null),
+			new Asked("stick", false, false, null));
 		assertEquals("ERR INVALID_ARGUMENT | there is no block cobble, stick | hint=write the id of the block, as inspect_area and get_status tell it",
 			BuildRules.unknown(asked).text());
 	}
@@ -32,30 +33,26 @@ class BuildRulesTest {
 	@Test
 	void aBlockThatNoItemPlacesIsRefused() {
 		assertEquals("ERR INVALID_ARGUMENT | no item places water | hint=write open instead of water, in a line after the one with the box around it,"
-			+ " and call use with water_bucket when the rest is built",
-			BuildRules.unknown(List.of(new Asked("stone", true, true), new Asked("water", true, false))).text());
-		assertEquals("ERR INVALID_ARGUMENT | no item places nether_portal | hint=write open instead of nether_portal, in a line after the one with the box around it", BuildRules.unknown(List.of(new Asked("nether_portal", true, false))).text());
+			+ " and call use with water_bucket when the rest is built", BuildRules.unknown(List.of(new Asked("stone", true, true, null), new Asked("water", true, false, null))).text());
+		assertEquals("ERR INVALID_ARGUMENT | no item places nether_portal | hint=write open instead of nether_portal, in a line after the one with the box around it",
+			BuildRules.unknown(List.of(new Asked("nether_portal", true, false, null))).text());
+	}
+
+	@Test
+	void whatIsMadeOfAPlacedBlockIsRefusedWithThatOne() {
+		assertEquals("ERR INVALID_ARGUMENT | no item places water_cauldron, only cauldron | hint=write cauldron instead of water_cauldron",
+			BuildRules.unknown(List.of(new Asked("cauldron", true, true, null), new Asked("water_cauldron", true, false, "cauldron"))).text());
 	}
 
 	@Test
 	void anItemThatIsUsedInsteadIsRefusedWithThat() {
 		assertEquals("ERR INVALID_ARGUMENT | water_bucket is an item and no block | hint=write open instead of water_bucket, in a line after the one with the box around it,"
-			+ " and call use with water_bucket when the rest is built", BuildRules.unknown(List.of(new Asked("water_bucket", false, false))).text());
+			+ " and call use with water_bucket when the rest is built", BuildRules.unknown(List.of(new Asked("water_bucket", false, false, null))).text());
 	}
 
 	@Test
 	void whatCanBePlacedIsNotRefused() {
-		assertNull(BuildRules.unknown(List.of(new Asked("stone", true, true), new Asked("wall_torch", true, true))));
-	}
-
-	@Test
-	void whatHasNoDirectionIsNamed() {
-		assertNull(BuildRules.undirected(List.of()));
-		assertEquals("ERR INVALID_ARGUMENT | the design does not say which way these are to stand: oak_stairs[facing=], oak_sign[rotation=] | hint=write that in brackets behind"
-			+ " each id, such as oak_stairs[facing=east]. facing= is north, east, south or west: for stairs the way up, for a door the way one looks who walks in from outside,"
-			+ " for a bed the way from its foot to its head, for a chest or a furnace the side on which its front is. In a line of inspect_area without facing= it is north."
-			+ " rotation= is for a sign the side from which one reads it: 0 south, 4 west, 8 north, 12 east",
-			BuildRules.undirected(List.of("oak_stairs[facing=]", "oak_sign[rotation=]")).text());
+		assertNull(BuildRules.unknown(List.of(new Asked("stone", true, true, null), new Asked("wall_torch", true, true, null))));
 	}
 
 	@Test
@@ -82,11 +79,12 @@ class BuildRulesTest {
 			+ " that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
 		assertHint("name a block below it as well, then call build again", "sand would fall from there, because nothing is below it", BuildRules.falls("sand"));
 		String road = "call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments";
-		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(false, 3));
+		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(3));
 		assertHint("name blocks that connect it to the ground or to the rest of the building as well, then call build again", "nothing is next to it to place it against",
 			BuildRules.touchesNothing(true));
-		assertHint(road, "no open way leads to a place from which you see and reach it so that it gets to stand like that, also not on a pillar of 3 blocks",
-			BuildRules.outOfReach(true, 3));
+		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs, and call make_path to there,"
+			+ " or write another facing= for it; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
+			BuildRules.onlyOtherwise(3));
 		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
 		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
 	}
@@ -97,13 +95,25 @@ class BuildRulesTest {
 			"nothing holds torch there: it needs a certain block below, above or beside it", BuildRules.notHeld("torch"));
 		assertHint("name it as it can stand, or name a block beside, below or above it as well that it can be placed against to stand like that; then call build again",
 			"it can only become oak_log[axis=x] or oak_log[axis=y] and not oak_log[axis=z] with the blocks that are there now",
-			BuildRules.notLikeThat("oak_log[axis=z]", List.of("oak_log[axis=x]", "oak_log[axis=y]")));
+			BuildRules.notLikeThat(WantedBlock.parse("oak_log[axis=z]"), List.of(WantedBlock.parse("oak_log[axis=x]"), WantedBlock.parse("oak_log[axis=y]"))));
+	}
+
+	@Test
+	void whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced() {
+		String hint = "name it as it can stand, then call build again";
+		assertHint(hint, "it can only become candle[candles=1] and not candle[candles=3] by being placed",
+			BuildRules.notLikeThat(WantedBlock.parse("candle[candles=3]"), List.of(WantedBlock.parse("candle[candles=1]"))));
+		assertHint(hint, "it can only become cocoa[age=0,facing=east] and not cocoa[age=2,facing=west] by being placed",
+			BuildRules.notLikeThat(WantedBlock.parse("cocoa[age=2,facing=west]"), List.of(WantedBlock.parse("cocoa[age=0,facing=east]"))));
+		assertHint("name it as it can stand, or name a block beside, below or above it as well that it can be placed against to stand like that; then call build again",
+			"it can only become cocoa[age=0,facing=east] and not cocoa[age=0,facing=west] with the blocks that are there now",
+			BuildRules.notLikeThat(WantedBlock.parse("cocoa[age=0,facing=west]"), List.of(WantedBlock.parse("cocoa[age=0,facing=east]"))));
 	}
 
 	@Test
 	void whatIsBehindAnotherBlockHasANextStep() {
-		assertHint("call goto to a place behind the door, such as inside the house, then call build again with the same arguments",
-			"a door is on the way to it, and build goes around doors, open or not", BuildRules.behindDoor());
+		assertHint("call goto to 3,64,-2, then call build again with the same arguments",
+			"a door is on the way to it, and build goes around doors, open or not; it can be placed from 3,64,-2", BuildRules.behindDoor("3,64,-2"));
 		assertHint("get what is missing, then call build again with the same arguments",
 			"it would close the way to other blocks that are still to be placed, so it comes last", BuildRules.closes());
 	}
@@ -115,9 +125,12 @@ class BuildRulesTest {
 		String high = "when it is too high to reach from the ground, " + get + ", otherwise call make_path to a place beside it, or name stairs that lead up to it as well" + again;
 		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 		String noWay = "no open way leads to a place from which you see and reach it";
-		assertHint(high, noWay + few, BuildRules.outOfReach(false, 0));
-		assertHint(high, noWay + ", also not on a pillar of 1 block" + few, BuildRules.outOfReach(false, 1));
-		assertHint(high, noWay + ", also not on a pillar of 2 blocks" + few, BuildRules.outOfReach(false, 2));
+		assertHint(high, noWay + few, BuildRules.outOfReach(0));
+		assertHint(high, noWay + ", also not on a pillar of 1 block" + few, BuildRules.outOfReach(1));
+		assertHint(high, noWay + ", also not on a pillar of 2 blocks" + few, BuildRules.outOfReach(2));
+		assertHint("when it is too high to reach from the ground, " + get + ", otherwise leave the side open from which it has to be placed, which is the front of a chest or a"
+				+ " furnace and the low side of stairs, and call make_path to there, or write another facing= for it; then call build again",
+			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0));
 		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));
 	}
 

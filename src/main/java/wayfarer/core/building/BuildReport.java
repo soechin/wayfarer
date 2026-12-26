@@ -17,6 +17,8 @@ import java.util.Objects;
  * @param helpers helper blocks that are still there
  */
 public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers) {
+	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
+
 	/**
 	 * The reply when the work has ended by itself.
 	 *
@@ -27,9 +29,15 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	public ToolResult told(Stop stop, String pos, boolean closedIn) {
 		if (built == 0 && !left.isEmpty()) return nothing(stop, pos);
 		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all(needs) : null).put("left", left.isEmpty() ? null : left(needs))
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null).quote("hint", left.isEmpty() ? null : next(stop));
+			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null).quote("hint", next(stop, closedIn));
 		return ToolResult.ok(first + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
+	}
+
+	/** The next steps, or null when there is none. */
+	private String next(Stop stop, boolean closedIn) {
+		String next = left.isEmpty() ? null : next(stop);
+		return closedIn ? next == null ? OUT : next + "; " + OUT : next;
 	}
 
 	/** The next step when some are left: for all of them after a stop that concerns them all, otherwise for the first one that something keeps out. */

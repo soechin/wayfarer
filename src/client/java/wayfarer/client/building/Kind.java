@@ -15,6 +15,7 @@ import wayfarer.core.placing.WantedBlock;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -93,7 +94,16 @@ final class Kind {
 		return new WantedBlock(item, wanted.state());
 	}
 
-	/** Its id, and in brackets how a block stands, as far as the design has something to say about that. */
+	/** How a block stands, as far as the design has something to say about that. */
+	WantedBlock as(BlockState state) {
+		Map<String, String> properties = BlockSurroundings.properties(state);
+		Map<String, String> chosen = new LinkedHashMap<>(wanted.state());
+		chosen.keySet().retainAll(properties.keySet());
+		chosen.replaceAll((name, _) -> properties.get(name));
+		return new WantedBlock(BlockSurroundings.id(state), chosen);
+	}
+
+	/** Its id, and in brackets the same. */
 	String describe(BlockState state) {
 		return wanted.describe(BlockSurroundings.id(state), BlockSurroundings.properties(state));
 	}

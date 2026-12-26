@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.carry;
@@ -66,6 +68,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			turns(ctx, server, mcp);
 			hangsOnWhatIsNew(ctx, server, mcp);
 			saysWhatCannotStandThere(ctx, server, mcp);
+			saysWhatNoClickMakesOfIt(ctx, server, mcp);
 			furnishesBehindADoor(ctx, server, mcp);
 			goesOnInside(ctx, server, mcp);
 			leavesTheDoorForWhatIsMissing(ctx, server, mcp);
@@ -148,6 +151,23 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "build", flag("forget"));
 	}
 
+	/** The front of a furnace faces to whoever places it, and nobody stands in a wall. Two more candles come only with two more clicks. */
+	private static void saysWhatNoClickMakesOfIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(server, new BlockPos(-3, FEET, 1), new BlockPos(3, FEET + 3, 1), "stone");
+		carry(ctx, server, 0, List.of("furnace 1", "candle 3", "dirt 8"));
+		String reply = mcp.call(ctx, "build", blocks("furnace[facing=south] at=0,251,0"));
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks; ", reply,
+			"a furnace with its front to a wall");
+		checkEnd(" | hint=leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs, and call make_path to there,"
+			+ " or write another facing= for it; then call build again", reply, "a furnace with its front to a wall");
+		mcp.call(ctx, "build", flag("forget"));
+		reply = mcp.call(ctx, "build", blocks("candle[candles=3] at=0,251,0"));
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: it can only become candle[candles=1] and not candle[candles=3] by being placed; ", reply, "three candles");
+		checkEnd(" | hint=name it as it can stand, then call build again", reply, "three candles");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
 	/** The house stands already, and its door is closed. */
 	private static void furnishesBehindADoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
@@ -157,8 +177,10 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("chest 1", "torch 1", "crafting_table 1", "dirt 8"));
 		String outside = mcp.call(ctx, "build", blocks(FURNITURE));
 		checkStart("ERR NOT_BUILT | no block was placed, and 3 are left: a door is on the way to it, and build goes around doors, open or not; ", outside, "from outside the door");
-		checkEnd(" | hint=call goto to a place behind the door, such as inside the house, then call build again with the same arguments", outside, "from outside the door");
-		checkStart("OK ", mcp.call(ctx, "goto", target(0, FEET, 0)), "going into the house");
+		Matcher inside = Pattern.compile("; it can be placed from (-?\\d+),(\\d+),(-?\\d+); .* \\| hint=call goto to \\1,\\2,\\3, then call build again with the same arguments").matcher(outside);
+		if (!inside.find()) throw new AssertionError("from outside the door: expected a place to go to, but was <" + outside + ">");
+		checkStart("OK ", mcp.call(ctx, "goto", target(Integer.parseInt(inside.group(1)), Integer.parseInt(inside.group(2)), Integer.parseInt(inside.group(3)))),
+			"going into the house");
 		checkFinished(3, mcp.call(ctx, "build", new JsonObject()), "from inside the door");
 		checkThere(server, "from inside the door", FURNISHED);
 	}

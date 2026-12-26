@@ -201,11 +201,21 @@ final class Site {
 		return around.compute(place, (_, before) -> before != null && before.blocks().equals(blocks) ? before : new Around(blocks, new HashMap<>()));
 	}
 
-	/** In which ways the block could stand at {@code place} if it were placed against the blocks that are there now. */
-	List<String> ways(Pos place) {
+	/** Whether a click on one of the blocks that are there now can bring the block to {@code place} as it is to stand. */
+	boolean canCome(Pos place) {
 		Turning turning = turning(place);
-		return turning == null ? List.of() : Stream.of(Direction.values()).map(way -> new Pos(way.getStepX(), way.getStepY(), way.getStepZ()))
-			.map(way -> new Clicks.Side(place.offset(-way.x(), -way.y(), -way.z()), way)).filter(side -> isSolid(side.block())).flatMap(turning::ways).distinct().toList();
+		return turning != null && sides(place).anyMatch(turning::canCome);
+	}
+
+	/** In which ways the block could stand at {@code place} if it were placed against the blocks that are there now. */
+	List<WantedBlock> ways(Pos place) {
+		Turning turning = turning(place);
+		return turning == null ? List.of() : sides(place).flatMap(turning::ways).distinct().toList();
+	}
+
+	private Stream<Clicks.Side> sides(Pos place) {
+		return Stream.of(Direction.values()).map(way -> new Pos(way.getStepX(), way.getStepY(), way.getStepZ()))
+			.map(way -> new Clicks.Side(place.offset(-way.x(), -way.y(), -way.z()), way)).filter(side -> isSolid(side.block()));
 	}
 
 	/** Begins to place the block at {@code place} with an item of that id. */
