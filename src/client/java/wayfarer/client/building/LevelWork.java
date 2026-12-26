@@ -304,6 +304,7 @@ final class LevelWork implements Action {
 	}
 
 	private boolean dig(Look look, Pos pos) {
+		if (!moving.isUpright()) return true;
 		BlockPos at = BlockSurroundings.at(pos);
 		BlockState state = player.level().getBlockState(at);
 		String carries = NaturalDigging.carries(player, at, NaturalDigging::isNatural);

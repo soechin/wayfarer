@@ -111,7 +111,7 @@ final class Moving {
 	}
 
 	/** Whether the player stands, and not still bent down from placing a block, when they do not reach as far. */
-	private boolean isUpright() {
+	boolean isUpright() {
 		return player.getPose() == Pose.STANDING;
 	}
 

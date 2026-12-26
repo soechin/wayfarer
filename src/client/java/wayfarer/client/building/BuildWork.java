@@ -213,6 +213,7 @@ final class BuildWork implements Action {
 	private boolean begin(Look look, Task task) {
 		Pos pos = task.pos();
 		BlockPos at = BlockSurroundings.at(pos);
+		if (task.digs() && !moving.isUpright()) return true;
 		if (player.getBoundingBox().intersects(new AABB(at))) return false;
 		if (site.isOccupied(pos)) {
 			if (!progress.postpone(pos)) attempts.giveUp(pos, BuildRules.inTheWay(name(task)));

@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
@@ -126,9 +127,16 @@ final class Reachable {
 		return new Clicks.Eye(eye.x, eye.y, eye.z);
 	}
 
+	/** The eyes of a player who stands where they would sneak with the eyes at {@code eye}. One sneaks to place a block, and stands to dig one. */
+	private Vec3 upright(Vec3 eye) {
+		return eye.add(0, player.getEyeHeight(Pose.STANDING) - player.getEyeHeight(Pose.CROUCHING), 0);
+	}
+
 	private boolean isSeen(Vec3 eye, Task task, double range) {
 		BlockPos at = BlockSurroundings.at(task.pos());
-		if (task.digs()) return Sight.from(player, eye, at).aim() != null;
+		if (task.digs()) return Sight.from(player, upright(eye), at).aim() != null;
+		// Nothing is placed where something hides the place itself, see Placing.
+		if (Sight.from(player, eye, at).blocker() != null) return false;
 		return Stream.of(Direction.values()).anyMatch(way -> isSeen(eye, at, way, range)
 			|| solid.test(BlockSurroundings.pos(at.relative(way))) && isSeen(eye, at.relative(way), way.getOpposite(), range));
 	}
