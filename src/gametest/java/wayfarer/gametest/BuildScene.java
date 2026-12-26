@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffects;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.nav.Pos;
 
@@ -37,6 +38,24 @@ final class BuildScene {
 		GotoDriver.teleport(ctx, server, x, FEET, z);
 		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-SIDE, FEET, -SIDE, SIDE, TOP, SIDE).allMatch(mc.level::isEmptyBlock)
 			&& BlockPos.betweenClosedStream(-SIDE, Y, -SIDE, SIDE, Y, SIDE).noneMatch(mc.level::isEmptyBlock));
+	}
+
+	/** Fills a box with a block and waits until the client knows it. */
+	static void fill(ClientGameTestContext ctx, TestServerContext server, BlockPos from, BlockPos to, String block) {
+		RockScene.fill(server, from, to, block);
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(from, to).allMatch(pos -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath()
+			.equals(BlockScene.withoutDetails(block))));
+	}
+
+	/** The scenes between this and {@link #digAsUsual} do not check how long digging takes. */
+	static void digAtOnce(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("effect give @a haste infinite 255 true");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.HASTE));
+	}
+
+	static void digAsUsual(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("effect clear @a haste");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.HASTE));
 	}
 
 	static JsonObject blocks(String blocks) {

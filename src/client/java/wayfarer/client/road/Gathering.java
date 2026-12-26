@@ -3,6 +3,7 @@ package wayfarer.client.road;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.ArrivingItem;
@@ -83,7 +84,12 @@ public final class Gathering {
 	}
 
 	private boolean hasRoom(Item item) {
-		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), Stream.of(item.getDefaultInstance()))) == null;
+		return hasRoom(Stream.of(item.getDefaultInstance()));
+	}
+
+	/** Whether it has room for all of these, besides those that lie there. */
+	public boolean hasRoom(Stream<ItemStack> items) {
+		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), items)) == null;
 	}
 
 	/** To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. */

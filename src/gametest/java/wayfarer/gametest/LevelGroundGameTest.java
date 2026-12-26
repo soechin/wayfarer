@@ -6,8 +6,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
@@ -27,6 +25,9 @@ import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
+import static wayfarer.gametest.BuildScene.fill;
 import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.checkStart;
@@ -79,24 +80,6 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		o.addProperty("floor_y", floor);
 		o.addProperty("height", height);
 		return o;
-	}
-
-	/** Fills a box with a block and waits until the client knows it. */
-	private static void fill(ClientGameTestContext ctx, TestServerContext server, BlockPos from, BlockPos to, String block) {
-		RockScene.fill(server, from, to, block);
-		ctx.waitFor(mc -> BlockPos.betweenClosedStream(from, to).allMatch(pos -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getPath()
-			.equals(BlockScene.withoutDetails(block))));
-	}
-
-	/** The scenes between this and {@link #digAsUsual} do not check how long digging takes. */
-	private static void digAtOnce(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("effect give @a haste infinite 255 true");
-		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.HASTE));
-	}
-
-	private static void digAsUsual(ClientGameTestContext ctx, TestServerContext server) {
-		server.runCommand("effect clear @a haste");
-		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.HASTE));
 	}
 
 	/** One step up after the other, 1 + 2 + 3 high and 5 wide. The first shovel breaks after 10 of these blocks. */

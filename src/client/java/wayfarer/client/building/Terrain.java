@@ -3,7 +3,6 @@ package wayfarer.client.building;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Tools;
@@ -104,15 +103,6 @@ final class Terrain extends Plot {
 		ToolChoice.Outcome outcome = NaturalDigging.outcome(player, state);
 		if (outcome == ToolChoice.Outcome.DROPS) return null;
 		return outcome == ToolChoice.Outcome.WEARS_OUT ? LevelRules.wearsOut() : LevelRules.dropsNothing(Tools.needed(state));
-	}
-
-	/** Id of the water or lava next to it, or null. */
-	private String beside(BlockPos at) {
-		for (Direction side : Direction.values()) {
-			String fluid = BlockSurroundings.name(player.level().getFluidState(at.relative(side)));
-			if (fluid != null) return fluid;
-		}
-		return null;
 	}
 
 	/** Which block is there. */
