@@ -61,6 +61,7 @@ public enum HudText {
 	SWITCHING,
 	/** With the item. */
 	TAKING_OFF,
+	TEARING_DOWN,
 	THROWING_EYE,
 	/** With the mob. */
 	TRADING,

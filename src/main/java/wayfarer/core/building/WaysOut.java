@@ -8,8 +8,11 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Which ways a building leaves open to the player, so that nobody walls themselves in while there is something else to do. */
 public final class WaysOut {
@@ -70,6 +73,18 @@ public final class WaysOut {
 	}
 
 	/**
+	 * The places right at a block that the player gets to now, and no more once that has changed.
+	 *
+	 * @param after   the world by then
+	 * @param reached where the player gets to now
+	 * @param then    where they get to by then
+	 */
+	public static List<Pos> cutOff(Grid after, Pos block, Predicate<Pos> reached, Region then) {
+		return IntStream.rangeClosed(-2, 2).mapToObj(block::up).flatMap(at -> Stream.concat(Stream.of(at), at.beside().stream()))
+			.filter(place -> reached.test(place) && !then.has(place) && after.standable(place)).toList();
+	}
+
+	/**
 	 * Whether a player is closed in who gets only to the places in {@code now}. That is so when they get no farther than the building, and also when they
 	 * are in the smaller part of what they could walk around in before, such as in a tunnel after its mouth was closed. One who gets to none, because they
 	 * swim or are in the air, is not.
@@ -78,10 +93,20 @@ public final class WaysOut {
 	 * @param box    what the building takes up
 	 */
 	public static boolean isClosedIn(Region now, int widest, Box box) {
-		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(place -> isAt(box, place)));
+		return isClosedIn(now, widest, place -> isAt(box, place));
 	}
 
-	private static boolean isAt(Box box, Pos place) {
+	/**
+	 * The same for work that takes up something else than a box.
+	 *
+	 * @param within whether a place is no way out, because it belongs to the work
+	 */
+	public static boolean isClosedIn(Region now, int widest, Predicate<Pos> within) {
+		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(within));
+	}
+
+	/** Whether the place is in the building, above it or below it. */
+	public static boolean isAt(Box box, Pos place) {
 		return place.x() >= box.x1() && place.x() <= box.x2() && place.z() >= box.z1() && place.z() <= box.z2();
 	}
 }

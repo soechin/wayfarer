@@ -8,6 +8,8 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.nav.TestGrid;
 import wayfarer.core.observe.Box;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -71,6 +73,20 @@ class WaysOutTest {
 		assertFalse(partsWithout(rockWithAStep().set(0, 1, 2, Cell.SOLID), GAP), "there is another step");
 		assertFalse(partsWithout(rockWithAStep(), new Pos(-SIDE, 2, 0)), "a hollow in the rock is no more than a step deep");
 		assertFalse(partsWithout(TestGrid.flat(-SIDE, SIDE, 0).set(0, 1, 0, Cell.SOLID), GAP), "a single block leads nowhere");
+	}
+
+	@Test
+	void whoTakesABridgeAwayCutsOffWhatIsBehindIt() {
+		TestGrid bridge = TestGrid.flat(-SIDE, SIDE, 0);
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -SIDE; z <= SIDE; z++) if (z != 0) bridge.set(x, 0, z, Cell.OPEN);
+		}
+		Pos west = new Pos(-1, 0, 0);
+		Region now = region(bridge, new Pos(0, 1, 0));
+		Grid after = WaysOut.with(bridge, west, Cell.OPEN);
+		assertEquals(List.of(new Pos(-2, 1, 0)), WaysOut.cutOff(after, west, now::has, region(after, new Pos(0, 1, 0))), "the land in the west");
+		assertEquals(List.of(new Pos(0, 1, 0)), WaysOut.cutOff(after, west, now::has, region(after, new Pos(-2, 1, 0))), "the rest of the bridge");
+		assertEquals(List.of(), WaysOut.cutOff(after, west, _ -> false, region(after, new Pos(-2, 1, 0))), "where the player did not get before");
 	}
 
 	@Test
