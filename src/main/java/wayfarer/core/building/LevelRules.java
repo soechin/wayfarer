@@ -39,7 +39,7 @@ public final class LevelRules {
 	private static final String ON_TOP = "the block on top of it is out of reach, and would be left in the air";
 	private static final String IN_FRONT = " is in front of it, wherever you can stand";
 	private static final String STAYS_IN_FRONT = " does not go away from in front of it";
-	static final String BESIDE_HIGHEST = "call make_path to a place beside the highest one";
+	static final String BESIDE_HIGHEST = BuildRules.goTo("a place beside the highest one");
 	static final String CLOSE_IT = "place a block such as dirt into that water or lava with place_block";
 	static final String OR_LEAVE_IT = ", or leave it there";
 	private static final String AGAIN = ", then call level_ground again with the same arguments";
@@ -267,12 +267,12 @@ public final class LevelRules {
 	static String getPast(String why, String tool) {
 		String again = "call " + tool + " again with the same arguments";
 		if (why.endsWith(STAYS_IN_FRONT)) return "go on with something else; when that has gone away, " + again;
-		return why.endsWith(IN_FRONT) ? "call make_path to a place on another side of it, or get 3 blocks such as dirt to get at it from above, then " + again + OR_LEAVE_IT : null;
+		return why.endsWith(IN_FRONT) ? BuildRules.goTo("a place on another side of it") + ", or get 3 blocks such as dirt to get at it from above, then " + again + OR_LEAVE_IT : null;
 	}
 
 	/** What to do about a place that the player gets at from nowhere, after {@link #outOfReach}. */
 	static String getThere(String why) {
-		String road = "call make_path to a place beside it";
+		String road = BuildRules.goTo("a place beside it");
 		return why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, get " + HelperBlocks.MAX_PILLAR + " blocks such as dirt or cobblestone, otherwise "
 			+ road : road;
 	}

@@ -71,7 +71,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
 | The light in the frame of a nether portal, when only that is named | Name the `obsidian` of the frame: the light goes with it |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting on another block or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
-| What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
+| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way, or get 3 blocks to stand on |
 | A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
 | The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
 | What the game has not loaded | Go there with `goto` |

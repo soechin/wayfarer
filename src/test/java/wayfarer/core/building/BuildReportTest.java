@@ -103,7 +103,7 @@ class BuildReportTest {
 		List<Block> left = List.of(block(1, null), block(2, BuildRules.outOfReach(3)), block(3, BuildRules.taken("dirt")));
 		assertEquals("ERR NOT_BUILT | no block was placed, and 3 are left: no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks;"
 				+ " you are at " + POS + "; helper_blocks that are still there: dirt n=2 at=7,64..65,0"
-				+ " | hint=call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments",
+				+ " | hint=call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments",
 			new BuildReport(0, left, enough(3), HELPERS).told(Stop.TIME_UP, POS, false).text());
 	}
 

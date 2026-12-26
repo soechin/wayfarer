@@ -2,7 +2,7 @@
 
 Builds what the AI has designed: it says which block goes where, and the player places all of them, one after the other. What is not finished is remembered, also after a restart.
 
-[place_block](place_block.md) places one block within reach. For a road, a bridge or stairs that lead to another place, there is [make_path](make_path.md).
+[place_block](place_block.md) places one block within reach. To only get to another place, there is [goto](goto.md), and where that finds no way, [make_path](make_path.md).
 
 ## Arguments
 
@@ -205,7 +205,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 
 ## Limits
 
-- It gets to the building only over open ways. Where there is none, [make_path](make_path.md) makes one first.
+- It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors, and only for when that finds no way [make_path](make_path.md), because that digs through the ground.
 - It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
 - A column that stands alone gets 5 blocks high. For the sixth, the player would have to see the top of the fifth, which is above their eyes even on 3 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.

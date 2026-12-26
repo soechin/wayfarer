@@ -36,7 +36,7 @@ public final class LevelGroundTool {
 				+ "hut of dirt. It leaves blocks that the world does not make, such as planks, cobblestone and chests, with the ground below them, logs without "
 				+ "leaves, stone and ores that would drop nothing because you carry no good enough pickaxe, water and lava above the floor, blocks that hold them "
 				+ "back, and the last steps that lead out of a pit. It fills one block deep with blocks that you carry (" + String.join(", ", FloorBlocks.ALL)
-				+ "), like those beside the hole if you have them. For a road, call make_path. The reply comes when it is done, or after about "
+				+ "), like those beside the hole if you have them. The reply comes when it is done, or after about "
 				+ WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it digs about 250 blocks of dirt with an iron shovel or 160 of stone with an "
 				+ "iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do; "
 				+ "call it again with the same arguments to go on. The lines under left say where those are and why= they stay. above= is how many natural "

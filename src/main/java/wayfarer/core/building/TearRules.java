@@ -103,7 +103,7 @@ public final class TearRules {
 		if (past != null) return past;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.equals(LevelRules.carriesOthers())) return LevelRules.BESIDE_HIGHEST + THEN_AGAIN;
-		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside the lowest of them" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
+		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return BuildRules.goTo("a place on the ground beside the lowest of them") + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		return why.startsWith(BuildRules.NO_WAY) ? LevelRules.getThere(why) + THEN_AGAIN : null;
 	}
 

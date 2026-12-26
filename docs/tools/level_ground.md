@@ -2,7 +2,7 @@
 
 Makes the ground of an area flat, or hollows out a room inside a hill or underground. The player digs everything natural above the floor, up to the height that the AI names, and fills the holes in the floor.
 
-It is there to prepare the place for [build](build.md). It gets to the area over open ways: the way into a hill is made with [make_path](make_path.md), which also makes roads.
+It is there to prepare the place for [build](build.md). It gets to the area over open ways: the way into a hill is made with [make_path](make_path.md).
 
 ## Arguments
 
@@ -64,10 +64,10 @@ Each of these is listed under `left`, and the others are dug all the same:
 | The ground below something like that which stands right on top of the area | Name a smaller `height`, so that a layer of ground stays under it |
 | Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
 | Stone and ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair. Snow is dug with anything | Craft the pickaxe that the reason names, or repair the one |
-| The ground below a block that is out of reach, so that nothing is left in the air | Make a way to a place beside the highest block with `make_path` |
+| The ground below a block that is out of reach, so that nothing is left in the air | Go to a place beside the highest block with `goto`, or with `make_path` when `goto` finds no way |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
-| What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
+| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way, or get 3 blocks to stand on |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
 | What the game has not loaded | Go there with `goto` |
 

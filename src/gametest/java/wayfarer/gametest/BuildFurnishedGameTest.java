@@ -161,7 +161,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		String reply = mcp.call(ctx, "build", blocks("furnace[facing=south] at=0,251,0"));
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks; ", reply,
 			"a furnace with its front to a wall");
-		checkEnd(" | hint=leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs, and call make_path to there,"
+		checkEnd(" | hint=leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
 			+ " or write another facing= for it; then call build again", reply, "a furnace with its front to a wall");
 		mcp.call(ctx, "build", flag("forget"));
 		reply = mcp.call(ctx, "build", blocks("candle[candles=3] at=0,251,0"));

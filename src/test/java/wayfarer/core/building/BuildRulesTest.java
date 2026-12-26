@@ -78,11 +78,11 @@ class BuildRulesTest {
 		assertHint("take it away first, a single block with break_block, ground with level_ground, what somebody has built with tear_down, or leave it there with a line"
 			+ " that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
 		assertHint("name a block below it as well, then call build again", "sand would fall from there, because nothing is below it", BuildRules.falls("sand"));
-		String road = "call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments";
+		String road = "call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
 		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(3));
 		assertHint("name blocks that connect it to the ground or to the rest of the building as well, then call build again", "nothing is next to it to place it against",
 			BuildRules.touchesNothing(true));
-		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs, and call make_path to there,"
+		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
 			+ " or write another facing= for it; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
 			BuildRules.onlyOtherwise(3));
 		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
@@ -135,14 +135,14 @@ class BuildRulesTest {
 	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
 		String get = "get 4 blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
-		String high = "when it is too high to reach from the ground, " + get + ", otherwise call make_path to a place beside it, or name stairs that lead up to it as well" + again;
+		String high = "when it is too high to reach from the ground, " + get + ", otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well" + again;
 		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 		String noWay = "no open way leads to a place from which you see and reach it";
 		assertHint(high, noWay + few, BuildRules.outOfReach(0));
 		assertHint(high, noWay + ", also not on a pillar of 1 block" + few, BuildRules.outOfReach(1));
 		assertHint(high, noWay + ", also not on a pillar of 2 blocks" + few, BuildRules.outOfReach(2));
 		assertHint("when it is too high to reach from the ground, " + get + ", otherwise leave the side open from which it has to be placed, which is the front of a chest or a"
-				+ " furnace and the low side of stairs, and call make_path to there, or write another facing= for it; then call build again",
+				+ " furnace and the low side of stairs, or write another facing= for it; then call build again",
 			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0));
 		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));
 	}

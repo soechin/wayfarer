@@ -117,10 +117,10 @@ class TearRulesTest {
 		assertHint("craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "wooden_shovel"));
 		assertHint("go on with something else; when that has gone away, call tear_down again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
-		assertHint("call make_path to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
-		assertHint("call goto or make_path to a place on the ground beside the lowest of them" + AGAIN + ", or leave it there", TearRules.lastWay());
-		assertHint("call goto or make_path to a place on the ground beside the lowest of them" + AGAIN + ", or leave it there", TearRules.holdsYou());
-		assertHint("call make_path to a place beside it" + AGAIN, LevelRules.outOfReach(3));
+		assertHint("call goto to a place beside the highest one (or make_path when goto finds no way)" + AGAIN, LevelRules.carriesOthers());
+		assertHint("call goto to a place on the ground beside the lowest of them (or make_path when goto finds no way)" + AGAIN + ", or leave it there", TearRules.lastWay());
+		assertHint("call goto to a place on the ground beside the lowest of them (or make_path when goto finds no way)" + AGAIN + ", or leave it there", TearRules.holdsYou());
+		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3));
 		assertNull(TearRules.hint("the server put stone at 1,64,0 back"));
 	}
 
