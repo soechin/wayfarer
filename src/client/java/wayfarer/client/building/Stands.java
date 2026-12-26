@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /** Where the player goes to do more, on how many helper blocks they stand there, and where that was of no use. Client thread only. */
@@ -89,7 +90,7 @@ final class Stands {
 	 * The place from which the work goes on the soonest, or null. To lean out over an edge is for what cannot be done otherwise.
 	 *
 	 * @param stage   to which stage the tasks belong
-	 * @param arrived whether the player is at the building, so that they do not go farther down than they get up again
+	 * @param arrived whether the player is at the building, so that they go farther down than they get up again only to where they can walk away from it
 	 */
 	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived) {
 		Map<Pos, Double> places = look.region().ticks();
@@ -97,15 +98,15 @@ final class Stands {
 			(place, higher) -> count(look.grid, tasks, stage, place, higher), (place, higher) -> isUseful(look.grid, tasks, may, place, higher));
 		if (best == null) best = StandChoice.best(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true);
 		if (best != null) return new Stand(look.grid, PathFinder.find(look.grid, look.place, Goal.at(best.place())).steps(), best.higher());
-		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look.grid, look.place, tasks, stage, may);
-		return far.or(() -> arrived ? Optional.empty() : far(look.blocks, look.place, tasks, stage, may)).orElse(null);
+		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look.grid, look.place, tasks, stage, may, _ -> true);
+		return far.or(() -> far(look.blocks, look.place, tasks, stage, may, end -> !arrived || look.leavesWayOut(end))).orElse(null);
 	}
 
-	/** The nearest place from which something can be done, however far away. */
-	private Optional<Stand> far(Grid grid, Pos place, Reachable tasks, Stage stage, May may) {
+	/** The nearest place from which something can be done, however far away, of those to which the player may go. */
+	private Optional<Stand> far(Grid grid, Pos place, Reachable tasks, Stage stage, May may, Predicate<Pos> mayGo) {
 		return tasks.touching().map(Task::pos).min(Comparator.comparingDouble(place::distance)).flatMap(nearest -> {
-			PathFinder.Result way = PathFinder.search(grid, place, new Around(nearest, player.blockInteractionRange(), end -> higher(grid, tasks, stage, may, end) >= 0),
-				PathFinder.MAX_VISITED);
+			PathFinder.Result way = PathFinder.search(grid, place, new Around(nearest, player.blockInteractionRange(),
+				end -> higher(grid, tasks, stage, may, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
 			Pos end = way.steps().isEmpty() ? place : way.steps().getLast();
 			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, end))) : Optional.empty();
 		});

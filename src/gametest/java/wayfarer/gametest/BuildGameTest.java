@@ -44,6 +44,7 @@ public class BuildGameTest implements FabricClientGameTest {
 			digsPlants(ctx, server, mcp);
 			shelterFromInside(ctx, server, mcp);
 			closesATunnel(ctx, server, mcp);
+			comesDownToGoOn(ctx, server, mcp);
 			house(ctx, server, mcp);
 		}
 	}
@@ -62,6 +63,20 @@ public class BuildGameTest implements FabricClientGameTest {
 		checkFinished(built, reply, "a house");
 		checkThere(server, "a house", HOUSE);
 		checkKeyboard(ctx, "after a house");
+	}
+
+	/** From a rock beside the place, from which they reach a part of it. Nobody jumps up there again. */
+	private static void comesDownToGoOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int height = 2; height <= 3; height++) {
+			build(ctx, server, 0, -3);
+			String rock = "stone at=0,251.." + (Y + height) + ",-3";
+			fill(server, new BlockPos(0, FEET, -3), new BlockPos(0, Y + height, -3), "stone");
+			teleport(ctx, server, 0, FEET + height, -3);
+			carry(ctx, server, 0, List.of("oak_planks 18", "dirt 8"));
+			String wall = "oak_planks at=-4..4,251..252,-1";
+			checkFinished(18, mcp.call(ctx, "build", blocks(wall)), "a wall from a rock " + height + " high");
+			checkThere(server, "a wall from a rock " + height + " high", wall, rock);
+		}
 	}
 
 	private static void wallInACorridor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -32,6 +32,7 @@ final class Look {
 	private final Pos foot;
 	private final Map<Pos, Boolean> closing = new HashMap<>();
 	private final Map<Pos, List<Region>> parts = new HashMap<>();
+	private final List<Region> below = new ArrayList<>();
 	private Region region;
 
 	Look(LocalPlayer player, Site site, Helpers helpers) {
@@ -61,11 +62,20 @@ final class Look {
 		return !WaysOut.isClosedIn(without(from, block), region().ticks().size(), site.box());
 	}
 
-	/** Where the player gets to from there when that block has closed a way. Each part of the world is searched once. */
+	/** The same as the world is now, for a place from which they may not get back to where they are. */
+	boolean leavesWayOut(Pos from) {
+		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), site.box());
+	}
+
+	/** Where the player gets to from there when that block has closed a way. */
 	private Region without(Pos from, Pos block) {
-		List<Region> known = parts.computeIfAbsent(block, _ -> new ArrayList<>());
+		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, block, site.cell(block)), from);
+	}
+
+	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */
+	private static Region part(List<Region> known, Grid world, Pos from) {
 		return known.stream().filter(part -> part.has(from)).findFirst().orElseGet(() -> {
-			Region part = Region.around(WaysOut.with(ground, block, site.cell(block)).andBack(), from, AROUND);
+			Region part = Region.around(world.andBack(), from, AROUND);
 			known.add(part);
 			return part;
 		});

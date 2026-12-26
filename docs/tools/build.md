@@ -110,7 +110,7 @@ Which blocks come first:
 
 A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
 
-At the building the player never walks further down at once than a jump goes up. It goes around doors, open or not, and does not begin in a doorway.
+At the building the player walks further down at once than a jump goes up only to where they can walk away from it, so that they are not caught in a pit or a closed room. It goes around doors, open or not, and does not begin in a doorway.
 
 ### Helper blocks
 
@@ -196,6 +196,7 @@ On a floor at y=250.
 - A row of blocks where a flower and short grass grow.
 - A room without a door around the player: it is finished from outside.
 - The mouth of a tunnel in which the player stands: it is closed from outside.
+- A wall that is begun from a rock 2 and 3 blocks high beside it: the player comes down and finishes it in the same call.
 
 ### BuildStopsGameTest
 
