@@ -19,6 +19,7 @@ import wayfarer.mcp.ToolRegistry;
 import wayfarer.notes.BuildingMemory;
 
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -31,6 +32,9 @@ public final class BuildTool {
 	 */
 	private record Here(ToolResult refusal, BuildingMemory memory) {
 	}
+
+	/** At its end a call writes what is left of the building. What another one has forgotten or remembered meanwhile would be gone without a word. */
+	private static final Semaphore ONE_AT_A_TIME = new Semaphore(1);
 
 	private BuildTool() {
 	}
@@ -65,6 +69,15 @@ public final class BuildTool {
 	}
 
 	private static ToolResult call(Building building, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
+		if (!ONE_AT_A_TIME.tryAcquire()) return ToolResult.error(ErrorCode.BUSY, "already building");
+		try {
+			return callAlone(building, args, cancelled);
+		} finally {
+			ONE_AT_A_TIME.release();
+		}
+	}
+
+	private static ToolResult callAlone(Building building, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
 		String blocks = Args.optionalText(args, "blocks");
 		boolean onlyCount = Args.flag(args, "only_count");
 		boolean forget = Args.flag(args, "forget");

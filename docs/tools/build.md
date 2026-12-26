@@ -77,6 +77,7 @@ missing
 - There is one for each world, in a file next to the [notes](write_note.md).
 - A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
 - When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with.
+- While a call builds, every other call of `build` answers `BUSY`, also one with `only_count` or `forget`.
 - [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
 
 ## What counts as done
@@ -206,6 +207,7 @@ On the same floor.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
+- Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true`.
 - Sand with nothing below it is left with the reason.
 - A server that takes every block back: the error says so.

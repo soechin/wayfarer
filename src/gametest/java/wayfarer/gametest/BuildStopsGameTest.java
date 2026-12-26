@@ -61,6 +61,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			leavesGapForAMob(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
+			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
 			leavesWhatWouldFall(ctx, server, mcp);
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
@@ -177,6 +178,19 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after the menu");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after the menu");
 		checkThere(server, "after the menu", COLUMN, helper);
+	}
+
+	/** Otherwise the call that builds would remember at its end what another one has forgotten. */
+	private static void isBusyWhileItBuilds(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		var building = mcp.send("build", blocks(WALL));
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET, 0)).is(Blocks.OAK_PLANKS));
+		for (JsonObject other : List.of(flag("forget"), flag("only_count"), blocks(COLUMN))) {
+			check("ERR BUSY | already building | hint=call it again when the other call has answered", mcp.call(ctx, "build", other), "another call meanwhile");
+		}
+		checkFinished(9, mcp.await(ctx, "build", building), "a wall with other calls meanwhile");
+		checkThere(server, "a wall with other calls meanwhile", WALL);
 	}
 
 	/** A room without a door that covers the whole island. */
