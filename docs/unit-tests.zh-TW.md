@@ -946,13 +946,14 @@
 
 ### RoadProgressTest
 
-還沒到目標時，什麼時候該結束。
+還沒到目標時，什麼時候該結束，以及路是不是本來就能走。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `beginsNothingNewOnceItsTimeIsUp` | 工作時間一到，就不再開始新的動作 |
 | `whatIsGoingOnThenHasUntilTheLastTick` | 只有真正的最後一個 tick 才算最後 |
 | `isOverBeforeTheWayBackIsTooLongForAWalk` | 離起點的直線距離超過 56 格就結束，高度不算 |
+| `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | 只有到達目標、什麼都沒挖沒放，而且不是一開始就在目標上，才算本來就能走 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
 

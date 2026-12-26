@@ -62,6 +62,12 @@ final class RoadWork implements Action {
 	/** The hint when more blocks could make a way. */
 	private static final String GET_BLOCKS = "get more blocks to place (" + String.join(", ", FloorBlocks.ALL) + "), then call make_path"
 		+ " again; when that fails too, pick another target";
+	/**
+	 * The hint when the player has only walked. Seen with a real AI: it called make_path 77 times in half an hour and goto 32 times, and 24 of
+	 * those ways were open. Where the next one is not, make_path digs a new way beside one that goto would have found.
+	 */
+	private static final String WAS_OPEN = "this way was open, goto walks it as well; also to get back, call goto first, and make_path when goto"
+		+ " finds no way";
 
 	private final LocalPlayer player;
 	private final RoadProgress progress;
@@ -296,8 +302,10 @@ final class RoadWork implements Action {
 	/** The answer at the target, or on the way there when the call has gone on for long enough. */
 	private ToolResult report(Pos place) {
 		int left = progress.trip().left(place);
+		Integer torches = aim.torches().placed();
+		boolean open = progress.wasOpen(place, dug > 0 || placed > 0 || torches != null);
 		return ToolResult.ok(Kv.of("OK").put("pos", here()).put("left", left > 0 ? left : null).put("dug", dug > 0 ? dug : null)
-			.put("placed", placed > 0 ? placed : null).put("torches", aim.torches().placed()));
+			.put("placed", placed > 0 ? placed : null).put("torches", torches).quote("hint", open ? WAS_OPEN : null));
 	}
 
 	/** The answer when one small thing after another went wrong: why the last one did. */

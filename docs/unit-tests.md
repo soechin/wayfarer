@@ -946,13 +946,14 @@ What to do next for a road that was found.
 
 ### RoadProgressTest
 
-When a call ends before the target.
+When a call ends before the target, and whether the way there was open.
 
 | Test | What it checks |
 |---|---|
 | `beginsNothingNewOnceItsTimeIsUp` | Nothing new begins from the last tick of the working time on |
 | `whatIsGoingOnThenHasUntilTheLastTick` | Only the last tick of all is told as the last |
 | `isOverBeforeTheWayBackIsTooLongForAWalk` | Farther than 56 blocks from the start in a straight line it is over; the height does not count |
+| `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | Only at the target, with nothing dug or placed, and not when the player set out there |
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
 
