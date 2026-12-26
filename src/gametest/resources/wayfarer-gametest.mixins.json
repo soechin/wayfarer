@@ -8,6 +8,7 @@
 		"CallBegins",
 		"CallWaits",
 		"CatchFate",
+		"ConnectionChannel",
 		"EachTestOnce",
 		"EntityManager",
 		"EntitySections",
@@ -23,6 +24,7 @@
 		"OneTickPerFrame",
 		"OtherWindow",
 		"OwnServer",
+		"PacketsInTime",
 		"RefusedMeal",
 		"UncappedFrames"
 	],
