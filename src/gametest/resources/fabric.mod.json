@@ -38,6 +38,7 @@
 			"wayfarer.gametest.BuildStopsGameTest",
 			"wayfarer.gametest.BuildHelpersGameTest",
 			"wayfarer.gametest.BuildFurnishedGameTest",
+			"wayfarer.gametest.BuildOrderGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.BrewGameTest",

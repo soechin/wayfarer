@@ -54,6 +54,16 @@ final class Look {
 		return region;
 	}
 
+	/** Those of these places to which they still get when the building is finished, but for its doors: from outside when there is one there. */
+	List<Pos> lasting() {
+		Grid finished = WaysOut.with(ground, site.finished()).andBack();
+		List<Pos> places = region().ticks().keySet().stream().filter(finished::standable).toList();
+		if (places.isEmpty()) return List.of();
+		Pos outside = places.stream().filter(place -> !WaysOut.isAt(site.box(), place)).findFirst().orElse(places.getFirst());
+		Region then = Region.around(finished, outside, AROUND);
+		return places.stream().filter(then::has).toList();
+	}
+
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
 	boolean closes(Pos block) {
 		return closing.computeIfAbsent(block, _ -> site.isDoor(block) || WaysOut.parts(ground, site.cells(block), region()::has));

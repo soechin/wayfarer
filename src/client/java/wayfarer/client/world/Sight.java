@@ -29,7 +29,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * Design choice: how far from the middle of a block to look for a visible point, as a part of its size, to each side.
 	 * Cost: a block of which only a thinner strip shows at an edge counts as hidden.
 	 */
-	static final double ASIDE = 0.375;
+	public static final double ASIDE = 0.375;
 	static final List<Vec3> POINTS = List.of(Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0));
 	/**

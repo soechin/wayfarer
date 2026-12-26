@@ -1191,9 +1191,22 @@ Which blocks of a building have something to be placed against.
 | Test | What it checks |
 |---|---|
 | `aBlockOnAnyOfTheSixSidesHoldsAPlace` | On each side, above and below, but not over an edge or farther away |
-| `whatHangsOnOthersThatAreHeldIsHeld` | One behind the other, whatever their order |
-| `aRowBeginsWhereItIsHeld` | Which of a row has to come first; none when a place needs no other, or when none of them is held |
-| `whatIsPartedFromThemFloats` | What a gap parts from them, together with what hangs on it |
+| `aRowBeginsWhereItIsHeld` | Which of a row has to come first, whatever their order |
+| `eachBelongsToTheNearestBeginning` | A row that is held at both ends |
+| `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
+
+### AirTest
+
+Whether the eyes of the player can be in the same room as a place.
+
+| Test | What it checks |
+|---|---|
+| `itLeadsToWhereThePlayerHasTheirEyes` | From the middle of a room to its corner, and to the place itself |
+| `itLeadsOutOfNoClosedRoom` | Only through a gap in the wall |
+| `aSideThatIsShutFromWithinShutsAsWell` | A side of the place itself, such as that of a slab |
+| `whatIsKnownIsNotAskedAgain` | For all places of a room, each is looked at once |
+| `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | The answer for one place shortens the search for the next |
+| `aHallThatIsTooLargeCountsAsOneWithAWayOut` | Beyond the limit nothing is ruled out |
 
 ### BuildRulesTest
 

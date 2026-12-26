@@ -4,12 +4,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
@@ -26,9 +29,11 @@ import wayfarer.core.placing.WantedBlock;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -55,18 +60,22 @@ final class Site {
 
 	private final LocalPlayer player;
 	private final Blueprint design;
+	private final Box box;
 	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
 	private final Map<Pos, Around> around = new HashMap<>();
 	private final LevelGrid grid;
+	/** Which sides a block fills, as far as that was asked before. */
+	private final Map<BlockState, Set<Pos>> shut = new IdentityHashMap<>();
 
 	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
 		this.player = player;
 		this.design = design;
+		box = design.box();
 		this.grid = grid;
 	}
 
 	Box box() {
-		return design.box();
+		return box;
 	}
 
 	/** The places that have not got their block, the lowest first. Those that are not loaded count as such. */
@@ -108,21 +117,39 @@ final class Site {
 		return design.takes(place);
 	}
 
+	/** Whether the block that comes to {@code place} is one of the design, and no helper block. */
+	private boolean isWanted(Pos place) {
+		return design.blocks().containsKey(place);
+	}
+
 	/** The places that the block at {@code place} takes. */
 	List<Pos> places(Pos place) {
-		return design.places(place);
+		return isWanted(place) ? design.places(place) : List.of(place);
+	}
+
+	/** What one sees of the block at {@code place} once it is there. A helper block fills its place. */
+	VoxelShape shape(Pos place) {
+		return isWanted(place) ? kind(place).placed.getShape(player.level(), BlockSurroundings.at(place)) : Shapes.block();
 	}
 
 	/** What the block at {@code place} means for walking, in each place that it takes, for one who goes around doors. */
 	Map<Pos, Cell> cells(Pos place) {
+		if (!isWanted(place)) return Map.of(place, Cell.SOLID);
 		Cell cell = grid.cell(kind(place).placed, BlockSurroundings.at(place));
 		Cell around = cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
 		return places(place).stream().collect(Collectors.toMap(each -> each, _ -> around));
 	}
 
+	/** The same for all of the building, but for its doors, which come last and can be opened. */
+	Map<Pos, Cell> finished() {
+		Map<Pos, Cell> cells = new HashMap<>();
+		for (Pos place : design.blocks().keySet()) if (!isDoor(place)) cells.putAll(cells(place));
+		return cells;
+	}
+
 	/** Whether a door goes there, or a gate, which is to be opened to go through. */
 	boolean isDoor(Pos place) {
-		return kind(place).placed.getBlock() instanceof DoorBlock || kind(place).placed.getBlock() instanceof FenceGateBlock;
+		return isWanted(place) && (kind(place).placed.getBlock() instanceof DoorBlock || kind(place).placed.getBlock() instanceof FenceGateBlock);
 	}
 
 	/** What is in the places that the block at {@code place} takes: the worst of it. */
@@ -202,6 +229,15 @@ final class Site {
 	boolean isSolid(Pos place) {
 		BlockState there = state(place);
 		return !there.canBeReplaced() && !there.getShape(player.level(), BlockSurroundings.at(place)).isEmpty();
+	}
+
+	/** Whether the block that is there fills the whole side toward the place {@code beside}, as a closed door does with the one where its leaf is. */
+	boolean shuts(Pos place, Pos beside) {
+		return shut.computeIfAbsent(state(place), there -> {
+			VoxelShape shape = there.getShape(player.level(), BlockSurroundings.at(place));
+			return Stream.of(Direction.values()).filter(side -> Block.isFaceFull(shape, side)).map(side -> new Pos(side.getStepX(), side.getStepY(), side.getStepZ()))
+				.collect(Collectors.toSet());
+		}).contains(new Pos(beside.x() - place.x(), beside.y() - place.y(), beside.z() - place.z()));
 	}
 
 	/** Whether something is there that keeps blocks out and may go away, such as a mob. */

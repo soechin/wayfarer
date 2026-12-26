@@ -5,12 +5,14 @@ import wayfarer.core.nav.Pos;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * Where a player can click so that blocks come to the places that need one: on the sides of the blocks beside these places. It goes by how far away
@@ -25,7 +27,7 @@ public final class Clicks {
 	/** Where the eyes of the player are. */
 	public record Eye(double x, double y, double z) {
 		/** Whether the place is right below the eyes or where they are, so that the player is in it or stands on it. */
-		private boolean isAbove(Pos place) {
+		public boolean isAbove(Pos place) {
 			return place.x() == (int) Math.floor(x) && place.z() == (int) Math.floor(z) && place.y() <= y;
 		}
 
@@ -91,15 +93,32 @@ public final class Clicks {
 	 */
 	private record Spots(List<Spot> now, List<Spot> later, Turn turn) {
 		boolean isNow(Pos place, Eye eye, double range) {
-			return !eye.isAbove(place) && now.stream().anyMatch(spot -> spot.isInReach(eye, range, turn));
+			return !eye.isAbove(place) && isInReach(now, eye, range);
 		}
 
-		boolean isLater(Pos place, Eye eye, double range) {
-			return !eye.isAbove(place) && later.stream().anyMatch(spot -> spot.isInReach(eye, range, turn));
+		boolean isEver(Pos place, Eye eye, double range) {
+			return !eye.isAbove(place) && (isInReach(now, eye, range) || isInReach(later, eye, range));
+		}
+
+		/** It is asked so often that a stream would take much of the time. */
+		private boolean isInReach(List<Spot> spots, Eye eye, double range) {
+			for (Spot spot : spots) if (spot.isInReach(eye, range, turn)) return true;
+			return false;
 		}
 	}
 
+	/**
+	 * How long and how wide the columns are in which the places are kept, in blocks as a power of two, so that not all of them have to be looked at from each
+	 * place where the player could stand. Any size does. Estimated: with 8 blocks the hand gets into one to four of them.
+	 */
+	private static final int COLUMN = 3;
+
+	/** A column of places. */
+	private record Column(int x, int z) {
+	}
+
 	private final Map<Pos, Spots> spots = new LinkedHashMap<>();
+	private final Map<Column, Map<Pos, Spots>> columns = new HashMap<>();
 
 	/**
 	 * @param places those that need a block
@@ -125,8 +144,26 @@ public final class Clicks {
 				// A half of the block is there already, such as one of two slabs, and is clicked on itself.
 				if (solid.test(place)) for (int up : new int[] {1, -1}) now.add(Spot.in(place, new Side(place, new Pos(0, up, 0))));
 			}
-			spots.put(place, new Spots(now, later, turn));
+			Spots beside = new Spots(now, later, turn);
+			spots.put(place, beside);
+			columns.computeIfAbsent(new Column(place.x() >> COLUMN, place.z() >> COLUMN), _ -> new LinkedHashMap<>()).put(place, beside);
 		}
+	}
+
+	/** Those of which a side can be in reach, and some more. A place begins up to one block before that side. */
+	private Stream<Map.Entry<Pos, Spots>> near(Eye eye, double range) {
+		List<Map<Pos, Spots>> near = new ArrayList<>();
+		for (int x = column(eye.x() - range - 1); x <= column(eye.x() + range); x++) {
+			for (int z = column(eye.z() - range - 1); z <= column(eye.z() + range); z++) {
+				Map<Pos, Spots> column = columns.get(new Column(x, z));
+				if (column != null) near.add(column);
+			}
+		}
+		return near.stream().flatMap(column -> column.entrySet().stream());
+	}
+
+	private static int column(double at) {
+		return (int) Math.floor(at) >> COLUMN;
 	}
 
 	/** Whether there is something to click on for that place, wherever the player stands. */
@@ -139,7 +176,7 @@ public final class Clicks {
 	 * behind it.
 	 */
 	public List<Pos> from(Eye eye, double range) {
-		return spots.entrySet().stream().filter(place -> place.getValue().isNow(place.getKey(), eye, range)).map(Map.Entry::getKey)
+		return near(eye, range).filter(place -> place.getValue().isNow(place.getKey(), eye, range)).map(Map.Entry::getKey)
 			.sorted(Comparator.comparingInt(Pos::y).thenComparing(Comparator.comparingDouble(eye::aside).reversed())).toList();
 	}
 
@@ -151,12 +188,8 @@ public final class Clicks {
 
 	/** To how many places a block can come from there, one after the other; none when it cannot begin with one. */
 	public int count(Eye eye, double range) {
-		int now = 0;
-		int later = 0;
-		for (Map.Entry<Pos, Spots> place : spots.entrySet()) {
-			if (place.getValue().isNow(place.getKey(), eye, range)) now++;
-			else if (place.getValue().isLater(place.getKey(), eye, range)) later++;
-		}
-		return now == 0 ? 0 : now + later;
+		// From most places nothing at all is in reach, which is found out sooner than how much it is.
+		if (near(eye, range).noneMatch(place -> place.getValue().isNow(place.getKey(), eye, range))) return 0;
+		return (int) near(eye, range).filter(place -> place.getValue().isEver(place.getKey(), eye, range)).count();
 	}
 }

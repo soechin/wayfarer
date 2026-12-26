@@ -59,12 +59,16 @@ final class Reachable {
 
 	/** Those that the player can do now from where they are, in the order in which that is best. */
 	Stream<Task> now() {
-		return seen(SneakInput.eyes(player), player.blockInteractionRange());
+		return seen(SneakInput.eyes(player), player.blockInteractionRange(), _ -> true);
 	}
 
-	/** The same for a player in the middle of that place, or on so many helper blocks there. */
-	Stream<Task> from(Grid grid, Pos place, int higher) {
-		return seen(eye(grid, place, higher), player.blockInteractionRange() - OFF_MIDDLE);
+	/**
+	 * The same for a player in the middle of that place, or on so many helper blocks there.
+	 *
+	 * @param may which of them are to be done at all. It is asked before looking at them, which takes longer as a rule
+	 */
+	Stream<Task> from(Grid grid, Pos place, int higher, Predicate<Task> may) {
+		return seen(eye(grid, place, higher), player.blockInteractionRange() - OFF_MIDDLE, may);
 	}
 
 	/** How many they can do from there one after the other, as far as that can be told without looking what is in between. */
@@ -88,8 +92,8 @@ final class Reachable {
 		return tasks.values().stream().filter(task -> !clicks.touches(task.pos()));
 	}
 
-	private Stream<Task> seen(Vec3 eye, double range) {
-		return clicks.from(eye(eye), range).stream().map(tasks::get).filter(task -> isSeen(eye, task, range));
+	private Stream<Task> seen(Vec3 eye, double range, Predicate<Task> may) {
+		return clicks.from(eye(eye), range).stream().map(tasks::get).filter(may).filter(task -> isSeen(eye, task, range));
 	}
 
 	private Vec3 eye(Grid grid, Pos place, int higher) {

@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 
 /** Where the player goes to do more, on how many helper blocks they stand there, and where that was of no use. Client thread only. */
 final class Stands {
@@ -44,7 +43,6 @@ final class Stands {
 	}
 
 	private final LocalPlayer player;
-	private final Site site;
 	private final Helpers helpers;
 	/** Where there was nothing to do in a stage, although it can seem so from elsewhere, until something is done. */
 	private final Set<Bare> bare = new HashSet<>();
@@ -53,9 +51,8 @@ final class Stands {
 	/** The places to which no block came over the edge, each with where the player stood. */
 	private final Map<Pos, Set<Pos>> notOverEdge = new HashMap<>();
 
-	Stands(LocalPlayer player, Site site, Helpers helpers) {
+	Stands(LocalPlayer player, Helpers helpers) {
 		this.player = player;
-		this.site = site;
 		this.helpers = helpers;
 	}
 
@@ -128,7 +125,7 @@ final class Stands {
 	}
 
 	private boolean isUseful(Grid grid, Reachable tasks, May may, Pos place, int higher) {
-		return (higher == 0 || helpers.fit(grid, place, higher)) && tasks.from(grid, place, higher).anyMatch(task -> may.place(task, place, higher));
+		return (higher == 0 || helpers.fit(grid, place, higher)) && tasks.from(grid, place, higher, task -> may.place(task, place, higher)).findAny().isPresent();
 	}
 
 	private int overEdge(Grid grid, Reachable tasks, May may, Pos place) {
@@ -141,14 +138,5 @@ final class Stands {
 			if (count(look.grid, tasks, stage, look.place, higher) > 0 && isUseful(look.grid, tasks, may, look.place, higher)) return higher;
 		}
 		return 0;
-	}
-
-	/** Whether one of the tasks could be done from somewhere if that block were there, as far as that can be told without looking what is in between. */
-	boolean wouldHelp(Look look, Pos target, Pos block) {
-		Reachable then = new Reachable(player, site, List.of(Task.placing(target, "")), other -> other.equals(block));
-		// The side to click on is half a block from the middle of the target.
-		double near = player.blockInteractionRange() + 0.5;
-		return look.region().ticks().keySet().stream().filter(place -> place.distance(target) < near)
-			.anyMatch(place -> IntStream.rangeClosed(0, helpers.growth() - 1).anyMatch(higher -> then.count(look.grid, place, higher) > 0));
 	}
 }

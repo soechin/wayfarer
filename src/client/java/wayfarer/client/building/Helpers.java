@@ -113,6 +113,11 @@ final class Helpers {
 		return beside.containsKey(block) || pillar.has(block);
 	}
 
+	/** Those that are still to be taken away, but for the pillar on which the player stands. */
+	List<Pos> toGo() {
+		return beside.keySet().stream().filter(block -> !stay.contains(block)).toList();
+	}
+
 	/** Whether none is there any more. */
 	boolean isGone() {
 		return all().noneMatch(site::isSolid);
@@ -161,7 +166,7 @@ final class Helpers {
 
 	/** How many ticks it takes about to take all of them away. */
 	int ticks() {
-		return beside.keySet().stream().filter(block -> !stay.contains(block)).mapToInt(block -> WALK + breaking(block)).sum()
+		return toGo().stream().mapToInt(block -> WALK + breaking(block)).sum()
 			+ pillar.blocks().stream().mapToInt(this::breaking).sum();
 	}
 

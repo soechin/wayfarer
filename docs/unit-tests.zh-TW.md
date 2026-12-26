@@ -1191,9 +1191,22 @@ AI 寫下的內容裡，哪裡要放什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `aBlockOnAnyOfTheSixSidesHoldsAPlace` | 四周和上下都算；隔著邊角或更遠的不算 |
-| `whatHangsOnOthersThatAreHeldIsHeld` | 一塊接一塊都算，不管順序 |
-| `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放；自己就有東西可靠，或整排都沒有時，就沒有這樣的一塊 |
-| `whatIsPartedFromThemFloats` | 中間隔著空格的不算，連在它上面的也一樣 |
+| `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放，不管順序 |
+| `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
+| `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
+
+### AirTest
+
+玩家的眼睛能不能和某一格在同一個空間裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itLeadsToWhereThePlayerHasTheirEyes` | 從房間中間到角落，以及那一格本身 |
+| `itLeadsOutOfNoClosedRoom` | 牆上有缺口才通得出去 |
+| `aSideThatIsShutFromWithinShutsAsWell` | 那一格自己的一面，例如半磚的 |
+| `whatIsKnownIsNotAskedAgain` | 問一個房間裡的每一格時，每格只看一次 |
+| `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | 知道一格的答案後，找下一格就比較快 |
+| `aHallThatIsTooLargeCountsAsOneWithAWayOut` | 超過上限時，什麼都不排除 |
 
 ### BuildRulesTest
 

@@ -85,7 +85,8 @@ public final class WaysOut {
 		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(place -> isAt(box, place)));
 	}
 
-	private static boolean isAt(Box box, Pos place) {
+	/** Whether the place is on, above or below the ground that the building takes up. */
+	public static boolean isAt(Box box, Pos place) {
 		return place.x() >= box.x1() && place.x() <= box.x2() && place.z() >= box.z1() && place.z() <= box.z2();
 	}
 }

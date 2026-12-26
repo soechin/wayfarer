@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What there is to do at the site in one tick. Client thread only. */
 final class Tasks {
@@ -29,19 +30,22 @@ final class Tasks {
 	private final Set<Pos> left;
 	private final List<Task> all = new ArrayList<>();
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
+	private final Views views;
 	private final Others others;
 	/** The highest layer that the first stage takes. */
 	private final int highest;
 	private boolean lacksBlocks;
 
 	/**
-	 * @param needs what the design still takes
-	 * @param near  how far from a place a block can be that is in the way there
-	 * @param now   whether something may be done at that place now
-	 * @param ever  whether it may be done at all
-	 * @param help  the helper block that a place needs beside it, or null
+	 * @param needs   what the design still takes
+	 * @param near    how far from a place a block can be that is in the way there
+	 * @param now     whether something may be done at that place now
+	 * @param ever    whether it may be done at all
+	 * @param helpers those that are to be taken away again
+	 * @param help    the helper block that a place needs beside it, or null
 	 */
-	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, List<Need> needs, Predicate<Pos> now, Predicate<Pos> ever, Task help) {
+	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, List<Need> needs, Predicate<Pos> now,
+			Predicate<Pos> ever, List<Pos> helpers, Task help) {
 		this.player = player;
 		this.site = site;
 		this.left = new HashSet<>(left);
@@ -52,14 +56,16 @@ final class Tasks {
 			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place)) continue;
 			all.add(site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item));
 		}
-		lacksBlocks = !open.isEmpty() && open.stream().allMatch(place -> carried.apply(place) == null);
+		Set<Pos> lacking = open.stream().filter(place -> carried.apply(place) == null).collect(Collectors.toSet());
+		lacksBlocks = !open.isEmpty() && lacking.size() == open.size();
 		// With too few blocks, nothing is missing further down than it has to.
 		int ahead = needs.stream().allMatch(need -> need.missing() == 0) ? AHEAD : 0;
 		// A doorway stays open to the end, and does not hold up what is above it.
 		highest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closes(place)).findFirst()
 			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0) + ahead;
 		Set<Pos> placed = all.stream().filter(Task::builds).map(Task::pos).collect(Collectors.toSet());
-		others = new Others(site, look, views, near, open, placed, place -> carried.apply(place) == null);
+		this.views = views;
+		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), placed, lacking);
 		if (help != null) all.addFirst(help);
 	}
 
@@ -78,9 +84,19 @@ final class Tasks {
 		return left.stream().anyMatch(which);
 	}
 
-	/** All that can be placed at some time, whether the player carries the blocks for it or not. */
+	/** From where the player can place which block. */
+	Views views() {
+		return views;
+	}
+
+	/** All that can be placed at some time, whether the player carries the blocks for it or not, and the helper blocks that are to be taken away. */
 	Others others() {
 		return others;
+	}
+
+	/** What can be done at some time in one stage or another. */
+	List<Task> all() {
+		return all;
 	}
 
 	Reachable of(Stage stage) {

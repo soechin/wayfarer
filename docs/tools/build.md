@@ -138,7 +138,8 @@ Which blocks come first:
 
 - Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that as little as possible is missing at the bottom.
 - What holds another block comes before it, such as the wall behind a torch. The order of the lines does not matter.
-- What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. A block above others that are still to come waits for them, too. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
+- What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. A block above others that are still to come waits for them, too. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
+- What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.
 - Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. So one of these can be missing below blocks that are there. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
 - A door or a gate counts as closing a way, because it goes around doors itself. So it comes after everything behind it, and is left out, with the reason, while the player lacks a block for that.
 - When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
@@ -151,7 +152,7 @@ At the building the player walks further down at once than a jump goes up only t
 ### Helper blocks
 
 - The player places up to 3 blocks under their own feet to get at what is higher. The pillar is not higher, because a fall of 3 blocks does not hurt.
-- A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that.
+- A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that. It only comes to where the player can place the other block right after it and then take it away again, and where it closes no way.
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 4 they can stand as high as they ever do and place one beside a place.
 - It places none in or beside water and lava, because it could not take them away again.
@@ -183,11 +184,12 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
 
-How long it takes, measured:
+How long it takes, measured with a player who digs away helper blocks at once:
 
-- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 103 seconds, which is one call.
-- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 792 blocks: 263 seconds in three calls, with 445, 322 and 25 blocks.
-- In one call, 479 blocks of a house of 20 by 20, and 288 of columns that it has to stand on helper blocks for.
+- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 125 seconds in two calls, with 282 and 6 blocks.
+- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 839 blocks: 285 seconds in three calls, with 419, 334 and 86 blocks.
+- A house of 20 by 20 with a floor, walls and a flat roof, 1,102 blocks: 358 seconds in three calls, with 492, 397 and 213 blocks.
+- 32 columns that stand alone and that it has to stand on helper blocks for: 177 blocks in 95 seconds.
 
 ## On the screen
 
@@ -197,6 +199,9 @@ How long it takes, measured:
 
 - It gets to the building only over open ways. Where there is none, [make_path](make_path.md) makes one first.
 - It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
+- It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
+- A column that stands alone gets 5 blocks high. For the sixth, the player would have to see the top of the fifth, which is above their eyes even on 3 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.
+- A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
 - Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
 - It digs only wild plants that do no harm and that nobody has planted, such as flowers, and these only where a block goes. Berry bushes, saplings, crops and wither roses stay, with the reason.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
@@ -273,6 +278,17 @@ On the same floor.
 - A block whose only neighbor would be a helper block in water: none is placed there.
 - A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
+
+### BuildOrderGameTest
+
+On the same floor: what comes first, so that the player still gets at the rest, and that the game does not stand still while that is found out.
+
+- A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
+- A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
+- A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves the last gap open with the reason. With the chest it is finished.
+- A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
+- A cellar 5 deep with walls and a ceiling: finished from its rim, and no helper block is left in it.
+- A hall of 1,403 blocks behind a closed door, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
 
 ### BuildFurnishedGameTest
 
