@@ -52,7 +52,7 @@ public final class BuildingMemory {
 	 */
 	public ToolResult ended(Unfinished now, ToolResult reply) {
 		if (file == null) {
-			return now.isFinished() ? reply : new Kept("the game does not say which server this is, so it could not be found again", null).addTo(reply);
+			return now.isFinished() ? reply : new Kept("the game does not say which server this is, so it could not be found again", null, null).addTo(reply);
 		}
 		synchronized (ONE_AT_A_TIME) {
 			if (!now.isFinished()) return keep(now).addTo(reply);
@@ -74,12 +74,14 @@ public final class BuildingMemory {
 	private Kept keep(Unfinished now) {
 		try {
 			Before before = before();
-			String why = now.notInsteadOf(before.building());
-			if (why == null) file.save(now);
-			return new Kept(why, before.damaged());
+			Unfinished other = before.building();
+			String why = now.notInsteadOf(other);
+			if (why != null) return new Kept(why, null, null);
+			file.save(now);
+			return new Kept(null, before.damaged(), other == null || other.isCoveredBy(now) ? null : other.forgottenLine());
 		} catch (IOException e) {
 			LOG.warn("Could not write the unfinished building", e);
-			return new Kept("the file for it cannot be written (" + e.getClass().getSimpleName() + ")", null);
+			return new Kept("the file for it cannot be written (" + e.getClass().getSimpleName() + ")", null, null);
 		}
 	}
 

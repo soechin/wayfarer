@@ -94,6 +94,15 @@ class BuildingMemoryTest {
 	}
 
 	@Test
+	void ofADesignThatLeavesSomeOfItOutTheReplySaysWhatIsForgotten() {
+		memory.ended(unfinished(HOUSE), REPLY);
+		Unfinished furniture = unfinished("chest at=2,65,2");
+		assertEquals(REPLY.text() + "\nforgotten_build at=0..8,64..70,0..8 dim=minecraft:overworld left=stone:3", memory.ended(furniture, REPLY).text());
+		assertEquals(furniture, memory.recall().building());
+		assertSame(REPLY, memory.ended(furniture, REPLY), "it is the one that is remembered now");
+	}
+
+	@Test
 	void oneInAnotherPlaceIsNotRememberedInstead() {
 		memory.ended(unfinished(HOUSE), REPLY);
 		assertEquals(REPLY.text() + "\nbuilding remembered=false why=\"another one is remembered: at=0..8,64..70,0..8 dim=minecraft:overworld; to remember this one"

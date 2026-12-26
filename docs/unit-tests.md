@@ -1310,6 +1310,7 @@ A building to go on with later.
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | It replaces the one before when their boxes overlap, and otherwise the reason says which one stays and how to change that |
 | `inAnotherDimensionItIsRefused` | Nobody can go on with it from another dimension, and the reason says where it is |
 | `whenForgottenItsDesignIsTold` | The reply has where it was and the design, to give it again |
+| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | In one line, whatever the player carries |
 
 ### RememberedTest
 
@@ -1330,6 +1331,7 @@ What the end of a reply says about it.
 | `whatIsRememberedNeedsNoWord` | The reply stays as it is |
 | `whatIsNotRememberedIsToldWithTheReason` | A line in a reply, or a part of the reason of an error |
 | `whereADamagedFileIsKeptIsTold` | The name of the copy |
+| `whatIsNoLongerRememberedIsTold` | A line of its own in a reply, or a part of the reason of an error |
 
 ## Crafting (`core/crafting`)
 
@@ -2879,6 +2881,7 @@ The unfinished building of a world and its file, in a real folder.
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | With a window and a doorway more |
 | `finishingSomethingElseLeavesItRemembered` | Also when that stands inside of it, such as furniture |
 | `aChangedDesignInTheSamePlaceReplacesIt` | The later design is remembered |
+| `ofADesignThatLeavesSomeOfItOutTheReplySaysWhatIsForgotten` | Furniture in place of the house around it; not when the same design comes again |
 | `oneInAnotherPlaceIsNotRememberedInstead` | The one before stays, and the reply says so |
 | `forgettingTellsWhatItWas` | The reply has its place and design, and the file is gone |
 | `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, one that is too large, names that are missing, unknown or there twice, values of another kind, and a dimension, blocks or numbers against the rules: each with its reason |

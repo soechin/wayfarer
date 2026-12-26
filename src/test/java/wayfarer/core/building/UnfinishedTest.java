@@ -76,6 +76,15 @@ class UnfinishedTest {
 			at(OVERWORLD, "stone at=0..8,64,0 open at=1,64,0").forgotten().text());
 	}
 
+	@Test
+	void whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold() {
+		Map<String, Integer> left = new LinkedHashMap<>();
+		left.put("oak_planks", 770);
+		left.put("glass", 44);
+		assertEquals("forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44",
+			new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left).forgottenLine());
+	}
+
 	private static Unfinished at(String dimension, String blocks) {
 		return new Unfinished(dimension, design(blocks), Map.of("stone", 3));
 	}

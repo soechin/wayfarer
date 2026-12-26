@@ -74,6 +74,11 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 		return place(Remembered.LINE).put("missing", missing.isEmpty() ? null : missing).toString();
 	}
 
+	/** What the reply says of it when another building has taken its place, whose design does not say what is to become of all of it. */
+	public String forgottenLine() {
+		return place("forgotten_build").put("left", left.entrySet().stream().map(kind -> kind.getKey() + ":" + kind.getValue()).collect(Collectors.joining(","))).toString();
+	}
+
 	/** Where it is, behind some words. */
 	private Kv place(String before) {
 		return Kv.of(before).put("at", design.box().text()).put("dim", dimension);

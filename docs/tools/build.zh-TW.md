@@ -55,6 +55,7 @@ missing
 - `missing` 寫出每種方塊還缺幾塊。
 - `helper_blocks` 是來不及收回的墊腳方塊。
 - `building remembered=false why="..."` 只在沒蓋完、又[沒有記住](#沒蓋完的建築)時出現。
+- `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` 表示這份設計取代了另一棟：寫出那一棟在哪裡、還剩什麼沒放。
 - 該放的一塊都沒放成時，回傳的是錯誤，並寫出原因。
 
 `only_count=true` 時：
@@ -76,6 +77,7 @@ missing
 
 - 每個世界記一棟，存在[筆記](write_note.zh-TW.md)旁邊的檔案裡。
 - 有寫 `blocks` 而沒蓋完的，以及用 `only_count` 問過的，都會記住。新的設計和原本那棟的範圍有重疊時，就當成同一棟改了設計，換成新的。沒有重疊時留著原本那棟，並在回傳裡說怎麼改成記住新的。
+- 新的設計沒有把原本每一格都寫到時，例如房子蓋到一半，只寫了裡面的家具，回傳會多一行 `forgotten_build`，寫出哪一棟不再記住了。
 - 蓋完就不再記住。中途改過設計也一樣，例如多開一扇窗：只要蓋完的那份設計，把原本每一格要放什麼或留空都寫到了，就沒有東西要接著蓋。
 - 正在蓋的時候，其他的 `build` 呼叫都回傳 `BUSY`，寫 `only_count` 或 `forget` 的也一樣。
 - [get_status](get_status.zh-TW.md#沒蓋完的建築) 會顯示它。人在別的維度時，不寫 `blocks` 的 `build` 會被拒絕，錯誤會寫出它在哪個維度的什麼位置。

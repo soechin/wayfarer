@@ -1310,6 +1310,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | 範圍和之前的重疊時就取代它；否則原因會寫出留下的是哪一個，以及怎麼換 |
 | `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
 | `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
+| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | 寫成一行，不管玩家帶了什麼 |
 
 ### RememberedTest
 
@@ -1330,6 +1331,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsRememberedNeedsNoWord` | 回傳內容不變 |
 | `whatIsNotRememberedIsToldWithTheReason` | 成功時多一行，錯誤時寫在原因裡 |
 | `whereADamagedFileIsKeptIsTold` | 寫出複製的檔案名稱 |
+| `whatIsNoLongerRememberedIsTold` | 成功時自成一行，錯誤時寫在原因裡 |
 
 ## 合成（`core/crafting`）
 
@@ -2879,6 +2881,7 @@ AI 什麼時候會知道有筆記。
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |
 | `finishingSomethingElseLeavesItRemembered` | 就算是蓋在它裡面的，例如家具，也一樣 |
 | `aChangedDesignInTheSamePlaceReplacesIt` | 記住的是後來的設計 |
+| `ofADesignThatLeavesSomeOfItOutTheReplySaysWhatIsForgotten` | 例如家具取代了外面的房子；同一份設計再來一次時就不用說 |
 | `oneInAnotherPlaceIsNotRememberedInstead` | 留下之前的，回傳內容會說明 |
 | `forgettingTellsWhatItWas` | 回傳內容有它的位置和設計，檔案會刪掉 |
 | `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、太大、少了名稱、不認得的名稱或同一個出現兩次、值的種類不對，以及不符合規則的維度、方塊和數量，各有自己的原因 |

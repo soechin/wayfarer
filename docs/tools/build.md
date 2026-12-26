@@ -55,6 +55,7 @@ missing
 - `missing` tells how many more of each kind the player needs.
 - `helper_blocks` are blocks to stand on that it could not take away any more.
 - `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
+- `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` comes when this design has taken the place of another one: where that was, and what was left of it.
 - When not a single block was placed although some were to be, the reply is an error with the reason.
 
 With `only_count=true`:
@@ -76,6 +77,7 @@ missing
 
 - There is one for each world, in a file next to the [notes](write_note.md).
 - A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
+- When the new design does not say of all places of the one before what is to be there, such as furniture inside a house that is half built, the reply says in the line `forgotten_build` which building is no longer remembered.
 - When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with.
 - While a call builds, every other call of `build` answers `BUSY`, also one with `only_count` or `forget`.
 - [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
