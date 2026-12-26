@@ -84,8 +84,8 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
 3. When there is none, the player goes to where they get at the most for the time that the way takes, as [build](build.md#how-it-works) does. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
-6. When nothing more is to be done, it picks up what lies around. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
 5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
+6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
 
 Something that may go away, such as a mob in the way, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
@@ -120,6 +120,7 @@ How much one call takes down, measured with iron tools:
 - It cannot tell who has placed a block. What is named goes, also when it belongs to a village.
 - With `natural=true` it takes the named kinds in the whole box, also the ground and the trees in it.
 - `grass_block` and `dirt` are two kinds here, other than with `build`: only what is named goes.
+- Item frames and paintings are no blocks. They come off with what they hang on, and `broke` does not count them.
 - Beehives and suspicious sand do not count as something that has something in it.
 - Sand and gravel that were held up by a block that goes fall down. They count as gone only when they are named and dug where they lie then.
 - What falls outside while the player is shut in, because a closed door is not named, can vanish before they get there.
@@ -157,6 +158,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
 - A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
+- Two blocks with an item frame on the lower one: the player waits until the frame comes off, and has it with the diamond that was in it.
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.

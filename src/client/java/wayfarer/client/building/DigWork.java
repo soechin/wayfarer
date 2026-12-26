@@ -2,18 +2,22 @@ package wayfarer.client.building;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
+import wayfarer.client.world.Obstacle;
 import wayfarer.core.building.Columns;
 import wayfarer.core.building.DigOrder;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.WorkProgress;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -41,6 +45,11 @@ import java.util.stream.Stream;
 abstract class DigWork implements Action {
 	/** Design choice: so many of the next blocks are marked on the screen. Cost: with more, one would not see what the player is about to do. */
 	private static final int MARKED = 4;
+	/**
+	 * How many ticks to wait at most until something comes off that hung on a block that is gone, such as an item frame. Vanilla: the server looks every 100
+	 * ticks ({@code BlockAttachedEntity.CHECK_INTERVAL}). Design choice: one second more for a server that is far away.
+	 */
+	private static final int COMES_OFF = 100 + WaitLimits.SECOND;
 
 	final LocalPlayer player;
 	private final Plot plot;
@@ -66,6 +75,8 @@ abstract class DigWork implements Action {
 	final Set<Pos> steps = new HashSet<>();
 	/** What is still to be dug, as it was at the last look. */
 	Columns columns = new Columns(List.of());
+	/** For how many ticks something has hung there that comes off, since the last block was dug or placed. */
+	private int hanging;
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
 	private boolean saving;
 	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
@@ -300,6 +311,7 @@ abstract class DigWork implements Action {
 	}
 
 	void worked() {
+		hanging = 0;
 		moving.worked();
 		arrived = true;
 		hasChanged();
@@ -347,13 +359,30 @@ abstract class DigWork implements Action {
 		over = true;
 	}
 
-	/** Waits for what has dropped, or goes to where it lies; answers whether there is anything to do for it. */
+	/** Waits for what has dropped or still comes off, or goes to where it lies; answers whether there is anything to do for it. */
 	final boolean gather(Look look) {
-		if (gathering.waits()) return true;
+		if (gathering.waits() || comesOff()) return true;
 		ItemEntity item = gathering.next();
 		if (item == null) return false;
 		if (!goFor(look, item)) gathering.giveUp(item);
 		return true;
+	}
+
+	/** Whether something has lost its hold with a block that is gone, and drops as an item in a moment. */
+	private boolean comesOff() {
+		if (hanging == COMES_OFF) return false;
+		if (Obstacle.comesOff(player, around(plot.box()))) {
+			hanging++;
+			return true;
+		}
+		boolean gone = hanging > 0;
+		hanging = 0;
+		if (gone) gathering.expect();
+		return gone;
+	}
+
+	private static AABB around(Box box) {
+		return AABB.encapsulatingFullBlocks(new BlockPos(box.x1(), box.y1(), box.z1()), new BlockPos(box.x2(), box.y2(), box.z2())).inflate(1);
 	}
 
 	/** Goes for what lies there when some of it would vanish soon; answers whether there is anything like that. */

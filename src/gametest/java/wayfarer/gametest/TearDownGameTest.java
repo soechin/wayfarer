@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
 import java.util.ArrayList;
@@ -57,6 +59,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
+			picksUpWhatHungOnABlock(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatItHasNoToolFor(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
@@ -186,6 +189,17 @@ public class TearDownGameTest implements FabricClientGameTest {
 		if (!reply.contains(" why=\"it is a part of the last way down or away from there\"")) throw new AssertionError("a trench: it should say that a way out is left, but was <" + reply + ">");
 		mcp.call(ctx, "tear_down", trench);
 		check("OK pos=5,251,5", mcp.call(ctx, "goto", GotoDriver.target(5, FEET, 5)), "out of the trench");
+	}
+
+	/** It comes off a moment after the last block is gone. */
+	private static void picksUpWhatHungOnABlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 0), "cobblestone");
+		server.runCommand("summon item_frame 0 " + FEET + " 1 {Facing:3b,Item:{id:\"minecraft:diamond\",count:1}}");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemFrame.class, new AABB(new BlockPos(0, FEET, 1))).size() == 1);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkStart("OK broke=2 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=0,251..252,0")), "blocks with an item frame");
+		expectCarried(ctx, server, "cobblestone 2, diamond 1, iron_pickaxe 1, item_frame 1", "after blocks with an item frame");
 	}
 
 	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
