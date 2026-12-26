@@ -954,6 +954,16 @@ When a call ends before the target.
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
 
+### AroundTest
+
+Looking for a place that fits, near a block.
+
+| Test | What it checks |
+|---|---|
+| `theWalkEndsAtTheFirstPlaceThatFits` | The way leads to the nearest place that fits |
+| `withoutAPlaceThatFitsTheNearestIsTold` | When none fits, the search tells the place nearest to the block |
+| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | The estimate of what is left counts only the way to where the block is in reach, and nothing when it is |
+
 ## Mining (`core/mining`)
 
 ### LodeTest
@@ -1018,16 +1028,6 @@ From which places a block was tried in vain.
 | `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
 | `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
 | `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
-
-### AroundTest
-
-Looking for a place that fits, near a block.
-
-| Test | What it checks |
-|---|---|
-| `theWalkEndsAtTheFirstPlaceThatFits` | The way leads to the nearest place that fits |
-| `withoutAPlaceThatFitsTheNearestIsTold` | When none fits, the search tells the place nearest to the block |
-| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | The estimate of what is left counts only the way to where the block is in reach, and nothing when it is |
 
 ### MineReportTest
 

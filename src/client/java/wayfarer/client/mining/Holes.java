@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
+import wayfarer.client.road.Access;
 import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;

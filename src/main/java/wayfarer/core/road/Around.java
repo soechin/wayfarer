@@ -1,4 +1,4 @@
-package wayfarer.core.mining;
+package wayfarer.core.road;
 
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;

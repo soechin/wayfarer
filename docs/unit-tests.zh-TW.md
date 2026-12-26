@@ -954,6 +954,16 @@
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
 
+### AroundTest
+
+在方塊附近找合適的地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
+| `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
+| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
+
 ## 挖礦和砍樹（`core/mining`）
 
 ### LodeTest
@@ -1018,16 +1028,6 @@
 | `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
 | `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
 | `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
-
-### AroundTest
-
-在方塊附近找合適的地方。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
-| `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
-| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
 
 ### MineReportTest
 
