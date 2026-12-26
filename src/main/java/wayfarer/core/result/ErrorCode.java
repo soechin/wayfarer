@@ -95,8 +95,8 @@ public enum ErrorCode {
 	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
 	NOT_BARTERED("call barter again; when that fails too, go to another piglin"),
 	/**
-	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
-	 * what is in the book on a lectern.
+	 * The file with the notes of the world, or the one with its unfinished building, cannot be read or is damaged; the reason says which. Or read_text
+	 * stopped before the server had told what is in the book on a lectern.
 	 */
 	NOT_READ("call it again; when that fails too, go on without it"),
 	/** write_note could not write the file; the notes from before are still there. */

@@ -83,7 +83,7 @@ ERR CODE | reason | hint=next step
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again; when that fails too, go on without sleeping |
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |
 | `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again; when that fails too, go to another piglin |
-| `NOT_READ` | The file with the notes cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
+| `NOT_READ` | The file with the notes, or the one with the unfinished building, cannot be read or is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
 | `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again; when that fails too, go on without the note |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |

@@ -72,6 +72,11 @@ public final class AreaReader {
 	private AreaReader() {
 	}
 
+	/** Whether that is written like the id of something, so that nothing in it can look like another part of a line. */
+	public static boolean isId(String text) {
+		return ID.matcher(text).matches();
+	}
+
 	/** Reads all entries, in the order in which they are written. Whether there are such blocks, only the game knows. */
 	public static Reading read(String text) {
 		try {
@@ -116,7 +121,7 @@ public final class AreaReader {
 		}
 		// A line of a list can begin with a dash, and there can be a line break in brackets.
 		WantedBlock block = WantedBlock.parse(word.replaceFirst("^-", "").replaceAll("\\s", " "));
-		if (block == null || !ID.matcher(block.id()).matches()) {
+		if (block == null || !isId(block.id())) {
 			throw new Refused(word + " is not written like a block", "write its id in small letters, such as " + EXAMPLE + ", and how it stands in brackets, such as oak_stairs[facing=east]");
 		}
 		if (block.id().equals(AreaList.AIR)) {

@@ -1,0 +1,85 @@
+package wayfarer.core.building;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class UnfinishedTest {
+	private static final String OVERWORLD = "minecraft:overworld";
+	private static final String NETHER = "minecraft:the_nether";
+
+	@Test
+	void onlyWhatIsStillToBePlacedIsLeft() {
+		Unfinished building = Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 2, 5), new Need("glass", 3, 0, 1), new Need("dirt", 4, 4, 0)));
+		assertEquals(Map.of("stone", 2, "dirt", 4), building.left());
+		assertFalse(building.isFinished());
+		assertTrue(Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 0, 0))).isFinished());
+	}
+
+	@Test
+	void theLineTellsWhereItIsAndWhatHasToBeGot() {
+		Map<String, Integer> left = new LinkedHashMap<>();
+		left.put("oak_planks", 800);
+		left.put("glass", 44);
+		left.put("torch", 4);
+		Unfinished building = new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left);
+		Map<String, Integer> carried = Map.of("oak_planks", 30, "torch", 4);
+		assertEquals("unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_planks:770,glass:44", building.line(item -> carried.getOrDefault(item, 0)));
+		assertEquals("unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld", building.line(_ -> 800));
+	}
+
+	@Test
+	void grassIsCarriedForDirt() {
+		Unfinished building = new Unfinished(OVERWORLD, design("dirt at=0..4,64,0"), Map.of("dirt", 5));
+		assertEquals("unfinished_build at=0..4,64,0 dim=minecraft:overworld missing=dirt:2", building.line(item -> item.equals("grass_block") ? 3 : 0));
+	}
+
+	@Test
+	void itIsTheSameWithTheSameBlocksInTheSameDimension() {
+		Unfinished building = at(OVERWORLD, "stone at=0..8,64,0");
+		assertTrue(building.isSame(new Unfinished(OVERWORLD, design("stone at=0..4,64,0;5..8,64,0"), Map.of("stone", 1))));
+		assertFalse(building.isSame(at(OVERWORLD, "stone at=0..7,64,0")));
+		assertFalse(building.isSame(at(NETHER, "stone at=0..8,64,0")));
+	}
+
+	@Test
+	void itTakesThePlaceOfTheOneBeforeInTheSamePlace() {
+		Unfinished before = at(OVERWORLD, "stone at=0..8,64..70,0..8");
+		assertNull(before.notInsteadOf(null));
+		assertNull(before.notInsteadOf(before));
+		assertNull(at(OVERWORLD, "glass at=8..20,70,8").notInsteadOf(before));
+		String why = "another one is remembered: at=0..8,64..70,0..8 dim=minecraft:overworld; to remember this one instead, call build with only forget=true,"
+			+ " and then with these blocks and only_count=true";
+		assertEquals(why, at(OVERWORLD, "glass at=9..20,70,8").notInsteadOf(before));
+		assertEquals(why, at(NETHER, "glass at=8..20,70,8").notInsteadOf(before));
+	}
+
+	@Test
+	void inAnotherDimensionItIsRefused() {
+		Unfinished building = at(OVERWORLD, "stone at=0..8,64..70,0..8");
+		assertNull(building.refusal(OVERWORLD));
+		assertEquals("ERR CANNOT_REACH | the unfinished building is in another dimension: at=0..8,64..70,0..8 dim=minecraft:overworld, and you are in minecraft:the_nether"
+			+ " | hint=go to minecraft:overworld first, then call build again; to build something else here, call build with blocks", building.refusal(NETHER).text());
+	}
+
+	@Test
+	void whenForgottenItsDesignIsTold() {
+		assertEquals("OK forgotten=true at=0..8,64,0 dim=minecraft:overworld\ndesign\n- stone at=0..8,64,0\n- open at=1,64,0",
+			at(OVERWORLD, "stone at=0..8,64,0 open at=1,64,0").forgotten().text());
+	}
+
+	private static Unfinished at(String dimension, String blocks) {
+		return new Unfinished(dimension, design(blocks), Map.of("stone", 3));
+	}
+
+	private static Blueprint design(String blocks) {
+		return Blueprint.read(blocks).design();
+	}
+}

@@ -950,7 +950,7 @@
 |---|---|
 | `nothingIsBegunOnceTheTimeForWorkIsUp` | 工作時間的最後一個 tick 起，不再開始新的事 |
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
-| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了多少刻 |
+| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了幾個 tick |
 
 ### RoadProgressTest
 
@@ -1208,6 +1208,40 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `countingTellsWhatIsNeededAndMissing` | 每種方塊寫出設計要幾塊、還沒放幾塊、身上有幾塊 |
 | `countingWhatIsRememberedAlsoTellsTheDesign` | 會寫出設計，照著就能再呼叫一次 |
 | `countingTellsHowManyPlacesAreNotLoaded` | 有一部分遠到看不見時，會寫 `not_loaded=` |
+
+### UnfinishedTest
+
+之後可以繼續蓋的建築。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyWhatIsStillToBePlacedIsLeft` | 全部放好的種類不會列出；都沒有剩就是蓋完了 |
+| `theLineTellsWhereItIsAndWhatHasToBeGot` | 範圍、維度，以及還沒放的減掉現在身上的；帶得夠時沒有 `missing=` |
+| `grassIsCarriedForDirt` | 還缺泥土時，草地也算 |
+| `itIsTheSameWithTheSameBlocksInTheSameDimension` | 方塊或維度不同就是另一個建築 |
+| `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | 範圍和之前的重疊時就取代它；否則原因會寫出留下的是哪一個，以及怎麼換 |
+| `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
+| `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
+
+### RememberedTest
+
+有什麼可以繼續蓋。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBuildingCanBeGoneOnWith` | 有的話，`get_status` 會有一行 |
+| `withoutOneThereIsNoLine` | 沒有的話就沒有那一行，要繼續會被拒絕 |
+| `oneThatCannotBeReadHasALineThatSaysSo` | 寫 `unreadable=true`，要繼續會被拒絕並說原因 |
+
+### KeptTest
+
+回傳內容最後怎麼說。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsRememberedNeedsNoWord` | 回傳內容不變 |
+| `whatIsNotRememberedIsToldWithTheReason` | 成功時多一行，錯誤時寫在原因裡 |
+| `whereADamagedFileIsKeptIsTold` | 寫出複製的檔案名稱 |
 
 ## 合成（`core/crafting`）
 
@@ -2745,6 +2779,28 @@ AI 什麼時候會知道有筆記。
 | `theUserIsToldWhereADamagedFileOfAServerIs` | 提示會寫出從遊戲資料夾開始的路徑，複製的檔案就在原本的檔案旁邊 |
 | `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
 
+### BuildingMemoryTest
+
+在真的資料夾裡，一個世界還沒蓋完的建築和它的檔案。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
+| `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
+| `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
+| `finishingSomethingElseLeavesItRemembered` | 就算是蓋在它裡面的，例如家具，也一樣 |
+| `aChangedDesignInTheSamePlaceReplacesIt` | 記住的是後來的設計 |
+| `oneInAnotherPlaceIsNotRememberedInstead` | 留下之前的，回傳內容會說明 |
+| `forgettingTellsWhatItWas` | 回傳內容有它的位置和設計，檔案會刪掉 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、太大、少了名稱、不認得的名稱或同一個出現兩次、值的種類不對，以及不符合規則的維度、方塊和數量，各有自己的原因 |
+| `theNextBuildingReplacesADamagedFileThatIsKept` | 舊的檔案會複製一份，回傳內容寫出名稱；沒有東西要記時則不會 |
+| `forgettingKeepsACopyOfADamagedFile` | 留下複製的，原本的刪掉 |
+| `whenItCannotBeWrittenTheReplySaysSo` | 回傳內容還是成功，但有 `remembered=false`；之前的還讀得到 |
+| `whenItCannotBeReadTheAnswerSaysSo` | 繼續和忘記都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
+| `onAnUnknownServerNothingIsRemembered` | 回傳內容會說原因 |
+| `eachWorldOnAServerHasABuildingOfItsOwn` | 檔案就在那個世界的筆記旁邊 |
+| `ofSeveralAtTheSameTimeOneIsRemembered` | 同時呼叫 20 次、位置都不同時，只記住一個，其他的會說沒有記住 |
+
 ## 告示牌和書（`core/writing`）
 
 ### ReadTargetTest
@@ -2972,6 +3028,7 @@ AI 要看的範圍。
 | `positionsWithSpacesInBetweenAreRefused` | 單獨出現的位置會指出來，提示會說要全部寫在一起 |
 | `whatIsNoPositionIsRefused` | 數字太少或太多、小數、用橫線代替 `..`、`~`、大到世界放不下的數字，以及空的 `at=`；原因會寫出是哪個位置 |
 | `whatIsNotWrittenLikeABlockIsRefused` | 大寫、不完整的括號、其他的鍵、逗號、引號和其他文字；原因會寫出是哪個詞 |
+| `anIdHasNothingThatALineIsMadeOf` | id 只有小寫字母、數字、`_`、`.`、`:`、`/` 和 `-`；空格、換行、括號、引號和 `;` 都不行 |
 | `airIsRefusedAndTheHintNamesOpen` | 提示會說怎麼把位置空出來，以及要拿掉東西時用哪些工具 |
 | `asManyPlacesAsAllowedCanBeRead` | 全部加起來 32,768 格可以，`open` 的也算在內 |
 | `moreAreRefusedBeforeTheyAreLookedAt` | 多一格就拒絕，多到算不出來的範圍也一樣 |

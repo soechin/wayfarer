@@ -117,6 +117,10 @@ abstract class WorldFile<T> {
 		Files.move(unfinished, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 	}
 
+	final void delete() throws IOException {
+		Files.deleteIfExists(file);
+	}
+
 	/** Keeps a damaged file next to the one that will replace it, and returns the name of the copy. */
 	final String keepDamaged() throws IOException {
 		for (int i = 1; ; i++) {

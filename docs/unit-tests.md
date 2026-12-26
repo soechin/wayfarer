@@ -1209,6 +1209,40 @@ What the reply of `build` says.
 | `countingWhatIsRememberedAlsoTellsTheDesign` | The design is there in the form in which it can be given again |
 | `countingTellsHowManyPlacesAreNotLoaded` | `not_loaded=` when a part is too far away to see |
 
+### UnfinishedTest
+
+A building to go on with later.
+
+| Test | What it checks |
+|---|---|
+| `onlyWhatIsStillToBePlacedIsLeft` | Kinds that are all placed are left out, and with none left it is finished |
+| `theLineTellsWhereItIsAndWhatHasToBeGot` | The box, the dimension, and what is left less what is carried now; without `missing=` when they carry enough |
+| `grassIsCarriedForDirt` | Grass blocks count where dirt is left to place |
+| `itIsTheSameWithTheSameBlocksInTheSameDimension` | Another block or dimension makes it another building |
+| `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | It replaces the one before when their boxes overlap, and otherwise the reason says which one stays and how to change that |
+| `inAnotherDimensionItIsRefused` | Nobody can go on with it from another dimension, and the reason says where it is |
+| `whenForgottenItsDesignIsTold` | The reply has where it was and the design, to give it again |
+
+### RememberedTest
+
+What there is to go on with.
+
+| Test | What it checks |
+|---|---|
+| `aBuildingCanBeGoneOnWith` | One that is there has a line for `get_status` |
+| `withoutOneThereIsNoLine` | None has no line, and going on is refused |
+| `oneThatCannotBeReadHasALineThatSaysSo` | `unreadable=true`, and going on is refused with the reason |
+
+### KeptTest
+
+What the end of a reply says about it.
+
+| Test | What it checks |
+|---|---|
+| `whatIsRememberedNeedsNoWord` | The reply stays as it is |
+| `whatIsNotRememberedIsToldWithTheReason` | A line in a reply, or a part of the reason of an error |
+| `whereADamagedFileIsKeptIsTold` | The name of the copy |
+
 ## Crafting (`core/crafting`)
 
 ### RecipeTest
@@ -2745,6 +2779,28 @@ Reading and writing the file with the notes, in a real folder.
 | `theUserIsToldWhereADamagedFileOfAServerIs` | The hint has the way from the folder of the game, and the copy is next to the file |
 | `notesWrittenAtTheSameTimeAreAllKept` | 20 calls at once write 20 notes |
 
+### BuildingMemoryTest
+
+The unfinished building of a world and its file, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `withoutAFileNothingIsRememberedAndNothingIsWritten` | Going on, forgetting and finishing make no file |
+| `whatIsUnfinishedIsThereAfterARestart` | Another one reads the same; there is only the one file, and a person can read it |
+| `whatIsFinishedIsNoLongerRemembered` | The file is gone |
+| `finishingSomethingElseLeavesItRemembered` | Also when that stands inside of it, such as furniture |
+| `aChangedDesignInTheSamePlaceReplacesIt` | The later design is remembered |
+| `oneInAnotherPlaceIsNotRememberedInstead` | The one before stays, and the reply says so |
+| `forgettingTellsWhatItWas` | The reply has its place and design, and the file is gone |
+| `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, one that is too large, names that are missing, unknown or there twice, values of another kind, and a dimension, blocks or numbers against the rules: each with its reason |
+| `theNextBuildingReplacesADamagedFileThatIsKept` | The old file is copied, and the reply names the copy; not when there is nothing to remember |
+| `forgettingKeepsACopyOfADamagedFile` | The copy stays, and the file is gone |
+| `whenItCannotBeWrittenTheReplySaysSo` | The reply stays a success with `remembered=false`, and the one before can be read |
+| `whenItCannotBeReadTheAnswerSaysSo` | Going on and forgetting give the error, which does not tell where the folder is on this computer |
+| `onAnUnknownServerNothingIsRemembered` | The reply says why |
+| `eachWorldOnAServerHasABuildingOfItsOwn` | The file is next to the notes of that world |
+| `ofSeveralAtTheSameTimeOneIsRemembered` | Of 20 calls at once in different places, one is remembered and the others hear that they are not |
+
 ## Signs and books (`core/writing`)
 
 ### ReadTargetTest
@@ -2972,6 +3028,7 @@ Reading the same lines, as the AI writes them to say what goes where.
 | `positionsWithSpacesInBetweenAreRefused` | A position that stands alone is named, and the hint says to write all of them in one word |
 | `whatIsNoPositionIsRefused` | Too few or too many numbers, fractions, dashes instead of `..`, `~`, numbers too large for the world, and an `at=` with nothing; the position is named |
 | `whatIsNotWrittenLikeABlockIsRefused` | Capitals, broken brackets, other keys, commas, quotes and other letters; the word is named |
+| `anIdHasNothingThatALineIsMadeOf` | Small letters, digits, `_`, `.`, `:`, `/` and `-` make an id; spaces, line breaks, brackets, quotes and `;` do not |
 | `airIsRefusedAndTheHintNamesOpen` | The hint says how to leave places out, and which tools take away |
 | `asManyPlacesAsAllowedCanBeRead` | 32,768 places in all lines together, those of `open` included |
 | `moreAreRefusedBeforeTheyAreLookedAt` | One more is refused, and so are boxes with more places than can be counted |

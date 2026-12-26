@@ -116,6 +116,12 @@ class AreaReaderTest {
 	}
 
 	@Test
+	void anIdHasNothingThatALineIsMadeOf() {
+		for (String id : List.of("stone", "minecraft:the_nether", "other-mod:walls/stone.2")) assertTrue(AreaReader.isId(id), id);
+		for (String none : List.of("", "Stone", "x n=9", "x\n- died", "x[y]", "\"x\"", "x;y")) assertFalse(AreaReader.isId(none), none);
+	}
+
+	@Test
 	void airIsRefusedAndTheHintNamesOpen() {
 		for (String air : List.of("air", "minecraft:air")) {
 			assertRefused("air is no block", "leave it out; for places where the lines before it are to change nothing, write open instead of air, such as open"

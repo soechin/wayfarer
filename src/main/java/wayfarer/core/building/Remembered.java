@@ -1,0 +1,39 @@
+package wayfarer.core.building;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+
+import java.util.function.ToIntFunction;
+
+/**
+ * What is remembered of buildings in the world that the player is in.
+ *
+ * @param building the unfinished one, or null
+ * @param refusal  why there is none to go on with; null when there is one
+ */
+public record Remembered(Unfinished building, ToolResult refusal) {
+	/** How the line about it in {@code get_status} begins. */
+	static final String LINE = "unfinished_build";
+	public static final Remembered NOTHING = new Remembered(null,
+		ToolResult.error(ErrorCode.INVALID_ARGUMENT, "no unfinished building is remembered in this world", "to begin one, call build with blocks"));
+
+	public static Remembered of(Unfinished building) {
+		return building == null ? NOTHING : new Remembered(building, null);
+	}
+
+	/** There may be one, but it cannot be read. */
+	public static Remembered unreadable(String reason, String hint) {
+		return new Remembered(null, ToolResult.error(ErrorCode.NOT_READ, reason, hint));
+	}
+
+	/**
+	 * The line for {@code get_status}, or null when there is nothing to tell.
+	 *
+	 * @param carried how many the player has of an item
+	 */
+	public String line(ToIntFunction<String> carried) {
+		if (building != null) return building.line(carried);
+		return refusal.code() == ErrorCode.NOT_READ ? Kv.of(LINE).put("unreadable", true).toString() : null;
+	}
+}
