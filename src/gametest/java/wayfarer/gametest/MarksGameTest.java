@@ -19,6 +19,7 @@ import java.io.UncheckedIOException;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.IntPredicate;
 import java.util.stream.Collectors;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -44,6 +45,9 @@ public class MarksGameTest implements FabricClientGameTest {
 	private static final int FAR = 45;
 	/** Vanilla: {@code Direction.EAST.toYRot()}. */
 	private static final float EAST = -90;
+
+	/** Measured on screenshots, from 0 for gray to 1: up to 0.03 in the stone, and 0.31 in the sky. */
+	private static final float GRAY_SATURATION = 0.1F;
 
 	/**
 	 * Colors as hues from 0 to 1, which stay the same where the gray floor shows through. Measured on screenshots: those of the way and the
@@ -123,6 +127,7 @@ public class MarksGameTest implements FabricClientGameTest {
 	private static void showsTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		teleport(ctx, server, 0, FEET, ROW);
 		ctx.runOnClient(mc -> mc.player.setYRot(EAST));
+		waitForStone(ctx, Part.FLOOR);
 		expectNone(ctx, Hue.MINT, "before the walk");
 
 		CompletableFuture<HttpResponse<String>> walk = mcp.send("goto", target(FAR, FEET, ROW));
@@ -157,6 +162,9 @@ public class MarksGameTest implements FabricClientGameTest {
 		server.runCommand("fill 5 " + FEET + " " + left + " 9 " + (FEET + 3) + " " + (WALL_ROW + 1) + " stone");
 		server.runCommand("fill 5 " + FEET + " " + (WALL_ROW + 2) + " 6 " + FEET + " " + right + " stone");
 		teleport(ctx, server, 0, FEET, WALL_ROW);
+		ctx.runOnClient(mc -> mc.player.setYRot(EAST));
+		// The wall is higher than the eyes, and the floor is not.
+		waitForStone(ctx, Part.HORIZON);
 
 		CompletableFuture<HttpResponse<String>> walk = mcp.send("goto", target(15, FEET, WALL_ROW - 4));
 		ctx.waitFor(mc -> mc.player.getX() > 1);
@@ -236,17 +244,32 @@ public class MarksGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 	}
 
+	/**
+	 * Waits until the stone is on this part of the screen, where the sky was. The game gets the blocks ready for drawing over several frames, and
+	 * before the sky the line has another hue.
+	 */
+	private static void waitForStone(ClientGameTestContext ctx, Part part) {
+		for (int tick = 0; pixels(ctx, MarksGameTest::isGray, part) == 0; tick++) {
+			if (tick == ClientGameTestContext.DEFAULT_TIMEOUT) throw new AssertionError("the stone should be on the screen");
+			ctx.waitTick();
+		}
+	}
+
+	private static boolean isGray(int rgb) {
+		return Color.RGBtoHSB(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, null)[1] < GRAY_SATURATION;
+	}
+
 	private static void expectSome(ClientGameTestContext ctx, Hue hue, Part part, String what) {
-		int pixels = pixels(ctx, hue, part);
+		int pixels = pixels(ctx, hue::has, part);
 		if (pixels == 0) throw new AssertionError(what + " should be on the screen");
 	}
 
 	private static void expectNone(ClientGameTestContext ctx, Hue hue, String when) {
-		expect(0, pixels(ctx, hue, Part.ALL), when);
+		expect(0, pixels(ctx, hue::has, Part.ALL), when);
 	}
 
 	/** How many pixels of this part of the screen have the color now. */
-	private static int pixels(ClientGameTestContext ctx, Hue hue, Part part) {
+	private static int pixels(ClientGameTestContext ctx, IntPredicate color, Part part) {
 		BufferedImage screen;
 		try {
 			screen = ImageIO.read(ctx.takeScreenshot(TestScreenshotOptions.of("marks").disableCounterPrefix()).toFile());
@@ -256,7 +279,7 @@ public class MarksGameTest implements FabricClientGameTest {
 		int pixels = 0;
 		for (int y = screen.getHeight() * part.top() / 100; y < screen.getHeight() * part.bottom() / 100; y++) {
 			for (int x = screen.getWidth() * 35 / 100; x < screen.getWidth() * 65 / 100; x++) {
-				if (hue.has(screen.getRGB(x, y))) pixels++;
+				if (color.test(screen.getRGB(x, y))) pixels++;
 			}
 		}
 		return pixels;
