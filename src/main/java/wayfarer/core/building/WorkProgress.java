@@ -20,8 +20,9 @@ public final class WorkProgress {
 	/** Design choice: enough for a mob to walk on, and to do something else meanwhile. Cost: when nothing else is left to do, the player waits. */
 	static final int LATER = 5 * WaitLimits.SECOND;
 	/**
-	 * Design choice: what is still in the way then may never go, such as an armor stand. Derived: with {@link WaitLimits#BLOCKED} for each try, it takes at
-	 * most 19 seconds of a call. Cost: a mob that is only slow leaves a gap, which the next call fills.
+	 * Design choice: what is still in the way then may never go, such as an armor stand. Derived: a try takes no time, because the player only looks, and
+	 * {@link #LATER} lies between two of them, so when nothing else is left to do, a call waits 10 seconds for it. Cost: a mob that is only slow leaves a
+	 * gap, which the next call fills.
 	 */
 	static final int MAX_TRIES = 3;
 
