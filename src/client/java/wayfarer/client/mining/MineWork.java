@@ -455,7 +455,7 @@ final class MineWork implements Action {
 					holes.mended();
 					trail.add(mending.hole());
 				} else {
-					holes.giveUp(mending.hole(), result.reason());
+					holes.failed(mending.hole(), place, result);
 				}
 			});
 			return true;

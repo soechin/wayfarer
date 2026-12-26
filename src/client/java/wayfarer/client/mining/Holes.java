@@ -15,6 +15,8 @@ import wayfarer.core.mining.MineProgress;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -82,12 +84,17 @@ final class Holes {
 	}
 
 	/**
-	 * Leaves the hole, because placing a block there has begun and failed. Design choice: not from another place either. To find that out takes 3 seconds
+	 * Takes note that placing a block in the hole has begun from there and failed. A hole at the edge of what the player sees or reaches can be out of it a
+	 * tick later, and is tried from another place. Any other is left. Design choice: not from another place either. To find that out takes 3 seconds
 	 * ({@code WaitLimits.BLOCKED}), and what is in the way, such as a mob in the hole, is so from everywhere. Cost: the hole stays although the mob may
 	 * leave.
 	 */
-	void giveUp(Pos hole, String why) {
-		attempts.giveUp(hole, why);
+	void failed(Pos hole, Pos from, ToolResult result) {
+		if (result.code() == ErrorCode.CANNOT_REACH) {
+			attempts.failed(hole, from, result.reason());
+			return;
+		}
+		attempts.giveUp(hole, result.reason());
 		progress.failed();
 	}
 
