@@ -82,6 +82,7 @@
 	"error.wayfarer.not_mined": "沒有挖完",
 	"error.wayfarer.no_item": "缺少需要的東西",
 	"error.wayfarer.not_placed": "方塊沒有放上去",
+	"error.wayfarer.not_built": "沒有蓋完",
 	"error.wayfarer.no_recipe": "沒有可用的配方",
 	"error.wayfarer.not_crafted": "沒有全部做完",
 	"error.wayfarer.not_smelted": "熔爐沒有確認",

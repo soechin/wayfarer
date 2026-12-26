@@ -62,6 +62,7 @@ ERR CODE | reason | hint=next step
 | `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again; when that fails too, pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry; when none of them fits, get some first |
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again; when that fails too, pick another place |
+| `NOT_BUILT` | build could not place a single block, or was cut short; the reason says how many it has placed | call build again with the same arguments; when that fails too, place the next block with place_block |
 | `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes; some unlock with something else, for example torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail with a minecart, and chest with something in 10 of your slots |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |

@@ -950,7 +950,7 @@
 |---|---|
 | `nothingIsBegunOnceTheTimeForWorkIsUp` | 工作時間的最後一個 tick 起，不再開始新的事 |
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
-| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後 |
+| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了多少刻 |
 
 ### RoadProgressTest
 
@@ -1164,6 +1164,50 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
 | `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的，各有自己的說明；其他原因用一般的提示 |
+
+### WorkProgressTest
+
+一次呼叫什麼時候不再開始放下一塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itGoesOnWhileNothingStopsIt` | 一開始沒有停下的理由 |
+| `theLastTickIsTold` | 全部都要結束的那一刻會說出來 |
+| `noBlockIsBegunLate` | 2 分鐘後不再開始放 |
+| `whatWouldTakeTooLongEndsTheCall` | 剩下的時間不夠做的事不會開始，之後的也不會 |
+| `severalFailuresInARowEndIt` | 在同一個地方連續失敗三次就停下 |
+| `aBlockThatWorksMakesUpForThem` | 中間成功一次就重新算 |
+| `failuresFarApartAreNoRow` | 相隔超過 5 格的失敗不會加在一起，左右和高低都一樣 |
+| `whatStopsOnlyThisWorkIsToldFirst` | 先說沒有方塊了，再說失敗，最後才說時間到 |
+| `aPostponedPlaceComesAgainLater` | 有生物擋住的位置 5 秒後再試，其他的不受影響 |
+| `aPlaceIsPostponedOnlySoOftenAndThatIsNoFailure` | 第三次就放棄，但不會讓呼叫結束 |
+
+### BlockLinesTest
+
+列出留下的方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `thereIsALineForEachKindAndReason` | 同一種方塊、同樣的原因寫在同一行 |
+| `aLongLineIsCutAndSaysSo` | 最多列 6 個範圍，由下往上；還有更多時會寫 `cut=true` |
+
+### BuildReportTest
+
+`build` 的回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFinishedBuildingTakesOneLine` | 沒有 `left` 也沒有 `stopped`，就算時間剛好到了也一樣；走不出去時有 `closed_in=true` |
+| `whatWasThereAlreadyIsTold` | 沒有事要做時，`already_there=` 會寫出已經有幾塊 |
+| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`，以及一段寫出位置和原因 |
+| `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
+| `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
+| `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
+| `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | 沒有方塊有原因時，寫出為什麼結束，或一個都沒走到 |
+| `anErrorTellsHowManyAreBuiltAndWhatIsStillThere` | 暫停的錯誤會寫出放了幾塊、還剩幾塊，以及墊腳方塊 |
+| `countingTellsWhatIsNeededAndMissing` | 每種方塊寫出設計要幾塊、還沒放幾塊、身上有幾塊 |
+| `countingWhatIsRememberedAlsoTellsTheDesign` | 會寫出設計，照著就能再呼叫一次 |
+| `countingTellsHowManyPlacesAreNotLoaded` | 有一部分遠到看不見時，會寫 `not_loaded=` |
 
 ## 合成（`core/crafting`）
 

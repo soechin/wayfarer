@@ -950,7 +950,7 @@ How long one call works.
 |---|---|
 | `nothingIsBegunOnceTheTimeForWorkIsUp` | From the last tick of the working time on nothing new begins |
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | Something that would take longer than what is left of the call is not begun, and nothing after it |
-| `theLastTickIsTold` | Only the last tick of all is told as the last |
+| `theLastTickIsTold` | Only the last tick of all is told as the last; how many have passed is counted |
 
 ### RoadProgressTest
 
@@ -1164,6 +1164,50 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
 | `eachReasonHasANextStep` | For what is in the way, what would fall and what is out of reach, each with its text; other reasons have the usual one |
+
+### WorkProgressTest
+
+When one call begins with no further block.
+
+| Test | What it checks |
+|---|---|
+| `itGoesOnWhileNothingStopsIt` | At first nothing stops it |
+| `theLastTickIsTold` | The tick at which everything has to be over is told |
+| `noBlockIsBegunLate` | After 2 minutes no block is begun |
+| `whatWouldTakeTooLongEndsTheCall` | What does not fit into the time that is left is not begun, and nothing after it |
+| `severalFailuresInARowEndIt` | It stops after three failures in the same place |
+| `aBlockThatWorksMakesUpForThem` | A success in between starts the count again |
+| `failuresFarApartAreNoRow` | Failures more than 5 blocks apart, to the side or in height, do not add up |
+| `whatStopsOnlyThisWorkIsToldFirst` | That no blocks are left is told before failures, and these before the time |
+| `aPostponedPlaceComesAgainLater` | A place with a mob in it is tried again after 5 seconds, and others meanwhile |
+| `aPlaceIsPostponedOnlySoOftenAndThatIsNoFailure` | The third time it is given up, and it never ends the call |
+
+### BlockLinesTest
+
+The lines about blocks that are left.
+
+| Test | What it checks |
+|---|---|
+| `thereIsALineForEachKindAndReason` | Blocks of one kind with the same reason are in one line |
+| `aLongLineIsCutAndSaysSo` | At most 6 boxes are told, from the bottom up, and `cut=true` when there are more |
+
+### BuildReportTest
+
+What the reply of `build` says.
+
+| Test | What it checks |
+|---|---|
+| `aFinishedBuildingTakesOneLine` | Neither `left` nor `stopped` is there, even when the time was just up; `closed_in=true` when no way leads out |
+| `whatWasThereAlreadyIsTold` | When there was nothing to do, `already_there=` says how many blocks stand |
+| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`, `stopped=` and a section with the places and why |
+| `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
+| `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
+| `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |
+| `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | When no block has a reason, it is why the call ended, or that none was reached |
+| `anErrorTellsHowManyAreBuiltAndWhatIsStillThere` | The error of a pause says how many blocks are built and left, and names the helper blocks |
+| `countingTellsWhatIsNeededAndMissing` | For each kind how many the design has, how many are left and how many are carried |
+| `countingWhatIsRememberedAlsoTellsTheDesign` | The design is there in the form in which it can be given again |
+| `countingTellsHowManyPlacesAreNotLoaded` | `not_loaded=` when a part is too far away to see |
 
 ## Crafting (`core/crafting`)
 

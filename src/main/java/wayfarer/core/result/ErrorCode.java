@@ -36,6 +36,8 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry; when none of them fits, get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again; when that fails too, pick another place"),
+	/** build could not place a single block, or something ended it before it was done; the reason says how many it has placed. */
+	NOT_BUILT("call build again with the same arguments; when that fails too, place the next block with place_block"),
 	/**
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.

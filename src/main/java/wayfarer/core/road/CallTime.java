@@ -21,6 +21,11 @@ public final class CallTime {
 		return ++ticks >= max;
 	}
 
+	/** How many have passed. */
+	public int ticks() {
+		return ticks;
+	}
+
 	/** Whether there is time to begin something that takes so many ticks. If not, nothing is begun any more. */
 	public boolean hasTimeFor(int more) {
 		late |= ticks >= work || ticks + more > max;

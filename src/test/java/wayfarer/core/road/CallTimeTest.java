@@ -2,6 +2,7 @@ package wayfarer.core.road;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,7 +31,9 @@ class CallTimeTest {
 
 	@Test
 	void theLastTickIsTold() {
+		assertEquals(0, time.ticks());
 		pass(13);
 		assertTrue(time.tick());
+		assertEquals(14, time.ticks());
 	}
 }
