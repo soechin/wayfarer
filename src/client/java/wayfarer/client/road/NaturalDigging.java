@@ -31,13 +31,18 @@ public final class NaturalDigging {
 	}
 
 	/**
-	 * Checks whether a natural block may and can be dug. It has to stay when a player may have put something on it, such as a torch or a door.
+	 * Why a natural block has to stay wherever the player stands, or null: a player may have put something on it, such as a torch or a door.
 	 *
 	 * @param natural what counts as natural
 	 */
-	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
+	public static String carries(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
 		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !natural.test(player.level().getBlockState(at))).findFirst()
-			.map(at -> Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.name(player.level(), at) + " would come off or down with it")))
-			.orElseGet(() -> Breaking.ready(player, pos, false));
+			.map(at -> BlockSurroundings.name(player.level(), at) + NaturalBlocks.GOES_WITH_IT).orElse(null);
+	}
+
+	/** Checks whether a natural block may and can be dug, see {@link #carries}. */
+	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
+		String carries = carries(player, pos, natural);
+		return carries == null ? Breaking.ready(player, pos, false) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, carries));
 	}
 }

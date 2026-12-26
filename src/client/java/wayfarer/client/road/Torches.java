@@ -14,6 +14,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.Darkness;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The torches that the player puts up on the way, as long as they carry any: one on the floor where they stand when it is {@link Darkness dark}
@@ -27,6 +28,7 @@ public final class Torches {
 	public static final int LIGHT = Blocks.TORCH.defaultBlockState().getLightEmission();
 
 	private final LocalPlayer player;
+	private final Predicate<Pos> where;
 	/** Where the last one was to go. One that does not hold there, as on leaves, is not tried again before the player is somewhere else. */
 	private Pos last;
 	/** Whether one could not be placed that should have held, as on a server that does not allow it. */
@@ -34,12 +36,18 @@ public final class Torches {
 	private int placed;
 
 	public Torches(LocalPlayer player) {
+		this(player, _ -> true);
+	}
+
+	/** @param where in which places the player may put one up */
+	public Torches(LocalPlayer player, Predicate<Pos> where) {
 		this.player = player;
+		this.where = where;
 	}
 
 	/** Putting up a torch where the player stands, or null when there is none to put up. */
 	public Ready ready(Pos place) {
-		if (failed || place.equals(last) || Carried.count(player, Items.TORCH) == 0 || !isDark(place)) return null;
+		if (failed || place.equals(last) || !where.test(place) || Carried.count(player, Items.TORCH) == 0 || !isDark(place)) return null;
 		last = place;
 		Ready torch = Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(Carried.id(Items.TORCH), Map.of()));
 		return torch.action() == null ? null : torch;

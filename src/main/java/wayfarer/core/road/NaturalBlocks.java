@@ -16,6 +16,8 @@ import java.util.stream.Stream;
  * blocks, bone blocks, potent sulfur and mossy cobblestone. What is common in the world stays in, such as sandstone and glowstone.
  */
 public final class NaturalBlocks {
+	/** Why one stays that carries something else, after the name of that. */
+	public static final String GOES_WITH_IT = " would come off or down with it";
 	/** What the ground is made of besides rock. */
 	public static final Set<String> GROUND = Set.of("dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium", "mud",
 		"muddy_mangrove_roots", "moss_block", "pale_moss_block", "crimson_nylium", "warped_nylium", "sand", "red_sand", "gravel", "clay",
