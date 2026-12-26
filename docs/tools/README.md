@@ -16,6 +16,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [build](build.md) | Places all blocks of a design that the AI writes, such as a house, a wall or a portal frame, goes around it by itself and remembers what is not finished; answers when it is done, or after a part of it, with what is left, why, and what is missing |
 | [level_ground](level_ground.md) | Makes the ground of an area flat or hollows out a room: digs what is natural above the floor and fills the holes in it, walks around by itself, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
+| [tear_down](tear_down.md) | Takes down blocks that somebody has placed, such as a house, a wall or a bridge, of which the AI names the kinds and the places: from the top down, walks around by itself, and picks up what drops; leaves natural blocks and what can have something in it; answers when it is done, or after a part of it, with what is left and why |
 | [craft](craft.md) | Crafts an item from what the player carries, with the recipes in their recipe book; answers when it is made, or what is missing |
 | [smelt](smelt.md) | Takes out of a furnace, blast furnace or smoker what is done, and puts in items with just enough fuel; answers at once, and an event tells when it is done |
 | [brew](brew.md) | Takes out of a brewing stand what is done, and puts in up to three bottles with an ingredient, and blaze powder when there is no fuel; answers at once, and an event tells when it is done |
@@ -66,6 +67,7 @@ ERR CODE | reason | hint=next step
 | `NOT_PLACED` | place_block stopped before the block was there for good | call place_block again; when that fails too, pick another place |
 | `NOT_BUILT` | build could not place a single block, or was cut short; the reason says how many it has placed | call build again with the same arguments; when that fails too, place the next block with place_block |
 | `NOT_LEVELED` | level_ground could not dig or place a single block, or was cut short; the reason says how many it has dug and placed | call level_ground again with the same arguments; when that fails too, dig the next block with break_block or fill the next hole with place_block |
+| `NOT_TORN_DOWN` | tear_down could not take down a single block, or was cut short; the reason says how many it has taken down | call tear_down again with the same arguments; when that fails too, take the next block away with break_block |
 | `NO_RECIPE` | The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an ingredient does not change those bottles | get what it is made of, which unlocks most recipes; some unlock with something else, for example torch with a stone_pickaxe, boats when you are in water, cauldron with a water_bucket, rail with a minecart, and chest with something in 10 of your slots |
 | `NOT_CRAFTED` | craft stopped before everything was made; the reason says how much is | call craft again for the rest |
 | `NOT_SMELTED` | smelt stopped before the server confirmed what it did with the furnace | call smelt again without an item to see what is in the furnace |
@@ -274,7 +276,7 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 
 | Text | When |
 |---|---|
-| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, `mine` how many blocks are gone, `build` how many are there, and `level_ground` how many are dug or filled |
+| `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, `mine` how many blocks are gone, `build` how many are there, `level_ground` how many are dug or filled, and `tear_down` how many are taken down |
 | `AI: could not walk there: no way found` | A call has just failed. It is shown for 4 seconds, with the kind of error only; the AI is told the details. A fight or a pause does not count |
 | `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
@@ -290,10 +292,10 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine`, `build` and `level_ground` on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
+| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine`, `build`, `level_ground` and `tear_down` on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
 | A mint frame around the block of the target | All of the time that these tools walk |
-| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine`, `build`, `level_ground` and `break_block` |
-| A see-through block in a violet frame where one will be placed | `make_path`, `mine`, `build`, `level_ground` and `place_block` |
+| An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine`, `build`, `level_ground`, `tear_down` and `break_block` |
+| A see-through block in a violet frame where one will be placed | `make_path`, `mine`, `build`, `level_ground`, `tear_down` and `place_block` |
 | A violet frame around the block that is used, such as a chest, a lever, a bed or a sign | The tools that use a block |
 | A red outline around one mob, as vanilla has for glowing ones | A fight: the mob that is hit, or to which the player goes, such as an archer, or the animal that is hunted |
 

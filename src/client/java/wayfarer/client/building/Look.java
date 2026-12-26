@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** The world around the player in one tick, and where they get to in it. Client thread only. */
 final class Look {
@@ -64,12 +65,24 @@ final class Look {
 
 	/** Whether a player at {@code from} can still get away from the building when that block is there. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		return !WaysOut.isClosedIn(without(from, block), region().ticks().size(), plot.box());
+		return !WaysOut.isClosedIn(without(from, block), region().ticks().size(), plot::isWithin);
 	}
 
 	/** The same as the world is now, for a place from which they may not get back to where they are. */
 	boolean leavesWayOut(Pos from) {
-		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), plot.box());
+		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), plot::isWithin);
+	}
+
+	/**
+	 * Whether a player at {@code from} gets no more to where others of these blocks are under their feet once that one is gone, although they do now.
+	 *
+	 * @param isLeft whether a block is one of them
+	 */
+	boolean cutsOff(Pos from, Pos block, Predicate<Pos> isLeft) {
+		Grid after = WaysOut.with(ground, block, plot.cell(block)).andBack();
+		Predicate<Pos> isOn = place -> isLeft.test(place.down(1)) || isLeft.test(place);
+		return WaysOut.cutOff(after, block, region()::has, without(from, block)).stream()
+			.anyMatch(place -> without(place, block).ticks().keySet().stream().anyMatch(isOn));
 	}
 
 	/** Where the player gets to from there when that block has closed a way. */

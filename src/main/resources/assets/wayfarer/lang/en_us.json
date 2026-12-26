@@ -52,6 +52,7 @@
 	"tool.wayfarer.place_block": "place the block",
 	"tool.wayfarer.build": "build",
 	"tool.wayfarer.level_ground": "level the ground",
+	"tool.wayfarer.tear_down": "take blocks down",
 	"tool.wayfarer.switch_block": "switch the block",
 	"tool.wayfarer.use": "use the item",
 	"tool.wayfarer.craft": "craft",

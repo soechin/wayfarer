@@ -52,6 +52,7 @@
 	"tool.wayfarer.place_block": "放置方塊",
 	"tool.wayfarer.build": "蓋東西",
 	"tool.wayfarer.level_ground": "整地",
+	"tool.wayfarer.tear_down": "拆東西",
 	"tool.wayfarer.switch_block": "操作門或開關",
 	"tool.wayfarer.use": "使用物品",
 	"tool.wayfarer.craft": "合成",

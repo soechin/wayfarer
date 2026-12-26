@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
@@ -34,6 +35,11 @@ abstract class Plot {
 
 	/** What the work takes up. */
 	abstract Box box();
+
+	/** Whether a player at that place has not got away from the work yet. */
+	boolean isWithin(Pos place) {
+		return WaysOut.isAt(box(), place);
+	}
 
 	/** What the place means for walking once the work there is done. */
 	abstract Cell cell(Pos place);

@@ -257,9 +257,14 @@ abstract class DigWork implements Action {
 	private boolean may(Look look, Task task, Pos place, int higher) {
 		Pos pos = task.pos();
 		if (!attempts.mayTry(pos, place.up(higher)) || !mayFrom(place.y(), higher, task) || task.digs() && !DigOrder.mayDigFrom(place, pos)) return false;
-		if (!look.closes(pos) || look.leavesWayOut(helpers.foot(place), pos)) return true;
+		if (!look.closes(pos) || keepsWay(look, helpers.foot(place), pos)) return true;
 		steps.add(pos);
 		return false;
+	}
+
+	/** Whether the player may do something at {@code pos} from there although it closes a way. */
+	boolean keepsWay(Look look, Pos from, Pos pos) {
+		return look.leavesWayOut(from, pos);
 	}
 
 	/** @param done what to do once it is dug or placed */
@@ -312,11 +317,16 @@ abstract class DigWork implements Action {
 	/** Looks once more at what was out of reach if something was done since; answers whether it was. */
 	boolean tryAgain() {
 		if (!changed) return false;
+		forgetReach();
+		changed = false;
+		return true;
+	}
+
+	/** Looks once more at what was out of reach. */
+	final void forgetReach() {
 		outOfReach.clear();
 		steps.clear();
 		stands.worked();
-		changed = false;
-		return true;
 	}
 
 	/** Takes note that nothing more can be done. */

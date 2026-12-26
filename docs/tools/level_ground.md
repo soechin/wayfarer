@@ -59,7 +59,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 
 | What | Next step |
 |---|---|
-| What is not natural, because somebody may have built it. A log on which no leaves have grown counts as built, too | Take it away with `break_block`, if nobody needs it |
+| What is not natural, because somebody may have built it. A log on which no leaves have grown counts as built, too | Take it away with `break_block` or [tear_down](tear_down.md), if nobody needs it |
 | The ground below something like that, down to the floor, so that no house hangs in the air, and what something is attached to, such as a torch | The same |
 | Water and lava above the floor, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
 | Ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair | Craft a better pickaxe |
@@ -85,7 +85,7 @@ A hill is dug from the top down, the highest layer that is left together with th
 
 Something that may go away, such as a mob in a hole, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
-While it works, other calls of `level_ground` and `build` are answered with `BUSY`.
+While it works, other calls of `level_ground`, `build` and `tear_down` are answered with `BUSY`.
 
 ## When it stops
 
@@ -140,7 +140,7 @@ A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls 
 - `NOT_LEVELED`
   - Nothing could be dug or placed; the reason says why.
   - The player respawned or changed dimension, or the AI cancelled the call.
-- `BUSY`: another call of `level_ground` or `build` is at work, or another action.
+- `BUSY`: another call of `level_ground`, `build` or `tear_down` is at work, or another action.
 - `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
 
 ## Tests

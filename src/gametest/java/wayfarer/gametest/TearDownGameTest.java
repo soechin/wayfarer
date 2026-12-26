@@ -1,0 +1,271 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
+import wayfarer.client.PauseControls;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.placeDoor;
+import static wayfarer.gametest.BlockScene.player;
+import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
+import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
+import static wayfarer.gametest.BuildScene.fill;
+import static wayfarer.gametest.BuildScene.flag;
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.checkStart;
+
+/** What {@code tear_down} takes away, what it leaves and why, and that the player gets up to it, down again and away from it. */
+public class TearDownGameTest implements FabricClientGameTest {
+	private static final String AGAIN = ", then call tear_down again with the same arguments";
+	private static final String NATURAL = "the world itself makes blocks of this kind, and natural=true is not set";
+	private static final String CAN_HOLD = "it can have something in it";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			digAtOnce(ctx, server);
+			takesDownAHouseAndLeavesTheChest(ctx, server, mcp);
+			takesDownABridgeFromItsFarEnd(ctx, server, mcp);
+			comesDownWithThePoleUnderTheirFeet(ctx, server, mcp);
+			takesDownATowerOnlyFromWhereItsTopIsInReach(ctx, server, mcp);
+			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
+			digAsUsual(ctx, server);
+			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
+			leavesWhatHoldsWaterBack(ctx, server, mcp);
+			leavesWhatCarriesSomethingElse(ctx, server, mcp);
+			letsNothingFallOnThePlayer(ctx, server, mcp);
+			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
+			goesOnAfterAPause(ctx, server, mcp);
+			tellsThatTheBuildingIsStillRemembered(ctx, server, mcp);
+			tellsThatNothingOfItStands(ctx, server, mcp);
+		}
+	}
+
+	private static JsonObject natural(String blocks) {
+		JsonObject o = blocks(blocks);
+		o.addProperty("natural", true);
+		return o;
+	}
+
+	/** One box around all of it for each kind, and the ground in the same list, as when all lines of {@code inspect_area} are pasted. */
+	private static void takesDownAHouseAndLeavesTheChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -6);
+		fill(ctx, server, new BlockPos(-6, Y, -2), new BlockPos(6, Y, 10), "grass_block");
+		fill(ctx, server, new BlockPos(-4, FEET, 0), new BlockPos(4, FEET + 5, 8), "cobblestone");
+		fill(ctx, server, new BlockPos(-3, FEET + 1, 1), new BlockPos(3, FEET + 4, 7), "air");
+		for (int x : new int[] {-4, 4}) placeAsGenerated(ctx, server, new BlockPos(x, FEET + 2, 4), "glass");
+		fill(ctx, server, new BlockPos(0, FEET + 1, 0), new BlockPos(0, FEET + 2, 0), "air");
+		placeDoor(ctx, server, new BlockPos(0, FEET + 1, 0), "oak_door", "facing=south");
+		placeAsGenerated(ctx, server, new BlockPos(-3, FEET + 3, 4), "wall_torch[facing=east]");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET + 3, -1), "wall_torch[facing=north]");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET + 1, 1), "torch");
+		fill(ctx, server, new BlockPos(-1, FEET + 1, 4), new BlockPos(0, FEET + 1, 5), "red_carpet");
+		placeAsGenerated(ctx, server, new BlockPos(-3, FEET + 1, 7), "red_bed[part=foot,facing=east]");
+		placeAsGenerated(ctx, server, new BlockPos(-2, FEET + 1, 7), "red_bed[part=head,facing=east]");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET + 1, 7), "crafting_table");
+		BlockPos chest = new BlockPos(2, FEET + 1, 7);
+		placeAsGenerated(ctx, server, chest, "chest");
+		server.runCommand("item replace block " + chest.getX() + " " + chest.getY() + " " + chest.getZ() + " container.0 with diamond 5");
+		carry(ctx, server, 0, List.of("diamond_pickaxe", "dirt 4"));
+		String around = " at=-5..5,251..256,-1..9\n";
+		String reply = mcp.call(ctx, "tear_down", blocks("cobblestone" + around + "glass" + around + "torch" + around + "oak_door" + around + "red_carpet" + around + "red_bed" + around
+			+ "crafting_table" + around + "chest" + around + "- grass_block n=81 at=-4..4,250,0..8"));
+		// Floor and roof of 9 by 9, walls of 32 by 4 less the doorway and two windows, which is 286, the windows, and 10 things in and at them.
+		checkStart("OK broke=298 left=82 pos=", reply, "a house");
+		checkEnd("\nleft\n- chest at=2,252,7 why=\"" + CAN_HOLD + "\"\n- grass_block n=81 at=-4..4,250,0..8 why=\"" + NATURAL + "\"", reply, "a house");
+		checkThere(server, "after a house", "grass_block at=-6..6,250,-2..10", "chest at=2,252,7");
+		if (!server.computeOnServer(s -> s.overworld().getBlockEntity(chest) instanceof Container box && box.getItem(0).getCount() == 5)) {
+			throw new AssertionError("a house: the chest should still have what was in it");
+		}
+		expectCarried(ctx, server, "cobblestone 286, crafting_table 1, diamond_pickaxe 1, dirt 4, oak_door 1, red_bed 1, red_carpet 4, torch 3", "after a house");
+	}
+
+	/**
+	 * Between two hills that are too high to come down from. Whoever begins with the nearest block leaves the far end where they do not reach it any more. The
+	 * list names a box with both hills in it.
+	 */
+	private static void takesDownABridgeFromItsFarEnd(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -10);
+		fill(ctx, server, new BlockPos(-11, FEET, -2), new BlockPos(-7, FEET + 4, 2), "stone");
+		fill(ctx, server, new BlockPos(7, FEET, -2), new BlockPos(11, FEET + 4, 2), "stone");
+		fill(ctx, server, new BlockPos(-6, FEET + 4, 0), new BlockPos(6, FEET + 4, 0), "oak_planks");
+		GotoDriver.teleport(ctx, server, 0, FEET + 5, 0);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		checkStart("OK broke=13 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=-11..11,255,-2..2")), "a bridge under the player");
+		checkThere(server, "after a bridge", "stone at=-11..-7,251..255,-2..2;7..11,251..255,-2..2");
+	}
+
+	private static void comesDownWithThePoleUnderTheirFeet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 3, 3);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "cobblestone");
+		GotoDriver.teleport(ctx, server, 0, FEET + 12, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkStart("OK broke=12 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=0,251..262,0")), "a pole under the player");
+		checkThere(server, "after a pole");
+		expectCarried(ctx, server, "cobblestone 12, iron_pickaxe 1", "after a pole");
+	}
+
+	/** From the ground, its lower part would be in reach. The way up stays, because it is natural. */
+	private static void takesDownATowerOnlyFromWhereItsTopIsInReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -9, 3);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "cobblestone");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "dirt 8"));
+		JsonObject tower = blocks("cobblestone at=0,251..262,0");
+		String reply = mcp.call(ctx, "tear_down", tower);
+		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 12 blocks are left: ", reply, "a tower without a way up");
+		checkThere(server, "after a tower without a way up", "cobblestone at=0,251..262,0");
+		StringBuilder steps = new StringBuilder("stone at=");
+		for (int height = 1; height <= 7; height++) {
+			fill(ctx, server, new BlockPos(height - 8, FEET, 0), new BlockPos(height - 8, Y + height, 0), "stone");
+			steps.append(height == 1 ? "" : ";").append(height - 8).append(",251..").append(Y + height).append(",0");
+		}
+		checkStart("OK broke=12 pos=", mcp.call(ctx, "tear_down", tower), "a tower with a way up");
+		checkThere(server, "after a tower with a way up", steps.toString());
+	}
+
+	/** As high as the hand gets from on top of three helper blocks. */
+	private static void takesTheHelperBlocksAwayAgain(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 8, 0), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_shovel", "dirt 8"));
+		checkStart("OK broke=1 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=0,259,0")), "a block high up");
+		checkThere(server, "after a block high up");
+		expectCarried(ctx, server, "dirt 8, iron_shovel 1, oak_planks 1", "after a block high up");
+	}
+
+	private static void leavesLogsUnlessTheAiSaysSo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-2, FEET, 0), new BlockPos(2, FEET + 1, 0), "oak_log");
+		fill(ctx, server, new BlockPos(-2, FEET + 2, 0), new BlockPos(2, FEET + 2, 0), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		String wall = "oak_log at=-2..2,251..253,0\noak_planks at=-2..2,251..253,0";
+		String reply = mcp.call(ctx, "tear_down", blocks(wall));
+		checkStart("OK broke=5 left=10 pos=", reply, "a log wall");
+		checkEnd(" hint=\"leave what belongs to the ground or to a tree; to take down the others, call tear_down with natural=true and lines for only these\"\ngot\n- oak_planks n=5"
+			+ "\nleft\n- oak_log n=10 at=-2..2,251..252,0 why=\"" + NATURAL + "\"", reply, "a log wall");
+		checkThere(server, "after a log wall", "oak_log at=-2..2,251..252,0");
+		checkStart("OK broke=10 pos=", mcp.call(ctx, "tear_down", natural(wall)), "a log wall with natural=true");
+		checkThere(server, "after a log wall with natural=true");
+	}
+
+	private static void leavesWhatHoldsWaterBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -5, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET + 1, 1), "cobblestone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 1, 0), "air");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "water");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String reply = mcp.call(ctx, "tear_down", blocks("cobblestone at=-1..1,251..252,-1..1\nwater at=0,251,0"));
+		checkStart("OK broke=12 left=5 pos=", reply, "a well");
+		checkEnd(" hint=\"place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there\"\ngot\n- cobblestone n=12\nleft\n"
+			+ "- cobblestone n=4 at=0,251,-1;-1,251,0;1,251,0;0,251,1 why=\"water is beside it, which would flow out\"\n- water at=0,251,0 why=\"tear_down takes away no water\"", reply, "a well");
+		checkThere(server, "after a well", "cobblestone at=0,251,-1;-1,251,0;1,251,0;0,251,1", "water at=0,251,0");
+	}
+
+	private static void leavesWhatCarriesSomethingElse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 1, 0), "cobblestone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 1, -1), "wall_torch[facing=north]");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET + 2, 0), "poppy");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String reply = mcp.call(ctx, "tear_down", blocks("cobblestone at=-1..1,251..252,0"));
+		checkStart("OK broke=5 left=1 pos=", reply, "a wall with a torch");
+		checkEnd("\nleft\n- cobblestone at=0,252,0 why=\"wall_torch at 0,252,-1 would come off or down with it\"", reply, "a wall with a torch");
+		checkThere(server, "after a wall with a torch", "cobblestone at=0,252,0", "wall_torch at=0,252,-1");
+	}
+
+	/** The sand is not in the list, so it only comes down. */
+	private static void letsNothingFallOnThePlayer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		fill(ctx, server, new BlockPos(-1, FEET + 3, -1), new BlockPos(1, FEET + 3, 1), "oak_planks");
+		fill(ctx, server, new BlockPos(-1, FEET + 4, -1), new BlockPos(1, FEET + 4, 1), "sand");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		checkStart("OK broke=9 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=-1..1,254,-1..1")), "a ceiling with sand on it");
+		checkThere(server, "after a ceiling with sand on it", "sand at=-1..1,251,-1..1");
+		if (!server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth())) throw new AssertionError("a ceiling with sand on it: the player should not be hurt");
+	}
+
+	/** It has room for two more of 64 cobblestones. Glass drops nothing, so it needs none. */
+	private static void stopsBeforeAnythingIsLeftBehind(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(ctx, server, new BlockPos(-2, FEET, 0), new BlockPos(2, FEET, 0), "cobblestone");
+		fill(ctx, server, new BlockPos(-2, FEET + 1, 0), new BlockPos(2, FEET + 1, 0), "glass");
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stick 64"));
+		items.set(0, "iron_pickaxe");
+		items.set(1, "cobblestone 62");
+		carry(ctx, server, 0, items);
+		JsonObject wall = blocks("cobblestone at=-2..2,251..252,0\nglass at=-2..2,251..252,0");
+		checkStart("OK broke=7 left=3 stopped=inventory_full pos=", mcp.call(ctx, "tear_down", wall), "with room for two");
+		expectCarried(ctx, server, "cobblestone 64, iron_pickaxe 1, stick 2176", "with room for two");
+		String full = mcp.call(ctx, "tear_down", wall);
+		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 3 blocks are left: ", full, "with a full inventory");
+		checkEnd(" | hint=put things into a chest or drop some" + AGAIN, full, "with a full inventory");
+	}
+
+	private static void goesOnAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-2, FEET, -1), new BlockPos(2, FEET, 1), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		JsonObject floor = blocks("oak_planks at=-2..2,251,-1..1");
+		var tearing = mcp.send("tear_down", floor);
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-2, FEET, -1, 2, FEET, 1).filter(mc.level::isEmptyBlock).count() >= 4);
+		check("ERR BUSY | already taking blocks down | hint=call it again when the other call has answered", mcp.call(ctx, "build", blocks("dirt at=0,252,0")), "building meanwhile");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "tear_down", tearing);
+		checkStart("ERR PAUSED | the user paused you while taking down blocks at -2..2,251,-1..1; so far broke=", paused, "pausing in the middle");
+		checkKeyboard(ctx, "after pausing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK broke=", mcp.call(ctx, "tear_down", floor), "after a pause");
+		checkThere(server, "after a pause");
+		expectCarried(ctx, server, "iron_axe 1, oak_planks 15", "after a pause");
+	}
+
+	private static void tellsThatTheBuildingIsStillRemembered(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(1, FEET, 0), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		JsonObject counting = blocks("oak_planks at=0..4,251,0");
+		counting.addProperty("only_count", true);
+		checkStart("OK blocks=5 left=3", mcp.call(ctx, "build", counting), "a building to remember");
+		String reply = mcp.call(ctx, "tear_down", blocks("oak_planks at=0..1,251,0"));
+		checkStart("OK broke=2 pos=", reply, "a part of a building");
+		checkEnd("\nunfinished_build at=0..4,251,0 dim=minecraft:overworld still_remembered=true hint=\"to no longer remember it, call build with only forget=true; to go on with it, call"
+			+ " build without blocks\"", reply, "a part of a building");
+		checkStart("OK forgotten=true", mcp.call(ctx, "build", flag("forget")), "the building");
+	}
+
+	private static void tellsThatNothingOfItStands(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		placeAsGenerated(ctx, server, new BlockPos(2, FEET, 0), "oak_planks");
+		carry(ctx, server, 0, List.of());
+		check("OK broke=0 none_there=true pos=0,251,0", mcp.call(ctx, "tear_down", blocks("cobblestone at=-3..3,251..254,-3..3")), "a house that is gone");
+		check("ERR INVALID_ARGUMENT | there is no block cobbelstone | hint=write the id of the block, as inspect_area tells it",
+			mcp.call(ctx, "tear_down", blocks("cobbelstone at=0,251,0")), "a block that does not exist");
+	}
+}

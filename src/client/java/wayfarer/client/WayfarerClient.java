@@ -41,6 +41,7 @@ import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
 import wayfarer.client.tools.SmithTool;
 import wayfarer.client.tools.SwitchBlockTool;
+import wayfarer.client.tools.TearDownTool;
 import wayfarer.client.tools.TradeTool;
 import wayfarer.client.tools.UseTool;
 import wayfarer.client.tools.WriteTextTool;
@@ -138,6 +139,7 @@ public class WayfarerClient implements ClientModInitializer {
 		PlaceBlockTool.register(registry, player);
 		BuildTool.register(registry, player);
 		LevelGroundTool.register(registry, player);
+		TearDownTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		BrewTool.register(registry, player, brews);
