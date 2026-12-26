@@ -219,7 +219,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 	private static void picksUpWhatHungOnABlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -4);
 		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 0), "cobblestone");
-		server.runCommand("summon item_frame 0 " + FEET + " 1 {Facing:3b,Item:{id:\"minecraft:diamond\",count:1}}");
+		server.runCommand("summon item_frame 0 " + FEET + " 1 {Facing:3b,block_pos:[I;0," + FEET + ",1],Item:{id:\"minecraft:diamond\",count:1}}");
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemFrame.class, new AABB(new BlockPos(0, FEET, 1))).size() == 1);
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		checkStart("OK broke=2 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=0,251..252,0")), "blocks with an item frame");
@@ -230,7 +230,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 	private static void getsPastWhatHangsAndStandsInFront(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -4);
 		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 1, 0), "cobblestone");
-		server.runCommand("summon painting 0 " + (FEET + 1) + " -1 {facing:2b,variant:\"minecraft:kebab\"}");
+		server.runCommand("summon painting 0 " + (FEET + 1) + " -1 {facing:2b,block_pos:[I;0," + (FEET + 1) + ",-1],variant:\"minecraft:kebab\"}");
 		server.runCommand("summon armor_stand 1.5 " + FEET + " -0.5");
 		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(new BlockPos(0, FEET, 0)).inflate(2)).size() == 2);
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
@@ -244,13 +244,19 @@ public class TearDownGameTest implements FabricClientGameTest {
 		build(ctx, server, 0, -4);
 		fill(ctx, server, new BlockPos(-4, FEET, 0), new BlockPos(4, FEET + 3, 0), "cobblestone");
 		for (BlockPos pos : BlockPos.betweenClosed(-4, FEET, 0, 4, FEET + 3, 0)) {
-			server.runCommand("summon item_frame " + pos.getX() + " " + pos.getY() + " -1 {Facing:2b}");
-			server.runCommand("summon item_frame " + pos.getX() + " " + pos.getY() + " 1 {Facing:3b}");
+			summonItemFrame(server, pos.north(), 2);
+			summonItemFrame(server, pos.south(), 3);
 		}
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemFrame.class, new AABB(new BlockPos(0, FEET, 0)).inflate(9)).size() == 72);
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		checkStart("OK broke=36 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=-4..4,251..254,0")), "a wall with item frames on both sides");
 		expectCarried(ctx, server, "cobblestone 36, iron_pickaxe 1, item_frame 72", "after a wall with item frames on both sides");
+	}
+
+	/** @param facing vanilla: 2 to the north, 3 to the south ({@code Direction}) */
+	private static void summonItemFrame(TestServerContext server, BlockPos pos, int facing) {
+		String at = pos.getX() + "," + pos.getY() + "," + pos.getZ();
+		server.runCommand("summon item_frame " + at.replace(',', ' ') + " {Facing:" + facing + "b,block_pos:[I;" + at + "]}");
 	}
 
 	/** At the end of a tunnel, so that there is no other side. */
@@ -284,15 +290,16 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkThere(server, "after sand on a block");
 	}
 
+	/** The planks have a gap beside them, because the cobweb would catch what they drop. */
 	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		placeAsGenerated(ctx, server, new BlockPos(-1, FEET, 0), "cobblestone");
 		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "snow_block");
 		placeAsGenerated(ctx, server, new BlockPos(1, FEET, 0), "cobweb");
-		placeAsGenerated(ctx, server, new BlockPos(2, FEET, 0), "oak_planks");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET, 0), "oak_planks");
 		carry(ctx, server, 0, List.of());
 		String nothing = "with what you carry, it would break and drop nothing; it takes a ";
-		String reply = mcp.call(ctx, "tear_down", natural("snow_block at=-1..2,251,0\ncobblestone at=-1..2,251,0\ncobweb at=-1..2,251,0\noak_planks at=-1..2,251,0"));
+		String reply = mcp.call(ctx, "tear_down", natural("snow_block at=-1..3,251,0\ncobblestone at=-1..3,251,0\ncobweb at=-1..3,251,0\noak_planks at=-1..3,251,0"));
 		checkStart("OK broke=1 left=3 pos=", reply, "blocks that need a tool");
 		checkEnd("\nleft\n- cobblestone at=-1,251,0 why=\"" + nothing + "wooden_pickaxe or a better one\"\n- snow_block at=0,251,0 why=\"" + nothing
 			+ "wooden_shovel or a better one\"\n- cobweb at=1,251,0 why=\"" + nothing + "wooden_sword or a better one\"", reply, "blocks that need a tool");
