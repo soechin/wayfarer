@@ -26,7 +26,7 @@ final class Look {
 	/** The same for one who does. */
 	final Grid grid;
 	final Pos place;
-	private final Site site;
+	private final Plot plot;
 	/** The world without the pillar on which the player stands, because it goes before they walk. */
 	private final Grid ground;
 	private final Pos foot;
@@ -35,9 +35,14 @@ final class Look {
 	private final List<Region> below = new ArrayList<>();
 	private Region region;
 
-	Look(LocalPlayer player, Site site, Helpers helpers) {
-		this.site = site;
-		blocks = Walking.around(player).withoutDoorways();
+	Look(LocalPlayer player, Plot plot, Helpers helpers) {
+		this(player, plot, helpers, Walking.around(player).withoutDoorways());
+	}
+
+	/** @param blocks as {@link #blocks} */
+	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
+		this.plot = plot;
+		this.blocks = blocks;
 		grid = blocks.andBack();
 		place = Walking.place(player, grid);
 		helpers.look(place);
@@ -54,22 +59,22 @@ final class Look {
 
 	/** Whether the block that goes there would close a way that is open now. */
 	boolean closes(Pos block) {
-		return closing.computeIfAbsent(block, _ -> WaysOut.parts(ground, block, site.cell(block), region()::has));
+		return closing.computeIfAbsent(block, _ -> WaysOut.parts(ground, block, plot.cell(block), region()::has));
 	}
 
 	/** Whether a player at {@code from} can still get away from the building when that block is there. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		return !WaysOut.isClosedIn(without(from, block), region().ticks().size(), site.box());
+		return !WaysOut.isClosedIn(without(from, block), region().ticks().size(), plot.box());
 	}
 
 	/** The same as the world is now, for a place from which they may not get back to where they are. */
 	boolean leavesWayOut(Pos from) {
-		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), site.box());
+		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), plot.box());
 	}
 
 	/** Where the player gets to from there when that block has closed a way. */
 	private Region without(Pos from, Pos block) {
-		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, block, site.cell(block)), from);
+		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, block, plot.cell(block)), from);
 	}
 
 	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */
@@ -82,8 +87,8 @@ final class Look {
 	}
 
 	/** Whether the player is in a closed room now. They can open its doors. */
-	static boolean isClosedIn(LocalPlayer player, Site site, int widest) {
+	static boolean isClosedIn(LocalPlayer player, Plot plot, int widest) {
 		Grid blocks = Walking.around(player);
-		return WaysOut.isClosedIn(Region.around(blocks, Walking.place(player, blocks), AROUND), widest, site.box());
+		return WaysOut.isClosedIn(Region.around(blocks, Walking.place(player, blocks), AROUND), widest, plot.box());
 	}
 }

@@ -9,8 +9,11 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.WorkProgress;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Moves;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
@@ -28,6 +31,8 @@ final class Moving {
 	private final WorkProgress progress;
 	/** Whether something was done since the player has stepped up on their last helper block. */
 	private boolean useful;
+	/** How many ticks the player has been in the air without doing anything. */
+	private int unsettled;
 
 	Moving(LocalPlayer player, SmallThings doing, Helpers helpers, Stands stands, WorkProgress progress) {
 		this.player = player;
@@ -45,10 +50,10 @@ final class Moving {
 	}
 
 	/** Goes to the best place for these tasks, or steps up on a helper block there; answers whether there is one. The arguments are those of {@link Stands#next}. */
-	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived) {
+	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest) {
 		boolean here = PlayerMotion.of(player).isInside(look.place);
 		if (here) stands.isBare(look.place, stage);
-		Stands.Stand stand = stands.next(look, tasks, stage, may, arrived);
+		Stands.Stand stand = stands.next(look, tasks, stage, may, arrived, highest);
 		if (stand == null) return false;
 		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
 		else if (stand.higher() > 0) raise(look.place);
@@ -90,6 +95,19 @@ final class Moving {
 			stands.noPillar(place);
 			progress.failed(place);
 		});
+	}
+
+	/** Whether the player is in the air and comes down in a moment. To be asked in each tick in which they do nothing. */
+	boolean comesDown() {
+		unsettled = player.onGround() ? 0 : unsettled + 1;
+		return unsettled > 0 && unsettled <= WaitLimits.LANDING;
+	}
+
+	/** Begins to swim to the shore from which {@code target} seems soonest reached; answers whether there is one. */
+	boolean ashore(Look look, Pos target) {
+		PathFinder.Result way = PathFinder.ashore(look.grid, look.place, place -> place.distance(target) * Moves.ticks(0));
+		if (way.found()) walk(look.grid, look.place, way.steps());
+		return way.found();
 	}
 
 	/** Whether the player stands, and not still bent down from placing a block, when they do not reach as far. */

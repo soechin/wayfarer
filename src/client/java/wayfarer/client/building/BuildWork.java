@@ -20,11 +20,8 @@ import wayfarer.core.building.Need;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.building.WorkProgress;
-import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.nav.Moves;
-import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.placing.WantedBlock;
@@ -75,7 +72,6 @@ final class BuildWork implements Action {
 	private int built;
 	/** How many blocks were still to be placed at the last look. */
 	private int left;
-	private int unsettled;
 	/** To how many places the player could get before some ways were closed, as far as that was counted. */
 	private int widest;
 	/** Whether the player has done something at the building already. */
@@ -159,8 +155,7 @@ final class BuildWork implements Action {
 		progress.hasTimeFor(helpers.ticks());
 		Look look = new Look(player, site, helpers);
 		if (look.grid.swims(look.place)) return ashore(look);
-		unsettled = player.onGround() ? 0 : unsettled + 1;
-		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
+		if (moving.comesDown()) return null;
 		widest = Math.max(widest, look.region().ticks().size());
 		if (help != null && (!places.contains(help.target()) || helpers.has(help.pos()) || !attempts.isOpen(help.pos()) || !helpers.haveSpare())) help = null;
 		Tasks tasks = new Tasks(player, site, places, needs, place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, help);
@@ -178,11 +173,9 @@ final class BuildWork implements Action {
 	private ToolResult ashore(Look look) {
 		if (stop == null) stop = progress.stop(null);
 		if (stop != null) return report();
-		PathFinder.Result way = PathFinder.ashore(look.grid, look.place, place -> place.distance(new Pos(site.box().x1(), 0, site.box().z1())) * Moves.ticks(0));
+		if (moving.ashore(look, new Pos(site.box().x1(), 0, site.box().z1()))) return null;
 		List<Pos> now = site.left();
-		if (!way.found()) return report(now, remember(now)).addTo(Walking.noShore(""));
-		moving.walk(look.grid, look.place, way.steps());
-		return null;
+		return report(now, remember(now)).addTo(Walking.noShore(""));
 	}
 
 	/** Begins with the first block that the player can place from where they are; answers whether there is one, or they have to wait for a moment. */
@@ -267,7 +260,7 @@ final class BuildWork implements Action {
 		for (Stage then : Stage.values()) {
 			if (then == Stage.LEAVING_A_WAY_OUT && (moving.clear(look, isNeeded(tasks)) || findHelp(look, tasks) || waits(tasks))) return true;
 			Stands.May may = (task, place, higher) -> may(look, then, task, place, higher);
-			if (then != before && act(look, tasks, then) || moving.go(look, tasks.of(then), then, may, arrived)) {
+			if (then != before && act(look, tasks, then) || moving.go(look, tasks.of(then), then, may, arrived, helpers.growth())) {
 				stage = then;
 				return true;
 			}

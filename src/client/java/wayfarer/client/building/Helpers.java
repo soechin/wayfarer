@@ -37,7 +37,7 @@ final class Helpers {
 	private static final int RAISE = 15;
 
 	private final LocalPlayer player;
-	private final Site site;
+	private final Plot plot;
 	private final HelperBlocks blocks;
 	private final Pillar pillar;
 	private final Access access;
@@ -49,9 +49,9 @@ final class Helpers {
 	private List<Need> needs = List.of();
 	private int most;
 
-	Helpers(LocalPlayer player, Site site) {
+	Helpers(LocalPlayer player, Plot plot) {
 		this.player = player;
-		this.site = site;
+		this.plot = plot;
 		blocks = new HelperBlocks(FloorBlocks.ALL, id -> Need.spare(needs, id, Materials.count(player, id)));
 		pillar = new Pillar(player, blocks);
 		access = new Access(player, _ -> false);
@@ -81,7 +81,7 @@ final class Helpers {
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */
 	void look(Pos place) {
 		if (!pillar.holds(place)) fallen();
-		beside.keySet().removeIf(block -> !site.isSolid(block));
+		beside.keySet().removeIf(block -> !plot.isSolid(block));
 	}
 
 	/** Takes note that the player does not get down from the pillar block by block any more. What is there of it counts as the others do. */
@@ -115,7 +115,7 @@ final class Helpers {
 
 	/** Whether none is there any more. */
 	boolean isGone() {
-		return all().noneMatch(site::isSolid);
+		return all().noneMatch(plot::isSolid);
 	}
 
 	/** How many more the player can stand on with what they carry. */
@@ -130,7 +130,7 @@ final class Helpers {
 
 	/** Whether they can stand there on so many more, and take these away again. */
 	boolean fit(Grid grid, Pos place, int higher) {
-		return pillar.fits(grid, place, higher) && Stream.iterate(place, block -> block.up(1)).limit(higher).noneMatch(site::isWet);
+		return pillar.fits(grid, place, higher) && Stream.iterate(place, block -> block.up(1)).limit(higher).noneMatch(plot::isWet);
 	}
 
 	/**
@@ -211,7 +211,7 @@ final class Helpers {
 
 	/** For the reply. */
 	List<Block> told() {
-		return all().filter(site::isSolid).sorted(Pos.UPWARD).map(block -> new Block(block, BlockSurroundings.id(state(block)), null)).toList();
+		return all().filter(plot::isSolid).sorted(Pos.UPWARD).map(block -> new Block(block, BlockSurroundings.id(state(block)), null)).toList();
 	}
 
 	private BlockState state(Pos block) {

@@ -93,28 +93,33 @@ final class Stands {
 	 * @param arrived whether the player is at the building, so that they go farther down than they get up again only to where they can walk away from it
 	 */
 	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived) {
+		return next(look, tasks, stage, may, arrived, helpers.growth());
+	}
+
+	/** @param highest on how many helper blocks they stand at most */
+	Stand next(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
 		if (tasks.touching().findAny().isEmpty()) return null;
 		Map<Pos, Double> places = look.region().ticks();
-		StandChoice best = StandChoice.best(places, helpers.growth(), helpers.each(look.place),
+		StandChoice best = StandChoice.best(places, highest, helpers.each(look.place),
 			(place, higher) -> count(look.grid, tasks, stage, place, higher), (place, higher) -> isUseful(look.grid, tasks, may, place, higher));
 		if (best == null) best = StandChoice.best(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true);
 		if (best != null) return new Stand(look.grid, PathFinder.find(look.grid, look.place, Goal.at(best.place())).steps(), best.higher());
-		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look, look.grid, tasks, stage, may, _ -> true);
-		return far.or(() -> far(look, look.blocks, tasks, stage, may, end -> !arrived || look.leavesWayOut(end))).orElse(null);
+		Optional<Stand> far = look.region().whole() ? Optional.empty() : far(look, look.grid, tasks, stage, may, highest, _ -> true);
+		return far.or(() -> far(look, look.blocks, tasks, stage, may, highest, end -> !arrived || look.leavesWayOut(end))).orElse(null);
 	}
 
 	/** The nearest place from which something can be done, farther away than the region, of those to which the player may go. */
-	private Optional<Stand> far(Look look, Grid grid, Reachable tasks, Stage stage, May may, Predicate<Pos> mayGo) {
+	private Optional<Stand> far(Look look, Grid grid, Reachable tasks, Stage stage, May may, int highest, Predicate<Pos> mayGo) {
 		return tasks.touching().map(Task::pos).min(Comparator.comparingDouble(look.place::distance)).flatMap(nearest -> {
 			PathFinder.Result way = PathFinder.search(grid, look.place, new Around(nearest, player.blockInteractionRange(),
-				end -> !look.region().has(end) && higher(grid, tasks, stage, may, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
-			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, way.steps().getLast()))) : Optional.empty();
+				end -> !look.region().has(end) && higher(grid, tasks, stage, may, highest, end) >= 0 && mayGo.test(end)), PathFinder.MAX_VISITED);
+			return way.found() ? Optional.of(new Stand(grid, way.steps(), higher(grid, tasks, stage, may, highest, way.steps().getLast()))) : Optional.empty();
 		});
 	}
 
 	/** On how many helper blocks something can be done there, or -1. */
-	private int higher(Grid grid, Reachable tasks, Stage stage, May may, Pos place) {
-		for (int higher = 0; higher <= helpers.growth(); higher++) {
+	private int higher(Grid grid, Reachable tasks, Stage stage, May may, int highest, Pos place) {
+		for (int higher = 0; higher <= highest; higher++) {
 			if (count(grid, tasks, stage, place, higher) > 0 && isUseful(grid, tasks, may, place, higher)) return higher;
 		}
 		return -1;

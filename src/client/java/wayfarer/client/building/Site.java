@@ -1,10 +1,8 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -27,7 +25,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** A design in the world: which of its blocks are still to be placed, and what is in their places. It looks anew each time. Client thread only. */
-final class Site {
+final class Site extends Plot {
 	/** What is in a place that needs a block. */
 	enum Space {
 		/** Nothing, or what gives way to a block, such as water or short grass. */
@@ -47,17 +45,17 @@ final class Site {
 	private record Kind(String item, BlockState placed, Map<BlockState, Boolean> there) {
 	}
 
-	private final LocalPlayer player;
 	private final Blueprint design;
 	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
 	private final LevelGrid grid;
 
 	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
-		this.player = player;
+		super(player);
 		this.design = design;
 		this.grid = grid;
 	}
 
+	@Override
 	Box box() {
 		return design.box();
 	}
@@ -85,10 +83,6 @@ final class Site {
 		return kind(design.blocks().get(place));
 	}
 
-	private BlockState state(Pos place) {
-		return player.level().getBlockState(BlockSurroundings.at(place));
-	}
-
 	boolean isLoaded(Pos place) {
 		return player.level().getChunkSource().hasChunk(SectionPos.blockToSectionCoord(place.x()), SectionPos.blockToSectionCoord(place.z()));
 	}
@@ -109,7 +103,7 @@ final class Site {
 		return design.blocks().containsKey(place);
 	}
 
-	/** What its block means there for walking. */
+	@Override
 	Cell cell(Pos place) {
 		return grid.cell(kind(place).placed(), BlockSurroundings.at(place));
 	}
@@ -134,24 +128,6 @@ final class Site {
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
 		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed());
-	}
-
-	/** Whether there is a block to place others against. */
-	boolean isSolid(Pos place) {
-		BlockState there = state(place);
-		return !there.canBeReplaced() && !there.getShape(player.level(), BlockSurroundings.at(place)).isEmpty();
-	}
-
-	/** Whether something is there that keeps blocks out and may go away, such as a mob. */
-	boolean isOccupied(Pos place) {
-		return !player.level().getEntities(player, new AABB(BlockSurroundings.at(place)), entity -> entity.blocksBuilding).isEmpty();
-	}
-
-	/** Whether water or lava is there or beside it, so that whoever takes a block away there lets it flow. */
-	boolean isWet(Pos place) {
-		BlockPos at = BlockSurroundings.at(place);
-		return BlockPos.betweenClosedStream(at.offset(-1, -1, -1), at.offset(1, 1, 1)).filter(near -> near.distManhattan(at) <= 1)
-			.anyMatch(near -> !player.level().getFluidState(near).isEmpty());
 	}
 
 	List<Need> needs(List<Pos> left) {
