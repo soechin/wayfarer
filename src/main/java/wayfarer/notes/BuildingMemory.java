@@ -61,11 +61,11 @@ public final class BuildingMemory {
 		}
 	}
 
-	/** Forgets the building when it is the one that is remembered. Another one stays, and so does a file that nobody can read. */
+	/** Forgets the building when it is the one that is remembered, or that one with some changes. Another one stays, and so does a file that nobody can read. */
 	private void finish(Unfinished now) {
 		try {
 			Unfinished before = file.read();
-			if (before != null && before.isSame(now)) file.delete();
+			if (before != null && before.isCoveredBy(now)) file.delete();
 		} catch (WorldFile.Damaged | IOException e) {
 			LOG.warn("Could not forget the building that is finished", e);
 		}

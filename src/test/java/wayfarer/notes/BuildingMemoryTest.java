@@ -72,6 +72,13 @@ class BuildingMemoryTest {
 	}
 
 	@Test
+	void soIsOneWhoseDesignWasChangedBeforeItWasFinished() {
+		memory.ended(unfinished(HOUSE), REPLY);
+		assertSame(REPLY, memory.ended(finished(HOUSE + "\nglass at=0,66,4\nopen at=4,65..66,0"), REPLY));
+		assertNull(memory.recall().building());
+	}
+
+	@Test
 	void finishingSomethingElseLeavesItRemembered() {
 		memory.ended(unfinished(HOUSE), REPLY);
 		assertSame(REPLY, memory.ended(finished("glass at=2,64,0"), REPLY));

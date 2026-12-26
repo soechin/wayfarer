@@ -12,8 +12,10 @@ import java.util.Collections;
 import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /** What the AI wants to be built: which block goes where. Two are equal when the same blocks go to the same places, however that is written. */
 public final class Blueprint {
@@ -70,6 +72,11 @@ public final class Blueprint {
 	/** The blocks to place, in the order in which that is to be done: layer by layer, from the bottom up. */
 	public Map<Pos, WantedBlock> blocks() {
 		return Collections.unmodifiableMap(blocks);
+	}
+
+	/** Whether it says of each of these places which block is to be there, or that it is to stay open. */
+	boolean names(Set<Pos> places) {
+		return entries.stream().flatMap(Entry::places).collect(Collectors.toSet()).containsAll(places);
 	}
 
 	/** The smallest box with all of them in it. */

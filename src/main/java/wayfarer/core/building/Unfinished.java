@@ -28,9 +28,12 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 		return left.isEmpty();
 	}
 
-	/** Whether the design goes to the same places as this one, with the same blocks. */
-	public boolean isSame(Unfinished other) {
-		return dimension.equals(other.dimension) && design.equals(other.design);
+	/**
+	 * Whether there is nothing to go on with any more once {@code later} is finished: the AI has changed the design, such as another kind of block or one more
+	 * window, and the later one says of all places of this one what they are to be.
+	 */
+	public boolean isCoveredBy(Unfinished later) {
+		return dimension.equals(later.dimension) && later.design.names(design.blocks().keySet());
 	}
 
 	/**

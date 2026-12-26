@@ -1292,7 +1292,7 @@ A building to go on with later.
 | `onlyWhatIsStillToBePlacedIsLeft` | Kinds that are all placed are left out, and with none left it is finished |
 | `theLineTellsWhereItIsAndWhatHasToBeGot` | The box, the dimension, and what is left less what is carried now; without `missing=` when they carry enough |
 | `grassIsCarriedForDirt` | Grass blocks count where dirt is left to place |
-| `itIsTheSameWithTheSameBlocksInTheSameDimension` | Another block or dimension makes it another building |
+| `itIsCoveredByADesignThatNamesAllOfItsPlaces` | With whatever blocks or left open, and more on top; not when one place is missing, nor in another dimension |
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | It replaces the one before when their boxes overlap, and otherwise the reason says which one stays and how to change that |
 | `inAnotherDimensionItIsRefused` | Nobody can go on with it from another dimension, and the reason says where it is |
 | `whenForgottenItsDesignIsTold` | The reply has where it was and the design, to give it again |
@@ -2862,6 +2862,7 @@ The unfinished building of a world and its file, in a real folder.
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | Going on, forgetting and finishing make no file |
 | `whatIsUnfinishedIsThereAfterARestart` | Another one reads the same; there is only the one file, and a person can read it |
 | `whatIsFinishedIsNoLongerRemembered` | The file is gone |
+| `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | With a window and a doorway more |
 | `finishingSomethingElseLeavesItRemembered` | Also when that stands inside of it, such as furniture |
 | `aChangedDesignInTheSamePlaceReplacesIt` | The later design is remembered |
 | `oneInAnotherPlaceIsNotRememberedInstead` | The one before stays, and the reply says so |

@@ -1292,7 +1292,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `onlyWhatIsStillToBePlacedIsLeft` | 全部放好的種類不會列出；都沒有剩就是蓋完了 |
 | `theLineTellsWhereItIsAndWhatHasToBeGot` | 範圍、維度，以及還沒放的減掉現在身上的；帶得夠時沒有 `missing=` |
 | `grassIsCarriedForDirt` | 還缺泥土時，草地也算 |
-| `itIsTheSameWithTheSameBlocksInTheSameDimension` | 方塊或維度不同就是另一個建築 |
+| `itIsCoveredByADesignThatNamesAllOfItsPlaces` | 不管寫什麼方塊或留空，也可以多蓋；少寫一格，或在別的維度，就不算 |
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | 範圍和之前的重疊時就取代它；否則原因會寫出留下的是哪一個，以及怎麼換 |
 | `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
 | `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
@@ -2862,6 +2862,7 @@ AI 什麼時候會知道有筆記。
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
 | `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
 | `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
+| `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |
 | `finishingSomethingElseLeavesItRemembered` | 就算是蓋在它裡面的，例如家具，也一樣 |
 | `aChangedDesignInTheSamePlaceReplacesIt` | 記住的是後來的設計 |
 | `oneInAnotherPlaceIsNotRememberedInstead` | 留下之前的，回傳內容會說明 |

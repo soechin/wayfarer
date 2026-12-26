@@ -42,11 +42,12 @@ class UnfinishedTest {
 	}
 
 	@Test
-	void itIsTheSameWithTheSameBlocksInTheSameDimension() {
+	void itIsCoveredByADesignThatNamesAllOfItsPlaces() {
 		Unfinished building = at(OVERWORLD, "stone at=0..8,64,0");
-		assertTrue(building.isSame(new Unfinished(OVERWORLD, design("stone at=0..4,64,0;5..8,64,0"), Map.of("stone", 1))));
-		assertFalse(building.isSame(at(OVERWORLD, "stone at=0..7,64,0")));
-		assertFalse(building.isSame(at(NETHER, "stone at=0..8,64,0")));
+		assertTrue(building.isCoveredBy(new Unfinished(OVERWORLD, design("stone at=0..4,64,0;5..8,64,0"), Map.of("stone", 1))));
+		assertTrue(building.isCoveredBy(at(OVERWORLD, "dirt at=0..8,64..70,0 glass at=2,64,0 open at=3,64,0")), "with a window, a doorway and more on top");
+		assertFalse(building.isCoveredBy(at(OVERWORLD, "stone at=0..7,64,0")), "one place is not named");
+		assertFalse(building.isCoveredBy(at(NETHER, "stone at=0..8,64,0")));
 	}
 
 	@Test
