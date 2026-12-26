@@ -29,6 +29,10 @@ public final class LevelRules {
 	private static final String LEAVES = "it is out of reach, and leaves go by themselves when no log is near them";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt";
 	private static final String IT_TAKES = "; it takes a ";
+	/** What may be built and stands above the area, with where that is. */
+	private static final String ABOVE_AREA = " above the area";
+	private static final String ON_TOP = "the block on top of it is out of reach, and would be left in the air";
+	static final String BESIDE_HIGHEST = "call make_path to a place beside the highest one";
 	static final String CLOSE_IT = "place a block such as dirt into that water or lava with place_block";
 	static final String OR_LEAVE_IT = ", or leave it there";
 	private static final String AGAIN = ", then call level_ground again with the same arguments";
@@ -106,8 +110,18 @@ public final class LevelRules {
 
 	/** What may be built and stands on top of the place right below this one, or null. */
 	public static String onTop(Kind there, Around around) {
-		if (there.isNothing() || there.fluid() != null) return null;
+		if (there.isNothing() || there.fluid() != null || there.id().equals(UNKNOWN)) return null;
 		return there.natural() && around.grown() ? around.onTop() : there.id();
+	}
+
+	/**
+	 * The same for the highest place of the area, from what is right above that.
+	 *
+	 * @param grown as in {@link Around}
+	 */
+	public static String rightAbove(Kind there, boolean grown) {
+		String id = onTop(there, new Around(grown, null, null));
+		return id == null ? null : id + ABOVE_AREA;
 	}
 
 	private static Plan dig(Kind there, Around around) {
@@ -160,6 +174,11 @@ public final class LevelRules {
 		return BuildRules.noWay(higher) + (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
 	}
 
+	/** Why a block stays below one that the player gets at from nowhere. */
+	public static String carriesOthers() {
+		return ON_TOP;
+	}
+
 	/** Why leaves stay that the player gets at from nowhere. */
 	public static String leaves() {
 		return LEAVES;
@@ -184,11 +203,16 @@ public final class LevelRules {
 	static String hint(String why) {
 		if (why.equals(NOT_LOADED)) return "call goto to a place beside the area" + AGAIN;
 		if (why.equals(NOT_NATURAL) || why.equals(NO_TREE)) return "when nobody needs it, take it away with break_block" + AGAIN + "; otherwise leave it there";
+		if (why.endsWith(ABOVE_AREA + STANDS_ON_IT)) {
+			return "to dig below that, call level_ground with a smaller height, so that a layer of ground stays under it; when nobody needs it, take it away with "
+				+ "break_block first" + AGAIN + "; otherwise leave it there";
+		}
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT) || why.endsWith(STANDS_ON_IT)) {
 			return "when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there";
 		}
 		String tool = getTool(why);
 		if (tool != null) return tool + AGAIN + OR_LEAVE_IT;
+		if (why.equals(ON_TOP)) return BESIDE_HIGHEST + AGAIN;
 		if (why.startsWith(TAKES_NO) || why.equals(INTO_LAVA) || why.endsWith(FLOWS_OUT)) {
 			return CLOSE_IT + AGAIN + OR_LEAVE_IT;
 		}

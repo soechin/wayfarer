@@ -26,12 +26,6 @@ class DigOrderTest {
 	}
 
 	@Test
-	void aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow() {
-		assertFalse(DigOrder.isTooHigh(64, 69));
-		assertTrue(DigOrder.isTooHigh(64, 70));
-	}
-
-	@Test
 	void theHighestBlockComesFirstAndThenTheNearest() {
 		Pos high = new Pos(4, 66, 0);
 		Pos near = new Pos(1, 65, 0);

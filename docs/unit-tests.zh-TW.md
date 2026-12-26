@@ -1331,8 +1331,18 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
 | `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
-| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 比腳高 5 格以內的地面可以開始挖，更高的不行 |
 | `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
+
+### ColumnsTest
+
+一塊疊一塊、都還沒挖的方塊有多高。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 頂端比腳高 5 格以內的可以開始挖，更高的不行 |
+| `whatIsAboveAGapIsNoPartOfTheColumn` | 中間隔著空格時，上面的太高，下面的還是可以開始挖 |
+| `aBlockCarriesTheOneRightOnTopOfIt` | 最高的那一塊，以及不必挖的，都不算 |
+| `itKnowsWhichBlocksAreLeft` | 哪些方塊算在內，以及還有沒有剩 |
 
 ### LevelRulesTest
 
@@ -1344,6 +1354,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsNotNaturalStays` | 木板和箱子，在地板上方或地板裡都一樣 |
 | `aLogWithoutLeavesStays` | 當作是蓋出來的 |
 | `whatCarriesABuildingStaysDownToTheFloor` | 儲物箱底下的地面，以及更下面的，都留著；中間隔著空氣、水或樹的不算 |
+| `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | 緊貼在範圍上方的木材和沒有樹葉的原木；石頭、樹和水不算 |
 | `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |
 | `whatHoldsWaterOrLavaBackStays` | 旁邊有水或熔岩的方塊，在地板上方或地板裡都一樣 |
 | `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種，或唯一夠好的那把快壞了；在地板裡的不影響 |

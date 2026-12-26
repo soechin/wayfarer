@@ -65,9 +65,11 @@ final class Terrain extends Plot {
 		Todo todo = new Todo(new LinkedHashSet<>(), new ArrayList<>(), new ArrayList<>());
 		Map<BlockState, LevelRules.Kind> kinds = new IdentityHashMap<>();
 		Box all = area.all();
-		// From the top down, because what is built holds what carries it.
+		// From the top down, because what is built holds what carries it, also when it stands right on top of the area.
 		for (BlockPos column : BlockPos.betweenClosed(all.x1(), all.y1(), all.z1(), all.x2(), all.y1(), all.z2())) {
-			String onTop = null;
+			BlockPos above = column.atY(all.y2() + 1);
+			LevelRules.Kind there = kind(above, kinds);
+			String onTop = LevelRules.rightAbove(there, isGrown(there, above));
 			for (int y = all.y2(); y >= all.y1(); y--) onTop = look(column.atY(y), onTop, kinds, todo);
 		}
 		return todo;
@@ -75,11 +77,11 @@ final class Terrain extends Plot {
 
 	/** The same for one place; answers what may be built and stands on top of the next one below, or null. */
 	private String look(BlockPos at, String onTop, Map<BlockState, LevelRules.Kind> kinds, Todo todo) {
-		LevelRules.Kind kind = kinds.computeIfAbsent(player.level().getBlockState(at), state -> kind(state, at));
+		LevelRules.Kind kind = kind(at, kinds);
 		boolean floor = at.getY() == area.floor().y1();
 		if (!floor && kind.isNothing()) return null;
 		Pos pos = BlockSurroundings.pos(at);
-		LevelRules.Around around = new LevelRules.Around(!NaturalBlocks.LOGS.contains(kind.id()) || trees.isGrown(player.level(), pos), beside(at), onTop);
+		LevelRules.Around around = new LevelRules.Around(isGrown(kind, at), beside(at), onTop);
 		LevelRules.Plan plan = floor ? LevelRules.floor(kind, around) : LevelRules.above(kind, around, at.getY() == area.free().y1());
 		switch (plan.work()) {
 			case NONE -> {
@@ -89,6 +91,15 @@ final class Terrain extends Plot {
 			case STAY -> todo.stay().add(new BlockLines.Block(pos, kind.id(), plan.why()));
 		}
 		return LevelRules.onTop(kind, around);
+	}
+
+	/** Whether it is no log, or one of a tree that has grown. */
+	private boolean isGrown(LevelRules.Kind kind, BlockPos at) {
+		return !NaturalBlocks.LOGS.contains(kind.id()) || trees.isGrown(player.level(), BlockSurroundings.pos(at));
+	}
+
+	private LevelRules.Kind kind(BlockPos at, Map<BlockState, LevelRules.Kind> kinds) {
+		return kinds.computeIfAbsent(player.level().getBlockState(at), state -> kind(state, at));
 	}
 
 	private LevelRules.Kind kind(BlockState state, BlockPos at) {

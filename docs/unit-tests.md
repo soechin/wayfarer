@@ -1331,8 +1331,18 @@ In which order many blocks are dug, and from where.
 |---|---|
 | `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
 | `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
-| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | Ground up to 5 above the feet can be begun, higher ground cannot |
 | `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
+
+### ColumnsTest
+
+How high the blocks reach that lie on top of each other and are still to be dug.
+
+| Test | What it checks |
+|---|---|
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | A column that ends up to 5 above the feet can be begun, a higher one cannot |
+| `whatIsAboveAGapIsNoPartOfTheColumn` | What is below the gap can be begun, although the blocks above it are too high |
+| `aBlockCarriesTheOneRightOnTopOfIt` | Not the highest one, nor one that is not to be dug |
+| `itKnowsWhichBlocksAreLeft` | Which ones are among them, and whether there are any |
 
 ### LevelRulesTest
 
@@ -1344,6 +1354,7 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 | `whatIsNotNaturalStays` | Planks and chests, above the floor and in it |
 | `aLogWithoutLeavesStays` | It counts as built |
 | `whatCarriesABuildingStaysDownToTheFloor` | The ground below a chest and all below that, but not what is below air, water or a tree |
+| `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | Planks and logs without leaves right above the area, but not stone, a tree or water |
 | `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |
 | `whatHoldsWaterOrLavaBackStays` | What they are beside, above the floor and in it |
 | `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes, or with one that is about to break; in the floor it does no harm |

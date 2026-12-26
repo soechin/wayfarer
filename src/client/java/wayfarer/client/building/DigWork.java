@@ -9,6 +9,7 @@ import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
+import wayfarer.core.building.Columns;
 import wayfarer.core.building.DigOrder;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.Stop;
@@ -63,6 +64,8 @@ abstract class DigWork implements Action {
 	private final Set<Pos> outOfReach = new HashSet<>();
 	/** What the player gets away over, so that it stays. */
 	private final Set<Pos> steps = new HashSet<>();
+	/** What is still to be dug, as it was at the last look. */
+	Columns columns = new Columns(List.of());
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
 	private boolean saving;
 	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
@@ -91,14 +94,11 @@ abstract class DigWork implements Action {
 		access = new Access(player, _ -> false);
 	}
 
-	/** Looks at all of the place anew; answers how many blocks are still to be done. */
+	/** Looks at all of the place anew, also for the {@link #columns}; answers how many blocks are still to be done. */
 	abstract int lookAgain();
 
 	/** What can be done now, as it was at the last look. */
 	abstract List<Task> tasks();
-
-	/** Whether a player may do that who stands so high up, wherever that is. The arguments are those of {@link Reachable.Heights}. */
-	abstract boolean mayFrom(int feet, int higher, Task task);
 
 	/** Begins with one block; answers whether that is possible from here, or there is no more time or room for it. */
 	abstract boolean begin(Look look, Task task);
@@ -219,6 +219,17 @@ abstract class DigWork implements Action {
 
 	final boolean isOpen(Pos pos) {
 		return attempts.isOpen(pos) && !helpers.has(pos);
+	}
+
+	/** Of these, what is in the highest layers. */
+	static List<Task> highest(List<Task> open) {
+		int highest = open.stream().mapToInt(task -> task.pos().y()).max().orElse(0);
+		return open.stream().filter(task -> task.pos().y() >= DigOrder.lowestWith(highest)).toList();
+	}
+
+	/** Whether a player may do that who stands so high up, wherever that is. The arguments are those of {@link Reachable.Heights}. */
+	private boolean mayFrom(int feet, int higher, Task task) {
+		return !task.digs() || task.pos().y() >= DigOrder.lowestFrom(feet) && columns.mayBegin(feet + higher, task.pos());
 	}
 
 	/** Without what nobody can see yet, because there are thousands of these in a hill, and to look for each of them takes long. */

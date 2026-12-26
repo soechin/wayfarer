@@ -15,9 +15,8 @@ import wayfarer.client.road.RoadMaking;
 import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.building.BlockLines;
-import wayfarer.core.building.DigOrder;
+import wayfarer.core.building.Columns;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.LevelReport;
@@ -31,11 +30,9 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
-import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -56,8 +53,8 @@ final class LevelWork extends DigWork {
 	private final Torches torches;
 	/** What there was to do at the last look. */
 	private Terrain.Todo todo;
-	/** How high the ground reaches that is still to be dug, for each column. */
-	private final Map<Pos, Integer> tops = new HashMap<>();
+	/** What there was then that stays, so that no road leads through it. */
+	private Set<Pos> stays = Set.of();
 	private int failedRoads;
 	/** How many blocks there were to dig when the player began to make a road through them, or -1. */
 	private int beforeRoad = -1;
@@ -98,6 +95,8 @@ final class LevelWork extends DigWork {
 	@Override
 	int lookAgain() {
 		todo = terrain.look();
+		columns = new Columns(todo.dig().stream().filter(pos -> isOpen(pos) && isGround(pos)).toList());
+		stays = todo.stay().stream().map(BlockLines.Block::pos).collect(Collectors.toSet());
 		return todo.size();
 	}
 
@@ -116,27 +115,12 @@ final class LevelWork extends DigWork {
 		Stream<Task> fill = carriesBlocks() ? todo.fill().stream().map(pos -> Task.placing(pos, "")) : Stream.empty();
 		List<Task> open = open(Stream.concat(todo.dig().stream().map(Task::digging), fill)).toList();
 		List<Task> firm = open.stream().filter(task -> !terrain.isLeaves(task.pos())).toList();
-		List<Task> first = firm.isEmpty() ? open : firm;
-		tops.clear();
-		first.stream().filter(task -> task.digs() && isGround(task.pos())).forEach(task -> tops.merge(column(task.pos()), task.pos().y(), Math::max));
-		int highest = first.stream().mapToInt(task -> task.pos().y()).max().orElse(0);
-		return first.stream().filter(task -> task.pos().y() >= DigOrder.lowestWith(highest)).toList();
+		return highest(firm.isEmpty() ? open : firm);
 	}
 
 	/** Whether the block is of a hill, not of what grows on it. */
 	private boolean isGround(Pos pos) {
 		return !terrain.isOfTree(pos) && !terrain.isPlant(pos);
-	}
-
-	private static Pos column(Pos pos) {
-		return new Pos(pos.x(), 0, pos.z());
-	}
-
-	@Override
-	boolean mayFrom(int feet, int higher, Task task) {
-		Pos pos = task.pos();
-		if (!task.digs()) return true;
-		return pos.y() >= DigOrder.lowestFrom(feet) && (!isGround(pos) || !DigOrder.isTooHigh(feet + higher, tops.getOrDefault(column(pos), pos.y())));
 	}
 
 	/** Whether the player has anything to fill holes with. */
@@ -248,7 +232,7 @@ final class LevelWork extends DigWork {
 		// On top of it, or, below a ceiling, with the head in its place.
 		Pos target = terrain.isPlant(high.up(1)) ? high.up(1) : high.down(1);
 		beforeRoad = todo.dig().size();
-		RoadAim aim = new RoadAim("level_ground", false, this::mayRoad, place -> !terrain.frees(place), torches,
+		RoadAim aim = new RoadAim("level_ground", false, NaturalDigging::isNatural, place -> !terrain.frees(place) || stays.contains(place), torches,
 			() -> !progress.hasTimeFor(0) || !hasRoomFor(ground) || hasRoadLedFarEnough());
 		doing.begin(RoadMaking.toward(player, target, aim), result -> {
 			// One that has not led to anything to do was in vain, too.
@@ -257,12 +241,6 @@ final class LevelWork extends DigWork {
 			else hasChanged();
 		});
 		return true;
-	}
-
-	/** Whether a road may be dug through such a block. */
-	private boolean mayRoad(BlockState state) {
-		return NaturalDigging.isNatural(state) && NaturalDigging.outcome(player, state) == ToolChoice.Outcome.DROPS
-			&& !NaturalBlocks.LOGS.contains(BlockSurroundings.id(state));
 	}
 
 	/** Whether there is something to do from where the player is by now. */
@@ -308,6 +286,7 @@ final class LevelWork extends DigWork {
 	private String why(Pos place, boolean digs, Look look) {
 		return why(place, look, LevelRules.lastWayOut(), pos -> {
 			if (terrain.goesByItself(pos)) return LevelRules.leaves();
+			if (columns.carries(pos)) return LevelRules.carriesOthers();
 			String fluid = digs ? null : terrain.fluidOn(pos);
 			if (fluid != null) return LevelRules.below(fluid);
 			return digs || Hold.touches(pos, terrain::isSolid) ? LevelRules.outOfReach(helpers.most()) : LevelRules.touchesNothing();

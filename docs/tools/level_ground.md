@@ -61,8 +61,10 @@ Each of these is listed under `left`, and the others are dug all the same:
 |---|---|
 | What is not natural, because somebody may have built it. A log on which no leaves have grown counts as built, too | Take it away with `break_block` or [tear_down](tear_down.md), if nobody needs it |
 | The ground below something like that, down to the floor, so that no house hangs in the air, and what something is attached to, such as a torch | The same |
+| The ground below something like that which stands right on top of the area | Name a smaller `height`, so that a layer of ground stays under it |
 | Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
 | Stone and ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair. Snow is dug with anything | Craft the pickaxe that the reason names, or repair the one |
+| The ground below a block that is out of reach, so that nothing is left in the air | Make a way to a place beside the highest block with `make_path` |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
@@ -154,8 +156,10 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Leaves too high to reach: they are left with the reason, and the next step is to come back later.
 - Holes in the floor beside dirt, with no block to fill them: the player digs the dirt first and fills them with it.
 - A room of 7 by 7 by 3 in rock, from a tunnel: exactly these 147 blocks are gone, `above=49`, and no place on its floor is dark.
-- A hill 8 high with steep sides, without a block to stand on: the player gets up and digs all of it.
+- A hill 8 high with steep sides, without a block to stand on: the player gets up and digs all of it. The same with a chest on top in the middle: the chest stays with the 8 blocks below it, and the way up goes around them.
+- A pole of dirt 12 high, without a block to stand on: nothing of it is dug, although its lower half is in reach.
 - A wall of planks, a chest on two blocks of dirt, a torch on a wall of dirt, a log without leaves, and iron ore without a pickaxe: all of them stay with what carries them, each with its exact reason.
+- Planks right on top of the area: the ground below them stays, and the next step is a smaller `height`.
 - Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
 - Water beside the area and in it: what is beside it stays, and it does not flow. The same with lava in the wall of a room.
 - Sand with gravel on it, which comes down from above the area: all of it is dug.

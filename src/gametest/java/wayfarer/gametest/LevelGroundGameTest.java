@@ -55,9 +55,12 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			digAtOnce(ctx, server);
 			hollowsOutARoom(ctx, server, mcp);
 			climbsAHillToDigItFromTheTop(ctx, server, mcp);
+			climbsAroundWhatCarriesAChest(ctx, server, mcp);
+			beginsNoPoleFromBelow(ctx, server, mcp);
 			leavesAWayOutOfAPit(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
+			leavesWhatCarriesAHouseAbove(ctx, server, mcp);
 			leavesStoneWithoutAPickaxe(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
@@ -142,6 +145,41 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkStart("OK dug=120 placed=0 pos=", mcp.call(ctx, "level_ground", area(-3, -3, 3, 3, Y, 8)), "a steep hill");
 		checkThere(server, "after a steep hill");
 		expectCarried(ctx, server, "cobblestone 120, iron_pickaxe 1", "after a steep hill");
+	}
+
+	/** What carries the chest is right in the middle, where the shortest way up would lead. */
+	private static void climbsAroundWhatCarriesAChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -8, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET + 7, 1), "stone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 8, 0), "chest");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String reply = mcp.call(ctx, "level_ground", area(-3, -3, 3, 3, Y, 10));
+		checkStart("OK dug=64 placed=0 left=9 pos=", reply, "a hill with a chest on it");
+		checkThere(server, "after a hill with a chest on it", "stone at=0,251..258,0", "chest at=0,259,0");
+	}
+
+	/** Its lower half is in reach. */
+	private static void beginsNoPoleFromBelow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "dirt");
+		carry(ctx, server, 0, List.of("iron_shovel"));
+		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 12));
+		checkStart("ERR NOT_LEVELED | nothing was dug or placed, and 12 blocks are left, such as dirt at=0,262,0 why=\"no open way leads to a place from which you see and reach it; ", reply,
+			"a pole of dirt");
+		checkThere(server, "after a pole of dirt", "dirt at=0,251..262,0");
+	}
+
+	/** The planks lie on the highest layer of the area. */
+	private static void leavesWhatCarriesAHouseAbove(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET + 1, 1), "dirt");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 2, 0), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_shovel"));
+		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 2));
+		checkStart("OK dug=16 placed=0 left=2 pos=", reply, "planks above the area");
+		checkEnd(" hint=\"to dig below that, call level_ground with a smaller height, so that a layer of ground stays under it; when nobody needs it, take it away with "
+			+ "break_block first" + AGAIN + "; otherwise leave it there\"\ngot\n- dirt n=16\nleft\n"
+			+ "- dirt n=2 at=0,251..252,0 why=\"oak_planks above the area stands on it, which somebody may have built\"", reply, "planks above the area");
 	}
 
 	/** Snow drops nothing either, but is gone at once. */

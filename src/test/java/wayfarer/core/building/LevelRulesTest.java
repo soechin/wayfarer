@@ -68,6 +68,13 @@ class LevelRulesTest {
 	}
 
 	@Test
+	void whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer() {
+		assertEquals("oak_planks above the area", LevelRules.rightAbove(PLANKS, true));
+		assertEquals("oak_log above the area", LevelRules.rightAbove(LOG, false));
+		for (Kind nobodys : List.of(STONE, LOG, AIR, WATER, NOT_KNOWN)) assertNull(LevelRules.rightAbove(nobodys, true), nobodys.id());
+	}
+
+	@Test
 	void waterAndLavaAboveTheFloorStay() {
 		assertPlan(Work.STAY, "level_ground takes away no water", LevelRules.above(WATER, BY_WATER, false));
 		assertPlan(Work.STAY, "level_ground takes away no lava", LevelRules.above(LAVA, DRY, true));
@@ -147,10 +154,13 @@ class LevelRulesTest {
 		assertHint(fluid, LevelRules.above(STONE, BY_WATER, false).why());
 		assertHint(fluid, LevelRules.floor(LAVA, DRY).why());
 		assertHint(fluid, BreakRules.refusal(new BreakRules.Block(null, null, false, "water in or beside it", null)));
+		assertHint("to dig below that, call level_ground with a smaller height, so that a layer of ground stays under it; when nobody needs it, take it away with break_block first"
+			+ AGAIN + "; otherwise leave it there", "oak_planks above the area stands on it, which somebody may have built");
 		assertHint("craft a iron_pickaxe or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "iron_pickaxe"));
 		assertHint("get a tool with which it drops something" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, null));
 		assertHint("repair that tool, or craft another one like it" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.WEARS_OUT, "iron_pickaxe"));
 		assertHint(fluid, LevelRules.below("water"));
+		assertHint("call make_path to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
 		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());

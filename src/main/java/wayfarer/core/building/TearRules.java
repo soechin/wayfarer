@@ -14,7 +14,6 @@ public final class TearRules {
 	private static final String CAN_HOLD = "it can have something in it";
 	private static final String NATURAL = "the world itself makes blocks of this kind, and natural=true is not set";
 	private static final String IN_IT = " is in it";
-	private static final String ON_TOP = "the block on top of it is out of reach, and would be left in the air";
 	private static final String LAST_WAY = "it is a part of the last way down or away from there";
 	private static final String HOLDS_YOU = "you stand on it, and there is no floor right below it";
 	private static final String AGAIN = "call tear_down again with the same arguments";
@@ -76,17 +75,12 @@ public final class TearRules {
 		return LAST_WAY;
 	}
 
-	/** Why a block stays below one that the player gets at from nowhere. */
-	public static String carriesOthers() {
-		return ON_TOP;
-	}
-
 	/**
 	 * Which of these reasons is told first, because the next step is that for the first one: what keeps a block there comes before what only follows from it, and
 	 * what stays on purpose comes last.
 	 */
 	static int rank(BlockLines.Block block) {
-		return block.why() == null ? 0 : List.of(ON_TOP, CAN_HOLD, NATURAL).indexOf(block.why()) + 1;
+		return block.why() == null ? 0 : List.of(LevelRules.carriesOthers(), CAN_HOLD, NATURAL).indexOf(block.why()) + 1;
 	}
 
 	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */
@@ -98,8 +92,8 @@ public final class TearRules {
 		String tool = LevelRules.getTool(why);
 		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
-		if (why.equals(ON_TOP)) return "call make_path to a place beside the highest one" + THEN_AGAIN;
 		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside it" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
+		if (why.equals(LevelRules.carriesOthers())) return LevelRules.BESIDE_HIGHEST + THEN_AGAIN;
 		return why.startsWith(BuildRules.NO_WAY) ? LevelRules.getThere(why) + THEN_AGAIN : null;
 	}
 

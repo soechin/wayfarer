@@ -11,7 +11,7 @@ import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.building.BlockLines;
-import wayfarer.core.building.DigOrder;
+import wayfarer.core.building.Columns;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.Stop;
@@ -25,11 +25,8 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -44,8 +41,6 @@ final class TearWork extends DigWork {
 	private final Consumer<Set<Pos>> tell;
 	/** What there was to do at the last look. */
 	private TearSite.Todo todo;
-	/** How high the blocks reach that lie one on top of the other and are still to go, for each of them. */
-	private final Map<Pos, Integer> tops = new HashMap<>();
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
 	private int broke;
@@ -80,31 +75,21 @@ final class TearWork extends DigWork {
 	@Override
 	int lookAgain() {
 		todo = site.look(helpers::has);
+		columns = new Columns(todo.go().stream().filter(this::isOpen).toList());
 		return todo.go().size();
 	}
 
 	/** What hangs comes first, also so that doors are gone before the player needs to get in. The rest is done as for {@link LevelWork}, the highest layers first. */
 	@Override
 	List<Task> tasks() {
-		tops.clear();
-		List<Pos> fromTheTop = new ArrayList<>(todo.go());
-		fromTheTop.sort(Collections.reverseOrder(Pos.UPWARD));
-		for (Pos pos : fromTheTop) if (isOpen(pos)) tops.put(pos, tops.getOrDefault(pos.up(1), pos.y()));
 		List<Task> open = open(todo.go().stream().map(Task::digging)).toList();
 		List<Task> hanging = open.stream().filter(task -> site.hangs(task.pos())).toList();
-		if (!hanging.isEmpty()) return hanging;
-		int highest = open.stream().mapToInt(task -> task.pos().y()).max().orElse(0);
-		return open.stream().filter(task -> task.pos().y() >= DigOrder.lowestWith(highest)).toList();
-	}
-
-	@Override
-	boolean mayFrom(int feet, int higher, Task task) {
-		return task.pos().y() >= DigOrder.lowestFrom(feet) && !DigOrder.isTooHigh(feet + higher, tops.getOrDefault(task.pos(), task.pos().y()));
+		return hanging.isEmpty() ? highest(open) : hanging;
 	}
 
 	@Override
 	boolean keepsWay(Look look, Pos from, Pos pos) {
-		return super.keepsWay(look, from, pos) && (cutsWays || !look.cutsOff(from, pos, other -> !other.equals(pos) && tops.containsKey(other)));
+		return super.keepsWay(look, from, pos) && (cutsWays || !look.cutsOff(from, pos, other -> !other.equals(pos) && columns.has(other)));
 	}
 
 	@Override
@@ -158,7 +143,7 @@ final class TearWork extends DigWork {
 		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || go(look, reachable, helpers.growth())) return true;
 		// What is below can be in reach although the highest layers are not, and what goes there can open a way to these.
 		if (leave(tasks) || tryAgain()) return true;
-		if (!cutsWays && !tops.isEmpty()) {
+		if (!cutsWays && !columns.isEmpty()) {
 			cutsWays = true;
 			forgetReach();
 			return true;
@@ -171,7 +156,7 @@ final class TearWork extends DigWork {
 	/** Begins with the block under the player's feet, as on top of a pole, if they fall only one block; answers whether they do. */
 	private boolean comesDown(Look look) {
 		Pos under = look.place.down(1);
-		return tops.containsKey(under) && attempts.mayTry(under, look.place) && TearRules.mayBreakUnderFeet(look.blocks, look.place) && begin(look, Task.digging(under));
+		return columns.has(under) && attempts.mayTry(under, look.place) && TearRules.mayBreakUnderFeet(look.blocks, look.place) && begin(look, Task.digging(under));
 	}
 
 	@Override
@@ -196,6 +181,6 @@ final class TearWork extends DigWork {
 
 	private String whyOutOfReach(Pos pos, Look look) {
 		if (pos.equals(look.place.down(1))) return TearRules.holdsYou();
-		return tops.containsKey(pos.up(1)) ? TearRules.carriesOthers() : LevelRules.outOfReach(helpers.most());
+		return columns.carries(pos) ? LevelRules.carriesOthers() : LevelRules.outOfReach(helpers.most());
 	}
 }

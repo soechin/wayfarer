@@ -36,7 +36,7 @@ public final class DigOrder {
 	 * @param feet how high the player stands
 	 * @param top  how high the highest block of the column is
 	 */
-	public static boolean isTooHigh(int feet, int top) {
+	static boolean isTooHigh(int feet, int top) {
 		return top > feet + BELOW;
 	}
 
