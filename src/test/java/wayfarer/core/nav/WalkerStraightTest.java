@@ -150,7 +150,7 @@ class WalkerStraightTest {
 		assertEquals(SOUTH_EAST, w.tick(at(0.5, 0.5)).yaw(), 1e-3);
 		Walker.Move m = w.tick(new Motion(1.1, 1, 1.1, 0, 0, 0, true, true, 0.098, 0.546));
 		assertEquals("1/6", w.way().progress());
-		assertEquals(new Walker.Move(Walker.State.WALKING, SOUTH_EAST, Keys.FORWARD, false), m, "although something blocks it");
+		assertEquals(new Walker.Move(Walker.State.WALKING, SOUTH_EAST, Keys.FORWARD, false, false, true), m, "although something blocks it");
 	}
 
 	@Test

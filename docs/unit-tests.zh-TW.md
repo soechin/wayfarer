@@ -370,6 +370,21 @@
 | `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | 在藍冰上會滑過目標時，提早好幾格就煞車 |
 | `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | 只是直線結束、路線還往同一個方向走時，不煞車 |
 
+### WalkerSprintTest
+
+玩家在路上的哪些地方衝刺。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `sprintsStraightOverOpenGround` | 在空曠的平地上走直線時可以衝刺 |
+| `walksFromStepToStep` | 一格一格走時不衝刺：經過火旁邊，或必須照格子走時 |
+| `beginsNoShortSprint` | 前面夠衝兩格時才開始衝刺 |
+| `walksTheEndOfAStraightWay` | 放開按鍵後會停在直線終點前一格以內時，就停止衝刺 |
+| `slowsDownEarlierOnIce` | 在藍冰上會多滑 2.5 格，所以提早那麼多停止衝刺 |
+| `walksBackToTheRouteAfterAPush` | 被推到火旁邊後，用走的回到路線上 |
+| `walksOnWhereTheStraightWayEnds` | 路旁邊起火時就停止衝刺 |
+| `touchesNothingAtASprint` | 照原版的方式移動，走過隨機擺了牆、火和深洞的地面，石頭和藍冰都有：都走得到，身體從來沒有碰到這些東西 |
+
 ### WalkerDoorwayTest
 
 玩家怎麼穿過門口。

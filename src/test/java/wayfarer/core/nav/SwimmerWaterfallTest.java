@@ -72,7 +72,7 @@ class SwimmerWaterfallTest {
 	}
 
 	private static void assertDives(Walker.Move move) {
-		assertEquals(new Walker.Move(Walker.State.WALKING, Float.NaN, Keys.NONE, false, true), move);
+		assertEquals(new Walker.Move(Walker.State.WALKING, Float.NaN, Keys.NONE, false, true, false), move);
 	}
 
 	private static void assertMove(float yaw, Keys keys, boolean jump, Walker.Move move) {

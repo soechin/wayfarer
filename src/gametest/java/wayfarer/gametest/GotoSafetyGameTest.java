@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.control.WalkInput;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Walker;
 
@@ -42,6 +44,8 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** Beside the other rows, with room for a square of {@link #LENGTH}. */
 	private static final int SQUARE = -40;
 	private static final int FIRE_ROW = 70;
+	/** Beside the other rows, wide enough that no drop is beside the way. */
+	private static final int OPEN_ROW = -60;
 	/** Room for a corner between two rows. */
 	private static final int ROWS_APART = 6;
 	/** The walk is under way, and far from its end, after this many blocks. */
@@ -81,6 +85,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			startsAtTheSideOfStairs(ctx, server, mcp);
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
+			sprintsWithFoodToSpare(ctx, server, mcp);
 			endsWhenDisturbed(ctx, server, mcp);
 			goesOnInAnotherCallWhenTheTimeIsUp(ctx, server, mcp);
 			walksOutOfAFire(ctx, server, mcp);
@@ -321,13 +326,46 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getX() >= UNDER_WAY);
 		ctx.runOnClient(mc -> mc.player.setSprinting(true));
 		ctx.waitTicks(2);
-		if (ctx.computeOnClient(mc -> mc.player.isSprinting())) throw new AssertionError("goto should walk, not sprint");
+		if (ctx.computeOnClient(mc -> mc.player.isSprinting())) throw new AssertionError("goto should walk beside a drop, not sprint");
 		ctx.setScreen(() -> new PauseScreen(true));
 		ctx.waitFor(mc -> mc.isPaused());
 		ctx.waitTicks(PAUSED_TICKS);
 		if (walk.isDone()) throw new AssertionError("goto should wait while the game is paused");
 		ctx.setScreen(() -> null);
 		check("OK pos=" + LENGTH + "," + FEET + "," + STONE_ROW, mcp.await(ctx, "goto", walk), "after the pause menu");
+	}
+
+	/** Over open ground. With so much food the player still heals, and with one point less they would not. */
+	private static void sprintsWithFoodToSpare(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int z = OPEN_ROW - 1; z <= OPEN_ROW + 1; z++) row(server, "stone", -1, LENGTH + 1, z);
+		int walked = ticksOverOpenGround(ctx, server, mcp, FoodConstants.HEAL_LEVEL, false);
+		int sprinted = ticksOverOpenGround(ctx, server, mcp, FoodConstants.HEAL_LEVEL + 1, true);
+		if (sprinted >= walked) throw new AssertionError("goto took " + sprinted + " ticks at a sprint and " + walked + " at a walk");
+		feed(ctx, server, FoodConstants.MAX_FOOD);
+	}
+
+	/** Walks along the open row with that much food, checks whether the player sprints on the way, and answers how long it took. */
+	private static int ticksOverOpenGround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int food, boolean sprints) {
+		String when = "with " + food + " food points";
+		feed(ctx, server, food);
+		teleport(ctx, server, 0, FEET, OPEN_ROW);
+		var walk = mcp.send("goto", target(LENGTH, FEET, OPEN_ROW));
+		int ticks = 0;
+		boolean sprinted = false;
+		while (!walk.isDone()) {
+			ctx.waitTick();
+			if (ctx.computeOnClient(mc -> mc.player.input instanceof WalkInput)) ticks++;
+			sprinted |= ctx.computeOnClient(mc -> mc.player.isSprinting());
+		}
+		check("OK pos=" + LENGTH + "," + FEET + "," + OPEN_ROW, mcp.await(ctx, "goto", walk), when);
+		checkInside(ctx, LENGTH, FEET, OPEN_ROW, when);
+		if (sprinted != sprints) throw new AssertionError("goto " + when + " should " + (sprints ? "sprint" : "walk"));
+		return ticks;
+	}
+
+	private static void feed(ClientGameTestContext ctx, TestServerContext server, int food) {
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getFoodData().setFoodLevel(food));
+		ctx.waitFor(mc -> mc.player.getFoodData().getFoodLevel() == food);
 	}
 
 	private static void endsWhenDisturbed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

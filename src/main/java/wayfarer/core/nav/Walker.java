@@ -8,8 +8,8 @@ import java.util.function.Predicate;
  * Walks along a route of places to stand.
  *
  * <p>Over open, level ground the player goes straight to a step farther on, see {@link Ground#isOpen}, and looks again every
- * tick. Everywhere else it goes from step to step. A step is reached when the player is in its block, but the player turns
- * toward the next one only when the whole body is inside, so that it does not cut the corner.
+ * tick. There it can also sprint. Everywhere else it goes from step to step. A step is reached when the player is in its block,
+ * but the player turns toward the next one only when the whole body is inside, so that it does not cut the corner.
  *
  * <p>The walk ends when the player rests in the goal with its whole body, so that it stands on nothing else. The player brakes
  * by pressing back while facing the way it slides: before sliding or falling past a step, and before the walk ends early. The
@@ -51,6 +51,18 @@ public final class Walker implements Follower {
 	 */
 	static final double SIDE_MARGIN = 0.1;
 	/**
+	 * Design choice: the player sprints only while they would come to rest more than a block before the middle of the step that they head for, so that they
+	 * walk again when they get to a turn, a jump or the target. Derived: on ordinary ground a sprint ends 1.34 blocks before it, and at the side of that
+	 * block the player is at most 5% faster than one who has walked all the way. Cost: the last block of each straight way takes a tick longer.
+	 */
+	static final double SPRINT_MARGIN = 1;
+	/**
+	 * Design choice: the player begins to sprint only with room for so many blocks of it, because on uneven ground they would otherwise begin again and again
+	 * for some ticks (measured), and each time the view of who watches widens and narrows (vanilla {@code AbstractClientPlayer.getFieldOfViewModifier}).
+	 * Cost: 1.1 ticks for each block that they walk instead (derived: 4.63 ticks at a walk, and 4.63 / 1.3 at a sprint).
+	 */
+	static final double SPRINT_LEAST = 2;
+	/**
 	 * Design choice: lengths that differ by less than a thousandth of a block count as equal: the height of the feet and
 	 * of the floor, and the middle of the body and of a block, where the direction from one to the other is meaningless.
 	 * Cost: none seen; the player walks about 0.2 blocks a tick, and floors differ by at least 1/16.
@@ -74,13 +86,14 @@ public final class Walker implements Follower {
 	/**
 	 * What to do this tick.
 	 *
-	 * @param yaw  Minecraft yaw in degrees (0 faces south, +z; 90 faces west, -x), or NaN to keep the current facing
-	 * @param jump whether to press jump
-	 * @param dive whether to press sneak, to get down in water
+	 * @param yaw    Minecraft yaw in degrees (0 faces south, +z; 90 faces west, -x), or NaN to keep the current facing
+	 * @param jump   whether to press jump
+	 * @param dive   whether to press sneak, to get down in water
+	 * @param sprint whether there is room to sprint, for a player who wants to
 	 */
-	public record Move(State state, float yaw, Keys keys, boolean jump, boolean dive) {
+	public record Move(State state, float yaw, Keys keys, boolean jump, boolean dive, boolean sprint) {
 		Move(State state, float yaw, Keys keys, boolean jump) {
-			this(state, yaw, keys, jump, false);
+			this(state, yaw, keys, jump, false, false);
 		}
 	}
 
@@ -100,6 +113,8 @@ public final class Walker implements Follower {
 	private Motion straightFrom;
 	/** Whether to stop sliding to a side first, because there may be no room for that beside the straight way, or it has just ended. */
 	private boolean slidesAside;
+	/** Whether the player goes straight over open ground, and far enough to sprint. */
+	private boolean sprints;
 	/** Whether the way to the next step needs a jump. */
 	private boolean climbs;
 	/** Whether to come down on the next step slowly, because the player has to land, stop or turn on it. */
@@ -220,6 +235,7 @@ public final class Walker implements Follower {
 		moveOn(m);
 		Motion before = straightFrom;
 		boolean straight = !keepsToSteps && goesStraight(m, headedFor);
+		sprints &= straight;
 		if (!straight && before != null) {
 			goToNextStep();
 			// The player can be in that step already: on a straight way it counts as passed only once they are as near to its end.
@@ -262,6 +278,7 @@ public final class Walker implements Follower {
 		lands = false;
 		staysIn = index > next || !goesStraightOn();
 		slidesAside = !way.isOpen(target, m.coastAside(target));
+		sprints = open && m.distance(target) - m.coast() > SPRINT_MARGIN + (sprints ? 0 : SPRINT_LEAST);
 		return true;
 	}
 
@@ -342,7 +359,7 @@ public final class Walker implements Follower {
 		double dz = m.toMiddleZ(aim, gap);
 		float yaw = Math.hypot(dx, dz) < EPSILON ? Float.NaN : yaw(dx, dz);
 		boolean jump = climbs && aim.equals(target) && m.onGround() && m.blocked() && floor - m.y() > Body.STEP_HEIGHT;
-		return new Move(State.WALKING, yaw, Keys.FORWARD, jump);
+		return new Move(State.WALKING, yaw, Keys.FORWARD, jump, false, sprints);
 	}
 
 	/** Brakes until the player is at rest or {@link #STOP_TICKS} have passed, then answers why the walk ended. */
