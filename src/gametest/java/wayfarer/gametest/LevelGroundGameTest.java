@@ -63,6 +63,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			leavesWhatCarriesAHouseAbove(ctx, server, mcp);
 			leavesStoneWithoutAPickaxe(ctx, server, mcp);
 			knowsATreeUntilItIsGone(ctx, server, mcp);
+			fillsHolesBeforeAnythingFallsIn(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
 			digsWhatFalls(ctx, server, mcp);
@@ -215,6 +216,19 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 0), "oak_log");
 		checkStart("ERR NOT_LEVELED | nothing was dug or placed, and 2 blocks are left: oak_log n=2 at=0,251..252,0 why=\"no leaves grow on it, so it may be a part of a building\"",
 			mcp.call(ctx, "level_ground", area), "logs where the tree was");
+	}
+
+	/** There is no room for a block of stone until the dirt is in the holes. */
+	private static void fillsHolesBeforeAnythingFallsIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(1, Y - 1, -1), new BlockPos(1, Y, 1), "air");
+		fill(ctx, server, new BlockPos(0, FEET, -1), new BlockPos(0, FEET, 1), "stone");
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stick 64"));
+		items.set(0, "iron_pickaxe");
+		items.set(1, "dirt 3");
+		carry(ctx, server, 0, items);
+		checkStart("OK dug=3 placed=3 with=dirt pos=", mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 2)), "holes over a cave");
+		expectCarried(ctx, server, "cobblestone 3, iron_pickaxe 1, stick 2176", "holes over a cave");
 	}
 
 	private static void leavesWhatIsBuiltAndWhatCarriesIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

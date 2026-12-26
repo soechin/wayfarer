@@ -106,16 +106,18 @@ final class LevelWork extends DigWork {
 	}
 
 	/**
-	 * What can be done now: the highest layers of what is still to be done, unless it was found to be out of reach. Leaves come after everything else, because
-	 * by then many of them have gone by themselves. Measured at 15 places in natural forests: digging leaves took 41 % of the time when that was done on the
-	 * way, and 29 % when it is done last.
+	 * What can be done now: the holes when there are blocks for them, otherwise the highest layers of what is still to be dug, unless it was found to be out of
+	 * reach. Leaves come after everything else, because by then many of them have gone by themselves. Measured at 15 places in natural forests: digging leaves
+	 * took 41 % of the time when that was done on the way, and 29 % when it is done last.
 	 */
 	@Override
 	List<Task> tasks() {
-		Stream<Task> fill = carriesBlocks() ? todo.fill().stream().map(pos -> Task.placing(pos, "")) : Stream.empty();
-		List<Task> open = open(Stream.concat(todo.dig().stream().map(Task::digging), fill)).toList();
-		List<Task> firm = open.stream().filter(task -> !terrain.isLeaves(task.pos())).toList();
-		return highest(firm.isEmpty() ? open : firm);
+		int carried = carriedBlocks();
+		List<Task> holes = open(todo.fill().stream().filter(pos -> carried > 0 && !terrain.isBuried(pos)).map(pos -> Task.placing(pos, ""))).toList();
+		if (LevelRules.fillsFirst(carried, holes.size())) return holes;
+		List<Task> dig = open(todo.dig().stream().map(Task::digging)).toList();
+		List<Task> firm = dig.stream().filter(task -> !terrain.isLeaves(task.pos())).toList();
+		return Stream.concat(holes.stream(), highest(firm.isEmpty() && holes.isEmpty() ? dig : firm).stream()).toList();
 	}
 
 	/** Whether the block is of a hill, not of what grows on it. */
@@ -123,9 +125,9 @@ final class LevelWork extends DigWork {
 		return !terrain.isOfTree(pos) && !terrain.isPlant(pos);
 	}
 
-	/** Whether the player has anything to fill holes with. */
-	private boolean carriesBlocks() {
-		return FloorBlocks.ALL.stream().anyMatch(id -> Carried.count(player, Carried.item(id)) > 0);
+	/** How many blocks the player has to fill holes with. */
+	private int carriedBlocks() {
+		return FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
 	}
 
 	/** Without the plants on what is dug, because they come off with it, unless there is nothing else to do. */
@@ -199,7 +201,7 @@ final class LevelWork extends DigWork {
 		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || waits() || road(look, tasks) || go(look, reachable, helpers.growth())) return true;
 		// What is below can be in reach although the highest layers are not, and what is dug there can open a way to these.
 		if (leave(tasks) || tryAgain()) return true;
-		if (!carriesBlocks() && todo.fill().stream().anyMatch(this::isOpen)) {
+		if (carriedBlocks() == 0 && todo.fill().stream().anyMatch(this::isOpen)) {
 			// Among what lies around there can be blocks for the holes.
 			if (gather(look)) return true;
 			stop = Stop.NO_BLOCKS;

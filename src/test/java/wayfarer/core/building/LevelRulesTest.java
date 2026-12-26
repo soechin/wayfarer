@@ -14,6 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelRulesTest {
 	private static final Around DRY = new Around(true, null, null);
@@ -72,6 +73,15 @@ class LevelRulesTest {
 		assertEquals("oak_planks above the area", LevelRules.rightAbove(PLANKS, true));
 		assertEquals("oak_log above the area", LevelRules.rightAbove(LOG, false));
 		for (Kind nobodys : List.of(STONE, LOG, AIR, WATER, NOT_KNOWN)) assertNull(LevelRules.rightAbove(nobodys, true), nobodys.id());
+	}
+
+	@Test
+	void holesComeFirstWithEnoughBlocksForThem() {
+		assertFalse(LevelRules.fillsFirst(64, 0));
+		assertTrue(LevelRules.fillsFirst(3, 3));
+		assertFalse(LevelRules.fillsFirst(2, 3));
+		assertTrue(LevelRules.fillsFirst(8, 40), "as many as are worth a walk");
+		assertFalse(LevelRules.fillsFirst(7, 40));
 	}
 
 	@Test

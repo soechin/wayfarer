@@ -78,7 +78,7 @@ For the safety of the player, [the rules of break_block](break_block.md#what-it-
 
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
-1. It digs or fills what is in sight and reach: the highest first, and of these the nearest. Leaves come last of all, because many of them go by themselves when the logs are gone.
+1. It fills the holes in the floor first, so that nothing falls into a cave below, when the player carries a block for each of them, or at least 8. Then it digs what is in sight and reach: the highest first, and of these the nearest. Leaves come last of all, because many of them go by themselves when the logs are gone.
 2. When there is none, it goes to where it gets at the most for the time that the way takes, as [build](build.md#how-it-works) does.
 3. It puts up a torch when it stands on the floor of the area and it is dark there, in the same places as [make_path](make_path.md#light).
 4. When nothing more is to be done, it picks up what lies around. Without a block for the holes, it does that before it fills them. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
@@ -162,6 +162,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Planks right on top of the area: the ground below them stays, and the next step is a smaller `height`.
 - Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
 - A tree of which only half fits into the inventory, and whose leaves are gone before the next call: that one digs the rest. Logs that are placed there later count as built.
+- Holes in the floor below stone, with as many blocks as holes and no room for anything else: the holes are filled first, and then there is room for the stone.
 - Water beside the area and in it: what is beside it stays, and it does not flow. The same with lava in the wall of a room.
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.

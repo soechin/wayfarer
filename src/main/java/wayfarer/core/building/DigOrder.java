@@ -9,7 +9,7 @@ public final class DigOrder {
 	/**
 	 * Design choice: so many layers below the highest block that is left are dug together with it, so that the player does not go over the whole area once
 	 * for each layer. Derived: who stands on the floor reaches 5 layers above it (4.5 blocks from eyes 1.62 high), so ground that is no higher is dug from
-	 * there, and its floor filled on the way. Cost: when the call ends early, a part of a hill is dug away while the rest is still there.
+	 * there. Cost: when the call ends early, a part of a hill is dug away while the rest is still there.
 	 */
 	static final int BELOW = 5;
 

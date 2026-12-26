@@ -1362,6 +1362,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `torchesOnTheFloorAreInNobodysWay` | 緊貼地板上方的留著，也不提；更高的就會列出 |
 | `whatTheGameDoesNotKnowStays` | 沒載入的地方不挖也不填 |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
+| `holesComeFirstWithEnoughBlocksForThem` | 身上的方塊夠填每一個洞，或洞更多但至少有 8 塊 |
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | 池塘太寬、搆不到的池底有洞 |

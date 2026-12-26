@@ -260,9 +260,9 @@ abstract class DigWork implements Action {
 		return false;
 	}
 
-	/** What the player may do from there now, the best first. */
+	/** What the player may do from there now, the best first: a hole is filled before anything can fall into it. */
 	final Stream<Task> inOrder(Look look, Reachable reachable, Pos foot, int higher) {
-		return reachable.now(Comparator.comparing(Task::pos, DigOrder.order(look.place))).filter(task -> may(look, task, foot, higher));
+		return reachable.now(Comparator.comparing(Task::digs).thenComparing(Task::pos, DigOrder.order(look.place))).filter(task -> may(look, task, foot, higher));
 	}
 
 	/** Whether the player may do that from there: it has not failed from there, leaves no hole in front of them, and they still get away from the place. */

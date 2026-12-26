@@ -12,6 +12,11 @@ public final class LevelRules {
 	/** Vanilla: what the client answers where it knows no blocks ({@code EmptyLevelChunk.getBlockState}). */
 	static final String UNKNOWN = "void_air";
 	private static final String LAVA = "lava";
+	/**
+	 * Design choice: with fewer blocks than this, and not enough for all holes, the player digs on until they have more. Otherwise they would walk to a hole
+	 * after each block that they get. Cost: until then, what they dig beside a hole can fall into it.
+	 */
+	static final int WORTH_A_WALK = 8;
 	/** The floor stays as it is below them, and so do they. Those that the player puts up for the work are among them. */
 	private static final Set<String> LIGHTS = Set.of("torch", "soul_torch", "copper_torch");
 
@@ -106,6 +111,16 @@ public final class LevelRules {
 		if (LAVA.equals(there.fluid())) return Plan.stay(INTO_LAVA);
 		if (there.holds()) return Plan.NONE;
 		return there.gone() ? Plan.FILL : dig(there, around);
+	}
+
+	/**
+	 * Whether the holes in the floor are filled before anything else is done, so that what is dug does not fall into a cave below them.
+	 *
+	 * @param carried how many blocks for them the player carries
+	 * @param holes   how many of them are open to the air
+	 */
+	public static boolean fillsFirst(int carried, int holes) {
+		return holes > 0 && carried >= Math.min(holes, WORTH_A_WALK);
 	}
 
 	/** What may be built and stands on top of the place right below this one, or null. */

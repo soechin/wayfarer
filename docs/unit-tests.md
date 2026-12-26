@@ -1362,6 +1362,7 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 | `torchesOnTheFloorAreInNobodysWay` | They stay without a word right above the floor, but not higher up |
 | `whatTheGameDoesNotKnowStays` | What is not loaded is neither dug nor filled |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
+| `holesComeFirstWithEnoughBlocksForThem` | With a block for each hole, or with 8 for more of them |
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | A hole in the floor of a pond that is too wide to reach across |
