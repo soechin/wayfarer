@@ -51,6 +51,8 @@ Where the feet are, and what room the body needs there.
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 | `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |
 | `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | For a player who is to get into water, there is room at its surface, and the water below holds them up |
+| `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | For whoever has to get back, a step of one block down is possible, and of two is not |
+| `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | Out of water they go anywhere |
 
 ### GapTest
 

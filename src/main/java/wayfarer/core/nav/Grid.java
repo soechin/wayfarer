@@ -60,6 +60,25 @@ public interface Grid {
 		};
 	}
 
+	/**
+	 * The same world for whoever goes only where they can walk back from, so never further down at once than a jump gets them up again. Whoever is in
+	 * water gets out of it wherever they can.
+	 */
+	default Grid andBack() {
+		Grid grid = this;
+		return new Grid() {
+			@Override
+			public Cell cell(int x, int y, int z) {
+				return grid.cell(x, y, z);
+			}
+
+			@Override
+			public double delay(Pos before, Pos place, Pos next) {
+				return swims(place) || Moves.canClimb(place(next), place(place)) ? grid.delay(before, place, next) : Double.POSITIVE_INFINITY;
+			}
+		};
+	}
+
 	/** Whether a route can end in that place, rather than only lead through it. */
 	default boolean canEndAt(Pos place) {
 		return true;

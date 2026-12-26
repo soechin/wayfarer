@@ -51,6 +51,8 @@
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
 | `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
 | `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | 要走進水裡的玩家，水面那一格有空間，下面的水當成地面 |
+| `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | 還要走回來的玩家，可以往下走一格，不能往下兩格 |
+| `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | 從水裡上岸則不受限 |
 
 ### GapTest
 

@@ -6,7 +6,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import wayfarer.client.nav.Walking;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
-import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.Pos;
 
 /**
@@ -22,7 +21,7 @@ final class MineGrid implements Grid {
 
 	MineGrid(LocalPlayer player) {
 		this.player = player;
-		blocks = Walking.around(player).withoutDoorways();
+		blocks = Walking.around(player).withoutDoorways().andBack();
 		under = player.getOnPos();
 	}
 
@@ -36,6 +35,6 @@ final class MineGrid implements Grid {
 
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
-		return swims(place) || Moves.canClimb(place(next), place(place)) ? 0 : Double.POSITIVE_INFINITY;
+		return blocks.delay(before, place, next);
 	}
 }
