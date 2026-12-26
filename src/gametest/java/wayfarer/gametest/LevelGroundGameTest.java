@@ -49,6 +49,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			digsTheBlocksForTheHoles(ctx, server, mcp);
 			goesOnWithASlopeInASecondCall(ctx, server, mcp);
 			fillsHolesAndTakesATree(ctx, server, mcp);
+			leavesWhatGoesByItself(ctx, server, mcp);
 			hollowsOutARoom(ctx, server, mcp);
 			climbsAHillToDigItFromTheTop(ctx, server, mcp);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
@@ -113,6 +114,18 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		String reply = mcp.call(ctx, "level_ground", area(-3, -3, 3, 3, Y, 8));
 		checkStart("OK dug=35 placed=10 with=dirt pos=", reply, "holes and a tree");
 		checkThere(server, "after holes and a tree", "dirt at=0,250,0;-3..-1,250,1..3", "oak_leaves at=4..5,255..256,-2..2");
+	}
+
+	/** The first leaves are one block too high for a player on three helper blocks. */
+	private static void leavesWhatGoesByItself(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET + 10, 0), new BlockPos(1, FEET + 10, 0), "oak_leaves[persistent=false,distance=1]");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "dirt");
+		carry(ctx, server, 0, List.of("dirt 8"));
+		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 11));
+		checkStart("OK dug=1 placed=0 left=2 pos=", reply, "leaves out of reach");
+		checkEnd(" hint=\"go on with something else; when they are still there some minutes later, call level_ground again with the same arguments\"\ngot\n- dirt n=1\n"
+			+ "left\n- oak_leaves n=2 at=0..1,261,0 why=\"it is out of reach, and leaves go by themselves when no log is near them\"", reply, "leaves out of reach");
 	}
 
 	/** The player comes through a tunnel. */

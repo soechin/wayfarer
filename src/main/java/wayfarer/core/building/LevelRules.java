@@ -32,6 +32,7 @@ public final class LevelRules {
 	private static final String DROPS_NOTHING = "with what you carry, it would break and drop nothing";
 	private static final String WEARS_OUT = "the only tool with which it drops anything is about to break";
 	private static final String LAST_WAY_OUT = "it is a step of the last way out of the area";
+	private static final String LEAVES = "it is out of reach, and leaves go by themselves when no log is near them";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt";
 	private static final String AGAIN = ", then call level_ground again with the same arguments";
 
@@ -187,6 +188,11 @@ public final class LevelRules {
 		return BuildRules.noWay(higher) + (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
 	}
 
+	/** Why leaves stay that the player gets at from nowhere. */
+	public static String leaves() {
+		return LEAVES;
+	}
+
 	/** Why nothing is placed in a place that is in the air. */
 	public static String touchesNothing() {
 		return BuildRules.NO_HOLD;
@@ -209,6 +215,7 @@ public final class LevelRules {
 			return "place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there";
 		}
 		if (why.equals(LAST_WAY_OUT)) return "leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN;
+		if (why.equals(LEAVES)) return "go on with something else; when they are still there some minutes later, call level_ground again with the same arguments";
 		if (why.equals(BuildRules.NO_HOLD)) return "place a block next to it with place_block" + AGAIN;
 		if (!why.startsWith(BuildRules.NO_WAY)) return null;
 		String road = "call make_path to a place beside it";

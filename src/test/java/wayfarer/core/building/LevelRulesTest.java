@@ -170,6 +170,7 @@ class LevelRulesTest {
 		assertHint("craft a better pickaxe" + AGAIN + ", or leave it there", LevelRules.dropsNothing("iron_pickaxe"));
 		assertHint("craft a better pickaxe" + AGAIN + ", or leave it there", LevelRules.wearsOut());
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
+		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());
 		assertHint("call make_path to a place beside it" + AGAIN, LevelRules.outOfReach(3));
 		assertHint("when it is too high to reach from the ground, get 3 blocks such as dirt or cobblestone, otherwise call make_path to a place beside it" + AGAIN,

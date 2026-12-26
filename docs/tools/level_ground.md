@@ -65,6 +65,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 | Ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair | Craft a better pickaxe |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
+| Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
 | What the game has not loaded | Go there with `goto` |
 
 Torches right above the floor stay as well, but do not count as left: nobody has to go around them.
@@ -75,7 +76,7 @@ For the safety of the player, [the rules of break_block](break_block.md#what-it-
 
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
-1. It digs or fills what is in sight and reach: the highest first, and of these the nearest. Leaves come last, because they go by themselves when the logs are gone.
+1. It digs or fills what is in sight and reach: the highest first, and of these the nearest. Leaves come last of all, because many of them go by themselves when the logs are gone.
 2. When there is none, it goes to where it gets at the most for the time that the way takes, as [build](build.md#how-it-works) does.
 3. It puts up a torch when it stands on the floor of the area and it is dark there, in the same places as [make_path](make_path.md#light).
 4. When nothing more is to be done, it picks up what lies around. Without a block for the holes, it does that before it fills them.
@@ -150,6 +151,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 
 - A slope of 13 by 13 blocks and up to 3 high: the first call ends with `stopped=time_up`, a second one with the same arguments does the rest, and the player carries all of it.
 - A hole, a pond of 3 by 3 in the floor, a flower, and a tree whose leaves reach out of the area: the holes are filled, the tree is gone, and the leaves outside stay.
+- Leaves too high to reach: they are left with the reason, and the next step is to come back later.
 - Holes in the floor beside dirt, with no block to fill them: the player digs the dirt first and fills them with it.
 - A room of 7 by 7 by 3 in rock, from a tunnel: exactly these 147 blocks are gone, `above=49`, and no place on its floor is dark.
 - A hill 8 high with steep sides, without a block to stand on: the player gets up and digs all of it.

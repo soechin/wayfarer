@@ -120,6 +120,11 @@ final class Terrain extends Plot {
 		return BlockSurroundings.id(state(place));
 	}
 
+	/** Whether it is one of the leaves that go when no log is near them. Vanilla: those that a player has placed are persistent. */
+	boolean goesByItself(Pos place) {
+		return isLeaves(place) && !state(place).getValue(LeavesBlock.PERSISTENT);
+	}
+
 	private static boolean isLeaves(BlockState state) {
 		return state.getBlock() instanceof LeavesBlock;
 	}
