@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
@@ -54,12 +55,16 @@ public final class Pillar {
 		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.all());
 	}
 
-	/** Whether there is room for the player there on so many blocks more, and a whole floor under them. In vines they would hang instead of jump. */
+	/**
+	 * Whether there is room for the player there on so many blocks more, and a whole floor under them. In vines they would hang instead of jump, and a block
+	 * does not come to where a torch, a carpet or a flower is. The blocks of this pillar count as gone, as they do in {@code grid}.
+	 */
 	public boolean fits(Grid grid, Pos place, int higher) {
 		if (grid.floor(place) != place.y()) return false;
 		for (int y = 0; y <= higher + 1; y++) {
 			Pos at = place.up(y);
-			if (grid.cell(at).kind() != Cell.Kind.OPEN || player.level().getBlockState(BlockSurroundings.at(at)).is(BlockTags.CLIMBABLE)) return false;
+			BlockState there = player.level().getBlockState(BlockSurroundings.at(at));
+			if (grid.cell(at).kind() != Cell.Kind.OPEN || there.is(BlockTags.CLIMBABLE) || y < higher && !placed.contains(at) && !there.canBeReplaced()) return false;
 		}
 		return true;
 	}

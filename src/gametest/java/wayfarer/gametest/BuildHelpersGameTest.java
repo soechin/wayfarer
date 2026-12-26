@@ -18,6 +18,7 @@ import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
 import static wayfarer.gametest.BuildScene.flag;
 import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.RockScene.fill;
 
 /** Which blocks {@code build} stands on or places others against for a while, that it takes them away again, and what it says when there are too few. */
 public class BuildHelpersGameTest implements FabricClientGameTest {
@@ -44,6 +45,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			takesThemAwayWhenTheBlocksRunOut(ctx, server, mcp);
 			placesNoneInWater(ctx, server, mcp);
 			tellsWhatTouchesNothing(ctx, server, mcp);
+			standsBetweenTorches(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
 	}
@@ -116,6 +118,18 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkStart("ERR NOT_BUILT | no block was placed, and 9 are left: nothing is next to it to place it against; you are at ",
 			mcp.call(ctx, "build", blocks("oak_planks at=0..2,255,0..2")), "a platform in the air");
 		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** A helper block does not come to where a torch is. */
+	private static void standsBetweenTorches(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		String torches = "torch at=-3..3,251,-3..3\nopen at=0,251,0;-2,251,-2";
+		fill(server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET, 3), "torch");
+		for (BlockPos free : List.of(new BlockPos(0, FEET, 0), new BlockPos(-2, FEET, -2))) fill(server, free, free, "air");
+		carry(ctx, server, 0, List.of("oak_planks 5", "dirt 8"));
+		String column = "oak_planks at=0,251..255,0";
+		checkFinished(5, mcp.call(ctx, "build", blocks(column)), "a column between torches");
+		checkThere(server, "a column between torches", torches, column);
 	}
 
 	/** Beside thousands of places there is room for one, but nothing to place it against. */

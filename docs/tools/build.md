@@ -271,6 +271,7 @@ On the same floor.
 - The same with one block of dirt: the reason names a pillar of one block.
 - One block too few: no helper block is left.
 - A block whose only neighbor would be a helper block in water: none is placed there.
+- A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
 ### BuildFurnishedGameTest
