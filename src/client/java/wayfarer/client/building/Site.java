@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -157,7 +158,8 @@ final class Site {
 		return places(place).stream().map(each -> each.equals(place) && isBegun(place) ? Space.FREE : spaceAt(each)).max(Comparator.naturalOrder()).orElseThrow();
 	}
 
-	private boolean isBegun(Pos place) {
+	/** Whether the first one of two slabs is there. */
+	boolean isBegun(Pos place) {
 		return kind(place).isBegun(state(place));
 	}
 
@@ -233,6 +235,11 @@ final class Site {
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
 		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed);
+	}
+
+	/** Whether the block would make a mob of itself and those around it as soon as it is there. */
+	boolean wakes(Pos place) {
+		return kind(place).placed.getBlock() instanceof CarvedPumpkinBlock pumpkin && pumpkin.canSpawnGolem(player.level(), BlockSurroundings.at(place));
 	}
 
 	/** Whether there is a block to place others against. */

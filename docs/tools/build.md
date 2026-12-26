@@ -185,6 +185,8 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | Nothing holds it, such as a torch in the air | Name the block that is to hold it as well |
 | It could only stand in another way there; the reason lists how | Name it like that, or a block beside it that it can be placed against |
 | It cannot be placed like that at all, such as three candles at once | Name it as it can stand |
+| The blocks would become a golem, which is a mob | Name another block in one of the places, or place the last one with `place_block` to get the golem |
+| It was gone again soon after it was placed, because water washes it away, such as a torch | Name a block that fills the place, or take the water away first |
 | What it is to be placed against is still missing | That of the block that is missing |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
@@ -214,7 +216,8 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
 - `closed_in` goes by how far the player can walk, up to 2,000 places. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
-- It does not watch out for mobs.
+- It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
+- What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.
 
 ## Errors
 
@@ -271,6 +274,8 @@ On the same floor.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.
+- A statue of four blocks of iron and a carved pumpkin: the pumpkin is left with the reason, and there is no golem.
+- A torch in a pool of water, which washes it away: it is tried three times at most and left with the reason, and the wall beside the pool is built.
 - A server that takes every block back: the error says so.
 - The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it.
 

@@ -1237,6 +1237,8 @@ What `build` refuses before the first block, and why it leaves some out.
 | `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach and what touches nothing, each with its text; other reasons have the usual one |
 | `whatCannotStandThereHasANextStep` | A block that nothing holds, and one that could only stand in another way |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | Three candles in one place, for which no block beside them helps |
+| `aBlockThatWakesAGolemHasTwoNextSteps` | One for the statue and one for the golem |
+| `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door, and what would close the way to blocks that are missing |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 

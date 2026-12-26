@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
@@ -66,6 +67,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
 			leavesWhatWouldFall(ctx, server, mcp);
+			leavesWhatWouldWake(ctx, server, mcp);
+			tellsWhatWaterWashesAway(ctx, server, mcp);
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
 			refuses(ctx, server, mcp);
 		}
@@ -230,6 +233,34 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkStart("OK built=2 left=1 pos=", reply, "sand in the air");
 		checkEnd("\nleft\n- sand at=1,252,0 why=\"sand would fall from there, because nothing is below it\"", reply, "sand in the air");
 		checkThere(server, "sand in the air", "sand at=0,251,0\noak_planks at=0,252,0");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** Four blocks of iron and a carved pumpkin on top become a golem as soon as the last of them is there. */
+	private static void leavesWhatWouldWake(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("iron_block 4", "carved_pumpkin 1", "dirt 8"));
+		String iron = "iron_block at=-1..1,252,0;0,251,0";
+		String reply = mcp.call(ctx, "build", blocks(iron + "\ncarved_pumpkin[facing=north] at=0,253,0"));
+		checkStart("OK built=4 left=1 pos=", reply, "a statue of a golem");
+		checkEnd("\nleft\n- carved_pumpkin[facing=north] at=0,253,0 why=\"with carved_pumpkin[facing=north] there, these blocks would become a golem, which is a mob\"", reply,
+			"a statue of a golem");
+		checkThere(server, "a statue of a golem", iron);
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** The server takes each torch, but a moment later it is gone. */
+	private static void tellsWhatWaterWashesAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), "water");
+		carry(ctx, server, 0, List.of("torch 9", "oak_planks 3"));
+		String wall = "oak_planks at=-1..1,251,3";
+		String reply = mcp.call(ctx, "build", blocks(wall + "\ntorch at=0,250,0"));
+		checkStart("OK built=3 left=1 pos=", reply, "a torch in a pool");
+		checkEnd("\nleft\n- torch at=0,250,0 why=\"torch was placed there and was gone again soon after, because what flows there washes it away\"", reply, "a torch in a pool");
+		int left = ctx.computeOnClient(mc -> mc.player.getInventory().countItem(Items.TORCH));
+		if (left < 6) throw new AssertionError("a torch in a pool: it should be tried three times at most, but " + (9 - left) + " are gone");
+		checkThere(server, "a torch in a pool", wall, "water at=-1..1,250,-1..1");
 		mcp.call(ctx, "build", flag("forget"));
 	}
 

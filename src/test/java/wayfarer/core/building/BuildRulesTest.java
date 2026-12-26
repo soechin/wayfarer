@@ -111,6 +111,19 @@ class BuildRulesTest {
 	}
 
 	@Test
+	void aBlockThatWakesAGolemHasTwoNextSteps() {
+		assertHint("name another block in one of these places, such as pumpkin instead of carved_pumpkin, then call build again; or, to get the golem, call place_block for this"
+			+ " last one", "with carved_pumpkin there, these blocks would become a golem, which is a mob", BuildRules.wakes("carved_pumpkin"));
+	}
+
+	@Test
+	void aBlockThatIsGoneAgainSaysSo() {
+		assertHint("name a block there that fills its place, or take the water away first: call use with bucket, or name blocks that keep it out; then call build again",
+			"torch was placed there and was gone again soon after, because what flows there washes it away", BuildRules.gone("torch", true));
+		assertHint(null, "torch was placed there and was gone again soon after", BuildRules.gone("torch", false));
+	}
+
+	@Test
 	void whatIsBehindAnotherBlockHasANextStep() {
 		assertHint("call goto to 3,64,-2, then call build again with the same arguments",
 			"a door is on the way to it, and build goes around doors, open or not; it can be placed from 3,64,-2", BuildRules.behindDoor("3,64,-2"));

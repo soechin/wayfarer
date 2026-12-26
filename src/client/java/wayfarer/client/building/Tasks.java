@@ -53,7 +53,7 @@ final class Tasks {
 		List<Pos> open = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
 		for (Pos place : open) {
 			String item = carried.apply(place);
-			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place)) continue;
+			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place) || site.wakes(place)) continue;
 			all.add(site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item));
 		}
 		Set<Pos> lacking = open.stream().filter(place -> carried.apply(place) == null).collect(Collectors.toSet());

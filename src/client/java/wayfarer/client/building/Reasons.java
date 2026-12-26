@@ -85,6 +85,7 @@ final class Reasons {
 		if (!attempts.isOpen(place) || stop == Stop.STUCK) return attempts.why(place);
 		if (stop != null || carried.apply(place) == null) return null;
 		if (site.falls(place)) return BuildRules.falls(site.wanted(place));
+		if (site.wakes(place)) return BuildRules.wakes(site.wanted(place));
 		if (attempts.why(place) != null) return attempts.why(place);
 		if (!over) return null;
 		return closing.contains(place) ? BuildRules.closes() : unreached(place);

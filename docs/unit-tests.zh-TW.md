@@ -1237,6 +1237,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
 | `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | 同一格三根蠟燭，旁邊多放方塊也沒用 |
+| `aBlockThatWakesAGolemHasTwoNextSteps` | 想要雕像和想要傀儡的各一個 |
+| `aBlockThatIsGoneAgainSaysSo` | 被水沖走時寫出怎麼辦，其他情況用一般的下一步 |
 | `whatIsBehindAnotherBlockHasANextStep` | 在門後面的，以及放了會擋住缺料方塊的 |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
 

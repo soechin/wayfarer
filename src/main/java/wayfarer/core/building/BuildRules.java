@@ -31,6 +31,9 @@ public final class BuildRules {
 	/** Vanilla: the properties that go by the side on which one clicks and the blocks around it. The others are a matter of time, or of what is done to a block that is there. */
 	private static final Set<String> BY_PLACE = Set.of("facing", "axis", "half", "type", "rotation", "orientation", "shape", "face", "hinge", "attachment", "hanging",
 		"vertical_direction", "north", "east", "south", "west", "up", "down", "waterlogged");
+	private static final String WAKES = " there, these blocks would become a golem, which is a mob";
+	private static final String GONE = " was placed there and was gone again soon after";
+	private static final String WASHED_AWAY = GONE + ", because what flows there washes it away";
 	private static final String BEHIND_DOOR = "a door is on the way to it, and build goes around doors, open or not; it can be placed from ";
 	private static final String CLOSES = "it would close the way to other blocks that are still to be placed, so it comes last";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
@@ -171,6 +174,20 @@ public final class BuildRules {
 		return block.describe(block.id(), block.state());
 	}
 
+	/** Why a block is not placed that would make a mob of those around it. */
+	public static String wakes(String id) {
+		return "with " + id + WAKES;
+	}
+
+	/**
+	 * Why a block is not placed again that was gone soon after it had come.
+	 *
+	 * @param wet whether there is water or lava
+	 */
+	public static String gone(String id, boolean wet) {
+		return id + (wet ? WASHED_AWAY : GONE);
+	}
+
 	/**
 	 * Why nothing is placed in the air.
 	 *
@@ -193,6 +210,12 @@ public final class BuildRules {
 			return "name it as it can stand, or name a block beside, below or above it as well that it can be placed against to stand like that; then call build again";
 		}
 		if (why.endsWith(NOT_AT_ONCE)) return "name it as it can stand, then call build again";
+		if (why.endsWith(WAKES)) {
+			return "name another block in one of these places, such as pumpkin instead of carved_pumpkin, then call build again; or, to get the golem, call place_block for this last one";
+		}
+		if (why.endsWith(WASHED_AWAY)) {
+			return "name a block there that fills its place, or take the water away first: call use with bucket, or name blocks that keep it out; then call build again";
+		}
 		if (why.equals(CLOSES)) return MISSING;
 		if (why.startsWith(BEHIND_DOOR)) return "call goto to " + why.substring(BEHIND_DOOR.length()) + ", then call build again with the same arguments";
 		String get = "get " + HELPERS + " blocks such as dirt or cobblestone besides what the building takes, as helper blocks";

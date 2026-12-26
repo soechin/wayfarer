@@ -39,9 +39,11 @@ import wayfarer.core.road.Attempts;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -60,6 +62,21 @@ final class BuildWork implements Action {
 	 * block. Cost: the player stands there for a moment.
 	 */
 	private static final long LOOK_NANOS = 25_000_000;
+
+	/**
+	 * Derived: water flows on after 5 ticks ({@code WaterFluid.getTickDelay}), and it takes a moment for the player to hear of that. Cost: what lava washes away
+	 * at the very end of a call is not noticed, because lava takes up to 30.
+	 */
+	private static final int TICKS_TO_FLOW = 10;
+
+	/**
+	 * What was placed somewhere.
+	 *
+	 * @param blocks how many, which is 2 for a double slab
+	 * @param from   where the player stood
+	 */
+	private record Built(int blocks, Pos from) {
+	}
 
 	/** A helper block that was looked at in a stage. */
 	private record Looked(Stage stage, Task help) {
@@ -104,7 +121,10 @@ final class BuildWork implements Action {
 	/** Those that were looked at for that, until something is done. */
 	private final Set<Looked> helpless = new HashSet<>();
 	private Idle idle = new Idle(null, List.of());
-	private int built;
+	/** From which tick of the player on water has shown whether it washes away what was placed last. */
+	private int settled;
+	/** The places that have got a block in this call, as far as it is still there. */
+	private final Map<Pos, Built> built = new HashMap<>();
 	/** How many blocks the building has, and how many were still to be placed at the last look. */
 	private int all;
 	private int left;
@@ -206,10 +226,10 @@ final class BuildWork implements Action {
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
 	private ToolResult next() {
 		next = List.of();
-		List<Pos> places = site.left();
+		List<Pos> places = missing();
 		List<Need> needs = site.needs();
 		count(needs);
-		if (places.isEmpty() && helpers.isGone()) return report();
+		if (places.isEmpty() && helpers.isGone()) return player.tickCount < settled ? null : report();
 		helpers.leave(needs);
 		remember.accept(site.unfinished(needs));
 		progress.hasTimeFor(helpers.ticks());
@@ -233,6 +253,18 @@ final class BuildWork implements Action {
 			return null;
 		}
 		return clearHere(look, tasks) || !over && goOn(look, tasks) || clear(look, tasks) ? null : report();
+	}
+
+	/** The places that need a block. Where one was placed that is gone again, this counts as a try that has failed. */
+	private List<Pos> missing() {
+		List<Pos> places = site.left();
+		for (Pos place : places) {
+			Built was = built.get(place);
+			if (was == null || !site.isLoaded(place) || site.isBegun(place)) continue;
+			built.remove(place);
+			attempts.failed(place, was.from(), BuildRules.gone(site.wanted(place), site.isWet(place)));
+		}
+		return places;
 	}
 
 	/** Begins to swim to the shore from which the building seems soonest reached; answers the reply when the player gets to none. */
@@ -311,7 +343,8 @@ final class BuildWork implements Action {
 				progress.failed(pos);
 				return;
 			}
-			if (task.builds()) built++;
+			if (site.isWet(pos)) settled = player.tickCount + TICKS_TO_FLOW;
+			if (task.builds()) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
 			worked();
 		});
 		return true;
@@ -488,9 +521,9 @@ final class BuildWork implements Action {
 	private BuildReport left() {
 		List<Need> needs = site.needs();
 		remember.accept(site.unfinished(needs));
-		List<Pos> places = site.left();
+		List<Pos> places = missing();
 		Reasons reasons = new Reasons(player, site, attempts, helpers, stop, over, closing, places);
-		return new BuildReport(built,
+		return new BuildReport(built.values().stream().mapToInt(Built::blocks).sum(),
 			places.stream().map(place -> new BlockLines.Block(place, site.wanted(place), reasons.of(place))).toList(), needs, helpers.told());
 	}
 }
