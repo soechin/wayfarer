@@ -24,19 +24,17 @@ public final class TradeTool {
 		props.add("pay", Args.textSchema("one of the things that you give for it, such as wheat; give it when several offers give the same item"));
 		props.add("count", Args.integerSchema("how often to take the offer, 1 to " + MAX_COUNT + "; 1 when left out"));
 		registry.register("trade",
-			"Buys from and sells to a villager with a profession or a wandering_trader. It trades with the nearest one within reach. Stand within "
-				+ "reach of the trader: at most 3 blocks away and in sight of it. get_surroundings lists the villagers with their professions and "
-				+ "positions; call goto first when you are farther away. When several are in reach, go closest to the one that you want. Without "
-				+ "item it lists the offers, and nothing is traded: what you get and n= how many of it at once, price= what one trade costs now, "
-				+ "left= how often the offer can still be taken, and can_pay= how often you can pay for it with what you carry. Call it that way "
-				+ "first. With item it takes the offer that gives this item, count times or not at all; the error then says what is missing. To sell "
-				+ "something, take the offer that gives an emerald for it: item=emerald, with pay= what you sell. An enchanted book is named with "
-				+ "its enchantment and a potion with its effect in brackets, such as enchanted_book[mending] or tipped_arrow[healing]. When several "
-				+ "offers give the item, nothing is traded, and the error lists them: call it again with pay or with the name in brackets. The reply "
-				+ "has got= and n= what came in, carry= how many of that you carry now, paid= what it cost, the new left=, and with trader=, level= "
-				+ "and pos= whom you traded with. Plain items in your inventory count as payment; renamed, enchanted and damaged ones, and what "
-				+ "get_status marks with offhand=true, do not. When an error says that something may be done already, call get_status and compare "
-				+ "the number of items with the one that the error names, before you trade again.",
+			"Buys from and sells to a villager with a profession or a wandering_trader. It trades with the nearest one within reach: stand at most 3 "
+				+ "blocks away from the trader and in sight of it, and when several are that near, closest to the one that you want. get_surroundings "
+				+ "lists the villagers with their professions and positions. Without item it lists the offers, and nothing is traded: what you get "
+				+ "and n= how many of it at once, price= what one trade costs now, left= how often the offer can still be taken, and can_pay= how "
+				+ "often you can pay for it with what you carry. Call it that way first. With item it takes the offer that gives this item, count "
+				+ "times or not at all; the error then says what is missing. To sell something, take the offer that gives an emerald for it: "
+				+ "item=emerald, with pay= what you sell. An enchanted book is named with its enchantment and a potion with its effect in brackets, "
+				+ "such as enchanted_book[mending] or tipped_arrow[healing]. When several offers give the item, nothing is traded, and the error "
+				+ "lists them: call it again with pay or with the name in brackets. The reply has got= and n= what came in, carry= how many of that "
+				+ "you carry now, paid= what it cost, the new left=, and with trader=, level= and pos= whom you traded with. Plain items in your "
+				+ "inventory count as payment; renamed, enchanted and damaged ones, and what get_status marks with offhand=true, do not.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "pay", "count"), (args, cancelled) -> {
 				String item = Args.optionalText(args, "item");
 				String pay = Args.optionalText(args, "pay");

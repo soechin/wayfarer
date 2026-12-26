@@ -30,20 +30,16 @@ public final class ChestTool {
 		props.add("count", Args.integerSchema("how many of the item to move, when put or take names a single one; all there are when left out"));
 		registry.register("chest",
 			"Looks into a chest, puts items in, or takes them out. It works with chests, trapped chests, copper chests, barrels, shulker boxes and "
-				+ "ender chests. Stand within reach of the chest: at most 4 blocks away and in sight of it. Call goto first when you are farther "
-				+ "away. When there is none, place one with place_block. With only the position it lists what is in it. put and take move everything "
-				+ "that you name, or nothing; the error then says how many there are or fit. put takes the items out of your inventory; to put in "
-				+ "what you wear, or a shield in the off hand, take it off with equip first. Of several tools or weapons of a kind, put moves the "
-				+ "plainest and most worn one first, and take the best one. What is in a chest stays there when you die: before a trip into a cave, "
-				+ "the nether or the end, put all that you do not need on the trip, such as spare gear and food, into a chest beside your bed. "
-				+ "Every chest is yours to use, whoever has placed it: decide yourself what you put in, what you take out and whether you break it. "
-				+ "Every ender_chest has the same in it, which only you see. A shulker_box keeps what is in it when you break it. Opening a "
-				+ "trapped_chest gives a redstone signal, which can set off a trap: before you open one that you did not place, look for tnt and "
-				+ "dispensers around it with inspect_area; when there are some, break it with break_block instead: its items drop. The reply has "
-				+ "chest_free= the empty slots in the chest, free= those in your inventory, and other_half= the position of the other half of a "
-				+ "large chest, the same chest; then a line for each item that is in the chest or was moved, with n= how many, uses= how often it "
-				+ "can still be used, and carry= how many you carry now. When an error says what you put in or took out, call chest with only the "
-				+ "position and look what is in it before you do it again.",
+				+ "ender chests. Every chest is yours to use without asking, whoever has placed it: decide yourself what you put in, what you take "
+				+ "out and whether you break it. Stand at most 4 blocks away from the chest and in sight of it. With only the position it lists what "
+				+ "is in it. put and take move everything that you name, or nothing; the error then says how many there are or fit. put takes the "
+				+ "items out of your inventory; to put in what you wear, or a shield in the off hand, take it off with equip first. Of several tools "
+				+ "or weapons of a kind, put moves the plainest and most worn one first, and take the best one. Every ender_chest has the same in it, "
+				+ "which only you see. A shulker_box keeps what is in it when you break it. Opening a trapped_chest gives a redstone signal, which "
+				+ "can set off a trap; when you break it instead, what is in it drops without a signal. The reply has chest_free= the empty slots in "
+				+ "the chest, free= those in your inventory, and other_half= the position of the other half of a large chest, the same chest; then a "
+				+ "line for each item that is in the chest or was moved, with n= how many, uses= how often it can still be used, and carry= how many "
+				+ "you carry now.",
 			ToolRegistry.Hints.STORE, Args.schema(props, "put", "take", "count"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				List<String> put = Args.optionalTexts(args, "put");

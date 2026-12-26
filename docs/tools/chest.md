@@ -59,13 +59,13 @@ put
 - Both halves of a large chest are one, and either position will do.
 - Hoppers, dispensers, minecarts with a chest and everything else that is not in the list above are not opened.
 - An ender chest has the same in it everywhere, and only for this player.
-- Opening a trapped chest gives a redstone signal, which can set off a trap. The tool opens it all the same. The description tells the AI to look for TNT and dispensers with [inspect_area](inspect_area.md) around one that it did not place, and to break it with [break_block](break_block.md) when there are some: a chest that is broken gives no signal, and its items drop.
+- Opening a trapped chest gives a redstone signal, which can set off a trap. The tool opens it all the same. The description says so, because afterwards it is too late, and that a chest that is broken with [break_block](break_block.md) gives no signal and drops its items. [inspect_area](inspect_area.md) shows whether TNT or dispensers are around it.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then.
 
 ### Whose chest it is
 
-The game does not say who placed a chest, and neither does the tool. The description tells the AI that every chest is its to use, whoever has placed it, and that it decides itself what to put in, what to take out and whether to break it.
+The game does not say who placed a chest, and neither does the tool. The description tells the AI that every chest is its to use without asking, whoever has placed it, and that it decides itself what to put in, what to take out and whether to break it.
 
 ### All or nothing
 

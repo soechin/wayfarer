@@ -28,7 +28,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 - The portal has to be open. [use](use.md) lights a [nether portal](use.md#lighting-a-nether-portal) and opens an [end portal](use.md#opening-the-end-portal).
 - An `end_gateway` is not supported.
-- Only the portal in the End or death leads out of the End. The portal opens when the ender dragon is dead, and [none of the tools can hit it](attack.md#what-it-does-not-hit). So the description tells the AI to sleep in a bed first, and to leave in a chest what it wants to keep.
+- Only the portal in the End or death leads out of the End. The portal opens when the ender dragon is dead, and [none of the tools can hit it](attack.md#what-it-does-not-hit). The description says so, because in the End it is too late. How to prepare is up to the AI, such as to sleep in a bed first and to leave in a chest what it wants to keep.
 
 ### Getting to the end portal
 

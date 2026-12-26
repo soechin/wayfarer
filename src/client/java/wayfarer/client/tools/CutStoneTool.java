@@ -33,14 +33,12 @@ public final class CutStoneTool {
 		registry.register("cut_stone",
 			"Cuts blocks into something else at a stonecutter, for example into stairs, slabs, walls or bricks. It takes blocks of stone, bricks, "
 				+ "copper and concrete and many others, such as cobblestone, sandstone, deepslate, quartz_block and packed_ice. For wood call craft. "
-				+ "One block gives one of the stairs here; with craft, six blocks give four. Stand within reach of the stonecutter: at most 4 blocks "
-				+ "away and in sight of it. Call goto first when you are farther away. When there is none, place one with place_block. Without "
-				+ "result it lists everything that can be made of the block, with n= how many come out of one, and carried= how many such blocks you "
-				+ "carry; nothing is cut then, and it answers also for blocks that you do not carry. Call it that way first when you do not know the "
-				+ "id of the result. With result it cuts all of count or nothing; the error then says what is missing. The reply has made= and n= "
-				+ "what came out and how many, carry= how many of that you carry now, used= how many blocks were cut, and left= how many such blocks "
-				+ "you still carry. Blocks with a name, and what get_status marks with offhand=true, do not count. When an error says that it may be "
-				+ "done already, call get_status and compare the number of blocks with the one that the error names, before you do it again.",
+				+ "One block gives one of the stairs here; with craft, six blocks give four. Stand at most 4 blocks away from the stonecutter and in "
+				+ "sight of it. Without result it lists everything that can be made of the block, with n= how many come out of one, and carried= how "
+				+ "many such blocks you carry; nothing is cut then, and it answers also for blocks that you do not carry. Call it that way first when "
+				+ "you do not know the id of the result. With result it cuts all of count or nothing; the error then says what is missing. The reply "
+				+ "has made= and n= what came out and how many, carry= how many of that you carry now, used= how many blocks were cut, and left= how "
+				+ "many such blocks you still carry. Blocks with a name, and what get_status marks with offhand=true, do not count.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "result", "count"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String item = Args.text(args, "item");

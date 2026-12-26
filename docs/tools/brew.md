@@ -76,7 +76,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   ERR NO_RECIPE | golden_carrot does not change potion[water]; it changes potion[awkward] | hint=name bottles that it changes, or another ingredient
   ```
 
-- Nearly every potion begins with `nether_wart` and `potion[water]`, which makes `potion[awkward]`. The description tells the AI so, because most other ingredients turn water into `potion[mundane]`, which is good for nothing.
+- Nearly every potion begins with `nether_wart` and `potion[water]`, which makes `potion[awkward]`. The description says so in two sentences, because most other ingredients turn water into `potion[mundane]`, which is good for nothing, and are used up by then.
 - [use](use.md) with a `glass_bottle` on water gives `potion[water]`. This tool does not fill bottles.
 - [get_status](get_status.md) tells which potion it is with `kind=`. When there are no bottles as the AI has named, the reason lists which ones the player carries, and apart from them those that stay in the brewing stand:
 

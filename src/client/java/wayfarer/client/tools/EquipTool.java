@@ -18,17 +18,15 @@ public final class EquipTool {
 		props.add("take_off", Args.flagSchema("true to take it off; leave it out to put it on"));
 		registry.register("equip",
 			"Puts on anything that you carry and that can be worn, or takes it off: armor for the head, chest, legs and feet, a shield, an elytra, a "
-				+ "carved_pumpkin or a head such as zombie_head. Armor and a shield protect you only while you wear them. When you have crafted or found a "
-				+ "piece, call equip with it if you wear nothing in its place, or if it protects better than what you wear there, for example an iron_helmet "
-				+ "when you wear a leather_helmet. equip puts on the piece that you name, also over a better one. One call is for one piece; a full set of "
-				+ "armor takes four. A shield goes into your off hand, and you raise it by yourself in every fight, so keep one there whenever you have one. "
-				+ "For tools, weapons and blocks call the tool that uses them, for example break_block, attack or place_block: it takes them in hand by "
-				+ "itself. What you wore in its place goes into the inventory. Of several pieces of the same item, equip takes the one with the most "
-				+ "enchantments, then the one with the most uses left; one that is about to break comes last. A piece with the curse of binding stays in the "
-				+ "inventory, because you could not take it off again. The reply has worn= what you wear there now, uses= how often it can still be used "
-				+ "before it breaks, and took_off= what you took off. get_status marks what you wear with worn=true, and the shield with offhand=true. When a "
-				+ "line wearing_out names something that you wear, call equip with that item again: it changes it for a better piece of the same item. When "
-				+ "the reply has no took_off=, you carry no better one: put on another kind, or repair it with anvil.",
+				+ "carved_pumpkin or a head such as zombie_head. Armor and a shield protect you only while you wear them. It puts on the piece that "
+				+ "you name, also over a better one, and what you wore there goes into the inventory. One call is for one piece; a full set of armor "
+				+ "takes four. A shield goes into your off hand, and you raise it by yourself in every fight. For tools, weapons and blocks call the "
+				+ "tool that uses them, for example break_block, attack or place_block: it takes them in hand by itself. Of several pieces of the "
+				+ "same item, equip takes the one with the most enchantments, then the one with the most uses left; one that is about to break comes "
+				+ "last. A piece with the curse of binding stays in the inventory, because you could not take it off again. The reply has worn= what "
+				+ "you wear there now, uses= how often it can still be used before it breaks, and took_off= what you took off. get_status marks what "
+				+ "you wear with worn=true, and the shield with offhand=true. When you name an item that you wear already, it changes it for a better "
+				+ "piece of the same item. When the reply has no took_off= then, you carry no better one.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "take_off"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				boolean takeOff = Args.flag(args, "take_off");

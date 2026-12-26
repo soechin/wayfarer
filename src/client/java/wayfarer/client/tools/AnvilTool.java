@@ -29,18 +29,16 @@ public final class AnvilTool {
 			+ "or at the same time as with=; alone it does not make the next repair cost more. Leave it out to keep the name that it has"));
 		props.add("apply", Args.flagSchema(BenchText.APPLY));
 		registry.register("anvil",
-			"Changes an item at an anvil, chipped_anvil or damaged_anvil, for levels of your experience: repairs it with its material; adds the fitting "
-				+ "enchantments of an enchanted_book, or those and the uses of a second one of its kind; or gives it a name. To join two worn ones that have "
-				+ "no enchantments and no name, call grindstone with join=true, which costs no levels. "
-				+ BenchText.reach("anvil") + BenchText.INVENTORY + BenchText.PREVIEW
-				+ "The reply has item=, uses= how often it can still be used, and enchantments= of what comes out, named=true with a new name, uses_now= "
-				+ "what the item has now, costs_levels= what it costs, level= what you have, takes= and n= what is used up, and carried= how many "
-				+ "of that you carry, or for a name alone has_name= how many have it already. With apply=true it has done=true, took= and n=, and anvil= "
-				+ "what the anvil is now, broken when it is gone. damaged=true: this use wore it down, as about one in eight does. "
-				+ "Of several of the kind it repairs the one with the most enchantments, then the most worn. With a second one or an enchanted_book it "
-				+ "changes one that has a name first, for a name alone one that has none; then the one with the most enchantments, then the least worn. "
-				+ "uses_now= shows which one it is. " + BenchText.ANOTHER
-				+ "Each repair and enchantment makes the next one for the same item cost more, until an anvil refuses it. " + BenchText.STOPPED,
+			"Changes an item at an anvil, chipped_anvil or damaged_anvil, for levels of your experience: repairs it with its material; adds the "
+				+ "fitting enchantments of an enchanted_book, or those and the uses of a second one of its kind; or gives it a name. To join two worn "
+				+ "ones that have no enchantments and no name, call grindstone with join=true, which costs no levels. " + BenchText.reach("anvil")
+				+ BenchText.INVENTORY + BenchText.PREVIEW + "The reply has item=, uses= how often it can still be used, and enchantments= of what "
+				+ "comes out, named=true with a new name, uses_now= what the item has now, costs_levels= what it costs, level= what you have, takes= "
+				+ "and n= what is used up, and carried= how many of that you carry, or for a name alone has_name= how many have it already. With "
+				+ "apply=true it has done=true, took= and n=, and anvil= what the anvil is now, broken when it is gone. damaged=true: this use wore "
+				+ "it down, as about one in eight does. Of several of the kind it repairs the one with the most enchantments, then the most worn. "
+				+ "With a second one or an enchanted_book it changes one that has a name first, for a name alone one that has none; then the one with "
+				+ "the most enchantments, then the least worn. uses_now= shows which one it is. " + BenchText.ANOTHER,
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "with", "count", "enchantment", "name", "apply"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				Anvil.Wish wish = new Anvil.Wish(Args.text(args, "item"), Args.optionalText(args, "with"), Args.optionalInteger(args, "count"),

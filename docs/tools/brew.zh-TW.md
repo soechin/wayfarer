@@ -76,7 +76,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   ERR NO_RECIPE | golden_carrot does not change potion[water]; it changes potion[awkward] | hint=name bottles that it changes, or another ingredient
   ```
 
-- 幾乎所有藥水都要先用 `nether_wart` 和 `potion[water]` 釀成 `potion[awkward]`。工具的說明會告訴 AI 這件事，因為大部分的其他材料只會把水變成沒有用的 `potion[mundane]`。
+- 幾乎所有藥水都要先用 `nether_wart` 和 `potion[water]` 釀成 `potion[awkward]`。工具的說明用兩句話寫明這件事，因為大部分的其他材料只會把水變成沒有用的 `potion[mundane]`，等到發現時材料已經用掉了。
 - 用 [use](use.zh-TW.md) 把 `glass_bottle` 用在水上，就會得到 `potion[water]`。這個工具不會裝水。
 - [get_status](get_status.zh-TW.md) 用 `kind=` 說是哪一種藥水。沒有 AI 指定的瓶子時，原因會列出玩家實際帶著哪幾種，還留在釀造台裡的會分開寫：
 
