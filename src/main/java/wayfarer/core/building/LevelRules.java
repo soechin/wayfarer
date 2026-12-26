@@ -9,23 +9,26 @@ import java.util.Set;
 /** What {@code level_ground} digs and fills, and why it leaves some blocks where they are. */
 public final class LevelRules {
 	/** Vanilla: what the client answers where it knows no blocks ({@code EmptyLevelChunk.getBlockState}). */
-	private static final String UNKNOWN = "void_air";
+	static final String UNKNOWN = "void_air";
 	private static final String LAVA = "lava";
 	/** The floor stays as it is below them, and so do they. Those that the player puts up for the work are among them. */
 	private static final Set<String> LIGHTS = Set.of("torch", "soul_torch", "copper_torch");
 
-	private static final String NOT_LOADED = "the game does not know from here what is there";
+	static final String NOT_LOADED = "the game does not know from here what is there";
 	private static final String NOT_NATURAL = "it is not natural, so somebody may have built it";
 	private static final String NO_TREE = "no leaves grow on it, so it may be a part of a building";
 	private static final String STANDS_ON_IT = " stands on it, which somebody may have built";
 	private static final String TAKES_NO = "level_ground takes away no ";
 	private static final String INTO_LAVA = "level_ground places nothing into lava";
-	private static final String FLOWS_OUT = ", which would flow out";
+	static final String FLOWS_OUT = ", which would flow out";
 	private static final String DROPS_NOTHING = "with what you carry, it would break and drop nothing";
 	private static final String WEARS_OUT = "the only tool with which it drops anything is about to break";
 	private static final String LAST_WAY_OUT = "it is a step of the last way out of the area";
 	private static final String LEAVES = "it is out of reach, and leaves go by themselves when no log is near them";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt";
+	static final String BETTER_TOOL = "craft a better pickaxe";
+	static final String CLOSE_IT = "place a block such as dirt into that water or lava with place_block";
+	static final String OR_LEAVE_IT = ", or leave it there";
 	private static final String AGAIN = ", then call level_ground again with the same arguments";
 
 	/**
@@ -110,7 +113,12 @@ public final class LevelRules {
 		if (!around.grown()) return Plan.stay(NO_TREE);
 		if (around.onTop() != null) return Plan.stay(around.onTop() + STANDS_ON_IT);
 		if (there.tool() != null) return Plan.stay(there.tool());
-		return around.beside() == null ? Plan.DIG : Plan.stay(around.beside() + " is beside it" + FLOWS_OUT);
+		return around.beside() == null ? Plan.DIG : Plan.stay(flowsOut(around.beside()));
+	}
+
+	/** Why a block stays that has water or lava beside it. */
+	static String flowsOut(String beside) {
+		return beside + " is beside it" + FLOWS_OUT;
 	}
 
 	/**
@@ -163,17 +171,26 @@ public final class LevelRules {
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT) || why.endsWith(STANDS_ON_IT)) {
 			return "when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there";
 		}
-		if (why.startsWith(DROPS_NOTHING) || why.equals(WEARS_OUT)) return "craft a better pickaxe" + AGAIN + ", or leave it there";
+		if (isAboutTools(why)) return BETTER_TOOL + AGAIN + OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.equals(INTO_LAVA) || why.endsWith(FLOWS_OUT)) {
-			return "place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there";
+			return CLOSE_IT + AGAIN + OR_LEAVE_IT;
 		}
 		if (why.equals(LAST_WAY_OUT)) return "leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN;
 		if (why.equals(LEAVES)) return "go on with something else; when they are still there some minutes later, call level_ground again with the same arguments";
 		if (why.equals(BuildRules.NO_HOLD)) return "place a block next to it with place_block" + AGAIN;
-		if (!why.startsWith(BuildRules.NO_WAY)) return null;
+		return why.startsWith(BuildRules.NO_WAY) ? getThere(why) + AGAIN : null;
+	}
+
+	/** Whether that is {@link #dropsNothing} or {@link #wearsOut}. */
+	static boolean isAboutTools(String why) {
+		return why.startsWith(DROPS_NOTHING) || why.equals(WEARS_OUT);
+	}
+
+	/** What to do about a place that the player gets at from nowhere, after {@link #outOfReach}. */
+	static String getThere(String why) {
 		String road = "call make_path to a place beside it";
-		return (why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, get " + HelperBlocks.MAX_PILLAR + " blocks such as dirt or "
-			+ "cobblestone, otherwise " + road : road) + AGAIN;
+		return why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, get " + HelperBlocks.MAX_PILLAR + " blocks such as dirt or cobblestone, otherwise "
+			+ road : road;
 	}
 
 	/** The next step when there is nothing to fill the holes with. */

@@ -5,7 +5,6 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * What the AI is told of an area when a call of {@code level_ground} is over.
@@ -31,21 +30,14 @@ public record LevelReport(int dug, int placed, List<String> with, List<BlockLine
 
 	/** @param stop why no further block was begun, or null if there was nothing more to do */
 	public ToolResult told(Stop stop, Scene scene) {
+		Rest rest = new Rest(left, stop, ErrorCode.NOT_LEVELED, whole(stop), LevelRules::hint);
 		boolean nothing = dug + placed == 0;
-		if (nothing && !left.isEmpty()) return nothing(stop, scene.pos());
+		if (nothing && !left.isEmpty()) return rest.nothing("nothing was dug or placed", scene.pos(), helpers);
 		Kv first = Kv.of("OK").put("dug", dug).put("placed", placed).put("with", with.isEmpty() ? null : String.join(",", with)).put("already_level", nothing ? true : null)
-			.put("left", left.isEmpty() ? null : left.size()).put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("above", scene.above() > 0 ? scene.above() : null)
-			.put("torches", scene.torches()).put("pos", scene.pos()).quote("hint", left.isEmpty() ? null : next(stop));
+			.put("left", rest.count()).put("stopped", rest.stopped()).put("above", scene.above() > 0 ? scene.above() : null)
+			.put("torches", scene.torches()).put("pos", scene.pos()).quote("hint", rest.next());
 		return ToolResult.ok(first + BlockLines.section("got", scene.got()) + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("drops", scene.lying())
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
-	}
-
-	/** The next step when something is left: for all of it after a stop that concerns it all, otherwise for the first block that something keeps there. */
-	private String next(Stop stop) {
-		String whole = whole(stop);
-		if (whole != null) return whole;
-		String hint = why() == null ? null : LevelRules.hint(why());
-		return hint == null ? ErrorCode.NOT_LEVELED.hint() : hint;
 	}
 
 	/** The next step after a stop that concerns everything that is left, or null after any other. */
@@ -53,19 +45,6 @@ public record LevelReport(int dug, int placed, List<String> with, List<BlockLine
 		if (stop == Stop.TIME_UP) return LevelRules.again();
 		if (stop == Stop.NO_BLOCKS) return LevelRules.getBlocks();
 		return stop == Stop.INVENTORY_FULL ? LevelRules.makeRoom() : null;
-	}
-
-	/** What keeps the first of them there for which there is something to say, or null. */
-	private String why() {
-		return left.stream().map(BlockLines.Block::why).filter(Objects::nonNull).findFirst().orElse(null);
-	}
-
-	/** The error when nothing was done at all, with what kept the first one there. */
-	private ToolResult nothing(Stop stop, String pos) {
-		String kept = whole(stop) == null ? why() : null;
-		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
-		return ToolResult.error(ErrorCode.NOT_LEVELED, "nothing was dug or placed, and " + left.size() + (left.size() == 1 ? " block is" : " blocks are") + " left: " + why
-			+ "; you are at " + pos + BlockLines.helpers(helpers), next(stop));
 	}
 
 	/** The error with what was done before it. */
