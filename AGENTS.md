@@ -55,6 +55,7 @@ Tool descriptions, hints, replies and `prompts/how-to-play.md` are written for a
 - Say what a tool covers with the tool as the subject, the whole range first and then examples. "You can do X" is read as "X is all you may do".
 - "only" stands for a real limit, followed by what to do for the rest. "such as" stands before examples of an open list.
 - An order is "When X, call Y", with a number or a key of a reply instead of "soon" or "a little". No two texts contradict each other; where both can apply, one says which wins.
+- A description says what the tool does, how to fill in its arguments, how to read its reply and where its limits are. The situation, the reason and the next step belong in the reply or the hint, which come when they are needed. How to play Minecraft is up to the AI. What would be too late afterwards stays in the description, as one sentence of fact.
 - A description fits into what the client passes on (`ToolRegistry.MAX_DESCRIPTION_LENGTH`), and the most important comes first.
 
 ## Testing and Acceptance
