@@ -981,13 +981,14 @@
 
 ### RoadProgressTest
 
-還沒到目標時，什麼時候該結束。
+還沒到目標時，什麼時候該結束，以及路是不是本來就能走。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `beginsNothingNewOnceItsTimeIsUp` | 工作時間一到，就不再開始新的動作 |
 | `whatIsGoingOnThenHasUntilTheLastTick` | 只有真正的最後一個 tick 才算最後 |
 | `isOverBeforeTheWayBackIsTooLongForAWalk` | 離起點的直線距離超過 56 格就結束，高度不算 |
+| `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | 只有到達目標、什麼都沒挖沒放，而且不是一開始就在目標上，才算本來就能走 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
 
@@ -2694,12 +2695,43 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `ashoreFirstAndThenAwayFromTheEdge` | 先游上岸，再離開岸邊，然後就結束 |
 | `whoeverGetsBackIntoItBeginsAnew` | 途中又掉進熔岩時，重新游上岸 |
 | `whoeverDoesNotGetOutGivesUp` | 游了 5 次還是出不去就停止 |
+| `withoutAShoreTheyDrinkAndDig` | 沒有岸時，先喝能擋住熔岩的東西，再挖，然後游上岸 |
+| `whoeverDigsInVainGivesUp` | 挖了 5 次都沒用就停止；每次挖之前，能喝就再喝 |
+| `whereTheShoreIsTooFarTheyDrinkFirst` | 離岸 3 步以上時，先喝一次再游 |
 | `whoeverBurnsPoursWaterAndTakesItBack` | 離開岸邊後身上還著火，就倒水再收回來 |
 | `whoeverStillBurnsAfterThatWalksIntoWater` | 這樣還沒熄掉就走進水裡，之後就結束 |
 | `withoutWaterTheyEatAndThenLookForItAgain` | 走不到水裡就吃東西，每吃完一樣再找一次水，火熄了就停 |
 | `theFireTakesOneHealthASecondForFifteenSeconds` | 從最後一次碰到熔岩算起，知道火還會扣多少血 |
 | `whatBurnsLongerIsNoReasonToEat` | 過了這段時間還在燒，就不再為了火吃東西 |
 | `waterIsNearEnoughIfTheyGetThereAlive` | 血量撐得到水邊，才算來得及 |
+
+### DugEdgeTest
+
+熔岩的坑邊太高、爬不上去時，要挖哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWallIsDugForTheWholeBody` | 牆很高時，挖熔岩表面以上的 2 個方塊 |
+| `anEdgeOneBlockTooHighIsLowered` | 只高一格時，只挖那一個 |
+| `whatIsDugSoonerGoesFirst` | 遠一點但挖得比較快的地方優先 |
+| `whatHasToStayIsAWall` | 有方塊不能挖的地方不選 |
+| `aLowCeilingIsDugOverTheEdge` | 天花板太低時，爬上去的地方連頭上的方塊也挖 |
+| `aCeilingRightAboveTheLavaIsDugOnTheWay` | 途中緊貼熔岩的天花板也挖 |
+| `whoeverIsAtTheBottomDigsAboveTheSurface` | 在坑底時也一樣，先浮上來 |
+| `nothingElseIsRoom` | 更低或更高的方塊、熔岩，還有沒載入的地方都維持原樣 |
+
+### EscapeTriesTest
+
+在熔岩裡的玩家什麼時候找路出去。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverGetsIntoLavaLooksAtOnce` | 一掉進去就馬上找 |
+| `withoutAWayTheyLookAgainAfterAWhile` | 沒有路時，等一段時間才再找 |
+| `whoeverIsStillInLavaAfterTryingWaitsFromThenOn` | 試過還是出不去時，從那次結束開始等 |
+| `bobbingUpDoesNotEndTheWait` | 浮出熔岩到空中又落回去，要繼續等 |
+| `whoeverWasOutLooksAtOnce` | 在外面站穩過，再掉進去就馬上找 |
+| `whoeverGotOutByThemselvesLooksAtOnceToo` | 剛出來就又掉回去也一樣，從空中掉回去也算 |
 
 ## 吃喝（`core/eating`）
 
@@ -2741,6 +2773,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `ifNothingIsEnoughWhatGivesMostGoesFirst` | 都不夠時吃補最多的；吃了還不飽的食物暫時不算有補血 |
 | `foodThatDoesNotMakeThemFullIsBetterThanNothing` | 但沒有別的東西時還是會吃 |
 | `anEffectThatTheyHaveDoesNotCountTwice` | 金蘋果的效果還在時，不會再吃一個；身上有別的效果則沒關係 |
+| `inLavaTheyDrinkWhatKeepsItFromHurting` | 在熔岩裡喝抗火藥水，沒有就吃附魔金蘋果；效果還在時不用 |
+| `whatIsHarmfulOrCannotBeEatenIsNotForLavaEither` | 有害的、或不是隨時能吃的就不行 |
 | `whatDoesNotHelpStaysInTheInventory` | 有害的、對血量沒有幫助的、現在吃不下的，都不吃 |
 
 ### EatProgressTest
@@ -3095,9 +3129,9 @@ AI 能要求寫什麼。
 | `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
-### BlockIdsTest
+### KindIdsTest
 
-AI 要找的方塊種類。
+AI 要找的方塊或生物種類，以及回傳內容。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -3105,6 +3139,28 @@ AI 要找的方塊種類。
 | `anIdOfAnotherModKeepsItsNamespace` | `other:stone` 不是 `stone` |
 | `whatIsNamedTwiceCountsOnce` | 同一個 id 有沒有 `minecraft:` 都算同一種 |
 | `asManyAsAllowedAreFine` | 8 種不會被拒絕 |
+| `moreAreRefused` | 9 種會被拒絕 |
+| `whatIsMissingComesLast` | 回傳內容最後寫出一個都沒有的種類 |
+| `nothingIsSaidOfWhatIsMissingWhenAllAreThere` | 每一種都有找到時，沒有那一行 |
+
+### MobIdsTest
+
+AI 可以找哪些生物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `mobsAreFine` | 史萊姆和牛不會被拒絕 |
+| `noneIsRefused` | 一個 id 都沒有會被拒絕 |
+| `tooManyAreRefused` | 9 種也會 |
+| `whatIsNoMobIsNamed` | 只要有一個 id 不是生物就拒絕，原因會列出所有這樣的 id；提示會說怎麼找其他玩家 |
+
+### BlockIdsTest
+
+AI 可以找哪些方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `blocksAreFine` | 8 種方塊不會被拒絕 |
 | `moreAreRefused` | 9 種會被拒絕 |
 | `noneIsRefused` | 一個 id 都沒有也會被拒絕 |
 | `whatIsNoBlockIsNamed` | 只要有一個 id 不是方塊就拒絕，原因會列出所有這樣的 id |

@@ -28,8 +28,13 @@ public final class NaturalDigging {
 	 * @param natural what counts as natural
 	 */
 	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
-		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !natural.test(player.level().getBlockState(at))).findFirst()
-			.map(at -> Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, BlockSurroundings.name(player.level(), at) + " would come off or down with it")))
-			.orElseGet(() -> Breaking.ready(player, pos, false));
+		BlockPos stays = staysWith(player, pos, natural);
+		return stays == null ? Breaking.ready(player, pos, false) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED,
+			BlockSurroundings.name(player.level(), stays) + " would come off or down with it"));
+	}
+
+	/** What would come off or down with the block but is not natural, so that the block has to stay, or null. */
+	public static BlockPos staysWith(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
+		return BlockSurroundings.goesWith(player.level(), pos).stream().filter(at -> !natural.test(player.level().getBlockState(at))).findFirst().orElse(null);
 	}
 }

@@ -86,7 +86,7 @@ public final class TraderRules {
 		List<Integer> near = IntStream.range(0, traders.size()).boxed().sorted(Comparator.comparing(i -> traders.get(i).distance())).toList();
 		List<Integer> fit = near.stream().filter(i -> traders.get(i).unfit() == null).toList();
 		return fit.stream().filter(i -> traders.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i))
-			.orElseGet(() -> new Choice(near.isEmpty() ? SeenMob.none("villager", "mobs") : fit.isEmpty() ? none(traders, traders.get(near.getFirst()))
+			.orElseGet(() -> new Choice(near.isEmpty() ? SeenMob.none("villager") : fit.isEmpty() ? none(traders, traders.get(near.getFirst()))
 				: traders.get(fit.getFirst()).outOfReach(reach), -1));
 	}
 

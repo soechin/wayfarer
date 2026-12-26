@@ -41,6 +41,7 @@
 	"tool.wayfarer.get_status": "check its status",
 	"tool.wayfarer.get_surroundings": "look around",
 	"tool.wayfarer.find_blocks": "find blocks",
+	"tool.wayfarer.find_mobs": "find mobs",
 	"tool.wayfarer.inspect_area": "inspect an area",
 	"tool.wayfarer.goto": "walk there",
 	"tool.wayfarer.enter_portal": "enter the portal",

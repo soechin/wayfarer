@@ -303,14 +303,16 @@ public class AnvilGameTest implements FabricClientGameTest {
 	/** Something takes the only free slot, that of the sword, while the sword lies in the anvil. */
 	private static void saysWhenTheRoomIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		start(ctx, server, "anvil", 12, Stream.concat(Stream.of(WORN_SWORD, "iron_ingot 5"), Collections.nCopies(Inventory.INVENTORY_SIZE - 2, "stone_pickaxe").stream()).toList());
+		server.runOnServer(_ -> SlowServer.holdFrom(_ -> true));
 		var looking = mcp.send("anvil", arguments(REPAIR, false));
-		while (!looking.isDone()) {
-			server.runOnServer(s -> {
-				Inventory inventory = player(s).getInventory();
-				if (inventory.getItem(0).isEmpty() && player(s).containerMenu instanceof AnvilMenu) inventory.setItem(0, Items.DIRT.getDefaultInstance());
-			});
-			ctx.waitTick();
-		}
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		server.runOnServer(s -> {
+			SlowServer.goOn();
+			// Before the client hears that the sword is in the anvil. In a later tick it can be putting the sword back already, which then changes
+			// places with the dirt.
+			player(s).getInventory().setItem(0, Items.DIRT.getDefaultInstance());
+			player(s).containerMenu.broadcastChanges();
+		});
 		check("ERR NOT_CHANGED | you picked up something, and there is no room any more for what you put in, so it falls on the ground"
 				+ " | hint=make room with drop, then call get_surroundings to see where it lies, and go there with goto to pick it up",
 			mcp.await(ctx, "anvil", looking), "when the room is gone");

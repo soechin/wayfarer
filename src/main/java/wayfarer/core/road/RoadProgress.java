@@ -59,6 +59,15 @@ public final class RoadProgress {
 		return failures >= MAX_FAILURES;
 	}
 
+	/**
+	 * Whether the player has got to the target, which is {@code place}, by walking alone. A player who set out there has not walked at all.
+	 *
+	 * @param built whether anything was dug or placed on the way, a torch as well
+	 */
+	public boolean wasOpen(Pos place, boolean built) {
+		return !built && trip.left(place) == 0 && !place.equals(trip.origin());
+	}
+
 	/** Whether to begin nothing new for a player who has got to {@code place}: the time is up, or the way back gets too long. */
 	public boolean isOver(Pos place) {
 		Pos origin = trip.origin();

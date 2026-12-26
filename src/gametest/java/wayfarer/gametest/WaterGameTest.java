@@ -245,7 +245,7 @@ public class WaterGameTest implements FabricClientGameTest {
 	}
 
 	private static void arrives(ClientGameTestContext ctx, McpTestClient mcp, String tool, BlockPos end, String when) {
-		check("OK pos=" + text(end), mcp.call(ctx, tool, target(end)), when);
+		check("OK pos=" + text(end) + (tool.equals("make_path") ? MakePathGameTest.WAS_OPEN : ""), mcp.call(ctx, tool, target(end)), when);
 		checkInside(ctx, end.getX(), end.getY(), end.getZ(), when);
 		checkKeyboard(ctx, when);
 	}

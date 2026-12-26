@@ -31,9 +31,25 @@ OK pos=1,40,3 left=85 dug=43 placed=21 torches=2
 | `dug` | How many blocks the player has dug in this call, plants included; left out when there were none |
 | `placed` | How many blocks the player has placed in this call, without torches; left out when there were none |
 | `torches` | How many [torches](#light) the player has put up in this call; left out when there were none |
+| `hint` | What to do on [a way that was open](#a-way-that-was-open); left out otherwise |
 
 - With `left`, the AI calls it again with the same target.
 - As with [goto](goto.md#reply), a target that is half a block off is understood: the block above a slab means the place on it.
+
+### A way that was open
+
+When the player has got to the target by walking alone, the reply says so:
+
+```
+OK pos=-154,35,42 hint="this way was open, goto walks it as well; also to get back, call goto first, and make_path when goto finds no way"
+```
+
+- In one game the AI called `make_path` 77 times and [goto](goto.md) 32 times, although 24 of those ways were open: nothing had told it. Its next way may then be a new one beside one that is there, because it looks only [near the straight line](#how-far-it-looks).
+- The description of the tool names `goto` first, for the same reason: in 7 games, 104 of 113 targets of `make_path` had not been tried with `goto` before. Cost: one more call where `goto` finds no way.
+- It is not refused instead: whether the way is open is known only at its end, and walking it takes about as long as with `goto`.
+- After a part of a way, with `left`, there is no hint, because the rest is not known yet. Nor is there one when the player has put up a torch, which `goto` never does, or was at the target already.
+
+### No way
 
 Without a way, the error says how near to the target it can get and what it left alone:
 
@@ -81,6 +97,7 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.
 - Slabs, soul sand, dirt paths and other partial blocks are walked on and stay.
 - It leads around doors, open or not, and does not begin in a doorway. To go through one, use [goto](goto.md#doors).
+- Where the walls of a room are natural, such as in a room dug out of rock, it digs through one of them and leaves the door alone, so the room is open afterwards. In one game this opened the closed room around a portal to the Nether. The description says so, and to go out through the door with `goto` first. A room that lies on the straight way can still be dug through from outside.
 
 ### How wide
 
@@ -283,7 +300,7 @@ Arriving:
 - Through a wall in which one block straight ahead has a torch on its far side. The torch is still there.
 - Through a wall that is covered with vines.
 - Out of a nether portal, with rock right in front of it.
-- On from a fire that comes to where the player is on the way, in the same call.
+- On from a fire that comes to where the player is on the way, in the same call. Nothing is dug or placed, so the reply ends with the [hint](#a-way-that-was-open) to call `goto`.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 - 17 blocks straight through dark rock, with 5 torches: it puts up exactly 2, says so, and no place on the way is without light.
 - From a hole in the rock beside that tunnel to the torch that `find_blocks` names as the nearest. The torch is still there, and `goto` goes on along the tunnel.

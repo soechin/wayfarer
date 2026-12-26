@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -31,19 +32,38 @@ loom {
 	}
 }
 
-// Game tests use their own home, so they never replace the runtime.json of an open runClient.
+// The game tests to run: all, or with -Ptests=Lava,GotoMaze only LavaGameTest and GotoMazeGameTest.
+def gameTestMod = new JsonSlurper().parse(file('src/gametest/resources/fabric.mod.json'))
+def allGameTests = gameTestMod.entrypoints['fabric-client-gametest'].collect { it.tokenize('.').last() }
+def chosenGameTests = findProperty('tests')?.tokenize(',')?.collect { it.trim() - ~/GameTest$/ + 'GameTest' } ?: allGameTests
+def unknownGameTests = chosenGameTests - allGameTests
+if (unknownGameTests) throw new GradleException("no such game test in src/gametest/resources/fabric.mod.json: ${unknownGameTests.join(', ')}")
+def takenGameTests = layout.buildDirectory.dir('gametest-taken')
+
+// The games that share the tests, see SharedTests. Design choice: three. Measured on an Apple M6 with 56 tests, while one more game ran: 102 to
+// 130 s, and 245 to 295 s with a single game. No more than these run on one computer, see TestGames: those of another checkout wait. Cost:
+// three windows, and a graphics chip that is busy meanwhile.
+def gameTestRuns = ['clientGameTest', 'clientGameTest2', 'clientGameTest3']
+
+// Game tests use their own homes, so they never replace the runtime.json of an open runClient or of each other.
 // Loom creates the test run late, copying the client run's arguments; a -D added after them wins.
 afterEvaluate {
-	loom.runs.matching { it.name == 'clientGameTest' }.configureEach { run ->
+	loom.runs.matching { it.name in gameTestRuns }.configureEach { run ->
 		// Prefer OpenGL to avoid the GPU resets seen with MoltenVK during client tests.
 		run.programArgs '--graphicsBackend', 'opengl'
-		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir('wayfarer-home-test').get().asFile.absolutePath}"
-		// Ticks per second, see TickRate. Design choice: 200, ten times the normal speed; -PtestTickRate=20 is the normal speed.
-		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 200}"
+		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir("wayfarer-home-test/${run.name}").get().asFile.absolutePath}"
+		// Ticks per second, see TickRate; -PtestTickRate=20 is the normal speed. Design choice: 1000, which no computer has to reach. Measured with
+		// MakePathGameTest on an Apple M6: 480 to 560 ticks per second, and no more of them with 10000. Cost: 50 ms of real time are up to 50 ticks.
+		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 1000}"
+		run.vmArg "-Dwayfarer.test.chosen=${chosenGameTests.join(',')}"
+		run.vmArg "-Dwayfarer.test.taken=${takenGameTests.get().asFile.absolutePath}"
+		run.vmArg "-Dwayfarer.test.games=${gameTestRuns.size()}"
+		// Outside of the checkout, because all checkouts share the places.
+		run.vmArg "-Dwayfarer.test.places=${new File(gradle.gradleUserHomeDir, 'wayfarer-test-games').absolutePath}"
 	}
 }
 
-// ./gradlew runClientGameTest: client game tests in src/gametest, never packaged into the mod jar.
+// ./gradlew gameTests: client game tests in src/gametest, never packaged into the mod jar. runClientGameTest runs them in a single game.
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -52,6 +72,26 @@ fabricApi {
 		enableClientGameTests = true
 		eula = false
 	}
+}
+
+gameTestRuns.tail().each { name ->
+	loom.runs.create(name) {
+		inherit loom.runs.clientGameTest
+		runDir "build/run/$name"
+	}
+	tasks.matching { it.name == "run${name.capitalize()}" }.configureEach { dependsOn 'deleteGameTestRunDir' }
+}
+
+tasks.named('deleteGameTestRunDir') {
+	delete takenGameTests
+	delete gameTestRuns.collect { layout.buildDirectory.dir("run/$it") }
+	delete gameTestRuns.collect { layout.buildDirectory.file("jacoco/run${it.capitalize()}.exec") }
+}
+
+tasks.register('gameTests') {
+	group = 'verification'
+	description = 'Runs the client game tests in several games at the same time; -Ptests=Lava,GotoMaze runs only those.'
+	dependsOn gameTestRuns.take(chosenGameTests.size()).collect { "run${it.capitalize()}" }
 }
 
 dependencies {
@@ -128,9 +168,10 @@ jacocoTestReport {
 	}
 }
 
-// Coverage by the unit tests and the game tests together, for src/main and src/client. It comes with ./gradlew runClientGameTest,
+// Coverage by the unit tests and the game tests together, for src/main and src/client. It comes with ./gradlew gameTests,
 // because only the game tests reach src/client; build/reports/jacoco/gameTestCoverage/html/index.html
-def gameTestRun = tasks.withType(JavaExec).matching { it.name == 'runClientGameTest' }
+def gameTestRunTasks = gameTestRuns.collect { "run${it.capitalize()}".toString() }
+def gameTestRun = tasks.withType(JavaExec).matching { it.name in gameTestRunTasks }
 jacoco.applyTo(gameTestRun)
 gameTestRun.configureEach {
 	finalizedBy 'gameTestCoverage'
@@ -145,9 +186,9 @@ gameTestRun.configureEach {
 
 tasks.register('gameTestCoverage', JacocoReport) {
 	dependsOn test
-	mustRunAfter 'runClientGameTest'
+	mustRunAfter gameTestRunTasks
 	executionData test
-	executionData layout.buildDirectory.file('jacoco/runClientGameTest.exec')
+	executionData gameTestRunTasks.collect { layout.buildDirectory.file("jacoco/${it}.exec") }
 	sourceDirectories.from sourceSets.main.java.sourceDirectories, sourceSets.client.java.sourceDirectories
 	classDirectories.from sourceSets.main.output.classesDirs
 	// Mixins run as a part of the Minecraft classes they change, so they would always count as not covered.

@@ -79,6 +79,27 @@ class HealRulesTest {
 		assertNull(choose(body(3, 14, 0)));
 	}
 
+	@Test
+	void inLavaTheyDrinkWhatKeepsItFromHurting() {
+		Effect fireproof = AGAINST_FIRE.effects().getFirst();
+		Remedy enchanted = new Remedy(anyTime("enchanted_golden_apple"), 4, 9.6, List.of(GOLDEN.getFirst(), fireproof));
+		assertEquals(AGAINST_FIRE.food(), againstFire(List.of(), GOLDEN_APPLE, enchanted, HEALING, AGAINST_FIRE), "what does nothing else goes first");
+		assertEquals(enchanted.food(), againstFire(GOLDEN, enchanted));
+		assertNull(againstFire(List.of(fireproof), AGAINST_FIRE), "they have it already");
+		assertNull(againstFire(List.of(), GOLDEN_APPLE, BEEF));
+	}
+
+	@Test
+	void whatIsHarmfulOrCannotBeEatenIsNotForLavaEither() {
+		Remedy bad = new Remedy(new Food("stew", "stew", true, List.of("poison"), false, false), 0, 0, AGAINST_FIRE.effects());
+		Remedy meal = new Remedy(new Food("meal", "meal", false, List.of(), false, false), 0, 0, AGAINST_FIRE.effects());
+		assertNull(againstFire(List.of(), bad, meal));
+	}
+
+	private static Food againstFire(List<Effect> on, Remedy... carried) {
+		return HealRules.againstFire(List.of(carried), on);
+	}
+
 	private static Food choose(Body body, Remedy... carried) {
 		return HealRules.choose(List.of(carried), body, FIRE);
 	}

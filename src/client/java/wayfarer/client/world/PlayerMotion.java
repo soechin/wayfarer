@@ -11,6 +11,11 @@ public final class PlayerMotion {
 	private PlayerMotion() {
 	}
 
+	/** Whether nothing holds the player, so that they fall or are pushed farther. In lava they are in the air as well, unless they stand. */
+	public static boolean inTheAir(LocalPlayer player) {
+		return !player.onGround() && !player.isInWater() && !player.onClimbable();
+	}
+
 	public static Motion of(LocalPlayer player) {
 		Vec3 v = player.getDeltaMovement();
 		double friction = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();

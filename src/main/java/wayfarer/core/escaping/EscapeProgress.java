@@ -4,12 +4,16 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Body;
 
 /**
- * How far a player has come who gets out of lava: ashore first, then away from the edge, and then out of the fire. Measured: without getting health
+ * How far a player has come who gets out of lava: ashore first, for which they drink and dig if they have to, then away from the edge, and then out of the fire. Measured: without getting health
  * back, the fire takes 14 more of the 20 that a player has, so it kills whoever was in lava for 2 seconds.
  */
 public final class EscapeProgress {
 	/** What the player does next. */
 	public enum Next {
+		/** Drinks what keeps lava and fire from hurting them. */
+		DRINK,
+		/** Digs into an edge that is too high, so that there is a shore. */
+		DIG,
 		/** Swims to the nearest shore. */
 		ASHORE,
 		/** Walks away from what hurts beside the shore. */
@@ -33,6 +37,15 @@ public final class EscapeProgress {
 	 * not burn, as with a potion, tries in vain for so long; the others live for about 3 seconds in lava (measured, without armor).
 	 */
 	static final int SWIMS = 5;
+	/** Design choice: the same for digging, which fails when gravel comes down again and again or a mob is in the way. Cost: as above. */
+	static final int DIGS = 5;
+	/**
+	 * How many steps away a shore is too far to swim there first. Measured: from 3 blocks, the lava alone takes 21 of the 20 health of a player without
+	 * armor. Derived: to drink takes 32 ticks, in which it takes 16. Cost: with good armor a potion more than needed.
+	 */
+	static final int FAR = 3;
+	/** The steps to a shore when there is none. */
+	public static final int NO_SHORE = Integer.MAX_VALUE;
 
 	/** Vanilla: whoever was in lava burns for 15 seconds after that ({@code Entity.lavaIgnite}). Cost: with Fire Protection it is less. */
 	private static final int FIRE = 15 * WaitLimits.SECOND;
@@ -40,6 +53,8 @@ public final class EscapeProgress {
 	/** Ticks since the player was in lava. */
 	private int dry;
 	private int swims;
+	private int digs;
+	private boolean drank;
 	private boolean walked;
 	private boolean poured;
 	private boolean tookBack;
@@ -70,16 +85,29 @@ public final class EscapeProgress {
 	}
 
 	/**
-	 * What comes next, at the beginning and whenever the last part is over, however it went, or when it is not possible.
+	 * What comes next for a player in lava, at the beginning and whenever the last part is over, however it went, or when it is not possible.
+	 *
+	 * @param shore how many steps away it is, or {@link #NO_SHORE}
+	 */
+	public Next inLava(int shore) {
+		walked = false;
+		if (shore >= FAR && !drank) {
+			drank = true;
+			return Next.DRINK;
+		}
+		if (shore != NO_SHORE) return swims++ < SWIMS ? Next.ASHORE : Next.STUCK;
+		// To dig can take longer than a potion works.
+		drank = false;
+		return digs++ < DIGS ? Next.DIG : Next.STUCK;
+	}
+
+	/**
+	 * The same for one who is out of the lava.
 	 *
 	 * @param burns whether the player is on fire and it hurts them
 	 * @param eats  whether they have something to eat or drink that helps
 	 */
-	public Next next(boolean inLava, boolean burns, boolean eats) {
-		if (inLava) {
-			walked = false;
-			return swims++ < SWIMS ? Next.ASHORE : Next.STUCK;
-		}
+	public Next ashore(boolean burns, boolean eats) {
 		if (!walked) {
 			walked = true;
 			return Next.AWAY;

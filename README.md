@@ -13,6 +13,7 @@ You watch in the same game, and can stop the AI at any time.
 | [get_status](docs/tools/get_status.md) | Tells where and how the player is, and what they carry |
 | [get_surroundings](docs/tools/get_surroundings.md) | Tells which mobs, which items on the ground and which blocks worth knowing about are nearby |
 | [find_blocks](docs/tools/find_blocks.md) | Finds the nearest blocks of the kinds it names, also inside the rock |
+| [find_mobs](docs/tools/find_mobs.md) | Finds the nearest mobs of the kinds it names, up to 128 blocks away |
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
@@ -129,11 +130,19 @@ Build the mod and run the unit tests:
 ./gradlew build
 ```
 
-Open the game and run the game tests:
+Run the game tests, which share three games that open at the same time:
 
 ```bash
-./gradlew runClientGameTest
+./gradlew gameTests
 ```
+
+Run only some of them, such as `LavaGameTest` and `GotoMazeGameTest`:
+
+```bash
+./gradlew gameTests -Ptests=Lava,GotoMaze
+```
+
+No more than three test games run on a computer at the same time. Those of another checkout wait until there is room, and say so in the log.
 
 | Document | What is in it |
 |---|---|

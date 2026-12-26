@@ -37,9 +37,12 @@ public final class NotesTools {
 				+ "furnace with iron in it, a chest and what is in it, a portal or the mine is, with the position and the dimension, and what the user has "
 				+ "asked you for. What changes all the time, for example health and items, get_status tells you at any time: leave that out. A note with the "
 				+ "same name is replaced, so write all of it again. When a note is no longer true, write it again with what is true now, or remove it by "
-				+ "calling write_note with only its name. All notes together can have " + Notes.MAX_TOTAL + " characters. Each world has notes of its own, and so "
-				+ "has each server. The reply has n= how many notes there are now, and was= the text that the note had before. damaged= means that the file "
-				+ "with the old notes could not be read and was kept under that name, and that the notes begin anew: tell the user.",
+				+ "calling write_note with only its name. When a task or a goal in a note is done, whether the user asked for it or you chose it "
+				+ "yourself, first write what stays useful, such as positions and rules that the user has set, into the notes that it belongs to. "
+				+ "Then write the note again without what is done, or remove it when nothing else is left in it. All notes together can have " + Notes.MAX_TOTAL
+				+ " characters. Each world has notes of its own, and so has each server. The reply has n= how many notes there are now, and was= the text "
+				+ "that the note had before. damaged= means that the file with the old notes could not be read and was kept under that name, and that "
+				+ "the notes begin anew: tell the user.",
 			ToolRegistry.Hints.NOTE, Args.schema(props, "text"), args -> {
 				String name = Args.text(args, "name");
 				String text = Args.optionalText(args, "text");

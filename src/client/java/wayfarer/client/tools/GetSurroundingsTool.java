@@ -5,7 +5,6 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
-import wayfarer.client.world.Professions;
 import wayfarer.client.world.NotableBlocks;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.core.observe.Coords;
@@ -22,7 +21,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,9 +39,9 @@ public final class GetSurroundingsTool {
 				+ "monsters appear in the open; dawn, when no more of them appear, but those that are there do not burn yet. Four lists follow, each "
 				+ "with the distance r= up to which it looks, and none=true when it is empty. animals has those that are friendly, such as cows and "
 				+ "sheep, up to " + Nearby.ANIMAL_RADIUS + " blocks away; the others look " + Nearby.RADIUS + " blocks far. mobs has all other mobs, "
-				+ "with the profession of a villager in brackets, such as villager[farmer]; other players are in no list. drops has the items that "
-				+ "lie around, such as what you lost when you died, and n= counts items, not piles: go to them with goto to pick them up. blocks has "
-				+ "only these kinds, also those hidden behind other blocks: logs, crimson and warped stems, ores, ancient debris, water and lava "
+				+ "with the profession of a villager in brackets, such as villager[farmer]; other players are in no list. To look for a mob farther "
+				+ "away, call find_mobs. drops has the items that lie around, such as what you lost when you died, and n= counts items, not "
+				+ "piles: go to them with goto to pick them up. blocks has only these kinds, also those hidden behind other blocks: logs, crimson and warped stems, ores, ancient debris, water and lava "
 				+ "(sources and what flows from them), fire, obsidian, crafting tables, furnaces, blast furnaces, smokers, enchanting tables, "
 				+ "bookshelves, sugar cane, anvils, grindstones, smithing tables, stonecutters, brewing stands, nether wart, chests, barrels, shulker "
 				+ "boxes, beds, signs, lecterns, portals, end portal frames, melons, pumpkins, and wheat, carrots, potatoes, beetroots, sweet berries "
@@ -60,12 +58,6 @@ public final class GetSurroundingsTool {
 		return ToolResult.ok(describe(mc.player, mc.level));
 	}
 
-	/** Its id, and for a villager with a profession that as well, because it decides what they trade. */
-	private static String kind(Mob mob) {
-		String profession = mob instanceof Villager villager ? Professions.of(villager) : null;
-		return MobSight.id(mob.getType()) + (profession == null ? "" : "[" + profession + "]");
-	}
-
 	private static String describe(LocalPlayer player, ClientLevel level) {
 		Sky sky = SkyWatch.sky(level);
 		StringBuilder sb = new StringBuilder();
@@ -80,7 +72,7 @@ public final class GetSurroundingsTool {
 		List<NearbyList.Thing> mobs = new ArrayList<>();
 		List<NearbyList.Thing> animals = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {
-			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(kind(e), e.getX(), e.getY(), e.getZ()));
+			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(MobSight.kind(e), e.getX(), e.getY(), e.getZ()));
 		}
 		list(sb, "mobs", Nearby.RADIUS, NearbyList.lines(at.x, at.y, at.z, mobs));
 		list(sb, "animals", Nearby.ANIMAL_RADIUS, NearbyList.lines(at.x, at.y, at.z, animals));

@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Looks for some kinds of blocks around a place, seen or not. Of water and lava only sources count, because only those fill a bucket or
@@ -48,9 +49,13 @@ public final class BlockSearch {
 		for (Block block : wanted) {
 			kinds.put(block, new KindNearby(BlockSurroundings.id(block.defaultBlockState()), from.getX(), from.getY(), from.getZ()));
 		}
-		chunks = ChunkPos.rangeClosed(ChunkPos.containing(from.offset(-RADIUS, 0, -RADIUS)), ChunkPos.containing(from.offset(RADIUS, 0, RADIUS)))
-			.filter(chunk -> near(beside(from.getX(), chunk.x()), 0, beside(from.getZ(), chunk.z())))
-			.collect(Collectors.toCollection(ArrayDeque::new));
+		chunks = chunks(from, RADIUS).collect(Collectors.toCollection(ArrayDeque::new));
+	}
+
+	/** The chunks with any block that is at most {@code radius} blocks from {@code from}, seen from above. */
+	static Stream<ChunkPos> chunks(BlockPos from, int radius) {
+		return ChunkPos.rangeClosed(ChunkPos.containing(from.offset(-radius, 0, -radius)), ChunkPos.containing(from.offset(radius, 0, radius)))
+			.filter(chunk -> near(beside(from.getX(), chunk.x()), 0, beside(from.getZ(), chunk.z()), radius));
 	}
 
 	/**
@@ -90,7 +95,7 @@ public final class BlockSearch {
 		for (int i = 0; i < chunk.getSectionsCount(); i++) {
 			SectionPos pos = SectionPos.of(chunk.getPos(), chunk.getSectionYFromSectionIndex(i));
 			LevelChunkSection section = chunk.getSection(i);
-			if (near(beside(from.getX(), pos.x()), beside(from.getY(), pos.y()), beside(from.getZ(), pos.z())) && !section.hasOnlyAir()
+			if (near(beside(from.getX(), pos.x()), beside(from.getY(), pos.y()), beside(from.getZ(), pos.z()), RADIUS) && !section.hasOnlyAir()
 				&& section.maybeHas(state -> kind(state) != null)) search(section, pos);
 		}
 	}
@@ -99,7 +104,7 @@ public final class BlockSearch {
 		for (int y = pos.minBlockY(); y <= pos.maxBlockY(); y++) {
 			for (int z = pos.minBlockZ(); z <= pos.maxBlockZ(); z++) {
 				for (int x = pos.minBlockX(); x <= pos.maxBlockX(); x++) {
-					if (!near(x - from.getX(), y - from.getY(), z - from.getZ())) continue;
+					if (!near(x - from.getX(), y - from.getY(), z - from.getZ(), RADIUS)) continue;
 					KindNearby kind = kind(section.getBlockState(SectionPos.sectionRelative(x), SectionPos.sectionRelative(y), SectionPos.sectionRelative(z)));
 					if (kind != null) kind.add(1, x, y, z);
 				}
@@ -113,8 +118,8 @@ public final class BlockSearch {
 		return kind == null || state.getBlock() instanceof LiquidBlock && !BlockSurroundings.isSource(state) ? null : kind;
 	}
 
-	private static boolean near(int dx, int dy, int dz) {
-		return dx * dx + dy * dy + dz * dz <= RADIUS * RADIUS;
+	private static boolean near(int dx, int dy, int dz, int radius) {
+		return dx * dx + dy * dy + dz * dz <= radius * radius;
 	}
 
 	/** How far the coordinate {@code at} is from the nearest block of a section, or of a chunk, along one axis: 0 inside. */

@@ -7,6 +7,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience, effects and the unfinished building |
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
+| [find_mobs](find_mobs.md) | Where the nearest mobs of up to 8 kinds are that it names, up to 128 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
@@ -149,7 +150,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
-3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 
@@ -213,10 +214,11 @@ To get out of the water there are [goto](goto.md#out-of-water) and [make_path](m
 
 Lava kills a player without armor within about 3 seconds (measured), and the AI needs longer than that to answer. So when any part of the player gets into it, they get out by themselves, in the same game tick:
 
-1. They swim to the nearest shore. What a shore is, and how they get there, is the same as [in water](goto.md#out-of-water), only slower: about 27 ticks for a block to a side and 30 for one up (measured).
-2. Then they walk on to the nearest place without lava, or anything else that hurts, on any of its 8 sides, if there is one within about 5 steps.
-3. If they burn then, they put out the fire. With a `water_bucket` in the inventory, they pour the water where they stand and take it back. Without one, they walk into the nearest water within about 20 steps, if they get there alive.
-4. If they cannot, they eat at once until they are full, because a full player gets health back. If they would die all the same, they have something stronger, such as a `golden_apple` or a potion of healing or fire resistance: the weakest that is enough. After every meal they look whether they get to the water now.
+1. When there is [no shore](#without-a-shore), or it is 3 steps away or more, they first drink what keeps lava from hurting them, such as a potion of fire resistance, if they carry it. Without a shore they then dig one.
+2. They swim to the nearest shore. What a shore is, and how they get there, is the same as [in water](goto.md#out-of-water), only slower: about 27 ticks for a block to a side and 30 for one up (measured).
+3. Then they walk on to the nearest place without lava, or anything else that hurts, on any of its 8 sides, if there is one within about 5 steps.
+4. If they burn then, they put out the fire. With a `water_bucket` in the inventory, they pour the water where they stand and take it back. Without one, they walk into the nearest water within about 20 steps, if they get there alive.
+5. If they cannot, they eat at once until they are full, because a full player gets health back. If they would die all the same, they have something stronger, such as a `golden_apple` or a potion of healing or fire resistance: the weakest that is enough. After every meal they look whether they get to the water now.
 
 For the AI it is like [fighting back](#fighting-back): a running action ends with `ERR IN_LAVA`, the others answer that until the AI has been told, `get_status` waits until it is over, and the next success tells how it went. It comes before a fight, which ends with `stopped=in_lava`.
 
@@ -229,12 +231,13 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 |---|---|
 | `escaping` | `true` while the player is still on the way |
 | `out` | `true` when they are out |
-| `stopped` | Why they are not: `no_shore` when there is no shore any more, `stuck` after 5 tries, `paused`, `died`, or `other_dimension` when a portal took them away |
+| `stopped` | Why they are not: `no_shore` when there is [no shore](#without-a-shore) and they cannot dig one, `stuck` after 5 tries, `paused`, `died`, or `other_dimension` when a portal took them away |
 | `pos`, `health` | Where they are then, left out after `other_dimension`, and their health |
 | `burning` | `true` when they are still on fire, and it hurts them |
 | `poured` | Where the water still is that they have poured, when they could not take it back |
+| `dug` | How many blocks they have dug out of an [edge that was too high](#without-a-shore) |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
-| `way_out` | `false` when there was [no shore](#without-a-shore) from the beginning. The action went on then |
+| `way_out` | `false` when they could do nothing at all [without a shore](#without-a-shore). The action went on then |
 | `hint` | What to do [without a shore](#without-a-shore), after `way_out=false` and `stopped=no_shore` |
 
 What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
@@ -244,6 +247,8 @@ What it costs in all, without armor and without getting health back meanwhile (m
 | 1 block | 9 | 10 | up to 22 |
 | 2 blocks | 18 | 19 | up to 31 |
 | 3 blocks | the lava alone takes about 21 | the same | the same |
+
+Whoever drinks a potion of fire resistance first loses 16, however far the shore is and however long they dig (measured). So with 20 health they live with 4.
 
 What is left of 20 health when the fire is out, without armor, for a player who gets health back as usual (measured):
 
@@ -260,9 +265,16 @@ So a `water_bucket` is worth carrying wherever there is lava. In the nether wate
 
 ### Without a shore
 
-In a pit whose edge is a block higher than the lava there is no shore. The player stays at the surface, and the AI can act: the `hint` in the event tells it to [drink](eat.md) a potion of Fire Resistance if there is one, and to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
+In a pit whose edge is a block higher than the lava there is no shore. The player digs one by themselves, because the AI would be too late:
 
-Without armor and without such a potion that comes too late, because the lava kills within the 3 seconds from above.
+- They dig the 2 blocks above the height of the lava, or as many of them as there are, where that takes the least time together with the way there. Then they climb into the hole.
+- [The rules of break_block](break_block.md) hold as well, so a block that holds back lava stays.
+- They dig [what is natural](make_path.md) first. Only where that gets nobody out, they dig what somebody may have built. What holds things, such as a chest, stays.
+- A block that takes longer than 30 seconds stays, too, such as stone without a pickaxe. In lava everything takes 5 times as long as on the ground.
+
+When that is not possible, the player stays at the surface, and the AI can act: the `hint` in the event tells it to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
+
+Without armor and without a potion of fire resistance, the lava kills within the 3 seconds from above, unless the edge is quick to dig.
 
 ## On the screen
 
@@ -488,8 +500,11 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - In a fight with a husk, the fight ends with `stopped=in_lava`, and then the player gets out. A `goto` meanwhile ends with `ERR IN_LAVA`.
 - Pressing B on the way ends it at once and gives the keyboard back.
 - They do nothing while paused, and while a key to walk is held.
-- In a pool with an edge that is too high, the event says `way_out=false`, the player stays at the surface, and `goto` ends with `NO_PATH` and the hint to lower the edge.
-- In that pool the player drinks a potion of Fire Resistance with `eat`. After `break_block` on the edge they get out by themselves.
+- In a pool with an edge that is too high, the event says `way_out=false` once, although the player bobs up out of the lava meanwhile. The player stays at the surface, and `goto` ends with `NO_PATH` and the hint to lower the edge.
+- Between stone walls 3 blocks high, a player with 20 health, a diamond pickaxe and a potion of fire resistance drinks, digs 2 blocks and gets out alive.
+- Where all of the edge is cobblestone but one block of stone, they dig the stone, although it is farther away. Where all of it is cobblestone, they dig that.
+- From 4 steps off the shore, one with such a potion drinks first and gets out alive.
+- Between barrels they drink, and leave the barrels alone: the event says `stopped=no_shore`. After `break_block` on one of them they get out by themselves.
 
 ### LostFocusGameTest
 

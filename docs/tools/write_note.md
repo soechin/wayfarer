@@ -41,6 +41,10 @@ The description tells the AI:
 - To write down what no other tool tells and what will be true for long: where the bed, a furnace with iron in it, a chest, a portal or the mine is, with the position and the dimension, and what the user has asked for.
 - To leave out what changes all the time and what [get_status](get_status.md) tells, such as health and items.
 - To write a note again as soon as it is no longer true. Nothing else checks that.
+- To take a task or a goal that is done out of its note, whether the user asked for it or the AI chose it. Before that, it writes what stays useful, such as positions and rules that the user has set, into the notes that it belongs to, so that nothing is lost when it is interrupted in between.
+  - What is done is still true, so it would stay otherwise.
+  - The rest of the note stays, such as the next steps toward a goal. The note is removed when nothing else is left in it.
+  - Cost: the AI no longer knows that it has done this.
 
 ## Limits
 

@@ -11,28 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class BlockIdsTest {
 	@Test
-	void idsAreSeparatedByCommas() {
-		assertEquals(List.of("iron_ore", "deepslate_iron_ore"), BlockIds.parse(" iron_ore, minecraft:deepslate_iron_ore ,"));
-	}
-
-	@Test
-	void anIdOfAnotherModKeepsItsNamespace() {
-		assertEquals(List.of("stone", "other:stone"), BlockIds.parse("stone,other:stone"));
-	}
-
-	@Test
-	void whatIsNamedTwiceCountsOnce() {
-		assertEquals(List.of("lava", "water"), BlockIds.parse("lava,water,minecraft:lava"));
-	}
-
-	@Test
-	void asManyAsAllowedAreFine() {
-		assertNull(BlockIds.refusal(Collections.nCopies(BlockIds.MAX, block("stone"))));
+	void blocksAreFine() {
+		assertNull(BlockIds.refusal(Collections.nCopies(KindIds.MAX, block("stone"))));
 	}
 
 	@Test
 	void moreAreRefused() {
-		assertRefused("these are 9 kinds of blocks | hint=name at most 8 in one call, and the others in the next", Collections.nCopies(BlockIds.MAX + 1, block("stone")));
+		assertRefused("these are 9 kinds of blocks | hint=name at most 8 in one call, and the others in the next", Collections.nCopies(KindIds.MAX + 1, block("stone")));
 	}
 
 	@Test

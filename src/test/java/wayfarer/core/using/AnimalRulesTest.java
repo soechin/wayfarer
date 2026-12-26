@@ -56,7 +56,7 @@ class AnimalRulesTest {
 	@Test
 	void saysWhenThereIsNone() {
 		assertEquals("ERR CANNOT_REACH | there is no cow near you"
-				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the animals there", refused());
+				+ " | hint=call find_mobs with cow to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", refused());
 	}
 
 	@Test

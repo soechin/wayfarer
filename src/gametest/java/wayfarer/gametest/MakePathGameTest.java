@@ -63,6 +63,8 @@ public class MakePathGameTest implements FabricClientGameTest {
 	private static final BlockPos BEHIND_THE_GAP = new BlockPos(0, FEET, GAP_END + 3);
 	/** Longer than stone takes with a wooden pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
+	/** At the end of the reply when the player has only walked. */
+	static final String WAS_OPEN = " hint=\"this way was open, goto walks it as well; also to get back, call goto first, and make_path when goto finds no way\"";
 	private static final String GO_ON_OTHERWISE = " | hint=call make_path to that nearest place, then break_block what is not natural in the way, or place_block"
 		+ " where a floor is missing; when that fails too, make the path to a place more than 16 blocks to one side first";
 
@@ -203,7 +205,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.blockPosition().equals(on));
 		BlockScene.place(ctx, server, on, "fire");
 		if (!ctx.computeOnClient(mc -> mc.player.blockPosition().equals(on))) throw new AssertionError("the fire should come to where the player is");
-		check("OK pos=" + text(end), mcp.await(ctx, "make_path", making), "with a fire on the way");
+		check("OK pos=" + text(end) + WAS_OPEN, mcp.await(ctx, "make_path", making), "with a fire on the way");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
 	}

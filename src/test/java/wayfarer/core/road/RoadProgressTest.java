@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RoadProgressTest {
 	private static final Pos ORIGIN = new Pos(10, 60, -10);
 
-	private final RoadProgress progress = new RoadProgress(ORIGIN, ORIGIN.offset(300, 0, 0));
+	private static final Pos TARGET = ORIGIN.offset(300, 0, 0);
+
+	private final RoadProgress progress = new RoadProgress(ORIGIN, TARGET);
 
 	@Test
 	void beginsNothingNewOnceItsTimeIsUp() {
@@ -31,6 +33,14 @@ class RoadProgressTest {
 		assertFalse(progress.isOver(ORIGIN.offset(RoadProgress.MAX_DISTANCE, 0, 0)));
 		assertTrue(progress.isOver(ORIGIN.offset(RoadProgress.MAX_DISTANCE, 0, 11)), "in a straight line");
 		assertFalse(progress.isOver(ORIGIN.up(100)), "the height does not count");
+	}
+
+	@Test
+	void aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding() {
+		assertTrue(progress.wasOpen(TARGET, false));
+		assertFalse(progress.wasOpen(TARGET, true), "something was dug or placed");
+		assertFalse(progress.wasOpen(TARGET.offset(-1, 0, 0), false), "only a part of the way");
+		assertFalse(new RoadProgress(ORIGIN, ORIGIN).wasOpen(ORIGIN, false), "the player was there already");
 	}
 
 	@Test

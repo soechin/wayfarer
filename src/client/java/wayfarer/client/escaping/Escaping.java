@@ -5,10 +5,12 @@ import wayfarer.Wayfarer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.Reaction;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.escaping.EscapeProgress;
+import wayfarer.core.escaping.EscapeTries;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -23,15 +25,8 @@ public final class Escaping implements Reflex {
 	 * it. Cost: a way out that opens meanwhile is not taken before that.
 	 */
 	public static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
-	/** The hint in the line of news when there is no shore. The potion comes first, because it is what keeps the player alive meanwhile. */
-	static final String WITHOUT_A_SHORE = "when you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance] first; then "
-		+ Walking.LOWER_THE_EDGE;
-
 	private final ReflexNews news;
-	/** Whether the player has tried since they got into the lava, or looked for a way in vain. */
-	private boolean tried;
-	/** The game time from which on they try again. */
-	private long nextTry;
+	private final EscapeTries tries = new EscapeTries(LEFT_ALONE);
 
 	public Escaping(ReflexNews news) {
 		this.news = news;
@@ -45,22 +40,21 @@ public final class Escaping implements Reflex {
 	@Override
 	public Action react(LocalPlayer player, Goal toward) {
 		if (!EscapeProgress.leaves(player.isInLava(), player.isPassenger(), player.getAbilities().flying)) {
-			tried = false;
-			nextTry = 0;
+			tries.out(PlayerMotion.inTheAir(player));
 			return null;
 		}
 		long now = player.level().getGameTime();
-		if (tried) nextTry = now + LEFT_ALONE;
-		tried = false;
-		if (now < nextTry) return null;
-		Shore.Way way = Shore.ashore(player);
-		tried = way.walk() != null || way.none();
-		if (way.none()) news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", WITHOUT_A_SHORE).toString());
-		if (way.walk() == null) return null;
-		EscapeProgress progress = new EscapeProgress();
-		progress.next(true, true, false);
+		if (!tries.looks(now)) return null;
+		if (!Shore.isKnown(player)) return null;
+		Escape escape = new Escape(player);
+		if (!escape.begins()) {
+			tries.inVain(now);
+			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", Walking.LOWER_THE_EDGE).toString());
+			return null;
+		}
+		tries.begin();
 		news.begin(Reaction.escape());
-		return new Escape(player, progress, way.walk());
+		return escape;
 	}
 
 	@Override
