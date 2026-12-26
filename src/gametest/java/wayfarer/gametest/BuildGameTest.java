@@ -14,6 +14,7 @@ import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
 import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkFinished;
@@ -60,6 +61,7 @@ public class BuildGameTest implements FabricClientGameTest {
 		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house");
 		checkThere(server, "a house", HOUSE);
 		checkKeyboard(ctx, "after a house");
+		digAsUsual(ctx, server);
 	}
 
 	/** From a rock beside the place, from which they reach a part of it. Nobody jumps up there again. */
@@ -162,6 +164,7 @@ public class BuildGameTest implements FabricClientGameTest {
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		checkFinished(73, mcp.call(ctx, "build", blocks(shelter)), "a room without a door");
 		checkThere(server, "a room without a door", shelter);
+		digAsUsual(ctx, server);
 	}
 
 	/** From inside of it, although the way out is longer. */

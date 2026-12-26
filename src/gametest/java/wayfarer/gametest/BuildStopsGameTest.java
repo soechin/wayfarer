@@ -22,6 +22,7 @@ import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
 import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
@@ -224,6 +225,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkEnd(" closed_in=true hint=\"to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block\"", reply,
 			"a shelter on an island");
 		checkThere(server, "a shelter on an island", "water at=-12..12,250,-12..12\nstone at=-2..2,250,-2..2", shelter);
+		digAsUsual(ctx, server);
 	}
 
 	private static void leavesWhatWouldFall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -19,6 +19,7 @@ import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
 import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
@@ -80,6 +81,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			oak_door[facing=south] at=0,251,-2""";
 		checkFinished(64, mcp.call(ctx, "build", blocks(hut)), "a hut with a gabled roof");
 		checkThere(server, "a hut with a gabled roof", hut);
+		digAsUsual(ctx, server);
 	}
 
 	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
@@ -95,6 +97,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			wall_torch[facing=north] at=1,254,0""";
 		checkFinished(98, mcp.call(ctx, "build", blocks(tower)), "a tower with a ladder");
 		checkThere(server, "a tower with a ladder", tower);
+		digAsUsual(ctx, server);
 	}
 
 	/** From inside, too, where they would be walled in without a way to the chest that they lack. */
@@ -112,6 +115,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 1", "chest 1", "dirt 8"));
 		checkFinished(2, mcp.call(ctx, "build", blocks(room)), "the chest and the last plank");
 		checkThere(server, "the chest and the last plank", room);
+		digAsUsual(ctx, server);
 	}
 
 	/** Through a gap in the roof one gets into the hut, but nobody stands on the edge of the gap once it is closed. */
@@ -141,6 +145,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		boolean clear = server.computeOnServer(s -> BlockPos.betweenClosedStream(-4, Y - 7, -4, 4, FEET + 3, 4).noneMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.DIRT)));
 		if (!clear) throw new AssertionError("a cellar: a helper block is left in it");
 		fill(server, new BlockPos(-4, Y - 7, -4), new BlockPos(4, Y - 2, 4), "air");
+		digAsUsual(ctx, server);
 	}
 
 	/** Behind its closed door more than a thousand places wait for a block. */

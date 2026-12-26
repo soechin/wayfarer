@@ -20,6 +20,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
 import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
@@ -106,6 +107,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		checkThere(server, "blocks that stand in different ways", wall, design, "chest[facing=south] at=-1..0,251,-5");
 		// The way up is where the high half is.
 		checkHigh(server, new Vec3(-2.25, 251.75, 0.5), new Vec3(-2.75, 251.75, 0.5), "stairs to the east");
+		digAsUsual(ctx, server);
 	}
 
 	/** That there is something to bump into at one point, and not at the other. */
@@ -221,6 +223,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		String reply = mcp.call(ctx, "build", new JsonObject());
 		if (!reply.matches("OK built=\\d+ pos=\\S+")) throw new AssertionError("going on inside: expected that all is built, but was <" + reply + ">");
 		checkThere(server, "going on inside", FURNISHED);
+		digAsUsual(ctx, server);
 	}
 
 	private static void leavesTheDoorForWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -234,6 +237,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("chest 1", "oak_door 1"));
 		checkFinished(2, mcp.call(ctx, "build", new JsonObject()), "the chest and the door");
 		checkThere(server, "the chest and the door", FURNISHED);
+		digAsUsual(ctx, server);
 	}
 
 	/** What the hut and its furniture take, with something else in the place of the chest. */
@@ -251,5 +255,6 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		// Whoever walks in from outside looks to the north, and the door is on their side of its place.
 		checkHigh(server, new Vec3(0.5, 252.5, 2.95), new Vec3(0.5, 252.5, 2.05), "the door to the north");
 		checkStart("OK ", mcp.call(ctx, "goto", target(0, FEET + 4, 0)), "going up the stairs");
+		digAsUsual(ctx, server);
 	}
 }

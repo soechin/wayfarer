@@ -35,7 +35,6 @@ final class BuildScene {
 	static void build(ClientGameTestContext ctx, TestServerContext server, int x, int z) {
 		server.runCommand("gamemode survival @a");
 		server.runCommand("gamerule random_tick_speed 0");
-		server.runCommand("effect clear @a haste");
 		RockScene.fill(server, new BlockPos(-SIDE, Y - 1, -SIDE), new BlockPos(SIDE, Y, SIDE), "stone");
 		RockScene.fill(server, new BlockPos(-SIDE, FEET, -SIDE), new BlockPos(SIDE, TOP, SIDE), "air");
 		server.runCommand("kill @e[type=item]");
