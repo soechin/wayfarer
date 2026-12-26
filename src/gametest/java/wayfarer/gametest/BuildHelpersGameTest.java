@@ -27,7 +27,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
 	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 	private static final String GET_SOME = "when it is too high to reach from the ground, get 4 blocks such as dirt or cobblestone besides what the building takes, as helper"
-		+ " blocks, otherwise call make_path to a place beside it, then call build again with the same arguments";
+		+ " blocks, otherwise call make_path to a place beside it, or name stairs that lead up to it as well, then call build again with the same arguments";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {

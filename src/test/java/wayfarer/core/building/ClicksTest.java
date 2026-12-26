@@ -2,10 +2,13 @@ package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.building.Clicks.Eye;
+import wayfarer.core.building.Clicks.Side;
+import wayfarer.core.building.Clicks.Turn;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,7 +22,7 @@ class ClicksTest {
 	private static final Pos FAR = new Pos(3, 1, 0);
 
 	private static Clicks onTheFloor(Pos... places) {
-		return new Clicks(List.of(places), Set.of(), pos -> pos.y() == 0);
+		return new Clicks(List.of(places), Set.of(), pos -> pos.y() == 0, _ -> null);
 	}
 
 	private static Eye eyeAt(int x, double y, int z) {
@@ -28,7 +31,7 @@ class ClicksTest {
 
 	@Test
 	void theLowestComeFirstAndOfThoseTheFarthest() {
-		Clicks clicks = new Clicks(List.of(NEAR.up(1), NEAR, FAR), Set.of(), pos -> pos.y() == 0 || pos.x() == 2);
+		Clicks clicks = new Clicks(List.of(NEAR.up(1), NEAR, FAR), Set.of(), pos -> pos.y() == 0 || pos.x() == 2, _ -> null);
 		assertEquals(List.of(FAR, NEAR, NEAR.up(1)), clicks.from(eyeAt(-1, EYES, 0), RANGE));
 	}
 
@@ -40,12 +43,12 @@ class ClicksTest {
 	@Test
 	void aSideThatFacesAwayCannotBeClicked() {
 		Pos place = new Pos(1, 3, 0);
-		Clicks onTop = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place.down(1)));
+		Clicks onTop = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place.down(1)), _ -> null);
 		assertEquals(List.of(), onTop.from(eyeAt(0, EYES, 0), RANGE), "from below its top");
 		assertEquals(List.of(), onTop.from(eyeAt(0, 3, 0), RANGE), "level with its top");
 		assertEquals(List.of(place), onTop.from(eyeAt(0, 3.27, 0), RANGE), "from above it");
 		for (Pos beside : place.beside()) {
-			Clicks aside = new Clicks(List.of(place), Set.of(), pos -> pos.equals(beside));
+			Clicks aside = new Clicks(List.of(place), Set.of(), pos -> pos.equals(beside), _ -> null);
 			Pos behind = beside.offset(beside.x() - place.x(), 0, beside.z() - place.z());
 			Pos before = place.offset(place.x() - beside.x(), 0, place.z() - beside.z());
 			assertEquals(List.of(), aside.from(eyeAt(behind.x(), 3.27, behind.z()), RANGE), "from behind " + beside);
@@ -60,13 +63,13 @@ class ClicksTest {
 		assertEquals(List.of(new Pos(0, 1, 0)), clicks.from(eyeAt(1, EYES, 0), RANGE));
 		assertEquals(List.of(new Pos(0, 1, 0)), clicks.from(eyeAt(0, EYES, 1), RANGE));
 		Pos overhead = new Pos(0, 3, 0);
-		assertEquals(List.of(overhead), new Clicks(List.of(overhead), Set.of(), pos -> pos.equals(overhead.up(1))).from(eyeAt(0, EYES, 0), RANGE));
+		assertEquals(List.of(overhead), new Clicks(List.of(overhead), Set.of(), pos -> pos.equals(overhead.up(1)), _ -> null).from(eyeAt(0, EYES, 0), RANGE));
 	}
 
 	@Test
 	void whatIsToBeDugNeedsNoSideToClickOn() {
 		Pos flower = new Pos(1, 1, 0);
-		Clicks clicks = new Clicks(List.of(flower), Set.of(flower), _ -> false);
+		Clicks clicks = new Clicks(List.of(flower), Set.of(flower), _ -> false, _ -> null);
 		assertTrue(clicks.touches(flower));
 		assertEquals(List.of(flower), clicks.from(eyeAt(0, EYES, 0), RANGE));
 		assertEquals(List.of(), clicks.from(eyeAt(9, EYES, 0), RANGE), "out of reach");
@@ -88,12 +91,75 @@ class ClicksTest {
 
 	@Test
 	void theCountIsNothingWhenThereIsNoneToBeginWith() {
-		assertEquals(0, new Clicks(List.of(NEAR, NEAR.up(1)), Set.of(), _ -> false).count(eyeAt(0, EYES, 0), RANGE));
+		assertEquals(0, new Clicks(List.of(NEAR, NEAR.up(1)), Set.of(), _ -> false, _ -> null).count(eyeAt(0, EYES, 0), RANGE));
 	}
 
 	@Test
 	void theCountLeavesOutThePlaceOfThePlayer() {
 		Pos own = new Pos(0, 1, 0);
-		assertEquals(1, new Clicks(List.of(own, NEAR), Set.of(), pos -> pos.equals(NEAR.down(1))).count(eyeAt(0, EYES, 0), RANGE));
+		assertEquals(1, new Clicks(List.of(own, NEAR), Set.of(), pos -> pos.equals(NEAR.down(1)), _ -> null).count(eyeAt(0, EYES, 0), RANGE));
+	}
+
+	/** One that a click turns: it comes to stand as it is to only from a side and a look of which that is said. */
+	private static Turn turn(Predicate<Side> canCome, Comes comes) {
+		return new Turn() {
+			@Override
+			public boolean canCome(Side side) {
+				return canCome.test(side);
+			}
+
+			@Override
+			public boolean comes(Side side, boolean upper, double x, double y, double z) {
+				return comes.test(side, upper, Aim.of(x, y, z));
+			}
+		};
+	}
+
+	@FunctionalInterface
+	private interface Comes {
+		boolean test(Side side, boolean upper, Aim aim);
+	}
+
+	@Test
+	void aBlockThatIsTurnedComesFromTheRightSideOnly() {
+		Pos place = new Pos(0, 1, 0);
+		Aim east = Aim.of(3, -1, 0);
+		Clicks clicks = new Clicks(List.of(place), Set.of(), pos -> pos.y() == 0, _ -> turn(_ -> true, (_, _, aim) -> aim.part() == east.part()));
+		assertEquals(List.of(place), clicks.from(eyeAt(-3, EYES, 0), RANGE), "who looks to the east");
+		assertEquals(List.of(), clicks.from(eyeAt(3, EYES, 0), RANGE), "who looks to the west");
+		assertEquals(List.of(new Side(place.down(1), new Pos(0, 1, 0))), clicks.sides(place, eyeAt(-3, EYES, 0), RANGE));
+		assertEquals(List.of(), clicks.sides(place, eyeAt(3, EYES, 0), RANGE));
+	}
+
+	@Test
+	void eachHalfOfASideCanMatter() {
+		Pos place = new Pos(0, 3, 0);
+		Pos wall = place.offset(1, 0, 0);
+		for (boolean half : new boolean[] {true, false}) {
+			Clicks clicks = new Clicks(List.of(place), Set.of(), pos -> pos.equals(wall), _ -> turn(_ -> true, (_, upper, _) -> upper == half));
+			assertEquals(List.of(place), clicks.from(eyeAt(-1, EYES, 0), RANGE), half ? "the upper one" : "the lower one");
+		}
+		Clicks none = new Clicks(List.of(place), Set.of(), pos -> pos.equals(wall), _ -> turn(_ -> true, (_, _, _) -> false));
+		assertEquals(List.of(), none.from(eyeAt(-1, EYES, 0), RANGE));
+	}
+
+	@Test
+	void aSideOnWhichItCannotStandLikeThatIsNone() {
+		Clicks clicks = new Clicks(List.of(NEAR, NEAR.up(1)), Set.of(), pos -> pos.y() == 0, _ -> turn(side -> side.way().y() == 0, (_, _, _) -> true));
+		assertFalse(clicks.touches(NEAR), "the floor is all there is");
+		assertEquals(0, clicks.count(eyeAt(0, 3.27, 0), RANGE), "and the other one is above it");
+	}
+
+	@Test
+	void theOtherHalfComesToTheOneThatIsThere() {
+		Pos place = new Pos(1, 1, 0);
+		Clicks clicks = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place), _ -> turn(side -> side.way().y() == 1, (_, _, _) -> true));
+		assertEquals(List.of(new Side(place, new Pos(0, 1, 0))), clicks.sides(place, eyeAt(0, EYES, 0), RANGE));
+		assertEquals(List.of(place), clicks.from(eyeAt(0, EYES, 0), RANGE));
+	}
+
+	@Test
+	void whatIsToBeDugHasNoSides() {
+		assertEquals(List.of(), new Clicks(List.of(NEAR), Set.of(NEAR), pos -> pos.y() == 0, _ -> null).sides(NEAR, eyeAt(0, EYES, 0), RANGE));
 	}
 }

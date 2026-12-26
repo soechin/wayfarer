@@ -25,6 +25,11 @@ public final class Alike {
 		return SOIL.contains(item) ? SOIL.getFirst() : item;
 	}
 
+	/** How many items one of these takes. Vanilla: two slabs in one place are a double one ({@code SlabType}), and no other block has that. */
+	public static int each(WantedBlock wanted) {
+		return "double".equals(wanted.state().get("type")) ? 2 : 1;
+	}
+
 	/** How many the player has of all that can be placed for {@code item}. */
 	static int carried(String item, ToIntFunction<String> carried) {
 		return of(item).stream().mapToInt(carried).sum();

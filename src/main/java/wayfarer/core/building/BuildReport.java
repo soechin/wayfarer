@@ -4,21 +4,19 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * What the AI is told of a design when a call is over.
  *
- * @param all     how many blocks it has
- * @param built   how many the call has placed
- * @param left    those that are still to be placed
+ * @param built   how many blocks the call has placed
+ * @param left    the places that still need one
  * @param needs   what the whole design takes, see {@link Need#of}
  * @param helpers helper blocks that are still there
  */
-public record BuildReport(int all, int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers) {
-	private static final String GET = "get what is missing, then call build again with the same arguments";
-
+public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers) {
 	/**
 	 * The reply when the work has ended by itself.
 	 *
@@ -28,7 +26,7 @@ public record BuildReport(int all, int built, List<BlockLines.Block> left, List<
 	 */
 	public ToolResult told(Stop stop, String pos, boolean closedIn) {
 		if (built == 0 && !left.isEmpty()) return nothing(stop, pos);
-		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all : null).put("left", left.isEmpty() ? null : left.size())
+		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all(needs) : null).put("left", left.isEmpty() ? null : left(needs))
 			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null).quote("hint", left.isEmpty() ? null : next(stop));
 		return ToolResult.ok(first + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
@@ -36,15 +34,21 @@ public record BuildReport(int all, int built, List<BlockLines.Block> left, List<
 
 	/** The next step when some are left: for all of them after a stop that concerns them all, otherwise for the first one that something keeps out. */
 	private String next(Stop stop) {
-		if (stop == Stop.NO_BLOCKS) return GET;
+		if (stop == Stop.NO_BLOCKS) return BuildRules.MISSING;
 		if (stop == Stop.TIME_UP) return "call build again with the same arguments";
-		String hint = why() == null ? null : BuildRules.hint(why());
+		String hint = hint(why());
 		return hint == null ? ErrorCode.NOT_BUILT.hint() : hint;
 	}
 
-	/** What keeps the first of them out for which there is something to say, or null. */
+	/** What keeps the first of them out for which there is something to say, or null. That one waits for another says something when no other does. */
 	private String why() {
-		return left.stream().map(BlockLines.Block::why).filter(Objects::nonNull).findFirst().orElse(null);
+		return left.stream().map(BlockLines.Block::why).filter(Objects::nonNull).min(Comparator.comparing(BuildRules.waits()::equals)).orElse(null);
+	}
+
+	/** The next step after that, or null for the usual one. */
+	private String hint(String why) {
+		String hint = why == null ? null : BuildRules.hint(why);
+		return hint == null && !missing(needs).isEmpty() ? BuildRules.MISSING : hint;
 	}
 
 	/** The error when not a single one was placed, with what kept the first one out. */
@@ -52,14 +56,14 @@ public record BuildReport(int all, int built, List<BlockLines.Block> left, List<
 		boolean noBlocks = stop == Stop.NO_BLOCKS;
 		String kept = noBlocks ? null : why();
 		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
-		String hint = noBlocks ? GET : BuildRules.hint(why);
-		return ToolResult.error(ErrorCode.NOT_BUILT, "no block was placed, and " + left.size() + (left.size() == 1 ? " is" : " are") + " left: " + why
+		String hint = noBlocks ? BuildRules.MISSING : hint(why);
+		return ToolResult.error(ErrorCode.NOT_BUILT, "no block was placed, and " + left(needs) + (left(needs) == 1 ? " is" : " are") + " left: " + why
 			+ (noBlocks ? "; missing: " + String.join(", ", missing(needs)) : "") + "; you are at " + pos + BlockLines.helpers(helpers), hint);
 	}
 
 	/** The error with what was done before it. */
 	public ToolResult addTo(ToolResult error) {
-		return error.adding("; so far built=" + built + " left=" + left.size() + BlockLines.helpers(helpers));
+		return error.adding("; so far built=" + built + " left=" + left(needs) + BlockLines.helpers(helpers));
 	}
 
 	/**
@@ -69,11 +73,21 @@ public record BuildReport(int all, int built, List<BlockLines.Block> left, List<
 	 * @param again     whether to tell the design, too, because the AI may have forgotten it
 	 */
 	public static ToolResult counted(Blueprint design, List<Need> needs, int notLoaded, boolean again) {
-		int left = needs.stream().mapToInt(Need::left).sum();
-		Kv first = Kv.of("OK").put("blocks", design.blocks().size()).put("left", left > 0 ? left : null).put("not_loaded", notLoaded > 0 ? notLoaded : null);
+		int left = left(needs);
+		Kv first = Kv.of("OK").put("blocks", all(needs)).put("left", left > 0 ? left : null).put("not_loaded", notLoaded > 0 ? notLoaded : null);
 		List<String> needed = needs.stream().map(need -> Kv.of(need.item()).put("n", need.all()).put("left", need.left()).put("carried", need.carried()).toString()).toList();
 		return ToolResult.ok(first + BlockLines.section("needed", needed) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("design", again ? design.lines() : List.of()));
+	}
+
+	/** How many blocks a design has. */
+	public static int all(List<Need> needs) {
+		return needs.stream().mapToInt(Need::all).sum();
+	}
+
+	/** How many of them are still to be placed. */
+	public static int left(List<Need> needs) {
+		return needs.stream().mapToInt(Need::left).sum();
 	}
 
 	private static List<String> missing(List<Need> needs) {

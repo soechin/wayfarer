@@ -1,11 +1,14 @@
 package wayfarer.core.building;
 
 import wayfarer.core.placing.CarriedBlocks;
+import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.HelperBlocks;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /** What {@code build} refuses before the first block, and why it leaves some where they are. */
@@ -18,10 +21,18 @@ public final class BuildRules {
 	private static final String TAKEN = " is there, and build does not dig that";
 	private static final String FALLS = " would fall from there, because nothing is below it";
 	private static final String NO_WAY = "no open way leads to a place from which you see and reach it";
+	private static final String AS_WANTED = " so that it gets to stand like that";
 	private static final String NO_HOLD = "nothing is next to it to place it against";
+	private static final String WAITS = "what it is to be placed against is still missing";
+	private static final String NOT_HELD = " there: it needs a certain block below, above or beside it";
+	private static final String NOT_LIKE_THAT = " with the blocks that are there now";
+	private static final String BEHIND_DOOR = "a door is on the way to it, and build goes around doors, open or not";
+	private static final String CLOSES = "it would close the way to other blocks that are still to be placed, so it comes last";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 	/** A line that is left out would give the place back to the box around it. */
 	private static final String LATER = ", in a line after the one with the box around it";
+	/** The next step when the player carries too few blocks. */
+	static final String MISSING = "get what is missing, then call build again with the same arguments";
 	/** Derived: as many as the player stands on at most, and one beside a place that touches nothing. */
 	public static final int HELPERS = HelperBlocks.MAX_PILLAR + 1;
 
@@ -63,12 +74,27 @@ public final class BuildRules {
 	/**
 	 * Why these are not placed, or null when there are none.
 	 *
-	 * @param blocks those that can stand in more than one way, take two places, or hold only on certain blocks
+	 * @param blocks those that go by where the player looks, and of which the design does not say which way they are to stand, with what it has to say, such as
+	 *               {@code oak_stairs[facing=]}
 	 */
-	public static ToolResult notYet(List<String> blocks) {
-		return blocks.isEmpty() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "build places no block yet that can stand in more than one way, takes two places or"
-			+ " holds only on certain blocks: " + String.join(", ", blocks), "write open instead of these ids" + LATER + ", and for a door or a bed at both of its places; call place_block for each"
-			+ " of them when the rest is built");
+	public static ToolResult undirected(Collection<String> blocks) {
+		return blocks.isEmpty() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "the design does not say which way these are to stand: " + String.join(", ", blocks),
+			"write that in brackets behind each id, such as oak_stairs[facing=east]. facing= is north, east, south or west: for stairs the way up, for a door the"
+				+ " way one looks who walks in from outside, for a bed the way from its foot to its head, for a chest or a furnace the side on which its front is."
+				+ " In a line of inspect_area without facing= it is north. rotation= is for a sign the side from which one reads it: 0 south, 4 west, 8 north, 12 east");
+	}
+
+	/**
+	 * Why a block cannot be as the design says, wherever it is, or null.
+	 *
+	 * @param known the properties that it has, each with its values
+	 */
+	public static ToolResult misnamed(WantedBlock block, Map<String, List<String>> known) {
+		String unknown = block.unknown(known.keySet().stream().sorted().toList());
+		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
+		return block.state().entrySet().stream().filter(property -> !known.get(property.getKey()).contains(property.getValue())).findFirst()
+			.map(property -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, block.id() + " has no " + property.getKey() + "=" + property.getValue() + "; "
+				+ property.getKey() + " can be " + String.join(", ", known.get(property.getKey())))).orElse(null);
 	}
 
 	/** Why so many blocks cannot be left to place, or null. */
@@ -95,11 +121,41 @@ public final class BuildRules {
 	/**
 	 * Why nothing is placed where the player gets at from nowhere.
 	 *
+	 * @param turned whether it matters from where they place it
 	 * @param higher on how many helper blocks they can stand with what they carry
 	 */
-	public static String outOfReach(int higher) {
-		return NO_WAY + (higher == 0 ? "" : ", also not on a pillar of " + higher + (higher == 1 ? " block" : " blocks"))
+	public static String outOfReach(boolean turned, int higher) {
+		return NO_WAY + (turned ? AS_WANTED : "") + (higher == 0 ? "" : ", also not on a pillar of " + higher + (higher == 1 ? " block" : " blocks"))
 			+ (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
+	}
+
+	/** Why nothing is placed in a room to which only a door leads. */
+	public static String behindDoor() {
+		return BEHIND_DOOR;
+	}
+
+	/** Why a block is not placed that parts the player from others for which they lack the blocks. */
+	public static String closes() {
+		return CLOSES;
+	}
+
+	/** Why nothing is placed beside others that are still to come themselves. */
+	public static String waits() {
+		return WAITS;
+	}
+
+	/** Why a block such as a torch is not placed where nothing holds it. */
+	public static String notHeld(String id) {
+		return "nothing holds " + id + NOT_HELD;
+	}
+
+	/**
+	 * Why a block is not placed that cannot stand there as it is to.
+	 *
+	 * @param possible how it could, each as in the design
+	 */
+	public static String notLikeThat(String wanted, Collection<String> possible) {
+		return "it can only become " + String.join(" or ", possible) + " and not " + wanted + NOT_LIKE_THAT;
 	}
 
 	/**
@@ -118,11 +174,17 @@ public final class BuildRules {
 		}
 		if (why.endsWith(FALLS)) return "name a block below it as well, then call build again";
 		if (why.equals(NO_HOLD)) return "name blocks that connect it to the ground or to the rest of the building as well, then call build again";
+		if (why.endsWith(NOT_HELD)) return "name the block that is to hold it as well, such as a wall behind a ladder or a floor below a door, then call build again";
+		if (why.endsWith(NOT_LIKE_THAT)) {
+			return "name it as it can stand, or name a block beside, below or above it as well that it can be placed against to stand like that; then call build again";
+		}
+		if (why.equals(CLOSES)) return MISSING;
+		if (why.equals(BEHIND_DOOR)) return "call goto to a place behind the door, such as inside the house, then call build again with the same arguments";
 		String get = "get " + HELPERS + " blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		if (why.startsWith(NO_HOLD)) return get + again;
 		if (!why.startsWith(NO_WAY)) return null;
-		String road = "call make_path to a place beside it";
+		String road = "call make_path to a place beside it, or name stairs that lead up to it as well";
 		return (why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, " + get + ", otherwise " + road : road) + again;
 	}
 }

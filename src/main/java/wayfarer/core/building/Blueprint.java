@@ -9,6 +9,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,8 @@ public final class Blueprint {
 	private final SortedMap<Pos, WantedBlock> blocks = new TreeMap<>(Pos.UPWARD);
 	/** The second halves of doors and beds that are named although they come with the first ones, as in a reply of {@code inspect_area}. */
 	private final SortedMap<Pos, WantedBlock> seconds = new TreeMap<>(Pos.UPWARD);
+	/** Where the second half of a door or a bed comes, with the place of its first one. */
+	private final Map<Pos, Pos> comes = new HashMap<>();
 
 	/** @param refusal why there is no {@code design}, or null */
 	public record Reading(ToolResult refusal, Blueprint design) {
@@ -65,6 +68,12 @@ public final class Blueprint {
 			WantedBlock block = second.getValue();
 			if (!Halves.isFirstNamed(place, block, blocks)) return Halves.alone(place, block);
 		}
+		for (Map.Entry<Pos, WantedBlock> block : blocks.entrySet()) {
+			Pos second = Halves.second(block.getKey(), block.getValue());
+			if (second == null) continue;
+			Pos other = blocks.containsKey(second) ? second : comes.put(second, block.getKey());
+			if (other != null) return Halves.crossed(block.getKey(), block.getValue(), second, other, blocks.get(other));
+		}
 		return blocks.isEmpty() ? ToolResult.error(ErrorCode.INVALID_ARGUMENT, "no block is left, because later lines leave all of its places open",
 			"write the lines with open before those of what goes into these places") : null;
 	}
@@ -72,6 +81,17 @@ public final class Blueprint {
 	/** The blocks to place, in the order in which that is to be done: layer by layer, from the bottom up. */
 	public Map<Pos, WantedBlock> blocks() {
 		return Collections.unmodifiableMap(blocks);
+	}
+
+	/** Whether a block takes that place, be it only with its second half. */
+	public boolean takes(Pos place) {
+		return blocks.containsKey(place) || comes.containsKey(place);
+	}
+
+	/** The places that the block at {@code place} takes: that one, and the one of its second half when it has one. */
+	public List<Pos> places(Pos place) {
+		Pos second = Halves.second(place, blocks.get(place));
+		return second == null ? List.of(place) : List.of(place, second);
 	}
 
 	/** Whether it says of each of these places which block is to be there, or that it is to stay open. */

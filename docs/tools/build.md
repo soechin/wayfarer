@@ -27,8 +27,32 @@ glass at=14,66,-5
 - A position is `x,y,z`, each a number or a range `from..to`. A `;` stands between positions.
 - Where two lines name the same place, the later one counts. So a house is one box and then what is different in it.
 - `open` takes places out again: nothing is placed there, and what is there stays.
+- Brackets say [which way a block stands](#which-way-a-block-stands), as in commands: `oak_stairs[facing=east,half=top]`.
+- A door or a bed takes two places. The line names the lower half or the foot, and the other half needs no line; one for it, as `inspect_area` writes it, does no harm.
 - The id is that of the block or of the item that places it. `minecraft:` in front, a leading `-` and an `n=` do no harm, so lines of `inspect_area` can be copied.
 - At most 32,768 places in all boxes together, and at most 4,000 blocks that are still to be placed.
+
+### Which way a block stands
+
+What the brackets do not say is as usual:
+
+| Block | Without brackets |
+|---|---|
+| Logs and others with an `axis` | Upright |
+| Slabs | The lower one. `type=double` is two in one place, and counts as two |
+| Stairs and trapdoors | Not upside down |
+| What a block holds: torches, ladders, lanterns, buttons, carpets, flowers and the like | As the block that is there holds it. `torch` can be one on the floor or one on a wall |
+
+Every other block that a click turns, such as stairs, doors, beds, chests, furnaces, gates and trapdoors, needs `facing`, and a sign on a post `rotation`:
+
+| Block | `facing` is |
+|---|---|
+| Stairs | The way up |
+| Door | The way one looks who walks in from outside |
+| Bed | The way from its foot to its head |
+| Chest, furnace | The side on which its front is |
+
+`rotation` is the side from which one reads the sign: 0 south, 4 west, 8 north, 12 east.
 
 ## Reply
 
@@ -57,6 +81,7 @@ missing
 - `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
 - `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` comes when this design has taken the place of another one: where that was, and what was left of it.
 - When not a single block was placed although some were to be, the reply is an error with the reason.
+- `built` and `left` count what the player places: a door or a bed is one, and a double slab two.
 
 With `only_count=true`:
 
@@ -84,16 +109,20 @@ missing
 
 ## What counts as done
 
-A block that is there already as the design wants it. `dirt` and `grass_block` count as the same, because grass grows over dirt. So the same call again goes on where the last one has stopped.
+A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt. So the same call again goes on where the last one has stopped.
+
+What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`).
 
 ## What it refuses
 
 Before the first block:
 
-- A block that can stand in more than one way (such as stairs, slabs, logs, chests and furnaces, with a state in brackets or without), takes two places (doors and beds), or holds only on certain blocks (such as torches, carpets and flowers). It does not place these yet; [place_block](place_block.md) does.
+- Blocks [without the direction that they need](#which-way-a-block-stands). The error names all of them at once, such as `oak_stairs[facing=]`, and the hint says what `facing` means.
+- A property that the block does not have, or a value of it, such as `oak_stairs[facing=up]`. The error names those that there are.
+- Two blocks for one place because one of them is a door or a bed, which takes a second place.
 - An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one, also for `water_bucket`.
 
-  For both, the hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
+  The hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
 - `air`: it takes nothing away.
 - More than 4,000 blocks that are still to be placed.
 
@@ -101,20 +130,23 @@ Before the first block:
 
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
-1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it.
+1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it. When it matters which way the block stands, it does so from where a click turns it that way.
 2. When there is none, it goes to where the way takes the least time for each block that can be placed from there. That can also be on what it has built, or on up to 3 helper blocks.
 3. A plant in a place, such as a flower, is dug first. Short grass and the like give way to the block.
 
 Which blocks come first:
 
 - Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that as little as possible is missing at the bottom.
+- What holds another block comes before it, such as the wall behind a torch. The order of the lines does not matter.
+- What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. A block above others that are still to come waits for them, too. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
 - Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. So one of these can be missing below blocks that are there. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
+- A door or a gate counts as closing a way, because it goes around doors itself. So it comes after everything behind it, and is left out, with the reason, while the player lacks a block for that.
 - When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
 - A block that cannot be placed is tried from up to 3 places.
 
 A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
 
-At the building the player walks further down at once than a jump goes up only to where they can walk away from it, so that they are not caught in a pit or a closed room. It goes around doors, open or not, and does not begin in a doorway.
+At the building the player walks further down at once than a jump goes up only to where they can walk away from it, so that they are not caught in a pit or a closed room. It goes around doors, open or not, and does not begin in a doorway. It also walks around furniture, and neither opens nor uses it.
 
 ### Helper blocks
 
@@ -140,13 +172,22 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | Something else is there | Take it away, or leave it there with `open` |
 | It would fall, such as sand with nothing below it | Name a block below it as well |
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
-| No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it |
+| No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
 | One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 4 blocks such as dirt |
+| A door is on the way to it | Go to a place behind the door with `goto`, which opens doors, and call it again there |
+| It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
+| Nothing holds it, such as a torch in the air | Name the block that is to hold it as well |
+| It could only stand in another way there; the reason lists how | Name it like that, or a block beside it that it can be placed against |
+| What it is to be placed against is still missing | That of the block that is missing |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
 
-How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows took 113 seconds, which is one call. In the same time it placed 461 blocks of a house of 20 by 20, and 224 of columns that it had to stand on helper blocks for.
+How long it takes, measured:
+
+- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 103 seconds, which is one call.
+- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 792 blocks: 263 seconds in three calls, with 445, 322 and 25 blocks.
+- In one call, 479 blocks of a house of 20 by 20, and 288 of columns that it has to stand on helper blocks for.
 
 ## On the screen
 
@@ -155,7 +196,8 @@ How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floo
 ## Limits
 
 - It gets to the building only over open ways. Where there is none, [make_path](make_path.md) makes one first.
-- It opens no doors, so it cannot furnish a house with a closed door from outside. When the player is inside, it can.
+- It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
+- Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
 - It digs only wild plants that do no harm and that nobody has planted, such as flowers, and these only where a block goes. Berry bushes, saplings, crops and wither roses stay, with the reason.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
@@ -167,7 +209,7 @@ How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floo
 
 - `INVALID_ARGUMENT`
   - `blocks` cannot be read; the reason names the word.
-  - It names [what is not placed](#what-it-refuses), or too many blocks.
+  - It names [what it refuses](#what-it-refuses), or too many blocks.
   - `forget` stands with another argument.
   - The nearest block that is still to be placed is more than 64 blocks away, as far as `goto` goes. The hint says how to get closer.
   - Without `blocks`, no building is remembered.
@@ -187,7 +229,7 @@ How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floo
 
 ## Tests
 
-After each scenario everything on the floor, 25 by 25 blocks and 13 high, is compared with what should be there: no block is missing, there is none too many, and no helper block is left.
+After each scenario everything on the floor, 25 by 25 blocks and 13 high, is compared with what should be there: no block is missing or stands in another way, there is none too many, and no helper block is left. In the larger scenarios the player has haste, so that they take away helper blocks at once.
 
 ### BuildGameTest
 
@@ -219,7 +261,7 @@ On the same floor.
 - A hut that covers a whole island: finished, with `closed_in=true`.
 - Sand with nothing below it is left with the reason.
 - A server that takes every block back: the error says so.
-- The errors for what is not placed yet, an unknown id, water, a water bucket, no remembered building, and a place without a way to it.
+- The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, no remembered building, and a place without a way to it.
 
 ### BuildHelpersGameTest
 
@@ -230,6 +272,18 @@ On the same floor.
 - One block too few, and the time of a call that is up while the player goes from pillar to pillar: no helper block is left.
 - A block whose only neighbor would be a helper block in water: none is placed there.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
+
+### BuildFurnishedGameTest
+
+On the same floor.
+
+- Stairs to all four sides, also upside down, slabs of all three kinds, logs along all three axes, and the two halves of a large chest. Stairs with `facing=east` are high in the east.
+- Torches on a wall and on the floor, a ladder, lanterns, carpets, a flower and a button on blocks of the same design that are named after them.
+- A door and a bed whose second place is taken, a ladder that could only stand in another way, and a torch in the air: each is left with its reason.
+- A house whose door is closed: from outside the error says that a door is in the way and to go in with `goto`. From inside the furniture is placed.
+- Pressing B while the player furnishes a house inside: the next call finishes it.
+- A house without its chest, because the player carries none: the door is left as well, with the reason, and what is missing is told. With the chest and the door it is finished.
+- A house with two storeys, stairs, windows, a door, a bed, a chest, a furnace, a crafting table and torches on walls and on the floor, 220 blocks: finished in one call. The door is on the outer side of its place, and `goto` walks up the stairs.
 
 ### Not checked in the game
 

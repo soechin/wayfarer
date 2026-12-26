@@ -9,14 +9,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
  * Where a player can click so that blocks come to the places that need one: on the sides of the blocks beside these places. It goes by how far away
- * a side is and which way it faces, and not by what is in between. That takes much less time than to look, so it is there to choose where to look.
+ * a side is, which way it faces and how the block would stand, and not by what is in between. That takes much less time than to look, so it is there to
+ * choose where to look.
  */
 public final class Clicks {
 	private static final int[][] BESIDE = {{0, -1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}};
+	/** Which part of a side is above the middle of its upper half, or below that of its lower one. Where on a half it is does not matter to a block. */
+	private static final double HALF = 0.25;
 
 	/** Where the eyes of the player are. */
 	public record Eye(double x, double y, double z) {
@@ -30,62 +34,104 @@ public final class Clicks {
 		}
 	}
 
-	/** The middle of a side, and the way it faces, which is toward the place. */
-	private record Side(double x, double y, double z, int wayX, int wayY, int wayZ) {
-		static Side of(Pos place, int[] to) {
-			return new Side(place.x() + 0.5 + to[0] / 2.0, place.y() + 0.5 + to[1] / 2.0, place.z() + 0.5 + to[2] / 2.0, -to[0], -to[1], -to[2]);
+	/**
+	 * A side of a block to click on.
+	 *
+	 * @param block where that block is
+	 * @param way   one step in the way that the side faces
+	 */
+	public record Side(Pos block, Pos way) {
+	}
+
+	/** How clicks turn the block for one place, when it can stand in more than one way or not everywhere. */
+	public interface Turn {
+		/** Whether a click on that side can bring it there as it is to stand, at least from somewhere. */
+		boolean canCome(Side side);
+
+		/**
+		 * Whether this one does, by a player who looks so far along each axis.
+		 *
+		 * @param upper whether it is on the upper half of a side that faces to the north, east, south or west
+		 */
+		boolean comes(Side side, boolean upper, double x, double y, double z);
+	}
+
+	/** The middle of a side, or something in the place itself that has to go first. That can be hit from everywhere, so it has no {@code side}. */
+	private record Spot(double x, double y, double z, Side side) {
+		static Spot of(Pos place, int[] to) {
+			return new Spot(place.x() + 0.5 + to[0] / 2.0, place.y() + 0.5 + to[1] / 2.0, place.z() + 0.5 + to[2] / 2.0,
+				new Side(place.offset(to[0], to[1], to[2]), new Pos(-to[0], -to[1], -to[2])));
 		}
 
-		/** Something in the place itself that has to go first. It can be hit from everywhere. */
-		static Side inside(Pos place) {
-			return new Side(place.x() + 0.5, place.y() + 0.5, place.z() + 0.5, 0, 0, 0);
+		static Spot in(Pos place, Side side) {
+			return new Spot(place.x() + 0.5, place.y() + 0.5, place.z() + 0.5, side);
 		}
 
-		boolean isInReach(Eye eye, double range) {
-			double toX = eye.x() - x;
-			double toY = eye.y() - y;
-			double toZ = eye.z() - z;
-			boolean facesAway = toX * wayX + toY * wayY + toZ * wayZ <= 0 && (wayX != 0 || wayY != 0 || wayZ != 0);
-			return !facesAway && toX * toX + toY * toY + toZ * toZ < range * range;
+		/** Whether a click on it does what it is to do. The hand is taken to get anywhere on the side when it gets to the middle of it. */
+		boolean isInReach(Eye eye, double range, Turn turn) {
+			double toX = x - eye.x();
+			double toY = y - eye.y();
+			double toZ = z - eye.z();
+			if (toX * toX + toY * toY + toZ * toZ >= range * range) return false;
+			if (side == null) return true;
+			Pos way = side.way();
+			if (toX * way.x() + toY * way.y() + toZ * way.z() >= 0) return false;
+			if (turn == null) return true;
+			if (way.y() != 0) return turn.comes(side, false, toX, toY, toZ);
+			return turn.comes(side, false, toX, toY - HALF, toZ) || turn.comes(side, true, toX, toY + HALF, toZ);
 		}
 	}
 
 	/**
 	 * What there is to click on for one place.
 	 *
-	 * @param now   the sides that are there already
-	 * @param later those of blocks that are still to be placed as well
+	 * @param now   what is there already
+	 * @param later the sides of blocks that are still to be placed as well
+	 * @param turn  or null when it is all the same how the block is placed
 	 */
-	private record Sides(List<Side> now, List<Side> later) {
+	private record Spots(List<Spot> now, List<Spot> later, Turn turn) {
+		boolean isNow(Pos place, Eye eye, double range) {
+			return !eye.isAbove(place) && now.stream().anyMatch(spot -> spot.isInReach(eye, range, turn));
+		}
+
+		boolean isLater(Pos place, Eye eye, double range) {
+			return !eye.isAbove(place) && later.stream().anyMatch(spot -> spot.isInReach(eye, range, turn));
+		}
 	}
 
-	private final Map<Pos, Sides> sides = new LinkedHashMap<>();
+	private final Map<Pos, Spots> spots = new LinkedHashMap<>();
 
 	/**
 	 * @param places those that need a block
 	 * @param dig    those of them from which something has to be dug first
 	 * @param solid  whether there is a block to click on
+	 * @param turns  tells for each place how its block is turned, or null when that does not matter
 	 */
-	public Clicks(Collection<Pos> places, Set<Pos> dig, Predicate<Pos> solid) {
+	public Clicks(Collection<Pos> places, Set<Pos> dig, Predicate<Pos> solid, Function<Pos, Turn> turns) {
 		Set<Pos> all = Set.copyOf(places);
 		for (Pos place : places) {
-			Sides beside = new Sides(new ArrayList<>(), new ArrayList<>());
+			List<Spot> now = new ArrayList<>();
+			List<Spot> later = new ArrayList<>();
+			Turn turn = dig.contains(place) ? null : turns.apply(place);
 			if (dig.contains(place)) {
-				beside.now().add(Side.inside(place));
+				now.add(Spot.in(place, null));
 			} else {
 				for (int[] to : BESIDE) {
-					Pos other = place.offset(to[0], to[1], to[2]);
-					if (solid.test(other)) beside.now().add(Side.of(place, to));
-					else if (all.contains(other)) beside.later().add(Side.of(place, to));
+					Spot spot = Spot.of(place, to);
+					Pos beside = spot.side().block();
+					List<Spot> which = solid.test(beside) ? now : all.contains(beside) ? later : null;
+					if (which != null && (turn == null || turn.canCome(spot.side()))) which.add(spot);
 				}
+				// A half of the block is there already, such as one of two slabs, and is clicked on itself.
+				if (solid.test(place)) for (int up : new int[] {1, -1}) now.add(Spot.in(place, new Side(place, new Pos(0, up, 0))));
 			}
-			sides.put(place, beside);
+			spots.put(place, new Spots(now, later, turn));
 		}
 	}
 
 	/** Whether there is something to click on for that place, wherever the player stands. */
 	public boolean touches(Pos place) {
-		return !sides.get(place).now().isEmpty();
+		return !spots.get(place).now().isEmpty();
 	}
 
 	/**
@@ -93,21 +139,23 @@ public final class Clicks {
 	 * behind it.
 	 */
 	public List<Pos> from(Eye eye, double range) {
-		return sides.entrySet().stream().filter(place -> isNow(place, eye, range)).map(Map.Entry::getKey)
+		return spots.entrySet().stream().filter(place -> place.getValue().isNow(place.getKey(), eye, range)).map(Map.Entry::getKey)
 			.sorted(Comparator.comparingInt(Pos::y).thenComparing(Comparator.comparingDouble(eye::aside).reversed())).toList();
 	}
 
-	private static boolean isNow(Map.Entry<Pos, Sides> place, Eye eye, double range) {
-		return !eye.isAbove(place.getKey()) && place.getValue().now().stream().anyMatch(side -> side.isInReach(eye, range));
+	/** The sides on which a click brings a block to that place with the eyes there, as it is to stand; none when something has to be dug there first. */
+	public List<Side> sides(Pos place, Eye eye, double range) {
+		Spots beside = spots.get(place);
+		return beside.now().stream().filter(spot -> spot.side() != null && spot.isInReach(eye, range, beside.turn())).map(Spot::side).toList();
 	}
 
 	/** To how many places a block can come from there, one after the other; none when it cannot begin with one. */
 	public int count(Eye eye, double range) {
 		int now = 0;
 		int later = 0;
-		for (Map.Entry<Pos, Sides> place : sides.entrySet()) {
-			if (isNow(place, eye, range)) now++;
-			else if (!eye.isAbove(place.getKey()) && place.getValue().later().stream().anyMatch(side -> side.isInReach(eye, range))) later++;
+		for (Map.Entry<Pos, Spots> place : spots.entrySet()) {
+			if (place.getValue().isNow(place.getKey(), eye, range)) now++;
+			else if (place.getValue().isLater(place.getKey(), eye, range)) later++;
 		}
 		return now == 0 ? 0 : now + later;
 	}

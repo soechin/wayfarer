@@ -44,6 +44,7 @@ final class Stands {
 	}
 
 	private final LocalPlayer player;
+	private final Site site;
 	private final Helpers helpers;
 	/** Where there was nothing to do in a stage, although it can seem so from elsewhere, until something is done. */
 	private final Set<Bare> bare = new HashSet<>();
@@ -52,8 +53,9 @@ final class Stands {
 	/** The places to which no block came over the edge, each with where the player stood. */
 	private final Map<Pos, Set<Pos>> notOverEdge = new HashMap<>();
 
-	Stands(LocalPlayer player, Helpers helpers) {
+	Stands(LocalPlayer player, Site site, Helpers helpers) {
 		this.player = player;
+		this.site = site;
 		this.helpers = helpers;
 	}
 
@@ -143,7 +145,7 @@ final class Stands {
 
 	/** Whether one of the tasks could be done from somewhere if that block were there, as far as that can be told without looking what is in between. */
 	boolean wouldHelp(Look look, Pos target, Pos block) {
-		Reachable then = new Reachable(player, List.of(Task.placing(target, "")), other -> other.equals(block));
+		Reachable then = new Reachable(player, site, List.of(Task.placing(target, "")), other -> other.equals(block));
 		// The side to click on is half a block from the middle of the target.
 		double near = player.blockInteractionRange() + 0.5;
 		return look.region().ticks().keySet().stream().filter(place -> place.distance(target) < near)

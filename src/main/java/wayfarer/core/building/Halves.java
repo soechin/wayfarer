@@ -55,12 +55,31 @@ final class Halves {
 
 	/** The answer when the second half at {@code place} is named, and the first one is not. */
 	static ToolResult alone(Pos place, WantedBlock second) {
-		String named = second.describe(second.id(), second.state()) + " at=" + Coords.block(place.x(), place.y(), place.z());
+		String named = named(place, second);
 		return isDoor(second.id())
 			? ToolResult.error(ErrorCode.INVALID_ARGUMENT, named + " is the upper half of a door, and its lower half is not named",
 				"name only the lower half: the upper one comes with it")
 			: ToolResult.error(ErrorCode.INVALID_ARGUMENT, named + " is the head of a bed, and its foot is not named",
 				"name only the foot: the head comes with it, on the side to which facing= points");
+	}
+
+	/**
+	 * The answer when another block goes to where the second half comes, or comes there as well.
+	 *
+	 * @param first the place of the first half
+	 * @param at    where the other block is named
+	 */
+	static ToolResult crossed(Pos first, WantedBlock block, Pos second, Pos at, WantedBlock other) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, named(first, block) + " also takes " + text(second) + ", and " + named(at, other) + " takes that place, too",
+			"name each place for one block only: a door also takes the place above the one that you name, and a bed the next one on the side to which facing= points");
+	}
+
+	private static String named(Pos place, WantedBlock block) {
+		return block.describe(block.id(), block.state()) + " at=" + text(place);
+	}
+
+	private static String text(Pos place) {
+		return Coords.block(place.x(), place.y(), place.z());
 	}
 
 	private static Pos back(Pos second, Pos way) {

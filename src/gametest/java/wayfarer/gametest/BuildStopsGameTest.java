@@ -245,10 +245,13 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static void refuses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		carry(ctx, server, 0, List.of("oak_planks 9", "oak_stairs", "torch", "oak_door", "red_bed"));
-		checkStart("ERR INVALID_ARGUMENT | build places no block yet that can stand in more than one way, takes two places or holds only on certain blocks: "
-			+ "oak_door, red_bed, straw_bed, oak_stairs, oak_stairs[facing=east], oak_slab, oak_log, chest, furnace, torch | hint=write open instead of these ids", mcp.call(ctx, "build",
-			blocks("oak_planks at=0,251,0 oak_door at=2,251,0 red_bed at=4,251,0 straw_bed at=6,251,0 oak_stairs at=0,253,0 oak_stairs[facing=east] at=0,254,0"
-				+ " oak_slab at=0,255,0 oak_log at=0,256,0 chest at=0,257,0 furnace at=0,258,0 torch at=0,259,0")), "what it does not place yet");
+		checkStart("ERR INVALID_ARGUMENT | the design does not say which way these are to stand: oak_door[facing=], red_bed[facing=], oak_stairs[facing=], oak_trapdoor[facing=],"
+			+ " chest[facing=], repeater[facing=], oak_sign[rotation=] | hint=write that in brackets behind each id, such as oak_stairs[facing=east].", mcp.call(ctx, "build",
+			blocks("oak_planks at=0,251,0 oak_door at=2,251,0 red_bed at=4,251,0 oak_stairs[half=top] at=0,253,0 oak_stairs[facing=east] at=0,254,0 oak_slab at=0,255,0"
+				+ " oak_log at=0,256,0 oak_trapdoor at=0,257,0 chest at=0,258,0 repeater at=0,259,0 oak_sign at=0,260,0 oak_sign[facing=east] at=1,260,0"
+				+ " torch at=0,261,0 ladder at=0,262,0 lantern at=0,263,0 stone_button at=0,264,0 white_carpet at=0,265,0 poppy at=0,266,0")), "blocks without a direction");
+		check("ERR INVALID_ARGUMENT | oak_stairs has no facing=up; facing can be north, south, west, east", mcp.call(ctx, "build",
+			blocks("oak_stairs[facing=up] at=0,251,0")), "a direction that there is not");
 		checkStart("ERR INVALID_ARGUMENT | there is no block oak_plank | ", mcp.call(ctx, "build", blocks("oak_plank at=0,251,0")), "an unknown block");
 		checkStart("ERR INVALID_ARGUMENT | no item places water | ", mcp.call(ctx, "build", blocks("water at=0,251,0")), "what no item places");
 		checkStart("ERR INVALID_ARGUMENT | water_bucket is an item and no block | ", mcp.call(ctx, "build", blocks("water_bucket at=0,251,0")), "an item that is used");

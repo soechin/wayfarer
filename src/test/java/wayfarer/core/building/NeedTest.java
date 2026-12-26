@@ -28,6 +28,12 @@ class NeedTest {
 	}
 
 	@Test
+	void twoSlabsInOnePlaceAreTwo() {
+		assertEquals(List.of(new Need("oak_slab", 5, 3, 1)), Need.of(Blueprint.read("oak_slab[type=double] at=0..1,64,0 oak_slab[type=top] at=2,64,0").design().blocks(),
+			place -> 2 - place.x(), id -> id, _ -> 1));
+	}
+
+	@Test
 	void onlyWhatIsNotCarriedIsMissing() {
 		assertEquals(2, new Need("stone", 9, 5, 3).missing());
 		assertEquals(0, new Need("stone", 9, 5, 5).missing());
@@ -50,6 +56,6 @@ class NeedTest {
 	}
 
 	private static List<Need> needs(String design, Set<Pos> left, Map<String, Integer> carried) {
-		return Need.of(Blueprint.read(design).design().blocks(), left, id -> id.replace("wall_", ""), item -> carried.getOrDefault(item, 0));
+		return Need.of(Blueprint.read(design).design().blocks(), place -> left.contains(place) ? 1 : 0, id -> id.replace("wall_", ""), item -> carried.getOrDefault(item, 0));
 	}
 }

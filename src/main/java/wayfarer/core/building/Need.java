@@ -6,7 +6,6 @@ import wayfarer.core.placing.WantedBlock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 
@@ -22,15 +21,15 @@ public record Need(String item, int all, int left, int carried) {
 	/**
 	 * All that a design takes, in the order in which it is placed.
 	 *
-	 * @param left    where a block is still to be placed
+	 * @param left    how many blocks are still to be placed in a place
 	 * @param item    the item that places the block with that id
 	 * @param carried how many the player has of an item
 	 */
-	public static List<Need> of(Map<Pos, WantedBlock> blocks, Set<Pos> left, UnaryOperator<String> item, ToIntFunction<String> carried) {
+	public static List<Need> of(Map<Pos, WantedBlock> blocks, ToIntFunction<Pos> left, UnaryOperator<String> item, ToIntFunction<String> carried) {
 		Map<String, Need> needs = new LinkedHashMap<>();
 		blocks.forEach((place, block) -> {
 			String kind = Alike.counted(item.apply(block.id()));
-			Need one = new Need(kind, 1, left.contains(place) ? 1 : 0, 0);
+			Need one = new Need(kind, Alike.each(block), left.applyAsInt(place), 0);
 			needs.merge(kind, one, (some, more) -> new Need(kind, some.all + more.all, some.left + more.left, 0));
 		});
 		return needs.values().stream().map(need -> need.with(carried)).toList();

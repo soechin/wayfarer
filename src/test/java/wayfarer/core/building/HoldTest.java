@@ -8,6 +8,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HoldTest {
@@ -30,6 +31,15 @@ class HoldTest {
 		List<Pos> column = List.of(PLACE, PLACE.up(1), PLACE.up(2), PLACE.up(2).offset(1, 0, 0));
 		assertEquals(Set.of(), Hold.floating(column, PLACE.down(1)::equals));
 		assertEquals(Set.of(), Hold.floating(column.reversed(), PLACE.down(1)::equals), "whatever their order");
+	}
+
+	@Test
+	void aRowBeginsWhereItIsHeld() {
+		List<Pos> column = List.of(PLACE.up(2), PLACE.up(1), PLACE);
+		assertEquals(PLACE, Hold.before(PLACE.up(2), column, PLACE.down(1)::equals));
+		assertEquals(PLACE, Hold.before(PLACE.up(1), column, PLACE.down(1)::equals));
+		assertNull(Hold.before(PLACE, column, PLACE.down(1)::equals), "it needs no other");
+		assertNull(Hold.before(PLACE.up(2), column, PLACE.down(2)::equals), "none of them is held");
 	}
 
 	@Test

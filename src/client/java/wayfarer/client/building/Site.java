@@ -2,15 +2,21 @@ package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.Ready;
+import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
-import wayfarer.client.world.Carried;
 import wayfarer.client.world.LevelGrid;
-import wayfarer.core.building.Alike;
 import wayfarer.core.building.Blueprint;
+import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.nav.Cell;
@@ -18,13 +24,14 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
 import wayfarer.core.placing.WantedBlock;
 
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** A design in the world: which of its blocks are still to be placed, and what is in their places. It looks anew each time. Client thread only. */
 final class Site {
@@ -39,17 +46,17 @@ final class Site {
 	}
 
 	/**
-	 * What there is to know of one kind of block in the design.
+	 * What clicks do for one place.
 	 *
-	 * @param item  id of the item that places it
-	 * @param there which blocks do for it, as far as that was asked before: to compare their names takes much longer than to read them
+	 * @param blocks what was around it when that was asked
 	 */
-	private record Kind(String item, BlockState placed, Map<BlockState, Boolean> there) {
+	private record Around(List<BlockState> blocks, Map<Turning.Click, Boolean> clicks) {
 	}
 
 	private final LocalPlayer player;
 	private final Blueprint design;
 	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
+	private final Map<Pos, Around> around = new HashMap<>();
 	private final LevelGrid grid;
 
 	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
@@ -62,26 +69,17 @@ final class Site {
 		return design.box();
 	}
 
-	int all() {
-		return design.blocks().size();
-	}
-
 	/** The places that have not got their block, the lowest first. Those that are not loaded count as such. */
 	List<Pos> left() {
-		return design.blocks().entrySet().stream().filter(place -> !isThere(place.getKey(), place.getValue())).map(Map.Entry::getKey).toList();
-	}
-
-	private boolean isThere(Pos place, WantedBlock wanted) {
-		Kind kind = kind(wanted);
-		return kind.there().computeIfAbsent(state(place), there -> Alike.isThere(wanted, BlockSurroundings.id(there), Carried.id(there.getBlock().asItem()),
-			BlockSurroundings.properties(there)));
+		return design.blocks().entrySet().stream().filter(place -> !kind(place.getValue()).isThere(state(place.getKey()))).map(Map.Entry::getKey).toList();
 	}
 
 	private Kind kind(WantedBlock wanted) {
-		return kinds.computeIfAbsent(wanted, kind -> new Kind(Materials.item(kind.id()), Materials.placed(kind), new IdentityHashMap<>()));
+		return kinds.computeIfAbsent(wanted, kind -> new Kind(player, kind));
 	}
 
-	private Kind kind(Pos place) {
+	/** What the design wants there. */
+	Kind kind(Pos place) {
 		return kind(design.blocks().get(place));
 	}
 
@@ -93,47 +91,111 @@ final class Site {
 		return player.level().getChunkSource().hasChunk(SectionPos.blockToSectionCoord(place.x()), SectionPos.blockToSectionCoord(place.z()));
 	}
 
-	/** Which block goes to that place, by the id in the design. */
+	/** Which block goes to that place, as the design says it. */
 	String wanted(Pos place) {
-		return design.blocks().get(place).id();
+		WantedBlock wanted = design.blocks().get(place);
+		return wanted.describe(wanted.id(), wanted.state());
 	}
 
 	/** Tells for each place the id of what the player carries for it, or null. It looks for each kind of item once, so it is for one tick. */
 	Function<Pos, String> carried() {
 		Map<String, Optional<String>> known = new HashMap<>();
-		return place -> known.computeIfAbsent(kind(place).item(), item -> Optional.ofNullable(Materials.carried(player, item))).orElse(null);
+		return place -> known.computeIfAbsent(kind(place).item, item -> Optional.ofNullable(Materials.carried(player, item))).orElse(null);
 	}
 
-	/** Whether the design has a block for that place. */
+	/** Whether the design has a block for that place, be it only the second half of a door or a bed. */
 	boolean has(Pos place) {
-		return design.blocks().containsKey(place);
+		return design.takes(place);
 	}
 
-	/** What its block means there for walking. */
-	Cell cell(Pos place) {
-		return grid.cell(kind(place).placed(), BlockSurroundings.at(place));
+	/** The places that the block at {@code place} takes. */
+	List<Pos> places(Pos place) {
+		return design.places(place);
 	}
 
+	/** What the block at {@code place} means for walking, in each place that it takes, for one who goes around doors. */
+	Map<Pos, Cell> cells(Pos place) {
+		Cell cell = grid.cell(kind(place).placed, BlockSurroundings.at(place));
+		Cell around = cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
+		return places(place).stream().collect(Collectors.toMap(each -> each, _ -> around));
+	}
+
+	/** Whether a door goes there, or a gate, which is to be opened to go through. */
+	boolean isDoor(Pos place) {
+		return kind(place).placed.getBlock() instanceof DoorBlock || kind(place).placed.getBlock() instanceof FenceGateBlock;
+	}
+
+	/** What is in the places that the block at {@code place} takes: the worst of it. */
 	Space space(Pos place) {
+		return places(place).stream().map(each -> each.equals(place) && isBegun(place) ? Space.FREE : spaceAt(each)).max(Comparator.naturalOrder()).orElseThrow();
+	}
+
+	private boolean isBegun(Pos place) {
+		return kind(place).isBegun(state(place));
+	}
+
+	private Space spaceAt(Pos place) {
 		BlockState there = state(place);
 		if (!there.getCollisionShape(player.level(), BlockSurroundings.at(place)).isEmpty()) return Space.TAKEN;
 		if (there.canBeReplaced()) return Space.FREE;
 		return grid.cell(place).kind() == Cell.Kind.OPEN && NaturalDigging.isNatural(there) ? Space.PLANT : Space.TAKEN;
 	}
 
-	/** Whether a block can go there without anything else being done, whether the design has one for it or not. */
-	boolean isFree(Pos place) {
-		return space(place) == Space.FREE && !isOccupied(place);
+	/** Where the plant is that has to be dug before the block comes to {@code place}. */
+	Pos plant(Pos place) {
+		return places(place).stream().filter(each -> spaceAt(each) == Space.PLANT).findFirst().orElseThrow();
 	}
 
-	/** What is in the way there. */
+	/** Whether a helper block can go there without anything else being done. */
+	boolean isFree(Pos place) {
+		return !has(place) && spaceAt(place) == Space.FREE && !isOccupied(place);
+	}
+
+	/** What is in the way of the block at {@code place}. */
 	String there(Pos place) {
-		return BlockSurroundings.id(state(place));
+		Pos taken = places(place).stream().filter(each -> spaceAt(each) == Space.TAKEN).findFirst().orElseThrow();
+		String block = kind(place).describe(state(taken));
+		return taken.equals(place) ? block : block + " at " + BlockSurroundings.text(BlockSurroundings.at(taken));
+	}
+
+	/** How clicks turn the block at {@code place}, or null when it is all the same, or something is in the way that has to be waited for. */
+	Turning turning(Pos place) {
+		Kind kind = kind(place);
+		if (!kind.isTurned() || isOccupied(place)) return null;
+		BlockState before = state(place);
+		Map<Turning.Click, Boolean> known = kind.clicks(before);
+		return new Turning(player, kind, place, before, known == null ? around(place).clicks() : known);
+	}
+
+	/** What is known of clicks for that place, which is forgotten as soon as there are other blocks around it. */
+	private Around around(Pos place) {
+		BlockPos at = BlockSurroundings.at(place);
+		List<BlockState> blocks = BlockPos.betweenClosedStream(at.offset(-1, -1, -1), at.offset(1, 1, 1)).map(player.level()::getBlockState).toList();
+		return around.compute(place, (_, before) -> before != null && before.blocks().equals(blocks) ? before : new Around(blocks, new HashMap<>()));
+	}
+
+	/** In which ways the block could stand at {@code place} if it were placed against the blocks that are there now. */
+	List<String> ways(Pos place) {
+		Turning turning = turning(place);
+		return turning == null ? List.of() : Stream.of(Direction.values()).map(way -> new Pos(way.getStepX(), way.getStepY(), way.getStepZ()))
+			.map(way -> new Clicks.Side(place.offset(-way.x(), -way.y(), -way.z()), way)).filter(side -> isSolid(side.block())).flatMap(turning::ways).distinct().toList();
+	}
+
+	/** Begins to place the block at {@code place} with an item of that id. */
+	Ready placing(Pos place, String item) {
+		Kind kind = kind(place);
+		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), kind.next(state(place)));
+	}
+
+	/** Whether a click on that point brings it there as it is to stand, for a player who has the eyes at {@code eye}. */
+	boolean brings(Pos place, Vec3 eye, BlockHitResult hit) {
+		Kind kind = kind(place);
+		return Placing.brings(player, eye, BlockSurroundings.at(place), kind.stack, hit, kind.next(state(place)));
 	}
 
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
-		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed());
+		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed);
 	}
 
 	/** Whether there is a block to place others against. */
@@ -154,8 +216,9 @@ final class Site {
 			.anyMatch(near -> !player.level().getFluidState(near).isEmpty());
 	}
 
-	List<Need> needs(List<Pos> left) {
-		return Need.of(design.blocks(), new HashSet<>(left), Materials::item, item -> Materials.count(player, item));
+	/** What the design takes now. */
+	List<Need> needs() {
+		return Need.of(design.blocks(), place -> kind(place).left(state(place)), Materials::item, item -> Materials.count(player, item));
 	}
 
 	Unfinished unfinished(List<Need> needs) {

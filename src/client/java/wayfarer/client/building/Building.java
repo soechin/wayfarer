@@ -52,7 +52,7 @@ public final class Building {
 		if (refused != null) return Ready.answered(refused);
 		Site site = site(player, design);
 		List<Pos> left = site.left();
-		ToolResult tooMany = BuildRules.tooMany(left.size());
+		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
 		if (tooMany != null) return Ready.answered(tooMany);
 		Grid grid = Walking.around(player).withoutDoorways();
 		Pos place = Walking.place(player, grid);
@@ -73,12 +73,11 @@ public final class Building {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return refused;
 		Site site = site(player, design);
-		List<Pos> left = site.left();
-		ToolResult tooMany = BuildRules.tooMany(left.size());
+		List<Need> needs = site.needs();
+		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(needs));
 		if (tooMany != null) return tooMany;
-		List<Need> needs = site.needs(left);
 		remember.accept(site.unfinished(needs));
-		return BuildReport.counted(design, needs, (int) left.stream().filter(place -> !site.isLoaded(place)).count(), before != null);
+		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isLoaded(place)).count(), before != null);
 	}
 
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {

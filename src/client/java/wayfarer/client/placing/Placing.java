@@ -13,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Hand;
@@ -48,6 +50,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
+import java.util.function.Predicate;
 
 /** Places blocks where the player can see and reach, one {@link Place} at a time. Client thread only. */
 public final class Placing {
@@ -81,6 +84,32 @@ public final class Placing {
 
 	/** Checks whether the player can place the block from where they are. They sneak for it. */
 	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block) {
+		return ready(player, pos, block, placed -> block.matches(BlockSurroundings.properties(placed)));
+	}
+
+	/**
+	 * What a click would put into a place if the player looked along {@code look}, whether they are there and see that point or not; null if the block does
+	 * not hold there or something other than their body is in the way.
+	 *
+	 * @param hit    a point on a block, which is taken to be there although it may still be missing
+	 * @param itself whether the block comes to where that one is, as the second one of two slabs does, rather than beside it
+	 */
+	public static BlockState imagined(LocalPlayer player, ItemStack item, BlockHitResult hit, Vec3 look, boolean itself) {
+		return Spot.imagined(player, item, hit, look, itself);
+	}
+
+	/** Whether a click on a point that the player sees with the eyes at {@code eye} brings the block to {@code pos} so that it stands as wanted. */
+	public static boolean brings(LocalPlayer player, Vec3 eye, BlockPos pos, ItemStack item, BlockHitResult hit, Predicate<BlockState> wanted) {
+		Spot spot = Spot.click(player, eye, null, pos, item, hit);
+		return spot != null && spot.isAs(wanted);
+	}
+
+	/**
+	 * The same as {@link #ready(LocalPlayer, BlockPos, WantedBlock)}, for one who decides differently when it stands as wanted.
+	 *
+	 * @param block the id of the item, and what replies are to say of how it stands
+	 */
+	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block, Predicate<BlockState> wanted) {
 		int slot = Supplies.slot(player, block.id());
 		if (slot < 0) return Ready.answered(missing(player, block));
 		ItemStack item = player.getInventory().getItem(slot);
@@ -88,8 +117,8 @@ public final class Placing {
 			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block.id() + " goes on water, which place_block cannot click on",
 				"use one of the other blocks you carry"));
 		}
-		ToolResult refused = refusal(player, pos, block, item, Spot.find(player, pos, item, block), false);
-		return refused != null ? Ready.answered(refused) : Ready.to(new Place(player, pos, block));
+		ToolResult refused = refusal(player, pos, block, wanted, item, Spot.find(player, pos, item, wanted), false);
+		return refused != null ? Ready.answered(refused) : Ready.to(new Place(player, pos, block, wanted));
 	}
 
 	/**
@@ -100,6 +129,7 @@ public final class Placing {
 		private final LocalPlayer player;
 		private final BlockPos pos;
 		private final WantedBlock block;
+		private final Predicate<BlockState> wanted;
 		private final SneakInput input = new SneakInput();
 		private final ClickProgress progress = new ClickProgress();
 		/** Whether the click opens a screen, as that of a sign does. */
@@ -128,11 +158,12 @@ public final class Placing {
 		/** The reply, once it is clear that the block does not get there. */
 		private ToolResult failed;
 
-		Place(LocalPlayer player, BlockPos pos, WantedBlock block) {
+		Place(LocalPlayer player, BlockPos pos, WantedBlock block, Predicate<BlockState> wanted) {
 			this.player = player;
 			this.from = player.blockPosition();
 			this.pos = pos;
 			this.block = block;
+			this.wanted = wanted;
 		}
 
 		@Override
@@ -246,8 +277,8 @@ public final class Placing {
 			int slot = Supplies.slot(player, block.id());
 			if (slot < 0) return missing(player, block);
 			ItemStack item = player.getInventory().getItem(slot);
-			Spot spot = Spot.find(player, pos, item, block);
-			ToolResult refused = refusal(player, pos, block, item, spot, jumped && !player.onGround());
+			Spot spot = Spot.find(player, pos, item, wanted);
+			ToolResult refused = refusal(player, pos, block, wanted, item, spot, jumped && !player.onGround());
 			if (refused != null) return refused;
 			coming = spot.placed();
 			Hand.hold(player, slot);
@@ -326,11 +357,13 @@ public final class Placing {
 	/**
 	 * Why the block cannot be placed now, or null.
 	 *
+	 * @param wanted  whether a block stands as it is to
 	 * @param item    the block as an item, from the inventory
 	 * @param spot    where to click, or null if there is no such spot
 	 * @param jumping whether the player is in the air because they jump out of the place
 	 */
-	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, ItemStack item, Spot spot, boolean jumping) {
+	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, Predicate<BlockState> wanted, ItemStack item, Spot spot,
+			boolean jumping) {
 		// Whoever sees from here what to click on beside an empty place sees into it, be it only through a narrow gap.
 		boolean seen = spot != null && spot.out() == null && BlockSurroundings.nothing(player.level(), pos);
 		ToolResult hidden = seen ? null : Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
@@ -338,7 +371,7 @@ public final class Placing {
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(rule));
-		return spot.placed() == null || spot.isAs(block) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
+		return spot.placed() == null || spot.isAs(wanted) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
 	}
 
 	/** The answer when the block can be placed, but not so that it stands as wanted. */

@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BlueprintTest {
 	@Test
@@ -102,6 +104,24 @@ class BlueprintTest {
 	@Test
 	void whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor() {
 		assertBlocks("oak_trapdoor[half=upper] 0,64,0; oak_trapdoor[half=upper] 0,65,0", "oak_trapdoor[half=upper] at=0,64..65,0");
+	}
+
+	@Test
+	void theSecondPlaceOfADoorOrABedIsTaken() {
+		Blueprint design = read("oak_door at=0,64,0 red_bed[facing=east] at=5,64,0 stone at=9,64,0");
+		assertEquals(List.of(new Pos(0, 64, 0), new Pos(0, 65, 0)), design.places(new Pos(0, 64, 0)));
+		assertEquals(List.of(new Pos(5, 64, 0), new Pos(6, 64, 0)), design.places(new Pos(5, 64, 0)));
+		assertEquals(List.of(new Pos(9, 64, 0)), design.places(new Pos(9, 64, 0)));
+		for (Pos taken : List.of(new Pos(0, 64, 0), new Pos(0, 65, 0), new Pos(6, 64, 0), new Pos(9, 64, 0))) assertTrue(design.takes(taken), taken.toString());
+		assertFalse(design.takes(new Pos(9, 65, 0)));
+	}
+
+	@Test
+	void whatIsNamedLaterForTheSecondPlaceIsRefused() {
+		String hint = "name each place for one block only: a door also takes the place above the one that you name, and a bed the next one on the side to which facing= points";
+		assertRefused("oak_door[facing=east] at=0,64,0 also takes 0,65,0, and glass at=0,65,0 takes that place, too", hint, "oak_door[facing=east] at=0,64,0 glass at=0,65,0");
+		assertRefused("red_bed[facing=west] at=2,64,0 also takes 1,64,0, and red_bed[facing=east] at=0,64,0 takes that place, too", hint,
+			"red_bed[facing=east] at=0,64,0 red_bed[facing=west] at=2,64,0");
 	}
 
 	@Test

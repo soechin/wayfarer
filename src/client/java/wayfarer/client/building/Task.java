@@ -17,6 +17,11 @@ record Task(Pos pos, String item, Pos target) {
 		return new Task(pos, null, null);
 	}
 
+	/** Whether it is about a block of the design itself. */
+	boolean builds() {
+		return item != null;
+	}
+
 	/** A helper block, for which {@link Helpers} choose the item. */
 	static Task helping(Pos pos, Pos target) {
 		return new Task(pos, null, target);

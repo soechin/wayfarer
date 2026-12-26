@@ -11,7 +11,6 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
-import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.PlayerMotion;
@@ -26,18 +25,20 @@ import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
-import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.Attempts;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -45,7 +46,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -64,6 +64,7 @@ final class BuildWork implements Action {
 	private final Attempts attempts = new Attempts();
 	private final Helpers helpers;
 	private final Stands stands;
+	private final Map<Pos, Views.View> views = new HashMap<>();
 	private final ClientInput rest = new RestInput();
 	/** The small thing that the player is doing, or null while they look at the world. */
 	private Action running;
@@ -81,11 +82,14 @@ final class BuildWork implements Action {
 	/** Those that were looked at for that, until something is done. */
 	private final Set<Task> helpless = new HashSet<>();
 	private int built;
-	/** How many blocks were still to be placed at the last look. */
+	/** How many blocks the building has, and how many were still to be placed at the last look. */
+	private int all;
 	private int left;
 	private int unsettled;
 	/** To how many places the player could get before some ways were closed, as far as that was counted. */
 	private int widest;
+	/** The blocks that part the player from others for which they lack the blocks, as of the last look. */
+	private final Set<Pos> closing = new HashSet<>();
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
 	/** Whether that is so since they have stepped up on their last helper block. */
@@ -97,8 +101,8 @@ final class BuildWork implements Action {
 		this.site = site;
 		this.remember = remember;
 		helpers = new Helpers(player, site);
-		stands = new Stands(player, helpers);
-		left = site.left().size();
+		stands = new Stands(player, site, helpers);
+		count(site.needs());
 	}
 
 	@Override
@@ -118,7 +122,7 @@ final class BuildWork implements Action {
 
 	@Override
 	public String howFar() {
-		return site.all() - left + "/" + site.all();
+		return all - left + "/" + all;
 	}
 
 	@Override
@@ -159,8 +163,7 @@ final class BuildWork implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		interrupt(why);
-		List<Pos> now = site.left();
-		return report(now, remember(now)).addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
+		return left().addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
 	}
 
 	/** Ends the small thing. It can have come so far that it counts as done. */
@@ -181,9 +184,9 @@ final class BuildWork implements Action {
 	private ToolResult next() {
 		next = List.of();
 		List<Pos> places = site.left();
-		left = places.size();
-		if (left == 0 && helpers.isGone()) return report();
-		List<Need> needs = site.needs(places);
+		List<Need> needs = site.needs();
+		count(needs);
+		if (places.isEmpty() && helpers.isGone()) return report();
 		helpers.leave(needs);
 		remember.accept(site.unfinished(needs));
 		progress.hasTimeFor(helpers.ticks());
@@ -193,7 +196,10 @@ final class BuildWork implements Action {
 		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
 		widest = Math.max(widest, look.region().ticks().size());
 		if (help != null && (!places.contains(help.target()) || helpers.has(help.pos()) || !attempts.isOpen(help.pos()) || !helpers.haveSpare())) help = null;
-		Tasks tasks = new Tasks(player, site, places, needs, place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, help);
+		int higher = helpers.growth() + helpers.pillar().size();
+		Tasks tasks = new Tasks(player, site, look, new Views(player, site, helpers, look.ground, higher, views), player.blockInteractionRange() + Body.HEIGHT + higher,
+			places, needs, place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, help);
+		closing.clear();
 		if (stop == null) stop = progress.stop(tasks.lacksBlocks() ? Stop.NO_BLOCKS : null);
 		over |= stop != null;
 		if (!over && act(look, tasks, stage)) return null;
@@ -209,8 +215,7 @@ final class BuildWork implements Action {
 		if (stop == null) stop = progress.stop(null);
 		if (stop != null) return report();
 		PathFinder.Result way = PathFinder.ashore(look.grid, look.place, place -> place.distance(new Pos(site.box().x1(), 0, site.box().z1())) * Moves.ticks(0));
-		List<Pos> now = site.left();
-		if (!way.found()) return report(now, remember(now)).addTo(Walking.noShore(""));
+		if (!way.found()) return left().addTo(Walking.noShore(""));
 		walk(look.grid, look.place, way.steps());
 		return null;
 	}
@@ -220,7 +225,7 @@ final class BuildWork implements Action {
 		Reachable reachable = tasks.of(stage);
 		Pos foot = helpers.foot(look.place);
 		int higher = look.place.y() - foot.y();
-		Iterator<Task> now = reachable.now().filter(task -> may(look, stage, task, foot, higher)).iterator();
+		Iterator<Task> now = reachable.now().filter(task -> may(look, tasks, stage, task, foot, higher)).iterator();
 		while (now.hasNext()) {
 			Task task = now.next();
 			if (!begin(look, task)) continue;
@@ -232,7 +237,7 @@ final class BuildWork implements Action {
 		}
 		if (higher > 0) return false;
 		for (Task task : reachable.overEdge(look.grid, look.place).toList()) {
-			if (!stands.mayOverEdge(task.pos(), look.place) || !may(look, stage, task, look.place, 0)) continue;
+			if (!stands.mayOverEdge(task.pos(), look.place) || !may(look, tasks, stage, task, look.place, 0)) continue;
 			if (begin(look, task)) return true;
 			stands.failedOverEdge(task.pos(), look.place);
 		}
@@ -240,23 +245,32 @@ final class BuildWork implements Action {
 	}
 
 	/** Whether the player may do that from there: it has not failed from there, their body is not in the way, and no way is closed too early. */
-	private boolean may(Look look, Stage stage, Task task, Pos place, int higher) {
-		if (!attempts.mayTry(task.pos(), place.up(higher))) return false;
-		if (task.digs() || task.target() != null || stage.closesAll()) return true;
-		return !look.closes(task.pos()) || stage == Stage.LEAVING_A_WAY_OUT && look.leavesWayOut(helpers.foot(place), task.pos());
+	private boolean may(Look look, Tasks tasks, Stage stage, Task task, Pos place, int higher) {
+		Pos pos = task.pos();
+		if (!attempts.mayTry(pos, place.up(higher))) return false;
+		if (!task.builds()) return true;
+		if (site.places(pos).stream().anyMatch(taken -> taken.equals(place.up(higher)) || taken.equals(place.up(higher + 1)))) return false;
+		boolean closes = look.closes(pos);
+		if (closes && stage.compareTo(Stage.LEAVING_A_WAY_OUT) < 0) return false;
+		Pos foot = helpers.foot(place);
+		if (closes && !stage.closesAll() && !look.leavesWayOut(foot, pos)) return false;
+		Others.Cut cut = tasks.others().hiddenBy(pos);
+		if (closes && stage.allows(cut)) cut = Collections.max(List.of(cut, tasks.others().partedBy(pos, look.after(foot, pos))));
+		if (cut == Others.Cut.LACKING) closing.add(pos);
+		return stage.allows(cut);
 	}
 
 	/** Begins with one block; answers whether that is possible from here. */
 	private boolean begin(Look look, Task task) {
 		Pos pos = task.pos();
 		BlockPos at = BlockSurroundings.at(pos);
-		if (player.getBoundingBox().intersects(new AABB(at))) return false;
+		if (Stream.concat(Stream.of(pos), task.builds() ? site.places(pos).stream() : Stream.of()).anyMatch(this::isIn)) return false;
 		if (site.isOccupied(pos)) {
 			if (!progress.postpone(pos)) attempts.giveUp(pos, BuildRules.inTheWay(name(task)));
 			return false;
 		}
 		Ready ready = task.digs() ? NaturalDigging.ready(player, at, NaturalDigging::isNatural)
-			: task.target() != null ? helpers.place(pos, task.target()) : Placing.ready(player, at, new WantedBlock(task.item(), Map.of()));
+			: task.target() != null ? helpers.place(pos, task.target()) : site.placing(pos, task.item());
 		if (ready.action() == null) {
 			// What cannot be seen from exactly here can be from the next place, and what is not allowed only from some.
 			if (ready.answer().code() != ErrorCode.CANNOT_REACH) attempts.failed(pos, look.place, ready.answer().reason());
@@ -268,10 +282,15 @@ final class BuildWork implements Action {
 				progress.failed(pos);
 				return;
 			}
-			if (!task.digs() && task.target() == null) built++;
+			if (task.builds()) built++;
 			worked();
 		});
 		return true;
+	}
+
+	/** Whether the player's body is in that place. */
+	private boolean isIn(Pos place) {
+		return player.getBoundingBox().intersects(new AABB(BlockSurroundings.at(place)));
 	}
 
 	private String name(Task task) {
@@ -289,7 +308,7 @@ final class BuildWork implements Action {
 
 	/** Goes one block up on the pillar when that helps, otherwise down. */
 	private void climb(Look look, Tasks tasks) {
-		if (!over && stands.higherHere(look, tasks.of(stage), stage, (task, place, higher) -> may(look, stage, task, place, higher)) > 0) {
+		if (!over && stands.higherHere(look, tasks.of(stage), stage, (task, place, higher) -> may(look, tasks, stage, task, place, higher)) > 0) {
 			raise(look.place);
 			return;
 		}
@@ -328,7 +347,8 @@ final class BuildWork implements Action {
 	private boolean goOn(Look look, Tasks tasks) {
 		Stage before = stage;
 		for (Stage then : Stage.values()) {
-			if (then == Stage.LEAVING_A_WAY_OUT && (clear(look, tasks) || findHelp(look, tasks) || waits(tasks))) return true;
+			if (then == Stage.LEAVING_A_WAY_OUT && (clear(look, tasks) || findHelp(look, tasks))) return true;
+			if (then == Stage.CUTTING_OFF && waits(tasks)) return true;
 			if (then != before && act(look, tasks, then) || go(look, tasks, then)) {
 				stage = then;
 				return true;
@@ -342,7 +362,7 @@ final class BuildWork implements Action {
 	private boolean go(Look look, Tasks tasks, Stage stage) {
 		boolean here = PlayerMotion.of(player).isInside(look.place);
 		if (here) stands.isBare(look.place, stage);
-		Stands.Stand stand = stands.next(look, tasks.of(stage), stage, (task, place, higher) -> may(look, stage, task, place, higher), arrived);
+		Stands.Stand stand = stands.next(look, tasks.of(stage), stage, (task, place, higher) -> may(look, tasks, stage, task, place, higher), arrived);
 		if (stand == null) return false;
 		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
 		else if (stand.higher() > 0) raise(look.place);
@@ -357,12 +377,14 @@ final class BuildWork implements Action {
 	private boolean findHelp(Look look, Tasks tasks) {
 		if (helpers.growth() == 0) return false;
 		for (Task task : tasks.of(Stage.ANY).touchingNothing().toList()) {
+			// It would come down with the helper block.
+			if (site.kind(task.pos()).held) continue;
 			for (Direction way : Direction.values()) {
 				Pos beside = task.pos().offset(way.getStepX(), way.getStepY(), way.getStepZ());
 				Task found = Task.helping(beside, task.pos());
 				if (!helpless.add(found) || !canHelp(look, found)) continue;
-				Reachable reachable = new Reachable(player, List.of(found), site::isSolid);
-				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> helpers.haveMoreThan(higher) && may(look, Stage.ANY, it, place, higher), true) != null) help = found;
+				Reachable reachable = new Reachable(player, site, List.of(found));
+				if (stands.next(look, reachable, Stage.ANY, (it, place, higher) -> helpers.haveMoreThan(higher) && may(look, tasks, Stage.ANY, it, place, higher), true) != null) help = found;
 				return true;
 			}
 		}
@@ -372,7 +394,7 @@ final class BuildWork implements Action {
 	/** Whether that block could be placed, and the one that it is for after it, as far as that can be told quickly. */
 	private boolean canHelp(Look look, Task help) {
 		Pos pos = help.pos();
-		return !site.has(pos) && site.isFree(pos) && !site.isWet(pos) && attempts.isOpen(pos) && Hold.touches(pos, site::isSolid) && stands.wouldHelp(look, help.target(), pos);
+		return site.isFree(pos) && !site.isWet(pos) && attempts.isOpen(pos) && Hold.touches(pos, site::isSolid) && stands.wouldHelp(look, help.target(), pos);
 	}
 
 	/** Whether something is in the way that may go away. */
@@ -412,34 +434,20 @@ final class BuildWork implements Action {
 	}
 
 	private ToolResult report() {
-		List<Pos> now = site.left();
-		BuildReport report = report(now, remember(now));
-		return report.told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, widest));
+		return left().told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, widest));
 	}
 
-	/** Tells what is left; answers what it takes. */
-	private List<Need> remember(List<Pos> left) {
-		List<Need> needs = site.needs(left);
+	private void count(List<Need> needs) {
+		all = BuildReport.all(needs);
+		left = BuildReport.left(needs);
+	}
+
+	/** What is left now, which is remembered. */
+	private BuildReport left() {
+		List<Need> needs = site.needs();
 		remember.accept(site.unfinished(needs));
-		return needs;
-	}
-
-	private BuildReport report(List<Pos> left, List<Need> needs) {
-		Function<Pos, String> carried = site.carried();
-		Set<Pos> floating = Hold.floating(left, site::isSolid);
-		return new BuildReport(site.all(), built, left.stream().map(place -> new BlockLines.Block(place, site.wanted(place), why(place, carried, floating))).toList(),
-			needs, helpers.told());
-	}
-
-	/** What keeps the block out, or null when it was not its turn yet, or there is none of it. */
-	private String why(Pos place, Function<Pos, String> carried, Set<Pos> floating) {
-		if (!site.isLoaded(place) || helpers.has(place)) return null;
-		if (site.space(place) == Site.Space.TAKEN) return BuildRules.taken(site.there(place));
-		// What went wrong with it is why the call has stopped, too.
-		if (!attempts.isOpen(place) || stop == Stop.STUCK) return attempts.why(place);
-		if (stop != null || carried.apply(place) == null) return null;
-		if (site.falls(place)) return BuildRules.falls(site.wanted(place));
-		if (attempts.why(place) != null) return attempts.why(place);
-		return floating.contains(place) ? BuildRules.touchesNothing(helpers.most() > 0) : BuildRules.outOfReach(helpers.most());
+		List<Pos> places = site.left();
+		Reasons reasons = new Reasons(player, site, attempts, helpers, stop, over, closing, places);
+		return new BuildReport(built, places.stream().map(place -> new BlockLines.Block(place, site.wanted(place), reasons.of(place))).toList(), needs, helpers.told());
 	}
 }

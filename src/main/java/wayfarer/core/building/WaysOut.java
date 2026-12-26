@@ -8,6 +8,7 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -42,26 +43,31 @@ public final class WaysOut {
 	private WaysOut() {
 	}
 
-	/** The world after a block has come to that place. Which ways can be walked in it, {@link Grid#andBack} has to say anew. */
-	public static Grid with(Grid grid, Pos block, Cell cell) {
-		return (x, y, z) -> x == block.x() && y == block.y() && z == block.z() ? cell : grid.cell(x, y, z);
+	/** The world after something has come to these places. Which ways can be walked in it, {@link Grid#andBack} has to say anew. */
+	public static Grid with(Grid grid, Map<Pos, Cell> cells) {
+		return (x, y, z) -> {
+			Cell cell = cells.get(new Pos(x, y, z));
+			return cell == null ? grid.cell(x, y, z) : cell;
+		};
 	}
 
 	/**
-	 * Whether the block would part places beside it between which one can walk now.
+	 * Whether a block would part places beside it between which one can walk now.
 	 *
 	 * @param grid    the world as it is
-	 * @param cell    what the block means for walking
+	 * @param cells   what the block means for walking, in each place that it takes
 	 * @param reached where the player gets to now
 	 */
-	public static boolean parts(Grid grid, Pos block, Cell cell, Predicate<Pos> reached) {
-		Grid after = with(grid, block, cell).andBack();
+	public static boolean parts(Grid grid, Map<Pos, Cell> cells, Predicate<Pos> reached) {
+		Grid after = with(grid, cells).andBack();
 		Set<Pos> near = new HashSet<>();
-		// It is in the way of whoever has the feet or the head there, or jumps from two blocks below, and each of them gets one block up or down.
-		for (int y = -2; y <= 1; y++) {
-			Pos at = block.up(y);
-			near.add(at);
-			near.addAll(at.beside());
+		for (Pos block : cells.keySet()) {
+			// It is in the way of whoever has the feet or the head there, or jumps from two blocks below, and each of them gets one block up or down.
+			for (int y = -2; y <= 1; y++) {
+				Pos at = block.up(y);
+				near.add(at);
+				near.addAll(at.beside());
+			}
 		}
 		near.removeIf(place -> !reached.test(place) || !after.standable(place));
 		return near.size() > 1 && !PathFinder.search(after, near.iterator().next(), new Each(near), AROUND).found();

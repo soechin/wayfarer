@@ -36,6 +36,22 @@ public final class Hold {
 		return around(place).stream().anyMatch(solid);
 	}
 
+	/** Which of the others comes first, so that others and then {@code place} can follow, each beside the one before; null when none leads to it, or it needs none. */
+	public static Pos before(Pos place, Collection<Pos> others, Predicate<Pos> solid) {
+		if (touches(place, solid)) return null;
+		Set<Pos> left = new HashSet<>(others);
+		left.remove(place);
+		Deque<Pos> next = new ArrayDeque<>(List.of(place));
+		while (!next.isEmpty()) {
+			for (Pos beside : around(next.remove())) {
+				if (!left.remove(beside)) continue;
+				if (touches(beside, solid)) return beside;
+				next.add(beside);
+			}
+		}
+		return null;
+	}
+
 	private static List<Pos> around(Pos place) {
 		return List.of(place.offset(0, -1, 0), place.offset(0, 0, -1), place.offset(0, 0, 1), place.offset(-1, 0, 0), place.offset(1, 0, 0), place.offset(0, 1, 0));
 	}

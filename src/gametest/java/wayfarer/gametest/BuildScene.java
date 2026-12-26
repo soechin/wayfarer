@@ -4,9 +4,11 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.placing.WantedBlock;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,12 +33,18 @@ final class BuildScene {
 	static void build(ClientGameTestContext ctx, TestServerContext server, int x, int z) {
 		server.runCommand("gamemode survival @a");
 		server.runCommand("gamerule random_tick_speed 0");
+		server.runCommand("effect clear @a haste");
 		RockScene.fill(server, new BlockPos(-SIDE, Y - 1, -SIDE), new BlockPos(SIDE, Y, SIDE), "stone");
 		RockScene.fill(server, new BlockPos(-SIDE, FEET, -SIDE), new BlockPos(SIDE, TOP, SIDE), "air");
 		server.runCommand("kill @e[type=item]");
 		GotoDriver.teleport(ctx, server, x, FEET, z);
 		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-SIDE, FEET, -SIDE, SIDE, TOP, SIDE).allMatch(mc.level::isEmptyBlock)
 			&& BlockPos.betweenClosedStream(-SIDE, Y, -SIDE, SIDE, Y, SIDE).noneMatch(mc.level::isEmptyBlock));
+	}
+
+	/** Lets the player break helper blocks at once, for a scene that is not about them. The next one begins without. */
+	static void breakAtOnce(TestServerContext server) {
+		server.runCommand("effect give @a haste infinite 255 true");
 	}
 
 	static JsonObject blocks(String blocks) {
@@ -61,16 +69,19 @@ final class BuildScene {
 		if (!reply.endsWith(suffix)) throw new AssertionError(when + ": expected <..." + suffix + "> but was <" + reply + ">");
 	}
 
-	/** That on the floor there is what these designs say and nothing else: no block is missing, and no helper block is left. */
+	/** That on the floor there is what these designs say, as they say that it stands, and nothing else: no block is missing, and no helper block is left. */
 	static void checkThere(TestServerContext server, String when, String... designs) {
-		Map<Pos, String> expected = new HashMap<>();
-		Stream.of(designs).forEach(design -> Blueprint.read(design).design().blocks().forEach((place, block) -> expected.put(place, block.id())));
+		Map<Pos, WantedBlock> expected = new HashMap<>();
+		Stream.of(designs).map(design -> Blueprint.read(design).design()).forEach(design -> design.blocks().forEach((place, block) -> {
+			for (Pos taken : design.places(place)) expected.put(taken, block);
+		}));
 		List<String> wrong = server.computeOnServer(s -> {
 			List<String> found = new ArrayList<>();
 			for (BlockPos pos : BlockPos.betweenClosed(-SIDE, Y - 1, -SIDE, SIDE, TOP, SIDE)) {
-				String there = BuiltInRegistries.BLOCK.getKey(s.overworld().getBlockState(pos).getBlock()).getPath();
-				String wanted = expected.getOrDefault(new Pos(pos.getX(), pos.getY(), pos.getZ()), pos.getY() <= Y ? "stone" : "air");
-				if (!there.equals(wanted)) found.add(BlockScene.text(pos) + " is " + there + " instead of " + wanted);
+				BlockState there = s.overworld().getBlockState(pos);
+				WantedBlock wanted = expected.getOrDefault(BlockSurroundings.pos(pos), new WantedBlock(pos.getY() <= Y ? "stone" : "air", Map.of()));
+				boolean right = BlockSurroundings.id(there).equals(wanted.id()) && wanted.matches(BlockSurroundings.properties(there));
+				if (!right) found.add(BlockScene.text(pos) + " is " + BlockSurroundings.described(there) + " instead of " + wanted.describe(wanted.id(), wanted.state()));
 			}
 			return found;
 		});

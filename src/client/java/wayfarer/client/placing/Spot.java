@@ -16,12 +16,13 @@ import wayfarer.client.control.SneakInput;
 import wayfarer.client.mixin.BlockItemInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
-import wayfarer.core.placing.WantedBlock;
 
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -46,7 +47,7 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	 * holds in some other way, or does not hold; or null if the player sees none. Vanilla alone decides where a click puts a block and
 	 * how it stands.
 	 */
-	static Spot find(LocalPlayer player, BlockPos pos, ItemStack item, WantedBlock wanted) {
+	static Spot find(LocalPlayer player, BlockPos pos, ItemStack item, Predicate<BlockState> wanted) {
 		Spot best = null;
 		for (Iterator<Spot> spots = all(player, pos, item).iterator(); spots.hasNext();) {
 			Spot spot = spots.next();
@@ -83,8 +84,8 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	}
 
 	/** Whether the block holds there and stands as wanted. */
-	boolean isAs(WantedBlock wanted) {
-		return placed != null && wanted.matches(BlockSurroundings.properties(placed));
+	boolean isAs(Predicate<BlockState> wanted) {
+		return placed != null && wanted.test(placed);
 	}
 
 	/** How the player has to look to see it from {@code eye}. */
@@ -96,18 +97,33 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	 * What a click on {@code hit} does, or null if the block comes elsewhere. Vanilla goes by where the player looks, for
 	 * example to turn a bed, so they look there while it is asked.
 	 */
-	private static Spot click(LocalPlayer player, Vec3 eye, Direction out, BlockPos pos, ItemStack item, BlockHitResult hit) {
+	static Spot click(LocalPlayer player, Vec3 eye, Direction out, BlockPos pos, ItemStack item, BlockHitResult hit) {
 		BlockItem block = (BlockItem) item.getItem();
-		float pitch = player.getXRot();
-		float yaw = player.getYRot();
-		Vec2 aim = hit.getLocation().subtract(eye).rotation();
-		player.setXRot(aim.x);
-		player.setYRot(aim.y);
-		try {
+		return looking(player, hit.getLocation().subtract(eye), () -> {
 			BlockPlaceContext context = block.updatePlacementContext(new Sneaking(player, item, hit));
 			if (context == null || !context.canPlace() || !context.getClickedPos().equals(pos)) return null;
 			BlockState placed = ((BlockItemInvoker) block).wayfarer$placementState(context);
 			return placed == null ? new Spot(eye, out, hit, withoutBody(player, block, context), true) : new Spot(eye, out, hit, placed, false);
+		});
+	}
+
+	/** See {@link Placing#imagined}. */
+	static BlockState imagined(LocalPlayer player, ItemStack item, BlockHitResult hit, Vec3 look, boolean itself) {
+		return looking(player, look, () -> {
+			Sneaking context = new Sneaking(player, item, hit);
+			if (!itself) context.beside();
+			return context.replacingClickedOnBlock() == itself ? withoutBody(player, (BlockItem) item.getItem(), context) : null;
+		});
+	}
+
+	private static <T> T looking(LocalPlayer player, Vec3 look, Supplier<T> asked) {
+		float pitch = player.getXRot();
+		float yaw = player.getYRot();
+		Vec2 aim = look.rotation();
+		player.setXRot(aim.x);
+		player.setYRot(aim.y);
+		try {
+			return asked.get();
 		} finally {
 			player.setXRot(pitch);
 			player.setYRot(yaw);
@@ -118,6 +134,11 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 	private static final class Sneaking extends BlockPlaceContext {
 		Sneaking(LocalPlayer player, ItemStack item, BlockHitResult hit) {
 			super(player, InteractionHand.MAIN_HAND, item, hit);
+		}
+
+		/** Brings the block beside the one clicked on, as if that were there. */
+		void beside() {
+			replaceClicked = false;
 		}
 
 		@Override

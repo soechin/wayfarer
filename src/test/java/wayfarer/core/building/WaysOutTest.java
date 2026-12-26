@@ -8,6 +8,8 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.nav.TestGrid;
 import wayfarer.core.observe.Box;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,7 +32,11 @@ class WaysOutTest {
 	}
 
 	private static boolean parts(Grid grid, Pos block) {
-		return WaysOut.parts(grid, block, Cell.SOLID, region(grid, SOUTH)::has);
+		return parts(grid, Map.of(block, Cell.SOLID));
+	}
+
+	private static boolean parts(Grid grid, Map<Pos, Cell> blocks) {
+		return WaysOut.parts(grid, blocks, region(grid, SOUTH)::has);
 	}
 
 	@Test
@@ -53,8 +59,15 @@ class WaysOutTest {
 	}
 
 	@Test
+	void ofABlockInTwoPlacesBothAreInTheWay() {
+		TestGrid wide = wallWithAGap().set(1, 1, 0, Cell.OPEN).set(1, 2, 0, Cell.OPEN);
+		assertFalse(parts(wide, GAP), "one goes around the one");
+		assertTrue(parts(wide, Map.of(GAP, Cell.AVOID, GAP.offset(1, 0, 0), Cell.AVOID)), "a bed takes both");
+	}
+
+	@Test
 	void theWorldHasTheBlockInItsPlaceAlone() {
-		Grid grid = WaysOut.with(TestGrid.flat(-1, 1, 0), GAP, Cell.SOLID);
+		Grid grid = WaysOut.with(TestGrid.flat(-1, 1, 0), Map.of(GAP, Cell.SOLID));
 		assertEquals(Cell.SOLID, grid.cell(GAP));
 		for (Pos other : new Pos[] {GAP.offset(1, 0, 0), GAP.up(1), GAP.offset(0, 0, 1)}) assertEquals(Cell.OPEN, grid.cell(other));
 	}

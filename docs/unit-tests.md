@@ -1153,6 +1153,8 @@ Which block goes where, out of what the AI has written.
 | `theSecondHalfAloneIsRefused` | An upper half or a head without the other half in the right place is refused, and the hint says which half to name |
 | `aSecondHalfThatIsTakenOutAgainDoesNoHarm` | A later entry in its place makes up for it |
 | `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | A trapdoor takes one place |
+| `theSecondPlaceOfADoorOrABedIsTaken` | A block takes the place of its second half as well, and any other block only its own |
+| `whatIsNamedLaterForTheSecondPlaceIsRefused` | The reason names both blocks and the place, also when two beds end in the same one |
 | `aDesignThatPlacesNothingIsRefused` | Only places to leave alone, or all blocks taken out again |
 | `whatCannotBeReadIsRefused` | The refusal of the reader is passed on |
 
@@ -1177,6 +1179,7 @@ How many blocks a design takes.
 | `eachKindIsCountedWithWhatIsLeftAndCarried` | In the order in which they are placed |
 | `whatTheSameItemPlacesIsOneKind` | Torches on the floor and at walls are counted together |
 | `dirtAndGrassAreOneKind` | Both are counted as dirt, needed and carried |
+| `twoSlabsInOnePlaceAreTwo` | A double slab takes two, and one when the first is there |
 | `onlyWhatIsNotCarriedIsMissing` | What is left less what is carried, and never less than nothing |
 | `whatTheDesignStillTakesIsNotToSpare` | Only what is carried besides it is, and all of a kind that it does not take |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | Both are carried for either, so what is over of the two together is to spare |
@@ -1189,6 +1192,7 @@ Which blocks of a building have something to be placed against.
 |---|---|
 | `aBlockOnAnyOfTheSixSidesHoldsAPlace` | On each side, above and below, but not over an edge or farther away |
 | `whatHangsOnOthersThatAreHeldIsHeld` | One behind the other, whatever their order |
+| `aRowBeginsWhereItIsHeld` | Which of a row has to come first; none when a place needs no other, or when none of them is held |
 | `whatIsPartedFromThemFloats` | What a gap parts from them, together with what hangs on it |
 
 ### BuildRulesTest
@@ -1202,10 +1206,23 @@ What `build` refuses before the first block, and why it leaves some out.
 | `aBlockThatNoItemPlacesIsRefused` | Water is refused with what to use instead, and a portal without |
 | `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`, with the same next step as `water` |
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
-| `whatIsNotPlacedYetIsNamed` | Doors, torches and the like are all named at once, with what to call for them |
+| `whatHasNoDirectionIsNamed` | All of them at once, and the hint says what a direction means for stairs, a door, a bed and a chest |
+| `whatABlockCannotBeIsRefused` | A property that it does not have, or a value, with those that there are |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
 | `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach and what touches nothing, each with its text; other reasons have the usual one |
+| `whatCannotStandThereHasANextStep` | A block that nothing holds, and one that could only stand in another way |
+| `whatIsBehindAnotherBlockHasANextStep` | What is behind a door, and what would close the way to blocks that are missing |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
+
+### AimTest
+
+Which looks turn a block in the same way, so that the game is asked only once for them.
+
+| Test | What it checks |
+|---|---|
+| `theHorizonHasSixteenPartsFromTheSouthTowardTheWest` | South is 0, west 4, north 8 and east 12, and a little beside it is still the same part |
+| `howFarSomethingIsDoesNotMatter` | A look at something near and at something far in the same direction |
+| `theOtherSideAndTheLongerWayMatter` | A look up or down is another one, and so is one that goes farther up or down than to the side |
 
 ### ClicksTest
 
@@ -1222,6 +1239,11 @@ To which places a block can come from where the player looks.
 | `theCountHasThoseThatFollowOthers` | A block on one that comes first counts too, unless its side is out of sight or there is a gap |
 | `theCountIsNothingWhenThereIsNoneToBeginWith` | Without a first one there are none |
 | `theCountLeavesOutThePlaceOfThePlayer` | Where the player stands does not count |
+| `aBlockThatIsTurnedComesFromTheRightSideOnly` | Only from where a click turns it as wanted |
+| `eachHalfOfASideCanMatter` | The upper and the lower half of a side are looked at on their own, as for a slab |
+| `aSideOnWhichItCannotStandLikeThatIsNone` | It counts as a place with nothing to click on |
+| `theOtherHalfComesToTheOneThatIsThere` | The second one of two slabs comes with a click on the first one |
+| `whatIsToBeDugHasNoSides` | A plant is dug, not clicked on, so there is none to choose from |
 
 ### StandChoiceTest
 
@@ -1246,6 +1268,7 @@ Which ways a building leaves open.
 | `aBlockInTheOnlyGapPartsTheTwoSides` | At the feet and at the head |
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
+| `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |
@@ -1287,7 +1310,9 @@ What the reply of `build` says.
 | `aFinishedBuildingTakesOneLine` | Neither `left` nor `stopped` is there, even when the time was just up; `closed_in=true` when no way leads out |
 | `whatWasThereAlreadyIsTold` | When there was nothing to do, `already_there=` says how many blocks stand |
 | `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`, `stopped=`, the next step and a section with the places and why |
+| `twoSlabsInOnePlaceAreCountedAsTwo` | `left=` counts what is to be placed, and not the places |
 | `theNextStepIsThatOfTheFirstBlockWithAReason` | Unless blocks or time ran out, which concerns all of them; the usual one where a reason has none of its own |
+| `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | The reason of another block decides the next step; without one it is to get what is missing |
 | `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |

@@ -1153,6 +1153,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theSecondHalfAloneIsRefused` | 只有門的上半或床頭，而另一半不在該在的位置時，會拒絕，提示會說要寫哪一半 |
 | `aSecondHalfThatIsTakenOutAgainDoesNoHarm` | 後面的內容蓋過它時就沒關係 |
 | `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | 地板門只占一格 |
+| `theSecondPlaceOfADoorOrABedIsTaken` | 另一半的那一格也算占用，其他方塊只占自己那一格 |
+| `whatIsNamedLaterForTheSecondPlaceIsRefused` | 原因會寫出是哪兩個方塊、哪一格；兩張床的另一半在同一格時也一樣 |
 | `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
 | `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
 
@@ -1177,6 +1179,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `eachKindIsCountedWithWhatIsLeftAndCarried` | 依照放置的順序 |
 | `whatTheSameItemPlacesIsOneKind` | 地上和牆上的火把一起算 |
 | `dirtAndGrassAreOneKind` | 都算成泥土，要用的和身上的都是 |
+| `twoSlabsInOnePlaceAreTwo` | 疊在同一格的兩塊半磚算 2 塊，已經放了一塊時還缺 1 塊 |
 | `onlyWhatIsNotCarriedIsMissing` | 還沒放的減掉身上的，不會少於零 |
 | `whatTheDesignStillTakesIsNotToSpare` | 多帶的才算有剩；設計用不到的種類，全部都算 |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | 泥土和草地可以互相代替，所以兩種加起來多的才算有剩 |
@@ -1189,6 +1192,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `aBlockOnAnyOfTheSixSidesHoldsAPlace` | 四周和上下都算；隔著邊角或更遠的不算 |
 | `whatHangsOnOthersThatAreHeldIsHeld` | 一塊接一塊都算，不管順序 |
+| `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放；自己就有東西可靠，或整排都沒有時，就沒有這樣的一塊 |
 | `whatIsPartedFromThemFloats` | 中間隔著空格的不算，連在它上面的也一樣 |
 
 ### BuildRulesTest
@@ -1202,10 +1206,23 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
 | `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`，下一步跟 `water` 一樣 |
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
-| `whatIsNotPlacedYetIsNamed` | 門、火把之類的會一次全部寫出來，並說要改用什麼 |
+| `whatHasNoDirectionIsNamed` | 沒寫方向的一次全部寫出來，提示會說方向對階梯、門、床和箱子是什麼意思 |
+| `whatABlockCannotBeIsRefused` | 方塊沒有的屬性或值，並寫出有哪些 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
 | `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
+| `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
+| `whatIsBehindAnotherBlockHasANextStep` | 在門後面的，以及放了會擋住缺料方塊的 |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
+
+### AimTest
+
+往哪些方向看時，方塊的擺法會一樣，這些方向就只要問遊戲一次。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theHorizonHasSixteenPartsFromTheSouthTowardTheWest` | 南是 0、西 4、北 8、東 12，稍微偏一點還是同一份 |
+| `howFarSomethingIsDoesNotMatter` | 同一個方向，看近的和看遠的都一樣 |
+| `theOtherSideAndTheLongerWayMatter` | 往上看和往下看不同；上下差得比左右多時也不同 |
 
 ### ClicksTest
 
@@ -1222,6 +1239,11 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theCountHasThoseThatFollowOthers` | 放在前一塊上面的也算進去，除非那一面看不到，或中間隔了一格 |
 | `theCountIsNothingWhenThereIsNoneToBeginWith` | 沒有第一塊可放時是 0 |
 | `theCountLeavesOutThePlaceOfThePlayer` | 玩家站的那一格不算 |
+| `aBlockThatIsTurnedComesFromTheRightSideOnly` | 只有點下去會擺成要的樣子的地方才算 |
+| `eachHalfOfASideCanMatter` | 側面的上半和下半分開看，例如放半磚時 |
+| `aSideOnWhichItCannotStandLikeThatIsNone` | 擺不成要的樣子時，算沒有地方可點 |
+| `theOtherHalfComesToTheOneThatIsThere` | 點在第一塊半磚上，放第二塊 |
+| `whatIsToBeDugHasNoSides` | 植物是用挖的，不用挑哪一面來點 |
 
 ### StandChoiceTest
 
@@ -1246,6 +1268,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
 | `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
+| `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
 | `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
@@ -1287,7 +1310,9 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aFinishedBuildingTakesOneLine` | 沒有 `left` 也沒有 `stopped`，就算時間剛好到了也一樣；走不出去時有 `closed_in=true` |
 | `whatWasThereAlreadyIsTold` | 沒有事要做時，`already_there=` 會寫出已經有幾塊 |
 | `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`、下一步，以及一段寫出位置和原因 |
+| `twoSlabsInOnePlaceAreCountedAsTwo` | `left=` 算的是還要放幾塊，不是幾格 |
 | `theNextStepIsThatOfTheFirstBlockWithAReason` | 方塊或時間用完時除外，因為那跟全部都有關；原因沒有自己的提示時，用一般的 |
+| `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | 下一步看其他方塊的原因；都沒有時，就是去拿缺的方塊 |
 | `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
