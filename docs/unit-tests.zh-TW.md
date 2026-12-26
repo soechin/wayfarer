@@ -2817,6 +2817,8 @@ AI 要看的範圍。
 | `theLargestThatCanBeAskedForIsRefused` | 從最小到最大的數字圍成的範圍也會被拒絕，雖然格數多到算不出來 |
 | `itsPlacesGoFromTheBottomUp` | 由下往上一層一層，同一層由北到南，同一排由西到東 |
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
+| `severalStandInOneText` | 好幾個範圍之間用 `;` 隔開 |
+| `twoOverlapWhenTheyHaveAPlaceInCommon` | 共用一個角、或一個在另一個裡面，都算重疊；緊鄰的不算 |
 
 ### BlockKindTest
 
@@ -2844,6 +2846,32 @@ AI 要看的範圍。
 | `kindsComeInTheOrderFromTheBottomUp` | 最低的種類在前，在更高處又出現的還是同一行 |
 | `whatIsUnknownIsNoAirAndComesLast` | 沒有載入或在世界之外的不算空氣，排在方塊後面 |
 | `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 格相鄰的都不同，又離世界中心很遠時，大約 18,000 個字元 |
+| `placesInAnyOrderAreJoined` | 一格一格的位置不管順序，都會由下往上合併成範圍；沒有位置就沒有範圍 |
+
+### AreaReaderTest
+
+讀同樣寫法的那幾行，AI 用它來指定哪裡放什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEntryIsABlockAndItsPlaces` | 一個 id，加上三個方向都有範圍的位置和一個單獨的位置 |
+| `whatInspectAreaAnswersCanBeReadAsItIs` | 回傳內容的那幾行可以原樣讀回來，包括 `-`、`n=` 和狀態 |
+| `anyWhiteSpaceIsBetweenTheWords` | 好幾項可以寫在同一行，一項也可以分成好幾行 |
+| `whatDoesNoHarmIsPassedOver` | 橫線、`n=`、`minecraft:` 和多出的 `;` 都沒關係；其他模組的名稱會留著 |
+| `bracketsHoldHowABlockStands` | 狀態的寫法和指令一樣，中間有空格或換行也可以 |
+| `aRangeGoesInEitherDirection` | 由大到小和由小到大是一樣的範圍 |
+| `openIsNoBlock` | `open` 和方塊分得開 |
+| `thePlacesOfAnEntryComeOneByOne` | 一個範圍接一個範圍，每個都由下往上 |
+| `aTextWithoutABlockIsRefused` | 沒有內容、只有空白、只有橫線 |
+| `placesWithoutABlockAreRefused` | `at=` 寫在最前面，或同一個方塊後面有第二個 `at=` |
+| `aBlockWithoutPlacesIsRefused` | 方塊在最後面、後面接著另一個方塊或不是 `at=` 的東西；原因會寫出是哪個方塊 |
+| `positionsWithSpacesInBetweenAreRefused` | 單獨出現的位置會指出來，提示會說要全部寫在一起 |
+| `whatIsNoPositionIsRefused` | 數字太少或太多、小數、用橫線代替 `..`、`~`、大到世界放不下的數字，以及空的 `at=`；原因會寫出是哪個位置 |
+| `whatIsNotWrittenLikeABlockIsRefused` | 大寫、不完整的括號、其他的鍵、逗號、引號和其他文字；原因會寫出是哪個詞 |
+| `airIsRefusedAndTheHintNamesOpen` | 提示會說怎麼把位置空出來，以及要拿掉東西時用哪些工具 |
+| `asManyPlacesAsAllowedCanBeRead` | 全部加起來 32,768 格可以，`open` 的也算在內 |
+| `moreAreRefusedBeforeTheyAreLookedAt` | 多一格就拒絕，多到算不出來的範圍也一樣 |
+| `aLongTextIsReadInOneGo` | 20,000 個位置，以及長達五十萬個字母的詞 |
 
 ### NearbyListTest
 

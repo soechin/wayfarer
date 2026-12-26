@@ -1,7 +1,9 @@
 package wayfarer.core.observe;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Pos;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,6 +62,13 @@ class AreaListTest {
 		Box farAway = Box.between(-12345, -20, -12345, -12336, -11, -12336);
 		String reply = AreaList.describe(farAway, (x, y, z) -> (x + y + z) % 2 == 0 ? "stone" : "dirt");
 		assertTrue(reply.length() > 17_000 && reply.length() < 18_500, "was " + reply.length());
+	}
+
+	@Test
+	void placesInAnyOrderAreJoined() {
+		List<Pos> places = List.of(new Pos(2, 65, 0), new Pos(1, 64, 0), new Pos(7, 64, 0), new Pos(2, 64, 0), new Pos(1, 65, 0));
+		assertEquals("1..2,64..65,0;7,64,0", Box.text(AreaList.joined(places)));
+		assertEquals(List.of(), AreaList.joined(List.of()));
 	}
 
 	/** Checks what comes after the first line for one layer at y=0: {@code #} is stone, {@code d} dirt and {@code .} air. */

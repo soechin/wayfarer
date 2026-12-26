@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoxTest {
 	@Test
@@ -16,7 +18,7 @@ class BoxTest {
 
 	@Test
 	void bothCornersBelongToIt() {
-		assertEquals(3 * 2, new Box(-1, 64, 5, 1, 64, 6).blocks());
+		assertEquals(3 * 2, new Box(-1, 64, 5, 1, 64, 6).size());
 	}
 
 	@Test
@@ -46,6 +48,22 @@ class BoxTest {
 	void theLastPlaceThatCanBeAskedForIsOnlyOne() {
 		int last = Integer.MAX_VALUE;
 		assertEquals(1, new Box(last, last, last, last, last, last).places().size());
+	}
+
+	@Test
+	void severalStandInOneText() {
+		assertEquals("1..5,64,-3;2,65,-3", Box.text(List.of(new Box(1, 64, -3, 5, 64, -3), new Box(2, 65, -3, 2, 65, -3))));
+	}
+
+	@Test
+	void twoOverlapWhenTheyHaveAPlaceInCommon() {
+		Box box = new Box(0, 0, 0, 4, 4, 4);
+		for (Box other : List.of(box, new Box(4, 4, 4, 9, 9, 9), new Box(-9, -9, -9, 0, 0, 0), new Box(1, 1, 1, 2, 2, 2), new Box(-9, 2, -9, 9, 2, 9))) {
+			assertTrue(box.overlaps(other) && other.overlaps(box), other.text());
+		}
+		for (Box other : List.of(new Box(5, 0, 0, 9, 4, 4), new Box(0, 5, 0, 4, 9, 4), new Box(0, 0, 5, 4, 4, 9))) {
+			assertFalse(box.overlaps(other) || other.overlaps(box), other.text());
+		}
 	}
 
 	private static void assertRefused(String what, Box box) {

@@ -2817,6 +2817,8 @@ The box that the AI wants to look into.
 | `theLargestThatCanBeAskedForIsRefused` | So is the box between the lowest and the highest numbers there are, although its blocks are too many to count |
 | `itsPlacesGoFromTheBottomUp` | Layer by layer from the bottom up, there from north to south, and there from west to east |
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | At the highest number there is, going through the places comes to an end |
+| `severalStandInOneText` | Several boxes are written with `;` between them |
+| `twoOverlapWhenTheyHaveAPlaceInCommon` | Two that share a corner or one inside the other overlap, and two side by side do not |
 
 ### BlockKindTest
 
@@ -2844,6 +2846,32 @@ The lines about which block is where.
 | `kindsComeInTheOrderFromTheBottomUp` | The lowest kind comes first, and one that comes again higher up has one line |
 | `whatIsUnknownIsNoAirAndComesLast` | What is not loaded or outside the world does not count as air, and its lines come after the blocks |
 | `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 blocks without equal neighbors, far away from the middle of the world, take about 18,000 characters |
+| `placesInAnyOrderAreJoined` | Single places, in whatever order, are joined into boxes from the bottom up; none are none |
+
+### AreaReaderTest
+
+Reading the same lines, as the AI writes them to say what goes where.
+
+| Test | What it checks |
+|---|---|
+| `anEntryIsABlockAndItsPlaces` | An id with a range in each direction and a single place |
+| `whatInspectAreaAnswersCanBeReadAsItIs` | The lines of a reply are read as they are told, with `-`, `n=` and states |
+| `anyWhiteSpaceIsBetweenTheWords` | Entries can be in one line, or the words of one in several |
+| `whatDoesNoHarmIsPassedOver` | A dash, `n=`, `minecraft:` and a `;` too many; the name of another mod stays |
+| `bracketsHoldHowABlockStands` | A state is read as in commands, also with spaces and a line break in it |
+| `aRangeGoesInEitherDirection` | From high to low is the same as from low to high |
+| `openIsNoBlock` | `open` is told apart from a block |
+| `thePlacesOfAnEntryComeOneByOne` | Box by box, and each from the bottom up |
+| `aTextWithoutABlockIsRefused` | Nothing, white space and only a dash |
+| `placesWithoutABlockAreRefused` | An `at=` at the beginning, or a second one behind the same block |
+| `aBlockWithoutPlacesIsRefused` | A block at the end, before another block or before something other than `at=`; it is named |
+| `positionsWithSpacesInBetweenAreRefused` | A position that stands alone is named, and the hint says to write all of them in one word |
+| `whatIsNoPositionIsRefused` | Too few or too many numbers, fractions, dashes instead of `..`, `~`, numbers too large for the world, and an `at=` with nothing; the position is named |
+| `whatIsNotWrittenLikeABlockIsRefused` | Capitals, broken brackets, other keys, commas, quotes and other letters; the word is named |
+| `airIsRefusedAndTheHintNamesOpen` | The hint says how to leave places out, and which tools take away |
+| `asManyPlacesAsAllowedCanBeRead` | 32,768 places in all lines together, those of `open` included |
+| `moreAreRefusedBeforeTheyAreLookedAt` | One more is refused, and so are boxes with more places than can be counted |
+| `aLongTextIsReadInOneGo` | 20,000 positions and a word of half a million letters |
 
 ### NearbyListTest
 
