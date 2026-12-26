@@ -15,6 +15,7 @@
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱和含水的半磚要避開；水（裡面長著植物也一樣）和氣泡柱都跟它們分得開 |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | 含水的紅樹林根等同完整方塊；打開的界伏盒比一格高，還是要避開 |
+| `aFloorIsNoDeeperThanAStep` | 完整方塊、半磚、階梯和耕地都是不用跳就走得上旁邊的地板；更薄的、空氣和會傷人的都不是 |
 | `aWaterfallIsWaterToo` | 在瀑布裡也是游泳，而且不能走過去 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 終界折躍門（沒有碰撞）和脆冰（完整方塊）都要避開 |
@@ -1319,6 +1320,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsNaturalAboveTheFloorIsDug` | 石頭、草、花和原木；空的地方什麼都不做 |
 | `whatIsNotNaturalStays` | 木板和箱子，在地板上方或地板裡都一樣 |
 | `aLogWithoutLeavesStays` | 當作是蓋出來的 |
+| `whatCarriesABuildingStaysDownToTheFloor` | 儲物箱底下的地面，以及更下面的，都留著；中間隔著空氣、水或樹的不算 |
 | `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |
 | `whatHoldsWaterOrLavaBackStays` | 旁邊有水或熔岩的方塊，在地板上方或地板裡都一樣 |
 | `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種；在地板裡的不影響 |
@@ -1328,6 +1330,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
 | `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
 | `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 比腳高 5 格以內的地面可以開始挖，更高的不行 |
 | `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |

@@ -40,7 +40,7 @@ class LevelAreaTest {
 	@Test
 	void aHeightOfNothingOrTooMuchIsRefused() {
 		assertNull(LevelArea.refusal(0, 0, 0, 0, 1));
-		assertEquals("ERR INVALID_ARGUMENT | height=0, and it can be from 1 to 32 | hint=write how many blocks from the floor up are to be free, such as 3 for a room",
+		assertEquals("ERR INVALID_ARGUMENT | height=0, and it can be from 1 to 32 | hint=write how many blocks above the floor are to be free, such as 3 for a room",
 			LevelArea.refusal(0, 0, 0, 0, 0).text());
 		assertEquals("ERR INVALID_ARGUMENT | height=33, and it can be from 1 to 32 | hint=begin with the highest 32 blocks: call level_ground with a higher floor_y first,"
 			+ " then again for what is below", LevelArea.refusal(0, 0, 0, 0, 33).text());

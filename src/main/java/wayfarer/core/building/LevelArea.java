@@ -36,7 +36,7 @@ public record LevelArea(Box floor, Box free) {
 	public static ToolResult refusal(int x1, int z1, int x2, int z2, int height) {
 		if (height < 1 || height > MAX_HEIGHT) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "height=" + height + ", and it can be from 1 to " + MAX_HEIGHT,
-				height < 1 ? "write how many blocks from the floor up are to be free, such as 3 for a room" : "begin with the highest " + MAX_HEIGHT
+				height < 1 ? "write how many blocks above the floor are to be free, such as 3 for a room" : "begin with the highest " + MAX_HEIGHT
 					+ " blocks: call level_ground with a higher floor_y first, then again for what is below");
 		}
 		long alongX = Math.abs((long) x2 - x1) + 1;

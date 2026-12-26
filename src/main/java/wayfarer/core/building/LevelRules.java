@@ -3,6 +3,7 @@ package wayfarer.core.building;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
+import wayfarer.core.road.NaturalBlocks;
 
 import java.util.Comparator;
 import java.util.Set;
@@ -24,6 +25,7 @@ public final class LevelRules {
 	private static final String NOT_LOADED = "the game does not know from here what is there";
 	private static final String NOT_NATURAL = "it is not natural, so somebody may have built it";
 	private static final String NO_TREE = "no leaves grow on it, so it may be a part of a building";
+	private static final String STANDS_ON_IT = " stands on it, which somebody may have built";
 	private static final String TAKES_NO = "level_ground takes away no ";
 	private static final String INTO_LAVA = "level_ground places nothing into lava";
 	private static final String FLOWS_OUT = ", which would flow out";
@@ -44,8 +46,9 @@ public final class LevelRules {
 	 * @param tool    what is wrong with the tools for a block that is wasted without a good one, or null
 	 */
 	public record Kind(String id, String fluid, boolean natural, boolean gone, boolean holds, String tool) {
-		boolean isAir() {
-			return gone && fluid == null && !natural;
+		/** Whether a place that gets free is as it should be. */
+		public boolean isNothing() {
+			return gone && fluid == null && !natural && !id.equals(UNKNOWN);
 		}
 	}
 
@@ -54,8 +57,9 @@ public final class LevelRules {
 	 *
 	 * @param grown  whether what is there is no log, or one of a tree that has grown
 	 * @param beside id of the water or lava next to it, or null
+	 * @param onTop  id of what may be built and stands on top of it, be it on more ground, or null
 	 */
-	public record Around(boolean grown, String beside) {
+	public record Around(boolean grown, String beside, String onTop) {
 	}
 
 	/** What is to happen with a place. */
@@ -90,7 +94,7 @@ public final class LevelRules {
 	 */
 	public static Plan above(Kind there, Around around, boolean lowest) {
 		if (there.id().equals(UNKNOWN)) return Plan.stay(NOT_LOADED);
-		if (there.isAir() || lowest && LIGHTS.contains(there.id())) return Plan.NONE;
+		if (there.isNothing() || lowest && LIGHTS.contains(there.id())) return Plan.NONE;
 		return there.fluid() != null ? Plan.stay(TAKES_NO + there.fluid()) : dig(there, around);
 	}
 
@@ -102,9 +106,16 @@ public final class LevelRules {
 		return there.gone() ? Plan.FILL : dig(there, around);
 	}
 
+	/** What may be built and stands on top of the place right below this one, or null. */
+	public static String onTop(Kind there, Around around) {
+		if (there.isNothing() || there.fluid() != null) return null;
+		return there.natural() && around.grown() ? around.onTop() : there.id();
+	}
+
 	private static Plan dig(Kind there, Around around) {
 		if (!there.natural()) return Plan.stay(NOT_NATURAL);
 		if (!around.grown()) return Plan.stay(NO_TREE);
+		if (around.onTop() != null) return Plan.stay(around.onTop() + STANDS_ON_IT);
 		if (there.tool() != null) return Plan.stay(there.tool());
 		return around.beside() == null ? Plan.DIG : Plan.stay(around.beside() + " is beside it" + FLOWS_OUT);
 	}
@@ -134,6 +145,17 @@ public final class LevelRules {
 	/** How low a block may be that a player digs whose feet are at that height. */
 	public static int lowestFrom(int feet) {
 		return feet - 1;
+	}
+
+	/**
+	 * Whether a column of ground is too high to begin with it from there. Its upper part would stay in the air, where the player does not get at it any more, so
+	 * they have to go up first.
+	 *
+	 * @param feet how high the player stands
+	 * @param top  how high the highest block of the column is
+	 */
+	public static boolean isTooHigh(int feet, int top) {
+		return top > feet + BELOW;
 	}
 
 	/** How low a block may be that is dug or placed as long as the highest one that is left is at that height. */
@@ -179,6 +201,9 @@ public final class LevelRules {
 	static String hint(String why) {
 		if (why.equals(NOT_LOADED)) return "call goto to a place beside the area" + AGAIN;
 		if (why.equals(NOT_NATURAL) || why.equals(NO_TREE)) return "when nobody needs it, take it away with break_block" + AGAIN + "; otherwise leave it there";
+		if (why.endsWith(NaturalBlocks.GOES_WITH_IT) || why.endsWith(STANDS_ON_IT)) {
+			return "when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there";
+		}
 		if (why.startsWith(DROPS_NOTHING) || why.equals(WEARS_OUT)) return "craft a better pickaxe" + AGAIN + ", or leave it there";
 		if (why.startsWith(TAKES_NO) || why.equals(INTO_LAVA) || why.endsWith(FLOWS_OUT)) {
 			return "place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there";

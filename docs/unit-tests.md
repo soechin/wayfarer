@@ -15,6 +15,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest and a waterlogged slab are avoided; water, also with a plant in it, and a bubble column are told apart from them |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
+| `aFloorIsNoDeeperThanAStep` | Full blocks, slabs, stairs and farmland are floors that one gets up from without a jump; thinner ones, air and what does harm are not |
 | `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
 | `hazardsAreAvoidedWhateverTheirShape` | End gateways, which have no shape, and brittle ice, which is a full block, are both avoided |
@@ -1319,6 +1320,7 @@ What `level_ground` digs and fills, in which order, and why it leaves some block
 | `whatIsNaturalAboveTheFloorIsDug` | Stone, grass, flowers and logs; where there is air, nothing is done |
 | `whatIsNotNaturalStays` | Planks and chests, above the floor and in it |
 | `aLogWithoutLeavesStays` | It counts as built |
+| `whatCarriesABuildingStaysDownToTheFloor` | The ground below a chest and all below that, but not what is below air, water or a tree |
 | `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |
 | `whatHoldsWaterOrLavaBackStays` | What they are beside, above the floor and in it |
 | `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes; in the floor it does no harm |
@@ -1328,6 +1330,7 @@ What `level_ground` digs and fills, in which order, and why it leaves some block
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
 | `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
 | `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | Ground up to 5 above the feet can be begun, higher ground cannot |
 | `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |

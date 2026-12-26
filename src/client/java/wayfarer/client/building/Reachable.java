@@ -18,7 +18,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -31,25 +30,36 @@ final class Reachable {
 	 */
 	private static final double OFF_MIDDLE = 0.3;
 
+	/** Which of the tasks a player may do from how high up. */
+	@FunctionalInterface
+	interface Heights {
+		/**
+		 * @param feet   how high their feet are, or those of the pillar that they stand on
+		 * @param higher on how many helper blocks they stand
+		 */
+		boolean may(int feet, int higher, Task task);
+	}
+
+	private record Height(int feet, int higher) {
+	}
+
 	private final LocalPlayer player;
 	private final Predicate<Pos> solid;
 	private final Map<Pos, Task> tasks;
 	private final Clicks clicks;
-	/** How low the tasks may be that a player does whose feet are at a height. */
-	private final IntUnaryOperator lowest;
-	/** Those that are not lower than this. */
-	private final Map<Integer, Clicks> from = new HashMap<>();
+	private final Heights heights;
+	/** Those that may be done from a height, where that makes a difference. */
+	private final Map<Height, Clicks> from = new HashMap<>();
 
 	/** @param solid whether there is a block to place others against */
 	Reachable(LocalPlayer player, List<Task> tasks, Predicate<Pos> solid) {
-		this(player, tasks, solid, _ -> Integer.MIN_VALUE);
+		this(player, tasks, solid, (_, _, _) -> true);
 	}
 
-	/** @param lowest how low the tasks may be that a player does whose feet are at a height. What they do on helper blocks goes by where these stand */
-	Reachable(LocalPlayer player, List<Task> tasks, Predicate<Pos> solid, IntUnaryOperator lowest) {
+	Reachable(LocalPlayer player, List<Task> tasks, Predicate<Pos> solid, Heights heights) {
 		this.player = player;
 		this.solid = solid;
-		this.lowest = lowest;
+		this.heights = heights;
 		this.tasks = tasks.stream().collect(Collectors.toMap(Task::pos, task -> task, (one, _) -> one, LinkedHashMap::new));
 		clicks = clicks(this.tasks.values());
 	}
@@ -58,11 +68,12 @@ final class Reachable {
 		return new Clicks(of.stream().map(Task::pos).toList(), of.stream().filter(Task::digs).map(Task::pos).collect(Collectors.toSet()), solid);
 	}
 
-	/** Those that a player may do who stands at that place. */
-	private Clicks clicks(Pos place) {
-		int least = lowest.applyAsInt(place.y());
-		return from.computeIfAbsent(least, _ -> tasks.keySet().stream().allMatch(pos -> pos.y() >= least) ? clicks
-			: clicks(tasks.values().stream().filter(task -> task.pos().y() >= least).toList()));
+	/** Those that a player may do who stands on so many helper blocks at that place. */
+	private Clicks clicks(Pos place, int higher) {
+		return from.computeIfAbsent(new Height(place.y(), higher), at -> {
+			List<Task> some = tasks.values().stream().filter(task -> heights.may(at.feet(), at.higher(), task)).toList();
+			return some.size() == tasks.size() ? clicks : clicks(some);
+		});
 	}
 
 	/** Those that the player can do now from where they are, in the order in which that is best. */
@@ -77,12 +88,12 @@ final class Reachable {
 
 	/** The same for a player in the middle of that place, or on so many helper blocks there. */
 	Stream<Task> from(Grid grid, Pos place, int higher) {
-		return seen(clicks(place), null, eye(grid, place, higher), player.blockInteractionRange() - OFF_MIDDLE);
+		return seen(clicks(place, higher), null, eye(grid, place, higher), player.blockInteractionRange() - OFF_MIDDLE);
 	}
 
 	/** How many they can do from there one after the other, as far as that can be told without looking what is in between. */
 	int count(Grid grid, Pos place, int higher) {
-		return clicks(place).count(eye(eye(grid, place, higher)), player.blockInteractionRange() - OFF_MIDDLE);
+		return clicks(place, higher).count(eye(eye(grid, place, higher)), player.blockInteractionRange() - OFF_MIDDLE);
 	}
 
 	/** Those that a player at that place can do when they lean out over the edge of the block that they stand on. */

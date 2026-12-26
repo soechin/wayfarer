@@ -41,7 +41,7 @@ public enum ErrorCode {
 	/**
 	 * level_ground could not dig or place a single block, or something ended it before it was done; the reason says how many it has dug and placed.
 	 */
-	NOT_LEVELED("call level_ground again with the same arguments; when that fails too, dig the next block with break_block"),
+	NOT_LEVELED("call level_ground again with the same arguments; when that fails too, dig the next block with break_block or fill the next hole with place_block"),
 	/**
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.

@@ -7,6 +7,7 @@ import wayfarer.core.building.LevelRules.Kind;
 import wayfarer.core.building.LevelRules.Plan;
 import wayfarer.core.building.LevelRules.Work;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.road.NaturalBlocks;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelRulesTest {
-	private static final Around DRY = new Around(true, null);
-	private static final Around BY_WATER = new Around(true, "water");
+	private static final Around DRY = new Around(true, null, null);
+	private static final Around BY_WATER = new Around(true, "water", null);
 	private static final Kind AIR = new Kind("air", null, false, true, false, null);
 	private static final Kind STONE = new Kind("stone", null, true, false, true, null);
 	private static final Kind GRASS = new Kind("short_grass", null, true, true, false, null);
@@ -53,7 +54,19 @@ class LevelRulesTest {
 
 	@Test
 	void aLogWithoutLeavesStays() {
-		assertPlan(Work.STAY, "no leaves grow on it, so it may be a part of a building", LevelRules.above(LOG, new Around(false, null), false));
+		assertPlan(Work.STAY, "no leaves grow on it, so it may be a part of a building", LevelRules.above(LOG, new Around(false, null, null), false));
+	}
+
+	@Test
+	void whatCarriesABuildingStaysDownToTheFloor() {
+		Around under = new Around(true, null, "chest");
+		assertPlan(Work.STAY, "chest stands on it, which somebody may have built", LevelRules.above(STONE, under, false));
+		assertEquals("chest", LevelRules.onTop(CHEST, DRY));
+		assertEquals("chest", LevelRules.onTop(STONE, under), "the ground under it carries it, too");
+		assertEquals("oak_log", LevelRules.onTop(LOG, new Around(false, null, null)));
+		assertNull(LevelRules.onTop(LOG, DRY));
+		assertNull(LevelRules.onTop(AIR, under), "it hangs in the air already");
+		assertNull(LevelRules.onTop(WATER, under));
 	}
 
 	@Test
@@ -65,7 +78,7 @@ class LevelRulesTest {
 	@Test
 	void whatHoldsWaterOrLavaBackStays() {
 		assertPlan(Work.STAY, "water is beside it, which would flow out", LevelRules.above(STONE, BY_WATER, false));
-		assertPlan(Work.STAY, "lava is beside it, which would flow out", LevelRules.above(STONE, new Around(true, "lava"), false));
+		assertPlan(Work.STAY, "lava is beside it, which would flow out", LevelRules.above(STONE, new Around(true, "lava", null), false));
 		assertPlan(Work.STAY, "water is beside it, which would flow out", LevelRules.floor(POPPY, BY_WATER));
 	}
 
@@ -89,6 +102,7 @@ class LevelRulesTest {
 		String why = "the game does not know from here what is there";
 		assertPlan(Work.STAY, why, LevelRules.above(NOT_KNOWN, DRY, false));
 		assertPlan(Work.STAY, why, LevelRules.floor(NOT_KNOWN, DRY));
+		assertFalse(NOT_KNOWN.isNothing());
 	}
 
 	@Test
@@ -118,6 +132,12 @@ class LevelRulesTest {
 	}
 
 	@Test
+	void aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow() {
+		assertFalse(LevelRules.isTooHigh(64, 69));
+		assertTrue(LevelRules.isTooHigh(64, 70));
+	}
+
+	@Test
 	void theHighestBlockComesFirstAndThenTheNearest() {
 		Pos high = new Pos(4, 66, 0);
 		Pos near = new Pos(1, 65, 0);
@@ -140,7 +160,9 @@ class LevelRulesTest {
 		String fluid = "place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there";
 		assertHint("call goto to a place beside the area" + AGAIN, LevelRules.above(NOT_KNOWN, DRY, false).why());
 		assertHint(leave, LevelRules.above(PLANKS, DRY, false).why());
-		assertHint(leave, LevelRules.above(LOG, new Around(false, null), false).why());
+		assertHint(leave, LevelRules.above(LOG, new Around(false, null, null), false).why());
+		assertHint("when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
+		assertHint("when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there", "chest stands on it, which somebody may have built");
 		assertHint(fluid, LevelRules.above(WATER, DRY, false).why());
 		assertHint(fluid, LevelRules.above(STONE, BY_WATER, false).why());
 		assertHint(fluid, LevelRules.floor(LAVA, DRY).why());

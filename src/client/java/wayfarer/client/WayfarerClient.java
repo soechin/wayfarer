@@ -30,6 +30,7 @@ import wayfarer.client.tools.GetSurroundingsTool;
 import wayfarer.client.tools.GotoTool;
 import wayfarer.client.tools.GrindstoneTool;
 import wayfarer.client.tools.InspectAreaTool;
+import wayfarer.client.tools.LevelGroundTool;
 import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.MineTool;
 import wayfarer.client.tools.NotesTools;
@@ -136,6 +137,7 @@ public class WayfarerClient implements ClientModInitializer {
 		MakePathTool.register(registry, player);
 		PlaceBlockTool.register(registry, player);
 		BuildTool.register(registry, player);
+		LevelGroundTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		BrewTool.register(registry, player, brews);

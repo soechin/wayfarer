@@ -2,6 +2,7 @@ package wayfarer.client.building;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -13,7 +14,6 @@ import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
-import wayfarer.core.hud.HudText;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -54,16 +54,24 @@ public final class Building {
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(left.size());
 		if (tooMany != null) return Ready.answered(tooMany);
+		return from(player, left, "build", new BuildWork(player, site, remember));
+	}
+
+	/**
+	 * The work, when it can begin where the player is; for one in the air a {@link Landing}, or else why not.
+	 *
+	 * @param left where there is something to do; with nothing to do it does not matter where the player is
+	 * @param tool the name of the tool
+	 */
+	static Ready from(LocalPlayer player, List<Pos> left, String tool, Action work) {
 		Grid grid = Walking.around(player).withoutDoorways();
 		Pos place = Walking.place(player, grid);
-		if (!left.isEmpty()) {
-			Pos nearest = left.stream().min(Comparator.comparingDouble(place::distance)).orElseThrow();
-			ToolResult unable = Walking.unable(player, place, Goal.at(nearest));
-			if (unable != null) return Ready.answered(unable);
-			if (Landing.isNeeded(player)) return Ready.to(new Landing(player, null, "building at " + design.box().text(), HudText.BUILDING.of()));
-			if (!grid.standable(place) && !grid.swims(place)) return Ready.answered(Walking.noStart(player, "build", ""));
-		}
-		return Ready.to(new BuildWork(player, site, remember));
+		Pos nearest = left.stream().min(Comparator.comparingDouble(place::distance)).orElse(null);
+		if (nearest == null) return Ready.to(work);
+		ToolResult unable = Walking.unable(player, place, Goal.at(nearest));
+		if (unable != null) return Ready.answered(unable);
+		if (Landing.isNeeded(player)) return Ready.to(new Landing(player, null, work.doing(), work.title()));
+		return grid.standable(place) || grid.swims(place) ? Ready.to(work) : Ready.answered(Walking.noStart(player, tool, ""));
 	}
 
 	/** The answer when the AI only wants to know how many blocks it takes; the arguments are those of {@link #start}. */

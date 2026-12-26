@@ -21,6 +21,7 @@
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
 | [build](docs/tools/build.zh-TW.md) | 把 AI 設計的東西整個蓋出來，例如房子、牆或傳送門框，並記住還沒蓋完的部分 |
+| [level_ground](docs/tools/level_ground.zh-TW.md) | 把一塊地整平，或在山裡挖出一個房間 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
 | [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，釀好時會收到通知 |
@@ -53,6 +54,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 - `break_block` 什麼方塊都能破壞，包括你蓋的東西。請讓 AI 在專用的世界裡玩，或先備份。
 - `make_path` 只挖天然的方塊，但你用天然方塊蓋的東西也算，例如原木小屋或泥土牆。它也會放 AI 帶著的方塊，主要是鵝卵石，放了就留在那裡。
 - `mine` 只砍長著樹葉的原木，所以不會動到原木小屋。去挖礦的路上，它跟 `make_path` 一樣會挖穿天然的方塊。
+- `level_ground` 會挖掉一塊範圍裡所有天然的方塊，最大 32 乘 32 格，範圍以外不動。有人蓋的東西和它底下的地面會留著，但你用天然方塊蓋的東西，例如泥土牆，也會被挖掉。
 - `attack` 會殺掉打得到的動物，包括你養的，除非已馴服、有命名或用拴繩牽著。它分不出哪些是野生的。
 - `chest` 分不出儲物箱是誰的。請告訴 AI 哪些可以用。
 - 需要 JDK，版本寫在 [AGENTS.zh-TW.md](AGENTS.zh-TW.md#環境)。
@@ -119,7 +121,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。
+- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`level_ground`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。
 
 ## 開發
 

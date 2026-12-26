@@ -45,6 +45,7 @@ public enum HudText {
 	FISHING,
 	FOLLOWING_EYE,
 	LEAVING_LAVA,
+	LEVELING_GROUND,
 	/** With the position. */
 	MAKING_PATH,
 	/** With the block. */
