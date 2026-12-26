@@ -67,7 +67,7 @@ final class RoadWork implements Action {
 	private final RoadProgress progress;
 	private final RoadAim aim;
 	/** The places where a block could not be dug or placed, so that the road leads around them from then on. */
-	private final Set<Pos> kept;
+	private final Set<Pos> kept = new HashSet<>();
 	/** Where it has placed blocks. */
 	private final Set<Pos> own = new HashSet<>();
 	/** For when the player does not walk. */
@@ -101,7 +101,6 @@ final class RoadWork implements Action {
 		this.player = player;
 		this.progress = progress;
 		this.aim = aim;
-		kept = new HashSet<>(aim.kept());
 		plan = new RoadPlan(List.of(), progress.trip());
 	}
 
@@ -158,7 +157,7 @@ final class RoadWork implements Action {
 
 	/** Looks at what is left to do, only to show it. */
 	private void look() {
-		RoadGround ground = new RoadGround(player, aim, kept, own);
+		RoadGround ground = new RoadGround(player, aim, aim.kept().or(kept::contains), own);
 		Pos place = Walking.place(player, ground);
 		RoadPlan.Left left = plan.left(ground, place);
 		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream()).map(at -> Way.Spot.of(ground, at)).toList();
@@ -195,7 +194,7 @@ final class RoadWork implements Action {
 
 	/** Looks at the world and begins the next small thing, or goes on searching; answers the reply when the work is over. */
 	private ToolResult next() {
-		RoadGround ground = new RoadGround(player, aim, kept, own);
+		RoadGround ground = new RoadGround(player, aim, aim.kept().or(kept::contains), own);
 		Pos place = Walking.place(player, ground);
 		if (progress.isOver(place)) return report(place);
 		if (ground.swims(place)) return ashore(ground, place);

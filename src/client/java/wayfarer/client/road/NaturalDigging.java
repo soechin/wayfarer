@@ -4,8 +4,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Breaking;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.breaking.ToolChoice;
+import wayfarer.core.mining.Lode;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.NaturalBlocks;
@@ -20,6 +23,11 @@ public final class NaturalDigging {
 	/** Whether the block is one of the {@link NaturalBlocks}. */
 	public static boolean isNatural(BlockState state) {
 		return NaturalBlocks.ALL.contains(BlockSurroundings.id(state));
+	}
+
+	/** What comes of digging a natural block with the best tool that the player carries. Only ore and logs are too good to be wasted, so anything else will do. */
+	public static ToolChoice.Outcome outcome(LocalPlayer player, BlockState state) {
+		return Lode.of(BlockSurroundings.id(state)) == null ? ToolChoice.Outcome.DROPS : Tools.outcome(player, state, player.blockPosition());
 	}
 
 	/**

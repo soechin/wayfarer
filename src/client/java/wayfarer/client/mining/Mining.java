@@ -3,10 +3,7 @@ package wayfarer.client.mining;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.PlayerControl;
@@ -14,6 +11,7 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Names;
 import wayfarer.core.hud.HudText;
@@ -56,7 +54,7 @@ public final class Mining {
 
 	private Ready ready(LocalPlayer player, BlockPos pos) {
 		Pos start = BlockSurroundings.pos(pos);
-		Grid grid = new MineGrid(player);
+		Grid grid = MineWork.around(player);
 		Pos place = Walking.place(player, grid);
 		ToolResult unable = Walking.unable(player, place, Goal.at(start));
 		if (unable != null) return Ready.answered(unable);
@@ -73,7 +71,7 @@ public final class Mining {
 		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
 		boolean goesOn = world.refersTo(player.level()) && last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
-		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> hasLeaves(player, BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
+		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> Trees.hasLeaves(player.level(), BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
 		MineWork work = new MineWork(player, lode, vein);
 		return switch (Tools.outcome(player, state, pos)) {
 			case NO_DROP -> Ready.answered(MineRules.noTool(lode, Tools.needed(state)));
@@ -86,14 +84,5 @@ public final class Mining {
 		world = new WeakReference<>(player.level());
 		last = work.vein();
 		return Ready.to(work);
-	}
-
-	/** Whether leaves have grown on the log, or what grows on a huge fungus instead. Vanilla: leaves that a player has placed are persistent. */
-	private static boolean hasLeaves(LocalPlayer player, BlockPos log) {
-		for (Direction side : Direction.values()) {
-			BlockState state = player.level().getBlockState(log.relative(side));
-			if (state.is(BlockTags.WART_BLOCKS) || state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT)) return true;
-		}
-		return false;
 	}
 }

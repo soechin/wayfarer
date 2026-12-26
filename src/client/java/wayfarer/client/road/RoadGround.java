@@ -18,6 +18,7 @@ import wayfarer.core.road.Material;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The blocks the client knows, as somebody sees them who makes a road with what the player carries. One for each look at the world,
@@ -28,7 +29,7 @@ final class RoadGround implements Ground {
 	private final LocalPlayer player;
 	private final Grid grid;
 	private final RoadAim aim;
-	private final Set<Pos> kept;
+	private final Predicate<Pos> kept;
 	private final Set<Pos> own;
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: to look through all that the player carries takes much longer than to read a block. */
@@ -41,7 +42,7 @@ final class RoadGround implements Ground {
 	 *             of each of {@link FloorBlocks}: 5 of 2,987 roads could not be walked back, as many as with cobblestone alone, and 13 when these counted
 	 *             as natural. Cost: a later call does not know of them.
 	 */
-	RoadGround(LocalPlayer player, RoadAim aim, Set<Pos> kept, Set<Pos> own) {
+	RoadGround(LocalPlayer player, RoadAim aim, Predicate<Pos> kept, Set<Pos> own) {
 		this.player = player;
 		this.aim = aim;
 		this.kept = kept;
@@ -59,7 +60,7 @@ final class RoadGround implements Ground {
 	public Material material(Pos p) {
 		at.set(p.x(), p.y(), p.z());
 		Material material = known.computeIfAbsent(player.level().getBlockState(at), this::material);
-		if (kept.contains(p) || BlockSurroundings.outside(player.level(), at)) {
+		if (kept.test(p) || BlockSurroundings.outside(player.level(), at)) {
 			return new Material(material.natural(), material.falls(), material.fluid(), false, Material.UNBREAKABLE);
 		}
 		if (!own.contains(p)) return material;

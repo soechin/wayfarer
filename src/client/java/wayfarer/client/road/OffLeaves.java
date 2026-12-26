@@ -1,27 +1,25 @@
-package wayfarer.client.mining;
+package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LeavesBlock;
-import wayfarer.client.nav.Walking;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
 /**
- * The blocks the client knows, for one who walks around a vein or a tree. Design choice: it leads only where the player can walk back, so never further
- * down than a jump gets them up again, around doors, and not over leaves, which go once the logs are gone. Cost: what can only be reached over those
- * counts as out of reach. Whoever got into water gets out of it wherever they can. Client thread only.
+ * Some blocks for one who works at a tree and does not walk over its leaves, which go once the logs are gone. Cost: what can only be reached over those
+ * counts as out of reach. Client thread only.
  */
-final class MineGrid implements Grid {
+public final class OffLeaves implements Grid {
 	private final LocalPlayer player;
 	private final Grid blocks;
 	/** Who stands on leaves already gets down from them. */
 	private final BlockPos under;
 
-	MineGrid(LocalPlayer player) {
+	public OffLeaves(LocalPlayer player, Grid blocks) {
 		this.player = player;
-		blocks = Walking.around(player).withoutDoorways().andBack();
+		this.blocks = blocks;
 		under = player.getOnPos();
 	}
 
