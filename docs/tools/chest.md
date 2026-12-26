@@ -65,7 +65,7 @@ put
 
 ### Whose chest it is
 
-The game does not say who placed a chest, and neither does the tool. The description tells the AI that it may use the chests that it has placed and those that the game has made, such as those in villages and mineshafts. With any other it goes by what the user has said, and asks them before it breaks the chest or takes something out when they have said nothing.
+The game does not say who placed a chest, and neither does the tool. The description tells the AI that every chest is its to use, whoever has placed it, and that it decides itself what to put in, what to take out and whether to break it.
 
 ### All or nothing
 

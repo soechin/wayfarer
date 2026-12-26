@@ -36,15 +36,14 @@ public final class ChestTool {
 				+ "what you wear, or a shield in the off hand, take it off with equip first. Of several tools or weapons of a kind, put moves the "
 				+ "plainest and most worn one first, and take the best one. What is in a chest stays there when you die: before a trip into a cave, "
 				+ "the nether or the end, put all that you do not need on the trip, such as spare gear and food, into a chest beside your bed. "
-				+ "Chests that you have placed (your notes tell which) and those that the game has made, such as those in villages, mineshafts and "
-				+ "shipwrecks, are yours to use. Any other chest can belong to the user or another player: do what the user has said about it; when "
-				+ "they have said nothing, ask the user first before you break it or take something out. Every ender_chest has the same in it, which "
-				+ "only you see. A shulker_box keeps what is in it when you break it. Opening a trapped_chest gives a redstone signal, which can set "
-				+ "off a trap: before you open one that you did not place, look for tnt and dispensers around it with inspect_area; when there are "
-				+ "some, break it with break_block instead: its items drop. The reply has chest_free= the empty slots in the chest, free= those in "
-				+ "your inventory, and other_half= the position of the other half of a large chest, the same chest; then a line for each item that "
-				+ "is in the chest or was moved, with n= how many, uses= how often it can still be used, and carry= how many you carry now. When an "
-				+ "error says what you put in or took out, call chest with only the position and look what is in it before you do it again.",
+				+ "Every chest is yours to use, whoever has placed it: decide yourself what you put in, what you take out and whether you break it. "
+				+ "Every ender_chest has the same in it, which only you see. A shulker_box keeps what is in it when you break it. Opening a "
+				+ "trapped_chest gives a redstone signal, which can set off a trap: before you open one that you did not place, look for tnt and "
+				+ "dispensers around it with inspect_area; when there are some, break it with break_block instead: its items drop. The reply has "
+				+ "chest_free= the empty slots in the chest, free= those in your inventory, and other_half= the position of the other half of a "
+				+ "large chest, the same chest; then a line for each item that is in the chest or was moved, with n= how many, uses= how often it "
+				+ "can still be used, and carry= how many you carry now. When an error says what you put in or took out, call chest with only the "
+				+ "position and look what is in it before you do it again.",
 			ToolRegistry.Hints.STORE, Args.schema(props, "put", "take", "count"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				List<String> put = Args.optionalTexts(args, "put");
