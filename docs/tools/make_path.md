@@ -190,6 +190,8 @@ Monsters appear in the dark. So the player puts up a torch on the floor where th
 
 It takes only `torch`, no lanterns or other torches. Without any, or when one cannot be placed, the road goes on without light. A torch takes about 6 ticks, and all of them together 1 to 2% of the time of a road (measured on 3 roads through natural rock, from the surface down to y=14, with 7 torches each: of 276 places without daylight none was dark).
 
+So each torch marks a place on the road where the player can stand, and `x`, `y`, `z` can be its position. The description suggests this for getting back onto a road from beside it, such as out of a cave: [find_blocks](find_blocks.md) lists the torches, `make_path` goes to one of them, and `goto` goes on from there. Which torch is on the road that it wants is up to the AI: others can stand on the floor of a house, and a road in the Nether has none. `find_blocks` counts torches on walls, such as those in mineshafts, as another kind, `wall_torch`.
+
 ## Ending
 
 The call ends when:
@@ -283,6 +285,7 @@ Arriving:
 - On from a fire that comes to where the player is on the way, in the same call.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 - 17 blocks straight through dark rock, with 5 torches: it puts up exactly 2, says so, and no place on the way is without light.
+- From a hole in the rock beside that tunnel to the torch that `find_blocks` names as the nearest. The torch is still there, and `goto` goes on along the tunnel.
 - Through dark rock where the torch is taken back, as by a server that does not allow it: it arrives, and does not try another one.
 
 Not arriving:

@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import wayfarer.client.PauseControls;
+import wayfarer.client.road.Torches;
 import wayfarer.core.road.RoadProgress;
 
 import java.util.List;
@@ -44,7 +46,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
  * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
- * over a lake of lava, says when there are no blocks for one, lights a dark tunnel, answers after a part of a long way, leaves alone what a player has built,
+ * over a lake of lava, says when there are no blocks for one, lights a dark tunnel and gets back into it at a torch, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
  */
@@ -88,6 +90,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			widensTheRoadAtATargetInGrass(ctx, server, mcp);
 			bridgesALakeOfLava(ctx, server, mcp);
 			lightsADarkTunnel(ctx, server, mcp);
+			joinsAWayAtATorch(ctx, server, mcp);
 			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			staysWithinTheBorder(ctx, server, mcp);
@@ -279,6 +282,22 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", "torch 5"));
 		BlockPos end = TUNNEL.south(TUNNEL_LENGTH - 1);
 		check("OK pos=" + text(end) + " dug=" + 2 * (TUNNEL_LENGTH - 1) + " torches=2", makePath(ctx, mcp, end), "through the dark");
+		checkTunnelIsLit(server);
+	}
+
+	/** From a hole in the rock beside the tunnel of the scenario before, to the torch that {@code find_blocks} names, and on along the tunnel. */
+	private static void joinsAWayAtATorch(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos torch = TUNNEL.south(Torches.LIGHT);
+		BlockPos hole = torch.offset(-5, 0, -4);
+		fill(server, hole, hole.above(), "air");
+		teleport(ctx, server, hole.getX(), hole.getY(), hole.getZ());
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		JsonObject blocks = new JsonObject();
+		blocks.addProperty("blocks", "torch");
+		String found = mcp.call(ctx, "find_blocks", blocks);
+		if (!found.contains("- torch n=2 pos=" + text(torch) + " ")) throw new AssertionError("the nearest torch should be at " + text(torch) + ": " + found);
+		checkArrived(torch, makePath(ctx, mcp, torch), "to a torch");
+		check("OK pos=" + text(TUNNEL), mcp.call(ctx, "goto", target(TUNNEL)), "along the tunnel with the torch");
 		checkTunnelIsLit(server);
 	}
 
