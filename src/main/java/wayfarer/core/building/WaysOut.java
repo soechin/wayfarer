@@ -69,13 +69,14 @@ public final class WaysOut {
 
 	/**
 	 * Whether a player is closed in who gets only to the places in {@code now}. That is so when they get no farther than the building, and also when they
-	 * are in the smaller part of what they could walk around in before, such as in a tunnel after its mouth was closed.
+	 * are in the smaller part of what they could walk around in before, such as in a tunnel after its mouth was closed. One who gets to none, because they
+	 * swim or are in the air, is not.
 	 *
 	 * @param widest how many places they could get to before, counted as far as those in {@code now} were
 	 * @param box    what the building takes up
 	 */
 	public static boolean isClosedIn(Region now, int widest, Box box) {
-		return now.whole() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(place -> isAt(box, place)));
+		return now.whole() && !now.ticks().isEmpty() && (now.ticks().size() * 2 < widest || now.ticks().keySet().stream().allMatch(place -> isAt(box, place)));
 	}
 
 	private static boolean isAt(Box box, Pos place) {

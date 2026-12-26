@@ -59,7 +59,7 @@ public final class BuildTool {
 				+ "when it is finished, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes: built= is how many blocks it has "
 				+ "placed, left= how many are still to be placed, left out when it is finished. The lines under left say where those are, and why= "
 				+ "what keeps a block out. Those under missing say how many more of each kind you need. helper_blocks are blocks to stand on that it "
-				+ "could not take away any more: remove them with break_block. closed_in=true means that you stand in a closed room now.",
+				+ "could not take away any more: remove them with break_block. closed_in=true means that no way on foot leads away from the building.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
 	}
 

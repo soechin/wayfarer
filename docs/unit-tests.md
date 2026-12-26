@@ -1235,6 +1235,7 @@ When one call begins with no further block.
 | `noBlockIsBegunLate` | After 2 minutes no block is begun |
 | `whatWouldTakeTooLongEndsTheCall` | What does not fit into the time that is left is not begun, and nothing after it |
 | `severalFailuresInARowEndIt` | It stops after three failures in the same place |
+| `whoeverDoesNotStandIsNot` | Whoever swims or is in the air gets to no place, and is not closed in |
 | `aBlockThatWorksMakesUpForThem` | A success in between starts the count again |
 | `failuresFarApartAreNoRow` | Failures more than 5 blocks apart, to the side or in height, do not add up |
 | `whatStopsOnlyThisWorkIsToldFirst` | That no blocks are left is told before failures, and these before the time |

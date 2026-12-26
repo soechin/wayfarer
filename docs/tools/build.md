@@ -48,7 +48,8 @@ missing
 | `left` | How many are still to be placed; left out when it is finished |
 | `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
 | `pos` | Where the player is now |
-| `closed_in` | `true` when the player is in a closed room now, such as a shelter for the night. Doors count as ways out. Left out otherwise |
+| `closed_in` | `true` when no way on foot leads away from the building from where the player is now, such as out of a shelter for the night. Doors count as ways out. Left out otherwise |
+| `hint` | The next step when some are left: after `time_up` and `no_blocks` for all of them, otherwise for the first one that has a `why` |
 
 - `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. A long `at` is cut, with `cut=true`.
 - `missing` tells how many more of each kind the player needs.
@@ -143,7 +144,7 @@ How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floo
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
-- `closed_in` goes by how far the player can walk, up to 2,000 places. On an island hardly larger than the building it can be `true` on the roof, too.
+- `closed_in` goes by how far the player can walk, up to 2,000 places. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
 - It does not watch out for mobs.
 
 ## Errors

@@ -84,6 +84,14 @@ class WaysOutTest {
 	}
 
 	@Test
+	void whoeverDoesNotStandIsNot() {
+		Region none = region(TestGrid.flat(-SIDE, SIDE, 0), GAP.up(5));
+		assertTrue(none.whole() && none.ticks().isEmpty());
+		assertFalse(WaysOut.isClosedIn(none, 0, WALL));
+		assertFalse(WaysOut.isClosedIn(none, 100, WALL));
+	}
+
+	@Test
 	void whoeverGetsFartherThanTheSearchIsNot() {
 		assertFalse(WaysOut.isClosedIn(Region.around(TestGrid.flat(-SIDE, SIDE, 0), GAP, 5), 1_000, new Box(-9, 1, -9, 9, 1, 9)));
 	}

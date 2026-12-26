@@ -1235,6 +1235,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `noBlockIsBegunLate` | 2 分鐘後不再開始放 |
 | `whatWouldTakeTooLongEndsTheCall` | 剩下的時間不夠做的事不會開始，之後的也不會 |
 | `severalFailuresInARowEndIt` | 在同一個地方連續失敗三次就停下 |
+| `whoeverDoesNotStandIsNot` | 在游泳或在空中的玩家哪裡都走不到，但不算關在裡面 |
 | `aBlockThatWorksMakesUpForThem` | 中間成功一次就重新算 |
 | `failuresFarApartAreNoRow` | 相隔超過 5 格的失敗不會加在一起，左右和高低都一樣 |
 | `whatStopsOnlyThisWorkIsToldFirst` | 先說沒有方塊了，再說失敗，最後才說時間到 |
