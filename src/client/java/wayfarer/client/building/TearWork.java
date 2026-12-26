@@ -153,10 +153,23 @@ final class TearWork extends DigWork {
 		return false;
 	}
 
-	/** Begins with the block under the player's feet, as on top of a pole, if they fall only one block; answers whether they do. */
+	/**
+	 * Begins with the block under the player's feet, as on top of a pole, if they fall only one block and are not left in a hole at the end; answers whether
+	 * they do.
+	 */
 	private boolean comesDown(Look look) {
-		Pos under = look.place.down(1);
-		return columns.has(under) && attempts.mayTry(under, look.place) && TearRules.mayBreakUnderFeet(look.blocks, look.place) && begin(look, Task.digging(under));
+		Pos under = under(look);
+		if (!columns.has(under) || !attempts.mayTry(under, look.place) || !TearRules.mayBreakUnderFeet(look.blocks, under)) return false;
+		Pos last = under;
+		while (columns.has(last.down(1))) last = last.down(1);
+		if (look.leavesWayDown(last)) return begin(look, Task.digging(under));
+		steps.add(under);
+		return false;
+	}
+
+	/** The block that the player stands on. In a low one, such as a slab, the feet are in the block itself. */
+	private static Pos under(Look look) {
+		return look.blocks.floor(look.place) > look.place.y() ? look.place : look.place.down(1);
 	}
 
 	@Override
@@ -180,7 +193,7 @@ final class TearWork extends DigWork {
 	}
 
 	private String whyOutOfReach(Pos pos, Look look) {
-		if (pos.equals(look.place.down(1))) return TearRules.holdsYou();
+		if (pos.equals(under(look)) && !TearRules.mayBreakUnderFeet(look.blocks, pos)) return TearRules.holdsYou();
 		return columns.carries(pos) ? LevelRules.carriesOthers() : LevelRules.outOfReach(helpers.most());
 	}
 }

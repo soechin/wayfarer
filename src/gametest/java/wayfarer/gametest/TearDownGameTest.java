@@ -55,6 +55,8 @@ public class TearDownGameTest implements FabricClientGameTest {
 			comesDownWithThePoleUnderTheirFeet(ctx, server, mcp);
 			takesDownATowerOnlyFromWhereItsTopIsInReach(ctx, server, mcp);
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
+			comesDownFromASlab(ctx, server, mcp);
+			leavesAWayOutOfATrench(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatItHasNoToolFor(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
@@ -159,6 +161,31 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=1 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=0,259,0")), "a block high up");
 		checkThere(server, "after a block high up");
 		expectCarried(ctx, server, "dirt 8, iron_shovel 1, oak_planks 1", "after a block high up");
+	}
+
+	/** Whose feet are in the slab, not on top of it. */
+	private static void comesDownFromASlab(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 3, 3);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 6, 0), "cobblestone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 7, 0), "oak_slab");
+		BlockScene.standAt(ctx, server, 0.5, FEET + 7.5, 0.5);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkStart("OK broke=8 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=0,251..258,0\noak_slab at=0,251..258,0")), "a pole with a slab");
+		checkThere(server, "after a pole with a slab");
+	}
+
+	/** Filled with cobblestone up to the top, 5 deep. The player stands beside it. */
+	private static void leavesAWayOutOfATrench(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		RockScene.rock(server);
+		fill(ctx, server, new BlockPos(0, Y - 4, 0), new BlockPos(0, Y, 2), "cobblestone");
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		JsonObject trench = blocks("cobblestone at=0,246..250,0..2");
+		String reply = mcp.call(ctx, "tear_down", trench);
+		checkStart("OK broke=", reply, "a trench");
+		if (!reply.contains(" why=\"it is a part of the last way down or away from there\"")) throw new AssertionError("a trench: it should say that a way out is left, but was <" + reply + ">");
+		mcp.call(ctx, "tear_down", trench);
+		check("OK pos=5,251,5", mcp.call(ctx, "goto", GotoDriver.target(5, FEET, 5)), "out of the trench");
 	}
 
 	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

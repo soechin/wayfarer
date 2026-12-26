@@ -74,6 +74,16 @@ final class Look {
 	}
 
 	/**
+	 * Whether a player who comes down to {@code last}, because the blocks under their feet go one after the other, gets away from there, or does not get
+	 * away from where they are now, either.
+	 */
+	boolean leavesWayDown(Pos last) {
+		Grid after = (x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z);
+		Region now = Region.around(blocks, place, AROUND);
+		return WaysOut.isClosedIn(now, 0, plot::isWithin) || !WaysOut.isClosedIn(Region.around(after, last, AROUND), now.ticks().size(), plot::isWithin);
+	}
+
+	/**
 	 * Whether a player at {@code from} gets no more to where others of these blocks are under their feet once that one is gone, although they do now.
 	 *
 	 * @param isLeft whether a block is one of them

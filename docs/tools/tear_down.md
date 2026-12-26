@@ -71,7 +71,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
-| The last way down, and what the player stands on when there is no floor right below it | Go to the ground beside it |
+| The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
 | What the game has not loaded | Go there with `goto` |
 
 For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block, such as the one that nothing falls on them. As these depend on where the player stands, it tries up to 3 places.
@@ -84,8 +84,8 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
 3. When there is none, the player goes to where they get at the most for the time that the way takes, as [build](build.md#how-it-works) does. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
-5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time.
 6. When nothing more is to be done, it picks up what lies around. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
+5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
 
 Something that may go away, such as a mob in the way, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
@@ -155,7 +155,8 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 
 - A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
-- A pole of 12 blocks with the player on top: they come down with it, and all of it goes.
+- A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
+- A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.

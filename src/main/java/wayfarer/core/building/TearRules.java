@@ -60,9 +60,9 @@ public final class TearRules {
 		return beside != null ? LevelRules.flowsOut(beside) : there.tool();
 	}
 
-	/** Whether a player who stands in {@code place} may break the block under their feet: only onto a floor right below, so that they fall one block. */
-	public static boolean mayBreakUnderFeet(Grid world, Pos place) {
-		return world.cell(place.down(2)).isFloor();
+	/** Whether a player may break the block that they stand on: only onto a floor right below, so that they fall one block. */
+	public static boolean mayBreakUnderFeet(Grid world, Pos under) {
+		return world.cell(under.down(1)).isFloor();
 	}
 
 	/** Why the block stays that holds the player up. */
@@ -92,8 +92,8 @@ public final class TearRules {
 		String tool = LevelRules.getTool(why);
 		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
-		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside it" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.equals(LevelRules.carriesOthers())) return LevelRules.BESIDE_HIGHEST + THEN_AGAIN;
+		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside the lowest of them" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		return why.startsWith(BuildRules.NO_WAY) ? LevelRules.getThere(why) + THEN_AGAIN : null;
 	}
 

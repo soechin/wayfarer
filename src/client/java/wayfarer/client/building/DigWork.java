@@ -63,7 +63,7 @@ abstract class DigWork implements Action {
 	/** What the player got at from nowhere, until something else is done. */
 	private final Set<Pos> outOfReach = new HashSet<>();
 	/** What the player gets away over, so that it stays. */
-	private final Set<Pos> steps = new HashSet<>();
+	final Set<Pos> steps = new HashSet<>();
 	/** What is still to be dug, as it was at the last look. */
 	Columns columns = new Columns(List.of());
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */

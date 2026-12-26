@@ -61,10 +61,10 @@ class TearRulesTest {
 
 	@Test
 	void theBlockUnderTheFeetGoesOnlyWithAFloorRightBelow() {
-		Pos place = new Pos(0, 66, 0);
-		assertFalse(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 63), place));
-		assertTrue(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 64), place));
-		assertFalse(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 63).set(0, 64, 0, Cell.HARMFUL), place));
+		Pos under = new Pos(0, 65, 0);
+		assertFalse(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 63), under));
+		assertTrue(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 64), under));
+		assertFalse(TearRules.mayBreakUnderFeet(TestGrid.flat(-1, 1, 63).set(0, 64, 0, Cell.HARMFUL), under));
 	}
 
 	@Test
@@ -106,9 +106,9 @@ class TearRulesTest {
 		assertHint(fluid, TearRules.stays(PLANKS, "water", false));
 		assertHint("craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "wooden_shovel"));
 		assertHint("when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
-		assertHint("call goto or make_path to a place on the ground beside it" + AGAIN + ", or leave it there", TearRules.lastWay());
-		assertHint("call goto or make_path to a place on the ground beside it" + AGAIN + ", or leave it there", TearRules.holdsYou());
 		assertHint("call make_path to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
+		assertHint("call goto or make_path to a place on the ground beside the lowest of them" + AGAIN + ", or leave it there", TearRules.lastWay());
+		assertHint("call goto or make_path to a place on the ground beside the lowest of them" + AGAIN + ", or leave it there", TearRules.holdsYou());
 		assertHint("call make_path to a place beside it" + AGAIN, LevelRules.outOfReach(3));
 		assertNull(TearRules.hint("the server put stone at 1,64,0 back"));
 	}
