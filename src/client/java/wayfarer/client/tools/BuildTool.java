@@ -52,19 +52,22 @@ public final class BuildTool {
 		registry.register("build",
 			"Builds what you have designed: you say which block goes where, and it places all of them, for example the floor, walls and roof of a "
 				+ "house, a wall with a doorway or the frame of a nether portal. It walks there and around the place by itself, finds the order, and "
-				+ "stands on helper blocks where it has to, which it takes away again. It only places blocks, also into water, and digs nothing but "
-				+ "plants: to make the ground flat, or a room inside a hill, dig with break_block first. For a road, a bridge or stairs that lead to "
-				+ "another place, call make_path. For one or two blocks, call place_block. Call place_block too for a block that can stand in more "
-				+ "than one way, such as stairs, a slab, a log or a chest, that takes two places, such as a door or a bed, or that holds only on another "
-				+ "block, such as a torch: build does not place these yet. A block that is already there as you want it counts as done, so the same call again goes on where "
-				+ "the last one has stopped. When you carry too few blocks, it places what you have, from the bottom up, and says what is missing. A "
+				+ "stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " blocks such as dirt or "
+				+ "cobblestone besides what the design takes. It only places blocks, also into water, and digs nothing but wild plants such as a poppy: to "
+				+ "make the ground flat, or a room inside a hill, dig with break_block first. For a road, a bridge or stairs that lead to another place, "
+				+ "call make_path. For one or two blocks, call place_block. Call place_block too for a block that can stand in more than one way, such as "
+				+ "stairs, a slab, a log or a chest, that takes two places, such as a door or a bed, or that holds only on another block, such as a torch: "
+				+ "build does not place these yet. A block that is already there as you want it counts as done, so the same call again goes on where the "
+				+ "last one has stopped. When you carry too few blocks, it places what you have, beginning at the bottom, and says what is missing. A "
 				+ "building that is not finished is remembered, also after a restart, and get_status shows it as unfinished_build: call build without "
 				+ "blocks to go on with it. One building is remembered at a time. To know beforehand how many blocks a design takes, call it with "
 				+ "only_count=true: it places nothing, says how many of each kind are needed and missing, and remembers the design. The reply comes "
-				+ "when it is finished, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes: built= is how many blocks it has "
-				+ "placed, left= how many are still to be placed, left out when it is finished. The lines under left say where those are, and why= "
-				+ "what keeps a block out. Those under missing say how many more of each kind you need. helper_blocks are blocks to stand on that it "
-				+ "could not take away any more: remove them with break_block. closed_in=true means that no way on foot leads away from the building.",
+				+ "when it is finished, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it places 200 to 400 blocks: "
+				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when it is finished. already_there= is how many "
+				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
+				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
+				+ "kind you need. helper_blocks are blocks to stand on that it could not take away any more: remove them with break_block. closed_in=true "
+				+ "means that no way on foot leads away from the building.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
 	}
 

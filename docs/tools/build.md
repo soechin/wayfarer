@@ -33,12 +33,12 @@ glass at=14,66,-5
 ## Reply
 
 ```
-OK built=120 left=168 stopped=no_blocks pos=9,65,2
+OK built=185 left=103 stopped=no_blocks pos=14,65,1 hint="get what is missing, then call build again with the same arguments"
 left
-- cobblestone n=165 at=10..18,68..69,-5..3 cut=true
-- glass at=14,66,-5 why="stone is there, and build digs nothing but plants"
+- glass at=14,66,-5 why="stone is there, and build does not dig that"
+- cobblestone n=102 at=18,66..68,0;10..18,67..69,-5;18,67..69,1;10,67..69,3;10,68..69,-4..2;18,68..69,-4 cut=true
 missing
-- cobblestone n=101
+- cobblestone n=102
 ```
 
 | Key | Meaning |
@@ -62,10 +62,10 @@ With `only_count=true`:
 ```
 OK blocks=288 left=288
 needed
-- cobblestone n=286 left=286 carried=185
-- glass n=2 left=2 carried=2
+- cobblestone n=287 left=287 carried=185
+- glass n=1 left=1 carried=1
 missing
-- cobblestone n=101
+- cobblestone n=102
 ```
 
 - `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has.
@@ -105,8 +105,8 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 
 Which blocks come first:
 
-- Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that nothing is missing further down than it has to.
-- Those that close a way come last, such as the last gap in a wall. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
+- Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that as little as possible is missing at the bottom.
+- Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. So one of these can be missing below blocks that are there. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
 - When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
 - A block that cannot be placed is tried from up to 3 places.
 
@@ -144,7 +144,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
 
-How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows took 113 seconds, which is one call.
+How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows took 113 seconds, which is one call. In the same time it placed 461 blocks of a house of 20 by 20, and 224 of columns that it had to stand on helper blocks for.
 
 ## On the screen
 
@@ -154,7 +154,7 @@ How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floo
 
 - It gets to the building only over open ways. Where there is none, [make_path](make_path.md) makes one first.
 - It opens no doors, so it cannot furnish a house with a closed door from outside. When the player is inside, it can.
-- It digs only plants, and these only where a block goes.
+- It digs only wild plants that do no harm and that nobody has planted, such as flowers, and these only where a block goes. Berry bushes, saplings, crops and wither roses stay, with the reason.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.

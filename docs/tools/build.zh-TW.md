@@ -33,12 +33,12 @@ glass at=14,66,-5
 ## 回傳內容
 
 ```
-OK built=120 left=168 stopped=no_blocks pos=9,65,2
+OK built=185 left=103 stopped=no_blocks pos=14,65,1 hint="get what is missing, then call build again with the same arguments"
 left
-- cobblestone n=165 at=10..18,68..69,-5..3 cut=true
-- glass at=14,66,-5 why="stone is there, and build digs nothing but plants"
+- glass at=14,66,-5 why="stone is there, and build does not dig that"
+- cobblestone n=102 at=18,66..68,0;10..18,67..69,-5;18,67..69,1;10,67..69,3;10,68..69,-4..2;18,68..69,-4 cut=true
 missing
-- cobblestone n=101
+- cobblestone n=102
 ```
 
 | 鍵 | 意思 |
@@ -62,10 +62,10 @@ missing
 ```
 OK blocks=288 left=288
 needed
-- cobblestone n=286 left=286 carried=185
-- glass n=2 left=2 carried=2
+- cobblestone n=287 left=287 carried=185
+- glass n=1 left=1 carried=1
 missing
-- cobblestone n=101
+- cobblestone n=102
 ```
 
 - `needed` 每種方塊一行：`n` 是設計裡總共幾塊，`left` 是其中還沒放的，`carried` 是玩家身上有幾塊。
@@ -105,8 +105,8 @@ missing
 
 哪些先放：
 
-- 還沒放完的最低一層，和它上面的 5 層。方塊不夠時，只放最低的那一層，這樣缺的都在上面。
-- 會擋住通路的最後才放，例如牆上最後一個缺口。放的時候，玩家會站在之後還走得開的那一邊。只有做不到時，例如小屋占滿整座小島，才會把自己關在裡面。
+- 還沒放完的最低一層，和它上面的 5 層。方塊不夠時，只放最低的那一層，下面就盡量不會缺。
+- 會擋住通路的最後才放，例如牆上最後一個缺口，或踩著上牆頂的那一格。方塊不夠時也一樣，因為沒有門的房間一封起來，裡面的東西就再也放不進去。所以有時上面已經放好，下面卻還缺這樣的一塊。放的時候，玩家會站在之後還走得開的那一邊。只有做不到時，例如小屋占滿整座小島，才會把自己關在裡面。
 - 格子裡有可能會離開的東西時，例如生物，就先放別的，最多再回來試兩次，每次至少隔 5 秒。
 - 放不成的，最多換 3 個地方試。
 
@@ -144,7 +144,7 @@ missing
 
 有生物攻擊玩家、玩家碰到熔岩，或玩家暫停 AI 時，跟所有動作一樣立刻結束，回傳錯誤。錯誤會寫出放了幾塊、還剩幾塊，以及墊腳的方塊在哪裡：`; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`。單人遊戲因為選單一直暫停、超過一次呼叫的時間時，`TIMEOUT` 也會寫出這些。
 
-要花多久：實測一棟 9 乘 9 的房子，有地板、4 格高的牆、平的屋頂和兩扇窗，共 288 塊，花了 113 秒，也就是呼叫一次。
+要花多久：實測一棟 9 乘 9 的房子，有地板、4 格高的牆、平的屋頂和兩扇窗，共 288 塊，花了 113 秒，也就是呼叫一次。同樣的時間裡，20 乘 20 的房子放了 461 塊；要一直墊腳的柱子放了 224 塊。
 
 ## 畫面上的顯示
 
@@ -154,7 +154,7 @@ missing
 
 - 只走得通的路才走得到工地。沒有路時，先用 [make_path](make_path.zh-TW.md) 開一條。
 - 不會開門，所以門關著時，沒辦法從外面進去擺家具。玩家在裡面就可以。
-- 只挖植物，而且只挖要放方塊的那一格。
+- 只挖不會傷人、也不是有人種的野生植物，例如花，而且只挖要放方塊的那一格。甜莓叢、樹苗、農作物和凋零玫瑰都會留著，並寫出原因。
 - 收回墊腳方塊時，掉到旁邊的不會特地去撿。離玩家夠近的，會跟平常一樣自動撿起來。
 - 時間到了，或被別的事中斷時，上面可能已經放好，下面最多 5 層卻還有缺的。
 - 被別的事立刻中斷時，墊腳的方塊會留著。下一次呼叫不會記得它們，要用 [break_block](break_block.zh-TW.md) 挖掉。
