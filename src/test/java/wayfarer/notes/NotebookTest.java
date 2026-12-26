@@ -29,8 +29,8 @@ class NotebookTest {
 	@BeforeEach
 	void setUp() {
 		folder = world.resolve("wayfarer");
-		file = folder.resolve(NotesFile.NAME);
-		notebook = Notebook.ofSave(world);
+		file = folder.resolve("notes.json");
+		notebook = ofSave(world);
 	}
 
 	@Test
@@ -45,7 +45,7 @@ class NotebookTest {
 		assertEquals("OK name=bed n=1", notebook.write("bed", "12,64,-5 & \"north\"\nof the river, 床").text());
 		assertEquals("OK name=wish n=2", notebook.write("wish", "a cabin\\ <3").text());
 		assertEquals("OK n=2\n- note name=bed text=\"12,64,-5 & 'north' of the river, 床\"\n- note name=wish text=\"a cabin\\ <3\"",
-			Notebook.ofSave(world).read().text());
+			ofSave(world).read().text());
 		assertEquals(List.of("wayfarer", "wayfarer/notes.json"), in(world));
 		assertEquals("{\n  \"bed\": \"12,64,-5 & 'north' of the river, 床\",\n  \"wish\": \"a cabin\\\\ <3\"\n}", Files.readString(file));
 	}
@@ -156,19 +156,19 @@ class NotebookTest {
 
 	@Test
 	void aWorldThatIsGoneIsNotMadeAnew() throws Exception {
-		Notebook gone = Notebook.ofSave(world.resolve("deleted"));
+		Notebook gone = ofSave(world.resolve("deleted"));
 		assertTrue(gone.write("bed", "x").text().startsWith("ERR NOT_SAVED | the file with the notes cannot be written (NoSuchFileException)"));
 		assertEquals(List.of(), in(world));
 	}
 
 	@Test
 	void eachWorldOnAServerHasAFileOfItsOwnInTheFolderOfTheGame() throws Exception {
-		Notebook friend = Notebook.ofServer(world, "lan-1");
+		Notebook friend = ofServer("lan-1");
 		assertEquals("OK n=0", friend.read().text());
 		assertEquals(List.of(), in(world), "reading makes no folder");
 		assertEquals("OK name=bed n=1", friend.write("bed", "in the cabin").text());
-		assertEquals("OK name=bed n=1", Notebook.ofServer(world, "lan-2").write("bed", "by the mine").text());
-		assertEquals("OK n=1\n- note name=bed text=\"in the cabin\"", Notebook.ofServer(world, "lan-1").read().text());
+		assertEquals("OK name=bed n=1", ofServer("lan-2").write("bed", "by the mine").text());
+		assertEquals("OK n=1\n- note name=bed text=\"in the cabin\"", ofServer("lan-1").read().text());
 		assertEquals("OK n=0", notebook.read().text(), "a save folder with the same place");
 		assertEquals(List.of("wayfarer", "wayfarer/notes", "wayfarer/notes/lan-1", "wayfarer/notes/lan-1/notes.json", "wayfarer/notes/lan-2",
 			"wayfarer/notes/lan-2/notes.json"), in(world));
@@ -176,7 +176,7 @@ class NotebookTest {
 
 	@Test
 	void theUserIsToldWhereADamagedFileOfAServerIs() throws Exception {
-		Notebook friend = Notebook.ofServer(world, "lan-1");
+		Notebook friend = ofServer("lan-1");
 		friend.write("bed", "in the cabin");
 		Files.writeString(folder.resolve("notes/lan-1/notes.json"), "first");
 		assertEquals("ERR NOT_READ | the file with the notes is damaged: it is not JSON | hint=tell the user, who can repair "
@@ -190,10 +190,18 @@ class NotebookTest {
 		List<CompletableFuture<Void>> calls = new ArrayList<>();
 		for (int i = 0; i < 20; i++) {
 			String name = "n" + i;
-			calls.add(CompletableFuture.runAsync(() -> Notebook.ofSave(world).write(name, "x")));
+			calls.add(CompletableFuture.runAsync(() -> ofSave(world).write(name, "x")));
 		}
 		calls.forEach(CompletableFuture::join);
 		assertTrue(notebook.read().text().startsWith("OK n=20\n"));
+	}
+
+	private static Notebook ofSave(Path save) {
+		return new Notebook(WorldFolder.ofSave(save));
+	}
+
+	private Notebook ofServer(String key) {
+		return new Notebook(WorldFolder.ofServer(world, key));
 	}
 
 	private void assertDamaged(String why, String content) throws IOException {
