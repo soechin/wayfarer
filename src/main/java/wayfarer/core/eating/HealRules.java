@@ -11,6 +11,7 @@ import java.util.List;
 public final class HealRules {
 	/** Vanilla: with so many food points the player is not hungry ({@code FoodData.needsFood}), and heals fastest ({@code FoodData.tick}). */
 	static final int FULL = 20;
+	private static final String AGAINST_FIRE = "fire_resistance";
 	/**
 	 * Derived: how much saturation 1 health costs. Vanilla: each adds 6 exhaustion, and 4 of that take 1 saturation ({@code FoodData.tick}). With 6
 	 * saturation or more it comes every 10 ticks, which is twice as fast as fire hurts, and with less, only a part of it. Cost: the last health comes more
@@ -76,6 +77,18 @@ public final class HealRules {
 		return can.stream().filter(remedy -> !remedy.food().anyTime()).max(Comparator.comparingDouble(Remedy::saturation)).map(Remedy::food).orElse(null);
 	}
 
+	/** What keeps fire and lava from hurting the player, or null if they have nothing of the kind or need it no more. What does nothing else goes first. */
+	public static Food againstFire(List<Remedy> carried, List<Effect> on) {
+		if (on.stream().anyMatch(HealRules::isAgainstFire)) return null;
+		return carried.stream().filter(remedy -> remedy.food().danger() == null && remedy.food().anyTime())
+			.filter(remedy -> remedy.effects().stream().anyMatch(HealRules::isAgainstFire))
+			.min(Comparator.comparingInt(remedy -> remedy.effects().size())).map(Remedy::food).orElse(null);
+	}
+
+	private static boolean isAgainstFire(Effect effect) {
+		return effect.id().equals(AGAINST_FIRE);
+	}
+
 	/** How much health an effect gives or saves one who burns. */
 	private static double health(Effect effect) {
 		return switch (effect.id()) {
@@ -86,7 +99,7 @@ public final class HealRules {
 			// Vanilla: HealOrHarmMobEffect.applyEffectTick.
 			case "instant_health" -> 4 << effect.level();
 			// Vanilla: fire takes 1 every 20 ticks (Entity.baseTick), and lava more.
-			case "fire_resistance" -> effect.ticks() / (double) WaitLimits.SECOND;
+			case AGAINST_FIRE -> effect.ticks() / (double) WaitLimits.SECOND;
 			default -> 0;
 		};
 	}

@@ -25,10 +25,6 @@ public final class Escaping implements Reflex {
 	 * it. Cost: a way out that opens meanwhile is not taken before that.
 	 */
 	public static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
-	/** The hint in the line of news when there is no shore. The potion comes first, because it is what keeps the player alive meanwhile. */
-	static final String WITHOUT_A_SHORE = "when you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance] first; then "
-		+ Walking.LOWER_THE_EDGE;
-
 	private final ReflexNews news;
 	private final EscapeTries tries = new EscapeTries(LEFT_ALONE);
 
@@ -49,17 +45,16 @@ public final class Escaping implements Reflex {
 		}
 		long now = player.level().getGameTime();
 		if (!tries.looks(now)) return null;
-		Shore.Way way = Shore.ashore(player);
-		if (way.none()) {
+		if (!Shore.isKnown(player)) return null;
+		Escape escape = new Escape(player);
+		if (!escape.begins()) {
 			tries.inVain(now);
-			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", WITHOUT_A_SHORE).toString());
+			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", Walking.LOWER_THE_EDGE).toString());
+			return null;
 		}
-		if (way.walk() == null) return null;
 		tries.begin();
-		EscapeProgress progress = new EscapeProgress();
-		progress.next(true, true, false);
 		news.begin(Reaction.escape());
-		return new Escape(player, progress, way.walk());
+		return escape;
 	}
 
 	@Override

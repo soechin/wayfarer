@@ -4,9 +4,13 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.eating.Eating;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Health;
+import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.escaping.EscapeProgress;
 import wayfarer.core.escaping.EscapeProgress.Next;
 import wayfarer.core.hud.HudText;
@@ -22,24 +26,30 @@ import java.util.List;
 final class Escape implements Action {
 	private static final String NO_SHORE = "no_shore";
 	private final LocalPlayer player;
-	private final EscapeProgress progress;
+	private final EscapeProgress progress = new EscapeProgress();
 	private final Dousing dousing;
-	/** What they are doing of it now, and how. */
-	private Next now = Next.ASHORE;
+	/** For when they do nothing of it. */
+	private final ClientInput rest = new RestInput();
+	/** What they are doing of it now. */
+	private Next now;
+	/** How they do it, or null while they are in the air. */
 	private Action part;
-	/** What they can have now against what the fire takes, or null. */
+	/** What they can have now against the lava or against what the fire takes, or null. */
 	private Eating.Healing healing;
 	private final List<String> ate = new ArrayList<>();
+	private int dug;
+	/** How many ticks they have been in the air without doing anything. */
+	private int airborne;
 
-	/**
-	 * @param progress has said that they swim ashore first
-	 * @param ashore   the way there
-	 */
-	Escape(LocalPlayer player, EscapeProgress progress, Action ashore) {
+	/** For a player who is in lava. */
+	Escape(LocalPlayer player) {
 		this.player = player;
-		this.progress = progress;
 		dousing = new Dousing(player);
-		part = ashore;
+	}
+
+	/** Begins with the first part; answers whether there is anything that they can do. */
+	boolean begins() {
+		return next() == null;
 	}
 
 	@Override
@@ -54,7 +64,7 @@ final class Escape implements Action {
 
 	@Override
 	public ClientInput input() {
-		return part.input();
+		return part == null ? rest : part.input();
 	}
 
 	/** Nobody waits for it. */
@@ -72,19 +82,30 @@ final class Escape implements Action {
 	@Override
 	public ToolResult tick() {
 		progress.tick(player.isInLava());
-		boolean over = now == Next.BATHE && !Dousing.burns(player) || now == Next.EAT && player.isInLava();
-		ToolResult result = over ? part.interrupted(Interruption.IN_LAVA) : part.tick();
-		if (result == null) return null;
-		if (now == Next.EAT && result.ok()) ate.add(healing.name());
-		return next();
+		if (part != null) {
+			boolean over = now == Next.BATHE && !Dousing.burns(player) || now == Next.EAT && player.isInLava();
+			ToolResult result = over ? part.interrupted(Interruption.IN_LAVA) : part.tick();
+			if (result == null) return null;
+			if ((now == Next.EAT || now == Next.DRINK) && result.ok()) ate.add(healing.name());
+			countDug();
+			part = null;
+		}
+		// Who has only bobbed up out of the lava is not out of it, and falls back to where a way can begin.
+		boolean inTheAir = player.isInLava() ? !Shore.isKnown(player) : PlayerMotion.inTheAir(player);
+		airborne = inTheAir ? airborne + 1 : 0;
+		return airborne > 0 && airborne <= WaitLimits.LANDING ? null : next();
 	}
 
 	/** Begins what comes next, or answers the reply when that is nothing. */
 	private ToolResult next() {
-		healing = Eating.healing(player, progress.loses());
-		now = progress.next(player.isInLava(), Dousing.burns(player), healing != null);
+		Shore.Way ashore = player.isInLava() ? Shore.ashore(player) : null;
+		healing = ashore == null ? Eating.healing(player, progress.loses()) : Eating.againstLava(player);
+		now = ashore == null ? progress.ashore(Dousing.burns(player), healing != null)
+			: progress.inLava(ashore.walk() == null ? EscapeProgress.NO_SHORE : ashore.steps());
 		part = switch (now) {
-			case ASHORE -> Shore.ashore(player).walk();
+			case DRINK -> healing == null ? null : healing.meal();
+			case DIG -> Breach.of(player);
+			case ASHORE -> ashore.walk();
 			case AWAY -> Shore.away(player).walk();
 			case POUR -> dousing.pour();
 			case TAKE_BACK -> dousing.takeBack();
@@ -94,12 +115,16 @@ final class Escape implements Action {
 		};
 		if (part != null) return null;
 		return switch (now) {
-			case ASHORE -> over(NO_SHORE);
+			case ASHORE, DIG -> over(NO_SHORE);
 			case STUCK -> over("stuck");
 			case OUT -> over(null);
 			// What is not possible, such as to pour without a bucket, is left out.
-			case AWAY, POUR, TAKE_BACK, BATHE, EAT -> next();
+			case DRINK, AWAY, POUR, TAKE_BACK, BATHE, EAT -> next();
 		};
+	}
+
+	private void countDug() {
+		if (part instanceof Breach breach) dug += breach.dug();
 	}
 
 	/** Whether they go into water so many steps away now. If they would not get there, they eat first, and without food they try. */
@@ -110,7 +135,8 @@ final class Escape implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		// It lets go of the keys.
-		part.interrupted(why);
+		if (part != null) part.interrupted(why);
+		countDug();
 		return over(why.word(player));
 	}
 
@@ -121,7 +147,7 @@ final class Escape implements Action {
 		return ToolResult.ok(Kv.of("in_lava").put("out", stopped == null ? true : null).put("stopped", stopped)
 			.put("pos", here ? Coords.block(player.getX(), player.getY(), player.getZ()) : null).put("health", player.getHealth())
 			.put("burning", Dousing.burns(player) ? true : null)
-			.put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured))
-			.quote("hint", NO_SHORE.equals(stopped) ? Escaping.WITHOUT_A_SHORE : null));
+			.put("dug", dug > 0 ? dug : null).put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured))
+			.quote("hint", NO_SHORE.equals(stopped) ? Walking.LOWER_THE_EDGE : null));
 	}
 }

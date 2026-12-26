@@ -2405,12 +2405,30 @@ What a player who is in lava does next.
 | `ashoreFirstAndThenAwayFromTheEdge` | Swims ashore, walks away from the edge, and is out |
 | `whoeverGetsBackIntoItBeginsAnew` | Back in lava on the way, they swim ashore again |
 | `whoeverDoesNotGetOutGivesUp` | After 5 swims that did not get them out they stop |
+| `withoutAShoreTheyDrinkAndDig` | Without a shore they drink against the lava, dig, and swim ashore then |
+| `whoeverDigsInVainGivesUp` | After digging 5 times in vain they stop; before each time they drink again if they can |
+| `whereTheShoreIsTooFarTheyDrinkFirst` | From 3 steps off the shore they drink once before they swim |
 | `whoeverBurnsPoursWaterAndTakesItBack` | Away from the edge, one who burns pours water and takes it back |
 | `whoeverStillBurnsAfterThatWalksIntoWater` | If that has not helped, they walk into water, and after that they are done |
 | `withoutWaterTheyEatAndThenLookForItAgain` | Eats when there is no way into water, looks for one again after each meal, and stops when the fire is out |
 | `theFireTakesOneHealthASecondForFifteenSeconds` | Knows how much health the fire still takes, counted from the last time in lava |
 | `whatBurnsLongerIsNoReasonToEat` | After that time they do not eat against a fire |
 | `waterIsNearEnoughIfTheyGetThereAlive` | Water counts only if the health lasts for the way there |
+
+### DugEdgeTest
+
+What to dig when the edge of the lava is too high to climb.
+
+| Test | What it checks |
+|---|---|
+| `aWallIsDugForTheWholeBody` | In a high wall, the 2 blocks above the height of the lava |
+| `anEdgeOneBlockTooHighIsLowered` | Only the block that is there |
+| `whatIsDugSoonerGoesFirst` | A place farther away where the blocks take less time |
+| `whatHasToStayIsAWall` | Not where a block has to stay |
+| `aLowCeilingIsDugOverTheEdge` | Also the block over the player's head, where they climb |
+| `aCeilingRightAboveTheLavaIsDugOnTheWay` | And one that is right above the lava on the way |
+| `whoeverIsAtTheBottomDigsAboveTheSurface` | From the bottom it is the same, after coming up |
+| `nothingElseIsRoom` | What is lower or higher stays as it is, and so do lava and what is not loaded |
 
 ### EscapeTriesTest
 
@@ -2465,6 +2483,8 @@ What a player who burns eats or drinks to live.
 | `ifNothingIsEnoughWhatGivesMostGoesFirst` | Otherwise what gives the most; food that does not make them full gives nothing yet |
 | `foodThatDoesNotMakeThemFullIsBetterThanNothing` | But without anything else they eat that |
 | `anEffectThatTheyHaveDoesNotCountTwice` | No second golden apple while the first one works; another effect that the player has does not matter |
+| `inLavaTheyDrinkWhatKeepsItFromHurting` | In lava a potion of fire resistance, or else an enchanted golden apple, unless it works already |
+| `whatIsHarmfulOrCannotBeEatenIsNotForLavaEither` | But not when it is harmful or cannot be eaten at any time |
 | `whatDoesNotHelpStaysInTheInventory` | Not what is harmful, does nothing for the health, or cannot be eaten now |
 
 ### EatProgressTest

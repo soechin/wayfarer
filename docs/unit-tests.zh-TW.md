@@ -2405,12 +2405,30 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `ashoreFirstAndThenAwayFromTheEdge` | 先游上岸，再離開岸邊，然後就結束 |
 | `whoeverGetsBackIntoItBeginsAnew` | 途中又掉進熔岩時，重新游上岸 |
 | `whoeverDoesNotGetOutGivesUp` | 游了 5 次還是出不去就停止 |
+| `withoutAShoreTheyDrinkAndDig` | 沒有岸時，先喝能擋住熔岩的東西，再挖，然後游上岸 |
+| `whoeverDigsInVainGivesUp` | 挖了 5 次都沒用就停止；每次挖之前，能喝就再喝 |
+| `whereTheShoreIsTooFarTheyDrinkFirst` | 離岸 3 步以上時，先喝一次再游 |
 | `whoeverBurnsPoursWaterAndTakesItBack` | 離開岸邊後身上還著火，就倒水再收回來 |
 | `whoeverStillBurnsAfterThatWalksIntoWater` | 這樣還沒熄掉就走進水裡，之後就結束 |
 | `withoutWaterTheyEatAndThenLookForItAgain` | 走不到水裡就吃東西，每吃完一樣再找一次水，火熄了就停 |
 | `theFireTakesOneHealthASecondForFifteenSeconds` | 從最後一次碰到熔岩算起，知道火還會扣多少血 |
 | `whatBurnsLongerIsNoReasonToEat` | 過了這段時間還在燒，就不再為了火吃東西 |
 | `waterIsNearEnoughIfTheyGetThereAlive` | 血量撐得到水邊，才算來得及 |
+
+### DugEdgeTest
+
+熔岩的坑邊太高、爬不上去時，要挖哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWallIsDugForTheWholeBody` | 牆很高時，挖熔岩表面以上的 2 個方塊 |
+| `anEdgeOneBlockTooHighIsLowered` | 只高一格時，只挖那一個 |
+| `whatIsDugSoonerGoesFirst` | 遠一點但挖得比較快的地方優先 |
+| `whatHasToStayIsAWall` | 有方塊不能挖的地方不選 |
+| `aLowCeilingIsDugOverTheEdge` | 天花板太低時，爬上去的地方連頭上的方塊也挖 |
+| `aCeilingRightAboveTheLavaIsDugOnTheWay` | 途中緊貼熔岩的天花板也挖 |
+| `whoeverIsAtTheBottomDigsAboveTheSurface` | 在坑底時也一樣，先浮上來 |
+| `nothingElseIsRoom` | 更低或更高的方塊、熔岩，還有沒載入的地方都維持原樣 |
 
 ### EscapeTriesTest
 
@@ -2465,6 +2483,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `ifNothingIsEnoughWhatGivesMostGoesFirst` | 都不夠時吃補最多的；吃了還不飽的食物暫時不算有補血 |
 | `foodThatDoesNotMakeThemFullIsBetterThanNothing` | 但沒有別的東西時還是會吃 |
 | `anEffectThatTheyHaveDoesNotCountTwice` | 金蘋果的效果還在時，不會再吃一個；身上有別的效果則沒關係 |
+| `inLavaTheyDrinkWhatKeepsItFromHurting` | 在熔岩裡喝抗火藥水，沒有就吃附魔金蘋果；效果還在時不用 |
+| `whatIsHarmfulOrCannotBeEatenIsNotForLavaEither` | 有害的、或不是隨時能吃的就不行 |
 | `whatDoesNotHelpStaysInTheInventory` | 有害的、對血量沒有幫助的、現在吃不下的，都不吃 |
 
 ### EatProgressTest

@@ -35,9 +35,10 @@ import static wayfarer.gametest.MobScene.summon;
  * so much health that they live through all of it.
  */
 public class LavaGameTest implements FabricClientGameTest {
-	/** The end of a reply when there is no shore. */
-	private static final String NO_SHORE = "\n- in_lava way_out=false hint=\"when you carry a potion with kind=fire_resistance, call eat with potion[fire_resistance]"
-		+ " first; then lower the edge to the height of the lava with break_block, then call get_status until it says that you are out\"";
+	private static final String LOWER_THE_EDGE = "hint=\"lower the edge to the height of the lava with break_block, then call get_status until it says that you are out\"";
+	/** The end of a reply when there is no shore, and nothing that the player can do about it by themselves. */
+	private static final String NO_SHORE = "\n- in_lava way_out=false " + LOWER_THE_EDGE;
+	private static final String AGAINST_FIRE = "potion[potion_contents=fire_resistance]";
 	private static final int HALF = 12;
 	private static final int DEPTH = 9;
 	/** Lava from here to here, 3 blocks deep and level with the floor. */
@@ -78,6 +79,9 @@ public class LavaGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			saysWhenThereIsNoShore(ctx, server, mcp);
+			digsIntoTheEdge(ctx, server, mcp);
+			digsWhatIsBuiltOnlyIfNothingElseHelps(ctx, server, mcp);
+			drinksFirstWhereTheShoreIsFar(ctx, server, mcp);
 			getsOutOnceTheEdgeIsLowered(ctx, server, mcp);
 			tellsWhenThePlayerIsInAnotherDimension(ctx, server, mcp);
 			keepsTheWaterInTheNether(ctx, server, mcp);
@@ -189,12 +193,7 @@ public class LavaGameTest implements FabricClientGameTest {
 	private static void livesThroughTheFireWithAGoldenApple(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		stand(ctx, server);
 		carry(ctx, server, 0, List.of("golden_apple"));
-		server.runOnServer(s -> {
-			BlockScene.player(s).setHealth(20);
-			BlockScene.player(s).getFoodData().setSaturation(0);
-		});
-		// What has hurt them before would put off the first burn.
-		ctx.waitTicks(20);
+		ordinary(ctx, server);
 		mcp.call(ctx, "get_status");
 		into(ctx, server, POOL, Y);
 		awaitKeyboardAgain(ctx);
@@ -254,11 +253,9 @@ public class LavaGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 	}
 
-	/** The edge is one block higher than a swimmer gets. The player stays at the surface, and the AI can act, as with a potion against fire. */
+	/** The edge is one block higher than a swimmer gets, and nobody digs stone by hand there. The player stays at the surface, and the AI can act. */
 	private static void saysWhenThereIsNoShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		int edge = POOL + 1;
-		server.runCommand("fill -" + edge + " " + FEET + " -" + edge + " " + edge + " " + FEET + " " + edge + " stone");
-		server.runCommand("fill -" + POOL + " " + FEET + " -" + POOL + " " + POOL + " " + FEET + " " + POOL + " air");
+		edge(server, 1, "stone");
 		stand(ctx, server);
 		mcp.call(ctx, "get_status");
 		into(ctx, server, 0, Y);
@@ -273,17 +270,74 @@ public class LavaGameTest implements FabricClientGameTest {
 		stand(ctx, server);
 	}
 
-	/** In the pool from before. What get_status and goto tell the AI to do there helps: the player looks for a way again and swims ashore. */
-	private static void getsOutOnceTheEdgeIsLowered(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		carry(ctx, server, 0, List.of("diamond_pickaxe", "potion[potion_contents=fire_resistance]"));
+	/** With walls 3 blocks high around the pool, and the health of an ordinary player: they drink, dig room for the body, and climb into it. */
+	private static void digsIntoTheEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		edge(server, 3, "stone");
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("diamond_pickaxe", AGAINST_FIRE));
+		ordinary(ctx, server);
 		mcp.call(ctx, "get_status");
 		into(ctx, server, 1, Y);
-		JsonObject potion = new JsonObject();
-		potion.addProperty("item", "potion[fire_resistance]");
-		String drunk = mcp.call(ctx, "eat", potion);
-		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !endsWithNoShoreOnce(drunk)) throw new AssertionError("to drink in the lava: " + drunk);
+		awaitKeyboardAgain(ctx);
+		checkDrunk("pos=" + text(AWAY), "dug=2 ", mcp.call(ctx, "get_status"), "between high walls");
+		server.runCommand("effect clear @p");
+	}
+
+	/** The edge is of cobblestone, but for one block of stone in the west, which is farther away than the east. */
+	private static void digsWhatIsBuiltOnlyIfNothingElseHelps(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		int west = -AWAY.getX();
+		pool(ctx, server);
+		edge(server, 1, "cobblestone");
+		place(ctx, server, new BlockPos(west + 1, FEET, 0), "stone");
+		digsOneBlock(ctx, server, mcp, new BlockPos(west, FEET, 0), "with one natural block");
+		pool(ctx, server);
+		edge(server, 1, "cobblestone");
+		digsOneBlock(ctx, server, mcp, AWAY, "with none");
+	}
+
+	private static void digsOneBlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos out, String when) {
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("diamond_pickaxe", AGAINST_FIRE));
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 1, Y);
+		awaitKeyboardAgain(ctx);
+		checkDrunk("pos=" + text(out), "dug=1 ", mcp.call(ctx, "get_status"), when);
+		server.runCommand("effect clear @p");
+	}
+
+	/** From 4 steps away the lava alone would kill them on the way. */
+	private static void drinksFirstWhereTheShoreIsFar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of(AGAINST_FIRE));
+		ordinary(ctx, server);
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 0, Y);
+		awaitKeyboardAgain(ctx);
+		checkDrunk("pos=\\S+", "", mcp.call(ctx, "get_status"), "far from the shore");
+		server.runCommand("effect clear @p");
+	}
+
+	/**
+	 * Between barrels, which the player leaves alone by themselves. What get_status and goto tell the AI to do there helps: the player looks for a way
+	 * again and swims ashore.
+	 */
+	private static void getsOutOnceTheEdgeIsLowered(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		edge(server, 1, "barrel");
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("diamond_axe", AGAINST_FIRE));
+		mcp.call(ctx, "get_status");
+		into(ctx, server, 1, Y);
+		// They begin to get out in the tick after they got in.
+		ctx.waitTick();
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\\n- in_lava stopped=no_shore pos=\\S+ health=\\S+ ate=potion\\[fire_resistance\\] " + LOWER_THE_EDGE)) {
+			throw new AssertionError("between barrels: " + told);
+		}
 		String broken = mcp.call(ctx, "break_block", target(new BlockPos(POOL + 1, FEET, 0)));
-		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("the edge from within the lava: " + broken);
+		if (!broken.startsWith("OK broke=barrel ")) throw new AssertionError("the edge from within the lava: " + broken);
 		// Not until the input is another one than the keyboard: it is already, because it keeps them at the surface.
 		ctx.waitFor(mc -> mc.player.onGround() && !mc.player.isInLava(), Escaping.LEFT_ALONE + ESCAPE);
 		checkEvent("in_lava out=true ", mcp.call(ctx, "get_status"), "after lowering the edge");
@@ -332,6 +386,23 @@ public class LavaGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, 0)).is(Blocks.LAVA));
 	}
 
+	/** Raises the edge of the {@link #pool} by so many blocks. */
+	private static void edge(TestServerContext server, int height, String block) {
+		int edge = POOL + 1;
+		int top = Y + height;
+		server.runCommand("fill -" + edge + " " + FEET + " -" + edge + " " + edge + " " + top + " " + edge + " " + block);
+		server.runCommand("fill -" + POOL + " " + FEET + " -" + POOL + " " + POOL + " " + top + " " + POOL + " air");
+	}
+
+	/** Gives the player 20 health, of which nothing comes back, and lets the last burn pass, which would put off the first one. */
+	private static void ordinary(ClientGameTestContext ctx, TestServerContext server) {
+		server.runOnServer(s -> {
+			BlockScene.player(s).setHealth(20);
+			BlockScene.player(s).getFoodData().setSaturation(0);
+		});
+		ctx.waitTicks(20);
+	}
+
 	/** Puts the player beside the pool, with full health and without fire. */
 	private static void stand(ClientGameTestContext ctx, TestServerContext server) {
 		GotoDriver.teleport(ctx, server, TARGET.getX(), TARGET.getY(), TARGET.getZ());
@@ -377,6 +448,13 @@ public class LavaGameTest implements FabricClientGameTest {
 	private static void checkAte(String ate, String actual, String when) {
 		if (!actual.matches("(?s).*\\n- in_lava out=true pos=" + text(AWAY) + " health=\\S+ burning=true ate=" + ate + "$")) {
 			throw new AssertionError(when + ": expected to have eaten " + ate + " but was <" + actual + ">");
+		}
+	}
+
+	/** That the player is out and alive, and has drunk against the fire. */
+	private static void checkDrunk(String place, String dug, String actual, String when) {
+		if (!actual.matches("(?s).*\\n- in_lava out=true " + place + " health=[\\d.]+ " + dug + "ate=potion\\[fire_resistance\\]$")) {
+			throw new AssertionError(when + ": the player should have drunk and be out, but was <" + actual + ">");
 		}
 	}
 

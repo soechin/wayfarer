@@ -75,7 +75,17 @@ public final class Eating {
 		FoodData fed = player.getFoodData();
 		Food food = HealRules.choose(Foods.remedies(player), new HealRules.Body(Health.left(player), fed.getFoodLevel(),
 			fed.getSaturationLevel(), Effects.on(player)), loses);
-		if (food == null) return null;
+		return food == null ? null : meal(player, food);
+	}
+
+	/** What keeps lava from hurting the player, or null if they have nothing of the kind or need it no more, see {@link HealRules#againstFire}. */
+	public static Healing againstLava(LocalPlayer player) {
+		if (player.getAbilities().invulnerable) return null;
+		Food food = HealRules.againstFire(Foods.remedies(player), Effects.on(player));
+		return food == null ? null : meal(player, food);
+	}
+
+	private static Healing meal(LocalPlayer player, Food food) {
 		Item item = player.getInventory().getItem(Carried.slot(player, stack -> food.equals(Foods.of(stack)))).getItem();
 		return new Healing(food.name(), new Meal(player, item, food.name(), food));
 	}

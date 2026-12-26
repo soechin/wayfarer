@@ -24,52 +24,76 @@ class EscapeProgressTest {
 
 	@Test
 	void ashoreFirstAndThenAwayFromTheEdge() {
-		assertEquals(Next.ASHORE, progress.next(true, true, false));
-		assertEquals(Next.AWAY, progress.next(false, false, false));
-		assertEquals(Next.OUT, progress.next(false, false, false));
+		assertEquals(Next.ASHORE, progress.inLava(1));
+		assertEquals(Next.AWAY, progress.ashore(false, false));
+		assertEquals(Next.OUT, progress.ashore(false, false));
 	}
 
 	@Test
 	void whoeverGetsBackIntoItBeginsAnew() {
-		progress.next(true, true, false);
-		progress.next(false, true, false);
-		assertEquals(Next.ASHORE, progress.next(true, true, false));
-		assertEquals(Next.AWAY, progress.next(false, true, false));
+		progress.inLava(1);
+		progress.ashore(true, false);
+		assertEquals(Next.ASHORE, progress.inLava(1));
+		assertEquals(Next.AWAY, progress.ashore(true, false));
 	}
 
 	@Test
 	void whoeverDoesNotGetOutGivesUp() {
-		for (int i = 0; i < EscapeProgress.SWIMS; i++) assertEquals(Next.ASHORE, progress.next(true, true, false));
-		assertEquals(Next.STUCK, progress.next(true, true, false));
+		for (int i = 0; i < EscapeProgress.SWIMS; i++) assertEquals(Next.ASHORE, progress.inLava(1));
+		assertEquals(Next.STUCK, progress.inLava(1));
+	}
+
+	@Test
+	void withoutAShoreTheyDrinkAndDig() {
+		assertEquals(Next.DRINK, progress.inLava(EscapeProgress.NO_SHORE));
+		assertEquals(Next.DIG, progress.inLava(EscapeProgress.NO_SHORE));
+		assertEquals(Next.ASHORE, progress.inLava(1));
+	}
+
+	@Test
+	void whoeverDigsInVainGivesUp() {
+		for (int i = 0; i < EscapeProgress.DIGS; i++) {
+			assertEquals(Next.DRINK, progress.inLava(EscapeProgress.NO_SHORE), "again, because the potion can be over");
+			assertEquals(Next.DIG, progress.inLava(EscapeProgress.NO_SHORE));
+		}
+		progress.inLava(EscapeProgress.NO_SHORE);
+		assertEquals(Next.STUCK, progress.inLava(EscapeProgress.NO_SHORE));
+	}
+
+	@Test
+	void whereTheShoreIsTooFarTheyDrinkFirst() {
+		assertEquals(Next.DRINK, progress.inLava(EscapeProgress.FAR));
+		assertEquals(Next.ASHORE, progress.inLava(EscapeProgress.FAR), "only once");
+		assertEquals(Next.ASHORE, new EscapeProgress().inLava(EscapeProgress.FAR - 1));
 	}
 
 	@Test
 	void whoeverBurnsPoursWaterAndTakesItBack() {
-		progress.next(false, true, false);
-		assertEquals(Next.POUR, progress.next(false, true, false));
-		assertEquals(Next.TAKE_BACK, progress.next(false, false, false));
-		assertEquals(Next.OUT, progress.next(false, false, false));
+		progress.ashore(true, false);
+		assertEquals(Next.POUR, progress.ashore(true, false));
+		assertEquals(Next.TAKE_BACK, progress.ashore(false, false));
+		assertEquals(Next.OUT, progress.ashore(false, false));
 	}
 
 	@Test
 	void whoeverStillBurnsAfterThatWalksIntoWater() {
-		progress.next(false, true, false);
-		progress.next(false, true, false);
-		assertEquals(Next.TAKE_BACK, progress.next(false, true, false));
-		assertEquals(Next.BATHE, progress.next(false, true, false));
-		assertEquals(Next.OUT, progress.next(false, true, false), "nothing else helps");
+		progress.ashore(true, false);
+		progress.ashore(true, false);
+		assertEquals(Next.TAKE_BACK, progress.ashore(true, false));
+		assertEquals(Next.BATHE, progress.ashore(true, false));
+		assertEquals(Next.OUT, progress.ashore(true, false), "nothing else helps");
 	}
 
 	@Test
 	void withoutWaterTheyEatAndThenLookForItAgain() {
-		progress.next(false, true, true);
-		progress.next(false, true, true);
-		progress.next(false, true, true);
-		assertEquals(Next.BATHE, progress.next(false, true, true));
-		assertEquals(Next.EAT, progress.next(false, true, true));
-		assertEquals(Next.BATHE, progress.next(false, true, true), "with more health it can be near enough");
-		assertEquals(Next.EAT, progress.next(false, true, true));
-		assertEquals(Next.OUT, progress.next(false, false, true), "without fire they do not eat");
+		progress.ashore(true, true);
+		progress.ashore(true, true);
+		progress.ashore(true, true);
+		assertEquals(Next.BATHE, progress.ashore(true, true));
+		assertEquals(Next.EAT, progress.ashore(true, true));
+		assertEquals(Next.BATHE, progress.ashore(true, true), "with more health it can be near enough");
+		assertEquals(Next.EAT, progress.ashore(true, true));
+		assertEquals(Next.OUT, progress.ashore(false, true), "without fire they do not eat");
 	}
 
 	@Test
@@ -86,8 +110,8 @@ class EscapeProgressTest {
 	void whatBurnsLongerIsNoReasonToEat() {
 		for (int i = 0; i < 400; i++) progress.tick(false);
 		assertEquals(0, progress.loses());
-		for (int i = 0; i < 4; i++) progress.next(false, true, true);
-		assertEquals(Next.OUT, progress.next(false, true, true));
+		for (int i = 0; i < 4; i++) progress.ashore(true, true);
+		assertEquals(Next.OUT, progress.ashore(true, true));
 	}
 
 	@Test
