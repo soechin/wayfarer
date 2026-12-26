@@ -1,9 +1,13 @@
 package wayfarer.core.nav;
 
+import java.util.Comparator;
 import java.util.List;
 
 /** A block position. */
 public record Pos(int x, int y, int z) {
+	/** From the bottom up, there from north to south, and there from west to east. */
+	public static final Comparator<Pos> UPWARD = Comparator.comparingInt(Pos::y).thenComparingInt(Pos::z).thenComparingInt(Pos::x);
+
 	public Pos offset(int dx, int dy, int dz) {
 		return new Pos(x + dx, y + dy, z + dz);
 	}

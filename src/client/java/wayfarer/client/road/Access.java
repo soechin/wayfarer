@@ -1,0 +1,101 @@
+package wayfarer.client.road;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.ItemFlight;
+import wayfarer.client.world.Sight;
+import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Motion;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.road.Around;
+
+import java.util.function.Predicate;
+
+/** What the player gets at from where they stand, or would stand, and the way to such a place. Client thread only. */
+public final class Access {
+	/**
+	 * Design choice: a place counts as beside a block when it is not farther away than a corner of it (derived: the square root of 2 is 1.41). What drops
+	 * comes to the player there, so such places are looked for first. Cost: a longer way than to the next place from which the block is in reach.
+	 */
+	public static final double BESIDE = 1.5;
+	/**
+	 * Derived: whoever is inside a place with the whole body, as {@link Motion#isInside} tells, is at most so far off its middle to each side, 0.2. What is
+	 * reached from the middle although it is so much smaller on each side is reached from everywhere in the place.
+	 */
+	private static final double OFF_MIDDLE = 0.5 - Body.HALF_WIDTH;
+	/** Design choice: how many blocks one behind the other are looked at to find the one to begin with. Cost: with more in front, a block counts as hidden. */
+	private static final int IN_FRONT = 4;
+	/**
+	 * Design choice: how far away a block is at first, seen from above, for one search to look at as many places as for {@code goto}. For a nearer one it looks
+	 * at fewer, because it is done again and again. Cost: a longer way around than {@link #FEW_PLACES} shows is not found, so that {@code mine} digs a road,
+	 * or leaves a log.
+	 */
+	private static final int FAR = 8;
+	/** Measured for {@link PathFinder#MAX_VISITED}: half of all targets within 64 blocks are found within 1,000 places. Design choice: five times that. */
+	private static final int FEW_PLACES = 5_000;
+
+	private final LocalPlayer player;
+	private final Predicate<BlockPos> mayDig;
+
+	/** @param mayDig which blocks may be dug when they are in front of another one */
+	public Access(LocalPlayer player, Predicate<BlockPos> mayDig) {
+		this.player = player;
+		this.mayDig = mayDig;
+	}
+
+	/** Where the eyes are when the player stands in the middle of that place, or on so many blocks there. */
+	public Vec3 eyes(Grid grid, Pos place, int higher) {
+		return feet(grid, place).add(0, higher + player.getEyeHeight(Pose.STANDING), 0);
+	}
+
+	private static Vec3 feet(Grid grid, Pos place) {
+		return new Vec3(place.x() + 0.5, grid.floor(place), place.z() + 0.5);
+	}
+
+	/** Whether the hand gets so far for sure, whatever is in between. Much faster than to look. */
+	public boolean reaches(Vec3 eye, Pos block) {
+		return new AABB(BlockSurroundings.at(block)).inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE).distanceToSqr(eye) < Mth.square(player.blockInteractionRange());
+	}
+
+	/**
+	 * What to dig next to get at a block with the eyes there: the block itself when it can be seen, or one in front of it that may be dug. Null when it
+	 * cannot be got at like that.
+	 *
+	 * @param floor what the player stands on, which is neither of the two
+	 */
+	public BlockPos toDig(Vec3 eye, Pos block, Pos floor) {
+		BlockPos dig = BlockSurroundings.at(block);
+		for (int i = 0; i <= IN_FRONT && dig != null; i++) {
+			if (dig.equals(BlockSurroundings.at(floor)) || i > 0 && !mayDig.test(dig)) return null;
+			Sight sight = Sight.from(player, eye, dig);
+			if (sight.aim() != null) return dig;
+			dig = sight.blocker();
+		}
+		return null;
+	}
+
+	/** The way from {@code place} to the nearest one that {@code fits} to get at the block. */
+	public PathFinder.Result way(Grid grid, Pos place, Pos block, Predicate<Pos> fits) {
+		return PathFinder.search(grid, place, new Around(block, player.blockInteractionRange(), fits),
+			place.distance(block) > FAR ? PathFinder.MAX_VISITED : FEW_PLACES);
+	}
+
+	/** The way from {@code place} to the nearest one where the item comes to the player, wherever in it they stand. */
+	public PathFinder.Result way(Grid grid, Pos place, ItemEntity item) {
+		Pos at = BlockSurroundings.pos(item.blockPosition());
+		return PathFinder.search(grid, place, new Around(at, BESIDE, p -> picksUp(grid, p, item.getBoundingBox())), FEW_PLACES);
+	}
+
+	private boolean picksUp(Grid grid, Pos place, AABB item) {
+		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(feet(grid, place));
+		return ItemFlight.pickup(body.inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE)).intersects(item);
+	}
+}

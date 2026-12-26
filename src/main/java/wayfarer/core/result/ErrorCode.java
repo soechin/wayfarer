@@ -36,6 +36,14 @@ public enum ErrorCode {
 	NO_ITEM("use one of the blocks you carry; when none of them fits, get some first"),
 	/** place_block stopped before the block was there for good. */
 	NOT_PLACED("call place_block again; when that fails too, pick another place"),
+	/** build could not place a single block, or something ended it before it was done; the reason says how many it has placed. */
+	NOT_BUILT("call build again with the same arguments; when that fails too, place the next block with place_block"),
+	/**
+	 * level_ground could not dig or place a single block, or something ended it before it was done; the reason says how many it has dug and placed.
+	 */
+	NOT_LEVELED("call level_ground again with the same arguments; when that fails too, dig the next block with break_block or fill the next hole with place_block"),
+	/** tear_down could not take a single block away, or something ended it before it was done; the reason says how many it has broken. */
+	NOT_TORN_DOWN("call tear_down again with the same arguments; when that fails too, take the next block away with break_block"),
 	/**
 	 * The recipe book has no recipe for the item, this kind of furnace does not smelt it, a stonecutter does not make it out of that block, or an
 	 * ingredient does not change those bottles.
@@ -93,8 +101,8 @@ public enum ErrorCode {
 	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
 	NOT_BARTERED("call barter again; when that fails too, go to another piglin"),
 	/**
-	 * The file with the notes of the world cannot be read, or it is damaged; the reason says which. Or read_text stopped before the server had told
-	 * what is in the book on a lectern.
+	 * The file with the notes of the world, or the one with its unfinished building, cannot be read or is damaged; the reason says which. Or read_text
+	 * stopped before the server had told what is in the book on a lectern.
 	 */
 	NOT_READ("call it again; when that fails too, go on without it"),
 	/** write_note could not write the file; the notes from before are still there. */

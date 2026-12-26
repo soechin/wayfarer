@@ -8,7 +8,6 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.OptionalInt;
 
 /**
@@ -21,31 +20,9 @@ public final class Notebook {
 	private static final Object ONE_AT_A_TIME = new Object();
 
 	private final NotesFile file;
-	/** For the user, who may have to repair the file. */
-	private final String where;
 
-	private Notebook(Path place, String folder, String placeName) {
-		file = new NotesFile(place, folder);
-		where = folder + "/" + NotesFile.NAME + " in " + placeName;
-	}
-
-	/**
-	 * The notes of a world on this computer. They are in its save folder, so that they are copied, backed up and deleted together with it.
-	 *
-	 * @param save the save folder of the world
-	 */
-	public static Notebook ofSave(Path save) {
-		return new Notebook(save, "wayfarer", "the save folder of this world");
-	}
-
-	/**
-	 * The notes of a world on a server. They are on this computer, too, and nobody else there can read them.
-	 *
-	 * @param game the folder of the game, which has the saves in it as well
-	 * @param key  tells the world from others, see {@link wayfarer.core.notes.ServerKey}
-	 */
-	public static Notebook ofServer(Path game, String key) {
-		return new Notebook(game, "wayfarer/notes/" + key, "the folder of the game");
+	public Notebook(WorldFolder world) {
+		file = new NotesFile(world);
 	}
 
 	/** All notes, for {@code read_notes}. */
@@ -53,7 +30,7 @@ public final class Notebook {
 		synchronized (ONE_AT_A_TIME) {
 			try {
 				return ToolResult.ok(file.read().describe());
-			} catch (NotesFile.Damaged e) {
+			} catch (WorldFile.Damaged e) {
 				return damaged(e);
 			} catch (IOException e) {
 				return unreadable(e);
@@ -66,7 +43,7 @@ public final class Notebook {
 		synchronized (ONE_AT_A_TIME) {
 			try {
 				return OptionalInt.of(file.read().count());
-			} catch (NotesFile.Damaged | IOException _) {
+			} catch (WorldFile.Damaged | IOException _) {
 				return OptionalInt.empty();
 			}
 		}
@@ -83,7 +60,7 @@ public final class Notebook {
 			boolean damaged = false;
 			try {
 				before = file.read();
-			} catch (NotesFile.Damaged e) {
+			} catch (WorldFile.Damaged e) {
 				if (text == null) return damaged(e);
 				damaged = true;
 			} catch (IOException e) {
@@ -104,9 +81,9 @@ public final class Notebook {
 		}
 	}
 
-	private ToolResult damaged(NotesFile.Damaged why) {
+	private ToolResult damaged(WorldFile.Damaged why) {
 		return ToolResult.error(ErrorCode.NOT_READ, "the file with the notes is damaged: " + why.getMessage(), "tell the user, who can repair "
-			+ where + "; then go on: write_note with a text keeps a copy of it and begins a new one");
+			+ file.where() + "; then go on: write_note with a text keeps a copy of it and begins a new one");
 	}
 
 	private static ToolResult unreadable(IOException why) {

@@ -1,0 +1,71 @@
+package wayfarer.notes;
+
+import com.google.gson.JsonObject;
+import com.google.gson.stream.JsonReader;
+import wayfarer.core.building.Blueprint;
+import wayfarer.core.building.Unfinished;
+import wayfarer.core.observe.AreaReader;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** The file with the unfinished building of one world: a JSON object with its dimension, its blocks as in a call of {@code build}, and what is left. */
+final class BuildingFile extends WorldFile<Unfinished> {
+	/**
+	 * Derived: a design comes in a request of at most 1 MiB ({@code McpServer.MAX_BODY}) and is written almost as it came, and what is left of a kind takes
+	 * less than 100 bytes, as its id does.
+	 */
+	private static final int MAX_BYTES = 2 << 20;
+
+	BuildingFile(WorldFolder world) {
+		super(world, "building", MAX_BYTES, null);
+	}
+
+	/** Holds what is read to the same rules as what {@code build} takes, because anybody can change the file, or give away a world with one. */
+	@Override
+	Unfinished parse(JsonReader in) throws IOException, Damaged {
+		String dimension = null;
+		String blocks = null;
+		Map<String, Integer> left = null;
+		try {
+			while (in.hasNext()) {
+				String name = in.nextName();
+				if (name.equals("dimension") && dimension == null) dimension = in.nextString();
+				else if (name.equals("blocks") && blocks == null) blocks = in.nextString();
+				else if (name.equals("left") && left == null) left = left(in);
+				else throw new Damaged("it has something other than one building");
+			}
+		} catch (IllegalStateException | NumberFormatException _) {
+			throw new Damaged("it has a value of another kind");
+		}
+		if (dimension == null || blocks == null || left == null) throw new Damaged("it is without dimension, blocks or left");
+		if (!AreaReader.isId(dimension)) throw new Damaged("its dimension is not written like an id");
+		Blueprint design = Blueprint.read(blocks).design();
+		if (design == null) throw new Damaged("its blocks are not written as build takes them");
+		return new Unfinished(dimension, design, left);
+	}
+
+	private static Map<String, Integer> left(JsonReader in) throws IOException, Damaged {
+		Map<String, Integer> left = new LinkedHashMap<>();
+		in.beginObject();
+		while (in.hasNext()) {
+			String item = in.nextName();
+			int count = in.nextInt();
+			if (!AreaReader.isId(item) || count < 1 || left.put(item, count) != null) throw new Damaged("it has a wrong number of blocks in left");
+		}
+		in.endObject();
+		return left;
+	}
+
+	@Override
+	Object json(Unfinished building) {
+		JsonObject json = new JsonObject();
+		json.addProperty("dimension", building.dimension());
+		json.addProperty("blocks", String.join("\n", building.design().lines()));
+		JsonObject left = new JsonObject();
+		building.left().forEach(left::addProperty);
+		json.add("left", left);
+		return json;
+	}
+}

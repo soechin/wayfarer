@@ -32,6 +32,7 @@ public enum HudText {
 	BARTERING,
 	/** With the block. */
 	BREAKING,
+	BUILDING,
 	/** With the item. */
 	CRAFTING,
 	/** With the item. */
@@ -44,6 +45,7 @@ public enum HudText {
 	FISHING,
 	FOLLOWING_EYE,
 	LEAVING_LAVA,
+	LEVELING_GROUND,
 	/** With the position. */
 	MAKING_PATH,
 	/** With the block. */
@@ -59,6 +61,7 @@ public enum HudText {
 	SWITCHING,
 	/** With the item. */
 	TAKING_OFF,
+	TEARING_DOWN,
 	THROWING_EYE,
 	/** With the mob. */
 	TRADING,

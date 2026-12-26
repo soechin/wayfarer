@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
@@ -83,6 +84,11 @@ public final class PathFinder {
 	/** What a search looks for. */
 	public interface Target {
 		boolean reachedAt(Pos p);
+
+		/** The same with how long the way there takes. The search asks once for each place where a route can end, in the order of what is the most promising. */
+		default boolean reachedAt(Pos p, double ticks) {
+			return reachedAt(p);
+		}
 
 		/** How far that place is from the target, in blocks, to tell which one is the nearest when there is no way. */
 		double distance(Pos p);
@@ -193,23 +199,59 @@ public final class PathFinder {
 	}
 
 	private static Result from(Grid grid, Pos start, Target goal, int most) {
+		return new Search(grid, start, goal, most).goOn(() -> true);
+	}
+
+	/** The same search as {@link #search}, made in parts, so that a long one does not hold up the game. The world may change between two of them. */
+	public static final class Search {
+		private final Grid grid;
+		private final Pos start;
+		private final Target goal;
+		private final int most;
 		// Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the
 		// same route. In this order it goes ahead along the line, instead of trying all that is beside it first.
-		PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
+		private final PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
 			.thenComparingDouble(Node::estimate).thenComparingDouble(Node::aside).thenComparingLong(Node::order));
-		Map<Pos, Double> best = new HashMap<>();
-		Map<Pos, Pos> cameFrom = new HashMap<>();
-		long order = 0;
-		open.add(new Node(start, 0, goal.estimate(start), 0, order++));
-		best.put(start, 0.0);
-		int visited = 0;
-		Pos nearest = grid.swims(start) ? null : start;
-		while (!open.isEmpty()) {
-			Node n = open.poll();
-			if (n.cost() > best.get(n.pos())) continue;
+		private final Map<Pos, Double> best = new HashMap<>();
+		private final Map<Pos, Pos> cameFrom = new HashMap<>();
+		private long order;
+		private int visited;
+		private Pos nearest;
+
+		/** @param start where the player stands or swims; the other arguments are those of {@link #search} */
+		public Search(Grid grid, Pos start, Target goal, int most) {
+			this.grid = grid;
+			this.start = start;
+			this.goal = goal;
+			this.most = most;
+			open.add(new Node(start, 0, goal.estimate(start), 0, order++));
+			best.put(start, 0.0);
+			nearest = grid.swims(start) ? null : start;
+		}
+
+		/**
+		 * Goes on with it; answers what came of it, or null when it is not over yet.
+		 *
+		 * @param hasTime asked after each place whether to try another one
+		 */
+		public Result goOn(BooleanSupplier hasTime) {
+			while (!open.isEmpty()) {
+				Node n = open.poll();
+				if (n.cost() > best.get(n.pos())) continue;
+				Result end = visit(n);
+				if (end != null) return end;
+				if (!hasTime.getAsBoolean()) return null;
+			}
+			if (nearest == null) return Result.of(Failure.NO_SHORE, null);
+			boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
+			return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
+		}
+
+		/** Tries one place; answers the result if the search ends there, otherwise null. */
+		private Result visit(Node n) {
 			boolean swims = grid.swims(n.pos());
 			boolean canEnd = !swims && grid.canEndAt(n.pos());
-			if (canEnd && goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
+			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
 			// Once for each place and not for each move, because it reads about as many blocks as all four moves together. Whoever swims goes the
@@ -223,10 +265,8 @@ public final class PathFinder {
 				cameFrom.put(next, n.pos());
 				open.add(new Node(next, cost, goal.estimate(next), goal.aside(start, next), order++));
 			}
+			return null;
 		}
-		if (nearest == null) return Result.of(Failure.NO_SHORE, null);
-		boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
-		return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
 	}
 
 	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos end) {

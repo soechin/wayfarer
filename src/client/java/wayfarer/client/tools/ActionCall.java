@@ -5,6 +5,7 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.nav.Landing;
 import wayfarer.core.control.Handoff;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.concurrent.CompletableFuture;
@@ -15,6 +16,12 @@ import java.util.function.Function;
 
 /** How a tool starts an action of the player and waits for its end on the MCP thread. */
 final class ActionCall {
+	/**
+	 * Design choice: how long to wait for an action to end that was given up. In a singleplayer game that a menu has paused, it ends with the next client
+	 * tick, although it does not go on. Cost: an action that would have ended in the last second before that is given up.
+	 */
+	private static final long ENDS_MS = 1_000;
+
 	private ActionCall() {
 	}
 
@@ -33,12 +40,22 @@ final class ActionCall {
 		// Derived: the action ends within maxTicks game ticks, plus the same allowance for a busy client thread as any
 		// other call. Cost: in a world that is slowed down with /tick rate the ticks are longer (vanilla: Minecraft.getTickTargetMillis),
 		// so a long action is given up there although the game runs.
-		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS;
+		long waitMs = (long) started.maxTicks() * SharedConstants.MILLIS_PER_TICK + ClientThread.TIMEOUT_MS - ENDS_MS;
 		try {
 			return Handoff.await(started.done(), waitMs);
 		} catch (TimeoutException _) {
 			stop.complete(null);
-			throw new TimeoutException("the game stopped running while " + doing);
+			return stopped("the game stopped running while " + doing, started.done());
+		}
+	}
+
+	/** The error when the action did not end in time, with what it says of what it has done when it hears that nobody waits any more. */
+	private static ToolResult stopped(String why, Future<ToolResult> done) throws Exception {
+		try {
+			ToolResult end = Handoff.await(done, ENDS_MS);
+			return end.ok() ? end : ToolResult.error(ErrorCode.TIMEOUT, why + "; " + end.reason());
+		} catch (TimeoutException _) {
+			throw new TimeoutException(why);
 		}
 	}
 

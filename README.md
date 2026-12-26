@@ -21,6 +21,9 @@ You watch in the same game, and can stop the AI at any time.
 | [mine](docs/tools/mine.md) | Mines a whole vein of ore or fells a whole tree, and picks up what drops |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
+| [build](docs/tools/build.md) | Places all blocks of what the AI has designed, such as a house, a wall or a portal frame, and remembers what is not finished |
+| [level_ground](docs/tools/level_ground.md) | Makes the ground of an area flat, or hollows out a room inside a hill |
+| [tear_down](docs/tools/tear_down.md) | Takes down what somebody has placed, such as a house, a wall or a bridge, and picks up what drops |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
 | [smelt](docs/tools/smelt.md) | Smelts and cooks items in a furnace, blast furnace or smoker within reach, and hears when they are done |
 | [brew](docs/tools/brew.md) | Brews potions in a brewing stand within reach, out of bottles and ingredients that the player carries, and hears when they are done |
@@ -53,6 +56,8 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
 - `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
 - `mine` takes logs only where leaves have grown on them, so that it leaves log cabins alone. On the way to ore it digs through natural blocks, like `make_path`.
+- `level_ground` digs all that is natural in an area of at most 32 by 32 blocks, and only there. It leaves what somebody has built with the ground below it, but digs what you built of natural blocks, such as a wall of dirt.
+- `tear_down` takes down every block of the kinds and in the places that the AI names, whoever has placed it. It leaves what can have something in it, such as chests, and natural blocks unless the AI says otherwise.
 - `attack` kills animals in reach, also yours, unless they are tame, have a name or are on a lead. It cannot tell them from wild ones.
 - `chest` cannot tell whose chest it is. Tell the AI which ones it may use.
 - You need a JDK; the version is in [AGENTS.md](AGENTS.md#environment).
@@ -119,7 +124,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `make_path`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds.
+- `mine` can take 55 seconds, and `goto`, `make_path`, `build`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds.
 
 ## Development
 

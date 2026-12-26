@@ -114,6 +114,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return kind == Kind.OPEN || kind == Kind.DOORWAY;
 	}
 
+	/** Whether somebody can stand on it who gets from there onto a full block beside it without a jump. */
+	public boolean isFloor() {
+		return (kind == Kind.FLOOR || kind == Kind.STAIRS || kind == Kind.FARMLAND) && 1 - top <= Body.STEP_HEIGHT;
+	}
+
 	/** Whether a player who is in it swims. */
 	public boolean isWater() {
 		return kind == Kind.WATER || kind == Kind.WATERFALL;

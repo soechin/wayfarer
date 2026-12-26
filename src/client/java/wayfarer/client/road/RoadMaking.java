@@ -41,7 +41,7 @@ public final class RoadMaking {
 		ToolResult beyond = Walking.beyondBorder(player, Goal.at(BlockSurroundings.pos(target)));
 		if (beyond != null) return Started.answered(beyond);
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, target), cancelled);
-		RoadAim aim = new RoadAim("make_path", true, NaturalDigging::isNatural, Set.of(), new Torches(player), () -> false);
+		RoadAim aim = new RoadAim("make_path", true, NaturalDigging::isNatural, _ -> false, new Torches(player), () -> false);
 		return control.start(player, toward(player, BlockSurroundings.pos(target), aim), cancelled);
 	}
 

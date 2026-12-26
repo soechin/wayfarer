@@ -4,6 +4,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /** A box of whole blocks, from its lowest corner to its highest one, which both belong to it. A single place is one, too. */
@@ -24,15 +25,19 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 
 	/** Why the AI cannot look at all of it at once, or null if it can. */
 	public ToolResult refusal() {
-		// The product can be too large for a long.
-		if ((double) length(x1, x2) * length(y1, y2) * length(z1, z2) <= MAX_BLOCKS) return null;
+		if (size() <= MAX_BLOCKS) return null;
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "a box of " + length(x1, x2) + " by " + length(y1, y2) + " by " + length(z1, z2)
 			+ " has more than " + MAX_BLOCKS + " blocks", "call it once for each part of the box");
 	}
 
-	/** How many blocks it has, if it is not refused. */
-	int blocks() {
-		return (int) (length(x1, x2) * length(y1, y2) * length(z1, z2));
+	/** How many places it has. That can be too many for a long. */
+	double size() {
+		return (double) length(x1, x2) * length(y1, y2) * length(z1, z2);
+	}
+
+	/** Whether the two have a place in common. */
+	public boolean overlaps(Box other) {
+		return x1 <= other.x2 && other.x1 <= x2 && y1 <= other.y2 && other.y1 <= y2 && z1 <= other.z2 && other.z1 <= z2;
 	}
 
 	/** Its places one by one: from the bottom up, there from north to south, and there from west to east. */
@@ -52,8 +57,13 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 	}
 
 	/** As a position, with a range where it is longer than one block: {@code 1..5,64,-3}. */
-	String text() {
+	public String text() {
 		return range(x1, x2) + "," + range(y1, y2) + "," + range(z1, z2);
+	}
+
+	/** Several of them, as they stand behind {@code at=}. */
+	public static String text(List<Box> boxes) {
+		return boxes.stream().map(Box::text).collect(Collectors.joining(";"));
 	}
 
 	private static String range(int from, int to) {

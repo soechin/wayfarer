@@ -1,0 +1,147 @@
+package wayfarer.gametest;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
+import static wayfarer.gametest.BuildScene.checkFinished;
+import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.flag;
+import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.RockScene.fill;
+
+/** Which blocks {@code build} stands on or places others against for a while, that it takes them away again, and what it says when there are too few. */
+public class BuildHelpersGameTest implements FabricClientGameTest {
+	/** The highest that the player gets at from a pillar: they click on the top of the block below the last one from 3 blocks above the floor. */
+	private static final String COLUMN = "oak_planks at=0,251..255,0";
+	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
+	private static final String GET_SOME = "when it is too high to reach from the ground, get 4 blocks such as dirt or cobblestone besides what the building takes, as helper"
+		+ " blocks, otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			keepsWhatTheBuildingTakes(ctx, server, mcp);
+			standsOnWhatIsLeftOver(ctx, server, mcp);
+			tellsThatThereAreTooFew(ctx, server, mcp);
+			takesThemAwayWhenTheBlocksRunOut(ctx, server, mcp);
+			placesNoneInWater(ctx, server, mcp);
+			tellsWhatTouchesNothing(ctx, server, mcp);
+			standsBetweenTorches(ctx, server, mcp);
+			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
+		}
+	}
+
+	/** They could be lost: without a pickaxe cobblestone drops nothing, and what drops can fall where nobody picks it up. */
+	private static void keepsWhatTheBuildingTakes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("cobblestone 5"));
+		String reply = mcp.call(ctx, "build", blocks("cobblestone at=0,251..255,0"));
+		checkStart("OK built=2 left=3 pos=", reply, "a column without a block to spare");
+		checkEnd(" hint=\"" + GET_SOME + "\"\nleft\n- cobblestone n=3 at=0,253..255,0 why=\"no open way leads to a place from which you see and reach it" + TOO_FEW + "\"",
+			reply, "a column without a block to spare");
+		checkThere(server, "a column without a block to spare", "cobblestone at=0,251..252,0");
+		expectCarried(ctx, server, "cobblestone 3", "after a column without a block to spare");
+	}
+
+	/** Of a kind that the building takes, too. */
+	private static void standsOnWhatIsLeftOver(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("cobblestone 8", "stone_pickaxe"));
+		String column = "cobblestone at=0,251..255,0";
+		checkFinished(5, mcp.call(ctx, "build", blocks(column)), "a column with blocks to spare");
+		checkThere(server, "a column with blocks to spare", column);
+	}
+
+	/** One is there to stand on, and not enough. */
+	private static void tellsThatThereAreTooFew(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5", "dirt 1"));
+		String reply = mcp.call(ctx, "build", blocks(COLUMN));
+		checkStart("OK built=3 left=2 pos=", reply, "a column with one block to spare");
+		checkEnd("\nleft\n- oak_planks n=2 at=0,254..255,0 why=\"no open way leads to a place from which you see and reach it, also not on a pillar of 1 block" + TOO_FEW + "\"",
+			reply, "a column with one block to spare");
+		checkThere(server, "a column with one block to spare", "oak_planks at=0,251..253,0");
+	}
+
+	private static void takesThemAwayWhenTheBlocksRunOut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 4", "dirt 8"));
+		String reply = mcp.call(ctx, "build", blocks(COLUMN));
+		checkStart("OK built=4 left=1 stopped=no_blocks ", reply, "a column with a block too few");
+		checkEnd("\nleft\n- oak_planks at=0,255,0\nmissing\n- oak_planks n=1", reply, "a column with a block too few");
+		checkThere(server, "a column with a block too few", "oak_planks at=0,251..254,0");
+	}
+
+	/** Water stands beside every place of a pillar, and in the only place for a block that connects another. It does not flow until something changes. */
+	private static void placesNoneInWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		String pool = "water at=-12..12,251,-12..12\nopen at=0,251,-3..-1\nstone at=0,251,0";
+		server.runCommand("fill -12 251 -12 12 251 12 water strict");
+		server.runCommand("fill 0 251 -3 0 251 -1 air strict");
+		BlockScene.placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 4", "dirt 8"));
+		checkStart("OK built=1 left=3 pos=0,251,-", mcp.call(ctx, "build", blocks("oak_planks at=0,252..255,0")), "a column in a pool");
+		checkThere(server, "a column in a pool", pool, "oak_planks at=0,252,0");
+		mcp.call(ctx, "build", flag("forget"));
+
+		build(ctx, server, 0, -3);
+		BlockScene.placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "water");
+		carry(ctx, server, 0, List.of("oak_planks 1", "dirt 8"));
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: nothing is next to it to place it against; ", mcp.call(ctx, "build", blocks("oak_planks at=0,252,0")),
+			"a block above water");
+		checkThere(server, "a block above water", "water at=0,251,0");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void tellsWhatTouchesNothing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 8"));
+		checkStart("ERR NOT_BUILT | no block was placed, and 9 are left: nothing is next to it to place it against; you are at ",
+			mcp.call(ctx, "build", blocks("oak_planks at=0..2,255,0..2")), "a platform in the air");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** A helper block does not come to where a torch is. */
+	private static void standsBetweenTorches(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		String torches = "torch at=-3..3,251,-3..3\nopen at=0,251,0;-2,251,-2";
+		fill(server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET, 3), "torch");
+		for (BlockPos free : List.of(new BlockPos(0, FEET, 0), new BlockPos(-2, FEET, -2))) fill(server, free, free, "air");
+		carry(ctx, server, 0, List.of("oak_planks 5", "dirt 8"));
+		String column = "oak_planks at=0,251..255,0";
+		checkFinished(5, mcp.call(ctx, "build", blocks(column)), "a column between torches");
+		checkThere(server, "a column between torches", torches, column);
+	}
+
+	/** Beside thousands of places there is room for one, but nothing to place it against. */
+	private static void looksForThemWithoutHoldingTheGame(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		carry(ctx, server, 0, List.of("oak_planks 64", "dirt 8"));
+		long begin = System.nanoTime();
+		checkStart("ERR NOT_BUILT | no block was placed, and 3125 are left: nothing is next to it to place it against; ",
+			mcp.call(ctx, "build", blocks("oak_planks at=-12..12,259..263,-12..12")), "a large roof in the air");
+		long ms = (System.nanoTime() - begin) / 1_000_000;
+		// Measured: 40 ms, and 6,300 when each of these places was looked at from everywhere on the floor.
+		if (ms > 3_000) throw new AssertionError("a large roof in the air: the game stood still for up to " + ms + " ms");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+}

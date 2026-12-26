@@ -74,6 +74,23 @@ While the player [fights back by themselves](README.md#fighting-back), the AI ca
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
 | `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
 
+## Unfinished building
+
+While a building of [build](build.md#the-unfinished-building) is remembered in this world, the second line tells of it:
+
+```
+unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_planks:770,glass:44
+```
+
+| Key | Meaning |
+|---|---|
+| `at` | The box around it: `x,y,z`, each a range or a number |
+| `dim` | The dimension in which it is |
+| `missing` | How many more of each kind the player has to get: what was still to be placed when the last call of `build` ended, less what they carry now. Left out when they carry enough |
+| `unreadable` | `true`, and nothing else, when the file with it is damaged. `build` without `blocks` says how to go on |
+
+It comes from that file alone, and not from the world, because the building can be far away.
+
 ## Effects
 
 The `effects` line comes only when there is an effect on the player, good or bad. Below it is one line for each, in the order of their ids:
@@ -124,6 +141,8 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 - `TIMEOUT`: the game is busy, e.g. loading a world.
 
 ## Tests
+
+[BuildStopsGameTest](build.md#buildstopsgametest) has the line about the unfinished building.
 
 ### GetStatusGameTest
 

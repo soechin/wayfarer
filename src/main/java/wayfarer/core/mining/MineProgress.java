@@ -2,6 +2,8 @@ package wayfarer.core.mining;
 
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.road.CallTime;
+import wayfarer.core.road.HelperBlocks;
 import wayfarer.core.road.RoadProgress;
 
 /** How far one call to mine has come, and when it has to end although some blocks are left. */
@@ -13,25 +15,23 @@ public final class MineProgress {
 	public static final int MAX_TICKS = 55 * WaitLimits.SECOND;
 	/**
 	 * Design choice: no further block is begun then. That leaves 13 seconds to get down from a pillar and to pick up what lies around, less what the
-	 * block takes that was begun right before. Derived: to take away {@link MineRules#MAX_PILLAR} logs by hand takes 9 (vanilla: 3 each), and about a
+	 * block takes that was begun right before. Derived: to take away {@link HelperBlocks#MAX_PILLAR} logs by hand takes 9 (vanilla: 3 each), and about a
 	 * second more with the pauses between them ({@code Digging.NEXT_BLOCK}). Cost: a call that needs none of that ends sooner than it has to, and a
 	 * player who digs by hand can be left on the pillar, because a last log takes 3 of the 13 seconds.
 	 */
 	static final int LAST_BLOCK = 42 * WaitLimits.SECOND;
 
-	private int ticks;
+	private final CallTime time = new CallTime(LAST_BLOCK, MAX_TICKS);
 	private int failures;
-	private boolean late;
 
 	/** Counts one more game tick; whether it is the last one there is. */
 	public boolean tick() {
-		return ++ticks >= MAX_TICKS;
+		return time.tick();
 	}
 
 	/** Whether there is time for something that takes so many ticks. If not, nothing is begun any more. */
 	public boolean hasTimeFor(int more) {
-		late |= ticks >= LAST_BLOCK || ticks + more > MAX_TICKS;
-		return !late;
+		return time.hasTimeFor(more);
 	}
 
 	/** Takes note of something that went wrong which should not have. */

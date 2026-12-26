@@ -1,0 +1,68 @@
+package wayfarer.core.building;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.observe.Box;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class TearListTest {
+	private static final Pos ORIGIN = new Pos(0, 64, 0);
+
+	private static TearList list(String text) {
+		TearList.Reading reading = TearList.read(text);
+		assertNull(reading.refusal());
+		return reading.list();
+	}
+
+	@Test
+	void linesForTheSamePlaceAddUp() {
+		TearList house = list("cobblestone at=0..8,64..69,0..8\nglass at=0..8,64..69,0..8");
+		assertTrue(house.names(ORIGIN, "cobblestone", "cobblestone"));
+		assertTrue(house.names(ORIGIN, "glass", "glass"));
+		assertFalse(house.names(ORIGIN, "chest", "chest"), "another kind");
+		assertFalse(house.names(new Pos(0, 63, 0), "glass", "glass"), "another place");
+		assertEquals(List.of("cobblestone", "glass"), house.ids());
+		assertEquals(new Box(0, 64, 0, 8, 69, 8), house.box());
+	}
+
+	@Test
+	void aBlockIsNamedByItsItemAsWellAndHoweverItStands() {
+		TearList torches = list("- torch[facing=east] n=2 at=0..1,64,0");
+		assertTrue(torches.names(ORIGIN, "wall_torch", "torch"));
+		assertFalse(list("wall_torch at=0,64,0").names(ORIGIN, "torch", "torch"), "one on the floor");
+	}
+
+	@Test
+	void openTakesPlacesOutOfTheLinesBefore() {
+		TearList list = list("stone at=0..2,64,0 open at=0,64,0 glass at=2,64,0");
+		assertEquals(Set.of(new Pos(1, 64, 0), new Pos(2, 64, 0)), list.places());
+		assertEquals(List.of("stone", "glass"), list.ids());
+	}
+
+	@Test
+	void aListThatCannotBeReadOrNamesNothingIsRefused() {
+		assertEquals("no block is named", TearList.read("").refusal().reason());
+		assertEquals("ERR INVALID_ARGUMENT | no block is left, because later lines leave all of its places open | hint=write the lines with open only for places in which every"
+			+ " block is to stay", TearList.read("stone at=0,64,0 open at=0..4,64,0").refusal().text());
+	}
+
+	@Test
+	void theTwoHalvesOfADoorOrABedBelongTogether() {
+		Map<String, String> upper = Map.of("half", "upper");
+		Map<String, String> foot = Map.of("part", "foot", "facing", "east");
+		assertTrue(TearList.isSecondHalf("oak_door", upper));
+		assertFalse(TearList.isSecondHalf("red_bed", foot));
+		assertEquals(ORIGIN, TearList.otherHalf(ORIGIN.up(1), "oak_door", upper));
+		assertEquals(ORIGIN.up(1), TearList.otherHalf(ORIGIN, "oak_door", Map.of("half", "lower")));
+		assertEquals(new Pos(1, 64, 0), TearList.otherHalf(ORIGIN, "red_bed", foot));
+		assertNull(TearList.otherHalf(ORIGIN, "stone", Map.of()));
+	}
+}

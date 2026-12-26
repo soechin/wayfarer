@@ -21,8 +21,12 @@ import java.util.OptionalInt;
 
 /** Finds the tool for a block among all that the player carries. Client thread only. */
 public final class Tools {
-	/** Those that an ordinary player gets one after the other, the simplest first. One of copper or gold is as good as one of them. */
-	private static final List<Item> PICKAXES = List.of(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE);
+	/**
+	 * Those that an ordinary player gets one after the other, the simplest first. One of copper or gold is as good as one of them. Vanilla: besides a pickaxe
+	 * only snow and cobwebs need a tool to drop anything ({@code requiresCorrectToolForDrops} in {@code Blocks}).
+	 */
+	private static final List<Item> NEEDED = List.of(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.WOODEN_SHOVEL,
+		Items.WOODEN_SWORD);
 
 	/**
 	 * The item to break a block with.
@@ -49,9 +53,9 @@ public final class Tools {
 		return ToolChoice.outcome(slots(player, state, pos), player.getInventory().getSelectedSlot());
 	}
 
-	/** Id of the simplest pickaxe with which the block drops something, or null if none does. */
+	/** Id of the simplest tool that is made for the block, so that it drops something, or null if there is none. */
 	public static String needed(BlockState state) {
-		return PICKAXES.stream().filter(pickaxe -> new ItemStack(pickaxe).isCorrectToolForDrops(state)).findFirst().map(Carried::id).orElse(null);
+		return NEEDED.stream().filter(tool -> new ItemStack(tool).isCorrectToolForDrops(state)).findFirst().map(Carried::id).orElse(null);
 	}
 
 	/** The best tool for the block, or null if nothing breaks it. */

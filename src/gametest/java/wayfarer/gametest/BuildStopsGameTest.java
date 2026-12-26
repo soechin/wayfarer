@@ -1,0 +1,314 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.PauseControls;
+
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.removeVillager;
+import static wayfarer.gametest.BlockScene.summonVillager;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
+import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
+import static wayfarer.gametest.BuildScene.checkFinished;
+import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.flag;
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.RockScene.fill;
+
+/** What {@code build} does and says when it cannot place all blocks of a design, and how it goes on. */
+public class BuildStopsGameTest implements FabricClientGameTest {
+	private static final String WALL = "oak_planks at=-1..1,251..253,0";
+	private static final String AT_WALL = "at=-1..1,251..253,0 dim=minecraft:overworld";
+	/** High enough that the player has to stand on helper blocks. */
+	private static final String COLUMN = "oak_planks at=0,251..256,0";
+	private static final String AT_COLUMN = "at=0,251..256,0 dim=minecraft:overworld";
+
+	/** Whether the server lets players place blocks. */
+	private static volatile boolean serverAllows = true;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			countsOnly(ctx, server, mcp);
+			goesOnWithMoreBlocks(ctx, server, mcp);
+			beginsAtTheBottom(ctx, server, mcp);
+			leavesWhatIsInTheWay(ctx, server, mcp);
+			waitsForAMob(ctx, server, mcp);
+			leavesGapForAMob(ctx, server, mcp);
+			namesHelperBlocksWhenPaused(ctx, server, mcp);
+			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
+			isBusyWhileItBuilds(ctx, server, mcp);
+			tellsThatItIsClosedIn(ctx, server, mcp);
+			leavesWhatWouldFall(ctx, server, mcp);
+			leavesWhatWouldWake(ctx, server, mcp);
+			tellsWhatWaterWashesAway(ctx, server, mcp);
+			tellsWhatTheServerTakesBack(ctx, server, mcp);
+			refuses(ctx, server, mcp);
+		}
+	}
+
+	/** Nothing is placed, but the design is remembered. */
+	private static void countsOnly(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5"));
+		JsonObject count = blocks(WALL);
+		count.addProperty("only_count", true);
+		String counted = "OK blocks=9 left=9\nneeded\n- oak_planks n=9 left=9 carried=5\nmissing\n- oak_planks n=4";
+		check(counted, mcp.call(ctx, "build", count), "only counting");
+		expectRemembered(AT_WALL + " missing=oak_planks:4", mcp.call(ctx, "get_status"), "after counting");
+		check(counted + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("only_count")), "counting what is remembered");
+		check("OK forgotten=true " + AT_WALL + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("forget")), "forgetting");
+		expectRemembered(null, mcp.call(ctx, "get_status"), "after forgetting");
+		checkThere(server, "after counting");
+	}
+
+	private static void goesOnWithMoreBlocks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5"));
+		checkStart("OK built=5 left=4 stopped=no_blocks ", mcp.call(ctx, "build", blocks(WALL)), "with too few blocks");
+		boolean fromTheBottom = server.computeOnServer(s -> BlockPos.betweenClosedStream(-1, FEET, 0, 1, FEET, 0)
+			.allMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.OAK_PLANKS)));
+		if (!fromTheBottom) throw new AssertionError("with too few blocks, none should be missing in the lowest layer");
+		expectRemembered(AT_WALL + " missing=oak_planks:4", mcp.call(ctx, "get_status"), "after the first part");
+		checkStart("ERR NOT_BUILT | no block was placed, and 4 are left: you carry none of the blocks that are still to be placed; missing: oak_planks n=4; ",
+			mcp.call(ctx, "build", new JsonObject()), "with no blocks at all");
+		carry(ctx, server, 0, List.of("oak_planks 4"));
+		expectRemembered(AT_WALL, mcp.call(ctx, "get_status"), "with enough for the rest");
+		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "the rest of a wall");
+		checkThere(server, "a wall in two parts", WALL);
+		expectRemembered(null, mcp.call(ctx, "get_status"), "after the second part");
+		checkStart("OK built=0 already_there=9 ", mcp.call(ctx, "build", blocks(WALL)), "a wall that is there");
+	}
+
+	/** Of columns so far apart that the player cannot place all from one place, nor walk over them from one to the next. */
+	private static void beginsAtTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5"));
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-10,251..252,0;-5,251..252,0;0,251..252,0;5,251..252,0;10,251..252,0"));
+		checkStart("OK built=5 left=5 stopped=no_blocks ", reply, "columns with too few blocks");
+		checkThere(server, "columns with too few blocks", "oak_planks at=-10,251,0;-5,251,0;0,251,0;5,251,0;10,251,0");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void leavesWhatIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		fill(server, new BlockPos(1, FEET, 0), new BlockPos(1, FEET, 0), "stone");
+		String reply = mcp.call(ctx, "build", blocks(WALL));
+		checkStart("OK built=8 left=1 pos=", reply, "a wall with a stone in the way");
+		checkEnd("\nleft\n- oak_planks at=1,251,0 why=\"stone is there, and build does not dig that\"", reply, "a wall with a stone in the way");
+		checkThere(server, "a wall with a stone in the way", WALL, "stone at=1,251,0");
+		check("OK forgotten=true " + AT_WALL + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("forget")), "forgetting");
+	}
+
+	/** It goes away while the rest is built. */
+	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		BlockPos place = new BlockPos(1, FEET, 0);
+		summonVillager(ctx, server, place);
+		var building = mcp.send("build", blocks(WALL));
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET + 2, 0)).is(Blocks.OAK_PLANKS));
+		removeVillager(ctx, server, place);
+		checkFinished(9, mcp.await(ctx, "build", building), "a wall where a mob was in the way");
+		checkThere(server, "a wall where a mob was in the way", WALL);
+	}
+
+	/** It is as high as two blocks. */
+	private static void leavesGapForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		BlockPos place = new BlockPos(1, FEET, 0);
+		summonVillager(ctx, server, place);
+		String reply = mcp.call(ctx, "build", blocks(WALL));
+		checkStart("OK built=7 left=2 pos=", reply, "a mob that stays in the way");
+		checkEnd("\nleft\n- oak_planks n=2 at=1,251..252,0 why=\"something is in the way of oak_planks, such as a mob\"", reply, "a mob that stays in the way");
+		removeVillager(ctx, server, place);
+		checkFinished(2, mcp.call(ctx, "build", new JsonObject()), "the gap where a mob was");
+		checkThere(server, "the gap where a mob was", WALL);
+	}
+
+	private static void namesHelperBlocksWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 6", "dirt 8"));
+		var building = mcp.send("build", blocks(COLUMN));
+		ctx.waitFor(mc -> mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT));
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "build", building);
+		String helper = "dirt at=" + text(ctx.computeOnClient(mc -> mc.player.blockPosition().below()));
+		checkStart("ERR PAUSED | the user paused you while building at 0,251..256,0; so far built=2 left=4; helper_blocks that are still there: " + helper + " | hint=",
+			paused, "pausing in the middle");
+		checkKeyboard(ctx, "after pausing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkThere(server, "after pausing", "oak_planks at=0,251..252,0", helper);
+		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after pausing");
+		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after a pause");
+		checkThere(server, "after a pause", COLUMN, helper);
+	}
+
+	/** The player opens the menu and stays there for longer than a call waits. */
+	private static void namesHelperBlocksWhenTheGameIsPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 6", "dirt 8"));
+		// Far more than the player needs to get up there, and to the end.
+		McpTestClient.giveUpAfter(3_000L);
+		var building = mcp.send("build", blocks(COLUMN));
+		ctx.waitFor(mc -> mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT));
+		ctx.setScreen(() -> new PauseScreen(true));
+		String stopped = mcp.await(ctx, "build", building);
+		McpTestClient.giveUpAfter(null);
+		ctx.setScreen(() -> null);
+		String helper = "dirt at=" + text(ctx.computeOnClient(mc -> mc.player.blockPosition().below()));
+		checkStart("ERR TIMEOUT | the game stopped running while building; the call was cancelled while building at 0,251..256,0; so far built=2 left=4;"
+			+ " helper_blocks that are still there: " + helper + " | hint=", stopped, "in the menu");
+		checkKeyboard(ctx, "after the menu");
+		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after the menu");
+		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after the menu");
+		checkThere(server, "after the menu", COLUMN, helper);
+	}
+
+	/** Otherwise the call that builds would remember at its end what another one has forgotten. */
+	private static void isBusyWhileItBuilds(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		var building = mcp.send("build", blocks(WALL));
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET, 0)).is(Blocks.OAK_PLANKS));
+		for (JsonObject other : List.of(flag("forget"), flag("only_count"), blocks(COLUMN))) {
+			check("ERR BUSY | already building | hint=call it again when the other call has answered", mcp.call(ctx, "build", other), "another call meanwhile");
+		}
+		checkFinished(9, mcp.await(ctx, "build", building), "a wall with other calls meanwhile");
+		checkThere(server, "a wall with other calls meanwhile", WALL);
+	}
+
+	/** A room without a door that covers the whole island. */
+	private static void tellsThatItIsClosedIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		int side = BuildScene.SIDE;
+		fill(server, new BlockPos(-side, Y, -side), new BlockPos(side, Y, -3), "water");
+		fill(server, new BlockPos(-side, Y, 3), new BlockPos(side, Y, side), "water");
+		fill(server, new BlockPos(-side, Y, -2), new BlockPos(-3, Y, 2), "water");
+		fill(server, new BlockPos(3, Y, -2), new BlockPos(side, Y, 2), "water");
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
+		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
+		String reply = mcp.call(ctx, "build", blocks(shelter));
+		checkStart("OK built=73 pos=", reply, "a shelter on an island");
+		checkEnd(" closed_in=true hint=\"to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block\"", reply,
+			"a shelter on an island");
+		checkThere(server, "a shelter on an island", "water at=-12..12,250,-12..12\nstone at=-2..2,250,-2..2", shelter);
+		digAsUsual(ctx, server);
+	}
+
+	private static void leavesWhatWouldFall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("sand 2", "oak_planks 1"));
+		String reply = mcp.call(ctx, "build", blocks("sand at=0,251,0;1,252,0\noak_planks at=0,252,0"));
+		checkStart("OK built=2 left=1 pos=", reply, "sand in the air");
+		checkEnd("\nleft\n- sand at=1,252,0 why=\"sand would fall from there, because nothing is below it\"", reply, "sand in the air");
+		checkThere(server, "sand in the air", "sand at=0,251,0\noak_planks at=0,252,0");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** Four blocks of iron and a carved pumpkin on top become a golem as soon as the last of them is there. */
+	private static void leavesWhatWouldWake(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("iron_block 4", "carved_pumpkin 1", "dirt 8"));
+		String iron = "iron_block at=-1..1,252,0;0,251,0";
+		String reply = mcp.call(ctx, "build", blocks(iron + "\ncarved_pumpkin[facing=north] at=0,253,0"));
+		checkStart("OK built=4 left=1 pos=", reply, "a statue of a golem");
+		checkEnd("\nleft\n- carved_pumpkin[facing=north] at=0,253,0 why=\"with carved_pumpkin[facing=north] there, these blocks would become a golem, which is a mob\"", reply,
+			"a statue of a golem");
+		checkThere(server, "a statue of a golem", iron);
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** The server takes each torch, but a moment later it is gone. */
+	private static void tellsWhatWaterWashesAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), "water");
+		carry(ctx, server, 0, List.of("torch 9", "oak_planks 3"));
+		String wall = "oak_planks at=-1..1,251,3";
+		String reply = mcp.call(ctx, "build", blocks(wall + "\ntorch at=0,250,0"));
+		checkStart("OK built=3 left=1 pos=", reply, "a torch in a pool");
+		checkEnd("\nleft\n- torch at=0,250,0 why=\"torch was placed there and was gone again soon after, because what flows there washes it away\"", reply, "a torch in a pool");
+		int left = ctx.computeOnClient(mc -> mc.player.getInventory().countItem(Items.TORCH));
+		if (left < 6) throw new AssertionError("a torch in a pool: it should be tried three times at most, but " + (9 - left) + " are gone");
+		checkThere(server, "a torch in a pool", wall, "water at=-1..1,250,-1..1");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** As in a place that a server protects. */
+	private static void tellsWhatTheServerTakesBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		serverAllows = false;
+		String reply = mcp.call(ctx, "build", blocks(WALL));
+		serverAllows = true;
+		checkStart("ERR NOT_BUILT | no block was placed, and 9 are left: the server took oak_planks at -1,251,0 back; it may not allow placing blocks here; you are at ", reply, "in a protected place");
+		checkThere(server, "in a protected place");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void refuses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9", "oak_stairs", "torch", "oak_door", "red_bed"));
+		checkStart("ERR INVALID_ARGUMENT | the design does not say which way these are to stand: oak_door[facing=], red_bed[facing=], oak_stairs[facing=], oak_trapdoor[facing=],"
+			+ " chest[facing=], repeater[facing=], oak_sign[rotation=] | hint=write that in brackets behind each id, such as oak_door[facing=east]. facing= of oak_door is the way one looks who walks in from"
+			+ " outside: north, south, west, east; a line of inspect_area without it means north. ", mcp.call(ctx, "build",
+			blocks("oak_planks at=0,251,0 oak_door at=2,251,0 red_bed at=4,251,0 oak_stairs[half=top] at=0,253,0 oak_stairs[facing=east] at=0,254,0 oak_slab at=0,255,0"
+				+ " oak_log at=0,256,0 oak_trapdoor at=0,257,0 chest at=0,258,0 repeater at=0,259,0 oak_sign at=0,260,0 oak_sign[facing=east] at=1,260,0"
+				+ " torch at=0,261,0 ladder at=0,262,0 lantern at=0,263,0 stone_button at=0,264,0 white_carpet at=0,265,0 poppy at=0,266,0")), "blocks without a direction");
+		check("ERR INVALID_ARGUMENT | oak_stairs has no facing=up; facing can be north, south, west, east", mcp.call(ctx, "build",
+			blocks("oak_stairs[facing=up] at=0,251,0")), "a direction that there is not");
+		checkStart("ERR INVALID_ARGUMENT | there is no block oak_plank | ", mcp.call(ctx, "build", blocks("oak_plank at=0,251,0")), "an unknown block");
+		checkStart("ERR INVALID_ARGUMENT | no item places water | ", mcp.call(ctx, "build", blocks("water at=0,251,0")), "what no item places");
+		check("ERR INVALID_ARGUMENT | no item places water_cauldron, only cauldron | hint=write cauldron instead of water_cauldron", mcp.call(ctx, "build",
+			blocks("cauldron at=1,251,0\nwater_cauldron at=0,251,0")), "what is made of a placed block");
+		checkStart("ERR INVALID_ARGUMENT | water_bucket is an item and no block | ", mcp.call(ctx, "build", blocks("water_bucket at=0,251,0")), "an item that is used");
+		checkStart("ERR INVALID_ARGUMENT | no unfinished building is remembered in this world | ", mcp.call(ctx, "build", new JsonObject()), "nothing to go on with");
+		checkThere(server, "after refusals");
+		// An island of its own.
+		fill(server, new BlockPos(40, Y, 0), new BlockPos(40, Y, 0), "stone");
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: no open way leads to a place from which you see and reach it; ",
+			mcp.call(ctx, "build", blocks("oak_planks at=40,251,0")), "a place without a way to it");
+	}
+
+	/**
+	 * What {@code get_status} says of the unfinished building.
+	 *
+	 * @param building null when there should be none
+	 */
+	private static void expectRemembered(String building, String status, String when) {
+		String second = status.lines().skip(1).findFirst().orElse("");
+		check(building == null ? "" : "unfinished_build " + building, second.startsWith("unfinished_build") ? second : "", when);
+	}
+}

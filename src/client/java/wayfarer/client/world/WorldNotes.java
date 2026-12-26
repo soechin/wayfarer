@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import wayfarer.core.notes.NotesNews;
 import wayfarer.core.notes.ServerKey;
 import wayfarer.notes.Notebook;
+import wayfarer.notes.WorldFolder;
 
 import java.util.OptionalInt;
 
@@ -16,11 +17,17 @@ public final class WorldNotes {
 	private WorldNotes() {
 	}
 
-	/** Null on a server that the game knows nothing of: vanilla always does, but another mod can connect without telling. */
+	/** Null where there is no {@link #folder}. */
 	public static Notebook here(Minecraft mc) {
-		if (mc.getSingleplayerServer() != null) return Notebook.ofSave(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		WorldFolder folder = folder(mc);
+		return folder == null ? null : new Notebook(folder);
+	}
+
+	/** Null on a server that the game knows nothing of: vanilla always does, but another mod can connect without telling. */
+	public static WorldFolder folder(Minecraft mc) {
+		if (mc.getSingleplayerServer() != null) return WorldFolder.ofSave(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		ServerData server = mc.getCurrentServer();
-		return server == null ? null : Notebook.ofServer(mc.gameDirectory.toPath(), key(server));
+		return server == null ? null : WorldFolder.ofServer(mc.gameDirectory.toPath(), key(server));
 	}
 
 	/** A world on LAN whose address the player has typed in is {@code OTHER}, like every server that is not from a list of the game's own. */

@@ -1,0 +1,182 @@
+package wayfarer.gametest;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.Event;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.placeDoor;
+import static wayfarer.gametest.BuildScene.SIDE;
+import static wayfarer.gametest.BuildScene.blocks;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
+import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
+import static wayfarer.gametest.BuildScene.checkFinished;
+import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.flag;
+import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.GotoDriver.teleport;
+import static wayfarer.gametest.RockScene.fill;
+
+/** {@code build} places nothing that keeps the player from what is still to come, helper blocks included, and does not hold up the game to find that out. */
+public class BuildOrderGameTest implements FabricClientGameTest {
+	/**
+	 * Design choice: longer than this no tick of the game may take, in milliseconds. Measured with three games at the same time: 210 at most, and 800 to 1,130
+	 * when every place was looked at anew for each question. Cost: the game can stutter without this test noticing.
+	 */
+	private static final long LONGEST = 500;
+
+	private static volatile long begun;
+	private static volatile long longest;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		Identifier first = Identifier.fromNamespaceAndPath("wayfarer", "before_all");
+		ClientTickEvents.START_CLIENT_TICK.addPhaseOrdering(first, Event.DEFAULT_PHASE);
+		ClientTickEvents.START_CLIENT_TICK.register(first, _ -> begun = System.nanoTime());
+		ClientTickEvents.END_CLIENT_TICK.register(_ -> longest = Math.max(longest, System.nanoTime() - begun));
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			gabledRoof(ctx, server, mcp);
+			ladderToTheUpperFloor(ctx, server, mcp);
+			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
+			keepsTheWayOverARoof(ctx, server, mcp);
+			cellar(ctx, server, mcp);
+			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
+			looksOverAGapWithoutHoldingTheGame(ctx, server, mcp);
+		}
+	}
+
+	/** Its stairs hang on each other, and each is seen only as long as others are missing. Helper blocks beside them have to come out again. */
+	private static void gabledRoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -6);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 38", "oak_stairs 20", "oak_slab 5", "oak_door 1", "dirt 8"));
+		String hut = """
+			oak_planks at=-2..2,251..252,-2..2
+			open at=-1..1,251..252,-1..1
+			oak_planks at=-1..1,253,-2;-1..1,253,2;0,254,-2;0,254,2
+			oak_stairs[facing=east] at=-2,253,-2..2;-1,254,-2..2
+			oak_stairs[facing=west] at=2,253,-2..2;1,254,-2..2
+			oak_slab at=0,255,-2..2
+			oak_door[facing=south] at=0,251,-2""";
+		checkFinished(64, mcp.call(ctx, "build", blocks(hut)), "a hut with a gabled roof");
+		checkThere(server, "a hut with a gabled roof", hut);
+		digAsUsual(ctx, server);
+	}
+
+	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
+	private static void ladderToTheUpperFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 5);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 29", "ladder 3", "oak_door 1", "torch 1", "dirt 8"));
+		String tower = """
+			oak_planks at=-2..2,251..256,-2..1
+			open at=-1..1,251..252,-1..0;-1..1,254..255,-1..0;-1,253,-1
+			ladder[facing=south] at=-1,251..253,-1
+			oak_door[facing=north] at=0,251,1
+			wall_torch[facing=north] at=1,254,0""";
+		checkFinished(98, mcp.call(ctx, "build", blocks(tower)), "a tower with a ladder");
+		checkThere(server, "a tower with a ladder", tower);
+		digAsUsual(ctx, server);
+	}
+
+	/** From inside, too, where they would be walled in without a way to the chest that they lack. */
+	private static void staysOutsideOfARoomThatLacksSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
+		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nchest[facing=south] at=-1,251,-1";
+		String reply = mcp.call(ctx, "build", blocks(room));
+		checkStart("OK built=72 left=2 pos=", reply, "a room without its chest");
+		checkEnd(" why=\"it would close the way to other blocks that are still to be placed, so it comes last\"\nmissing\n- chest n=1", reply, "a room without its chest");
+		if (!reply.lines().findFirst().orElse("").endsWith(" hint=\"get what is missing, then call build again with the same arguments\"")) {
+			throw new AssertionError("a room without its chest: the next step should be to get it, but was <" + reply + ">");
+		}
+		carry(ctx, server, 0, List.of("oak_planks 1", "chest 1", "dirt 8"));
+		checkFinished(2, mcp.call(ctx, "build", blocks(room)), "the chest and the last plank");
+		checkThere(server, "the chest and the last plank", room);
+		digAsUsual(ctx, server);
+	}
+
+	/** Through a gap in the roof one gets into the hut, but nobody stands on the edge of the gap once it is closed. */
+	private static void keepsTheWayOverARoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 6);
+		fill(server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET + 3, 2), "stone");
+		fill(server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET + 2, 1), "air");
+		fill(server, new BlockPos(-1, FEET + 3, 1), new BlockPos(1, FEET + 3, 1), "air");
+		for (int i = 0; i < 3; i++) place(ctx, server, new BlockPos(i - 1, FEET + i, 1), "oak_stairs[facing=east]");
+		for (int i = 0; i < 4; i++) place(ctx, server, new BlockPos(i - 5, FEET + i, -3), "oak_stairs[facing=east]");
+		carry(ctx, server, 0, List.of("oak_planks 3", "dirt 8"));
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-1..1,254,1\nchest[facing=south] at=-1,251,-1"));
+		checkStart("OK built=1 left=3 pos=", reply, "a gap in a roof");
+		checkEnd("\nmissing\n- chest n=1", reply, "a gap in a roof");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** It is too deep to jump into, so its floor and walls come from its rim, with helper blocks only where they are of use. */
+	private static void cellar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 5);
+		digAtOnce(ctx, server);
+		fill(server, new BlockPos(-4, Y - 7, -4), new BlockPos(4, Y, 4), "stone");
+		fill(server, new BlockPos(-2, Y - 4, -2), new BlockPos(2, Y, 2), "air");
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 32", "dirt 8"));
+		String cellar = "oak_planks at=-2..2,246..250,-2..2\nopen at=-1..1,247..249,-1..1;0..1,250,-1";
+		checkFinished(96, mcp.call(ctx, "build", blocks(cellar)), "a cellar");
+		boolean clear = server.computeOnServer(s -> BlockPos.betweenClosedStream(-4, Y - 7, -4, 4, FEET + 3, 4).noneMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.DIRT)));
+		if (!clear) throw new AssertionError("a cellar: a helper block is left in it");
+		fill(server, new BlockPos(-4, Y - 7, -4), new BlockPos(4, Y - 2, 4), "air");
+		digAsUsual(ctx, server);
+	}
+
+	/** Behind its closed door more than a thousand places wait for a block. */
+	private static void looksIntoAHallWithoutHoldingTheGame(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 11);
+		fill(server, new BlockPos(-11, FEET, -11), new BlockPos(11, FEET + 10, 9), "stone");
+		fill(server, new BlockPos(-10, FEET, -10), new BlockPos(10, FEET + 9, 8), "air");
+		placeDoor(ctx, server, new BlockPos(0, FEET, 9), "oak_door", "facing=north");
+		carry(ctx, server, 0, List.of("oak_planks 64", "dirt 8"));
+		longest = 0;
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-10..10,251..260,-10..8\nopen at=-9..9,252..259,-9..7;0,251..253,8"));
+		checkLongest("a hall behind a door");
+		checkStart("ERR NOT_BUILT | no block was placed, and 1403 are left: a door is on the way to it, and build goes around doors, open or not; it can be placed from ",
+			reply, "a hall behind a door");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void looksOverAGapWithoutHoldingTheGame(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 11);
+		fill(server, new BlockPos(-SIDE, Y - 1, 3), new BlockPos(SIDE, Y, 9), "air");
+		teleport(ctx, server, 0, FEET, 11);
+		carry(ctx, server, 0, List.of("oak_planks 64", "dirt 8"));
+		longest = 0;
+		checkStart("ERR NOT_BUILT | no block was placed, and 3750 are left: no open way leads to a place from which you see and reach it, ",
+			mcp.call(ctx, "build", blocks("oak_planks at=-12..12,251..260,-12..2")), "beyond a gap");
+		checkLongest("beyond a gap");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void checkLongest(String when) {
+		long ms = longest / 1_000_000;
+		if (ms > LONGEST) throw new AssertionError(when + ": the game stood still for " + ms + " ms");
+	}
+}

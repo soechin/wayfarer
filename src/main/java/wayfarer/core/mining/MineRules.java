@@ -1,21 +1,14 @@
 package wayfarer.core.mining;
 
 import wayfarer.core.items.Room;
-import wayfarer.core.nav.Body;
 import wayfarer.core.observe.Durability;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 
 /** What {@code mine} refuses before the first block, so that no ore is wasted and no building taken for a tree. */
 public final class MineRules {
-	/**
-	 * How many blocks the player places under their own feet at most to reach the logs of a tree. Derived: whoever is thrown off, as by the arrow
-	 * of a skeleton, falls no deeper than does no harm. Cost: from the ground the player reaches the first 7 logs of a trunk (4.5 blocks from eyes
-	 * 1.62 high), so of trees with more than 10, such as large jungle trees, the rest is left.
-	 */
-	public static final int MAX_PILLAR = Body.MAX_DROP;
-
 	private MineRules() {
 	}
 
@@ -71,7 +64,7 @@ public final class MineRules {
 	 * @param blocks whether they carry any for a pillar
 	 */
 	public static String tooHigh(boolean blocks) {
-		return "no place to walk to was found from which you see and reach it" + (blocks ? ", also not on a pillar of " + MAX_PILLAR + " blocks"
+		return "no place to walk to was found from which you see and reach it" + (blocks ? ", also not on a pillar of " + HelperBlocks.MAX_PILLAR + " blocks"
 			: ", and you carry no block to stand on, such as " + FloorBlocks.ALL.getFirst());
 	}
 

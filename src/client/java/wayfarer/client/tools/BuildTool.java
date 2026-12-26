@@ -1,0 +1,119 @@
+package wayfarer.client.tools;
+
+import com.google.gson.JsonObject;
+import net.minecraft.client.Minecraft;
+import wayfarer.client.ClientThread;
+import wayfarer.client.building.Building;
+import wayfarer.client.control.PlayerControl;
+import wayfarer.client.world.WorldNotes;
+import wayfarer.core.building.Blueprint;
+import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.Remembered;
+import wayfarer.core.building.Unfinished;
+import wayfarer.core.building.WorkProgress;
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+import wayfarer.mcp.Args;
+import wayfarer.mcp.ToolRegistry;
+import wayfarer.notes.BuildingMemory;
+
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** {@code build}: place all blocks of a design, and answer when it is finished or a part of it, which is remembered. */
+public final class BuildTool {
+	/**
+	 * The buildings of the world that the player is in.
+	 *
+	 * @param refusal why there are none here, or null
+	 */
+	private record Here(ToolResult refusal, BuildingMemory memory) {
+	}
+
+	private BuildTool() {
+	}
+
+	public static void register(ToolRegistry registry, PlayerControl control) {
+		Building building = new Building(control);
+		JsonObject props = new JsonObject();
+		props.add("blocks", Args.textSchema("what goes where, one line for each kind of block, in the form in which inspect_area answers, such as "
+			+ "cobblestone at=10..18,64..69,-5..3. A position is x,y,z, each a number or a range from..to, and ; stands between positions. Where two "
+			+ "lines name the same place, the later one counts. So a house is one box and then what is different in it: "
+			+ "open at=11..17,65..68,-4..2;14,65..66,3 leaves its inside and a doorway as they are, glass at=14,66,-5 puts a window into the wall, "
+			+ "torch at=12,65,-3 a torch into the room. To choose which way a block stands, add that as in commands, such as oak_stairs[facing=east] or "
+			+ "oak_door[facing=north]. Blocks such as stairs, doors, beds, chests, furnaces, gates and trapdoors need facing=: for stairs it is the way up, "
+			+ "for a door the way you look when you walk in from outside, for a bed the way from its foot to its head, for a chest or a furnace the side on "
+			+ "which its front is. Without brackets a torch, a ladder and the like take the block that holds them there, a log stands upright, and a slab "
+			+ "is the lower one. A door or a bed takes two places: name only its lower half or its foot. Leave blocks out to go on with the building that "
+			+ "is remembered"));
+		props.add("only_count", Args.flagSchema("true to place nothing and only be told how many blocks it takes"));
+		props.add("forget", Args.flagSchema("true, without blocks, to no longer remember the unfinished building"));
+		registry.register("build",
+			"Builds what you have designed: you say which block goes where, and it places all of them, for example the floor, walls and roof of a "
+				+ "house, a wall with a doorway, stairs, furniture or the frame of a nether portal. It walks there and around the place by itself, finds "
+				+ "the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " blocks "
+				+ "such as dirt or cobblestone besides what the design takes. It walks up stairs, but climbs no ladders: name what belongs into a room to "
+				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed. It only places blocks, also into "
+				+ "water, and digs nothing but wild plants such as a poppy: to make the ground flat, or a room inside a hill, call level_ground. To only "
+				+ "get across a gap or up a cliff where goto finds no way, call make_path. For one or two blocks, call place_block. A block that is already "
+				+ "there as you want it counts as done, so the same "
+				+ "call again goes on where the last one has stopped. When you carry too few blocks, it places what you have, beginning at the bottom, and "
+				+ "says what is missing. A building that is not finished is remembered, also after a restart, and get_status shows it as unfinished_build: "
+				+ "call build without blocks to go on with it. One building is remembered at a time: when another one gives way to this design, the line "
+				+ "forgotten_build says which. To know beforehand how many blocks a design takes, call it with only_count=true: it places nothing, says how "
+				+ "many of each kind are needed and missing, and remembers the design. The reply comes "
+				+ "when it is finished, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it places 200 to 400 blocks: "
+				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when it is finished. already_there= is how many "
+				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
+				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
+				+ "kind you need. helper_blocks are blocks to stand on that it could not take away any more: remove them with break_block. closed_in=true "
+				+ "means that no way on foot leads away from the building.",
+			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
+	}
+
+	/** At its end a call writes what is left of the building. What another one has forgotten or remembered meanwhile would be gone without a word. */
+	private static ToolResult call(Building building, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
+		return BuildingSite.alone("building", () -> callAlone(building, args, cancelled));
+	}
+
+	private static ToolResult callAlone(Building building, JsonObject args, CompletionStage<Void> cancelled) throws Exception {
+		String blocks = Args.optionalText(args, "blocks");
+		boolean onlyCount = Args.flag(args, "only_count");
+		boolean forget = Args.flag(args, "forget");
+		ToolResult refused = BuildRules.arguments(blocks != null, onlyCount, forget);
+		if (refused != null) return refused;
+		Blueprint.Reading written = blocks == null ? null : Blueprint.read(blocks);
+		if (written != null && written.refusal() != null) return written.refusal();
+		Here here = ClientThread.call(BuildTool::here);
+		if (here.refusal() != null) return here.refusal();
+		if (forget) return here.memory().forget();
+		if (written != null) return build(building, written.design(), null, onlyCount, here.memory(), cancelled);
+		Remembered remembered = here.memory().recall();
+		if (remembered.refusal() != null) return remembered.refusal();
+		return build(building, remembered.building().design(), remembered.building(), onlyCount, here.memory(), cancelled);
+	}
+
+	/** The disk is read and written on the thread of the call, before and after what the client thread does. */
+	private static Here here() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return new Here(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"), null);
+		return new Here(null, new BuildingMemory(WorldNotes.folder(mc)));
+	}
+
+	/** @param before the building to go on with, or null for a new one */
+	private static ToolResult build(Building building, Blueprint design, Unfinished before, boolean onlyCount, BuildingMemory memory,
+			CompletionStage<Void> cancelled) throws Exception {
+		AtomicReference<Unfinished> now = new AtomicReference<>();
+		ToolResult reply;
+		try {
+			reply = onlyCount ? ClientThread.call(() -> building.count(design, before, now::set))
+				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, now::set, stop));
+		} catch (TimeoutException e) {
+			// The game stands still, but what it has said before that can be remembered.
+			reply = ToolResult.error(ErrorCode.TIMEOUT, e.getMessage());
+		}
+		return now.get() == null ? reply : memory.ended(now.get(), reply);
+	}
+}

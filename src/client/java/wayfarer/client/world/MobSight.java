@@ -4,15 +4,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.core.observe.SeenMob;
@@ -43,10 +40,9 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 			// As vanilla finds what is in the crosshair (LocalPlayer.pick): the nearest entity up to the first block.
 			BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 			Vec3 until = block.getLocation();
-			EntityHitResult met = ProjectileUtil.getEntityHitResult(player, eye, until, new AABB(eye, until).inflate(1), EntitySelector.CAN_BE_PICKED,
-				until.distanceToSqr(eye));
-			if (met != null && met.getEntity() == mob) return new MobSight(point, distance, null);
-			if (blocker == null) blocker = met != null ? name(met.getEntity()) : block.getType() == HitResult.Type.MISS ? null
+			Entity met = Obstacle.between(player, eye, until);
+			if (met == mob) return new MobSight(point, distance, null);
+			if (blocker == null) blocker = met != null ? Obstacle.name(met) : block.getType() == HitResult.Type.MISS ? null
 				: BlockSurroundings.name(player.level(), block.getBlockPos());
 		}
 		return new MobSight(null, distance, blocker);
@@ -78,9 +74,5 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 	public static String kind(Mob mob) {
 		String profession = mob instanceof Villager villager ? Professions.of(villager) : null;
 		return id(mob.getType()) + (profession == null ? "" : "[" + profession + "]");
-	}
-
-	private static String name(Entity entity) {
-		return id(entity.getType()) + " at " + BlockSurroundings.text(entity.blockPosition());
 	}
 }

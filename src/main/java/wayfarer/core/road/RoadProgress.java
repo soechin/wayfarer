@@ -25,8 +25,8 @@ public final class RoadProgress {
 	 */
 	public static final int MAX_FAILURES = 3;
 
+	private final CallTime time = new CallTime(WORK_TICKS, MAX_TICKS);
 	private Trip trip;
-	private int ticks;
 	private int failures;
 
 	public RoadProgress(Pos origin, Pos target) {
@@ -39,7 +39,7 @@ public final class RoadProgress {
 
 	/** Counts one more game tick; whether it is the last one there is. */
 	public boolean tick() {
-		return ++ticks >= MAX_TICKS;
+		return time.tick();
 	}
 
 	/** Takes note of where the player is. Only what brings them nearer to the target than ever makes up for what went wrong. */
@@ -71,6 +71,6 @@ public final class RoadProgress {
 	/** Whether to begin nothing new for a player who has got to {@code place}: the time is up, or the way back gets too long. */
 	public boolean isOver(Pos place) {
 		Pos origin = trip.origin();
-		return ticks >= WORK_TICKS || Math.hypot(place.x() - origin.x(), place.z() - origin.z()) > MAX_DISTANCE;
+		return !time.hasTimeFor(0) || Math.hypot(place.x() - origin.x(), place.z() - origin.z()) > MAX_DISTANCE;
 	}
 }

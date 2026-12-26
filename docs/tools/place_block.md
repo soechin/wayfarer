@@ -1,6 +1,6 @@
 # place_block
 
-Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there.
+Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. For many blocks, such as a wall or a house, there is [build](build.md).
 
 ## Arguments
 
@@ -35,7 +35,7 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 It does not walk, except to the [edge of the block the player stands on](#building-a-bridge). The place has to be:
 
 - within reach: 4.5 blocks from the eyes in survival mode
-- in sight, also with the lower eyes of a sneaking player
+- in sight, also with the lower eyes of a sneaking player; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
 
 When something is in front, the error names that block and where it is.
 
@@ -239,6 +239,7 @@ Placed:
 - A sign whose call is cancelled right after the click: the reply tells of the click. The screen, which opens only after that, closes too.
 - B in the very tick in which the screen of a sign opens, while the call goes on and after it was cancelled. It pauses the AI, and the screen closes.
 - Dirt replaces grass and water.
+- Dirt between two blocks, where the player sees no more than the top of the one behind.
 - A second slab goes onto the first.
 - A sponge beside water, which is a `wet_sponge`.
 - A bed, although it would not fit the way the player looked before.

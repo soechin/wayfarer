@@ -3,7 +3,6 @@ package wayfarer.client.road;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.core.nav.Pos;
 
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -18,5 +17,5 @@ import java.util.function.Predicate;
  * @param enough  whether the player has got far enough already, so that the road ends there and not at its target. Asked between two of the
  *                small things that make a road
  */
-public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Set<Pos> kept, Torches torches, BooleanSupplier enough) {
+public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough) {
 }

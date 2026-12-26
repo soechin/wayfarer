@@ -15,6 +15,7 @@
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱和含水的半磚要避開；水（裡面長著植物也一樣）和氣泡柱都跟它們分得開 |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | 含水的紅樹林根等同完整方塊；打開的界伏盒比一格高，還是要避開 |
+| `aFloorIsNoDeeperThanAStep` | 完整方塊、半磚、階梯和耕地都是不用跳就走得上旁邊的地板；更薄的、空氣和會傷人的都不是 |
 | `aWaterfallIsWaterToo` | 在瀑布裡也是游泳，而且不能走過去 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 終界折躍門（沒有碰撞）和脆冰（完整方塊）都要避開 |
@@ -51,6 +52,8 @@
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
 | `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |
 | `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | 要走進水裡的玩家，水面那一格有空間，下面的水當成地面 |
+| `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | 還要走回來的玩家，可以往下走一格，不能往下兩格 |
+| `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | 從水裡上岸則不受限 |
 
 ### GapTest
 
@@ -277,6 +280,7 @@
 | `searchesForAnyPlaceThatWillDo` | 可以找到任何一個符合條件的地方 |
 | `triesNoMorePlacesThanAllowed` | 試過指定的格數就放棄 |
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
+| `aSearchInPartsFindsTheSame` | 分成好幾段找，結果和一次找完一樣 |
 | `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
 | `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 
@@ -393,6 +397,17 @@
 | `whoeverIsHeldAtASideGoesToTheMiddleOfTheirBlock` | 玩家在普通的水裡、只有側面碰到旁邊的氣泡柱時，回到自己那一格的正中間 |
 | `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | 靈魂砂比一格矮，站在上面時從它上方的氣泡柱開始找 |
 | `thereIsNoWayOutBetweenWalls` | 四周都是牆時沒有路 |
+
+### RegionTest
+
+玩家走得到哪些地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itHasEveryPlaceThatOneCanWalkTo` | 地板上的每一格都算，牆裡面和牆頂不算 |
+| `theNearestComeFirst` | 依走過去要多久排序，玩家所在的那一格排第一 |
+| `itEndsAfterSoMany` | 還有沒看到的地方時會說 |
+| `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
 ### SwimTest
 
@@ -735,6 +750,18 @@
 | `overLavaTheFirstOfAllIsPlaced` | 熔岩上方用鵝卵石 |
 | `overWaterTheFirstOfAllIsPlaced` | 水上方用鵝卵石 |
 
+### HelperBlocksTest
+
+只為了站上去而放、之後會拿掉的，要用哪一種方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `allKindsCountTogether` | 玩家放得出幾塊，不分種類 |
+| `whatIsGoneTheSoonestIsTaken` | 鵝卵石、原木和泥土之中用泥土；沒有泥土就用原木 |
+| `ofTwoThatTakeEquallyLongTheFirstIsTaken` | 鵝卵石和安山岩一樣久，用排在前面的鵝卵石 |
+| `whatCannotBeSparedIsNotTaken` | 別處要用的泥土不動，沒有別的時也一樣 |
+| `withoutAFittingBlockThereIsNone` | 不放木材 |
+
 ### DarknessTest
 
 開路時哪裡要插火把。
@@ -945,6 +972,16 @@
 | `sidesThatWillNotBePlacedAreNotLeft` | 用來顯示：旁邊放不了方塊的地方不列出，身上沒有方塊時全都不列出；走得到的步數不會因此中斷 |
 | `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
 
+### CallTimeTest
+
+一次呼叫做多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingIsBegunOnceTheTimeForWorkIsUp` | 工作時間的最後一個 tick 起，不再開始新的事 |
+| `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
+| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了幾個 tick |
+
 ### RoadProgressTest
 
 還沒到目標時，什麼時候該結束，以及路是不是本來就能走。
@@ -957,6 +994,26 @@
 | `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | 只有到達目標、什麼都沒挖沒放，而且不是一開始就在目標上，才算本來就能走 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
+
+### AttemptsTest
+
+在哪些地方試過、挖不到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
+| `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
+| `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
+
+### AroundTest
+
+在方塊附近找合適的地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
+| `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
+| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
 
 ## 挖礦和砍樹（`core/mining`）
 
@@ -1012,26 +1069,6 @@
 | `itStopsBeforeAGoodToolBreaks` | 只剩快壞又值得修的工具時停下 |
 | `itStopsWithoutRoom` | 物品欄滿了就停下 |
 | `itStopsWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就停下；中間成功一次就重新算 |
-
-### AttemptsTest
-
-在哪些地方試過、挖不到。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
-| `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
-| `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
-
-### AroundTest
-
-在方塊附近找合適的地方。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
-| `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
-| `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
 
 ### MineReportTest
 
@@ -1098,6 +1135,403 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `aPropertyThatTheBlockHasIsKnown` | 方塊有的屬性不會被指出來 |
 | `listsWhatThereIsToChooseFrom` | 列出能放成哪些樣子，每種只列一次 |
 | `saysWhenThereIsNothingToChooseFrom` | 只在別的位置才有的屬性（例如牆上的火把），會說明這裡沒有 |
+
+## 蓋建築（`core/building`）
+
+### BlueprintTest
+
+AI 寫下的內容裡，哪裡要放什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theBlocksComeLayerByLayerFromTheBottomUp` | 不管怎麼寫，都一層一層由下往上，每層由北到南、由西到東 |
+| `whereTwoEntriesNameTheSamePlaceTheLaterOneCounts` | 寫在牆後面的玻璃會取代石頭，寫在前面的不會 |
+| `openTakesPlacesOutOfTheEntriesBeforeIt` | 那裡不放東西，除非後面又寫到 |
+| `itsBoxHasAllThatIsPlaced` | 包住全部方塊的最小範圍；後來拿掉的不算 |
+| `itsLinesCanBeReadAgain` | 寫過的內容，一項一行，讀回來是同樣的設計 |
+| `twoAreEqualWhenTheSameBlocksGoToTheSamePlaces` | 寫法不同也算一樣；位置或方塊不同就不一樣 |
+| `aDoorMakesRoomForItsUpperHalf` | 牆上的門也會占用上面那一格 |
+| `aBedMakesRoomForItsHead` | 床會占用它朝向的那一格；沒有寫 `facing=` 時，周圍都不變 |
+| `bothPlacesInOneRangeAreOneDoorOrBed` | 範圍包含兩格時算一扇門或一張床，不管朝哪邊，旁邊的方塊都不變 |
+| `theSecondHalfIsLeftOutWhenTheFirstOneIsNamed` | 照 `inspect_area` 列出的兩半都寫，也是一扇門或一張床；朝北的床沒有寫出朝向，也一樣 |
+| `theSecondHalfAloneIsRefused` | 只有門的上半或床頭，而另一半不在該在的位置時，會拒絕，提示會說要寫哪一半 |
+| `aSecondHalfThatIsTakenOutAgainDoesNoHarm` | 後面的內容蓋過它時就沒關係 |
+| `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | 地板門只占一格 |
+| `theSecondPlaceOfADoorOrABedIsTaken` | 另一半的那一格也算占用，其他方塊只占自己那一格 |
+| `whatIsNamedLaterForTheSecondPlaceIsRefused` | 原因會寫出是哪兩個方塊、哪一格；兩張床的另一半在同一格時也一樣 |
+| `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
+| `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
+
+### AlikeTest
+
+哪些方塊可以當成想要的那一種。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anItemDoesForItself` | 石頭就是石頭 |
+| `dirtAndGrassDoForEachOther` | 泥土和草地算同一種，身上的和放好的都是 |
+| `theBlockIsThereWithTheIdOfTheBlockOrOfItsItem` | 寫 `torch` 時牆上的火把也算；寫 `wall_torch` 時地上的火把不算 |
+| `whatIsAskedForOfHowItStandsHasToBeSo` | 朝另一邊的階梯不算 |
+| `theOtherHalfOfADoorIsNotTheDoor` | 門的上半和床頭都不算是那個方塊 |
+| `aPlantThatHasGrownOnIsTheOneThatWasPlaced` | 藤蔓和海帶下面幾節，算是當初放的那一種 |
+
+### NeedTest
+
+一個設計要用多少方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachKindIsCountedWithWhatIsLeftAndCarried` | 依照放置的順序 |
+| `whatTheSameItemPlacesIsOneKind` | 地上和牆上的火把一起算 |
+| `dirtAndGrassAreOneKind` | 都算成泥土，要用的和身上的都是 |
+| `twoSlabsInOnePlaceAreTwo` | 疊在同一格的兩塊半磚算 2 塊，已經放了一塊時還缺 1 塊 |
+| `onlyWhatIsNotCarriedIsMissing` | 還沒放的減掉身上的，不會少於零 |
+| `whatTheDesignStillTakesIsNotToSpare` | 多帶的才算有剩；設計用不到的種類，全部都算 |
+| `ofDirtAndGrassTogetherTheRestIsToSpare` | 泥土和草地可以互相代替，所以兩種加起來多的才算有剩 |
+
+### HoldTest
+
+設計裡哪些方塊有東西可以靠著放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockOnAnyOfTheSixSidesHoldsAPlace` | 四周和上下都算；隔著邊角或更遠的不算 |
+| `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放，不管順序 |
+| `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
+| `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
+
+### AirTest
+
+玩家的眼睛能不能和某一格在同一個空間裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itLeadsToWhereThePlayerHasTheirEyes` | 從房間中間到角落，以及那一格本身 |
+| `itLeadsOutOfNoClosedRoom` | 牆上有缺口才通得出去 |
+| `aSideThatIsShutFromWithinShutsAsWell` | 那一格自己的一面，例如半磚的 |
+| `whatIsKnownIsNotAskedAgain` | 問一個房間裡的每一格時，每格只看一次 |
+| `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | 知道一格的答案後，找下一格就比較快 |
+| `aHallThatIsTooLargeCountsAsOneWithAWayOut` | 超過上限時，什麼都不排除 |
+
+### DirectionsTest
+
+設計沒寫方塊朝哪邊時，`build` 怎麼說。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutSuchBlocksNothingIsRefused` | 沒有這種方塊就沒有錯誤 |
+| `eachBlockIsNamedWithWhatItsDirectionMeans` | 一次全部寫出來，每種都有屬性、意思、可以寫的值和平常的值 |
+| `blocksForWhichTheSameIsToBeSaidAreToldTogether` | 兩種階梯一句，箱子和熔爐一句 |
+| `whatFacingMeansGoesByTheKindOfBlock` | 地板門、門、床、柵欄門、紅石中繼器、紅石比較器、合成器，其他的則是正面或尖端 |
+
+### BuildRulesTest
+
+`build` 在放第一塊之前拒絕什麼，以及為什麼有些沒放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `forgetStandsAlone` | `forget=true` 和其他參數一起寫時會拒絕 |
+| `whatIsNoBlockIsRefused` | 不是方塊的 id 會一次全部寫出來 |
+| `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
+| `whatIsMadeOfAPlacedBlockIsRefusedWithThatOne` | `water_cauldron`，並說要寫它原本的鍋釜 |
+| `anItemThatIsUsedInsteadIsRefusedWithThat` | `water_bucket`，下一步跟 `water` 一樣 |
+| `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
+| `whatABlockCannotBeIsRefused` | 方塊沒有的屬性或值，並寫出有哪些 |
+| `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
+| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
+| `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
+| `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | 同一格三根蠟燭，旁邊多放方塊也沒用 |
+| `aBlockThatWakesAGolemHasTwoNextSteps` | 想要雕像和想要傀儡的各一個 |
+| `aBlockThatIsGoneAgainSaysSo` | 被水沖走時寫出怎麼辦，其他情況用一般的下一步 |
+| `whatIsBehindAnotherBlockHasANextStep` | 在門後面的，以及放了會擋住缺料方塊的 |
+| `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
+
+### AimTest
+
+往哪些方向看時，方塊的擺法會一樣，這些方向就只要問遊戲一次。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theHorizonHasSixteenPartsFromTheSouthTowardTheWest` | 南是 0、西 4、北 8、東 12，稍微偏一點還是同一份 |
+| `howFarSomethingIsDoesNotMatter` | 同一個方向，看近的和看遠的都一樣 |
+| `theOtherSideAndTheLongerWayMatter` | 往上看和往下看不同；上下差得比左右多時也不同 |
+
+### ClicksTest
+
+從玩家看出去的位置，方塊放得到哪些格子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLowestComeFirstAndOfThoseTheFarthest` | 放的先後順序 |
+| `whatIsOutOfReachIsNotAmongThem` | 只有手搆得到的 |
+| `aSideThatFacesAwayCannotBeClicked` | 從下面點不到方塊的頂面，從後面點不到前面 |
+| `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | 玩家所在的格子不放，頭頂上的可以放 |
+| `whatIsToBeDugNeedsNoSideToClickOn` | 植物只要搆得到就行 |
+| `aPlaceTouchesNothingUntilThereIsABlockBesideIt` | 格子旁邊要先有方塊 |
+| `theCountHasThoseThatFollowOthers` | 放在前一塊上面的也算進去，除非那一面看不到，或中間隔了一格 |
+| `theCountIsNothingWhenThereIsNoneToBeginWith` | 沒有第一塊可放時是 0 |
+| `theCountLeavesOutThePlaceOfThePlayer` | 玩家站的那一格不算 |
+| `aBlockThatIsTurnedComesFromTheRightSideOnly` | 只有點下去會擺成要的樣子的地方才算 |
+| `eachHalfOfASideCanMatter` | 側面的上半和下半分開看，例如放半磚時 |
+| `aSideOnWhichItCannotStandLikeThatIsNone` | 擺不成要的樣子時，算沒有地方可點 |
+| `theOtherHalfComesToTheOneThatIsThere` | 點在第一塊半磚上，放第二塊 |
+| `whatIsToBeDugHasNoSides` | 植物是用挖的，不用挑哪一面來點 |
+
+### StandChoiceTest
+
+接下來走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeastTimeForEachBlockDecides` | 能放很多塊時值得走遠一點，只能放幾塊時不值得 |
+| `ofTwoThatAreEquallyGoodTheNearerOneIsTaken` | 一樣好時選近的 |
+| `moreThanEnoughCountsNoMore` | 超過 64 塊就不再加分 |
+| `helperBlocksTakeTheirTime` | 要墊高的地方，得值得花時間放墊腳方塊再收回 |
+| `aPlaceThatOnlySeemedGoodIsLeftOut` | 其實一塊都放不了的地方不選 |
+| `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
+| `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
+| `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |
+
+### VicinityTest
+
+哪些地方離要處理的方塊夠近，值得仔細看。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `wherePlayersReachABlockIsNeverLeftOut` | 不管方塊在哪裡，手搆得到它的地方全都算進去 |
+| `whatIsFarFromAllOfThemIsLeftOut` | 離所有方塊都遠的地方不算 |
+
+### WaysOutTest
+
+建築留下哪些通路。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
+| `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
+| `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
+| `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
+| `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
+| `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
+| `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
+| `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
+| `whoeverDoesNotStandIsNot` | 在游泳或在空中的玩家哪裡都走不到，但不算關在裡面 |
+| `whoeverGetsFartherThanTheSearchIsNot` | 走得到的地方比會看的還多，就算有出路 |
+| `whoTakesABridgeAwayCutsOffWhatIsBehindIt` | 拆掉一塊之後，旁邊哪些地方再也走不到；分別從橋上和從岸上看 |
+
+### WorkProgressTest
+
+一次呼叫什麼時候不再開始放下一塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itGoesOnWhileNothingStopsIt` | 一開始沒有停下的理由 |
+| `theLastTickIsTold` | 全部都要結束的那一刻會說出來 |
+| `noBlockIsBegunLate` | 2 分鐘後不再開始放 |
+| `whatWouldTakeTooLongEndsTheCall` | 剩下的時間不夠做的事不會開始，之後的也不會 |
+| `severalFailuresInARowEndIt` | 在同一個地方連續失敗三次就停下 |
+| `aBlockThatWorksMakesUpForThem` | 中間成功一次就重新算 |
+| `failuresFarApartAreNoRow` | 相隔超過 5 格的失敗不會加在一起，左右和高低都一樣 |
+| `whatStopsOnlyThisWorkIsToldFirst` | 先說沒有方塊了，再說失敗，最後才說時間到 |
+| `aPostponedPlaceComesAgainLater` | 有生物擋住的位置 5 秒後再試，其他的不受影響 |
+| `aPlaceIsPostponedOnlySoOftenAndThatIsNoFailure` | 第三次就放棄，但不會讓呼叫結束 |
+
+### BlockLinesTest
+
+列出留下的方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `thereIsALineForEachKindAndReason` | 同一種方塊、同樣的原因寫在同一行 |
+| `aLongLineIsCutAndSaysSo` | 最多列 6 個範圍，由下往上；還有更多時會寫 `cut=true` |
+
+### BuildReportTest
+
+`build` 的回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFinishedBuildingTakesOneLine` | 沒有 `left` 也沒有 `stopped`，就算時間剛好到了也一樣；走不出去時有 `closed_in=true` |
+| `whoeverIsClosedInIsToldTheWayOutAfterTheNextStep` | 蓋完時，下一步就是怎麼出去；還有沒放的時，接在那個下一步後面 |
+| `whatWasThereAlreadyIsTold` | 沒有事要做時，`already_there=` 會寫出已經有幾塊 |
+| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`、下一步，以及一段寫出位置和原因 |
+| `twoSlabsInOnePlaceAreCountedAsTwo` | `left=` 算的是還要放幾塊，不是幾格 |
+| `theNextStepIsThatOfTheFirstBlockWithAReason` | 方塊或時間用完時除外，因為那跟全部都有關；原因沒有自己的提示時，用一般的 |
+| `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | 下一步看其他方塊的原因；都沒有時，就是去拿缺的方塊 |
+| `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
+| `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
+| `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
+| `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | 沒有方塊有原因時，寫出為什麼結束，或一個都沒走到 |
+| `anErrorTellsHowManyAreBuiltAndWhatIsStillThere` | 暫停的錯誤會寫出放了幾塊、還剩幾塊，以及墊腳方塊 |
+| `countingTellsWhatIsNeededAndMissing` | 每種方塊寫出設計要幾塊、還沒放幾塊、身上有幾塊 |
+| `countingWhatIsRememberedAlsoTellsTheDesign` | 會寫出設計，照著就能再呼叫一次 |
+| `countingTellsHowManyPlacesAreNotLoaded` | 有一部分遠到看不見時，會寫 `not_loaded=` |
+
+### LevelAreaTest
+
+`level_ground` 在哪裡做事。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `bothCornersBelongToItAndTheFloorDoesNotCountAsHeight` | 兩個角落的先後不拘；地板在 63 時，往上三層是 64 到 66 |
+| `whatIsAboveTheFloorGetsFree` | 從一個角落到另一個角落都算，地板和外面的不算 |
+| `anAreaThatIsTooLongIsRefused` | 可以到 32 乘 32，任何一邊多一格就拒絕 |
+| `aHeightOfNothingOrTooMuchIsRefused` | 1 到 32 格 |
+| `moreThanTheLimitCannotBeLeft` | 還要挖和放的最多 4,000 塊，多一塊就拒絕 |
+
+### DigOrderTest
+
+挖很多方塊時的先後順序，以及站在哪裡挖。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
+| `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
+| `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
+
+### ColumnsTest
+
+一塊疊一塊、都還沒挖的方塊有多高。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 頂端比腳高 5 格以內的可以開始挖，更高的不行 |
+| `whatIsAboveAGapIsNoPartOfTheColumn` | 中間隔著空格時，上面的太高，下面的還是可以開始挖 |
+| `aBlockCarriesTheOneRightOnTopOfIt` | 最高的那一塊，以及不必挖的，都不算 |
+| `itKnowsWhichBlocksAreLeft` | 哪些方塊算在內，以及還有沒有剩 |
+
+### LevelRulesTest
+
+`level_ground` 挖什麼、填什麼，以及為什麼有些方塊留在原地。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNaturalAboveTheFloorIsDug` | 石頭、草、花和原木；空的地方什麼都不做 |
+| `whatIsNotNaturalStays` | 木板和箱子，在地板上方或地板裡都一樣 |
+| `aLogWithoutLeavesStays` | 當作是蓋出來的 |
+| `whatCarriesABuildingStaysDownToTheFloor` | 儲物箱底下的地面，以及更下面的，都留著；中間隔著空氣、水或樹的不算 |
+| `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | 緊貼在範圍上方的木材和沒有樹葉的原木；石頭、樹和水不算 |
+| `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |
+| `whatHoldsWaterOrLavaBackStays` | 旁邊有水或熔岩的方塊，在地板上方或地板裡都一樣 |
+| `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種，或唯一夠好的那把快壞了；在地板裡的不影響 |
+| `ofTheGroundOnlyWhatTakesAPickaxeIsNotWasted` | 沒有鎬子時石頭留著；沒有鏟子時雪照樣挖 |
+| `torchesOnTheFloorAreInNobodysWay` | 緊貼地板上方的留著，也不提；更高的就會列出 |
+| `whatTheGameDoesNotKnowStays` | 沒載入的地方不挖也不填 |
+| `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
+| `holesComeFirstWithEnoughBlocksForThem` | 身上的方塊夠填每一個洞，或洞更多但至少有 8 塊 |
+| `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
+| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
+| `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | 池塘太寬、搆不到的池底有洞 |
+| `whatIsInFrontOfABlockIsNamed` | 不會離開的畫，以及一直沒走開的生物 |
+| `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
+
+### DugItemsTest
+
+挖天然方塊會得到什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatAlwaysDropsTheSameIsKnown` | 石頭掉鵝卵石、草地掉泥土、鐵礦掉生鐵，沙子和原木掉自己 |
+| `whatDropsNowThisAndNowThatIsNot` | 礫石、黏土、樹葉、草和花 |
+| `whatSomebodyHasPlacedDropsTheItemThatPlacesIt` | `wall_torch` 掉火把；書架和種了東西的花盆不確定會掉什麼 |
+| `glassDropsNothing` | 各種顏色的玻璃、玻璃片和蛋糕都不掉東西，`tinted_glass` 會掉 |
+| `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | 掉落物躺了一次呼叫那麼久就先撿，還沒那麼久的不先撿 |
+| `someBlocksDropMoreThanOne` | 雙層半磚掉兩個，蠟燭和海鞘有幾個就掉幾個 |
+
+### LevelReportTest
+
+`level_ground` 的回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aLevelAreaTakesOneLineAndWhatCameOfIt` | 挖了幾塊、放了幾塊和用了什麼、上面還壓著幾塊、火把，以及得到什麼；沒有 `left` 也沒有 `stopped` |
+| `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
+| `whatIsLeftIsToldWithTheReasonAndTheNextStep` | 第一個原因的下一步、一段寫出位置，以及還留著的墊腳方塊 |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | 時間到、物品欄滿了，或沒有方塊可以填洞時；其他情況用原因的下一步，或一般的提示 |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | 第一個原因和它的方塊，或為什麼結束，或一個都沒走到 |
+| `anErrorNamesAllThatStayForTheSameReason` | 剩下的裡面，因為同一個原因留著的有幾塊、在哪裡 |
+| `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出挖了、放了和還剩幾塊，以及墊腳方塊 |
+
+### TearListTest
+
+`tear_down` 要拆什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `linesForTheSamePlaceAddUp` | 兩種方塊各用一個方框圍住整棟房子：兩種都可以拆，其他種類和框外的不拆 |
+| `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | 寫 `torch` 也包含 `wall_torch`，不管朝哪一面；反過來則不包含 |
+| `openTakesPlacesOutOfTheLinesBefore` | 寫在 `open` 後面的那一行，會重新算進它的位置 |
+| `aListThatCannotBeReadOrNamesNothingIsRefused` | 空白的文字，以及每一格都被 `open` 留空的清單 |
+| `theTwoHalvesOfADoorOrABedBelongTogether` | 哪一半會跟著另一半掉，以及怎麼找到另一半 |
+
+### TearRulesTest
+
+寫到的方塊裡哪些會留著、為什麼，以及下一步。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatSomebodyHasPlacedGoes` | 木板，有沒有 `natural=true` 都會拆 |
+| `whatTheWorldMakesStaysUnlessTheAiSaysSo` | 泥土要有 `natural=true` 才拆 |
+| `whatCanHaveSomethingInItStaysAlways` | 儲物箱，有 `natural=true` 也不拆 |
+| `waterAndLavaStayAndWhatHoldsThemBack` | 水本身、含水的階梯，以及熔岩旁邊的木板 |
+| `whatWouldBeWastedStays` | 沒有鎬子時的鵝卵石 |
+| `theLightOfAPortalGoesOnlyWithItsFrame` | 有自己的原因，寫 `natural=true` 也一樣留著 |
+| `whatTheGameDoesNotKnowStays` | 沒載入的地方 |
+| `theBlockUnderTheFeetGoesOnlyWithAFloorRightBelow` | 會掉兩格，或下面是會受傷的東西時，就不挖 |
+| `anIdThatIsNoBlockIsRefused` | 會寫出每一個 |
+| `moreThanTheLimitCannotBeTakenDownAtOnce` | 還沒拆的最多 4,000 塊，多一塊就拒絕 |
+| `whatKeepsABlockThereIsToldFirstAndWhatStaysOnPurposeLast` | 最上面那一塊的原因排在它下面的前面，再來是可能裝著東西的，天然方塊排最後 |
+| `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
+
+### TearReportTest
+
+`tear_down` 的回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whenAllIsGoneItTakesOneLineAndWhatCameOfIt` | 拆了幾塊、得到什麼、地上還有什麼；沒有 `left` 也沒有 `stopped` |
+| `whereNothingOfItStandsIsNoError` | `none_there=true` |
+| `whatStaysOnPurposeIsToldAfterTheRest` | `left` 底下的順序、第一個原因的下一步，以及還留著的墊腳方塊 |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | 時間到或物品欄滿了時；其他情況用原因的下一步，或一般的提示 |
+| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | 第一個原因和它的方塊，或為什麼結束 |
+| `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出拆了幾塊、還剩幾塊，以及墊腳方塊 |
+
+### UnfinishedTest
+
+之後可以繼續蓋的建築。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onlyWhatIsStillToBePlacedIsLeft` | 全部放好的種類不會列出；都沒有剩就是蓋完了 |
+| `theLineTellsWhereItIsAndWhatHasToBeGot` | 範圍、維度，以及還沒放的減掉現在身上的；帶得夠時沒有 `missing=` |
+| `grassIsCarriedForDirt` | 還缺泥土時，草地也算 |
+| `itIsCoveredByADesignThatNamesAllOfItsPlaces` | 不管寫什麼方塊或留空，也可以多蓋；少寫一格，或在別的維度，就不算 |
+| `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | 範圍和之前的重疊時就取代它；否則原因會寫出留下的是哪一個，以及怎麼換 |
+| `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
+| `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
+| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | 寫成一行，不管玩家帶了什麼 |
+
+### RememberedTest
+
+有什麼可以繼續蓋。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBuildingCanBeGoneOnWith` | 有的話，`get_status` 會有一行 |
+| `withoutOneThereIsNoLine` | 沒有的話就沒有那一行，要繼續會被拒絕 |
+| `oneThatCannotBeReadHasALineThatSaysSo` | 寫 `unreadable=true`，要繼續會被拒絕並說原因 |
+| `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | `tear_down` 的回傳會多一行，並寫出下一步；拆的是旁邊的方塊、在別的維度，或結果是錯誤時，就沒有那一行 |
+
+### KeptTest
+
+回傳內容最後怎麼說。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsRememberedNeedsNoWord` | 回傳內容不變 |
+| `whatIsNotRememberedIsToldWithTheReason` | 成功時多一行，錯誤時寫在原因裡 |
+| `whereADamagedFileIsKeptIsTold` | 寫出複製的檔案名稱 |
+| `whatIsNoLongerRememberedIsTold` | 成功時自成一行，錯誤時寫在原因裡 |
 
 ## 合成（`core/crafting`）
 
@@ -2704,6 +3138,30 @@ AI 什麼時候會知道有筆記。
 | `theUserIsToldWhereADamagedFileOfAServerIs` | 提示會寫出從遊戲資料夾開始的路徑，複製的檔案就在原本的檔案旁邊 |
 | `notesWrittenAtTheSameTimeAreAllKept` | 同時呼叫 20 次，20 則都會寫進去 |
 
+### BuildingMemoryTest
+
+在真的資料夾裡，一個世界還沒蓋完的建築和它的檔案。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
+| `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
+| `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
+| `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |
+| `finishingSomethingElseLeavesItRemembered` | 就算是蓋在它裡面的，例如家具，也一樣 |
+| `aChangedDesignInTheSamePlaceReplacesIt` | 記住的是後來的設計 |
+| `ofADesignThatLeavesSomeOfItOutTheReplySaysWhatIsForgotten` | 例如家具取代了外面的房子；同一份設計再來一次時就不用說 |
+| `oneInAnotherPlaceIsNotRememberedInstead` | 留下之前的，回傳內容會說明 |
+| `forgettingTellsWhatItWas` | 回傳內容有它的位置和設計，檔案會刪掉 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的檔案、太大、少了名稱、不認得的名稱或同一個出現兩次、值的種類不對，以及不符合規則的維度、方塊和數量，各有自己的原因 |
+| `theNextBuildingReplacesADamagedFileThatIsKept` | 舊的檔案會複製一份，回傳內容寫出名稱；沒有東西要記時則不會 |
+| `forgettingKeepsACopyOfADamagedFile` | 留下複製的，原本的刪掉 |
+| `whenItCannotBeWrittenTheReplySaysSo` | 回傳內容還是成功，但有 `remembered=false`；之前的還讀得到 |
+| `whenItCannotBeReadTheAnswerSaysSo` | 繼續和忘記都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
+| `onAnUnknownServerNothingIsRemembered` | 回傳內容會說原因 |
+| `eachWorldOnAServerHasABuildingOfItsOwn` | 檔案就在那個世界的筆記旁邊 |
+| `ofSeveralAtTheSameTimeOneIsRemembered` | 同時呼叫 20 次、位置都不同時，只記住一個，其他的會說沒有記住 |
+
 ## 告示牌和書（`core/writing`）
 
 ### ReadTargetTest
@@ -2902,6 +3360,8 @@ AI 要看的範圍。
 | `theLargestThatCanBeAskedForIsRefused` | 從最小到最大的數字圍成的範圍也會被拒絕，雖然格數多到算不出來 |
 | `itsPlacesGoFromTheBottomUp` | 由下往上一層一層，同一層由北到南，同一排由西到東 |
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
+| `severalStandInOneText` | 好幾個範圍之間用 `;` 隔開 |
+| `twoOverlapWhenTheyHaveAPlaceInCommon` | 共用一個角、或一個在另一個裡面，都算重疊；緊鄰的不算 |
 
 ### BlockKindTest
 
@@ -2929,6 +3389,33 @@ AI 要看的範圍。
 | `kindsComeInTheOrderFromTheBottomUp` | 最低的種類在前，在更高處又出現的還是同一行 |
 | `whatIsUnknownIsNoAirAndComesLast` | 沒有載入或在世界之外的不算空氣，排在方塊後面 |
 | `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 格相鄰的都不同，又離世界中心很遠時，大約 18,000 個字元 |
+| `placesInAnyOrderAreJoined` | 一格一格的位置不管順序，都會由下往上合併成範圍；沒有位置就沒有範圍 |
+
+### AreaReaderTest
+
+讀同樣寫法的那幾行，AI 用它來指定哪裡放什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEntryIsABlockAndItsPlaces` | 一個 id，加上三個方向都有範圍的位置和一個單獨的位置 |
+| `whatInspectAreaAnswersCanBeReadAsItIs` | 回傳內容的那幾行可以原樣讀回來，包括 `-`、`n=` 和狀態 |
+| `anyWhiteSpaceIsBetweenTheWords` | 好幾項可以寫在同一行，一項也可以分成好幾行 |
+| `whatDoesNoHarmIsPassedOver` | 橫線、`n=`、`minecraft:` 和多出的 `;` 都沒關係；其他模組的名稱會留著 |
+| `bracketsHoldHowABlockStands` | 狀態的寫法和指令一樣，中間有空格或換行也可以 |
+| `aRangeGoesInEitherDirection` | 由大到小和由小到大是一樣的範圍 |
+| `openIsNoBlock` | `open` 和方塊分得開 |
+| `thePlacesOfAnEntryComeOneByOne` | 一個範圍接一個範圍，每個都由下往上 |
+| `aTextWithoutABlockIsRefused` | 沒有內容、只有空白、只有橫線 |
+| `placesWithoutABlockAreRefused` | `at=` 寫在最前面，或同一個方塊後面有第二個 `at=` |
+| `aBlockWithoutPlacesIsRefused` | 方塊在最後面、後面接著另一個方塊或不是 `at=` 的東西；原因會寫出是哪個方塊 |
+| `positionsWithSpacesInBetweenAreRefused` | 單獨出現的位置會指出來，提示會說要全部寫在一起 |
+| `whatIsNoPositionIsRefused` | 數字太少或太多、小數、用橫線代替 `..`、`~`、大到世界放不下的數字，以及空的 `at=`；原因會寫出是哪個位置 |
+| `whatIsNotWrittenLikeABlockIsRefused` | 大寫、不完整的括號、其他的鍵、逗號、引號和其他文字；原因會寫出是哪個詞 |
+| `anIdHasNothingThatALineIsMadeOf` | id 只有小寫字母、數字、`_`、`.`、`:`、`/` 和 `-`；空格、換行、括號、引號和 `;` 都不行 |
+| `airIsRefusedAndTheHintNamesOpen` | 提示會說怎麼把位置空出來，以及要拿掉東西時用哪些工具 |
+| `asManyPlacesAsAllowedCanBeRead` | 全部加起來 32,768 格可以，`open` 的也算在內 |
+| `moreAreRefusedBeforeTheyAreLookedAt` | 多一格就拒絕，多到算不出來的範圍也一樣 |
+| `aLongTextIsReadInOneGo` | 20,000 個位置，以及長達五十萬個字母的詞 |
 
 ### NearbyListTest
 

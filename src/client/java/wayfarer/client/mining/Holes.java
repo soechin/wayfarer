@@ -7,16 +7,17 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
+import wayfarer.client.road.Access;
 import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
-import wayfarer.core.mining.Attempts;
 import wayfarer.core.mining.MineProgress;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Attempts;
 
 import java.util.Comparator;
 import java.util.HashSet;

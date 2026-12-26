@@ -229,7 +229,7 @@ jacocoTestCoverageVerification {
 				'wayfarer.core.road.*', 'wayfarer.core.dropping.*', 'wayfarer.core.items.*', 'wayfarer.core.storing.*', 'wayfarer.core.enchanting.*',
 				'wayfarer.core.repairing.*', 'wayfarer.core.cutting.*', 'wayfarer.core.trading.*', 'wayfarer.core.attacking.*', 'wayfarer.core.notes.*',
 				'wayfarer.core.writing.*', 'wayfarer.core.switching.*', 'wayfarer.core.fishing.*', 'wayfarer.core.going.*', 'wayfarer.core.escaping.*',
-				'wayfarer.core.mining.*',
+				'wayfarer.core.mining.*', 'wayfarer.core.building.*',
 				'wayfarer.core.control.Answer*', 'wayfarer.core.control.ClickProgress*', 'wayfarer.core.control.InventoryProgress*',
 				'wayfarer.core.control.StationProgress*', 'wayfarer.core.control.Reaction*', 'wayfarer.core.control.ReflexNews*']
 			limit {

@@ -1,0 +1,189 @@
+# tear_down
+
+Takes down blocks that somebody has placed: a house or a part of it, a wall in the wrong place, a bridge, or helper blocks. The AI names the kinds of blocks and where they are. The player walks around by themselves, takes them down from the top, and picks up what drops.
+
+It is the opposite of [build](build.md). For the ground there is [level_ground](level_ground.md), and for a single block [break_block](break_block.md).
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `blocks` | The blocks to take down, one line for each kind, written as in the [design of a building](build.md#the-design). The lines of [inspect_area](inspect_area.md) can be used as they are |
+| `natural` | Optional: `true` to take down also what the world itself makes, such as pillars of `oak_log` |
+
+```
+cobblestone at=9..19,64..69,-6..4
+oak_planks at=9..19,64..69,-6..4
+oak_door at=9..19,64..69,-6..4
+open at=12,65,-2
+```
+
+- A block goes only where the kind really stands that is named for that place. So one box around the whole house for each kind is enough. Something else there is left alone, and air counts as done.
+- Kinds can overlap: what stands in a place goes when any of the lines names it there.
+- The id counts, not how the block is turned. The item that places a block names it as well: `torch` is also the `wall_torch`.
+- Of a door or a bed it is enough to name one half. It counts as one block.
+- `open` takes its places out of the lines before it, so that everything there stays.
+
+At most 4,000 blocks may be left to take down in one call.
+
+## Reply
+
+```
+OK broke=118 left=86 stopped=time_up pos=14,64,-7 hint="call tear_down again with the same arguments"
+got
+- cobblestone n=104
+- oak_door n=1
+left
+- cobblestone n=84 at=9..19,64,-6..-1;9,65,-6..4 cut=true
+- chest at=17,65,3 why="it can have something in it"
+- oak_log at=9,65,4 why="the world itself makes blocks of this kind, and natural=true is not set"
+drops
+- cobblestone n=2 pos=8,64,-3
+```
+
+| Key | Meaning |
+|---|---|
+| `broke` | How many blocks this call has taken down |
+| `none_there` | `true` when none of the blocks stands there any more, or never did |
+| `left` | How many of them still stand; left out when there are none |
+| `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops) |
+| `pos` | Where the player is now |
+| `hint` | The next step, when something is left |
+
+- `got` lists what came into the inventory, and `drops` what the blocks dropped and still lies there.
+- `left` lists where the others stand. `why` is what keeps them there; without it, it was not their turn yet. `cut=true` means that there are more places than fit into the line. What stays on purpose comes last: what can have something in it, and then what is natural.
+- `helper_blocks` lists the blocks to stand on that could not be taken away again.
+- When nothing was taken down although something is left, the reply is an error with the first reason and the blocks that stay for it.
+- When some of the blocks were a part of the [unfinished building](build.md#the-unfinished-building), a line `unfinished_build` says that it is still remembered, and that `forget=true` of `build` ends that.
+
+The same call again goes on where the last one has stopped, because it looks at what is there.
+
+## What it leaves alone
+
+Each of these is listed under `left`, and the others are taken down all the same:
+
+| What | Next step |
+|---|---|
+| What can have something in it: everything that holds items, such as chests, furnaces, hoppers, shelves, lecterns and campfires, and the ender chest. A crafting table holds nothing and goes | Take out what is in it and break it with `break_block`, before the call or after it |
+| What the world itself makes, [as `make_path` sees it](make_path.md#what-it-digs), such as stone, dirt, sand and logs. So the ground below a house stays. Cobblestone and planks are not natural | Set `natural=true`, with lines for only what is to go |
+| Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
+| What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
+| What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
+| The light in the frame of a nether portal, when only that is named | Name the `obsidian` of the frame: the light goes with it |
+| What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting on another block or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
+| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way, or get 3 blocks to stand on |
+| A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
+| The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
+| What the game has not loaded | Go there with `goto` |
+
+For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block, such as the one that nothing falls on them. As these depend on where the player stands, it tries up to 3 places.
+
+## How it works
+
+Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
+
+1. What only holds on to something else comes first, such as torches, carpets and doors. So a house whose door is named is open before anything else is done. It opens no door itself.
+2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
+3. When there is none, the player goes to where they get at the most for the time that the way takes, as [build](build.md#how-it-works) does. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
+4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
+5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
+6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
+
+Something that may go away, such as a mob in front of a block, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
+
+While it works, other calls of `tear_down`, `build` and `level_ground` are answered with `BUSY`.
+
+## When it stops
+
+| `stopped` | When |
+|---|---|
+| `time_up` | After 2 minutes it begins with no further block, but still takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
+| `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. Glass drops nothing and needs no room; for a block that drops something else than itself, such as a bookshelf, it wants two free slots |
+| `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
+
+A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far broke=5 left=20`.
+
+How much one call takes down, measured with iron tools:
+
+| | Blocks | Calls |
+|---|---|---|
+| A hut of 13 by 13 blocks and 6 high, of cobblestone | 528 | 4, with about 146 in each full one |
+| A house of two storeys, 11 by 11 blocks and 9 high, with a fence on the roof | 645 | 6, with 69 to 135 in each full one, about 110 on average |
+| Walls of 9 by 9 blocks with a gable roof of stairs | 247 | 3, with about 116 in each full one |
+| A wall 8 high and 9 long, from the ground | 72 | 1, in 81 seconds |
+
+## On the screen
+
+`AI: taking blocks down (120/273)`: how many blocks are gone, and how many it is in all. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing. Up to four of the blocks that come next are marked, too.
+
+## Limits
+
+- When a call ends early, a part of a house can be gone while the rest still stands.
+- It cannot tell who has placed a block. What is named goes, also when it belongs to a village.
+- With `natural=true` it takes the named kinds in the whole box, also the ground and the trees in it.
+- `grass_block` and `dirt` are two kinds here, other than with `build`: only what is named goes.
+- Item frames and paintings are no blocks. They come off with what they hang on, and `broke` does not count them.
+- Beehives and suspicious sand do not count as something that has something in it.
+- Sand and gravel that were held up by a block that goes fall down. They count as gone only when they are named and dug where they lie then.
+- What falls outside while the player is shut in, because a closed door is not named, can vanish before they get there.
+- What lay there before the call is not picked up on purpose, such as what the AI has thrown away. The player still picks it up when they walk over it.
+- It does not watch out for mobs.
+- When something ends the call at once, its helper blocks stay. The error names them.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - `blocks` is missing, or a line of it cannot be read; the error names the line.
+  - The game knows no block of that name.
+  - More than 4,000 blocks are left to take down.
+  - A place is above or below the world.
+  - The nearest block is too far away to walk there at once, more than 64 blocks. The hint says how to get closer.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
+- `NOT_ALLOWED`: the player is in adventure or spectator mode, or rides something.
+- `NO_PATH`
+  - The player does not stand on a floor, or is still in the air after 3 seconds.
+  - The player is in a doorway. `goto` leads out of it.
+  - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
+- `NOT_TORN_DOWN`
+  - Nothing could be taken down; the reason says why. This also comes when only chests or natural blocks are left.
+  - The player respawned or changed dimension, or the AI cancelled the call.
+- `BUSY`: another call of `tear_down`, `build` or `level_ground` is at work, or another action.
+- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
+
+## Tests
+
+### TearDownGameTest
+
+On a stone floor at y=250. After each scene the whole place is compared: what was to go is gone, and nothing else is changed. The house, the bridge, the pole, the tower and the block high up are taken down with haste, because how long digging takes is not checked there.
+
+- A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table, a furnace with coal in it and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the furnace, the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
+- A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
+- A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
+- A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
+- A lit nether portal: with the light alone, the reply says that it goes with its frame. With the obsidian, all 14 blocks go, and the light with them.
+- Two blocks with an item frame on the lower one: the player waits until the frame comes off, and has it with the diamond that was in it.
+- A wall with a painting and an armor stand in front of it: all of it goes, taken from the free side, and the player has the painting.
+- A wall with an item frame on both sides of each block: all 36 blocks go, and the player has all 72 frames.
+- A villager in front of blocks at the end of a tunnel: when it stays, they are left with the reason. When it goes away while the player waits, they go.
+- Sand on planks, both named: the sand falls and is dug where it lies then, and counts once.
+- Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
+- A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
+- A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.
+- A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.
+- A basin with water in it: the 4 blocks that hold the water stay, the others go, and nothing flows out.
+- A wall with a torch and a flower that are not named: the block that carries the torch stays with the torch, and the flower goes.
+- A ceiling with sand on it, with the player below: the ceiling goes, the sand lies on the floor, and the player is not hurt.
+- With room for two more cobblestones: it takes two and all of the glass, stops with `stopped=inventory_full`, and nothing lies around. The next call is refused.
+- `build` while it works: `ERR BUSY`, and it goes on.
+- Pressing B while it works stops it, the error says how much is done, and the keyboard input is back. The next call does the rest, and the player has every block.
+- A part of the remembered building: the reply says that it is still remembered, and `forget=true` of `build` ends that.
+- Nothing that is named stands there, and a block that does not exist: the exact replies.
+
+### Not checked in the game
+
+- `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `TearReportTest` check it, and the scene with the pause checks that the same call goes on.
+- Items that are picked up early so that they do not vanish, for the same reason. The rule is in `DugItemsTest`. Measured once with the house of two storeys above, which took 6 calls: in the end the player had everything that its 645 blocks drop.
+- What only holds on to something else goes first. The order cannot be seen in the reply.
+- A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
+- `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `TearRulesTest`.
+- The next step after each reason, see `TearRulesTest` in [unit-tests.md](../unit-tests.md).

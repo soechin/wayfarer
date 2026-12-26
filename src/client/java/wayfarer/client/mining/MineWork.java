@@ -10,22 +10,25 @@ import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
-import wayfarer.client.control.RestInput;
+import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.Access;
+import wayfarer.client.road.Gathering;
 import wayfarer.client.road.NaturalDigging;
+import wayfarer.client.road.OffLeaves;
+import wayfarer.client.road.Pillar;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.road.RoadMaking;
 import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.mining.Around;
-import wayfarer.core.mining.Attempts;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineProgress;
 import wayfarer.core.mining.MineReport;
@@ -39,6 +42,9 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Attempts;
+import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -47,7 +53,6 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -56,18 +61,6 @@ import java.util.stream.Stream;
  * under their feet, puts up a torch, or waits for what has dropped, and then looks at the world as it is by then.
  */
 final class MineWork implements Action {
-	/**
-	 * Design choice: a place counts as beside a block when it is not farther away than a corner of it (derived: the square root of 2 is 1.41). What drops
-	 * comes to the player there, so such places are looked for first. Cost: a longer way than to the next place from which the block is in reach.
-	 */
-	private static final double BESIDE = 1.5;
-	/**
-	 * Design choice: how far away a block is at first, seen from above, for one search to look at as many places as for {@code goto}. For a nearer one it looks
-	 * at fewer, because it is done again and again. Cost: a longer way around than {@link #FEW_PLACES} shows is not found, so that a road is dug, or a log left.
-	 */
-	private static final int FAR = 8;
-	/** Measured for {@link PathFinder#MAX_VISITED}: half of all targets within 64 blocks are found within 1,000 places. Design choice: five times that. */
-	private static final int FEW_PLACES = 5_000;
 	/** Design choice: a vein to which two roads were not found is left. Cost: a third one could have led to another part of it. */
 	private static final int MAX_ROADS = 2;
 
@@ -78,16 +71,13 @@ final class MineWork implements Action {
 	private final List<Pos> vein;
 	private final MineProgress progress = new MineProgress();
 	private final Attempts attempts = new Attempts();
+	private final InTheWay inTheWay;
 	private final Access access;
 	private final Gathering gathering;
 	private final Pillar pillar;
 	private final Torches torches;
-	private final ClientInput rest = new RestInput();
-	/** The small thing that the player is doing, or null while they look at the world. */
-	private Action running;
-	/** What to do with how it ended. */
-	private Consumer<ToolResult> ended;
-	/** Whether it is a walk. */
+	private final SmallThings doing = new SmallThings();
+	/** Whether the player is walking. */
 	private boolean walks;
 	/** Why no further block is begun, or null. */
 	private Stop stop;
@@ -114,18 +104,29 @@ final class MineWork implements Action {
 		this.lode = lode;
 		this.vein = vein;
 		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
-		Grid grid = new MineGrid(player);
+		Grid grid = around(player);
 		floors = lode.tree() ? Set.of() : vein.stream().filter(pos -> grid.standable(pos.up(1))).collect(Collectors.toSet());
-		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
+		inTheWay = new InTheWay(player, lode);
+		access = new Access(player, this::mayDig);
 		holes = new Holes(player, access);
-		gathering = new Gathering(player, lode, vein);
-		pillar = new Pillar(player, lode);
+		gathering = new Gathering(player, lode::gives, vein);
+		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(),
+			id -> Carried.count(player, Carried.item(id))));
 		torches = new Torches(player);
+	}
+
+	/**
+	 * The blocks that the client knows, for one who walks around a vein or a tree. Design choice: they lead only where the player can walk back, so never further
+	 * down than a jump gets them up again, around doors, and {@link OffLeaves}. Cost: what can only be reached over those counts as out of reach. Whoever got
+	 * into water gets out of it wherever they can.
+	 */
+	static Grid around(LocalPlayer player) {
+		return new OffLeaves(player, Walking.around(player).withoutDoorways().andBack());
 	}
 
 	/** Whether the inventory has room for what one block drops. */
 	boolean hasRoom() {
-		return gathering.hasRoom();
+		return gathering.hasRoom(lode.drop());
 	}
 
 	@Override
@@ -140,7 +141,7 @@ final class MineWork implements Action {
 
 	@Override
 	public Way way() {
-		return running == null ? null : running.way();
+		return doing.running() == null ? null : doing.running().way();
 	}
 
 	@Override
@@ -150,12 +151,12 @@ final class MineWork implements Action {
 
 	@Override
 	public Work work() {
-		return running == null ? null : running.work();
+		return doing.running() == null ? null : doing.running().work();
 	}
 
 	@Override
 	public ClientInput input() {
-		return running == null ? rest : running.input();
+		return doing.input();
 	}
 
 	@Override
@@ -167,39 +168,28 @@ final class MineWork implements Action {
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		if (player.onGround()) trail.add(BlockSurroundings.pos(player.getOnPos()));
-		if (running != null && !lightWay()) goOn();
-		ToolResult reply = running == null ? next() : null;
+		if (doing.running() != null && !lightWay()) doing.goOn();
+		ToolResult reply = doing.running() == null ? next() : null;
 		if (reply != null || !last) return reply;
-		if (running != null) running.interrupted(Interruption.CANCELLED);
+		doing.interrupt(Interruption.CANCELLED);
 		if (stop == null) stop = Stop.TIME_UP;
 		return report();
 	}
 
-	private void goOn() {
-		ToolResult result = running.tick();
-		if (result == null) return;
-		running = null;
-		ended.accept(result);
-	}
-
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		if (running != null) running.interrupted(why);
+		doing.interrupt(why);
 		return report(left()).addTo(why.reply(doing(), ErrorCode.NOT_MINED));
 	}
 
-	/** Begins with a small thing, so that it goes on in this tick already. */
 	private void begin(Ready ready, Consumer<ToolResult> ended) {
 		walks = false;
-		this.ended = ended;
-		running = ready.action();
-		if (running == null) ended.accept(ready.answer());
-		else goOn();
+		doing.begin(ready, ended);
 	}
 
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
 	private ToolResult next() {
-		Grid grid = new MineGrid(player);
+		Grid grid = around(player);
 		Pos place = Walking.place(player, grid);
 		if (grid.swims(place)) return ashore(grid, place);
 		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far.
@@ -271,7 +261,7 @@ final class MineWork implements Action {
 
 	private Stop stop(Pos next) {
 		BlockPos pos = BlockSurroundings.at(next);
-		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), gathering.hasRoom());
+		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), hasRoom());
 	}
 
 	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */
@@ -290,7 +280,7 @@ final class MineWork implements Action {
 		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
 		boolean floor = isFloor(grid, BlockSurroundings.pos(dig));
 		wanted = null;
-		begin(itself ? Breaking.ready(player, dig, false) : NaturalDigging.ready(player, dig, access::isNatural), result -> {
+		begin(itself ? Breaking.ready(player, dig, false) : NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
 			if (result.ok()) {
 				progress.worked();
 				failedRoads = 0;
@@ -329,6 +319,12 @@ final class MineWork implements Action {
 			if (hidden == null) hidden = new Target(block, dig);
 		}
 		return hidden;
+	}
+
+	/** Whether the block may be dug to get at the one behind it: neither one that the player has walked on nor one that was given up. */
+	private boolean mayDig(BlockPos inFront) {
+		Pos pos = BlockSurroundings.pos(inFront);
+		return inTheWay.isNatural(player.level().getBlockState(inFront)) && !trail.contains(pos) && attempts.isOpen(pos);
 	}
 
 	/** Why the block has to stay wherever the player stands, or null. */
@@ -385,15 +381,14 @@ final class MineWork implements Action {
 		if (gathering.waits()) return true;
 		ItemEntity item = gathering.next();
 		if (item == null) return false;
-		Pos at = BlockSurroundings.pos(item.blockPosition());
-		PathFinder.Result route = PathFinder.search(grid, place, new Around(at, BESIDE, p -> access.picksUp(grid, p, item.getBoundingBox())), FEW_PLACES);
+		PathFinder.Result route = access.way(grid, place, item);
 		if (route.found()) {
 			gathering.goesFor(item);
 			walk(grid, place, route.steps());
 			return true;
 		}
 		Pos under = BlockSurroundings.pos(item.getOnPos());
-		if (access.isInTree(under)) {
+		if (inTheWay.isInTree(under)) {
 			shakeDown(grid, place, item, under);
 			return true;
 		}
@@ -413,7 +408,7 @@ final class MineWork implements Action {
 	/** Digs what the item lies on up in the tree, such as leaves, or what is in front of that, so that it falls; or goes to where the player gets at it. */
 	private void shakeDown(Grid grid, Pos place, ItemEntity item, Pos under) {
 		if (shakeFromHere(place, item)) return;
-		PathFinder.Result route = search(grid, place, under, p -> {
+		PathFinder.Result route = access.way(grid, place, under, p -> {
 			Vec3 eye = access.eyes(grid, p, 0);
 			return access.reaches(eye, under) && toShake(eye, p, under) != null;
 		});
@@ -429,7 +424,7 @@ final class MineWork implements Action {
 	private boolean shakeFromHere(Pos place, ItemEntity item) {
 		BlockPos dig = toShake(player.getEyePosition(), place, BlockSurroundings.pos(item.getOnPos()));
 		if (dig == null) return false;
-		begin(NaturalDigging.ready(player, dig, access::isNatural), result -> {
+		begin(NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
 			if (result.ok()) gathering.isFreer(item);
 			else gathering.giveUp(item);
 		});
@@ -438,7 +433,7 @@ final class MineWork implements Action {
 
 	/** What to dig from there so that nothing is left at {@code under}, or null. */
 	private BlockPos toShake(Vec3 eye, Pos place, Pos under) {
-		return access.isInTree(under) ? access.toDig(eye, under, place.down(1)) : null;
+		return inTheWay.isInTree(under) ? access.toDig(eye, under, place.down(1)) : null;
 	}
 
 	/**
@@ -461,7 +456,7 @@ final class MineWork implements Action {
 			return true;
 		}
 		if (torn.isEmpty() || !open.isEmpty() || progress.isStuck() || RoadBlocks.at(player, grid, torn.getFirst()).isEmpty()) return false;
-		PathFinder.Result route = search(grid, place, torn.getFirst(), holes.places(grid, torn));
+		PathFinder.Result route = access.way(grid, place, torn.getFirst(), holes.places(grid, torn));
 		if (!route.found()) return false;
 		if (route.steps().isEmpty() && PlayerMotion.of(player).isInside(place)) holes.failed(grid, place, torn);
 		else walk(grid, place, route.steps());
@@ -482,10 +477,10 @@ final class MineWork implements Action {
 		if (wanted != null) attempts.failed(wanted, place, "it is out of sight or reach from the place where you stood to mine it");
 		wanted = null;
 		Pos nearest = open.getFirst();
-		if (walkTo(grid, place, nearest, p -> within(grid, p, open, BESIDE, 0))
+		if (walkTo(grid, place, nearest, p -> within(grid, p, open, Access.BESIDE, 0))
 			|| walkTo(grid, place, nearest, p -> within(grid, p, open, player.blockInteractionRange(), 0))) return true;
 		if (lode.tree()) {
-			PathFinder.Result route = search(grid, place, nearest, p -> height(grid, p, open) > 0);
+			PathFinder.Result route = access.way(grid, place, nearest, p -> height(grid, p, open) > 0);
 			if (route.found()) {
 				base = end(place, route.steps());
 				walk(grid, place, route.steps());
@@ -504,16 +499,11 @@ final class MineWork implements Action {
 
 	/** Goes to the nearest place from which the player gets at the block that {@code wanted} finds for it; answers whether there is one. */
 	private boolean walkTo(Grid grid, Pos place, Pos nearest, Function<Pos, Pos> gets) {
-		PathFinder.Result route = search(grid, place, nearest, p -> gets.apply(p) != null);
+		PathFinder.Result route = access.way(grid, place, nearest, p -> gets.apply(p) != null);
 		if (!route.found()) return false;
 		wanted = gets.apply(end(place, route.steps()));
 		walk(grid, place, route.steps());
 		return true;
-	}
-
-	private PathFinder.Result search(Grid grid, Pos place, Pos nearest, Predicate<Pos> fits) {
-		return PathFinder.search(grid, place, new Around(nearest, player.blockInteractionRange(), fits),
-			place.distance(nearest) > FAR ? PathFinder.MAX_VISITED : FEW_PLACES);
 	}
 
 	private static Pos end(Pos place, List<Pos> steps) {
@@ -532,19 +522,19 @@ final class MineWork implements Action {
 
 	/** Whether the player gets at one of the blocks from where they are. */
 	private boolean isAtOne() {
-		return target(Walking.place(player, new MineGrid(player)), left().stream().filter(attempts::isOpen).toList()) != null;
+		return target(Walking.place(player, around(player)), left().stream().filter(attempts::isOpen).toList()) != null;
 	}
 
 	private Ready road(Pos target, BooleanSupplier enough) {
 		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
-		return RoadMaking.toward(player, target, new RoadAim("mine", false, access::isNatural, kept, torches, enough));
+		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough));
 	}
 
 	private void walk(Grid grid, Pos place, List<Pos> steps) {
 		begin(Ready.to(Walking.along(player, grid, Goal.at(end(place, steps)), place, steps, true)), result -> {
 			if (!result.ok()) progress.failed();
 		});
-		walks = running != null;
+		walks = doing.running() != null;
 	}
 
 	private ToolResult report() {
