@@ -12,7 +12,6 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
-import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
@@ -38,17 +37,12 @@ import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
-import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -106,10 +100,12 @@ final class MineWork implements Action {
 	 * still seems to be in reach from up there is hidden by the pillar itself.
 	 */
 	private final Set<Pos> done = new HashSet<>();
-	/** The blocks on which the player has stood. They stay, so that the way back does. */
+	/** The blocks on which the player has stood, and those that they have put back. They stay, so that the way back does. */
 	private final Set<Pos> trail = new HashSet<>();
-	/** Ore on which the player has stood, and which is gone. */
-	private final Deque<Pos> holes = new ArrayDeque<>();
+	/** Ore on which somebody could stand when the call began: a part of the way that an earlier one has left, or of the floor of a cave. */
+	private final Set<Pos> floors;
+	/** Where a block to walk on was that this work has dug. The roads that it makes are ways of their own, and stay as they are. */
+	private final Holes holes;
 	private int failedRoads;
 	private int unsettled;
 
@@ -118,7 +114,10 @@ final class MineWork implements Action {
 		this.lode = lode;
 		this.vein = vein;
 		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
+		Grid grid = new MineGrid(player);
+		floors = lode.tree() ? Set.of() : vein.stream().filter(pos -> grid.standable(pos.up(1))).collect(Collectors.toSet());
 		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
+		holes = new Holes(player, access);
 		gathering = new Gathering(player, lode, vein);
 		pillar = new Pillar(player, lode);
 		torches = new Torches(player);
@@ -213,10 +212,10 @@ final class MineWork implements Action {
 			.toList();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
 		boolean busy = light(place)
-			|| stop == null && dig(place, open)
+			|| stop == null && dig(grid, place, open)
 			|| pillar.holds(place) && climb(grid, place, open)
 			|| fetch(grid, place)
-			|| mend()
+			|| mend(grid, place, stop == null ? open : List.of())
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
 		return busy ? null : report();
 	}
@@ -276,7 +275,7 @@ final class MineWork implements Action {
 	}
 
 	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */
-	private boolean dig(Pos place, List<Pos> open) {
+	private boolean dig(Grid grid, Pos place, List<Pos> open) {
 		Target target = target(place, open);
 		if (target == null) return false;
 		Pos block = target.block();
@@ -289,13 +288,14 @@ final class MineWork implements Action {
 		boolean itself = dig.equals(BlockSurroundings.at(block));
 		if (!progress.hasTimeFor(Tools.ticks(player, player.level().getBlockState(dig), dig).orElse(0))) return true;
 		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
+		boolean floor = isFloor(grid, BlockSurroundings.pos(dig));
 		wanted = null;
 		begin(itself ? Breaking.ready(player, dig, false) : NaturalDigging.ready(player, dig, access::isNatural), result -> {
 			if (result.ok()) {
 				progress.worked();
 				failedRoads = 0;
 				if (itself) gathering.expect();
-				if (itself && !lode.tree() && trail.contains(block)) holes.add(block);
+				if (floor) holes.add(BlockSurroundings.pos(dig));
 				return;
 			}
 			attempts.failed(block, place, inFront + result.reason());
@@ -303,6 +303,15 @@ final class MineWork implements Action {
 			if (result.code() == ErrorCode.NOT_BROKEN) progress.failed();
 		});
 		return true;
+	}
+
+	/**
+	 * Whether the block is one to walk on, so that there is a hole in the way without it. The ore and the rock below other ore are none, although they look
+	 * like that once what is above them is gone.
+	 */
+	private boolean isFloor(Grid grid, Pos dig) {
+		if (lode.tree()) return false;
+		return trail.contains(dig) || floors.contains(dig) || !vein.contains(dig) && !vein.contains(dig.up(1)) && grid.standable(dig.up(1));
 	}
 
 	/** @param dig what to dig for the block: itself, or what is in front of it */
@@ -432,14 +441,29 @@ final class MineWork implements Action {
 		return access.isInTree(under) ? access.toDig(eye, under, place.down(1)) : null;
 	}
 
-	/** Places a block where ore was a part of the way back, so that there is no hole in it; answers whether there was one and the player has a block. */
-	private boolean mend() {
-		Pos hole = holes.poll();
-		Optional<String> block = hole == null ? Optional.empty() : RoadBlocks.at(player, new MineGrid(player), hole);
-		if (block.isEmpty()) return false;
-		// When it cannot be placed, there is a hole.
-		begin(Placing.ready(player, BlockSurroundings.at(hole), new WantedBlock(block.get(), Map.of())), _ -> {
-		});
+	/**
+	 * Places a block where one was a part of the way, so that there is no hole in it, or goes to where that is possible; answers whether there is something
+	 * to do for it. The player goes there only when all is mined, and what is right below such a hole is mined before.
+	 */
+	private boolean mend(Grid grid, Pos place, List<Pos> open) {
+		List<Pos> torn = holes.open(grid, place).stream().filter(hole -> !open.contains(hole.down(1))).toList();
+		Holes.Mending mending = holes.fromHere(grid, place, torn);
+		if (mending != null) {
+			begin(mending.ready(), result -> {
+				if (result.ok()) {
+					progress.worked();
+					trail.add(mending.hole());
+				} else {
+					holes.failed(mending.hole(), place, result.reason());
+				}
+			});
+			return true;
+		}
+		if (torn.isEmpty() || !open.isEmpty() || progress.isStuck() || RoadBlocks.at(player, grid, torn.getFirst()).isEmpty()) return false;
+		PathFinder.Result route = search(grid, place, torn.getFirst(), holes.places(grid, torn));
+		if (!route.found()) return false;
+		if (route.steps().isEmpty() && PlayerMotion.of(player).isInside(place)) holes.failed(grid, place, torn);
+		else walk(grid, place, route.steps());
 		return true;
 	}
 

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
@@ -73,6 +74,8 @@ public class MineGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			minesAVeinBehindStone(ctx, server, mcp);
 			digsDownToAVeinAndCanWalkBack(ctx, server, mcp);
+			keepsAWayThatLeadsOverOre(ctx, server, mcp);
+			keepsTheFloorOfACave(ctx, server, mcp);
 			lightsTheWayToAVein(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
@@ -122,6 +125,41 @@ public class MineGameTest implements FabricClientGameTest {
 		checkHas(server, "coal", 3, "a vein deep below");
 		BlockPos above = new BlockPos(5, FEET, 5);
 		GotoDriver.check("OK pos=" + text(above), mcp.call(ctx, "goto", target(above)), "after mining a vein deep below");
+	}
+
+	/** A way down as an earlier call leaves it, with one step on a vein two blocks deep. The player has not stood on that step in this call. */
+	private static void keepsAWayThatLeadsOverOre(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos top = new BlockPos(0, FEET, 0);
+		for (int i = 1; i <= 5; i++) fill(server, top.offset(0, -i, i), top.offset(0, 2 - i, i), "air");
+		BlockPos step = top.offset(0, -3, 2);
+		placeAsGenerated(ctx, server, step, "coal_ore");
+		placeAsGenerated(ctx, server, step.below(), "coal_ore");
+		BlockPos bottom = top.offset(0, -5, 5);
+		teleport(ctx, server, bottom.getX(), bottom.getY(), bottom.getZ());
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 8"));
+		checkAll(mine(ctx, mcp, step), "coal_ore", 2, "coal", "a step of a way");
+		GotoDriver.check("OK pos=" + text(top), mcp.call(ctx, "goto", target(top)), "after mining a step of the way");
+	}
+
+	/** Ore all over the floor of a cave, and more below the middle of it. The rock is of diorite, and so is what the player puts back. */
+	private static void keepsTheFloorOfACave(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos middle = new BlockPos(0, Y - 6, 0);
+		fill(server, middle.offset(-6, -3, -5), middle.offset(6, 3, 5), "diorite");
+		fill(server, middle.offset(-4, 1, -3), middle.offset(4, 3, 3), "air");
+		List<BlockPos> ore = BlockPos.betweenClosedStream(middle.offset(-2, 0, -1), middle.offset(2, 0, 1)).map(BlockPos::immutable).toList();
+		List<BlockPos> below = List.of(middle.below(), middle.offset(1, -1, 0), middle.below(2));
+		for (BlockPos pos : ore) placeAsGenerated(ctx, server, pos, "coal_ore");
+		for (BlockPos pos : below) placeAsGenerated(ctx, server, pos, "coal_ore");
+		teleport(ctx, server, -4, middle.getY() + 1, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64", "diorite 32"));
+		int n = ore.size() + below.size();
+		checkAll(mine(ctx, mcp, middle), "coal_ore", n, "coal", "the floor of a cave");
+		for (BlockPos pos : ore) {
+			Block floor = server.computeOnServer(l -> l.overworld().getBlockState(pos).getBlock());
+			if (floor != Blocks.DIORITE) throw new AssertionError("the floor of the cave should be of diorite again, but at " + text(pos) + " is " + floor);
+		}
 	}
 
 	/** The whole way is there already, so that the player only walks: one torch where they set out, and one on the way. */

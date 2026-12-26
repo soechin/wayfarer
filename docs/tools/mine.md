@@ -73,7 +73,10 @@ A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One 
 The player can walk back with [goto](goto.md):
 
 - It never walks further down at once than a jump goes up, which is a block and a quarter. So it does go from stone down onto mud or soul sand 1.125 blocks lower.
-- The blocks on which the player has walked are not dug to get at something else. Where one of them was ore, it places a block in the hole, the same kind as `make_path` would.
+- The blocks on which the player has walked are not dug to get at something else.
+- Where it has mined ore, or dug what was in front of it, and that was a floor to stand on, it places a block in the hole, the same kind as [make_path](make_path.md#what-it-places) would. So a way from an earlier call that leads over ore stays whole, and so does the floor of a cave. What was below the floor stays hollow.
+- It mends a hole as soon as it can from where the player is, and goes back for the others when all is mined, but not while there is ore of the vein right below. It never does so from further down, where that could shut the player in.
+- What it digs as a way of its own to ore stays open.
 - Only from a field that lies lower than the ground around it there is no way back: it steps up from the farmland, and `goto` [never drops onto farmland](goto.md#blocks).
 
 It goes around doors, open or not, and does not begin in a doorway. It does not go over leaves either, which go when the logs are gone.
@@ -82,7 +85,7 @@ It goes around doors, open or not, and does not begin in a doorway. It does not 
 
 From the ground the player reaches the first 7 logs of a trunk. For more, they place up to 3 blocks under their own feet, and take them away again afterward.
 
-- They use what `make_path` places (cobblestone, cobbled deepslate, dirt or netherrack), or the logs that they have just got: of these, what they can take away the soonest.
+- They use what `make_path` places ([the same list](make_path.md#what-it-places)), or the logs that they have just got: of these, what they can take away the soonest.
 - It places none where vines or other plants grow that one can climb, because a player hangs in them instead of jumping.
 - The pillar is not higher, because a fall of 3 blocks does not hurt. So of a tree with more than 10 logs above each other, such as a large jungle tree or spruce, the rest is left.
 
@@ -117,7 +120,8 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - What lay there before and is of the same kind is picked up as well.
 - What other blocks drop that are in the way comes along only by chance.
 - Whether a drop falls into lava is looked up straight below the block only.
-- Without a block to place, a hole stays where ore was a part of the way back. [make_path](make_path.md) leads out then.
+- Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
+- A hole that cannot be mended from three places stays.
 - A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`.
 - When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
 - A vein to which two ways in a row could not be dug is left.
@@ -153,6 +157,8 @@ On a rock at y=250.
 
 - A vein of four blocks that touch only at edges and corners, one of which shows in a wall while two are in deepslate behind it: all are mined, and the player has what they dropped.
 - A vein 6 blocks below the player: afterward `goto` brings them up again.
+- A step of a stairway, as an earlier call leaves it, is of coal ore two blocks deep: both are mined, and `goto` still walks up the stairs.
+- Coal ore all over the floor of a cave of diorite, 5 by 3 blocks and up to 3 deep: all 18 are mined, and the whole floor is of diorite again, although the player carries cobblestone, too.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.
