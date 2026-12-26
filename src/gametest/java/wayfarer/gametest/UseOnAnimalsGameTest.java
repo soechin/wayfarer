@@ -266,7 +266,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 	private static void reachesNoAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "wheat"));
 		check("ERR CANNOT_REACH | there is no cow near you"
-				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the animals there", use(ctx, mcp, "wheat", "cow"),
+				+ " | hint=call find_mobs with cow to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", use(ctx, mcp, "wheat", "cow"),
 			"without a cow");
 		summon(ctx, server, "cow", FAR, "Age:0");
 		check("ERR CANNOT_REACH | the next cow to use wheat on is at " + text(FAR) + ", 4.7 blocks away; you reach 3.0 blocks from your eyes"

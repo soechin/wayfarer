@@ -2815,9 +2815,9 @@ The parts of the day.
 | `countsTheDaysThatAreOver` | A day is over with its last tick |
 | `isWrittenInSmallLetters` | Replies have `dusk`, not `DUSK` |
 
-### BlockIdsTest
+### KindIdsTest
 
-The kinds of blocks that the AI looks for.
+The kinds that the AI looks for, of blocks or of mobs, and the reply.
 
 | Test | What it checks |
 |---|---|
@@ -2825,6 +2825,28 @@ The kinds of blocks that the AI looks for.
 | `anIdOfAnotherModKeepsItsNamespace` | `other:stone` is not `stone` |
 | `whatIsNamedTwiceCountsOnce` | The same id with and without `minecraft:` is one kind |
 | `asManyAsAllowedAreFine` | 8 kinds are not refused |
+| `moreAreRefused` | 9 are |
+| `whatIsMissingComesLast` | The reply ends with the kinds of which there are none |
+| `nothingIsSaidOfWhatIsMissingWhenAllAreThere` | That line is left out when there is something of each kind |
+
+### MobIdsTest
+
+Which kinds of mobs the AI can look for.
+
+| Test | What it checks |
+|---|---|
+| `mobsAreFine` | Slimes and cows are not refused |
+| `noneIsRefused` | A list without any id is |
+| `tooManyAreRefused` | So are 9 kinds |
+| `whatIsNoMobIsNamed` | One id without a mob is enough to refuse, and the reason has all of them; the hint tells how to find another player |
+
+### BlockIdsTest
+
+Which kinds of blocks the AI can look for.
+
+| Test | What it checks |
+|---|---|
+| `blocksAreFine` | 8 kinds of blocks are not refused |
 | `moreAreRefused` | 9 are |
 | `noneIsRefused` | So is a list without any id |
 | `whatIsNoBlockIsNamed` | One id without a block is enough to refuse, and the reason has all of them |

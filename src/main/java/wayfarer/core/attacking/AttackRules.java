@@ -136,7 +136,7 @@ public final class AttackRules {
 	}
 
 	private static ToolResult refusal(String kind, List<Candidate> wanted, double reach) {
-		if (wanted.isEmpty()) return SeenMob.none(kind, "mobs");
+		if (wanted.isEmpty()) return SeenMob.none(kind);
 		List<Candidate> fair = wanted.stream().filter(Candidate::isFair).toList();
 		if (fair.isEmpty()) return allSpared(kind, wanted);
 		if (fair.stream().anyMatch(mob -> mob.isInReach() || mob.comes())) return null;

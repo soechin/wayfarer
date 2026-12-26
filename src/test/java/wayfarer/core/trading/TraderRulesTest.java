@@ -40,7 +40,7 @@ class TraderRulesTest {
 	@Test
 	void saysWhenThereIsNone() {
 		assertEquals("ERR CANNOT_REACH | there is no villager near you"
-				+ " | hint=go somewhere else with goto, then call get_surroundings to look for one among the mobs there", refused());
+				+ " | hint=call find_mobs with villager to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", refused());
 	}
 
 	@Test

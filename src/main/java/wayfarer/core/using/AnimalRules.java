@@ -111,7 +111,7 @@ public final class AnimalRules {
 
 	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
 	private static ToolResult none(String item, String kind, List<Candidate> animals) {
-		if (animals.isEmpty()) return SeenMob.none(kind, "animals");
+		if (animals.isEmpty()) return SeenMob.none(kind);
 		List<Unfit> reasons = animals.stream().map(Candidate::unfit).toList();
 		Candidate nearest = animals.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + Unsuited.counted(reasons)

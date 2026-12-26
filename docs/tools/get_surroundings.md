@@ -61,7 +61,7 @@ A mob is counted when it is:
 - alive
 - at most 16 blocks away in a straight line from the player's feet, including up and down
 
-Only entities the client knows about are seen; at 16 blocks that is all of them.
+Only entities the client knows about are seen; at 16 blocks that is all of them. With [find_mobs](find_mobs.md) the AI can look for any kind of mob up to 128 blocks away.
 
 Then come the lines, one per species. Villagers have one for each profession, which decides what they [trade](trade.md): `villager[farmer]`, `villager[nitwit]`, and `villager` for those without one, such as babies.
 

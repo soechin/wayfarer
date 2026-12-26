@@ -7,6 +7,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [get_status](get_status.md) | Whether it is paused or in a world; position, health, food, armor, game mode, difficulty, items, and when there is something to tell, air, experience and effects |
 | [get_surroundings](get_surroundings.md) | Position, the block underfoot, biome, time of day, weather, nearby mobs, animals up to 64 blocks away, items that lie around, and nearby blocks worth knowing about |
 | [find_blocks](find_blocks.md) | Where the nearest blocks of up to 8 kinds are that it names, up to 64 blocks away, and which of them there are none of |
+| [find_mobs](find_mobs.md) | Where the nearest mobs of up to 8 kinds are that it names, up to 128 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
@@ -147,7 +148,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
-3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [inspect_area](inspect_area.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 

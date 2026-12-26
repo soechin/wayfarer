@@ -2,11 +2,10 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.world.MobSight;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -30,8 +29,7 @@ public final class Attacking {
 		ToolResult unavailable = control.unavailableToSpectators("attack");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		Identifier id = Identifier.tryParse(name);
-		EntityType<?> kind = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+		EntityType<?> kind = MobSight.kind(name);
 		if (kind == null) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no mob " + name,
 				"write its id, such as zombie; get_surroundings lists the ids of what is around you"));

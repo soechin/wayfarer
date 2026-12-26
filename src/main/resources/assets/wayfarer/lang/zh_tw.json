@@ -40,6 +40,7 @@
 	"tool.wayfarer.get_status": "查看自己的狀態",
 	"tool.wayfarer.get_surroundings": "觀察四周",
 	"tool.wayfarer.find_blocks": "尋找方塊",
+	"tool.wayfarer.find_mobs": "尋找生物",
 	"tool.wayfarer.inspect_area": "查看區域",
 	"tool.wayfarer.goto": "前往目標",
 	"tool.wayfarer.enter_portal": "走進傳送門",

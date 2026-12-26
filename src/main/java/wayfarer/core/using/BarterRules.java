@@ -41,7 +41,7 @@ public final class BarterRules {
 
 	/** The answer when there is neither a piglin nor a brute. */
 	public static ToolResult nobody() {
-		return SeenMob.none("piglin", "mobs");
+		return SeenMob.none("piglin");
 	}
 
 	/**

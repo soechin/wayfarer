@@ -23,6 +23,7 @@ import wayfarer.client.tools.EnchantTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.FindBlocksTool;
+import wayfarer.client.tools.FindMobsTool;
 import wayfarer.client.tools.FishTool;
 import wayfarer.client.tools.GetStatusTool;
 import wayfarer.client.tools.GetSurroundingsTool;
@@ -124,6 +125,7 @@ public class WayfarerClient implements ClientModInitializer {
 		GetStatusTool.register(registry, control, reflexes);
 		GetSurroundingsTool.register(registry);
 		FindBlocksTool.register(registry);
+		FindMobsTool.register(registry);
 		InspectAreaTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, List.of(new Escaping(reflexes), defending));

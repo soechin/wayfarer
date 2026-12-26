@@ -2,9 +2,12 @@ package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -60,9 +63,21 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 		return new SeenMob(BlockSurroundings.text(mob.blockPosition()), distance, aim != null, blocker);
 	}
 
+	/** The kind of entity with this id, with or without {@code minecraft:}, or null if there is none. */
+	public static EntityType<?> kind(String id) {
+		Identifier key = Identifier.tryParse(id);
+		return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
+	}
+
 	/** The id of a kind of mob as the AI is told it, without {@code minecraft:}. */
 	public static String id(EntityType<?> kind) {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(kind).toShortString();
+	}
+
+	/** The id of a mob, and for a villager with a profession that as well, because it decides what they trade: {@code villager[farmer]}. */
+	public static String kind(Mob mob) {
+		String profession = mob instanceof Villager villager ? Professions.of(villager) : null;
+		return id(mob.getType()) + (profession == null ? "" : "[" + profession + "]");
 	}
 
 	private static String name(Entity entity) {

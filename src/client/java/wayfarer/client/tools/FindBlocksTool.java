@@ -7,17 +7,16 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.world.BlockSearch;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.observe.BlockIds;
+import wayfarer.core.observe.KindIds;
 import wayfarer.core.observe.KindNearby;
 import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
-import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /** {@code find_blocks}: where the nearest blocks of the kinds are that the AI names. */
 public final class FindBlocksTool {
@@ -38,7 +37,7 @@ public final class FindBlocksTool {
 
 	public static void register(ToolRegistry registry) {
 		JsonObject props = new JsonObject();
-		props.add("blocks", Args.textSchema("ids of 1 to " + BlockIds.MAX + " kinds of blocks, separated by commas, such as obsidian,lava. "
+		props.add("blocks", Args.textSchema("ids of 1 to " + KindIds.MAX + " kinds of blocks, separated by commas, such as obsidian,lava. "
 			+ "Ore in deepslate has an id of its own, so name both: diamond_ore,deepslate_diamond_ore. For a crop, give the id of the block: wheat for wheat_seeds"));
 		registry.register("find_blocks",
 			"Finds the nearest blocks of any kinds that you name, up to " + BlockSearch.RADIUS + " blocks away in every direction, also those hidden in rock or behind "
@@ -59,14 +58,14 @@ public final class FindBlocksTool {
 	 * @param frameNanos how much of each frame the search takes; with 0 it is one chunk
 	 */
 	public static ToolResult find(String blocks, long frameNanos) throws Exception {
-		List<String> ids = BlockIds.parse(blocks);
+		List<String> ids = KindIds.parse(blocks);
 		Started started = ClientThread.call(() -> start(ids));
 		if (started.answer() != null) return started.answer();
 		boolean over = false;
 		// The game draws a frame between two calls, unless it still has other work to do before that. Measured: of 248 parts with one chunk
 		// each, one came in the same frame as the one before.
 		while (!over) over = ClientThread.call(() -> started.search().goOn(frameNanos));
-		return ToolResult.ok(describe(started.search()));
+		return describe(started.search());
 	}
 
 	private static Started start(List<String> ids) {
@@ -82,10 +81,9 @@ public final class FindBlocksTool {
 		return new BlockIds.Asked(id, block != null, block != null && block.defaultBlockState().isAir());
 	}
 
-	private static String describe(BlockSearch search) {
-		String found = Section.of(Kv.of("OK").put("pos", BlockSurroundings.text(search.from())).put("r", BlockSearch.RADIUS)
-			.put("partly_loaded", search.partlyLoaded() ? true : null), NearbyList.lines(search.kinds()));
-		String missing = search.kinds().stream().filter(KindNearby::none).map(KindNearby::kind).collect(Collectors.joining(","));
-		return missing.isEmpty() ? found : found + "\n" + Kv.of("not_found").put("blocks", missing);
+	private static ToolResult describe(BlockSearch search) {
+		return KindIds.found(Kv.of("OK").put("pos", BlockSurroundings.text(search.from())).put("r", BlockSearch.RADIUS)
+				.put("partly_loaded", search.partlyLoaded() ? true : null), NearbyList.lines(search.kinds()), "blocks",
+			search.kinds().stream().filter(KindNearby::none).map(KindNearby::kind).toList());
 	}
 }

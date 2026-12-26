@@ -2815,9 +2815,9 @@ AI 能要求寫什麼。
 | `countsTheDaysThatAreOver` | 一天的最後一個 tick 過了，才算過完一天 |
 | `isWrittenInSmallLetters` | 回傳內容寫 `dusk`，不是 `DUSK` |
 
-### BlockIdsTest
+### KindIdsTest
 
-AI 要找的方塊種類。
+AI 要找的方塊或生物種類，以及回傳內容。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -2825,6 +2825,28 @@ AI 要找的方塊種類。
 | `anIdOfAnotherModKeepsItsNamespace` | `other:stone` 不是 `stone` |
 | `whatIsNamedTwiceCountsOnce` | 同一個 id 有沒有 `minecraft:` 都算同一種 |
 | `asManyAsAllowedAreFine` | 8 種不會被拒絕 |
+| `moreAreRefused` | 9 種會被拒絕 |
+| `whatIsMissingComesLast` | 回傳內容最後寫出一個都沒有的種類 |
+| `nothingIsSaidOfWhatIsMissingWhenAllAreThere` | 每一種都有找到時，沒有那一行 |
+
+### MobIdsTest
+
+AI 可以找哪些生物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `mobsAreFine` | 史萊姆和牛不會被拒絕 |
+| `noneIsRefused` | 一個 id 都沒有會被拒絕 |
+| `tooManyAreRefused` | 9 種也會 |
+| `whatIsNoMobIsNamed` | 只要有一個 id 不是生物就拒絕，原因會列出所有這樣的 id；提示會說怎麼找其他玩家 |
+
+### BlockIdsTest
+
+AI 可以找哪些方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `blocksAreFine` | 8 種方塊不會被拒絕 |
 | `moreAreRefused` | 9 種會被拒絕 |
 | `noneIsRefused` | 一個 id 都沒有也會被拒絕 |
 | `whatIsNoBlockIsNamed` | 只要有一個 id 不是方塊就拒絕，原因會列出所有這樣的 id |
