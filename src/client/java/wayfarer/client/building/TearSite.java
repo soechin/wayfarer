@@ -11,7 +11,6 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.TearList;
@@ -127,9 +126,7 @@ final class TearSite extends Plot {
 
 	/** What is wrong with the tools for it, or null. */
 	private String tool(BlockState state) {
-		ToolChoice.Outcome outcome = Tools.outcome(player, state, player.blockPosition());
-		if (outcome == ToolChoice.Outcome.DROPS) return null;
-		return outcome == ToolChoice.Outcome.WEARS_OUT ? LevelRules.wearsOut() : LevelRules.dropsNothing(Tools.needed(state));
+		return LevelRules.wrongTool(Tools.outcome(player, state, player.blockPosition()), Tools.needed(state));
 	}
 
 	/** Which block is there. */

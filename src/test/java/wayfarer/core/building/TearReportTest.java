@@ -58,8 +58,8 @@ class TearReportTest {
 
 	@Test
 	void whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst() {
-		assertEquals("ERR NOT_TORN_DOWN | nothing was taken down, and 1 block is left: it can have something in it; you are at 1,64,2; helper_blocks that are still there:"
-			+ " dirt at=7,64,0 | hint=take out what is in it, then break it with break_block; or leave it there", new TearReport(0, List.of(stone(CAN_HOLD)), HELPERS).told(null, SCENE).text());
+		assertEquals("ERR NOT_TORN_DOWN | nothing was taken down, and 1 block is left: stone at=2,64,0 why=\"it can have something in it\"; you are at 1,64,2;"
+			+ " helper_blocks that are still there: dirt at=7,64,0 | hint=take out what is in it, then break it with break_block; or leave it there", new TearReport(0, List.of(stone(CAN_HOLD)), HELPERS).told(null, SCENE).text());
 		assertEquals("ERR NOT_TORN_DOWN | nothing was taken down, and 2 blocks are left: there is no room in the inventory for what is dug; you are at 1,64,2"
 			+ " | hint=put things into a chest or drop some, then " + AGAIN, new TearReport(0, List.of(stone(null), stone(null)), List.of()).told(Stop.INVENTORY_FULL, SCENE).text());
 	}

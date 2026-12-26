@@ -9,7 +9,6 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
-import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.LevelArea;
 import wayfarer.core.building.LevelRules;
@@ -100,14 +99,17 @@ final class Terrain extends Plot {
 	}
 
 	private String tool(BlockState state) {
-		ToolChoice.Outcome outcome = NaturalDigging.outcome(player, state);
-		if (outcome == ToolChoice.Outcome.DROPS) return null;
-		return outcome == ToolChoice.Outcome.WEARS_OUT ? LevelRules.wearsOut() : LevelRules.dropsNothing(Tools.needed(state));
+		return LevelRules.wrongToolForGround(Tools.outcome(player, state, player.blockPosition()), Tools.needed(state));
 	}
 
 	/** Which block is there. */
 	String there(Pos place) {
 		return BlockSurroundings.id(state(place));
+	}
+
+	/** Which water or lava is right on top of the place, or null. */
+	String fluidOn(Pos place) {
+		return BlockSurroundings.name(state(place.up(1)).getFluidState());
 	}
 
 	/** Whether it is one of the leaves that go when no log is near them. Vanilla: those that a player has placed are persistent. */

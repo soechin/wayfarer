@@ -308,6 +308,8 @@ final class LevelWork extends DigWork {
 	private String why(Pos place, boolean digs, Look look) {
 		return why(place, look, LevelRules.lastWayOut(), pos -> {
 			if (terrain.goesByItself(pos)) return LevelRules.leaves();
+			String fluid = digs ? null : terrain.fluidOn(pos);
+			if (fluid != null) return LevelRules.below(fluid);
 			return digs || Hold.touches(pos, terrain::isSolid) ? LevelRules.outOfReach(helpers.most()) : LevelRules.touchesNothing();
 		});
 	}

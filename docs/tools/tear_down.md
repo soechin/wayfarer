@@ -53,7 +53,7 @@ drops
 - `got` lists what came into the inventory, and `drops` what the blocks dropped and still lies there.
 - `left` lists where the others stand. `why` is what keeps them there; without it, it was not their turn yet. `cut=true` means that there are more places than fit into the line. What stays on purpose comes last: what can have something in it, and then what is natural.
 - `helper_blocks` lists the blocks to stand on that could not be taken away again.
-- When nothing was taken down although something is left, the reply is an error with the reason.
+- When nothing was taken down although something is left, the reply is an error with the first reason and the blocks that stay for it.
 - When some of the blocks were a part of the [unfinished building](build.md#the-unfinished-building), a line `unfinished_build` says that it is still remembered, and that `forget=true` of `build` ends that.
 
 The same call again goes on where the last one has stopped, because it looks at what is there.
@@ -68,7 +68,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What the world itself makes, [as `make_path` sees it](make_path.md#what-it-digs), such as stone, dirt, sand and logs. So the ground below a house stays. Cobblestone and planks are not natural | Set `natural=true`, with lines for only what is to go |
 | Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
 | What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
-| What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft a better tool |
+| What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
 | The last way down, and what the player stands on when there is no floor right below it | Go to the ground beside it |
@@ -156,6 +156,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes.
+- Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.
 - A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.

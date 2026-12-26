@@ -41,15 +41,20 @@ record Rest(List<BlockLines.Block> left, Stop stop, ErrorCode code, String whole
 	}
 
 	/**
-	 * The error when nothing was done, with what kept the first one there.
+	 * The error when nothing was done, with what kept the first one there, and all others that stay for the same reason.
 	 *
 	 * @param nothing what was not done, such as {@code nothing was dug}
 	 * @param pos     where the player is
 	 */
 	ToolResult nothing(String nothing, String pos, List<BlockLines.Block> helpers) {
 		String kept = whole == null ? why() : null;
-		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
-		return ToolResult.error(code, nothing + ", and " + left.size() + (left.size() == 1 ? " block is" : " blocks are") + " left: " + why + "; you are at " + pos
+		String why = stop == null ? ": none of them was reached" : ": " + stop.reason();
+		if (kept != null) {
+			// Without its place, the AI does not know which of the blocks the reason is about.
+			List<String> lines = BlockLines.of(left);
+			why = (lines.size() == 1 ? ": " : ", such as ") + BlockLines.of(left.stream().filter(block -> kept.equals(block.why())).toList()).getFirst();
+		}
+		return ToolResult.error(code, nothing + ", and " + left.size() + (left.size() == 1 ? " block is" : " blocks are") + " left" + why + "; you are at " + pos
 			+ BlockLines.helpers(helpers), next());
 	}
 }

@@ -56,6 +56,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesDownATowerOnlyFromWhereItsTopIsInReach(ctx, server, mcp);
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			digAsUsual(ctx, server);
+			leavesWhatItHasNoToolFor(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatCarriesSomethingElse(ctx, server, mcp);
@@ -138,7 +139,8 @@ public class TearDownGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", "dirt 8"));
 		JsonObject tower = blocks("cobblestone at=0,251..262,0");
 		String reply = mcp.call(ctx, "tear_down", tower);
-		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 12 blocks are left: ", reply, "a tower without a way up");
+		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 12 blocks are left, such as cobblestone at=0,262,0 why=\"no open way leads to a place from which you see "
+			+ "and reach it, also not on a pillar of 3 blocks\"", reply, "a tower without a way up");
 		checkThere(server, "after a tower without a way up", "cobblestone at=0,251..262,0");
 		StringBuilder steps = new StringBuilder("stone at=");
 		for (int height = 1; height <= 7; height++) {
@@ -157,6 +159,21 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=1 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=0,259,0")), "a block high up");
 		checkThere(server, "after a block high up");
 		expectCarried(ctx, server, "dirt 8, iron_shovel 1, oak_planks 1", "after a block high up");
+	}
+
+	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		placeAsGenerated(ctx, server, new BlockPos(-1, FEET, 0), "cobblestone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "snow_block");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET, 0), "cobweb");
+		placeAsGenerated(ctx, server, new BlockPos(2, FEET, 0), "oak_planks");
+		carry(ctx, server, 0, List.of());
+		String nothing = "with what you carry, it would break and drop nothing; it takes a ";
+		String reply = mcp.call(ctx, "tear_down", natural("snow_block at=-1..2,251,0\ncobblestone at=-1..2,251,0\ncobweb at=-1..2,251,0\noak_planks at=-1..2,251,0"));
+		checkStart("OK broke=1 left=3 pos=", reply, "blocks that need a tool");
+		checkEnd("\nleft\n- cobblestone at=-1,251,0 why=\"" + nothing + "wooden_pickaxe or a better one\"\n- snow_block at=0,251,0 why=\"" + nothing
+			+ "wooden_shovel or a better one\"\n- cobweb at=1,251,0 why=\"" + nothing + "wooden_sword or a better one\"", reply, "blocks that need a tool");
+		checkEnd(" | hint=craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", mcp.call(ctx, "tear_down", natural("snow_block at=0,251,0")), "snow by hand");
 	}
 
 	private static void leavesLogsUnlessTheAiSaysSo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

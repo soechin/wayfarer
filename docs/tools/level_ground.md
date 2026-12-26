@@ -43,7 +43,7 @@ left
 - `got` lists what came into the inventory, and `drops` what the blocks dropped and still lies there.
 - `left` lists the places that are not as they should be, written as in the [design of a building](build.md#the-design). `floor` is a hole in the floor. `why` is what keeps it so; without it, it was not its turn yet. `cut=true` means that there are more places than fit into the line.
 - `helper_blocks` lists the blocks to stand on that could not be taken away again.
-- When nothing was dug or placed although something is left, the reply is an error with the reason.
+- When nothing was dug or placed although something is left, the reply is an error with the first reason and the blocks that stay for it.
 
 The same call again goes on where the last one has stopped, because it looks at what is there.
 
@@ -61,8 +61,8 @@ Each of these is listed under `left`, and the others are dug all the same:
 |---|---|
 | What is not natural, because somebody may have built it. A log on which no leaves have grown counts as built, too | Take it away with `break_block` or [tear_down](tear_down.md), if nobody needs it |
 | The ground below something like that, down to the floor, so that no house hangs in the air, and what something is attached to, such as a torch | The same |
-| Water and lava above the floor, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
-| Ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair | Craft a better pickaxe |
+| Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
+| Stone and ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair. Snow is dug with anything | Craft the pickaxe that the reason names, or repair the one |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
@@ -156,6 +156,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - A room of 7 by 7 by 3 in rock, from a tunnel: exactly these 147 blocks are gone, `above=49`, and no place on its floor is dark.
 - A hill 8 high with steep sides, without a block to stand on: the player gets up and digs all of it.
 - A wall of planks, a chest on two blocks of dirt, a torch on a wall of dirt, a log without leaves, and iron ore without a pickaxe: all of them stay with what carries them, each with its exact reason.
+- Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
 - Water beside the area and in it: what is beside it stays, and it does not flow. The same with lava in the wall of a room.
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.

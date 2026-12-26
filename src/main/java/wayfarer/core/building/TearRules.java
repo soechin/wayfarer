@@ -95,7 +95,8 @@ public final class TearRules {
 		if (why.equals(CAN_HOLD)) return "take out what is in it, then break it with break_block; or leave it there";
 		if (why.equals(NATURAL)) return "leave what belongs to the ground or to a tree; to take down the others, call tear_down with natural=true and lines for only these";
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT)) return "when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there";
-		if (LevelRules.isAboutTools(why)) return LevelRules.BETTER_TOOL + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
+		String tool = LevelRules.getTool(why);
+		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.equals(ON_TOP)) return "call make_path to a place beside the highest one" + THEN_AGAIN;
 		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside it" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;

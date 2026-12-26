@@ -58,6 +58,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			leavesAWayOutOfAPit(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
+			leavesStoneWithoutAPickaxe(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
 			digsWhatFalls(ctx, server, mcp);
@@ -141,6 +142,19 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkStart("OK dug=120 placed=0 pos=", mcp.call(ctx, "level_ground", area(-3, -3, 3, 3, Y, 8)), "a steep hill");
 		checkThere(server, "after a steep hill");
 		expectCarried(ctx, server, "cobblestone 120, iron_pickaxe 1", "after a steep hill");
+	}
+
+	/** Snow drops nothing either, but is gone at once. */
+	private static void leavesStoneWithoutAPickaxe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET, -1), new BlockPos(1, FEET, -1), "stone");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "snow_block");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 1), "dirt");
+		carry(ctx, server, 0, List.of());
+		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 2));
+		checkStart("OK dug=2 placed=0 left=2 pos=", reply, "stone by hand");
+		checkEnd(" hint=\"craft a wooden_pickaxe or a better one" + AGAIN + ", or leave it there\"\ngot\n- dirt n=1\nleft\n- stone n=2 at=0..1,251,-1 "
+			+ "why=\"with what you carry, it would break and drop nothing; it takes a wooden_pickaxe or a better one\"", reply, "stone by hand");
 	}
 
 	private static void leavesWhatIsBuiltAndWhatCarriesIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -305,8 +319,8 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, FEET, 6);
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y - 9, 3));
-		check("ERR NOT_LEVELED | nothing was dug or placed, and 27 blocks are left: no open way leads to a place from which you see and reach it; you carry too few helper "
-			+ "blocks, which are blocks such as dirt; you are at 0,251,6 | hint=when it is too high to reach from the ground, get 3 blocks such as dirt or cobblestone, otherwise "
+		check("ERR NOT_LEVELED | nothing was dug or placed, and 27 blocks are left, such as stone n=9 at=-1..1,244,-1..1 why=\"no open way leads to a place from which "
+			+ "you see and reach it; you carry too few helper blocks, which are blocks such as dirt\"; you are at 0,251,6 | hint=when it is too high to reach from the ground, get 3 blocks such as dirt or cobblestone, otherwise "
 			+ "call make_path to a place beside it" + AGAIN, reply, "a room without a way in");
 	}
 

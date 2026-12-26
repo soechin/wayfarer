@@ -2,6 +2,7 @@ package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.breaking.ToolChoice.Outcome;
 import wayfarer.core.building.LevelRules.Around;
 import wayfarer.core.building.LevelRules.Kind;
 import wayfarer.core.building.LevelRules.Plan;
@@ -81,11 +82,22 @@ class LevelRulesTest {
 
 	@Test
 	void whatWouldBeWastedStays() {
-		Kind iron = new Kind("iron_ore", null, true, false, true, LevelRules.dropsNothing("stone_pickaxe"));
 		String why = "with what you carry, it would break and drop nothing; it takes a stone_pickaxe or a better one";
+		assertEquals(why, LevelRules.wrongTool(Outcome.NO_DROP, "stone_pickaxe"));
+		assertEquals("with what you carry, it would break and drop nothing", LevelRules.wrongTool(Outcome.NO_DROP, null));
+		assertEquals("the only tool with which it drops anything is about to break", LevelRules.wrongTool(Outcome.WEARS_OUT, "stone_pickaxe"));
+		assertNull(LevelRules.wrongTool(Outcome.DROPS, "stone_pickaxe"));
+		Kind iron = new Kind("iron_ore", null, true, false, true, why);
 		assertPlan(Work.STAY, why, LevelRules.above(iron, DRY, false));
 		assertPlan(Work.NONE, null, LevelRules.floor(iron, DRY));
-		assertEquals("with what you carry, it would break and drop nothing", LevelRules.dropsNothing(null));
+	}
+
+	@Test
+	void ofTheGroundOnlyWhatTakesAPickaxeIsNotWasted() {
+		assertEquals(LevelRules.wrongTool(Outcome.NO_DROP, "wooden_pickaxe"), LevelRules.wrongToolForGround(Outcome.NO_DROP, "wooden_pickaxe"));
+		assertNull(LevelRules.wrongToolForGround(Outcome.DROPS, "wooden_pickaxe"));
+		assertNull(LevelRules.wrongToolForGround(Outcome.NO_DROP, "wooden_shovel"), "snow is dug by hand");
+		assertNull(LevelRules.wrongToolForGround(Outcome.NO_DROP, null));
 	}
 
 	@Test
@@ -135,8 +147,10 @@ class LevelRulesTest {
 		assertHint(fluid, LevelRules.above(STONE, BY_WATER, false).why());
 		assertHint(fluid, LevelRules.floor(LAVA, DRY).why());
 		assertHint(fluid, BreakRules.refusal(new BreakRules.Block(null, null, false, "water in or beside it", null)));
-		assertHint("craft a better pickaxe" + AGAIN + ", or leave it there", LevelRules.dropsNothing("iron_pickaxe"));
-		assertHint("craft a better pickaxe" + AGAIN + ", or leave it there", LevelRules.wearsOut());
+		assertHint("craft a iron_pickaxe or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "iron_pickaxe"));
+		assertHint("get a tool with which it drops something" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, null));
+		assertHint("repair that tool, or craft another one like it" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.WEARS_OUT, "iron_pickaxe"));
+		assertHint(fluid, LevelRules.below("water"));
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
 		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());
@@ -145,6 +159,11 @@ class LevelRulesTest {
 			LevelRules.outOfReach(2));
 		assertNull(LevelRules.hint(LevelRules.inTheWay()));
 		assertEquals("something is in the way of the block for the floor, such as a mob", LevelRules.inTheWay());
+	}
+
+	@Test
+	void aHoleBelowWaterTellsThatTheWaterIsInTheWay() {
+		assertEquals("level_ground takes away no water, and there is some on top of it", LevelRules.below("water"));
 	}
 
 	private static void assertHint(String hint, String why) {

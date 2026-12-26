@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 import wayfarer.core.road.NaturalBlocks;
@@ -19,6 +20,7 @@ public final class LevelRules {
 	private static final String NO_TREE = "no leaves grow on it, so it may be a part of a building";
 	private static final String STANDS_ON_IT = " stands on it, which somebody may have built";
 	private static final String TAKES_NO = "level_ground takes away no ";
+	private static final String ON_TOP_OF_IT = ", and there is some on top of it";
 	private static final String INTO_LAVA = "level_ground places nothing into lava";
 	static final String FLOWS_OUT = ", which would flow out";
 	private static final String DROPS_NOTHING = "with what you carry, it would break and drop nothing";
@@ -26,7 +28,7 @@ public final class LevelRules {
 	private static final String LAST_WAY_OUT = "it is a step of the last way out of the area";
 	private static final String LEAVES = "it is out of reach, and leaves go by themselves when no log is near them";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt";
-	static final String BETTER_TOOL = "craft a better pickaxe";
+	private static final String IT_TAKES = "; it takes a ";
 	static final String CLOSE_IT = "place a block such as dirt into that water or lava with place_block";
 	static final String OR_LEAVE_IT = ", or leave it there";
 	private static final String AGAIN = ", then call level_ground again with the same arguments";
@@ -122,17 +124,26 @@ public final class LevelRules {
 	}
 
 	/**
-	 * What is wrong with the tools for ore.
+	 * What is wrong with the tools for a block that is to drop what it can drop, or null.
 	 *
-	 * @param needed id of the simplest tool that is good enough, or null if none of vanilla is
+	 * @param outcome what comes of breaking it with the best of them
+	 * @param needed  id of the simplest tool that is good enough, or null if none of vanilla is
 	 */
-	public static String dropsNothing(String needed) {
-		return DROPS_NOTHING + (needed == null ? "" : "; it takes a " + needed + " or a better one");
+	public static String wrongTool(ToolChoice.Outcome outcome, String needed) {
+		return switch (outcome) {
+			case DROPS -> null;
+			case WEARS_OUT -> WEARS_OUT;
+			case NO_DROP -> DROPS_NOTHING + (needed == null ? "" : IT_TAKES + needed + " or a better one");
+		};
 	}
 
-	/** The same when the only good one is to be repaired. */
-	public static String wearsOut() {
-		return WEARS_OUT;
+	/**
+	 * The same for the ground, where only what takes a pickaxe has to drop something. Design choice: the rest, such as snow, is dug with anything, because it is
+	 * soft and what it drops is worth little. Derived: snow takes 1 second by hand and stone 7.5 (vanilla: {@code BlockBehaviour.getDestroyProgress} divides
+	 * by 100 and the hardness when nothing drops, which is 0.2 and 1.5 in {@code Blocks}). Cost: the AI gets no snowballs.
+	 */
+	public static String wrongToolForGround(ToolChoice.Outcome outcome, String needed) {
+		return needed != null && needed.endsWith("_pickaxe") ? wrongTool(outcome, needed) : null;
 	}
 
 	/** Why a block stays without which the player would not get away any more. */
@@ -154,6 +165,11 @@ public final class LevelRules {
 		return LEAVES;
 	}
 
+	/** Why a hole in the floor stays that the player gets at from nowhere, because water or lava is above it. */
+	public static String below(String fluid) {
+		return TAKES_NO + fluid + ON_TOP_OF_IT;
+	}
+
 	/** Why nothing is placed in a place that is in the air. */
 	public static String touchesNothing() {
 		return BuildRules.NO_HOLD;
@@ -171,7 +187,8 @@ public final class LevelRules {
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT) || why.endsWith(STANDS_ON_IT)) {
 			return "when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there";
 		}
-		if (isAboutTools(why)) return BETTER_TOOL + AGAIN + OR_LEAVE_IT;
+		String tool = getTool(why);
+		if (tool != null) return tool + AGAIN + OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.equals(INTO_LAVA) || why.endsWith(FLOWS_OUT)) {
 			return CLOSE_IT + AGAIN + OR_LEAVE_IT;
 		}
@@ -181,9 +198,12 @@ public final class LevelRules {
 		return why.startsWith(BuildRules.NO_WAY) ? getThere(why) + AGAIN : null;
 	}
 
-	/** Whether that is {@link #dropsNothing} or {@link #wearsOut}. */
-	static boolean isAboutTools(String why) {
-		return why.startsWith(DROPS_NOTHING) || why.equals(WEARS_OUT);
+	/** What to do after {@link #wrongTool}, or null after any other reason. */
+	static String getTool(String why) {
+		if (why.equals(WEARS_OUT)) return "repair that tool, or craft another one like it";
+		if (!why.startsWith(DROPS_NOTHING)) return null;
+		int tool = why.indexOf(IT_TAKES);
+		return tool < 0 ? "get a tool with which it drops something" : "craft a " + why.substring(tool + IT_TAKES.length());
 	}
 
 	/** What to do about a place that the player gets at from nowhere, after {@link #outOfReach}. */

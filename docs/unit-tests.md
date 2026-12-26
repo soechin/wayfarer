@@ -1346,12 +1346,14 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 | `whatCarriesABuildingStaysDownToTheFloor` | The ground below a chest and all below that, but not what is below air, water or a tree |
 | `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |
 | `whatHoldsWaterOrLavaBackStays` | What they are beside, above the floor and in it |
-| `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes; in the floor it does no harm |
+| `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes, or with one that is about to break; in the floor it does no harm |
+| `ofTheGroundOnlyWhatTakesAPickaxeIsNotWasted` | Stone stays without a pickaxe, snow does not stay without a shovel |
 | `torchesOnTheFloorAreInNobodysWay` | They stay without a word right above the floor, but not higher up |
 | `whatTheGameDoesNotKnowStays` | What is not loaded is neither dug nor filled |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
+| `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | A hole in the floor of a pond that is too wide to reach across |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
 
 ### DugItemsTest
@@ -1377,7 +1379,8 @@ What the reply of `level_ground` says.
 | `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
 | `whatIsLeftIsToldWithTheReasonAndTheNextStep` | The next step of the first reason, a section with the places, and helper blocks that are still there |
 | `aStopThatConcernsEverythingHasItsOwnNextStep` | When the time is over, the inventory is full or there are no blocks to fill holes with; otherwise that of the reason, or the usual one |
-| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | The first reason, or why the call ended, or that nothing was reached |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | The first reason with its block, or why the call ended, or that nothing was reached |
+| `anErrorNamesAllThatStayForTheSameReason` | How many blocks they are and where, out of all that are left |
 | `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how much is dug, placed and left, and names the helper blocks |
 
 ### TearListTest
@@ -1420,7 +1423,7 @@ What the reply of `tear_down` says.
 | `whereNothingOfItStandsIsNoError` | `none_there=true` |
 | `whatStaysOnPurposeIsToldAfterTheRest` | The order under `left`, the next step for the first one, and helper blocks that are still there |
 | `aStopThatConcernsEverythingHasItsOwnNextStep` | When the time is over or the inventory is full; otherwise that of the reason, or the usual one |
-| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | The first reason, or why the call ended |
+| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | The first reason with its block, or why the call ended |
 | `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how many are broken and left, and names the helper blocks |
 
 ### UnfinishedTest

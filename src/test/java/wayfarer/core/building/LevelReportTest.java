@@ -56,8 +56,8 @@ class LevelReportTest {
 
 	@Test
 	void whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst() {
-		assertEquals("ERR NOT_LEVELED | nothing was dug or placed, and 1 block is left: level_ground takes away no water; you are at 1,64,2; helper_blocks that are still"
-				+ " there: dirt at=7,64,0 | hint=place a block such as dirt into that water or lava with place_block, then " + AGAIN + ", or leave it there",
+		assertEquals("ERR NOT_LEVELED | nothing was dug or placed, and 1 block is left: water at=1,64,0 why=\"level_ground takes away no water\"; you are at 1,64,2;"
+				+ " helper_blocks that are still there: dirt at=7,64,0 | hint=place a block such as dirt into that water or lava with place_block, then " + AGAIN + ", or leave it there",
 			new LevelReport(0, 0, List.of(), List.of(new Block(new Pos(1, 64, 0), "water", "level_ground takes away no water")), HELPERS).told(null, SCENE).text());
 		assertEquals("ERR NOT_LEVELED | nothing was dug or placed, and 2 blocks are left: there is no room in the inventory for what is dug; you are at 1,64,2"
 				+ " | hint=put things into a chest or drop some, then " + AGAIN,
@@ -66,6 +66,14 @@ class LevelReportTest {
 			new LevelReport(0, 0, List.of(), List.of(stone(null)), List.of()).told(null, SCENE).text());
 		assertEquals("ERR NOT_LEVELED | nothing was dug or placed, and 1 block is left: one thing after another went wrong; you are at 1,64,2 | hint="
 			+ ErrorCode.NOT_LEVELED.hint(), new LevelReport(0, 0, List.of(), List.of(stone(null)), List.of()).told(Stop.STUCK, SCENE).text());
+	}
+
+	@Test
+	void anErrorNamesAllThatStayForTheSameReason() {
+		String why = "level_ground takes away no water";
+		List<Block> left = List.of(stone(null), new Block(new Pos(1, 64, 0), "water", why), stone(LevelRules.lastWayOut()), new Block(new Pos(1, 65, 0), "water", why));
+		String reply = new LevelReport(0, 0, List.of(), left, List.of()).told(null, SCENE).text();
+		assertTrue(reply.startsWith("ERR NOT_LEVELED | nothing was dug or placed, and 4 blocks are left, such as water n=2 at=1,64..65,0 why=\"" + why + "\"; you are at"), reply);
 	}
 
 	@Test

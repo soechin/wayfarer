@@ -1,6 +1,7 @@
 package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.breaking.ToolChoice.Outcome;
 import wayfarer.core.building.BlockLines.Block;
 import wayfarer.core.building.TearRules.Kind;
 import wayfarer.core.nav.Cell;
@@ -49,7 +50,7 @@ class TearRulesTest {
 
 	@Test
 	void whatWouldBeWastedStays() {
-		String why = LevelRules.dropsNothing("wooden_pickaxe");
+		String why = LevelRules.wrongTool(Outcome.NO_DROP, "wooden_pickaxe");
 		assertEquals(why, TearRules.stays(new Kind("cobblestone", null, false, false, why), null, false));
 	}
 
@@ -103,7 +104,7 @@ class TearRulesTest {
 		assertHint(fluid, TearRules.stays(WATER, null, true));
 		assertHint(fluid, TearRules.stays(STAIRS_IN_WATER, null, false));
 		assertHint(fluid, TearRules.stays(PLANKS, "water", false));
-		assertHint("craft a better pickaxe" + AGAIN + ", or leave it there", LevelRules.dropsNothing("iron_pickaxe"));
+		assertHint("craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "wooden_shovel"));
 		assertHint("when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
 		assertHint("call make_path to a place beside the highest one" + AGAIN, TearRules.carriesOthers());
 		assertHint("call goto or make_path to a place on the ground beside it" + AGAIN + ", or leave it there", TearRules.lastWay());

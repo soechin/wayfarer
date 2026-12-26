@@ -1346,12 +1346,14 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCarriesABuildingStaysDownToTheFloor` | 儲物箱底下的地面，以及更下面的，都留著；中間隔著空氣、水或樹的不算 |
 | `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |
 | `whatHoldsWaterOrLavaBackStays` | 旁邊有水或熔岩的方塊，在地板上方或地板裡都一樣 |
-| `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種；在地板裡的不影響 |
+| `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種，或唯一夠好的那把快壞了；在地板裡的不影響 |
+| `ofTheGroundOnlyWhatTakesAPickaxeIsNotWasted` | 沒有鎬子時石頭留著；沒有鏟子時雪照樣挖 |
 | `torchesOnTheFloorAreInNobodysWay` | 緊貼地板上方的留著，也不提；更高的就會列出 |
 | `whatTheGameDoesNotKnowStays` | 沒載入的地方不挖也不填 |
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
+| `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | 池塘太寬、搆不到的池底有洞 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
 
 ### DugItemsTest
@@ -1377,7 +1379,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
 | `whatIsLeftIsToldWithTheReasonAndTheNextStep` | 第一個原因的下一步、一段寫出位置，以及還留著的墊腳方塊 |
 | `aStopThatConcernsEverythingHasItsOwnNextStep` | 時間到、物品欄滿了，或沒有方塊可以填洞時；其他情況用原因的下一步，或一般的提示 |
-| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | 第一個原因，或為什麼結束，或一個都沒走到 |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | 第一個原因和它的方塊，或為什麼結束，或一個都沒走到 |
+| `anErrorNamesAllThatStayForTheSameReason` | 剩下的裡面，因為同一個原因留著的有幾塊、在哪裡 |
 | `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出挖了、放了和還剩幾塊，以及墊腳方塊 |
 
 ### TearListTest
@@ -1420,7 +1423,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whereNothingOfItStandsIsNoError` | `none_there=true` |
 | `whatStaysOnPurposeIsToldAfterTheRest` | `left` 底下的順序、第一個原因的下一步，以及還留著的墊腳方塊 |
 | `aStopThatConcernsEverythingHasItsOwnNextStep` | 時間到或物品欄滿了時；其他情況用原因的下一步，或一般的提示 |
-| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | 第一個原因，或為什麼結束 |
+| `whenNothingWasBrokenItIsAnErrorWithWhatKeptTheFirst` | 第一個原因和它的方塊，或為什麼結束 |
 | `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出拆了幾塊、還剩幾塊，以及墊腳方塊 |
 
 ### UnfinishedTest
