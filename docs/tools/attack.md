@@ -128,7 +128,7 @@ One hit more is added, because it depends on chance. When that is as much as the
 
 During a fight the player works that out again every second, with the health that is left. When it is too much, they get away:
 
-- Only when they are faster than all of the mobs. From an enderman or an archer nobody gets away, so they fight on. A warden is the exception: it is as fast as a player who sprints, but one hit of it kills, so they run nevertheless.
+- Only when they are faster than all of the mobs. From an enderman, a warden or an archer nobody gets away, so they fight on.
 - To a place 20 blocks from all of them, on ways that [goto](goto.md) takes and not past them, rather toward where the player was going before.
 - It is over when nothing is within 16 blocks. The reply is then `ERR NOT_KILLED | you have got away from the mobs`, with the place and the health. The hint is to eat and let the health come back before the next attack. Better weapons and armor come first only when the player has to get away once more.
 - With `anyway=true` they fight to the end.
@@ -197,7 +197,7 @@ Killed, with the reply as expected:
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
-- A warden, with `anyway=true`, or without it when the player has 12 health more in golden hearts.
+- A warden with 1 health left, with `anyway=true`, or without it when the player has 28 health more in golden hearts.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
 
 Not attacked:
@@ -214,8 +214,7 @@ Not attacked:
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
-- They get more than 16 blocks away from a warden. The event says `stopped=got_away`. When it gets angry beside them, they do so before it strikes.
-- They get away in the same way from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment.
+- They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
 - When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
 - They go through an open door to such a husk, with the hinge on either side.

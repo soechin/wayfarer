@@ -2061,7 +2061,7 @@ What vanilla makes of a mob beyond what all of its kind have.
 | `aSkeletonWithoutABowComesFaster` | A skeleton without a bow, such as a wither skeleton, comes faster, but not one that shoots |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | So does a polar bear, whether it is angry already or not |
 | `someGetFasterWhenTheyGetAngry` | For an enderman and a grown zombified piglin that are not angry yet, it counts how fast they are then |
-| `aWardenCountsAsSlowerThanItIsSoThatThePlayerGetsAway` | A warden counts as slower than it is, because the player could not get away from it otherwise |
+| `aWardenComesFaster` | So does a warden, which is hardly slower than a player who sprints |
 
 ### FightOddsTest
 
@@ -2090,7 +2090,7 @@ How much health a fight will likely cost.
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | Beyond twice its radius an explosion does nothing, as in vanilla |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
-| `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman or an archer |
+| `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman, a warden or an archer |
 | `aHungryPlayerGetsAwayFromFewer` | Too hungry to sprint, only from a zombie |
 | `aFightThatThePlayerSurvivesIsNotRefused` | A fight for which the health is enough is not refused |
 | `aFightThatCouldKillThePlayerIsRefused` | Another one is refused, with both numbers |

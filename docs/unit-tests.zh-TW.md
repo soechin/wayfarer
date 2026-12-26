@@ -2061,7 +2061,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aSkeletonWithoutABowComesFaster` | 沒拿弓的骷髏（例如凋零骷髏）衝過來時比較快，會射箭的不算 |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | 北極熊也比較快，不管已經生氣了沒 |
 | `someGetFasterWhenTheyGetAngry` | 終界使者和成年的殭屍化豬布林還沒生氣時，用牠們生氣後的速度計算 |
-| `aWardenCountsAsSlowerThanItIsSoThatThePlayerGetsAway` | 伏守者算得比實際慢，不然玩家就離不開牠 |
+| `aWardenComesFaster` | 伏守者也是，只比衝刺的玩家慢一點點 |
 
 ### FightOddsTest
 
@@ -2090,7 +2090,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | 超過爆炸半徑的兩倍就不會受傷，和原版一樣 |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |
-| `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者和弓手 |
+| `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者、伏守者和弓手 |
 | `aHungryPlayerGetsAwayFromFewer` | 太餓不能衝刺時，只跑得過殭屍 |
 | `aFightThatThePlayerSurvivesIsNotRefused` | 血量夠時不會拒絕 |
 | `aFightThatCouldKillThePlayerIsRefused` | 不夠時拒絕，並寫出兩個數字 |

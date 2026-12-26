@@ -1,9 +1,6 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
-import wayfarer.core.attacking.FightOdds.Attack;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -121,15 +118,10 @@ class MobKindTest {
 		assertEquals(1, young("zombified_piglin").pace(false, false), "not the young ones");
 	}
 
-	/** With the 1.2 that vanilla gives it, the player could not. */
+	/** Hardly slower than a player who sprints, 0.281. */
 	@Test
-	void aWardenCountsAsSlowerThanItIsSoThatThePlayerGetsAway() {
-		assertTrue(getsAwayFrom(0.3 * grown("warden").pace(false, true)));
-		assertFalse(getsAwayFrom(0.3 * 1.2));
-	}
-
-	private static boolean getsAwayFrom(double speed) {
-		return FightOdds.canGetAway(List.of(Fights.foe(100, 30, speed, 1, true, 2, Attack.HITS, false)), 0.1, true);
+	void aWardenComesFaster() {
+		assertEquals(0.280, Pursuit.step(0.3 * grown("warden").pace(false, true)), 0.001);
 	}
 
 	private static MobKind grown(String id) {

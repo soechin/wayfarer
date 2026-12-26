@@ -174,6 +174,7 @@ class FightOddsTest {
 		assertTrue(FightOdds.canGetAway(List.of(ZOMBIE, HOGLIN), 0.1, true));
 		assertFalse(FightOdds.canGetAway(List.of(ZOMBIE, ANGRY_ENDERMAN), 0.1, true));
 		assertFalse(FightOdds.canGetAway(List.of(ZOMBIE, SKELETON), 0.1, true), "arrows are faster");
+		assertFalse(FightOdds.canGetAway(List.of(foe(100, 30, 0.3 * 1.2, 1, true, 2, Attack.HITS, false)), 0.1, true), "a warden is hardly slower");
 	}
 
 	/** A hoglin walks 3.9 blocks a second and a player 4.3, or 5.6 when they sprint. */

@@ -7,8 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.warden.AngerLevel;
-import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
@@ -20,7 +18,6 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
-import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.standAt;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.anger;
@@ -60,8 +57,6 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesToAnArcher(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
-			getsAwayFromWhatWouldKill(ctx, server, mcp);
-			getsAwayBeforeAWardenStrikes(ctx, server, mcp);
 			getsAwayFromAnAngryPiglin(ctx, server, mcp);
 			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 			fightsInADoorway(ctx, server, mcp);
@@ -146,30 +141,6 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		place(ctx, server, beyond.below(), "air");
 	}
 
-	/** Vanilla: a single hit of a warden costs more health than the player has. */
-	private static void getsAwayFromWhatWouldKill(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		begin(ctx, server, mcp, List.of());
-		summon(ctx, server, "warden", NEAR, "PersistenceRequired:1b,NoAI:1b");
-		server.runCommand("damage @p 1 mob_attack by @e[type=warden,limit=1]");
-		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=19");
-		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
-		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the warden, but is only " + far + " blocks");
-		removeMobs(ctx, server);
-	}
-
-	/**
-	 * Vanilla: a warden never looks angry as others do, but tells how angry it is. It roars for 4 seconds before it comes, and gets a little calmer in each,
-	 * so it has to be angrier than just angry.
-	 */
-	private static void getsAwayBeforeAWardenStrikes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		begin(ctx, server, mcp, List.of());
-		summon(ctx, server, "warden", NEAR, "PersistenceRequired:1b");
-		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Warden.class, new AABB(NEAR)).getFirst()
-			.increaseAngerAt(player(s), AngerLevel.ANGRY.getMinimumAnger() + 20, false));
-		checkFight(ctx, mcp, "- attacked by=warden stopped=got_away with=none health=20");
-		removeMobs(ctx, server);
-	}
-
 	/**
 	 * Vanilla: once angry, a zombified piglin has something added to its movement speed, and it does not look angry for half a second after each blow. The
 	 * player is faster, as long as the anger counts only once. A blow of this one with its sword would kill them.
@@ -182,6 +153,8 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		server.runCommand("attribute @e[type=zombified_piglin,limit=1] movement_speed modifier add attacking 0.05 add_value");
 		server.runCommand("damage @p 1 mob_attack by @e[type=zombified_piglin,limit=1]");
 		checkFight(ctx, mcp, "- attacked by=zombified_piglin stopped=got_away with=none health=7");
+		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
+		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the piglin, but is only " + far + " blocks");
 		server.runCommand("attribute @p max_health base reset");
 		removeMobs(ctx, server);
 	}
