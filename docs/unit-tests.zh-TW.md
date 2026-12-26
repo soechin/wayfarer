@@ -942,6 +942,16 @@
 | `sidesThatWillNotBePlacedAreNotLeft` | 用來顯示：旁邊放不了方塊的地方不列出，身上沒有方塊時全都不列出；走得到的步數不會因此中斷 |
 | `knowsThePlaceBefore` | 說得出某個位置的前一個位置；起點沒有前一個 |
 
+### CallTimeTest
+
+一次呼叫做多久。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingIsBegunOnceTheTimeForWorkIsUp` | 工作時間的最後一個 tick 起，不再開始新的事 |
+| `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
+| `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後 |
+
 ### RoadProgressTest
 
 還沒到目標時，什麼時候該結束。

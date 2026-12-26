@@ -942,6 +942,16 @@ What to do next for a road that was found.
 | `sidesThatWillNotBePlacedAreNotLeft` | To show it: no block at a side where none can be placed, and at no side without blocks; the steps go on past them |
 | `knowsThePlaceBefore` | It names the place before another one, but none before the start |
 
+### CallTimeTest
+
+How long one call works.
+
+| Test | What it checks |
+|---|---|
+| `nothingIsBegunOnceTheTimeForWorkIsUp` | From the last tick of the working time on nothing new begins |
+| `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | Something that would take longer than what is left of the call is not begun, and nothing after it |
+| `theLastTickIsTold` | Only the last tick of all is told as the last |
+
 ### RoadProgressTest
 
 When a call ends before the target.
