@@ -5,9 +5,9 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.mining.Mining;
 import wayfarer.client.road.Torches;
-import wayfarer.core.mining.MineRules;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -30,7 +30,7 @@ public final class MineTool {
 				+ "something else lies in between, such as a gap, water, lava or a building, call make_path to a place beside it first. For any other "
 				+ "block, such as stone, sand or a melon, call break_block. Ore needs a pickaxe that is good enough: without one nothing is dug, and "
 				+ "the error names the one to craft. On the way to ore it puts up a torch that you carry about every " + Torches.LIGHT + " blocks "
-				+ "where it is dark, so that no monsters appear there. For the upper logs of a tree it stands on up to " + MineRules.MAX_PILLAR + " "
+				+ "where it is dark, so that no monsters appear there. For the upper logs of a tree it stands on up to " + HelperBlocks.MAX_PILLAR + " "
 				+ "blocks that you carry (" + String.join(", ", FloorBlocks.ALL) + " or its logs) and takes them away again. Where it digs a hole into a "
 				+ "floor to get at ore, it puts such a block back. For logs that are higher "
 				+ "still, build yourself up with place_block and take them with break_block. The reply comes within a minute: n= is how many it has "

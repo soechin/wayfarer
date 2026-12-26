@@ -1,0 +1,88 @@
+package wayfarer.client.road;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import wayfarer.client.breaking.Breaking;
+import wayfarer.client.breaking.Tools;
+import wayfarer.client.control.Ready;
+import wayfarer.client.placing.Placing;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.placing.WantedBlock;
+import wayfarer.core.road.HelperBlocks;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+
+/** The blocks that the player places under their own feet to get at what is higher, and takes away again. Client thread only. */
+public final class Pillar {
+	private final LocalPlayer player;
+	/** What it can be made of. */
+	private final HelperBlocks blocks;
+	/** Those that are there, the highest last. */
+	private final Deque<Pos> placed = new ArrayDeque<>();
+
+	public Pillar(LocalPlayer player, HelperBlocks blocks) {
+		this.player = player;
+		this.blocks = blocks;
+	}
+
+	/** Whether the player who is in that place stands on it. */
+	public boolean holds(Pos place) {
+		return !placed.isEmpty() && placed.getLast().equals(place.down(1));
+	}
+
+	/** Whether that block is a part of it, whatever has been there before. */
+	public boolean has(Pos block) {
+		return placed.contains(block);
+	}
+
+	/** How many more blocks it can get with what the player carries. */
+	public int growth() {
+		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.kinds().stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum());
+	}
+
+	/** Whether there is room for the player there on so many blocks more, and a whole floor under them. In vines they would hang instead of jump. */
+	public boolean fits(Grid grid, Pos place, int higher) {
+		if (grid.floor(place) != place.y()) return false;
+		for (int y = 0; y <= higher + 1; y++) {
+			Pos at = place.up(y);
+			if (grid.cell(at).kind() != Cell.Kind.OPEN || player.level().getBlockState(BlockSurroundings.at(at)).is(BlockTags.CLIMBABLE)) return false;
+		}
+		return true;
+	}
+
+	/** Placing one more where the player stands. */
+	public Ready raise(Pos place) {
+		String material = blocks.choose(id -> Carried.count(player, Carried.item(id)) > 0, id -> ticks(Carried.item(id), place)).orElseThrow();
+		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(material, Map.of()));
+	}
+
+	public void raised(Pos place) {
+		placed.addLast(place);
+	}
+
+	private int ticks(Item item, Pos place) {
+		return Tools.ticks(player, Block.byItem(item).defaultBlockState(), BlockSurroundings.at(place)).orElse(Integer.MAX_VALUE);
+	}
+
+	/** Taking away the highest one, on which the player stands. */
+	public Ready lower() {
+		return Breaking.ready(player, BlockSurroundings.at(placed.getLast()), false);
+	}
+
+	public void lowered() {
+		placed.removeLast();
+	}
+
+	/** Leaves what is there of it. */
+	public void leave() {
+		placed.clear();
+	}
+}

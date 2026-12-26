@@ -721,6 +721,17 @@ Which of them a road places, and `mine` in the hole that it has dug.
 | `overLavaTheFirstOfAllIsPlaced` | Cobblestone over lava |
 | `overWaterTheFirstOfAllIsPlaced` | Cobblestone over water |
 
+### HelperBlocksTest
+
+Which block the player places only to stand on it, and takes away again.
+
+| Test | What it checks |
+|---|---|
+| `whatIsGoneTheSoonestIsTaken` | Of cobblestone, a log and dirt it is the dirt, and without dirt the log |
+| `ofTwoThatTakeEquallyLongTheFirstIsTaken` | Of cobblestone and andesite it is cobblestone, which comes first |
+| `whatIsNeededForSomethingElseComesLast` | Dirt that is needed elsewhere stays while there is cobblestone, and is taken when there is nothing else |
+| `withoutAFittingBlockThereIsNone` | Planks are not placed |
+
 ### DarknessTest
 
 Where a road gets a torch.

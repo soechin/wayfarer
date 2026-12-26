@@ -13,6 +13,7 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.NaturalDigging;
+import wayfarer.client.road.Pillar;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.road.RoadMaking;
@@ -39,6 +40,8 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -119,7 +122,7 @@ final class MineWork implements Action {
 		access = new Access(player, lode, pos -> trail.contains(pos) || !attempts.isOpen(pos));
 		holes = new Holes(player, access);
 		gathering = new Gathering(player, lode, vein);
-		pillar = new Pillar(player, lode);
+		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(), Set.of()));
 		torches = new Torches(player);
 	}
 

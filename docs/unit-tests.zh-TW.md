@@ -721,6 +721,17 @@
 | `overLavaTheFirstOfAllIsPlaced` | 熔岩上方用鵝卵石 |
 | `overWaterTheFirstOfAllIsPlaced` | 水上方用鵝卵石 |
 
+### HelperBlocksTest
+
+只為了站上去而放、之後會拿掉的，要用哪一種方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsGoneTheSoonestIsTaken` | 鵝卵石、原木和泥土之中用泥土；沒有泥土就用原木 |
+| `ofTwoThatTakeEquallyLongTheFirstIsTaken` | 鵝卵石和安山岩一樣久，用排在前面的鵝卵石 |
+| `whatIsNeededForSomethingElseComesLast` | 別處要用的泥土，有鵝卵石時就不動；沒有別的時才用 |
+| `withoutAFittingBlockThereIsNone` | 不放木材 |
+
 ### DarknessTest
 
 開路時哪裡要插火把。
