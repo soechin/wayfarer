@@ -1246,6 +1246,7 @@ Which ways a building leaves open.
 | `aBlockInTheOnlyGapPartsTheTwoSides` | At the feet and at the head |
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
+| `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |
@@ -1296,6 +1297,62 @@ What the reply of `build` says.
 | `countingTellsWhatIsNeededAndMissing` | For each kind how many the design has, how many are left and how many are carried |
 | `countingWhatIsRememberedAlsoTellsTheDesign` | The design is there in the form in which it can be given again |
 | `countingTellsHowManyPlacesAreNotLoaded` | `not_loaded=` when a part is too far away to see |
+
+### LevelAreaTest
+
+Where `level_ground` works.
+
+| Test | What it checks |
+|---|---|
+| `bothCornersBelongToItAndTheFloorDoesNotCountAsHeight` | The two corners in any order; three layers above a floor at 63 are 64 to 66 |
+| `whatIsAboveTheFloorGetsFree` | From corner to corner, but not the floor nor what is outside |
+| `anAreaThatIsTooLongIsRefused` | 32 by 32 is allowed, and one more on either side is refused |
+| `aHeightOfNothingOrTooMuchIsRefused` | From 1 to 32 blocks |
+| `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to dig and to place, and one more is refused |
+
+### LevelRulesTest
+
+What `level_ground` digs and fills, in which order, and why it leaves some blocks where they are.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNaturalAboveTheFloorIsDug` | Stone, grass, flowers and logs; where there is air, nothing is done |
+| `whatIsNotNaturalStays` | Planks and chests, above the floor and in it |
+| `aLogWithoutLeavesStays` | It counts as built |
+| `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |
+| `whatHoldsWaterOrLavaBackStays` | What they are beside, above the floor and in it |
+| `whatWouldBeWastedStays` | Ore without a good enough pickaxe, with the one that it takes; in the floor it does no harm |
+| `torchesOnTheFloorAreInNobodysWay` | They stay without a word right above the floor, but not higher up |
+| `whatTheGameDoesNotKnowStays` | What is not loaded is neither dug nor filled |
+| `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
+| `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | Not the block that holds them up, and nothing below the height of that one |
+| `theHighestLayersComeFirst` | The highest layer that is left and the 5 below it are dug together |
+| `theHighestBlockComesFirstAndThenTheNearest` | The order of what is in reach |
+| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
+| `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
+
+### DugItemsTest
+
+What comes of digging a natural block.
+
+| Test | What it checks |
+|---|---|
+| `whatAlwaysDropsTheSameIsKnown` | Cobblestone from stone, dirt from grass, raw iron from its ore, and sand and logs themselves |
+| `whatDropsNowThisAndNowThatIsNot` | Gravel, clay, leaves, grass and flowers |
+
+### LevelReportTest
+
+What the reply of `level_ground` says.
+
+| Test | What it checks |
+|---|---|
+| `aLevelAreaTakesOneLineAndWhatCameOfIt` | How many are dug and placed, of what, the blocks on top, torches, and what has come of it; no `left` nor `stopped` |
+| `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
+| `whatIsLeftIsToldWithTheReasonAndTheNextStep` | The next step of the first reason, a section with the places, and helper blocks that are still there |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | When the time is over, the inventory is full or there are no blocks to fill holes with; otherwise that of the reason, or the usual one |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | The first reason, or why the call ended, or that nothing was reached |
+| `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how much is dug, placed and left, and names the helper blocks |
 
 ### UnfinishedTest
 

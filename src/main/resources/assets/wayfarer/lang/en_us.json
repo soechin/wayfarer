@@ -85,6 +85,7 @@
 	"error.wayfarer.no_item": "something is missing",
 	"error.wayfarer.not_placed": "the block is not there",
 	"error.wayfarer.not_built": "not everything was built",
+	"error.wayfarer.not_leveled": "not everything was leveled",
 	"error.wayfarer.no_recipe": "no recipe for it",
 	"error.wayfarer.not_crafted": "not everything was made",
 	"error.wayfarer.not_smelted": "the furnace did not confirm it",

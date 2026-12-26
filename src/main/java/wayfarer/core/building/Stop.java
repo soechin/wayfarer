@@ -9,7 +9,9 @@ public enum Stop {
 	/** One thing after another went wrong in the same place, as on a server that allows no placing. */
 	STUCK("one thing after another went wrong"),
 	/** The AI gets some. */
-	NO_BLOCKS("you carry none of the blocks that are still to be placed");
+	NO_BLOCKS("you carry none of the blocks that are still to be placed"),
+	/** The AI makes room. Only for work that digs. */
+	INVENTORY_FULL("there is no room in the inventory for what is dug");
 
 	private final String reason;
 

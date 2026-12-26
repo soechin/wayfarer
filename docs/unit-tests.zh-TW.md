@@ -1246,6 +1246,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
 | `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
+| `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
 | `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
 | `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
@@ -1296,6 +1297,62 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `countingTellsWhatIsNeededAndMissing` | 每種方塊寫出設計要幾塊、還沒放幾塊、身上有幾塊 |
 | `countingWhatIsRememberedAlsoTellsTheDesign` | 會寫出設計，照著就能再呼叫一次 |
 | `countingTellsHowManyPlacesAreNotLoaded` | 有一部分遠到看不見時，會寫 `not_loaded=` |
+
+### LevelAreaTest
+
+`level_ground` 在哪裡做事。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `bothCornersBelongToItAndTheFloorDoesNotCountAsHeight` | 兩個角落的先後不拘；地板在 63 時，往上三層是 64 到 66 |
+| `whatIsAboveTheFloorGetsFree` | 從一個角落到另一個角落都算，地板和外面的不算 |
+| `anAreaThatIsTooLongIsRefused` | 可以到 32 乘 32，任何一邊多一格就拒絕 |
+| `aHeightOfNothingOrTooMuchIsRefused` | 1 到 32 格 |
+| `moreThanTheLimitCannotBeLeft` | 還要挖和放的最多 4,000 塊，多一塊就拒絕 |
+
+### LevelRulesTest
+
+`level_ground` 挖什麼、填什麼、先後順序，以及為什麼有些方塊留在原地。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNaturalAboveTheFloorIsDug` | 石頭、草、花和原木；空的地方什麼都不做 |
+| `whatIsNotNaturalStays` | 木板和箱子，在地板上方或地板裡都一樣 |
+| `aLogWithoutLeavesStays` | 當作是蓋出來的 |
+| `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |
+| `whatHoldsWaterOrLavaBackStays` | 旁邊有水或熔岩的方塊，在地板上方或地板裡都一樣 |
+| `whatWouldBeWastedStays` | 沒有夠好的鎬子時的礦石，並寫出要哪一種；在地板裡的不影響 |
+| `torchesOnTheFloorAreInNobodysWay` | 緊貼地板上方的留著，也不提；更高的就會列出 |
+| `whatTheGameDoesNotKnowStays` | 沒載入的地方不挖也不填 |
+| `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
+| `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
+| `nothingIsDugUnderThePlayerNorDeeperThanAStep` | 不挖腳下那一塊，也不挖比它低的 |
+| `theHighestLayersComeFirst` | 剩下的最高一層和它下面 5 層一起挖 |
+| `theHighestBlockComesFirstAndThenTheNearest` | 搆得到的方塊的先後順序 |
+| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
+| `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
+
+### DugItemsTest
+
+挖天然方塊會得到什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatAlwaysDropsTheSameIsKnown` | 石頭掉鵝卵石、草地掉泥土、鐵礦掉生鐵，沙子和原木掉自己 |
+| `whatDropsNowThisAndNowThatIsNot` | 礫石、黏土、樹葉、草和花 |
+
+### LevelReportTest
+
+`level_ground` 的回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aLevelAreaTakesOneLineAndWhatCameOfIt` | 挖了幾塊、放了幾塊和用了什麼、上面還壓著幾塊、火把，以及得到什麼；沒有 `left` 也沒有 `stopped` |
+| `anAreaThatIsLevelAlreadyIsNoError` | `already_level=true` |
+| `whatIsLeftIsToldWithTheReasonAndTheNextStep` | 第一個原因的下一步、一段寫出位置，以及還留著的墊腳方塊 |
+| `aStopThatConcernsEverythingHasItsOwnNextStep` | 時間到、物品欄滿了，或沒有方塊可以填洞時；其他情況用原因的下一步，或一般的提示 |
+| `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | 第一個原因，或為什麼結束，或一個都沒走到 |
+| `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出挖了、放了和還剩幾塊，以及墊腳方塊 |
 
 ### UnfinishedTest
 

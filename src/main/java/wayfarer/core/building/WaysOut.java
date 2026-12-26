@@ -48,7 +48,7 @@ public final class WaysOut {
 	}
 
 	/**
-	 * Whether the block would part places beside it between which one can walk now.
+	 * Whether the block would part places beside it between which one can walk now. The same when it is {@link Cell#OPEN}, for one that is dug.
 	 *
 	 * @param grid    the world as it is
 	 * @param cell    what the block means for walking
@@ -58,7 +58,9 @@ public final class WaysOut {
 		Grid after = with(grid, block, cell).andBack();
 		Set<Pos> near = new HashSet<>();
 		// It is in the way of whoever has the feet or the head there, or jumps from two blocks below, and each of them gets one block up or down.
-		for (int y = -2; y <= 1; y++) {
+		// One that is dug holds up whoever stands on it, who gets as far.
+		int highest = cell.equals(Cell.OPEN) ? 2 : 1;
+		for (int y = -2; y <= highest; y++) {
 			Pos at = block.up(y);
 			near.add(at);
 			near.addAll(at.beside());

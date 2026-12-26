@@ -17,8 +17,8 @@ public final class BuildRules {
 	public static final int MAX_LEFT = 4_000;
 	private static final String TAKEN = " is there, and build does not dig that";
 	private static final String FALLS = " would fall from there, because nothing is below it";
-	private static final String NO_WAY = "no open way leads to a place from which you see and reach it";
-	private static final String NO_HOLD = "nothing is next to it to place it against";
+	static final String NO_WAY = "no open way leads to a place from which you see and reach it";
+	static final String NO_HOLD = "nothing is next to it to place it against";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 	/** A line that is left out would give the place back to the box around it. */
 	private static final String LATER = ", in a line after the one with the box around it";
@@ -98,8 +98,12 @@ public final class BuildRules {
 	 * @param higher on how many helper blocks they can stand with what they carry
 	 */
 	public static String outOfReach(int higher) {
-		return NO_WAY + (higher == 0 ? "" : ", also not on a pillar of " + higher + (higher == 1 ? " block" : " blocks"))
-			+ (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
+		return noWay(higher) + (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
+	}
+
+	/** The same without a word about too few helper blocks. */
+	static String noWay(int higher) {
+		return NO_WAY + (higher == 0 ? "" : ", also not on a pillar of " + higher + (higher == 1 ? " block" : " blocks"));
 	}
 
 	/**

@@ -52,6 +52,27 @@ class WaysOutTest {
 		assertFalse(parts(wallWithAGap(), new Pos(4, 4, 0)), "nobody gets near it");
 	}
 
+	/** A floor with a rock on its west side that is two blocks high, and one block as a step up to it. */
+	private static TestGrid rockWithAStep() {
+		TestGrid grid = TestGrid.flat(-SIDE, SIDE, 0);
+		for (int x = -SIDE; x < 0; x++) {
+			for (int z = -SIDE; z <= SIDE; z++) grid.column(x, 1, z, 2);
+		}
+		return grid.set(0, 1, 0, Cell.SOLID);
+	}
+
+	private static boolean partsWithout(Grid grid, Pos block) {
+		return WaysOut.parts(grid, block, Cell.OPEN, region(grid, SOUTH)::has);
+	}
+
+	@Test
+	void aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow() {
+		assertTrue(partsWithout(rockWithAStep(), GAP));
+		assertFalse(partsWithout(rockWithAStep().set(0, 1, 2, Cell.SOLID), GAP), "there is another step");
+		assertFalse(partsWithout(rockWithAStep(), new Pos(-SIDE, 2, 0)), "a hollow in the rock is no more than a step deep");
+		assertFalse(partsWithout(TestGrid.flat(-SIDE, SIDE, 0).set(0, 1, 0, Cell.SOLID), GAP), "a single block leads nowhere");
+	}
+
 	@Test
 	void theWorldHasTheBlockInItsPlaceAlone() {
 		Grid grid = WaysOut.with(TestGrid.flat(-1, 1, 0), GAP, Cell.SOLID);
