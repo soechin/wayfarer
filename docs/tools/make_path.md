@@ -45,6 +45,7 @@ OK pos=-154,35,42 hint="this way was open, goto walks it as well; also to get ba
 ```
 
 - In one game the AI called `make_path` 77 times and [goto](goto.md) 32 times, although 24 of those ways were open: nothing had told it. Its next way may then be a new one beside one that is there, because it looks only [near the straight line](#how-far-it-looks).
+- The description of the tool names `goto` first, for the same reason: in 7 games, 104 of 113 targets of `make_path` had not been tried with `goto` before. Cost: one more call where `goto` finds no way.
 - It is not refused instead: whether the way is open is known only at its end, and walking it takes about as long as with `goto`.
 - After a part of a way, with `left`, there is no hint, because the rest is not known yet. Nor is there one when the player has put up a torch, which `goto` never does, or was at the target already.
 
@@ -96,6 +97,7 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.
 - Slabs, soul sand, dirt paths and other partial blocks are walked on and stay.
 - It leads around doors, open or not, and does not begin in a doorway. To go through one, use [goto](goto.md#doors).
+- Where the walls of a room are natural, such as in a room dug out of rock, it digs through one of them and leaves the door alone, so the room is open afterwards. In one game this opened the closed room around a portal to the Nether. The description says so, and to go out through the door with `goto` first. A room that lies on the straight way can still be dug through from outside.
 
 ### How wide
 

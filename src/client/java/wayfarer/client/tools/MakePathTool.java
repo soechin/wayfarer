@@ -23,10 +23,13 @@ public final class MakePathTool {
 		props.add("y", Args.integerSchema("block y where your feet are to be, such as -54; up in the air, it builds stairs of blocks to there"));
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("make_path",
-			"Gets you to a block position at any distance, on the surface, underground or in the Nether: walks where it can, digs through rock, earth "
-				+ "and trees, and places blocks over gaps, lakes and seas of lava. It leads around water and lava that flows. Use it for example to "
-				+ "get out of a pit, down to ores, through a hill or across a ravine. When the way is open, call goto instead, and also to go through "
-				+ "a door. To go into a portal, make the path to a place beside it, then call enter_portal. To gather ore or wood, call mine, which "
+			"Makes a way to a block position that goto finds no way to, at any distance, on the surface, underground or in the Nether: digs through "
+				+ "rock, earth and trees, places blocks over gaps, lakes and seas of lava, and walks along it. To get somewhere, call goto first. When it "
+				+ "finds no way, such as out of a pit, down to ores, through a hill or across a ravine, call make_path with the same target. It leads "
+				+ "around water and lava that flows. It leads around doors, too, and digs through the wall of a room instead when that is natural, such as "
+				+ "stone, so the room is open afterwards. To leave a room, go out through its door with goto first, then make the path from there. To get "
+				+ "into one, make the path to a place in front of its door, then call goto. "
+				+ "To go into a portal, make the path to a place beside it, then call enter_portal. To gather ore or wood, call mine, which "
 				+ "picks up what drops. To get to a place right below or right above you, up to 3 blocks away, dig down with break_block or build up "
 				+ "with place_block. It digs only natural blocks, such as stone, dirt, ores, logs and leaves, with the best tool you carry. To go "
 				+ "through others, such as cobblestone, planks or glass, break them with break_block first. It places these blocks if you "
