@@ -1165,6 +1165,18 @@ How many blocks a design takes.
 | `whatTheSameItemPlacesIsOneKind` | Torches on the floor and at walls are counted together |
 | `dirtAndGrassAreOneKind` | Both are counted as dirt, needed and carried |
 | `onlyWhatIsNotCarriedIsMissing` | What is left less what is carried, and never less than nothing |
+| `whatTheDesignStillTakesIsNotToSpare` | Only what is carried besides it is, and all of a kind that it does not take |
+| `ofDirtAndGrassTogetherTheRestIsToSpare` | Both are carried for either, so what is over of the two together is to spare |
+
+### HoldTest
+
+Which blocks of a building have something to be placed against.
+
+| Test | What it checks |
+|---|---|
+| `aBlockOnAnyOfTheSixSidesHoldsAPlace` | On each side, above and below, but not over an edge or farther away |
+| `whatHangsOnOthersThatAreHeldIsHeld` | One behind the other, whatever their order |
+| `whatIsPartedFromThemFloats` | What a gap parts from them, together with what hangs on it |
 
 ### BuildRulesTest
 
@@ -1178,7 +1190,8 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
 | `whatIsNotPlacedYetIsNamed` | Doors, torches and the like are all named at once, with what to call for them |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
-| `eachReasonHasANextStep` | For what is in the way, what would fall and what is out of reach, each with its text; other reasons have the usual one |
+| `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach and what touches nothing, each with its text; other reasons have the usual one |
+| `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 
 ### ClicksTest
 
@@ -1222,6 +1235,7 @@ Which ways a building leaves open.
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |
+| `whoeverDoesNotStandIsNot` | Whoever swims or is in the air gets to no place, and is not closed in |
 | `whoeverGetsFartherThanTheSearchIsNot` | Whoever gets to more places than are looked at has a way out |
 
 ### WorkProgressTest
@@ -1235,7 +1249,6 @@ When one call begins with no further block.
 | `noBlockIsBegunLate` | After 2 minutes no block is begun |
 | `whatWouldTakeTooLongEndsTheCall` | What does not fit into the time that is left is not begun, and nothing after it |
 | `severalFailuresInARowEndIt` | It stops after three failures in the same place |
-| `whoeverDoesNotStandIsNot` | Whoever swims or is in the air gets to no place, and is not closed in |
 | `aBlockThatWorksMakesUpForThem` | A success in between starts the count again |
 | `failuresFarApartAreNoRow` | Failures more than 5 blocks apart, to the side or in height, do not add up |
 | `whatStopsOnlyThisWorkIsToldFirst` | That no blocks are left is told before failures, and these before the time |
@@ -1259,7 +1272,8 @@ What the reply of `build` says.
 |---|---|
 | `aFinishedBuildingTakesOneLine` | Neither `left` nor `stopped` is there, even when the time was just up; `closed_in=true` when no way leads out |
 | `whatWasThereAlreadyIsTold` | When there was nothing to do, `already_there=` says how many blocks stand |
-| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`, `stopped=` and a section with the places and why |
+| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`, `stopped=`, the next step and a section with the places and why |
+| `theNextStepIsThatOfTheFirstBlockWithAReason` | Unless blocks or time ran out, which concerns all of them; the usual one where a reason has none of its own |
 | `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |

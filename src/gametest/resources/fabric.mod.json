@@ -36,6 +36,7 @@
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.BuildGameTest",
 			"wayfarer.gametest.BuildStopsGameTest",
+			"wayfarer.gametest.BuildHelpersGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.BrewGameTest",

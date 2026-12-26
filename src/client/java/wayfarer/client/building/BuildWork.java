@@ -18,6 +18,7 @@ import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.Unfinished;
@@ -182,16 +183,16 @@ final class BuildWork implements Action {
 		List<Pos> places = site.left();
 		left = places.size();
 		if (left == 0 && helpers.isGone()) return report();
-		progress.hasTimeFor(helpers.ticks());
 		List<Need> needs = site.needs(places);
 		helpers.leave(needs);
+		progress.hasTimeFor(helpers.ticks());
 		Look look = new Look(player, site, helpers);
 		if (look.grid.swims(look.place)) return ashore(look);
 		unsettled = player.onGround() ? 0 : unsettled + 1;
 		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
 		widest = Math.max(widest, look.region().ticks().size());
-		if (help != null && (!places.contains(help.target()) || helpers.has(help.pos()) || !attempts.isOpen(help.pos()))) help = null;
-		Tasks tasks = new Tasks(player, site, places, place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, help);
+		if (help != null && (!places.contains(help.target()) || helpers.has(help.pos()) || !attempts.isOpen(help.pos()) || !helpers.haveSpare())) help = null;
+		Tasks tasks = new Tasks(player, site, places, needs, place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, help);
 		if (stop == null) stop = progress.stop(tasks.lacksBlocks() ? Stop.NO_BLOCKS : null);
 		over |= stop != null;
 		if (!over && act(look, tasks, stage)) return null;
@@ -416,17 +417,20 @@ final class BuildWork implements Action {
 
 	private BuildReport report(List<Pos> left, List<Need> needs) {
 		Function<Pos, String> carried = site.carried();
-		return new BuildReport(site.all(), built, left.stream().map(place -> new BlockLines.Block(place, site.wanted(place), why(place, carried))).toList(), needs,
-			helpers.told());
+		Set<Pos> floating = Hold.floating(left, site::isSolid);
+		return new BuildReport(site.all(), built, left.stream().map(place -> new BlockLines.Block(place, site.wanted(place), why(place, carried, floating))).toList(),
+			needs, helpers.told());
 	}
 
 	/** What keeps the block out, or null when it was not its turn yet, or there is none of it. */
-	private String why(Pos place, Function<Pos, String> carried) {
+	private String why(Pos place, Function<Pos, String> carried, Set<Pos> floating) {
 		if (!site.isLoaded(place) || helpers.has(place)) return null;
 		if (site.space(place) == Site.Space.TAKEN) return BuildRules.taken(site.there(place));
-		if (!attempts.isOpen(place)) return attempts.why(place);
+		// What went wrong with it is why the call has stopped, too.
+		if (!attempts.isOpen(place) || stop == Stop.STUCK) return attempts.why(place);
 		if (stop != null || carried.apply(place) == null) return null;
 		if (site.falls(place)) return BuildRules.falls(site.wanted(place));
-		return attempts.why(place) != null ? attempts.why(place) : BuildRules.outOfReach(helpers.growth() > 0);
+		if (attempts.why(place) != null) return attempts.why(place);
+		return floating.contains(place) ? BuildRules.touchesNothing(helpers.most() > 0) : BuildRules.outOfReach(helpers.most());
 	}
 }

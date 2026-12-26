@@ -17,6 +17,8 @@ import java.util.Objects;
  * @param helpers helper blocks that are still there
  */
 public record BuildReport(int all, int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers) {
+	private static final String GET = "get what is missing, then call build again with the same arguments";
+
 	/**
 	 * The reply when the work has ended by itself.
 	 *
@@ -27,17 +29,30 @@ public record BuildReport(int all, int built, List<BlockLines.Block> left, List<
 	public ToolResult told(Stop stop, String pos, boolean closedIn) {
 		if (built == 0 && !left.isEmpty()) return nothing(stop, pos);
 		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all : null).put("left", left.isEmpty() ? null : left.size())
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null);
+			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null).quote("hint", left.isEmpty() ? null : next(stop));
 		return ToolResult.ok(first + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
+	}
+
+	/** The next step when some are left: for all of them after a stop that concerns them all, otherwise for the first one that something keeps out. */
+	private String next(Stop stop) {
+		if (stop == Stop.NO_BLOCKS) return GET;
+		if (stop == Stop.TIME_UP) return "call build again with the same arguments";
+		String hint = why() == null ? null : BuildRules.hint(why());
+		return hint == null ? ErrorCode.NOT_BUILT.hint() : hint;
+	}
+
+	/** What keeps the first of them out for which there is something to say, or null. */
+	private String why() {
+		return left.stream().map(BlockLines.Block::why).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
 	/** The error when not a single one was placed, with what kept the first one out. */
 	private ToolResult nothing(Stop stop, String pos) {
 		boolean noBlocks = stop == Stop.NO_BLOCKS;
-		String kept = noBlocks ? null : left.stream().map(BlockLines.Block::why).filter(Objects::nonNull).findFirst().orElse(null);
+		String kept = noBlocks ? null : why();
 		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
-		String hint = noBlocks ? "get what is missing, then call build again with the same arguments" : BuildRules.hint(why);
+		String hint = noBlocks ? GET : BuildRules.hint(why);
 		return ToolResult.error(ErrorCode.NOT_BUILT, "no block was placed, and " + left.size() + (left.size() == 1 ? " is" : " are") + " left: " + why
 			+ (noBlocks ? "; missing: " + String.join(", ", missing(needs)) : "") + "; you are at " + pos + BlockLines.helpers(helpers), hint);
 	}

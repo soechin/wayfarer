@@ -57,6 +57,10 @@ final class BuildScene {
 		if (!reply.matches("OK built=" + built + " pos=-?\\d+,\\d+,-?\\d+")) throw new AssertionError(when + ": expected all " + built + " blocks, but was <" + reply + ">");
 	}
 
+	static void checkEnd(String suffix, String reply, String when) {
+		if (!reply.endsWith(suffix)) throw new AssertionError(when + ": expected <..." + suffix + "> but was <" + reply + ">");
+	}
+
 	/** That on the floor there is what these designs say and nothing else: no block is missing, and no helper block is left. */
 	static void checkThere(TestServerContext server, String when, String... designs) {
 		Map<Pos, String> expected = new HashMap<>();

@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
@@ -19,6 +21,7 @@ import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.BuildScene.blocks;
 import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
 import static wayfarer.gametest.BuildScene.flag;
@@ -35,8 +38,12 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static final String COLUMN = "oak_planks at=0,251..256,0";
 	private static final String AT_COLUMN = "at=0,251..256,0 dim=minecraft:overworld";
 
+	/** Whether the server lets players place blocks. */
+	private static volatile boolean serverAllows = true;
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		UseBlockCallback.EVENT.register((_, level, _, _) -> level.isClientSide() || serverAllows ? InteractionResult.PASS : InteractionResult.FAIL);
 		McpTestClient mcp;
 		try {
 			mcp = McpTestClient.connect();
@@ -54,6 +61,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
 			leavesWhatWouldFall(ctx, server, mcp);
+			tellsWhatTheServerTakesBack(ctx, server, mcp);
 			refuses(ctx, server, mcp);
 		}
 	}
@@ -97,7 +105,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(1, FEET, 0), new BlockPos(1, FEET, 0), "stone");
 		String reply = mcp.call(ctx, "build", blocks(WALL));
 		checkStart("OK built=8 left=1 pos=", reply, "a wall with a stone in the way");
-		checkEnd("\nleft\n- oak_planks at=1,251,0 why=\"stone is there, and build digs nothing but plants\"", reply, "a wall with a stone in the way");
+		checkEnd("\nleft\n- oak_planks at=1,251,0 why=\"stone is there, and build does not dig that\"", reply, "a wall with a stone in the way");
 		checkThere(server, "a wall with a stone in the way", WALL, "stone at=1,251,0");
 		check("OK forgotten=true " + AT_WALL + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("forget")), "forgetting");
 	}
@@ -174,6 +182,18 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "build", flag("forget"));
 	}
 
+	/** As in a place that a server protects. */
+	private static void tellsWhatTheServerTakesBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9"));
+		serverAllows = false;
+		String reply = mcp.call(ctx, "build", blocks(WALL));
+		serverAllows = true;
+		checkStart("ERR NOT_BUILT | no block was placed, and 9 are left: the server took oak_planks at -1,251,0 back; it may not allow placing blocks here; you are at ", reply, "in a protected place");
+		checkThere(server, "in a protected place");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
 	private static void refuses(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		carry(ctx, server, 0, List.of("oak_planks 9", "oak_stairs", "torch", "oak_door", "red_bed"));
@@ -184,7 +204,9 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkStart("ERR INVALID_ARGUMENT | no item places water | ", mcp.call(ctx, "build", blocks("water at=0,251,0")), "what no item places");
 		checkStart("ERR INVALID_ARGUMENT | no unfinished building is remembered in this world | ", mcp.call(ctx, "build", new JsonObject()), "nothing to go on with");
 		checkThere(server, "after refusals");
-		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: no open way leads to a place from which you see and reach it, ",
+		// An island of its own.
+		fill(server, new BlockPos(40, Y, 0), new BlockPos(40, Y, 0), "stone");
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: no open way leads to a place from which you see and reach it; ",
 			mcp.call(ctx, "build", blocks("oak_planks at=40,251,0")), "a place without a way to it");
 	}
 
@@ -196,9 +218,5 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static void expectRemembered(String building, String status, String when) {
 		String second = status.lines().skip(1).findFirst().orElse("");
 		check(building == null ? "" : "unfinished_build " + building, second.startsWith("unfinished_build") ? second : "", when);
-	}
-
-	private static void checkEnd(String suffix, String actual, String when) {
-		if (!actual.endsWith(suffix)) throw new AssertionError(when + ": expected <..." + suffix + "> but was <" + actual + ">");
 	}
 }

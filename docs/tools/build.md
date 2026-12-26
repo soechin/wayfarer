@@ -126,7 +126,18 @@ At the building the player never walks further down at once than a jump goes up.
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block, but still takes the helper blocks away. It answers after 140 seconds at the latest |
 | `no_blocks` | The player carries none of the blocks that are still to be placed |
-| `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again |
+| `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again; `why` says what |
+
+What keeps a single block out, as `why` says it, and what the hint says then:
+
+| Reason | Next step |
+|---|---|
+| Something else is there | Take it away, or leave it there with `open` |
+| It would fall, such as sand with nothing below it | Name a block below it as well |
+| Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
+| No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it |
+| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 4 blocks such as dirt |
+| Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`.
 
@@ -196,10 +207,20 @@ On the same floor.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
 - A hut that covers a whole island: finished, with `closed_in=true`.
 - Sand with nothing below it is left with the reason.
+- A server that takes every block back: the error says so.
 - The errors for what is not placed yet, an unknown id, water, no remembered building, and a place without a way to it.
+
+### BuildHelpersGameTest
+
+On the same floor.
+
+- A column of 5 cobblestone with exactly 5: it stands on none of them, but leaves the rest with the reason and the next step, and the player still has it. With 3 more and a pickaxe it is finished.
+- The same with one block of dirt: the reason names a pillar of one block.
+- One block too few, and the time of a call that is up while the player goes from pillar to pillar: no helper block is left.
+- A block whose only neighbor would be a helper block in water: none is placed there.
+- A platform with nothing next to it: the error says so.
 
 ### Not checked in the game
 
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
-- `stopped=stuck` and `stopped=time_up`. They are rules of `WorkProgressTest`.
 - That the building is remembered after a restart, in another dimension, and when its file is damaged. `BuildingMemoryTest` and `UnfinishedTest` check that.

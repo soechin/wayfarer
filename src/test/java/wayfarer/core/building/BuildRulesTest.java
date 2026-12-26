@@ -55,13 +55,27 @@ class BuildRulesTest {
 
 	@Test
 	void eachReasonHasANextStep() {
-		assertHint("take it away first with break_block, or leave it there with a line that begins with open at=; then call build again", "stone is there, and build digs nothing but plants", BuildRules.taken("stone"));
+		assertHint("take it away first with break_block, or leave it there with a line that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
 		assertHint("name a block below it as well, then call build again", "sand would fall from there, because nothing is below it", BuildRules.falls("sand"));
 		String road = "call make_path to a place beside it, then call build again with the same arguments";
-		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(true));
-		assertHint(road, "no open way leads to a place from which you see and reach it, and you carry no block to stand on, such as cobblestone", BuildRules.outOfReach(false));
+		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(3));
+		assertHint("name blocks that connect it to the ground or to the rest of the building as well, then call build again", "nothing is next to it to place it against",
+			BuildRules.touchesNothing(true));
 		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
 		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
+	}
+
+	@Test
+	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
+		String get = "get 4 blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
+		String again = ", then call build again with the same arguments";
+		String high = "when it is too high to reach from the ground, " + get + ", otherwise call make_path to a place beside it" + again;
+		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
+		String noWay = "no open way leads to a place from which you see and reach it";
+		assertHint(high, noWay + few, BuildRules.outOfReach(0));
+		assertHint(high, noWay + ", also not on a pillar of 1 block" + few, BuildRules.outOfReach(1));
+		assertHint(high, noWay + ", also not on a pillar of 2 blocks" + few, BuildRules.outOfReach(2));
+		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));
 	}
 
 	private static void assertHint(String hint, String text, String why) {

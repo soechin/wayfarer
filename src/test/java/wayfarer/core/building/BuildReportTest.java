@@ -9,6 +9,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuildReportTest {
 	private static final String POS = "1.5,64,2.5";
@@ -30,15 +31,32 @@ class BuildReportTest {
 
 	@Test
 	void whatIsLeftIsToldWithWhyTheCallEnded() {
-		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + "\nleft\n- stone n=2 at=1..2,64,0",
+		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " hint=\"call build again with the same arguments\"\nleft\n- stone n=2 at=1..2,64,0",
 			new BuildReport(9, 7, NOT_YET, ENOUGH, List.of()).told(Stop.TIME_UP, POS, false).text());
-		assertEquals("OK built=7 left=1 pos=" + POS + "\nleft\n- stone at=1,64,0 why=\"dirt is there, and build digs nothing but plants\"",
+		assertEquals("OK built=7 left=1 pos=" + POS + " hint=\"" + BuildRules.hint(BuildRules.taken("dirt"))
+				+ "\"\nleft\n- stone at=1,64,0 why=\"dirt is there, and build does not dig that\"",
 			new BuildReport(9, 7, List.of(block(1, BuildRules.taken("dirt"))), ENOUGH, List.of()).told(null, POS, false).text());
 	}
 
 	@Test
+	void theNextStepIsThatOfTheFirstBlockWithAReason() {
+		String usual = ErrorCode.NOT_BUILT.hint();
+		assertNext(usual, Stop.STUCK, block(1, null));
+		assertNext(usual, Stop.STUCK, block(1, null), block(2, "the server took it back"), block(3, BuildRules.falls("sand")));
+		assertNext(BuildRules.hint(BuildRules.falls("sand")), null, block(1, null), block(2, BuildRules.falls("sand")), block(3, BuildRules.taken("dirt")));
+		assertNext("get what is missing, then call build again with the same arguments", Stop.NO_BLOCKS, block(1, BuildRules.taken("dirt")));
+		assertNext("call build again with the same arguments", Stop.TIME_UP, block(1, BuildRules.taken("dirt")));
+	}
+
+	private static void assertNext(String hint, Stop stop, Block... left) {
+		String reply = new BuildReport(9, 5, List.of(left), ENOUGH, List.of()).told(stop, POS, false).text();
+		assertTrue(reply.lines().findFirst().orElseThrow().endsWith(" hint=\"" + hint + "\""), reply);
+	}
+
+	@Test
 	void whatIsMissingAndHelperBlocksAreTold() {
-		assertEquals("OK built=7 left=2 stopped=no_blocks pos=" + POS + "\nleft\n- stone n=2 at=1..2,64,0\nmissing\n- stone n=2\n- torch n=3\nhelper_blocks\n- dirt n=2"
+		assertEquals("OK built=7 left=2 stopped=no_blocks pos=" + POS + " hint=\"get what is missing, then call build again with the same"
+			+ " arguments\"\nleft\n- stone n=2 at=1..2,64,0\nmissing\n- stone n=2\n- torch n=3\nhelper_blocks\n- dirt n=2"
 			+ " at=7,64..65,0", new BuildReport(9, 7, NOT_YET, TOO_FEW, HELPERS).told(Stop.NO_BLOCKS, POS, false).text());
 	}
 
@@ -51,7 +69,7 @@ class BuildReportTest {
 
 	@Test
 	void withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst() {
-		List<Block> left = List.of(block(1, null), block(2, BuildRules.outOfReach(true)), block(3, BuildRules.taken("dirt")));
+		List<Block> left = List.of(block(1, null), block(2, BuildRules.outOfReach(3)), block(3, BuildRules.taken("dirt")));
 		assertEquals("ERR NOT_BUILT | no block was placed, and 3 are left: no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks;"
 				+ " you are at " + POS + "; helper_blocks that are still there: dirt n=2 at=7,64..65,0"
 				+ " | hint=call make_path to a place beside it, then call build again with the same arguments",

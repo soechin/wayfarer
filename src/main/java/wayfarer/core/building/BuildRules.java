@@ -3,7 +3,6 @@ package wayfarer.core.building;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
 import java.util.List;
@@ -16,9 +15,13 @@ public final class BuildRules {
 	 * castle takes several designs.
 	 */
 	public static final int MAX_LEFT = 4_000;
-	private static final String TAKEN = " is there, and build digs nothing but plants";
+	private static final String TAKEN = " is there, and build does not dig that";
 	private static final String FALLS = " would fall from there, because nothing is below it";
 	private static final String NO_WAY = "no open way leads to a place from which you see and reach it";
+	private static final String NO_HOLD = "nothing is next to it to place it against";
+	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
+	/** Derived: as many as the player stands on at most, and one beside a place that touches nothing. */
+	public static final int HELPERS = HelperBlocks.MAX_PILLAR + 1;
 
 	/**
 	 * What the game knows of an id in a design.
@@ -88,19 +91,34 @@ public final class BuildRules {
 	/**
 	 * Why nothing is placed where the player gets at from nowhere.
 	 *
-	 * @param helpers whether they carry any for a pillar
+	 * @param higher on how many helper blocks they can stand with what they carry
 	 */
-	public static String outOfReach(boolean helpers) {
-		return NO_WAY + (helpers ? ", also not on a pillar of " + HelperBlocks.MAX_PILLAR + " blocks"
-			: ", and you carry no block to stand on, such as " + FloorBlocks.ALL.getFirst());
+	public static String outOfReach(int higher) {
+		return NO_WAY + (higher == 0 ? "" : ", also not on a pillar of " + higher + (higher == 1 ? " block" : " blocks"))
+			+ (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
 	}
 
-	/** The next step after one of these reasons, or null for the usual one. */
+	/**
+	 * Why nothing is placed in the air.
+	 *
+	 * @param helper whether the player carries a helper block, which can connect the place with others
+	 */
+	public static String touchesNothing(boolean helper) {
+		return NO_HOLD + (helper ? "" : NO_HELPERS);
+	}
+
+	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */
 	static String hint(String why) {
 		if (why.endsWith(TAKEN)) {
 			return "take it away first with break_block, or leave it there with a line that begins with open at=; then call build again";
 		}
 		if (why.endsWith(FALLS)) return "name a block below it as well, then call build again";
-		return why.startsWith(NO_WAY) ? "call make_path to a place beside it, then call build again with the same arguments" : null;
+		if (why.equals(NO_HOLD)) return "name blocks that connect it to the ground or to the rest of the building as well, then call build again";
+		String get = "get " + HELPERS + " blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
+		String again = ", then call build again with the same arguments";
+		if (why.startsWith(NO_HOLD)) return get + again;
+		if (!why.startsWith(NO_WAY)) return null;
+		String road = "call make_path to a place beside it";
+		return (why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, " + get + ", otherwise " + road : road) + again;
 	}
 }

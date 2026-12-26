@@ -1165,6 +1165,18 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatTheSameItemPlacesIsOneKind` | 地上和牆上的火把一起算 |
 | `dirtAndGrassAreOneKind` | 都算成泥土，要用的和身上的都是 |
 | `onlyWhatIsNotCarriedIsMissing` | 還沒放的減掉身上的，不會少於零 |
+| `whatTheDesignStillTakesIsNotToSpare` | 多帶的才算有剩；設計用不到的種類，全部都算 |
+| `ofDirtAndGrassTogetherTheRestIsToSpare` | 泥土和草地可以互相代替，所以兩種加起來多的才算有剩 |
+
+### HoldTest
+
+設計裡哪些方塊有東西可以靠著放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockOnAnyOfTheSixSidesHoldsAPlace` | 四周和上下都算；隔著邊角或更遠的不算 |
+| `whatHangsOnOthersThatAreHeldIsHeld` | 一塊接一塊都算，不管順序 |
+| `whatIsPartedFromThemFloats` | 中間隔著空格的不算，連在它上面的也一樣 |
 
 ### BuildRulesTest
 
@@ -1178,7 +1190,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
 | `whatIsNotPlacedYetIsNamed` | 門、火把之類的會一次全部寫出來，並說要改用什麼 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
-| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的，各有自己的說明；其他原因用一般的提示 |
+| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
+| `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
 
 ### ClicksTest
 
@@ -1222,6 +1235,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
 | `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
+| `whoeverDoesNotStandIsNot` | 在游泳或在空中的玩家哪裡都走不到，但不算關在裡面 |
 | `whoeverGetsFartherThanTheSearchIsNot` | 走得到的地方比會看的還多，就算有出路 |
 
 ### WorkProgressTest
@@ -1235,7 +1249,6 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `noBlockIsBegunLate` | 2 分鐘後不再開始放 |
 | `whatWouldTakeTooLongEndsTheCall` | 剩下的時間不夠做的事不會開始，之後的也不會 |
 | `severalFailuresInARowEndIt` | 在同一個地方連續失敗三次就停下 |
-| `whoeverDoesNotStandIsNot` | 在游泳或在空中的玩家哪裡都走不到，但不算關在裡面 |
 | `aBlockThatWorksMakesUpForThem` | 中間成功一次就重新算 |
 | `failuresFarApartAreNoRow` | 相隔超過 5 格的失敗不會加在一起，左右和高低都一樣 |
 | `whatStopsOnlyThisWorkIsToldFirst` | 先說沒有方塊了，再說失敗，最後才說時間到 |
@@ -1259,7 +1272,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `aFinishedBuildingTakesOneLine` | 沒有 `left` 也沒有 `stopped`，就算時間剛好到了也一樣；走不出去時有 `closed_in=true` |
 | `whatWasThereAlreadyIsTold` | 沒有事要做時，`already_there=` 會寫出已經有幾塊 |
-| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`，以及一段寫出位置和原因 |
+| `whatIsLeftIsToldWithWhyTheCallEnded` | `left=`、`stopped=`、下一步，以及一段寫出位置和原因 |
+| `theNextStepIsThatOfTheFirstBlockWithAReason` | 方塊或時間用完時除外，因為那跟全部都有關；原因沒有自己的提示時，用一般的 |
 | `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
