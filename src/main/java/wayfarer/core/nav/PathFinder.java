@@ -84,6 +84,11 @@ public final class PathFinder {
 	public interface Target {
 		boolean reachedAt(Pos p);
 
+		/** The same with how long the way there takes. The search asks once for each place where a route can end, in the order of what is the most promising. */
+		default boolean reachedAt(Pos p, double ticks) {
+			return reachedAt(p);
+		}
+
 		/** How far that place is from the target, in blocks, to tell which one is the nearest when there is no way. */
 		double distance(Pos p);
 
@@ -209,7 +214,7 @@ public final class PathFinder {
 			if (n.cost() > best.get(n.pos())) continue;
 			boolean swims = grid.swims(n.pos());
 			boolean canEnd = !swims && grid.canEndAt(n.pos());
-			if (canEnd && goal.reachedAt(n.pos())) return new Result(route(cameFrom, start, n.pos()), null, null);
+			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
 			// Once for each place and not for each move, because it reads about as many blocks as all four moves together. Whoever swims goes the

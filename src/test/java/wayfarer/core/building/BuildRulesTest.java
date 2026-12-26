@@ -40,6 +40,13 @@ class BuildRulesTest {
 	}
 
 	@Test
+	void whatIsNotPlacedYetIsNamed() {
+		assertNull(BuildRules.notYet(List.of()));
+		assertEquals("ERR INVALID_ARGUMENT | build places no block yet that has to stand in a certain way, takes two places or holds only on certain blocks: oak_door, torch"
+			+ " | hint=leave these out, and call place_block for each of them when the rest is built", BuildRules.notYet(List.of("oak_door", "torch")).text());
+	}
+
+	@Test
 	void moreThanTheLimitCannotBeLeft() {
 		assertNull(BuildRules.tooMany(BuildRules.MAX_LEFT));
 		assertEquals("ERR INVALID_ARGUMENT | there are 4001 blocks still to be placed, and at most 4000 are allowed in one design"
@@ -54,7 +61,8 @@ class BuildRulesTest {
 		String road = "call make_path to a place beside it, then call build again with the same arguments";
 		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(true));
 		assertHint(road, "no open way leads to a place from which you see and reach it, and you carry no block to stand on, such as cobblestone", BuildRules.outOfReach(false));
-		assertNull(BuildRules.hint("something is in the way of stone, such as a mob"));
+		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
+		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
 	}
 
 	private static void assertHint(String hint, String text, String why) {

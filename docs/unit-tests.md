@@ -395,6 +395,17 @@ The way out of a bubble column, in a shaft in stone.
 | `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | On soul sand, which is lower than a block, the way out begins in the column above it |
 | `thereIsNoWayOutBetweenWalls` | Between walls there is none |
 
+### RegionTest
+
+Where a player can walk to.
+
+| Test | What it checks |
+|---|---|
+| `itHasEveryPlaceThatOneCanWalkTo` | Every place on a floor, but none in a wall or on top of it |
+| `theNearestComeFirst` | They come in the order of how long the way takes, the place of the player first |
+| `itEndsAfterSoMany` | It says when there are more than were looked at |
+| `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
+
 ### SwimTest
 
 Where a player in water can get to, in a channel one block wide.
@@ -1164,8 +1175,53 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatIsNoBlockIsRefused` | All ids that are no block are named at once |
 | `aBlockThatNoItemPlacesIsRefused` | Water is refused with what to use instead, and a portal without |
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
+| `whatIsNotPlacedYetIsNamed` | Doors, torches and the like are all named at once, with what to call for them |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
 | `eachReasonHasANextStep` | For what is in the way, what would fall and what is out of reach, each with its text; other reasons have the usual one |
+
+### ClicksTest
+
+To which places a block can come from where the player looks.
+
+| Test | What it checks |
+|---|---|
+| `theLowestComeFirstAndOfThoseTheFarthest` | The order in which they are placed |
+| `whatIsOutOfReachIsNotAmongThem` | Only what the hand reaches |
+| `aSideThatFacesAwayCannotBeClicked` | From below nobody clicks on the top of a block, and from behind not on its front |
+| `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | Nothing is placed where the player is, but above their head it is |
+| `whatIsToBeDugNeedsNoSideToClickOn` | A plant only has to be in reach |
+| `aPlaceTouchesNothingUntilThereIsABlockBesideIt` | A place needs a block beside it |
+| `theCountHasThoseThatFollowOthers` | A block on one that comes first counts too, unless its side is out of sight or there is a gap |
+| `theCountIsNothingWhenThereIsNoneToBeginWith` | Without a first one there are none |
+| `theCountLeavesOutThePlaceOfThePlayer` | Where the player stands does not count |
+
+### StandChoiceTest
+
+Where to go next.
+
+| Test | What it checks |
+|---|---|
+| `theLeastTimeForEachBlockDecides` | A longer way is worth it for many blocks and not for few |
+| `ofTwoThatAreEquallyGoodTheNearerOneIsTaken` | The nearer of two that are equally good |
+| `moreThanEnoughCountsNoMore` | From 64 blocks on, more make no difference |
+| `helperBlocksTakeTheirTime` | Standing on helper blocks has to be worth the time to place them and to take them away |
+| `aPlaceThatOnlySeemedGoodIsLeftOut` | A place from which nothing can be placed after all is not taken |
+| `thereIsNoneWhereNothingCanBePlaced` | No place at all |
+| `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
+
+### WaysOutTest
+
+Which ways a building leaves open.
+
+| Test | What it checks |
+|---|---|
+| `aBlockInTheOnlyGapPartsTheTwoSides` | At the feet and at the head |
+| `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
+| `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
+| `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
+| `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
+| `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |
+| `whoeverGetsFartherThanTheSearchIsNot` | Whoever gets to more places than are looked at has a way out |
 
 ### WorkProgressTest
 

@@ -54,6 +54,16 @@ public final class BuildRules {
 		}).orElse(null);
 	}
 
+	/**
+	 * Why these are not placed, or null when there are none.
+	 *
+	 * @param blocks those that have to stand in a certain way, take two places, or hold only on certain blocks
+	 */
+	public static ToolResult notYet(List<String> blocks) {
+		return blocks.isEmpty() ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "build places no block yet that has to stand in a certain way, takes two places or"
+			+ " holds only on certain blocks: " + String.join(", ", blocks), "leave these out, and call place_block for each of them when the rest is built");
+	}
+
 	/** Why so many blocks cannot be left to place, or null. */
 	public static ToolResult tooMany(int left) {
 		return left <= MAX_LEFT ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there are " + left + " blocks still to be placed, and at most " + MAX_LEFT
@@ -67,6 +77,11 @@ public final class BuildRules {
 	 */
 	public static String taken(String there) {
 		return there + TAKEN;
+	}
+
+	/** Why nothing is placed where something that may go away has stayed. */
+	public static String inTheWay(String id) {
+		return "something is in the way of " + id + ", such as a mob";
 	}
 
 	/** Why a block such as sand is not placed with nothing below it. */

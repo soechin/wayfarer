@@ -395,6 +395,17 @@
 | `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | 靈魂砂比一格矮，站在上面時從它上方的氣泡柱開始找 |
 | `thereIsNoWayOutBetweenWalls` | 四周都是牆時沒有路 |
 
+### RegionTest
+
+玩家走得到哪些地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itHasEveryPlaceThatOneCanWalkTo` | 地板上的每一格都算，牆裡面和牆頂不算 |
+| `theNearestComeFirst` | 依走過去要多久排序，玩家所在的那一格排第一 |
+| `itEndsAfterSoMany` | 還有沒看到的地方時會說 |
+| `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
+
 ### SwimTest
 
 玩家在水裡能去哪些地方，場景是一格寬的水道。
@@ -1164,8 +1175,53 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsNoBlockIsRefused` | 不是方塊的 id 會一次全部寫出來 |
 | `aBlockThatNoItemPlacesIsRefused` | 水會拒絕並說要改用什麼，傳送門則沒有替代的 |
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
+| `whatIsNotPlacedYetIsNamed` | 門、火把之類的會一次全部寫出來，並說要改用什麼 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
 | `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的，各有自己的說明；其他原因用一般的提示 |
+
+### ClicksTest
+
+從玩家看出去的位置，方塊放得到哪些格子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLowestComeFirstAndOfThoseTheFarthest` | 放的先後順序 |
+| `whatIsOutOfReachIsNotAmongThem` | 只有手搆得到的 |
+| `aSideThatFacesAwayCannotBeClicked` | 從下面點不到方塊的頂面，從後面點不到前面 |
+| `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | 玩家所在的格子不放，頭頂上的可以放 |
+| `whatIsToBeDugNeedsNoSideToClickOn` | 植物只要搆得到就行 |
+| `aPlaceTouchesNothingUntilThereIsABlockBesideIt` | 格子旁邊要先有方塊 |
+| `theCountHasThoseThatFollowOthers` | 放在前一塊上面的也算進去，除非那一面看不到，或中間隔了一格 |
+| `theCountIsNothingWhenThereIsNoneToBeginWith` | 沒有第一塊可放時是 0 |
+| `theCountLeavesOutThePlaceOfThePlayer` | 玩家站的那一格不算 |
+
+### StandChoiceTest
+
+接下來走到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeastTimeForEachBlockDecides` | 能放很多塊時值得走遠一點，只能放幾塊時不值得 |
+| `ofTwoThatAreEquallyGoodTheNearerOneIsTaken` | 一樣好時選近的 |
+| `moreThanEnoughCountsNoMore` | 超過 64 塊就不再加分 |
+| `helperBlocksTakeTheirTime` | 要墊高的地方，得值得花時間放墊腳方塊再收回 |
+| `aPlaceThatOnlySeemedGoodIsLeftOut` | 其實一塊都放不了的地方不選 |
+| `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
+| `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
+
+### WaysOutTest
+
+建築留下哪些通路。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
+| `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
+| `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
+| `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
+| `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
+| `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
+| `whoeverGetsFartherThanTheSearchIsNot` | 走得到的地方比會看的還多，就算有出路 |
 
 ### WorkProgressTest
 

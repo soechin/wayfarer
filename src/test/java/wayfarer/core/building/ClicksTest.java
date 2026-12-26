@@ -1,0 +1,98 @@
+package wayfarer.core.building;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.building.Clicks.Eye;
+import wayfarer.core.nav.Pos;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ClicksTest {
+	private static final double RANGE = 4.5;
+	/** Of a player who stands on a floor of y 0 and sneaks. */
+	private static final double EYES = 2.27;
+	private static final Pos NEAR = new Pos(1, 1, 0);
+	private static final Pos FAR = new Pos(3, 1, 0);
+
+	private static Clicks onTheFloor(Pos... places) {
+		return new Clicks(List.of(places), Set.of(), pos -> pos.y() == 0);
+	}
+
+	private static Eye eyeAt(int x, double y, int z) {
+		return new Eye(x + 0.5, y, z + 0.5);
+	}
+
+	@Test
+	void theLowestComeFirstAndOfThoseTheFarthest() {
+		Clicks clicks = new Clicks(List.of(NEAR.up(1), NEAR, FAR), Set.of(), pos -> pos.y() == 0 || pos.x() == 2);
+		assertEquals(List.of(FAR, NEAR, NEAR.up(1)), clicks.from(eyeAt(-1, EYES, 0), RANGE));
+	}
+
+	@Test
+	void whatIsOutOfReachIsNotAmongThem() {
+		assertEquals(List.of(NEAR), onTheFloor(NEAR, new Pos(9, 1, 0)).from(eyeAt(0, EYES, 0), RANGE));
+	}
+
+	@Test
+	void aSideThatFacesAwayCannotBeClicked() {
+		Pos place = new Pos(1, 3, 0);
+		Clicks onTop = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place.down(1)));
+		assertEquals(List.of(), onTop.from(eyeAt(0, EYES, 0), RANGE), "from below its top");
+		assertEquals(List.of(place), onTop.from(eyeAt(0, 3.27, 0), RANGE), "from above it");
+		for (Pos beside : place.beside()) {
+			Clicks aside = new Clicks(List.of(place), Set.of(), pos -> pos.equals(beside));
+			Pos behind = beside.offset(beside.x() - place.x(), 0, beside.z() - place.z());
+			Pos before = place.offset(place.x() - beside.x(), 0, place.z() - beside.z());
+			assertEquals(List.of(), aside.from(eyeAt(behind.x(), 3.27, behind.z()), RANGE), "from behind " + beside);
+			assertEquals(List.of(place), aside.from(eyeAt(before.x(), 3.27, before.z()), RANGE), "from before " + beside);
+		}
+	}
+
+	@Test
+	void thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone() {
+		Clicks clicks = onTheFloor(new Pos(0, 1, 0));
+		assertEquals(List.of(), clicks.from(eyeAt(0, EYES, 0), RANGE));
+		assertEquals(List.of(new Pos(0, 1, 0)), clicks.from(eyeAt(1, EYES, 0), RANGE));
+		assertEquals(List.of(new Pos(0, 1, 0)), clicks.from(eyeAt(0, EYES, 1), RANGE));
+		Pos overhead = new Pos(0, 3, 0);
+		assertEquals(List.of(overhead), new Clicks(List.of(overhead), Set.of(), pos -> pos.equals(overhead.up(1))).from(eyeAt(0, EYES, 0), RANGE));
+	}
+
+	@Test
+	void whatIsToBeDugNeedsNoSideToClickOn() {
+		Pos flower = new Pos(1, 1, 0);
+		Clicks clicks = new Clicks(List.of(flower), Set.of(flower), _ -> false);
+		assertTrue(clicks.touches(flower));
+		assertEquals(List.of(flower), clicks.from(eyeAt(0, EYES, 0), RANGE));
+		assertEquals(List.of(), clicks.from(eyeAt(9, EYES, 0), RANGE), "out of reach");
+	}
+
+	@Test
+	void aPlaceTouchesNothingUntilThereIsABlockBesideIt() {
+		Clicks clicks = onTheFloor(NEAR, NEAR.up(1));
+		assertTrue(clicks.touches(NEAR));
+		assertFalse(clicks.touches(NEAR.up(1)));
+	}
+
+	@Test
+	void theCountHasThoseThatFollowOthers() {
+		assertEquals(2, onTheFloor(NEAR, NEAR.up(1)).count(eyeAt(0, 3.27, 0), RANGE), "one on top of the other");
+		assertEquals(1, onTheFloor(NEAR, NEAR.up(1)).count(eyeAt(0, 1.5, 0), RANGE), "but not above the eyes");
+		assertEquals(1, onTheFloor(NEAR, NEAR.up(2)).count(eyeAt(0, 4.27, 0), RANGE), "nor over a gap");
+	}
+
+	@Test
+	void theCountIsNothingWhenThereIsNoneToBeginWith() {
+		assertEquals(0, new Clicks(List.of(NEAR, NEAR.up(1)), Set.of(), _ -> false).count(eyeAt(0, EYES, 0), RANGE));
+	}
+
+	@Test
+	void theCountLeavesOutThePlaceOfThePlayer() {
+		Pos own = new Pos(0, 1, 0);
+		assertEquals(1, new Clicks(List.of(own, NEAR), Set.of(), pos -> pos.equals(NEAR.down(1))).count(eyeAt(0, EYES, 0), RANGE));
+	}
+}
