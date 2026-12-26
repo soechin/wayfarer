@@ -2412,6 +2412,19 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `whatBurnsLongerIsNoReasonToEat` | 過了這段時間還在燒，就不再為了火吃東西 |
 | `waterIsNearEnoughIfTheyGetThereAlive` | 血量撐得到水邊，才算來得及 |
 
+### EscapeTriesTest
+
+在熔岩裡的玩家什麼時候找路出去。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverGetsIntoLavaLooksAtOnce` | 一掉進去就馬上找 |
+| `withoutAWayTheyLookAgainAfterAWhile` | 沒有路時，等一段時間才再找 |
+| `whoeverIsStillInLavaAfterTryingWaitsFromThenOn` | 試過還是出不去時，從那次結束開始等 |
+| `bobbingUpDoesNotEndTheWait` | 浮出熔岩到空中又落回去，要繼續等 |
+| `whoeverWasOutLooksAtOnce` | 在外面站穩過，再掉進去就馬上找 |
+| `whoeverGotOutByThemselvesLooksAtOnceToo` | 剛出來就又掉回去也一樣，從空中掉回去也算 |
+
 ## 吃喝（`core/eating`）
 
 ### EatRulesTest

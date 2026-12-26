@@ -13,6 +13,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.Reaction;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
@@ -98,7 +99,7 @@ public final class Defending implements Reflex {
 	public Action react(LocalPlayer player, Goal toward) {
 		List<Mob> attackers = attackers(player);
 		// A push in the air throws the player farther, and one who jumps over a gap has to get to the other side first.
-		if (attackers.isEmpty() || !player.onGround() && !player.isInWater() && !player.onClimbable()) return null;
+		if (attackers.isEmpty() || PlayerMotion.inTheAir(player)) return null;
 		for (Mob mob : attackers) {
 			if (!MobFacts.mayFight(mob) && told.add(mob)) news.tell(Kv.of("attacked").put("by", MobSight.id(mob.getType())).put("fought", false).toString());
 		}

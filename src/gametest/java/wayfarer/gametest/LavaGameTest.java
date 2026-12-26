@@ -262,9 +262,10 @@ public class LavaGameTest implements FabricClientGameTest {
 		stand(ctx, server);
 		mcp.call(ctx, "get_status");
 		into(ctx, server, 0, Y);
+		// Longer than it takes until they bob up into the air and fall back into the lava, which is about 25 ticks (measured).
 		ctx.waitTicks(40);
 		String told = mcp.call(ctx, "get_status");
-		if (!told.endsWith(NO_SHORE)) throw new AssertionError("without a shore: " + told);
+		if (!endsWithNoShoreOnce(told)) throw new AssertionError("without a shore: " + told);
 		double y = ctx.computeOnClient(mc -> mc.player.getY());
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
 		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is lava | hint=lower the edge to the height of"
@@ -280,11 +281,11 @@ public class LavaGameTest implements FabricClientGameTest {
 		JsonObject potion = new JsonObject();
 		potion.addProperty("item", "potion[fire_resistance]");
 		String drunk = mcp.call(ctx, "eat", potion);
-		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !drunk.endsWith(NO_SHORE)) throw new AssertionError("to drink in the lava: " + drunk);
+		if (!drunk.startsWith("OK ate=potion[fire_resistance] ") || !endsWithNoShoreOnce(drunk)) throw new AssertionError("to drink in the lava: " + drunk);
 		String broken = mcp.call(ctx, "break_block", target(new BlockPos(POOL + 1, FEET, 0)));
 		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("the edge from within the lava: " + broken);
-		// A second more than they wait before they look again.
-		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput), Escaping.LEFT_ALONE + 20);
+		// Not until the input is another one than the keyboard: it is already, because it keeps them at the surface.
+		ctx.waitFor(mc -> mc.player.onGround() && !mc.player.isInLava(), Escaping.LEFT_ALONE + ESCAPE);
 		checkEvent("in_lava out=true ", mcp.call(ctx, "get_status"), "after lowering the edge");
 		server.runCommand("effect clear @p");
 		carry(ctx, server, 0, List.of());
@@ -384,6 +385,11 @@ public class LavaGameTest implements FabricClientGameTest {
 		if (!actual.matches("(?s).*\\n- in_lava out=true pos=\\S+ health=\\S+$")) throw new AssertionError(when + ": the player should be out, without fire, but was <" + actual + ">");
 		ctx.waitTicks(5);
 		if (ctx.computeOnClient(mc -> mc.player.isOnFire())) throw new AssertionError(when + ": the player still burns");
+	}
+
+	/** That there is no shore is told again only when the player has looked again. */
+	private static boolean endsWithNoShoreOnce(String told) {
+		return told.endsWith(NO_SHORE) && told.indexOf(NO_SHORE) == told.lastIndexOf(NO_SHORE);
 	}
 
 	/** That the last line begins with this event. */

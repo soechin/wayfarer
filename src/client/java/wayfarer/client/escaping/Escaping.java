@@ -5,10 +5,12 @@ import wayfarer.Wayfarer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.Reaction;
 import wayfarer.core.control.ReflexNews;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.escaping.EscapeProgress;
+import wayfarer.core.escaping.EscapeTries;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -28,10 +30,7 @@ public final class Escaping implements Reflex {
 		+ Walking.LOWER_THE_EDGE;
 
 	private final ReflexNews news;
-	/** Whether the player has tried since they got into the lava, or looked for a way in vain. */
-	private boolean tried;
-	/** The game time from which on they try again. */
-	private long nextTry;
+	private final EscapeTries tries = new EscapeTries(LEFT_ALONE);
 
 	public Escaping(ReflexNews news) {
 		this.news = news;
@@ -45,18 +44,18 @@ public final class Escaping implements Reflex {
 	@Override
 	public Action react(LocalPlayer player, Goal toward) {
 		if (!EscapeProgress.leaves(player.isInLava(), player.isPassenger(), player.getAbilities().flying)) {
-			tried = false;
-			nextTry = 0;
+			tries.out(PlayerMotion.inTheAir(player));
 			return null;
 		}
 		long now = player.level().getGameTime();
-		if (tried) nextTry = now + LEFT_ALONE;
-		tried = false;
-		if (now < nextTry) return null;
+		if (!tries.looks(now)) return null;
 		Shore.Way way = Shore.ashore(player);
-		tried = way.walk() != null || way.none();
-		if (way.none()) news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", WITHOUT_A_SHORE).toString());
+		if (way.none()) {
+			tries.inVain(now);
+			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", WITHOUT_A_SHORE).toString());
+		}
 		if (way.walk() == null) return null;
+		tries.begin();
 		EscapeProgress progress = new EscapeProgress();
 		progress.next(true, true, false);
 		news.begin(Reaction.escape());

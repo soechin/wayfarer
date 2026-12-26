@@ -2412,6 +2412,19 @@ What a player who is in lava does next.
 | `whatBurnsLongerIsNoReasonToEat` | After that time they do not eat against a fire |
 | `waterIsNearEnoughIfTheyGetThereAlive` | Water counts only if the health lasts for the way there |
 
+### EscapeTriesTest
+
+When a player who is in lava looks for a way out.
+
+| Test | What it checks |
+|---|---|
+| `whoeverGetsIntoLavaLooksAtOnce` | Looks at once after getting into it |
+| `withoutAWayTheyLookAgainAfterAWhile` | When there is no way, they look again only after the wait |
+| `whoeverIsStillInLavaAfterTryingWaitsFromThenOn` | After trying in vain, the wait begins when that is over |
+| `bobbingUpDoesNotEndTheWait` | One who bobs up into the air and falls back goes on waiting |
+| `whoeverWasOutLooksAtOnce` | One who stood outside and gets into lava again looks at once |
+| `whoeverGotOutByThemselvesLooksAtOnceToo` | So does one who fell back in right after getting out, even from the air |
+
 ## Eating (`core/eating`)
 
 ### EatRulesTest
