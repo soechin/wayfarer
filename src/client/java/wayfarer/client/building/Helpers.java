@@ -11,13 +11,17 @@ import wayfarer.client.road.Access;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines.Block;
+import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Need;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Region;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,13 +45,17 @@ final class Helpers {
 	private final HelperBlocks blocks;
 	private final Pillar pillar;
 	private final Access access;
+	/** The pillars from which the player has stepped onto the building, each with its blocks, the lowest first. They stay until the player comes down on them. */
+	private final Deque<List<Pos>> left = new ArrayDeque<>();
 	/** Those beside a place, and which place that is; null for the rest of a pillar that the player has fallen from. */
 	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
 	/** Those that could not be taken away. */
 	private final Set<Pos> stay = new HashSet<>();
 	/** What the building still takes, which none of them is made of. */
 	private List<Need> needs = List.of();
-	private int most;
+	private int many;
+	/** On how many of them the player stands at most to place something, or to dig it. */
+	private int highest = HelperBlocks.MAX_PILLAR;
 
 	Helpers(LocalPlayer player, Plot plot) {
 		this.player = player;
@@ -60,12 +68,29 @@ final class Helpers {
 	/** Leaves to the building what it still takes from now on. */
 	void leave(List<Need> needs) {
 		this.needs = needs;
-		most = Math.max(most, Math.min(HelperBlocks.MAX_PILLAR, blocks.all()));
+		many = Math.max(many, blocks.all());
 	}
 
 	/** On how many the player could stand when they had the most of them. What they have just taken away comes back to them only a moment later. */
 	int most() {
-		return most;
+		return Math.min(highest, many);
+	}
+
+	/** On how many they could stand elsewhere, when they were down from the pillar. */
+	int elsewhere() {
+		return Math.min(highest, spare());
+	}
+
+	/** Lets the player stand as high for each place as they do to get onto the building; answers whether that is new. */
+	boolean goHigher() {
+		boolean isNew = highest < BuildRules.WAY_UP;
+		highest = BuildRules.WAY_UP;
+		return isNew;
+	}
+
+	/** How many they had when they had the most of them. */
+	int many() {
+		return many;
 	}
 
 	/** Whether the player has a block for one more. */
@@ -79,9 +104,29 @@ final class Helpers {
 	}
 
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */
-	void look(Pos place) {
+	void look(Grid blocks, Pos place) {
 		if (!pillar.holds(place)) fallen();
+		if (!left.isEmpty() && pillar.blocks().isEmpty()) {
+			List<Pos> last = left.getLast();
+			if (!last.stream().allMatch(plot::isSolid) || !Region.around(blocks, place, Look.AROUND).has(last.getLast().up(1))) {
+				left.stream().flatMap(List::stream).forEach(block -> beside.put(block, null));
+				left.clear();
+			} else if (last.getLast().equals(place.down(1))) {
+				left.removeLast().forEach(pillar::raised);
+			}
+		}
 		beside.keySet().removeIf(block -> !plot.isSolid(block));
+	}
+
+	/** Takes note that the player steps from the pillar onto the building, and comes back to it. */
+	void leave() {
+		left.addLast(pillar.blocks());
+		pillar.leave();
+	}
+
+	/** The pillars that the player has left like that, the lowest first. */
+	List<List<Pos>> left() {
+		return List.copyOf(left);
 	}
 
 	/** Takes note that the player does not get down from the pillar block by block any more. What is there of it counts as the others do. */
@@ -106,11 +151,11 @@ final class Helpers {
 	}
 
 	private Stream<Pos> all() {
-		return Stream.concat(beside.keySet().stream(), pillar.blocks().stream());
+		return Stream.concat(Stream.concat(beside.keySet().stream(), left.stream().flatMap(List::stream)), pillar.blocks().stream());
 	}
 
 	boolean has(Pos block) {
-		return beside.containsKey(block) || pillar.has(block);
+		return beside.containsKey(block) || pillar.has(block) || left.stream().anyMatch(blocks -> blocks.contains(block));
 	}
 
 	/** Those that are still to be taken away, but for the pillar on which the player stands. */
@@ -125,7 +170,12 @@ final class Helpers {
 
 	/** How many more the player can stand on with what they carry. */
 	int growth() {
-		return pillar.growth();
+		return Math.min(highest - pillar.blocks().size(), blocks.all());
+	}
+
+	/** How many more blocks the player has for them. */
+	int spare() {
+		return blocks.all();
 	}
 
 	/** How many ticks it takes about to place one more under the player's feet and to take it away again. */
@@ -167,7 +217,7 @@ final class Helpers {
 	/** How many ticks it takes about to take all of them away. */
 	int ticks() {
 		return toGo().stream().mapToInt(block -> WALK + breaking(block)).sum()
-			+ pillar.blocks().stream().mapToInt(this::breaking).sum();
+			+ Stream.concat(left.stream().flatMap(List::stream), pillar.blocks().stream()).mapToInt(this::breaking).sum() + left.size() * WALK;
 	}
 
 	private int breaking(Pos block) {
@@ -188,7 +238,8 @@ final class Helpers {
 	}
 
 	/**
-	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none stay.
+	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none stay, unless the player
+	 * has yet to come down from the building: from there they get at others.
 	 *
 	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
 	 */
@@ -196,7 +247,7 @@ final class Helpers {
 		for (Pos block : done(isLeft)) {
 			PathFinder.Result way = access.way(grid, place, block, from -> !(here && from.equals(place)) && isInSight(access.eyes(grid, from, 0), block, from));
 			if (way.found()) return way.steps();
-			stay.add(block);
+			if (left.isEmpty()) stay.add(block);
 		}
 		return null;
 	}

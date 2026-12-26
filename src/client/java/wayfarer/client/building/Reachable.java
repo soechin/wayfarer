@@ -19,16 +19,17 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Some tasks, and which of them the player can do from where, as far as that is a matter of what they see and reach. Client thread only. */
 final class Reachable {
-	/**
-	 * Derived: whoever has walked to a place is at most 0.2 off its middle along x and along z ({@code Motion.isInside}: half a block less half the body),
-	 * which is 0.28 in all. So much nearer than the hand gets has to be what is to be clicked on from there.
-	 */
+	/** Derived: whoever has walked to a place is at most so far off its middle along x and along z ({@code Motion.isInside}: half a block less half the body). */
+	static final double OFF_EACH = 0.2;
+	/** Derived: that is 0.28 in all. So much nearer than the hand gets has to be what is to be clicked on from there. */
 	static final double OFF_MIDDLE = 0.3;
 
 	/** Which of the tasks a player may do from how high up. */
@@ -53,6 +54,8 @@ final class Reachable {
 	private final boolean onlyDigs;
 	private final Clicks clicks;
 	private final Heights heights;
+	/** Null as long as nobody has asked. */
+	private List<Reachable> layers;
 	/** Those that may be done from a height, where that makes a difference. */
 	private final Map<Height, Clicks> from = new HashMap<>();
 
@@ -88,14 +91,23 @@ final class Reachable {
 		});
 	}
 
+	/** The same tasks, those of each layer by themselves, the lowest layer first. */
+	List<Reachable> layers() {
+		if (layers == null) {
+			SortedMap<Integer, List<Task>> each = tasks.values().stream().collect(Collectors.groupingBy(task -> task.pos().y(), TreeMap::new, Collectors.toList()));
+			layers = each.size() == 1 ? List.of(this) : each.values().stream().map(layer -> new Reachable(player, plot, layer, heights)).toList();
+		}
+		return layers;
+	}
+
 	/** Those that the player can do now from where they are, in the order in which that is best. */
 	Stream<Task> now() {
-		return seen(clicks, null, SneakInput.eyes(player), player.blockInteractionRange(), _ -> true);
+		return seen(clicks, null, SneakInput.eyes(player), 0, player.blockInteractionRange(), _ -> true);
 	}
 
 	/** The same in another order. */
 	Stream<Task> now(Comparator<Task> order) {
-		return seen(clicks, order, SneakInput.eyes(player), player.blockInteractionRange(), _ -> true);
+		return seen(clicks, order, SneakInput.eyes(player), 0, player.blockInteractionRange(), _ -> true);
 	}
 
 	/**
@@ -104,12 +116,12 @@ final class Reachable {
 	 * @param may which of them are to be done at all. It is asked before looking at them
 	 */
 	Stream<Task> from(Grid grid, Pos place, int higher, Predicate<Task> may) {
-		return seen(clicks(place, higher), null, eye(grid, place, higher), player.blockInteractionRange() - OFF_MIDDLE, may);
+		return seen(clicks(place, higher), null, eye(grid, place, higher), OFF_EACH, player.blockInteractionRange() - OFF_MIDDLE, may);
 	}
 
 	/** How many they can do from there one after the other, as far as that can be told without looking what is in between. */
 	int count(Grid grid, Pos place, int higher) {
-		return clicks(place, higher).count(eye(eye(grid, place, higher)), player.blockInteractionRange() - OFF_MIDDLE);
+		return clicks(place, higher).count(eye(eye(grid, place, higher), OFF_EACH), player.blockInteractionRange() - OFF_MIDDLE);
 	}
 
 	/** Those that a player at that place can do when they lean out over the edge of the block that they stand on. */
@@ -128,10 +140,13 @@ final class Reachable {
 		return tasks.values().stream().filter(task -> !clicks.touches(task.pos()));
 	}
 
-	/** @param order in which to look at them, or null for the usual one */
-	private Stream<Task> seen(Clicks among, Comparator<Task> order, Vec3 eye, double range, Predicate<Task> may) {
-		Stream<Task> near = among.from(eye(eye), range).stream().map(tasks::get).filter(may);
-		return (order == null ? near : near.sorted(order)).filter(task -> isSeen(eye, task, range));
+	/**
+	 * @param order in which to look at them, or null for the usual one
+	 * @param off   how far off that the player can be along x and along z
+	 */
+	private Stream<Task> seen(Clicks among, Comparator<Task> order, Vec3 eye, double off, double range, Predicate<Task> may) {
+		Stream<Task> near = among.from(eye(eye, off), range).stream().map(tasks::get).filter(may);
+		return (order == null ? near : near.sorted(order)).filter(task -> isSeen(eye, off, task, range));
 	}
 
 	private Vec3 eye(Grid grid, Pos place, int higher) {
@@ -139,9 +154,9 @@ final class Reachable {
 	}
 
 	/** @param sneaking where the eyes of the player are when they sneak there */
-	private Clicks.Eye eye(Vec3 sneaking) {
+	private Clicks.Eye eye(Vec3 sneaking, double off) {
 		Vec3 eye = onlyDigs ? upright(sneaking) : sneaking;
-		return new Clicks.Eye(eye.x, eye.y, eye.z);
+		return new Clicks.Eye(eye.x, eye.y, eye.z, off);
 	}
 
 	/** The eyes of a player who stands where they would sneak with the eyes at {@code eye}. One sneaks to place a block, and stands to dig one. */
@@ -149,11 +164,11 @@ final class Reachable {
 		return eye.add(0, player.getEyeHeight(Pose.STANDING) - player.getEyeHeight(Pose.CROUCHING), 0);
 	}
 
-	private boolean isSeen(Vec3 eye, Task task, double range) {
+	private boolean isSeen(Vec3 eye, double off, Task task, double range) {
 		BlockPos at = BlockSurroundings.at(task.pos());
 		if (task.digs()) return Sight.from(player, upright(eye), at).aim() != null;
 		Turning turning = turned.get(task.pos());
-		if (turning != null) return clicks.sides(task.pos(), eye(eye), range).stream().anyMatch(side -> isSeen(eye, turning, side, range));
+		if (turning != null) return clicks.sides(task.pos(), eye(eye, off), range).stream().anyMatch(side -> isSeen(eye, turning, side, range));
 		return Stream.of(Direction.values()).anyMatch(way -> isSeen(eye, at, way, range)
 			|| plot.isSolid(BlockSurroundings.pos(at.relative(way))) && isSeen(eye, at.relative(way), way.getOpposite(), range));
 	}

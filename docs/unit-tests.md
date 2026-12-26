@@ -1200,6 +1200,21 @@ Which blocks of a building have something to be placed against.
 | `eachBelongsToTheNearestBeginning` | A row that is held at both ends |
 | `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
 
+### PartTest
+
+Which blocks of a building come first.
+
+| Test | What it checks |
+|---|---|
+| `theShellComesFirstThenWhatIsInsideThenTheDoors` | The order of the parts |
+| `eachBlockBelongsToOnePart` | Walls, what is brought in, doors and gates; a gate that is both is a door |
+| `whatHangsFromALaterPartAloneComesWithIt` | A slab on a chest comes with the chest, but not when a wall holds it as well |
+| `whatNothingHoldsStaysWhereItIs` | One that touches nothing |
+| `aRowOfAWallWaitsForTheOneBelowIt` | For the block right below and the 4 beside that one, and for none farther away or in the same row |
+| `aWallIsPlacedFromTheTopWhereNobodyGetsAtItsFoot` | The wall of a cellar, whose lowest blocks are out of reach from the rim |
+| `aBlockOverNothingWaitsForAllAroundItOneLayerBelow` | A ceiling waits for the 9 places under it, and for none farther away |
+| `aCeilingWaitsForTheFloorUnderIt` | Also when nobody gets at the floor yet; not when it is there, something else is under the ceiling, or it is no part of the building |
+
 ### AirTest
 
 Whether the eyes of the player can be in the same room as a place.
@@ -1272,6 +1287,7 @@ To which places a block can come from where the player looks.
 | `theCountIsNothingWhenThereIsNoneToBeginWith` | Without a first one there are none |
 | `theCountLeavesOutThePlaceOfThePlayer` | Where the player stands does not count |
 | `aBlockThatIsTurnedComesFromTheRightSideOnly` | Only from where a click turns it as wanted |
+| `whoStillHasToWalkThereCanStandALittleAside` | From right between two ways that a block can face, it counts only for a player who stands there already |
 | `eachHalfOfASideCanMatter` | The upper and the lower half of a side are looked at on their own, as for a slab |
 | `aSideOnWhichItCannotStandLikeThatIsNone` | It counts as a place with nothing to click on |
 | `theOtherHalfComesToTheOneThatIsThere` | The second one of two slabs comes with a click on the first one |

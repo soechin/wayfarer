@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Body;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
@@ -41,8 +42,14 @@ public final class BuildRules {
 	private static final String LATER = ", in a line after the one with the box around it";
 	/** The next step when the player carries too few blocks. */
 	static final String MISSING = "get what is missing, then call build again with the same arguments";
+	/**
+	 * Design choice: how many blocks a pillar has at most over which the player gets onto the building, or, when nothing else can be done any more, at what is
+	 * left. Derived: a fall from it takes 9 of 20 health (all but {@link Body#MAX_DROP} blocks count), so whoever is thrown off keeps more than half. It is
+	 * enough for the roof above two storeys. Cost: what is higher is only built from what one can walk to.
+	 */
+	public static final int WAY_UP = 12;
 	/** Derived: as many as the player stands on at most, and one beside a place that touches nothing. */
-	public static final int HELPERS = HelperBlocks.MAX_PILLAR + 1;
+	public static final int HELPERS = WAY_UP + 1;
 
 	/**
 	 * What the game knows of an id in a design.
@@ -121,9 +128,11 @@ public final class BuildRules {
 	 * Why nothing is placed where the player gets at from nowhere.
 	 *
 	 * @param higher on how many helper blocks they can stand with what they carry
+	 * @param above  how many layers of the building are below that place
+	 * @param many   how many blocks they have for a way up onto the building
 	 */
-	public static String outOfReach(int higher) {
-		return noWay(higher) + tooFewHelpers(higher);
+	public static String outOfReach(int higher, int above, int many) {
+		return noWay(higher) + (many < Math.min(above, WAY_UP) ? NO_HELPERS : tooFewHelpers(higher));
 	}
 
 	/** The same without a word about too few helper blocks. */

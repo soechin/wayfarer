@@ -16,16 +16,18 @@ import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.digAsUsual;
+import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.flag;
 import static wayfarer.gametest.GotoDriver.checkStart;
 import static wayfarer.gametest.RockScene.fill;
 
 /** Which blocks {@code build} stands on or places others against for a while, that it takes them away again, and what it says when there are too few. */
 public class BuildHelpersGameTest implements FabricClientGameTest {
-	/** The highest that the player gets at from a pillar: they click on the top of the block below the last one from 3 blocks above the floor. */
+	/** As high as the player gets from 3 blocks above the floor, from where they click on the top of the block below the last one. */
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
 	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
-	private static final String GET_SOME = "when it is too high to reach from the ground, get 4 blocks such as dirt or cobblestone besides what the building takes, as helper"
+	private static final String GET_SOME = "when it is too high to reach from the ground, get 13 blocks such as dirt or cobblestone besides what the building takes, as helper"
 		+ " blocks, otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
 
 	@Override
@@ -46,6 +48,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			placesNoneInWater(ctx, server, mcp);
 			tellsWhatTouchesNothing(ctx, server, mcp);
 			standsBetweenTorches(ctx, server, mcp);
+			standsHigherForWhatIsLeft(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
 	}
@@ -130,6 +133,17 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		String column = "oak_planks at=0,251..255,0";
 		checkFinished(5, mcp.call(ctx, "build", blocks(column)), "a column between torches");
 		checkThere(server, "a column between torches", torches, column);
+	}
+
+	/** Nothing of the building leads up to it. */
+	private static void standsHigherForWhatIsLeft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 12", "dirt 13"));
+		String column = "oak_planks at=0,251..262,0";
+		checkFinished(12, mcp.call(ctx, "build", blocks(column)), "a column of 12 blocks");
+		checkThere(server, "a column of 12 blocks", column);
+		digAsUsual(ctx, server);
 	}
 
 	/** Beside thousands of places there is room for one, but nothing to place it against. */

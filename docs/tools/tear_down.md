@@ -84,7 +84,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 
 1. What only holds on to something else comes first, such as torches, carpets and doors. So a house whose door is named is open before anything else is done. It opens no door itself.
 2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
-3. When there is none, the player goes to where they get at the most for the time that the way takes, as [build](build.md#how-it-works) does. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
+3. When there is none, the player goes to where they get at the most for the time that the way takes. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
 5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
 6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.

@@ -26,7 +26,7 @@ class ClicksTest {
 	}
 
 	private static Eye eyeAt(int x, double y, int z) {
-		return new Eye(x + 0.5, y, z + 0.5);
+		return new Eye(x + 0.5, y, z + 0.5, 0);
 	}
 
 	@Test
@@ -129,6 +129,29 @@ class ClicksTest {
 		assertEquals(List.of(), clicks.from(eyeAt(3, EYES, 0), RANGE), "who looks to the west");
 		assertEquals(List.of(new Side(place.down(1), new Pos(0, 1, 0))), clicks.sides(place, eyeAt(-3, EYES, 0), RANGE));
 		assertEquals(List.of(), clicks.sides(place, eyeAt(3, EYES, 0), RANGE));
+	}
+
+	@Test
+	void whoStillHasToWalkThereCanStandALittleAside() {
+		Pos place = new Pos(1, 1, 1);
+		Side floor = new Side(place.down(1), new Pos(0, 1, 0));
+		Turn along = new Turn() {
+			@Override
+			public boolean canCome(Side side) {
+				return true;
+			}
+
+			@Override
+			public boolean comes(Side side, boolean upper, double x, double y, double z) {
+				return x > Math.abs(z);
+			}
+		};
+		Eye across = eyeAt(0, EYES, 0), ahead = eyeAt(-1, EYES, 0);
+		assertTrue(Clicks.isInReach(floor, new Eye(across.x() - 0.1, EYES, across.z(), 0), RANGE, along), "a little farther along x than along z");
+		assertFalse(Clicks.isInReach(floor, new Eye(across.x() - 0.1, EYES, across.z(), 0.2), RANGE, along), "a step to a side would turn it");
+		assertTrue(Clicks.isInReach(floor, new Eye(ahead.x(), EYES, ahead.z(), 0.2), RANGE, along));
+		assertTrue(Clicks.isInReach(floor, new Eye(across.x(), EYES, across.z(), 0.2), RANGE, null), "one that nothing turns");
+		assertFalse(Clicks.isInReach(floor, eyeAt(9, EYES, 0), RANGE, null), "too far away");
 	}
 
 	@Test

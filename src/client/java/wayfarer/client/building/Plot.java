@@ -92,4 +92,9 @@ abstract class Plot {
 		}
 		return null;
 	}
+
+	/** Whether a block is there when the work is done that nobody can walk through. */
+	boolean fills(Pos place) {
+		return false;
+	}
 }

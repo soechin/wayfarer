@@ -103,9 +103,9 @@ final class Reasons {
 			if (!site.canCome(place)) return BuildRules.notLikeThat(kind.as(kind.placed), ways);
 		}
 		if (reach == null) reach = reach();
-		Views.View behind = reach.behind().of(place, false);
+		Views.View behind = reach.behind().of(place);
 		if (behind != null) return BuildRules.behindDoor(BlockSurroundings.text(BlockSurroundings.at(told(behind.feet()))));
-		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most()) : BuildRules.outOfReach(helpers.most());
+		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most()) : BuildRules.outOfReach(helpers.most(), place.y() - site.box().y1(), helpers.many());
 	}
 
 	private Reach reach() {
@@ -117,7 +117,7 @@ final class Reasons {
 	}
 
 	private Views views(Grid grid, Collection<Pos> from) {
-		return new Views(player, site, helpers, grid, from, List.of(), helpers.most(), new Views.Found());
+		return new Views(player, site, helpers, grid, grid, from, List.of(), helpers.most(), new Views.Found());
 	}
 
 	/** One place for all of the same room, so that the reply does not tell another one for each block. */

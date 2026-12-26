@@ -1200,6 +1200,21 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
 | `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
 
+### PartTest
+
+蓋東西時哪些方塊先放。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theShellComesFirstThenWhatIsInsideThenTheDoors` | 各部分的先後 |
+| `eachBlockBelongsToOnePart` | 牆、搬進屋裡的東西、門和柵欄門；兩者都是的柵欄門算門 |
+| `whatHangsFromALaterPartAloneComesWithIt` | 箱子上的半磚跟箱子一起放；牆也撐得住它時就不必等 |
+| `whatNothingHoldsStaysWhereItIs` | 什麼都碰不到的方塊 |
+| `aRowOfAWallWaitsForTheOneBelowIt` | 牆的一排要等正下方那一塊和它旁邊的 4 格；更遠的和同一排的不用等 |
+| `aWallIsPlacedFromTheTopWhereNobodyGetsAtItsFoot` | 地窖的牆，最底下的從坑口搆不到，就從上面先放 |
+| `aBlockOverNothingWaitsForAllAroundItOneLayerBelow` | 天花板要等下一層那 9 格，更遠的不用等 |
+| `aCeilingWaitsForTheFloorUnderIt` | 天花板要等底下的地板，地板還搆不到時也一樣；地板已經在、中間隔著別的方塊，或不屬於這棟建築時就不用等 |
+
 ### AirTest
 
 玩家的眼睛能不能和某一格在同一個空間裡。
@@ -1272,6 +1287,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theCountIsNothingWhenThereIsNoneToBeginWith` | 沒有第一塊可放時是 0 |
 | `theCountLeavesOutThePlaceOfThePlayer` | 玩家站的那一格不算 |
 | `aBlockThatIsTurnedComesFromTheRightSideOnly` | 只有點下去會擺成要的樣子的地方才算 |
+| `whoStillHasToWalkThereCanStandALittleAside` | 剛好在兩個方向交界的地方，只有已經站在那裡的玩家才算；還要走過去的不算 |
 | `eachHalfOfASideCanMatter` | 側面的上半和下半分開看，例如放半磚時 |
 | `aSideOnWhichItCannotStandLikeThatIsNone` | 擺不成要的樣子時，算沒有地方可點 |
 | `theOtherHalfComesToTheOneThatIsThere` | 點在第一塊半磚上，放第二塊 |

@@ -24,8 +24,12 @@ public final class Clicks {
 	/** Which part of a side is above the middle of its upper half, or below that of its lower one. Where on a half it is does not matter to a block. */
 	private static final double HALF = 0.25;
 
-	/** Where the eyes of the player are. */
-	public record Eye(double x, double y, double z) {
+	/**
+	 * Where the eyes of the player are.
+	 *
+	 * @param off how far off that they can be along x and along z, for a player who still has to walk there
+	 */
+	public record Eye(double x, double y, double z, double off) {
 		/** Whether the place is right below the eyes or where they are, so that the player is in it or stands on it. */
 		public boolean isAbove(Pos place) {
 			return place.x() == (int) Math.floor(x) && place.z() == (int) Math.floor(z) && place.y() <= y;
@@ -60,9 +64,9 @@ public final class Clicks {
 
 	/** The middle of a side, or something in the place itself that has to go first. That can be hit from everywhere, so it has no {@code side}. */
 	private record Spot(double x, double y, double z, Side side) {
-		static Spot of(Pos place, int[] to) {
-			return new Spot(place.x() + 0.5 + to[0] / 2.0, place.y() + 0.5 + to[1] / 2.0, place.z() + 0.5 + to[2] / 2.0,
-				new Side(place.offset(to[0], to[1], to[2]), new Pos(-to[0], -to[1], -to[2])));
+		static Spot of(Side side) {
+			Pos block = side.block(), way = side.way();
+			return new Spot(block.x() + 0.5 + way.x() / 2.0, block.y() + 0.5 + way.y() / 2.0, block.z() + 0.5 + way.z() / 2.0, side);
 		}
 
 		static Spot in(Pos place, Side side) {
@@ -79,8 +83,17 @@ public final class Clicks {
 			Pos way = side.way();
 			if (toX * way.x() + toY * way.y() + toZ * way.z() >= 0) return false;
 			if (turn == null) return true;
-			if (way.y() != 0) return turn.comes(side, false, toX, toY, toZ);
-			return turn.comes(side, false, toX, toY - HALF, toZ) || turn.comes(side, true, toX, toY + HALF, toZ);
+			if (way.y() != 0) return comes(turn, false, toX, toY, toZ, eye.off());
+			return comes(turn, false, toX, toY - HALF, toZ, eye.off()) || comes(turn, true, toX, toY + HALF, toZ, eye.off());
+		}
+
+		/** Whether it does so wherever they get to stand there: right between two ways that a block can face, one step to a side would turn it. */
+		private boolean comes(Turn turn, boolean upper, double toX, double toY, double toZ, double off) {
+			if (off == 0) return turn.comes(side, upper, toX, toY, toZ);
+			for (int x = -1; x <= 1; x += 2) {
+				for (int z = -1; z <= 1; z += 2) if (!turn.comes(side, upper, toX + x * off, toY, toZ + z * off)) return false;
+			}
+			return true;
 		}
 	}
 
@@ -136,7 +149,7 @@ public final class Clicks {
 				now.add(Spot.in(place, null));
 			} else {
 				for (int[] to : BESIDE) {
-					Spot spot = Spot.of(place, to);
+					Spot spot = Spot.of(new Side(place.offset(to[0], to[1], to[2]), new Pos(-to[0], -to[1], -to[2])));
 					Pos beside = spot.side().block();
 					List<Spot> which = solid.test(beside) ? now : all.contains(beside) ? later : null;
 					if (which != null && (turn == null || turn.canCome(spot.side()))) which.add(spot);
@@ -164,6 +177,15 @@ public final class Clicks {
 
 	private static int column(double at) {
 		return (int) Math.floor(at) >> COLUMN;
+	}
+
+	/**
+	 * Whether a click on that side is in reach with the eyes there, and does what it is to do.
+	 *
+	 * @param turn or null when it is all the same how the block is placed
+	 */
+	public static boolean isInReach(Side side, Eye eye, double range, Turn turn) {
+		return Spot.of(side).isInReach(eye, range, turn);
 	}
 
 	/** Whether there is something to click on for that place, wherever the player stands. */

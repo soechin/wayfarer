@@ -57,6 +57,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("difficulty peaceful");
 			gabledRoof(ctx, server, mcp);
+			goesUpForTheRoofOnce(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
@@ -84,6 +85,33 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		digAsUsual(ctx, server);
 	}
 
+	/** The corners and edges of the walls and the roof are done from where the player is, instead of from a pillar of their own for each of them. */
+	private static void goesUpForTheRoofOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 7);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("cobblestone 35", "oak_planks 64", "oak_planks 64", "glass 2", "oak_door 1", "dirt 13"));
+		String house = """
+			cobblestone at=-2..2,251,-3..3
+			oak_planks at=-2..2,252..256,-3..3
+			open at=-1..1,252..255,-2..2
+			glass at=-2,253,0;2,253,0
+			oak_door[facing=north] at=0,252,3""";
+		var building = mcp.send("build", blocks(house));
+		int up = 0;
+		boolean wasUp = false;
+		while (!building.isDone()) {
+			ctx.waitTick();
+			double feet = ctx.computeOnClient(mc -> mc.player.getY());
+			// Halfway up the walls and higher there is no floor but the pillar and the building.
+			if (feet > FEET + 3 && !wasUp) up++;
+			wasUp = feet > FEET + 3 || wasUp && feet > FEET + 1;
+		}
+		checkFinished(149, mcp.await(ctx, "build", building), "a house with a flat roof");
+		checkThere(server, "a house with a flat roof", house);
+		if (up != 1) throw new AssertionError("a house with a flat roof: expected that the player goes up once, but they did " + up + " times");
+		digAsUsual(ctx, server);
+	}
+
 	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
 	private static void ladderToTheUpperFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
@@ -107,14 +135,14 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nchest[facing=south] at=-1,251,-1";
 		String reply = mcp.call(ctx, "build", blocks(room));
-		checkStart("OK built=72 left=2 pos=", reply, "a room without its chest");
+		checkStart("OK built=71 left=3 pos=", reply, "a room without its chest");
 		checkEnd(" why=\"it would close the way to other blocks that are still to be placed, so it comes last\"\nmissing\n- chest n=1", reply, "a room without its chest");
 		if (!reply.lines().findFirst().orElse("").endsWith(" hint=\"get what is missing, then call build again with the same arguments\"")) {
 			throw new AssertionError("a room without its chest: the next step should be to get it, but was <" + reply + ">");
 		}
-		carry(ctx, server, 0, List.of("oak_planks 1", "chest 1", "dirt 8"));
-		checkFinished(2, mcp.call(ctx, "build", blocks(room)), "the chest and the last plank");
-		checkThere(server, "the chest and the last plank", room);
+		carry(ctx, server, 0, List.of("oak_planks 2", "chest 1", "dirt 8"));
+		checkFinished(3, mcp.call(ctx, "build", blocks(room)), "the chest and the last planks");
+		checkThere(server, "the chest and the last planks", room);
 		digAsUsual(ctx, server);
 	}
 

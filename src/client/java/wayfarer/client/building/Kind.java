@@ -42,6 +42,8 @@ final class Kind {
 	final boolean held;
 	private final Block block;
 	private final WantedBlock wanted;
+	/** Whether one uses it, or something else holds it, so that it is no part of a wall or a roof. */
+	final boolean furnishes;
 	/** Along which axis a rail is to lie, or null when that does not matter. */
 	private final Direction.Axis line;
 	/** Which blocks do for it, as far as that was asked before: to compare their names takes much longer than to read them. */
@@ -57,6 +59,8 @@ final class Kind {
 		line = block instanceof BaseRailBlock ? line(asked.state().get(LINE)) : null;
 		placed = Materials.placed(wanted, block);
 		held = Materials.isHeld(player, placed);
+		// Vanilla: what opens a screen has a menu, and what keeps something has a block entity.
+		furnishes = held || block instanceof AbstractBedBlock || placed.hasBlockEntity() || placed.getMenuProvider(player.level(), player.blockPosition()) != null;
 		boolean looksAround = held || block instanceof AbstractBedBlock || block instanceof ChestBlock || !CLICKED.containsAll(wanted.state().keySet());
 		clicks = looksAround ? null : new HashMap<>();
 	}

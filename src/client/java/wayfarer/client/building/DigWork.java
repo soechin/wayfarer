@@ -110,7 +110,7 @@ abstract class DigWork implements Action {
 		this.plot = plot;
 		this.error = error;
 		helpers = new Helpers(player, plot);
-		stands = new Stands(player, helpers, false);
+		stands = new Stands(player, helpers, false, null);
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Box box = plot.box();
 		gathering = new Gathering(player, _ -> true, List.of(new Pos(box.x1(), box.y1(), box.z1()), new Pos(box.x2(), box.y2(), box.z2())));
@@ -373,7 +373,7 @@ abstract class DigWork implements Action {
 
 	/** Goes to where the player can do one of these, or up on helper blocks there, at most so many; answers whether there is such a place. */
 	final boolean go(Look look, Reachable reachable, int highest) {
-		return moving.go(look, reachable, Stage.ANY, (task, place, higher) -> may(look, task, place, higher), arrived, highest);
+		return moving.go(look, reachable, Stage.ANY, (task, place, higher) -> may(look, task, place, higher), arrived, highest, _ -> false);
 	}
 
 	/** Takes note that the player gets at none of these from anywhere, so that others come next; answers whether there are any. */

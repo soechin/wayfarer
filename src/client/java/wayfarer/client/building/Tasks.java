@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
+import wayfarer.core.building.Part;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
@@ -37,6 +38,8 @@ final class Tasks {
 	private boolean lacksBlocks;
 
 	/**
+	 * @param parts   to which part each place belongs that needs a block
+	 * @param part    the one whose turn it is
 	 * @param needs   what the design still takes
 	 * @param near    how far from a place a block can be that is in the way there
 	 * @param now     whether something may be done at that place now
@@ -44,24 +47,25 @@ final class Tasks {
 	 * @param helpers those that are to be taken away again
 	 * @param help    the helper block that a place needs beside it, or null
 	 */
-	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, List<Need> needs, Predicate<Pos> now,
+	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, Map<Pos, Part> parts, Part part, List<Need> needs, Predicate<Pos> now,
 			Predicate<Pos> ever, List<Pos> helpers, Task help) {
 		this.player = player;
 		this.site = site;
 		this.left = new HashSet<>(left);
 		Function<Pos, String> carried = site.carried();
-		List<Pos> open = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
+		List<Pos> every = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
+		List<Pos> open = every.stream().filter(place -> parts.get(place).compareTo(part) <= 0).toList();
 		for (Pos place : open) {
 			String item = carried.apply(place);
 			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place) || site.wakes(place)) continue;
 			all.add(site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item));
 		}
 		Set<Pos> lacking = open.stream().filter(place -> carried.apply(place) == null).collect(Collectors.toSet());
-		lacksBlocks = !open.isEmpty() && lacking.size() == open.size();
+		lacksBlocks = !every.isEmpty() && every.stream().allMatch(place -> carried.apply(place) == null);
 		// With too few blocks, nothing is missing further down than it has to.
 		int ahead = needs.stream().allMatch(need -> need.missing() == 0) ? AHEAD : 0;
 		// A doorway stays open to the end, and does not hold up what is above it.
-		highest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closes(place)).findFirst()
+		highest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst()
 			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0) + ahead;
 		Set<Pos> placed = all.stream().filter(Task::builds).map(Task::pos).collect(Collectors.toSet());
 		this.views = views;

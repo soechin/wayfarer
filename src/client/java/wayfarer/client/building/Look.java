@@ -9,12 +9,18 @@ import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
+import wayfarer.core.observe.Box;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** The world around the player in one tick, and where they get to in it. Client thread only. */
 final class Look {
@@ -33,10 +39,27 @@ final class Look {
 	/** The world without the pillar on which the player stands, because it goes before they walk. */
 	final Grid ground;
 	private final Pos foot;
+	private final Helpers helpers;
+	/** The place where the lowest pillar stands of those over which the player has got up, or where they are without one. */
+	private final Pos base;
+	/** The place on top of the last pillar that they have left, or null. */
+	private final Pos top;
+	/** The world without the pillar on which the player stands, but with those that they have left. */
+	private final Grid standing;
+	private Map<Pos, WayBack> backs;
+	/** Where each pillar stands but the lowest, with the top of the one before it. */
+	private final Map<Pos, Pos> feet = new HashMap<>();
+	private Region up;
+	private Region lowest;
 	private final Map<Pos, Boolean> closing = new HashMap<>();
+	private final Map<Pos, Boolean> forGood = new HashMap<>();
+	/** Where the player gets to on each level between the pillars that they have left, the lowest first, and where each of these begins. */
+	private Map<Pos, Region> levels;
+	private final Map<List<Region>, Region> together = new HashMap<>();
 	private final Map<Pos, List<Region>> parts = new HashMap<>();
 	private final List<Region> below = new ArrayList<>();
 	private Region region;
+	private Map<Pos, Double> level;
 
 	Look(LocalPlayer player, Plot plot, Helpers helpers) {
 		this(player, plot, helpers, Walking.around(player).withoutDoorways());
@@ -48,30 +71,157 @@ final class Look {
 		this.blocks = blocks;
 		grid = blocks.andBack();
 		place = Walking.place(player, grid);
-		helpers.look(place);
+		this.helpers = helpers;
+		helpers.look(blocks, place);
 		foot = helpers.foot(place);
-		List<Pos> pillar = helpers.hold(place) ? helpers.pillar() : List.of();
-		ground = pillar.isEmpty() ? blocks : (x, y, z) -> pillar.contains(new Pos(x, y, z)) ? Cell.OPEN : blocks.cell(x, y, z);
+		List<List<Pos>> left = helpers.left();
+		base = left.isEmpty() ? foot : left.getFirst().getFirst();
+		top = left.isEmpty() ? null : left.getLast().getLast().up(1);
+		Set<Pos> pillar = helpers.hold(place) ? Set.copyOf(helpers.pillar()) : Set.of();
+		standing = without(pillar);
+		ground = without(Stream.concat(left.stream().flatMap(List::stream), pillar.stream()).collect(Collectors.toSet()));
 	}
 
-	/** Where the player gets to once they are down from the pillar. */
+	private Grid without(Set<Pos> gone) {
+		return gone.isEmpty() ? blocks : (x, y, z) -> gone.contains(new Pos(x, y, z)) ? Cell.OPEN : blocks.cell(x, y, z);
+	}
+
+	/** Where the player gets to once they are down from the pillar, also over those that they have left before. */
 	Region region() {
-		if (region == null) region = Region.around(ground.andBack(), foot, AROUND);
+		if (region == null) {
+			region = Region.around(ground.andBack(), foot, AROUND);
+			levels = new LinkedHashMap<>();
+			levels.put(foot, region);
+			List<List<Pos>> left = helpers.left();
+			if (!left.isEmpty()) {
+				Map<Pos, Double> all = new LinkedHashMap<>(region.ticks());
+				boolean whole = region.whole();
+				double ticks = 0;
+				for (List<Pos> pillar : left.reversed()) {
+					ticks += pillar.size() * helpers.each(pillar.getFirst());
+					double before = ticks;
+					Region below = Region.around(ground.andBack(), pillar.getFirst(), AROUND);
+					levels.put(pillar.getFirst(), below);
+					below.ticks().forEach((place, way) -> all.putIfAbsent(place, before + way));
+					whole &= below.whole();
+				}
+				region = new Region(all, whole);
+			}
+			if (helpers.hold(place) && !up().isEmpty()) {
+				levels.put(up().keySet().iterator().next(), up);
+				Map<Pos, Double> all = new LinkedHashMap<>(region.ticks());
+				up().forEach(all::putIfAbsent);
+				region = new Region(all, region.whole());
+			}
+		}
 		return region;
 	}
 
+	/** Where they get to without going up or down over a pillar, each with how long the way there takes. */
+	Map<Pos, Double> level() {
+		if (level == null) {
+			region();
+			if (helpers.hold(place)) {
+				level = levels.get(foot).ticks();
+			} else if (helpers.left().isEmpty()) {
+				level = region.ticks();
+			} else {
+				level = new LinkedHashMap<>(Region.around(standing.andBack(), place, AROUND).ticks());
+				// On the pillar itself, the player is on the way down.
+				level.remove(top);
+			}
+		}
+		return level;
+	}
+
+	/** Where they get to from the ground, without any pillar. */
+	private Region lowest() {
+		if (lowest == null) lowest = base.equals(foot) && helpers.left().isEmpty() ? region() : Region.around(ground.andBack(), base, AROUND);
+		return lowest;
+	}
+
+	/** How many places these are. */
+	int wide() {
+		return lowest().ticks().size();
+	}
+
+	/** Where the player gets to from the top of the pillar on which they stand, and not without it, each with how long the way there takes. */
+	Map<Pos, Double> up() {
+		if (up == null) {
+			Map<Pos, Double> all = new LinkedHashMap<>(Region.around(grid, place, AROUND).ticks());
+			all.keySet().removeIf(to -> levels.values().stream().anyMatch(level -> level.has(to)) || to.equals(place));
+			up = new Region(all, true);
+		}
+		return up.ticks();
+	}
+
+	/** Whether that is one to which they get only over a pillar. */
+	boolean isUp(Pos to) {
+		return !lowest().has(to);
+	}
+
 	/**
-	 * Those of these places to which they still get when the work is done, but for its doors: from outside when there is one there.
+	 * Whether a player who is up there does not get down any more when that block is there: back to the pillar over which they have got up, or from the foot
+	 * of one that stands on the building back to the one before it.
+	 */
+	boolean cutsPillar(Pos from, Pos block) {
+		boolean beside = helpers.hold(place) && up().containsKey(from);
+		if (!beside && top == null || !isUp(from)) return false;
+		if (backs == null) backs = backs();
+		return backs.get(beside ? place : top).isCut(from, block) || feet.entrySet().stream().anyMatch(foot -> backs.get(foot.getValue()).isCut(foot.getKey(), block));
+	}
+
+	/** The way back from the building to {@code to}, which is where a pillar that is not there yet would lead to. */
+	WayBack wayBack(Pos to, Predicate<Pos> reached) {
+		return new WayBack(blocks, to, plot, reached);
+	}
+
+	/** Whether that is the place on top of the last pillar that the player has left, from which they only come down. */
+	boolean isTop(Pos at) {
+		return at.equals(top);
+	}
+
+	/** The way back to the top of each pillar. */
+	private Map<Pos, WayBack> backs() {
+		Map<Pos, WayBack> all = new HashMap<>();
+		Set<Pos> gone = new HashSet<>();
+		Pos after = null;
+		List<List<Pos>> pillars = new ArrayList<>(helpers.left());
+		if (helpers.hold(place)) pillars.add(helpers.pillar());
+		for (List<Pos> pillar : pillars.reversed()) {
+			Pos on = pillar.getLast().up(1);
+			all.put(on, new WayBack(without(Set.copyOf(gone)), on, plot, region()::has));
+			if (after != null) feet.put(after, on);
+			after = pillar.getFirst();
+			gone.addAll(pillar);
+		}
+		return all;
+	}
+
+	/**
+	 * The world without helper blocks when the work is done.
 	 *
 	 * @param finished what the work means for walking by then
 	 */
-	List<Pos> lasting(Map<Pos, Cell> finished) {
-		Grid then = WaysOut.with(ground, finished).andBack();
-		List<Pos> places = region().ticks().keySet().stream().filter(then::standable).toList();
+	Grid finished(Map<Pos, Cell> finished) {
+		return WaysOut.with(ground, finished);
+	}
+
+	/**
+	 * The places at the building to which the player gets when the work is done, but for its doors: from outside when there is one there.
+	 *
+	 * @param finished what the work means for walking by then
+	 * @param near     how far from the building a place can be at the most
+	 */
+	List<Pos> lasting(Map<Pos, Cell> finished, int near) {
+		Grid then = finished(finished);
+		Box box = plot.box();
+		Box all = new Box(box.x1() - near, box.y1(), box.z1() - near, box.x2() + near, box.y2(), box.z2() + near);
+		Grid around = ((Grid) (x, y, z) -> WaysOut.isAt(all, new Pos(x, y, z)) ? then.cell(x, y, z) : Cell.AVOID).andBack();
+		List<Pos> places = region().ticks().keySet().stream().filter(around::standable).toList();
 		if (places.isEmpty()) return List.of();
-		Pos outside = places.stream().filter(place -> !plot.isWithin(place)).findFirst().orElse(places.getFirst());
-		Region reached = Region.around(then, outside, AROUND);
-		return places.stream().filter(reached::has).toList();
+		Region reached = Region.around(around, places.stream().filter(place -> !plot.isWithin(place)).findFirst().orElse(places.getFirst()), AROUND);
+		return Stream.concat(reached.ticks().keySet().stream(), WaysUp.onTop(around, reached, box).stream()).toList();
 	}
 
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
@@ -79,14 +229,30 @@ final class Look {
 		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), region()::has));
 	}
 
+	/** The same, but not for a way over what is only half built, such as the steps of a wall whose layers are not finished, because that one goes anyway. */
+	boolean closesForGood(Pos block) {
+		return closes(block) && forGood.computeIfAbsent(block, _ -> plot.isDoor(block)
+			|| WaysOut.parts(ground, plot.cells(block), place -> region().has(place) && !plot.fills(place) && !plot.fills(place.up(1))));
+	}
+
+	/** Whether the work puts a block there that is in the way of a player. */
+	boolean isFilled(Pos at) {
+		return plot.fills(at);
+	}
+
 	/** Whether a player at {@code from} can still get away from the building when that block is there. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		return !WaysOut.isClosedIn(after(from, block), region().ticks().size(), plot::isWithin);
+		return !WaysOut.isClosedIn(part(parts(block), WaysOut.with(ground, plot.cells(block)), exit(from)), wide(), plot::isWithin);
+	}
+
+	/** From where they walk away once they are down. */
+	private Pos exit(Pos from) {
+		return (top != null || helpers.hold(place)) && isUp(from) ? base : from;
 	}
 
 	/** The same as the world is now, for a place from which they may not get back to where they are. */
 	boolean leavesWayOut(Pos from) {
-		return !WaysOut.isClosedIn(part(below, ground, from), region().ticks().size(), plot::isWithin);
+		return !WaysOut.isClosedIn(part(below, ground, from), wide(), plot::isWithin);
 	}
 
 	/**
@@ -111,9 +277,21 @@ final class Look {
 			.anyMatch(place -> after(place, block).ticks().keySet().stream().anyMatch(isOn));
 	}
 
-	/** Where the player gets to from there when that block has closed a way. */
+	/** Where the player gets to from there when that block has closed a way, also over the pillars that they have left. */
 	Region after(Pos from, Pos block) {
-		return part(parts.computeIfAbsent(block, _ -> new ArrayList<>()), WaysOut.with(ground, plot.cells(block)), from);
+		Grid world = WaysOut.with(ground, plot.cells(block));
+		region();
+		if (levels.size() == 1) return part(parts(block), world, from);
+		List<Region> each = levels.entrySet().stream().map(level -> part(parts(block), world, level.getValue().has(from) ? from : level.getKey())).distinct().toList();
+		return together.computeIfAbsent(each, _ -> {
+			Map<Pos, Double> all = new LinkedHashMap<>();
+			each.forEach(level -> all.putAll(level.ticks()));
+			return new Region(all, each.stream().allMatch(Region::whole));
+		});
+	}
+
+	private List<Region> parts(Pos block) {
+		return parts.computeIfAbsent(block, _ -> new ArrayList<>());
 	}
 
 	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */

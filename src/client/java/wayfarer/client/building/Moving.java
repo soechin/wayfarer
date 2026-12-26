@@ -35,7 +35,7 @@ final class Moving {
 	private static final long LOOKING = 20_000_000;
 
 	/** What a search is for. The same is asked again and again until something changes. */
-	private record Question(Pos from, Stage stage, boolean arrived, int highest, Set<Pos> tasks) {
+	private record Question(Pos from, Stage stage, boolean arrived, int highest, Set<Pos> tasks, boolean here) {
 	}
 
 	private final LocalPlayer player;
@@ -45,8 +45,14 @@ final class Moving {
 	private final WorkProgress progress;
 	/** Whether something was done since the player has stepped up on their last helper block. */
 	private boolean useful;
+	/** Whether the player is on the way down over a pillar. Then they take away all of it, so that they do not go up and down in one place. */
+	private boolean goesDown;
+	/** Whether something was done since the player has stepped from a pillar onto the building. */
+	private boolean busyUp;
 	/** How many ticks the player has been in the air without doing anything. */
 	private int unsettled;
+	/** The pillar over which the player is about to get onto the building, or null. */
+	private WaysUp.WayUp up;
 	/** The searches that go on, and those that have found nothing. */
 	private final Map<Question, StandSearch> searches = new HashMap<>();
 
@@ -63,6 +69,7 @@ final class Moving {
 		progress.worked();
 		hasChanged();
 		useful = true;
+		busyUp = true;
 	}
 
 	/** Takes note that the place looks different now, so that there can be something to do where there was nothing. */
@@ -71,14 +78,32 @@ final class Moving {
 		searches.clear();
 	}
 
+	/** Like {@link #go}, but without any helper block, and without getting down from the building over a pillar. */
+	boolean goHere(Look look, Reachable tasks, Stage stage, Stands.May may) {
+		if (PlayerMotion.of(player).isInside(look.place)) stands.isBare(look.place, stage);
+		Question question = new Question(look.place, stage, true, 0, tasks.touching().map(Task::pos).collect(Collectors.toSet()), true);
+		searches.keySet().removeIf(before -> !before.from().equals(look.place));
+		StandSearch search = searches.computeIfAbsent(question, _ -> stands.here(look, tasks, stage, may));
+		long until = System.nanoTime() + LOOKING;
+		if (!search.goOn(() -> System.nanoTime() < until)) return true;
+		Stands.Stand stand = search.stand();
+		if (stand == null || stand.down()) return false;
+		searches.clear();
+		walk(stand.grid(), look.place, stand.way());
+		return true;
+	}
+
 	/**
-	 * Goes to the best place for these tasks, or steps up on a helper block there; answers whether there is one, or the player still looks for it. The
-	 * arguments are those of {@link Stands#search}.
+	 * Goes to the best place for these tasks, or steps up on a helper block there; answers whether there is one, or the player still looks for it. Whoever has
+	 * to come down from the building for it first takes away the helper blocks up there, because they do not get at them from below. The other arguments are
+	 * those of {@link Stands#search}.
+	 *
+	 * @param isNeeded as for {@link #clearHere}
 	 */
-	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest) {
+	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest, Predicate<Pos> isNeeded) {
 		boolean here = PlayerMotion.of(player).isInside(look.place);
 		if (here) stands.isBare(look.place, stage);
-		Question question = new Question(look.place, stage, arrived, highest, tasks.touching().map(Task::pos).collect(Collectors.toSet()));
+		Question question = new Question(look.place, stage, arrived, highest, tasks.touching().map(Task::pos).collect(Collectors.toSet()), false);
 		searches.keySet().removeIf(before -> !before.from().equals(look.place));
 		StandSearch search = searches.computeIfAbsent(question, _ -> stands.search(look, tasks, stage, may, arrived, highest));
 		long until = System.nanoTime() + LOOKING;
@@ -86,8 +111,72 @@ final class Moving {
 		Stands.Stand stand = search.stand();
 		if (stand == null) return false;
 		searches.clear();
+		if (stand.down()) return clear(look, isNeeded) || back(look);
+		up = stand.up();
+		if (up != null && stand.way().isEmpty() && here) return ascend(look);
 		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
 		else if (stand.higher() > 0) raise(look.place);
+		return true;
+	}
+
+	/** Begins to walk back to the pillar on which the player has come up; answers whether there is one. */
+	boolean back(Look look) {
+		if (helpers.left().isEmpty()) return false;
+		if (!busyUp) stands.upInVain();
+		// They need not get up again from there, so that it does not matter when the building has grown higher than the pillar meanwhile.
+		PathFinder.Result way = PathFinder.find(look.blocks, look.place, Goal.at(helpers.left().getLast().getLast().up(1)));
+		if (!way.found()) return false;
+		goesDown = true;
+		walk(look.blocks, look.place, way.steps());
+		return true;
+	}
+
+	/**
+	 * Goes on up the pillar and onto the building when there is something to do; answers whether there is, or the player still looks for it. Whoever is up
+	 * already does what is to be done up there before they come down, so that they need no second pillar for it.
+	 */
+	boolean over(Look look, Reachable tasks, Stage stage, Stands.May may) {
+		searches.keySet().removeIf(before -> !before.from().equals(look.place));
+		Question over = new Question(look.place, stage, true, -1, tasks.touching().map(Task::pos).collect(Collectors.toSet()), true);
+		StandSearch here = searches.computeIfAbsent(over, _ -> stands.over(look, tasks, stage, may));
+		long limit = System.nanoTime() + LOOKING;
+		if (!here.goOn(() -> System.nanoTime() < limit)) return true;
+		if (here.stand() == null) return false;
+		searches.clear();
+		up = here.stand().up();
+		return ascend(look);
+	}
+
+	/** Whether there is something to do for these tasks anywhere else, for a player on a pillar; null while they still look for it. */
+	Boolean elsewhere(Look look, Reachable tasks, Stage stage, Stands.May may) {
+		stands.isBare(look.place, stage);
+		Question question = new Question(look.place, stage, true, -1, tasks.touching().map(Task::pos).collect(Collectors.toSet()), false);
+		StandSearch search = searches.computeIfAbsent(question, _ -> stands.search(look, tasks, stage, may, true, helpers.elsewhere()));
+		long until = System.nanoTime() + LOOKING;
+		return search.goOn(() -> System.nanoTime() < until) ? search.stand() != null : null;
+	}
+
+	/** Goes on with the pillar over which the player gets onto the building; answers whether there is one, and it can still be done. */
+	boolean ascend(Look look) {
+		if (up == null) return false;
+		WaysUp.WayUp way = up;
+		int size = helpers.hold(look.place) ? helpers.pillar().size() : 0;
+		boolean there = helpers.foot(look.place).equals(way.foot()) && size <= way.higher() && look.grid.standable(way.to());
+		if (there && size < way.higher() && helpers.haveSpare() && helpers.fit(look.grid, look.place, way.higher() - size)) {
+			raise(look.place);
+			return true;
+		}
+		up = null;
+		if (!there || size < way.higher()) return false;
+		PathFinder.Result step = PathFinder.find(look.grid, look.place, Goal.at(way.to()));
+		if (!step.found()) {
+			stands.wasted(look.place);
+			return false;
+		}
+		helpers.leave();
+		goesDown = false;
+		busyUp = false;
+		walk(look.grid, look.place, step.steps());
 		return true;
 	}
 
@@ -102,6 +191,7 @@ final class Moving {
 			raise(look.place);
 			return;
 		}
+		goesDown = true;
 		if (!isUpright()) return;
 		if (!useful) stands.wasted(look.place);
 		stands.isBare(look.place, stage);
@@ -118,6 +208,7 @@ final class Moving {
 
 	private void raise(Pos place) {
 		useful = false;
+		goesDown = false;
 		doing.begin(helpers.place(place, null), result -> {
 			if (result.ok()) {
 				helpers.raised(place);
@@ -126,6 +217,12 @@ final class Moving {
 			stands.noPillar(place);
 			progress.failed(place);
 		});
+	}
+
+	/** Whether the player is on the way down, and takes the pillar away under their feet. */
+	boolean goesDown(Look look) {
+		goesDown &= helpers.hold(look.place) || !helpers.left().isEmpty();
+		return goesDown && helpers.hold(look.place);
 	}
 
 	/** Whether the player is in the air and comes down in a moment. To be asked in each tick in which they do nothing. */

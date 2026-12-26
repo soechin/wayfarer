@@ -135,17 +135,24 @@ Before the first block:
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
 1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it. When it matters which way the block stands, it does so from where a click turns it that way.
-2. When there is none, it goes to where the way takes the least time for each block that can be placed from there. That can also be on what it has built, or on up to 3 helper blocks.
-3. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
+2. When there is none, it goes on where the player gets to on foot, also up on what is built, and leans out over an edge where that is needed.
+3. When nothing more can be done there, it goes to the lowest layer that is not finished: onto the building over a [pillar beside it](#helper-blocks) when that is of use, and only otherwise on a small pillar under it. Up there it does all that is to be done before it comes down.
+4. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
 
-Which blocks come first:
+It builds in the order in which a person does:
+
+1. The floors, the walls, the stairs and the roof. With them comes what could not be placed any more when they are there, such as a bed that only stands the right way when it is placed over the wall behind it.
+2. What one uses, such as chests, furnaces and beds, and what something else holds, such as torches and ladders.
+3. The doors and gates.
+
+Which blocks come first in each of these parts:
 
 - Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that as little as possible is missing at the bottom.
 - What holds another block comes before it, such as the wall behind a torch. The order of the lines does not matter.
-- What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. A block above others that are still to come waits for them, too. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
+- What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. When the other place can still get its block in the finished building, such as a floor below a hole in the roof, it is waited for only as long as there is something else to do. A row of a wall is finished before the next one comes on top of it, and a ceiling or a roof waits for what comes right below it and for the floor. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
 - What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.
 - Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. So one of these can be missing below blocks that are there. It places them from where the player can still walk away. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in.
-- A door or a gate counts as closing a way, because it goes around doors itself. So it comes after everything behind it, and is left out, with the reason, while the player lacks a block for that.
+- A door or a gate is left out, with the reason, while the player lacks a block for a place behind it, because it goes around doors itself.
 - When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
 - A block that cannot be placed is tried from up to 3 places.
 
@@ -155,12 +162,13 @@ At the building the player walks further down at once than a jump goes up only t
 
 ### Helper blocks
 
-- The player places up to 3 blocks under their own feet to get at what is higher. The pillar is not higher, because a fall of 3 blocks does not hurt.
+- Over a pillar of up to 12 blocks beside the building, the player gets onto it, such as onto the roof. The pillar stays while they work up there, no block may cut the way back to it, and they take it away on the way down. It stands where the design leaves room; only when there is no such place, where something goes that can also be placed afterwards, such as the overhang of a roof. From 12 blocks a fall takes 9 of 20 health.
+- For what they do not get at like that, they place up to 3 blocks under their own feet. This pillar is not higher, because a fall of 3 blocks does not hurt. Only for what is left when nothing else can be done any more, such as the upper part of a column that stands alone, it gets up to 12 blocks high, too.
 - A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that. It only comes to where the player can place the other block right after it and then take it away again, and where it closes no way.
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
-- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 4 they can stand as high as they ever do and place one beside a place.
+- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 13 they can stand as high as they ever do and place one beside a place. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
-- It takes them away as soon as they are no longer needed, and all of them before the call ends.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before the player comes down from the building, they take away those up there. One beside a place goes when the place has something else to hold on to.
 
 ## When it stops
 
@@ -178,7 +186,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It would fall, such as sand with nothing below it | Name a block below it as well |
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
-| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 4 blocks such as dirt |
+| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 13 blocks such as dirt |
 | The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
 | A door is on the way to it; the reason names a place behind it | Go to that place with `goto`, which opens doors, and call it again there |
 | It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
@@ -194,10 +202,10 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 How long it takes, measured with a player who digs away helper blocks at once:
 
-- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 125 seconds in two calls, with 282 and 6 blocks.
-- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 839 blocks: 285 seconds in three calls, with 419, 334 and 86 blocks.
-- A house of 20 by 20 with a floor, walls and a flat roof, 1,102 blocks: 358 seconds in three calls, with 492, 397 and 213 blocks.
-- 32 columns that stand alone and that it has to stand on helper blocks for: 177 blocks in 95 seconds.
+- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 89 seconds in one call.
+- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 839 blocks: 363 seconds in three calls, with 333, 303 and 203 blocks.
+- A house of 20 by 20 with a floor, walls and a flat roof, 1,102 blocks: 414 seconds in four calls, with 469, 275, 292 and 66 blocks.
+- 32 columns of 6 blocks that stand alone and that it has to stand on helper blocks for, 192 blocks: 171 seconds in two calls, with 178 and 14 blocks.
 
 ## On the screen
 
@@ -208,7 +216,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors, and only for when that finds no way [make_path](make_path.md), because that digs through the ground.
 - It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
-- A column that stands alone gets 5 blocks high. For the sixth, the player would have to see the top of the fifth, which is above their eyes even on 3 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.
+- A column that stands alone gets 14 blocks high. For the next one, the player would have to see the top of the last, which is above their eyes even on 12 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
 - Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
 - It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
@@ -289,6 +297,7 @@ On the same floor.
 - One block too few: no helper block is left.
 - A block whose only neighbor would be a helper block in water: none is placed there.
 - A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
+- A column of 12 blocks that stands alone, with 13 blocks of dirt: finished.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
 ### BuildOrderGameTest
@@ -296,10 +305,11 @@ On the same floor.
 On the same floor: what comes first, so that the player still gets at the rest, and that the game does not stand still while that is found out.
 
 - A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
+- A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
-- A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves the last gap open with the reason. With the chest it is finished.
+- A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
-- A cellar 5 deep with walls and a ceiling: finished from its rim, and no helper block is left in it.
+- A cellar 5 deep with walls and a ceiling: finished, and no helper block is left in it. The player gets down to its floor over what is there of its walls, and the ceiling comes last.
 - A hall of 1,403 blocks behind a closed door, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
 
 ### BuildFurnishedGameTest
@@ -313,7 +323,7 @@ On the same floor.
 - Vines of the Nether, 3 high: finished, and the same call again has nothing to do.
 - Rails that lie from east to west and from north to south, with the player on the same side each time.
 - A house whose door is closed: from outside the error says that a door is in the way and names a place inside to which `goto` leads. From there the furniture is placed.
-- Pressing B while the player furnishes a house inside: the next call finishes it.
+- Pressing B when the first piece of furniture of a house is there: the next call finishes it.
 - A house without its chest, because the player carries none: the door is left as well, with the reason, and what is missing is told. With the chest and the door it is finished.
 - A house with two storeys, stairs, windows, a door, a bed, a chest, a furnace, a crafting table and torches on walls and on the floor, 220 blocks: finished in one call. The door is on the outer side of its place, and `goto` walks up the stairs.
 

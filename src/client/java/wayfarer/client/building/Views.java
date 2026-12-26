@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -21,10 +22,14 @@ import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
@@ -45,15 +50,32 @@ final class Views {
 	record View(Pos feet, int higher, Vec3 eye, Vec3 point, Pos support) {
 	}
 
-	/**
-	 * A view of each place.
-	 *
-	 * @param now   those on what is there
-	 * @param later those on what is still to be placed as well
-	 */
-	record Found(Map<Pos, View> now, Map<Pos, View> later) {
-		Found() {
-			this(new HashMap<>(), new HashMap<>());
+	/** When a block is placed: what is there to click on by then, and where the player can stand. */
+	private enum When {
+		/** On what is there, from where they get to now. */
+		NOW,
+		/** On what is still to be placed as well, from where they get to now. */
+		SOON,
+		/** The same from where they still get to when the building is finished, whose floors, walls and roof can be in the way then. */
+		LATER
+	}
+
+	/** A view of each place, for each time, or null where there is none. */
+	static final class Found {
+		private final Map<When, Map<Pos, View>> views = new EnumMap<>(When.class);
+		/** From where, and on how many helper blocks at the most, those of the finished building were looked for. */
+		private Set<Pos> lasting = Set.of();
+		private int highest;
+
+		private Map<Pos, View> of(When when) {
+			return views.computeIfAbsent(when, _ -> new HashMap<>());
+		}
+
+		/** Forgets where there was none in the finished building when that can have changed: it looks the same from the same places, whatever is there now. */
+		private void lookFrom(Set<Pos> lasting, int highest) {
+			if (!lasting.equals(this.lasting) || highest != this.highest) of(When.LATER).values().removeIf(Objects::isNull);
+			this.lasting = lasting;
+			this.highest = highest;
 		}
 	}
 
@@ -64,6 +86,7 @@ final class Views {
 	private final Site site;
 	private final Helpers helpers;
 	private final Grid grid;
+	private final Grid finished;
 	private final Collection<Pos> from;
 	private final Set<Pos> lasting;
 	private final int highest;
@@ -71,55 +94,80 @@ final class Views {
 	private final Found before;
 	/** What was looked at already, with null where there is no view. */
 	private final Found found = new Found();
+	/** Those from where the player can walk now, as far as they were asked for. */
+	private final Map<Pos, Optional<View>> walking = new HashMap<>();
 	private final Air air;
-	private final Map<Pos, Integer> heights = new HashMap<>();
+	private final Map<Grid, Map<Pos, Integer>> heights = new IdentityHashMap<>();
 	private final Map<Pos, Map<Pos, Cell>> cells = new HashMap<>();
 	private final Map<Pos, List<AABB>> boxes = new HashMap<>();
 	private final Map<Pos, Turning> turns = new HashMap<>();
 
 	/**
 	 * @param grid    the world in which the player walks
+	 * @param finished the same with the whole building in it
 	 * @param from    the places where they can stand
-	 * @param lasting those of them to which they still get when the building is finished
+	 * @param lasting those to which they get when the building is finished, also on top of what is still to be placed
 	 * @param highest on how many helper blocks they can do so
 	 * @param before  what was found last, because it is good for the next tick as a rule. What is found now is added to it
 	 */
-	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Collection<Pos> from, Collection<Pos> lasting, int highest, Found before) {
+	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Collection<Pos> from, Collection<Pos> lasting, int highest, Found before) {
 		this.player = player;
 		this.site = site;
 		this.helpers = helpers;
 		this.grid = grid;
+		this.finished = finished;
 		this.from = from;
 		this.lasting = new LinkedHashSet<>(lasting);
 		this.highest = highest;
 		this.before = before;
+		before.lookFrom(this.lasting, highest);
 		range = player.blockInteractionRange() - Reachable.OFF_MIDDLE;
 		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), eyes -> from.contains(eyes.down(1)));
 	}
 
-	/**
-	 * One of a place that needs a block, or that has a helper block, or null.
-	 *
-	 * @param later whether it is for one that comes later: what is still to be placed beside it counts as if it were there to click on, but is in the way of
-	 *              nothing yet, and the player stands where they still get to by then
-	 */
-	View of(Pos place, boolean later) {
-		Map<Pos, View> known = later ? found.later() : found.now();
+	/** One of a place that needs a block, or that has a helper block, as things are now, or null: one without helper blocks where there is one. */
+	View of(Pos place) {
+		return of(place, When.NOW);
+	}
+
+	/** Whether that place can still get its block when the floors, the walls and the roof of the building are there. */
+	boolean comesLater(Pos place) {
+		return of(place, When.LATER) != null;
+	}
+
+	/** Whether that place can get its block sooner or later. */
+	boolean comes(Pos place) {
+		return comesLater(place) || of(place, When.SOON) != null;
+	}
+
+	private View of(Pos place, When when) {
+		Map<Pos, View> known = found.of(when);
 		if (known.containsKey(place)) return known.get(place);
-		Map<Pos, View> last = later ? before.later() : before.now();
-		View view = isStillThere(place, last.get(place), later) ? last.get(place) : search(later ? lasting : from, place, null, later, highest, (_, _) -> true);
+		Map<Pos, View> last = before.of(when);
+		if (when == When.LATER && last.containsKey(place) && last.get(place) == null) return null;
+		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when), place, null, when, 0, (_, _) -> true);
+		if (view == null && highest > 0) view = search(from(when), place, null, when, highest, (_, _) -> true);
 		known.put(place, view);
 		last.put(place, view);
 		return view;
 	}
 
-	private boolean isStillThere(Pos place, View last, boolean later) {
-		return last != null && last.higher() <= highest && (later ? lasting : from).contains(last.feet()) && isSupport(last.support(), later)
-			&& height(last.feet()) >= last.higher() && isClear(last.eye(), last.point(), place);
+	/** The world in which the player stands then. */
+	private Grid world(When when) {
+		return when == When.LATER ? finished : grid;
 	}
 
-	private boolean isSupport(Pos block, boolean later) {
-		return site.isSolid(block) || later && site.has(block);
+	private Collection<Pos> from(When when) {
+		return when == When.LATER ? lasting : from;
+	}
+
+	private boolean isStillThere(Pos place, View last, When when) {
+		return last != null && last.higher() <= highest && from(when).contains(last.feet()) && isSupport(last.support(), when)
+			&& height(world(when), last.feet()) >= last.higher() && isClear(last.eye(), last.point(), place, when);
+	}
+
+	private boolean isSupport(Pos block, When when) {
+		return site.isSolid(block) || when != When.NOW && site.has(block);
 	}
 
 	/**
@@ -128,13 +176,27 @@ final class Views {
 	 * @param then where the player can stand by then
 	 */
 	boolean isLeft(Collection<Pos> then, Pos place, Pos block) {
-		return search(then, place, block, false, highest, (_, _) -> true) != null;
+		return search(then, place, block, When.NOW, highest, (_, _) -> true) != null;
 	}
 
-	/** Whether there is one of a place that comes later, but no longer when {@code block} has got its block before it. */
+	/**
+	 * Whether the player gets at a place from where they can walk now, but only up or down over helper blocks when {@code block} has got its block before it.
+	 *
+	 * @param level where they can walk
+	 */
+	boolean isHarder(Collection<Pos> level, Pos place, Pos block) {
+		View view = walking.computeIfAbsent(place, _ -> Optional.ofNullable(search(level, place, null, When.NOW, 0, (_, _) -> true))).orElse(null);
+		return view != null && isCut(view, block) && search(level, place, block, When.NOW, 0, (_, _) -> true) == null;
+	}
+
+	/**
+	 * Whether there is one of a place that comes later, but no longer when {@code block} has got its block before it. What does not get its block any more
+	 * when the building is finished, such as a bed that is placed over the wall behind it, does so from where the player gets to now.
+	 */
 	boolean isLostLater(Pos place, Pos block) {
-		View view = of(place, true);
-		return view != null && isCut(view, block) && search(lasting, place, block, true, highest, (_, _) -> true) == null;
+		When when = comesLater(place) ? When.LATER : When.SOON;
+		View view = of(place, when);
+		return view != null && isCut(view, block) && search(from(when), place, block, when, highest, (_, _) -> true) == null;
 	}
 
 	/**
@@ -143,7 +205,7 @@ final class Views {
 	 * @param may whether the place may get its block from there, on so many helper blocks
 	 */
 	boolean isHelped(Pos place, Pos block, BiPredicate<Pos, Integer> may) {
-		return search(from, place, block, false, highest - 1, may) != null;
+		return search(from, place, block, When.NOW, highest - 1, may) != null;
 	}
 
 	/** Whether {@code block} would be in the way of that one, or of the player there. */
@@ -167,18 +229,19 @@ final class Views {
 
 	/** Whether the player can take away the helper block that has come to {@code place} when {@code block} has got its block. */
 	boolean isRid(Pos place, Pos block) {
-		return search(from, place, outside(place), null, block, 0, (_, _) -> true) != null;
+		return search(grid, from, place, outside(place), null, block, 0, When.NOW, (_, _) -> true) != null;
 	}
 
 	/** Whether the player can place something there, whichever way it stands then. */
 	boolean isReached(Pos place) {
-		return search(from, place, around(place, null, false), null, null, highest, (_, _) -> true) != null;
+		return search(grid, from, place, around(place, null, When.NOW), null, null, highest, When.NOW, (_, _) -> true) != null;
 	}
 
-	private View search(Collection<Pos> from, Pos place, Pos block, boolean later, int highest, BiPredicate<Pos, Integer> may) {
-		if (helpers.has(place)) return search(from, place, outside(place), null, block, 0, may);
+	private View search(Collection<Pos> from, Pos place, Pos block, When when, int highest, BiPredicate<Pos, Integer> may) {
+		Grid blocks = world(when);
+		if (helpers.has(place)) return search(blocks, from, place, outside(place), null, block, 0, when, may);
 		Turning turn = turns.computeIfAbsent(place, site::turning);
-		return search(from, place, around(place, block, later).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, block, highest, may);
+		return search(blocks, from, place, around(place, block, when).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, block, highest, when, may);
 	}
 
 	/** The sides of what is in that place itself. */
@@ -186,24 +249,29 @@ final class Views {
 		return sides(_ -> place);
 	}
 
-	/** Those of the blocks around it that face to it, and of {@code block}, too, unless that is null. */
-	private List<Clicks.Side> around(Pos place, Pos block, boolean later) {
-		return sides(way -> place.offset(-way.x(), -way.y(), -way.z())).stream().filter(side -> isSupport(side.block(), later) || side.block().equals(block)).toList();
+	/** Those of the blocks around it that face to it, and of {@code block}, too, unless that is null. The other half of a bed comes only with it. */
+	private List<Clicks.Side> around(Pos place, Pos block, When when) {
+		List<Pos> own = site.places(place);
+		return sides(way -> place.offset(-way.x(), -way.y(), -way.z())).stream()
+			.filter(side -> !own.contains(side.block()) && (isSupport(side.block(), when) || side.block().equals(block))).toList();
 	}
 
 	/**
 	 * Looks for a view.
 	 *
+	 * @param blocks  the world in which the player stands
 	 * @param sides   on which the player can click
 	 * @param turn    or null when it is all the same how
 	 * @param block   what is there then, too, or null
 	 * @param highest on how many helper blocks they can stand
+	 * @param when    when the block is placed
 	 * @param may     whether it can be from there, on so many of them
 	 */
-	private View search(Collection<Pos> from, Pos place, List<Clicks.Side> sides, Turning turn, Pos block, int highest, BiPredicate<Pos, Integer> may) {
+	private View search(Grid blocks, Collection<Pos> from, Pos place, List<Clicks.Side> sides, Turning turn, Pos block, int highest, When when,
+			BiPredicate<Pos, Integer> may) {
 		if (sides.isEmpty()) return null;
 		List<AABB> between = block == null ? List.of() : boxes(block);
-		Grid world = block == null ? grid : WaysOut.with(grid, cells.computeIfAbsent(block, site::cells));
+		Grid world = block == null ? blocks : WaysOut.with(blocks, cells.computeIfAbsent(block, site::cells));
 		for (Pos feet : from) {
 			if (Math.hypot(feet.x() - place.x(), feet.z() - place.z()) > range) continue;
 			// With the block there, nobody stands in its place any more.
@@ -211,19 +279,18 @@ final class Views {
 			if (Double.isNaN(floor)) continue;
 			if (!air.leadsFrom(place)) return null;
 			Vec3 low = SneakInput.eyes(player, new Vec3(feet.x() + 0.5, floor, feet.z() + 0.5));
-			int most = highest == 0 ? 0 : Math.min(highest, height(feet));
+			int most = highest == 0 ? 0 : Math.min(highest, height(blocks, feet));
 			for (int higher = 0; higher <= most && (block == null || !isIn(feet, higher, block)); higher++) {
 				Vec3 eye = low.add(0, higher, 0);
-				if (new Clicks.Eye(eye.x, eye.y, eye.z).isAbove(place)) break;
+				Clicks.Eye there = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
+				if (there.isAbove(place)) break;
 				for (Clicks.Side side : sides) {
-					List<Vec3> points = points(side);
-					// As for Clicks, the hand gets anywhere on the side when it gets to the middle of it, and only then.
-					if (!points.getFirst().closerThan(eye, range)) continue;
-					for (Vec3 point : points) {
+					// Only then the player tries it once they are there.
+					if (!Clicks.isInReach(side, there, range, turn)) continue;
+					for (Vec3 point : points(side)) {
 						Vec3 look = point.subtract(eye);
-						if (look.x * side.way().x() + look.y * side.way().y() + look.z * side.way().z() >= 0) continue;
 						if (turn != null && !turn.comes(side, point.y > place.y() + 0.5, look.x, look.y, look.z)) continue;
-						if (between.stream().noneMatch(box -> box.clip(eye, point).isPresent()) && isClear(eye, point, place) && may.test(feet, higher)) {
+						if (between.stream().noneMatch(box -> box.clip(eye, point).isPresent()) && isClear(eye, point, place, when) && may.test(feet, higher)) {
 							return new View(feet, higher, eye, point, side.block());
 						}
 					}
@@ -239,10 +306,10 @@ final class Views {
 	}
 
 	/** On how many helper blocks the player can stand there. */
-	private int height(Pos feet) {
-		return heights.computeIfAbsent(feet, _ -> {
+	private int height(Grid blocks, Pos feet) {
+		return heights.computeIfAbsent(blocks, _ -> new HashMap<>()).computeIfAbsent(feet, _ -> {
 			int higher = 0;
-			while (higher < highest && helpers.fit(grid, feet, higher + 1)) higher++;
+			while (higher < highest && helpers.fit(blocks, feet, higher + 1)) higher++;
 			return higher;
 		});
 	}
@@ -258,6 +325,13 @@ final class Views {
 			points.add(middle.with(axis, middle.get(axis) + Sight.ASIDE));
 		}
 		return points;
+	}
+
+	private boolean isClear(Vec3 eye, Vec3 point, Pos place, When when) {
+		return isClear(eye, point, place) && (when != When.LATER || BlockGetter.traverseBlocks(eye, point, place, (own, at) -> {
+			Pos there = BlockSurroundings.pos(at);
+			return !there.equals(own) && site.closesIn(there) && boxes(there).stream().anyMatch(box -> box.clip(eye, point).isPresent()) ? false : null;
+		}, _ -> true));
 	}
 
 	/** Whether no block is between these points, other than one in {@code place}. */

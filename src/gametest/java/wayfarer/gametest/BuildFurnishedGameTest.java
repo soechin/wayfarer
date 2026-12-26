@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
+import wayfarer.core.building.WorkProgress;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -73,7 +74,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			growsVines(ctx, server, mcp);
 			laysRails(ctx, server, mcp);
 			furnishesBehindADoor(ctx, server, mcp);
-			goesOnInside(ctx, server, mcp);
+			goesOnWithTheFurniture(ctx, server, mcp);
 			leavesTheDoorForWhatIsMissing(ctx, server, mcp);
 			house(ctx, server, mcp);
 		}
@@ -161,7 +162,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-3, FEET, 1), new BlockPos(3, FEET + 3, 1), "stone");
 		carry(ctx, server, 0, List.of("furnace 1", "candle 3", "dirt 8"));
 		String reply = mcp.call(ctx, "build", blocks("furnace[facing=south] at=0,251,0"));
-		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks; ", reply,
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: you reach it, but only from where it would get to stand in another way, also on a pillar of 8 blocks; ", reply,
 			"a furnace with its front to a wall");
 		checkEnd(" | hint=leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
 			+ " or write another facing= for it; then call build again", reply, "a furnace with its front to a wall");
@@ -209,20 +210,19 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		checkThere(server, "from inside the door", FURNISHED);
 	}
 
-	private static void goesOnInside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void goesOnWithTheFurniture(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
 		digAtOnce(ctx, server);
 		carryHut(ctx, server, "chest 1");
 		var building = mcp.send("build", blocks(FURNISHED));
-		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET, -1)).is(Blocks.CHEST) && mc.player.getX() > -1 && mc.player.getX() < 2
-			&& mc.player.getZ() > -1 && mc.player.getZ() < 2);
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(-1, FEET, -1)).is(Blocks.CHEST), WorkProgress.MAX_TICKS);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		checkStart("ERR PAUSED | the user paused you while building at -2..2,251..254,-2..2; so far built=", mcp.await(ctx, "build", building), "pausing inside");
+		checkStart("ERR PAUSED | the user paused you while building at -2..2,251..254,-2..2; so far built=", mcp.await(ctx, "build", building), "pausing with the chest in the room");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		String reply = mcp.call(ctx, "build", new JsonObject());
-		if (!reply.matches("OK built=\\d+ pos=\\S+")) throw new AssertionError("going on inside: expected that all is built, but was <" + reply + ">");
-		checkThere(server, "going on inside", FURNISHED);
+		if (!reply.matches("OK built=\\d+ pos=\\S+")) throw new AssertionError("going on with the furniture: expected that all is built, but was <" + reply + ">");
+		checkThere(server, "going on with the furniture", FURNISHED);
 		digAsUsual(ctx, server);
 	}
 

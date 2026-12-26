@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import net.minecraft.core.Direction;
+import wayfarer.core.building.Part;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 
@@ -21,7 +22,10 @@ final class Others {
 	enum Cut {
 		/** From nothing that is still to be placed. */
 		NOTHING,
-		/** From nothing now, but it may be in the way of what comes below it or beside that, which cannot be placed yet. */
+		/**
+		 * From nothing now, but it may be in the way of what comes below it or beside that, which cannot be placed yet, or the player gets only
+		 * over helper blocks at another one after it, such as the corner of a wall between its two sides.
+		 */
 		EARLY,
 		/** From some that they can place before it. */
 		SOME,
@@ -60,21 +64,18 @@ final class Others {
 	Cut hiddenBy(Pos block) {
 		return hidden.computeIfAbsent(block, _ -> {
 			Cut cut = worst(block, look.region());
-			return cut == Cut.NOTHING && isOverOthers(block) ? Cut.EARLY : cut;
+			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, below -> isMissing(below, block), views::comes) ? Cut.EARLY : cut;
 		});
 	}
 
-	/** Whether something right below it, or beside that, is still to come and does not hang from this block alone. */
-	private boolean isOverOthers(Pos block) {
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-				Pos below = block.offset(x, -1, z);
-				if (!now.contains(below) || site.isDoor(below)) continue;
-				if (Stream.of(Direction.values()).map(way -> below.offset(way.getStepX(), way.getStepY(), way.getStepZ()))
-					.anyMatch(beside -> !beside.equals(block) && (site.isSolid(beside) || places.contains(beside)))) return true;
-			}
-		}
-		return false;
+	private boolean stands(Pos place) {
+		return site.isSolid(place) || places.contains(place) && !site.isDoor(place);
+	}
+
+	/** Whether a block is still to come to {@code below}, and does not hang from {@code block} alone. */
+	private boolean isMissing(Pos below, Pos block) {
+		return now.contains(below) && !site.isDoor(below) && Stream.of(Direction.values())
+			.map(way -> below.offset(way.getStepX(), way.getStepY(), way.getStepZ())).anyMatch(beside -> !beside.equals(block) && stands(beside));
 	}
 
 	/**
@@ -93,11 +94,14 @@ final class Others {
 			if (place.equals(block) || after == look.region() && place.distance(block) > near) continue;
 			Cut cut = lacking.contains(place) ? Cut.LACKING : Cut.SOME;
 			if (cut == worst) continue;
-			Views.View view = views.of(place, false);
-			if (view != null && (!then.contains(view.feet()) || views.isCut(view, block)) && !views.isLeft(then, place, block)) {
+			Views.View view = views.of(place);
+			boolean isHidden = view != null && (!then.contains(view.feet()) || views.isCut(view, block)) && !views.isLeft(then, place, block);
+			// What can still be placed when the building is finished is not lost, but it takes a way around the building or a pillar of its own.
+			if (isHidden && (after != look.region() || !views.comesLater(place))) {
 				worst = cut;
 				if (cut == Cut.LACKING || lacking.isEmpty()) return worst;
-			} else if (worst == Cut.NOTHING && after == look.region() && views.isLostLater(place, block)) {
+			} else if (worst == Cut.NOTHING && after == look.region()
+					&& (isHidden || now.contains(place) && views.isHarder(look.level().keySet(), place, block) || views.isLostLater(place, block))) {
 				worst = Cut.EARLY;
 			}
 		}

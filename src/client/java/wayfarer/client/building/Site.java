@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -64,12 +65,15 @@ final class Site extends Plot {
 	private final LevelGrid grid;
 	/** Which sides a block fills, as far as that was asked before. */
 	private final Map<BlockState, Set<Pos>> shut = new IdentityHashMap<>();
+	/** The places of the floors, walls and roof, and of all else that is there before the player brings in what one uses, and hangs the doors. */
+	private final Set<Pos> shell;
 
 	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
 		super(player);
 		this.design = design;
 		box = design.box();
 		this.grid = grid;
+		shell = design.blocks().keySet().stream().filter(place -> !isDoor(place) && !kind(place).furnishes).collect(Collectors.toSet());
 	}
 
 	@Override
@@ -115,6 +119,16 @@ final class Site extends Plot {
 	/** Whether the block that comes to {@code place} is one of the design, and no helper block. */
 	private boolean isWanted(Pos place) {
 		return design.blocks().containsKey(place);
+	}
+
+	@Override
+	boolean fills(Pos place) {
+		return isWanted(place) && cells(place).get(place).kind() != Cell.Kind.OPEN;
+	}
+
+	/** Whether a block of the floors, the walls or the roof is still to come to that place. */
+	boolean closesIn(Pos place) {
+		return shell.contains(place) && !isSolid(place);
 	}
 
 	/** The places that the block at {@code place} takes. */
@@ -211,6 +225,12 @@ final class Site extends Plot {
 	List<WantedBlock> ways(Pos place) {
 		Turning turning = turning(place);
 		return turning == null ? List.of() : sides(place).flatMap(turning::ways).distinct().toList();
+	}
+
+	/** Whether there is something to place the block at {@code place} against that is none of the others. */
+	boolean isHeldWithout(Pos place, Predicate<Pos> others) {
+		Turning turning = turning(place);
+		return sides(place).anyMatch(side -> !others.test(side.block()) && (turning == null || turning.canCome(side)));
 	}
 
 	private Stream<Clicks.Side> sides(Pos place) {
