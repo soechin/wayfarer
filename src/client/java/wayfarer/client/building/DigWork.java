@@ -221,8 +221,9 @@ abstract class DigWork implements Action {
 		return attempts.isOpen(pos) && !helpers.has(pos);
 	}
 
+	/** Without what nobody can see yet, because there are thousands of these in a hill, and to look for each of them takes long. */
 	Reachable reachable(List<Task> tasks) {
-		return new Reachable(player, tasks, plot::isSolid, this::mayFrom);
+		return new Reachable(player, tasks.stream().filter(task -> !task.digs() || !plot.isBuried(task.pos())).toList(), plot::isSolid, this::mayFrom);
 	}
 
 	/** Begins with the first block that the player can dig or place from where they are; answers whether there is one, or they have to wait for a moment. */
@@ -296,6 +297,7 @@ abstract class DigWork implements Action {
 	/** Takes note that something is different now, so that what was out of reach can be in reach. */
 	final void hasChanged() {
 		changed = true;
+		moving.hasChanged();
 	}
 
 	/** Goes to where the player can do one of these, or up on helper blocks there, at most so many; answers whether there is such a place. */
@@ -326,7 +328,7 @@ abstract class DigWork implements Action {
 	final void forgetReach() {
 		outOfReach.clear();
 		steps.clear();
-		stands.worked();
+		moving.hasChanged();
 	}
 
 	/** Takes note that nothing more can be done. */

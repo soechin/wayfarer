@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockSurroundings;
@@ -52,6 +53,12 @@ abstract class Plot {
 	boolean isSolid(Pos place) {
 		BlockState there = state(place);
 		return !there.canBeReplaced() && !there.getShape(player.level(), BlockSurroundings.at(place)).isEmpty();
+	}
+
+	/** Whether there are full blocks on all sides of it, so that nobody sees it from anywhere. */
+	boolean isBuried(Pos place) {
+		BlockPos at = BlockSurroundings.at(place);
+		return Stream.of(Direction.values()).map(at::relative).allMatch(side -> Block.isShapeFullBlock(player.level().getBlockState(side).getShape(player.level(), side)));
 	}
 
 	/** Whether something is there that keeps blocks out and may go away, such as a mob. */
