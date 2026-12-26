@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wayfarer.client.control.AttackKey;
 
+import java.util.UUID;
+
 /**
  * Lets the AI press and hold the attack key. Vanilla hits only while the key is down and the game has the mouse
  * ({@code Minecraft.handleKeybinds}), but the player may use the mouse elsewhere or look at a screen while the AI plays. Everything after
@@ -47,6 +49,12 @@ public abstract class AttackKeyMixin implements AttackKey {
 	/** The entity to attack in this tick, or null. */
 	@Unique
 	private Entity wayfarer$entity;
+	/** The entity to hit back in this tick, or null. */
+	@Unique
+	private Entity wayfarer$back;
+	/** What was hit back last, or null. */
+	@Unique
+	private UUID wayfarer$hitBack;
 	/** What the block was before the attack. */
 	@Unique
 	private BlockState wayfarer$before;
@@ -79,6 +87,16 @@ public abstract class AttackKeyMixin implements AttackKey {
 	}
 
 	@Override
+	public void wayfarer$hitBack(Entity entity) {
+		wayfarer$back = entity;
+	}
+
+	@Override
+	public boolean wayfarer$hasHitBack(Entity entity) {
+		return entity.getUUID().equals(wayfarer$hitBack);
+	}
+
+	@Override
 	public void wayfarer$forget() {
 		wayfarer$attacked = false;
 		wayfarer$broke = false;
@@ -97,12 +115,12 @@ public abstract class AttackKeyMixin implements AttackKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@ModifyVariable(method = "continueAttack", at = @At("HEAD"), argsOnly = true)
 	private boolean wayfarer$holdKey(boolean heldByPlayer) {
+		if (wayfarer$back != null) {
+			if (wayfarer$click(wayfarer$back)) wayfarer$hitBack = wayfarer$back.getUUID();
+			return false;
+		}
 		if (wayfarer$entity != null) {
-			wayfarer$attacked = !player.isUsingItem() && hitResult instanceof EntityHitResult hit && hit.getEntity() == wayfarer$entity;
-			if (wayfarer$attacked) {
-				missTime = 0;
-				startAttack();
-			}
+			wayfarer$attacked = wayfarer$click(wayfarer$entity);
 			// Vanilla: a key that stays down would go on with the block behind it, once the entity is out of the crosshair.
 			return false;
 		}
@@ -118,6 +136,15 @@ public abstract class AttackKeyMixin implements AttackKey {
 		return gameMode.isDestroying() || !startAttack();
 	}
 
+	/** Whether the player could click on it: it is in the crosshair, and they use no item. */
+	@Unique
+	private boolean wayfarer$click(Entity entity) {
+		if (player.isUsingItem() || !(hitResult instanceof EntityHitResult hit) || hit.getEntity() != entity) return false;
+		missTime = 0;
+		startAttack();
+		return true;
+	}
+
 	/**
 	 * Vanilla does not handle the keys while a screen is open. The key goes up here, too, when the AI stops in the middle of a block. It is always one of
 	 * the AI: a block that the player was breaking is let go when the screen opens ({@code Gui.setScreen}).
@@ -127,7 +154,7 @@ public abstract class AttackKeyMixin implements AttackKey {
 		ordinal = 1))
 	private void wayfarer$pressBehindScreen(CallbackInfo ci) {
 		if (gui.screen() == null || player == null || isPaused()) return;
-		if (wayfarer$entity != null || wayfarer$block != null || gameMode.isDestroying()) continueAttack(false);
+		if (wayfarer$back != null || wayfarer$entity != null || wayfarer$block != null || gameMode.isDestroying()) continueAttack(false);
 	}
 
 	@SuppressWarnings("unused") // Mixin calls it
@@ -142,5 +169,6 @@ public abstract class AttackKeyMixin implements AttackKey {
 	private void wayfarer$letGo(CallbackInfo ci) {
 		wayfarer$block = null;
 		wayfarer$entity = null;
+		wayfarer$back = null;
 	}
 }

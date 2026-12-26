@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Input;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
@@ -141,7 +142,8 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 		Control pause = new Control();
-		PlayerControl control = new PlayerControl(pause, List.of());
+		AtomicBoolean aside = new AtomicBoolean();
+		PlayerControl control = new PlayerControl(pause, List.of(_ -> aside.get()), List.of());
 		// A listener cannot be taken away again, and this control must not play on beside the real one in the scenarios that follow.
 		AtomicBoolean over = new AtomicBoolean();
 		ctx.runOnClient(_ -> ClientTickEvents.START_CLIENT_TICK.register(mc -> {
@@ -154,6 +156,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 			doesNothingOnceCancelled(ctx, control);
 			stopsWhenCancelled(ctx, control);
 			changesItsInputOnTheWay(ctx, control);
+			waitsForAnAside(ctx, control, aside);
 			givesUpWhenTheGameStandsStill(ctx, mcp);
 			goesOnWhenItOutlastsDeath(ctx, world.getServer(), control, pause);
 			endsWhenThePlayerChangesDimension(ctx, world.getServer(), control);
@@ -224,6 +227,38 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		cancelled.complete(null);
 		ctx.waitTick();
 		GotoDriver.checkKeyboard(ctx, "after an action that changed its input");
+	}
+
+	/** The action gets no ticks and no keys meanwhile, but the player goes on sneaking. It can also be cancelled then, before or after the next tick. */
+	private static void waitsForAnAside(ClientGameTestContext ctx, PlayerControl control, AtomicBoolean aside) {
+		for (boolean sneaks : new boolean[] {false, true}) {
+			for (boolean betweenTicks : new boolean[] {false, true}) {
+				ClientInput input = new ClientInput();
+				input.keyPresses = new Input(true, false, false, false, false, sneaks, true);
+				Endless action = new Endless(input, new AtomicInteger(), false);
+				var cancelled = new CompletableFuture<Void>();
+				var done = start(ctx, control, action, cancelled);
+				ctx.waitTicks(2);
+				aside.set(true);
+				int before = action.ticks().get();
+				ctx.waitTicks(3);
+				expectTicks(before, action, "while an aside takes the player");
+				Input keys = ctx.computeOnClient(mc -> mc.player.input.keyPresses);
+				if (!keys.equals(new Input(false, false, false, false, false, sneaks, false))) throw new AssertionError("they should press nothing else, but: " + keys);
+				aside.set(false);
+				ctx.waitTicks(2);
+				if (action.ticks().get() == before) throw new AssertionError("the action should go on after the aside");
+				if (!ctx.computeOnClient(mc -> mc.player.input == input)) throw new AssertionError("the player should have the action's input again");
+				aside.set(true);
+				ctx.waitTick();
+				cancelled.complete(null);
+				if (betweenTicks) ctx.runOnClient(_ -> control.unavailable());
+				else ctx.waitTick();
+				expect(CANCELLED, done.getNow(null), "cancelled during an aside");
+				GotoDriver.checkKeyboard(ctx, "after cancelling during an aside");
+				aside.set(false);
+			}
+		}
 	}
 
 	/** Waits in real time for as long as a walk of one block may last, plus {@link ClientThread#TIMEOUT_MS}. */

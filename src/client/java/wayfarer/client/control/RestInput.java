@@ -12,6 +12,18 @@ import wayfarer.core.control.Afloat;
 public final class RestInput extends ClientInput {
 	/** Vanilla: a player who holds jump rises in water and lava ({@code LivingEntity.jumpInLiquid}). */
 	private static final Input JUMP = new Input(false, false, false, false, true, false, false);
+	private static final Input SNEAK = new Input(false, false, false, false, false, true, false);
+
+	private final boolean sneaks;
+
+	public RestInput() {
+		this(false);
+	}
+
+	/** @param sneaks whether the player goes on sneaking, as one who leans out over a drop has to */
+	RestInput(boolean sneaks) {
+		this.sneaks = sneaks;
+	}
 
 	/** Whether a player who presses nothing would sink. */
 	static boolean sinks(LocalPlayer player) {
@@ -22,6 +34,6 @@ public final class RestInput extends ClientInput {
 
 	@Override
 	public void tick() {
-		keyPresses = sinks(Minecraft.getInstance().player) ? JUMP : Input.EMPTY;
+		keyPresses = sneaks ? SNEAK : sinks(Minecraft.getInstance().player) ? JUMP : Input.EMPTY;
 	}
 }

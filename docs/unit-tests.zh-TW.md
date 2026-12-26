@@ -2266,6 +2266,29 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `waterAndFencesAreNoFall` | 掉進水裡或撞到柵欄不會損血，掉進熔岩算失去全部血量 |
 | `followsTheFeet` | 途中上下階梯時，會跟著算腳的高度 |
 
+### FireballTest
+
+烈焰使者的火球怎麼飛。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `getsFasterWithEveryTick` | 每一刻都更快，和原版一樣 |
+| `isAsFastAsWhatGetsThereAtTheSameTime` | 給以等速計算的規則用時，速度等於同時到達的箭 |
+| `oneThatIsNotPushedNeverGetsFar` | 停著不動的速度是 0，而且計算會結束 |
+
+### HitBackTest
+
+玩家什麼時候把搆得到（3 格內）的火球打回去。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `waitsForWhatIsTooFarAway` | 下一刻也還搆不到的，先不管 |
+| `aimsATickBeforeItIsInReach` | 搆得到的前一刻，先看向射的那一隻 |
+| `hitsAsSoonAsItIsInReach` | 一搆得到就在那一刻打 |
+| `aimsFirstAtWhatIsInReachAllAtOnce` | 還沒看過去就已經搆得到的，先瞄準 |
+| `hitsAtOnceWhenItIsThereInTheNextTick` | 下一刻就會到身上時，不瞄準直接打 |
+| `leavesAloneWhatFliesAway` | 飛走的不管 |
+
 ### HitsTest
 
 接下來打哪一隻、什麼時候打。

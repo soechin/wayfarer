@@ -101,7 +101,8 @@ public final class Eating {
 		private final String wanted;
 		/** What is left of it when it is eaten, such as a bowl, or null. */
 		private final Item rest;
-		private final EatProgress progress;
+		private final int lasts;
+		private EatProgress progress;
 		private final ClientInput input = new RestInput();
 		private Food food;
 		/** How it was before the first bite. */
@@ -119,7 +120,8 @@ public final class Eating {
 			ItemStack stack = new ItemStack(item);
 			UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
 			rest = remainder == null ? null : remainder.convertInto().item().value();
-			progress = new EatProgress(stack.getUseDuration(player));
+			lasts = stack.getUseDuration(player);
+			progress = new EatProgress(lasts);
 			remember(food);
 		}
 
@@ -187,6 +189,12 @@ public final class Eating {
 					yield notEaten("the server did not confirm " + doing() + "; it may not allow it");
 				}
 			};
+		}
+
+		/** Who had to let go of the food begins anew. */
+		@Override
+		public void afterAnAside() {
+			if (!using() && finished() == finished) progress = new EatProgress(lasts);
 		}
 
 		private boolean using() {

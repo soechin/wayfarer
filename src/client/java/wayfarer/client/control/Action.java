@@ -63,6 +63,10 @@ public interface Action extends Watchable {
 		return null;
 	}
 
+	/** Called when it goes on after an {@link Aside}, for which the player may have let go of the item in use. */
+	default void afterAnAside() {
+	}
+
 	/** Stands in for the keyboard while the action runs. Asked for again after every tick, so an action can change it on the way. */
 	ClientInput input();
 

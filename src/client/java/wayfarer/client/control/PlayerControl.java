@@ -41,20 +41,25 @@ public final class PlayerControl {
 	}
 
 	private final Control control;
+	private final List<Aside> asides;
 	private final List<Reflex> reflexes;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
+	/** The same while an {@link Aside} takes the player, or null. */
+	private ClientInput rest;
 
 	/**
 	 * Does nothing by itself until somebody calls {@link #tick}.
 	 *
 	 * @param control  checked every tick, so pausing stops the action at once
+	 * @param asides   asked every tick before the reflexes, in this order
 	 * @param reflexes asked every tick, so that the player does at once what cannot wait for the AI. The first one that has something to do goes
 	 *                 first
 	 */
-	public PlayerControl(Control control, List<Reflex> reflexes) {
+	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes) {
 		this.control = control;
+		this.asides = asides;
 		this.reflexes = reflexes;
 	}
 
@@ -150,7 +155,7 @@ public final class PlayerControl {
 	 * go on behind it, unless the game is paused. Cost: the player walks while somebody reads or sorts items.
 	 */
 	private boolean isLeftToTheAi(Minecraft mc) {
-		if (!control.plays() || mc.player.isSleeping() || mc.player.isUsingItem()) return false;
+		if (!control.plays() || mc.player.isSleeping() || mc.player.isUsingItem() && !((UseKey) mc).wayfarer$hasBegun()) return false;
 		Input keys = AfloatInput.without(mc.player.input).keyPresses;
 		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}
@@ -179,9 +184,10 @@ public final class PlayerControl {
 	}
 
 	private void act(Minecraft mc) {
+		goOnAfterAnAside();
 		endIfCancelled();
 		if (!mc.isPaused()) control.playing().tick(active != null && !active.reacts());
-		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc)) react(mc.player);
+		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc) && !isTaken(mc.player)) react(mc.player);
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);
@@ -192,6 +198,7 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
+			if (isTaken(mc.player)) return;
 			react(mc.player);
 			ToolResult result;
 			try {
@@ -210,6 +217,24 @@ public final class PlayerControl {
 		}
 	}
 
+	/** Whether an {@link Aside} takes the player in this tick, in which the action gets none. */
+	private boolean isTaken(LocalPlayer player) {
+		if (player.isDeadOrDying() || asides.stream().noneMatch(aside -> aside.takes(player))) return false;
+		if (active != null && player.input == given) {
+			rest = new RestInput(given.keyPresses.shift());
+			player.input = rest;
+		}
+		return true;
+	}
+
+	private void goOnAfterAnAside() {
+		if (active != null && rest != null) {
+			if (active.player().input == rest) active.player().input = given;
+			active.action().afterAnAside();
+		}
+		rest = null;
+	}
+
 	private void interrupt(Action.Interruption why) {
 		ToolResult result = active.action().interrupted(why);
 		end().complete(result);
@@ -217,6 +242,7 @@ public final class PlayerControl {
 
 	/** Gives the player's movement back to the keyboard and answers where the caller waits for the reply. */
 	private CompletableFuture<ToolResult> end() {
+		goOnAfterAnAside();
 		Active ended = active;
 		active = null;
 		if (ended.player().input == given) ended.player().input = ended.keyboard();

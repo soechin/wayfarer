@@ -121,6 +121,11 @@ public abstract class UseKeyMixin implements UseKey {
 		if (player != null && player.isUsingItem()) gameMode.releaseUsingItem(player);
 	}
 
+	@Override
+	public boolean wayfarer$hasBegun() {
+		return wayfarer$begun && player.isUsingItem();
+	}
+
 	/** Vanilla lets go of the item in use as soon as the player's own key is up. */
 	@SuppressWarnings("unused") // Mixin calls it
 	@WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE",

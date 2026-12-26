@@ -14,6 +14,12 @@ public interface AttackKey {
 	/** Presses the key in the coming tick if the crosshair is then on this very entity. Otherwise nothing happens. */
 	void wayfarer$attack(Entity entity);
 
+	/** The same for an {@link Aside}: it comes before the others, and what they did can still be asked after it. */
+	void wayfarer$hitBack(Entity entity);
+
+	/** Whether this is what {@link #wayfarer$hitBack} has clicked on last. */
+	boolean wayfarer$hasHitBack(Entity entity);
+
 	/**
 	 * Forgets what the last {@link #wayfarer$attack} did. Otherwise a block that is begun in the same tick in which the one before is
 	 * done would count as broken from the start.

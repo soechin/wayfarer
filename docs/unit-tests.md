@@ -2266,6 +2266,29 @@ What it costs to be thrown.
 | `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
 | `followsTheFeet` | Their feet are followed over steps on the way |
 
+### FireballTest
+
+How the fireball of a blaze flies.
+
+| Test | What it checks |
+|---|---|
+| `getsFasterWithEveryTick` | It gets faster with every tick, as in vanilla |
+| `isAsFastAsWhatGetsThereAtTheSameTime` | For the rules that reckon with an even speed, it is as fast as an arrow that gets there at the same time |
+| `oneThatIsNotPushedNeverGetsFar` | One that stands still has no speed, and to reckon that comes to an end |
+
+### HitBackTest
+
+When the player hits a fireball back that they reach from 3 blocks away.
+
+| Test | What it checks |
+|---|---|
+| `waitsForWhatIsTooFarAway` | They do nothing about one that is not in reach in the next tick either |
+| `aimsATickBeforeItIsInReach` | They look at who shot it a tick before it comes into reach |
+| `hitsAsSoonAsItIsInReach` | They hit it in the tick in which it is in reach |
+| `aimsFirstAtWhatIsInReachAllAtOnce` | One that is in reach before they have looked there is aimed at first |
+| `hitsAtOnceWhenItIsThereInTheNextTick` | When it is at them in the next tick, they hit it without that |
+| `leavesAloneWhatFliesAway` | One that flies away is left alone |
+
 ### HitsTest
 
 Which mobs the player hits next, and when.

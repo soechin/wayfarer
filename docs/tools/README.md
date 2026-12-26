@@ -197,6 +197,29 @@ In the fight:
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
+## Fireballs
+
+A fireball gets to the player before the AI can answer, and its push throws them off a narrow bridge. So while the AI plays, the player deals with it by themselves. That is no fight: what they are doing waits for a moment and goes on, whether it is an action, a fight or a thought of the AI, and nobody is told.
+
+- **What can be hit back**, which is the fireball of a ghast and the wind charge of a breeze: they look at who has shot it, and hit it as soon as it is in reach. It flies back, and a ghast dies of its own fireball. It takes 2 game ticks, with anything in hand but a spear.
+- **What cannot**, such as the fireball of a blaze and the skull of a wither: they stop, look at it and raise the [shield in their off hand](equip.md), half a second before it hits. What a shield stops neither burns nor pushes them. Without a shield there, they go on. They also go on in the air, as over a gap, and in lava.
+
+It holds under the same conditions as to [fight back](#fighting-back) while the AI thinks. What the player shoots themselves, or another player, is left alone.
+
+Measured with a ghast 30 blocks away and with a blaze 8 to 20 blocks away, on a bridge one block wide:
+
+| | Before | Now |
+|---|---|---|
+| Fell or died while building 30 blocks, ghast | 71 of 96 | 0 of 48 |
+| Fell or died while walking 60 blocks, ghast | 5 of 96 | 0 of 48 |
+| Fell or died while building 30 blocks, blaze, with a shield | 7 of 12 | 0 of 12 |
+| Fell or died while walking 60 blocks, blaze, with a shield | 3 of 12 | 0 of 12 |
+
+Its limits:
+
+- Food that the player is eating has to wait: they begin with it anew.
+- The server hears of the hit later over a slow connection, and the fireball of a ghast flies more than a block in a tick. Measured while building, with delays there and back: with 50 ms 19% still hit instead of 59%, with 100 ms 46% instead of 55%, and with 200 ms 73% instead of 79%.
+
 ## In water
 
 A player who presses nothing sinks 1 block in 2 seconds (measured), and does not come up again. So while the AI plays, the player holds jump by themselves in water that is too deep to stand in, and stays at the surface, where they can breathe:
@@ -429,6 +452,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - An action that changes its input while it runs is given the new one, and the keyboard input is back afterwards.
 - When the player changes dimension or leaves the world, the action ends and the reply says so.
 - Only an action that outlasts death, such as `respawn`, goes on when the player dies and comes back. Meanwhile no other one can start, and pausing ends it.
+- While something such as a fireball takes the player for a moment, the action gets no ticks and no keys, but the player goes on sneaking. Afterwards it goes on with its own input. When it is cancelled meanwhile, the keyboard input is back.
 - When the game stands still, `get_status` and a running `goto` both answer `ERR TIMEOUT`, and the walk does not go on afterwards.
 
 ### ClosedScreenGameTest
@@ -458,6 +482,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.
+
+### FireballsGameTest
+
+- While the AI thinks, during `goto`, `make_path` over a drop, `break_block`, `eat` and a fight, the player hits the fireball of a ghast back. It kills the ghast, the player keeps all of their health, and the action succeeds.
+- The same with three shots of a blaze and a shield, which hurt them neither and set nobody on fire.
+- While the AI is paused, the fireball hits the player.
 
 ### GetSurroundingsGameTest
 

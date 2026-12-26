@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.AABB;
@@ -13,6 +14,7 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.attacking.Fireball;
 import wayfarer.core.attacking.Blast;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightOdds.Foe;
@@ -176,10 +178,17 @@ final class Steps {
 				MobFacts.shot(player, mob, mob)));
 		List<Shot> shots = new ArrayList<>(coming.toList());
 		for (Projectile one : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(SHOTS_WITHIN), one -> one.getOwner() != player)) {
-			Vec3 v = one.getDeltaMovement();
+			Vec3 v = steady(one);
 			if (v.length() > FLIES) shots.add(Shot.flying(one.getX(), one.getZ(), v.x, v.z, one.tickCount, MobFacts.shot(player, one, one.getOwner())));
 		}
 		return shots;
+	}
+
+	/** How it flies, or for one that gets faster how it would have to fly to be at the player at the same time without that. */
+	private Vec3 steady(Projectile one) {
+		Vec3 v = one.getDeltaMovement();
+		return one instanceof AbstractHurtingProjectile fast
+			? v.normalize().scale(new Fireball(v.length(), fast.accelerationPower).steady(one.distanceTo(player))) : v;
 	}
 
 	/** In how many ticks it can aim, or {@link #DRAWN} when it does not draw. */

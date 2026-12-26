@@ -42,4 +42,7 @@ public interface UseKey {
 	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick.
 	 */
 	void wayfarer$letGo();
+
+	/** Whether the AI has begun to use the item that the player uses now, and not the player themselves. */
+	boolean wayfarer$hasBegun();
 }
