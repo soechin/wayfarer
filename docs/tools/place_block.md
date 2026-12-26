@@ -35,7 +35,7 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 It does not walk, except to the [edge of the block the player stands on](#building-a-bridge). The place has to be:
 
 - within reach: 4.5 blocks from the eyes in survival mode
-- in sight, also with the lower eyes of a sneaking player
+- in sight, also with the lower eyes of a sneaking player; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
 
 When something is in front, the error names that block and where it is.
 

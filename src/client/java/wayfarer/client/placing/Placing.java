@@ -331,7 +331,9 @@ public final class Placing {
 	 * @param jumping whether the player is in the air because they jump out of the place
 	 */
 	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, ItemStack item, Spot spot, boolean jumping) {
-		ToolResult hidden = Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
+		// Whoever sees from here what to click on beside an empty place sees into it, be it only through a narrow gap.
+		boolean seen = spot != null && spot.out() == null && BlockSurroundings.nothing(player.level(), pos);
+		ToolResult hidden = seen ? null : Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
 		if (hidden != null) return hidden;
 		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
