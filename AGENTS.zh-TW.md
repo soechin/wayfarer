@@ -66,7 +66,7 @@ Wayfarer 讓 AI（Claude Code）透過 MCP 以一般玩家身分玩 Minecraft Ja
 
 - `./gradlew build` 通過（含 JUnit）。
 - `core` 新增或修改的邏輯有單元測試，而且通過。
-- 有遊戲內行為的功能，單元測試檢查不到的部分要附遊戲情境。
+- 有遊戲內行為的功能，單元測試檢查不到的部分要附遊戲情境。`./gradlew gameTests` 執行全部，加上 `-Ptests=Lava,GotoMaze` 就只執行那幾個。
 - 不收會偶發失敗的情境：拆成穩定的小情境，或拿掉。不建立待審清單、偶發失敗表之類的制度。
 - 不為了讓測試通過而改斷言；斷言改了要在 commit 訊息說明理由。
 

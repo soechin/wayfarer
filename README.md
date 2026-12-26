@@ -128,10 +128,16 @@ Build the mod and run the unit tests:
 ./gradlew build
 ```
 
-Open the game and run the game tests:
+Run the game tests, which share three games that open at the same time:
 
 ```bash
-./gradlew runClientGameTest
+./gradlew gameTests
+```
+
+Run only some of them, such as `LavaGameTest` and `GotoMazeGameTest`:
+
+```bash
+./gradlew gameTests -Ptests=Lava,GotoMaze
 ```
 
 | Document | What is in it |

@@ -6,8 +6,8 @@ import net.minecraft.SharedConstants;
 
 /**
  * Runs the game tests faster than real time. The server gets a higher tick rate, like {@code /tick rate}; the mixins make
- * the client follow, one tick for each server tick. {@code ./gradlew runClientGameTest -PtestTickRate=20} runs at normal
- * speed. Anything timed in real time, such as an MCP call, takes more ticks when sped up.
+ * the client follow, one tick for each server tick. {@code ./gradlew gameTests -PtestTickRate=20} runs at normal speed.
+ * Anything timed in real time, such as an MCP call, takes more ticks when sped up.
  */
 public final class TickRate implements ClientModInitializer {
 	/** Ticks per second, set by build.gradle. */

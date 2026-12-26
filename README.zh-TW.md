@@ -128,10 +128,16 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 ./gradlew build
 ```
 
-開啟遊戲並執行遊戲測試：
+執行遊戲測試，會同時開三個遊戲分工：
 
 ```bash
-./gradlew runClientGameTest
+./gradlew gameTests
+```
+
+只執行其中幾個，例如 `LavaGameTest` 和 `GotoMazeGameTest`：
+
+```bash
+./gradlew gameTests -Ptests=Lava,GotoMaze
 ```
 
 | 文件 | 內容 |
