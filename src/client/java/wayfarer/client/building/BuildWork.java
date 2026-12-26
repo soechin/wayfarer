@@ -4,17 +4,14 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.AABB;
-import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
-import wayfarer.client.control.RestInput;
+import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
-import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
@@ -26,8 +23,6 @@ import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.nav.Goal;
-import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -64,11 +59,8 @@ final class BuildWork implements Action {
 	private final Attempts attempts = new Attempts();
 	private final Helpers helpers;
 	private final Stands stands;
-	private final ClientInput rest = new RestInput();
-	/** The small thing that the player is doing, or null while they look at the world. */
-	private Action running;
-	/** What to do with how it ended. */
-	private Consumer<ToolResult> ended;
+	private final SmallThings doing = new SmallThings();
+	private final Moving moving;
 	/** The places that get the same block next. */
 	private List<Pos> next = List.of();
 	/** Why no further block is begun, or null. */
@@ -88,8 +80,6 @@ final class BuildWork implements Action {
 	private int widest;
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
-	/** Whether that is so since they have stepped up on their last helper block. */
-	private boolean useful;
 
 	/** @param remember is told what is left whenever that is looked at, and for the last time right before the reply */
 	BuildWork(LocalPlayer player, Site site, Consumer<Unfinished> remember) {
@@ -98,6 +88,7 @@ final class BuildWork implements Action {
 		this.remember = remember;
 		helpers = new Helpers(player, site);
 		stands = new Stands(player, helpers);
+		moving = new Moving(player, doing, helpers, stands, progress);
 		left = site.left().size();
 	}
 
@@ -113,7 +104,7 @@ final class BuildWork implements Action {
 
 	@Override
 	public Way way() {
-		return running == null ? null : running.way();
+		return doing.running() == null ? null : doing.running().way();
 	}
 
 	@Override
@@ -123,14 +114,14 @@ final class BuildWork implements Action {
 
 	@Override
 	public Work work() {
-		Work now = running == null ? null : running.work();
+		Work now = doing.running() == null ? null : doing.running().work();
 		if (now == null || now.place().isEmpty()) return now;
 		return new Work(now.dig(), Stream.concat(now.place().stream(), next.stream()).toList(), now.block(), now.use());
 	}
 
 	@Override
 	public ClientInput input() {
-		return running == null ? rest : running.input();
+		return doing.input();
 	}
 
 	@Override
@@ -141,40 +132,19 @@ final class BuildWork implements Action {
 	@Override
 	public ToolResult tick() {
 		boolean last = progress.tick();
-		if (running != null) goOn();
-		ToolResult reply = running == null ? next() : null;
+		doing.goOn();
+		ToolResult reply = doing.running() == null ? next() : null;
 		if (reply != null || !last) return reply;
-		interrupt(Interruption.CANCELLED);
+		doing.interrupt(Interruption.CANCELLED);
 		if (stop == null) stop = Stop.TIME_UP;
 		return report();
 	}
 
-	private void goOn() {
-		ToolResult result = running.tick();
-		if (result == null) return;
-		running = null;
-		ended.accept(result);
-	}
-
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		interrupt(why);
+		doing.interrupt(why);
 		List<Pos> now = site.left();
 		return report(now, remember(now)).addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
-	}
-
-	/** Ends the small thing. It can have come so far that it counts as done. */
-	private void interrupt(Interruption why) {
-		ToolResult result = running == null ? null : running.interrupted(why);
-		if (result != null && result.ok()) ended.accept(result);
-	}
-
-	/** Begins with a small thing, so that it goes on in this tick already. */
-	private void begin(Ready ready, Consumer<ToolResult> ended) {
-		this.ended = ended;
-		running = ready.action();
-		if (running == null) ended.accept(ready.answer());
-		else goOn();
 	}
 
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
@@ -201,7 +171,7 @@ final class BuildWork implements Action {
 			climb(look, tasks);
 			return null;
 		}
-		return clearHere(look, tasks) || !over && goOn(look, tasks) || clear(look, tasks) ? null : report();
+		return moving.clearHere(look, isNeeded(tasks)) || !over && goOn(look, tasks) || moving.clear(look, isNeeded(tasks)) ? null : report();
 	}
 
 	/** Begins to swim to the shore from which the building seems soonest reached; answers the reply when the player gets to none. */
@@ -211,7 +181,7 @@ final class BuildWork implements Action {
 		PathFinder.Result way = PathFinder.ashore(look.grid, look.place, place -> place.distance(new Pos(site.box().x1(), 0, site.box().z1())) * Moves.ticks(0));
 		List<Pos> now = site.left();
 		if (!way.found()) return report(now, remember(now)).addTo(Walking.noShore(""));
-		walk(look.grid, look.place, way.steps());
+		moving.walk(look.grid, look.place, way.steps());
 		return null;
 	}
 
@@ -262,7 +232,7 @@ final class BuildWork implements Action {
 			if (ready.answer().code() != ErrorCode.CANNOT_REACH) attempts.failed(pos, look.place, ready.answer().reason());
 			return false;
 		}
-		begin(ready, result -> {
+		doing.begin(ready, result -> {
 			if (!result.ok()) {
 				attempts.failed(pos, look.place, result.reason());
 				progress.failed(pos);
@@ -279,74 +249,31 @@ final class BuildWork implements Action {
 	}
 
 	private void worked() {
-		progress.worked();
-		stands.worked();
+		moving.worked();
 		helpless.clear();
 		stage = Stage.LOWEST;
 		arrived = true;
-		useful = true;
 	}
 
 	/** Goes one block up on the pillar when that helps, otherwise down. */
 	private void climb(Look look, Tasks tasks) {
-		if (!over && stands.higherHere(look, tasks.of(stage), stage, (task, place, higher) -> may(look, stage, task, place, higher)) > 0) {
-			raise(look.place);
-			return;
-		}
-		if (!isUpright()) return;
-		if (!useful) stands.wasted(look.place);
-		stands.isBare(look.place, stage);
-		useful = true;
-		begin(helpers.lower(), result -> {
-			if (result.ok()) {
-				helpers.lowered();
-			} else {
-				progress.failed(look.place);
-				helpers.fallen();
-			}
-		});
-	}
-
-	private void raise(Pos place) {
-		useful = false;
-		begin(helpers.place(place, null), result -> {
-			if (result.ok()) {
-				helpers.raised(place);
-				return;
-			}
-			stands.noPillar(place);
-			progress.failed(place);
-		});
-	}
-
-	/** Whether the player stands, and not still bent down from placing a block, when they do not reach as far. */
-	private boolean isUpright() {
-		return player.getPose() == Pose.STANDING;
+		boolean higher = !over && stands.higherHere(look, tasks.of(stage), stage, (task, place, blocks) -> may(look, stage, task, place, blocks)) > 0;
+		moving.climb(look, higher, stage);
 	}
 
 	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
 	private boolean goOn(Look look, Tasks tasks) {
 		Stage before = stage;
 		for (Stage then : Stage.values()) {
-			if (then == Stage.LEAVING_A_WAY_OUT && (clear(look, tasks) || findHelp(look, tasks) || waits(tasks))) return true;
-			if (then != before && act(look, tasks, then) || go(look, tasks, then)) {
+			if (then == Stage.LEAVING_A_WAY_OUT && (moving.clear(look, isNeeded(tasks)) || findHelp(look, tasks) || waits(tasks))) return true;
+			Stands.May may = (task, place, higher) -> may(look, then, task, place, higher);
+			if (then != before && act(look, tasks, then) || moving.go(look, tasks.of(then), then, may, arrived)) {
 				stage = then;
 				return true;
 			}
 		}
 		over = true;
 		return false;
-	}
-
-	/** Goes to the best place for that stage, or steps up on a helper block there; answers whether there is one. */
-	private boolean go(Look look, Tasks tasks, Stage stage) {
-		boolean here = PlayerMotion.of(player).isInside(look.place);
-		if (here) stands.isBare(look.place, stage);
-		Stands.Stand stand = stands.next(look, tasks.of(stage), stage, (task, place, higher) -> may(look, stage, task, place, higher), arrived);
-		if (stand == null) return false;
-		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
-		else if (stand.higher() > 0) raise(look.place);
-		return true;
 	}
 
 	/**
@@ -380,35 +307,8 @@ final class BuildWork implements Action {
 		return tasks.anyLeft(place -> attempts.isOpen(place) && !progress.isDue(place));
 	}
 
-	/** Begins to take away a helper block that is no longer needed and in reach; answers whether there is one. */
-	private boolean clearHere(Look look, Tasks tasks) {
-		Pos block = helpers.toClear(look.place, isNeeded(tasks));
-		if (block == null) return false;
-		if (!isUpright()) return true;
-		begin(Breaking.ready(player, BlockSurroundings.at(block), false), result -> {
-			if (result.ok()) helpers.cleared(block);
-			else helpers.giveUp(block);
-		});
-		return true;
-	}
-
-	/** The same for one that is farther away. */
-	private boolean clear(Look look, Tasks tasks) {
-		List<Pos> way = helpers.wayToClear(look.grid, look.place, PlayerMotion.of(player).isInside(look.place), isNeeded(tasks));
-		if (way == null) return false;
-		walk(look.grid, look.place, way);
-		return true;
-	}
-
 	private Predicate<Pos> isNeeded(Tasks tasks) {
 		return place -> !over && tasks.isLeft(place) && attempts.isOpen(place);
-	}
-
-	private void walk(Grid grid, Pos place, List<Pos> steps) {
-		Pos end = steps.isEmpty() ? place : steps.getLast();
-		begin(Ready.to(Walking.along(player, grid, Goal.at(end), place, steps, true)), result -> {
-			if (!result.ok()) progress.failed(place);
-		});
 	}
 
 	private ToolResult report() {
