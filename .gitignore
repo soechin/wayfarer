@@ -29,6 +29,10 @@ bin/default/
 .classpath
 .project
 
+# codex
+
+.codex/
+
 # macos
 
 *.DS_Store
