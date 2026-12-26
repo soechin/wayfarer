@@ -42,6 +42,7 @@ class ClicksTest {
 		Pos place = new Pos(1, 3, 0);
 		Clicks onTop = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place.down(1)));
 		assertEquals(List.of(), onTop.from(eyeAt(0, EYES, 0), RANGE), "from below its top");
+		assertEquals(List.of(), onTop.from(eyeAt(0, 3, 0), RANGE), "level with its top");
 		assertEquals(List.of(place), onTop.from(eyeAt(0, 3.27, 0), RANGE), "from above it");
 		for (Pos beside : place.beside()) {
 			Clicks aside = new Clicks(List.of(place), Set.of(), pos -> pos.equals(beside));

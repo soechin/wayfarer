@@ -70,6 +70,7 @@ class WaysOutTest {
 		Region inside = region(room, GAP);
 		assertEquals(9, inside.ticks().size());
 		assertTrue(WaysOut.isClosedIn(inside, 9, new Box(-2, 1, -2, 2, 3, 2)), "although they could not get farther before");
+		assertTrue(WaysOut.isClosedIn(inside, 9, new Box(-1, 1, -1, 1, 1, 1)), "right up to the edge of the building");
 		for (Box part : new Box[] {new Box(0, 1, -1, 1, 1, 1), new Box(-1, 1, -1, 0, 1, 1), new Box(-1, 1, 0, 1, 1, 1), new Box(-1, 1, -1, 1, 1, 0)}) {
 			assertFalse(WaysOut.isClosedIn(inside, 9, part), "one gets out of " + part.text());
 		}
