@@ -161,6 +161,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - A wall of planks, a chest on two blocks of dirt, a torch on a wall of dirt, a log without leaves, and iron ore without a pickaxe: all of them stay with what carries them, each with its exact reason.
 - Planks right on top of the area: the ground below them stays, and the next step is a smaller `height`.
 - Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
+- A tree of which only half fits into the inventory, and whose leaves are gone before the next call: that one digs the rest. Logs that are placed there later count as built.
 - Water beside the area and in it: what is beside it stays, and it does not flow. The same with lava in the wall of a room.
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.

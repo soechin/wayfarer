@@ -45,7 +45,7 @@ public final class Leveling {
 			world = new WeakReference<>(player.level());
 			trees = new GrownTrees();
 		}
-		trees.lookAgain(player.level());
+		trees.lookAgain();
 		Terrain terrain = new Terrain(player, area, trees);
 		Terrain.Todo todo = terrain.look();
 		ToolResult tooMuch = LevelArea.tooMuch(todo.size());

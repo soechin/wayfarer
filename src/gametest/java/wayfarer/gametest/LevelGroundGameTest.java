@@ -62,6 +62,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
 			leavesWhatCarriesAHouseAbove(ctx, server, mcp);
 			leavesStoneWithoutAPickaxe(ctx, server, mcp);
+			knowsATreeUntilItIsGone(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
 			digsWhatFalls(ctx, server, mcp);
@@ -193,6 +194,27 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkStart("OK dug=2 placed=0 left=2 pos=", reply, "stone by hand");
 		checkEnd(" hint=\"craft a wooden_pickaxe or a better one" + AGAIN + ", or leave it there\"\ngot\n- dirt n=1\nleft\n- stone n=2 at=0..1,251,-1 "
 			+ "why=\"with what you carry, it would break and drop nothing; it takes a wooden_pickaxe or a better one\"", reply, "stone by hand");
+	}
+
+	/** It has room for two of the four logs. Then the leaves decay, and later a wall of the same logs is built where the tree was. */
+	private static void knowsATreeUntilItIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		BlockPos leaves = new BlockPos(1, FEET + 3, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 3, 0), "oak_log");
+		placeAsGenerated(ctx, server, leaves, "oak_leaves[persistent=false,distance=1]");
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stick 64"));
+		items.set(0, "iron_axe");
+		items.set(1, "oak_log 62");
+		carry(ctx, server, 0, items);
+		JsonObject area = area(-1, -1, 1, 1, Y, 5);
+		checkStart("OK dug=2 placed=0 left=3 stopped=inventory_full pos=", mcp.call(ctx, "level_ground", area), "half a tree");
+		placeAsGenerated(ctx, server, leaves, "air");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		checkStart("OK dug=2 placed=0 pos=", mcp.call(ctx, "level_ground", area), "the rest of the tree without leaves");
+		GotoDriver.teleport(ctx, server, -4, FEET, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 0), "oak_log");
+		checkStart("ERR NOT_LEVELED | nothing was dug or placed, and 2 blocks are left: oak_log n=2 at=0,251..252,0 why=\"no leaves grow on it, so it may be a part of a building\"",
+			mcp.call(ctx, "level_ground", area), "logs where the tree was");
 	}
 
 	private static void leavesWhatIsBuiltAndWhatCarriesIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

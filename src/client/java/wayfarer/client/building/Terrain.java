@@ -65,6 +65,7 @@ final class Terrain extends Plot {
 		Todo todo = new Todo(new LinkedHashSet<>(), new ArrayList<>(), new ArrayList<>());
 		Map<BlockState, LevelRules.Kind> kinds = new IdentityHashMap<>();
 		Box all = area.all();
+		trees.forgetGone(player.level());
 		// From the top down, because what is built holds what carries it, also when it stands right on top of the area.
 		for (BlockPos column : BlockPos.betweenClosed(all.x1(), all.y1(), all.z1(), all.x2(), all.y1(), all.z2())) {
 			BlockPos above = column.atY(all.y2() + 1);
