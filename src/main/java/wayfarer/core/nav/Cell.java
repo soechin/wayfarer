@@ -115,7 +115,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	}
 
 	/** Whether a player who is in it swims. */
-	boolean isWater() {
+	public boolean isWater() {
 		return kind == Kind.WATER || kind == Kind.WATERFALL;
 	}
 

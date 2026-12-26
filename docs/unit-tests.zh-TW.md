@@ -702,7 +702,24 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `whatALaterRoadDoesNotDigAwayComesFirst` | 不是天然的方塊排在天然的前面 |
+| `onTheGroundTheNaturalOnesComeFirst` | 在地面上，天然的方塊排在兩種不是天然的前面，而且一種都沒少 |
+| `aBlockIsLikeWhatItDrops` | 鵝卵石算跟石頭同樣，泥土算跟草地同樣，閃長岩跟自己同樣 |
+
+### FlooringTest
+
+開路時要放其中哪一種；`mine` 補自己挖的洞時也一樣。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onTheGroundTheSameAsBelowComesFirst` | 下面是深板岩時用深板岩碎石，不管旁邊是什麼 |
+| `thenTheSameAsBeside` | 沒有的話，旁邊是草地就用泥土 |
+| `thenAnyNaturalOne` | 兩種都沒有時，凝灰岩排在鵝卵石前面 |
+| `thenWhatIsLeft` | 沒有別的時放鵝卵石，不放木材 |
+| `withoutAFittingBlockThereIsNone` | 不放木材和礫石 |
+| `overADeepDropTheFirstOfAllIsPlaced` | 下方深到會摔傷時，鵝卵石排在跟旁邊同樣的泥土前面 |
+| `overAPitItIsAsOnTheGround` | 下方是 2 格深的坑時，仍然用泥土 |
+| `overLavaTheFirstOfAllIsPlaced` | 熔岩上方用鵝卵石 |
+| `overWaterTheFirstOfAllIsPlaced` | 水上方用鵝卵石 |
 
 ### DarknessTest
 

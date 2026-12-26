@@ -3,13 +3,22 @@ package wayfarer.core.road;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class FloorBlocksTest {
 	@Test
-	void whatALaterRoadDoesNotDigAwayComesFirst() {
-		List<Boolean> natural = FloorBlocks.ALL.stream().map(NaturalBlocks.ALL::contains).toList();
-		assertEquals(natural.stream().sorted().toList(), natural);
+	void onTheGroundTheNaturalOnesComeFirst() {
+		List<Boolean> natural = FloorBlocks.ON_GROUND.stream().map(NaturalBlocks.ALL::contains).toList();
+		assertEquals(List.of(true, true, true, true, true, true, false, false), natural);
+		assertEquals(Set.copyOf(FloorBlocks.ALL), Set.copyOf(FloorBlocks.ON_GROUND));
+	}
+
+	@Test
+	void aBlockIsLikeWhatItDrops() {
+		assertEquals("cobblestone", FloorBlocks.like("stone"));
+		assertEquals("dirt", FloorBlocks.like("grass_block"));
+		assertEquals("diorite", FloorBlocks.like("diorite"));
 	}
 }

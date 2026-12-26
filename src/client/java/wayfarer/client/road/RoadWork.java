@@ -4,6 +4,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
@@ -67,6 +68,8 @@ final class RoadWork implements Action {
 	private final RoadAim aim;
 	/** The places where a block could not be dug or placed, so that the road leads around them from then on. */
 	private final Set<Pos> kept;
+	/** Where it has placed blocks. */
+	private final Set<Pos> own = new HashSet<>();
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
 	private RoadPlan plan;
@@ -155,13 +158,16 @@ final class RoadWork implements Action {
 
 	/** Looks at what is left to do, only to show it. */
 	private void look() {
-		RoadGround ground = new RoadGround(player, aim, kept);
+		RoadGround ground = new RoadGround(player, aim, kept, own);
 		Pos place = Walking.place(player, ground);
 		RoadPlan.Left left = plan.left(ground, place);
 		List<Way.Spot> ahead = Stream.concat(Stream.of(place), left.route().stream()).map(at -> Way.Spot.of(ground, at)).toList();
 		int all = progress.trip().left(progress.trip().origin());
 		way = new Way(ahead, Way.Spot.of(ground, target()), Math.max(0, all - progress.trip().left(place)), all);
-		work = new Work(left.dig(), left.place(), RoadBlocks.first(player).map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null), List.of());
+		// One look for all of them, that of the next one.
+		BlockState floor = left.place().stream().findFirst().flatMap(next -> RoadBlocks.at(player, ground, next))
+			.map(id -> Block.byItem(Carried.item(id)).defaultBlockState()).orElse(null);
+		work = new Work(left.dig(), left.place(), floor, List.of());
 	}
 
 	/** Goes on with the small thing, and takes note of how it ended if it did. In the {@code last} tick it ends in any case. */
@@ -176,8 +182,12 @@ final class RoadWork implements Action {
 			progress.failed();
 			if (block != null) keep(result, CALL_AGAIN);
 		} else if (block != null) {
-			if (places) placed++;
-			else dug++;
+			if (places) {
+				placed++;
+				own.add(block);
+			} else {
+				dug++;
+			}
 		}
 		running = null;
 		lights = false;
@@ -185,7 +195,7 @@ final class RoadWork implements Action {
 
 	/** Looks at the world and begins the next small thing, or goes on searching; answers the reply when the work is over. */
 	private ToolResult next() {
-		RoadGround ground = new RoadGround(player, aim, kept);
+		RoadGround ground = new RoadGround(player, aim, kept, own);
 		Pos place = Walking.place(player, ground);
 		if (progress.isOver(place)) return report(place);
 		if (ground.swims(place)) return ashore(ground, place);
@@ -209,7 +219,7 @@ final class RoadWork implements Action {
 			// Beside the block that holds them up, the player could stand on the one to dig, or not see where it is or has to go.
 			case RoadPlan.Next.Dig _, RoadPlan.Next.Place _ when !inside -> walk(ground, place, List.of());
 			case RoadPlan.Next.Dig(Pos dig) -> dig(ground, dig);
-			case RoadPlan.Next.Place(Pos floor) -> place(floor);
+			case RoadPlan.Next.Place(Pos floor) -> place(ground, floor);
 			case RoadPlan.Next.Walk(List<Pos> route) -> walk(ground, place, route);
 			case RoadPlan.Next.LookAgain() -> {
 				search = new WideningSearch(ground, progress.trip(), plan.before(place), place);
@@ -255,9 +265,9 @@ final class RoadWork implements Action {
 		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
 	}
 
-	/** Begins to place the block that {@link RoadBlocks#first} answers, which there is by then. */
-	private void place(Pos floor) {
-		begin(Placing.ready(player, BlockSurroundings.at(floor), new WantedBlock(RoadBlocks.first(player).orElseThrow(), Map.of())), floor, true);
+	/** Begins to place the block that {@link RoadBlocks#at} answers, which there is by then. */
+	private void place(RoadGround ground, Pos floor) {
+		begin(Placing.ready(player, BlockSurroundings.at(floor), new WantedBlock(RoadBlocks.at(player, ground, floor).orElseThrow(), Map.of())), floor, true);
 	}
 
 	/** Begins with one block, or keeps the place as it is, which only the rules for a single block tell for some. */

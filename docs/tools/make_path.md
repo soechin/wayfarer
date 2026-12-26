@@ -155,15 +155,15 @@ It places like [place_block](place_block.md#how-it-places): the player sneaks, l
 
 ### What it places
 
-The first of these that the player carries:
+`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
 
-1. `cobblestone`
-2. `cobbled_deepslate`
-3. `dirt`
-4. `netherrack`
+- **On the ground**, so that it looks as before, the first of these:
+  1. The same as below, or else as beside it. For stone that is cobblestone, for deepslate cobbled deepslate, for grass dirt: what they drop.
+  2. Another natural one: andesite, diorite, granite, tuff, dirt, netherrack.
+  3. Cobblestone, then cobbled deepslate.
+- **Where the floor hangs**, over a deep drop, lava or water, the first in the order at the top. Cobblestone and cobbled deepslate are not natural, so a later road does not dig them away. The fireball of a ghast destroys only dirt and netherrack (calculated).
 
-- The first two are not natural, so a later road does not dig them away, and the fireball of a ghast does not destroy them (calculated).
-- This uses up cobblestone that the player may need for something else.
+A road never digs away what it has placed itself in the same call.
 
 ### How many blocks it takes
 
@@ -222,10 +222,10 @@ When it ends for any reason, the keyboard input comes back.
 
 ### Known problems
 
-- What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does a bridge of dirt or netherrack from an earlier call.
+- What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does what an earlier call has placed, unless it is of cobblestone or cobbled deepslate.
 - It does not see a painting or an item frame on a block that it digs. These drop.
 - It puts blocks into still water on its way, also where it could walk around, because one block takes less time than two turns. So a field, a ditch or a pool that never runs dry can lose its water.
-- It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With plenty of blocks, 1 of 223 roads could not be walked back (measured outside the game).
+- It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With 64 of each kind of block, 5 of 2,987 roads could not be walked back, and a second road cut 4 of 2,976 (measured outside the game on saved terrain).
 - Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
 - Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
 - Gravel that comes down beside the way can block or take away a part of the road that was walked already.

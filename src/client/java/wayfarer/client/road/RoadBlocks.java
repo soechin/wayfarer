@@ -1,8 +1,11 @@
 package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.road.Flooring;
 
 import java.util.Optional;
 
@@ -11,8 +14,9 @@ public final class RoadBlocks {
 	private RoadBlocks() {
 	}
 
-	/** Id of the first of the {@link FloorBlocks} that the player carries, which is the one to place, if there is any. */
-	public static Optional<String> first(LocalPlayer player) {
-		return FloorBlocks.ALL.stream().filter(block -> Carried.count(player, Carried.item(block)) > 0).findFirst();
+	/** Id of the block that the player carries to place at {@code floor}, if there is any, see {@link Flooring}. */
+	public static Optional<String> at(LocalPlayer player, Grid grid, Pos floor) {
+		return Flooring.block(grid, floor, pos -> BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(pos))),
+			id -> Carried.count(player, Carried.item(id)) > 0);
 	}
 }

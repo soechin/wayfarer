@@ -435,8 +435,8 @@ final class MineWork implements Action {
 	/** Places a block where ore was a part of the way back, so that there is no hole in it; answers whether there was one and the player has a block. */
 	private boolean mend() {
 		Pos hole = holes.poll();
-		Optional<String> block = RoadBlocks.first(player);
-		if (hole == null || block.isEmpty()) return false;
+		Optional<String> block = hole == null ? Optional.empty() : RoadBlocks.at(player, new MineGrid(player), hole);
+		if (block.isEmpty()) return false;
 		// When it cannot be placed, there is a hole.
 		begin(Placing.ready(player, BlockSurroundings.at(hole), new WantedBlock(block.get(), Map.of())), _ -> {
 		});

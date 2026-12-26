@@ -702,7 +702,24 @@ Which blocks a road places.
 
 | Test | What it checks |
 |---|---|
-| `whatALaterRoadDoesNotDigAwayComesFirst` | The blocks that are not natural come before those that are |
+| `onTheGroundTheNaturalOnesComeFirst` | On the ground the natural blocks come before the two that are not, and none is missing |
+| `aBlockIsLikeWhatItDrops` | Cobblestone counts as like stone, dirt as like grass, and diorite as like itself |
+
+### FlooringTest
+
+Which of them a road places, and `mine` in the hole that it has dug.
+
+| Test | What it checks |
+|---|---|
+| `onTheGroundTheSameAsBelowComesFirst` | Over deepslate it is cobbled deepslate, whatever is beside it |
+| `thenTheSameAsBeside` | Without that, it is dirt beside grass |
+| `thenAnyNaturalOne` | Without either, tuff comes before cobblestone |
+| `thenWhatIsLeft` | Cobblestone is placed when there is nothing else, and planks are not |
+| `withoutAFittingBlockThereIsNone` | Planks and gravel are not placed |
+| `overADeepDropTheFirstOfAllIsPlaced` | Over a drop that hurts, cobblestone comes before the dirt that is like what is beside it |
+| `overAPitItIsAsOnTheGround` | Over a pit 2 blocks deep it is still dirt |
+| `overLavaTheFirstOfAllIsPlaced` | Cobblestone over lava |
+| `overWaterTheFirstOfAllIsPlaced` | Cobblestone over water |
 
 ### DarknessTest
 

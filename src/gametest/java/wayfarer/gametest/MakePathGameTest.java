@@ -224,7 +224,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		int air = count(server, Blocks.AIR);
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, GAP - 1)) + "; what it left alone, not always in the way: blocks that are not natural, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack), then"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff, dirt, netherrack), then"
 			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
 		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
 	}
@@ -316,7 +316,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		BlockPos behind = new BlockPos(0, FEET, border - 1);
 		check("ERR NO_PATH | no way to " + text(behind) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, wall - 1)) + "; what it left alone, not always in the way: blocks that you cannot break, places without a"
-			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, dirt, netherrack), then"
+			+ " floor, for which you carry too few blocks | hint=get more blocks to place (cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff, dirt, netherrack), then"
 			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, behind), "behind a wall as wide as the world");
 		BlockPos beyond = new BlockPos(0, FEET, -border - 1);
 		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=call get_surroundings to look around, then pick another target",
