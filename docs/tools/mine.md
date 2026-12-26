@@ -121,7 +121,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - What other blocks drop that are in the way comes along only by chance.
 - Whether a drop falls into lava is looked up straight below the block only.
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
-- A hole that cannot be mended from three places stays.
+- A hole stays when something is in the way of the block, such as a mob in it, which takes 3 seconds to find out, or when it is out of sight from three places. After three holes in a row with something in the way, it mends no more in that call. So this costs about 9 seconds, or more where others in between can be mended.
 - A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`.
 - When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
 - A vein to which two ways in a row could not be dug is left.
@@ -159,6 +159,7 @@ On a rock at y=250.
 - A vein 6 blocks below the player: afterward `goto` brings them up again.
 - A step of a stairway, as an earlier call leaves it, is of coal ore two blocks deep: both are mined, and `goto` still walks up the stairs.
 - Coal ore all over the floor of a cave of diorite, 5 by 3 blocks and up to 3 deep: all 18 are mined, and the whole floor is of diorite again, although the player carries cobblestone, too.
+- Five blocks of coal ore in the floor of a cave, each with a tiny armor stand in it that keeps other blocks out: all are mined, the holes stay, and it takes at most 35 seconds instead of the whole time of a call.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.

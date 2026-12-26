@@ -58,6 +58,11 @@ public class MineGameTest implements FabricClientGameTest {
 	 * Design choice: about twice as long as it takes. Cost: a player who is a little slow is not noticed.
 	 */
 	private static final int HIGH_TREE_TICKS = 600;
+	/**
+	 * Measured: 336 to 352 ticks. It took 1,084 to 1,096, which is as long as a call may take, when each hole was tried from three places. Design choice: about
+	 * halfway between. Cost: a player who is a little slow is not noticed.
+	 */
+	private static final int BLOCKED_HOLES_TICKS = 700;
 	/** Longer than ore takes with a stone pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
 
@@ -76,6 +81,7 @@ public class MineGameTest implements FabricClientGameTest {
 			digsDownToAVeinAndCanWalkBack(ctx, server, mcp);
 			keepsAWayThatLeadsOverOre(ctx, server, mcp);
 			keepsTheFloorOfACave(ctx, server, mcp);
+			givesUpHolesThatCannotBeMended(ctx, server, mcp);
 			lightsTheWayToAVein(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
@@ -160,6 +166,26 @@ public class MineGameTest implements FabricClientGameTest {
 			Block floor = server.computeOnServer(l -> l.overworld().getBlockState(pos).getBlock());
 			if (floor != Blocks.DIORITE) throw new AssertionError("the floor of the cave should be of diorite again, but at " + text(pos) + " is " + floor);
 		}
+	}
+
+	/** In each block of the ore is an armor stand, so low that the player looks over it when they mine, which keeps any other block out of its place. */
+	private static void givesUpHolesThatCannotBeMended(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos middle = new BlockPos(0, Y - 6, 0);
+		fill(server, middle.offset(-4, 1, -2), middle.offset(4, 3, 2), "air");
+		List<BlockPos> ore = BlockPos.betweenClosedStream(middle.west(2), middle.east(2)).map(BlockPos::immutable).toList();
+		for (BlockPos pos : ore) {
+			placeAsGenerated(ctx, server, pos, "coal_ore");
+			server.runCommand("summon armor_stand " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " {NoGravity:1b,attributes:[{id:\"minecraft:scale\",base:0.1}]}");
+		}
+		teleport(ctx, server, -4, middle.getY() + 1, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
+		long start = time(ctx);
+		checkAll(mine(ctx, mcp, middle), "coal_ore", ore.size(), "coal", "with holes that cannot be mended");
+		long ticks = time(ctx) - start;
+		if (ticks > BLOCKED_HOLES_TICKS) throw new AssertionError("holes that cannot be mended should be given up within " + BLOCKED_HOLES_TICKS + " ticks, but it took " + ticks);
+		checkCount(server, Blocks.COBBLESTONE, 0, "blocks in holes that cannot be mended");
+		server.runCommand("kill @e[type=armor_stand]");
 	}
 
 	/** The whole way is there already, so that the player only walks: one torch where they set out, and one on the way. */

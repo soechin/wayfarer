@@ -11,6 +11,7 @@ import wayfarer.client.road.RoadBlocks;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
 import wayfarer.core.mining.Attempts;
+import wayfarer.core.mining.MineProgress;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
@@ -34,6 +35,8 @@ final class Holes {
 	private final Access access;
 	private final Set<Pos> holes = new HashSet<>();
 	private final Attempts attempts = new Attempts();
+	/** How it goes with mending alone, so that what is in the way of that does not keep the player from mining. */
+	private final MineProgress progress = new MineProgress();
 
 	Holes(LocalPlayer player, Access access) {
 		this.player = player;
@@ -44,8 +47,11 @@ final class Holes {
 		holes.add(hole);
 	}
 
-	/** Those that are still there and may still be mended, the nearest to that place first. Gravel can have filled one. */
+	/**
+	 * Those that are still there and may still be mended, the nearest to that place first; none once several in a row could not be. Gravel can have filled one.
+	 */
 	List<Pos> open(Grid grid, Pos place) {
+		if (progress.isStuck()) return List.of();
 		holes.removeIf(hole -> grid.standable(hole.up(1)));
 		return holes.stream().filter(attempts::isOpen).sorted(Comparator.comparingDouble(hole -> hole.distance(place))).toList();
 	}
@@ -68,11 +74,21 @@ final class Holes {
 
 	/** Takes note that none of those for which the place seemed right can be mended from there. */
 	void failed(Grid grid, Pos place, List<Pos> open) {
-		open.stream().filter(hole -> fits(grid, place, hole)).forEach(hole -> failed(hole, place, "it is out of sight or reach"));
+		open.stream().filter(hole -> fits(grid, place, hole)).forEach(hole -> attempts.failed(hole, place, "it is out of sight or reach"));
 	}
 
-	void failed(Pos hole, Pos place, String why) {
-		attempts.failed(hole, place, why);
+	void mended() {
+		progress.worked();
+	}
+
+	/**
+	 * Leaves the hole, because placing a block there has begun and failed. Design choice: not from another place either. To find that out takes 3 seconds
+	 * ({@code WaitLimits.BLOCKED}), and what is in the way, such as a mob in the hole, is so from everywhere. Cost: the hole stays although the mob may
+	 * leave.
+	 */
+	void giveUp(Pos hole, String why) {
+		attempts.giveUp(hole, why);
+		progress.failed();
 	}
 
 	/** Whether the player can place a block in the hole from there, as far as that can be told from elsewhere. */
