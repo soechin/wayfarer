@@ -168,7 +168,7 @@ left
 - 沙子上面疊著礫石，礫石會從範圍上方掉下來：全部挖掉。
 - 從上面挖 4 格深的坑：剛好留下 3 階階梯，`goto` 走得出來。
 - 只放得下兩塊鵝卵石：挖兩塊就以 `stopped=inventory_full` 停下，地上沒有東西。再呼叫一次會被拒絕。挖路上山的途中也一樣。
-- 三個洞只有一塊泥土：`stopped=no_blocks`，下一步一字不差。
+- 三個洞只有一塊泥土：`stopped=no_blocks`，下一步一字不差。呼叫之前就躺在那裡的泥土不會去撿。
 - 洞裡有村民：填好另一個洞，這一個留著並寫出原因。
 - 正在挖時呼叫 `build`：`ERR BUSY`，原本那次照樣繼續。
 - 挖到一半按 B 就停下，錯誤會寫出做了多少，鍵盤恢復正常。再呼叫一次就做完剩下的，也撿起第一次留下的東西。
@@ -179,5 +179,7 @@ left
 - 有生物攻擊。那時每個動作都以同樣的方式結束，在哪裡檢查見 [README](README.zh-TW.md#共用規則的測試)。
 - `stopped=time_up`，因為要等 2 分鐘才會發生。這由 `WorkProgressTest` 和 `LevelReportTest` 檢查；同樣的呼叫會接著做，由暫停那一項檢查。
 - `stopped=stuck`、快壞的工具，以及沒有載入的地方。這些是 `WorkProgressTest` 和 `LevelRulesTest` 裡的規則。
+- 在掉落物消失之前先去撿，因為也要等好幾分鐘。這條規則由 `DugItemsTest` 檢查。
+- 玩家面前不會出現超過一階深的洞。這條規則由 `DigOrderTest` 檢查。
 - 被畫或生物擋住的方塊。這跟 [tear_down](tear_down.zh-TW.md#teardowngametest) 的做法一樣，在那裡檢查。
 - 每種原因的下一步，見 [unit-tests.zh-TW.md](../unit-tests.zh-TW.md) 的 `LevelRulesTest`。

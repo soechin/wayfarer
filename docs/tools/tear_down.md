@@ -156,7 +156,7 @@ How much one call takes down, measured with iron tools:
 
 On a stone floor at y=250. After each scene the whole place is compared: what was to go is gone, and nothing else is changed. The house, the bridge, the pole, the tower and the block high up are taken down with haste, because how long digging takes is not checked there.
 
-- A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
+- A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table, a furnace with coal in it and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the furnace, the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
 - A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
@@ -165,6 +165,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A wall with a painting and an armor stand in front of it: all of it goes, taken from the free side, and the player has the painting.
 - A wall with an item frame on both sides of each block: all 36 blocks go, and the player has all 72 frames.
 - A villager in front of blocks at the end of a tunnel: when it stays, they are left with the reason. When it goes away while the player waits, they go.
+- Sand on planks, both named: the sand falls and is dug where it lies then, and counts once.
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.
@@ -182,6 +183,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 
 - `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `TearReportTest` check it, and the scene with the pause checks that the same call goes on.
 - Items that are picked up early so that they do not vanish, for the same reason. The rule is in `DugItemsTest`. Measured once with the house of two storeys above, which took 6 calls: in the end the player had everything that its 645 blocks drop.
+- What only holds on to something else goes first. The order cannot be seen in the reply.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `TearRulesTest`.
 - The next step after each reason, see `TearRulesTest` in [unit-tests.md](../unit-tests.md).

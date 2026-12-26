@@ -168,7 +168,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.
 - With room for two more cobblestones, it stops after two with `stopped=inventory_full`, and nothing lies around. The next call is refused. The same on the way up into a hill.
-- One block of dirt for three holes: `stopped=no_blocks` with the exact next step.
+- One block of dirt for three holes: `stopped=no_blocks` with the exact next step. Dirt that lay there before the call is not picked up.
 - A villager in a hole: the other hole is filled, and this one is left with the reason.
 - `build` while it digs: `ERR BUSY`, and it goes on.
 - Pressing B while it digs stops it, the error says how much is done, and the keyboard input is back. The next call does the rest and picks up what the first one has left.
@@ -179,5 +179,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `LevelReportTest` check it, and the scene with the pause checks that the same call goes on.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `LevelRulesTest`.
+- Items that are picked up early so that they do not vanish, because that takes minutes, too. The rule is in `DugItemsTest`.
+- That no hole deeper than one step comes to be in front of the player. The rule is in `DigOrderTest`.
 - What is behind a painting or a mob. That works the same in [tear_down](tear_down.md#teardowngametest), where it is checked.
 - The next step after each reason, see `LevelRulesTest` in [unit-tests.md](../unit-tests.md).

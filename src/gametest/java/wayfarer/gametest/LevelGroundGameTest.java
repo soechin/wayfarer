@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.road.FloorBlocks;
 
@@ -335,10 +337,13 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "cobblestone 64, iron_pickaxe 1, stick 2176", "a hill with room for three");
 	}
 
+	/** More of them lie there, but the player may have thrown them away. */
 	private static void tellsThatBlocksForHolesAreMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, -3, 0);
 		fill(ctx, server, new BlockPos(0, Y, 0), new BlockPos(2, Y, 0), "air");
 		carry(ctx, server, 0, List.of("dirt 1"));
+		server.runCommand("summon item 2.5 " + FEET + " 2.5 {Item:{id:\"minecraft:dirt\",count:5}}");
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(new BlockPos(2, FEET, 2))).isEmpty());
 		String reply = mcp.call(ctx, "level_ground", area(0, -2, 2, 2, Y, 2));
 		checkStart("OK dug=0 placed=1 with=dirt left=2 stopped=no_blocks pos=", reply, "a block for three holes");
 		checkEnd(" hint=\"get one of these for each hole: " + String.join(", ", FloorBlocks.ALL) + AGAIN + "\"\nleft\n- floor n=2 at=1..2,250,0", reply,

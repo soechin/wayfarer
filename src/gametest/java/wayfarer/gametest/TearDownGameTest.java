@@ -66,6 +66,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			getsPastWhatHangsAndStandsInFront(ctx, server, mcp);
 			getsPastItemFramesOnBothSides(ctx, server, mcp);
 			waitsForAMobInTheWay(ctx, server, mcp);
+			countsWhatFallsOnce(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatItHasNoToolFor(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
@@ -105,13 +106,15 @@ public class TearDownGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, chest, "chest");
 		server.runCommand("item replace block " + chest.getX() + " " + chest.getY() + " " + chest.getZ() + " container.0 with diamond 5");
 		carry(ctx, server, 0, List.of("diamond_pickaxe", "dirt 4"));
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET + 1, 7), "furnace");
+		server.runCommand("item replace block 1 " + (FEET + 1) + " 7 container.1 with coal 5");
 		String around = " at=-5..5,251..256,-1..9\n";
 		String reply = mcp.call(ctx, "tear_down", blocks("cobblestone" + around + "glass" + around + "torch" + around + "oak_door" + around + "red_carpet" + around + "red_bed" + around
-			+ "crafting_table" + around + "chest" + around + "- grass_block n=81 at=-4..4,250,0..8"));
+			+ "crafting_table" + around + "furnace" + around + "chest" + around + "- grass_block n=81 at=-4..4,250,0..8"));
 		// Floor and roof of 9 by 9, walls of 32 by 4 less the doorway and two windows, which is 286, the windows, and 10 things in and at them.
-		checkStart("OK broke=298 left=82 pos=", reply, "a house");
-		checkEnd("\nleft\n- chest at=2,252,7 why=\"" + CAN_HOLD + "\"\n- grass_block n=81 at=-4..4,250,0..8 why=\"" + NATURAL + "\"", reply, "a house");
-		checkThere(server, "after a house", "grass_block at=-6..6,250,-2..10", "chest at=2,252,7");
+		checkStart("OK broke=298 left=83 pos=", reply, "a house");
+		checkEnd("\nleft\n- furnace at=1,252,7 why=\"" + CAN_HOLD + "\"\n- chest at=2,252,7 why=\"" + CAN_HOLD + "\"\n- grass_block n=81 at=-4..4,250,0..8 why=\"" + NATURAL + "\"", reply, "a house");
+		checkThere(server, "after a house", "grass_block at=-6..6,250,-2..10", "furnace at=1,252,7", "chest at=2,252,7");
 		if (!server.computeOnServer(s -> s.overworld().getBlockEntity(chest) instanceof Container box && box.getItem(0).getCount() == 5)) {
 			throw new AssertionError("a house: the chest should still have what was in it");
 		}
@@ -269,6 +272,16 @@ public class TearDownGameTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		removeVillager(ctx, server, before);
 		checkStart("OK broke=2 pos=", mcp.await(ctx, "tear_down", tearing), "a mob that goes away");
+	}
+
+	/** The sand comes down when the block below it goes, and is dug where it lies then. */
+	private static void countsWhatFallsOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 2, 0), "oak_planks");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 3, 0), "sand");
+		carry(ctx, server, 0, List.of("iron_shovel"));
+		checkStart("OK broke=2 pos=", mcp.call(ctx, "tear_down", natural("oak_planks at=0,251..254,0\nsand at=0,251..254,0")), "sand on a block");
+		checkThere(server, "after sand on a block");
 	}
 
 	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
