@@ -715,6 +715,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `onTheGroundTheNaturalOnesComeFirst` | 在地面上，天然的方塊排在兩種不是天然的前面，而且一種都沒少 |
+| `whatTheFireballOfAGhastDestroysHangsOnlyWithoutAnyOther` | 懸空的地板，泥土和地獄石排在最後兩個 |
 | `aBlockIsLikeWhatItDrops` | 鵝卵石算跟石頭同樣，泥土算跟草地同樣，閃長岩跟自己同樣 |
 
 ### FlooringTest

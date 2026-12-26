@@ -715,6 +715,7 @@ Which blocks a road places.
 | Test | What it checks |
 |---|---|
 | `onTheGroundTheNaturalOnesComeFirst` | On the ground the natural blocks come before the two that are not, and none is missing |
+| `whatTheFireballOfAGhastDestroysHangsOnlyWithoutAnyOther` | Dirt and netherrack are the last two for a floor that hangs |
 | `aBlockIsLikeWhatItDrops` | Cobblestone counts as like stone, dirt as like grass, and diorite as like itself |
 
 ### FlooringTest

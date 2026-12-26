@@ -155,11 +155,11 @@ It places like [place_block](place_block.md#how-it-places): the player sneaks, l
 
 ### What it places
 
-`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
+`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `basalt`, `blackstone`, `end_stone`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
 
 - **On the ground**, so that it looks as before, the first of these:
   1. The same as below, or else as beside it. For stone that is cobblestone, for deepslate cobbled deepslate, for grass dirt: what they drop.
-  2. Another natural one: andesite, diorite, granite, tuff, dirt, netherrack.
+  2. Another natural one: andesite, diorite, granite, tuff, basalt, blackstone, end stone, dirt, netherrack.
   3. Cobblestone, then cobbled deepslate.
 - **Where the floor hangs**, over a deep drop, lava or water, the first in the order at the top. Cobblestone and cobbled deepslate are not natural, so a later road does not dig them away. The fireball of a ghast destroys only dirt and netherrack (calculated).
 
@@ -270,6 +270,7 @@ Bridges:
 
 - Over a gap 6 blocks wide with lava 3 blocks below, with 64 cobblestone: it arrives, each row of the gap has 3 blocks side by side, and there is as much lava as before. Then `goto` walks back over the bridge and there again.
 - Over a lake of lava 6 blocks wide, where planks above keep the bridge on the lake and pale hanging moss hides where to click. It arrives, the bridge is 3 blocks wide, and no lava flows.
+- Over the first gap with 6 basalt, 6 blackstone and 64 end stone: it arrives, each row has 3 of these side by side, and all the basalt and blackstone are in the bridge.
 - Over the first gap without blocks: the reply is exactly the `NO_PATH` error, which says which blocks to get. Nothing is dug or placed.
 - To the edge of the gap, where the target is in grass: the grass is dug, and a block placed beyond the edge.
 

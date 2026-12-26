@@ -8,10 +8,11 @@ import java.util.stream.Stream;
 public final class FloorBlocks {
 	/**
 	 * In the order for a floor that hangs. Design choice: the first two are not natural, so that a later road does not dig them away. All but the last two
-	 * withstand the fireball of a ghast. Derived from {@code ServerExplosion}: it can take away 1.3 at most, and these blocks take (6 + 0.3) * 0.3 = 1.89,
-	 * but dirt (0.5) and netherrack (0.4) less than 0.3. Cost: this uses up cobblestone that the player may need for something else.
+	 * withstand the fireball of a ghast. Derived from {@code ServerExplosion}: it can take away 1.3 at most, and the weakest of these blocks, basalt, takes
+	 * (4.2 + 0.3) * 0.3 = 1.35, but dirt (0.5) and netherrack (0.4) less than 0.3. Cost: this uses up cobblestone that the player may need for something else.
 	 */
-	public static final List<String> ALL = List.of("cobblestone", "cobbled_deepslate", "andesite", "diorite", "granite", "tuff", "dirt", "netherrack");
+	public static final List<String> ALL = List.of("cobblestone", "cobbled_deepslate", "andesite", "diorite", "granite", "tuff",
+		"basalt", "blackstone", "end_stone", "dirt", "netherrack");
 	/**
 	 * In the order for the ground: the natural ones first. Design choice: players hardly need these for anything else. Cost: the road of a later call may
 	 * dig them away, although that counts for more, see {@link Digging}. Measured outside the game on saved terrain, with such a call after each of 2,976
