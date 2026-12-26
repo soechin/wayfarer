@@ -10,7 +10,7 @@ import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
-import wayfarer.client.control.RestInput;
+import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
@@ -75,12 +75,8 @@ final class MineWork implements Action {
 	private final Gathering gathering;
 	private final Pillar pillar;
 	private final Torches torches;
-	private final ClientInput rest = new RestInput();
-	/** The small thing that the player is doing, or null while they look at the world. */
-	private Action running;
-	/** What to do with how it ended. */
-	private Consumer<ToolResult> ended;
-	/** Whether it is a walk. */
+	private final SmallThings doing = new SmallThings();
+	/** Whether the player is walking. */
 	private boolean walks;
 	/** Why no further block is begun, or null. */
 	private Stop stop;
@@ -135,7 +131,7 @@ final class MineWork implements Action {
 
 	@Override
 	public Way way() {
-		return running == null ? null : running.way();
+		return doing.running() == null ? null : doing.running().way();
 	}
 
 	@Override
@@ -145,12 +141,12 @@ final class MineWork implements Action {
 
 	@Override
 	public Work work() {
-		return running == null ? null : running.work();
+		return doing.running() == null ? null : doing.running().work();
 	}
 
 	@Override
 	public ClientInput input() {
-		return running == null ? rest : running.input();
+		return doing.input();
 	}
 
 	@Override
@@ -162,34 +158,23 @@ final class MineWork implements Action {
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		if (player.onGround()) trail.add(BlockSurroundings.pos(player.getOnPos()));
-		if (running != null && !lightWay()) goOn();
-		ToolResult reply = running == null ? next() : null;
+		if (doing.running() != null && !lightWay()) doing.goOn();
+		ToolResult reply = doing.running() == null ? next() : null;
 		if (reply != null || !last) return reply;
-		if (running != null) running.interrupted(Interruption.CANCELLED);
+		doing.interrupt(Interruption.CANCELLED);
 		if (stop == null) stop = Stop.TIME_UP;
 		return report();
 	}
 
-	private void goOn() {
-		ToolResult result = running.tick();
-		if (result == null) return;
-		running = null;
-		ended.accept(result);
-	}
-
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		if (running != null) running.interrupted(why);
+		doing.interrupt(why);
 		return report(left()).addTo(why.reply(doing(), ErrorCode.NOT_MINED));
 	}
 
-	/** Begins with a small thing, so that it goes on in this tick already. */
 	private void begin(Ready ready, Consumer<ToolResult> ended) {
 		walks = false;
-		this.ended = ended;
-		running = ready.action();
-		if (running == null) ended.accept(ready.answer());
-		else goOn();
+		doing.begin(ready, ended);
 	}
 
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
@@ -539,7 +524,7 @@ final class MineWork implements Action {
 		begin(Ready.to(Walking.along(player, grid, Goal.at(end(place, steps)), place, steps, true)), result -> {
 			if (!result.ok()) progress.failed();
 		});
-		walks = running != null;
+		walks = doing.running() != null;
 	}
 
 	private ToolResult report() {
