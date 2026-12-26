@@ -171,6 +171,9 @@ class LevelRulesTest {
 		assertHint("repair that tool, or craft another one like it" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.WEARS_OUT, "iron_pickaxe"));
 		assertHint(fluid, LevelRules.below("water"));
 		assertHint("call make_path to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
+		assertHint("call make_path to a place on another side of it, or get 3 blocks such as dirt to get at it from above" + AGAIN + ", or leave it there",
+			LevelRules.inFront("painting at 1,64,0", false));
+		assertHint("go on with something else; when that has gone away, call level_ground again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
 		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());
@@ -184,6 +187,12 @@ class LevelRulesTest {
 	@Test
 	void aHoleBelowWaterTellsThatTheWaterIsInTheWay() {
 		assertEquals("level_ground takes away no water, and there is some on top of it", LevelRules.below("water"));
+	}
+
+	@Test
+	void whatIsInFrontOfABlockIsNamed() {
+		assertEquals("painting at 1,64,0 is in front of it, wherever you can stand", LevelRules.inFront("painting at 1,64,0", false));
+		assertEquals("villager at 1,64,0 does not go away from in front of it", LevelRules.inFront("villager at 1,64,0", true));
 	}
 
 	private static void assertHint(String hint, String why) {

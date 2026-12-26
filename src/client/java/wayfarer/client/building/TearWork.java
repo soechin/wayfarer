@@ -142,7 +142,7 @@ final class TearWork extends DigWork {
 	boolean goOn(Look look, List<Task> tasks, Reachable reachable) {
 		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || go(look, reachable, helpers.growth())) return true;
 		// What is below can be in reach although the highest layers are not, and what goes there can open a way to these.
-		if (leave(tasks) || tryAgain()) return true;
+		if (leave(tasks) || waitsFor(todo.go().stream()) || tryAgain()) return true;
 		if (!cutsWays && !columns.isEmpty()) {
 			cutsWays = true;
 			forgetReach();

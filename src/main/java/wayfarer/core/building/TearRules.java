@@ -91,6 +91,8 @@ public final class TearRules {
 		if (why.endsWith(NaturalBlocks.GOES_WITH_IT)) return "when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there";
 		String tool = LevelRules.getTool(why);
 		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
+		String past = LevelRules.getPast(why, "tear_down");
+		if (past != null) return past;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.equals(LevelRules.carriesOthers())) return LevelRules.BESIDE_HIGHEST + THEN_AGAIN;
 		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto or make_path to a place on the ground beside the lowest of them" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;

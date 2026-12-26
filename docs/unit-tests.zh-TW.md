@@ -1366,6 +1366,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | 池塘太寬、搆不到的池底有洞 |
+| `whatIsInFrontOfABlockIsNamed` | 不會離開的畫，以及一直沒走開的生物 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |
 
 ### DugItemsTest

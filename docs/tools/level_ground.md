@@ -65,6 +65,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 | Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
 | Stone and ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair. Snow is dug with anything | Craft the pickaxe that the reason names, or repair the one |
 | The ground below a block that is out of reach, so that nothing is left in the air | Make a way to a place beside the highest block with `make_path` |
+| What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
@@ -85,7 +86,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 
 A hill is dug from the top down, the highest layer that is left together with the 5 below it, which is as much as the player reaches from the floor. A part of a hill that is higher than that is not begun from below. When it cannot be walked up, the player digs a way up into it, inside the area, or stands on up to 3 [helper blocks](build.md#helper-blocks). They stand on these for the upper part of a tree, too.
 
-Something that may go away, such as a mob in a hole, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
+Something that may go away, such as a mob in a hole or in front of a block, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
 While it works, other calls of `level_ground`, `build` and `tear_down` are answered with `BUSY`.
 
@@ -178,4 +179,5 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `LevelReportTest` check it, and the scene with the pause checks that the same call goes on.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `LevelRulesTest`.
+- What is behind a painting or a mob. That works the same in [tear_down](tear_down.md#teardowngametest), where it is checked.
 - The next step after each reason, see `LevelRulesTest` in [unit-tests.md](../unit-tests.md).

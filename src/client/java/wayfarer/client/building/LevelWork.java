@@ -198,9 +198,9 @@ final class LevelWork extends DigWork {
 	boolean goOn(Look look, List<Task> tasks, Reachable reachable) {
 		// What is behind leaves can be in reach now that some of them are gone.
 		if (isWorthAnotherTry() && tasks.stream().allMatch(task -> terrain.isLeaves(task.pos()))) return tryAgain();
-		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || waits() || road(look, tasks) || go(look, reachable, helpers.growth())) return true;
+		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || road(look, tasks) || go(look, reachable, helpers.growth())) return true;
 		// What is below can be in reach although the highest layers are not, and what is dug there can open a way to these.
-		if (leave(tasks) || tryAgain()) return true;
+		if (leave(tasks) || waitsFor(Stream.concat(todo.fill().stream(), todo.dig().stream())) || tryAgain()) return true;
 		if (carriedBlocks() == 0 && todo.fill().stream().anyMatch(this::isOpen)) {
 			// Among what lies around there can be blocks for the holes.
 			if (gather(look)) return true;
@@ -215,11 +215,6 @@ final class LevelWork extends DigWork {
 		if (!super.tryAgain()) return false;
 		failedRoads = 0;
 		return true;
-	}
-
-	/** Whether something is in the way that may go away. */
-	private boolean waits() {
-		return todo.fill().stream().anyMatch(place -> isOpen(place) && !progress.isDue(place));
 	}
 
 	/** Begins to dig a way up into the ground that is too high, inside of what gets free; answers whether there is something to try. */

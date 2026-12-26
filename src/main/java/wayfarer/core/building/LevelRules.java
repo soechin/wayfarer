@@ -37,6 +37,8 @@ public final class LevelRules {
 	/** What may be built and stands above the area, with where that is. */
 	private static final String ABOVE_AREA = " above the area";
 	private static final String ON_TOP = "the block on top of it is out of reach, and would be left in the air";
+	private static final String IN_FRONT = " is in front of it, wherever you can stand";
+	private static final String STAYS_IN_FRONT = " does not go away from in front of it";
 	static final String BESIDE_HIGHEST = "call make_path to a place beside the highest one";
 	static final String CLOSE_IT = "place a block such as dirt into that water or lava with place_block";
 	static final String OR_LEAVE_IT = ", or leave it there";
@@ -194,6 +196,16 @@ public final class LevelRules {
 		return ON_TOP;
 	}
 
+	/**
+	 * Why a block stays that the player does not see because of something that is no block.
+	 *
+	 * @param what what is there, such as {@code painting at 1,64,0}
+	 * @param goes whether it can walk away, but has not
+	 */
+	public static String inFront(String what, boolean goes) {
+		return what + (goes ? STAYS_IN_FRONT : IN_FRONT);
+	}
+
 	/** Why leaves stay that the player gets at from nowhere. */
 	public static String leaves() {
 		return LEAVES;
@@ -227,6 +239,8 @@ public final class LevelRules {
 		}
 		String tool = getTool(why);
 		if (tool != null) return tool + AGAIN + OR_LEAVE_IT;
+		String past = getPast(why, "level_ground");
+		if (past != null) return past;
 		if (why.equals(ON_TOP)) return BESIDE_HIGHEST + AGAIN;
 		if (why.startsWith(TAKES_NO) || why.equals(INTO_LAVA) || why.endsWith(FLOWS_OUT)) {
 			return CLOSE_IT + AGAIN + OR_LEAVE_IT;
@@ -243,6 +257,17 @@ public final class LevelRules {
 		if (!why.startsWith(DROPS_NOTHING)) return null;
 		int tool = why.indexOf(IT_TAKES);
 		return tool < 0 ? "get a tool with which it drops something" : "craft a " + why.substring(tool + IT_TAKES.length());
+	}
+
+	/**
+	 * What to do after {@link #inFront}, or null after any other reason.
+	 *
+	 * @param tool which tool to call again
+	 */
+	static String getPast(String why, String tool) {
+		String again = "call " + tool + " again with the same arguments";
+		if (why.endsWith(STAYS_IN_FRONT)) return "go on with something else; when that has gone away, " + again;
+		return why.endsWith(IN_FRONT) ? "call make_path to a place on another side of it, or get 3 blocks such as dirt to get at it from above, then " + again + OR_LEAVE_IT : null;
 	}
 
 	/** What to do about a place that the player gets at from nowhere, after {@link #outOfReach}. */

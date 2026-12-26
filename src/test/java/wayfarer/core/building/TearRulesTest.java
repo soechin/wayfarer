@@ -105,6 +105,7 @@ class TearRulesTest {
 		assertHint(fluid, TearRules.stays(STAIRS_IN_WATER, null, false));
 		assertHint(fluid, TearRules.stays(PLANKS, "water", false));
 		assertHint("craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, "wooden_shovel"));
+		assertHint("go on with something else; when that has gone away, call tear_down again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("when nobody needs that, name it in blocks as well and call tear_down again; otherwise leave both there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
 		assertHint("call make_path to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
 		assertHint("call goto or make_path to a place on the ground beside the lowest of them" + AGAIN + ", or leave it there", TearRules.lastWay());

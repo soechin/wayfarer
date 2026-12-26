@@ -1366,6 +1366,7 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
 | `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | A hole in the floor of a pond that is too wide to reach across |
+| `whatIsInFrontOfABlockIsNamed` | A painting that stays, and a mob that has not gone away |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
 
 ### DugItemsTest

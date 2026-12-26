@@ -22,6 +22,8 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.player;
+import static wayfarer.gametest.BlockScene.removeVillager;
+import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BuildScene.blocks;
 import static wayfarer.gametest.BuildScene.build;
 import static wayfarer.gametest.BuildScene.checkEnd;
@@ -60,6 +62,9 @@ public class TearDownGameTest implements FabricClientGameTest {
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
 			picksUpWhatHungOnABlock(ctx, server, mcp);
+			getsPastWhatHangsAndStandsInFront(ctx, server, mcp);
+			getsPastItemFramesOnBothSides(ctx, server, mcp);
+			waitsForAMobInTheWay(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatItHasNoToolFor(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
@@ -200,6 +205,54 @@ public class TearDownGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		checkStart("OK broke=2 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=0,251..252,0")), "blocks with an item frame");
 		expectCarried(ctx, server, "cobblestone 2, diamond 1, iron_pickaxe 1, item_frame 1", "after blocks with an item frame");
+	}
+
+	/** On this side of the wall. The other side is free. */
+	private static void getsPastWhatHangsAndStandsInFront(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 1, 0), "cobblestone");
+		server.runCommand("summon painting 0 " + (FEET + 1) + " -1 {facing:2b,variant:\"minecraft:kebab\"}");
+		server.runCommand("summon armor_stand 1.5 " + FEET + " -0.5");
+		ctx.waitFor(mc -> mc.level.getEntities(mc.player, new AABB(new BlockPos(0, FEET, 0)).inflate(2)).size() == 2);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkStart("OK broke=6 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=-1..1,251..252,0")), "a wall behind a painting and an armor stand");
+		expectCarried(ctx, server, "cobblestone 6, iron_pickaxe 1, painting 1", "after a wall behind a painting and an armor stand");
+		server.runCommand("kill @e[type=armor_stand]");
+	}
+
+	/** In front of every block there is one, until those beside it are gone. */
+	private static void getsPastItemFramesOnBothSides(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-4, FEET, 0), new BlockPos(4, FEET + 3, 0), "cobblestone");
+		for (BlockPos pos : BlockPos.betweenClosed(-4, FEET, 0, 4, FEET + 3, 0)) {
+			server.runCommand("summon item_frame " + pos.getX() + " " + pos.getY() + " -1 {Facing:2b}");
+			server.runCommand("summon item_frame " + pos.getX() + " " + pos.getY() + " 1 {Facing:3b}");
+		}
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemFrame.class, new AABB(new BlockPos(0, FEET, 0)).inflate(9)).size() == 72);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkStart("OK broke=36 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=-4..4,251..254,0")), "a wall with item frames on both sides");
+		expectCarried(ctx, server, "cobblestone 36, iron_pickaxe 1, item_frame 72", "after a wall with item frames on both sides");
+	}
+
+	/** At the end of a tunnel, so that there is no other side. */
+	private static void waitsForAMobInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 2, 7), "stone");
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 5), "air");
+		fill(ctx, server, new BlockPos(0, FEET, 6), new BlockPos(0, FEET + 1, 6), "cobblestone");
+		GotoDriver.teleport(ctx, server, 0, FEET, 2);
+		BlockPos before = new BlockPos(0, FEET, 5);
+		summonVillager(ctx, server, before);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		JsonObject end = blocks("cobblestone at=0,251..252,6");
+		String reply = mcp.call(ctx, "tear_down", end);
+		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 2 blocks are left: cobblestone n=2 at=0,251..252,6 why=\"villager at 0,251,5 does not go away from in front of it\"",
+			reply, "a mob that stays");
+		checkEnd(" | hint=go on with something else; when that has gone away, call tear_down again with the same arguments", reply, "a mob that stays");
+		var tearing = mcp.send("tear_down", end);
+		ctx.waitTicks(20);
+		removeVillager(ctx, server, before);
+		checkStart("OK broke=2 pos=", mcp.await(ctx, "tear_down", tearing), "a mob that goes away");
 	}
 
 	private static void leavesWhatItHasNoToolFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -69,6 +69,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
 | What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
+| What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting on another block or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | What no open way leads to | Make a way with `make_path`, or get 3 blocks to stand on |
 | A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
 | The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
@@ -87,7 +88,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
 6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
 
-Something that may go away, such as a mob in the way, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
+Something that may go away, such as a mob in front of a block, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
 While it works, other calls of `tear_down`, `build` and `level_ground` are answered with `BUSY`.
 
@@ -159,6 +160,9 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
 - A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
 - Two blocks with an item frame on the lower one: the player waits until the frame comes off, and has it with the diamond that was in it.
+- A wall with a painting and an armor stand in front of it: all of it goes, taken from the free side, and the player has the painting.
+- A wall with an item frame on both sides of each block: all 36 blocks go, and the player has all 72 frames.
+- A villager in front of blocks at the end of a tunnel: when it stays, they are left with the reason. When it goes away while the player waits, they go.
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.

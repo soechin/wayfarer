@@ -3,18 +3,23 @@ package wayfarer.client.building;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Obstacle;
+import wayfarer.client.world.Sight;
 import wayfarer.core.building.Columns;
 import wayfarer.core.building.DigOrder;
 import wayfarer.core.building.DugItems;
+import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
@@ -29,9 +34,12 @@ import wayfarer.core.road.Attempts;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -75,6 +83,12 @@ abstract class DigWork implements Action {
 	final Set<Pos> steps = new HashSet<>();
 	/** What is still to be dug, as it was at the last look. */
 	Columns columns = new Columns(List.of());
+	/** What is no block, stands or hangs around the work and does not go away by itself, such as a painting. */
+	private List<Entity> things = List.of();
+	/** Which of these is in front of a block, as far as the player has looked since something else was done. */
+	private final Map<Pos, Entity> behind = new HashMap<>();
+	/** From where the player has seen that only once they were there. */
+	private Attempts hidden = new Attempts();
 	/** For how many ticks something has hung there that comes off, since the last block was dug or placed. */
 	private int hanging;
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
@@ -182,6 +196,7 @@ abstract class DigWork implements Action {
 	private ToolResult next() {
 		next = List.of();
 		left = lookAgain();
+		things = Obstacle.lasting(player, around(plot.box()));
 		helpers.leave(List.of());
 		progress.hasTimeFor(helpers.ticks());
 		Look look = look();
@@ -255,7 +270,7 @@ abstract class DigWork implements Action {
 		Iterator<Task> now = inOrder(look, reachable, foot, higher).iterator();
 		while (now.hasNext()) {
 			Task task = now.next();
-			if (!begin(look, task)) continue;
+			if (task.digs() && isBehindSomething(look, task.pos()) || !begin(look, task)) continue;
 			for (next = new ArrayList<>(); next.size() < MARKED && now.hasNext();) {
 				Task then = now.next();
 				if (then.digs()) next.add(then.pos());
@@ -276,13 +291,44 @@ abstract class DigWork implements Action {
 		return reachable.now(Comparator.comparing(Task::digs).thenComparing(Task::pos, DigOrder.order(look.place))).filter(task -> may(look, task, foot, higher));
 	}
 
-	/** Whether the player may do that from there: it has not failed from there, leaves no hole in front of them, and they still get away from the place. */
+	/** Whether something that is no block hides that one from the player where they are now. What can walk away is given time for that. */
+	private boolean isBehindSomething(Look look, Pos pos) {
+		Vec3 aim = Sight.of(player, BlockSurroundings.at(pos)).aim();
+		Entity front = aim == null ? null : Obstacle.between(player, player.getEyePosition(), aim);
+		if (front == null) return false;
+		if (!Obstacle.goesAway(front)) {
+			behind.put(pos, front);
+			hidden.failed(pos, look.place, "");
+		} else if (!progress.postpone(pos)) {
+			attempts.giveUp(pos, LevelRules.inFront(Obstacle.name(front), true));
+		}
+		return true;
+	}
+
+	/** Whether one of these was left for later, because something in the way may go away. */
+	final boolean waitsFor(Stream<Pos> places) {
+		return places.anyMatch(place -> isOpen(place) && !progress.isDue(place));
+	}
+
+	/**
+	 * Whether the player may do that from there: it has not failed from there, nothing hides it that stays there, it leaves no hole in front of them, and they
+	 * still get away from the place.
+	 */
 	private boolean may(Look look, Task task, Pos place, int higher) {
 		Pos pos = task.pos();
 		if (!attempts.mayTry(pos, place.up(higher)) || !mayFrom(place.y(), higher, task) || task.digs() && !DigOrder.mayDigFrom(place, pos)) return false;
+		if (task.digs() && (!hidden.mayTry(pos, place.up(higher)) || !things.isEmpty() && isHidden(pos, access.eyes(look.blocks, place, higher)))) return false;
 		if (!look.closes(pos) || keepsWay(look, helpers.foot(place), pos)) return true;
 		steps.add(pos);
 		return false;
+	}
+
+	/** Whether one of the {@link #things} is in front of the block for somebody with the eyes there. */
+	private boolean isHidden(Pos pos, Vec3 eye) {
+		Vec3 aim = Sight.from(player, eye, BlockSurroundings.at(pos)).aim();
+		Optional<Entity> front = aim == null ? Optional.empty() : things.stream().filter(thing -> Obstacle.isBetween(thing, eye, aim)).findFirst();
+		front.ifPresent(thing -> behind.put(pos, thing));
+		return front.isPresent();
 	}
 
 	/** Whether the player may do something at {@code pos} from there although it closes a way. */
@@ -299,6 +345,8 @@ abstract class DigWork implements Action {
 		}
 		doing.begin(ready, result -> {
 			if (!result.ok()) {
+				// A mob can come in between in the meantime.
+				if (isBehindSomething(look, pos)) return;
 				attempts.failed(pos, look.place, result.reason());
 				progress.failed(pos);
 				return;
@@ -351,6 +399,8 @@ abstract class DigWork implements Action {
 	final void forgetReach() {
 		outOfReach.clear();
 		steps.clear();
+		behind.clear();
+		hidden = new Attempts();
 		moving.hasChanged();
 	}
 
@@ -425,6 +475,7 @@ abstract class DigWork implements Action {
 		if (!attempts.isOpen(pos) || stop == Stop.STUCK) return attempts.why(pos);
 		if (stop != null || look == null) return null;
 		if (attempts.why(pos) != null) return attempts.why(pos);
-		return steps.contains(pos) ? lastWay : otherwise.apply(pos);
+		if (steps.contains(pos)) return lastWay;
+		return behind.containsKey(pos) ? LevelRules.inFront(Obstacle.name(behind.get(pos)), false) : otherwise.apply(pos);
 	}
 }
