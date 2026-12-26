@@ -140,6 +140,8 @@ Run only some of them, such as `LavaGameTest` and `GotoMazeGameTest`:
 ./gradlew gameTests -Ptests=Lava,GotoMaze
 ```
 
+No more than three test games run on a computer at the same time. Those of another checkout wait until there is room, and say so in the log.
+
 | Document | What is in it |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Development guide: what comes next, architecture, rules for code and tests |

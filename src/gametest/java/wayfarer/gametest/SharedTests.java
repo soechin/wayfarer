@@ -24,6 +24,11 @@ public final class SharedTests {
 	private SharedTests() {
 	}
 
+	/** Whether there is a test that no game has taken yet. */
+	static boolean anyLeft() {
+		return CHOSEN.stream().anyMatch(test -> Files.notExists(TAKEN.resolve(test)));
+	}
+
 	/** Whether this game is to run that test; from then on, no other one does. */
 	public static boolean takes(String test) {
 		if (!CHOSEN.contains(test)) return false;

@@ -5,6 +5,9 @@
 	"name": "Wayfarer Game Tests",
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": [
+			"wayfarer.gametest.TestGames"
+		],
 		"main": [
 			"wayfarer.gametest.OtherModsStone"
 		],

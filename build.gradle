@@ -41,7 +41,8 @@ if (unknownGameTests) throw new GradleException("no such game test in src/gamete
 def takenGameTests = layout.buildDirectory.dir('gametest-taken')
 
 // The games that share the tests, see SharedTests. Design choice: three. Measured on an Apple M6 with 56 tests: 113 to 138 s, and one game
-// alone at the former 200 ticks per second 454 to 527 s. Cost: three windows, and a graphics chip that is busy meanwhile.
+// alone at the former 200 ticks per second 454 to 527 s. No more than these run on one computer, see TestGames: those of another checkout
+// wait. Cost: three windows, and a graphics chip that is busy meanwhile.
 def gameTestRuns = ['clientGameTest', 'clientGameTest2', 'clientGameTest3']
 
 // Game tests use their own homes, so they never replace the runtime.json of an open runClient or of each other.
@@ -56,6 +57,9 @@ afterEvaluate {
 		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 1000}"
 		run.vmArg "-Dwayfarer.test.chosen=${chosenGameTests.join(',')}"
 		run.vmArg "-Dwayfarer.test.taken=${takenGameTests.get().asFile.absolutePath}"
+		run.vmArg "-Dwayfarer.test.games=${gameTestRuns.size()}"
+		// Outside of the checkout, because all checkouts share the places.
+		run.vmArg "-Dwayfarer.test.places=${new File(gradle.gradleUserHomeDir, 'wayfarer-test-games').absolutePath}"
 	}
 }
 
