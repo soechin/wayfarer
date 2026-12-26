@@ -3,7 +3,6 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.road.NaturalDigging;
@@ -127,16 +126,14 @@ final class Site {
 		return space(place) == Space.FREE && !isOccupied(place);
 	}
 
-	/** What is in the way there, and in brackets how it stands when only that is wrong. */
+	/** What is in the way there. */
 	String there(Pos place) {
-		WantedBlock wanted = design.blocks().get(place);
-		String id = BlockSurroundings.id(state(place));
-		return id.equals(wanted.id()) ? wanted.describe(id, BlockSurroundings.properties(state(place))) : id;
+		return BlockSurroundings.id(state(place));
 	}
 
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
-		return BlockSurroundings.falls(kind(place).placed()) && FallingBlock.isFree(state(place.down(1)));
+		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed());
 	}
 
 	/** Whether there is a block to place others against. */

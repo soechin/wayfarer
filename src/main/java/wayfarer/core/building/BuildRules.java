@@ -70,11 +70,7 @@ public final class BuildRules {
 			+ " are allowed in one design", "design a part of it first, such as one storey, and the next part when that is built");
 	}
 
-	/**
-	 * Why nothing is placed where another block is.
-	 *
-	 * @param there the block, and in brackets what is not as wanted of how it stands
-	 */
+	/** Why nothing is placed where another block is. */
 	public static String taken(String there) {
 		return there + TAKEN;
 	}

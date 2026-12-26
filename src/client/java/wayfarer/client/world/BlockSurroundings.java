@@ -210,7 +210,8 @@ public final class BlockSurroundings {
 
 	/** Whether {@code placed} would not stay at {@code pos}, as sand without a block below, or on one that comes down because of it. */
 	public static boolean comesDown(Level level, BlockPos pos, BlockState placed) {
-		return comesDown(Collapse.after(level, pos, placed), pos, placed);
+		// What never falls is asked for much more often, and needs no look at what goes with it.
+		return Collapse.falls(placed) && comesDown(Collapse.after(level, pos, placed), pos, placed);
 	}
 
 	private static boolean comesDown(LevelWith after, BlockPos pos, BlockState placed) {
