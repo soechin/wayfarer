@@ -77,7 +77,6 @@ missing
 - There is one for each world, in a file next to the [notes](write_note.md).
 - A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
 - When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with.
-- While a call builds, every other call of `build` answers `BUSY`, also one with `only_count` or `forget`.
 - [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
 
 ## What counts as done
@@ -140,7 +139,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 4 blocks such as dirt |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
-A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`.
+A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
 
 How long it takes: measured, 288 blocks for a house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows took 113 seconds, which is one call.
 
@@ -206,6 +205,7 @@ On the same floor.
 - A stone in the way stays, with the reason; the rest is built.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
+- The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - A hut that covers a whole island: finished, with `closed_in=true`.
 - Sand with nothing below it is left with the reason.
 - A server that takes every block back: the error says so.

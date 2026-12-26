@@ -38,7 +38,7 @@ public final class Building {
 	 * that what they do begins on the ground.
 	 *
 	 * @param before   the building to go on with, or null for a new one
-	 * @param remember is told what is left of it when the work ends, before the reply comes; not when it does not begin
+	 * @param remember is told what is left of it again and again, and for the last time before the reply comes; not when the work does not begin
 	 */
 	public Started start(Blueprint design, Unfinished before, Consumer<Unfinished> remember, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("place");

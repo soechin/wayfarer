@@ -36,6 +36,8 @@ public final class McpTestClient {
 	private static final long LOOK_NANOS = 100_000;
 	/** The call that was sent last. */
 	private static volatile Call sent;
+	/** The longest that a call waits for something in the game before it gives up. */
+	private static volatile long patience = Long.MAX_VALUE;
 	/** The call that a thread of the server runs. */
 	private static final ThreadLocal<Call> RUNS = new ThreadLocal<>();
 
@@ -85,6 +87,16 @@ public final class McpTestClient {
 		Call call = RUNS.get();
 		// A test can also run a tool by itself.
 		if (call != null) call.event = event;
+	}
+
+	/** Calls that begin from now on give up after so many milliseconds at the latest, and not after the minutes that some have; null for as long as usual. */
+	static void giveUpAfter(Long ms) {
+		patience = ms == null ? Long.MAX_VALUE : ms;
+	}
+
+	/** To be asked in place of how long a call waits for something in the game. */
+	public static long shortened(long ms) {
+		return Math.min(ms, patience);
 	}
 
 	/** Sends a tool call without waiting for the reply, so the test can act in the game while the tool runs. */

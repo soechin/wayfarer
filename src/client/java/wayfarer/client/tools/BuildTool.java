@@ -19,6 +19,7 @@ import wayfarer.mcp.ToolRegistry;
 import wayfarer.notes.BuildingMemory;
 
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** {@code build}: place all blocks of a design, and answer when it is finished or a part of it, which is remembered. */
@@ -91,8 +92,14 @@ public final class BuildTool {
 	private static ToolResult build(Building building, Blueprint design, Unfinished before, boolean onlyCount, BuildingMemory memory,
 			CompletionStage<Void> cancelled) throws Exception {
 		AtomicReference<Unfinished> now = new AtomicReference<>();
-		ToolResult reply = onlyCount ? ClientThread.call(() -> building.count(design, before, now::set))
-			: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, now::set, stop));
+		ToolResult reply;
+		try {
+			reply = onlyCount ? ClientThread.call(() -> building.count(design, before, now::set))
+				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, now::set, stop));
+		} catch (TimeoutException e) {
+			// The game stands still, but what it has said before that can be remembered.
+			reply = ToolResult.error(ErrorCode.TIMEOUT, e.getMessage());
+		}
 		return now.get() == null ? reply : memory.ended(now.get(), reply);
 	}
 }

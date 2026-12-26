@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
@@ -59,6 +60,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			waitsForAMob(ctx, server, mcp);
 			leavesGapForAMob(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
+			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
 			leavesWhatWouldFall(ctx, server, mcp);
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
@@ -154,6 +156,27 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after pausing");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after a pause");
 		checkThere(server, "after a pause", COLUMN, helper);
+	}
+
+	/** The player opens the menu and stays there for longer than a call waits. */
+	private static void namesHelperBlocksWhenTheGameIsPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 6", "dirt 8"));
+		// Far more than the player needs to get up there, and to the end.
+		McpTestClient.giveUpAfter(3_000L);
+		var building = mcp.send("build", blocks(COLUMN));
+		ctx.waitFor(mc -> mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT));
+		ctx.setScreen(() -> new PauseScreen(true));
+		String stopped = mcp.await(ctx, "build", building);
+		McpTestClient.giveUpAfter(null);
+		ctx.setScreen(() -> null);
+		String helper = "dirt at=" + text(ctx.computeOnClient(mc -> mc.player.blockPosition().below()));
+		checkStart("ERR TIMEOUT | the game stopped running while building; the call was cancelled while building at 0,251..256,0; so far built=2 left=4;"
+			+ " helper_blocks that are still there: " + helper + " | hint=", stopped, "in the menu");
+		checkKeyboard(ctx, "after the menu");
+		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after the menu");
+		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after the menu");
+		checkThere(server, "after the menu", COLUMN, helper);
 	}
 
 	/** A room without a door that covers the whole island. */

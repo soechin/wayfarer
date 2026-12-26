@@ -88,7 +88,7 @@ ERR CODE | reason | hint=next step
 | `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again; when that fails too, go on without the note |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |
-| `TIMEOUT` | The game did not answer in time | call it again |
+| `TIMEOUT` | The game did not answer in time. When it is only paused by a menu, the reason also says what the action has done before | call it again |
 | `INVALID_ARGUMENT` | Bad argument | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | get there in another way, such as with another tool |
 

@@ -91,7 +91,7 @@ final class BuildWork implements Action {
 	/** Whether that is so since they have stepped up on their last helper block. */
 	private boolean useful;
 
-	/** @param remember is told what is left when the work ends, right before the reply */
+	/** @param remember is told what is left whenever that is looked at, and for the last time right before the reply */
 	BuildWork(LocalPlayer player, Site site, Consumer<Unfinished> remember) {
 		this.player = player;
 		this.site = site;
@@ -185,6 +185,7 @@ final class BuildWork implements Action {
 		if (left == 0 && helpers.isGone()) return report();
 		List<Need> needs = site.needs(places);
 		helpers.leave(needs);
+		remember.accept(site.unfinished(needs));
 		progress.hasTimeFor(helpers.ticks());
 		Look look = new Look(player, site, helpers);
 		if (look.grid.swims(look.place)) return ashore(look);
