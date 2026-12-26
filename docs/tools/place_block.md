@@ -239,6 +239,7 @@ Placed:
 - A sign whose call is cancelled right after the click: the reply tells of the click. The screen, which opens only after that, closes too.
 - B in the very tick in which the screen of a sign opens, while the call goes on and after it was cancelled. It pauses the AI, and the screen closes.
 - Dirt replaces grass and water.
+- Dirt between two blocks, where the player sees no more than the top of the one behind.
 - A second slab goes onto the first.
 - A sponge beside water, which is a `wet_sponge`.
 - A bed, although it would not fit the way the player looked before.

@@ -81,6 +81,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			closesTheScreenOfASignThatOpensTooLate(ctx, server, mcp);
 			pausesWhileASignOpens(ctx, server, mcp);
 			replacesWhatVanillaReplaces(ctx, server, mcp);
+			placesIntoANarrowGap(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
 			saysThatSandFalls(ctx, server, mcp);
@@ -231,6 +232,16 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("sponge"));
 		placeAsGenerated(ctx, server, FLOOR.south(), "water");
 		check("OK placed=wet_sponge pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "sponge"), "a sponge beside water");
+		clear(ctx, server);
+	}
+
+	/** Over the block in front the player sees no more than the top of the one behind the place. */
+	private static void placesIntoANarrowGap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		place(ctx, server, FLOOR.south(), "stone");
+		place(ctx, server, FLOOR.north(), "stone");
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "dirt"), "into a narrow gap");
+		expectOnServer(server, FLOOR, "dirt", "into a narrow gap");
 		clear(ctx, server);
 	}
 
