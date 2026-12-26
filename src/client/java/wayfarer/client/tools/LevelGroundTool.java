@@ -8,6 +8,7 @@ import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -31,14 +32,18 @@ public final class LevelGroundTool {
 				+ "height that you name, and fills the holes in the floor, also those with water in them. Use it before you build on uneven ground. It walks "
 				+ "around, picks the best tool and puts up torches that you carry where it is dark, and what it digs comes into your inventory, such as "
 				+ "cobblestone and dirt. It works only inside the area and walks there over open ways: for a room in a hill, make the way in with make_path "
-				+ "first. It digs only natural blocks, such as stone, dirt, sand, ores, trees and plants. It leaves what somebody has built with the ground "
-				+ "below it, water and lava above the floor, blocks that hold them back, and the last steps that lead out of a pit. It fills one block deep "
-				+ "with blocks that you carry (" + String.join(", ", FloorBlocks.ALL) + "), like those beside the hole if you have them. For a road, call make_path. The reply comes when it is done, "
-				+ "or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it digs about 250 blocks of dirt with an iron "
-				+ "shovel or 160 of stone with an iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do; "
+				+ "first. It digs only natural blocks, such as stone, dirt, sand, ores, trees and plants, also those that somebody has built with, such as a "
+				+ "hut of dirt. It leaves blocks that the world does not make, such as planks, cobblestone and chests, with the ground below them, logs without "
+				+ "leaves, stone and ores that would drop nothing because you carry no good enough pickaxe, water and lava above the floor, blocks that hold them "
+				+ "back, and the last steps that lead out of a pit. It fills one block deep with blocks that you carry (" + String.join(", ", FloorBlocks.ALL)
+				+ "), like those beside the hole if you have them. For a road, call make_path. The reply comes when it is done, or after about "
+				+ WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it digs about 250 blocks of dirt with an iron shovel or 160 of stone with an "
+				+ "iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do; "
 				+ "call it again with the same arguments to go on. The lines under left say where those are and why= they stay. above= is how many natural "
 				+ "blocks lie right on top of the area: the ceiling of a room, or the rest of a hill for which height was too small. stopped=inventory_full "
-				+ "means that you have to put things into a chest or drop some first.",
+				+ "means that you have to put things into a chest or drop some first. To reach higher, it stands on up to " + HelperBlocks.MAX_PILLAR
+				+ " blocks that you carry, such as dirt, and takes them away again. helper_blocks are those that it could not take away any more: "
+				+ "remove them with break_block.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				int x1 = Args.integer(args, "x1");
 				int z1 = Args.integer(args, "z1");

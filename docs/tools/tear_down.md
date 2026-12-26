@@ -82,7 +82,7 @@ For the safety of the player, [the rules of break_block](break_block.md#what-it-
 
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
-1. What only hangs on something else comes first: torches, carpets, doors and beds. So a house whose door is named is open before anything else is done. It opens no door itself.
+1. What only holds on to something else comes first, such as torches, carpets and doors. So a house whose door is named is open before anything else is done. It opens no door itself.
 2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
 3. When there is none, the player goes to where they get at the most for the time that the way takes, as [build](build.md#how-it-works) does. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.

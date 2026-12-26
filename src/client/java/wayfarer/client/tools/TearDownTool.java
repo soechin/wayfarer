@@ -47,9 +47,10 @@ public final class TearDownTool {
 				+ "the top down, walks around by itself and picks up what drops. It opens no doors: those in the list go first, so that it gets inside. It "
 				+ "leaves natural blocks, such as stone, dirt, sand and logs, unless you say natural=true, so the ground below a house stays. Cobblestone and "
 				+ "planks count as placed by somebody and go without it. It leaves chests, furnaces and everything else that can have something in it, and "
-				+ "names them: before the call or after it, take out what is in them and break them with break_block. Glass drops nothing. For a single "
-				+ "block, call break_block. The reply comes when it is done, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, "
-				+ "in which it takes down about 120 blocks with iron tools: broke= is how many blocks it has taken down, left= how many still stand, with a line under left for each kind that says where and why=. "
+				+ "names them: before the call or after it, take out what is in them and break them with break_block. Glass drops nothing. Item "
+				+ "frames and paintings that hang on a block come off with it, and what they drop is picked up, too. For a single block, call break_block. "
+				+ "The reply comes when it is done, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it takes down about 120 blocks with "
+				+ "iron tools: broke= is how many blocks it has taken down, left= how many still stand, with a line under left for each kind that says where and why=. "
 				+ "none_there=true means that none of them stands there any more. Call it again with the same blocks to go on. stopped=inventory_full means "
 				+ "that you have to put things into a chest or drop some first. helper_blocks are blocks to stand on that it could not take away any more: "
 				+ "remove them with break_block.",

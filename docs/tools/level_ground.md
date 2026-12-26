@@ -49,7 +49,7 @@ The same call again goes on where the last one has stopped, because it looks at 
 
 ## What it digs
 
-The blocks that [make_path](make_path.md#what-it-digs) counts as natural, such as stone, dirt, sand, ore, trees and plants, and nothing outside the area.
+The blocks that [make_path](make_path.md#what-it-digs) counts as natural, such as stone, dirt, sand, ore, trees and plants, and nothing outside the area. It cannot tell who has placed them: a hut of dirt goes like the ground.
 
 It fills a hole one block deep, with [what `make_path` places](make_path.md#what-it-places). In a floor of water it does the same. What is below the floor stays hollow. A floor of something else, such as planks or slabs, counts as a floor.
 
@@ -120,7 +120,6 @@ A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls 
 
 - When a call ends early, a part of a hill can be gone while the rest still stands.
 - A block right above water in the floor stays until that water is filled. When there are blocks all around it, the player does not see the water, and both stay.
-- What was built of natural blocks, such as a wall of dirt, is dug like the ground.
 - A tree on the edge is felled as far as it stands inside the area. Leaves outside stay until they decay.
 - Of a tree that is higher than the player gets on helper blocks, the upper part stays.
 - What lay there before the call is not picked up on purpose, such as what the AI has thrown away. The player still picks it up when they walk over it.
