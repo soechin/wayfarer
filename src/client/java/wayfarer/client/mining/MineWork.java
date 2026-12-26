@@ -13,6 +13,7 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
+import wayfarer.client.road.Gathering;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.road.RoadAim;
@@ -110,14 +111,14 @@ final class MineWork implements Action {
 		inTheWay = new InTheWay(player, lode);
 		access = new Access(player, this::mayDig);
 		holes = new Holes(player, access);
-		gathering = new Gathering(player, lode, vein);
+		gathering = new Gathering(player, lode::gives, vein);
 		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(), Set.of()));
 		torches = new Torches(player);
 	}
 
 	/** Whether the inventory has room for what one block drops. */
 	boolean hasRoom() {
-		return gathering.hasRoom();
+		return gathering.hasRoom(lode.drop());
 	}
 
 	@Override
@@ -263,7 +264,7 @@ final class MineWork implements Action {
 
 	private Stop stop(Pos next) {
 		BlockPos pos = BlockSurroundings.at(next);
-		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), gathering.hasRoom());
+		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), hasRoom());
 	}
 
 	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */

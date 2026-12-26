@@ -1,4 +1,4 @@
-package wayfarer.client.mining;
+package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -10,7 +10,6 @@ import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.core.breaking.Drops;
 import wayfarer.core.items.Gain;
-import wayfarer.core.mining.Lode;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.Kv;
@@ -19,18 +18,19 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * What a vein or a tree drops, until the player has it. Cost: what lay there before and is of the same kind is picked up as well. What other blocks drop
- * that are dug on the way comes along only by chance. Client thread only.
+ * What the blocks drop that the player breaks, until they have it. Cost: what lay there before and is of the same kinds is picked up as well. What is of
+ * other kinds comes along only by chance. Client thread only.
  */
-final class Gathering {
+public final class Gathering {
 	/** Design choice: an item can roll away or be out of reach after all, but the player does not go after it for ever. Cost: it is left there then. */
 	private static final int MAX_TRIES = 3;
 
 	private final LocalPlayer player;
-	private final Lode lode;
+	private final Predicate<String> kinds;
 	private final AABB area;
 	private final List<ItemList.Item> before;
 	/** How often the player has gone for each item. */
@@ -39,27 +39,31 @@ final class Gathering {
 	private int expecting;
 	private int waited;
 
-	Gathering(LocalPlayer player, Lode lode, List<Pos> vein) {
+	/**
+	 * @param kinds  which items to pick up, by their ids (without {@code minecraft:})
+	 * @param blocks where the blocks are, at least one
+	 */
+	public Gathering(LocalPlayer player, Predicate<String> kinds, List<Pos> blocks) {
 		this.player = player;
-		this.lode = lode;
-		area = ItemsAround.area(vein.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow());
+		this.kinds = kinds;
+		area = ItemsAround.area(blocks.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow());
 		before = ArrivingItem.inventory(player);
 	}
 
-	/** Whether the inventory has room for one more, besides those that lie there. */
-	boolean hasRoom() {
-		return Carried.tooMuch(player, Stream.concat(around().stream().map(item -> item.getItem().copy()),
-			Stream.of(Carried.item(lode.drop()).getDefaultInstance()))) == null;
+	/** Whether the inventory has room for one of the item with this id, besides those that lie there. */
+	public boolean hasRoom(String item) {
+		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()),
+			Stream.of(Carried.item(item).getDefaultInstance()))) == null;
 	}
 
 	/** To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. */
-	void expect() {
+	public void expect() {
 		expecting = Drops.NOTHING_TICKS;
 		waited = 0;
 	}
 
 	/** Whether to stand still for now, because something still falls, or comes to the player in a moment. */
-	boolean waits() {
+	public boolean waits() {
 		if (expecting > 0) {
 			expecting--;
 			return true;
@@ -73,33 +77,33 @@ final class Gathering {
 	}
 
 	/** The nearest item that lies there to go for, or null. */
-	ItemEntity next() {
+	public ItemEntity next() {
 		return lyingThere().findFirst().orElse(null);
 	}
 
 	/** All items to go for that lie there, the nearest first. */
-	Stream<ItemEntity> lyingThere() {
+	public Stream<ItemEntity> lyingThere() {
 		return wanted().filter(ItemEntity::onGround).sorted(Comparator.comparingDouble(player::distanceToSqr));
 	}
 
 	/** Takes note that the player goes for it now. */
-	void goesFor(ItemEntity item) {
+	public void goesFor(ItemEntity item) {
 		tries.merge(item.getId(), 1, Integer::sum);
 	}
 
 	/** Takes note that something below it is gone, so that it falls in a moment, or else can be tried as often again. */
-	void isFreer(ItemEntity item) {
+	public void isFreer(ItemEntity item) {
 		tries.remove(item.getId());
 		expect();
 	}
 
 	/** Leaves the item where it is. */
-	void giveUp(ItemEntity item) {
+	public void giveUp(ItemEntity item) {
 		tries.put(item.getId(), MAX_TRIES);
 	}
 
 	/** Whether the item is where the player picks it up, or gone. */
-	boolean isNear(ItemEntity item) {
+	public boolean isNear(ItemEntity item) {
 		return item.isRemoved() || ItemFlight.pickup(player).intersects(item.getBoundingBox());
 	}
 
@@ -109,18 +113,18 @@ final class Gathering {
 	}
 
 	private List<ItemEntity> around() {
-		return player.level().getEntitiesOfClass(ItemEntity.class, area, item -> lode.gives(Carried.id(item.getItem().getItem())));
+		return player.level().getEntitiesOfClass(ItemEntity.class, area, item -> kinds.test(Carried.id(item.getItem().getItem())));
 	}
 
 	/** One line for each kind of item of which the player has more than at first, whatever it came from. */
-	List<String> got() {
+	public List<String> got() {
 		List<ItemList.Item> now = ArrivingItem.inventory(player);
 		return now.stream().map(ItemList.Item::id).distinct().filter(id -> Gain.of(id, before, now) > 0)
 			.map(id -> Kv.of(id).put("n", Gain.of(id, before, now)).toString()).toList();
 	}
 
 	/** One line for each kind of item that is still there. */
-	List<String> lying() {
+	public List<String> lying() {
 		List<Drops.Item> items = ItemsAround.read(around());
 		return items.stream().map(Drops.Item::kind).distinct().map(kind -> {
 			List<Drops.Item> same = items.stream().filter(item -> item.kind().equals(kind)).toList();
