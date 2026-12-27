@@ -71,18 +71,24 @@ def batches(part, world, batch_size):
         by_level[p[1]].extend([p, other(p, part.doors[p])])
     batch = {}
     openings = []
-    left = right = start = end = 0
+    left = right = start = end = low = high = 0
     for p, b in numbered(part, world):
-        x, _, z = p
-        if batch and part.local and (max(right, x) - min(left, x) >= SPAN or max(end, z) - min(start, z) >= SPAN):
+        x, y, z = p
+        if batch and part.local and (
+            max(right, x) - min(left, x) >= SPAN
+            or max(end, z) - min(start, z) >= SPAN
+            or max(high, y) - min(low, y) >= SPAN
+        ):
             yield batch, openings
             batch, openings = {}, []
         if not batch:
             left = right = x
             start = end = z
+            low = high = y
         if part.local:
             left, right = min(left, x), max(right, x)
             start, end = min(start, z), max(end, z)
+            low, high = min(low, y), max(high, y)
         for level in list(by_level):
             if p[1] >= level:
                 openings.extend(by_level.pop(level))
