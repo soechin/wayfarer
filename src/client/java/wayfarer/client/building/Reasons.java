@@ -83,12 +83,20 @@ final class Reasons {
 		if (site.space(place) == Site.Space.TAKEN) return BuildRules.taken(site.there(place));
 		// What went wrong with it is why the call has stopped, too.
 		if (!attempts.isOpen(place) || stop == Stop.STUCK) return attempts.why(place);
-		if (stop != null || carried.apply(place) == null) return null;
+		if (carried.apply(place) == null) return null;
+		if (stop != null) return never(place);
 		if (site.falls(place)) return BuildRules.falls(site.wanted(place));
 		if (site.wakes(place)) return BuildRules.wakes(site.wanted(place));
 		if (attempts.why(place) != null) return attempts.why(place);
 		if (!over) return null;
 		return closing.contains(place) ? BuildRules.closes() : unreached(place);
+	}
+
+	/** What keeps the block out for good: that is so in the finished building, too. The rest can come right when the work goes on. */
+	private String never(Pos place) {
+		if (site.neverHolds(place)) return BuildRules.notHeld(site.wanted(place));
+		if (site.alwaysFalls(place)) return BuildRules.falls(site.wanted(place));
+		return begins.containsKey(place) ? null : BuildRules.touchesNothing(helpers.most() > 0);
 	}
 
 	/** The same when it could not be placed from anywhere. */

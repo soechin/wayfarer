@@ -1291,6 +1291,8 @@ Which blocks of a building have something to be placed against.
 | `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
 | `nobodyWaitsForALampThatNeedsThemFirst` | A lamp does not come before the ceiling whose blocks all wait for it, and does when a row of others leads to what holds it |
 | `theRowDoesNotLeadOverTheBlockItself` | The block cannot hold what is to hold it |
+| `aRowOfHelperBlocksLeadsAroundACorner` | To the side of a place on top of a post, when the row may be that long, its places are free, and it has something to begin with |
+| `aRowIsAsShortAsPossibleAndLeavesThePlaceFree` | One block where one is enough, and never one in the place itself |
 
 ### InVainTest
 
@@ -1632,6 +1634,7 @@ A building to go on with later.
 | `inAnotherDimensionItIsRefused` | Nobody can go on with it from another dimension, and the reason says where it is |
 | `whenForgottenItsDesignIsTold` | The reply has where it was and the design, to give it again |
 | `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | In one line, whatever the player carries |
+| `itsHelperBlocksGoWithADesignInTheSamePlace` | Also with a changed one; not with one beside it, nor in another dimension |
 
 ### RememberedTest
 
@@ -3264,6 +3267,7 @@ The unfinished building of a world and its file, in a real folder.
 |---|---|
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | Going on, forgetting and finishing make no file |
 | `whatIsUnfinishedIsThereAfterARestart` | Another one reads the same; there is only the one file, and a person can read it |
+| `helperBlocksThatAreStillThereAreKeptWithIt` | Each with its place and its id; a file without any has none |
 | `whatIsFinishedIsNoLongerRemembered` | The file is gone |
 | `soIsOneThatIsFoundFinished` | When the world has all its blocks, by whatever they have come there; not when some are missing or nobody knows |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | With a window and a doorway more |

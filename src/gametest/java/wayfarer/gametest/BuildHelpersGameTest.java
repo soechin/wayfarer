@@ -27,7 +27,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	/** As high as the player gets from 3 blocks above the floor, from where they click on the top of the block below the last one. */
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
 	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
-	private static final String GET_SOME = "when it is too high to reach from the ground, get 13 blocks such as dirt or cobblestone besides what the building takes, as helper"
+	private static final String GET_SOME = "when it is too high to reach from the ground, get 15 blocks such as dirt or cobblestone besides what the building takes, as helper"
 		+ " blocks, otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
 
 	@Override
@@ -49,6 +49,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			tellsWhatTouchesNothing(ctx, server, mcp);
 			standsBetweenTorches(ctx, server, mcp);
 			standsHigherForWhatIsLeft(ctx, server, mcp);
+			laysBeams(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
 	}
@@ -107,11 +108,15 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "build", flag("forget"));
 
 		build(ctx, server, 0, -3);
+		// Vanilla: water that was beside others that went is looked at again 5 ticks later (WaterFluid.getTickDelay), and new water there would flow then.
+		ctx.waitTicks(6);
+		// From beyond its rim, a row of 3 helper blocks does not get to the middle.
+		server.runCommand("fill -1 251 -1 1 251 1 water strict");
 		BlockScene.placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "water");
 		carry(ctx, server, 0, List.of("oak_planks 1", "dirt 8"));
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: nothing is next to it to place it against; ", mcp.call(ctx, "build", blocks("oak_planks at=0,252,0")),
 			"a block above water");
-		checkThere(server, "a block above water", "water at=0,251,0");
+		checkThere(server, "a block above water", "water at=-1..1,251,-1..1");
 		mcp.call(ctx, "build", flag("forget"));
 	}
 
@@ -144,6 +149,21 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkFinished(12, mcp.call(ctx, "build", blocks(column)), "a column of 12 blocks");
 		checkThere(server, "a column of 12 blocks", column);
 		digAsUsual(ctx, server);
+	}
+
+	/** A log only comes to lie when it is placed against something in its line. Before the first one, there is nothing: the posts and the wall are below. */
+	private static void laysBeams(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 11", "oak_log 7", "dirt 8"));
+		String gate = "oak_planks at=-3,251..252,0;3,251..252,0;-3..3,254,0\noak_log[axis=x] at=-3..3,253,0";
+		checkFinished(18, mcp.call(ctx, "build", blocks(gate)), "a beam between two posts");
+		checkThere(server, "a beam between two posts", gate);
+
+		build(ctx, server, -3, 0);
+		carry(ctx, server, 0, List.of("oak_planks 14", "oak_log 7", "dirt 8"));
+		String wall = "oak_planks at=0,251..252,-3..3\noak_log[axis=z] at=0,253,-3..3";
+		checkFinished(21, mcp.call(ctx, "build", blocks(wall)), "a beam on a wall");
+		checkThere(server, "a beam on a wall", wall);
 	}
 
 	/** Beside thousands of places there is room for one, but nothing to place it against. */

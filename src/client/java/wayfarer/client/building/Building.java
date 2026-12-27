@@ -22,6 +22,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
@@ -38,23 +39,24 @@ public final class Building {
 	 * that what they do begins on the ground.
 	 *
 	 * @param before   the building to go on with, or null for a new one
+	 * @param helpers  the helper blocks that an earlier call has left there, each with its id
 	 * @param remember is told what is left of it again and again, and for the last time before the reply comes; not when the work does not begin
 	 */
-	public Started start(Blueprint design, Unfinished before, Consumer<Unfinished> remember, Future<?> cancelled) {
+	public Started start(Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, design, before, remember), cancelled);
+		return control.start(player, ready(player, design, before, helpers, remember), cancelled);
 	}
 
-	private static Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Consumer<Unfinished> remember) {
+	private static Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember) {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return Ready.answered(refused);
 		Site site = site(player, design);
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
 		if (tooMany != null) return Ready.answered(tooMany);
-		return from(player, left, "build", new BuildWork(player, site, remember));
+		return from(player, left, "build", new BuildWork(player, site, helpers, remember));
 	}
 
 	/**
@@ -75,7 +77,7 @@ public final class Building {
 	}
 
 	/** The answer when the AI only wants to know how many blocks it takes; the arguments are those of {@link #start}. */
-	public ToolResult count(Blueprint design, Unfinished before, Consumer<Unfinished> remember) {
+	public ToolResult count(Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world");
 		ToolResult refused = refusal(player, design, before);
@@ -84,7 +86,7 @@ public final class Building {
 		List<Need> needs = site.needs();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(needs));
 		if (tooMany != null) return tooMany;
-		remember.accept(site.unfinished(needs));
+		remember.accept(site.unfinished(needs, helpers));
 		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isLoaded(place)).count(), before != null);
 	}
 
@@ -93,7 +95,7 @@ public final class Building {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || refusal(player, building.design(), building) != null) return null;
 		Site site = site(player, building.design());
-		return building.design().blocks().keySet().stream().allMatch(site::isLoaded) ? site.unfinished(site.needs()) : null;
+		return building.design().blocks().keySet().stream().allMatch(site::isLoaded) ? site.unfinished(site.needs(), building.helpers()) : null;
 	}
 
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {

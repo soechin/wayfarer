@@ -10,6 +10,7 @@ import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Remembered;
 import wayfarer.core.building.Unfinished;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.ErrorCode;
@@ -18,6 +19,7 @@ import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 import wayfarer.notes.BuildingMemory;
 
+import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -29,7 +31,7 @@ public final class BuildTool {
 	 *
 	 * @param refusal why there are none here, or null
 	 */
-	private record Here(ToolResult refusal, BuildingMemory memory) {
+	private record Here(ToolResult refusal, BuildingMemory memory, String dimension) {
 	}
 
 	private BuildTool() {
@@ -68,8 +70,8 @@ public final class BuildTool {
 				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when it is finished. already_there= is how many "
 				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
 				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
-				+ "kind you need. helper_blocks are blocks to stand on that it could not take away any more: remove them with break_block. closed_in=true "
-				+ "means that no way on foot leads away from the building.",
+				+ "kind you need. helper_blocks are blocks to stand on that are still there: while the building is remembered, the next call of build tries "
+				+ "to take them away, otherwise remove them with break_block. closed_in=true means that no way on foot leads away from the building.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
 	}
 
@@ -93,27 +95,31 @@ public final class BuildTool {
 		if (written != null) {
 			Unfinished other = remembered.building();
 			if (other != null) here.memory().recounted(ClientThread.call(() -> building.recount(other)));
-			return build(building, written.design(), null, onlyCount, here.memory(), cancelled);
+			Map<Pos, String> helpers = other == null ? Map.of() : other.helpersFor(here.dimension(), written.design());
+			return build(building, written.design(), null, helpers, onlyCount, here.memory(), cancelled);
 		}
 		if (remembered.refusal() != null) return remembered.refusal();
-		return build(building, remembered.building().design(), remembered.building(), onlyCount, here.memory(), cancelled);
+		return build(building, remembered.building().design(), remembered.building(), remembered.building().helpers(), onlyCount, here.memory(), cancelled);
 	}
 
 	/** The disk is read and written on the thread of the call, before and after what the client thread does. */
 	private static Here here() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null) return new Here(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"), null);
-		return new Here(null, new BuildingMemory(WorldNotes.folder(mc)));
+		if (mc.player == null || mc.level == null) return new Here(ToolResult.error(ErrorCode.NOT_IN_WORLD, "not in a world"), null, null);
+		return new Here(null, new BuildingMemory(WorldNotes.folder(mc)), mc.level.dimension().identifier().toString());
 	}
 
-	/** @param before the building to go on with, or null for a new one */
-	private static ToolResult build(Building building, Blueprint design, Unfinished before, boolean onlyCount, BuildingMemory memory,
+	/**
+	 * @param before  the building to go on with, or null for a new one
+	 * @param helpers the helper blocks that an earlier call has left there, each with its id
+	 */
+	private static ToolResult build(Building building, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean onlyCount, BuildingMemory memory,
 			CompletionStage<Void> cancelled) throws Exception {
 		AtomicReference<Unfinished> now = new AtomicReference<>();
 		ToolResult reply;
 		try {
-			reply = onlyCount ? ClientThread.call(() -> building.count(design, before, now::set))
-				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, now::set, stop));
+			reply = onlyCount ? ClientThread.call(() -> building.count(design, before, helpers, now::set))
+				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, helpers, now::set, stop));
 		} catch (TimeoutException e) {
 			// The game stands still, but what it has said before that can be remembered.
 			reply = ToolResult.error(ErrorCode.TIMEOUT, e.getMessage());

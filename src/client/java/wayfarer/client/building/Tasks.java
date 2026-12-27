@@ -45,7 +45,7 @@ final class Tasks {
 	 * @param now     whether something may be done at that place now
 	 * @param ever    whether it may be done at all
 	 * @param helpers those that are to be taken away again
-	 * @param help    the helper block that a place needs beside it, or null
+	 * @param help    the next one of the helper blocks that lead to a place, or null
 	 */
 	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, Map<Pos, Part> parts, Part part, List<Need> needs, Predicate<Pos> now,
 			Predicate<Pos> ever, List<Pos> helpers, Task help) {
@@ -56,6 +56,8 @@ final class Tasks {
 		List<Pos> every = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
 		List<Pos> open = every.stream().filter(place -> parts.get(place).compareTo(part) <= 0).toList();
 		for (Pos place : open) {
+			// The place can be one of the design itself, whose block comes after the helper block.
+			if (help != null && place.equals(help.pos())) continue;
 			String item = carried.apply(place);
 			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place) || site.wakes(place)) continue;
 			all.add(site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item));
@@ -67,7 +69,8 @@ final class Tasks {
 		// A doorway stays open to the end, and does not hold up what is above it.
 		highest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst()
 			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0) + ahead;
-		Set<Pos> placed = all.stream().filter(Task::builds).map(Task::pos).collect(Collectors.toSet());
+		// Where a helper block is, that of the design is still to come.
+		Set<Pos> placed = Stream.concat(all.stream().filter(Task::builds).map(Task::pos), helpers.stream().filter(this.left::contains)).collect(Collectors.toSet());
 		this.views = views;
 		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), placed, lacking);
 		if (help != null) all.addFirst(help);

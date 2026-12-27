@@ -193,9 +193,19 @@ final class Site extends Plot {
 		return places(place).stream().filter(each -> spaceAt(each) == Space.PLANT).findFirst().orElseThrow();
 	}
 
-	/** Whether a helper block can go there without anything else being done. */
-	boolean isFree(Pos place) {
-		return !has(place) && spaceAt(place) == Space.FREE && !isOccupied(place);
+	@Override
+	boolean isDone(Pos place) {
+		return isWanted(place) && kind(place).isThere(state(place));
+	}
+
+	/**
+	 * Whether a helper block can be there for a while, without anything else being done. Design choice: where the design has something, only when that fills
+	 * the place just as a helper block does, so that whatever is known of what the one hides and closes holds for the other. Cost: beside a row of stairs or
+	 * chains, it takes another place.
+	 */
+	boolean takesHelper(Pos place) {
+		return spaceAt(place) == Space.FREE && !isWet(place) && (!has(place) || cells(place).equals(Map.of(place, Cell.SOLID)) && Block.isShapeFullBlock(shape(place)))
+			&& !isOccupied(place);
 	}
 
 	/** What is in the way of the block at {@code place}. */
@@ -226,6 +236,12 @@ final class Site extends Plot {
 	boolean canCome(Pos place) {
 		Turning turning = turning(place);
 		return turning != null && sides(place).anyMatch(turning::canCome);
+	}
+
+	/** Whether a click on a helper block at {@code beside} can bring the block to {@code place} as it is to stand. */
+	boolean canCome(Pos place, Pos beside) {
+		Turning turning = turning(place);
+		return turning == null ? !kind(place).isTurned() : turning.canCome(new Clicks.Side(beside, new Pos(place.x() - beside.x(), place.y() - beside.y(), place.z() - beside.z())));
 	}
 
 	/** In which ways the block could stand at {@code place} if it were placed against the blocks that are there now. */
@@ -284,6 +300,16 @@ final class Site extends Plot {
 		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed);
 	}
 
+	/** Whether that is so in the finished building, too. */
+	boolean alwaysFalls(Pos place) {
+		return falls(place) && !has(place.down(1));
+	}
+
+	/** Whether nothing holds the block in the finished building, such as a torch in the air. */
+	boolean neverHolds(Pos place) {
+		return kind(place).held && kind(place).ways().noneMatch(way -> BlockSurroundings.holds(player.level(), placed, BlockSurroundings.at(place), way));
+	}
+
 	/** Whether the block would make a mob of itself and those around it as soon as it is there. */
 	boolean wakes(Pos place) {
 		return kind(place).placed.getBlock() instanceof CarvedPumpkinBlock pumpkin && pumpkin.canSpawnGolem(player.level(), BlockSurroundings.at(place));
@@ -303,7 +329,8 @@ final class Site extends Plot {
 		return Need.of(design.blocks(), place -> kind(place).left(state(place)), Materials::item, item -> Materials.count(player, item));
 	}
 
-	Unfinished unfinished(List<Need> needs) {
-		return Unfinished.of(player.level().dimension().identifier().toString(), design, needs);
+	/** @param helpers the helper blocks that are there, each with its id */
+	Unfinished unfinished(List<Need> needs, Map<Pos, String> helpers) {
+		return Unfinished.of(player.level().dimension().identifier().toString(), design, needs, helpers);
 	}
 }

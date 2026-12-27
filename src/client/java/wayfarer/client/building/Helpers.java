@@ -103,6 +103,17 @@ final class Helpers {
 		return blocks.all() > few;
 	}
 
+	/**
+	 * Takes over those that an earlier call has left, so that they are taken away. Where something else is by now, nobody touches that.
+	 *
+	 * @param before each with its id
+	 */
+	void takeOver(Map<Pos, String> before) {
+		before.forEach((block, id) -> {
+			if (BlockSurroundings.id(state(block)).equals(id)) beside.put(block, null);
+		});
+	}
+
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */
 	void look(Grid blocks, Pos place) {
 		if (!pillar.holds(place)) fallen();
@@ -115,7 +126,7 @@ final class Helpers {
 				left.removeLast().forEach(pillar::raised);
 			}
 		}
-		beside.keySet().removeIf(block -> !plot.isSolid(block));
+		beside.keySet().removeIf(block -> !plot.isSolid(block) || plot.isDone(block));
 	}
 
 	/** Takes note that the player steps from the pillar onto the building, and comes back to it. */
@@ -265,9 +276,16 @@ final class Helpers {
 		stay.add(block);
 	}
 
+	/** Those that are there, the lowest first, each with its id. */
+	Map<Pos, String> there() {
+		Map<Pos, String> there = new LinkedHashMap<>();
+		all().filter(plot::isSolid).sorted(Pos.UPWARD).forEach(block -> there.put(block, BlockSurroundings.id(state(block))));
+		return there;
+	}
+
 	/** For the reply. */
 	List<Block> told() {
-		return all().filter(plot::isSolid).sorted(Pos.UPWARD).map(block -> new Block(block, BlockSurroundings.id(state(block)), null)).toList();
+		return there().entrySet().stream().map(block -> new Block(block.getKey(), block.getValue(), null)).toList();
 	}
 
 	private BlockState state(Pos block) {

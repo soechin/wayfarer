@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Which blocks of a building something holds, because each one is placed against another. */
 public final class Hold {
@@ -63,6 +65,32 @@ public final class Hold {
 			for (Pos next : around(holder)) if (seen.add(next)) row.add(next);
 		}
 		return false;
+	}
+
+	/**
+	 * The shortest row of helper blocks over which a block gets one beside it to place it against, in the order in which they are placed; empty when none
+	 * is short enough.
+	 *
+	 * @param place where the block goes itself
+	 * @param last  the place beside it to which the row leads
+	 * @param free  whether a helper block can be in a place
+	 * @param held  whether there is something to place it against
+	 * @param most  how many blocks the row has at most
+	 */
+	public static List<Pos> row(Pos place, Pos last, Predicate<Pos> free, Predicate<Pos> held, int most) {
+		return IntStream.rangeClosed(1, most).mapToObj(length -> row(last, List.of(place), free, held, length)).filter(row -> !row.isEmpty()).findFirst().orElse(List.of());
+	}
+
+	/** @param after what comes after it already, the last one first */
+	private static List<Pos> row(Pos block, List<Pos> after, Predicate<Pos> free, Predicate<Pos> held, int length) {
+		if (after.contains(block) || !free.test(block)) return List.of();
+		if (length == 1) return held.test(block) ? List.of(block) : List.of();
+		List<Pos> then = Stream.concat(Stream.of(block), after.stream()).toList();
+		for (Pos before : around(block)) {
+			List<Pos> row = row(before, then, free, held, length - 1);
+			if (!row.isEmpty()) return Stream.concat(row.stream(), Stream.of(block)).toList();
+		}
+		return List.of();
 	}
 
 	/** Whether there is a block beside that place, above it or below it. */

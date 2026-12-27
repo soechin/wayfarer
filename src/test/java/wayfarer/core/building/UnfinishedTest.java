@@ -2,6 +2,8 @@ package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
 
+import wayfarer.core.nav.Pos;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +19,10 @@ class UnfinishedTest {
 
 	@Test
 	void onlyWhatIsStillToBePlacedIsLeft() {
-		Unfinished building = Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 2, 5), new Need("glass", 3, 0, 1), new Need("dirt", 4, 4, 0)));
+		Unfinished building = Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 2, 5), new Need("glass", 3, 0, 1), new Need("dirt", 4, 4, 0)), Map.of());
 		assertEquals(Map.of("stone", 2, "dirt", 4), building.left());
 		assertFalse(building.isFinished());
-		assertTrue(Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 0, 0))).isFinished());
+		assertTrue(Unfinished.of(OVERWORLD, design("stone at=0..8,64,0"), List.of(new Need("stone", 9, 0, 0)), Map.of()).isFinished());
 	}
 
 	@Test
@@ -29,7 +31,7 @@ class UnfinishedTest {
 		left.put("oak_planks", 800);
 		left.put("glass", 44);
 		left.put("torch", 4);
-		Unfinished building = new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left);
+		Unfinished building = new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left, Map.of());
 		Map<String, Integer> carried = Map.of("oak_planks", 30, "torch", 4);
 		assertEquals("unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_planks:770,glass:44", building.line(item -> carried.getOrDefault(item, 0)));
 		assertEquals("unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld", building.line(_ -> 800));
@@ -37,14 +39,14 @@ class UnfinishedTest {
 
 	@Test
 	void grassIsCarriedForDirt() {
-		Unfinished building = new Unfinished(OVERWORLD, design("dirt at=0..4,64,0"), Map.of("dirt", 5));
+		Unfinished building = new Unfinished(OVERWORLD, design("dirt at=0..4,64,0"), Map.of("dirt", 5), Map.of());
 		assertEquals("unfinished_build at=0..4,64,0 dim=minecraft:overworld missing=dirt:2", building.line(item -> item.equals("grass_block") ? 3 : 0));
 	}
 
 	@Test
 	void itIsCoveredByADesignThatNamesAllOfItsPlaces() {
 		Unfinished building = at(OVERWORLD, "stone at=0..8,64,0");
-		assertTrue(building.isCoveredBy(new Unfinished(OVERWORLD, design("stone at=0..4,64,0;5..8,64,0"), Map.of("stone", 1))));
+		assertTrue(building.isCoveredBy(new Unfinished(OVERWORLD, design("stone at=0..4,64,0;5..8,64,0"), Map.of("stone", 1), Map.of())));
 		assertTrue(building.isCoveredBy(at(OVERWORLD, "dirt at=0..8,64..70,0 glass at=2,64,0 open at=3,64,0")), "with a window, a doorway and more on top");
 		assertFalse(building.isCoveredBy(at(OVERWORLD, "stone at=0..7,64,0")), "one place is not named");
 		assertFalse(building.isCoveredBy(at(NETHER, "stone at=0..8,64,0")));
@@ -82,11 +84,21 @@ class UnfinishedTest {
 		left.put("oak_planks", 770);
 		left.put("glass", 44);
 		assertEquals("forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44",
-			new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left).forgottenLine());
+			new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left, Map.of()).forgottenLine());
+	}
+
+	@Test
+	void itsHelperBlocksGoWithADesignInTheSamePlace() {
+		Map<Pos, String> helpers = Map.of(new Pos(9, 64, 0), "dirt");
+		Unfinished building = new Unfinished(OVERWORLD, design("stone at=0..8,64,0"), Map.of("stone", 3), helpers);
+		assertEquals(helpers, building.helpersFor(OVERWORLD, building.design()));
+		assertEquals(helpers, building.helpersFor(OVERWORLD, design("glass at=8,64,0")));
+		assertEquals(Map.of(), building.helpersFor(OVERWORLD, design("stone at=9,64,0")), "it is somewhere else");
+		assertEquals(Map.of(), building.helpersFor("minecraft:the_nether", building.design()));
 	}
 
 	private static Unfinished at(String dimension, String blocks) {
-		return new Unfinished(dimension, design(blocks), Map.of("stone", 3));
+		return new Unfinished(dimension, design(blocks), Map.of("stone", 3), Map.of());
 	}
 
 	private static Blueprint design(String blocks) {

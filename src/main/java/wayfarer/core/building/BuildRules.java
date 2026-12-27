@@ -48,8 +48,13 @@ public final class BuildRules {
 	 * enough for the roof above two storeys. Cost: what is higher is only built from what one can walk to.
 	 */
 	public static final int WAY_UP = 12;
-	/** Derived: as many as the player stands on at most, and one beside a place that touches nothing. */
-	public static final int HELPERS = WAY_UP + 1;
+	/**
+	 * Design choice: how many helper blocks lead at most to a place that has nothing beside it to place its block against. A beam that begins on top of a post
+	 * takes two, one against the post and one on top of that, and a third one gets around a corner. Cost: what is farther away is left.
+	 */
+	public static final int MAX_ROW = 3;
+	/** Derived: as many as the player stands on at most, and those that lead to a place. */
+	public static final int HELPERS = WAY_UP + MAX_ROW;
 
 	/**
 	 * What the game knows of an id in a design.

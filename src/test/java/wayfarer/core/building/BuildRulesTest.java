@@ -133,7 +133,7 @@ class BuildRulesTest {
 
 	@Test
 	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
-		String get = "get 13 blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
+		String get = "get 15 blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		String high = "when it is too high to reach from the ground, " + get + ", otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well" + again;
 		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";

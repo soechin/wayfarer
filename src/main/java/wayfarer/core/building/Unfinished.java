@@ -17,13 +17,14 @@ import java.util.stream.Collectors;
  *
  * @param dimension its id, such as {@code minecraft:overworld}
  * @param left      how many blocks are still to be placed, by the id of the item; nothing when it is finished
+ * @param helpers   the helper blocks that are still there, each with its id
  */
-public record Unfinished(String dimension, Blueprint design, Map<String, Integer> left) {
+public record Unfinished(String dimension, Blueprint design, Map<String, Integer> left, Map<Pos, String> helpers) {
 	/** @param needs what the design takes now */
-	public static Unfinished of(String dimension, Blueprint design, List<Need> needs) {
+	public static Unfinished of(String dimension, Blueprint design, List<Need> needs, Map<Pos, String> helpers) {
 		Map<String, Integer> left = new LinkedHashMap<>();
 		for (Need need : needs) if (need.left() > 0) left.put(need.item(), need.left());
-		return new Unfinished(dimension, design, left);
+		return new Unfinished(dimension, design, left, helpers);
 	}
 
 	public boolean isFinished() {
@@ -47,6 +48,15 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 		if (before == null || isAt(before)) return null;
 		return before.place("another one is remembered:") + "; to remember this one instead, call build with only forget=true, and then with these blocks and"
 			+ " only_count=true";
+	}
+
+	/**
+	 * The helper blocks that go with the first call for {@code later}: those of a building that this one goes on with or takes the place of.
+	 *
+	 * @param where the id of the dimension of that one
+	 */
+	public Map<Pos, String> helpersFor(String where, Blueprint later) {
+		return dimension.equals(where) && design.box().overlaps(later.box()) ? helpers : Map.of();
 	}
 
 	/** Design choice: two designs in the same place are taken for one building that the AI has changed. Cost: a small one inside a large one replaces it. */

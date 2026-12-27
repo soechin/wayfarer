@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Unfinished;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 
 import java.io.IOException;
@@ -61,6 +62,15 @@ class BuildingMemoryTest {
 			    "stone": 3
 			  }
 			}""", Files.readString(file));
+	}
+
+	@Test
+	void helperBlocksThatAreStillThereAreKeptWithIt() throws Exception {
+		Unfinished building = new Unfinished("minecraft:overworld", Blueprint.read(HOUSE).design(), Map.of("stone", 3),
+			Map.of(new Pos(9, 64, 0), "dirt", new Pos(-9, 65, 1), "cobblestone"));
+		assertSame(REPLY, memory.ended(building, REPLY));
+		assertEquals(building, ofSave().recall().building());
+		assertTrue(Files.readString(file).contains("dirt at=9,64,0"));
 	}
 
 	@Test
@@ -145,7 +155,9 @@ class BuildingMemoryTest {
 		assertDamaged("it has a value of another kind", "{\"left\": 3}");
 		assertDamaged("it has a value of another kind", "{\"left\": {\"stone\": \"many\"}}");
 		assertDamaged("its dimension is not written like an id", "{" + GOOD.replace("overworld", "x missing=stone:9") + "}");
-		assertDamaged("its blocks are not written as build takes them", "{" + GOOD.replace("0..8,64", "0..8") + "}");
+		assertDamaged("its blocks are not written as build takes blocks", "{" + GOOD.replace("0..8,64", "0..8") + "}");
+		assertDamaged("its helpers are not written as build takes blocks", "{" + GOOD + ", \"helpers\": \"dirt\"}");
+		assertDamaged("it has something other than one building", "{" + GOOD + ", \"helpers\": \"dirt at=1,65,0\", \"helpers\": \"dirt at=2,65,0\"}");
 		assertDamaged("it has a wrong number of blocks in left", "{" + GOOD.replace("3", "0") + "}");
 		assertDamaged("it has a wrong number of blocks in left", "{" + GOOD.replace("3", "3, \"stone\": 4") + "}");
 		assertDamaged("it has a wrong number of blocks in left", "{" + GOOD.replace("\"stone\":", "\"x\\n- died\":") + "}");
@@ -225,11 +237,11 @@ class BuildingMemoryTest {
 	}
 
 	private static Unfinished unfinished(String blocks) {
-		return new Unfinished("minecraft:overworld", Blueprint.read(blocks).design(), Map.of("stone", 3));
+		return new Unfinished("minecraft:overworld", Blueprint.read(blocks).design(), Map.of("stone", 3), Map.of());
 	}
 
 	private static Unfinished finished(String blocks) {
-		return new Unfinished("minecraft:overworld", Blueprint.read(blocks).design(), Map.of());
+		return new Unfinished("minecraft:overworld", Blueprint.read(blocks).design(), Map.of(), Map.of());
 	}
 
 	private void assertDamaged(String why, String content) throws IOException {

@@ -193,7 +193,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkThere(server, "after pausing", "oak_planks at=0,251..252,0", helper);
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after pausing");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after a pause");
-		checkThere(server, "after a pause", COLUMN, helper);
+		checkThere(server, "after a pause", COLUMN);
 	}
 
 	/** The player opens the menu and stays there for longer than a call waits. */
@@ -214,7 +214,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkKeyboard(ctx, "after the menu");
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after the menu");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after the menu");
-		checkThere(server, "after the menu", COLUMN, helper);
+		checkThere(server, "after the menu", COLUMN);
 	}
 
 	/** Otherwise the call that builds would remember at its end what another one has forgotten. */

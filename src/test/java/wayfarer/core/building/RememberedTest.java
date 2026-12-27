@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class RememberedTest {
 	@Test
 	void aBuildingCanBeGoneOnWith() {
-		Remembered remembered = Remembered.of(new Unfinished("minecraft:overworld", Blueprint.read("stone at=0..8,64,0").design(), Map.of("stone", 3)));
+		Remembered remembered = Remembered.of(new Unfinished("minecraft:overworld", Blueprint.read("stone at=0..8,64,0").design(), Map.of("stone", 3), Map.of()));
 		assertNull(remembered.refusal());
 		assertEquals("unfinished_build at=0..8,64,0 dim=minecraft:overworld missing=stone:1", remembered.line(_ -> 2));
 	}
@@ -36,7 +36,7 @@ class RememberedTest {
 
 	@Test
 	void aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown() {
-		Remembered remembered = Remembered.of(new Unfinished("minecraft:overworld", Blueprint.read("stone at=0..8,64,0").design(), Map.of("stone", 3)));
+		Remembered remembered = Remembered.of(new Unfinished("minecraft:overworld", Blueprint.read("stone at=0..8,64,0").design(), Map.of("stone", 3), Map.of()));
 		ToolResult reply = ToolResult.ok("OK broke=1 pos=0,64,2");
 		Set<Pos> gone = Set.of(new Pos(9, 64, 0), new Pos(8, 64, 0));
 		assertEquals("OK broke=1 pos=0,64,2\nunfinished_build at=0..8,64,0 dim=minecraft:overworld still_remembered=true hint=\"to no longer remember it, call build with only"

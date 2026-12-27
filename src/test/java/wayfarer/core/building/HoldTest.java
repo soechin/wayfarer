@@ -67,4 +67,24 @@ class HoldTest {
 		Pos holder = PLACE.up(1), floor = PLACE.down(1);
 		assertFalse(Hold.comesFirst(PLACE, List.of(holder), floor::equals, Set.of(PLACE, holder)::contains, _ -> false));
 	}
+
+	/** The place is beside the top of a post, which holds a helper block at its side, and that one the next on top of it. */
+	@Test
+	void aRowOfHelperBlocksLeadsAroundACorner() {
+		Pos post = PLACE.down(1), last = PLACE.offset(1, 0, 0);
+		Predicate<Pos> free = pos -> pos.y() >= post.y() && !pos.equals(post);
+		Predicate<Pos> held = pos -> Hold.touches(pos, post::equals);
+		assertEquals(List.of(post.offset(1, 0, 0), last), Hold.row(PLACE, last, free, held, 3));
+		assertEquals(List.of(), Hold.row(PLACE, last, free, held, 1), "it is too long");
+		assertEquals(List.of(), Hold.row(PLACE, last, pos -> free.test(pos) && !pos.equals(last), held, 3), "the place beside it is taken");
+		assertEquals(List.of(), Hold.row(PLACE, last, free, _ -> false, 3), "there is nothing to begin with");
+	}
+
+	@Test
+	void aRowIsAsShortAsPossibleAndLeavesThePlaceFree() {
+		Pos last = PLACE.offset(1, 0, 0), other = PLACE.offset(-1, 0, 0);
+		assertEquals(List.of(last), Hold.row(PLACE, last, _ -> true, _ -> true, 3));
+		assertEquals(List.of(last.up(1), last), Hold.row(PLACE, last, _ -> true, last.up(1)::equals, 3));
+		assertEquals(List.of(), Hold.row(PLACE, last, _ -> true, other::equals, 3), "the way through the place itself would be short enough");
+	}
 }

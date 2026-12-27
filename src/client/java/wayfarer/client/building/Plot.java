@@ -56,6 +56,11 @@ abstract class Plot {
 		return null;
 	}
 
+	/** Whether the block is there that is to stay in that place. */
+	boolean isDone(Pos place) {
+		return false;
+	}
+
 	BlockState state(Pos place) {
 		return player.level().getBlockState(BlockSurroundings.at(place));
 	}

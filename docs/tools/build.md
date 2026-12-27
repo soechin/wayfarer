@@ -79,9 +79,9 @@ missing
 | `closed_in` | `true` when no way on foot leads away from the building from where the player is now, such as out of a shelter for the night. Doors count as ways out. Left out otherwise |
 | `hint` | The next step when some are left: after `time_up` and `no_blocks` for all of them, otherwise for the first one that has a `why`. With `closed_in=true` also how to get out |
 
-- `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. A long `at` is cut, with `cut=true`.
+- `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. After `time_up`, only those reasons are told that do not go away with the rest of the building, such as sand over a place that stays empty. A long `at` is cut, with `cut=true`.
 - `missing` tells how many more of each kind the player needs.
-- `helper_blocks` are blocks to stand on that it could not take away any more.
+- `helper_blocks` are blocks to stand on that are still there, because it could not take them away any more. While the building is remembered, the next call tries again.
 - `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
 - `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` comes when this design has taken the place of another one: where that was, and what was left of it.
 - When not a single block was placed although some were to be, the reply is an error with the reason.
@@ -167,11 +167,11 @@ At the building the player walks further down at once than a jump goes up only t
 
 - Over a pillar of up to 12 blocks beside the building, the player gets onto it, such as onto the roof. The pillar stays while they work up there, no block may cut the way back to it, and they take it away on the way down. It stands where the design leaves room; only when there is no such place, where something goes that can also be placed afterwards, such as the overhang of a roof. From 12 blocks a fall takes 9 of 20 health.
 - For what they do not get at like that, they place up to 3 blocks under their own feet. This pillar is not higher, because a fall of 3 blocks does not hurt. Only for what is left when nothing else can be done any more, such as the upper part of a column that stands alone, it gets up to 12 blocks high, too.
-- A place that touches nothing gets a helper block beside it, when one is enough to connect it. The sides of a portal frame without corners need that. It only comes to where the player can place the other block right after it and then take it away again, and where it closes no way.
+- A place that has nothing beside it to place its block against gets a row of up to 3 helper blocks that leads there from what stands already. The sides of a portal frame without corners need that, and the first log of a beam: it only comes to lie when it is placed against something in its line. Such a helper block can also be where the design has a full block, which comes there afterwards. Before the first one, it is sure that the player can place all of them, then the block that they are for, and can take them away again, and that they close no way.
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
-- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 13 they can stand as high as they ever do and place one beside a place. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
+- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 15 they can stand as high as they ever do and place such a row. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
-- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before the player comes down from the building, they take away those up there. One beside a place goes when the place has something else to hold on to.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there.
 
 ## When it stops
 
@@ -189,7 +189,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It would fall, such as sand with nothing below it | Name a block below it as well |
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
-| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 13 blocks such as dirt |
+| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 15 blocks such as dirt |
 | The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
 | A door is on the way to it; the reason names a place behind it | Go to that place with `goto`, which opens doors, and call it again there |
 | It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
@@ -225,7 +225,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
-- When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
+- When something ends the call at once, helper blocks stay. They are remembered with the unfinished building, and the next call that goes on with it, or with a changed design in the same place, takes them away. When the building is no longer remembered, [break_block](break_block.md) does.
 - `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
 - What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.
@@ -282,7 +282,7 @@ On the same floor.
 - Five columns of 2 blocks far apart, with 5 blocks: the lowest layer is complete, and nothing is above it.
 - A stone in the way stays, with the reason; the rest is built.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
-- Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building.
+- Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building and takes the helper block away.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
@@ -299,9 +299,10 @@ On the same floor.
 - A column of 5 cobblestone with exactly 5: it stands on none of them, but leaves the rest with the reason and the next step, and the player still has it. With 3 more and a pickaxe it is finished.
 - The same with one block of dirt: the reason names a pillar of one block.
 - One block too few: no helper block is left.
-- A block whose only neighbor would be a helper block in water: none is placed there.
+- A block above a pool, which could only be reached by helper blocks in or above the water: none is placed there.
 - A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
 - A column of 12 blocks that stands alone, with 13 blocks of dirt: finished.
+- A beam of logs between two posts, and one on top of a wall in the other direction: finished.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
 ### BuildOrderGameTest

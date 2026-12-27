@@ -1291,6 +1291,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
 | `nobodyWaitsForALampThatNeedsThemFirst` | 整片天花板都在等燈時，燈不會比天花板先放；有別的方塊一路接到掛燈的那塊時就可以 |
 | `theRowDoesNotLeadOverTheBlockItself` | 方塊不能當作自己要靠的那塊的支撐 |
+| `aRowOfHelperBlocksLeadsAroundACorner` | 墊到柱子頂端那一格的旁邊；不能超過長度、每一格都要空著、起點要有東西可靠 |
+| `aRowIsAsShortAsPossibleAndLeavesThePlaceFree` | 一塊就夠時只放一塊，而且不會占用那一格本身 |
 
 ### InVainTest
 
@@ -1632,6 +1634,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
 | `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
 | `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | 寫成一行，不管玩家帶了什麼 |
+| `itsHelperBlocksGoWithADesignInTheSamePlace` | 設計改過也算；在旁邊的，或在別的維度的，就不算 |
 
 ### RememberedTest
 
@@ -3264,6 +3267,7 @@ AI 什麼時候會知道有筆記。
 |---|---|
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
 | `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
+| `helperBlocksThatAreStillThereAreKeptWithIt` | 每一塊的位置和 id 都在；沒有的話檔案裡就不寫 |
 | `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
 | `soIsOneThatIsFoundFinished` | 世界裡已經有它的每一塊時，不管是怎麼放上去的；還有缺的或沒人知道時不算 |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |
