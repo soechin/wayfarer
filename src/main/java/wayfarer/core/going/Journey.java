@@ -4,6 +4,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
+import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -20,8 +21,8 @@ import java.util.stream.Stream;
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
  * front of each door to open it, and close it behind them, see {@link Route#beyond}. One that a pressure plate opens they only wait for, and the
- * plate closes it again. It comes to an end, because each door is on a route only once, and each new route has one door less that opens;
- * and at the latest when the time for a call is over.
+ * plate closes it again. They stop at the foot of each wall, too, to climb it. It comes to an end, because each door and each wall is on a route only once,
+ * and each new route has one less that is open to them; and at the latest when the time for a call is over.
  */
 public final class Journey {
 	/** What the player does next. */
@@ -40,7 +41,11 @@ public final class Journey {
 		record Close(Door door) implements Next {
 		}
 
-		/** Look for another way, because a door did not open. */
+		/** Get up a wall that is too high for a jump, with so many blocks under the feet. */
+		record Climb(Pos foot, Pos top, int blocks) implements Next {
+		}
+
+		/** Look for another way, because a door did not open or a wall was too high. */
 		record LookAgain() implements Next {
 		}
 
@@ -58,7 +63,7 @@ public final class Journey {
 
 	private final RouteSearch search;
 	private final int maxTicks;
-	/** Null while there is none, because a door on it did not open. */
+	/** Null while there is none, because a door on it did not open or a wall was too high. */
 	private Route route;
 	/** The index of the place on it where the player is. */
 	private int at;
@@ -70,6 +75,8 @@ public final class Journey {
 	private final Set<Door> leftOpen = new LinkedHashSet<>();
 	/** The doors behind the player that do not open from there. */
 	private final Set<Door> oneWay = new LinkedHashSet<>();
+	/** The blocks that the player has placed to get up a wall and could not take away again. */
+	private final List<Pos> leftBlocks = new ArrayList<>();
 	private int ticks;
 	/** How many of them the player has waited for a pressure plate. */
 	private int waited;
@@ -78,8 +85,8 @@ public final class Journey {
 	public Journey(RouteSearch search, Route route) {
 		this.search = search;
 		this.route = route;
-		// Nobody knows how long the other ways are when a door does not open.
-		maxTicks = route.doors().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
+		// Nobody knows how long the other ways are when a door does not open or a wall is too high.
+		maxTicks = route.doors().isEmpty() && route.climbs().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
 	}
 
 	/** The most game ticks that it can take. */
@@ -98,15 +105,19 @@ public final class Journey {
 		// A click can take long enough for a mob to push the player aside.
 		if (stop > at || !inside) return new Next.Walk(route.places().get(at), route.places().subList(at + 1, stop + 1));
 		if (!toClose.isEmpty() && at == closesFrom()) return new Next.Close(toClose.getFirst().door());
+		Route.Climb climb = route.climb(at);
+		if (climb != null && climb.foot() == at) return new Next.Climb(route.places().get(at), route.places().get(at + 1), climb.blocks());
 		if (opened == route.doors().size()) return new Next.Arrived();
 		Route.Passage passage = route.doors().get(opened);
 		return passage.byItself() ? new Next.Await(passage.door()) : new Next.Open(passage.door());
 	}
 
-	/** The index of the place where the player has to stop next: to close a door, to open one, or because it is the end. */
+	/** The index of the place where the player has to stop next: to close a door, to open one, to climb, or because it is the end. */
 	private int stop() {
 		int opensFrom = opened < route.doors().size() ? route.doors().get(opened).from() : route.last();
-		return toClose.isEmpty() ? opensFrom : Math.min(opensFrom, closesFrom());
+		Route.Climb climb = route.climb(at);
+		int before = climb == null ? opensFrom : Math.min(opensFrom, climb.foot());
+		return toClose.isEmpty() ? before : Math.min(before, closesFrom());
 	}
 
 	/** The index of the place from which the player closes the first door that they have to. */
@@ -164,6 +175,22 @@ public final class Journey {
 		if (!reply.ok() && open) leftOpen.add(door);
 	}
 
+	/**
+	 * The same for {@link Next.Climb}.
+	 *
+	 * @param left the blocks for it that are still there
+	 */
+	public void climbed(ToolResult reply, List<Pos> left) {
+		leftBlocks.addAll(left);
+		inside = false;
+		if (reply.ok()) {
+			at++;
+			return;
+		}
+		search.tooHigh(route.places().get(at), reply.reason());
+		route = null;
+	}
+
 	/** Takes the other route from now on, which starts where the player is. */
 	public void goOn(Route other) {
 		route = other;
@@ -189,7 +216,11 @@ public final class Journey {
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
 		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left_open", texts(leftOpen.stream().filter(closed.negate())))
-			.put("one_way", texts(oneWay.stream())));
+			.put("one_way", texts(oneWay.stream())).put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")));
+	}
+
+	private String blocks(String between) {
+		return leftBlocks.stream().map(block -> Coords.block(block.x(), block.y(), block.z())).collect(Collectors.joining(between));
 	}
 
 	/** Where these doors are, or null without any. */
@@ -206,7 +237,8 @@ public final class Journey {
 	 */
 	public ToolResult ended(ToolResult error, Predicate<Door> closed) {
 		Stream<Door> open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate());
-		return error.adding(names("; left open: ", open)).adding(names("; does not open from this side: ", oneWay.stream()));
+		return error.adding(names("; left open: ", open)).adding(names("; does not open from this side: ", oneWay.stream()))
+			.adding(leftBlocks.isEmpty() ? "" : "; blocks that you placed to climb and that are still there: " + blocks(", "));
 	}
 
 	/** These doors with what to say of them, or nothing without any. */
@@ -222,7 +254,7 @@ public final class Journey {
 	 * @param pos    where they are
 	 */
 	public ToolResult tooLate(String target, String pos) {
-		return search.withDoors(ToolResult.error(ErrorCode.STUCK, "still on the way to " + target + " after "
+		return search.withReasons(ToolResult.error(ErrorCode.STUCK, "still on the way to " + target + " after "
 			+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds, the most that a call takes; stopped at " + pos,
 			"call goto again with the same target to go on from there"));
 	}

@@ -4,6 +4,7 @@ import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ToolResult;
 
 import java.util.LinkedHashMap;
@@ -11,7 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Finds the way for one call, and another one when a door on it stays closed, which then counts as a wall until the call ends. */
+/**
+ * Finds the way for one call, and another one when a door on it stays closed or a wall cannot be climbed, which then count as walls for good until the call
+ * ends.
+ */
 public final class RouteSearch {
 	/**
 	 * What came of it.
@@ -25,17 +29,21 @@ public final class RouteSearch {
 
 	/** The doors that stay closed, and why, in words that follow the name of the door. */
 	private final Map<Door, String> shut = new LinkedHashMap<>();
+	/** The places from which the player did not get up a wall, and why. */
+	private final Map<Pos, String> tooHigh = new LinkedHashMap<>();
 
 	/**
-	 * Looks for the way that takes the least time. Cost: the search begins anew for each door on it that would let something come off or down.
+	 * Looks for the way that takes the least time. Cost: the search begins anew for each door on it that would let something come off or down. Design choice:
+	 * when that way takes more blocks than the player has, it looks for one without any wall to climb. Cost: one with fewer walls is not found.
 	 *
 	 * @param world  for a player where they are now
 	 * @param closed the closed door that has a half in that place, or null
+	 * @param lift   how the player gets up walls
 	 * @param start  where the player is
 	 */
-	public Found find(Grid world, Function<Pos, Door> closed, Pos start, Goal goal) {
+	public Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
 		while (true) {
-			Doors doors = new Doors(world, closed, shut.keySet());
+			Doors doors = new Doors(world, closed, shut.keySet(), without(lift));
 			Goal end = doors.nearestPlace(goal);
 			PathFinder.Result result = PathFinder.find(doors, start, end);
 			if (!result.found()) {
@@ -43,10 +51,24 @@ public final class RouteSearch {
 				return new Found(null, result, stands ? doors.at(end) : null);
 			}
 			Route route = Route.of(doors, start, result.steps());
+			if (route.blocks() > lift.spare()) {
+				lift = Lift.NONE;
+				continue;
+			}
 			List<Door> refused = route.doors().stream().map(Route.Passage::door).filter(door -> door.refusal(door.holds()) != null).toList();
 			if (refused.isEmpty()) return new Found(route, result, null);
 			for (Door door : refused) shut.put(door, " stays closed, because " + door.refusal(door.holds()).reason());
 		}
+	}
+
+	/** The same without the walls that the player did not get up. */
+	private Lift without(Lift lift) {
+		return new Lift(lift.spare(), (foot, blocks) -> tooHigh.containsKey(foot) ? Double.POSITIVE_INFINITY : lift.ticks().of(foot, blocks));
+	}
+
+	/** Climbs no wall from that place from now on, because the player did not get up there. */
+	void tooHigh(Pos foot, String why) {
+		tooHigh.put(foot, why);
 	}
 
 	/** Leads around the door from now on, because it did not open. */
@@ -72,10 +94,11 @@ public final class RouteSearch {
 			: "switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first";
 	}
 
-	/** An error that there is no way, with the doors that stay closed. */
-	public ToolResult withDoors(ToolResult error) {
-		StringBuilder doors = new StringBuilder();
-		shut.forEach((door, why) -> doors.append("; ").append(door.name()).append(why));
-		return error.adding(doors.toString());
+	/** An error that there is no way, with the doors that stay closed and the walls that the player did not get up. */
+	public ToolResult withReasons(ToolResult error) {
+		StringBuilder reasons = new StringBuilder();
+		shut.forEach((door, why) -> reasons.append("; ").append(door.name()).append(why));
+		tooHigh.forEach((foot, why) -> reasons.append("; you did not get up the wall from ").append(Coords.block(foot.x(), foot.y(), foot.z())).append(": ").append(why));
+		return error.adding(reasons.toString());
 	}
 }

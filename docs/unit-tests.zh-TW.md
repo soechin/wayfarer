@@ -92,6 +92,12 @@
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
 | `timesAddUpExactly` | 各個動作的時間不管照什麼順序加，總和都完全相同，沒有捨入誤差 |
+| `blocksUnderTheFeetHelpUpAWall` | 有一塊方塊可以墊時爬得上 2 格高的牆，有兩塊時爬得上 3 格高的；4 格高的爬不上去 |
+| `whereAJumpIsEnoughItTakesNoBlock` | 只有 1 格高時還是用跳的，時間照舊 |
+| `howManyBlocksItTakesDependsOnTheHeightOfTheFeet` | 牆頂是半磚時，跳不到才多墊一塊；每塊都算時間 |
+| `upAWallThereHasToBeRoomAboveBothPlaces` | 牆腳或牆頂上方被擋住時不能爬，也不會爬進門口 |
+| `underARoofItGoesBothWays` | 旁邊有屋頂時，可以走到下面，也可以爬到上面 |
+| `whereNoBlockCanBePlacedAWallIsOne` | 不能放方塊的地方不能爬 |
 
 ### FallTest
 
@@ -531,7 +537,7 @@
 
 ### RouteTest
 
-一條路線和路上的門。
+一條路線、路上的門和要爬的牆。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -544,12 +550,14 @@
 | `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | 三個門口緊接著、在第三個轉彎時，前兩扇門從那裡關，第三扇過去之後再關 |
 | `whoSetsOutInADoorwayLeavesItFirst` | 新路線從門口裡出發時，之前打開的門要先離開門口才關 |
 | `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
+| `findsTheWallsThatAreTooHighForAJump` | 找得到路上的牆、牆腳在哪裡、要墊幾塊；一格高的台階不算 |
+| `theWayOutOfWaterIsNoWall` | 從水裡上岸不算爬牆 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
 
 ### RouteSearchTest
 
-有門時選哪條路，以及錯誤怎麼說明那些門。
+有門或要爬的牆時選哪條路，以及錯誤怎麼說明。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -566,10 +574,14 @@
 | `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
 | `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，並且跟有填時一樣會指出那扇門；牆或門後面的位置不會當成門 |
 | `whoStandsNowhereIsNotToldOfTheDoor` | 玩家所在的位置不能站時，原因就是這個，不會說是目標的門關著 |
+| `climbsAWallWhereThatIsQuickerThanToGoAround` | 會爬牆；旁邊就有台階時不爬，台階很遠時還是爬 |
+| `withoutEnoughBlocksAWallIsOne` | 3 格高的牆要兩塊方塊；4 格高的不管有幾塊都不爬 |
+| `theBlocksHaveToBeEnoughForAllWalls` | 兩道牆各要一塊；只有一塊時完全不爬 |
+| `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | 沒爬上去之後，路線改從別的位置往上爬，錯誤會寫出原因 |
 
 ### JourneyTest
 
-玩家下一步做什麼，以及哪些門還開著。
+玩家下一步做什麼，以及哪些門還開著、哪些方塊還留著。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -594,6 +606,10 @@
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick：每一步需要的時間；路上有門時，就是一次呼叫最多能用的時間 |
 | `takesNoLongerThanACallMayOnALongWay` | 沒有門但路很長時，也不會超過一次呼叫最多能用的時間 |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | 時間到時的錯誤會寫出玩家在哪裡、哪些門沒打開，以及怎麼繼續走 |
+| `stopsAtTheFootOfAWallToClimbItAndGoesOnFromTheTop` | 走到牆腳、爬上去、再從牆頂繼續走；有牆要爬時，時間上限就是一次呼叫的上限 |
+| `looksForAnotherWayWhenThePlayerDoesNotGetUp` | 沒爬上去時，從玩家的位置改走別的路 |
+| `tellsOfTheBlocksThatAreStillThere` | 拆不掉的方塊會寫在回傳內容和錯誤裡 |
+| `closesADoorBeforeItClimbs` | 牆前面有門時，先把門關上再爬 |
 
 ## 世界裡的標示（`core/marks`）
 

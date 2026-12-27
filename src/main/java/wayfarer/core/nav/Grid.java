@@ -94,6 +94,16 @@ public interface Grid {
 		return 0;
 	}
 
+	/** How many blocks the player places under their own feet at most to get up a wall. As a rule it is none. */
+	default int mostLift() {
+		return 0;
+	}
+
+	/** How many ticks it takes to place so many blocks in {@code foot} and to take them away again from above, without end if that is not possible. */
+	default double lift(Pos foot, int blocks) {
+		return Double.POSITIVE_INFINITY;
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));

@@ -92,6 +92,12 @@ Which moves to a neighboring block are possible, and what they cost.
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
 | `timesAddUpExactly` | The times of moves add up to the same in any order, without rounding |
+| `blocksUnderTheFeetHelpUpAWall` | With one block to place, up a wall of 2; with two, up one of 3; one of 4 is too high |
+| `whereAJumpIsEnoughItTakesNoBlock` | Up a single block it stays a jump, at its usual cost |
+| `howManyBlocksItTakesDependsOnTheHeightOfTheFeet` | A slab on top of a wall takes a block more only where the jump needs it, and each block costs its time |
+| `upAWallThereHasToBeRoomAboveBothPlaces` | No climb under a ceiling on either side, nor into a doorway |
+| `underARoofItGoesBothWays` | Beside a roof there is a move under it and one onto it |
+| `whereNoBlockCanBePlacedAWallIsOne` | Where no block can be placed, there is no climb |
 
 ### FallTest
 
@@ -531,7 +537,7 @@ The world as it is for a player who opens doors.
 
 ### RouteTest
 
-A route with the doors on it.
+A route with the doors and the walls to climb on it.
 
 | Test | What it checks |
 |---|---|
@@ -544,12 +550,14 @@ A route with the doors on it.
 | `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | With a turn in the third of three doorways, the first two doors are closed from there, and the third from behind it |
 | `whoSetsOutInADoorwayLeavesItFirst` | A door from an earlier route is not closed from the doorway in which the new one begins |
 | `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
+| `findsTheWallsThatAreTooHighForAJump` | A wall is found on the route with its foot and the blocks it takes, and a step of one block is none |
+| `theWayOutOfWaterIsNoWall` | Out of the water onto the shore there is no climb |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
 
 ### RouteSearchTest
 
-Which way is chosen when there are doors, and what an error says about them.
+Which way is chosen when there are doors or walls to climb, and what an error says about them.
 
 | Test | What it checks |
 |---|---|
@@ -566,10 +574,14 @@ Which way is chosen when there are doors, and what an error says about them.
 | `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
 | `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
 | `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
+| `climbsAWallWhereThatIsQuickerThanToGoAround` | A wall is climbed, but not with a step right beside it; with one far away it is |
+| `withoutEnoughBlocksAWallIsOne` | A wall of 3 takes two blocks, and one of 4 is not climbed with any number |
+| `theBlocksHaveToBeEnoughForAllWalls` | Two walls take a block each; with only one there is no climb at all |
+| `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | After a climb that failed, the route leads up from another place, and the error says why |
 
 ### JourneyTest
 
-What the player does next on the way, and which doors they have left open.
+What the player does next on the way, and which doors and blocks they have left.
 
 | Test | What it checks |
 |---|---|
@@ -594,6 +606,10 @@ What the player does next on the way, and which doors they have left open.
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
 | `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | The error when they are over says where the player is, which doors did not open, and how to go on |
+| `stopsAtTheFootOfAWallToClimbItAndGoesOnFromTheTop` | Walk to the foot, climb, and walk on from the top; such a way has the time of a whole call |
+| `looksForAnotherWayWhenThePlayerDoesNotGetUp` | After a climb that failed comes another route, from where the player is |
+| `tellsOfTheBlocksThatAreStillThere` | Blocks that could not be taken away again are in the reply and in errors |
+| `closesADoorBeforeItClimbs` | A door right before a wall is closed first |
 
 ## Marks in the world (`core/marks`)
 

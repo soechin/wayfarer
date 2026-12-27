@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
 import wayfarer.core.nav.Way;
@@ -13,13 +14,23 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * A route with the doors that have to be opened on it.
+ * A route with the doors that have to be opened on it, and the walls that are too high for a jump.
  *
  * @param places   the places to step on, from the start to the end
  * @param doors    in the order in which the player comes to them
  * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not
+ * @param climbs   in the order in which the player comes to them
  */
-public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways) {
+public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways, List<Climb> climbs) {
+	/**
+	 * A wall on the way.
+	 *
+	 * @param foot   the index of the place in front of it; the next one is on top
+	 * @param blocks how many blocks the player needs under their feet to jump onto it
+	 */
+	record Climb(int foot, int blocks) {
+	}
+
 	/**
 	 * A door on the way.
 	 *
@@ -39,6 +50,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		List<Pos> places = Stream.concat(Stream.of(start), steps.stream()).toList();
 		List<Passage> doors = new ArrayList<>();
 		Set<Integer> doorways = new HashSet<>();
+		List<Climb> climbs = new ArrayList<>();
 		for (int i = 0; i < places.size(); i++) {
 			Pos place = places.get(i);
 			if (world.isDoorway(place)) doorways.add(i);
@@ -46,8 +58,20 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 			Pos after = i == places.size() - 1 ? null : places.get(i + 1);
 			Door door = world.toOpen(before, place, after);
 			if (door != null) doors.add(new Passage(door, i, door.opensByItself(before), !door.opensFrom(after)));
+			int blocks = after == null || world.swims(place) ? 0 : Moves.lift(world.place(place), world.place(after));
+			if (blocks > 0) climbs.add(new Climb(i, blocks));
 		}
-		return new Route(places, doors, doorways);
+		return new Route(places, doors, doorways, climbs);
+	}
+
+	/** How many blocks the player needs for all walls together. */
+	int blocks() {
+		return climbs.stream().mapToInt(Climb::blocks).sum();
+	}
+
+	/** The next wall for a player who is at the place with that index, or null. */
+	Climb climb(int at) {
+		return climbs.stream().filter(climb -> climb.foot() >= at).findFirst().orElse(null);
 	}
 
 	/** The index of the end. */
@@ -71,8 +95,8 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	}
 
 	/**
-	 * Derived: the most game ticks that it takes. The player opens and closes each door and walks before each click and to the end, and every one
-	 * of these walks can begin with a step into the middle of the place where they are.
+	 * Derived: the most game ticks that it takes without a wall to climb. The player opens and closes each door and walks before each
+	 * click and to the end, and every one of these walks can begin with a step into the middle of the place where they are.
 	 */
 	int maxTicks() {
 		int clicks = 2 * doors.size();

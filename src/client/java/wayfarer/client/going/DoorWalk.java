@@ -8,6 +8,7 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.Climbing;
 import wayfarer.client.switching.Switches;
 import wayfarer.client.switching.Switching;
 import wayfarer.client.world.BlockSurroundings;
@@ -26,7 +27,10 @@ import wayfarer.core.switching.SwitchRules.Block;
 
 import java.util.List;
 
-/** A walk that opens the doors on the way and closes them again: walks and clicks, one after the other, as the {@link Journey} says. */
+/**
+ * A walk that opens the doors on the way and closes them again, and gets up walls that are too high for a jump: walks, clicks and climbs, one after the other,
+ * as the {@link Journey} says.
+ */
 final class DoorWalk implements Action {
 	private final LocalPlayer player;
 	private final Goal goal;
@@ -37,7 +41,7 @@ final class DoorWalk implements Action {
 	/** The blocks around the player when they last set out. */
 	private Grid grid;
 	private Journey.Next next;
-	/** The walk or the click, or null when that is over. */
+	/** The walk, the click or the climb, or null when that is over. */
 	private Action running;
 
 	DoorWalk(LocalPlayer player, Goal goal, RouteSearch search, Journey journey) {
@@ -62,6 +66,11 @@ final class DoorWalk implements Action {
 	public Way way() {
 		Way walk = running == null ? null : running.way();
 		return journey.way(grid, walk == null ? 0 : walk.all() - walk.done());
+	}
+
+	@Override
+	public Work work() {
+		return running == null ? null : running.work();
 	}
 
 	@Override
@@ -92,18 +101,20 @@ final class DoorWalk implements Action {
 		return reply == null ? null : journey.ended(reply, this::isClosed);
 	}
 
-	/** Goes on with the walk or the click; answers the reply when the call ends with it. */
+	/** Goes on with it; answers the reply when the call ends with it. */
 	private ToolResult goOn() {
 		ToolResult result = running.tick();
 		return result == null ? null : over(result);
 	}
 
-	/** Takes note of how the walk or the click ended; answers the reply when the call ends with it. */
+	/** Takes note of how it ended; answers the reply when the call ends with it. */
 	private ToolResult over(ToolResult result) {
+		Action over = running;
 		running = null;
 		switch (next) {
 			case Journey.Next.Open(Door door) -> journey.opened(result, isOpen(door));
 			case Journey.Next.Close(Door door) -> journey.closed(result, isOpen(door));
+			case Journey.Next.Climb _ -> journey.climbed(result, ((Climbing) over).left());
 			default -> {
 				if (!result.ok()) return result;
 				journey.walked();
@@ -123,6 +134,7 @@ final class DoorWalk implements Action {
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
 			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(door), SwitchRules.CLOSED));
+			case Journey.Next.Climb(Pos foot, Pos top, int blocks) -> begin(Ready.to(Lifting.climb(player, foot, top, blocks)));
 			case Journey.Next.LookAgain() -> lookAgain();
 			case Journey.Next.Arrived() -> journey.arrived(here(), this::isClosed);
 		};
@@ -167,7 +179,7 @@ final class DoorWalk implements Action {
 		return journey.tooLate(Walking.text(goal), here());
 	}
 
-	/** Ends the walk or the click where it is. A walk has nothing to say to that. */
+	/** Ends the walk, the click or the climb where it is. A walk has nothing to say to that. */
 	private void stop(Interruption why) {
 		ToolResult result = running.interrupted(why);
 		if (!(next instanceof Journey.Next.Walk)) over(result);

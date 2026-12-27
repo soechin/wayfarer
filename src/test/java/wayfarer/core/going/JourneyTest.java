@@ -150,7 +150,7 @@ class JourneyTest {
 		assertTrue(journey.awaited(false));
 		assertEquals(new Next.LookAgain(), journey.next());
 		assertEquals("ERR STUCK | stuck; iron_door at 0,1,2 did not open: the pressure plate in front of it did not open it | hint=try again",
-			search.withDoors(STUCK).text());
+			search.withReasons(STUCK).text());
 	}
 
 	@Test
@@ -324,7 +324,7 @@ class JourneyTest {
 	/** It has no door, but each of its steps may take 50 ticks. */
 	@Test
 	void takesNoLongerThanACallMayOnALongWay() {
-		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of());
+		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of(), List.of());
 		assertTrue(route.maxTicks() > WaitLimits.LONGEST_CALL);
 		Journey journey = new Journey(search, route);
 		assertEquals(WaitLimits.LONGEST_CALL, journey.maxTicks());
@@ -341,5 +341,58 @@ class JourneyTest {
 		walks(journey, -2, -1);
 		opens(journey, DOOR, REFUSED, false);
 		assertEquals(late + "; oak_door at 0,1,0 did not open: something is in the way" + hint, journey.tooLate("0,1,3", "0,1,-1").text());
+	}
+
+	private static final Pos FOOT = at(-1);
+	private static final Pos TOP = at(0).up(2);
+
+	/** To the end of the way up a wall, which is one step in front of the player. */
+	private Journey climbing(DoorScene scene) {
+		return new Journey(search, scene.carrying(1).find(search, START, END.up(2)).route());
+	}
+
+	@Test
+	void stopsAtTheFootOfAWallToClimbItAndGoesOnFromTheTop() {
+		Journey journey = climbing(new DoorScene().plateau(0, 2));
+		assertEquals(WaitLimits.LONGEST_CALL, journey.maxTicks());
+		walks(journey, -2, -1);
+		assertEquals(new Next.Climb(FOOT, TOP, 1), journey.next());
+		journey.climbed(ToolResult.ok("OK"), List.of());
+		assertEquals(new Next.Walk(TOP, List.of(TOP.offset(0, 0, 1), TOP.offset(0, 0, 2), TOP.offset(0, 0, 3))), journey.next());
+		journey.walked();
+		assertEquals(new Next.Arrived(), journey.next());
+		assertEquals("OK pos=0,3,3", arrived(journey, "0,3,3").text());
+	}
+
+	@Test
+	void looksForAnotherWayWhenThePlayerDoesNotGetUp() {
+		DoorScene scene = new DoorScene().plateau(0, 2);
+		Journey journey = climbing(scene);
+		walks(journey, -2, -1);
+		journey.climbed(REFUSED, List.of());
+		assertEquals(new Next.LookAgain(), journey.next());
+		journey.goOn(scene.find(search, FOOT, END.up(2)).route());
+		assertTrue(journey.next() instanceof Next.Walk(Pos from, List<Pos> steps) && from.equals(FOOT) && steps.size() == 1, "to a place beside it");
+	}
+
+	@Test
+	void tellsOfTheBlocksThatAreStillThere() {
+		Journey journey = climbing(new DoorScene().plateau(0, 2));
+		walks(journey, -2, -1);
+		journey.climbed(ToolResult.ok("OK"), List.of(FOOT, FOOT.up(1)));
+		assertEquals("OK pos=0,3,0 left_blocks=0,1,-1;0,2,-1", arrived(journey, "0,3,0").text());
+		assertEquals("ERR STUCK | stuck; blocks that you placed to climb and that are still there: 0,1,-1, 0,2,-1 | hint=try again", ended(journey).text());
+	}
+
+	@Test
+	void closesADoorBeforeItClimbs() {
+		DoorScene scene = DoorScene.of(DOOR).plateau(2, 2);
+		Journey journey = climbing(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		walks(journey, 1, 1);
+		assertEquals(new Next.Climb(at(1), at(2).up(2), 1), journey.next());
 	}
 }

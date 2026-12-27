@@ -14,6 +14,7 @@ import wayfarer.client.switching.Switches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.going.Door;
+import wayfarer.core.going.Lift;
 import wayfarer.core.going.Route;
 import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Goal;
@@ -40,10 +41,11 @@ record WayAhead(Route route, ToolResult none) {
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = half -> closedDoor(player.level(), blocks, BlockSurroundings.at(half));
-		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, start, end);
+		Lift lift = Lifting.of(player, grid);
+		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, lift, start, end);
 		RouteSearch.Found found = find.apply(goal);
 		if (found.route() != null) return new WayAhead(found.route(), null);
-		return new WayAhead(null, search.withDoors(none(player, start, goal, found, find, search.otherwise(goal))));
+		return new WayAhead(null, search.withReasons(none(player, start, goal, found, find, search.otherwise(goal))));
 	}
 
 	/**

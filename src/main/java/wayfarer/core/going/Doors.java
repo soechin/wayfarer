@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * The world for a player who opens the closed doors on the way: the leaf of one that a click or a pressure plate opens is in nobody's way, but to
- * open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
+ * The world for a player who opens the closed doors on the way, and gets up walls with a {@link Lift}: the leaf of a door that a click
+ * or a pressure plate opens is in nobody's way, but to open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
  */
 final class Doors implements Grid {
 	/**
@@ -31,17 +31,20 @@ final class Doors implements Grid {
 	private final Grid world;
 	private final Function<Pos, Door> closed;
 	private final Collection<Door> shut;
+	private final Lift lift;
 	/** The closed doors that were found, by each of their halves, in the order in which they were. */
 	private final Map<Pos, Door> known = new LinkedHashMap<>();
 
 	/**
 	 * @param closed the closed door that has a half in that place, or null
 	 * @param shut   the doors that count as walls, whatever has become of them since
+	 * @param lift   how the player gets up walls on the way
 	 */
-	Doors(Grid world, Function<Pos, Door> closed, Collection<Door> shut) {
+	Doors(Grid world, Function<Pos, Door> closed, Collection<Door> shut, Lift lift) {
 		this.world = world;
 		this.closed = closed;
 		this.shut = shut;
+		this.lift = lift;
 	}
 
 	@Override
@@ -82,6 +85,16 @@ final class Doors implements Grid {
 	Door toOpen(Pos before, Pos place, Pos after) {
 		Door door = at(place);
 		return door != null && opens(door) && door.bars(place, before, after) ? door : null;
+	}
+
+	@Override
+	public int mostLift() {
+		return Math.min(lift.spare(), Lift.MOST);
+	}
+
+	@Override
+	public double lift(Pos foot, int blocks) {
+		return lift.ticks().of(foot, blocks);
 	}
 
 	@Override

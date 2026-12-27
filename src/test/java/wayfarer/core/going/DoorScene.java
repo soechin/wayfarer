@@ -13,9 +13,12 @@ import java.util.Set;
 final class DoorScene {
 	static final Pos START = new Pos(0, 1, -2);
 	static final Pos END = new Pos(0, 1, 3);
+	/** How long one block takes, which is as long as 5 to 6 steps. */
+	static final double LIFT_TICKS = 25;
 
 	final TestGrid world = TestGrid.flat(-6, 6, 0);
 	private final List<Door> doors = new ArrayList<>();
+	Lift lift = Lift.NONE;
 
 	/** With one wall for each door, across the whole ground. */
 	static DoorScene of(Door... doors) {
@@ -37,6 +40,14 @@ final class DoorScene {
 
 	DoorScene wall(int z) {
 		for (int x = -6; x <= 6; x++) world.column(x, 1, z, 3);
+		return this;
+	}
+
+	/** A plateau of that height, which begins at that z and goes on to the south. */
+	DoorScene plateau(int z, int height) {
+		for (int x = -6; x <= 6; x++) {
+			for (int south = z; south <= 6; south++) world.column(x, 1, south, height);
+		}
 		return this;
 	}
 
@@ -67,11 +78,17 @@ final class DoorScene {
 		return doors.stream().filter(door -> door.has(half)).findFirst().orElse(null);
 	}
 
+	/** For a player with so many blocks to place under their feet. */
+	DoorScene carrying(int blocks) {
+		lift = new Lift(blocks, (_, needed) -> needed * LIFT_TICKS);
+		return this;
+	}
+
 	Doors look(List<Door> shut) {
-		return new Doors(world, this::closed, shut);
+		return new Doors(world, this::closed, shut, lift);
 	}
 
 	RouteSearch.Found find(RouteSearch search, Pos start, Pos end) {
-		return search.find(world, this::closed, start, Goal.at(end));
+		return search.find(world, this::closed, lift, start, Goal.at(end));
 	}
 }

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class RouteTest {
 	private static final Door DOOR = DoorScene.door(0, 0);
@@ -97,6 +98,25 @@ class RouteTest {
 		Route route = route(DoorScene.of(DOOR, second).open(second), -2, 1);
 		assertEquals(Set.of(2, 3), route.doorways());
 		assertEquals(3, route.beyond(2));
+	}
+
+	@Test
+	void findsTheWallsThatAreTooHighForAJump() {
+		DoorScene scene = new DoorScene().plateau(0, 1).plateau(2, 4).carrying(2);
+		Route route = scene.find(new RouteSearch(), new Pos(0, 1, -2), new Pos(0, 5, 3)).route();
+		Route.Climb climb = new Route.Climb(3, 2);
+		assertEquals(List.of(climb), route.climbs(), "and not the step before it");
+		assertEquals(climb, route.climb(3));
+		assertNull(route.climb(4), "from the top on");
+	}
+
+	@Test
+	void theWayOutOfWaterIsNoWall() {
+		DoorScene scene = new DoorScene().carrying(2);
+		scene.world.set(0, 0, -2, Cell.WATER).set(0, -1, -2, Cell.SOLID);
+		Route route = scene.find(new RouteSearch(), new Pos(0, 0, -2), new Pos(0, 1, 0)).route();
+		assertEquals(3, route.places().size());
+		assertEquals(List.of(), route.climbs());
 	}
 
 	@Test

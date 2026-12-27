@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static wayfarer.core.going.DoorScene.END;
@@ -30,7 +31,7 @@ class RouteSearchTest {
 	}
 
 	private RouteSearch.Found atAnyHeight(DoorScene scene, Pos end) {
-		return search.find(scene.world, scene::closed, START, new Goal(end.x(), null, end.z()));
+		return search.find(scene.world, scene::closed, scene.lift, START, new Goal(end.x(), null, end.z()));
 	}
 
 	@Test
@@ -46,7 +47,7 @@ class RouteSearchTest {
 		assertNull(found.there());
 		assertEquals(PathFinder.Failure.NO_ROUTE, found.result().failure());
 		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 stays closed, because wall_torch at 0,2,-1 would come off or down with it; switch_block opens"
-			+ " it all the same | hint=look around", search.withDoors(NO_WAY).text());
+			+ " it all the same | hint=look around", search.withReasons(NO_WAY).text());
 	}
 
 	@Test
@@ -63,7 +64,7 @@ class RouteSearchTest {
 		search.shut(DOOR, "a mob is in the way");
 		assertNull(scene.find(search, START, END).route());
 		assertNull(scene.open(DOOR).find(search, START, END).route(), "also when it is open by then");
-		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 did not open: a mob is in the way | hint=look around", search.withDoors(NO_WAY).text());
+		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text());
 	}
 
 	@Test
@@ -101,7 +102,7 @@ class RouteSearchTest {
 	@Test
 	void anIronDoorIsAWallThatNobodyNames() {
 		assertNull(DoorScene.of(IRON).find(search, START, END).route());
-		assertEquals(NO_WAY, search.withDoors(NO_WAY));
+		assertEquals(NO_WAY, search.withReasons(NO_WAY));
 	}
 
 	@Test
@@ -147,5 +148,49 @@ class RouteSearchTest {
 		var found = scene.find(search, DOOR.pos(), DOOR.pos());
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, found.result().failure());
 		assertNull(found.there());
+	}
+
+	@Test
+	void climbsAWallWhereThatIsQuickerThanToGoAround() {
+		DoorScene scene = new DoorScene().plateau(0, 2).carrying(1);
+		Pos up = END.up(2);
+		assertEquals(List.of(new Route.Climb(1, 1)), scene.find(search, START, up).route().climbs());
+		scene.world.set(1, 1, -1, Cell.SOLID);
+		assertEquals(List.of(), scene.find(search, START, up).route().climbs(), "with a step beside it");
+		scene.world.set(1, 1, -1, Cell.OPEN).set(6, 1, -1, Cell.SOLID);
+		assertEquals(1, scene.find(search, START, up).route().climbs().size(), "with a step far away");
+	}
+
+	@Test
+	void withoutEnoughBlocksAWallIsOne() {
+		Pos up = END.up(3);
+		DoorScene scene = new DoorScene().plateau(0, 3);
+		assertNull(scene.find(search, START, up).route());
+		assertNull(scene.carrying(1).find(search, START, up).route());
+		assertEquals(2, scene.carrying(2).find(search, START, up).route().blocks());
+		assertNull(new DoorScene().plateau(0, 4).carrying(9).find(search, START, END.up(4)).route(), "however many the player has when it is higher");
+	}
+
+	/** Each of them takes one, and those that are taken away again lie at the foot. */
+	@Test
+	void theBlocksHaveToBeEnoughForAllWalls() {
+		DoorScene scene = new DoorScene().plateau(0, 2).plateau(2, 4);
+		Pos up = END.up(4);
+		assertEquals(List.of(new Route.Climb(1, 1), new Route.Climb(3, 1)), scene.carrying(2).find(search, START, up).route().climbs());
+		assertNull(scene.carrying(1).find(search, START, up).route());
+		scene.world.set(6, 1, -1, Cell.SOLID).set(6, 3, 1, Cell.SOLID);
+		assertEquals(List.of(), scene.find(search, START, up).route().climbs(), "around both, also where one would do");
+	}
+
+	@Test
+	void aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse() {
+		DoorScene scene = new DoorScene().plateau(0, 2).carrying(1);
+		Pos foot = new Pos(0, 1, -1);
+		assertEquals(foot, scene.find(search, START, END.up(2)).route().places().get(1));
+		search.tooHigh(foot, "something is in the way");
+		Route other = scene.find(search, START, END.up(2)).route();
+		assertEquals(1, other.climbs().size());
+		assertFalse(other.places().contains(foot) && other.places().indexOf(foot) == other.climbs().getFirst().foot());
+		assertEquals("ERR NO_PATH | no way; you did not get up the wall from 0,1,-1: something is in the way | hint=look around", search.withReasons(NO_WAY).text());
 	}
 }

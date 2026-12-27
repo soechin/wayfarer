@@ -37,8 +37,32 @@ public final class Moves {
 		for (Pos side : from.beside()) {
 			Move move = gap.isOpenTo(side.x() - from.x(), side.z() - from.z()) ? toward(grid, start, side) : null;
 			if (move != null) out.add(move);
+			Move over = over(grid, start, side);
+			if (over != null) out.add(over);
 		}
 		return out;
+	}
+
+	/** The move up a wall on that side that is too high for a jump, or null, see {@link Grid#lift}. */
+	private static Move over(Grid grid, Place from, Pos side) {
+		for (int up = Body.CLIMB; up <= grid.mostLift() + Body.CLIMB; up++) {
+			Place to = grid.place(side.up(up));
+			int blocks = to == null ? 0 : lift(from, to);
+			if (blocks == 0 || blocks > grid.mostLift() || !isFree(grid, from, to)) continue;
+			double ticks = grid.lift(from.pos(), blocks) + ticks(to.floor() - from.floor() - blocks);
+			if (ticks < Double.POSITIVE_INFINITY) return new Move(to.pos(), to.floor() - from.floor(), ticks);
+		}
+		return null;
+	}
+
+	/** Whether there is room above both places up to the higher floor, and no doorway, whose leaf could be in the way. */
+	private static boolean isFree(Grid grid, Place from, Place to) {
+		return room(from, to).stream().map(grid::cell).allMatch(cell -> cell.hasRoom() && cell.kind() != Cell.Kind.DOORWAY);
+	}
+
+	/** How many blocks the player needs under their feet to jump up from there to a neighboring place, which is none when a jump alone gets them there. */
+	public static int lift(Place from, Place to) {
+		return canClimb(from, to) ? 0 : (int) Math.ceil(to.floor() - from.floor() - Body.JUMP_HEIGHT);
 	}
 
 	/** The {@link Move#step} between two neighboring places, or NaN if that move is not possible. */

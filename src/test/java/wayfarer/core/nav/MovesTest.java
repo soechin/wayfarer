@@ -172,6 +172,75 @@ class MovesTest {
 		assertEquals(Moves.ticks(1) + Moves.ticks(0) + Moves.ticks(-1), Moves.ticks(0) + Moves.ticks(-1) + Moves.ticks(1));
 	}
 
+	@Test
+	void blocksUnderTheFeetHelpUpAWall() {
+		grid.column(1, 1, 0, 2);
+		assertEquals(List.of(), reached(START), "without a block");
+		assertEquals(List.of(new Pos(1, 3, 0)), lifted(1));
+		grid.column(1, 1, 0, 3);
+		assertEquals(List.of(), lifted(1), "one is not enough");
+		assertEquals(List.of(new Pos(1, 4, 0)), lifted(2));
+		grid.column(1, 1, 0, 4);
+		assertEquals(List.of(), lifted(2), "too high for two");
+	}
+
+	@Test
+	void whereAJumpIsEnoughItTakesNoBlock() {
+		grid.set(1, 1, 0, Cell.SOLID);
+		List<Moves.Move> moves = Moves.from(new Lifted(grid, 2, TICKS), START);
+		assertEquals(List.of(new Moves.Move(new Pos(1, 2, 0), 1, Moves.ticks(1))), moves);
+	}
+
+	/** On a slab on top of a wall the feet are in the slab. */
+	@Test
+	void howManyBlocksItTakesDependsOnTheHeightOfTheFeet() {
+		grid.set(1, 1, 0, Cell.SOLID).set(1, 2, 0, Cell.floor(0.5));
+		assertEquals(List.of(new Moves.Move(new Pos(1, 2, 0), 1.5, TICKS + Moves.ticks(0.5))), Moves.from(new Lifted(grid, 2, TICKS), START));
+		grid.set(1, 2, 0, Cell.SOLID).set(1, 3, 0, Cell.floor(0.5));
+		assertEquals(List.of(new Moves.Move(new Pos(1, 3, 0), 2.5, 2 * TICKS + Moves.ticks(0.5))), Moves.from(new Lifted(grid, 2, TICKS), START));
+	}
+
+	@Test
+	void upAWallThereHasToBeRoomAboveBothPlaces() {
+		grid.column(1, 1, 0, 2).set(0, 4, 0, Cell.SOLID);
+		assertEquals(List.of(), lifted(2), "a ceiling over the foot");
+		grid.set(0, 4, 0, Cell.OPEN).set(1, 4, 0, Cell.SOLID);
+		assertEquals(List.of(), lifted(2), "one over the wall");
+		grid.set(1, 4, 0, Cell.OPEN).door(1, 3, 0, 0, 1);
+		assertEquals(List.of(), lifted(2), "a door on top of it");
+	}
+
+	@Test
+	void underARoofItGoesBothWays() {
+		grid.set(1, 0, 0, Cell.SOLID).set(1, 3, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(1, 4, 0)), lifted(2));
+	}
+
+	@Test
+	void whereNoBlockCanBePlacedAWallIsOne() {
+		grid.column(1, 1, 0, 2);
+		assertEquals(List.of(), Moves.from(new Lifted(grid, 2, Double.POSITIVE_INFINITY), START));
+	}
+
+	private static final double TICKS = 50;
+
+	/** For a player who has so many blocks to place under their feet, each of which takes that long. */
+	private record Lifted(TestGrid world, int mostLift, double each) implements Grid {
+		@Override
+		public Cell cell(int x, int y, int z) {
+			return world.cell(x, y, z);
+		}
+
+		@Override
+		public double lift(Pos foot, int blocks) {
+			return blocks * each;
+		}
+	}
+
+	private List<Pos> lifted(int blocks) {
+		return Moves.from(new Lifted(grid, blocks, TICKS), START).stream().map(Moves.Move::to).toList();
+	}
+
 	private List<Pos> reached(Pos from) {
 		return Moves.from(grid, from).stream().map(Moves.Move::to).toList();
 	}

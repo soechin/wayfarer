@@ -33,6 +33,12 @@ OK pos=15,252,-5 one_way=12,64,-5
 
 `one_way` is only there when the player has come through an iron door that [does not open](#pressure-plates) from the side where they came out. They cannot go back through it. It is written like `left_open`.
 
+```
+OK pos=15,252,-5 left_blocks=12,64,-5
+```
+
+`left_blocks` is only there when the player has [climbed a wall](#climbing-walls) and could not take away a block that they had placed for it. Several are separated by `;`.
+
 ## The route
 
 A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Among routes that take equally long, it keeps near the straight line to the target.
@@ -53,10 +59,11 @@ A move goes one block north, east, south or west.
 | Walk | The feet end at most 0.6 blocks higher or lower, as from slab to slab or on stairs |
 | Jump | Up to about 1.25 blocks up |
 | Drop | Less than 4 blocks down, which does no damage |
+| [Climb](#climbing-walls) | Up a wall of 2 or 3 blocks, when the player carries blocks for it |
 
 The head needs room at the higher of the two heights, on both blocks.
 
-The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not dig, place blocks or jump over gaps, and never leads into water. A player who is in water already swims [ashore](#out-of-water) first.
+The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not jump over gaps, digs and places blocks only to climb, and never leads into water. A player who is in water already swims [ashore](#out-of-water) first.
 
 ### Costs
 
@@ -70,8 +77,11 @@ Calculated from vanilla physics, in ticks.
 | A drop of 2 blocks | 11.6 | 13.0 |
 | A drop of 3 blocks | 13.6 | 14.0 |
 | A closed door on the way | | 11 more |
+| A climb with 1 or 2 blocks, besides a jump | | 19, and for each block 17 and the time to dig it |
 
 A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
+
+The time of a climb was measured in 96 climbs of 2 and 3 blocks against the same walks on level ground, with dirt, cobblestone and netherrack and 4 different tools. Dirt that is dug by hand takes 15 ticks, so a wall of 2 blocks counts as 51 more than a jump, which is as long as 11 steps, and one of 3 blocks as 83, or 18 steps. A shorter way around is taken instead.
 
 Soul sand counts as any other floor, although a block of it takes 8.0 ticks (calculated). So the player walks across, also where a way around it would be quicker.
 
@@ -288,6 +298,31 @@ These iron doors stay walls:
 - those with a pressure plate of iron or gold. Such a plate goes up after at most 10 ticks, so the door could close in front of the player
 - those with a button or a lever, or with a plate that is farther away, on a step or on soul sand. A lever that is switched on with [switch_block](switch_block.md) keeps the door open for the next `goto`. A button does not: the door closes again after 1 to 1.5 seconds (vanilla), before the AI makes its next call
 
+### Climbing walls
+
+A wall of 2 or 3 blocks is too high for a jump. The player gets up it all the same, and leaves the world as it was:
+
+1. They stop in the middle of the place in front of it.
+2. They jump and place a block under their feet, once for 2 blocks and twice for 3.
+3. They jump onto the wall.
+4. They sneak to its edge and dig the blocks away again, the highest first.
+
+It takes:
+
+- blocks of the kinds that [make_path](make_path.md) makes a road of, such as dirt or cobblestone. They drop at the foot of the wall and are not fetched, so each climb uses them up. For all walls on the way together the player needs enough of them. With fewer, the route has no climb at all
+- a whole floor to stand on, with room above it and above the top of the wall. Where a carpet, a torch or a flower is in the place, no block goes there. Grass, leaf litter or a thin layer of snow gives way to the block and is gone afterwards
+- no water or lava beside the blocks, because it would flow once they are gone
+
+When something goes wrong on the way up, the player takes the blocks away and comes down again. From that place no wall is climbed any more until the call ends. They look for another way, and when there is none, the error says `you did not get up the wall from 0,64,1` and why.
+
+When the call ends in the middle of it, the blocks stay, and the error names them:
+
+```
+ERR PAUSED | the user paused you; stopped at 0,65,1; blocks that you placed to climb and that are still there: 0,64,1 | hint=call get_status until it no longer says paused=true, then go on
+```
+
+Only `goto` climbs. The other tools that walk go around, and so does the way to what has [dropped](README.md#picking-up-what-drops).
+
 ### Stairs and steps down
 
 - Up and down stairs the player walks at full speed without a jump.
@@ -357,6 +392,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 
 ### On purpose
 
+- It does not climb a wall of 4 blocks or more. From 2 blocks under the feet the player gets down again without harm, and from more they would not.
 - It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
@@ -392,11 +428,11 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is not a place to stand. The hint then names the height there that can be walked to.
   - The target is beyond the border of the world.
   - The target is a closed door.
-  - There is no route. The reason then names the doors that [did not open](#opening-doors).
+  - There is no route. The reason then names the doors that [did not open](#opening-doors) and the walls that the player [did not get up](#climbing-walls).
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
   - The player is riding something or is a spectator.
-- `STUCK`: the reason says where the player stopped, and which door they have left open.
+- `STUCK`: the reason says where the player stopped, and which door they have left open and which [blocks](#climbing-walls) they have left.
   - A step took more than 2.5 seconds.
   - Something moved the player off the route, to where no level way leads back.
   - The blocks on the way changed.
@@ -487,6 +523,19 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - A pause right after the click, and one in the doorway: the error names the door that is left open.
 - A door that somebody else closes right after the player has opened it: the walk ends, and the error names no door. One that the player could not close, but somebody else does while they walk on: there is no `left_open`.
 - A closed door as the target, by either half, without a height, and one block below or above it: the error names the door.
+
+### GotoClimbsGameTest
+
+On the same platform, up to a plateau of stone. The whole reply is exactly as expected each time.
+
+- Up 2 blocks and up 3 blocks, with dirt and with cobblestone: afterwards each block of the platform and the plateau is as it was, and 1 or 2 of the blocks carried are gone.
+- Up 4 blocks, up 3 with a single block of dirt, and up 2 with a stick: there is no route, and nothing has changed.
+- With a step beside the wall, the player takes that and no block.
+- With water beside the nearest place at the foot of the wall, the player climbs beside it and leaves no block.
+- Pressing B when the first of 2 blocks is under the feet: the error names it.
+- When something carries the player away from the edge before they dig the 2 blocks away, they go on to the target, and the reply names both.
+
+Tried once besides, as a measurement: on 1,303 walks over 11 by 11 columns of random heights, the player climbed 435 times. Each time all was as before, and they kept all of their health.
 
 ### GotoSafetyGameTest
 

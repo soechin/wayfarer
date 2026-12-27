@@ -10,7 +10,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [find_mobs](find_mobs.md) | Where the nearest mobs of up to 8 kinds are that it names, up to 128 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
-| [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
+| [goto](goto.md) | Walks to a block position, opens and closes the doors on the way, and climbs walls of up to 3 blocks; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; picks up what it drops and goes back; answers with what the player has got and what still lies there, or when it may not be broken or cannot be broken |
 | [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, or gathers one kind of ground or rock around the player, picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
