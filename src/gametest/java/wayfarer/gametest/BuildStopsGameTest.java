@@ -67,6 +67,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			waitsForAMob(ctx, server, mcp);
 			leavesGapForAMob(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
+			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
@@ -212,6 +213,29 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after pausing");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after a pause");
 		checkThere(server, "after a pause", COLUMN);
+	}
+
+	/** They are stopped on a rock, onto which they have got over a pillar as high as it. The next call leaves that until they have come down over it. */
+	private static void getsDownOverThePillarAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -7);
+		digAtOnce(ctx, server);
+		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 255, 4), "stone");
+		String floor = "oak_planks at=-4..4,256,-4..4";
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 17", "dirt 12"));
+		var building = mcp.send("build", blocks(floor));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() > 255 && !mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT), 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "build", building);
+		checkStart("ERR PAUSED | the user paused you while building at -4..4,256,-4..4; so far built=", paused, "pausing on a rock");
+		if (!paused.contains("; helper_blocks that are still there: dirt n=5 at=")) throw new AssertionError("pausing on a rock: a pillar of 5 blocks should be there: " + paused);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "after a pause on a rock");
+		checkThere(server, "after a pause on a rock", "stone at=-4..4,251..255,-4..4", floor);
+		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
+		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
+		if (health < 20 || y != FEET) throw new AssertionError("after a pause on a rock the player should be back on the floor unhurt, but is at y " + y + " with " + health);
+		digAsUsual(ctx, server);
 	}
 
 	/** The player opens the menu and stays there for longer than a call waits. */

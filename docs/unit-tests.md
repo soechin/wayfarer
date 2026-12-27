@@ -1438,6 +1438,19 @@ Which places are near enough to some blocks to look at them more closely.
 | `wherePlayersReachABlockIsNeverLeftOut` | Wherever a block is, all places from which the hand gets there belong to it |
 | `whatIsFarFromAllOfThemIsLeftOut` | Places far from all of the blocks do not |
 
+### WaysDownTest
+
+How a player who was stopped in the middle of a building gets down from it.
+
+| Test | What it checks |
+|---|---|
+| `whoStandsOnAPillarGetsDownOverIt` | The helper blocks under the player are a pillar again |
+| `whoIsOnTheRoofGetsDownOverThePillarBesideIt` | So are those beside the roof on which they stand |
+| `fromTheGroundNoneIsAWayDown` | From below, a pillar is taken away as any other helper block |
+| `whoGetsDownWithoutItNeedsNone` | The same for a player whom no fall hurts |
+| `aPillarThatNobodyGetsToIsNoWayDown` | A pillar at another building does not count |
+| `thoseOnTopOfEachOtherAreToldFromTheLowestOn` | A pillar on the roof to which another one leads: both, in the order in which they were put up |
+
 ### WaysOutTest
 
 Which ways a building leaves open.

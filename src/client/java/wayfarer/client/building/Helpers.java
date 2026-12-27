@@ -7,17 +7,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines.Block;
 import wayfarer.core.building.InVain;
 import wayfarer.core.building.Need;
+import wayfarer.core.building.WaysDown;
 import wayfarer.core.building.WorkProgress;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
@@ -125,7 +127,8 @@ final class Helpers {
 	}
 
 	/**
-	 * Takes over those that an earlier call has left, so that they are taken away. Where something else is by now, nobody touches that.
+	 * Takes over those that an earlier call has left, so that they are taken away. A pillar over which the player gets down goes only when they do. Where
+	 * something else is by now, nobody touches that.
 	 *
 	 * @param before each with its id
 	 */
@@ -133,6 +136,11 @@ final class Helpers {
 		before.forEach((block, id) -> {
 			if (BlockSurroundings.id(state(block)).equals(id)) beside.put(block, null);
 		});
+		if (beside.isEmpty()) return;
+		Grid blocks = Walking.around(player).remembered();
+		Pos place = Walking.place(player, blocks);
+		left.addAll(WaysDown.pillars(blocks, beside.keySet(), place));
+		left.stream().flatMap(List::stream).forEach(beside::remove);
 	}
 
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */
@@ -140,7 +148,7 @@ final class Helpers {
 		if (!pillar.holds(place)) fallen();
 		if (!left.isEmpty() && pillar.blocks().isEmpty()) {
 			List<Pos> last = left.getLast();
-			if (!last.stream().allMatch(plot::isSolid) || !Region.around(blocks, place, Look.AROUND).has(last.getLast().up(1))) {
+			if (!last.stream().allMatch(plot::isSolid) || !PathFinder.find(blocks, place, Goal.at(last.getLast().up(1))).found()) {
 				left.stream().flatMap(List::stream).forEach(block -> beside.put(block, null));
 				left.clear();
 			} else if (last.getLast().equals(place.down(1))) {

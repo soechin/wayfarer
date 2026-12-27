@@ -1,0 +1,64 @@
+package wayfarer.core.building;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.TestGrid;
+
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class WaysDownTest {
+	private static final int ROOF = 6;
+	/** Beside the roof, and as high as it. */
+	private static final List<Pos> PILLAR = pillar(2, 1, ROOF);
+
+	private static List<Pos> pillar(int x, int from, int to) {
+		return IntStream.rangeClosed(from, to).mapToObj(y -> new Pos(x, y, 0)).toList();
+	}
+
+	/** A roof high above a floor, with these helper blocks. */
+	private static TestGrid roof(List<Pos> helpers) {
+		TestGrid grid = TestGrid.flat(-8, 8, 0);
+		for (int x = -1; x <= 1; x++) grid.set(x, ROOF, 0, Cell.SOLID);
+		helpers.forEach(block -> grid.set(block.x(), block.y(), block.z(), Cell.SOLID));
+		return grid;
+	}
+
+	@Test
+	void whoStandsOnAPillarGetsDownOverIt() {
+		assertEquals(List.of(PILLAR), WaysDown.pillars(roof(PILLAR), PILLAR, new Pos(2, ROOF + 1, 0)));
+	}
+
+	@Test
+	void whoIsOnTheRoofGetsDownOverThePillarBesideIt() {
+		assertEquals(List.of(PILLAR), WaysDown.pillars(roof(PILLAR), PILLAR, new Pos(-1, ROOF + 1, 0)));
+	}
+
+	@Test
+	void fromTheGroundNoneIsAWayDown() {
+		assertEquals(List.of(), WaysDown.pillars(roof(PILLAR), PILLAR, new Pos(4, 1, 0)));
+	}
+
+	@Test
+	void whoGetsDownWithoutItNeedsNone() {
+		assertEquals(List.of(), WaysDown.pillars(roof(PILLAR).withoutFallDamage(), PILLAR, new Pos(-1, ROOF + 1, 0)));
+	}
+
+	@Test
+	void aPillarThatNobodyGetsToIsNoWayDown() {
+		List<Pos> far = pillar(6, 1, ROOF);
+		assertEquals(List.of(), WaysDown.pillars(roof(far), far, new Pos(-1, ROOF + 1, 0)));
+	}
+
+	@Test
+	void thoseOnTopOfEachOtherAreToldFromTheLowestOn() {
+		List<Pos> upper = pillar(-1, ROOF + 1, ROOF + 5);
+		List<Pos> all = Stream.concat(upper.stream(), PILLAR.stream()).toList();
+		TestGrid grid = roof(all).set(-2, ROOF + 5, 0, Cell.SOLID);
+		assertEquals(List.of(PILLAR, upper), WaysDown.pillars(grid, all, new Pos(-2, ROOF + 6, 0)));
+	}
+}

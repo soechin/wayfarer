@@ -1438,6 +1438,19 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `wherePlayersReachABlockIsNeverLeftOut` | 不管方塊在哪裡，手搆得到它的地方全都算進去 |
 | `whatIsFarFromAllOfThemIsLeftOut` | 離所有方塊都遠的地方不算 |
 
+### WaysDownTest
+
+蓋到一半被打斷的玩家，怎麼從建築上下來。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoStandsOnAPillarGetsDownOverIt` | 玩家腳下的墊腳方塊，重新算成一根柱子 |
+| `whoIsOnTheRoofGetsDownOverThePillarBesideIt` | 玩家站在屋頂上時，旁邊那根也算 |
+| `fromTheGroundNoneIsAWayDown` | 人在地上時，柱子和其他墊腳方塊一樣收掉 |
+| `whoGetsDownWithoutItNeedsNone` | 摔下去不會受傷的玩家也一樣 |
+| `aPillarThatNobodyGetsToIsNoWayDown` | 別棟旁邊的柱子不算 |
+| `thoseOnTopOfEachOtherAreToldFromTheLowestOn` | 屋頂上還有一根柱子時，兩根都算，照搭起來的順序 |
+
 ### WaysOutTest
 
 建築留下哪些通路。
