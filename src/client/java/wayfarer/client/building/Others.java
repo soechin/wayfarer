@@ -6,9 +6,12 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -45,6 +48,8 @@ final class Others {
 	/** Whether each block can come before those that wait for it, as far as that was asked. */
 	private final Map<Pos, Boolean> first = new HashMap<>();
 	private final Map<Pos, Map<Region, Cut>> parted = new HashMap<>();
+	/** From where the player can place which block when they get up on the building over a pillar, too, or null as long as nobody has asked. */
+	private Views alsoUp;
 
 	/**
 	 * @param near    how far away a block can be that is in the way
@@ -68,6 +73,7 @@ final class Others {
 	Cut hiddenBy(Pos block) {
 		return hidden.computeIfAbsent(block, _ -> {
 			Cut cut = worst(block, look.region(), false);
+			if (cut.compareTo(Cut.SOME) < 0 && look.partsUp(block)) cut = Collections.max(List.of(cut, partedUp(block)));
 			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, this::isMissing, views::comes) ? Cut.EARLY : cut;
 		});
 	}
@@ -89,6 +95,19 @@ final class Others {
 	 */
 	Cut partedBy(Pos block, Region after, boolean closedIn) {
 		return closedIn && !lacking.isEmpty() ? Cut.LACKING : parted.computeIfAbsent(block, _ -> new IdentityHashMap<>()).computeIfAbsent(after, _ -> worst(block, after, closedIn));
+	}
+
+	/**
+	 * What the player gets at only once they are up on the building over a pillar, and then no more, because the block has closed the last way there. What
+	 * belongs higher up than that one still has its turn.
+	 */
+	private Cut partedUp(Pos block) {
+		if (alsoUp == null) alsoUp = views.from(look.alsoUp(Integer.MAX_VALUE));
+		List<Pos> up = places.stream().filter(place -> !place.equals(block) && site.turn(place) <= block.y() && !views.comesLater(place) && alsoUp.of(place) != null).toList();
+		if (up.isEmpty()) return Cut.NOTHING;
+		Set<Pos> after = look.upAfter(block);
+		return up.stream().filter(place -> !alsoUp.isLeft(after, place, block)).map(place -> lacking.contains(place) ? Cut.LACKING : Cut.SOME)
+			.max(Comparator.naturalOrder()).orElse(Cut.NOTHING);
 	}
 
 	private Cut worst(Pos block, Region after, boolean closedIn) {

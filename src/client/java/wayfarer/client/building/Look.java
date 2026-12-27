@@ -380,6 +380,25 @@ final class Look {
 		return tops().stream().anyMatch(top -> top.isCut(plot.cells(block).keySet()));
 	}
 
+	/**
+	 * Whether the block parts places up on the building between which the player walks only once they are up there over a pillar, also the one on which they
+	 * stand, such as a room from the top of its wall by the last gap in that.
+	 */
+	boolean partsUp(Pos block) {
+		return Stream.concat(tops().stream().map(WaysUp.Top::places), helpers.hold(place) ? Stream.of(up().keySet()) : Stream.of())
+			.anyMatch(up -> WaysOut.parts(near(ground), plot.cells(block), up::contains));
+	}
+
+	/** Where the player gets to with a pillar and without one when that block is there, which has closed no way between places to which they get without one. */
+	Set<Pos> upAfter(Pos block) {
+		Map<Pos, Cell> come = plot.cells(block);
+		Set<Pos> floors = new LinkedHashSet<>(floors());
+		come.keySet().forEach(place -> floors.add(place.up(1)));
+		Set<Pos> after = region().ticks().keySet().stream().filter(this::isReached).collect(Collectors.toCollection(LinkedHashSet::new));
+		after.addAll(WaysUp.onTop(ground.with(come).andBack(), floors, after, helpers.wayUp()));
+		return after;
+	}
+
 	/** Whether the player gets away only without getting back, such as through a hole in the floor, and no more when that block is there. */
 	private boolean closesLastWay(Pos block) {
 		if (last == null) {

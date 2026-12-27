@@ -66,6 +66,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			lampInAClosedRoom(ctx, server, mcp);
 			doorBetweenRoomsWithoutAWayIn(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
+			keepsTheWayIntoARoomUpThere(ctx, server, mcp);
 			cellar(ctx, server, mcp);
 			furnaceWithItsFrontToAWall(ctx, server, mcp);
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
@@ -209,6 +210,20 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		checkStart("OK built=1 left=3 pos=", reply, "a gap in a roof");
 		checkEnd("\nmissing\n- chest n=1", reply, "a gap in a roof");
 		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	/** The last gap in its wall is the only way in, and beside the pillar over which one gets up there. So one gets at the gap before one is up. */
+	private static void keepsTheWayIntoARoomUpThere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -6, 0);
+		digAtOnce(ctx, server);
+		fill(server, new BlockPos(-3, FEET, -4), new BlockPos(3, FEET + 9, 4), "stone");
+		fill(server, new BlockPos(-2, FEET + 6, -3), new BlockPos(2, FEET + 9, 3), "air");
+		for (int i = 0; i < 3; i++) fill(server, new BlockPos(-3, FEET + 7 + i, 1 - i), new BlockPos(-3, FEET + 9, 1 - i), "air");
+		carry(ctx, server, 0, List.of("stone 6", "oak_slab 3", "dirt 20"));
+		String room = "stone at=-3..3,257..260,-4..4\nopen at=-2..2,257..260,-3..3\noak_slab at=2,257,-1..1";
+		checkFinished(9, mcp.call(ctx, "build", blocks(room)), "the last gap in the wall of a room on a rock");
+		checkThere(server, "the last gap in the wall of a room on a rock", "stone at=-3..3,251..256,-4..4", room);
+		digAsUsual(ctx, server);
 	}
 
 	/** It is too deep to jump into, so its floor and walls come from its rim, with helper blocks only where they are of use. */
