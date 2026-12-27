@@ -1,11 +1,13 @@
 package wayfarer.core.observe;
 
+import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** A box of whole blocks, from its lowest corner to its highest one, which both belong to it. A single place is one, too. */
 public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
@@ -44,6 +46,11 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 	List<Box> places() {
 		return IntStream.rangeClosed(y1, y2).boxed().flatMap(y -> IntStream.rangeClosed(z1, z2).boxed()
 			.flatMap(z -> IntStream.rangeClosed(x1, x2).mapToObj(x -> new Box(x, y, z, x, y, z)))).toList();
+	}
+
+	/** The same as positions. */
+	public Stream<Pos> blocks() {
+		return places().stream().map(place -> new Pos(place.x1, place.y1, place.z1));
 	}
 
 	/** The places right behind it to the east, up or south: a box that is one block thick. One of the three is 1, the others are 0. */

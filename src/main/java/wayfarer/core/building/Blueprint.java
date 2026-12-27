@@ -117,6 +117,15 @@ public final class Blueprint {
 		return Collections.unmodifiableMap(blocks);
 	}
 
+	/**
+	 * The places of each box that the AI has written, without those that get another block or none. A place that is in several of them comes only once.
+	 */
+	List<List<Pos>> written() {
+		Set<Pos> told = new HashSet<>();
+		return entries.stream().flatMap(entry -> entry.boxes().stream().map(box -> box.blocks()
+			.filter(place -> entry.block().equals(blocks.get(place)) && told.add(place)).toList())).filter(places -> !places.isEmpty()).toList();
+	}
+
 	/** Whether a block takes that place, be it only with its second half. */
 	public boolean takes(Pos place) {
 		return blocks.containsKey(place) || comes.containsKey(place);

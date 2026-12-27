@@ -73,11 +73,12 @@ public class BuildGameTest implements FabricClientGameTest {
 		digAsUsual(ctx, server);
 	}
 
-	/** The player carries nothing. */
+	/** The player carries nothing, and may not use commands. */
 	private static void houseInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -6);
 		carry(ctx, server, 0, List.of());
 		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
 		JsonObject counting = blocks(HOUSE);
 		counting.addProperty("only_count", true);
 		GotoDriver.check("OK blocks=96 left=96\nneeded\n- cobblestone n=94 left=94 carried=unlimited\n- glass n=2 left=2 carried=unlimited",

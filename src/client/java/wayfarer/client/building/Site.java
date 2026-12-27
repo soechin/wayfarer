@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -10,6 +11,11 @@ import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.client.control.Ready;
@@ -21,6 +27,7 @@ import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Alike;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Clicks;
+import wayfarer.core.building.FillCommands;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
@@ -220,7 +227,9 @@ final class Site extends Plot {
 
 	/** What is in the way of the block at {@code place}. */
 	String there(Pos place) {
-		Pos taken = places(place).stream().filter(each -> spaceAt(each) == Space.TAKEN).findFirst().orElseThrow();
+		Pos way = toSecond(kind(place).placed);
+		Stream<Pos> second = way == null ? Stream.of() : Stream.of(place.offset(way.x(), way.y(), way.z()));
+		Pos taken = Stream.concat(places(place).stream(), second).filter(each -> spaceAt(each) == Space.TAKEN).findFirst().orElseThrow();
 		String block = kind(place).describe(state(taken));
 		return taken.equals(place) ? block : block + " at " + BlockSurroundings.text(BlockSurroundings.at(taken));
 	}
@@ -338,6 +347,81 @@ final class Site extends Plot {
 			return Stream.of(Direction.values()).filter(side -> Block.isFaceFull(shape, side)).map(side -> new Pos(side.getStepX(), side.getStepY(), side.getStepZ()))
 				.collect(Collectors.toSet());
 		}).contains(new Pos(beside.x() - place.x(), beside.y() - place.y(), beside.z() - place.z()));
+	}
+
+	/** The commands that bring their blocks to those of the places that are {@code chosen}, for so many boxes at most. */
+	List<FillCommands.Command> commands(Predicate<Pos> chosen, int most) {
+		return FillCommands.next(design, place -> chosen.test(place) ? put(place) : null, most);
+	}
+
+	private FillCommands.Put put(Pos place) {
+		BlockState state = standing(place);
+		Pos way = toSecond(state);
+		String second = way == null ? null : BlockStateParser.serialize(state.hasProperty(BlockStateProperties.BED_PART)
+			? state.setValue(BlockStateProperties.BED_PART, BedPart.HEAD) : state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+		return new FillCommands.Put(BlockStateParser.serialize(state), second, way);
+	}
+
+	/** From a block to its second half, which a command does not bring along, or null when it has none or is that one itself. */
+	private static Pos toSecond(BlockState state) {
+		if (state.getValueOrElse(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER) == DoubleBlockHalf.LOWER) return new Pos(0, 1, 0);
+		if (state.getValueOrElse(BlockStateProperties.BED_PART, BedPart.HEAD) == BedPart.HEAD) return null;
+		Direction head = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+		return new Pos(head.getStepX(), 0, head.getStepZ());
+	}
+
+	/** Whether a command that brings the block to {@code place} takes nothing away that has to stay. */
+	boolean isFree(Pos place) {
+		Pos way = toSecond(standing(place));
+		return space(place) != Space.TAKEN && (way == null || spaceAt(place.offset(way.x(), way.y(), way.z())) != Space.TAKEN);
+	}
+
+	/** How the block stands at {@code place} when no click decides it: as the design says, and otherwise as one that a player places there. */
+	private BlockState standing(Pos place) {
+		WantedBlock wanted = design.blocks().get(place);
+		BlockState state = kind(place).asked;
+		BlockPos at = BlockSurroundings.at(place);
+		if (kind(place).held && !BlockSurroundings.holds(player.level(), placed, at, state)) {
+			// Such as a torch, which holds on to what is there. The fewest differences from the usual one, or it could be a lamp that is lit.
+			BlockState usual = state;
+			state = kind(place).ways().filter(way -> BlockSurroundings.holds(player.level(), placed, at, way))
+				.min(Comparator.comparingLong(way -> Kind.differences(usual, way))).orElse(usual);
+		}
+		if (state.getBlock() instanceof DoorBlock && !wanted.state().containsKey(BlockStateProperties.DOOR_HINGE.getName())) {
+			// Vanilla: DoorBlock.getHinge, for two doors that open together.
+			Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			boolean second = state.is(placed.getOrDefault(at.relative(facing.getCounterClockWise()), Blocks.AIR.defaultBlockState()).getBlock())
+				&& !state.is(placed.getOrDefault(at.relative(facing.getClockWise()), Blocks.AIR.defaultBlockState()).getBlock());
+			state = state.setValue(BlockStateProperties.DOOR_HINGE, second ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);
+		}
+		// Vanilla: LeavesBlock.getStateForPlacement, without which they would wither, and that of all blocks that can stand in water.
+		if (state.hasProperty(BlockStateProperties.PERSISTENT) && !wanted.state().containsKey(BlockStateProperties.PERSISTENT.getName())) {
+			state = state.setValue(BlockStateProperties.PERSISTENT, true);
+		}
+		if (state.hasProperty(BlockStateProperties.WATERLOGGED) && !wanted.state().containsKey(BlockStateProperties.WATERLOGGED.getName())) {
+			state = state.setValue(BlockStateProperties.WATERLOGGED, player.level().getFluidState(at).isSourceOfType(Fluids.WATER));
+		}
+		return state;
+	}
+
+	/** Whether the block would hold there with what is around it now. */
+	boolean holdsNow(Pos place) {
+		return !kind(place).held || standing(place).canSurvive(player.level(), BlockSurroundings.at(place));
+	}
+
+	/** Whether the block that is there is the one that the design wants, however it stands. */
+	boolean isSameBlock(Pos place) {
+		return state(place).is(standing(place).getBlock());
+	}
+
+	/** Whether the block can make a mob of itself and others. */
+	boolean canWake(Pos place) {
+		return kind(place).placed.getBlock() instanceof CarvedPumpkinBlock;
+	}
+
+	/** How many items the block at {@code place} still takes. */
+	int itemsLeft(Pos place) {
+		return kind(place).left(state(place));
 	}
 
 	/** What the design takes now. */

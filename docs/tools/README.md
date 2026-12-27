@@ -379,6 +379,7 @@ Without armor and without a potion of fire resistance, the lava kills within the
 
 In creative mode the tools that place blocks take every block that they need by themselves, as a player does from the inventory of that mode. So the AI can build with an empty inventory. That holds for [place_block](place_block.md), [build](build.md) and [build_design](build_design.md) with their helper blocks, [make_path](make_path.md), [level_ground](level_ground.md), and what [mine](mine.md) and [tear_down](tear_down.md) place to stand on or to mend a floor.
 
+- A player who may use commands as well needs no blocks for `build` and `build_design`: these build [with commands](build.md#with-commands).
 - They take a block that the player carries first. One is enough, because placing uses up none in vanilla. So replies say `left=unlimited` and `carried=unlimited`.
 - A new one comes to the first empty slot of the inventory. Without one, it takes the place of the last plain block there, which creative mode gives again at any time. Tools, and blocks with a name or something in them, stay. When there is nothing else, `place_block` says that there is no room.
 - While a [screen with items](#while-a-screen-is-open) is open, they take none.

@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
-/** Builds what the AI has designed, one {@link BuildWork} at a time, or counts what it takes. Client thread only. */
+/** Builds what the AI has designed, one {@link BuildWork} or {@link CommandWork} at a time, or counts what it takes. Client thread only. */
 public final class Building {
 	private final PlayerControl control;
 
@@ -53,6 +53,7 @@ public final class Building {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return Ready.answered(refused);
 		Site site = site(player, design);
+		if (CommandWork.isPossible(player)) return Ready.to(new CommandWork(player, site, helpers, remember));
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
 		if (tooMany != null) return Ready.answered(tooMany);
@@ -85,7 +86,7 @@ public final class Building {
 		Site site = site(player, design);
 		List<Need> needs = site.needs();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(needs));
-		if (tooMany != null) return tooMany;
+		if (tooMany != null && !CommandWork.isPossible(player)) return tooMany;
 		remember.accept(site.unfinished(needs, helpers));
 		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isLoaded(place)).count(), before != null);
 	}
