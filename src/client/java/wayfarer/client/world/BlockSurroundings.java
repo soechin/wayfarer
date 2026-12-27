@@ -54,10 +54,17 @@ public final class BlockSurroundings {
 	private BlockSurroundings() {
 	}
 
-	public static BreakRules.Block of(LocalPlayer player, BlockPos pos) {
+	/**
+	 * What the rules have to know about a block that breaks.
+	 *
+	 * @param careful whether water or lava right below the block counts as well, although it does not flow up. Design choice: it does for what digs
+	 *                where it likes, because the hole leads into it and what drops can burn. Cost: ore above water stays until the AI names it to
+	 *                {@code break_block}.
+	 */
+	public static BreakRules.Block of(LocalPlayer player, BlockPos pos, boolean careful) {
 		LevelWith after = Collapse.after(player.level(), pos, left(player.level(), pos));
 		boolean buries = player.level().getBlockState(pos).isSuffocating(player.level(), pos) && player.getBoundingBox().intersects(new AABB(pos));
-		return of(player, pos, after, buries, fluid(after, pos));
+		return of(player, pos, after, buries, fluid(after, pos, careful));
 	}
 
 	/**
@@ -89,9 +96,14 @@ public final class BlockSurroundings {
 		return new LevelWith(after.level(), left);
 	}
 
-	/** Whether {@link BreakRules} let the player break the block. An answer that tells them to break it has to ask this first. */
+	/** Whether {@link BreakRules} let {@code break_block} break the block. An answer that tells the AI to break it has to ask this first. */
 	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
-		return !outside(player.level(), pos) && BreakRules.refusal(of(player, pos)) == null;
+		return mayBreak(player, pos, false);
+	}
+
+	/** @param careful as for {@link #of} */
+	public static boolean mayBreak(LocalPlayer player, BlockPos pos, boolean careful) {
+		return !outside(player.level(), pos) && BreakRules.refusal(of(player, pos, careful)) == null;
 	}
 
 	/** Whether the place is above, below or beyond the border of the world, where vanilla lets no player change a block ({@code ServerLevel.mayInteract}). */
@@ -297,12 +309,14 @@ public final class BlockSurroundings {
 	/**
 	 * Water or lava in or beside one of the places that become empty when the block breaks, or null. Below something that comes off,
 	 * such as a vine that hangs down to a pond, it does not matter: it does not flow up.
+	 *
+	 * @param careful whether it matters below the block itself
 	 */
-	private static String fluid(LevelWith after, BlockPos broken) {
+	private static String fluid(LevelWith after, BlockPos broken, boolean careful) {
 		for (BlockPos pos : after.emptied()) {
 			String found = name(after.level().getFluidState(pos));
 			for (Direction side : Direction.values()) {
-				if (found == null && (side != Direction.DOWN || pos.equals(broken))) found = name(after.level().getFluidState(pos.relative(side)));
+				if (found == null && (side != Direction.DOWN || careful && pos.equals(broken))) found = name(after.level().getFluidState(pos.relative(side)));
 			}
 			if (found != null) return found + " in or beside " + (pos.equals(broken) ? "it" : name(after.level(), pos));
 		}

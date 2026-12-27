@@ -67,7 +67,7 @@ final class Breach implements Action {
 	private static double ticks(LocalPlayer player, BlockPos pos, Predicate<BlockState> mayGo) {
 		BlockState state = player.level().getBlockState(pos);
 		boolean may = mayGo.test(state) && !BlockSurroundings.nothing(player.level(), pos) && NaturalDigging.staysWith(player, pos, mayGo) == null
-			&& BlockSurroundings.mayBreak(player, pos);
+			&& BlockSurroundings.mayBreak(player, pos, true);
 		return may ? Tools.ticks(player, state, pos).stream().asDoubleStream().findFirst().orElse(Double.NaN) : Double.NaN;
 	}
 

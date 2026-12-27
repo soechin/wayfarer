@@ -31,10 +31,11 @@ One line per kind of item, with its id (without `minecraft:`):
 | `n` | How many dropped; left out when it is one |
 | `pos` | The block in which it lies, or one of them |
 | `others` | The other blocks in which some of it lies |
+| `why` | `it has burnt in lava or fire`: this much of it is lost. What lies there or was picked up has a line of its own |
 
 - When nothing dropped, the line is `drops none=true`, for example for stone broken by hand.
 - Everything that comes with the break is listed: what was in a chest, a torch that was on the block, or sugar cane above it.
-- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`.
+- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`, and `why` when it was in lava or fire or fell right into lava when it was last seen.
 - Only items that the client sees are listed. What a block could drop is not looked up.
 
 ## How it breaks
@@ -127,7 +128,7 @@ Any kind of block is broken, also what a player built and blocks of other mods. 
 The first one that applies is the reason in the reply:
 
 1. **What holds up the player**, also a cobweb that they hang in, unless the fall is safe; see below.
-2. **What holds back water or lava**: a block with either on one of its six sides, or with water in it.
+2. **What holds back water or lava**: a block with either above it or beside it, or with water in it. Below it, they do not matter, because neither flows up: so the lid over a pool of lava can be opened. [mine](mine.md), [make_path](make_path.md) and [level_ground](level_ground.md), which choose the blocks themselves, leave those alone, too.
 3. **What would come down on the player**: a block that keeps up gravel, sand, an anvil, hanging dripstone or the like above the player's body. A player who is already buried may dig all the same, because that is the only way out.
 4. **What nothing the player carries can break**: bedrock and the like; and any block when the hotbar holds nothing but items such as spears, and the rest of the inventory has neither a tool nor an empty slot.
 5. **What would take longer than 30 seconds** with the best tool the player carries. Obsidian drops only for a pickaxe of diamond or netherite. Without one, only a golden pickaxe, or one of stone, copper or iron with Efficiency II or more, is fast enough to break it (calculated).
@@ -167,7 +168,7 @@ The player can dig down. They stand still and fall straight down, so it looks at
 - Scaffolding that is held up only through it. A bridge of scaffolding with a floor at both ends counts as well, although it would stay.
 - What they in turn let come down.
 
-Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on. Water below one of them does not matter, as below a vine that hangs down to a pond: it does not flow up.
+Rules 1 to 3 hold for all of them as well: dirt under gravel with lava beside it stays, and so does a block with a ladder on it that the player stands on. Water below one of them does not matter either, as below a vine that hangs down to a pond.
 
 A block that stays can get another shape, such as a fence or a glass pane that was connected to the block. It then holds the player only with what is left of it, and lets floating gravel beside it fall.
 
@@ -246,6 +247,7 @@ Broken:
 - Dirt with a torch on it.
 - Ice, which leaves water.
 - Leaves with a vine on them that hangs down to water.
+- Dirt above water and above lava: it breaks, neither comes up, and the reply says that the dirt that fell into the lava has burnt.
 - Dirt above the head with dripstone on it that points up.
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.

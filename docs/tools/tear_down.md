@@ -76,7 +76,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
 | What the game has not loaded | Go there with `goto` |
 
-For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block, such as the one that nothing falls on them. As these depend on where the player stands, it tries up to 3 places.
+For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block, such as the one that nothing falls on them. As these depend on where the player stands, it tries up to 3 places. A block with water or lava right below it stays as well.
 
 ## How it works
 

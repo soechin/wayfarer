@@ -93,7 +93,7 @@ From the ground the player reaches the first 7 logs of a trunk. For more, they p
 
 Each block that has to stay is listed under `left`, and the others are mined all the same:
 
-- What `break_block` [refuses](break_block.md#what-it-leaves-alone) to keep the player safe: a block that holds back water or lava, one without which the player would fall too deep, or that keeps gravel from falling on them. As the last two depend on where the player stands, it tries up to 3 places.
+- What `break_block` [refuses](break_block.md#what-it-leaves-alone) to keep the player safe: a block that holds back water or lava, one without which the player would fall too deep, or that keeps gravel from falling on them. As the last two depend on where the player stands, it tries up to 3 places. Unlike `break_block`, it also leaves a block with water or lava right below it.
 - Ore from which the drop would fall into lava.
 - The block that the player stands on; it digs that from beside it.
 

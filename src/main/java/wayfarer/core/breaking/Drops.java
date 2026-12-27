@@ -31,19 +31,24 @@ public final class Drops {
 	 */
 	public static final int MAX_TICKS = 2 * WaitLimits.SECOND;
 
+	static final String BURNT = "it has burnt in lava or fire";
+
 	/**
 	 * An item in the world.
 	 *
 	 * @param entity its number, which stays the same as long as it exists
 	 * @param kind   id of the item
 	 * @param lies   whether it has come to rest on the ground
+	 * @param burns  whether it is in lava or fire or falls right into lava, and is nothing that withstands that
 	 */
-	public record Item(int entity, String kind, int count, double x, double y, double z, boolean lies) {
+	public record Item(int entity, String kind, int count, double x, double y, double z, boolean lies, boolean burns) {
 	}
 
 	private List<Item> before = List.of();
 	/** The most there ever was of each kind beyond what was there before. It stays when the player picks some up. */
 	private final Map<String, Integer> dropped = new LinkedHashMap<>();
+	/** How many of each kind are gone that were about to burn when they were last seen. */
+	private final Map<String, Integer> burnt = new LinkedHashMap<>();
 	private List<Item> left = List.of();
 	private int ticks;
 	/** How many ticks there was nothing more to come. */
@@ -68,7 +73,10 @@ public final class Drops {
 	public boolean watch(List<Item> items, boolean moreToCome, boolean falling) {
 		ticks++;
 		quiet = moreToCome ? 0 : quiet + 1;
+		List<Item> last = left;
 		left = items.stream().filter(this::isNew).toList();
+		last.stream().filter(item -> item.burns() && left.stream().noneMatch(now -> now.entity() == item.entity()))
+			.forEach(item -> burnt.merge(item.kind(), item.count(), Integer::sum));
 		for (String kind : left.stream().map(Item::kind).distinct().toList()) {
 			int more = amount(items, kind) - amount(before, kind);
 			if (more > 0) dropped.merge(kind, more, Math::max);
@@ -87,10 +95,14 @@ public final class Drops {
 		return items.stream().filter(item -> item.kind().equals(kind)).mapToInt(Item::count).sum();
 	}
 
-	/** One line per kind. Where it lies is left out when it is gone again, as when the player has picked it up. */
+	/** One line per kind, and one more for those that have burnt. Where it lies is left out when it is gone again, as when the player has picked it up. */
 	public List<String> lines() {
 		List<String> lines = new ArrayList<>();
-		dropped.forEach((kind, n) -> lines.add(line(kind, n, left.stream().filter(item -> item.kind().equals(kind)).toList())));
+		dropped.forEach((kind, n) -> {
+			int gone = Math.min(n, burnt.getOrDefault(kind, 0));
+			if (n > gone) lines.add(line(kind, n - gone, left.stream().filter(item -> item.kind().equals(kind)).toList()));
+			if (gone > 0) lines.add(Kv.of(kind).put("n", gone > 1 ? gone : null).quote("why", BURNT).toString());
+		});
 		return lines;
 	}
 

@@ -73,7 +73,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 
 Torches right above the floor stay as well, but do not count as left: nobody has to go around them.
 
-For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block: none that holds them up over something deep, and none that keeps gravel from falling on them. As these depend on where the player stands, it tries up to 3 places. On top of these, it digs neither the block that the player stands on nor any below that one, so that no hole deeper than one step comes to be in front of them.
+For the safety of the player, [the rules of break_block](break_block.md#what-it-leaves-alone) hold for every block: none that holds them up over something deep, and none that keeps gravel from falling on them. As these depend on where the player stands, it tries up to 3 places. A block with water or lava right below it stays as well. On top of these, it digs neither the block that the player stands on nor any below that one, so that no hole deeper than one step comes to be in front of them.
 
 ## How it works
 

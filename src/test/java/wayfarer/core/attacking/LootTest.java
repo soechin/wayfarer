@@ -62,6 +62,6 @@ class LootTest {
 	}
 
 	private static Item item(int entity, String kind, int count, int x, boolean lies) {
-		return new Item(entity, kind, count, x + 0.5, 64, 0.5, lies);
+		return new Item(entity, kind, count, x + 0.5, 64, 0.5, lies, false);
 	}
 }

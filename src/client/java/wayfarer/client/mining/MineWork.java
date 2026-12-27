@@ -331,7 +331,7 @@ final class MineWork implements Action {
 	/** Why the block has to stay wherever the player stands, or null. */
 	private String never(Pos block) {
 		BlockPos pos = BlockSurroundings.at(block);
-		BreakRules.Block surroundings = BlockSurroundings.of(player, pos);
+		BreakRules.Block surroundings = BlockSurroundings.of(player, pos, true);
 		return surroundings.fluid() != null ? BreakRules.refusal(surroundings) : MineRules.lost(lode, BlockSurroundings.lavaBelow(player.level(), pos));
 	}
 

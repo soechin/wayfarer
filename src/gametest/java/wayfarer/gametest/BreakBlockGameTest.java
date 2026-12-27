@@ -28,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.FRONT_TEXT;
 import static wayfarer.gametest.BlockScene.Y;
@@ -87,6 +88,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			leavesAloneWhatIsBeyondTheBorder(ctx, server, mcp);
 			tellsOfTheLastHitWhenCancelledRightAfterIt(ctx, server, mcp);
 			leavesAloneWhatItMustNotBreak(ctx, server, mcp);
+			breaksWhatIsAboveWaterOrLava(ctx, server, mcp);
 			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
 			knowsThatACobwebHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
@@ -317,6 +319,22 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT, "oak_leaves[persistent=true,waterlogged=true]");
 		refuses(ctx, mcp, FRONT, "there is water in or beside it, which would flow out");
 		clear(ctx, server);
+	}
+
+	/** Neither of them flows up. The lava is in the floor, where the drop falls into it. */
+	private static void breaksWhatIsAboveWaterOrLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos pool = FLOOR.below();
+		place(ctx, server, pool.below(), "stone");
+		for (String fluid : List.of("water", "lava")) {
+			placeAsGenerated(ctx, server, pool, fluid);
+			place(ctx, server, FLOOR, "dirt");
+			String burnt = fluid.equals("lava") ? " why=\"it has burnt in lava or fire\"" : "";
+			checkBroke("dirt", FLOOR, breakBlock(ctx, mcp, FLOOR), "above " + fluid, "dirt" + burnt);
+			ctx.waitTicks(SETTLE_TICKS);
+			expectOnServer(server, FLOOR, "air", "above " + fluid);
+		}
+		place(ctx, server, pool, "stone");
+		place(ctx, server, pool.below(), "air");
 	}
 
 	/** Beside the floor, over nothing: blocks that lose their hold or their shape with the one that breaks, and other ways to stand. */

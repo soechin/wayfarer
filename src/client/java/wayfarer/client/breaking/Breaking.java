@@ -51,11 +51,11 @@ public final class Breaking {
 	/**
 	 * Checks whether the block may and can be broken.
 	 *
-	 * @param tellsDrops whether the reply tells what the block drops, which takes until that lies on the ground. Otherwise the action
-	 *                   ends as soon as nothing more comes off or down because of the block.
+	 * @param named whether the AI has named this very block. Then the reply tells what it drops, which takes until that lies on the ground, and water
+	 *              or lava right below does not keep it there. Otherwise the action ends as soon as nothing more comes off or down because of the block.
 	 */
-	public static Ready ready(LocalPlayer player, BlockPos pos, boolean tellsDrops) {
-		ToolResult refused = refusal(player, pos);
+	public static Ready ready(LocalPlayer player, BlockPos pos, boolean named) {
+		ToolResult refused = refusal(player, pos, !named);
 		if (refused != null) return Ready.answered(refused);
 		BlockState state = player.level().getBlockState(pos);
 		OptionalInt ticks = Tools.ticks(player, state, pos);
@@ -65,7 +65,7 @@ public final class Breaking {
 		}
 		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
-			new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), tellsDrops,
+			new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), named,
 			new Drops(), new RestInput()));
 	}
 
@@ -75,10 +75,10 @@ public final class Breaking {
 	 *
 	 * @param from       where the player was at the start
 	 * @param stood      whether they stood on a block then, or what they ride did
-	 * @param tellsDrops as for {@link #ready}
+	 * @param named      as for {@link #ready}
 	 */
 	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around,
-			boolean stood, boolean tellsDrops, Drops drops, ClientInput input) implements Action {
+			boolean stood, boolean named, Drops drops, ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -104,7 +104,7 @@ public final class Breaking {
 			if (drops.watching()) return watch();
 			if (replaced()) return notBroken("the block turned into " + BlockSurroundings.id(player.level().getBlockState(pos)));
 			if (progress.hitting() && !gone()) {
-				ToolResult refused = refusal(player, pos);
+				ToolResult refused = refusal(player, pos, !named);
 				if (refused != null) return refused;
 			}
 			return switch (goOn()) {
@@ -146,8 +146,8 @@ public final class Breaking {
 		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
 		private ToolResult watch() {
 			boolean falling = stood && !BlockSurroundings.stands(player);
-			if (!tellsDrops && around.alone() && !falling) return broken();
-			return drops.watch(tellsDrops ? around.items() : List.of(), around.moreToCome(), falling) ? broken() : null;
+			if (!named && around.alone() && !falling) return broken();
+			return drops.watch(named ? around.items() : List.of(), around.moreToCome(), falling) ? broken() : null;
 		}
 
 		private ToolResult broken() {
@@ -184,8 +184,10 @@ public final class Breaking {
 	/**
 	 * Why the block cannot be hit now, or null. What the player cannot see comes first, so that no answer tells what is
 	 * hidden behind other blocks.
+	 *
+	 * @param careful as for {@link BlockSurroundings#of}
 	 */
-	private static ToolResult refusal(LocalPlayer player, BlockPos pos) {
+	private static ToolResult refusal(LocalPlayer player, BlockPos pos, boolean careful) {
 		Sight sight = Sight.of(player, pos);
 		ToolResult obstacle = sight.obstacle(player, pos);
 		if (obstacle != null) return obstacle;
@@ -197,7 +199,7 @@ public final class Breaking {
 		}
 		ToolResult untouchable = sight.untouchable(player, pos);
 		if (untouchable != null) return untouchable;
-		BreakRules.Block surroundings = BlockSurroundings.of(player, pos);
+		BreakRules.Block surroundings = BlockSurroundings.of(player, pos, careful);
 		String rule = BreakRules.refusal(surroundings);
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, BreakRules.hint(surroundings));
 		if (Tools.best(player, state, pos) == null) {
