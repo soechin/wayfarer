@@ -61,6 +61,19 @@ public final class BuildingMemory {
 		}
 	}
 
+	/**
+	 * Takes note of how the building that is remembered is now. It can have been finished by something else than {@code build}, such as {@code place_block},
+	 * and would keep any other from being remembered.
+	 *
+	 * @param now null when nobody knows
+	 */
+	public void recounted(Unfinished now) {
+		if (now == null || !now.isFinished()) return;
+		synchronized (ONE_AT_A_TIME) {
+			finish(now);
+		}
+	}
+
 	/** Forgets the building when it is the one that is remembered, or that one with some changes. Another one stays, and so does a file that nobody can read. */
 	private void finish(Unfinished now) {
 		try {

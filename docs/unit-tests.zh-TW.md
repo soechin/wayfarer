@@ -3253,6 +3253,7 @@ AI 什麼時候會知道有筆記。
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
 | `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
 | `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
+| `soIsOneThatIsFoundFinished` | 世界裡已經有它的每一塊時，不管是怎麼放上去的；還有缺的或沒人知道時不算 |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |
 | `finishingSomethingElseLeavesItRemembered` | 就算是蓋在它裡面的，例如家具，也一樣 |
 | `aChangedDesignInTheSamePlaceReplacesIt` | 記住的是後來的設計 |

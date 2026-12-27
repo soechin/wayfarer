@@ -89,8 +89,12 @@ public final class BuildTool {
 		Here here = ClientThread.call(BuildTool::here);
 		if (here.refusal() != null) return here.refusal();
 		if (forget) return here.memory().forget();
-		if (written != null) return build(building, written.design(), null, onlyCount, here.memory(), cancelled);
 		Remembered remembered = here.memory().recall();
+		if (written != null) {
+			Unfinished other = remembered.building();
+			if (other != null) here.memory().recounted(ClientThread.call(() -> building.recount(other)));
+			return build(building, written.design(), null, onlyCount, here.memory(), cancelled);
+		}
 		if (remembered.refusal() != null) return remembered.refusal();
 		return build(building, remembered.building().design(), remembered.building(), onlyCount, here.memory(), cancelled);
 	}

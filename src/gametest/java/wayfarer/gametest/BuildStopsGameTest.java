@@ -58,6 +58,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("difficulty peaceful");
 			countsOnly(ctx, server, mcp);
+			forgetsWhatHasBeenFinishedOtherwise(ctx, server, mcp);
 			goesOnWithMoreBlocks(ctx, server, mcp);
 			beginsAtTheBottom(ctx, server, mcp);
 			leavesWhatIsInTheWay(ctx, server, mcp);
@@ -88,6 +89,26 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		check("OK forgotten=true " + AT_WALL + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("forget")), "forgetting");
 		expectRemembered(null, mcp.call(ctx, "get_status"), "after forgetting");
 		checkThere(server, "after counting");
+	}
+
+	/** Such as with {@code place_block}. As long as a block is missing, the one before stays. */
+	private static void forgetsWhatHasBeenFinishedOtherwise(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of());
+		JsonObject wall = blocks(WALL);
+		wall.addProperty("only_count", true);
+		mcp.call(ctx, "build", wall);
+		JsonObject other = blocks("oak_planks at=-5,251..252,0");
+		other.addProperty("only_count", true);
+		fill(server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 1, 0), "oak_planks");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 1, 0)).is(Blocks.OAK_PLANKS));
+		checkEnd("; to remember this one instead, call build with only forget=true, and then with these blocks and only_count=true\"",
+			mcp.call(ctx, "build", other), "counting another one while the first lacks a layer");
+		fill(server, new BlockPos(-1, FEET + 2, 0), new BlockPos(1, FEET + 2, 0), "oak_planks");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 0)).is(Blocks.OAK_PLANKS));
+		mcp.call(ctx, "build", other);
+		expectRemembered("at=-5,251..252,0 dim=minecraft:overworld missing=oak_planks:2", mcp.call(ctx, "get_status"), "after the first was finished");
+		mcp.call(ctx, "build", flag("forget"));
 	}
 
 	private static void goesOnWithMoreBlocks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

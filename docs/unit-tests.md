@@ -3253,6 +3253,7 @@ The unfinished building of a world and its file, in a real folder.
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | Going on, forgetting and finishing make no file |
 | `whatIsUnfinishedIsThereAfterARestart` | Another one reads the same; there is only the one file, and a person can read it |
 | `whatIsFinishedIsNoLongerRemembered` | The file is gone |
+| `soIsOneThatIsFoundFinished` | When the world has all its blocks, by whatever they have come there; not when some are missing or nobody knows |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | With a window and a doorway more |
 | `finishingSomethingElseLeavesItRemembered` | Also when that stands inside of it, such as furniture |
 | `aChangedDesignInTheSamePlaceReplacesIt` | The later design is remembered |

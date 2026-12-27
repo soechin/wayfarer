@@ -107,7 +107,7 @@ missing
 - There is one for each world, in a file next to the [notes](write_note.md).
 - A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
 - When the new design does not say of all places of the one before what is to be there, such as furniture inside a house that is half built, the reply says in the line `forgotten_build` which building is no longer remembered.
-- When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with.
+- When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with. A call with other `blocks` also looks at the building that is remembered: when none of its blocks is missing any more, however they have come there, it is no longer remembered. In another dimension or too far away to be loaded, it stays.
 - While a call builds, every other call of `build`, [level_ground](level_ground.md) and [tear_down](tear_down.md) answers `BUSY`, also one with `only_count` or `forget`.
 - [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
 
@@ -276,6 +276,7 @@ On a floor at y=250.
 On the same floor.
 
 - `only_count=true`: the exact reply, with and without `blocks`; nothing is placed, and `get_status` has the building. After `forget=true` it does not.
+- A wall is remembered, and somebody else places its blocks: while a layer is missing, another design is not remembered instead; once none is, it is.
 - Five blocks for a wall of nine: none is missing in the lowest layer, and `get_status` tells how many are missing. Without any blocks: the error. With the rest, `build` without `blocks` finishes it, and it is no longer remembered. The same design again: `already_there=9`.
 - Five columns of 2 blocks far apart, with 5 blocks: the lowest layer is complete, and nothing is above it.
 - A stone in the way stays, with the reason; the rest is built.

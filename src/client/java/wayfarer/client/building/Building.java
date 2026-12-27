@@ -88,6 +88,14 @@ public final class Building {
 		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isLoaded(place)).count(), before != null);
 	}
 
+	/** What is left of a building as the world is now, or null when that cannot be seen from here. */
+	public Unfinished recount(Unfinished building) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || refusal(player, building.design(), building) != null) return null;
+		Site site = site(player, building.design());
+		return building.design().blocks().keySet().stream().allMatch(site::isLoaded) ? site.unfinished(site.needs()) : null;
+	}
+
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {
 		ToolResult elsewhere = before == null ? null : before.refusal(player.level().dimension().identifier().toString());
 		if (elsewhere != null) return elsewhere;
