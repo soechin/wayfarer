@@ -3620,6 +3620,17 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `anotherWorldBeginsAnew` | 離開世界後，說過的會再說 |
 | `whatDoesNotWearOutIsNotTold` | 沒有使用次數的東西不說 |
 
+### FreezeNewsTest
+
+AI 什麼時候會知道世界被 `/tick freeze` 停住了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theBeginningAndTheEndAreToldOnce` | 停住時說一行，寫出哪些東西不會動；又動時再說一行 |
+| `whatHasPassedByThenIsNotTold` | 到下一次回答時已經又動了，就不說 |
+| `anAiThatConnectsHearsOfItToo` | 新連線的 AI 不知道這件事，所以會說 |
+| `anotherWorldBeginsAnew` | 離開的那個世界的事不再說 |
+
 ### SkyNewsTest
 
 跟上次回傳時相比，時段和天氣有什麼改變。

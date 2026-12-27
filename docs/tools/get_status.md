@@ -73,6 +73,7 @@ While the player [fights back by themselves](README.md#fighting-back), the AI ca
 | `xp` | Points since that level, of those that lead to the next one, e.g. `14/31` | The client's experience |
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode. In `creative`, tools [take the blocks that they place by themselves](README.md#blocks-in-creative-mode) |
 | `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
+| `frozen` | `true` while the world stands still after the command `/tick freeze`: water, crops, redstone, furnaces, mobs, dropped items, weather and the time of day. Only players still move. Left out otherwise | The client level's `TickRateManager`, which the server keeps up to date |
 
 ## Unfinished building
 
@@ -151,6 +152,7 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 - With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines, with the armor points of the helmet.
 - Under water, at level 12 with 14 more points, poisoned and with Speed II that never ends, the first line has `air=7s level=12 xp=14/31`, and the effects have a line each. Without any of that, as above, nothing is said of it.
 - An enchanted sword with a name and a plain one, two kinds of potion, an enchanted book, and a stick whose name has a line break and `n=64` in it each have exactly the expected line.
+- After `/tick freeze` the first line has `frozen=true`, and the event comes once. After `/tick unfreeze` the reply says once that the world goes on.
 
 ### PauseGameTest
 

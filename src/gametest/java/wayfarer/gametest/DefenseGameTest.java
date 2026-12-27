@@ -264,7 +264,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		server.runCommand("tick freeze");
 		awaitKeyboard(ctx);
-		checkEnd("attacked by=husk stopped=gone with=none health=20", mcp.call(ctx, "get_status"), "after freezing the game");
+		String frozen = mcp.call(ctx, "get_status");
+		if (!frozen.contains("\n- attacked by=husk stopped=gone with=none health=20\n- world_frozen ")) throw new AssertionError("after freezing the game: " + frozen);
 		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call while the game is frozen");
 		server.runCommand("tick unfreeze");
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));

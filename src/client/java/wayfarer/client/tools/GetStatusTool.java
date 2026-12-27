@@ -64,7 +64,8 @@ public final class GetStatusTool {
 				+ "With mode=creative, the tools that place blocks take every block that they need by themselves, also when you carry none. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and hunger alone kills you only on hard. Only "
 				+ "when there is something to tell, air= is how many seconds of air you have left under water, level= your experience level, xp= how "
-				+ "many points of the next one you have, and effects has a line for each, for example poison, with level= when it is stronger than "
+				+ "many points of the next one you have, frozen=true means that nothing but players moves until somebody ends that with the command "
+				+ "/tick unfreeze, and effects has a line for each, for example poison, with level= when it is stronger than "
 				+ "usual and left= how long it lasts.\n"
 				+ "unfinished_build is a building that you have begun with build: at= is the box around it, dim= the dimension, and missing= what you "
 				+ "still have to get for it, left out when you carry enough. To go on, call build without blocks. unreadable=true means that its file "
@@ -98,7 +99,8 @@ public final class GetStatusTool {
 			.put("armor", player.getArmorValue());
 		condition(player).addTo(kv)
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName())
-			.put("difficulty", mc.level.getDifficulty().getSerializedName());
+			.put("difficulty", mc.level.getDifficulty().getSerializedName())
+			.put("frozen", mc.level.tickRateManager().isFrozen() ? true : null);
 		return ToolResult.ok(kv + "\n" + building(player, building) + effects(player) + items(player));
 	}
 

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 /**
  * The AI side can reach the running game over MCP, and {@code get_status} reports what the client sees:
  * nothing on the title screen, and the dimension, position, health, food, armor, mode, difficulty and items once in a world. Air, experience
- * and effects are told only when there is something to tell, and so is what an item is beyond its id.
+ * and effects are told only when there is something to tell, and so are what an item is beyond its id and that the world stands still.
  */
 public class GetStatusGameTest implements FabricClientGameTest {
 	private static final int X = 12;
@@ -51,6 +51,7 @@ public class GetStatusGameTest implements FabricClientGameTest {
 				+ "\n- iron_helmet uses=160 worn=true", mcp.call(ctx, "get_status"), "with items");
 			tellsOfAirExperienceAndEffects(ctx, world.getServer(), mcp);
 			tellsWhatItemsAreBeyondTheirIds(ctx, world.getServer(), mcp);
+			tellsThatTheWorldStandsStill(ctx, world.getServer(), mcp);
 		}
 	}
 
@@ -84,6 +85,19 @@ public class GetStatusGameTest implements FabricClientGameTest {
 		check("items free=30\n- iron_sword uses=250 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword in_hand=true\n- iron_sword uses=250"
 			+ "\n- potion kind=strong_healing\n- potion kind=water\n- enchanted_book enchantments=mending:1\n- stick name=x_-_diamond_n_64",
 			actual.substring(actual.indexOf("items free=")), "with items that are more than their ids");
+	}
+
+	private static void tellsThatTheWorldStandsStill(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("tick freeze");
+		ctx.waitFor(mc -> mc.level.tickRateManager().isFrozen());
+		String frozen = mcp.call(ctx, "get_status");
+		if (!frozen.contains(" frozen=true\n") || !frozen.contains("\nevents\n- world_frozen stopped=\"water, ")) throw new AssertionError("in a frozen world: " + frozen);
+		String again = mcp.call(ctx, "get_status");
+		if (!again.contains(" frozen=true\n") || again.contains("events")) throw new AssertionError("in a frozen world for the second time: " + again);
+		server.runCommand("tick unfreeze");
+		ctx.waitFor(mc -> !mc.level.tickRateManager().isFrozen());
+		String goesOn = mcp.call(ctx, "get_status");
+		if (goesOn.contains("frozen=true") || !goesOn.endsWith("\nevents\n- world_goes_on")) throw new AssertionError("when the world goes on: " + goesOn);
 	}
 
 	/** @param condition the armor points, and what is only told when there is something to tell */

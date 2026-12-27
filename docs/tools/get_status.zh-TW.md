@@ -73,6 +73,7 @@ items free=36
 | `xp` | 升到這一級之後拿到的點數，和到下一級總共需要的點數，例如 `14/31` | 客戶端的經驗值 |
 | `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式。`creative` 時，工具會[自己拿要放的方塊](README.zh-TW.md#創造模式的方塊) |
 | `difficulty` | `peaceful`、`easy`、`normal` 或 `hard`。越高時生物打得越痛；只有 `hard` 會餓死 | 客戶端世界的難度 |
+| `frozen` | 有人下了 `/tick freeze`，世界停住時是 `true`：水、作物、紅石、熔爐、生物、掉落物、天氣和時段都不動，只有玩家還會動。沒停住就省略 | 客戶端世界的 `TickRateManager`，由伺服器更新 |
 
 ## 沒蓋完的建築
 
@@ -151,6 +152,7 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 - 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期，盔甲值就是那頂頭盔的。
 - 在水裡、12 級又多 14 點、中毒、還有不會結束的速度 II 時，第一行有 `air=7s level=12 xp=14/31`，每種效果各一行。沒有這些時（如上面幾項）完全不提。
 - 有附魔又有名稱的劍和普通的劍、兩種藥水、附魔書，以及名稱裡有換行和 `n=64` 的木棒，每一行都完全符合預期。
+- 下 `/tick freeze` 之後，第一行有 `frozen=true`，事件只說一次。下 `/tick unfreeze` 之後，回傳會說一次世界又動了。
 
 ### PauseGameTest
 

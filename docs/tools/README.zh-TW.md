@@ -115,6 +115,8 @@ events
 |---|---|
 | `time_changed` | `time`，跟 [get_surroundings](get_surroundings.zh-TW.md#時段) 相同 |
 | `weather_changed` | `weather`，跟 [get_surroundings](get_surroundings.zh-TW.md#第一行) 相同 |
+| `world_frozen` | 有人下了 `/tick freeze`，世界停住了：`stopped` 是哪些東西不會動，`hint` 是 AI 還能做什麼。停住期間，[get_status](get_status.zh-TW.md#第一行) 有 `frozen=true` |
+| `world_goes_on` | 沒有值。世界又動了 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 | `brew_done`、`brew_stopped` | 用 [brew](brew.zh-TW.md#事件) 開過的釀造台 |
 | `attacked` | [攻擊玩家](#自己還手)的生物 |

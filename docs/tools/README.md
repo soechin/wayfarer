@@ -115,6 +115,8 @@ events
 |---|---|
 | `time_changed` | `time` as in [get_surroundings](get_surroundings.md#time-of-day) |
 | `weather_changed` | `weather` as in [get_surroundings](get_surroundings.md#first-line) |
+| `world_frozen` | The world stands still after `/tick freeze`: `stopped` says what does nothing then, and `hint` what the AI can still do. [get_status](get_status.md#first-line) has `frozen=true` as long as that lasts |
+| `world_goes_on` | None. The world is no longer frozen |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `brew_done`, `brew_stopped` | a brewing stand that was used with [brew](brew.md#events) |
 | `attacked` | a mob that has [attacked the player](#fighting-back) |

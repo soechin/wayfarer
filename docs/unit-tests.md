@@ -3620,6 +3620,17 @@ When the player is warned that something is about to break.
 | `anotherWorldBeginsAnew` | After leaving the world, what was told is told again |
 | `whatDoesNotWearOutIsNotTold` | Something without uses is not told |
 
+### FreezeNewsTest
+
+When the AI hears that the world stands still after `/tick freeze`.
+
+| Test | What it checks |
+|---|---|
+| `theBeginningAndTheEndAreToldOnce` | One line when it stops, with what does nothing then, and one when it goes on |
+| `whatHasPassedByThenIsNotTold` | Nothing is told when it goes on again by the next answer |
+| `anAiThatConnectsHearsOfItToo` | A new AI is told, because it knows nothing of it |
+| `anotherWorldBeginsAnew` | Nothing is told of the world that the player has left |
+
 ### SkyNewsTest
 
 What has changed in the sky since the last answer.
