@@ -254,7 +254,8 @@ final class BuildWork implements Action {
 	/** The next one of the helper blocks that lead to a place, or null when none is to come. */
 	private Task nextHelp(List<Pos> places) {
 		Task next = row.stream().filter(help -> !site.isSolid(help.pos())).findFirst().orElse(null);
-		if (next != null && places.contains(next.target()) && helping.isOpen(next.pos()) && helpers.haveSpare()) return next;
+		// Whoever still placed it once the place has something else to hold on to would take it away again right after that.
+		if (next != null && places.contains(next.target()) && !site.isHeldWithout(next.target(), helpers::has) && helping.isOpen(next.pos()) && helpers.haveSpare()) return next;
 		row = List.of();
 		return null;
 	}
