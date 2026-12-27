@@ -33,6 +33,15 @@ final class ActionCall {
 	 * @param start     starts the action with what {@link PlayerControl#start} needs to know when to end it
 	 */
 	static ToolResult run(String doing, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start) throws Exception {
+		return run(doing, ErrorCode.TIMEOUT.hint(), cancelled, start);
+	}
+
+	/**
+	 * The same for an action that must not simply be called again when it has begun and the game stops running.
+	 *
+	 * @param next the next step then
+	 */
+	static ToolResult run(String doing, String next, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start) throws Exception {
 		// Done when the AI cancels the call, and also when this thread gives up waiting.
 		CompletableFuture<Void> stop = cancelled.toCompletableFuture().copy();
 		PlayerControl.Started started = ClientThread.call(() -> start.apply(stop));
@@ -45,17 +54,17 @@ final class ActionCall {
 			return Handoff.await(started.done(), waitMs);
 		} catch (TimeoutException _) {
 			stop.complete(null);
-			return stopped("the game stopped running while " + doing, started.done());
+			return stopped("the game stopped running while " + doing, next, started.done());
 		}
 	}
 
 	/** The error when the action did not end in time, with what it says of what it has done when it hears that nobody waits any more. */
-	private static ToolResult stopped(String why, Future<ToolResult> done) throws Exception {
+	private static ToolResult stopped(String why, String next, Future<ToolResult> done) throws Exception {
 		try {
 			ToolResult end = Handoff.await(done, ENDS_MS);
-			return end.ok() ? end : ToolResult.error(ErrorCode.TIMEOUT, why + "; " + end.reason());
+			return end.ok() ? end : ToolResult.error(ErrorCode.TIMEOUT, why + "; " + end.reason(), next);
 		} catch (TimeoutException _) {
-			throw new TimeoutException(why);
+			return ToolResult.error(ErrorCode.TIMEOUT, why, next);
 		}
 	}
 

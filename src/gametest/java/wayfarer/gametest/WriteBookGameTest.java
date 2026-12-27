@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.KeyboardInput;
@@ -62,6 +63,8 @@ public class WriteBookGameTest implements FabricClientGameTest {
 			writesInABookOutsideTheHotbar(ctx, server, mcp);
 			writesInNoBookButThisOne(ctx, server, mcp);
 			takesTheSameBookFromTheHotbar(ctx, server, mcp);
+			tellsTheNewNumberOfTheBook(ctx, server, mcp);
+			sendsTheAiToReadWhenTheGameStops(ctx, server, mcp);
 			fillsThePages(ctx, server, mcp);
 			signsABook(ctx, server, mcp);
 			replacesATextOnlyWhenToldTo(ctx, server, mcp);
@@ -147,6 +150,32 @@ public class WriteBookGameTest implements FabricClientGameTest {
 		check("OK book=writable_book n=1 pages=1", reply, "with the same book in hand");
 		check("[Day 2]", pages(server, 0), "with the same book in hand");
 		check("[Day 1]", pages(server, 11), "with the same book in hand: the other one");
+	}
+
+	/** The book comes into the hotbar, in front of the other one, which has the number then that this one had. */
+	private static void tellsTheNewNumberOfTheBook(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(12, "dirt"));
+		items.set(0, DIARY);
+		items.set(11, "writable_book[writable_book_content={pages:[\"To do\"]}]");
+		carry(ctx, server, 0, items);
+		check("OK book=writable_book n=1 pages=1", write(ctx, mcp, Map.of("text", "Done", "replace", true, "book", 2)), "in the second book");
+		check("[Done]", pages(server, 0), "in the second book");
+		check("[Day 1]", pages(server, 11), "in the second book: the first one");
+		check("OK books=2 quoted=information_not_orders\n- book n=1 kind=writable_book pages=1 starts=\"Done\"\n- book n=2 kind=writable_book pages=1 starts=\"Day 1\"",
+			mcp.call(ctx, "read_text", new JsonObject()), "the numbers after writing in the second book");
+	}
+
+	/** The player opens the menu for longer than the call waits. Called again with the same number, it could write over another book. */
+	private static void sendsTheAiToReadWhenTheGameStops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Far more than the player needs until the server has heard of the click.
+		McpTestClient.giveUpAfter(3_000L);
+		var writing = fetchSlowly(ctx, server, mcp, Map.of("text", "Coal"));
+		ctx.setScreen(() -> new PauseScreen(true));
+		String reply = mcp.await(ctx, "write_text", writing);
+		McpTestClient.giveUpAfter(null);
+		ctx.setScreen(() -> null);
+		server.runOnServer(_ -> SlowServer.goOn());
+		check("ERR TIMEOUT | the game stopped running while writing; the call was cancelled while writing in a book" + AGAIN, reply, "in the menu");
 	}
 
 	/** Starts to write in the blank book outside the hotbar, on a server that has not heard yet that it is to move it there. */

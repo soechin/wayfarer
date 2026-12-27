@@ -10,7 +10,7 @@ Writes on a sign within reach, or in a book that the player carries, and signs t
 | `text` | What to write. A line break begins a new line, and in a book, a line with only `---` begins a new page. Can be left out to sign a book as it is |
 | `side` | Optional, for a sign: `front` or `back`. The side that the player stands before if left out |
 | `title` | Optional, for a book: signs it with this title, up to 15 characters. Nobody can change it after that |
-| `book` | Optional: which one of the books that the player carries, by its `n` as here and in [read_text](read_text.md) |
+| `book` | Optional: which one of the books that the player carries, by its `n` in the list of [read_text](read_text.md). [Writing in a book can change the numbers](#which-book) |
 | `replace` | Optional: `true` if a text that is there already may go |
 
 ## Reply
@@ -31,7 +31,7 @@ OK book=written_book n=2 title="Ores" by=Steve pages=3
 |---|---|
 | `sign`, `book` | Its id |
 | `side` | Which side it is on |
-| `n` | Which one of the books that the player carries it is now. When something moves in the inventory, that can change |
+| `n` | Which one of the books that the player carries it is now. When something moves in the inventory, or a text is written in a book, that can change |
 | `title`, `by`, `pages` | As in [read_text](read_text.md) |
 | `already` | `true` when the same text was there before, so that nothing was done |
 | `altered` | `true` when the server has changed the text, such as bad words on a public server |
@@ -62,6 +62,7 @@ In a book:
 - To add to a book, read it, and write all of it again, with `replace=true` and its number as `book`. Without the number, a blank one is written in when there is one, and the old text stays as it is.
 - When one of the books has exactly this text and this title already, nothing is done, so that a call that is made again does not use up a second book. With `book`, only that one is looked at.
 - The server takes a text only for a book in the hotbar. One that is elsewhere changes places with something there first. The text is only sent once the server has confirmed that, because until then it could go into another book that is in that place. When a book with the same text is in that place already, that one is written in.
+- The books are numbered in the order of the inventory, the hotbar first. So the one that comes into the hotbar can get a lower number, and the one that makes room for it a higher one: the same `book` can be another one after that. The reply has the new number of the one with the text, and read_text those of the others.
 - The book does not open, so the player sees nothing of it.
 
 ## Which sign
@@ -104,7 +105,7 @@ In a book:
 - `BUSY`, `DEAD`, `ATTACKED`, `IN_LAVA`: as for other actions.
 - `NOT_IN_WORLD`: outside a world.
 - `PAUSED`: while paused, or when the player presses B while the sign is open.
-- `TIMEOUT`: the game is busy.
+- `TIMEOUT`: the game is busy. When it stopped while the player was writing, the hint is to call read_text, because the text may be there, and the numbers of the books can be others.
 
 When it stops after the text was sent, the reason of `PAUSED` and the like says so: `the text may be there` for a sign, and `which may be done by now` for a book.
 
@@ -131,6 +132,8 @@ When it stops after the text was sent, the reason of `PAUSED` and the like says 
 - A book outside a full hotbar is written in and signed. The signed book that it changes places with does not pass for it.
 - While the server takes long to bring the book into the hotbar, no text is sent, and the diary in that place keeps its own. The same is so when the server refuses, and when the player puts the book back before it is written in.
 - When a book with the same text is in that place, nothing has to move.
+- The second of two books, outside the hotbar, is number 1 after a text was written in it, and the other one, which keeps its text, is number 2. The reply and read_text say so.
+- The menu that pauses the game while the server brings the book, for longer than the call waits: `ERR TIMEOUT` with the hint to call read_text.
 - 400 words fill pages of exactly 14 lines, in which not one word more has room, and no word is lost. A line with `---` begins a page.
 - A book is signed as it is, and together with a text. After that nobody can write in it. A title of 16 characters is refused.
 - A text that is there stays without `replace` and goes with it. With two such books the AI has to say which, and only that one changes.
