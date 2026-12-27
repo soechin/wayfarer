@@ -174,7 +174,7 @@ At the building the player walks further down at once than a jump goes up only t
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
-- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
 
 ## When it stops
 
@@ -293,6 +293,7 @@ On the same floor.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
+- The same when there is a ledge meanwhile from which one jumps down, but not up again: they come down over it unhurt, and take the pillar away from the floor.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.

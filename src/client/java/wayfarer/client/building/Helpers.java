@@ -63,6 +63,8 @@ final class Helpers {
 	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
 	/** Those that could not be taken away. */
 	private final Set<Pos> stay = new HashSet<>();
+	/** Those to which there was no way from where the player gets back, until a block of the work comes or goes. */
+	private final Set<Pos> noWay = new HashSet<>();
 	/** From where which of them could not be, although it seemed so. */
 	private final InVain inVain;
 	/** What the building still takes, which none of them is made of. */
@@ -85,6 +87,7 @@ final class Helpers {
 	/** Takes note that a block of the work has come or gone there. */
 	void changed(Pos block) {
 		inVain.changed(block);
+		noWay.clear();
 	}
 
 	/** Leaves to the building what it still takes from now on. */
@@ -298,19 +301,20 @@ final class Helpers {
 	}
 
 	/**
-	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none stay, unless the player
-	 * has yet to come down from the building: from there they get at others.
+	 * The way to where the player can take away the first of them that is no longer needed, or null.
 	 *
-	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
+	 * @param here   whether they stand in the middle of {@code place}, from where none of them can be taken away
+	 * @param leaves where they can go to for the last time, because they get away from there; null when they have to get back
 	 */
-	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft) {
-		List<Pos> all = done(isLeft);
+	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft, Predicate<Pos> leaves) {
+		List<Pos> all = done(isLeft).stream().filter(block -> leaves != null || !noWay.contains(block)).toList();
 		// Of two places from which it only seems to be in sight, the one would lead to the other and back for ever.
 		if (here) all.forEach(block -> inVain.add(place, block));
 		for (Pos block : all) {
-			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from));
+			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from) && (leaves == null || leaves.test(from)));
 			if (way.found()) return way.steps();
-			if (left.isEmpty() && pillar.blocks().isEmpty()) stay.add(block);
+			// Whoever has yet to come down from the building gets at others from there.
+			if (left.isEmpty() && pillar.blocks().isEmpty()) noWay.add(block);
 		}
 		return null;
 	}
