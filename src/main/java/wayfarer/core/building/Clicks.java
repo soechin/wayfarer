@@ -207,6 +207,19 @@ public final class Clicks {
 		return Spot.of(side).isInReach(eye, range, turn);
 	}
 
+	/**
+	 * Whether no click for that place is in reach, whatever is beside it. That is told at once, and holds for most of the places around a large building.
+	 *
+	 * @param x      where the eyes are along each axis when the player stands on no helper blocks
+	 * @param higher on how many of them they can stand at the most
+	 */
+	public static boolean isTooFar(Pos place, double x, double y, double z, int higher, double range) {
+		double toX = Math.max(0, Math.max(place.x() - x, x - place.x() - 1));
+		double toY = Math.max(0, Math.max(place.y() - y - higher, y - place.y() - 1));
+		double toZ = Math.max(0, Math.max(place.z() - z, z - place.z() - 1));
+		return toX * toX + toY * toY + toZ * toZ >= range * range;
+	}
+
 	/** Whether there is something to click on for that place, wherever the player stands. */
 	public boolean touches(Pos place) {
 		return !spots.get(place).now().isEmpty();

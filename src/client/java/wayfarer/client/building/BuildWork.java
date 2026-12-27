@@ -314,6 +314,7 @@ final class BuildWork implements Action {
 			Built was = built.get(place);
 			if (was == null || !site.isLoaded(place) || site.isBegun(place)) continue;
 			built.remove(place);
+			views.forget();
 			attempts.failed(place, was.from(), BuildRules.gone(site.wanted(place), site.isWet(place)));
 		}
 		return places;
@@ -409,6 +410,8 @@ final class BuildWork implements Action {
 			// A helper block that is just what goes there stays.
 			boolean stays = task.builds() || task.target() != null && site.isDone(pos);
 			if (stays) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
+			if (task.digs()) views.forget();
+			if (task.target() != null) views.helped(pos);
 			worked(stays || task.digs() ? pos : null);
 		});
 		return true;
@@ -531,6 +534,7 @@ final class BuildWork implements Action {
 	/** Goes through all of it once more, because more is possible than the last time, also with helper blocks. */
 	private boolean again() {
 		helpless.clear();
+		views.forget();
 		part = Part.SHELL;
 		return true;
 	}

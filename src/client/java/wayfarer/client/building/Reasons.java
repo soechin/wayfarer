@@ -13,13 +13,14 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.road.Attempts;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** Why some blocks are left when a call ends. What takes long to find out is found out once for all of them. Client thread only. */
 final class Reasons {
@@ -122,12 +123,13 @@ final class Reasons {
 	private Reach reach() {
 		Grid grid = Look.throughDoors(player);
 		Pos place = Walking.place(player, grid);
-		Collection<Pos> here = Region.around(around, place, Look.AROUND).ticks().keySet();
-		List<Pos> behind = Region.around(grid, place, Look.AROUND).ticks().keySet().stream().filter(feet -> !here.contains(feet)).toList();
+		Set<Pos> here = Region.around(around, place, Look.AROUND).ticks().keySet();
+		Set<Pos> behind = Region.around(grid, place, Look.AROUND).ticks().keySet().stream().filter(feet -> !here.contains(feet))
+			.collect(Collectors.toCollection(LinkedHashSet::new));
 		return new Reach(grid, views(grid, here), views(grid, behind));
 	}
 
-	private Views views(Grid grid, Collection<Pos> from) {
+	private Views views(Grid grid, Set<Pos> from) {
 		return new Views(player, site, helpers, grid, grid, from, Set.of(), null, helpers.most(), new Views.Found());
 	}
 

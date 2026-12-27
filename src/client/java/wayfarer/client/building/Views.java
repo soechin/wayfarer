@@ -32,7 +32,6 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -80,7 +79,10 @@ final class Views {
 	/** A view of each place, for each time, or null where there is none. */
 	static final class Found {
 		private final Map<When, Map<Pos, View>> views = new EnumMap<>(When.class);
-		/** From where, and on how many helper blocks at the most, those of the finished building were looked for. */
+		/** From where there was none, for each time but now. That stays so while the building grows: what is still to come counts as there already. */
+		private final Map<When, Map<Pos, Set<Pos>>> none = new EnumMap<>(When.class);
+		/** From where, and on how many helper blocks at the most, they were looked for last. */
+		private Set<Pos> from = Set.of();
 		private Set<Pos> lasting = Set.of();
 		private int highest;
 
@@ -88,11 +90,26 @@ final class Views {
 			return views.computeIfAbsent(when, _ -> new HashMap<>());
 		}
 
-		/** Forgets where there was none in the finished building when that can have changed: it looks the same from the same places, whatever is there now. */
-		private void lookFrom(Set<Pos> lasting, int highest) {
-			if (!lasting.equals(this.lasting) || highest != this.highest) of(When.LATER).values().removeIf(Objects::isNull);
-			this.lasting = lasting;
+		private Map<Pos, Set<Pos>> none(When when) {
+			return none.computeIfAbsent(when, _ -> new HashMap<>());
+		}
+
+		/** The same places as last time are told by the same set. */
+		private void lookFrom(Set<Pos> from, Set<Pos> lasting, int highest) {
+			if (highest != this.highest) forget();
 			this.highest = highest;
+			if (!from.equals(this.from)) this.from = from;
+			if (!lasting.equals(this.lasting)) this.lasting = lasting;
+		}
+
+		/** Forgets where there was none, because something has gone that was in the way. */
+		void forget() {
+			none.clear();
+		}
+
+		/** Forgets that of the places beside a helper block that has come, against which they can be placed now. */
+		void helped(Pos helper) {
+			none.values().forEach(places -> places.keySet().removeAll(Hold.around(helper)));
 		}
 	}
 
@@ -108,7 +125,7 @@ final class Views {
 	private final Helpers helpers;
 	private final Grid grid;
 	private final Grid finished;
-	private final Collection<Pos> from;
+	private final Set<Pos> from;
 	private final Set<Pos> lasting;
 	private final Turns turns;
 	private final int highest;
@@ -137,7 +154,7 @@ final class Views {
 	 * @param highest on how many helper blocks they can do so
 	 * @param before  what was found last, because it is good for the next tick as a rule. What is found now is added to it
 	 */
-	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Collection<Pos> from, Set<Pos> lasting, Turns turns,
+	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Set<Pos> from, Set<Pos> lasting, Turns turns,
 			int highest, Found before) {
 		this.player = player;
 		this.site = site;
@@ -149,7 +166,7 @@ final class Views {
 		this.turns = turns;
 		this.highest = highest;
 		this.before = before;
-		before.lookFrom(this.lasting, highest);
+		before.lookFrom(from, lasting, highest);
 		range = player.blockInteractionRange() - Reachable.OFF_MIDDLE;
 		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), eyes -> from.contains(eyes.down(1)));
 	}
@@ -210,12 +227,23 @@ final class Views {
 		if (known.containsKey(place)) return known.get(place);
 		// What is found of a helper block says nothing of the one that comes to its place after it.
 		Map<Pos, View> last = helpers.has(place) ? new HashMap<>() : before.of(when);
-		if (when == When.LATER && last.containsKey(place) && last.get(place) == null) return null;
+		Set<Pos> places = when == When.NOW || helpers.has(place) ? null : told(when, place);
+		if (places != null && before.none(when).get(place) == places) return null;
 		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when, place), place, List.of(), when, 0, (_, _) -> true);
 		if (view == null && highest > 0) view = search(from(when, place), place, List.of(), when, highest, (_, _) -> true);
 		known.put(place, view);
 		last.put(place, view);
+		if (view == null && places != null) before.none(when).put(place, places);
 		return view;
+	}
+
+	/** The set that tells from where the player looks then, the same one as long as these are the same places. */
+	private Set<Pos> told(When when, Pos place) {
+		return switch (when) {
+			case NOW, SOON -> before.from;
+			case FIRST_IN_TURN, IN_TURN, LAST_IN_TURN -> from(when, place);
+			case LATER -> before.lasting;
+		};
 	}
 
 	/** The world in which the player stands then. */
@@ -242,7 +270,7 @@ final class Views {
 		};
 	}
 
-	private Collection<Pos> from(When when, Pos place) {
+	private Set<Pos> from(When when, Pos place) {
 		return switch (when) {
 			case NOW, SOON -> from;
 			case FIRST_IN_TURN, IN_TURN -> turns.places(site.turn(place));
@@ -414,7 +442,8 @@ final class Views {
 			double floor = world.floor(feet);
 			if (Double.isNaN(floor) || world.isDoorway(feet)) continue;
 			Vec3 low = eyes(feet, floor);
-			int most = highest == 0 ? 0 : Math.min(highest, height(blocks, at));
+			if (Clicks.isTooFar(place, low.x, low.y, low.z, highest, range)) continue;
+			int most = highest == 0 ? 0 : Math.min(highest, height(when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at));
 			for (int higher = 0; higher <= most && !isIn(feet, higher, filled); higher++) {
 				Vec3 eye = low.add(0, higher, 0);
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
@@ -432,6 +461,7 @@ final class Views {
 			for (Pos over : WAYS) {
 				if (!world.isEdge(feet, over)) continue;
 				Vec3 eye = eyes(feet, world.floor(feet)).add(new Vec3(over.x(), 0, over.z()).scale(0.5 + Edge.OUT));
+				if (Clicks.isTooFar(place, eye.x, eye.y, eye.z, 0, range)) continue;
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, 0, world.floor(feet));
 				if (eyes.isAbove(place)) continue;
 				View view = look(feet, 0, over, eye, eyes, place, sides, turn, between, when);

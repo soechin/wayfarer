@@ -41,6 +41,20 @@ class ClicksTest {
 	}
 
 	@Test
+	void whatIsTooFarIsToldWithoutLookingAtIt() {
+		assertFalse(Clicks.isTooFar(new Pos(4, 1, 0), 0.5, EYES, 0.5, 0, RANGE), "its near side is 3.5 away");
+		assertTrue(Clicks.isTooFar(new Pos(5, 1, 0), 0.5, EYES, 0.5, 0, RANGE), "to the east");
+		assertTrue(Clicks.isTooFar(new Pos(-5, 1, 0), 0.5, EYES, 0.5, 0, RANGE), "to the west");
+		assertTrue(Clicks.isTooFar(new Pos(0, 1, 5), 0.5, EYES, 0.5, 0, RANGE), "to the south");
+		assertTrue(Clicks.isTooFar(new Pos(0, 1, -5), 0.5, EYES, 0.5, 0, RANGE), "to the north");
+		assertTrue(Clicks.isTooFar(new Pos(4, 1, 4), 0.5, EYES, 0.5, 0, RANGE), "across the corner");
+		assertTrue(Clicks.isTooFar(new Pos(0, 9, 0), 0.5, EYES, 0.5, 2, RANGE), "above the highest place to stand");
+		assertFalse(Clicks.isTooFar(new Pos(0, 9, 0), 0.5, EYES, 0.5, 3, RANGE), "from the top of three helper blocks");
+		assertFalse(Clicks.isTooFar(new Pos(0, -3, 0), 0.5, EYES, 0.5, 3, RANGE), "from the floor, without them");
+		assertTrue(Clicks.isTooFar(new Pos(0, -4, 0), 0.5, EYES, 0.5, 3, RANGE), "below the floor");
+	}
+
+	@Test
 	void nothingIsInReachWhereNobodyCanStand() {
 		Eye nowhere = eyeAt(0, Double.NaN, 0);
 		assertEquals(List.of(), onTheFloor(NEAR).from(nowhere, RANGE));

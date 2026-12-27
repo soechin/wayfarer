@@ -1395,6 +1395,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `theLowestComeFirstAndOfThoseTheFarthest` | 放的先後順序 |
 | `whatIsOutOfReachIsNotAmongThem` | 只有手搆得到的 |
+| `whatIsTooFarIsToldWithoutLookingAtIt` | 不管站多高都搆不到的，只看距離就知道，四面、上面和下面都一樣 |
 | `nothingIsInReachWhereNobodyCanStand` | 沒有地板的位置沒有視線高度，那裡什麼都不算 |
 | `aSideThatFacesAwayCannotBeClicked` | 從下面點不到方塊的頂面，從後面點不到前面 |
 | `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | 玩家所在的格子不放，頭頂上的可以放 |
