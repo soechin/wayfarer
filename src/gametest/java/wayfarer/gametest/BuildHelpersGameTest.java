@@ -52,6 +52,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			tellsWhatTouchesNothing(ctx, server, mcp);
 			standsBetweenTorches(ctx, server, mcp);
 			standsHigherForWhatIsLeft(ctx, server, mcp);
+			goesDownToWhereAHighPillarStands(ctx, server, mcp);
 			connectsWhatIsHighUp(ctx, server, mcp);
 			laysLogsOnPosts(ctx, server, mcp);
 			leavesALogWithTooFew(ctx, server, mcp);
@@ -158,6 +159,21 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		String column = "oak_planks at=0,251..270,0";
 		checkFinished(20, mcp.call(ctx, "build", blocks(column)), "a column of 20 blocks");
 		checkThere(server, "a column of 20 blocks", column);
+		digAsUsual(ctx, server);
+	}
+	/** From up there it is only 3 blocks to the top of the post, but it stands too far from the rock. */
+	private static void goesDownToWhereAHighPillarStands(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		digAtOnce(ctx, server);
+		String rock = "stone at=-10..-8,251..258,-10..-8;-9,257,-7;-9,256,-6;-9,255,-5;-9,254,-4;-9,253,-3;-9,252,-2;-9,251,-1";
+		String post = "stone at=8,251..260,0";
+		BuildScene.fill(ctx, server, new BlockPos(-10, FEET, -10), new BlockPos(-8, 258, -8), "stone");
+		for (int step = 0; step < 7; step++) BuildScene.fill(ctx, server, new BlockPos(-9, FEET + step, -1 - step), new BlockPos(-9, FEET + step, -1 - step), "stone");
+		BuildScene.fill(ctx, server, new BlockPos(8, FEET, 0), new BlockPos(8, 260, 0), "stone");
+		GotoDriver.teleport(ctx, server, -9, 259, -9);
+		carry(ctx, server, 0, List.of("oak_planks 1", "dirt 14"));
+		checkFinished(1, mcp.call(ctx, "build", blocks("oak_planks at=8,261,0")), "a block on a post, from a rock");
+		checkThere(server, "a block on a post, from a rock", rock, post, "oak_planks at=8,261,0");
 		digAsUsual(ctx, server);
 	}
 

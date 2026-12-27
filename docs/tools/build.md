@@ -313,6 +313,7 @@ On the same floor.
 - A block above a pool, which could only be reached by helper blocks in or above the water: none is placed there.
 - A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
 - A column of 20 blocks that stands alone, with 21 blocks of dirt: finished.
+- A block on top of a post of 10, with the player on a rock 8 high at the other end: they go down and put up the pillar beside the post.
 - A block 2 above a post of 4 blocks: a helper block comes between them for a while.
 - A log that lies on top of each of three posts of 5 blocks: finished. For each, exactly two helper blocks come beside it, and none on its other side.
 - The same with one post and one helper block too few: none is placed, and the reason says so.

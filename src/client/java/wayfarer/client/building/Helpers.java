@@ -20,11 +20,11 @@ import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.observe.Box;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -106,11 +106,14 @@ final class Helpers {
 		return Math.min(highest, spare());
 	}
 
-	/** Lets the player stand as high for each place as they do to get onto the building; answers whether that is new. */
-	boolean goHigher() {
-		// Higher than the top of the building is of no use from where they are.
-		Box box = plot.box();
-		int most = Math.min(wayUp(), box.y2() + 1 - Math.min(box.y1(), player.getBlockY()));
+	/**
+	 * Lets the player stand as high for each place as they do to get onto the building; answers whether that is new.
+	 *
+	 * @param places where they get to: from the lowest of these, higher than the top of the building is of no use
+	 */
+	boolean goHigher(Collection<Pos> places) {
+		int lowest = places.stream().mapToInt(Pos::y).min().orElse(player.getBlockY());
+		int most = Math.min(wayUp(), plot.box().y2() + 1 - lowest);
 		if (most <= highest) return false;
 		highest = most;
 		return true;
