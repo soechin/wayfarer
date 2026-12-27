@@ -1066,7 +1066,7 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `onlyOresAndLogsAreMined` | 石頭會被拒絕，提示寫出 `break_block` |
+| `onlyOresAndLogsAreMined` | 用位置指定石頭會被拒絕，提示寫出只給 `block` 的呼叫方式，以及 `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | 沒有樹葉的原木會被拒絕，因為可能是建築 |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | 帶的東西都挖不出礦石的掉落物時拒絕；知道要用哪種鎬子時會寫出來 |
 | `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕 |
@@ -1103,6 +1103,30 @@
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | 一塊都沒挖到時，錯誤寫出第一個有原因的方塊為什麼留下；都沒有原因時，寫出為什麼結束 |
 | `whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn` | 還沒挖到第一塊時間就到時，說還能試的最近一塊有多遠，並請 AI 用同樣的位置再呼叫 |
 | `whatWouldEndInTheSameWayAgainIsNotTriedAgain` | 原因不會改變時（例如岩漿），下一步直接換一塊 |
+| `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |
+
+### GatherRulesTest
+
+AI 沒有指定位置時，會採集哪些地面和岩石。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `groundAndRockAreGathered` | 石頭、深板岩、泥土、沙子、礫石、黏土之類的會採集 |
+| `oreAndTreesTakeThePlaceOfABlock` | 礦石和原木的提示是先找到一塊，再指定它的位置 |
+| `otherBlocksAndThoseThatDropNothingAreNotGathered` | 其他方塊，以及沒有絲綢之觸就什麼都不掉的，會拒絕，提示寫出 `break_block` |
+| `whatDropsTheSameIsTakenTogether` | 泥土、草方塊、灰壤和菌絲土一起採，石頭只有自己 |
+| `forWhatRockDropsTheRockIsNamed` | 寫鵝卵石時提示寫出石頭，寫深板岩鵝卵石時寫出深板岩 |
+
+### GatherReportTest
+
+採集地面或岩石之後，回傳內容怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aWholeStackNeedsNoReason` | 挖滿 64 塊時沒有 `stopped` |
+| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`、`got none=true` 和 `stopped` 在該出現時才有 |
+| `whenThereAreTooFewItTellsWhereToGoForMore` | 找得到時，`nearest` 和 `dist` 寫出旁邊還有這種方塊的最近位置 |
+| `withoutASingleBlockItIsAnErrorWithTheNextStep` | 一塊都沒挖到時，錯誤寫出最近的位置和怎麼過去，或寫沒有這種地方；其他情況寫為什麼結束 |
 | `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |
 
 ## 放置方塊（`core/placing`）

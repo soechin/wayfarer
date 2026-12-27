@@ -14,8 +14,8 @@ public final class MineRules {
 
 	/** The answer to a block that is neither an ore nor a log. */
 	public static ToolResult notLode(String block) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "mine takes only ores and the logs of trees, not " + block,
-			"to break this block, call break_block; to find ores and logs, call find_blocks");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "with x, y and z, mine takes only ores and the logs of trees, not " + block,
+			"to gather ground or rock such as stone, call mine with only block; to break this one block, call break_block; to find ores and logs, call find_blocks");
 	}
 
 	/**
@@ -30,16 +30,17 @@ public final class MineRules {
 	/**
 	 * The answer when the block would drop nothing.
 	 *
-	 * @param tool the simplest tool that is good enough, or null if none of vanilla is
+	 * @param block id of the block
+	 * @param tool  the simplest tool that is good enough, or null if none of vanilla is
 	 */
-	public static ToolResult noTool(Lode lode, String tool) {
-		return ToolResult.error(ErrorCode.NO_ITEM, "with what you carry, " + lode.name() + " would break and drop nothing"
+	public static ToolResult noTool(String block, String tool) {
+		return ToolResult.error(ErrorCode.NO_ITEM, "with what you carry, " + block + " would break and drop nothing"
 			+ (tool == null ? "" : "; you need a " + tool + " or a better one"), "craft one first, then call mine again");
 	}
 
 	/** The answer when the only tool with which the block drops something is to be repaired. */
-	public static ToolResult wornOut(Lode lode) {
-		return ToolResult.error(ErrorCode.NO_ITEM, "the only tool you carry with which " + lode.name() + " drops anything is about to break, and one"
+	public static ToolResult wornOut(String block) {
+		return ToolResult.error(ErrorCode.NO_ITEM, "the only tool you carry with which " + block + " drops anything is about to break, and one"
 			+ " that is enchanted or made of diamond or netherite keeps its last " + Durability.LAST_USES + " uses for a repair",
 			"repair it with anvil, or craft another one, then call mine again");
 	}
@@ -68,8 +69,8 @@ public final class MineRules {
 			: ", and you carry no block to stand on, such as " + FloorBlocks.ALL.getFirst());
 	}
 
-	/** The answer when the inventory has no room for a single one. */
-	public static ToolResult noRoom(Lode lode) {
-		return ToolResult.error(ErrorCode.NOT_MINED, "there is no room for " + lode.drop() + " in the inventory", Room.MAKE);
+	/** The answer when the inventory has no room for what a single one drops. */
+	public static ToolResult noRoom(String drop) {
+		return ToolResult.error(ErrorCode.NOT_MINED, "there is no room for " + drop + " in the inventory", Room.MAKE);
 	}
 }

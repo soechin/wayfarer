@@ -1066,7 +1066,7 @@ What is refused before the first block or left where it is, and what the errors 
 
 | Test | What it checks |
 |---|---|
-| `onlyOresAndLogsAreMined` | A stone is refused, and the hint names `break_block` |
+| `onlyOresAndLogsAreMined` | A stone at a position is refused, and the hint names the call with only `block`, and `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | Logs without leaves are refused as a possible building |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | When nothing carried makes the ore drop, it is refused, and the error names the pickaxe if one is known |
 | `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused |
@@ -1103,6 +1103,30 @@ What the reply says.
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
 | `whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn` | When the time was over before the first block, the error says how far the nearest one is that may still be tried, and to call again for the same block |
 | `whatWouldEndInTheSameWayAgainIsNotTriedAgain` | After a reason that stays the same, such as lava, the next step is another block at once |
+| `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |
+
+### GatherRulesTest
+
+Which kinds of ground and rock are gathered when the AI names no place.
+
+| Test | What it checks |
+|---|---|
+| `groundAndRockAreGathered` | Stone, deepslate, dirt, sand, gravel, clay and the like are gathered |
+| `oreAndTreesTakeThePlaceOfABlock` | For ore and logs the hint is to find one and to name its place |
+| `otherBlocksAndThoseThatDropNothingAreNotGathered` | Other blocks, and those that drop nothing without silk touch, are refused, and the hint names `break_block` |
+| `whatDropsTheSameIsTakenTogether` | Dirt, grass blocks, podzol and mycelium are taken together, stone alone |
+| `forWhatRockDropsTheRockIsNamed` | For cobblestone the hint names stone, and for cobbled deepslate deepslate |
+
+### GatherReportTest
+
+What the reply says after gathering ground or rock.
+
+| Test | What it checks |
+|---|---|
+| `aWholeStackNeedsNoReason` | After 64 blocks `stopped` is not there |
+| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`, `got none=true` and `stopped` are there when they apply |
+| `whenThereAreTooFewItTellsWhereToGoForMore` | `nearest` and `dist` tell of the nearest place beside more, if one was found |
+| `withoutASingleBlockItIsAnErrorWithTheNextStep` | When nothing is mined, the error names the nearest place and the call that leads there, or that there is none, or else why the call ended |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |
 
 ## Placing (`core/placing`)

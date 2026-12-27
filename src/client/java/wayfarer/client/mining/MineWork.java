@@ -1,6 +1,5 @@
 package wayfarer.client.mining;
 
-import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Pose;
@@ -8,14 +7,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
-import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
-import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
 import wayfarer.client.road.NaturalDigging;
-import wayfarer.client.road.OffLeaves;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
@@ -26,23 +22,17 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
-import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.mining.Lode;
-import wayfarer.core.mining.MineProgress;
 import wayfarer.core.mining.MineReport;
 import wayfarer.core.mining.MineRules;
 import wayfarer.core.mining.Stop;
-import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
-import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.Attempts;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
@@ -56,21 +46,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Mining a vein or felling a tree. Like a road, it is made of small things: again and again the player digs one block, walks to a place, places a block
- * under their feet, puts up a torch, or waits for what has dropped, and then looks at the world as it is by then.
- */
-final class MineWork implements Action {
+/** Mining a vein or felling a tree. Besides the {@link MiningSteps}, the player places blocks under their feet, puts up torches and digs roads for it. */
+final class MineWork extends MiningSteps {
 	/** Design choice: a vein to which two roads were not found is left. Cost: a third one could have led to another part of it. */
 	private static final int MAX_ROADS = 2;
 
-	private final LocalPlayer player;
 	private final Lode lode;
 	private final Phrase name;
 	/** All blocks that there were at first, the named one first. */
 	private final List<Pos> vein;
-	private final MineProgress progress = new MineProgress();
-	private final Attempts attempts = new Attempts();
 	/** The blocks that another call would leave for the same reason. */
 	private final Set<Pos> hopeless = new HashSet<>();
 	private final InTheWay inTheWay;
@@ -78,13 +62,6 @@ final class MineWork implements Action {
 	private final Gathering gathering;
 	private final Pillar pillar;
 	private final Torches torches;
-	private final SmallThings doing = new SmallThings();
-	/** Whether the player is walking. */
-	private boolean walks;
-	/** Why no further block is begun, or null. */
-	private Stop stop;
-	/** The block for which the player has walked to where they are, or null. */
-	private Pos wanted;
 	/** Where to begin a pillar, or null. */
 	private Pos base;
 	/**
@@ -92,19 +69,16 @@ final class MineWork implements Action {
 	 * still seems to be in reach from up there is hidden by the pillar itself.
 	 */
 	private final Set<Pos> done = new HashSet<>();
-	/** The blocks on which the player has stood, and those that they have put back. They stay, so that the way back does. */
-	private final Set<Pos> trail = new HashSet<>();
 	/** Ore on which somebody could stand when the call began: a part of the way that an earlier one has left, or of the floor of a cave. */
 	private final Set<Pos> floors;
 	/** Where a block to walk on was that this work has dug. The roads that it makes are ways of their own, and stay as they are. */
 	private final Holes holes;
 	private int failedRoads;
-	private int unsettled;
 	private final Consumer<List<Pos>> ended;
 
 	/** @param ended is told at the end which blocks are still there, those that the player has put back for a pillar as well */
 	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, Consumer<List<Pos>> ended) {
-		this.player = player;
+		super(player);
 		this.lode = lode;
 		this.vein = vein;
 		this.ended = ended;
@@ -118,15 +92,6 @@ final class MineWork implements Action {
 		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(),
 			id -> Carried.toPlace(player, Carried.item(id))));
 		torches = new Torches(player);
-	}
-
-	/**
-	 * The blocks that the client knows, for one who walks around a vein or a tree. Design choice: they lead only where the player can walk back, so never further
-	 * down than a jump gets them up again, around doors, and {@link OffLeaves}. Cost: what can only be reached over those counts as out of reach. Whoever got
-	 * into water gets out of it wherever they can.
-	 */
-	static Grid around(LocalPlayer player) {
-		return new OffLeaves(player, Walking.around(player).withoutDoorways().andBack());
 	}
 
 	/** Whether the inventory has room for what one block drops. */
@@ -145,91 +110,34 @@ final class MineWork implements Action {
 	}
 
 	@Override
-	public Way way() {
-		return doing.running() == null ? null : doing.running().way();
-	}
-
-	@Override
 	public String howFar() {
 		return vein.size() - left().size() + "/" + vein.size();
 	}
 
 	@Override
-	public Work work() {
-		return doing.running() == null ? null : doing.running().work();
+	Pos middle() {
+		return vein.getFirst();
 	}
 
 	@Override
-	public ClientInput input() {
-		return doing.input();
-	}
-
-	@Override
-	public int maxTicks() {
-		return MineProgress.MAX_TICKS;
-	}
-
-	@Override
-	public ToolResult tick() {
-		boolean last = progress.tick();
-		if (player.onGround()) trail.add(BlockSurroundings.pos(player.getOnPos()));
-		if (doing.running() != null && !lightWay()) doing.goOn();
-		ToolResult reply = doing.running() == null ? next() : null;
-		if (reply != null || !last) return reply;
-		doing.interrupt(Interruption.CANCELLED);
-		if (stop == null) stop = Stop.TIME_UP;
-		return report();
-	}
-
-	@Override
-	public ToolResult interrupted(Interruption why) {
-		doing.interrupt(why);
-		return end().addTo(why.reply(doing(), ErrorCode.NOT_MINED));
-	}
-
-	private void begin(Ready ready, Consumer<ToolResult> ended) {
-		walks = false;
-		doing.begin(ready, ended);
-	}
-
-	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
-	private ToolResult next() {
-		Grid grid = around(player);
-		Pos place = Walking.place(player, grid);
-		if (grid.swims(place)) return ashore(grid, place);
-		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far.
-		boolean settled = player.onGround() && player.getPose() == Pose.STANDING;
-		unsettled = settled ? 0 : unsettled + 1;
-		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
+	boolean goOn(Grid grid, Pos place) {
 		if (!pillar.holds(place)) pillar.leave();
 		List<Pos> open = left().stream().filter(attempts::isOpen)
 			.sorted(Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition())))
 			.toList();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
-		boolean busy = light(place)
+		return light(place)
 			|| stop == null && dig(grid, place, open)
 			|| pillar.holds(place) && climb(grid, place, open)
 			|| fetch(grid, place)
 			|| mend(grid, place, stop == null ? open : List.of())
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
-		return busy ? null : report();
 	}
 
-	/**
-	 * Begins to swim to the shore from which the vein seems soonest reached, for a player whom something has pushed into water; answers the reply when
-	 * they do not get there. What there is to do is looked for anew on the shore.
-	 */
-	private ToolResult ashore(Grid grid, Pos place) {
-		if (progress.isStuck()) {
-			stop = Stop.STUCK;
-			return report();
-		}
-		PathFinder.Result way = PathFinder.ashore(grid, place, p -> p.distance(vein.getFirst()) * Moves.ticks(0));
-		if (!way.found()) return end().addTo(Walking.noShore(""));
-		wanted = null;
+	@Override
+	void forgetAim() {
+		super.forgetAim();
 		base = null;
-		walk(grid, place, way.steps());
-		return null;
 	}
 
 	/**
@@ -243,11 +151,11 @@ final class MineWork implements Action {
 		return true;
 	}
 
-	/** The same in the middle of a walk, which ends there. Where to go is looked for anew then. */
-	private boolean lightWay() {
-		if (!walks || !player.onGround() || !light(BlockSurroundings.pos(player.blockPosition()))) return false;
-		wanted = null;
-		base = null;
+	/** Puts up a torch in the middle of a walk as well. Where to go is looked for anew then. */
+	@Override
+	boolean turnsAside() {
+		if (!light(BlockSurroundings.pos(player.blockPosition()))) return false;
+		forgetAim();
 		return true;
 	}
 
@@ -475,8 +383,7 @@ final class MineWork implements Action {
 			raise(place);
 			return true;
 		}
-		if (wanted != null) attempts.failed(wanted, place, "it is out of sight or reach from the place where you stood to mine it");
-		wanted = null;
+		missed(place);
 		Pos nearest = open.getFirst();
 		if (walkTo(grid, place, nearest, p -> within(grid, p, open, Access.BESIDE, 0))
 			|| walkTo(grid, place, nearest, p -> within(grid, p, open, player.blockInteractionRange(), 0))) return true;
@@ -511,10 +418,6 @@ final class MineWork implements Action {
 		return true;
 	}
 
-	private static Pos end(Pos place, List<Pos> steps) {
-		return steps.isEmpty() ? place : steps.getLast();
-	}
-
 	/** The nearest of the blocks that the player gets at from that place, standing on so many blocks there, and that is so near seen from above, or null. */
 	private Pos within(Grid grid, Pos place, List<Pos> open, double aside, int higher) {
 		Vec3 eye = access.eyes(grid, place, higher);
@@ -535,15 +438,14 @@ final class MineWork implements Action {
 		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough));
 	}
 
-	private void walk(Grid grid, Pos place, List<Pos> steps) {
-		begin(Ready.to(Walking.along(player, grid, Goal.at(end(place, steps)), place, steps, true)), result -> {
-			if (!result.ok()) progress.failed();
-		});
-		walks = doing.running() != null;
+	@Override
+	ToolResult report() {
+		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
-	private ToolResult report() {
-		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
+	@Override
+	ToolResult addTo(ToolResult error) {
+		return end().addTo(error);
 	}
 
 	/** Ends the work: what is gone by now does not belong to it any more, whatever somebody places there later. */

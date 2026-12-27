@@ -12,7 +12,9 @@ public enum Stop {
 	/** A tool that is too good for that would break. */
 	TOOL_WEARS_OUT("the only tool with which it drops anything is about to break"),
 	/** One thing after another went wrong, as on a server that allows no digging. */
-	STUCK("one thing after another went wrong");
+	STUCK("one thing after another went wrong"),
+	/** Of the ground or the rock, see {@link GatherRules}. */
+	NONE_NEAR("none within " + GatherRules.NEAR + " blocks is as high as your feet or higher, and free of water, lava and what may be built beside it");
 
 	private final String reason;
 

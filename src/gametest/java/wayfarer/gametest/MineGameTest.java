@@ -430,7 +430,7 @@ public class MineGameTest implements FabricClientGameTest {
 		check(NO_TREE, mine(ctx, mcp, TRUNK), "at a wall of logs");
 		checkCount(server, Blocks.OAK_LOG, 15, "logs of a building");
 		BlockPos stone = new BlockPos(0, Y, 2);
-		check("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to break this block, call break_block;"
+		check("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to gather ground or rock such as stone, call mine with only block; to break this one block, call break_block;"
 			+ " to find ores and logs, call find_blocks", mine(ctx, mcp, stone), "at a stone");
 	}
 

@@ -2,13 +2,16 @@
 
 Mines a whole vein of ore, or fells a whole tree. The AI names one block; the player digs it and all blocks of the same kind that are connected with it, and picks up what drops.
 
-[break_block](break_block.md) breaks one block, whatever it is. This tool takes only ores and logs, and never wastes ore.
+It also gathers what the ground and the rock are made of, such as stone or dirt: for that the AI names only the kind of block, see [below](#ground-and-rock).
+
+[break_block](break_block.md) breaks one block, whatever it is. This tool never wastes ore.
 
 ## Arguments
 
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: any block of the vein or log of the tree, at most 64 blocks away, seen from above. [find_blocks](find_blocks.md) tells where they are, also those hidden in the rock |
+| `block` | Instead of these three: the id of a kind of ground or rock to gather around the player, such as `stone` |
 
 ## Reply
 
@@ -40,6 +43,24 @@ drops
 
 To go on after `stopped=time_up`, the AI calls it again with one of the blocks under `left`. That call takes all that was left, also what is no longer connected. What is gone by then does not belong to it any more: logs that somebody places where a tree stood need [leaves](#what-it-refuses) again.
 
+## Ground and rock
+
+With only `block`, the player gathers up to 64 blocks around the place where the call began:
+
+```
+OK mined=stone n=23 stopped=none_near pos=12,64,-5 nearest=30,66,-12 dist=20
+got
+- cobblestone n=23
+```
+
+- **Kinds**: the [natural blocks](make_path.md#what-it-digs) that the ground and the rock are made of, such as stone, deepslate, dirt, sand, gravel, clay and netherrack. Kinds that drop the same count as one: `dirt` takes grass blocks, podzol and mycelium, too. The ones that drop nothing without silk touch, such as packed ice, are refused.
+- **Which blocks**: those within 16 blocks of where the call began that are as high as the player's feet or higher. So it digs no pits, and the floor stays whole.
+- **What stays**: blocks with water or lava on any side, and blocks beside something that is not natural, such as planks, because they may be a part of a building. The [rules of break_block](break_block.md#what-it-leaves-alone) hold as well.
+- **How**: it digs what it sees and reaches, the nearest first, picks up what drops, and walks to the nearest place beside more of it. It only walks: it digs nothing else in front, places no blocks and puts up no torches.
+- **`stopped=none_near`**: there are fewer than 64 such blocks. `nearest` is the nearest place farther away that the player can walk to and that is beside more, and `dist` how far it is from the player. To go on, the AI calls `goto` with it, and then this tool again. Without `nearest`, no way was found to any.
+- The other values of `stopped` are [the same](#when-it-stops). `left` and `torches` are never there. After 64 blocks, `stopped` is left out.
+- When there is not a single block to take, the reply is the error `NOT_MINED` with the nearest place and the call that leads there.
+
 ## What belongs together
 
 - **Ores**: coal, iron, copper, gold, redstone, lapis lazuli, diamond and emerald ore, also in deepslate, where one vein can have both; nether quartz ore, nether gold ore and ancient debris.
@@ -54,7 +75,7 @@ Before the first block:
 - **Ore that would drop nothing**, because no pickaxe that the player carries is good enough. The error names the simplest one that is.
 - **Ore for which there is only a tool that is about to break and worth a repair**: one of diamond or netherite, or with an enchantment, with 10 uses or fewer left.
 - **Logs on which no leaves have grown**, because they may be a part of a house. Leaves that a player has placed do not count. This is wrong for a tree that lies on the ground; `break_block` takes those.
-- Anything that is no ore and no log.
+- Anything that is no ore and no log. With only `block`: anything that is no [ground or rock](#ground-and-rock); for cobblestone, the hint names stone.
 - When there is no room in the inventory for what it drops, or the player is in water.
 
 ## How it works
@@ -113,11 +134,14 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ## On the screen
 
-`AI: mining Iron Ore (3/7)`: how many blocks are gone, and how many there were. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing.
+`AI: mining Iron Ore (3/7)`: how many blocks are gone, and how many there were; for ground and rock, the second number is always 64. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing.
 
 ## Limits
 
-- What lay there before and is of the same kind is picked up as well.
+- What lay there before and is of the same kind is picked up as well, but not when it gathers ground and rock.
+- What a player has built of ground and rock alone, such as a wall of sandstone, is gathered like the natural blocks.
+- On flat ground it finds nothing to gather, because all of it is lower than the feet. [level_ground](level_ground.md) digs lower.
+- When it looks for ground or rock and finds none near, that search can hold up the game for up to 0.3 seconds (measured in natural terrain).
 - What other blocks drop that are in the way comes along only by chance.
 - Whether a drop falls into lava is looked up straight below the block only.
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
@@ -131,10 +155,11 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ## Errors
 
-- `INVALID_ARGUMENT`: an argument is missing or not a whole number, or the block is more than 64 blocks away.
+- `INVALID_ARGUMENT`: an argument is missing or not a whole number, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NOT_ALLOWED`
   - The block is no ore and no log, or no leaves grow on it.
+  - `block` is no kind of ground or rock that drops something.
   - The player is in adventure or spectator mode, or rides something.
 - `NO_ITEM`: no tool is good enough, or the only one is about to break.
 - `CANNOT_REACH`: the block is not loaded, or the player is in water.
@@ -147,6 +172,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - Not a single block could be mined; the reason says why.
     - When only the time was over on the way there, it says how far the nearest one is, and the hint is to call it again for the same block: it goes on from where the player is.
     - When another call would end in the same way, as with lava beside the block or no way to it, the hint is to pick another block.
+  - No ground or rock of that kind can be gathered here; the hint is where to go.
   - There is no room in the inventory.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
@@ -178,6 +204,18 @@ On a rock at y=250.
 - With only a diamond pickaxe that is about to break, it refuses.
 - A wall of logs with leaves that a player has placed, and a stone, are refused.
 - Pressing B while it digs stops it: the ore stays, and the keyboard input is back.
+
+### GatherGameTest
+
+On the same rock, with only `block`.
+
+- A hill of 100 blocks of stone on a floor of stone: exactly 64 are mined, the player has them, and the floor has no hole.
+- A heap of 27 blocks of sand: all of it is mined, with `stopped=none_near`; sand that lay there before stays.
+- Dirt with grass blocks on top of it: both are taken, and all that dropped is picked up.
+- Four blocks of dirt, three of which are beside water, lava or planks: only the free one is mined.
+- Gravel in the floor: the exact error, and all of it stays.
+- Clay too far away: the exact error with the nearest place. After `goto` to that place, the same call mines it.
+- Iron ore, cobblestone, an unknown id, stone without a pickaxe, and `block` together with `x`, `y`, `z` are refused.
 
 ### Not checked in the game
 

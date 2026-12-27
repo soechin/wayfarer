@@ -29,7 +29,7 @@ public final class MakePathTool {
 				+ "around water and lava that flows. It leads around doors, too, and digs through the wall of a room instead when that is natural, such as "
 				+ "stone, so the room is open afterwards. To leave a room, go out through its door with goto first, then make the path from there. To get "
 				+ "into one, make the path to a place in front of its door, then call goto. "
-				+ "To go into a portal, make the path to a place beside it, then call enter_portal. To gather ore or wood, call mine, which "
+				+ "To go into a portal, make the path to a place beside it, then call enter_portal. To gather ore, wood, stone or dirt, call mine, which "
 				+ "picks up what drops. To get to a place right below or right above you, up to 3 blocks away, dig down with break_block or build up "
 				+ "with place_block. It digs only natural blocks, such as stone, dirt, ores, logs and leaves, with the best tool you carry. To go "
 				+ "through others, such as cobblestone, planks or glass, break them with break_block first. It places these blocks if you "

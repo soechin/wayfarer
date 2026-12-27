@@ -18,7 +18,7 @@ You watch in the same game, and can stop the AI at any time.
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach |
-| [mine](docs/tools/mine.md) | Mines a whole vein of ore or fells a whole tree, and picks up what drops |
+| [mine](docs/tools/mine.md) | Mines a whole vein of ore, fells a whole tree, or gathers ground and rock such as stone, and picks up what drops |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [build](docs/tools/build.md) | Places all blocks of what the AI has designed, such as a house, a wall or a portal frame, and remembers what is not finished |
@@ -55,7 +55,7 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
 
 - `break_block` breaks any kind of block, also what you built. Let the AI play in a world of its own, or keep a backup.
 - `make_path` digs only through natural blocks, but what you built of those, such as a log cabin or a wall of dirt, counts as natural, too. It also places blocks that the AI carries, mostly cobblestone, and leaves them there.
-- `mine` takes logs only where leaves have grown on them, so that it leaves log cabins alone. On the way to ore it digs through natural blocks, like `make_path`.
+- `mine` takes logs only where leaves have grown on them, so that it leaves log cabins alone. On the way to ore it digs through natural blocks, like `make_path`. It also gathers natural blocks such as stone or dirt around the player, but none that touch something built of other blocks. What you built of natural blocks alone counts as natural.
 - `level_ground` digs all that is natural in an area of at most 32 by 32 blocks, and only there. It leaves what somebody has built with the ground below it, but digs what you built of natural blocks, such as a wall of dirt.
 - `tear_down` takes down every block of the kinds and in the places that the AI names, whoever has placed it. It leaves what can have something in it, such as chests, and natural blocks unless the AI says otherwise.
 - `attack` kills animals in reach, also yours, unless they are tame, have a name or are on a lead. It cannot tell them from wild ones.

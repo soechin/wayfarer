@@ -10,8 +10,8 @@ class MineRulesTest {
 
 	@Test
 	void onlyOresAndLogsAreMined() {
-		assertEquals("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at 1,2,3 | hint=to break this block, call"
-			+ " break_block; to find ores and logs, call find_blocks", MineRules.notLode("stone at 1,2,3").text());
+		assertEquals("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at 1,2,3 | hint=to gather ground"
+			+ " or rock such as stone, call mine with only block; to break this one block, call break_block; to find ores and logs, call find_blocks", MineRules.notLode("stone at 1,2,3").text());
 	}
 
 	@Test
@@ -23,21 +23,21 @@ class MineRulesTest {
 	@Test
 	void oreIsNotWastedAndTheToolItNeedsIsNamed() {
 		assertEquals("ERR NO_ITEM | with what you carry, iron_ore would break and drop nothing; you need a stone_pickaxe or a better one"
-			+ " | hint=craft one first, then call mine again", MineRules.noTool(IRON, "stone_pickaxe").text());
+			+ " | hint=craft one first, then call mine again", MineRules.noTool("iron_ore", "stone_pickaxe").text());
 		assertEquals("ERR NO_ITEM | with what you carry, iron_ore would break and drop nothing | hint=craft one first, then call mine again",
-			MineRules.noTool(IRON, null).text());
+			MineRules.noTool("iron_ore", null).text());
 	}
 
 	@Test
 	void aGoodToolThatIsAboutToBreakIsKept() {
 		assertEquals("ERR NO_ITEM | the only tool you carry with which iron_ore drops anything is about to break, and one that is enchanted or made of"
-			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", MineRules.wornOut(IRON).text());
+			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", MineRules.wornOut("iron_ore").text());
 	}
 
 	@Test
 	void thereMustBeRoomForWhatDrops() {
 		assertEquals("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=make room with drop, then call it again",
-			MineRules.noRoom(IRON).text());
+			MineRules.noRoom("raw_iron").text());
 	}
 
 	@Test
