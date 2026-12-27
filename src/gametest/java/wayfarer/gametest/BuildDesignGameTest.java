@@ -67,13 +67,13 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 			refuses(ctx, server, mcp);
 			buildsPartAfterPart(ctx, server, mcp);
 			goesOnWithAPart(ctx, server, mcp);
-			buildsCheckpoint(ctx, server, mcp, folder);
+			buildsRedstoneMechanisms(ctx, server, mcp, folder);
 		}
 	}
 
-	/** The Folded City checkpoint, translated onto the test floor. Support, controls and door in that order. */
-	private static void buildsCheckpoint(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Path folder) {
-		String name = "village/checkpoint.txt";
+	/** A lever controls a redstone lamp and a stone pressure plate on each side opens an iron door. */
+	private static void buildsRedstoneMechanisms(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Path folder) {
+		String name = "redstone.txt";
 		write(folder, name, """
 			# build 1
 			dark_prismarine at=98..106,0..3,50
@@ -96,17 +96,17 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 		int part = 0;
 		for (int count : List.of(34, 3, 1)) {
 			String reply = mcp.call(ctx, "build_design", design(name, ++part));
-			checkFinished(count, reply.split("\\n")[0], "checkpoint part " + part);
+			checkFinished(count, reply.split("\\n")[0], "redstone design part " + part);
 		}
 		BlockPos lamp = new BlockPos(3, FEET + 1, 2);
 		GotoDriver.teleport(ctx, server, 3, FEET, 5);
 		for (boolean lit : List.of(true, false)) {
 			JsonObject args = BlockScene.target(lamp.south());
 			args.addProperty("state", lit ? "on" : "off");
-			checkStart("OK block=lever ", mcp.call(ctx, "switch_block", args), "checkpoint signal");
+			checkStart("OK block=lever ", mcp.call(ctx, "switch_block", args), "switching the lever on the redstone lamp");
 			ctx.waitFor(mc -> mc.level.getBlockState(lamp).getValue(BlockStateProperties.LIT) == lit);
 			if (server.computeOnServer(s -> s.overworld().getBlockState(lamp).getValue(BlockStateProperties.LIT)) != lit) {
-				throw new AssertionError("checkpoint lamp should be lit=" + lit);
+				throw new AssertionError("redstone lamp should be lit=" + lit);
 			}
 		}
 		BlockPos door = new BlockPos(0, FEET, 2);
