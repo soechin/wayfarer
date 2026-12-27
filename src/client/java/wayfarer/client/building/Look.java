@@ -226,7 +226,8 @@ final class Look {
 
 	/** The way back from the building to {@code to}, which is where a pillar that is not there yet would lead to. */
 	WayBack wayBack(Pos to, Predicate<Pos> reached) {
-		return new WayBack(near(blocks), to, plot, reached);
+		// A pillar can stand farther away, at the edge of a roof that is not part of the building.
+		return new WayBack(isNear(to) ? near(blocks) : blocks, to, plot, reached);
 	}
 
 	/** Whether that is the place on top of the last pillar that the player has left, from which they only come down. */
