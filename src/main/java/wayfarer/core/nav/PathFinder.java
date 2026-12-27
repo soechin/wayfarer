@@ -26,6 +26,8 @@ public final class PathFinder {
 	 * 2 chunks, 32 blocks.
 	 */
 	public static final int MAX_DISTANCE = 64;
+	/** How the reason ends when a goal is {@link #tooFar}. Whoever passes it on can tell by it that the player only has to come closer. */
+	public static final String TOO_FAR = " blocks away; goto goes at most " + MAX_DISTANCE;
 	/**
 	 * Design choice: few enough that one search holds the client thread for about one tick at most, and many enough for
 	 * real terrain. Measured with a temporary game test in the Nether, caves and mountains (8 biomes, 24 starting places,

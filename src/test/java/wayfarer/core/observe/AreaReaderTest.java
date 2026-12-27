@@ -151,6 +151,17 @@ class AreaReaderTest {
 		assertRefused("x".repeat(500_000) + "] is not written like a block", BLOCKS, "x".repeat(500_000) + "] at=1,2,3");
 	}
 
+	@Test
+	void aRefusalSaysWhichLineItIsAbout() {
+		assertEquals(3, AreaReader.read("stone at=1,2,3\n\ndirt at=x\nglass at=4,5,6").line());
+		assertEquals(2, AreaReader.read("stone at=1,2,3\nStone at=1,2,3").line());
+		assertEquals(2, AreaReader.read("stone at=1,2,3\nglass\n\ndirt at=4,5,6").line(), "where the block is that has no places");
+		assertEquals(2, AreaReader.read("stone at=1,2,3\nglass\n\n").line(), "the same at the end");
+		assertEquals(0, AreaReader.read("\n\n").line(), "nothing is named");
+		assertEquals(0, AreaReader.read("stone at=0..99,0..99,0..99\nstone at=1,2,3").line(), "it is about all lines together");
+		assertEquals(0, AreaReader.read("stone at=1,2,3").line(), "nothing is wrong");
+	}
+
 	private static List<Entry> entries(String text) {
 		AreaReader.Reading reading = AreaReader.read(text);
 		assertNull(reading.refusal());

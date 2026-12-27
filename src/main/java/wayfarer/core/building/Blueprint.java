@@ -8,6 +8,7 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -32,22 +33,42 @@ public final class Blueprint {
 	/** The places that are to stay open, and that no block has taken after that. */
 	private final Set<Pos> open = new HashSet<>();
 
-	/** @param refusal why there is no {@code design}, or null */
-	public record Reading(ToolResult refusal, Blueprint design) {
+	/**
+	 * What has come of a text.
+	 *
+	 * @param refusal why there is no {@code design}, or null
+	 * @param line    the line of the text that the refusal is about, or 0, see {@link AreaReader.Reading}
+	 */
+	public record Reading(ToolResult refusal, Blueprint design, int line) {
 	}
 
 	private Blueprint(List<Entry> entries) {
 		this.entries = entries;
 		for (Entry entry : entries) entry.places().sorted(Halves.firstOnesFirst(entry.block())).forEach(place -> put(place, entry));
+		blocks.forEach((place, block) -> {
+			Pos second = Halves.second(place, block);
+			if (second != null) comes.putIfAbsent(second, place);
+		});
 	}
 
 	/** Reads what the AI has written, see {@link AreaReader}. Where two entries name the same place, the later one counts. */
 	public static Reading read(String text) {
 		AreaReader.Reading read = AreaReader.read(text);
-		if (read.refusal() != null) return new Reading(read.refusal(), null);
+		if (read.refusal() != null) return new Reading(read.refusal(), null, read.line());
 		Blueprint design = new Blueprint(read.entries());
 		ToolResult refusal = design.refusal();
-		return new Reading(refusal, refusal == null ? design : null);
+		return new Reading(refusal, refusal == null ? design : null, 0);
+	}
+
+	/** The same design so many blocks farther to the east, up and south, or null when that is farther away than any place in the world. */
+	public Blueprint moved(int x, int y, int z) {
+		List<Entry> moved = new ArrayList<>();
+		for (Entry entry : entries) {
+			List<Box> boxes = entry.boxes().stream().map(box -> box.moved(x, y, z)).toList();
+			if (boxes.contains(null)) return null;
+			moved.add(new Entry(entry.block(), boxes));
+		}
+		return new Blueprint(moved);
 	}
 
 	private void put(Pos place, Entry entry) {
@@ -84,8 +105,8 @@ public final class Blueprint {
 			Pos second = Halves.second(block.getKey(), block.getValue());
 			if (second == null) continue;
 			if (open.contains(second)) return Halves.halfOpen(block.getKey(), block.getValue(), second);
-			Pos other = blocks.containsKey(second) ? second : comes.put(second, block.getKey());
-			if (other != null) return Halves.crossed(block.getKey(), block.getValue(), second, other, blocks.get(other));
+			Pos other = blocks.containsKey(second) ? second : comes.get(second);
+			if (!other.equals(block.getKey())) return Halves.crossed(block.getKey(), block.getValue(), second, other, blocks.get(other));
 		}
 		return blocks.isEmpty() ? ToolResult.error(ErrorCode.INVALID_ARGUMENT, "no block is left, because later lines leave all of its places open",
 			"write the lines with open before those of what goes into these places") : null;

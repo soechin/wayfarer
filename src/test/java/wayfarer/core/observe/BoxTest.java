@@ -66,6 +66,33 @@ class BoxTest {
 		}
 	}
 
+	@Test
+	void theBoxAroundTwoHasBothInIt() {
+		assertEquals(new Box(-1, 0, -9, 7, 8, 3), new Box(0, 0, 0, 7, 1, 3).around(new Box(-1, 5, -9, 2, 8, -8)));
+		assertEquals(new Box(0, 0, 0, 9, 9, 9), new Box(0, 0, 0, 9, 9, 9).around(new Box(1, 2, 3, 4, 5, 6)));
+	}
+
+	@Test
+	void aBoxCanBeMoved() {
+		assertEquals(new Box(-99, 64, -197, -96, 69, -194), new Box(1, 0, 3, 4, 5, 6).moved(-100, 64, -200));
+	}
+
+	@Test
+	void noNumberOfAMovedBoxBecomesTooLargeToBeReadAgain() {
+		int far = 99_999_999;
+		Box box = new Box(-1, -2, -3, 1, 2, 3);
+		assertEquals(new Box(far - 2, far - 4, far - 6, far, far, far), box.moved(far - 1, far - 2, far - 3));
+		assertEquals(new Box(-far, -far, -far, 2 - far, 4 - far, 6 - far), box.moved(1 - far, 2 - far, 3 - far));
+		assertNull(box.moved(far, 0, 0));
+		assertNull(box.moved(-far, 0, 0));
+		assertNull(box.moved(0, far, 0));
+		assertNull(box.moved(0, -far, 0));
+		assertNull(box.moved(0, 0, far));
+		assertNull(box.moved(0, 0, -far));
+		assertNull(box.moved(Integer.MAX_VALUE, 0, 0), "without going over the end of the numbers");
+		assertNull(box.moved(Integer.MIN_VALUE, 0, 0), "nor over the other one");
+	}
+
 	private static void assertRefused(String what, Box box) {
 		assertEquals("ERR INVALID_ARGUMENT | " + what + " has more than 1000 blocks | hint=call it once for each part of the box",
 			box.refusal().text());

@@ -22,6 +22,8 @@ You watch in the same game, and can stop the AI at any time.
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [build](docs/tools/build.md) | Places all blocks of what the AI has designed, such as a house, a wall or a portal frame, and remembers what is not finished |
+| [read_design](docs/tools/read_design.md) | Shows the designs that you have put into the folder `wayfarer/designs` of the game, such as a house or a whole school |
+| [build_design](docs/tools/build_design.md) | Builds one part of such a design at the place that you want |
 | [level_ground](docs/tools/level_ground.md) | Makes the ground of an area flat, or hollows out a room inside a hill |
 | [tear_down](docs/tools/tear_down.md) | Takes down what somebody has placed, such as a house, a wall or a bridge, and picks up what drops |
 | [craft](docs/tools/craft.md) | Crafts an item from what the player carries, also at a crafting table within reach |
@@ -124,7 +126,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `make_path`, `build`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
+- `mine` can take 55 seconds, and `goto`, `make_path`, `build`, `build_design`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
 
 ## Development
 

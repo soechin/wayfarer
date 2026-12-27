@@ -22,6 +22,8 @@
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
 | [build](docs/tools/build.zh-TW.md) | 把 AI 設計的東西整個蓋出來，例如房子、牆或傳送門框，並記住還沒蓋完的部分 |
+| [read_design](docs/tools/read_design.zh-TW.md) | 看你放在遊戲的 `wayfarer/designs` 資料夾裡的設計，例如一棟房子或一整間學校 |
+| [build_design](docs/tools/build_design.zh-TW.md) | 把這種設計的其中一段，蓋在你要的位置 |
 | [level_ground](docs/tools/level_ground.zh-TW.md) | 把一塊地整平，或在山裡挖出一個房間 |
 | [tear_down](docs/tools/tear_down.zh-TW.md) | 拆掉有人放的東西，例如房子、牆或橋，並撿起掉落物 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
@@ -124,7 +126,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
+- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
 
 ## 開發
 

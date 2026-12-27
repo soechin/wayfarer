@@ -56,6 +56,21 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 		return new Box(x1, y1, z1, beside.x2, beside.y2, beside.z2);
 	}
 
+	/** The smallest box with both of them in it. */
+	public Box around(Box other) {
+		return new Box(Math.min(x1, other.x1), Math.min(y1, other.y1), Math.min(z1, other.z1), Math.max(x2, other.x2), Math.max(y2, other.y2), Math.max(z2, other.z2));
+	}
+
+	/** The same box so many blocks farther to the east, up and south, or null when a number would become larger than {@link AreaReader#MAX_NUMBER}. */
+	public Box moved(int x, int y, int z) {
+		if (isFar(x1, x) || isFar(x2, x) || isFar(y1, y) || isFar(y2, y) || isFar(z1, z) || isFar(z2, z)) return null;
+		return new Box(x1 + x, y1 + y, z1 + z, x2 + x, y2 + y, z2 + z);
+	}
+
+	private static boolean isFar(int from, int by) {
+		return Math.abs((long) from + by) > AreaReader.MAX_NUMBER;
+	}
+
 	/** As a position, with a range where it is longer than one block: {@code 1..5,64,-3}. */
 	public String text() {
 		return range(x1, x2) + "," + range(y1, y2) + "," + range(z1, z2);

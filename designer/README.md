@@ -1,0 +1,60 @@
+# Wayfarer Designer
+
+[繁體中文](README.zh-TW.md)
+
+Run from the repository root with Python 3.10 or later. Designer uses the standard library. It writes files locally and never starts the game.
+
+```sh
+python3 designer/designer.py list
+python3 designer/designer.py generate sakuragi-academy
+python3 designer/designer.py validate --all
+python3 designer/designer.py draw sakuragi-academy
+```
+
+`generate`, `validate` and `draw` accept a project name or `--all`. After running `./gradlew build`, add `--wayfarer` to `validate` to check the client assets and call the Java blueprint parser at two origins.
+
+| Directory under `designer/` | Contents |
+|---|---|
+| `projects/<name>/` | Editable source, materials, descriptions and optional drawing layouts |
+| `designs/<name>/` | Numbered UTF-8 text files for `read_design` and `build_design` |
+| `drawings/<name>/` | SVG sheets generated from the construction files |
+| `reports/<name>/` | Global section numbers in `build-order.json` and item counts in `materials.csv` |
+
+Keep the source in Git. Designer generates the last three directories locally. To use the files in a game, point its `wayfarer/designs` symbolic link directly at `designer/designs` in this checkout, or copy the generated project folders into the game's `wayfarer/designs` directory. Wayfarer skips symbolic links inside that directory.
+
+Generation validates a temporary copy before replacing changed files for the selected project. Edit descriptions in the source. Regeneration replaces edits made directly to generated text. For Sakuragi Academy the [Traditional Chinese table](projects/sakuragi-academy/README.zh-TW.md) contains the original descriptions, the shared coordinate note and drawing labels.
+
+## Construction
+
+Use the file name and local part number from `read_design` and the same world origin for all files of the project. The academy covers 501 × 501 blocks with its floor one above the supporting ground. With the ground at Y=63, an origin of (-250, 64, -500) puts the gate at (0, 64, 0). The fountain and pool need water after construction. See the `manual` entries in the report.
+
+To obtain plain blocks strings for `build`, use a **global** section number or export to a new directory. The second command also prints the translated water coordinates.
+
+```sh
+python3 designer/designer.py section sakuragi-academy 1 --origin -250 64 -500
+python3 designer/designer.py section sakuragi-academy --export site --origin -250 64 -500
+```
+
+## Adding a theme
+
+Create `designer/projects/pier/__init__.py` with a project object. Designer discovers each package by directory name. Use lowercase letters and digits with hyphens or underscores between words. Each project provides a function that yields fresh parts in construction order.
+
+```python
+from components.blocks import Part
+from core.project import Project
+
+
+def parts():
+    deck = Part("deck")
+    deck.tile(0, 0, 6, 2, "oak_planks")
+    deck.marker("landing", 6, 0, 1)
+    yield deck
+
+
+project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
+                  descriptions={"deck": "A pier with a landing at the east end."})
+```
+
+Run `generate pier` then `draw pier` with the same command prefix. The default sheets show the top and south views. Projects can provide a `draw` function like the academy's atlas. Use `entrance` and `marker` for static walking checks. Provide a `floor(block, y)` predicate for elevated floors. Check actual placement in the game.
+
+Run the Python tests with `python3 -B -m unittest discover -s designer/tests -t designer`.

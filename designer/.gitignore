@@ -1,0 +1,5 @@
+# Game files and reproducible reports
+/designs/
+/drawings/
+/reports/
+__pycache__/

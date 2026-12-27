@@ -1263,6 +1263,9 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` 寫在門前面沒關係；寫在後面而且兩格都寫，就不放門 |
 | `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
 | `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
+| `aRefusalSaysWhichLineItIsAbout` | 讀不懂的是哪一行；牽涉到兩筆內容，或沒有錯時是 0 |
+| `aDesignCanBeMoved` | 每個座標都會移動，留空的位置和門的上半也一樣，寫出來的內容可以再讀回來 |
+| `aDesignIsNotMovedFartherThanItCouldBeReadAgain` | 遠一格就不行，就算那裡只是留空的位置 |
 
 ### AlikeTest
 
@@ -1689,6 +1692,103 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsNotRememberedIsToldWithTheReason` | 成功時多一行，錯誤時寫在原因裡 |
 | `whereADamagedFileIsKeptIsTold` | 寫出複製的檔案名稱 |
 | `whatIsNoLongerRememberedIsTold` | 成功時自成一行，錯誤時寫在原因裡 |
+
+## 檔案裡的設計（`core/designs`、`notes`）
+
+### DesignFileTest
+
+檔案的內容：分成哪幾段，以及寫了什麼說明。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFileWithoutHeadingsIsOnePart` | 包含每一行 |
+| `headingsDivideAFileIntoParts` | 分成三段，編號和行數都對；空白和換行寫法不同也一樣 |
+| `theLinesInFrontSayWhatItIs` | 第一個標題前面以 `#` 開頭的行，是整個檔案的說明 |
+| `theLinesOfAPartSayWhatThatIs` | 標題下面的說明和編號後面的字，是那一段的說明，不會當成方塊 |
+| `withoutHeadingsAllSuchLinesAreAboutTheFile` | 寫在哪裡都一樣 |
+| `whatOnlyLooksLikeAHeadingIsNone` | 沒有編號、寫成文字、`1st` 之類的，都只是說明 |
+| `headingsAreNumberedOneAfterTheOther` | 少一個、重複，或不是從 1 開始；原因會寫出是哪一行 |
+| `blocksInFrontOfTheFirstHeadingAreRefused` | 會寫出是哪一行 |
+| `whatCannotBeReadIsToldWithItsLineInTheFile` | 從檔案開頭算起，說明也算一行；其他段還是讀得到 |
+| `whatIsAboutSeveralLinesIsToldWithThoseOfThePart` | 沒有方塊的一段，以及門的上半和玻璃搶同一格 |
+| `withoutAHintTheUserIsOnlyTold` | 下一步就只有告訴使用者 |
+
+### DesignsTest
+
+有哪些名稱，以及哪些參數不成立。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFileCanBeBuiltWhereverItIs` | 單獨放或在資料夾裡都可以 |
+| `anUnknownNameIsAnsweredWithThoseThatThereAre` | 少了副檔名或資料夾、大小寫不同，以及通往別處的路徑 |
+| `ofVeryManyNamesOnlyTheFirstOnesAreTold` | 列 150 個，並說還有幾個 |
+| `withoutAnyDesignTheUserIsToPutOneThere` | 提示會說檔名要怎麼結尾 |
+| `aFolderIsNotBuiltAtOnce` | 提示會帶到其中一個檔案 |
+| `allFoldersAndFilesCanBeLookedAt` | 看全部、看其中一個或看一段；沒有的會拒絕 |
+| `onlyAFileHasParts` | 要看全部設計或資料夾的某一段會拒絕 |
+| `ofSeveralPartsOneMustBeNamed` | 只有一段時可以不寫 |
+| `aPartThatThereIsNotIsRefused` | 提示會寫出有哪些編號 |
+
+### DesignReportTest
+
+`read_design` 的回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `allDesignsAreListedFoldersFirst` | 資料夾寫有幾個檔案，檔案寫有多大 |
+| `withoutDesignsTheReplySaysWhereTheyGo` | 寫出資料夾，以及檔名要怎麼結尾 |
+| `theFilesOfAFolderAreToldTogether` | 全部的方塊數和範圍，並說要用同一個位置 |
+| `aFileThatCannotBeReadDoesNotHideTheOthers` | 那一行會寫原因，大小不把它算進去 |
+| `ofAFolderWithNothingToReadThereIsNoSize` | 只寫有幾個檔案 |
+| `ofVeryManyFilesOnlyTheFirstOnesAreListed` | 列 150 個，並寫 `cut=true` |
+| `thePartsOfAFileAreListedWithWhatTheyAreMadeOf` | 每一段的方塊數、範圍、種類和說明 |
+| `ofManyKindsThoseWithTheMostBlocksAreNamed` | 列五種，不管怎麼擺都算同一種，並說還有幾種 |
+| `aFileWithAPartThatCannotBeReadIsRefused` | 寫出是哪一行，以及使用者可以怎麼改 |
+| `aPartIsToldBlockByBlock` | 寫法跟 `build` 的一樣 |
+| `aPartThatCannotBeReadIsRefused` | 只看一段時也一樣 |
+| `ofAVeryLongPartOnlyTheFirstLinesAreTold` | 最多 30,000 個字元，只列完整的行，並寫 `cut=true` |
+| `whatALongTextSaysOfADesignIsCut` | 超過 2,000 個字元就截斷，在清單裡是 100 個；不會把一個字切成兩半 |
+| `whatCannotBeSeenSaysNothing` | 這時沒有 `about` |
+
+### DesignReplyTest
+
+`build` 的回傳內容，改成給只說了設計名稱的 AI 看。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLastLineSaysWhichPartItWas` | 寫出檔案、第幾段、共幾段 |
+| `aPartThatIsFinishedLeadsToTheNextOne` | 最後一段就沒有 |
+| `whenTheTimeIsUpItIsToBeCalledAgain` | 用同樣的參數再呼叫 `build_design` |
+| `whatIsInTheWayIsTakenAwayOrStays` | 不會提到 `open`，因為那要寫在檔案裡 |
+| `whatTheFileDoesNotNameGoesToBuild` | AI 要補的東西，另外用 `build` 放 |
+| `noNextStepLeadsToBuildWithTheArgumentsOfTheOther` | 每一種放不了的原因，和每一種停下來的原因 |
+| `anErrorKeepsItsCode` | 原因和提示寫的是 `build_design` |
+| `whenAnotherBuildingIsRememberedTheStepsLeadToThisOne` | 怎麼改成記住這一棟 |
+| `whatIsWrongWithTheBlocksIsForTheUser` | 沒有這種方塊時，寫出那一段是第幾行到第幾行 |
+| `whenThePlaceIsTooFarAwayThePlayerComesCloser` | `build` 的錯誤照原樣回傳，不會說是檔案的問題 |
+| `aPlaceOutsideTheWorldIsAMatterOfTheNumbers` | 提示說的是 x、y、z，不是檔案 |
+
+### DesignFolderTest
+
+使用者的檔案，用真的資料夾檢查。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFolderIsMadeSoThatTheUserFindsIt` | 只是讀取時不會建立資料夾；已經有的東西會留著 |
+| `whenTheFolderCannotBeMadeTheGameGoesOn` | 已經有同名的檔案時，那個檔案不變 |
+| `filesAndFoldersAreListedInTheOrderOfTheirNames` | 副檔名是大寫也可以 |
+| `whatIsNoDesignIsPassedOver` | 其他副檔名、隱藏檔、資料夾裡的資料夾，以及名稱像檔案的資料夾 |
+| `nothingOutsideOfTheFolderCanBeRead` | 含有 `..` 的路徑、完整的路徑，以及現有名稱的其他寫法 |
+| `linksAreNotFollowed` | 連到檔案或資料夾的都一樣，放在資料夾裡面的也是 |
+| `aNameCanBeWrittenInAnyLanguageAndWithSpaces` | 照回傳寫的名稱就找得到，引號被換掉也一樣 |
+| `aFileIsReadWithItsPartsOrOneOfThem` | 沒有的那一段會拒絕 |
+| `aChangedFileIsReadAnew` | 下一次呼叫就是新的內容 |
+| `aPartIsFoundToBeBuilt` | 也知道共有幾段；只有一段時不用寫 |
+| `whatCannotBeBuiltIsNotFound` | 沒寫第幾段、沒有這一段、沒有這個名稱，以及檔案寫錯 |
+| `aMistakeInOnePartDoesNotKeepTheOthersFromBeingBuilt` | 看整個檔案時會拒絕，並寫出是哪一行 |
+| `aFileThatIsNoTextIsToldWithItsReason` | 其他檔案照樣列出 |
+| `aFileThatIsTooLargeIsNotRead` | 1 MiB 可以，多一個位元組就不行 |
+| `whenTheFolderCannotBeReadTheErrorSaysSo` | 不會透露資料夾在這台電腦的哪裡 |
 
 ## 合成（`core/crafting`）
 
@@ -3517,6 +3617,9 @@ AI 要看的範圍。
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
 | `severalStandInOneText` | 好幾個範圍之間用 `;` 隔開 |
 | `twoOverlapWhenTheyHaveAPlaceInCommon` | 共用一個角、或一個在另一個裡面，都算重疊；緊鄰的不算 |
+| `theBoxAroundTwoHasBothInIt` | 最小的那個，一個在另一個裡面時也對 |
+| `aBoxCanBeMoved` | 往東、往上和往南 |
+| `noNumberOfAMovedBoxBecomesTooLargeToBeReadAgain` | 每個方向最大到 99,999,999，很大的數字也不會變成很小的 |
 
 ### BlockKindTest
 
@@ -3571,6 +3674,7 @@ AI 要看的範圍。
 | `asManyPlacesAsAllowedCanBeRead` | 全部加起來 32,768 格可以，`open` 的也算在內 |
 | `moreAreRefusedBeforeTheyAreLookedAt` | 多一格就拒絕，多到算不出來的範圍也一樣 |
 | `aLongTextIsReadInOneGo` | 20,000 個位置，以及長達五十萬個字母的詞 |
+| `aRefusalSaysWhichLineItIsAbout` | 那個詞在哪一行，或沒寫位置的方塊在哪一行；說的是全部內容，或沒有錯時是 0 |
 
 ### NearbyListTest
 
@@ -3750,6 +3854,7 @@ AI 什麼時候會知道世界被 `/tick freeze` 停住了。
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
 | `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
+| `theNextStepOfAnErrorCanBeSaidInOtherWords` | 可以單獨讀出提示，預設的提示也一樣；沒有提示或成功時就沒有 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
 ### CountTest
@@ -4035,3 +4140,20 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `deleteOnlyRemovesTheFileItStillOwns` | token 不同或屬於其他程序的檔案不會刪 |
 | `deleteIgnoresMissingOrBrokenFiles` | 檔案不存在或讀不懂時不會出錯，壞掉的檔案會留著 |
 | `homeComesOnlyFromTheSystemProperty` | 資料夾只由 `wayfarer.home` 決定；沒設定就沒有 |
+
+## Designer（`designer/tests`）
+
+在專案根目錄執行 `python3 -B -m unittest discover -s designer/tests -t designer`。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `test_school` | 產生學園全部施工檔，核對段數、放置次數和專案說明 |
+| `test_comment_reader` | 能讀註解、帶說明的標題與單段檔案，並拒絕跳號 |
+| `test_translation` | 平移全部方塊、門洞與注水位置，比較單段和整批匯出 |
+| `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
+| `test_unsupported` | 拒絕施工段內未連到支撐的方塊 |
+| `test_bed_head` | 跨段保留床的另一半 |
+| `test_opening` | 其他方塊不會占用預留門洞 |
+| `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
+| `test_multiple_projects` | 找到兩個主題，各自產生施工資料和圖面，互不覆蓋 |
+| `test_generation_failure_keeps_prior_files` | 生成失敗仍保留原先的檔案 |

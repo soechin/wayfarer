@@ -34,6 +34,8 @@ public final class AreaReader {
 	private static final Pattern ID = Pattern.compile("[a-z0-9_.:/-]+");
 	private static final Pattern NUMBERS = Pattern.compile("[-\\d.,;]+");
 	/** Derived: no place in the world needs more than 8 digits, because its border is at most 29,999,984 blocks away. */
+	public static final int MAX_NUMBER = 99_999_999;
+	/** With as many digits as {@link #MAX_NUMBER} has. */
 	private static final String RANGE = "(-?\\d{1,8})(?:\\.\\.(-?\\d{1,8}))?";
 	private static final Pattern POSITION = Pattern.compile(RANGE + "," + RANGE + "," + RANGE);
 
@@ -55,8 +57,13 @@ public final class AreaReader {
 		}
 	}
 
-	/** @param refusal why the text cannot be read, or null; then there are {@code entries} */
-	public record Reading(ToolResult refusal, List<Entry> entries) {
+	/**
+	 * What has come of a text.
+	 *
+	 * @param refusal why the text cannot be read, or null; then there are {@code entries}
+	 * @param line    the line of the text that the refusal is about, from 1 on, or 0 when it is not about a single one
+	 */
+	public record Reading(ToolResult refusal, List<Entry> entries, int line) {
 	}
 
 	private static final class Refused extends Exception {
@@ -69,7 +76,12 @@ public final class AreaReader {
 		}
 	}
 
-	private AreaReader() {
+	private final String text;
+	/** Where the word begins that is being read, or -1 when it is about all of them. */
+	private int at = -1;
+
+	private AreaReader(String text) {
+		this.text = text;
 	}
 
 	/** Whether that is written like the id of something, so that nothing in it can look like another part of a line. */
@@ -79,20 +91,28 @@ public final class AreaReader {
 
 	/** Reads all entries, in the order in which they are written. Whether there are such blocks, only the game knows. */
 	public static Reading read(String text) {
+		AreaReader reader = new AreaReader(text);
 		try {
-			return new Reading(null, entries(text));
+			return new Reading(null, reader.entries(), 0);
 		} catch (Refused why) {
-			return new Reading(why.answer, null);
+			return new Reading(why.answer, null, reader.line());
 		}
 	}
 
-	private static List<Entry> entries(String text) throws Refused {
+	private int line() {
+		return at < 0 ? 0 : 1 + (int) text.substring(0, at).chars().filter(letter -> letter == '\n').count();
+	}
+
+	private List<Entry> entries() throws Refused {
 		List<Entry> entries = new ArrayList<>();
 		// The one whose places come next, or null.
 		WantedBlock block = null;
-		for (String word : WORD.matcher(text).results().map(MatchResult::group).toList()) {
+		int blockAt = -1;
+		for (MatchResult found : WORD.matcher(text).results().toList()) {
+			String word = found.group();
 			// A ; can also stand alone between two positions, or at the end of a line.
 			if (word.equals("-") || word.startsWith("n=") || word.matches(";+")) continue;
+			at = found.start();
 			if (word.startsWith("at=")) {
 				if (block == null) {
 					throw new Refused(word.split(";")[0] + " has no block in front of it", "write the block and then all of its places in one word, such as " + EXAMPLE);
@@ -100,11 +120,13 @@ public final class AreaReader {
 				entries.add(new Entry(block, boxes(word.substring("at=".length()))));
 				block = null;
 			} else {
-				if (block != null) throw noPlaces(block);
+				if (block != null) throw noPlaces(block, blockAt);
 				block = block(word);
+				blockAt = at;
 			}
 		}
-		if (block != null) throw noPlaces(block);
+		if (block != null) throw noPlaces(block, blockAt);
+		at = -1;
 		if (entries.isEmpty()) throw new Refused("no block is named", "write one line for each kind of block, such as " + EXAMPLE);
 		double places = entries.stream().flatMap(entry -> entry.boxes().stream()).mapToDouble(Box::size).sum();
 		if (places <= MAX_PLACES) return entries;
@@ -112,7 +134,9 @@ public final class AreaReader {
 			"make a part of it with each call, such as one storey");
 	}
 
-	private static Refused noPlaces(WantedBlock block) {
+	/** @param begins where it is in the text */
+	private Refused noPlaces(WantedBlock block, int begins) {
+		at = begins;
 		return new Refused(block.id() + " has no at= behind it", "write where it goes, such as " + block.id() + " at=10..18,64,-5");
 	}
 

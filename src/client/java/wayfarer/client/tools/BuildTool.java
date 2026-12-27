@@ -34,6 +34,14 @@ public final class BuildTool {
 	private record Here(ToolResult refusal, BuildingMemory memory, String dimension) {
 	}
 
+	/**
+	 * How a call has ended.
+	 *
+	 * @param finished whether each block of the design is there now
+	 */
+	record Ended(ToolResult reply, boolean finished) {
+	}
+
 	private BuildTool() {
 	}
 
@@ -87,19 +95,23 @@ public final class BuildTool {
 		ToolResult refused = BuildRules.arguments(blocks != null, onlyCount, forget);
 		if (refused != null) return refused;
 		Blueprint.Reading written = blocks == null ? null : Blueprint.read(blocks);
-		if (written != null && written.refusal() != null) return written.refusal();
+		if (written != null) return written.refusal() != null ? written.refusal() : begin(building, written.design(), onlyCount, cancelled).reply();
 		Here here = ClientThread.call(BuildTool::here);
 		if (here.refusal() != null) return here.refusal();
 		if (forget) return here.memory().forget();
 		Remembered remembered = here.memory().recall();
-		if (written != null) {
-			Unfinished other = remembered.building();
-			if (other != null) here.memory().recounted(ClientThread.call(() -> building.recount(other)));
-			Map<Pos, String> helpers = other == null ? Map.of() : other.helpersFor(here.dimension(), written.design());
-			return build(building, written.design(), null, helpers, onlyCount, here.memory(), cancelled);
-		}
 		if (remembered.refusal() != null) return remembered.refusal();
-		return build(building, remembered.building().design(), remembered.building(), remembered.building().helpers(), onlyCount, here.memory(), cancelled);
+		return build(building, remembered.building().design(), remembered.building(), remembered.building().helpers(), onlyCount, here.memory(), cancelled).reply();
+	}
+
+	/** Builds a design that is not the one that is remembered, for a call that is {@link BuildingSite#alone}. */
+	static Ended begin(Building building, Blueprint design, boolean onlyCount, CompletionStage<Void> cancelled) throws Exception {
+		Here here = ClientThread.call(BuildTool::here);
+		if (here.refusal() != null) return new Ended(here.refusal(), false);
+		Unfinished other = here.memory().recall().building();
+		if (other != null) here.memory().recounted(ClientThread.call(() -> building.recount(other)));
+		Map<Pos, String> helpers = other == null ? Map.of() : other.helpersFor(here.dimension(), design);
+		return build(building, design, null, helpers, onlyCount, here.memory(), cancelled);
 	}
 
 	/** The disk is read and written on the thread of the call, before and after what the client thread does. */
@@ -113,7 +125,7 @@ public final class BuildTool {
 	 * @param before  the building to go on with, or null for a new one
 	 * @param helpers the helper blocks that an earlier call has left there, each with its id
 	 */
-	private static ToolResult build(Building building, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean onlyCount, BuildingMemory memory,
+	private static Ended build(Building building, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean onlyCount, BuildingMemory memory,
 			CompletionStage<Void> cancelled) throws Exception {
 		AtomicReference<Unfinished> now = new AtomicReference<>();
 		ToolResult reply;
@@ -124,6 +136,6 @@ public final class BuildTool {
 			// The game stands still, but what it has said before that can be remembered.
 			reply = ToolResult.error(ErrorCode.TIMEOUT, e.getMessage());
 		}
-		return now.get() == null ? reply : memory.ended(now.get(), reply);
+		return now.get() == null ? new Ended(reply, false) : new Ended(memory.ended(now.get(), reply), now.get().isFinished());
 	}
 }

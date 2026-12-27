@@ -1263,6 +1263,9 @@ Which block goes where, out of what the AI has written.
 | `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` before the door is fine, and after it for both places the door is left out |
 | `aDesignThatPlacesNothingIsRefused` | Only places to leave alone, or all blocks taken out again |
 | `whatCannotBeReadIsRefused` | The refusal of the reader is passed on |
+| `aRefusalSaysWhichLineItIsAbout` | The line that cannot be read; 0 when it is about two entries, or when nothing is wrong |
+| `aDesignCanBeMoved` | Every position moves, those that stay open and the upper half of a door as well, and the lines can be read again |
+| `aDesignIsNotMovedFartherThanItCouldBeReadAgain` | One block too far is refused, also when only a place that stays open is there |
 
 ### AlikeTest
 
@@ -1689,6 +1692,103 @@ What the end of a reply says about it.
 | `whatIsNotRememberedIsToldWithTheReason` | A line in a reply, or a part of the reason of an error |
 | `whereADamagedFileIsKeptIsTold` | The name of the copy |
 | `whatIsNoLongerRememberedIsTold` | A line of its own in a reply, or a part of the reason of an error |
+
+## Designs in files (`core/designs`, `notes`)
+
+### DesignFileTest
+
+What is in a file: its parts, and what it says of itself.
+
+| Test | What it checks |
+|---|---|
+| `aFileWithoutHeadingsIsOnePart` | All of its lines |
+| `headingsDivideAFileIntoParts` | Three parts with their numbers and lines, with other spaces and line ends as well |
+| `theLinesInFrontSayWhatItIs` | The lines with `#` before the first heading are about the file |
+| `theLinesOfAPartSayWhatThatIs` | Those below a heading and the words behind its number are about the part, and are no blocks |
+| `withoutHeadingsAllSuchLinesAreAboutTheFile` | Wherever they stand |
+| `whatOnlyLooksLikeAHeadingIsNone` | No number, a word, `1st` and the like only say something about the design |
+| `headingsAreNumberedOneAfterTheOther` | One that is missing, there twice, or does not begin with 1: the reason has the line |
+| `blocksInFrontOfTheFirstHeadingAreRefused` | With the line |
+| `whatCannotBeReadIsToldWithItsLineInTheFile` | Counted from the beginning of the file, with the lines about the design; the other parts can be read |
+| `whatIsAboutSeveralLinesIsToldWithThoseOfThePart` | A part without blocks, and a door whose upper half is in the way of glass |
+| `withoutAHintTheUserIsOnlyTold` | The next step ends there |
+
+### DesignsTest
+
+Which names there are, and what the AI cannot mean.
+
+| Test | What it checks |
+|---|---|
+| `aFileCanBeBuiltWhereverItIs` | By itself or in a folder |
+| `anUnknownNameIsAnsweredWithThoseThatThereAre` | Without the ending or the folder, with capitals, and paths that lead elsewhere |
+| `ofVeryManyNamesOnlyTheFirstOnesAreTold` | 150, and how many more there are |
+| `withoutAnyDesignTheUserIsToPutOneThere` | The hint says what the name must end in |
+| `aFolderIsNotBuiltAtOnce` | The hint leads to one of its files |
+| `allFoldersAndFilesCanBeLookedAt` | All of them, one of them, or a part; an unknown one is refused |
+| `onlyAFileHasParts` | A part of all designs or of a folder is refused |
+| `ofSeveralPartsOneMustBeNamed` | It may be left out for a single one |
+| `aPartThatThereIsNotIsRefused` | The hint has the numbers that there are |
+
+### DesignReportTest
+
+The replies of `read_design`.
+
+| Test | What it checks |
+|---|---|
+| `allDesignsAreListedFoldersFirst` | A folder with how many files it has, a file with its size |
+| `withoutDesignsTheReplySaysWhereTheyGo` | The folder, and what the names must end in |
+| `theFilesOfAFolderAreToldTogether` | The blocks of all of them and the box around them, and that they take the same place |
+| `aFileThatCannotBeReadDoesNotHideTheOthers` | Its line has the reason; it does not count for the size |
+| `ofAFolderWithNothingToReadThereIsNoSize` | Only how many files there are |
+| `ofVeryManyFilesOnlyTheFirstOnesAreListed` | 150, with `cut=true` |
+| `thePartsOfAFileAreListedWithWhatTheyAreMadeOf` | Each with its blocks, its box, its kinds and what is written about it |
+| `ofManyKindsThoseWithTheMostBlocksAreNamed` | Five, however they stand, and how many more there are |
+| `aFileWithAPartThatCannotBeReadIsRefused` | With the line and what the user can do |
+| `aPartIsToldBlockByBlock` | In the form that `build` takes |
+| `aPartThatCannotBeReadIsRefused` | The same for a single part |
+| `ofAVeryLongPartOnlyTheFirstLinesAreTold` | Whole lines up to 30,000 characters, with `cut=true` |
+| `whatALongTextSaysOfADesignIsCut` | After 2,000 characters, in a list after 100; no letter is cut in half |
+| `whatCannotBeSeenSaysNothing` | Then there is no `about` |
+
+### DesignReplyTest
+
+The reply of `build`, for an AI that has only named the design.
+
+| Test | What it checks |
+|---|---|
+| `theLastLineSaysWhichPartItWas` | The file, the part and how many there are |
+| `aPartThatIsFinishedLeadsToTheNextOne` | Not after the last one |
+| `whenTheTimeIsUpItIsToBeCalledAgain` | `build_design`, with the same arguments |
+| `whatIsInTheWayIsTakenAwayOrStays` | Without a word about `open`, which only the file could have |
+| `whatTheFileDoesNotNameGoesToBuild` | What the AI adds goes into a call of `build` |
+| `noNextStepLeadsToBuildWithTheArgumentsOfTheOther` | For each reason that keeps a block out, and each reason to stop |
+| `anErrorKeepsItsCode` | Its reason and its hint name `build_design` |
+| `whenAnotherBuildingIsRememberedTheStepsLeadToThisOne` | How to remember this one instead |
+| `whatIsWrongWithTheBlocksIsForTheUser` | An unknown block: with the lines of the part |
+| `whenThePlaceIsTooFarAwayThePlayerComesCloser` | The error of `build` stays as it is, and says nothing about the file |
+| `aPlaceOutsideTheWorldIsAMatterOfTheNumbers` | The hint is about x, y and z and not about the file |
+
+### DesignFolderTest
+
+The files of the user, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `theFolderIsMadeSoThatTheUserFindsIt` | Reading makes nothing, and what is there already stays |
+| `whenTheFolderCannotBeMadeTheGameGoesOn` | A file with its name stays as it is |
+| `filesAndFoldersAreListedInTheOrderOfTheirNames` | Also with the ending in capitals |
+| `whatIsNoDesignIsPassedOver` | Other endings, hidden files, folders in a folder, and a folder that is named like a file |
+| `nothingOutsideOfTheFolderCanBeRead` | Ways with `..`, whole paths, and other ways of writing a name that there is |
+| `linksAreNotFollowed` | To a file and to a folder, also within a folder |
+| `aNameCanBeWrittenInAnyLanguageAndWithSpaces` | It is found again as it was told, with quotes that have become others |
+| `aFileIsReadWithItsPartsOrOneOfThem` | A part that there is not is refused |
+| `aChangedFileIsReadAnew` | The next call has the new blocks |
+| `aPartIsFoundToBeBuilt` | With how many parts there are; the only one need not be named |
+| `whatCannotBeBuiltIsNotFound` | No part, a part or a name that there is not, and a file with a mistake |
+| `aMistakeInOnePartDoesNotKeepTheOthersFromBeingBuilt` | Looking at the whole file is refused with the line |
+| `aFileThatIsNoTextIsToldWithItsReason` | It does not hide the others |
+| `aFileThatIsTooLargeIsNotRead` | 1 MiB is fine, and one byte more is not |
+| `whenTheFolderCannotBeReadTheErrorSaysSo` | It does not tell where the folder is on this computer |
 
 ## Crafting (`core/crafting`)
 
@@ -3517,6 +3617,9 @@ The box that the AI wants to look into.
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | At the highest number there is, going through the places comes to an end |
 | `severalStandInOneText` | Several boxes are written with `;` between them |
 | `twoOverlapWhenTheyHaveAPlaceInCommon` | Two that share a corner or one inside the other overlap, and two side by side do not |
+| `theBoxAroundTwoHasBothInIt` | The smallest one, also when one is inside the other |
+| `aBoxCanBeMoved` | East, up and south |
+| `noNumberOfAMovedBoxBecomesTooLargeToBeReadAgain` | 99,999,999 is the largest in each direction, and very large numbers do not turn into small ones |
 
 ### BlockKindTest
 
@@ -3571,6 +3674,7 @@ Reading the same lines, as the AI writes them to say what goes where.
 | `asManyPlacesAsAllowedCanBeRead` | 32,768 places in all lines together, those of `open` included |
 | `moreAreRefusedBeforeTheyAreLookedAt` | One more is refused, and so are boxes with more places than can be counted |
 | `aLongTextIsReadInOneGo` | 20,000 positions and a word of half a million letters |
+| `aRefusalSaysWhichLineItIsAbout` | The line of the word, or of the block that has no places; 0 when it is about all lines, or when nothing is wrong |
 
 ### NearbyListTest
 
@@ -3750,6 +3854,7 @@ The text of a success or an error.
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
 | `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
+| `theNextStepOfAnErrorCanBeSaidInOtherWords` | The hint can be read by itself, also the usual one of the code; without one, and for a success, there is none |
 | `errorNeedsAReason` | An error without a reason is refused |
 
 ### CountTest
@@ -4035,3 +4140,20 @@ The HTTP and JSON-RPC side, over real local connections.
 | `deleteOnlyRemovesTheFileItStillOwns` | A file with another token or from another process is left alone |
 | `deleteIgnoresMissingOrBrokenFiles` | A missing or unreadable file is no error, and a broken one stays |
 | `homeComesOnlyFromTheSystemProperty` | The folder is the one set by `wayfarer.home`; without it there is none |
+
+## Designer (`designer/tests`)
+
+Run `python3 -B -m unittest discover -s designer/tests -t designer` from the checkout root.
+
+| Test | What it checks |
+|---|---|
+| `test_school` | Generates all school files and verifies the section count, placement count and project descriptions |
+| `test_comment_reader` | Reads comments, annotated headings and single sections and rejects skipped numbers |
+| `test_translation` | Translates every block and opening to a new origin, including manual water locations, and compares single and bulk exports |
+| `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
+| `test_unsupported` | Rejects disconnected blocks in a section |
+| `test_bed_head` | Reserves the second half of a bed across sections |
+| `test_opening` | Protects reserved door openings from other blocks |
+| `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |
+| `test_multiple_projects` | Discovers two themes, generates and draws each, and keeps their files separate |
+| `test_generation_failure_keeps_prior_files` | A failed generation leaves the previous files intact |

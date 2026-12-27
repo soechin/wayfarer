@@ -1,0 +1,60 @@
+# Wayfarer Designer
+
+[English](README.md)
+
+在專案根目錄執行，使用 Python 3.10 以上版本。Designer 只用標準函式庫，會寫入本機檔案，不會啟動遊戲。
+
+```sh
+python3 designer/designer.py list
+python3 designer/designer.py generate sakuragi-academy
+python3 designer/designer.py validate --all
+python3 designer/designer.py draw sakuragi-academy
+```
+
+`generate`、`validate` 和 `draw` 都可以指定主題或使用 `--all`。先執行 `./gradlew build`，再於 `validate` 加上 `--wayfarer`，就能核對遊戲方塊與物品，並由 Java 解析器驗證兩組原點。
+
+| `designer/` 下的目錄 | 用途 |
+|---|---|
+| `projects/<主題>/` | 編輯主題原始碼、配色、說明和專屬圖面 |
+| `designs/<主題>/` | 給 `read_design` 與 `build_design` 使用的 UTF-8 施工文字檔 |
+| `drawings/<主題>/` | 從施工資料繪製的 SVG 圖面 |
+| `reports/<主題>/` | `build-order.json` 全域段號與 `materials.csv` 材料統計 |
+
+原始碼交給 Git 管理，後三項由 Designer 在本機生成。要在遊戲中使用施工資料，可以讓遊戲目錄下的 `wayfarer/designs` 符號連結直接指向本專案的 `designer/designs`，或將生成的主題資料夾複製到遊戲的 `wayfarer/designs` 目錄。Wayfarer 會略過這個目錄內的符號連結。
+
+生成時會先檢查暫存檔，通過後才替換該主題有變動的檔案。直接改輸出檔的內容會在重新生成時被取代。要改櫻城學園的說明，請編輯[中文原文表](projects/sakuragi-academy/README.zh-TW.md)，裡面有每棟的介紹、共用座標說明和圖面標籤。
+
+## 施工
+
+用 `read_design` 顯示的檔名和檔內段號施工，同一主題所有檔案使用相同的世界原點。櫻城學園占地 501 × 501 格，地板比地面高一格。若地面方塊在 Y=63，把原點設在 (-250, 64, -500)，南門中心就會在 (0, 64, 0)。完工後要在噴泉和泳池注水，位置見報表中的 `manual`。
+
+若要將純文字交給 `build`，可用全域段號取出一段，或匯出全部到新目錄。第二個指令還會印出換算後的注水座標。
+
+```sh
+python3 designer/designer.py section sakuragi-academy 1 --origin -250 64 -500
+python3 designer/designer.py section sakuragi-academy --export site --origin -250 64 -500
+```
+
+## 新增主題
+
+建立 `designer/projects/pier/__init__.py` 並定義專案。Designer 會依目錄名稱自動找到主題。名稱使用英文小寫與數字，字詞間可用連字號或底線。每次呼叫生成函式時，都依施工順序產生新的建築物件。
+
+```python
+from components.blocks import Part
+from core.project import Project
+
+
+def parts():
+    deck = Part("deck")
+    deck.tile(0, 0, 6, 2, "oak_planks")
+    deck.marker("landing", 6, 0, 1)
+    yield deck
+
+
+project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
+                  descriptions={"deck": "A pier with a landing at the east end."})
+```
+
+用同一個指令前綴執行 `generate pier` 和 `draw pier`。預設會畫俯視圖、南立面。也可以像櫻城學園一樣提供自己的 `draw` 函式。設定 `entrance` 和 `marker` 可以檢查通行。多樓層建築請用 `floor(block, y)` 指定能行走的樓板。實際放置仍需在遊戲中確認。
+
+執行 `python3 -B -m unittest discover -s designer/tests -t designer` 可測試 Designer。

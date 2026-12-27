@@ -159,6 +159,29 @@ class BlueprintTest {
 		assertRefused("stone has no at= behind it", "write where it goes, such as stone at=10..18,64,-5", "stone");
 	}
 
+	@Test
+	void aRefusalSaysWhichLineItIsAbout() {
+		assertEquals(2, Blueprint.read("stone at=1,2,3\ndirt").line());
+		assertEquals(0, Blueprint.read("\noak_door at=0,64,0 glass at=0,65,0").line(), "it is about two entries");
+		assertEquals(0, Blueprint.read("\nstone at=1,2,3").line());
+	}
+
+	@Test
+	void aDesignCanBeMoved() {
+		Blueprint moved = read("stone at=0..2,0,0;5,1,-1 open at=1,0,0 oak_door[facing=east] at=0,1,0").moved(100, 64, -200);
+		assertEquals(List.of("stone at=100..102,64,-200;105,65,-201", "open at=101,64,-200", "oak_door[facing=east] at=100,65,-200"), moved.lines());
+		assertEquals(read(String.join("\n", moved.lines())), moved);
+		assertEquals(new Box(100, 64, -201, 105, 66, -200), moved.boxWithHalves(), "with the upper half of the door");
+		assertTrue(moved.takes(new Pos(100, 66, -200)));
+	}
+
+	@Test
+	void aDesignIsNotMovedFartherThanItCouldBeReadAgain() {
+		Blueprint design = read("stone at=0..1,0,0 open at=5,0,0");
+		assertEquals(new Box(99_999_994, 0, 0, 99_999_995, 0, 0), design.moved(99_999_994, 0, 0).box());
+		assertNull(design.moved(99_999_995, 0, 0), "what stays open would be too far away");
+	}
+
 	private static Blueprint read(String text) {
 		Blueprint.Reading reading = Blueprint.read(text);
 		assertNull(reading.refusal());
