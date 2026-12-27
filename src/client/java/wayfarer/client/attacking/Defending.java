@@ -51,11 +51,11 @@ public final class Defending implements Reflex {
 	/** The mob that has hurt the player last, or null. */
 	private Mob attacker;
 	private int attackedAt;
-	/** The last fight. */
+	/** The fight that goes on, or null. A fight knows the player and with them their whole world, so none is kept after its end. */
 	private Defense defense;
 	/** Those that have hurt the player, or that the player has hit: a neutral mob of these that looks angry is after them, not after somebody else. */
 	private final Set<Mob> known = Collections.newSetFromMap(new WeakHashMap<>());
-	/** Those that it did not beat, those that did not come into reach, and until when they are left alone. */
+	/** Those that the last fight did not beat, those that did not come into reach, and until when they are left alone. After that both lists are empty. */
 	private List<Mob> undefeated = List.of();
 	private List<Mob> absent = List.of();
 	private int leftAloneUntil;
@@ -76,6 +76,10 @@ public final class Defending implements Reflex {
 	private void watch(Minecraft mc) {
 		ticks++;
 		if (mc.player == null) news.forget();
+		if (ticks > leftAloneUntil) {
+			undefeated = List.of();
+			absent = List.of();
+		}
 		if (mc.player != watched) {
 			watched = mc.player;
 			attacker = null;
@@ -117,6 +121,7 @@ public final class Defending implements Reflex {
 		undefeated = bug == null ? defense.undefeated() : Nearby.of(Mob.class, watched);
 		absent = defense.absent();
 		leftAloneUntil = ticks + LEFT_ALONE;
+		defense = null;
 	}
 
 	@Override
@@ -128,12 +133,8 @@ public final class Defending implements Reflex {
 	private List<Mob> attackers(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
 		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(player, mob)
-			&& MobFacts.isAboutToHurt(player, mob) && !(isLeftAlone(absent, mob) && MobSight.of(player, mob).aim() == null));
+			&& MobFacts.isAboutToHurt(player, mob) && !(absent.contains(mob) && MobSight.of(player, mob).aim() == null));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
-			.filter(mob -> !isLeftAlone(undefeated, mob)).toList();
-	}
-
-	private boolean isLeftAlone(List<Mob> mobs, Mob mob) {
-		return ticks <= leftAloneUntil && mobs.contains(mob);
+			.filter(mob -> !undefeated.contains(mob)).toList();
 	}
 }
