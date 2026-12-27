@@ -133,6 +133,8 @@ final class BuildWork implements Action {
 	private final Attempts attempts = new Attempts();
 	/** The same for helper blocks, because these can be where a block of the design goes later. */
 	private final Attempts helping = new Attempts();
+	/** The places for them in which something was that may go away. */
+	private final Set<Pos> crowded = new HashSet<>();
 	private final Helpers helpers;
 	private final Stands stands;
 	private final SmallThings doing = new SmallThings();
@@ -302,9 +304,22 @@ final class BuildWork implements Action {
 	private Task nextHelp(List<Pos> places) {
 		Task next = row.stream().filter(help -> !site.isSolid(help.pos())).findFirst().orElse(null);
 		// Whoever still placed it once the place has something else to hold on to would take it away again right after that.
-		if (next != null && places.contains(next.target()) && !site.isHeldWithout(next.target(), helpers::has) && helping.isOpen(next.pos()) && helpers.haveSpare()) return next;
+		if (next != null && places.contains(next.target()) && !site.isHeldWithout(next.target(), helpers::has) && isOpen(next.pos()) && helpers.haveSpare()) return next;
 		row = List.of();
 		return null;
+	}
+
+	/** Whether a helper block may be placed there now, as far as it has been tried. */
+	private boolean isOpen(Pos help) {
+		return helping.isOpen(help) && progress.isDue(help);
+	}
+
+	/** Whether one goes there now to connect the place {@code target}. */
+	private boolean takesHelper(Pos help, Pos target) {
+		if (!isOpen(help) || !site.takesHelper(help)) return false;
+		if (!site.isOccupied(help)) return true;
+		leaveForLater(Task.helping(help, target));
+		return false;
 	}
 
 	/** The places that need a block. Where one was placed that is gone again, this counts as a try that has failed. */
@@ -354,7 +369,7 @@ final class BuildWork implements Action {
 				return true;
 			}
 			if (begin(look, task)) return true;
-			stands.failedOverEdge(task.pos(), look.place);
+			if (!site.isOccupied(task.pos())) stands.failedOverEdge(task.pos(), look.place);
 		}
 		return false;
 	}
@@ -389,7 +404,7 @@ final class BuildWork implements Action {
 		if (Stream.concat(Stream.of(pos), task.builds() ? site.places(pos).stream() : Stream.of()).anyMatch(this::isIn)) return false;
 		if (site.isOccupied(pos)) {
 			moving.isHeldUp();
-			if (!progress.postpone(pos)) attempts(task).giveUp(pos, BuildRules.inTheWay(name(task)));
+			leaveForLater(task);
 			return false;
 		}
 		Ready ready = task.digs() ? NaturalDigging.ready(player, at, NaturalDigging::isNatural)
@@ -415,6 +430,12 @@ final class BuildWork implements Action {
 			worked(stays || task.digs() ? pos : null);
 		});
 		return true;
+	}
+
+	/** Comes back to it when what is in its place may have gone, but not for ever. */
+	private void leaveForLater(Task task) {
+		if (!progress.postpone(task.pos())) attempts(task).giveUp(task.pos(), BuildRules.inTheWay(name(task)));
+		if (task.target() != null) crowded.add(task.pos());
 	}
 
 	private Attempts attempts(Task task) {
@@ -517,9 +538,10 @@ final class BuildWork implements Action {
 			part = part.next();
 			return true;
 		}
-		if (changed) {
-			// What could not be done before can be possible with all that has come since.
+		if (changed || !crowded.isEmpty()) {
+			// What could not be done before can be possible with all that has come since, or when a mob has gone.
 			changed = false;
+			crowded.clear();
 			moving.forget();
 			return again();
 		}
@@ -565,12 +587,11 @@ final class BuildWork implements Action {
 		int most = Math.min(BuildRules.MAX_ROW, helpers.spare());
 		Map<Pos, Boolean> free = new HashMap<>();
 		Map<Pos, Boolean> holds = new HashMap<>();
-		Predicate<Pos> isFree = place -> free.computeIfAbsent(place, at -> helping.isOpen(at) && site.takesHelper(at));
 		Predicate<Pos> isHeld = place -> holds.computeIfAbsent(place, at -> Hold.touches(at, site::isSolid));
 		// What something else holds would come down with the helper block.
 		return tasks.of(search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
 			.flatMap(task -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
-				.map(beside -> new Help(task, Hold.row(task.pos(), beside, isFree, isHeld, most))))
+				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> takesHelper(at, task.pos())), isHeld, most))))
 			.filter(help -> !help.row().isEmpty()).sorted(Comparator.comparingInt(help -> help.row().size())).toList();
 	}
 
@@ -597,7 +618,7 @@ final class BuildWork implements Action {
 
 	/** Whether something is in the way that may go away. */
 	private boolean waits(Tasks tasks) {
-		return tasks.anyLeft(place -> attempts.isOpen(place) && !progress.isDue(place));
+		return tasks.anyLeft(place -> attempts.isOpen(place) && !progress.isDue(place)) || crowded.stream().anyMatch(place -> helping.isOpen(place) && !progress.isDue(place));
 	}
 
 	/**

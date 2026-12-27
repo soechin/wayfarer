@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
 import java.net.http.HttpResponse;
@@ -66,6 +67,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			leavesWhatIsInTheWay(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			leavesGapForAMob(ctx, server, mcp);
+			waitsForAMobWhereAHelperBlockGoes(ctx, server, mcp);
+			putsUpThePillarElsewhere(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
@@ -194,6 +197,39 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		removeVillager(ctx, server, place);
 		checkFinished(2, mcp.call(ctx, "build", new JsonObject()), "the gap where a mob was");
 		checkThere(server, "the gap where a mob was", WALL);
+	}
+
+	/** They stand on one block of dirt, and with the other there is no way to connect the two but right where the chicken is. */
+	private static void waitsForAMobWhereAHelperBlockGoes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("cobblestone 2", "dirt 2"));
+		BlockPos between = new BlockPos(0, FEET + 1, 0);
+		server.runCommand("summon chicken 0.5 " + between.getY() + " 0.5 {NoAI:1b}");
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(between)).isEmpty());
+		String two = "cobblestone at=0,251,0;0,253,0";
+		var building = mcp.send("build", blocks(two));
+		ctx.waitFor(mc -> mc.level.getBlockState(between.below()).is(Blocks.COBBLESTONE));
+		// Far longer than it takes to look there three times, and shorter than the player waits.
+		ctx.waitTicks(60);
+		server.runCommand("tp @e[type=chicken] 0.5 -200 0.5");
+		checkFinished(2, mcp.await(ctx, "build", building), "a helper block where a mob was in the way");
+		checkThere(server, "a helper block where a mob was in the way", two);
+	}
+
+	/** An armor stand never goes away from where the pillar would stand, and the player goes up beside it. */
+	private static void putsUpThePillarElsewhere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -5);
+		digAtOnce(ctx, server);
+		String rock = "stone at=-1..1,251..255,-1..1", floor = "oak_planks at=-1..1,256,-1..1";
+		BuildScene.fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, 255, 1), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 12"));
+		BlockPos foot = new BlockPos(0, FEET, -2);
+		server.runCommand("summon armor_stand 0.5 " + FEET + " -1.5");
+		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(foot)).isEmpty());
+		checkFinished(9, mcp.call(ctx, "build", blocks(floor)), "a floor on a rock with an armor stand beside it");
+		checkThere(server, "a floor on a rock with an armor stand beside it", rock, floor);
+		server.runCommand("kill @e[type=armor_stand]");
+		digAsUsual(ctx, server);
 	}
 
 	private static void namesHelperBlocksWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

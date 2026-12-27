@@ -210,13 +210,12 @@ final class Site extends Plot {
 	}
 
 	/**
-	 * Whether a helper block can be there for a while, without anything else being done. Design choice: where the design has something, only when that fills
+	 * Whether a helper block can be there for a while, without anything else being done, once a mob that is there has gone. Design choice: where the design has something, only when that fills
 	 * the place just as a helper block does, so that whatever is known of what the one hides and closes holds for the other. Cost: beside a row of stairs or
 	 * chains, it takes another place.
 	 */
 	boolean takesHelper(Pos place) {
-		return spaceAt(place) == Space.FREE && !isWet(place) && (!has(place) || cells(place).equals(Map.of(place, Cell.SOLID)) && Block.isShapeFullBlock(shape(place)))
-			&& !isOccupied(place);
+		return spaceAt(place) == Space.FREE && !isWet(place) && (!has(place) || cells(place).equals(Map.of(place, Cell.SOLID)) && Block.isShapeFullBlock(shape(place)));
 	}
 
 	/** What is in the way of the block at {@code place}. */

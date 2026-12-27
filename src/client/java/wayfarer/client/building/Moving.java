@@ -298,6 +298,8 @@ final class Moving {
 				return;
 			}
 			stands.noPillar(place);
+			if (up != null) stands.noWay(up);
+			up = null;
 			progress.failed(place);
 		});
 	}

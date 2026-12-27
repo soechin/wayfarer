@@ -157,7 +157,7 @@ Which blocks come first in each of these parts:
 - What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.
 - Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. That counts what has to wait for another block, too, such as the lamp that hangs from the roof over a closed attic. So one of these can be missing below blocks that are there. It places them from where the player can still get away, on foot or down from a roof. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in, and finishes all the rest before that.
 - A gate, or a door that no click opens, is left out, with the reason, while the player lacks a block for a place behind it, because they could not get through it any more.
-- When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
+- When something that may go away is in a place, such as a mob, also where a [helper block](#helper-blocks) goes, it does the others first and comes back up to twice, at least 5 seconds later.
 - A block that cannot be placed is tried from up to 3 places.
 
 A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
@@ -282,6 +282,8 @@ On the same floor.
 - Five columns of 2 blocks far apart, with 5 blocks: the lowest layer is complete, and nothing is above it.
 - A stone in the way stays, with the reason; the rest is built.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
+- A chicken where a helper block goes, and no other way to connect the two blocks: once it has gone, the same call finishes them.
+- An armor stand where the pillar would stand over which the player gets onto a rock: they put it up beside it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building and takes the helper block away.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
