@@ -309,6 +309,7 @@ On the same floor.
 - A block 2 above a post of 4 blocks: a helper block comes between them for a while.
 - A log that lies on top of each of three posts of 5 blocks: finished. For each, exactly two helper blocks come beside it, and none on its other side.
 - The same with one post and one helper block too few: none is placed, and the reason says so.
+- Two blocks on a roof with an eave of slabs all around: finished. The pillar is one block higher there, because a jump from the block below does not get onto a slab.
 - A hip roof of stairs on a block 6 high, whose rows touch only at their edges: finished in one call.
 - A beam of logs between two posts, and one on top of a wall in the other direction: finished.
 - A roof 5 thick that hangs from a block above it, with 4 planks for it: they are placed from the top of a pillar that ends right below the roof, and the player does not go up and down for nothing until the time is over.

@@ -55,6 +55,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			connectsWhatIsHighUp(ctx, server, mcp);
 			laysLogsOnPosts(ctx, server, mcp);
 			leavesALogWithTooFew(ctx, server, mcp);
+			getsOverAnEaveOfSlabs(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
 			buildsWhatHangsFromAbove(ctx, server, mcp);
@@ -203,6 +204,15 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "dirt 5, oak_log 1", "after a log on a post with too few helper blocks");
 		mcp.call(ctx, "build", flag("forget"));
 		digAsUsual(ctx, server);
+	}
+
+	/** From the block below, a jump does not get onto a slab, so the pillar is one higher than for the roof itself. */
+	private static void getsOverAnEaveOfSlabs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -10);
+		fill(server, new BlockPos(-6, FEET + 4, -6), new BlockPos(6, FEET + 4, 6), "smooth_stone_slab");
+		fill(server, new BlockPos(-5, FEET, -5), new BlockPos(5, FEET + 4, 5), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 2", "dirt 5"));
+		checkFinished(2, mcp.call(ctx, "build", blocks("oak_planks at=0,256..257,0")), "blocks on a roof with an eave of slabs");
 	}
 
 	/** On top of a house without a way up. Its rows touch only at their edges, so that the upper ones begin with helper blocks, which come out again before the roof is closed. */

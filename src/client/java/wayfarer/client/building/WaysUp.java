@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import wayfarer.core.building.Vicinity;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -70,8 +71,9 @@ final class WaysUp {
 					Pos to = new Pos(x, y, z);
 					if (all.containsKey(to) || !near.has(to) || !look.grid.standable(to) || look.grid.isDoorway(to)) continue;
 					for (Pos beside : to.beside()) {
-						for (int higher = 1; higher <= Math.min(most, y - 1 - lowest); higher++) {
-							Pos from = beside.down(higher + 1);
+						Pos top = top(look.grid, to, beside);
+						for (int higher = 1; higher <= Math.min(most, top.y() - lowest); higher++) {
+							Pos from = top.down(higher);
 							Double way = all.get(from);
 							if (way == null) continue;
 							boolean here = size > 0 && from.equals(foot);
@@ -139,9 +141,8 @@ final class WaysUp {
 					Pos to = new Pos(x, y, z);
 					Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
 					if (known != null && !all || reached.contains(to) || !grid.standable(to) || grid.isDoorway(to)) continue;
-					int most = Math.min(highest, y - 1 - lowest);
-					List<Set<Pos>> ways = to.beside().stream().flatMap(beside -> IntStream.rangeClosed(1, most).filter(higher -> reached.contains(beside.down(higher + 1)))
-						.mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(beside.down(higher + 1)::up).collect(Collectors.toSet())))
+					List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> IntStream.rangeClosed(1, Math.min(highest, top.y() - lowest))
+						.filter(higher -> reached.contains(top.down(higher))).mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(top.down(higher)::up).collect(Collectors.toSet())))
 						.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
 					if (ways.isEmpty()) continue;
 					if (known == null) {
@@ -153,6 +154,11 @@ final class WaysUp {
 			}
 		}
 		return tops;
+	}
+
+	/** The top of the pillar in the column of {@code beside} from which the player gets to {@code to}: one below it, but not where a jump does not get as high, such as onto a slab. */
+	private static Pos top(Grid grid, Pos to, Pos beside) {
+		return grid.floor(to) - beside.down(1).y() > Body.JUMP_HEIGHT ? beside : beside.down(1);
 	}
 
 	private static int lowest(Set<Pos> places) {
