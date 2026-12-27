@@ -19,6 +19,7 @@ import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.attacking.FightProgress;
@@ -32,6 +33,7 @@ import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.inTheInventory;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
@@ -94,6 +96,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			for (String kind : List.of("blaze", "ghast")) letsTheAiGetAwayFromWhatShoots(ctx, server, mcp, kind);
 			tellsTheHealthThatIsLeft(ctx, server, mcp);
 			hitsASlimeBeforeItTouchesThem(ctx, server, mcp);
+			leavesASlimeAloneInCreativeMode(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stopsWhileTheGameIsFrozen(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
@@ -206,11 +209,33 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		awaitKeyboard(ctx);
 		checkEnd("attacked by=slime killed=slime with=stone_sword health=20", mcp.call(ctx, "get_status"), "a look after a slime");
-		// It splits when its body is gone, which takes a second.
-		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Slime.class, new AABB(FLOOR).inflate(8)).stream().anyMatch(slime -> slime.getSize() == 1));
+		awaitSmallestSlimes(ctx);
 		ctx.waitTicks(2);
 		GotoDriver.checkKeyboard(ctx, "beside the smallest slimes");
 		reset(ctx, server);
+	}
+
+	/** Back in survival mode they fight the same slime, so it was near enough before, too. */
+	private static void leavesASlimeAloneInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		gameMode(ctx, server, GameType.CREATIVE);
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "slime", FLOOR, "NoAI:1b,Size:1");
+		ctx.waitTicks(20);
+		String told = mcp.call(ctx, "get_status");
+		if (told.contains("attacked")) throw new AssertionError("a look beside a slime in creative mode: " + told);
+		GotoDriver.checkKeyboard(ctx, "beside a slime in creative mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=slime killed=slime with=stone_sword health=20", mcp.call(ctx, "get_status"), "a look after a slime in survival mode");
+		awaitSmallestSlimes(ctx);
+		reset(ctx, server);
+	}
+
+	/** A slime splits when its body is gone, which takes a second. */
+	private static void awaitSmallestSlimes(ClientGameTestContext ctx) {
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Slime.class, new AABB(FLOOR).inflate(8)).stream().anyMatch(slime -> slime.getSize() == 1));
 	}
 
 	/** Longer than {@code attack} would go on. {@code get_status} waits for the end meanwhile. */

@@ -133,12 +133,14 @@ final class MobFacts {
 	}
 
 	/**
-	 * Whether it is a hostile mob near the player that is after somebody now, which is as a rule the player. Design choice: one that does not show it is
-	 * after them when they see it. Vanilla: a slime looks for players that it sees within 16 blocks every half second on average ({@code
-	 * NearestAttackableTargetGoal}). Cost: now and then an action ends for one that has not noticed the player yet.
+	 * Whether it is a hostile mob near the player that is after somebody now, which is as a rule the player. Vanilla: never one in creative or spectator
+	 * mode ({@code Player.canBeSeenAsEnemy}). Design choice: one that does not show it is after them when they see it. Vanilla: a slime looks for players
+	 * that it sees within 16 blocks every half second on average ({@code NearestAttackableTargetGoal}). Cost: now and then an action ends for one that has
+	 * not noticed the player yet.
 	 */
 	static boolean attacks(LocalPlayer player, Mob mob) {
-		return mob instanceof Enemy && (looksAngry(mob) || swells(mob) || aims(mob) || kind(mob).showsNothing() && player.hasLineOfSight(mob))
+		return !player.getAbilities().invulnerable && mob instanceof Enemy
+			&& (looksAngry(mob) || swells(mob) || aims(mob) || kind(mob).showsNothing() && player.hasLineOfSight(mob))
 			&& hitsBack(mob) && spared(mob) == null;
 	}
 
