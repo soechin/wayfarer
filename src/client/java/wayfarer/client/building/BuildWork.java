@@ -119,10 +119,11 @@ final class BuildWork implements Action {
 	 * @param bare   the stages in which there is nothing to do
 	 * @param lonely those of them in which no helper block is of use either
 	 * @param helps  the helper blocks that could be of use in each search
+	 * @param rows   those for each place, which are the same in every search
 	 */
-	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Search, List<Help>> helps) {
+	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Search, List<Help>> helps, Map<Task, List<Help>> rows) {
 		Idle(Pos place, List<Task> tasks) {
-			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new HashMap<>());
+			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new HashMap<>(), new HashMap<>());
 		}
 	}
 
@@ -597,9 +598,10 @@ final class BuildWork implements Action {
 		Predicate<Pos> isHeld = place -> holds.computeIfAbsent(place, at -> Hold.touches(at, site::isSolid));
 		// What something else holds would come down with the helper block.
 		return tasks.of(search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
-			.flatMap(task -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
-				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> takesHelper(at, task.pos())), isHeld, most))))
-			.filter(help -> !help.row().isEmpty()).sorted(Comparator.comparingInt(help -> help.row().size())).toList();
+			.flatMap(task -> idle.rows().computeIfAbsent(task, _ -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
+				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> takesHelper(at, task.pos())), isHeld, most)))
+				.filter(help -> !help.row().isEmpty()).toList()).stream())
+			.sorted(Comparator.comparingInt(help -> help.row().size())).toList();
 	}
 
 	/** Whether the player can place these from somewhere, one after the other, right after them the block that they are for, and then take them away. */

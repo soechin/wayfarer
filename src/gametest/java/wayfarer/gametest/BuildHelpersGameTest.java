@@ -281,7 +281,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkStart("ERR NOT_BUILT | no block was placed, and 3125 are left: nothing is next to it to place it against; ",
 			mcp.call(ctx, "build", blocks("oak_planks at=-12..12,259..263,-12..12")), "a large roof in the air");
 		long ms = (System.nanoTime() - begin) / 1_000_000;
-		// Measured: 40 ms, and 6,300 when each of these places was looked at from everywhere on the floor.
+		// Measured: 600 ms, 3,200 when the rows of helper blocks were worked out anew for each stage, and 6,300 when each of these places was looked at from everywhere on the floor.
 		if (ms > 3_000) throw new AssertionError("a large roof in the air: the game stood still for up to " + ms + " ms");
 		mcp.call(ctx, "build", flag("forget"));
 	}
