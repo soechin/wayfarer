@@ -1,4 +1,4 @@
-package wayfarer.client.going;
+package wayfarer.client.road;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
@@ -8,13 +8,11 @@ import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
-import wayfarer.client.road.Climbing;
 import wayfarer.client.switching.Switches;
 import wayfarer.client.switching.Switching;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.going.Door;
 import wayfarer.core.going.Journey;
-import wayfarer.core.going.RouteSearch;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Goal;
@@ -26,16 +24,26 @@ import wayfarer.core.switching.SwitchRules;
 import wayfarer.core.switching.SwitchRules.Block;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * A walk that opens the doors on the way and closes them again, and gets up walls that are too high for a jump: walks, clicks and climbs, one after the other,
  * as the {@link Journey} says.
  */
-final class DoorWalk implements Action {
+public final class DoorWalk implements Action {
+	/** How the player gets from one door to the next. */
+	@FunctionalInterface
+	public interface Pace {
+		/** A walk from {@code start} along these places. */
+		Action along(Grid grid, Pos start, List<Pos> steps);
+	}
+
 	private final LocalPlayer player;
 	private final Goal goal;
-	private final RouteSearch search;
 	private final Journey journey;
+	private final Pace pace;
+	/** Looks for another way when a door does not open or a wall is too high. */
+	private final Supplier<WayAhead> again;
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
 	/** The blocks around the player when they last set out. */
@@ -44,11 +52,16 @@ final class DoorWalk implements Action {
 	/** The walk, the click or the climb, or null when that is over. */
 	private Action running;
 
-	DoorWalk(LocalPlayer player, Goal goal, RouteSearch search, Journey journey) {
+	/**
+	 * @param journey has begun with the route to {@code goal}
+	 * @param again   looks for another way there when a door does not open or a wall is too high
+	 */
+	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Pace pace, Supplier<WayAhead> again) {
 		this.player = player;
 		this.goal = goal;
-		this.search = search;
 		this.journey = journey;
+		this.pace = pace;
+		this.again = again;
 		grid = Walking.around(player);
 	}
 
@@ -129,7 +142,7 @@ final class DoorWalk implements Action {
 		return switch (next) {
 			case Journey.Next.Walk(Pos from, List<Pos> steps) -> {
 				grid = Walking.around(player);
-				yield begin(Ready.to(Walking.sprinting(player, grid, goal, from, steps)));
+				yield begin(Ready.to(pace.along(grid, from, steps)));
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
@@ -152,7 +165,7 @@ final class DoorWalk implements Action {
 	}
 
 	private ToolResult lookAgain() {
-		WayAhead way = WayAhead.find(player, goal, search);
+		WayAhead way = again.get();
 		if (way.route() == null) return way.none().adding("; stopped at " + here());
 		journey.goOn(way.route());
 		return null;

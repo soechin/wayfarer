@@ -1,8 +1,6 @@
-package wayfarer.client.going;
+package wayfarer.client.road;
 
 import net.minecraft.client.player.LocalPlayer;
-import wayfarer.client.road.Climbing;
-import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.going.Lift;

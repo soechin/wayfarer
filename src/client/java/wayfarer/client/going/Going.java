@@ -6,6 +6,8 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.DoorWalk;
+import wayfarer.client.road.WayAhead;
 import wayfarer.core.going.Journey;
 import wayfarer.core.going.RouteSearch;
 import wayfarer.core.hud.HudText;
@@ -36,7 +38,8 @@ public final class Going {
 		RouteSearch search = new RouteSearch();
 		WayAhead way = WayAhead.find(player, goal, search);
 		return way.route() == null ? Started.answered(way.none())
-			: control.start(player, new DoorWalk(player, goal, search, new Journey(search, way.route())), cancelled);
+			: control.start(player, new DoorWalk(player, goal, new Journey(search, way.route()), (grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps),
+				() -> WayAhead.find(player, goal, search)), cancelled);
 	}
 
 	private static Landing landing(LocalPlayer player, Goal goal) {

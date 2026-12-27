@@ -1,4 +1,4 @@
-package wayfarer.client.going;
+package wayfarer.client.road;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -35,12 +35,12 @@ import java.util.stream.Stream;
  * @param route the way, or null if there is none
  * @param none  the answer in that case; otherwise null
  */
-record WayAhead(Route route, ToolResult none) {
-	static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
+public record WayAhead(Route route, ToolResult none) {
+	public static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
 		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
-		Function<Pos, Door> doors = half -> closedDoor(player.level(), blocks, BlockSurroundings.at(half));
+		Function<Pos, Door> doors = closedDoors(player.level(), blocks);
 		Lift lift = Lifting.of(player, grid);
 		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, lift, start, end);
 		RouteSearch.Found found = find.apply(goal);
@@ -61,6 +61,11 @@ record WayAhead(Route route, ToolResult none) {
 		RouteSearch.Found other = found.result().failure() == PathFinder.Failure.GOAL_NOT_STANDABLE ? find.apply(anyHeight) : found;
 		return other.there() != null ? other.there().noTarget(Walking.text(anyHeight))
 			: Walking.noPath(player, start, goal, found.result(), _ -> other.result(), otherwise);
+	}
+
+	/** Tells the closed door that has a half in a place, or null. */
+	public static Function<Pos, Door> closedDoors(Level level, LevelGrid blocks) {
+		return half -> closedDoor(level, blocks, BlockSurroundings.at(half));
 	}
 
 	/** The closed door that has a half there, or null. */
