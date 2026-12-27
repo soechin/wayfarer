@@ -18,6 +18,7 @@ import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
+import wayfarer.core.building.Alike;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Hold;
@@ -110,6 +111,11 @@ final class Site extends Plot {
 	String wanted(Pos place) {
 		WantedBlock wanted = design.blocks().get(place);
 		return wanted.describe(wanted.id(), wanted.state());
+	}
+
+	/** The id of the item that brings the block there, as {@link #needs} names it. */
+	String needed(Pos place) {
+		return Alike.counted(kind(place).item);
 	}
 
 	/** Tells for each place the id of what the player carries for it, or null. It looks for each kind of item once, so it is for one tick. */

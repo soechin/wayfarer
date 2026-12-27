@@ -150,7 +150,7 @@ It builds in the order in which a person does:
 
 Which blocks come first in each of these parts:
 
-- Any layer will do, as long as the rules below allow the block. When the player carries too few blocks, only those of the lowest layer that is not finished, so that as little as possible is missing at the bottom.
+- Any layer will do, as long as the rules below allow the block. Of a kind of which the player carries too few, the lowest layer comes first, so that as little of it as possible is missing at the bottom.
 - What holds another block comes before it, such as the wall behind a torch. The order of the lines does not matter.
 - What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. When the other place can still get its block in the finished building, such as a floor below a hole in the roof, or when it is the turn of its layer, such as the roof of a high tower, because the player goes up with the building, it is waited for only as long as there is something else to do. A row of a wall is finished before the next one comes on top of it, and a ceiling or a roof waits for what comes right below it and for the floor. Nothing waits for what cannot come before it, such as a ceiling for the lantern that hangs from it. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
 - What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.

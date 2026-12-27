@@ -2,7 +2,7 @@ package wayfarer.client.building;
 
 /** Which blocks may be placed. Only when none of one stage can be placed from anywhere, it is the turn of the next one. */
 enum Stage {
-	/** All of them, but only those of the lowest layer that is not finished when there are too few blocks for the rest. */
+	/** All of them, but of a kind of which there are too few blocks only those of the lowest layer in which it is missing. */
 	LOWEST,
 	/** Those of all layers in that case, too, because some hang from what is above them. */
 	ANY,

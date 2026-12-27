@@ -33,7 +33,7 @@ public final class Alike {
 	}
 
 	/** Under which name all of these are counted together. */
-	static String counted(String item) {
+	public static String counted(String item) {
 		return SOIL.contains(item) ? SOIL.getFirst() : item;
 	}
 

@@ -8,6 +8,7 @@ import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +29,8 @@ final class Tasks {
 	private final Views views;
 	private Views alsoUp;
 	private final Others others;
-	/** Whether there are blocks for all that is still to come. */
-	private final boolean enough;
-	/** The lowest layer that is not finished. */
-	private final int lowest;
+	/** Those for which the player has too few blocks of a kind for all the places that need one, and the lowest layer in which that kind is still to come. */
+	private final Map<Task, Integer> few = new HashMap<>();
 	private boolean lacksBlocks;
 
 	/**
@@ -53,24 +52,33 @@ final class Tasks {
 		Function<Pos, String> carried = site.carried();
 		List<Pos> every = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
 		List<Pos> open = every.stream().filter(place -> parts.get(place).compareTo(part) <= 0).toList();
+		Set<String> missing = needs.stream().filter(need -> need.missing() > 0).map(Need::item).collect(Collectors.toSet());
+		Map<String, List<Task>> scarce = new HashMap<>();
 		for (Pos place : open) {
 			// The place can be one of the design itself, whose block comes after the helper block.
 			if (help != null && place.equals(help.pos())) continue;
 			String item = carried.apply(place);
 			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place) || site.wakes(place)) continue;
-			all.add(site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item));
+			Task task = site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item);
+			all.add(task);
+			if (missing.contains(site.needed(place))) scarce.computeIfAbsent(site.needed(place), _ -> new ArrayList<>()).add(task);
 		}
+		scarce.values().forEach(tasks -> {
+			int lowest = lowest(tasks);
+			tasks.forEach(task -> few.put(task, lowest));
+		});
 		Set<Pos> lacking = open.stream().filter(place -> carried.apply(place) == null).collect(Collectors.toSet());
 		lacksBlocks = !every.isEmpty() && every.stream().allMatch(place -> carried.apply(place) == null);
-		enough = needs.stream().allMatch(need -> need.missing() == 0);
-		// A doorway stays open to the end, and does not hold up what is above it.
-		lowest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst()
-			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0);
 		// Where a helper block is, that of the design is still to come.
 		Set<Pos> placed = Stream.concat(all.stream().filter(Task::builds).map(Task::pos), helpers.stream().filter(this.left::contains)).collect(Collectors.toSet());
 		this.views = views;
 		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), Stream.concat(helpers.stream(), every.stream()).toList(), placed, lacking);
 		if (help != null) all.addFirst(help);
+	}
+
+	/** The lowest layer of these in which one can be placed. A doorway stays open to the end, and does not hold up what is above it. */
+	private int lowest(List<Task> tasks) {
+		return tasks.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst().orElse(tasks.getFirst().pos()).y();
 	}
 
 	/** Whether something is left to do, and the player carries nothing for it. */
@@ -106,15 +114,18 @@ final class Tasks {
 
 	/** Whether there is nothing in that stage that is not in the one before it. */
 	boolean isSame(Stage stage) {
-		return stage == Stage.ANY && enough;
+		return stage == Stage.ANY && few.isEmpty();
 	}
 
 	Reachable of(Stage stage) {
 		return switch (stage) {
-			// With too few blocks, nothing is missing further down than it has to.
-			case LOWEST -> enough ? of(Stage.ANY) : reachable.computeIfAbsent(stage, _ -> new Reachable(player, site,
-				all.stream().filter(task -> task.target() != null || task.pos().y() <= lowest).toList()));
+			// Of what there is too little, nothing is missing further down than it has to.
+			case LOWEST -> few.isEmpty() ? of(Stage.ANY) : reachable.computeIfAbsent(stage, _ -> new Reachable(player, site, all.stream().filter(this::isLowest).toList()));
 			case ANY, LEAVING_A_WAY_OUT, EARLY, CLOSED_IN, CUTTING_OFF, CUTTING_OFF_CLOSED_IN -> reachable.computeIfAbsent(Stage.ANY, _ -> new Reachable(player, site, all));
 		};
+	}
+
+	private boolean isLowest(Task task) {
+		return task.pos().y() <= few.getOrDefault(task, Integer.MAX_VALUE);
 	}
 }

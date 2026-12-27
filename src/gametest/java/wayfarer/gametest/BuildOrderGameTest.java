@@ -136,13 +136,13 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "dirt 8"));
 		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nchest[facing=south] at=-1,251,-1";
 		String reply = mcp.call(ctx, "build", blocks(room));
-		checkStart("OK built=71 left=3 pos=", reply, "a room without its chest");
+		checkStart("OK built=70 left=4 pos=", reply, "a room without its chest");
 		checkEnd(" why=\"it would close the way to other blocks that are still to be placed, so it comes last\"\nmissing\n- chest n=1", reply, "a room without its chest");
 		if (!reply.lines().findFirst().orElse("").endsWith(" hint=\"get what is missing, then call build again with the same arguments\"")) {
 			throw new AssertionError("a room without its chest: the next step should be to get it, but was <" + reply + ">");
 		}
-		carry(ctx, server, 0, List.of("oak_planks 2", "chest 1", "dirt 8"));
-		checkFinished(3, mcp.call(ctx, "build", blocks(room)), "the chest and the last planks");
+		carry(ctx, server, 0, List.of("oak_planks 3", "chest 1", "dirt 8"));
+		checkFinished(4, mcp.call(ctx, "build", blocks(room)), "the chest and the last planks");
 		checkThere(server, "the chest and the last planks", room);
 		digAsUsual(ctx, server);
 	}
