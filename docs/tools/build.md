@@ -146,7 +146,7 @@ It builds in the order in which a person does:
 
 1. The floors, the walls, the stairs and the roof. With them comes what could not be placed any more when they are there, such as a bed that only stands the right way when it is placed over the wall behind it.
 2. What one uses, such as chests, furnaces and beds, and what something else holds, such as torches and ladders.
-3. The doors and gates.
+3. The doors and gates. One that nobody gets at any more when the walls and the roof stand, such as between two rooms to which no stairs lead, comes with these.
 
 Which blocks come first in each of these parts:
 
@@ -317,6 +317,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
+- A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
 - A cellar 5 deep with walls and a ceiling: finished, and no helper block is left in it. The player gets down to its floor over what is there of its walls, and the ceiling comes last.
 - A hall of 1,403 blocks behind a closed door, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.

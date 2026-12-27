@@ -274,7 +274,7 @@ final class BuildWork implements Action {
 			turns.look(look, heldUp), higher, views);
 		stands.comeLater(from::comesLater);
 		if (parts == null || !parts.keySet().containsAll(places)) {
-			parts = Part.of(places, site::isDoor, place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
+			parts = Part.of(places, place -> site.isDoor(place) && from.comesLater(place), place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
 		}
 		Tasks tasks = new Tasks(player, site, look, from, player.blockInteractionRange() + Body.HEIGHT + higher, places, parts, part, needs,
 			place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, helpers.toGo(), nextHelp(places));

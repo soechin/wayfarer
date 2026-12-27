@@ -18,14 +18,14 @@ public enum Part {
 	SHELL,
 	/** What one uses, such as a chest or a bed, or what something else holds, such as a torch. It is brought in when the shell stands. */
 	INSIDE,
-	/** The doors and gates, because the player goes in and out through them until everything else is there. */
+	/** The doors and gates, because they are in the way of who goes in and out until everything else is there. */
 	DOORS;
 
 	/**
 	 * To which part each block belongs.
 	 *
 	 * @param places those that need a block
-	 * @param door   whether a door or a gate goes there
+	 * @param door   whether a door or a gate goes there that can still be placed when the shell stands
 	 * @param inside whether what goes there can be brought in when the shell stands
 	 * @param solid  whether there is a block to place others against
 	 */

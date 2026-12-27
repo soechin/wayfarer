@@ -61,6 +61,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			ladderToTheUpperFloor(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
 			lampInAClosedRoom(ctx, server, mcp);
+			doorBetweenRoomsWithoutAWayIn(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
 			cellar(ctx, server, mcp);
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
@@ -155,6 +156,19 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nlantern[hanging=true] at=0,253,0";
 		checkFinished(74, mcp.call(ctx, "build", blocks(room)), "a room without a door, and its lamp");
 		checkThere(server, "a room without a door, and its lamp", room);
+		digAsUsual(ctx, server);
+	}
+
+	/** Doors come last, but this one is out of reach by then. */
+	private static void doorBetweenRoomsWithoutAWayIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -5);
+		digAtOnce(ctx, server);
+		String house = "stone at=-3..3,251..253,-2..2";
+		fill(server, new BlockPos(-3, FEET, -2), new BlockPos(3, FEET + 2, 2), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 38", "oak_door 1", "dirt 15"));
+		String rooms = "oak_planks at=-3..3,254..257,-2..2\nopen at=-2..-1,254..256,-1..1;1..2,254..256,-1..1\noak_door[facing=east] at=0,254,0";
+		checkFinished(103, mcp.call(ctx, "build", blocks(rooms)), "a door between two rooms upstairs");
+		checkThere(server, "a door between two rooms upstairs", house, rooms);
 		digAsUsual(ctx, server);
 	}
 
