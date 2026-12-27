@@ -71,6 +71,8 @@ final class MineWork implements Action {
 	private final List<Pos> vein;
 	private final MineProgress progress = new MineProgress();
 	private final Attempts attempts = new Attempts();
+	/** The blocks that another call would leave for the same reason. */
+	private final Set<Pos> hopeless = new HashSet<>();
 	private final InTheWay inTheWay;
 	private final Access access;
 	private final Gathering gathering;
@@ -270,6 +272,7 @@ final class MineWork implements Action {
 		String never = never(block);
 		if (never != null) {
 			attempts.giveUp(block, never);
+			hopeless.add(block);
 			return true;
 		}
 		BlockPos dig = target.dig();
@@ -484,13 +487,17 @@ final class MineWork implements Action {
 				walk(grid, place, route.steps());
 			} else {
 				open.forEach(block -> attempts.giveUp(block, MineRules.tooHigh(pillar.growth() > 0)));
+				hopeless.addAll(open);
 			}
 			return true;
 		}
 		begin(road(nearest, this::isAtOne), result -> {
 			if (result.ok()) return;
-			attempts.giveUp(nearest, result.reason());
-			if (++failedRoads == MAX_ROADS) open.forEach(block -> attempts.giveUp(block, result.reason()));
+			List<Pos> given = ++failedRoads == MAX_ROADS ? open : List.of(nearest);
+			given.forEach(block -> attempts.giveUp(block, result.reason()));
+			// From a doorway no way begins at all, and that changes as soon as the player is out of it.
+			Grid now = around(player);
+			if (result.code() == ErrorCode.NO_PATH && now.standable(Walking.place(player, now))) hopeless.addAll(given);
 		});
 		return true;
 	}
@@ -536,12 +543,17 @@ final class MineWork implements Action {
 	}
 
 	private ToolResult report() {
-		return end().told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
+		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
 	/** Ends the work: what is gone by now does not belong to it any more, whatever somebody places there later. */
 	private MineReport end() {
 		ended.accept(vein.stream().filter(this::isOfLode).toList());
-		return new MineReport(lode, vein.size(), left().stream().map(block -> new MineReport.Left(block, attempts.why(block))).toList());
+		return new MineReport(lode, vein.size(), left().stream().map(block -> new MineReport.Left(block, attempts.why(block), outlook(block))).toList());
+	}
+
+	private MineReport.Outlook outlook(Pos block) {
+		if (attempts.isOpen(block)) return MineReport.Outlook.OPEN;
+		return hopeless.contains(block) ? MineReport.Outlook.SAME : MineReport.Outlook.UNSURE;
 	}
 }

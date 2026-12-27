@@ -2,6 +2,7 @@ package wayfarer.core.mining;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.mining.MineReport.Left;
+import wayfarer.core.mining.MineReport.Outlook;
 import wayfarer.core.mining.MineReport.Scene;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MineReportTest {
 	private static final Lode IRON = Lode.of("iron_ore");
-	private static final Scene SCENE = new Scene("1,2,3", null, List.of("raw_iron n=4"), List.of());
+	private static final Scene SCENE = new Scene(new Pos(1, 2, 3), null, List.of("raw_iron n=4"), List.of());
 
 	@Test
 	void allOfItIsMined() {
@@ -24,8 +25,8 @@ class MineReportTest {
 
 	@Test
 	void whatIsLeftIsListedByReason() {
-		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "there is lava in or beside it"), new Left(new Pos(0, 9, 5), null),
-			new Left(new Pos(0, 10, 0), "there is lava in or beside it"));
+		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "there is lava in or beside it", Outlook.SAME), new Left(new Pos(0, 9, 5), null, Outlook.OPEN),
+			new Left(new Pos(0, 10, 0), "there is lava in or beside it", Outlook.SAME));
 		assertEquals("""
 			OK mined=iron_ore n=4 left=3 pos=1,2,3
 			got
@@ -38,36 +39,56 @@ class MineReportTest {
 	@Test
 	void theTorchesAreCounted() {
 		assertEquals("OK mined=iron_ore n=4 pos=1,2,3 torches=2\ngot none=true",
-			new MineReport(IRON, 4, List.of()).told(null, new Scene("1,2,3", 2, List.of(), List.of())).text());
+			new MineReport(IRON, 4, List.of()).told(null, new Scene(new Pos(1, 2, 3), 2, List.of(), List.of())).text());
 	}
 
 	@Test
 	void onlyTheFirstOfManyPlacesAreListed() {
-		List<Left> left = IntStream.range(0, 9).mapToObj(y -> new Left(new Pos(0, y, 0), null)).toList();
+		List<Left> left = IntStream.range(0, 9).mapToObj(y -> new Left(new Pos(0, y, 0), null, Outlook.OPEN)).toList();
 		assertEquals("""
 			OK mined=iron_ore n=1 left=9 stopped=time_up pos=1,2,3
 			got none=true
 			left
 			- iron_ore n=9 pos=0,0,0 others=0,1,0;0,2,0;0,3,0;0,4,0;0,5,0
 			drops
-			- raw_iron pos=0,1,0""", new MineReport(IRON, 10, left).told(Stop.TIME_UP, new Scene("1,2,3", null, List.of(), List.of("raw_iron pos=0,1,0"))).text());
+			- raw_iron pos=0,1,0""", new MineReport(IRON, 10, left).told(Stop.TIME_UP, new Scene(new Pos(1, 2, 3), null, List.of(), List.of("raw_iron pos=0,1,0"))).text());
 	}
 
 	@Test
 	void withoutASingleBlockItIsAnErrorWithWhatKeptIt() {
-		List<Left> left = List.of(new Left(new Pos(0, 9, 5), null), new Left(new Pos(0, 9, 0), "there is lava in or beside it"));
-		ToolResult lava = new MineReport(IRON, 2, left).told(Stop.TIME_UP, SCENE);
-		assertEquals("ERR NOT_MINED | could not mine any iron_ore: there is lava in or beside it; you are at 1,2,3 | hint=call mine again; when that fails too, pick another"
-			+ " block", lava.text());
-		List<Left> untried = List.of(new Left(new Pos(0, 9, 5), null));
-		assertEquals("could not mine any iron_ore: the time for one call is over; you are at 1,2,3", new MineReport(IRON, 1, untried).told(Stop.TIME_UP, SCENE).reason());
+		List<Left> left = List.of(new Left(new Pos(0, 9, 5), null, Outlook.OPEN), new Left(new Pos(0, 9, 0), "something is in front of it", Outlook.UNSURE));
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: something is in front of it; you are at 1,2,3 | hint=call mine again; when that fails too, pick"
+			+ " another block", new MineReport(IRON, 2, left).told(null, SCENE).text());
+		List<Left> untried = List.of(new Left(new Pos(0, 9, 5), null, Outlook.OPEN));
+		assertEquals("could not mine any iron_ore: there is no room in the inventory for what it drops; you are at 1,2,3",
+			new MineReport(IRON, 1, untried).told(Stop.INVENTORY_FULL, SCENE).reason());
 		assertEquals("could not mine any iron_ore: it was not reached; you are at 1,2,3", new MineReport(IRON, 1, untried).told(null, SCENE).reason());
+	}
+
+	@Test
+	void whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn() {
+		List<Left> left = List.of(new Left(new Pos(1, 5, 3), "there is lava in or beside it", Outlook.SAME), new Left(new Pos(5, 9, 7), null, Outlook.OPEN),
+			new Left(new Pos(1, 6, 6), "it is out of sight", Outlook.OPEN));
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: the time for one call is over; you are at 1,2,3, and the nearest iron_ore is 5 blocks away at 1,6,6"
+			+ " | hint=call mine again with the same x, y and z; it goes on from where you are now", new MineReport(IRON, 3, left).told(Stop.TIME_UP, SCENE).text());
+		List<Left> beside = List.of(new Left(new Pos(1, 1, 3), null, Outlook.OPEN));
+		assertEquals("could not mine any iron_ore: the time for one call is over; you are at 1,2,3, and the nearest iron_ore is 1 block away at 1,1,3",
+			new MineReport(IRON, 1, beside).told(Stop.TIME_UP, SCENE).reason());
+	}
+
+	@Test
+	void whatWouldEndInTheSameWayAgainIsNotTriedAgain() {
+		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "there is lava in or beside it", Outlook.SAME));
+		String expected = "ERR NOT_MINED | could not mine any iron_ore: there is lava in or beside it; you are at 1,2,3 | hint=pick another block; from here, another"
+			+ " call for this one ends in the same way";
+		assertEquals(expected, new MineReport(IRON, 1, left).told(null, SCENE).text());
+		assertEquals(expected, new MineReport(IRON, 1, left).told(Stop.TIME_UP, SCENE).text());
 	}
 
 	@Test
 	void anErrorTellsHowManyAreMined() {
 		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the user paused you while mining iron_ore at 0,9,0");
 		assertEquals("the user paused you while mining iron_ore at 0,9,0; mined 1 of 2 iron_ore so far",
-			new MineReport(IRON, 2, List.of(new Left(new Pos(0, 9, 0), null))).addTo(paused).reason());
+			new MineReport(IRON, 2, List.of(new Left(new Pos(0, 9, 0), null, Outlook.OPEN))).addTo(paused).reason());
 	}
 }

@@ -1098,6 +1098,8 @@ What the reply says.
 | `theTorchesAreCounted` | `torches` is there when any were put up |
 | `onlyTheFirstOfManyPlacesAreListed` | At most 6 places are listed; `got none=true`, `stopped` and `drops` are there when they apply |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
+| `whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn` | When the time was over before the first block, the error says how far the nearest one is that may still be tried, and to call again for the same block |
+| `whatWouldEndInTheSameWayAgainIsNotTriedAgain` | After a reason that stays the same, such as lava, the next step is another block at once |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |
 
 ## Placing (`core/placing`)

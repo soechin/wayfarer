@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
@@ -42,7 +43,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
- * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up; stops when the
+ * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -65,6 +66,7 @@ public class MineGameTest implements FabricClientGameTest {
 	private static final int BLOCKED_HOLES_TICKS = 700;
 	private static final String NO_TREE = "ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with"
 		+ " leaves around it; to take this one all the same, call break_block";
+	private static final String PICK_ANOTHER = " | hint=pick another block; from here, another call for this one ends in the same way";
 	/** Longer than ore takes with a stone pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
 
@@ -96,6 +98,7 @@ public class MineGameTest implements FabricClientGameTest {
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
 			goesOnInASecondCall(ctx, server, mcp);
+			goesOnWhenTheTimeIsUpOnTheWay(ctx, server, mcp);
 			forgetsATreeThatIsGone(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			stopsWhenTheToolIsGone(ctx, server, mcp);
@@ -230,7 +233,7 @@ public class MineGameTest implements FabricClientGameTest {
 	private static void walksDownNoFurtherThanAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos log = logBelowALedge(ctx, server, "soul_sand", 0.875, 2, "stone");
 		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as"
-			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + " | hint=call mine again; when that fails too, pick another block", mine(ctx, mcp, log), "a log 1.875 blocks below");
+			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + PICK_ANOTHER, mine(ctx, mcp, log), "a log 1.875 blocks below");
 		expectOnServer(server, log, "oak_log", "1.875 blocks below");
 	}
 
@@ -325,7 +328,7 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, lava, "lava");
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		check("ERR NOT_MINED | could not mine any nether_quartz_ore: the quartz from it would fall into lava at " + text(lava) + "; you are at " + text(new BlockPos(0, FEET, 0))
-			+ " | hint=call mine again; when that fails too, pick another block", mine(ctx, mcp, ore), "above lava");
+			+ PICK_ANOTHER, mine(ctx, mcp, ore), "above lava");
 		expectOnServer(server, ore, "nether_quartz_ore", "above lava");
 	}
 
@@ -343,6 +346,26 @@ public class MineGameTest implements FabricClientGameTest {
 		checkAll(mine(ctx, mcp, left(first)), "oak_log", 4 * height - gone, "oak_log", "the rest of a tree");
 		checkCount(server, Blocks.OAK_LOG, 0, "logs after the second call");
 		checkHas(server, "oak_log", 4 * height, "in two calls");
+	}
+
+	/** So deep in the rock that a player who digs slowly does not get there in one call. The second one begins where the first one has ended. */
+	private static void goesOnWhenTheTimeIsUpOnTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos ore = new BlockPos(0, Y - 6, SOUTH - 1);
+		placeAsGenerated(ctx, server, ore, "coal_ore");
+		teleport(ctx, server, 0, FEET, -SIDE + 1);
+		carry(ctx, server, 0, List.of("wooden_pickaxe"));
+		server.runCommand("effect give @a mining_fatigue infinite 0");
+		ctx.waitFor(mc -> mc.player.hasEffect(MobEffects.MINING_FATIGUE));
+		String first = mine(ctx, mcp, ore);
+		server.runCommand("effect clear @a mining_fatigue");
+		ctx.waitFor(mc -> !mc.player.hasEffect(MobEffects.MINING_FATIGUE));
+		BlockPos here = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		check("ERR NOT_MINED | could not mine any coal_ore: the time for one call is over; you are at " + text(here) + ", and the nearest coal_ore is "
+			+ Math.round(Math.sqrt(here.distSqr(ore))) + " blocks away at " + text(ore)
+			+ " | hint=call mine again with the same x, y and z; it goes on from where you are now", first, "far away");
+		if (here.getY() == FEET) throw new AssertionError("the player should be on the way down, but is at " + text(here));
+		checkAll(mine(ctx, mcp, ore), "coal_ore", 1, "coal", "in the second call");
 	}
 
 	/** As when the player builds a cabin where the tree stood. */

@@ -145,6 +145,8 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
 - `NOT_MINED`
   - Not a single block could be mined; the reason says why.
+    - When only the time was over on the way there, it says how far the nearest one is, and the hint is to call it again for the same block: it goes on from where the player is.
+    - When another call would end in the same way, as with lava beside the block or no way to it, the hint is to pick another block.
   - There is no room in the inventory.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
@@ -169,6 +171,7 @@ On a rock at y=250.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
 - Ore above lava stays.
 - 16 logs by hand: the first call ends with `stopped=time_up` and the right numbers, and the second one, for a block under `left`, takes the rest.
+- Coal ore deep in the rock, for a player who digs slowly: the first call ends on the way with the exact error, and the second one, for the same block, mines it.
 - Logs without leaves in the very places of a tree that it has just felled are refused, and stay.
 - With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
 - With a stone pickaxe that lasts for two blocks and a wooden one, it stops after two.

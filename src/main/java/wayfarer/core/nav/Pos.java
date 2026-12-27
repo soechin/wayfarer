@@ -22,6 +22,11 @@ public record Pos(int x, int y, int z) {
 		return Math.hypot(other.x - x, other.z - z);
 	}
 
+	/** The same in a straight line, up or down included. */
+	public double straight(Pos other) {
+		return Math.hypot(distance(other), other.y - y);
+	}
+
 	/** The steps it takes to get to the column of the other, one block to a side each. */
 	public int stepsToColumn(Pos other) {
 		return Math.abs(other.x - x) + Math.abs(other.z - z);

@@ -9,6 +9,7 @@ import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,8 +22,22 @@ import java.util.stream.Collectors;
  * @param left those that are still there
  */
 public record MineReport(Lode lode, int all, List<Left> left) {
+	/** The way that is dug by then stays, and the next call begins at its end. */
+	private static final String GO_ON = "call mine again with the same x, y and z; it goes on from where you are now";
+	private static final String PICK_ANOTHER = "pick another block; from here, another call for this one ends in the same way";
+
 	/** @param why what keeps it there, or null if it was not its turn yet */
-	public record Left(Pos pos, String why) {
+	public record Left(Pos pos, String why, Outlook outlook) {
+	}
+
+	/** What becomes of a block that is left when the AI calls again from where the player is now. */
+	public enum Outlook {
+		/** It would be tried next. */
+		OPEN,
+		/** It was given up after some tries, and another one may do it. */
+		UNSURE,
+		/** The same would keep it there, such as lava beside it, or that no way leads to it. */
+		SAME
 	}
 
 	/**
@@ -33,7 +48,7 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	 * @param got     a line for each kind of item that has come into the inventory
 	 * @param lying   a line for each kind of item that still lies there
 	 */
-	public record Scene(String pos, Integer torches, List<String> got, List<String> lying) {
+	public record Scene(Pos pos, Integer torches, List<String> got, List<String> lying) {
 	}
 
 	private int mined() {
@@ -44,17 +59,26 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	public ToolResult told(Stop stop, Scene scene) {
 		if (mined() == 0) return nothing(stop, scene.pos());
 		StringBuilder text = new StringBuilder(Kv.of("OK").put("mined", lode.name()).put("n", mined()).put("left", left.isEmpty() ? null : left.size())
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", scene.pos()).put("torches", scene.torches()).toString());
+			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", text(scene.pos())).put("torches", scene.torches()).toString());
 		text.append('\n').append(Section.of(Kv.of("got").put("none", scene.got().isEmpty() ? true : null), scene.got()));
 		if (!left.isEmpty()) text.append('\n').append(Section.of(Kv.of("left"), leftLines()));
 		if (!scene.lying().isEmpty()) text.append('\n').append(Section.of(Kv.of("drops"), scene.lying()));
 		return ToolResult.ok(text.toString());
 	}
 
-	/** The error when not a single one was mined, with what kept the first one there. */
-	private ToolResult nothing(Stop stop, String pos) {
-		String why = left.stream().map(Left::why).filter(reason -> reason != null).findFirst().orElse(stop == null ? "it was not reached" : stop.reason());
-		return ToolResult.error(ErrorCode.NOT_MINED, "could not mine any " + lode.name() + ": " + why + "; you are at " + pos);
+	/** The error when not a single one was mined, with what kept the first one there. When only the time was over, that is what the AI has to know. */
+	private ToolResult nothing(Stop stop, Pos pos) {
+		String none = "could not mine any " + lode.name() + ": ";
+		String here = "; you are at " + text(pos);
+		Left next = left.stream().filter(block -> block.outlook() == Outlook.OPEN).min(Comparator.comparingDouble(block -> pos.straight(block.pos()))).orElse(null);
+		if (stop == Stop.TIME_UP && next != null) {
+			long distance = Math.round(pos.straight(next.pos()));
+			return ToolResult.error(ErrorCode.NOT_MINED, none + stop.reason() + here + ", and the nearest " + lode.name() + " is " + distance
+				+ (distance == 1 ? " block" : " blocks") + " away at " + text(next.pos()), GO_ON);
+		}
+		Left kept = left.stream().filter(block -> block.why() != null).findFirst().orElse(null);
+		String why = kept != null ? kept.why() : stop == null ? "it was not reached" : stop.reason();
+		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept != null && kept.outlook() == Outlook.SAME ? PICK_ANOTHER : null);
 	}
 
 	/** The error with what was done before it. */
