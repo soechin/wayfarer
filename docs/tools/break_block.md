@@ -60,10 +60,11 @@ It takes the first kind there is, and of that kind the fastest, efficiency inclu
 1. ordinary tools that are faster than the bare hand, enchanted or not
 2. diamond and netherite tools that are faster than the bare hand
 3. the bare hand, or anything else that does not wear out
-4. tools with silk touch, and shears, with which many blocks drop something else
-5. diamond, netherite and enchanted tools with 10 uses or fewer left
+4. weapons: whatever loses more than one use with every block, such as swords, maces and tridents; those of diamond and netherite last
+5. tools with silk touch, and shears, with which many blocks drop something else
+6. diamond, netherite and enchanted tools with 10 uses or fewer left
 
-So a stone pickaxe is used before a faster diamond one, and dirt is dug by hand rather than with a silk touch shovel.
+So a stone pickaxe is used before a faster diamond one, and dirt is dug by hand rather than with a silk touch shovel. Leaves and bamboo are broken by hand rather than with a sword, and a cobweb, which drops nothing by hand, with a sword.
 
 - What would take longer than 30 seconds comes after everything else.
 - Of equal items it takes the one already in hand.
@@ -311,6 +312,7 @@ Choosing the tool:
   - diamond rather than an enchanted one that is about to break
 - Diamond ore is broken with diamond rather than stone.
 - Dirt is broken without the silk touch shovel in hand, and leaves without the shears.
+- Leaves are broken without the sword in hand, and a cobweb with it although there are shears.
 - No spear is used, and no planks are fetched to spare a pickaxe.
 - With a full hotbar, a pickaxe in the inventory changes places with what is in hand, on the server too, but only after the player has closed the inventory.
 - With a hotbar full of spears, an empty inventory slot does, and glass is broken by hand.

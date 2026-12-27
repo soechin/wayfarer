@@ -114,6 +114,8 @@ public final class Tools {
 		// Shears take leaves as they are, too, instead of the saplings and apples in them.
 		boolean silkTouch = item.is(Items.SHEARS)
 			|| item.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.SILK_TOUCH));
-		return ToolChoice.Wear.of(Carried.precious(item), item.isEnchanted(), silkTouch, item.getMaxDamage() - item.getDamageValue());
+		var tool = item.get(DataComponents.TOOL);
+		return ToolChoice.Wear.of(Carried.precious(item), item.isEnchanted(), silkTouch, tool == null ? 0 : tool.damagePerBlock(),
+			item.getMaxDamage() - item.getDamageValue());
 	}
 }

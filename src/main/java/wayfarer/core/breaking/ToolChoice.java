@@ -15,15 +15,20 @@ public final class ToolChoice {
 		PRECIOUS,
 		/** It does not wear out, like a bare hand. */
 		NONE,
+		/** It loses more than one use with every block, as a sword does. Little is broken faster with one, and it is needed for a fight. */
+		WEAPON,
+		/** Such a one made of diamond or netherite. */
+		PRECIOUS_WEAPON,
 		/** With it many blocks drop something else, such as the ore instead of the diamond in it. Shears count, too. */
 		SILK_TOUCH,
 		/** A precious or enchanted tool that is about to break. */
 		NEARLY_BROKEN;
 
-		/** The wear of a tool that has {@code usesLeft} before it breaks. */
-		public static Wear of(boolean precious, boolean enchanted, boolean silkTouch, int usesLeft) {
+		/** The wear of a tool that loses {@code perBlock} uses with every block, and has {@code usesLeft} before it breaks. */
+		public static Wear of(boolean precious, boolean enchanted, boolean silkTouch, int perBlock, int usesLeft) {
 			if (Durability.toRepair(precious, enchanted, usesLeft)) return NEARLY_BROKEN;
 			if (silkTouch) return SILK_TOUCH;
+			if (perBlock > 1) return precious ? PRECIOUS_WEAPON : WEAPON;
 			return precious ? PRECIOUS : ORDINARY;
 		}
 	}
@@ -57,8 +62,8 @@ public final class ToolChoice {
 	/**
 	 * Only the right tools count, if there are any; otherwise everything that breaks the block. The first kind of {@link Wear}
 	 * there is gets used, and of that kind the fastest; ordinary and precious tools only when they are faster than everything
-	 * that does not wear out. Cost: with a stone and a diamond pickaxe, the slower stone one is used, and with only a silk touch
-	 * axe, logs are broken by hand. What would take longer than the time limit comes after everything else. Of equal slots, the
+	 * that does not wear out. Cost: with a stone and a diamond pickaxe, the slower stone one is used; with only a silk touch
+	 * axe, logs are broken by hand, and so are leaves and bamboo with only a sword. What would take longer than the time limit comes after everything else. Of equal slots, the
 	 * one already in hand is taken, then the first.
 	 *
 	 * @return the index in {@code slots}, or -1 if nothing breaks the block

@@ -679,11 +679,13 @@ Which of the items the player carries to break a block with.
 | `aToolThatIsNoFasterThanTheHandIsSpared` | A tool is not used when something that does not wear out is as fast |
 | `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | Ordinary tools before precious ones |
 | `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | The hand before silk touch, and that before a good tool that is about to break |
+| `aWeaponIsTakenOnlyWhenNotEvenTheHandWillDo` | The hand before a weapon, an ordinary one before a precious one, and both before silk touch |
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | A tool that would be over the time limit comes after all others |
 | `ofEqualSlotsTheOneInHandIsKept` | Of equal slots, the one in hand |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
 | `noSlotWillDo` | -1 when no slot will do |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
+| `whatLosesMoreThanOneUseForABlockIsAWeapon` | Two uses for a block make it a weapon, precious or not; silk touch counts more |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | Few uses left of a good tool count more than silk touch and its material |
 | `theBlockDropsSomethingOnlyWithTheRightTool` | Whether the block drops anything depends on whether a tool that is good enough is carried |
 | `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | That only a tool is left that is worth a repair is told when there is no other that is good enough |

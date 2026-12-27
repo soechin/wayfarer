@@ -679,11 +679,13 @@
 | `aToolThatIsNoFasterThanTheHandIsSpared` | 不會損耗的東西一樣快時，不用工具 |
 | `anOrdinaryToolIsTakenAlthoughAPreciousOneIsFaster` | 先用普通工具，再用珍貴的 |
 | `silkTouchAndNearlyBrokenToolsAreTakenOnlyWhenNotEvenTheHandWillDo` | 先用手，再用絲綢之觸，最後才用快壞的好工具 |
+| `aWeaponIsTakenOnlyWhenNotEvenTheHandWillDo` | 先用手，再用武器；普通的武器先，珍貴的後，兩者都在絲綢之觸前面 |
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | 會超過時間上限的工具排在所有工具後面 |
 | `ofEqualSlotsTheOneInHandIsKept` | 都一樣時，選已經在手上的 |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | 否則選第一個；破壞不了這個方塊的不算 |
 | `noSlotWillDo` | 沒有一格可用時回傳 -1 |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
+| `whatLosesMoreThanOneUseForABlockIsAWeapon` | 破壞一個方塊扣 2 點耐久的就算武器，不管材質珍不珍貴；絲綢之觸優先算 |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | 好工具快壞時，這點比絲綢之觸和材質優先算 |
 | `theBlockDropsSomethingOnlyWithTheRightTool` | 方塊會不會掉東西，看有沒有帶夠好的工具 |
 | `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | 沒有別的夠好的工具時，才說只剩值得修的那一把 |

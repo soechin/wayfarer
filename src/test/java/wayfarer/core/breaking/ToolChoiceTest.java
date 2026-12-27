@@ -54,6 +54,17 @@ class ToolChoiceTest {
 	}
 
 	@Test
+	void aWeaponIsTakenOnlyWhenNotEvenTheHandWillDo() {
+		Slot weapon = new Slot(0.6f, true, Wear.WEAPON);
+		Slot precious = new Slot(0.7f, true, Wear.PRECIOUS_WEAPON);
+		Slot silkTouch = new Slot(0.8f, true, Wear.SILK_TOUCH);
+		Slot noDrop = new Slot(0.1f, false, Wear.NONE);
+		assertEquals(3, ToolChoice.best(List.of(silkTouch, precious, weapon, HAND), 0));
+		assertEquals(2, ToolChoice.best(List.of(silkTouch, precious, weapon, noDrop), 0));
+		assertEquals(1, ToolChoice.best(List.of(silkTouch, precious, noDrop), 0));
+	}
+
+	@Test
 	void aBetterToolIsTakenWhenTheOthersWouldTakeTooLong() {
 		float tooSlow = 1f / (BreakProgress.MAX_HITTING + 1);
 		assertEquals(1, ToolChoice.best(List.of(new Slot(tooSlow, true, Wear.ORDINARY), new Slot(2 * tooSlow, true, Wear.PRECIOUS)), 0));
@@ -78,15 +89,23 @@ class ToolChoiceTest {
 	@Test
 	void aToolIsSparedForItsMaterialAndForSilkTouch() {
 		int many = Durability.LAST_USES + 1;
-		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, many));
-		assertEquals(Wear.ORDINARY, Wear.of(false, true, false, many));
-		assertEquals(Wear.PRECIOUS, Wear.of(true, true, false, many));
-		assertEquals(Wear.SILK_TOUCH, Wear.of(true, true, true, many));
+		assertEquals(Wear.ORDINARY, Wear.of(false, false, false, 1, many));
+		assertEquals(Wear.ORDINARY, Wear.of(false, true, false, 1, many));
+		assertEquals(Wear.PRECIOUS, Wear.of(true, true, false, 1, many));
+		assertEquals(Wear.SILK_TOUCH, Wear.of(true, true, true, 1, many));
+	}
+
+	@Test
+	void whatLosesMoreThanOneUseForABlockIsAWeapon() {
+		int many = Durability.LAST_USES + 1;
+		assertEquals(Wear.WEAPON, Wear.of(false, false, false, 2, many));
+		assertEquals(Wear.PRECIOUS_WEAPON, Wear.of(true, false, false, 2, many));
+		assertEquals(Wear.SILK_TOUCH, Wear.of(true, true, true, 2, many));
 	}
 
 	@Test
 	void aToolIsSparedMostOfAllWhenItIsToBeRepaired() {
-		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, Durability.LAST_USES));
+		assertEquals(Wear.NEARLY_BROKEN, Wear.of(true, true, true, 2, Durability.LAST_USES));
 	}
 
 	@Test

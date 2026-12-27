@@ -617,6 +617,9 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		choosesTool(ctx, server, mcp, "diamond_ore", 0, 1, "stone_pickaxe", "diamond_pickaxe");
 		choosesTool(ctx, server, mcp, "dirt", 0, 1, "iron_shovel[enchantments={silk_touch:1}]", "oak_planks");
 		choosesTool(ctx, server, mcp, "oak_leaves[persistent=true]", 0, 1, "shears", "oak_planks");
+		// A sword would be faster, but loses two uses with every block. A cobweb drops its string only with a sword.
+		choosesTool(ctx, server, mcp, "oak_leaves[persistent=true]", 0, 1, "stone_sword", "oak_planks");
+		choosesTool(ctx, server, mcp, "cobweb", 0, 2, "oak_planks", "shears", "stone_sword");
 		// Five uses left of the 250 of iron.
 		choosesTool(ctx, server, mcp, "deepslate", 0, 1, "iron_pickaxe[enchantments={efficiency:5},damage=245]", "diamond_pickaxe");
 		// None of these is faster than a bare hand. The spear cannot break blocks, and planks are not worth fetching.
