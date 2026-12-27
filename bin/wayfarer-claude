@@ -115,6 +115,11 @@ unset CLAUDE_CODE_SSE_PORT
 # (WaitLimits: 140 seconds, 3 more to come down first, and 10 when the game is busy; WaitLimitsTest compares them).
 # Cost: when the game hangs, Claude waits this long.
 export MCP_TOOL_TIMEOUT=155000
+# By default Claude Code puts a call into the background after 120 seconds and tells the AI to do something else meanwhile (both
+# seen when the AI played), which the game then refuses, because it does one thing at a time. So the call stays in front until Claude
+# gives up on it. Not 0, which turns this off altogether: a message that the user writes during a call puts it into the background, too,
+# so that the AI reads the message at once.
+export CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS="$MCP_TOOL_TIMEOUT"
 
 EXTRA_COUNT=$#
 # --system-prompt-file replaces Claude Code's own system prompt, which is about software work.

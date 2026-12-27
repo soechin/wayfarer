@@ -24,4 +24,9 @@ class WaitLimitsTest {
 		assertEquals(1, seconds.size(), "the script says it once");
 		assertTrue(seconds.getFirst() > (WaitLimits.COMING_DOWN + WaitLimits.LONGEST_CALL) / WaitLimits.SECOND + BUSY, seconds + " seconds");
 	}
+
+	@Test
+	void aCallStaysInFrontForAsLongAsTheAiWaits() throws IOException {
+		assertTrue(Files.readAllLines(SCRIPT).contains("export CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=\"$MCP_TOOL_TIMEOUT\""));
+	}
 }

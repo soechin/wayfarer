@@ -124,7 +124,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。
+- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
 
 ## 開發
 
