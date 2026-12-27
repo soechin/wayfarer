@@ -58,6 +58,8 @@ final class Look {
 	private final Box around;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
 	private final Grid standing;
+	/** For each world that was asked for, the same without what is farther from the building. */
+	private final Map<Grid, Grid> near = new IdentityHashMap<>();
 	private Map<Pos, WayBack> backs;
 	/** Where each pillar stands but the lowest, with the top of the one before it. */
 	private final Map<Pos, Pos> feet = new HashMap<>();
@@ -118,13 +120,18 @@ final class Look {
 	 * there would be something else from far away than from right beside it, and they would walk to and fro for nothing.
 	 */
 	private Region around(Grid world, Pos from) {
+		return around(world, near(world), from);
+	}
+
+	/** @param near the same world without what is farther from the building */
+	private Region around(Grid world, Grid near, Pos from) {
 		Region nearest = Region.around(world.andBack(), from, AROUND);
 		if (nearest.whole()) return nearest;
 		Pos first = nearest.ticks().keySet().stream().filter(this::isNear).findFirst().orElse(null);
 		if (first == null) return nearest;
 		double before = nearest.ticks().get(first);
 		Map<Pos, Double> all = new HashMap<>(nearest.ticks());
-		Region.around(near(world).andBack(), first, Integer.MAX_VALUE).ticks().forEach((place, way) -> all.merge(place, before + way, Math::min));
+		Region.around(near.andBack(), first, Integer.MAX_VALUE).ticks().forEach((place, way) -> all.merge(place, before + way, Math::min));
 		Map<Pos, Double> sorted = new LinkedHashMap<>();
 		all.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(way -> sorted.put(way.getKey(), way.getValue()));
 		// Whoever gets nowhere but to the building gets to none that is missing here.
@@ -330,7 +337,7 @@ final class Look {
 	 * such as along a cliff, there is none for the building.
 	 */
 	private Grid near(Grid world) {
-		return world.with((x, y, z) -> isNear(new Pos(x, y, z)) ? world.cell(x, y, z) : Cell.AVOID);
+		return near.computeIfAbsent(world, _ -> world.with((x, y, z) -> isNear(new Pos(x, y, z)) ? world.cell(x, y, z) : Cell.AVOID).remembered());
 	}
 
 	private boolean isNear(Pos place) {
@@ -411,7 +418,7 @@ final class Look {
 
 	/** Whether a player at {@code from} can still get away from the building when that block is there, be it down from a roof, so that they do not get back. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		Region after = part(parts(block), ground.with(plot.cells(block)), exit(from));
+		Region after = part(parts(block), plot.cells(block), exit(from));
 		return !isClosedIn(after) || !isClosedIn(away(after, block));
 	}
 
@@ -426,7 +433,7 @@ final class Look {
 
 	/** The same as the world is now, for a place from which they may not get back to where they are. */
 	boolean leavesWayOut(Pos from) {
-		return !isClosedIn(part(below, ground, from)) || !isClosedIn(Region.around(ground, from, AROUND));
+		return !isClosedIn(part(below, Map.of(), from)) || !isClosedIn(Region.around(ground, from, AROUND));
 	}
 
 	/**
@@ -453,10 +460,10 @@ final class Look {
 
 	/** Where the player gets to from there when that block has closed a way, also over the pillars that they have left. */
 	Region after(Pos from, Pos block) {
-		Grid world = ground.with(plot.cells(block));
+		Map<Pos, Cell> come = plot.cells(block);
 		region();
-		if (levels.size() == 1) return part(parts(block), world, from);
-		List<Region> each = levels.entrySet().stream().map(level -> part(parts(block), world, level.getValue().has(from) ? from : level.getKey())).distinct().toList();
+		if (levels.size() == 1) return part(parts(block), come, from);
+		List<Region> each = levels.entrySet().stream().map(level -> part(parts(block), come, level.getValue().has(from) ? from : level.getKey())).distinct().toList();
 		return together.computeIfAbsent(each, _ -> {
 			Map<Pos, Double> all = new LinkedHashMap<>();
 			each.forEach(level -> all.putAll(level.ticks()));
@@ -478,10 +485,10 @@ final class Look {
 		return parts.computeIfAbsent(block, _ -> new ArrayList<>());
 	}
 
-	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */
-	private Region part(List<Region> known, Grid world, Pos from) {
+	/** Where the player gets to from there when these blocks have come. Each part is searched once, and is one of the {@code known} ones then. */
+	private Region part(List<Region> known, Map<Pos, Cell> come, Pos from) {
 		return known.stream().filter(part -> part.has(from)).findFirst().orElseGet(() -> {
-			Region part = around(world, from);
+			Region part = come.isEmpty() ? around(ground, from) : around(ground.with(come), near(ground).with(come), from);
 			known.add(part);
 			return part;
 		});
