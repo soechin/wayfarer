@@ -293,7 +293,8 @@ On the same floor.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
-- The same when there is a ledge meanwhile from which one jumps down, but not up again: they come down over it unhurt, and take the pillar away from the floor.
+- The same when there is a ledge meanwhile from which one jumps down, but not up again.
+- The same in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.

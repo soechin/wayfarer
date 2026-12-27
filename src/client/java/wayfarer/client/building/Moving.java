@@ -358,19 +358,10 @@ final class Moving {
 
 	/** The same for one that is farther away. */
 	boolean clear(Look look, Predicate<Pos> isNeeded) {
-		return clear(look, look.grid, isNeeded, null);
-	}
-
-	/** The same when there is nothing else to do any more, so that the player need not get back from there: it is enough that they get away. */
-	boolean clearAtLast(Look look, Predicate<Pos> isNeeded) {
-		return clear(look, look.blocks, isNeeded, look::leavesWayOut);
-	}
-
-	private boolean clear(Look look, Grid grid, Predicate<Pos> isNeeded, Predicate<Pos> leaves) {
-		List<Pos> way = helpers.wayToClear(grid, look.place, PlayerMotion.of(player).isInside(look.place), isNeeded, leaves);
+		List<Pos> way = helpers.wayToClear(look.grid, look.place, PlayerMotion.of(player).isInside(look.place), isNeeded);
 		if (way == null) return false;
 		if (helpers.hold(look.place) && !way.isEmpty()) stepOff();
-		walk(grid, look.place, way);
+		walk(look.grid, look.place, way);
 		return true;
 	}
 

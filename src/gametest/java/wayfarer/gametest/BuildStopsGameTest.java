@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
@@ -22,6 +23,7 @@ import java.util.stream.Stream;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
 import static wayfarer.gametest.BlockScene.text;
@@ -77,7 +79,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			putsUpThePillarElsewhere(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
-			jumpsDownToTakeThePillarAway(ctx, server, mcp);
+			getsDownOverThePillarBesideALedge(ctx, server, mcp);
+			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
@@ -292,12 +295,31 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		finishOnARock(ctx, server, mcp, "after a pause on a rock");
 	}
 
-	/** Meanwhile there is a ledge from which one jumps down, but not up again. So nobody leaves the pillar for the way down, and it is taken away from the floor. */
-	private static void jumpsDownToTakeThePillarAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Meanwhile there is a ledge from which one jumps down, but not up again. Whoever takes away the top of the pillar for that would leave it out of reach. */
+	private static void getsDownOverThePillarBesideALedge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		pauseOnARock(ctx, server, mcp);
 		String ledge = "stone at=5,251..253,0";
 		BuildScene.fill(ctx, server, new BlockPos(5, FEET, 0), new BlockPos(5, 253, 0), "stone");
 		finishOnARock(ctx, server, mcp, "beside a ledge", ledge);
+	}
+
+	/** No fall hurts them there, but whoever jumped down would get at the lowest blocks of the pillar only. */
+	private static void getsDownOverAHighPillarInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -7);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 259, 4), "stone");
+		String layer = "oak_planks at=-4..4,260,-4..4";
+		var building = mcp.send("build", blocks(layer));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.STONE) && mc.player.getY() > 259, 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "build", building);
+		checkStart("ERR PAUSED | ", paused, "pausing on a high rock");
+		if (!paused.contains(" n=9 at=")) throw new AssertionError("pausing on a high rock: a pillar of 9 blocks should be there: " + paused);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "down from a high rock");
+		checkThere(server, "down from a high rock", "stone at=-4..4,251..259,-4..4", layer);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	private static void pauseOnARock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -44,8 +44,15 @@ class WaysDownTest {
 	}
 
 	@Test
-	void whoGetsDownWithoutItNeedsNone() {
-		assertEquals(List.of(), WaysDown.pillars(roof(PILLAR).withoutFallDamage(), PILLAR, new Pos(-1, ROOF + 1, 0)));
+	void whoCouldJumpDownGetsDownOverItAllTheSame() {
+		assertEquals(List.of(PILLAR), WaysDown.pillars(roof(PILLAR).withoutFallDamage(), PILLAR, new Pos(-1, ROOF + 1, 0)));
+	}
+
+	@Test
+	void whoGetsDownAndUpWithoutItNeedsNone() {
+		TestGrid grid = roof(PILLAR);
+		for (int up = 1; up < ROOF; up++) grid.set(-1 - ROOF + up, up, 0, Cell.SOLID);
+		assertEquals(List.of(), WaysDown.pillars(grid, PILLAR, new Pos(-1, ROOF + 1, 0)));
 	}
 
 	@Test

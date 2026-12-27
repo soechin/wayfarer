@@ -301,8 +301,7 @@ final class BuildWork implements Action {
 			climb(look, tasks);
 			return null;
 		}
-		return moving.clearHere(look, isNeeded(tasks)) || !over && goOn(look, tasks) || moving.clear(look, isNeeded(tasks)) || moving.back(look)
-			|| stop == null && moving.clearAtLast(look, isNeeded(tasks)) ? null : report();
+		return moving.clearHere(look, isNeeded(tasks)) || !over && goOn(look, tasks) || moving.clear(look, isNeeded(tasks)) || moving.back(look) ? null : report();
 	}
 
 	/** The next one of the helper blocks that lead to a place, or null when none is to come. */

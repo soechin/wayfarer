@@ -213,8 +213,7 @@ abstract class DigWork implements Action {
 			return null;
 		}
 		Predicate<Pos> none = _ -> false;
-		return moving.clearHere(look, none) || !over && goOn(look, tasks, reachable) || moving.clear(look, none) || gather(look)
-			|| stop == null && moving.clearAtLast(look, none) ? null : report();
+		return moving.clearHere(look, none) || !over && goOn(look, tasks, reachable) || moving.clear(look, none) || gather(look) ? null : report();
 	}
 
 	/** Begins with something that this place needs besides its blocks; answers whether there is anything like that. */
