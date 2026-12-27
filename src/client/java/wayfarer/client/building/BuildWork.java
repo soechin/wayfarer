@@ -4,6 +4,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
@@ -58,6 +59,11 @@ final class BuildWork implements Action {
 	 * block. Cost: the player stands there for a moment.
 	 */
 	private static final long LOOK_NANOS = 25_000_000;
+	/**
+	 * Design choice: a player who only thinks looks at the world again after so many ticks, half a second, or as soon as a place of the design has changed. Cost:
+	 * for as long they do not see what somebody else does beside it.
+	 */
+	private static final int LOOKS_AGAIN = 10;
 
 	/**
 	 * Derived: water flows on after 5 ticks ({@code WaterFluid.getTickDelay}), and it takes a moment for the player to hear of that. Cost: what lava washes away
@@ -81,6 +87,17 @@ final class BuildWork implements Action {
 	 * @param row  where they go, one after the other
 	 */
 	private record Help(Task task, List<Pos> row) {
+	}
+
+	/**
+	 * What the player has seen of the world, for as long as they do nothing but think in one place.
+	 *
+	 * @param at     exactly where they stand
+	 * @param tick   when they have looked
+	 * @param places those that needed a block by then
+	 * @param acted  the stages in which there was nothing to do right from there
+	 */
+	private record Seen(Vec3 at, int tick, List<Pos> places, Look look, Tasks tasks, Set<Stage> acted) {
 	}
 
 	/** Those that were looked at in a stage. */
@@ -133,6 +150,9 @@ final class BuildWork implements Action {
 	/** Those that were looked at for that, until something is done. */
 	private final Set<Looked> helpless = new HashSet<>();
 	private Idle idle = new Idle(null, List.of());
+	private Seen seen;
+	/** Whether the player has done something since, or knows more by now. */
+	private boolean looksAgain = true;
 	/** From which tick of the player on water has shown whether it washes away what was placed last. */
 	private int settled;
 	/** The places that have got a block in this call, as far as it is still there. */
@@ -202,6 +222,7 @@ final class BuildWork implements Action {
 	@Override
 	public ToolResult tick() {
 		boolean last = progress.tick();
+		if (doing.running() != null) looksAgain = true;
 		doing.goOn();
 		ToolResult reply = doing.running() == null ? next() : null;
 		if (reply != null || !last) return reply;
@@ -226,6 +247,9 @@ final class BuildWork implements Action {
 		helpers.leave(needs);
 		remember.accept(site.unfinished(needs, helpers.there()));
 		progress.hasTimeFor(helpers.ticks());
+		if (!looksAgain && seen.at().equals(player.position()) && player.tickCount - seen.tick() < LOOKS_AGAIN && seen.places().equals(places)) {
+			return go(seen);
+		}
 		Look look = new Look(player, site, helpers);
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;
@@ -240,6 +264,15 @@ final class BuildWork implements Action {
 		}
 		Tasks tasks = new Tasks(player, site, look, from, player.blockInteractionRange() + Body.HEIGHT + higher, places, parts, part, needs,
 			place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, helpers.toGo(), nextHelp(places));
+		seen = new Seen(player.position(), player.tickCount, places, look, tasks, EnumSet.noneOf(Stage.class));
+		looksAgain = false;
+		return go(seen);
+	}
+
+	/** Begins the next small thing, or thinks on; answers the reply when the work is over. */
+	private ToolResult go(Seen now) {
+		Look look = now.look();
+		Tasks tasks = now.tasks();
 		if (stop == null) stop = progress.stop(tasks.lacksBlocks() ? Stop.NO_BLOCKS : null);
 		over |= stop != null;
 		if (!over && act(look, tasks, stage)) return null;
@@ -281,6 +314,7 @@ final class BuildWork implements Action {
 
 	/** Begins with the first block that the player can place from where they are; answers whether there is one, or they have to wait for a moment. */
 	private boolean act(Look look, Tasks tasks, Stage stage) {
+		if (!seen.acted().add(stage)) return false;
 		Reachable reachable = tasks.of(stage);
 		Pos foot = helpers.foot(look.place);
 		int higher = look.place.y() - foot.y();
@@ -333,6 +367,7 @@ final class BuildWork implements Action {
 
 	/** Begins with one block; answers whether that is possible from here. */
 	private boolean begin(Look look, Task task) {
+		looksAgain = true;
 		Pos pos = task.pos();
 		BlockPos at = BlockSurroundings.at(pos);
 		if (task.digs() && !moving.isUpright()) return true;
@@ -446,6 +481,7 @@ final class BuildWork implements Action {
 		}
 		idle = new Idle(null, List.of());
 		stage = Stage.LOWEST;
+		looksAgain = true;
 		if (part.next() != null) {
 			part = part.next();
 			return true;
@@ -478,6 +514,7 @@ final class BuildWork implements Action {
 			if (!helpless.add(new Looked(stage, help))) continue;
 			if (canHelp(look, tasks, stage, help)) {
 				row = help.row().stream().map(block -> Task.helping(block, help.task().pos())).toList();
+				looksAgain = true;
 				return true;
 			}
 			if (System.nanoTime() - start > LOOK_NANOS) return true;
