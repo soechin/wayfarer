@@ -131,7 +131,7 @@ class Survey:
                 check((x + dx, y, z + dz) not in w, "blocked container", x, y, z, b)
             if y and not any((x + i, y, z + k) in w for i, k in DIR.values()):
                 isolated.add((x, y, z))
-            if b == "lantern" or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
+            if b in {"lantern", "stone_pressure_plate"} or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
                 check((x, y - 1, z) in w, "support", b, x, y, z)
         while isolated:
             x, y, z = isolated.pop()
@@ -169,7 +169,7 @@ class Survey:
     def walk(self):
         # Nodes are floor blocks. Doors are openable. No jumping across gaps,
         # climbing furniture or crossing rails. Bare ground lies one below grade.
-        obstacles = {p for p, b in self.world.items() if "_door[" not in b}
+        obstacles = {p for p, b in self.world.items() if "_door[" not in b and b != "stone_pressure_plate"}
         nodes = {
             (x, -1, z)
             for x in range(self.project.width)

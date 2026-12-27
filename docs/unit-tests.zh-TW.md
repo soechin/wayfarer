@@ -4091,3 +4091,8 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
 | `test_multiple_projects` | 找到兩個主題，各自產生施工資料和圖面，互不覆蓋 |
 | `test_generation_failure_keeps_prior_files` | 生成失敗仍保留原先的檔案 |
+| `test_city_delivery` | 重新產生折城，核對三軸範圍、施工檔說明、每段跨度並解析六張 SVG 圖面 |
+| `test_needle_gap_and_streets` | 沿連續街面走過折彎，核對雙塔針間距、小屋床數、夾層和頂端標記 |
+| `test_checkpoint_sequence` | 核對三站實測配置、紅石燈作為拉桿的唯一支撐、雙壓力板與最後安裝的預留門 |
+| `test_dry_watercourse` | 檢查手動注水排、河床、落水淨空、兩岸與末端擋水牆，並將水域視為障礙再檢查通路 |
+| `test_unseated_plate` | 石製壓力板只有側面接觸、腳下沒有地板時拒絕 |

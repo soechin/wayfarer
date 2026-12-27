@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -65,7 +67,56 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 			refuses(ctx, server, mcp);
 			buildsPartAfterPart(ctx, server, mcp);
 			goesOnWithAPart(ctx, server, mcp);
+			buildsCheckpoint(ctx, server, mcp, folder);
 		}
+	}
+
+	/** The Folded City checkpoint, translated onto the test floor. Support, controls and door in that order. */
+	private static void buildsCheckpoint(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Path folder) {
+		String name = "village/checkpoint.txt";
+		write(folder, name, """
+			# build 1
+			dark_prismarine at=98..106,0..3,50
+			open at=102,0..1,50
+			waxed_cut_copper at=101,0..2,50;103,0..2,50
+			sea_lantern at=99,1,50
+			redstone_lamp at=105,1,50
+			gold_block at=102,2,50
+			# build 2
+			open at=102,0..1,50
+			stone_pressure_plate at=102,0,49;102,0,51
+			lever[facing=south] at=105,1,51
+			# build 3
+			iron_door[facing=north] at=102,0,50
+			""");
+		build(ctx, server, 0, 6);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("dark_prismarine 25", "waxed_cut_copper 6", "sea_lantern", "redstone_lamp", "gold_block", "dirt 16",
+			"stone_pressure_plate 2", "lever", "iron_door"));
+		int part = 0;
+		for (int count : List.of(34, 3, 1)) {
+			String reply = mcp.call(ctx, "build_design", design(name, ++part));
+			checkFinished(count, reply.split("\\n")[0], "checkpoint part " + part);
+		}
+		BlockPos lamp = new BlockPos(3, FEET + 1, 2);
+		GotoDriver.teleport(ctx, server, 3, FEET, 5);
+		for (boolean lit : List.of(true, false)) {
+			JsonObject args = BlockScene.target(lamp.south());
+			args.addProperty("state", lit ? "on" : "off");
+			checkStart("OK block=lever ", mcp.call(ctx, "switch_block", args), "checkpoint signal");
+			ctx.waitFor(mc -> mc.level.getBlockState(lamp).getValue(BlockStateProperties.LIT) == lit);
+			if (server.computeOnServer(s -> s.overworld().getBlockState(lamp).getValue(BlockStateProperties.LIT)) != lit) {
+				throw new AssertionError("checkpoint lamp should be lit=" + lit);
+			}
+		}
+		BlockPos door = new BlockPos(0, FEET, 2);
+		for (int side : List.of(1, -1)) {
+			GotoDriver.teleport(ctx, server, 0, FEET, door.getZ() + side);
+			ctx.waitFor(mc -> mc.level.getBlockState(door).getValue(BlockStateProperties.OPEN));
+			GotoDriver.teleport(ctx, server, 0, FEET, door.getZ() + 3 * side);
+			ctx.waitFor(mc -> !mc.level.getBlockState(door).getValue(BlockStateProperties.OPEN));
+		}
+		digAsUsual(ctx, server);
 	}
 
 	/** Also without a world. */

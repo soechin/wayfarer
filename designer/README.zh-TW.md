@@ -11,6 +11,8 @@ python3 designer/designer.py validate --all
 python3 designer/designer.py draw sakuragi-academy
 ```
 
+[折城](projects/folded-city/README.zh-TW.md)占地 241 × 241 格，高 223 格。把指令中的主題換成 `folded-city` 即可。專案說明列出步行路線、三組自動門與燈號操作，以及完工後的注水位置。
+
 `generate`、`validate` 和 `draw` 都可以指定主題或使用 `--all`。先執行 `./gradlew build`，再於 `validate` 加上 `--wayfarer`，就能核對遊戲方塊與物品，並由 Java 解析器驗證兩組原點。
 
 | `designer/` 下的目錄 | 用途 |

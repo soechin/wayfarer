@@ -4091,3 +4091,8 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |
 | `test_multiple_projects` | Discovers two themes, generates and draws each, and keeps their files separate |
 | `test_generation_failure_keeps_prior_files` | A failed generation leaves the previous files intact |
+| `test_city_delivery` | Regenerates the city, checks the bounds in three axes, project descriptions and section spans, and parses the six SVG sheets |
+| `test_needle_gap_and_streets` | Follows the continuous street around the fold and checks the gap between the spires, cabin beds, mezzanines and summit marker |
+| `test_checkpoint_sequence` | Checks all three checkpoints for the tested layout, independent lamp support, two plates and a reserved door installed last |
+| `test_dry_watercourse` | Checks the manual water rows and the channel bed, drop clearance, banks and end wall, then rechecks walking with water blocking the channel |
+| `test_unseated_plate` | Rejects a stone pressure plate with side contact and no floor |

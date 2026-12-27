@@ -11,6 +11,8 @@ python3 designer/designer.py validate --all
 python3 designer/designer.py draw sakuragi-academy
 ```
 
+[The Folded City](projects/folded-city/README.md) covers 241 × 241 blocks and rises 223 blocks. Use `folded-city` with the same commands. The project guide includes the walking route, three automatic doors, switched signals and the water rows to place at the end.
+
 `generate`, `validate` and `draw` accept a project name or `--all`. After running `./gradlew build`, add `--wayfarer` to `validate` to check the client assets and call the Java blueprint parser at two origins.
 
 | Directory under `designer/` | Contents |
