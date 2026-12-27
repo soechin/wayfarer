@@ -161,6 +161,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkThere(server, "a column of 20 blocks", column);
 		digAsUsual(ctx, server);
 	}
+
 	/** From up there it is only 3 blocks to the top of the post, but it stands too far from the rock. */
 	private static void goesDownToWhereAHighPillarStands(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 0);
@@ -195,7 +196,8 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		digAtOnce(ctx, server);
 		String posts = "stone at=-6,251..255,0;0,251..255,0;6,251..255,0";
 		for (int x = -6; x <= 6; x += 6) fill(server, new BlockPos(x, FEET, 0), new BlockPos(x, FEET + 4, 0), "stone");
-		carry(ctx, server, 0, List.of("oak_log 3", "dirt 9"));
+		// Enough for all three, even when none is picked up again: what drops flies off to a side by chance.
+		carry(ctx, server, 0, List.of("oak_log 3", "dirt 18"));
 		var building = mcp.send("build", blocks("oak_log[axis=x] at=-6,256,0;0,256,0;6,256,0"));
 		Set<BlockPos> beside = new HashSet<>();
 		while (!building.isDone()) {
