@@ -123,9 +123,9 @@ final class Moving {
 		hasChanged();
 	}
 
-	/** From now on also looks for ways up all around, until something is done; answers whether that is new. */
-	boolean lookFarther() {
-		if (!stands.lookFarther()) return false;
+	/** From now on also looks for ways up all around, until something is done; answers whether there is one, and that is new. */
+	boolean lookFarther(Look look, Reachable tasks) {
+		if (!stands.lookFarther(look, tasks)) return false;
 		searches.clear();
 		return true;
 	}

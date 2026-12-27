@@ -191,6 +191,11 @@ final class WaysUp {
 		return around.computeIfAbsent(to, place -> Region.around(look.grid, place, Look.AROUND));
 	}
 
+	/** Whether there is any such way. */
+	boolean isAny() {
+		return !ways.isEmpty();
+	}
+
 	/** The soonest way up to that place, or null for one to which they get without any. */
 	WayUp to(Pos place) {
 		List<WayUp> all = ways.get(place);

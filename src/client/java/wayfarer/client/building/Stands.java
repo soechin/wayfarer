@@ -93,11 +93,11 @@ final class Stands {
 		farther = false;
 	}
 
-	/** From now on looks for ways up all around, too; answers whether that is new. */
-	boolean lookFarther() {
+	/** From now on looks for ways up all around, too, when there is one; answers whether that is new. */
+	boolean lookFarther(Look look, Reachable tasks) {
 		if (farther) return false;
-		farther = true;
-		return true;
+		farther = new WaysUp(look, box, near(tasks), helpers, this, true).isAny();
+		return farther;
 	}
 
 	/** Forgets all that was in vain. */
