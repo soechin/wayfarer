@@ -12,6 +12,7 @@ import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines.Block;
 import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.InVain;
 import wayfarer.core.building.Need;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -51,6 +52,8 @@ final class Helpers {
 	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
 	/** Those that could not be taken away. */
 	private final Set<Pos> stay = new HashSet<>();
+	/** From where which of them could not be, although it seemed so. */
+	private final InVain inVain;
 	/** What the building still takes, which none of them is made of. */
 	private List<Need> needs = List.of();
 	private int many;
@@ -63,6 +66,12 @@ final class Helpers {
 		blocks = new HelperBlocks(FloorBlocks.ALL, id -> Need.spare(needs, id, Materials.count(player, id)));
 		pillar = new Pillar(player, blocks);
 		access = new Access(player, _ -> false);
+		inVain = new InVain(player.blockInteractionRange());
+	}
+
+	/** Takes note that a block of the work has come or gone there. */
+	void changed(Pos block) {
+		inVain.changed(block);
 	}
 
 	/** Leaves to the building what it still takes from now on. */
@@ -255,8 +264,11 @@ final class Helpers {
 	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
 	 */
 	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft) {
-		for (Pos block : done(isLeft)) {
-			PathFinder.Result way = access.way(grid, place, block, from -> !(here && from.equals(place)) && isInSight(access.eyes(grid, from, 0), block, from));
+		List<Pos> all = done(isLeft);
+		// Of two places from which it only seems to be in sight, the one would lead to the other and back for ever.
+		if (here) all.forEach(block -> inVain.add(place, block));
+		for (Pos block : all) {
+			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from));
 			if (way.found()) return way.steps();
 			if (left.isEmpty()) stay.add(block);
 		}
@@ -269,6 +281,7 @@ final class Helpers {
 
 	void cleared(Pos block) {
 		beside.remove(block);
+		inVain.changed(block);
 	}
 
 	/** Leaves it where it is, because it could not be taken away. */

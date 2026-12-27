@@ -84,7 +84,10 @@ final class Moving {
 	void worked(Pos block) {
 		progress.worked();
 		hasChanged();
-		if (block != null) stands.changed(block);
+		if (block != null) {
+			stands.changed(block);
+			helpers.changed(block);
+		}
 		aims.clear();
 		busyUp = true;
 	}
