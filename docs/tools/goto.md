@@ -168,7 +168,7 @@ The error names the place nearest to the target among those the search reached, 
 - One beside it means that something is in between.
 - When the search stopped at its limit, there may be a nearer one.
 
-The hint is to call [make_path](make_path.md) with the same target. When the search stopped at its limit, it is to go to that nearest place first and to call `goto` again from there, and `make_path` comes after that.
+The hint is to call [make_path](make_path.md) with the same target. When the search stopped at its limit, it is to go to that nearest place first and to call `goto` again from there, and `make_path` comes after that. A player who is at that nearest place already gets the hint for `make_path` at once.
 
 ### No way out
 
@@ -443,7 +443,7 @@ Targets that cannot be walked to:
 - From a chest: the same error. With dirt placed right above the chest, as the hint says for it, `goto` arrives, and the chest is still there.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
-- The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place.
+- The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place. From beside the pillar, which is that place, the hint is `make_path` at once.
 
 Pausing and cancelling:
 

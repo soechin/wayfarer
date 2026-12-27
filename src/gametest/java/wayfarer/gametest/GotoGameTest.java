@@ -288,6 +288,11 @@ public class GotoGameTest implements FabricClientGameTest {
 			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z
 			+ " | hint=call goto to that nearest place first, then call it again; when that fails too, " + MAKE_PATH,
 			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar");
+		// From that nearest place, another walk to it changes nothing.
+		teleport(ctx, server, pillar - 1, ground, z);
+		check("ERR NO_PATH | no walking route to " + pillar + "," + (ground + WALL_HEIGHT) + "," + z + " found within the search limit;"
+			+ " the nearest place found is " + (pillar - 1) + "," + ground + "," + z + " | hint=" + MAKE_PATH,
+			mcp.call(ctx, "goto", target(pillar, ground + WALL_HEIGHT, z)), "for the top of a pillar from beside it");
 	}
 
 	private static McpTestClient connect() {

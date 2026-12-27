@@ -248,7 +248,8 @@ public final class Walking {
 			case NO_WAY_OUT -> ToolResult.error(ErrorCode.NO_PATH, noRoute + ": you cannot walk out of the area you are in; the nearest place"
 				+ " you can reach is " + text(result.nearest()), otherwise);
 			case TOO_FAR_TO_SEARCH -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " found within the search limit; the nearest place found is "
-				+ text(result.nearest()), otherwise == null ? null : "call goto to that nearest place first, then call it again; when that fails too, " + otherwise);
+				+ text(result.nearest()), otherwise == null || result.nearest().equals(start) ? otherwise
+				: "call goto to that nearest place first, then call it again; when that fails too, " + otherwise);
 		};
 	}
 
