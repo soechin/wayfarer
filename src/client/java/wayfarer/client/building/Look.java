@@ -164,7 +164,9 @@ final class Look {
 	 * Whether a player who is up there does not get down any more when that block is there: back to the pillar over which they have got up, or from the foot
 	 * of one that stands on the building back to the one before it.
 	 */
-	boolean cutsPillar(Pos from, Pos block) {
+	boolean cutsPillar(Pos at, Pos block) {
+		// Whoever is on top of a pillar takes it away under their feet, and goes back from where it stood.
+		Pos from = at.equals(place) ? foot : at;
 		boolean beside = helpers.hold(place) && up().containsKey(from);
 		if (!beside && top == null || !isUp(from)) return false;
 		if (backs == null) backs = backs();
