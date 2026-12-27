@@ -1163,6 +1163,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whereTwoEntriesNameTheSamePlaceTheLaterOneCounts` | 寫在牆後面的玻璃會取代石頭，寫在前面的不會 |
 | `openTakesPlacesOutOfTheEntriesBeforeIt` | 那裡不放東西，除非後面又寫到 |
 | `itsBoxHasAllThatIsPlaced` | 包住全部方塊的最小範圍；後來拿掉的不算 |
+| `aBoxCanHaveTheSecondHalvesInItAsWell` | 門的上半部和床頭只算在其中一種範圍裡 |
 | `itsLinesCanBeReadAgain` | 寫過的內容，一項一行，讀回來是同樣的設計 |
 | `twoAreEqualWhenTheSameBlocksGoToTheSamePlaces` | 寫法不同也算一樣；位置或方塊不同就不一樣 |
 | `aDoorMakesRoomForItsUpperHalf` | 牆上的門也會占用上面那一格 |
@@ -3830,8 +3831,8 @@ AI 是不是正在玩，思考時也算。
 | `rejectsBadOrDuplicateNames` | 名稱重複，或有大寫和連字號時會拒絕 |
 | `rejectsADescriptionThatTheClientWouldCutOff` | 4,096 個字元的說明可以用，更長的會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
-| `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
 | `anArgumentThatTheToolDoesNotKnowIsRefusedWithoutRunningTheHandler` | 把 `count` 寫成 `cout`：原因會指出它並列出有哪些參數，工具不會執行 |
+| `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |
 | `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
 | `newsWaitsWhenNobodyReadsTheSuccess` | AI 已經取消的呼叫，成功了也不附事件；下一次成功最後會附上 |

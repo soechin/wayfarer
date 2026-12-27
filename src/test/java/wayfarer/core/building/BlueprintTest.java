@@ -36,6 +36,13 @@ class BlueprintTest {
 	}
 
 	@Test
+	void aBoxCanHaveTheSecondHalvesInItAsWell() {
+		Blueprint design = read("stone at=0..2,64,0 oak_door at=1,65,0 red_bed[facing=west] at=0,64,3");
+		assertEquals(new Box(0, 64, 0, 2, 65, 3), design.box());
+		assertEquals(new Box(-1, 64, 0, 2, 66, 3), design.boxWithHalves());
+	}
+
+	@Test
 	void itsLinesCanBeReadAgain() {
 		Blueprint design = read("- minecraft:stone n=9 at=2..0,64,0; open at=1,64,0\noak_stairs[facing=east, half=top] at=1,65,0");
 		assertEquals(List.of("stone at=0..2,64,0", "open at=1,64,0", "oak_stairs[facing=east,half=top] at=1,65,0"), design.lines());

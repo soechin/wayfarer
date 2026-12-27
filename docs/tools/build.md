@@ -129,6 +129,7 @@ Before the first block:
   The hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
 - `air`: it takes nothing away.
 - More than 4,000 blocks that are still to be placed.
+- A place above or below the world, also when only the upper half of a door would be there.
 
 ## How it works
 
@@ -286,7 +287,7 @@ On the same floor.
 - A statue of four blocks of iron and a carved pumpkin: the pumpkin is left with the reason, and there is no golem.
 - A torch in a pool of water, which washes it away: it is tried three times at most and left with the reason, and the wall beside the pool is built.
 - A server that takes every block back: the error says so.
-- The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it.
+- The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it. The same for a design that reaches above or below the world, also with `only_count=true`: it is not remembered.
 
 ### BuildHelpersGameTest
 

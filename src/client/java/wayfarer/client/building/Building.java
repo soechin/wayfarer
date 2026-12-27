@@ -90,7 +90,9 @@ public final class Building {
 
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {
 		ToolResult elsewhere = before == null ? null : before.refusal(player.level().dimension().identifier().toString());
-		return elsewhere != null ? elsewhere : Materials.refusal(player, design.blocks().values());
+		if (elsewhere != null) return elsewhere;
+		ToolResult outside = Plot.outsideWorld(player, "the design", design.boxWithHalves());
+		return outside != null ? outside : Materials.refusal(player, design.blocks().values());
 	}
 
 	private static Site site(LocalPlayer player, Blueprint design) {

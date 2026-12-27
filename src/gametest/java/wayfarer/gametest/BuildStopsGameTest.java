@@ -294,12 +294,26 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | no item places water_cauldron, only cauldron | hint=write cauldron instead of water_cauldron", mcp.call(ctx, "build",
 			blocks("cauldron at=1,251,0\nwater_cauldron at=0,251,0")), "what is made of a placed block");
 		checkStart("ERR INVALID_ARGUMENT | water_bucket is an item and no block | ", mcp.call(ctx, "build", blocks("water_bucket at=0,251,0")), "an item that is used");
+		refusesWhatIsOutsideTheWorld(ctx, mcp);
 		checkStart("ERR INVALID_ARGUMENT | no unfinished building is remembered in this world | ", mcp.call(ctx, "build", new JsonObject()), "nothing to go on with");
 		checkThere(server, "after refusals");
 		// An island of its own.
 		fill(server, new BlockPos(40, Y, 0), new BlockPos(40, Y, 0), "stone");
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: no open way leads to a place from which you see and reach it; ",
 			mcp.call(ctx, "build", blocks("oak_planks at=40,251,0")), "a place without a way to it");
+	}
+
+	/** Also when the AI only counts, because the design would be remembered then. */
+	private static void refusesWhatIsOutsideTheWorld(ClientGameTestContext ctx, McpTestClient mcp) {
+		int highest = ctx.computeOnClient(mc -> mc.level.getMaxY());
+		int lowest = ctx.computeOnClient(mc -> mc.level.getMinY());
+		for (String outside : List.of("oak_planks at=0,251.." + (highest + 1) + ",0", "oak_planks at=0," + (lowest - 1) + ",0", "oak_door[facing=north] at=0," + highest + ",0")) {
+			for (boolean count : new boolean[] {false, true}) {
+				JsonObject design = blocks(outside);
+				design.addProperty("only_count", count);
+				check("ERR INVALID_ARGUMENT | the design reaches outside the world", mcp.call(ctx, "build", design), outside + ", only_count=" + count);
+			}
+		}
 	}
 
 	/**

@@ -8,6 +8,7 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IntSummaryStatistics;
@@ -17,6 +18,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What the AI wants to be built: which block goes where. Two are equal when the same blocks go to the same places, however that is written. */
 public final class Blueprint {
@@ -101,9 +103,19 @@ public final class Blueprint {
 
 	/** The smallest box with all of them in it. */
 	public Box box() {
-		IntSummaryStatistics x = blocks.keySet().stream().mapToInt(Pos::x).summaryStatistics();
-		IntSummaryStatistics z = blocks.keySet().stream().mapToInt(Pos::z).summaryStatistics();
-		return new Box(x.getMin(), blocks.firstKey().y(), z.getMin(), x.getMax(), blocks.lastKey().y(), z.getMax());
+		return around(blocks.keySet());
+	}
+
+	/** The same with the second halves of doors and beds as well. */
+	public Box boxWithHalves() {
+		return around(Stream.concat(blocks.keySet().stream(), comes.keySet().stream()).toList());
+	}
+
+	private static Box around(Collection<Pos> places) {
+		IntSummaryStatistics x = places.stream().mapToInt(Pos::x).summaryStatistics();
+		IntSummaryStatistics y = places.stream().mapToInt(Pos::y).summaryStatistics();
+		IntSummaryStatistics z = places.stream().mapToInt(Pos::z).summaryStatistics();
+		return new Box(x.getMin(), y.getMin(), z.getMin(), x.getMax(), y.getMax(), z.getMax());
 	}
 
 	/** What the AI has written, with a line for each entry, as it can be read again. */

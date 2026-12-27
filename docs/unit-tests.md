@@ -1163,6 +1163,7 @@ Which block goes where, out of what the AI has written.
 | `whereTwoEntriesNameTheSamePlaceTheLaterOneCounts` | Glass after the wall replaces a stone, and glass before it does not |
 | `openTakesPlacesOutOfTheEntriesBeforeIt` | Nothing is placed there, unless a later entry names it again |
 | `itsBoxHasAllThatIsPlaced` | The smallest box around all blocks; what is taken out again does not count |
+| `aBoxCanHaveTheSecondHalvesInItAsWell` | The upper half of a door and the head of a bed are in one of the two boxes only |
 | `itsLinesCanBeReadAgain` | What was written, a line for each entry, gives the same design again |
 | `twoAreEqualWhenTheSameBlocksGoToTheSamePlaces` | Written in another way it is the same; with another place or block it is not |
 | `aDoorMakesRoomForItsUpperHalf` | A door in a wall takes the place above it as well |
@@ -3830,8 +3831,8 @@ Registering tools and running them.
 | `rejectsBadOrDuplicateNames` | A name used twice, or with capitals and dashes, is refused |
 | `rejectsADescriptionThatTheClientWouldCutOff` | A description of 4,096 characters is taken, one that is longer is refused |
 | `callPassesTheArguments` | The tool gets its arguments |
-| `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
 | `anArgumentThatTheToolDoesNotKnowIsRefusedWithoutRunningTheHandler` | `cout` instead of `count`: the reason names it and those that there are, and the tool does not run |
+| `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |
 | `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
 | `newsWaitsWhenNobodyReadsTheSuccess` | A success of a call that the AI has cancelled has no events; the next success ends with them |
