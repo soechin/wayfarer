@@ -310,7 +310,7 @@ On the same floor.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
 - The same when there is a ledge meanwhile from which one jumps down, but not up again.
-- The same in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
+- The same by hand in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.
@@ -361,7 +361,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
-- A tower with a ladder through three closed rooms up to the roof, in creative mode: finished, with every piece of the ladder.
+- A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.

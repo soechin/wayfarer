@@ -303,10 +303,11 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		finishOnARock(ctx, server, mcp, "beside a ledge", ledge);
 	}
 
-	/** No fall hurts them there, but whoever jumped down would get at the lowest blocks of the pillar only. */
+	/** No fall hurts them there, but whoever jumped down would get at the lowest blocks of the pillar only. They may not use commands, so they build by hand. */
 	private static void getsDownOverAHighPillarInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -7);
 		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
 		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 259, 4), "stone");
 		String layer = "oak_planks at=-4..4,260,-4..4";
 		var building = mcp.send("build", blocks(layer));

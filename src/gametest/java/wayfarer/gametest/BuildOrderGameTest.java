@@ -120,11 +120,12 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 
 	/**
 	 * From below, one piece of the ladder in the closed room above is only just in reach, and the one below it hides it. In creative mode, because in survival
-	 * the hand does not get there at all, so that it is placed before the room is closed.
+	 * the hand does not get there at all, so that it is placed before the room is closed. Without commands, because with these nothing is built by hand.
 	 */
 	private static void ladderThroughClosedRooms(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -5);
 		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
 		String tower = """
 			oak_planks at=-3..3,251..262,-3;-3..3,251..262,3;-3,251..262,-2..2;3,251..262,-2..2;-2..2,254,-2..2;-2..2,258,-2..2;-2..2,262,-2..2
 			ladder[facing=south] at=2,251..262,-2
