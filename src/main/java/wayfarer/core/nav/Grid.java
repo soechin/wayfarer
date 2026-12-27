@@ -5,10 +5,21 @@ import java.util.List;
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
 @FunctionalInterface
 public interface Grid {
+	/** Which block is where, for {@link #with}. */
+	@FunctionalInterface
+	interface Cells {
+		Cell cell(int x, int y, int z);
+	}
+
 	Cell cell(int x, int y, int z);
 
 	default Cell cell(Pos p) {
 		return cell(p.x(), p.y(), p.z());
+	}
+
+	/** The same world with these blocks. */
+	default Grid with(Cells cells) {
+		return new Changed(this, cells);
 	}
 
 	/**
@@ -18,13 +29,13 @@ public interface Grid {
 	 * head, where a jump would get into it.
 	 */
 	default Grid leaving(Pos feet) {
-		return (x, y, z) -> {
+		return with((x, y, z) -> {
 			Cell cell = cell(x, y, z);
 			if (x != feet.x() || z != feet.z()) return cell;
 			boolean inBody = y >= feet.y() && y < feet.y() + Body.HEIGHT;
 			boolean leaves = cell.kind() == Cell.Kind.PORTAL || (cell.kind() == Cell.Kind.HARMFUL || cell.kind() == Cell.Kind.COBWEB) && inBody;
 			return leaves ? Cell.OPEN : cell;
-		};
+		});
 	}
 
 	/**
@@ -36,28 +47,28 @@ public interface Grid {
 	default Grid standingOn(Pos ground, double y) {
 		if (ground == null) return this;
 		Grid leaving = leaving(new Pos(ground.x(), (int) Math.floor(y), ground.z()));
-		return (atX, atY, atZ) -> {
+		return with((atX, atY, atZ) -> {
 			Cell cell = leaving.cell(atX, atY, atZ);
 			boolean isGround = atX == ground.x() && atY == ground.y() && atZ == ground.z();
 			return isGround && cell.kind() == Cell.Kind.HARMFUL ? Cell.SOLID : cell;
-		};
+		});
 	}
 
 	/** The same world for a player who is to get into water: at its surface there is room for them, and what is below holds them up. */
 	default Grid intoWater() {
-		return (x, y, z) -> {
+		return with((x, y, z) -> {
 			Cell cell = cell(x, y, z);
 			if (!cell.isWater()) return cell;
 			return cell(x, y + 1, z).isWater() ? Cell.SOLID : Cell.OPEN;
-		};
+		});
 	}
 
 	/** The same world for whoever leads around doors: a doorway is avoided, whether the door is open or not. */
 	default Grid withoutDoorways() {
-		return (x, y, z) -> {
+		return with((x, y, z) -> {
 			Cell cell = cell(x, y, z);
 			return cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
-		};
+		});
 	}
 
 	/**
@@ -65,16 +76,16 @@ public interface Grid {
 	 * water gets out of it wherever they can.
 	 */
 	default Grid andBack() {
-		Grid grid = this;
-		return new Grid() {
-			@Override
-			public Cell cell(int x, int y, int z) {
-				return grid.cell(x, y, z);
-			}
-
+		return new Changed(this, this::cell) {
 			@Override
 			public double delay(Pos before, Pos place, Pos next) {
-				return swims(place) || Moves.canClimb(place(next), place(place)) ? grid.delay(before, place, next) : Double.POSITIVE_INFINITY;
+				return swims(place) || Moves.canClimb(place(next), place(place)) ? super.delay(before, place, next) : Double.POSITIVE_INFINITY;
+			}
+
+			/** Farther down than that they do not go, so there is no need to look there. */
+			@Override
+			public int mostDrop() {
+				return Body.MAX_DROP;
 			}
 		};
 	}
@@ -102,6 +113,11 @@ public interface Grid {
 	/** How many ticks it takes to place so many blocks in {@code foot} and to take them away again from above, without end if that is not possible. */
 	default double lift(Pos foot, int blocks) {
 		return Double.POSITIVE_INFINITY;
+	}
+
+	/** How many whole blocks the player can fall without being hurt. */
+	default int mostDrop() {
+		return Body.MAX_DROP;
 	}
 
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */

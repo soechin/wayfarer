@@ -58,7 +58,7 @@ A move goes one block north, east, south or west.
 |---|---|
 | Walk | The feet end at most 0.6 blocks higher or lower, as from slab to slab or on stairs |
 | Jump | Up to about 1.25 blocks up |
-| Drop | Less than 4 blocks down, which does no damage |
+| Drop | Less than 4 blocks down, which does no damage. Any height for a player whom no fall hurts, as in creative mode |
 | [Climb](#climbing-walls) | Up a wall of 2 or 3 blocks, when the player carries blocks for it |
 
 The head needs room at the higher of the two heights, on both blocks.
@@ -132,7 +132,7 @@ The route stays one block away from danger, where there is another way that is n
 | Danger | A step from a place beside it counts as |
 |---|---|
 | What hurts: lava, fire, soul fire, campfires, magma blocks, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
-| A drop of 4 blocks or more | 2 steps |
+| A drop of 4 blocks or more, unless no fall hurts the player | 2 steps |
 
 - Where there is no other way, the player walks right past.
 - Mobs are not taken into account.
@@ -393,7 +393,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 ### On purpose
 
 - It does not climb a wall of 4 blocks or more. From 2 blocks under the feet the player gets down again without harm, and from more they would not.
-- It does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter.
+- A player whom a fall hurts does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter. One who may fly, as in creative mode, takes no damage (vanilla `Player.causeFallDamage`) and drops from any height, also where there is no way back up.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
 - It opens doors whatever is behind them, such as mobs.
@@ -575,6 +575,7 @@ Errors:
 - With Slowness VI, a row of 64 blocks takes longer than 140 seconds: the reply is `STUCK` with the hint to go on, and the same goto, without the effect, then arrives.
 - Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down, with the hint to call it again.
 - A player who hangs in a cobweb above the ground gets the `NO_PATH` error that names it. After `break_block` there, the same goto arrives.
+- From the top of a tower of 90 blocks there is no way down in survival mode. In creative mode the player drops to the foot of it, and walks on to the target.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 
 Keyboard:

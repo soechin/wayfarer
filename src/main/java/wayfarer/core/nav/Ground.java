@@ -64,7 +64,7 @@ public final class Ground {
 
 	/** The place below feet that are in the air, or null when it is too far down. */
 	Pos below(Pos feet) {
-		for (int down = 0; down <= Body.MAX_DROP; down++) {
+		for (int down = 0; down <= grid.mostDrop(); down++) {
 			if (grid.place(feet.down(down)) != null) return feet.down(down);
 		}
 		return null;
@@ -78,11 +78,11 @@ public final class Ground {
 		Place from = grid.place(feet);
 		if (feet.x() == x && feet.z() == z) return new Column(Side.FREE, feet, from.floor(), Gap.of(grid, from.room(from.floor())));
 		int y = feet.y();
-		for (Pos pos = new Pos(x, Moves.highest(from), z); pos.y() >= y - Body.MAX_DROP - 1; pos = pos.down(1)) {
+		for (Pos pos = new Pos(x, Moves.highest(from), z); pos.y() >= y - grid.mostDrop() - 1; pos = pos.down(1)) {
 			Cell in = grid.cell(pos);
 			Place to = Place.of(pos, in, grid.cell(pos.down(1)));
 			if (to != null) {
-				double step = Moves.step(from, to);
+				double step = Moves.step(from, to, grid.mostDrop());
 				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) {
 					Gap gap = Gap.of(grid, to.room(Math.max(from.floor(), to.floor())));
 					return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor(), gap);

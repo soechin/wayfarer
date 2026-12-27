@@ -34,6 +34,7 @@ Where the feet are, and what room the body needs there.
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
@@ -88,6 +89,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
 | `stepsDownIntoADoorway` | Half a block down into a doorway, as from a slab, is possible |
+| `whoIsNotHurtByFallsDropsAsDeepAsTheyLike` | A drop of 40 blocks is possible for a player whom no fall hurts, but not through a fire on the way |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
@@ -259,6 +261,7 @@ Which routes there are and which one is chosen.
 | `keepsAwayFromWhatHurts` | The route goes around the places beside something that hurts, be it level with the floor, the feet or the head |
 | `keepsAwayFromADropThatHurts` | The same beside a pit 4 blocks deep |
 | `walksAlongADropThatDoesNotHurt` | Beside a pit 3 blocks deep the route stays straight |
+| `walksAlongAnyDropWhenNoFallHurts` | Beside a pit of 30 blocks the route goes straight on when no fall hurts the player |
 | `walksPastDangerWhenThereIsNoOtherWay` | On a path one block wide beside something that hurts, there still is a route |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | Unloaded blocks stop the route like blocks to avoid |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
@@ -319,6 +322,7 @@ What to do in one tick, and when the walk ends.
 | `brakesInTheAirOnTheWayDown` | On the way down to the target it brakes in the air as well |
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
 | `isStuckWhenAStepTakesTooLong` | After 50 ticks on one step the walk ends as stuck |
+| `whoFallsDeepIsNotStuck` | A fall of 99 blocks takes longer than a step may, and the player is not stuck; `maxTicks` counts the fall |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
 | `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk of a player who has to keep to the steps |
 | `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
@@ -553,6 +557,7 @@ A route with the doors and the walls to climb on it.
 | `findsTheWallsThatAreTooHighForAJump` | A wall is found on the route with its foot and the blocks it takes, and a step of one block is none |
 | `theWayOutOfWaterIsNoWall` | Out of the water onto the shore there is no climb |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
+| `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
 
 ### RouteSearchTest

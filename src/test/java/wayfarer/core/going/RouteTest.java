@@ -125,6 +125,16 @@ class RouteTest {
 		assertEquals(4 * Walker.STEP_TICKS + 3 * Walker.maxTicks(1) + 2 * SwitchRules.Kind.DOOR.maxTicks(), route(DoorScene.of(DOOR), -2, 2).maxTicks());
 	}
 
+	/** From a block on a pillar of 20 down to the floor. */
+	@Test
+	void aDeepFallAddsItsTime() {
+		DoorScene scene = new DoorScene();
+		scene.world.withoutFallDamage().column(0, 1, 0, 20);
+		Route route = scene.find(new RouteSearch(), new Pos(0, 21, 0), new Pos(0, 1, 1)).route();
+		assertEquals(List.of(new Pos(0, 21, 0), new Pos(0, 1, 1)), route.places());
+		assertEquals(Walker.STEP_TICKS + Walker.fallTicks(route.places()) + Walker.maxTicks(1), route.maxTicks());
+	}
+
 	@Test
 	void showsWhatIsAheadToTheEnd() {
 		DoorScene scene = DoorScene.of(DOOR);

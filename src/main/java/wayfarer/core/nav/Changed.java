@@ -1,0 +1,42 @@
+package wayfarer.core.nav;
+
+/** A world with some blocks instead of others. All else that is to be known of it stays as it is. */
+class Changed implements Grid {
+	private final Grid world;
+	private final Cells cells;
+
+	Changed(Grid world, Cells cells) {
+		this.world = world;
+		this.cells = cells;
+	}
+
+	@Override
+	public Cell cell(int x, int y, int z) {
+		return cells.cell(x, y, z);
+	}
+
+	@Override
+	public boolean canEndAt(Pos place) {
+		return world.canEndAt(place);
+	}
+
+	@Override
+	public double delay(Pos before, Pos place, Pos next) {
+		return world.delay(before, place, next);
+	}
+
+	@Override
+	public int mostLift() {
+		return world.mostLift();
+	}
+
+	@Override
+	public double lift(Pos foot, int blocks) {
+		return world.lift(foot, blocks);
+	}
+
+	@Override
+	public int mostDrop() {
+		return world.mostDrop();
+	}
+}

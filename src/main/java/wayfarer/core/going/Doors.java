@@ -98,6 +98,11 @@ final class Doors implements Grid {
 	}
 
 	@Override
+	public int mostDrop() {
+		return world.mostDrop();
+	}
+
+	@Override
 	public boolean canEndAt(Pos place) {
 		return at(place) == null;
 	}

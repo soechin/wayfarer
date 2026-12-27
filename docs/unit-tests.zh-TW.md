@@ -34,6 +34,7 @@
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
+| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
@@ -88,6 +89,7 @@
 | `theLeafBarsAlsoAboveTheFeet` | 站在靈魂砂上、腳比門低時也一樣 |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | 可以往上跳進門口，不會往下掉進門口 |
 | `stepsDownIntoADoorway` | 可以往下走半格進門口，例如從半磚上 |
+| `whoIsNotHurtByFallsDropsAsDeepAsTheyLike` | 摔不傷的玩家可以往下掉 40 格，但半路上有火就不行 |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
@@ -259,6 +261,7 @@
 | `keepsAwayFromWhatHurts` | 會傷人的方塊不管在地面、腳或頭的高度，路線都會繞開它旁邊 |
 | `keepsAwayFromADropThatHurts` | 旁邊是 4 格深的坑時也一樣 |
 | `walksAlongADropThatDoesNotHurt` | 旁邊是 3 格深的坑時照樣直走 |
+| `walksAlongAnyDropWhenNoFallHurts` | 玩家摔不傷時，就算旁邊是 30 格深的坑，路線也直直過去 |
 | `walksPastDangerWhenThereIsNoOtherWay` | 一格寬的路旁邊有會傷人的方塊，仍然找得到路 |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | 未載入的方塊跟要避開的方塊一樣走不過去 |
 | `startAndGoalMustBePlacesToStand` | 起點或目標在半空中，或目標沒有頭的空間時，各有對應的錯誤 |
@@ -319,6 +322,7 @@
 | `brakesInTheAirOnTheWayDown` | 往下到目標時，在空中也會煞車 |
 | `arrivesOnlyIfItsBodyStaysInTheGoal` | 身體有一部分在目標格外（就算快要滑進去），或快要滑出去時，都不算到達 |
 | `isStuckWhenAStepTakesTooLong` | 同一步超過 50 tick 就算卡住 |
+| `whoFallsDeepIsNotStuck` | 往下掉 99 格比一步能用的時間還久，但不算卡住；`maxTicks` 也算進去 |
 | `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | 每一步重新計時；一直停不下來的走路剛好在 `maxTicks` 結束 |
 | `endsWhenMovedOffTheRoute` | 必須照著格子走的玩家，站到路線旁邊、前面、下面或上面，走路就結束 |
 | `goesOnWhileItBouncesAboveTheRoute` | 人在路線上方的空中時繼續走，落地後也一樣 |
@@ -553,6 +557,7 @@
 | `findsTheWallsThatAreTooHighForAJump` | 找得到路上的牆、牆腳在哪裡、要墊幾塊；一格高的台階不算 |
 | `theWayOutOfWaterIsNoWall` | 從水裡上岸不算爬牆 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
+| `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
 
 ### RouteSearchTest

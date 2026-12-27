@@ -31,6 +31,49 @@ class GridTest {
 	}
 
 	@Test
+	void otherBlocksChangeNothingElse() {
+		Grid world = new Grid() {
+			@Override
+			public Cell cell(int x, int y, int z) {
+				return Cell.OPEN;
+			}
+
+			@Override
+			public boolean canEndAt(Pos place) {
+				return false;
+			}
+
+			@Override
+			public double delay(Pos before, Pos place, Pos next) {
+				return 7;
+			}
+
+			@Override
+			public int mostLift() {
+				return 2;
+			}
+
+			@Override
+			public double lift(Pos foot, int blocks) {
+				return 30;
+			}
+
+			@Override
+			public int mostDrop() {
+				return 100;
+			}
+		};
+		Grid changed = world.with((_, _, _) -> Cell.SOLID).withoutDoorways();
+		assertEquals(Cell.SOLID, changed.cell(IN));
+		assertFalse(changed.canEndAt(IN));
+		assertEquals(7, changed.delay(null, IN, ABOVE));
+		assertEquals(2, changed.mostLift());
+		assertEquals(30, changed.lift(IN, 1));
+		assertEquals(100, changed.mostDrop());
+		assertEquals(Body.MAX_DROP, world.andBack().mostDrop(), "nobody walks back up from farther down");
+	}
+
+	@Test
 	void aPlayerInAPortalStandsThereButOthersDoNot() {
 		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.PORTAL).set(x, 2, 0, Cell.PORTAL);
 		assertFalse(grid.standable(ABOVE));

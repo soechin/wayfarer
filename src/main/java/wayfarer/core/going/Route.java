@@ -100,7 +100,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	 */
 	int maxTicks() {
 		int clicks = 2 * doors.size();
-		return last() * Walker.STEP_TICKS + (clicks + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
+		return last() * Walker.STEP_TICKS + Walker.fallTicks(places) + (clicks + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
 	}
 
 	/** How far a player has come on it who has reached the place with that index. */

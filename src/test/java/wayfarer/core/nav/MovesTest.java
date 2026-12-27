@@ -140,6 +140,16 @@ class MovesTest {
 	}
 
 	@Test
+	void whoIsNotHurtByFallsDropsAsDeepAsTheyLike() {
+		grid.set(1, -40, 0, Cell.SOLID);
+		assertEquals(List.of(), reached(START));
+		grid.withoutFallDamage();
+		assertEquals(List.of(new Pos(1, -39, 0)), reached(START));
+		grid.set(1, -20, 0, Cell.HARMFUL);
+		assertEquals(List.of(), reached(START), "not through a fire");
+	}
+
+	@Test
 	void stairsAreTwoHalfStepsFromTheirLowSideOnly() {
 		Pos beside = new Pos(0, 1, 1);
 		Pos onStairs = new Pos(1, 2, 1);

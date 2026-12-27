@@ -43,7 +43,7 @@ public final class Danger {
 	 * around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
-		for (int y = feet + 1; y >= feet - Body.MAX_DROP - 1; y--) {
+		for (int y = feet + 1; y >= feet - grid.mostDrop() - 1; y--) {
 			Cell cell = grid.cell(x, y, z);
 			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;
 			if (!cell.hasRoom()) return 1;

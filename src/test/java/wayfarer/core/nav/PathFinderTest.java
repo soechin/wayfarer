@@ -131,6 +131,11 @@ class PathFinderTest {
 	}
 
 	@Test
+	void walksAlongAnyDropWhenNoFallHurts() {
+		assertEquals(4, PathFinder.find(besideAPit(30).withoutFallDamage(), START, new Goal(4, 1, 0)).steps().size(), "straight ahead");
+	}
+
+	@Test
 	void walksPastDangerWhenThereIsNoOtherWay() {
 		TestGrid g = TestGrid.flat(0, 2, 0);
 		for (int x = 0; x <= 2; x++) g.set(x, 0, 1, Cell.HARMFUL);

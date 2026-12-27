@@ -17,6 +17,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 
@@ -38,6 +39,7 @@ public final class LevelGrid implements Grid {
 	 * one to the west and north where the player could still stand.
 	 */
 	private final WorldBorder border;
+	private final int mostDrop;
 
 	public LevelGrid(ClientLevel level) {
 		this(level, _ -> null);
@@ -46,7 +48,10 @@ public final class LevelGrid implements Grid {
 	private LevelGrid(ClientLevel level, Function<String, Cell> instead) {
 		this.level = level;
 		this.instead = instead;
-		border = holdsBack(Minecraft.getInstance().player) ? level.getWorldBorder() : null;
+		LocalPlayer player = Minecraft.getInstance().player;
+		border = holdsBack(player) ? level.getWorldBorder() : null;
+		// Vanilla: no fall hurts a player who may fly (Player.causeFallDamage). None is deeper than the world is high.
+		mostDrop = player.getAbilities().mayfly ? level.getHeight() : Body.MAX_DROP;
 	}
 
 	/** Whether the border of the world is a wall for the player. Vanilla: only from within ({@code WorldBorder.isInsideCloseToBorder}). */
@@ -89,6 +94,11 @@ public final class LevelGrid implements Grid {
 			if (!state.getBlock().hasDynamicShape()) known.put(state, cell);
 		}
 		return cell;
+	}
+
+	@Override
+	public int mostDrop() {
+		return mostDrop;
 	}
 
 	/** What a block would be there. */

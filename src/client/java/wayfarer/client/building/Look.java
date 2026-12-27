@@ -83,7 +83,7 @@ final class Look {
 	}
 
 	private Grid without(Set<Pos> gone) {
-		return gone.isEmpty() ? blocks : (x, y, z) -> gone.contains(new Pos(x, y, z)) ? Cell.OPEN : blocks.cell(x, y, z);
+		return gone.isEmpty() ? blocks : blocks.with((x, y, z) -> gone.contains(new Pos(x, y, z)) ? Cell.OPEN : blocks.cell(x, y, z));
 	}
 
 	/** Where the player gets to once they are down from the pillar, also over those that they have left before. */
@@ -217,7 +217,7 @@ final class Look {
 		Grid then = finished(finished);
 		Box box = plot.box();
 		Box all = new Box(box.x1() - near, box.y1(), box.z1() - near, box.x2() + near, box.y2(), box.z2() + near);
-		Grid around = ((Grid) (x, y, z) -> WaysOut.isAt(all, new Pos(x, y, z)) ? then.cell(x, y, z) : Cell.AVOID).andBack();
+		Grid around = then.with((x, y, z) -> WaysOut.isAt(all, new Pos(x, y, z)) ? then.cell(x, y, z) : Cell.AVOID).andBack();
 		List<Pos> places = region().ticks().keySet().stream().filter(around::standable).toList();
 		if (places.isEmpty()) return List.of();
 		Region reached = Region.around(around, places.stream().filter(place -> !plot.isWithin(place)).findFirst().orElse(places.getFirst()), AROUND);
@@ -260,7 +260,7 @@ final class Look {
 	 * away from where they are now, either.
 	 */
 	boolean leavesWayDown(Pos last) {
-		Grid after = (x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z);
+		Grid after = blocks.with((x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z));
 		Region now = Region.around(blocks, place, AROUND);
 		return WaysOut.isClosedIn(now, 0, plot::isWithin) || !WaysOut.isClosedIn(Region.around(after, last, AROUND), now.ticks().size(), plot::isWithin);
 	}
@@ -306,11 +306,11 @@ final class Look {
 	/** The world as it is now for one who opens the doors on their way, as goto does. One that no hand opens is as it is. */
 	static Grid throughDoors(LocalPlayer player) {
 		Grid blocks = Walking.around(player);
-		return (x, y, z) -> {
+		return blocks.with((x, y, z) -> {
 			Cell cell = blocks.cell(x, y, z);
 			return cell.kind() == Cell.Kind.DOORWAY && player.level().getBlockState(new BlockPos(x, y, z)).getBlock() instanceof DoorBlock door
 				&& door.type().canOpenByHand() ? Cell.doorway(0, 0) : cell;
-		};
+		});
 	}
 
 	/** Whether the player is in a closed room now. They can open its doors. */

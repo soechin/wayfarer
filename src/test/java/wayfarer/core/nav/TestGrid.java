@@ -8,6 +8,7 @@ public final class TestGrid implements Grid {
 	private final Map<Pos, Cell> cells = new HashMap<>();
 	private final int min;
 	private final int max;
+	private int mostDrop = Body.MAX_DROP;
 
 	/** Loaded where min <= x, z <= max. */
 	TestGrid(int min, int max) {
@@ -38,6 +39,17 @@ public final class TestGrid implements Grid {
 	/** A door on the block at height y - 1, open or closed, with its leaf on the side toward the neighbor at this offset. */
 	public TestGrid door(int x, int y, int z, int leafX, int leafZ) {
 		return set(x, y, z, Cell.doorway(leafX, leafZ)).set(x, y + 1, z, Cell.doorway(leafX, leafZ));
+	}
+
+	/** For a player whom no fall hurts, as in creative mode. */
+	public TestGrid withoutFallDamage() {
+		mostDrop = 100;
+		return this;
+	}
+
+	@Override
+	public int mostDrop() {
+		return mostDrop;
 	}
 
 	@Override

@@ -48,10 +48,10 @@ public final class WaysOut {
 
 	/** The world after something has come to these places. Which ways can be walked in it, {@link Grid#andBack} has to say anew. */
 	public static Grid with(Grid grid, Map<Pos, Cell> cells) {
-		return (x, y, z) -> {
+		return grid.with((x, y, z) -> {
 			Cell cell = cells.get(new Pos(x, y, z));
 			return cell == null ? grid.cell(x, y, z) : cell;
-		};
+		});
 	}
 
 	/**

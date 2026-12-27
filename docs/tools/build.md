@@ -225,7 +225,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. The next call does not know them any more: [break_block](break_block.md) takes them away.
-- `closed_in` goes by how far the player can walk, up to 2,000 places. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
+- `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
 - What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.
 

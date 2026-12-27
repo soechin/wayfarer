@@ -110,6 +110,16 @@ class WalkerTest {
 		assertEquals(Walker.State.STUCK, w.tick(still(START, 0.5, 0.5)).state());
 	}
 
+	/** It takes 63 ticks from there. */
+	@Test
+	void whoFallsDeepIsNotStuck() {
+		TestGrid g = TestGrid.flat(0, 2, 0).withoutFallDamage().column(0, 1, 0, 99);
+		Walker w = new Walker(g, new Pos(0, 100, 0), List.of(new Pos(1, 1, 0)), false);
+		for (int i = 0; i < 2 * Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, w.tick(motion(new Pos(1, 100 - i / 2, 0), 1.5, 0.5, 0, 0, false, false)).state());
+		assertEquals(Walker.State.ARRIVED, w.tick(still(new Pos(1, 1, 0), 1.5, 0.5)).state());
+		assertEquals(Walker.maxTicks(1) + Body.fallTicks(99), w.maxTicks());
+	}
+
 	@Test
 	void eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks() {
 		Walker w = new Walker(flat, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0)), false);

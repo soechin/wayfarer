@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The moves between neighboring places to stand, and how long they take in game ticks: one block north, east, south or
  * west, walking over differences up to {@link Body#STEP_HEIGHT}, jumping up to {@link Body#JUMP_HEIGHT}, or falling
- * {@link Body#MAX_DROP} blocks and a part of one.
+ * {@link Grid#mostDrop} blocks and a part of one.
  */
 public final class Moves {
 	/**
@@ -86,11 +86,11 @@ public final class Moves {
 		int y = from.pos().y();
 		Pos pos = side.up(highest(from) - y);
 		Cell in = grid.cell(pos);
-		for (; pos.y() >= y - Body.MAX_DROP - 1; pos = pos.down(1)) {
+		for (; pos.y() >= y - grid.mostDrop() - 1; pos = pos.down(1)) {
 			Cell below = grid.cell(pos.down(1));
 			Place to = Place.of(pos, in, below);
 			if (to != null) {
-				double step = step(from, to);
+				double step = step(from, to, grid.mostDrop());
 				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step));
 			}
 			// The body passes through the block above the feet, so nothing below can be reached if there is no room.
@@ -137,10 +137,15 @@ public final class Moves {
 		return rise(from, to) <= Body.JUMP_HEIGHT;
 	}
 
-	/** The {@link Move#step} to a neighboring place, or NaN if it is too high, too deep or tramples a crop, whatever room there is. */
+	/** The {@link Move#step} to a neighboring place, or NaN if it is too high, so deep that it can hurt, or tramples a crop, whatever room there is. */
 	public static double step(Place from, Place to) {
+		return step(from, to, Body.MAX_DROP);
+	}
+
+	/** @param mostDrop see {@link Grid#mostDrop} */
+	static double step(Place from, Place to, int mostDrop) {
 		double step = rise(from, to);
-		boolean possible = canClimb(from, to) && !Fall.hurts(from.floor() - to.floor()) && !Fall.tramples(to.ground(), -step);
+		boolean possible = canClimb(from, to) && !Fall.hurts(from.floor() - to.floor(), mostDrop) && !Fall.tramples(to.ground(), -step);
 		return possible ? step : Double.NaN;
 	}
 

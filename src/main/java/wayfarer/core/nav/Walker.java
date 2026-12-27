@@ -3,6 +3,7 @@ package wayfarer.core.nav;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * Walks along a route of places to stand.
@@ -72,7 +73,7 @@ public final class Walker implements Follower {
 	public enum State {
 		WALKING,
 		ARRIVED,
-		/** A step took more than {@link #STEP_TICKS}. */
+		/** A step took more than {@link #STEP_TICKS}, and what it takes to fall there. */
 		STUCK,
 		/**
 		 * The player is neither in the last step, nor in the next one, nor about as high as them, nor in the air above, and gets straight to
@@ -102,6 +103,7 @@ public final class Walker implements Follower {
 	/** The world for the player where they are now, so that they walk on out of a fire that comes to that place. */
 	private Grid grid;
 	private final List<Pos> steps;
+	private final int maxTicks;
 	/** The step reached or passed last, or the start. */
 	private Pos last;
 	private double lastFloor;
@@ -137,6 +139,7 @@ public final class Walker implements Follower {
 		this.keepsToSteps = keepsToSteps;
 		this.grid = grid;
 		this.steps = List.copyOf(steps);
+		maxTicks = maxTicks(steps.size()) + fallTicks(Stream.concat(Stream.of(start), steps.stream()).toList());
 		head(start, 0);
 	}
 
@@ -192,17 +195,29 @@ public final class Walker implements Follower {
 	}
 
 	/**
-	 * The most ticks the walk can last: each step gets {@link #STEP_TICKS}, the next tick gives up, and stopping takes
+	 * The most ticks the walk can last: each step gets {@link #STEP_TICKS} and its {@link #fallTicks}, the next tick gives up, and stopping takes
 	 * at most {@link #STOP_TICKS}. The tick that reaches a step already counts toward the next one.
 	 */
 	@Override
 	public int maxTicks() {
-		return maxTicks(steps.size());
+		return maxTicks;
 	}
 
-	/** The same for a walk of so many steps. */
+	/** The same for a walk of so many steps without a deep fall. */
 	public static int maxTicks(int steps) {
 		return steps * STEP_TICKS + 1 + STOP_TICKS;
+	}
+
+	/** How many more ticks the way over these places can take, because a player whom no fall hurts falls deeper there than others would, see {@link Grid#mostDrop}. */
+	public static int fallTicks(List<Pos> places) {
+		int ticks = 0;
+		for (int i = 1; i < places.size(); i++) ticks += fallTicks(places.get(i - 1), places.get(i));
+		return ticks;
+	}
+
+	private static int fallTicks(Pos from, Pos to) {
+		int down = from.y() - to.y();
+		return down > Body.MAX_DROP ? Body.fallTicks(down) : 0;
 	}
 
 	/** How far the walk has come. */
@@ -242,7 +257,7 @@ public final class Walker implements Follower {
 			moveOn(m);
 			slidesAside = true;
 		}
-		if (++ticksOnStep > STEP_TICKS) return State.STUCK;
+		if (++ticksOnStep > STEP_TICKS + fallTicks(last, steps.get(next))) return State.STUCK;
 		if (straight) return null;
 		Pos target = steps.get(next);
 		if (wayChanged(m, target)) return State.WAY_CHANGED;

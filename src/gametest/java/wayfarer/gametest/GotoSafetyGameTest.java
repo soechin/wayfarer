@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.control.WalkInput;
 import wayfarer.core.nav.PathFinder;
@@ -16,6 +17,7 @@ import wayfarer.core.nav.Walker;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkInside;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
@@ -46,6 +48,9 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	private static final int FIRE_ROW = 70;
 	/** Beside the other rows, wide enough that no drop is beside the way. */
 	private static final int OPEN_ROW = -60;
+	private static final int TOWER_ROW = -80;
+	/** Higher than a player falls in the time that one step may take, which is 74 blocks (derived as in {@code Body.fallTicks}). */
+	private static final int TOWER = 90;
 	/** Room for a corner between two rows. */
 	private static final int ROWS_APART = 6;
 	/** The walk is under way, and far from its end, after this many blocks. */
@@ -95,6 +100,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			tellsTheWayOutOfACobwebAboveTheGround(ctx, server, mcp);
 			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
+			dropsFromAnyHeightInCreativeMode(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
 		}
 	}
@@ -532,6 +538,18 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		checkStart("ERR DEAD | you died while walking at ", died, "when the player dies");
 		if (!died.endsWith(hint)) throw new AssertionError("goto should ask for a respawn, but was <" + died + ">");
 		check("ERR DEAD | you are dead" + hint, mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "when dead");
+	}
+
+	/** From the top of a pillar down to a floor far below, which nobody does who would be hurt. */
+	private static void dropsFromAnyHeightInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gameMode(ctx, server, GameType.SURVIVAL);
+		int bottom = Y - TOWER;
+		server.runCommand("fill 0 " + bottom + " " + TOWER_ROW + " " + LENGTH + " " + bottom + " " + TOWER_ROW + " stone");
+		server.runCommand("fill 0 " + bottom + " " + TOWER_ROW + " 0 " + Y + " " + TOWER_ROW + " stone");
+		teleport(ctx, server, 0, FEET, TOWER_ROW);
+		checkStart("ERR NO_PATH | ", mcp.call(ctx, "goto", target(LENGTH, bottom + 1, TOWER_ROW)), "down a tower in survival mode");
+		gameMode(ctx, server, GameType.CREATIVE);
+		arrivesAndStays(ctx, mcp, LENGTH, bottom + 1, TOWER_ROW, "down a tower in creative mode");
 	}
 
 	private static void checkUnhurt(ClientGameTestContext ctx, String when) {

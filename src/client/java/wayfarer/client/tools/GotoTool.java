@@ -26,7 +26,7 @@ public final class GotoTool {
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("goto",
 			"Walks to a block position up to " + PathFinder.MAX_DISTANCE + " blocks away horizontally, at any height, on ways that are open: around obstacles, "
-				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks, and through doors of wood or copper, which it opens and "
+				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks or, in creative mode, of any height, and through doors of wood or copper, which it opens and "
 				+ "closes again by itself. "
 				+ "It climbs walls of up to " + (Lift.MOST + Body.CLIMB) + " blocks when you carry blocks such as dirt or cobblestone: it places up to " + Lift.MOST
 				+ " of them under your feet and digs them away again from the top. The wall and the ground stay as they are, and the blocks are used up. "
