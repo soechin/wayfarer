@@ -33,12 +33,17 @@ final class WaysUp {
 	 * @param inWay  whether the pillar stands where a part of the building goes, such as the overhang of a roof, which can only come when it is gone
 	 */
 	record WayUp(Pos foot, int higher, Pos to, double ticks, boolean inWay) {
+		/** Whether the pillar is there, or the player on top of it, also while they jump. */
+		private boolean takes(Pos at) {
+			return at.x() == foot.x() && at.z() == foot.z() && at.y() >= foot.y() && at.y() <= foot.y() + higher + 2;
+		}
 	}
 
 	/** How long it takes to get to each place that can be reached at all, the soonest first. */
 	private final Map<Pos, Double> ticks = new LinkedHashMap<>();
-	/** The way to each of those to which there is none without such a pillar. */
-	private final Map<Pos, WayUp> ways = new HashMap<>();
+	/** The ways to each of those to which there is none without such a pillar, the soonest first. The others lead to another place of the same part of the building. */
+	private final Map<Pos, List<WayUp>> ways = new HashMap<>();
+	private final Map<Pos, Region> around = new HashMap<>();
 	private final Map<Pos, WayBack> backs = new HashMap<>();
 	private final Look look;
 
@@ -83,11 +88,15 @@ final class WaysUp {
 		// Whoever stands on a pillar goes on with that one.
 		up.sort(Comparator.<WayUp, Boolean>comparing(way -> size == 0 || !way.foot().equals(foot)).thenComparing(WayUp::inWay).thenComparingDouble(WayUp::ticks));
 		for (WayUp way : up) {
-			if (ways.containsKey(way.to())) continue;
-			Region.around(look.grid, way.to(), Look.AROUND).ticks().forEach((place, on) -> {
+			if (ways.containsKey(way.to())) {
+				if (size == 0) ways.get(way.to()).add(way);
+				continue;
+			}
+			List<WayUp> there = new ArrayList<>(List.of(way));
+			around(way.to()).ticks().forEach((place, on) -> {
 				if (all.containsKey(place)) return;
 				all.put(place, way.ticks() + on);
-				ways.put(place, way);
+				ways.put(place, there);
 			});
 		}
 		all.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(place -> ticks.put(place.getKey(), place.getValue()));
@@ -153,14 +162,29 @@ final class WaysUp {
 		return ticks;
 	}
 
-	/** The way up to that place, or null for one to which they get without any. */
-	WayUp to(Pos place) {
-		return ways.get(place);
+	private Region around(Pos to) {
+		return around.computeIfAbsent(to, place -> Region.around(look.grid, place, Look.AROUND));
 	}
 
-	/** Whether a player who has got up to that place like that would not get back to the pillar any more when that block is there. */
+	/** The soonest way up to that place, or null for one to which they get without any. */
+	WayUp to(Pos place) {
+		List<WayUp> all = ways.get(place);
+		return all == null ? null : all.getFirst();
+	}
+
+	/**
+	 * The soonest one over which a player also gets down again who has placed a block from there, or null when there is none. Whoever puts up a pillar does so
+	 * where it is not in the way of what they go up for.
+	 */
+	WayUp to(Pos place, Pos block) {
+		if (!ways.containsKey(place)) return null;
+		Set<Pos> taken = look.taken(block);
+		return ways.get(place).stream().filter(way -> taken.stream().noneMatch(at -> way.takes(at) || way.to().equals(at)) && around(way.to()).has(place)).findFirst()
+			.filter(way -> !backs.computeIfAbsent(way.to(), to -> look.wayBack(to, ways::containsKey)).isCut(place, block)).orElse(null);
+	}
+
+	/** Whether there is none of these, although there is a way up. */
 	boolean cuts(Pos place, Pos block) {
-		WayUp way = to(place);
-		return way != null && backs.computeIfAbsent(way.to(), to -> look.wayBack(to, ways::containsKey)).isCut(place, block);
+		return ways.containsKey(place) && to(place, block) == null;
 	}
 }

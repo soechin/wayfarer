@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -227,7 +228,7 @@ final class Stands {
 	}
 
 	private Supplier<Choice> overEdge(Look look, Reachable tasks, May may, Map<Pos, Double> places) {
-		return () -> new Choice(look, helpers, null, new StandChoice.Search(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true));
+		return () -> new Choice(look, helpers, _ -> null, new StandChoice.Search(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true));
 	}
 
 	private Vicinity near(Reachable tasks) {
@@ -252,14 +253,24 @@ final class Stands {
 	private Supplier<Choice> choice(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, WaysUp up) {
 		return () -> {
 			Vicinity near = near(tasks);
-			return new Choice(look, helpers, up, new StandChoice.Search(places, highest, helpers.each(look.place),
+			return new Choice(look, helpers, place -> up == null || up.to(place) == null ? null : wayUp(look.grid, tasks, may, place, up), new StandChoice.Search(places, highest, helpers.each(look.place),
 				(place, higher) -> near.has(place) && (higher == 0 || up == null || up.to(place) == null) ? count(look.grid, tasks, stage, place, higher) : 0,
 				(place, higher) -> isUseful(look.grid, tasks, may, place, higher)));
 		};
 	}
 
-	/** The best of the places around. */
-	private record Choice(Look look, Helpers helpers, WaysUp ways, StandChoice.Search search) implements StandSearch.Way {
+	/** The soonest way up to that place for something that can be done there. */
+	private WaysUp.WayUp wayUp(Grid grid, Reachable tasks, May may, Pos place, WaysUp up) {
+		return tasks.from(grid, place, 0, task -> !inVain.has(place, task.pos()) && may.place(task, place, 0)).map(task -> up.to(place, task.pos()))
+			.min(Comparator.comparingDouble(WaysUp.WayUp::ticks)).orElseGet(() -> up.to(place));
+	}
+
+	/**
+	 * The best of the places around.
+	 *
+	 * @param ways the way up to each of those to which there is none without a pillar, for the others null
+	 */
+	private record Choice(Look look, Helpers helpers, Function<Pos, WaysUp.WayUp> ways, StandChoice.Search search) implements StandSearch.Way {
 		@Override
 		public boolean goOn(BooleanSupplier hasTime) {
 			return search.goOn(hasTime);
@@ -269,7 +280,7 @@ final class Stands {
 		public Stand found() {
 			StandChoice best = search.best();
 			if (best == null) return null;
-			WaysUp.WayUp up = ways == null ? null : ways.to(best.place());
+			WaysUp.WayUp up = ways.apply(best.place());
 			Pos foot = helpers.foot(look.place);
 			if (up != null && up.foot().equals(foot)) return new Stand(look.grid, best.place(), List.of(), 0, up, false);
 			if (helpers.hold(look.place)) return new Stand(look.grid, best.place(), List.of(), 0, null, true);

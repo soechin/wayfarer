@@ -332,6 +332,11 @@ final class Look {
 		return plot.fills(at);
 	}
 
+	/** The places that the block at {@code block} takes. */
+	Set<Pos> taken(Pos block) {
+		return plot.cells(block).keySet();
+	}
+
 	/** Whether a player at {@code from} can still get away from the building when that block is there, be it down from a roof, so that they do not get back. */
 	boolean leavesWayOut(Pos from, Pos block) {
 		Region after = part(parts(block), ground.with(plot.cells(block)), exit(from));
