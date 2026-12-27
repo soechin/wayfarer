@@ -254,7 +254,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 
 ## Tests
 
-After each scenario everything on the floor, 25 by 25 blocks and 13 high, is compared with what should be there: no block is missing or stands in another way, there is none too many, and no helper block is left. In the larger scenarios the player has haste, so that they take away helper blocks at once.
+After each scenario everything on the floor, 25 by 25 blocks and 20 high, is compared with what should be there: no block is missing or stands in another way, there is none too many, and no helper block is left. In the larger scenarios the player has haste, so that they take away helper blocks at once.
 
 ### BuildGameTest
 
@@ -306,6 +306,7 @@ On the same floor.
 - A log that lies on top of each of three posts of 5 blocks: finished. For each, exactly two helper blocks come beside it, and none on its other side.
 - A hip roof of stairs on a block 6 high, whose rows touch only at their edges: finished in one call.
 - A beam of logs between two posts, and one on top of a wall in the other direction: finished.
+- A roof 5 thick that hangs from a block above it, with 4 planks for it: they are placed from the top of a pillar that ends right below the roof, and the player does not go up and down for nothing until the time is over.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
 ### BuildOrderGameTest

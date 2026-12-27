@@ -26,7 +26,7 @@ final class BuildScene {
 	/** The floor reaches this far to each side of the middle. */
 	static final int SIDE = 12;
 	/** Higher than anything that is built there, with a pillar on it. */
-	private static final int TOP = FEET + 12;
+	private static final int TOP = FEET + 19;
 
 	private BuildScene() {
 	}

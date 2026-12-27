@@ -73,12 +73,12 @@ final class Others {
 	}
 
 	private boolean stands(Pos place) {
-		return site.isSolid(place) || places.contains(place) && !site.isDoor(place);
+		return look.stands(place) || places.contains(place) && !site.isDoor(place);
 	}
 
 	/** Whether a block is still to come to {@code below}, and can come before those that wait for it. */
 	private boolean isMissing(Pos below) {
-		return now.contains(below) && !site.isDoor(below) && first.computeIfAbsent(below, _ -> Hold.comesFirst(below, site.against(below), site::isSolid, this::stands,
+		return now.contains(below) && !site.isDoor(below) && first.computeIfAbsent(below, _ -> Hold.comesFirst(below, site.against(below), look::stands, this::stands,
 			above -> Part.waits(above, site.box().y1(), this::stands, below::equals, _ -> true)));
 	}
 

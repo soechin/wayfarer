@@ -50,6 +50,8 @@ final class Look {
 	private final Pos base;
 	/** The place on top of the last pillar that they have left, or null. */
 	private final Pos top;
+	/** The blocks of the pillar on which the player stands, and of those that they have left. */
+	private final Set<Pos> pillars;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
 	private final Grid standing;
 	private Map<Pos, WayBack> backs;
@@ -86,11 +88,20 @@ final class Look {
 		top = left.isEmpty() ? null : left.getLast().getLast().up(1);
 		Set<Pos> pillar = helpers.hold(place) ? Set.copyOf(helpers.pillar()) : Set.of();
 		standing = without(pillar);
-		ground = without(Stream.concat(left.stream().flatMap(List::stream), pillar.stream()).collect(Collectors.toSet()));
+		pillars = Stream.concat(left.stream().flatMap(List::stream), pillar.stream()).collect(Collectors.toSet());
+		ground = without(pillars);
 	}
 
 	private Grid without(Set<Pos> gone) {
 		return gone.isEmpty() ? blocks : blocks.with(gone.stream().collect(Collectors.toMap(block -> block, _ -> Cell.OPEN))).remembered();
+	}
+
+	/**
+	 * Whether there is a block that is still there without the pillars. What comes first in the building goes by that, or it would be something else from the
+	 * top of a pillar than from its foot, and the player would go up and down for nothing.
+	 */
+	boolean stands(Pos block) {
+		return !pillars.contains(block) && plot.isSolid(block);
 	}
 
 	/** Where the player gets to once they are down from the pillar, also over those that they have left before. */

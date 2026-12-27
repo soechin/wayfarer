@@ -78,7 +78,7 @@ final class Tasks {
 
 	/** The lowest layer of these in which one can be placed. A doorway stays open to the end, and does not hold up what is above it. */
 	private int lowest(List<Task> tasks) {
-		return tasks.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst().orElse(tasks.getFirst().pos()).y();
+		return tasks.stream().map(Task::pos).filter(place -> Hold.touches(place, look::stands) && !look.closesForGood(place)).findFirst().orElse(tasks.getFirst().pos()).y();
 	}
 
 	/** Whether something is left to do, and the player carries nothing for it. */

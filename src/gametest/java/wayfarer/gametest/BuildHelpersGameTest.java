@@ -56,6 +56,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			laysLogsOnPosts(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
+			buildsWhatHangsFromAbove(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
 	}
@@ -220,6 +221,22 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		String wall = "oak_planks at=0,251..252,-3..3\noak_log[axis=z] at=0,253,-3..3";
 		checkFinished(21, mcp.call(ctx, "build", blocks(wall)), "a beam on a wall");
 		checkThere(server, "a beam on a wall", wall);
+	}
+
+	/**
+	 * They get at the only block that something holds from the top of a pillar that ends right below the roof. There is too little for all of it, so the
+	 * lowest layer that is held comes first, and the pillar that touches a lower one does not make it that one.
+	 */
+	private static void buildsWhatHangsFromAbove(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		digAtOnce(ctx, server);
+		BuildScene.fill(ctx, server, new BlockPos(0, 264, 0), new BlockPos(0, 264, 0), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 4", "dirt 12"));
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-6..6,259..263,-6..6"));
+		checkStart("OK built=4 left=841 stopped=no_blocks ", reply, "a roof below a block");
+		checkThere(server, "a roof below a block", "stone at=0,264,0", "oak_planks at=0,260..263,0");
+		digAsUsual(ctx, server);
+		mcp.call(ctx, "build", flag("forget"));
 	}
 
 	/** Beside thousands of places there is room for one, but nothing to place it against. */
