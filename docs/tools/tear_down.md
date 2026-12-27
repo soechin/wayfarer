@@ -22,7 +22,7 @@ open at=12,65,-2
 - Kinds can overlap: what stands in a place goes when any of the lines names it there.
 - The id counts, not how the block is turned. The item that places a block names it as well: `torch` is also the `wall_torch`.
 - Of a door or a bed it is enough to name one half. It counts as one block.
-- `open` takes its places out of the lines before it, so that everything there stays.
+- `open` takes its places out of the lines before it, so that everything there stays. When it takes one half of a door or a bed, both stay, because they only come off together; the reply lists the other half with the reason.
 
 At most 4,000 blocks may be left to take down in one call.
 
@@ -172,6 +172,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.
 - A basin with water in it: the 4 blocks that hold the water stay, the others go, and nothing flows out.
 - A wall with a torch and a flower that are not named: the block that carries the torch stays with the torch, and the flower goes.
+- A wall with a door, with `open` for its lower half and then for its upper one: the wall goes, and the whole door stays with the reason. Without `open`, naming one half takes all of it.
 - A ceiling with sand on it, with the player below: the ceiling goes, the sand lies on the floor, and the player is not hurt.
 - With room for two more cobblestones: it takes two and all of the glass, stops with `stopped=inventory_full`, and nothing lies around. The next call is refused.
 - `build` while it works: `ERR BUSY`, and it goes on.

@@ -18,6 +18,7 @@ import wayfarer.core.building.TearRules;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
+import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -89,7 +90,10 @@ final class TearSite extends Plot {
 			String id = kind.known().id();
 			// Nobody knows whether it is one of them, but it can be.
 			if (!there.is(Blocks.VOID_AIR) && !list.names(place, id, kind.item()) || comesWithAnother(place, there, id)) continue;
-			String why = TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural);
+			Pos other = otherHalf(place);
+			boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
+			String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
+				: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural);
 			if (why == null) todo.go().add(place);
 			else todo.stay().add(new BlockLines.Block(place, id, why));
 		}

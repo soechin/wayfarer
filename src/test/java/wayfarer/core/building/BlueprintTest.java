@@ -132,6 +132,22 @@ class BlueprintTest {
 	}
 
 	@Test
+	void aDoorOrABedOfWhichOnlyOneHalfIsLeftOpenIsRefused() {
+		assertRefused("oak_door[facing=east] at=0,64,0 also takes 0,65,0, and a later line leaves that place open",
+			"to place it, write the line with open before its own; to leave it out, write open at=0,64,0;0,65,0", "oak_door[facing=east] at=0,64,0 open at=0,65,0");
+		assertRefused("red_bed[facing=west] at=2,64,0 also takes 1,64,0, and a later line leaves that place open",
+			"to place it, write the line with open before its own; to leave it out, write open at=2,64,0;1,64,0", "red_bed[facing=west] at=2,64,0 open at=0..1,64,0");
+		assertRefused("oak_door at=0,64,0 also takes 0,65,0, and a later line leaves that place open",
+			"to place it, write the line with open before its own; to leave it out, write open at=0,64,0;0,65,0", "oak_door at=0,64..65,0 open at=0,65,0");
+	}
+
+	@Test
+	void aDoorMayComeIntoADoorwayThatWasLeftOpenBefore() {
+		assertBlocks("oak_door 0,64,0; stone 0,66,0", "stone at=0,64..66,0 open at=0,64..65,0 oak_door at=0,64,0");
+		assertBlocks("stone 0,66,0", "stone at=0,66,0 oak_door at=0,64,0 open at=0,64..65,0");
+	}
+
+	@Test
 	void aDesignThatPlacesNothingIsRefused() {
 		String hint = "write the lines with open before those of what goes into these places";
 		assertRefused("no block is left, because later lines leave all of its places open", hint, "stone at=0..3,64,0 open at=0..5,60..70,0");

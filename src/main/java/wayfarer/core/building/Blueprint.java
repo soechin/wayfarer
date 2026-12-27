@@ -11,6 +11,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ public final class Blueprint {
 	private final SortedMap<Pos, WantedBlock> seconds = new TreeMap<>(Pos.UPWARD);
 	/** Where the second half of a door or a bed comes, with the place of its first one. */
 	private final Map<Pos, Pos> comes = new HashMap<>();
+	/** The places that are to stay open, and that no block has taken after that. */
+	private final Set<Pos> open = new HashSet<>();
 
 	/** @param refusal why there is no {@code design}, or null */
 	public record Reading(ToolResult refusal, Blueprint design) {
@@ -51,7 +54,11 @@ public final class Blueprint {
 		WantedBlock block = entry.block();
 		blocks.remove(place);
 		seconds.remove(place);
-		if (entry.isOpen()) return;
+		if (entry.isOpen()) {
+			open.add(place);
+			return;
+		}
+		open.remove(place);
 		if (Halves.isSecond(block.id(), block.state())) {
 			seconds.put(place, block);
 			return;
@@ -61,7 +68,10 @@ public final class Blueprint {
 		if (first != null && block.equals(blocks.get(first))) return;
 		blocks.put(place, block);
 		Pos second = Halves.second(place, block);
-		if (second != null) blocks.remove(second);
+		if (second != null) {
+			blocks.remove(second);
+			open.remove(second);
+		}
 	}
 
 	private ToolResult refusal() {
@@ -73,6 +83,7 @@ public final class Blueprint {
 		for (Map.Entry<Pos, WantedBlock> block : blocks.entrySet()) {
 			Pos second = Halves.second(block.getKey(), block.getValue());
 			if (second == null) continue;
+			if (open.contains(second)) return Halves.halfOpen(block.getKey(), block.getValue(), second);
 			Pos other = blocks.containsKey(second) ? second : comes.put(second, block.getKey());
 			if (other != null) return Halves.crossed(block.getKey(), block.getValue(), second, other, blocks.get(other));
 		}

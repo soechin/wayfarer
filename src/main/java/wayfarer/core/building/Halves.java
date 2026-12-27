@@ -74,6 +74,12 @@ final class Halves {
 			"name each place for one block only: a door also takes the place above the one that you name, and a bed the next one on the side to which facing= points");
 	}
 
+	/** The answer when a later line leaves the place open to which the second half comes, but not that of the first one. */
+	static ToolResult halfOpen(Pos first, WantedBlock block, Pos second) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, named(first, block) + " also takes " + text(second) + ", and a later line leaves that place open",
+			"to place it, write the line with open before its own; to leave it out, write open at=" + text(first) + ";" + text(second));
+	}
+
 	private static String named(Pos place, WantedBlock block) {
 		return block.describe(block.id(), block.state()) + " at=" + text(place);
 	}

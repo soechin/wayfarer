@@ -1175,6 +1175,8 @@ Which block goes where, out of what the AI has written.
 | `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | A trapdoor takes one place |
 | `theSecondPlaceOfADoorOrABedIsTaken` | A block takes the place of its second half as well, and any other block only its own |
 | `whatIsNamedLaterForTheSecondPlaceIsRefused` | The reason names both blocks and the place, also when two beds end in the same one |
+| `aDoorOrABedOfWhichOnlyOneHalfIsLeftOpenIsRefused` | A later `open` for the second place only; the hint says how to have it placed and how to leave it out |
+| `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` before the door is fine, and after it for both places the door is left out |
 | `aDesignThatPlacesNothingIsRefused` | Only places to leave alone, or all blocks taken out again |
 | `whatCannotBeReadIsRefused` | The refusal of the reader is passed on |
 
@@ -1493,6 +1495,8 @@ What `tear_down` is to take away.
 | `linesForTheSamePlaceAddUp` | Two boxes around a house, one for each kind: either kind may go from there, no other one and nothing outside |
 | `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | `torch` also names a `wall_torch`, whichever way it faces, but not the other way around |
 | `openTakesPlacesOutOfTheLinesBefore` | A line that comes after `open` names its places again |
+| `whatIsLeftOpenIsToldApartFromWhatIsOnlyNotNamed` | A half of a door behind `open`, and one that no line names |
+| `aLaterLineForOneHalfTakesTheOtherOneAsWell` | A door that is named after `open` goes, whichever half is named; a block with only one place changes nothing next to it |
 | `aListThatCannotBeReadOrNamesNothingIsRefused` | An empty text, and one in which `open` takes every place |
 | `theTwoHalvesOfADoorOrABedBelongTogether` | Which half comes off with the other one, and where each finds the other |
 

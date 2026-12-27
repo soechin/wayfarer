@@ -48,6 +48,22 @@ class TearListTest {
 	}
 
 	@Test
+	void whatIsLeftOpenIsToldApartFromWhatIsOnlyNotNamed() {
+		TearList list = list("oak_door at=0,64..65,0;5,64..65,0 open at=0,65,0;5,64,0");
+		assertTrue(list.leavesOpen(ORIGIN.up(1)));
+		assertTrue(list.leavesOpen(new Pos(5, 64, 0)));
+		assertFalse(list.leavesOpen(ORIGIN));
+		assertFalse(list("oak_door at=0,64,0").leavesOpen(ORIGIN.up(1)));
+	}
+
+	@Test
+	void aLaterLineForOneHalfTakesTheOtherOneAsWell() {
+		assertFalse(list("stone at=0,64..70,0 open at=0,64..65,0 oak_door at=0,64,0").leavesOpen(ORIGIN.up(1)));
+		assertFalse(list("stone at=0,64..70,0 open at=0,64..65,0 oak_door[half=upper] at=0,65,0").leavesOpen(ORIGIN));
+		assertTrue(list("stone at=0,64..70,0 open at=0,64..65,0 stone at=0,64,0").leavesOpen(ORIGIN.up(1)), "a block with only one place");
+	}
+
+	@Test
 	void aListThatCannotBeReadOrNamesNothingIsRefused() {
 		assertEquals("no block is named", TearList.read("").refusal().reason());
 		assertEquals("ERR INVALID_ARGUMENT | no block is left, because later lines leave all of its places open | hint=write the lines with open only for places in which every"

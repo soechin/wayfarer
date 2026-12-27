@@ -21,6 +21,8 @@ import java.util.TreeMap;
 public final class TearList {
 	private final List<Entry> entries;
 	private final SortedMap<Pos, Set<String>> kinds = new TreeMap<>(Pos.UPWARD);
+	/** The places in which everything is to stay, unless a later line names something there, be it with its other half. */
+	private final Set<Pos> open = new HashSet<>();
 
 	/** @param refusal why there is no {@code list}, or null */
 	public record Reading(ToolResult refusal, TearList list) {
@@ -28,10 +30,20 @@ public final class TearList {
 
 	private TearList(List<Entry> entries) {
 		this.entries = entries;
-		for (Entry entry : entries) {
-			if (entry.isOpen()) entry.places().forEach(kinds::remove);
-			else entry.places().forEach(place -> kinds.computeIfAbsent(place, _ -> new HashSet<>()).add(entry.block().id()));
+		for (Entry entry : entries) entry.places().forEach(place -> put(place, entry));
+	}
+
+	private void put(Pos place, Entry entry) {
+		if (entry.isOpen()) {
+			kinds.remove(place);
+			open.add(place);
+			return;
 		}
+		WantedBlock block = entry.block();
+		kinds.computeIfAbsent(place, _ -> new HashSet<>()).add(block.id());
+		open.remove(place);
+		Pos other = otherHalf(place, block.id(), block.state());
+		if (other != null) open.remove(other);
 	}
 
 	/** Reads what the AI has written, see {@link AreaReader}. How a block stands does not matter. */
@@ -63,6 +75,11 @@ public final class TearList {
 	public boolean names(Pos place, String id, String item) {
 		Set<String> named = kinds.getOrDefault(place, Set.of());
 		return named.contains(id) || named.contains(item);
+	}
+
+	/** Whether the AI wants everything to stay there. So a door or a bed stays when that holds for one of its halves. */
+	public boolean leavesOpen(Pos place) {
+		return open.contains(place);
 	}
 
 	/** The smallest box with all of them in it. */

@@ -124,6 +124,7 @@ Before the first block:
 - Blocks [without the direction that they need](#which-way-a-block-stands). The error names all of them at once, such as `oak_stairs[facing=]`, and the hint says what `facing` means.
 - A property that the block does not have, or a value of it, such as `oak_stairs[facing=up]`. The error names those that there are.
 - Two blocks for one place because one of them is a door or a bed, which takes a second place.
+- A door or a bed of which a later `open` takes only the second place. The hint says how to write that it is to be placed, or left out. An `open` before the line of the door is fine: that is how a door comes into a doorway.
 - An id that is no block, or a block that no item places, such as `water`. The error names the tool to use instead when there is one, also for `water_bucket`, and for `water_cauldron` the `cauldron` that can be placed.
 
   The hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.

@@ -1175,6 +1175,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatHasTheSamePropertiesWithoutTwoPlacesIsNoDoor` | 地板門只占一格 |
 | `theSecondPlaceOfADoorOrABedIsTaken` | 另一半的那一格也算占用，其他方塊只占自己那一格 |
 | `whatIsNamedLaterForTheSecondPlaceIsRefused` | 原因會寫出是哪兩個方塊、哪一格；兩張床的另一半在同一格時也一樣 |
+| `aDoorOrABedOfWhichOnlyOneHalfIsLeftOpenIsRefused` | 後面的 `open` 只寫到另一半；提示會說要放和不要放各該怎麼寫 |
+| `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` 寫在門前面沒關係；寫在後面而且兩格都寫，就不放門 |
 | `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
 | `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
 
@@ -1493,6 +1495,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `linesForTheSamePlaceAddUp` | 兩種方塊各用一個方框圍住整棟房子：兩種都可以拆，其他種類和框外的不拆 |
 | `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | 寫 `torch` 也包含 `wall_torch`，不管朝哪一面；反過來則不包含 |
 | `openTakesPlacesOutOfTheLinesBefore` | 寫在 `open` 後面的那一行，會重新算進它的位置 |
+| `whatIsLeftOpenIsToldApartFromWhatIsOnlyNotNamed` | 用 `open` 寫的那一半門，和沒有任何一行寫到的那一半不同 |
+| `aLaterLineForOneHalfTakesTheOtherOneAsWell` | `open` 之後才寫的門會拆，寫哪一半都一樣；只占一格的方塊不影響旁邊 |
 | `aListThatCannotBeReadOrNamesNothingIsRefused` | 空白的文字，以及每一格都被 `open` 留空的清單 |
 | `theTwoHalvesOfADoorOrABedBelongTogether` | 哪一半會跟著另一半掉，以及怎麼找到另一半 |
 

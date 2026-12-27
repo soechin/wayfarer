@@ -72,6 +72,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatCarriesSomethingElse(ctx, server, mcp);
+			leavesADoorOfWhichOneHalfIsToStay(ctx, server, mcp);
 			letsNothingFallOnThePlayer(ctx, server, mcp);
 			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
@@ -344,6 +345,24 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=5 left=1 pos=", reply, "a wall with a torch");
 		checkEnd("\nleft\n- cobblestone at=0,252,0 why=\"wall_torch at 0,252,-1 would come off or down with it\"", reply, "a wall with a torch");
 		checkThere(server, "after a wall with a torch", "cobblestone at=0,252,0", "wall_torch at=0,252,-1");
+	}
+
+	/** The two halves come off together, so a line with open for either of them holds for both. */
+	private static void leavesADoorOfWhichOneHalfIsToStay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int stays : new int[] {FEET, FEET + 1}) {
+			int named = stays == FEET ? FEET + 1 : FEET;
+			String when = "a door whose half at y=" + stays + " is to stay";
+			build(ctx, server, 0, -4);
+			fill(ctx, server, new BlockPos(1, FEET, 0), new BlockPos(1, FEET + 1, 0), "cobblestone");
+			placeDoor(ctx, server, new BlockPos(0, FEET, 0), "oak_door", "facing=south");
+			carry(ctx, server, 0, List.of("iron_pickaxe"));
+			String reply = mcp.call(ctx, "tear_down", blocks("cobblestone at=0..1,251..252,0 oak_door at=0..1,251..252,0 open at=0," + stays + ",0"));
+			checkStart("OK broke=2 left=1 pos=", reply, when);
+			checkEnd("\nleft\n- oak_door at=0," + named + ",0 why=\"oak_door at 0," + stays + ",0 would come off or down with it\"", reply, when);
+			checkThere(server, when, "oak_door[facing=south] at=0,251,0");
+			checkStart("OK broke=1 pos=", mcp.call(ctx, "tear_down", blocks("oak_door at=0," + named + ",0")), "one half of a door alone");
+			checkThere(server, "after one half of a door alone");
+		}
 	}
 
 	/** The sand is not in the list, so it only comes down. */
