@@ -46,6 +46,7 @@
 			"wayfarer.gametest.BuildHelpersGameTest",
 			"wayfarer.gametest.BuildFurnishedGameTest",
 			"wayfarer.gametest.BuildOrderGameTest",
+			"wayfarer.gametest.BuildDesignGameTest",
 			"wayfarer.gametest.LevelGroundGameTest",
 			"wayfarer.gametest.TearDownGameTest",
 			"wayfarer.gametest.CraftGameTest",

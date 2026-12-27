@@ -16,6 +16,8 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [make_path](make_path.zh-TW.md) | 到某個方塊座標，多遠都可以：走不到的地方就挖穿天然的方塊，遇到空隙、水和熔岩就放方塊，暗的地方插火把；到達、在長路上走完一段，或沒有路時回傳結果 |
 | [place_block](place_block.zh-TW.md) | 把玩家帶著的一個方塊放到搆得到的位置；放好後回傳結果，放不了時回傳原因 |
 | [build](build.zh-TW.md) | 把 AI 寫好的設計整個蓋出來，例如房子、牆或傳送門框，會自己繞著走，也會記住還沒蓋完的部分；蓋完，或只蓋了一部分時回傳結果，寫出還剩哪些、為什麼、還缺什麼 |
+| [read_design](read_design.zh-TW.md) | 使用者在資料夾裡放了哪些設計、多大、分幾段，以及其中一段的哪一格放什麼方塊 |
+| [build_design](build_design.zh-TW.md) | 把這種設計的其中一段，蓋在 AI 指定的位置；回傳內容跟 `build` 一樣，並會說接下來是哪一段 |
 | [level_ground](level_ground.zh-TW.md) | 把一塊地整平，或挖出一個房間：挖掉地板以上的天然方塊，填平地板上的洞，會自己繞著走，也會在暗的地方插火把；做完，或只做了一部分時回傳結果，寫出還剩哪些、為什麼 |
 | [tear_down](tear_down.zh-TW.md) | 拆掉有人放的方塊，例如房子、牆或橋，AI 寫出是哪幾種、在哪裡：從上往下拆，會自己繞著走，並撿起掉落物；天然的方塊和可能裝著東西的會留著；拆完，或只拆了一部分時回傳結果，寫出還剩哪些、為什麼 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
@@ -45,7 +47,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 
 ## 回傳內容
 
-工具做完後，會回傳一段純文字給 AI。成功時以 `OK` 開頭，後面接 `key=value`；值照原樣寫出，不會有空白。[玩家取的名稱](get_status.zh-TW.md#名稱)裡，空白和符號會換成 `_`。只有[筆記](read_notes.zh-TW.md#文字)，以及[告示牌上和書裡的文字](read_text.zh-TW.md#別人寫的文字)會保留空白，並放在引號裡。有些工具會多幾行。
+工具做完後，會回傳一段純文字給 AI。成功時以 `OK` 開頭，後面接 `key=value`；值照原樣寫出，不會有空白。[玩家取的名稱](get_status.zh-TW.md#名稱)裡，空白和符號會換成 `_`。只有[筆記](read_notes.zh-TW.md#文字)、[告示牌上和書裡的文字](read_text.zh-TW.md#別人寫的文字)，以及使用者替[設計](read_design.zh-TW.md#回傳內容)取的名稱和寫的說明會保留空白，並放在引號裡。有些工具會多幾行。
 
 錯誤只有一行：
 
@@ -89,7 +91,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_SLEPT` | 還沒睡到早上，或伺服器還沒回應，sleep 就停了 | 再呼叫一次 sleep；又失敗就不睡，繼續做別的 |
 | `NOT_CAUGHT` | 還沒釣到想要的數量，fish 就停了。原因會說到那時為止釣到什麼 | 再呼叫一次 fish；又失敗就到岸邊別的地方釣 |
 | `NOT_BARTERED` | 豬布林還沒拿走想要的數量，barter 就停了。原因會說牠們拿了幾個、丟出什麼 | 再呼叫一次 barter；又失敗就找別隻豬布林 |
-| `NOT_READ` | 筆記的檔案，或還沒蓋完的建築的檔案，讀不了或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次；又失敗就不管它，繼續 |
+| `NOT_READ` | 筆記的檔案、還沒蓋完的建築的檔案，或設計檔，讀不了或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次；又失敗就不管它，繼續 |
 | `NOT_SAVED` | write_note 無法寫入檔案；之前的筆記都還在 | 再呼叫一次 write_note；又失敗就不寫，繼續 |
 | `NOT_WRITTEN` | 伺服器還沒確認文字，write_text 就停了；字可能已經寫上去時，原因會寫出來 | 用 read_text 看看現在寫了什麼 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等另一個呼叫回覆後，再呼叫一次 |
@@ -200,7 +202,7 @@ drops
 
 1. 正在執行的動作以 `ERR ATTACKED` 結束，同一刻就開打。
 2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
-3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
+3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
 4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中或在熔岩裡)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
@@ -373,7 +375,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 ## 創造模式的方塊
 
-在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，以及 [mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊。
+在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，以及 [mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊。
 
 - 身上有的會先用。原版在這個模式放方塊不會減少，所以有一個就夠，回傳內容會寫 `left=unlimited` 和 `carried=unlimited`。
 - 新拿的放進物品欄的第一個空格。沒有空格時，會換掉最後一格普通方塊，因為創造模式隨時可以再拿。工具、取過名字的方塊和裡面裝了東西的方塊都會留著。沒有東西可以換時，`place_block` 會說沒有空位。

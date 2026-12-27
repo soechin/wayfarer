@@ -13,8 +13,9 @@ import java.util.Map;
 /** The file with the unfinished building of one world: a JSON object with its dimension, its blocks as in a call of {@code build}, and what is left. */
 final class BuildingFile extends WorldFile<Unfinished> {
 	/**
-	 * Derived: a design comes in a request of at most 1 MiB ({@code McpServer.MAX_BODY}) and is written almost as it came, and what is left of a kind takes
-	 * less than 100 bytes, as its id does.
+	 * Derived: a design comes in a request of at most 1 MiB ({@code McpServer.MAX_BODY}), or out of a file that is no larger ({@link DesignFolder#MAX_BYTES}).
+	 * The first is written almost as it came. When the other is moved, each number can get 8 characters longer, which is 24 for each of the at most 32,768
+	 * places ({@link AreaReader#MAX_PLACES}), 0.75 MiB. What is left of a kind takes less than 100 bytes, as its id does.
 	 */
 	private static final int MAX_BYTES = 2 << 20;
 

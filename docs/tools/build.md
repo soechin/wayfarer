@@ -2,7 +2,7 @@
 
 Builds what the AI has designed: it says which block goes where, and the player places all of them, one after the other. What is not finished is remembered, also after a restart.
 
-[place_block](place_block.md) places one block within reach. To only get to another place, there is [goto](goto.md), and where that finds no way, [make_path](make_path.md).
+[build_design](build_design.md) builds in the same way what the user has put into a file. [place_block](place_block.md) places one block within reach. To only get to another place, there is [goto](goto.md), and where that finds no way, [make_path](make_path.md).
 
 ## Arguments
 
