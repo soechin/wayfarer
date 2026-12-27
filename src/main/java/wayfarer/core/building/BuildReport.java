@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -83,7 +84,8 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	public static ToolResult counted(Blueprint design, List<Need> needs, int notLoaded, boolean again) {
 		int left = left(needs);
 		Kv first = Kv.of("OK").put("blocks", all(needs)).put("left", left > 0 ? left : null).put("not_loaded", notLoaded > 0 ? notLoaded : null);
-		List<String> needed = needs.stream().map(need -> Kv.of(need.item()).put("n", need.all()).put("left", need.left()).put("carried", need.carried()).toString()).toList();
+		List<String> needed = needs.stream().map(need -> Kv.of(need.item()).put("n", need.all()).put("left", need.left()).put("carried", CarriedBlocks.told(need.carried())).toString())
+			.toList();
 		return ToolResult.ok(first + BlockLines.section("needed", needed) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("design", again ? design.lines() : List.of()));
 	}

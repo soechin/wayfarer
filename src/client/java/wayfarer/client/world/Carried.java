@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemDetails;
 import wayfarer.core.observe.ItemList;
+import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -68,6 +70,31 @@ public final class Carried {
 
 	public static int count(LocalPlayer player, Item item) {
 		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/**
+	 * How many blocks the player can place with that item: as many as they carry, but in creative mode {@link CarriedBlocks#UNLIMITED} of every kind. Vanilla:
+	 * placing uses up none there ({@code ItemStack.consume}), and the inventory of that mode has them all.
+	 */
+	public static int toPlace(LocalPlayer player, Item item) {
+		int count = count(player, item);
+		return player.hasInfiniteMaterials() && item instanceof BlockItem && (count > 0 || exists(player, item) && slotForNew(player) >= 0) ? CarriedBlocks.UNLIMITED : count;
+	}
+
+	/** Whether the item is one of this world. Vanilla: the server gives out none that belongs to an experiment that is off ({@code handleSetCreativeModeSlot}). */
+	public static boolean exists(LocalPlayer player, Item item) {
+		return item.isEnabled(player.level().enabledFeatures());
+	}
+
+	/**
+	 * The inventory slot for what creative mode gives the player: the first empty one, which is in the hotbar if possible. With none, that of a plain block, the
+	 * last one, because creative mode gives that again at any time; -1 when there is none of these either. Cost: a full inventory loses that block.
+	 */
+	public static int slotForNew(LocalPlayer player) {
+		Inventory inventory = player.getInventory();
+		int free = inventory.getFreeSlot();
+		return free >= 0 ? free : IntStream.range(0, Inventory.INVENTORY_SIZE).filter(slot -> inventory.getItem(slot).getItem() instanceof BlockItem
+			&& asMade(inventory.getItem(slot))).max().orElse(-1);
 	}
 
 	/** How many inventory slots are empty. */

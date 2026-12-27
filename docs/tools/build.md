@@ -98,7 +98,7 @@ missing
 - cobblestone n=102
 ```
 
-- `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has.
+- `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has, or `unlimited` in creative mode, where it [takes the blocks by itself](README.md#blocks-in-creative-mode).
 - `not_loaded` in the first line is how many of the places are too far away for the game to know them. They count as still to be placed.
 - Without `blocks`, a section `design` gives back the remembered design, for an AI that no longer knows it.
 
@@ -259,7 +259,7 @@ After each scenario everything on the floor, 25 by 25 blocks and 13 high, is com
 
 On a floor at y=250.
 
-- A house of 5 by 5 blocks with a floor, walls, a flat roof, a doorway and two windows: finished in one call.
+- A house of 5 by 5 blocks with a floor, walls, a flat roof, a doorway and two windows: finished in one call. The same in creative mode with an empty inventory, where `only_count` says `carried=unlimited` and that nothing is missing.
 - A wall with a doorway across a corridor.
 - A portal frame that stands on the ground, and one without corners, which needs helper blocks.
 - A pool of 5 by 5 blocks is filled.

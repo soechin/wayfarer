@@ -110,9 +110,8 @@ public final class Placing {
 	 * @param block the id of the item, and what replies are to say of how it stands
 	 */
 	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block, Predicate<BlockState> wanted) {
-		int slot = Supplies.slot(player, block.id());
-		if (slot < 0) return Ready.answered(missing(player, block));
-		ItemStack item = player.getInventory().getItem(slot);
+		ItemStack item = Supplies.stack(player, block.id());
+		if (item.isEmpty()) return Ready.answered(missing(player, block));
 		if (Supplies.goesOnWater(item)) {
 			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, block.id() + " goes on water, which place_block cannot click on",
 				"use one of the other blocks you carry"));
@@ -269,19 +268,18 @@ public final class Placing {
 			return ToolResult.ok(Kv.of("OK")
 				.put("placed", block.describe(BlockSurroundings.id(state), BlockSurroundings.properties(state))).put("pos", BlockSurroundings.text(pos))
 				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)).put("falls", comesDown ? true : null)
-				.put("left", Supplies.all(player).getOrDefault(block.id(), 0)));
+				.put("left", CarriedBlocks.told(Supplies.left(player, block.id()))));
 		}
 
 		/** Takes the block in hand, looks at the spot and clicks on it; answers why that is no longer possible, or null. */
 		private ToolResult aim(BlockState now) {
-			int slot = Supplies.slot(player, block.id());
-			if (slot < 0) return missing(player, block);
-			ItemStack item = player.getInventory().getItem(slot);
+			ItemStack item = Supplies.stack(player, block.id());
+			if (item.isEmpty()) return missing(player, block);
 			Spot spot = Spot.find(player, pos, item, wanted);
 			ToolResult refused = refusal(player, pos, block, wanted, item, spot, jumped && !player.onGround());
 			if (refused != null) return refused;
 			coming = spot.placed();
-			Hand.hold(player, slot);
+			Supplies.hold(player, block.id());
 			boolean steady = look(spot);
 			boolean busy = busy() != null;
 			if (spot.out() != null) {
@@ -351,6 +349,7 @@ public final class Placing {
 	}
 
 	private static ToolResult missing(LocalPlayer player, WantedBlock block) {
+		if (player.hasInfiniteMaterials()) return Supplies.exists(player, block.id()) ? CarriedBlocks.noRoom(block.id()) : CarriedBlocks.unknown(block.id());
 		return ToolResult.error(ErrorCode.NO_ITEM, CarriedBlocks.missing(block.id(), Supplies.all(player)), CarriedBlocks.instead(block.id()));
 	}
 

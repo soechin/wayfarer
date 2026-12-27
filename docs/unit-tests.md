@@ -1135,6 +1135,9 @@ What the AI is told when the player does not carry the block.
 | `namesWhatThereIsInstead` | The blocks there are instead, with how many of each |
 | `saysWhenThereIsNoBlockAtAll` | Or that there are none |
 | `pointsToUseForWhatNoItemPlaces` | For water, lava and fire, or the items for them, the next step is `use`; for other blocks it is the usual one |
+| `whoCanTakeEveryBlockIsToldThatThereIsNoneOfThatName` | In creative mode a wrong id is an invalid argument, and for water the next step is `use` |
+| `aFullInventoryIsToldWithTheNextStep` | Without room for a new block, the next step is to drop something |
+| `asManyAsOneLikesIsNoNumber` | `unlimited` from the limit on, and a number below it |
 
 ### WantedBlockTest
 
@@ -1398,6 +1401,7 @@ What the reply of `build` says.
 | `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | When no block has a reason, it is why the call ended, or that none was reached |
 | `anErrorTellsHowManyAreBuiltAndWhatIsStillThere` | The error of a pause says how many blocks are built and left, and names the helper blocks |
 | `countingTellsWhatIsNeededAndMissing` | For each kind how many the design has, how many are left and how many are carried |
+| `countingTellsWhoCanTakeEveryBlockThatNoneIsMissing` | In creative mode `carried=unlimited`, and nothing is missing |
 | `countingWhatIsRememberedAlsoTellsTheDesign` | The design is there in the form in which it can be given again |
 | `countingTellsHowManyPlacesAreNotLoaded` | `not_loaded=` when a part is too far away to see |
 

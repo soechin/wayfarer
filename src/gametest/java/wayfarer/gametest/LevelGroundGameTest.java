@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -21,6 +22,7 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.removeVillager;
 import static wayfarer.gametest.BlockScene.summonVillager;
@@ -72,6 +74,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
 			climbsOnlyWithRoomForWhatItDigs(ctx, server, mcp);
 			tellsThatBlocksForHolesAreMissing(ctx, server, mcp);
+			fillsHolesWithoutBlocksInCreativeMode(ctx, server, mcp);
 			leavesAHoleWithSomebodyInIt(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
 			tellsThatThereIsNoWayIn(ctx, server, mcp);
@@ -348,6 +351,15 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkStart("OK dug=0 placed=1 with=dirt left=2 stopped=no_blocks pos=", reply, "a block for three holes");
 		checkEnd(" hint=\"get one of these for each hole: " + String.join(", ", FloorBlocks.ALL) + AGAIN + "\"\nleft\n- floor n=2 at=1..2,250,0", reply,
 			"a block for three holes");
+	}
+
+	private static void fillsHolesWithoutBlocksInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(0, Y, 0), new BlockPos(2, Y, 0), "air");
+		carry(ctx, server, 0, List.of());
+		gameMode(ctx, server, GameType.CREATIVE);
+		checkStart("OK dug=0 placed=3 with=cobblestone pos=", mcp.call(ctx, "level_ground", area(0, -2, 2, 2, Y, 2)), "holes in creative mode");
+		checkThere(server, "after holes in creative mode", "cobblestone at=0..2,250,0");
 	}
 
 	/** They are on the ground before the player has any. */

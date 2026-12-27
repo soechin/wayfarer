@@ -1,13 +1,13 @@
 # place_block
 
-Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. For many blocks, such as a wall or a house, there is [build](build.md).
+Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. In creative mode it [takes the block by itself](README.md#blocks-in-creative-mode). For many blocks, such as a wall or a house, there is [build](build.md).
 
 ## Arguments
 
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab |
-| `block` | Id of a block the player carries, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
+| `block` | Id of a block the player carries, or in creative mode of any block, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
 
 ## Reply
 
@@ -19,7 +19,7 @@ OK placed=dirt pos=12,64,-5 left=16
 |---|---|
 | `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch`. With the properties that `block` named, and the values they have now |
 | `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up or a bridge |
-| `left` | How many the player still carries |
+| `left` | How many the player still carries, or `unlimited` in creative mode |
 | `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
 
 Without the block, the error lists those that can be placed instead:
@@ -197,10 +197,10 @@ The first one that applies is the reason in the reply:
 
 - `INVALID_ARGUMENT`
   - An argument is missing, not a whole number, or not a text.
-  - `block` is not written as above.
+  - `block` is not written as above, or in creative mode no item of that name places a block.
   - The block has no such property; the reason lists those it has.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while placing.
-- `NO_ITEM`: the player carries no such block, or no longer does.
+- `NO_ITEM`: the player carries no such block, or no longer does. In creative mode only when there is no room for it in the inventory.
 - `CANNOT_REACH`
   - The place is too far away.
   - A block is in front of it.
@@ -262,6 +262,13 @@ Placed:
 - Without stone, the reply lists what the player carries.
 - For water, it points to `use`.
 - A lily pad is refused.
+
+In creative mode:
+
+- Stone and planks with an empty inventory: both are placed, and the player then carries one of each, on the server too.
+- An id that does not exist and `water` are refused, with the next step.
+- Dirt while the inventory is open: nothing is taken until it is closed.
+- With a full inventory, stone takes the place of the dirt. The sticks and a block with a name stay, and without the dirt the reply says that there is no room.
 
 `CANNOT_REACH`:
 

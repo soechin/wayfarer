@@ -114,7 +114,7 @@ final class MineWork implements Action {
 		holes = new Holes(player, access);
 		gathering = new Gathering(player, lode::gives, vein);
 		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(),
-			id -> Carried.count(player, Carried.item(id))));
+			id -> Carried.toPlace(player, Carried.item(id))));
 		torches = new Torches(player);
 	}
 

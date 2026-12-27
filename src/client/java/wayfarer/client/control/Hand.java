@@ -5,11 +5,14 @@ import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
+import wayfarer.client.world.Carried;
 
 /** Takes things from the inventory in hand. Client thread only. */
 public final class Hand {
 	private static final String SCREEN = "the user has a screen open";
-	/** Whether the last {@link #hold} wanted something from outside the hotbar. */
+	/** Whether the last {@link #hold} or {@link #take} wanted something from outside the hotbar. */
 	private static boolean outside;
 
 	private Hand() {
@@ -56,5 +59,20 @@ public final class Hand {
 		}
 		inventory.setSelectedSlot(hotbar);
 		return true;
+	}
+
+	/**
+	 * Takes something in hand that the player does not carry, as from the inventory of the creative mode. Vanilla: the server puts it into the slot that the
+	 * client names ({@code ServerGamePacketListenerImpl.handleSetCreativeModeSlot}). When {@link #hold} does nothing, this does nothing either.
+	 *
+	 * @param item what {@link Carried#slotForNew} has a slot for
+	 */
+	public static void take(LocalPlayer player, ItemStack item) {
+		outside = true;
+		if (busyWithIt(player) != null) return;
+		int slot = Carried.slotForNew(player);
+		player.getInventory().setItem(slot, item);
+		Minecraft.getInstance().gameMode.handleCreativeModeItemAdd(item.copy(), Inventory.isHotbarSlot(slot) ? InventoryMenu.USE_ROW_SLOT_START + slot : slot);
+		hold(player, slot);
 	}
 }

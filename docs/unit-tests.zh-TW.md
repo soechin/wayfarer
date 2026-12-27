@@ -1135,6 +1135,9 @@
 | `namesWhatThereIsInstead` | 列出帶著哪些方塊，以及各有幾個 |
 | `saysWhenThereIsNoBlockAtAll` | 什麼方塊都沒有時，會直接說明 |
 | `pointsToUseForWhatNoItemPlaces` | 要放水、熔岩、火，或拿它們的物品來放時，提示改用 `use`；其他方塊用平常的提示 |
+| `whoCanTakeEveryBlockIsToldThatThereIsNoneOfThatName` | 創造模式寫錯 id 時算參數錯誤；要放水時提示改用 `use` |
+| `aFullInventoryIsToldWithTheNextStep` | 新方塊沒有空位可放時，下一步是丟掉東西 |
+| `asManyAsOneLikesIsNoNumber` | 到了上限就寫 `unlimited`，不到就寫數字 |
 
 ### WantedBlockTest
 
@@ -1398,6 +1401,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | 沒有方塊有原因時，寫出為什麼結束，或一個都沒走到 |
 | `anErrorTellsHowManyAreBuiltAndWhatIsStillThere` | 暫停的錯誤會寫出放了幾塊、還剩幾塊，以及墊腳方塊 |
 | `countingTellsWhatIsNeededAndMissing` | 每種方塊寫出設計要幾塊、還沒放幾塊、身上有幾塊 |
+| `countingTellsWhoCanTakeEveryBlockThatNoneIsMissing` | 創造模式寫 `carried=unlimited`，而且什麼都不缺 |
 | `countingWhatIsRememberedAlsoTellsTheDesign` | 會寫出設計，照著就能再呼叫一次 |
 | `countingTellsHowManyPlacesAreNotLoaded` | 有一部分遠到看不見時，會寫 `not_loaded=` |
 

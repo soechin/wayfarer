@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +35,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
+import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.expectSwapped;
 import static wayfarer.gametest.BlockScene.gameMode;
@@ -108,6 +110,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			saysWhenTheServerTakesTheBlockBack(ctx, server, mcp);
 			staysOnTheMount(ctx, server, mcp);
 			goesByTheGameMode(ctx, server, mcp);
+			takesBlocksInCreativeMode(ctx, server, mcp);
+			losesNothingButBlocksInCreativeMode(ctx, server, mcp);
 		}
 	}
 
@@ -740,7 +744,54 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you cannot place blocks in adventure mode | hint=ask the user to change that, then call it again",
 			placeBlock(ctx, mcp, FLOOR, "dirt"), "in adventure mode");
 		gameMode(ctx, server, GameType.CREATIVE);
-		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=1", placeBlock(ctx, mcp, FLOOR, "dirt"), "in creative mode");
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=unlimited", placeBlock(ctx, mcp, FLOOR, "dirt"), "in creative mode");
+		clear(ctx, server);
+		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	private static void takesBlocksInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		gameMode(ctx, server, GameType.CREATIVE);
+		check("OK placed=stone pos=" + FLOOR_TEXT + " left=unlimited", placeBlock(ctx, mcp, FLOOR, "stone"), "with nothing in creative mode");
+		expectOnServer(server, FLOOR, "stone", "with nothing in creative mode");
+		expectCarried(ctx, server, "stone 1", "with nothing in creative mode");
+		check("OK placed=oak_planks pos=" + FRONT_TEXT + " left=unlimited", placeBlock(ctx, mcp, FRONT, "oak_planks"), "a second kind in creative mode");
+		expectOnServer(server, FRONT, "oak_planks", "a second kind in creative mode");
+		expectCarried(ctx, server, "oak_planks 1, stone 1", "a second kind in creative mode");
+		clear(ctx, server);
+		check("ERR INVALID_ARGUMENT | no item oak_plank places a block | hint=write the id of the item that places it, such as oak_planks, torch or wheat_seeds",
+			placeBlock(ctx, mcp, FLOOR, "oak_plank"), "no such block in creative mode");
+		check("ERR INVALID_ARGUMENT | no item water places a block | hint=call use with water_bucket", placeBlock(ctx, mcp, FLOOR, "water"), "water in creative mode");
+		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		var placing = mcp.send("place_block", target(FLOOR, "dirt"));
+		ctx.waitTicks(WAIT_TICKS);
+		if (placing.isDone()) throw new AssertionError("place_block should wait while the inventory is open in creative mode");
+		expectCarried(ctx, server, "oak_planks 1, stone 1", "while the inventory is open in creative mode");
+		// As the key does. The screen of creative mode has a menu of its own, which would otherwise stay the open one.
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=unlimited", mcp.await(ctx, "place_block", placing), "after a screen in creative mode");
+		clear(ctx, server);
+		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/** In a full inventory, a new block takes the place of a plain one, here outside the hotbar, and of nothing else. */
+	private static void losesNothingButBlocksInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gameMode(ctx, server, GameType.CREATIVE);
+		List<String> items = new ArrayList<>(Collections.nCopies(Inventory.INVENTORY_SIZE, "stick"));
+		items.set(20, "dirt 64");
+		items.set(30, "granite[custom_name=Mine]");
+		carry(ctx, server, 1, items);
+		check("OK placed=stone pos=" + FLOOR_TEXT + " left=unlimited\nevents\n- inventory_full", placeBlock(ctx, mcp, FLOOR, "stone"),
+			"with a full inventory in creative mode");
+		expectOnServer(server, FLOOR, "stone", "with a full inventory in creative mode");
+		expectCarried(ctx, server, "granite 1, stick 34, stone 1", "with a full inventory in creative mode");
+		clear(ctx, server);
+		items.set(20, "stick");
+		carry(ctx, server, 1, items);
+		check("ERR NO_ITEM | there is no room in your inventory for stone | hint=call drop with something that you no longer need, then call it again",
+			placeBlock(ctx, mcp, FLOOR, "stone"), "without room in creative mode");
+		expectCarried(ctx, server, "granite 1, stick 35", "without room in creative mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	private static void refuses(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String block, String reason) {

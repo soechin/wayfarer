@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
@@ -24,6 +25,7 @@ import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
@@ -90,6 +92,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			bridgesAGap(ctx, server, mcp);
 			bridgesAGapWithStoneOfOtherDimensions(ctx, server, mcp);
 			tellsToGetBlocksForAGap(ctx, server, mcp);
+			bridgesAGapWithoutBlocksInCreativeMode(ctx, server, mcp);
 			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
 			widensTheRoadAtATargetInGrass(ctx, server, mcp);
 			bridgesALakeOfLava(ctx, server, mcp);
@@ -245,6 +248,15 @@ public class MakePathGameTest implements FabricClientGameTest {
 			+ " basalt, blackstone, end_stone, dirt, netherrack), then"
 			+ " call make_path again; when that fails too, pick another target", makePath(ctx, mcp, BEHIND_THE_GAP), "without blocks");
 		checkCount(server, Blocks.AIR, air, "nothing should be dug or placed");
+	}
+
+	private static void bridgesAGapWithoutBlocksInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gap(ctx, server, Y - 3);
+		carry(ctx, server, 0, List.of());
+		gameMode(ctx, server, GameType.CREATIVE);
+		checkBridged(makePath(ctx, mcp, BEHIND_THE_GAP), "over a gap in creative mode");
+		checkBridge(server, Blocks.COBBLESTONE);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/** In a portal on a ledge 1 block wide, where the portal is in front of every place for a floor. */

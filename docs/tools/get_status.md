@@ -71,7 +71,7 @@ While the player [fights back by themselves](README.md#fighting-back), the AI ca
 | `air` | How many seconds the air still lasts under water, rounded down; 15 are full. At `0s` the player begins to drown. With the Respiration enchantment it lasts longer. Left out when it is full | Vanilla `getAirSupply()` |
 | `level` | Experience level, which enchanting and anvils cost. Left out, like `xp`, without any experience | The client's experience |
 | `xp` | Points since that level, of those that lead to the next one, e.g. `14/31` | The client's experience |
-| `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode |
+| `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode. In `creative`, tools [take the blocks that they place by themselves](README.md#blocks-in-creative-mode) |
 | `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
 
 ## Unfinished building

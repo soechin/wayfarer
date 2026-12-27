@@ -1,10 +1,12 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
@@ -56,6 +59,7 @@ public class BuildGameTest implements FabricClientGameTest {
 			buildsOverAnEdge(ctx, server, mcp);
 			goesOnAfterAPushIntoWater(ctx, server, mcp);
 			house(ctx, server, mcp);
+			houseInCreativeMode(ctx, server, mcp);
 		}
 	}
 
@@ -67,6 +71,20 @@ public class BuildGameTest implements FabricClientGameTest {
 		checkThere(server, "a house", HOUSE);
 		checkKeyboard(ctx, "after a house");
 		digAsUsual(ctx, server);
+	}
+
+	/** The player carries nothing. */
+	private static void houseInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -6);
+		carry(ctx, server, 0, List.of());
+		gameMode(ctx, server, GameType.CREATIVE);
+		JsonObject counting = blocks(HOUSE);
+		counting.addProperty("only_count", true);
+		GotoDriver.check("OK blocks=96 left=96\nneeded\n- cobblestone n=94 left=94 carried=unlimited\n- glass n=2 left=2 carried=unlimited",
+			mcp.call(ctx, "build", counting), "counting a house in creative mode");
+		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house in creative mode");
+		checkThere(server, "a house in creative mode", HOUSE);
+		checkKeyboard(ctx, "after a house in creative mode");
 	}
 
 	/** From a rock beside the place, from which they reach a part of it. Nobody jumps up there again. */

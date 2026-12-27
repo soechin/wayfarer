@@ -17,6 +17,6 @@ public final class RoadBlocks {
 	/** Id of the block that the player carries to place at {@code floor}, if there is any, see {@link Flooring}. */
 	public static Optional<String> at(LocalPlayer player, Grid grid, Pos floor) {
 		return Flooring.block(grid, floor, pos -> BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(pos))),
-			id -> Carried.count(player, Carried.item(id)) > 0);
+			id -> Carried.toPlace(player, Carried.item(id)) > 0);
 	}
 }

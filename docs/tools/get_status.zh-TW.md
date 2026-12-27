@@ -71,7 +71,7 @@ items free=36
 | `air` | 在水裡還能撐幾秒，無條件捨去；滿的是 15。到 `0s` 就開始溺水。有「水中呼吸」附魔時能撐更久。空氣是滿的時省略 | 原版 `getAirSupply()` |
 | `level` | 經驗等級，附魔和用鐵砧時會消耗。完全沒有經驗值時，和 `xp` 一起省略 | 客戶端的經驗值 |
 | `xp` | 升到這一級之後拿到的點數，和到下一級總共需要的點數，例如 `14/31` | 客戶端的經驗值 |
-| `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式 |
+| `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式。`creative` 時，工具會[自己拿要放的方塊](README.zh-TW.md#創造模式的方塊) |
 | `difficulty` | `peaceful`、`easy`、`normal` 或 `hard`。越高時生物打得越痛；只有 `hard` 會餓死 | 客戶端世界的難度 |
 
 ## 沒蓋完的建築

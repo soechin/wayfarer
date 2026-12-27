@@ -48,7 +48,7 @@ final class RoadGround implements Ground {
 		this.kept = kept;
 		this.own = own;
 		grid = Walking.around(player).withoutDoorways();
-		blocks = !aim.places() ? 0 : FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
+		blocks = !aim.places() ? 0 : FloorBlocks.ALL.stream().mapToInt(id -> Carried.toPlace(player, Carried.item(id))).sum();
 	}
 
 	@Override

@@ -51,7 +51,7 @@ The same call again goes on where the last one has stopped, because it looks at 
 
 The blocks that [make_path](make_path.md#what-it-digs) counts as natural, such as stone, dirt, sand, ore, trees and plants, and nothing outside the area. It cannot tell who has placed them: a hut of dirt goes like the ground.
 
-It fills a hole one block deep, with [what `make_path` places](make_path.md#what-it-places). In a floor of water it does the same. What is below the floor stays hollow. A floor of something else, such as planks or slabs, counts as a floor.
+It fills a hole one block deep, with [what `make_path` places](make_path.md#what-it-places), which it [takes by itself in creative mode](README.md#blocks-in-creative-mode). In a floor of water it does the same. What is below the floor stays hollow. A floor of something else, such as planks or slabs, counts as a floor.
 
 ## What it leaves alone
 
@@ -167,7 +167,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.
 - With room for two more cobblestones, it stops after two with `stopped=inventory_full`, and nothing lies around. The next call is refused. The same on the way up into a hill.
-- One block of dirt for three holes: `stopped=no_blocks` with the exact next step. Dirt that lay there before the call is not picked up.
+- One block of dirt for three holes: `stopped=no_blocks` with the exact next step. Dirt that lay there before the call is not picked up. In creative mode all three are filled with cobblestone, without any block to begin with.
 - A villager in a hole: the other hole is filled, and this one is left with the reason.
 - `build` while it digs: `ERR BUSY`, and it goes on.
 - Pressing B while it digs stops it, the error says how much is done, and the keyboard input is back. The next call does the rest and picks up what the first one has left.

@@ -172,7 +172,7 @@ It places like [place_block](place_block.md#how-it-places): the player sneaks, l
 
 ### What it places
 
-`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `basalt`, `blackstone`, `end_stone`, `dirt` and `netherrack`, as far as the player carries them. Which one depends on the place:
+`cobblestone`, `cobbled_deepslate`, `andesite`, `diorite`, `granite`, `tuff`, `basalt`, `blackstone`, `end_stone`, `dirt` and `netherrack`, as far as the player carries them, or [in creative mode](README.md#blocks-in-creative-mode) without that. Which one depends on the place:
 
 - **On the ground**, so that it looks as before, the first of these:
   1. The same as below, or else as beside it. For stone that is cobblestone, for deepslate cobbled deepslate, for grass dirt: what they drop.
@@ -230,7 +230,7 @@ When it ends for any reason, the keyboard input comes back.
 
 - It does not go down through the air, for example from a cliff to a target below it with nothing in between. It gets down where there is ground, or rock to dig stairs into.
 - It does not cross water or lava that flows. A player who is in water first swims [ashore](#where-it-begins), and the road begins there.
-- It does not go and get blocks to place. The AI has to carry them.
+- It does not go and get blocks to place. The AI has to carry them, except in creative mode.
 - It does not pick up what drops, except what the player walks over.
 - It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
 - It does not craft torches. The AI has to carry them.
@@ -288,7 +288,7 @@ Bridges:
 - Over a gap 6 blocks wide with lava 3 blocks below, with 64 cobblestone: it arrives, each row of the gap has 3 blocks side by side, and there is as much lava as before. Then `goto` walks back over the bridge and there again.
 - Over a lake of lava 6 blocks wide, where planks above keep the bridge on the lake and pale hanging moss hides where to click. It arrives, the bridge is 3 blocks wide, and no lava flows.
 - Over the first gap with 6 basalt, 6 blackstone and 64 end stone: it arrives, each row has 3 of these side by side, and all the basalt and blackstone are in the bridge.
-- Over the first gap without blocks: the reply is exactly the `NO_PATH` error, which says which blocks to get. Nothing is dug or placed.
+- Over the first gap without blocks: the reply is exactly the `NO_PATH` error, which says which blocks to get. Nothing is dug or placed. In creative mode it arrives without blocks, over a bridge of cobblestone.
 - To the edge of the gap, where the target is in grass: the grass is dug, and a block placed beyond the edge.
 
 Arriving:

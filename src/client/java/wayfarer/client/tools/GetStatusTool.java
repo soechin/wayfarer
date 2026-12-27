@@ -61,6 +61,7 @@ public final class GetStatusTool {
 				+ "calling use with bucket there.\n"
 				+ "The first line: dim= is the dimension, pos= the block of your feet (x,y,z), health= and food= are full at 20 (at health=0 call "
 				+ "respawn), armor= is how well what you wear protects you, from 0 to 20 for a full set of diamond armor, and mode= the game mode. "
+				+ "With mode=creative, the tools that place blocks take every block that they need by themselves, also when you carry none. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and hunger alone kills you only on hard. Only "
 				+ "when there is something to tell, air= is how many seconds of air you have left under water, level= your experience level, xp= how "
 				+ "many points of the next one you have, and effects has a line for each, for example poison, with level= when it is stronger than "
@@ -102,7 +103,7 @@ public final class GetStatusTool {
 	}
 
 	private static String building(LocalPlayer player, Remembered building) {
-		String line = building.line(item -> Carried.count(player, Carried.item(item)));
+		String line = building.line(item -> Carried.toPlace(player, Carried.item(item)));
 		return line == null ? "" : line + "\n";
 	}
 

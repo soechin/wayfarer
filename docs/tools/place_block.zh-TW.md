@@ -1,13 +1,13 @@
 # place_block
 
-把玩家帶著的一個方塊，放到看得到也搆得到的位置，伺服器確認放好後才回傳結果。要放很多塊，例如一道牆或一棟房子，用 [build](build.zh-TW.md)。
+把玩家帶著的一個方塊，放到看得到也搆得到的位置，伺服器確認放好後才回傳結果。創造模式會[自己拿方塊](README.zh-TW.md#創造模式的方塊)。要放很多塊，例如一道牆或一棟房子，用 [build](build.zh-TW.md)。
 
 ## 參數
 
 | 名稱 | 意思 |
 |---|---|
 | `x`、`y`、`z` | 整數：方塊要放的位置。玩家的腳在 `get_status` 裡 `pos` 的 `y`，腳下踩的方塊再低一格；踩的是半磚之類不完整的方塊時，就在同一個 `y` |
-| `block` | 玩家帶著的方塊 id，用物品的 id：`dirt`、`torch`。前面的 `minecraft:` 可以省略。在意[方塊怎麼擺](#方塊怎麼擺)時，寫法和指令一樣：`oak_stairs[facing=east,half=top]` |
+| `block` | 玩家帶著的方塊 id，創造模式則是任何方塊，用物品的 id：`dirt`、`torch`。前面的 `minecraft:` 可以省略。在意[方塊怎麼擺](#方塊怎麼擺)時，寫法和指令一樣：`oak_stairs[facing=east,half=top]` |
 
 ## 回傳內容
 
@@ -19,7 +19,7 @@ OK placed=dirt pos=12,64,-5 left=16
 |---|---|
 | `placed` | 放到世界裡之後的方塊，id 可能和物品不同：插在牆上的 `torch` 是 `wall_torch`。`block` 有指定的屬性也會列出，值是現在實際的值 |
 | `you` | 玩家的腳現在在哪一格。只有位置變了才會有，例如墊高或搭橋之後 |
-| `left` | 玩家還剩幾個 |
+| `left` | 玩家還剩幾個，創造模式是 `unlimited` |
 | `falls` | 方塊不會留在那裡時是 `true`，例如下方是空的沙；會留著時省略 |
 
 沒有那種方塊時，錯誤會列出可以改放哪些：
@@ -197,10 +197,10 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 - `INVALID_ARGUMENT`
   - 缺參數、座標不是整數，或 `block` 不是文字。
-  - `block` 的寫法不對。
+  - `block` 的寫法不對，或在創造模式沒有這個名稱的物品可以放成方塊。
   - 方塊沒有那個屬性，原因會列出它有哪些。
 - `NOT_IN_WORLD`：不在世界裡，或放到一半離開世界。
-- `NO_ITEM`：玩家沒有帶這種方塊，或途中沒有了。
+- `NO_ITEM`：玩家沒有帶這種方塊，或途中沒有了。創造模式只有在物品欄沒有空位時才會。
 - `CANNOT_REACH`
   - 位置太遠。
   - 前面有別的方塊。
@@ -262,6 +262,13 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 沒有石頭時，錯誤會列出玩家帶著什麼。
 - 要放水時，會提示改用 `use`。
 - 荷葉會拒絕。
+
+創造模式：
+
+- 背包是空的，放石頭和木材：兩種都放得好，之後玩家身上各有一個，伺服器上也一樣。
+- 不存在的 id 和 `water` 會拒絕，並寫出下一步。
+- 開著物品欄時放泥土：關掉之前什麼都不會拿。
+- 物品欄滿了時，石頭會換掉泥土，木棒和取過名字的方塊都留著；沒有泥土可以換時，會說沒有空位。
 
 回傳 `CANNOT_REACH`：
 

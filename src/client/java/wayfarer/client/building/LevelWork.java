@@ -127,7 +127,7 @@ final class LevelWork extends DigWork {
 
 	/** How many blocks the player has to fill holes with. */
 	private int carriedBlocks() {
-		return FloorBlocks.ALL.stream().mapToInt(id -> Carried.count(player, Carried.item(id))).sum();
+		return FloorBlocks.ALL.stream().mapToInt(id -> Carried.toPlace(player, Carried.item(id))).sum();
 	}
 
 	/** Without the plants on what is dug, because they come off with it, unless there is nothing else to do. */

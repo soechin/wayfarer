@@ -3,6 +3,7 @@ package wayfarer.core.building;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.building.BlockLines.Block;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -130,6 +131,13 @@ class BuildReportTest {
 		Blueprint design = Blueprint.read("stone at=0..8,64,0 glass at=0..2,65,0 torch at=0..3,66,0").design();
 		assertEquals("OK blocks=16 left=6\nneeded\n- stone n=9 left=2 carried=0\n- glass n=3 left=0 carried=0\n- torch n=4 left=4 carried=1\nmissing\n- stone n=2\n- torch n=3",
 			BuildReport.counted(design, TOO_FEW, 0, false).text());
+	}
+
+	@Test
+	void countingTellsWhoCanTakeEveryBlockThatNoneIsMissing() {
+		Blueprint design = Blueprint.read("stone at=0..8,64,0").design();
+		assertEquals("OK blocks=9 left=9\nneeded\n- stone n=9 left=9 carried=unlimited",
+			BuildReport.counted(design, List.of(new Need("stone", 9, 9, CarriedBlocks.UNLIMITED)), 0, false).text());
 	}
 
 	@Test

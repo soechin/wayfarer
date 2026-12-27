@@ -22,10 +22,11 @@ public final class PlaceBlockTool {
 		props.add("y", Args.integerSchema("block y, such as 64; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab"));
 		props.add("z", Args.integerSchema("block z, such as -5; south is +z, north is -z"));
-		props.add("block", Args.textSchema("id of a block that you carry, such as dirt, torch or wheat_seeds. To choose which way it stands, add that as in "
-			+ "commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
+		props.add("block", Args.textSchema("id of a block that you carry, or in creative mode of any block, such as dirt, torch or wheat_seeds. "
+			+ "To choose which way it stands, add that as in commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
 		registry.register("place_block",
 			"Places one block of any kind that you carry, for example a building block, a torch, a crafting_table, a bed, a sign, seeds or a sapling. "
+				+ "In creative mode (mode=creative in get_status) you carry nothing for it: it takes any block that you name by itself. "
 				+ "For a whole wall, floor, roof or house, call build, which places all of its blocks. To get over a gap, up a cliff "
 				+ "or out of a pit, call make_path, which places many blocks by itself. For water, lava and fire, call use with water_bucket, "
 				+ "lava_bucket or flint_and_steel. Stand at most 4 blocks away from the position, and in sight of the side of a block next to it, "
@@ -37,8 +38,8 @@ public final class PlaceBlockTool {
 				+ "or pumpkin_seeds at the position above the farmland. nether_wart goes above soul_sand, a sapling or sweet_berries above dirt or a "
 				+ "grass_block, and cocoa_beans beside a jungle log. Which way a block faces depends on where you stand and what it is placed "
 				+ "against: stairs go up away from you, a furnace or chest faces you. When it cannot stand from here as you ask, the error lists the "
-				+ "ways it can. The reply comes when the block is there: left= is how many of it you still carry, you= where you are when you have "
-				+ "moved. falls=true means that it has come down from there, as sand does with nothing below it: call inspect_area to see where it "
+				+ "ways it can. The reply comes when the block is there: left= is how many of it you still carry, or unlimited in creative mode, "
+				+ "you= where you are when you have moved. falls=true means that it has come down from there, as sand does with nothing below it: call inspect_area to see where it "
 				+ "lies. To write on a sign, call write_text next.",
 			ToolRegistry.Hints.PLACE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));

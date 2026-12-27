@@ -151,8 +151,9 @@ final class Materials {
 		return property == null ? state : property.getValue(value).map(known -> state.setValue(property, known)).orElse(state);
 	}
 
+	/** How many of them the player can place. */
 	static int count(LocalPlayer player, String item) {
-		return Carried.count(player, Carried.item(item));
+		return Carried.toPlace(player, Carried.item(item));
 	}
 
 	/** The id of what the player carries to place for that item, which can be one that is alike, or null. */
