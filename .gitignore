@@ -41,6 +41,10 @@ bin/default/
 
 run/
 
+# designs of the user, to which wayfarer/designs in the folder of a game can link
+
+/designs/
+
 # java
 
 hs_err_*.log
