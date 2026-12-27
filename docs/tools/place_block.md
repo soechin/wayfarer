@@ -100,7 +100,7 @@ What fits around the player, such as a torch, is placed without a jump.
 
 ### Over an edge
 
-From the middle of a block the player does not see its sides. Where there is nothing beside that block, they lean out over its edge and place whatever they see from there: beside the block they stand on, below that, or beside the next one, such as the edge of a roof. When there is more than one edge, the one toward the place comes first.
+From the middle of a block the player does not see its sides. Where there is nothing beside that block, they lean out over its edge and place whatever they see from there: beside the block they stand on, below that, or beside the next one, such as the edge of a roof. When there is more than one edge, the one toward the place comes first, and then those over which they see into the place.
 
 A place where their body would be while they lean out has to wait. Afterwards they are back on the block, or on the new one when it goes on from theirs.
 
@@ -262,6 +262,7 @@ Placed:
 - A chest beside another one, so that they do not become one large chest.
 - Stairs that face to the side, from the edge of a block, also on the server.
 - Dirt from over the edge below the block beside the player's, and beside the next one: the player is back on the block.
+- Dirt two below the edge of a corner, from a little beside the middle of the block: they lean out over the edge from which they see the place, and not over the other one.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
 - Dirt under the feet on gravel that floats: the gravel falls, and the dirt holds the player.
