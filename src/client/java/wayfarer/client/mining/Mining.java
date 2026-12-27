@@ -32,7 +32,7 @@ import java.util.concurrent.Future;
 /** Mines whole veins and fells whole trees, one {@link MineWork} at a time. Client thread only. */
 public final class Mining {
 	private final PlayerControl control;
-	/** What was mined last. The blocks that are left of it need not be connected any more, but still belong together. */
+	/** What was left of the last vein or tree when its work ended. These blocks need not be connected any more, but still belong together. */
 	private List<Pos> last = List.of();
 	/** Where that was. */
 	private WeakReference<Level> world = new WeakReference<>(null);
@@ -72,7 +72,7 @@ public final class Mining {
 		boolean goesOn = world.refersTo(player.level()) && last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
 		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> Trees.hasLeaves(player.level(), BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
-		MineWork work = new MineWork(player, lode, vein);
+		MineWork work = new MineWork(player, lode, vein, left -> last = left);
 		return switch (Tools.outcome(player, state, pos)) {
 			case NO_DROP -> Ready.answered(MineRules.noTool(lode, Tools.needed(state)));
 			case WEARS_OUT -> Ready.answered(MineRules.wornOut(lode));
@@ -82,7 +82,7 @@ public final class Mining {
 
 	private Ready begin(LocalPlayer player, MineWork work) {
 		world = new WeakReference<>(player.level());
-		last = work.vein();
+		last = List.of();
 		return Ready.to(work);
 	}
 }

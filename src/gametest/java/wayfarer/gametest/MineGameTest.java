@@ -63,6 +63,8 @@ public class MineGameTest implements FabricClientGameTest {
 	 * halfway between. Cost: a player who is a little slow is not noticed.
 	 */
 	private static final int BLOCKED_HOLES_TICKS = 700;
+	private static final String NO_TREE = "ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with"
+		+ " leaves around it; to take this one all the same, call break_block";
 	/** Longer than ore takes with a stone pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
 
@@ -94,6 +96,7 @@ public class MineGameTest implements FabricClientGameTest {
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
 			goesOnInASecondCall(ctx, server, mcp);
+			forgetsATreeThatIsGone(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			stopsWhenTheToolIsGone(ctx, server, mcp);
 			keepsAGoodToolFromBreaking(ctx, server, mcp);
@@ -342,6 +345,22 @@ public class MineGameTest implements FabricClientGameTest {
 		checkHas(server, "oak_log", 4 * height, "in two calls");
 	}
 
+	/** As when the player builds a cabin where the tree stood. */
+	private static void forgetsATreeThatIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 4;
+		tree(ctx, server, height, 1);
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		checkAll(mine(ctx, mcp, TRUNK), "oak_log", height, "oak_log", "a tree before a cabin");
+		rock(server);
+		fill(server, TRUNK, TRUNK.above(height - 1), "oak_log");
+		ctx.waitFor(mc -> mc.level.getBlockState(TRUNK.above(height - 1)).is(Blocks.OAK_LOG));
+		teleport(ctx, server, 0, FEET, 0);
+		check(NO_TREE, mine(ctx, mcp, TRUNK), "at logs in the place of a tree");
+		checkCount(server, Blocks.OAK_LOG, height, "logs in the place of a tree");
+	}
+
 	/** With room for two more of what the ore drops, and then for none. */
 	private static void stopsWhenTheInventoryIsFull(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		wall(ctx, server);
@@ -385,8 +404,7 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, TRUNK.above(3), "oak_leaves[persistent=true]");
 		teleport(ctx, server, 0, FEET, 0);
 		carry(ctx, server, 0, List.of("iron_axe"));
-		check("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with leaves"
-			+ " around it; to take this one all the same, call break_block", mine(ctx, mcp, TRUNK), "at a wall of logs");
+		check(NO_TREE, mine(ctx, mcp, TRUNK), "at a wall of logs");
 		checkCount(server, Blocks.OAK_LOG, 15, "logs of a building");
 		BlockPos stone = new BlockPos(0, Y, 2);
 		check("ERR NOT_ALLOWED | mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to break this block, call break_block;"

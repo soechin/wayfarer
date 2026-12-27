@@ -98,11 +98,14 @@ final class MineWork implements Action {
 	private final Holes holes;
 	private int failedRoads;
 	private int unsettled;
+	private final Consumer<List<Pos>> ended;
 
-	MineWork(LocalPlayer player, Lode lode, List<Pos> vein) {
+	/** @param ended is told at the end which blocks are still there, those that the player has put back for a pillar as well */
+	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, Consumer<List<Pos>> ended) {
 		this.player = player;
 		this.lode = lode;
 		this.vein = vein;
+		this.ended = ended;
 		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
 		Grid grid = around(player);
 		floors = lode.tree() ? Set.of() : vein.stream().filter(pos -> grid.standable(pos.up(1))).collect(Collectors.toSet());
@@ -179,7 +182,7 @@ final class MineWork implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		doing.interrupt(why);
-		return report(left()).addTo(why.reply(doing(), ErrorCode.NOT_MINED));
+		return end().addTo(why.reply(doing(), ErrorCode.NOT_MINED));
 	}
 
 	private void begin(Ready ready, Consumer<ToolResult> ended) {
@@ -220,7 +223,7 @@ final class MineWork implements Action {
 			return report();
 		}
 		PathFinder.Result way = PathFinder.ashore(grid, place, p -> p.distance(vein.getFirst()) * Moves.ticks(0));
-		if (!way.found()) return report(left()).addTo(Walking.noShore(""));
+		if (!way.found()) return end().addTo(Walking.noShore(""));
 		wanted = null;
 		base = null;
 		walk(grid, place, way.steps());
@@ -244,11 +247,6 @@ final class MineWork implements Action {
 		wanted = null;
 		base = null;
 		return true;
-	}
-
-	/** All blocks that belonged to it at first, whether they are still there or not. */
-	List<Pos> vein() {
-		return vein;
 	}
 
 	private List<Pos> left() {
@@ -538,10 +536,12 @@ final class MineWork implements Action {
 	}
 
 	private ToolResult report() {
-		return report(left()).told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
+		return end().told(stop, new MineReport.Scene(BlockSurroundings.text(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
-	private MineReport report(List<Pos> left) {
-		return new MineReport(lode, vein.size(), left.stream().map(block -> new MineReport.Left(block, attempts.why(block))).toList());
+	/** Ends the work: what is gone by now does not belong to it any more, whatever somebody places there later. */
+	private MineReport end() {
+		ended.accept(vein.stream().filter(this::isOfLode).toList());
+		return new MineReport(lode, vein.size(), left().stream().map(block -> new MineReport.Left(block, attempts.why(block))).toList());
 	}
 }

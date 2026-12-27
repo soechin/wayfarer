@@ -38,7 +38,7 @@ drops
 - `drops` lists what the blocks dropped and still lies there, because the player did not get to it or had no room for it.
 - When not a single block was mined, the reply is an error with the reason.
 
-To go on after `stopped=time_up`, the AI calls it again with one of the blocks under `left`. That call takes all that was left, also what is no longer connected.
+To go on after `stopped=time_up`, the AI calls it again with one of the blocks under `left`. That call takes all that was left, also what is no longer connected. What is gone by then does not belong to it any more: logs that somebody places where a tree stood need [leaves](#what-it-refuses) again.
 
 ## What belongs together
 
@@ -169,6 +169,7 @@ On a rock at y=250.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
 - Ore above lava stays.
 - 16 logs by hand: the first call ends with `stopped=time_up` and the right numbers, and the second one, for a block under `left`, takes the rest.
+- Logs without leaves in the very places of a tree that it has just felled are refused, and stay.
 - With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
 - With a stone pickaxe that lasts for two blocks and a wooden one, it stops after two.
 - With only a diamond pickaxe that is about to break, it refuses.
