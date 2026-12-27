@@ -37,6 +37,11 @@ alive() { # alive <home>
 }
 
 GAME_HOME="${WAYFARER_HOME:-$DEFAULT_HOME}"
+# Claude starts in another folder than this script, where a relative path would lead somewhere else.
+case "$GAME_HOME" in
+	/*) ;;
+	*) GAME_HOME="$PWD/$GAME_HOME" ;;
+esac
 
 DRY=0
 while [ $# -gt 0 ]; do
