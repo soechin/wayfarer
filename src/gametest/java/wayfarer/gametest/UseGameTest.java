@@ -162,10 +162,14 @@ public class UseGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of " + HOLE_TEXT
 			+ " | hint=break that first with break_block, or go with goto to where you can see the block", use(ctx, mcp, "bucket", HOLE), "behind a stone");
 		clear(ctx, server);
-		// To break this one is refused, because the water below would flow out.
+		// The water below does not flow up, so this one may be broken, too.
 		place(ctx, server, FLOOR, "stone");
-		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT + " | hint=go with goto to where you can see the block",
-			use(ctx, mcp, "bucket", HOLE), "below a stone");
+		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT
+			+ " | hint=break that first with break_block, or go with goto to where you can see the block", use(ctx, mcp, "bucket", HOLE), "below a stone");
+		check("ERR NOT_ALLOWED | stone is already there | hint=name the empty place beside it instead, or break it first",
+			use(ctx, mcp, "water_bucket", FLOOR), "on a stone above water");
+		// To break one with water beside it is refused, because that would flow out.
+		placeAsGenerated(ctx, server, FLOOR.east(), "water");
 		check("ERR NOT_ALLOWED | stone is already there | hint=name the empty place beside it instead", use(ctx, mcp, "water_bucket", FLOOR),
 			"on a stone beside water");
 		clear(ctx, server);

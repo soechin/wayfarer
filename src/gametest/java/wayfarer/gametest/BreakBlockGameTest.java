@@ -323,18 +323,21 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 	/** Neither of them flows up. The lava is in the floor, where the drop falls into it. */
 	private static void breaksWhatIsAboveWaterOrLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		BlockPos pool = FLOOR.below();
-		place(ctx, server, pool.below(), "stone");
+		// So wide, and the player so far from it, that whatever drops falls in, and nobody catches it.
+		List<BlockPos> pool = BlockPos.betweenClosedStream(FLOOR.offset(-1, -1, -1), FLOOR.offset(1, -1, 1)).map(BlockPos::immutable).toList();
+		for (BlockPos pos : pool) place(ctx, server, pos.below(), "stone");
+		GotoDriver.teleport(ctx, server, 0, FEET, -1);
 		for (String fluid : List.of("water", "lava")) {
-			placeAsGenerated(ctx, server, pool, fluid);
+			for (BlockPos pos : pool) placeAsGenerated(ctx, server, pos, fluid);
 			place(ctx, server, FLOOR, "dirt");
 			String burnt = fluid.equals("lava") ? " why=\"it has burnt in lava or fire\"" : "";
 			checkBroke("dirt", FLOOR, breakBlock(ctx, mcp, FLOOR), "above " + fluid, "dirt" + burnt);
 			ctx.waitTicks(SETTLE_TICKS);
 			expectOnServer(server, FLOOR, "air", "above " + fluid);
 		}
-		place(ctx, server, pool, "stone");
-		place(ctx, server, pool.below(), "air");
+		for (BlockPos pos : pool) place(ctx, server, pos, "stone");
+		for (BlockPos pos : pool) place(ctx, server, pos.below(), "air");
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
 	/** Beside the floor, over nothing: blocks that lose their hold or their shape with the one that breaks, and other ways to stand. */

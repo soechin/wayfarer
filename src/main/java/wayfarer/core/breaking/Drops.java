@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -47,12 +48,14 @@ public final class Drops {
 	private List<Item> before = List.of();
 	/** The most there ever was of each kind beyond what was there before. It stays when the player picks some up. */
 	private final Map<String, Integer> dropped = new LinkedHashMap<>();
-	/** How many of each kind are gone that were about to burn when they were last seen. */
+	/** How many of each kind are gone that were about to burn when they were last seen: they have burnt, or the player has picked them up. */
 	private final Map<String, Integer> burnt = new LinkedHashMap<>();
 	private List<Item> left = List.of();
 	private int ticks;
 	/** How many ticks there was nothing more to come. */
 	private int quiet;
+	/** In how many ticks it is known whether the player has picked up what is gone. The inventory can come a little later than the news that it is gone. */
+	private int unclear;
 
 	/** Takes note of the items around the block, in every tick until it is gone. */
 	public void before(List<Item> items) {
@@ -75,14 +78,15 @@ public final class Drops {
 		quiet = moreToCome ? 0 : quiet + 1;
 		List<Item> last = left;
 		left = items.stream().filter(this::isNew).toList();
-		last.stream().filter(item -> item.burns() && left.stream().noneMatch(now -> now.entity() == item.entity()))
-			.forEach(item -> burnt.merge(item.kind(), item.count(), Integer::sum));
+		List<Item> gone = last.stream().filter(item -> item.burns() && left.stream().noneMatch(now -> now.entity() == item.entity())).toList();
+		gone.forEach(item -> burnt.merge(item.kind(), item.count(), Integer::sum));
+		unclear = gone.isEmpty() ? Math.max(0, unclear - 1) : NOTHING_TICKS;
 		for (String kind : left.stream().map(Item::kind).distinct().toList()) {
 			int more = amount(items, kind) - amount(before, kind);
 			if (more > 0) dropped.merge(kind, more, Math::max);
 		}
 		if (ticks > MAX_TICKS) return true;
-		if (falling) return false;
+		if (falling || unclear > 0) return false;
 		return dropped.isEmpty() ? quiet > NOTHING_TICKS : !moreToCome && left.stream().allMatch(Item::lies);
 	}
 
@@ -95,11 +99,16 @@ public final class Drops {
 		return items.stream().filter(item -> item.kind().equals(kind)).mapToInt(Item::count).sum();
 	}
 
-	/** One line per kind, and one more for those that have burnt. Where it lies is left out when it is gone again, as when the player has picked it up. */
-	public List<String> lines() {
+	/**
+	 * One line per kind, and one more for those that have burnt. Where it lies is left out when it is gone again, as when the player has picked it up.
+	 *
+	 * @param got how many more the player has of the item with this id since the block broke
+	 */
+	public List<String> lines(ToIntFunction<String> got) {
 		List<String> lines = new ArrayList<>();
 		dropped.forEach((kind, n) -> {
-			int gone = Math.min(n, burnt.getOrDefault(kind, 0));
+			// Over lava, what the player catches is gone just like what burns.
+			int gone = Math.clamp(n - amount(left, kind) - got.applyAsInt(kind), 0, burnt.getOrDefault(kind, 0));
 			if (n > gone) lines.add(line(kind, n - gone, left.stream().filter(item -> item.kind().equals(kind)).toList()));
 			if (gone > 0) lines.add(Kv.of(kind).put("n", gone > 1 ? gone : null).quote("why", BURNT).toString());
 		});

@@ -11,6 +11,7 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
+import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
@@ -19,6 +20,8 @@ import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Gain;
+import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.switching.SwitchRules;
@@ -96,6 +99,8 @@ public final class Switching {
 		private final BlockPos from;
 		/** Whether they stood on a block then, or what they ride did. */
 		private final boolean stood;
+		/** What they carried. */
+		private final List<ItemList.Item> had;
 		private final ItemsAround around;
 		/** Follows what comes off with the block, and the player who falls, after the last click. */
 		private final Drops drops = new Drops();
@@ -114,6 +119,7 @@ public final class Switching {
 			this.target = target;
 			from = player.blockPosition();
 			stood = BlockSurroundings.stands(player);
+			had = ArrivingItem.inventory(player);
 			around = new ItemsAround(player.level(), pos,
 				BlockSurroundings.goesWith(player.level(), pos, Switches.clicked(player.level().getBlockState(pos))));
 			startClick();
@@ -186,7 +192,8 @@ public final class Switching {
 
 		private ToolResult switched() {
 			BlockPos now = player.blockPosition();
-			return SwitchRules.reply(block, target, now.equals(from) ? null : BlockSurroundings.text(now), drops.lines());
+			return SwitchRules.reply(block, target, now.equals(from) ? null : BlockSurroundings.text(now),
+				drops.lines(kind -> Gain.of(kind, had, ArrivingItem.inventory(player))));
 		}
 
 		private ClickProgress.State progress() {

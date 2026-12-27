@@ -729,6 +729,7 @@
 | `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | 已知缺口：附近的總數變少了，所以看不出有掉東西 |
 | `whatIsPickedUpStaysListedWithoutAPlace` | 掉下來又不見的，保留數量、不寫位置 |
 | `whatHasBurntIsToldApartFromWhatWasPickedUp` | 最後看到時在熔岩或火裡的，另外寫一行並說明原因 |
+| `whatThePlayerCatchesOverLavaHasNotBurnt` | 在熔岩上方消失、但背包裡多出來的，是撿到了；其餘的才算燒掉 |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | 只要還在，就照樣寫位置 |
 | `countsTheMostThatEverLayThere` | 數量以曾經最多的為準，玩家撿走一部分也不會變少 |
 | `namesEveryPlaceOfAKindOnce` | 同種物品共用一行，每一格只寫一次 |

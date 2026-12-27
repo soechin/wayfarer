@@ -13,6 +13,7 @@ import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
+import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
@@ -23,6 +24,8 @@ import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.Drops;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.items.Gain;
+import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
@@ -66,7 +69,7 @@ public final class Breaking {
 		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
 			new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), named,
-			new Drops(), new RestInput()));
+			new Drops(), ArrivingItem.inventory(player), new RestInput()));
 	}
 
 	/**
@@ -76,9 +79,10 @@ public final class Breaking {
 	 * @param from       where the player was at the start
 	 * @param stood      whether they stood on a block then, or what they ride did
 	 * @param named      as for {@link #ready}
+	 * @param had        what the player carried then
 	 */
 	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around,
-			boolean stood, boolean named, Drops drops, ClientInput input) implements Action {
+			boolean stood, boolean named, Drops drops, List<ItemList.Item> had, ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -151,7 +155,7 @@ public final class Breaking {
 		}
 
 		private ToolResult broken() {
-			List<String> lines = drops.lines();
+			List<String> lines = drops.lines(kind -> Gain.of(kind, had, ArrivingItem.inventory(player)));
 			BlockPos now = player.blockPosition();
 			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos))
 				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)) + "\n"

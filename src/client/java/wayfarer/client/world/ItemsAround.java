@@ -69,7 +69,8 @@ public final class ItemsAround {
 	}
 
 	private static boolean burns(ItemEntity item) {
-		return !item.fireImmune() && (item.isInLava() || item.isOnFire() || BlockSurroundings.lavaBelow(item.level(), item.blockPosition()) != null);
+		// From above its own block, because right on the surface it is not in the lava yet.
+		return !item.fireImmune() && (item.isInLava() || item.isOnFire() || BlockSurroundings.lavaBelow(item.level(), item.blockPosition().above()) != null);
 	}
 
 	/** Whether something still has to come off, as vines do one after the other, or falls and can drop where it lands, like dripstone. */

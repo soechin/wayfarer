@@ -35,7 +35,7 @@ One line per kind of item, with its id (without `minecraft:`):
 
 - When nothing dropped, the line is `drops none=true`, for example for stone broken by hand.
 - Everything that comes with the break is listed: what was in a chest, a torch that was on the block, or sugar cane above it.
-- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`, and `why` when it was in lava or fire or fell right into lava when it was last seen.
+- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`, and `why` when it was in lava or fire or fell right into lava when it was last seen, and has not come into the inventory.
 - Only items that the client sees are listed. What a block could drop is not looked up.
 
 ## How it breaks

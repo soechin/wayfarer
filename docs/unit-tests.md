@@ -729,6 +729,7 @@ What a block dropped, from the items around it before and after.
 | `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | A known gap: the amount around the block has gone down, so the drop is not seen |
 | `whatIsPickedUpStaysListedWithoutAPlace` | A drop that is gone again keeps its number and has no place |
 | `whatHasBurntIsToldApartFromWhatWasPickedUp` | What was in lava or fire when it was last seen gets a line of its own with the reason |
+| `whatThePlayerCatchesOverLavaHasNotBurnt` | What is gone over lava but has come into the inventory was picked up; only the rest has burnt |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | It has a place as long as it is there |
 | `countsTheMostThatEverLayThere` | The number is the most that ever lay there, also when the player picks some up |
 | `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
