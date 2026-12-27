@@ -85,10 +85,33 @@ class ToolRegistryTest {
 
 	@Test
 	void callPassesTheArguments() {
-		registry.register("echo", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("args=" + a));
+		JsonObject x = new JsonObject();
+		x.add("x", Args.integerSchema("Where to go"));
+		registry.register("echo", "d", ToolRegistry.Hints.READ, Args.schema(x), a -> ToolResult.ok("args=" + a));
 		JsonObject args = new JsonObject();
 		args.addProperty("x", 1);
 		assertEquals("args={\"x\":1}", registry.call("echo", args, new CompletableFuture<>()).text());
+	}
+
+	/** Without its name being known, {@code cout} would mean that all of the item is to go. */
+	@Test
+	void anArgumentThatTheToolDoesNotKnowIsRefusedWithoutRunningTheHandler() {
+		boolean[] ran = {false};
+		JsonObject props = new JsonObject();
+		props.add("item", Args.textSchema("What to throw away"));
+		props.add("count", Args.integerSchema("How many of it"));
+		registry.register("drop", "d", ToolRegistry.Hints.USE, Args.schema(props, "count"), _ -> {
+			ran[0] = true;
+			return ToolResult.ok("OK");
+		});
+		registry.register("get_status", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK"));
+		JsonObject args = new JsonObject();
+		args.addProperty("item", "diamond");
+		args.addProperty("cout", 1);
+		assertEquals("ERR INVALID_ARGUMENT | drop has no argument cout; it takes item, count", registry.call("drop", args, new CompletableFuture<>()).text());
+		assertFalse(ran[0]);
+		assertEquals("ERR INVALID_ARGUMENT | get_status has no argument item, cout; it takes none",
+			registry.call("get_status", args, new CompletableFuture<>()).text());
 	}
 
 	@Test

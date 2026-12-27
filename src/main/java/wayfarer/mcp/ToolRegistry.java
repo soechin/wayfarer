@@ -140,7 +140,7 @@ public final class ToolRegistry {
 	}
 
 	/**
-	 * Runs a tool. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
+	 * Runs a tool, unless it does not know one of the arguments. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
 	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success. So it does when
 	 * the client has cancelled the call, because then nobody reads the answer.
 	 *
@@ -164,6 +164,7 @@ public final class ToolRegistry {
 
 	private static ToolResult run(Tool t, JsonObject args, CompletionStage<Void> cancelled) {
 		try {
+			Args.checkNames(t.name(), args, t.inputSchema());
 			return t.handler().call(args, cancelled);
 		} catch (Args.Invalid e) {
 			return ToolResult.error(ErrorCode.INVALID_ARGUMENT, e.getMessage());

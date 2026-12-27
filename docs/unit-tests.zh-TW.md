@@ -3831,6 +3831,7 @@ AI 是不是正在玩，思考時也算。
 | `rejectsADescriptionThatTheClientWouldCutOff` | 4,096 個字元的說明可以用，更長的會拒絕 |
 | `callPassesTheArguments` | 工具會收到參數 |
 | `badArgumentsAreInvalidArguments` | 參數錯誤變成 `INVALID_ARGUMENT` |
+| `anArgumentThatTheToolDoesNotKnowIsRefusedWithoutRunningTheHandler` | 把 `count` 寫成 `cout`：原因會指出它並列出有哪些參數，工具不會執行 |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |
 | `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
 | `newsWaitsWhenNobodyReadsTheSuccess` | AI 已經取消的呼叫，成功了也不附事件；下一次成功最後會附上 |

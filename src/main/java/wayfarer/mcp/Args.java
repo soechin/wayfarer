@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /** Reads tool arguments. A bad argument throws {@link Invalid}, which {@link ToolRegistry} turns into INVALID_ARGUMENT. */
 public final class Args {
@@ -20,6 +21,19 @@ public final class Args {
 	}
 
 	private Args() {
+	}
+
+	/**
+	 * Checks that a tool knows every argument by its name. One that is misspelled would count as left out otherwise, and leaving it out can mean more, such
+	 * as all items instead of a few.
+	 *
+	 * @param schema what the tool takes, as from {@link #schema}
+	 */
+	static void checkNames(String tool, JsonObject args, JsonObject schema) throws Invalid {
+		Set<String> known = schema.getAsJsonObject("properties").keySet();
+		List<String> unknown = args.keySet().stream().filter(name -> !known.contains(name)).toList();
+		if (unknown.isEmpty()) return;
+		throw new Invalid(tool + " has no argument " + String.join(", ", unknown) + "; " + (known.isEmpty() ? "it takes none" : "it takes " + String.join(", ", known)));
 	}
 
 	/** The required whole-number argument {@code name}. */

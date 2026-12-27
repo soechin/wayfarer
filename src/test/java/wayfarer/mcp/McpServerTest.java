@@ -55,7 +55,9 @@ class McpServerTest {
 	@BeforeEach
 	void setUp() throws Exception {
 		registry = new ToolRegistry(new Control(), new SkyNews(), notes);
-		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), a -> ToolResult.ok("echo:" + a));
+		JsonObject text = new JsonObject();
+		text.add("text", Args.textSchema("What to return"));
+		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, Args.schema(text, "text"), a -> ToolResult.ok("echo:" + a));
 		registry.register("fail", "Always fails", ToolRegistry.Hints.READ, ToolRegistry.noArgs(),
 			_ -> ToolResult.error(ErrorCode.INVALID_ARGUMENT, "nope"));
 		registry.register("block", "Waits until released", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
