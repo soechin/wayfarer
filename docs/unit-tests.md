@@ -3431,15 +3431,15 @@ Reading the same lines, as the AI writes them to say what goes where.
 | `anEntryIsABlockAndItsPlaces` | An id with a range in each direction and a single place |
 | `whatInspectAreaAnswersCanBeReadAsItIs` | The lines of a reply are read as they are told, with `-`, `n=` and states |
 | `anyWhiteSpaceIsBetweenTheWords` | Entries can be in one line, or the words of one in several |
-| `whatDoesNoHarmIsPassedOver` | A dash, `n=`, `minecraft:` and a `;` too many; the name of another mod stays |
+| `whatDoesNoHarmIsPassedOver` | A dash, `n=`, `minecraft:` and a `;` too many, also one that stands alone; the name of another mod stays |
 | `bracketsHoldHowABlockStands` | A state is read as in commands, also with spaces and a line break in it |
 | `aRangeGoesInEitherDirection` | From high to low is the same as from low to high |
 | `openIsNoBlock` | `open` is told apart from a block |
 | `thePlacesOfAnEntryComeOneByOne` | Box by box, and each from the bottom up |
-| `aTextWithoutABlockIsRefused` | Nothing, white space and only a dash |
+| `aTextWithoutABlockIsRefused` | Nothing, white space, only a dash and only `;` |
 | `placesWithoutABlockAreRefused` | An `at=` at the beginning, or a second one behind the same block |
 | `aBlockWithoutPlacesIsRefused` | A block at the end, before another block or before something other than `at=`; it is named |
-| `positionsWithSpacesInBetweenAreRefused` | A position that stands alone is named, and the hint says to write all of them in one word |
+| `positionsWithSpacesInBetweenAreRefused` | A position that stands alone is named, with the space on either side of the `;`, and the hint says to write all of them in one word |
 | `whatIsNoPositionIsRefused` | Too few or too many numbers, fractions, dashes instead of `..`, `~`, numbers too large for the world, and an `at=` with nothing; the position is named |
 | `whatIsNotWrittenLikeABlockIsRefused` | Capitals, broken brackets, other keys, commas, quotes and other letters; the word is named |
 | `anIdHasNothingThatALineIsMadeOf` | Small letters, digits, `_`, `.`, `:`, `/` and `-` make an id; spaces, line breaks, brackets, quotes and `;` do not |

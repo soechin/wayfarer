@@ -3431,15 +3431,15 @@ AI 要看的範圍。
 | `anEntryIsABlockAndItsPlaces` | 一個 id，加上三個方向都有範圍的位置和一個單獨的位置 |
 | `whatInspectAreaAnswersCanBeReadAsItIs` | 回傳內容的那幾行可以原樣讀回來，包括 `-`、`n=` 和狀態 |
 | `anyWhiteSpaceIsBetweenTheWords` | 好幾項可以寫在同一行，一項也可以分成好幾行 |
-| `whatDoesNoHarmIsPassedOver` | 橫線、`n=`、`minecraft:` 和多出的 `;` 都沒關係；其他模組的名稱會留著 |
+| `whatDoesNoHarmIsPassedOver` | 橫線、`n=`、`minecraft:` 和多出的 `;` 都沒關係，`;` 單獨出現也一樣；其他模組的名稱會留著 |
 | `bracketsHoldHowABlockStands` | 狀態的寫法和指令一樣，中間有空格或換行也可以 |
 | `aRangeGoesInEitherDirection` | 由大到小和由小到大是一樣的範圍 |
 | `openIsNoBlock` | `open` 和方塊分得開 |
 | `thePlacesOfAnEntryComeOneByOne` | 一個範圍接一個範圍，每個都由下往上 |
-| `aTextWithoutABlockIsRefused` | 沒有內容、只有空白、只有橫線 |
+| `aTextWithoutABlockIsRefused` | 沒有內容、只有空白、只有橫線、只有 `;` |
 | `placesWithoutABlockAreRefused` | `at=` 寫在最前面，或同一個方塊後面有第二個 `at=` |
 | `aBlockWithoutPlacesIsRefused` | 方塊在最後面、後面接著另一個方塊或不是 `at=` 的東西；原因會寫出是哪個方塊 |
-| `positionsWithSpacesInBetweenAreRefused` | 單獨出現的位置會指出來，提示會說要全部寫在一起 |
+| `positionsWithSpacesInBetweenAreRefused` | 單獨出現的位置會指出來，空格在 `;` 的哪一邊都一樣，提示會說要全部寫在一起 |
 | `whatIsNoPositionIsRefused` | 數字太少或太多、小數、用橫線代替 `..`、`~`、大到世界放不下的數字，以及空的 `at=`；原因會寫出是哪個位置 |
 | `whatIsNotWrittenLikeABlockIsRefused` | 大寫、不完整的括號、其他的鍵、逗號、引號和其他文字；原因會寫出是哪個詞 |
 | `anIdHasNothingThatALineIsMadeOf` | id 只有小寫字母、數字、`_`、`.`、`:`、`/` 和 `-`；空格、換行、括號、引號和 `;` 都不行 |

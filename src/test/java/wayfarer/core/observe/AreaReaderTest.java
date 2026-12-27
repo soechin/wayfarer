@@ -44,6 +44,7 @@ class AreaReaderTest {
 	@Test
 	void whatDoesNoHarmIsPassedOver() {
 		assertRead("stone at=1,2,3;4,5,6", "-minecraft:stone n=2 at=1,2,3;;4,5,6;");
+		assertRead("stone at=1,2,3\ndirt at=4,5,6", "stone at=1,2,3 ;\ndirt at=4,5,6;\n;;");
 		assertRead("other:stone at=1,2,3", "other:stone at=1,2,3");
 	}
 
@@ -73,7 +74,7 @@ class AreaReaderTest {
 
 	@Test
 	void aTextWithoutABlockIsRefused() {
-		for (String text : List.of("", " \n", "- n=5")) {
+		for (String text : List.of("", " \n", "- n=5", ";", ";; ;")) {
 			assertRefused("no block is named", "write one line for each kind of block, such as cobblestone at=10..18,64..69,-5..3", text);
 		}
 	}
@@ -95,7 +96,7 @@ class AreaReaderTest {
 	@Test
 	void positionsWithSpacesInBetweenAreRefused() {
 		String hint = "write all positions of a block behind its at= without spaces, such as at=10..18,64,-5;12,70,0";
-		assertRefused("4,5,6 stands alone", hint, "stone at=1,2,3; 4,5,6;7,8,9");
+		for (String between : List.of("; ", " ;", " ; ")) assertRefused("4,5,6 stands alone", hint, "stone at=1,2,3" + between + "4,5,6;7,8,9");
 		assertRefused("-4 stands alone", hint, "stone at=1,2,3 -4");
 	}
 

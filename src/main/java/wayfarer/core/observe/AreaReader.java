@@ -91,7 +91,8 @@ public final class AreaReader {
 		// The one whose places come next, or null.
 		WantedBlock block = null;
 		for (String word : WORD.matcher(text).results().map(MatchResult::group).toList()) {
-			if (word.equals("-") || word.startsWith("n=")) continue;
+			// A ; can also stand alone between two positions, or at the end of a line.
+			if (word.equals("-") || word.startsWith("n=") || word.matches(";+")) continue;
 			if (word.startsWith("at=")) {
 				if (block == null) {
 					throw new Refused(word.split(";")[0] + " has no block in front of it", "write the block and then all of its places in one word, such as " + EXAMPLE);
@@ -117,7 +118,7 @@ public final class AreaReader {
 
 	private static WantedBlock block(String word) throws Refused {
 		if (NUMBERS.matcher(word).matches()) {
-			throw new Refused(word.split(";")[0] + " stands alone", "write all positions of a block behind its at= without spaces, such as at=10..18,64,-5;12,70,0");
+			throw new Refused(word.replaceFirst("^;+", "").split(";")[0] + " stands alone", "write all positions of a block behind its at= without spaces, such as at=10..18,64,-5;12,70,0");
 		}
 		// A line of a list can begin with a dash, and there can be a line break in brackets.
 		WantedBlock block = WantedBlock.parse(word.replaceFirst("^-", "").replaceAll("\\s", " "));
