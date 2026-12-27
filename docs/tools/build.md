@@ -330,6 +330,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
+- A tower with a ladder through three closed rooms up to the roof, in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
