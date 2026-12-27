@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -38,6 +39,8 @@ final class Kind {
 	final ItemStack stack;
 	/** The block as it is once it is there, as far as that can be said beforehand. */
 	final BlockState placed;
+	/** The same with all that the design says of it, also of what the blocks beside it decide. */
+	final BlockState asked;
 	/** Whether it holds only on certain blocks. */
 	final boolean held;
 	private final Block block;
@@ -58,6 +61,7 @@ final class Kind {
 		wanted = Materials.complete(asked, block);
 		line = block instanceof BaseRailBlock ? line(asked.state().get(LINE)) : null;
 		placed = Materials.placed(wanted, block);
+		this.asked = Materials.placed(asked, block);
 		held = Materials.isHeld(player, placed);
 		// Vanilla: what opens a screen has a menu, and what keeps something has a block entity.
 		furnishes = held || block instanceof AbstractBedBlock || placed.hasBlockEntity() || placed.getMenuProvider(player.level(), player.blockPosition()) != null;
@@ -140,6 +144,14 @@ final class Kind {
 		chosen.keySet().retainAll(properties.keySet());
 		chosen.replaceAll((name, _) -> properties.get(name));
 		return new WantedBlock(BlockSurroundings.id(state), chosen);
+	}
+
+	/** In how many properties the two differ, where one that only one of them has counts as well, as another block does. */
+	static long differences(BlockState usual, BlockState way) {
+		Map<String, String> before = BlockSurroundings.properties(usual);
+		Map<String, String> after = BlockSurroundings.properties(way);
+		return Stream.concat(before.keySet().stream(), after.keySet().stream()).distinct().filter(name -> !Objects.equals(before.get(name), after.get(name))).count()
+			+ (usual.is(way.getBlock()) ? 0 : 1);
 	}
 
 	/** Its id, and in brackets the same. */

@@ -379,6 +379,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，以及 [mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊。
 
+- 玩家還可以用指令時，`build` 和 `build_design` 不用拿方塊，會[用指令蓋](build.zh-TW.md#用指令蓋)。
 - 身上有的會先用。原版在這個模式放方塊不會減少，所以有一個就夠，回傳內容會寫 `left=unlimited` 和 `carried=unlimited`。
 - 新拿的放進物品欄的第一個空格。沒有空格時，會換掉最後一格普通方塊，因為創造模式隨時可以再拿。工具、取過名字的方塊和裡面裝了東西的方塊都會留著。沒有東西可以換時，`place_block` 會說沒有空位。
 - 開著[有物品的畫面](#開著畫面時)時不會拿。

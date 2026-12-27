@@ -1294,6 +1294,21 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatTheDesignStillTakesIsNotToSpare` | 多帶的才算有剩；設計用不到的種類，全部都算 |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | 泥土和草地可以互相代替，所以兩種加起來多的才算有剩 |
 
+### FillCommandsTest
+
+把設計裡的方塊放到位置上的指令。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `eachBoxOfTheDesignIsOneCommand` | 一個範圍用 `/fill`，單獨一格用 `/setblock`，照每一行的順序 |
+| `whatALaterLineTakesOutIsInNoCommand` | 後面的行留空或換成別的方塊的格子，會把範圍拆開 |
+| `aPlaceThatIsNamedTwiceComesOnce` | 同一種方塊的範圍互相重疊時 |
+| `placesThatNeedNothingAreLeftOut` | 範圍會在那一格拆成兩個，每個指令都說得出自己填哪些格 |
+| `blocksOfOneBoxThatStandInDifferentWaysAreNotOneCommand` | 地上的火把之間有一支在牆上 |
+| `secondHalvesComeRightAfterTheFirstOnes` | 一排床：先放全部床尾，再放全部床頭 |
+| `noMoreBoxesThanAskedFor` | 到了數量就停，在一行中間也一樣 |
+| `aBlockIsTakenAwayWithAir` | 收掉墊腳方塊的指令 |
+
 ### HoldTest
 
 設計裡哪些方塊有東西可以靠著放。
@@ -1376,6 +1391,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | 同一格三根蠟燭，旁邊多放方塊也沒用 |
 | `aBlockThatWakesAGolemHasTwoNextSteps` | 想要雕像和想要傀儡的各一個 |
+| `aBlockThatNoCommandBringsSaysSo` | 用一般的下一步 |
 | `aBlockThatIsGoneAgainSaysSo` | 被水沖走時寫出怎麼辦，其他情況用一般的下一步 |
 | `whatIsBehindAnotherBlockHasANextStep` | 在打不開的門後面的，以及放了會擋住缺料方塊的 |
 | `whatIsOutOfSightHasANextStep` | 叫 AI 走過去，每次走 `goto` 走得到的距離 |

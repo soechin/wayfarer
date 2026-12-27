@@ -1294,6 +1294,21 @@ How many blocks a design takes.
 | `whatTheDesignStillTakesIsNotToSpare` | Only what is carried besides it is, and all of a kind that it does not take |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | Both are carried for either, so what is over of the two together is to spare |
 
+### FillCommandsTest
+
+The commands that bring the blocks of a design to their places.
+
+| Test | What it checks |
+|---|---|
+| `eachBoxOfTheDesignIsOneCommand` | `/fill` for a box and `/setblock` for a single place, in the order of the lines |
+| `whatALaterLineTakesOutIsInNoCommand` | A place that a later line leaves open or gives another block splits the box |
+| `aPlaceThatIsNamedTwiceComesOnce` | Boxes of the same block that overlap |
+| `placesThatNeedNothingAreLeftOut` | The box becomes two around such a place, and each command says which places it fills |
+| `blocksOfOneBoxThatStandInDifferentWaysAreNotOneCommand` | A torch on a wall among torches on the floor |
+| `secondHalvesComeRightAfterTheFirstOnes` | A row of beds: first all feet, then all heads |
+| `noMoreBoxesThanAskedFor` | It ends after so many, also in the middle of a line |
+| `aBlockIsTakenAwayWithAir` | The command for a helper block |
+
 ### HoldTest
 
 Which blocks of a building have something to be placed against.
@@ -1376,6 +1391,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatCannotStandThereHasANextStep` | A block that nothing holds, and one that could only stand in another way |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | Three candles in one place, for which no block beside them helps |
 | `aBlockThatWakesAGolemHasTwoNextSteps` | One for the statue and one for the golem |
+| `aBlockThatNoCommandBringsSaysSo` | With the usual next step |
 | `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door that stays closed, and what would close the way to blocks that are missing |
 | `whatIsOutOfSightHasANextStep` | To go there, in steps that `goto` can take |

@@ -228,6 +228,11 @@ public final class BuildRules {
 		return id + (wet ? WASHED_AWAY : GONE);
 	}
 
+	/** Why a block has not come although a command asked for it. */
+	public static String notDone(String id) {
+		return "the server did not place " + id + " when a command asked for it";
+	}
+
 	/**
 	 * Why nothing is placed in the air.
 	 *

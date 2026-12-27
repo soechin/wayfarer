@@ -43,6 +43,7 @@
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.BuildGameTest",
 			"wayfarer.gametest.BuildStopsGameTest",
+			"wayfarer.gametest.BuildCommandsGameTest",
 			"wayfarer.gametest.BuildHelpersGameTest",
 			"wayfarer.gametest.BuildFurnishedGameTest",
 			"wayfarer.gametest.BuildOrderGameTest",

@@ -48,7 +48,7 @@ public final class AreaReader {
 
 		/** The places one by one, those of each box from the bottom up. */
 		public Stream<Pos> places() {
-			return boxes.stream().flatMap(box -> box.places().stream()).map(place -> new Pos(place.x1(), place.y1(), place.z1()));
+			return boxes.stream().flatMap(Box::blocks);
 		}
 
 		/** As it can be read again. */

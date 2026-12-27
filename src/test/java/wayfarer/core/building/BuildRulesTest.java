@@ -118,6 +118,11 @@ class BuildRulesTest {
 	}
 
 	@Test
+	void aBlockThatNoCommandBringsSaysSo() {
+		assertHint(null, "the server did not place torch when a command asked for it", BuildRules.notDone("torch"));
+	}
+
+	@Test
 	void aBlockThatIsGoneAgainSaysSo() {
 		assertHint("name a block there that fills its place, or take the water away first: call use with bucket, or name blocks that keep it out; then call build again",
 			"torch was placed there and was gone again soon after, because what flows there washes it away", BuildRules.gone("torch", true));

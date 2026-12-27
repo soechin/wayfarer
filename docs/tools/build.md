@@ -30,7 +30,7 @@ glass at=14,66,-5
 - Brackets say [which way a block stands](#which-way-a-block-stands), as in commands: `oak_stairs[facing=east,half=top]`.
 - A door or a bed takes two places. The line names the lower half or the foot, and the other half needs no line; one for it, as `inspect_area` writes it, does no harm.
 - The id is that of the block or of the item that places it. `minecraft:` in front, a leading `-` and an `n=` do no harm, so lines of `inspect_area` can be copied.
-- At most 32,768 places in all boxes together, and at most 4,000 blocks that are still to be placed.
+- At most 32,768 places in all boxes together, and at most 4,000 blocks that are still to be placed. The second limit does not hold when it builds [with commands](#with-commands).
 
 ### Which way a block stands
 
@@ -132,7 +132,7 @@ Before the first block:
 
   The hint says to write `open` in the place of the id. Without a line for it, the place would get the block of the box around it.
 - `air`: it takes nothing away.
-- More than 4,000 blocks that are still to be placed.
+- More than 4,000 blocks that are still to be placed, unless it builds [with commands](#with-commands).
 - A place above or below the world, also when only the upper half of a door would be there.
 
 ## How it works
@@ -176,6 +176,21 @@ At the building the player walks further down at once than a jump goes up only t
 - It places none in or beside water and lava, because it could not take them away again.
 - It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
 
+### With commands
+
+A player in creative mode who may use commands builds with `/fill` and `/setblock` instead of by hand. There is nothing to choose: in survival mode, and without the permission, it builds as above. The permission is that of an operator, or of the owner of a singleplayer world with commands. Vanilla never throws these out for sending many.
+
+- Each box of the design is one command. Where some of its places need nothing, or something else is there, it becomes several.
+- What applies as before: a block that is there already as it should be counts as done, plants and leaves give way, and anything else that is there stays, with the reason. So do sand that would fall, what nothing holds, and the pumpkin of a golem. A place with a mob in it is tried up to three times, 5 seconds apart.
+- What does not apply: a way to the place, helper blocks, and the distance of 64 blocks. A block may float in the air. Helper blocks that an earlier call has left are taken away.
+- What needs others, such as torches, doors and sand, comes when they are there, in whatever order the lines are. Doors, beds and tall plants get both halves.
+- What the design does not say is as if a player had placed it: a torch takes the block that holds it, leaves do not wither, and a block in water has water in it. Of two doors side by side, the hinges are on the outer sides. That of a single door is on the left, whatever is beside it.
+- After 500 boxes at most, it waits until the server has placed them, and looks at what is there. What is missing after 5 seconds is sent once more, and then left with the reason. When everything is sent it waits half a second and looks again.
+- Where the design is so far away that the game does not know the blocks there, the player is taken there with `/tp`, flies above it, and is taken back at the end. When the building fills the place where they were, they end on top of it.
+- The answers of the server to these commands do not show in the chat. Other operators see them, as with every command, unless the game rule `send_command_feedback` is off.
+
+Measured in a singleplayer world: 44,865 blocks in 45 parts of a school, with one call for each part, took 34 seconds. 17,946 blocks in a single call took 1.4 seconds.
+
 ## When it stops
 
 | `stopped` | When |
@@ -203,6 +218,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It was gone again soon after it was placed, because water washes it away, such as a torch | Name a block that fills the place, or take the water away first |
 | It is too far away for the game to know what is there | Go there with `goto`, and call it again there |
 | What it is to be placed against is still missing | That of the block that is missing |
+| The server did not do it when a [command](#with-commands) asked for it, twice | Call it again; when that fails too, place the block with `place_block` |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
@@ -265,7 +281,7 @@ After each scenario everything on the floor, 25 by 25 blocks and 20 high, is com
 
 On a floor at y=250.
 
-- A house of 5 by 5 blocks with a floor, walls, a flat roof, a doorway and two windows: finished in one call. The same in creative mode with an empty inventory, where `only_count` says `carried=unlimited` and that nothing is missing.
+- A house of 5 by 5 blocks with a floor, walls, a flat roof, a doorway and two windows: finished in one call. The same in creative mode with an empty inventory and without permission for commands, where `only_count` says `carried=unlimited` and that nothing is missing.
 - A wall with a doorway across a corridor.
 - A portal frame that stands on the ground, and one without corners, which needs helper blocks.
 - A pool of 5 by 5 blocks is filled.
@@ -303,6 +319,19 @@ On the same floor.
 - A server that takes every block back: the error says so.
 - Two floors 160 blocks apart, farther than the game sees in these tests: the first call builds the near one and says that the other is too far away. At the other end, the next call finishes the building, and it is no longer remembered. A block that is taken away out of sight is placed again when the player is back.
 - The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it. The same for a design that reaches above or below the world, also with `only_count=true`: it is not remembered.
+
+### BuildCommandsGameTest
+
+On the same floor, in creative mode with permission for commands.
+
+- Nine blocks that float far above the floor: refused in creative mode without permission, and in survival mode with it, as by hand. With both they are there, the player has not moved, and the chat stays empty. Once more: `already_there=9`.
+- A house with furniture whose lines come before those of the walls: torches, a lantern, a ladder, a carpet, a column of sand, a door, a bed, a large chest, a double slab, a sunflower, leaves and a fence. All stand as they would when placed by hand.
+- Blocks of others in the place of a wall and in that of the upper half of a door stay, a flower gives way, and a torch in the air and sand with nothing below it are left, each with its reason.
+- An armor stand in a wall: the wall is built around it, and the next call without `blocks` fills the gap.
+- A golem: its pumpkin is left with the reason.
+- A block of stone around the player: they end on top of it.
+- Two places 600 blocks apart: both are built, and the player is back where they were.
+- Helper blocks of a call that has built by hand and was paused are gone afterwards. Where the design has a block in the place of one, that block is there instead.
 
 ### BuildHelpersGameTest
 
