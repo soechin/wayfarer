@@ -133,8 +133,8 @@ final class TearWork extends DigWork {
 	}
 
 	@Override
-	void worked() {
-		super.worked();
+	void worked(Pos block) {
+		super.worked(block);
 		cutsWays = false;
 	}
 

@@ -1290,6 +1290,16 @@ Which blocks of a building have something to be placed against.
 | `eachBelongsToTheNearestBeginning` | A row that is held at both ends |
 | `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
 
+### InVainTest
+
+For which blocks a player has gone to a place in vain.
+
+| Test | What it checks |
+|---|---|
+| `holdsForThatBlockFromThatPlaceOnly` | Neither for another block, nor one block higher up |
+| `isForgottenWhenABlockInReachChanges` | A block farther away than the player reaches from there changes nothing |
+| `canBeForgottenAsAWhole` | All places at once |
+
 ### PartTest
 
 Which blocks of a building come first.

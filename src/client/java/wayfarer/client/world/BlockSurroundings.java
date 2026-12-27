@@ -177,12 +177,17 @@ public final class BlockSurroundings {
 	 * carpet.
 	 */
 	public static AABB atEdge(LocalPlayer player, BlockPos floor, Direction out) {
-		AABB body = standing(player);
+		return atEdge(player, player.position(), floor, out);
+	}
+
+	/** The same for when they stand at {@code feet}. */
+	public static AABB atEdge(LocalPlayer player, Vec3 feet, BlockPos floor, Direction out) {
+		AABB body = standing(player).move(feet.subtract(player.position()));
 		float step = player.maxUpStep();
 		VoxelShape shape = player.level().getBlockState(floor).getCollisionShape(player.level(), floor).move(floor);
 		if (!Shapes.joinIsNotEmpty(shape, Shapes.create(below(body, step)), BooleanOp.AND)) return null;
 		double middle = edge(floor, out) + out.getAxisDirection().getStep() * Edge.OUT;
-		AABB over = body.move(Vec3.ZERO.with(out.getAxis(), middle - player.position().get(out.getAxis())));
+		AABB over = body.move(Vec3.ZERO.with(out.getAxis(), middle - feet.get(out.getAxis())));
 		double down = Shapes.collide(Direction.Axis.Y, over, player.level().getBlockCollisions(player, over.expandTowards(0, -step, 0)), -step);
 		return down > -step ? over.move(0, down, 0) : null;
 	}

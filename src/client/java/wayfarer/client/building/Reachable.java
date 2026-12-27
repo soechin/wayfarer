@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
@@ -124,10 +125,21 @@ final class Reachable {
 		return clicks(place, higher).count(eye(eye(grid, place, higher), OFF_EACH), player.blockInteractionRange() - OFF_MIDDLE);
 	}
 
-	/** Those that a player at that place can do when they lean out over the edge of the block that they stand on. */
-	Stream<Task> overEdge(Grid grid, Pos place) {
+	/**
+	 * Those that a player in the middle of that place can do when they lean out over the edge of the block that they stand on.
+	 *
+	 * @param may as for {@link #from}
+	 */
+	Stream<Task> overEdge(Grid grid, Pos place, Predicate<Task> may) {
 		if (grid.floor(place) != place.y()) return Stream.empty();
-		return place.down(1).beside().stream().map(tasks::get).filter(task -> task != null && !task.digs());
+		return place.down(1).beside().stream().map(tasks::get).filter(task -> task != null && !task.digs() && may.test(task) && isSeenOverEdge(place, task));
+	}
+
+	private boolean isSeenOverEdge(Pos place, Task task) {
+		BlockPos floor = BlockSurroundings.at(place.down(1));
+		Direction out = Direction.getNearest(task.pos().x() - place.x(), 0, task.pos().z() - place.z(), Direction.NORTH);
+		AABB body = BlockSurroundings.atEdge(player, new Vec3(place.x() + 0.5, place.y(), place.z() + 0.5), floor, out);
+		return body != null && isSeen(SneakInput.eyes(player, body.getBottomCenter()), 0, task, player.blockInteractionRange());
 	}
 
 	/** Those with something to place them against, which can be out of sight. */

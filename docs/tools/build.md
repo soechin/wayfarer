@@ -140,6 +140,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. When there is none, it goes on where the player gets to on foot, also up on what is built, and leans out over an edge where that is needed.
 3. When nothing more can be done there, it goes to the lowest layer that is not finished: onto the building over a [pillar beside it](#helper-blocks) when that is of use, and only otherwise on a small pillar under it. Up there it does all that is to be done before it comes down.
 4. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
+5. Where it turns out that it cannot do what it has walked to a place or gone up a pillar for, it does not do so for the same blocks again until a block near there has changed.
 
 It builds in the order in which a person does:
 

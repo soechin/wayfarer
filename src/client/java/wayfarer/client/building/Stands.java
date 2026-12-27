@@ -1,7 +1,7 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
-import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.InVain;
 import wayfarer.core.building.StandChoice;
 import wayfarer.core.building.Vicinity;
 import wayfarer.core.nav.Goal;
@@ -13,7 +13,6 @@ import wayfarer.core.road.Around;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,19 +26,17 @@ import java.util.stream.Stream;
 
 /** Where the player goes to do more, on how many helper blocks they stand there, and where that was of no use. Client thread only. */
 final class Stands {
-	/** Design choice: how often the player gets up on helper blocks in one place for nothing. Cost: what could be done from there later is left. */
-	private static final int MAX_WASTED = 2;
-
 	/**
 	 * A place to go to.
 	 *
 	 * @param grid   the world in which they walk there
-	 * @param way    the steps to it; none when the player is there
+	 * @param place  where they can do something
+	 * @param way    the steps to it, or to the foot of the pillar over which they get there; none when the player is there
 	 * @param higher how many helper blocks they need there
 	 * @param up     over which pillar they get there then, or null
 	 * @param down   whether they have to come down first from the one on which they stand, or on which they have come up
 	 */
-	record Stand(Grid grid, List<Pos> way, int higher, WaysUp.WayUp up, boolean down) {
+	record Stand(Grid grid, Pos place, List<Pos> way, int higher, WaysUp.WayUp up, boolean down) {
 	}
 
 	/** Whether a block may be placed by a player who stands in that place on so many helper blocks. */
@@ -51,10 +48,6 @@ final class Stands {
 	private record Bare(Pos feet, Stage stage) {
 	}
 
-	/** A task that could not be done from a place, although it seemed so. */
-	private record Vain(Pos block, Pos feet) {
-	}
-
 	private final LocalPlayer player;
 	private final Helpers helpers;
 	private final boolean asksFirst;
@@ -64,11 +57,12 @@ final class Stands {
 	private final Set<Bare> bare = new HashSet<>();
 	private boolean upInVain;
 	private Predicate<Pos> comesLater = _ -> false;
-	/** How often there was nothing to do on top of so many helper blocks. */
-	private final Map<Pos, Integer> wasted = new HashMap<>();
-	/** The places to which no block came over the edge, each with where the player stood. */
-	private final Map<Pos, Set<Pos>> notOverEdge = new HashMap<>();
-	private final Set<Vain> inVain = new HashSet<>();
+	/** What could not be done from where, although it seemed so. */
+	private final InVain inVain;
+	/** The same for what one leans out over an edge for. */
+	private final InVain notOverEdge;
+	/** From the top of which pillar the player did not get to where, and from the foot of which they could not get up at all: there, both are the foot. */
+	private final InVain noWayUp;
 
 	/**
 	 * @param asksFirst whether to ask what may be done before looking whether it is in sight, because there that is what takes less time
@@ -79,6 +73,24 @@ final class Stands {
 		this.player = player;
 		this.helpers = helpers;
 		this.asksFirst = asksFirst;
+		double range = player.blockInteractionRange();
+		inVain = new InVain(range);
+		notOverEdge = new InVain(range);
+		noWayUp = new InVain(range);
+	}
+
+	/** Takes note that a block of the work has come or gone there, so that what was in vain around it need not be so any more. */
+	void changed(Pos block) {
+		inVain.changed(block);
+		notOverEdge.changed(block);
+		noWayUp.changed(block);
+	}
+
+	/** Forgets all that was in vain. */
+	void forget() {
+		inVain.clear();
+		notOverEdge.clear();
+		noWayUp.clear();
 	}
 
 	/** Takes note that something is done, so that it can look different from everywhere. */
@@ -112,19 +124,34 @@ final class Stands {
 		bare.add(new Bare(feet, stage));
 	}
 
-	/** Takes note that the player was on top of the pillar there for nothing. */
-	void wasted(Pos feet) {
-		wasted.merge(feet, 1, Integer::sum);
+	/** Takes note that the player does not get onto the building like that. */
+	void noWay(WaysUp.WayUp way) {
+		noWayUp.add(way.foot().up(way.higher()), way.to());
 	}
 
-	/** Whether the player was up there for nothing too often. */
-	boolean isWasted(Pos feet) {
-		return wasted.getOrDefault(feet, 0) >= MAX_WASTED;
+	/** Whether that is so of a pillar with its top there. */
+	boolean isNoWay(Pos top, Pos to) {
+		return noWayUp.has(top, to);
 	}
 
 	/** Takes note that no pillar can be placed there. */
-	void noPillar(Pos place) {
-		for (int higher = 1; higher <= BuildRules.WAY_UP; higher++) wasted.put(place.up(higher), MAX_WASTED);
+	void noPillar(Pos foot) {
+		noWayUp.add(foot, foot);
+	}
+
+	/** Whether that is so. */
+	boolean isNoPillar(Pos foot) {
+		return noWayUp.has(foot, foot);
+	}
+
+	/** What the player would go there for. */
+	List<Pos> what(Grid grid, Reachable tasks, May may, Pos place, int higher) {
+		return tasks.from(grid, place, higher, task -> may.place(task, place, higher)).map(Task::pos).filter(block -> !inVain.has(place.up(higher), block)).toList();
+	}
+
+	/** Takes note that these cannot be done from there. */
+	void inVain(Pos feet, List<Pos> blocks) {
+		blocks.forEach(block -> inVain.add(feet, block));
 	}
 
 	/**
@@ -132,16 +159,16 @@ final class Stands {
 	 * a block can face. They do not come back for it after each block that they place elsewhere.
 	 */
 	void inVain(Look look, Reachable tasks, May may, Pos place, int higher) {
-		tasks.from(look.grid, place, higher, task -> may.place(task, place, higher)).forEach(task -> inVain.add(new Vain(task.pos(), place.up(higher))));
+		tasks.from(look.grid, place, higher, task -> may.place(task, place, higher)).forEach(task -> inVain.add(place.up(higher), task.pos()));
 	}
 
 	void failedOverEdge(Pos block, Pos place) {
-		notOverEdge.computeIfAbsent(block, _ -> new HashSet<>()).add(place);
+		notOverEdge.add(place, block);
 	}
 
 	/** Whether to lean out over the edge there to place that block. */
 	boolean mayOverEdge(Pos block, Pos place) {
-		return !notOverEdge.getOrDefault(block, Set.of()).contains(place);
+		return !notOverEdge.has(place, block);
 	}
 
 	/**
@@ -234,15 +261,16 @@ final class Stands {
 			if (best == null) return null;
 			WaysUp.WayUp up = ways == null ? null : ways.to(best.place());
 			Pos foot = helpers.foot(look.place);
-			if (up != null && up.foot().equals(foot)) return new Stand(look.grid, List.of(), 0, up, false);
-			if (helpers.hold(look.place)) return new Stand(look.grid, List.of(), 0, null, true);
+			if (up != null && up.foot().equals(foot)) return new Stand(look.grid, best.place(), List.of(), 0, up, false);
+			if (helpers.hold(look.place)) return new Stand(look.grid, best.place(), List.of(), 0, null, true);
 			PathFinder.Result way = PathFinder.find(look.grid, look.place, Goal.at(up == null ? best.place() : up.foot()));
-			return new Stand(look.grid, way.steps(), up == null ? best.higher() : 0, up, !way.found());
+			return new Stand(look.grid, best.place(), way.steps(), up == null ? best.higher() : 0, up, !way.found());
 		}
 	}
 
 	/** The nearest place from which something can be done, of those farther away. */
 	private final class Far implements StandSearch.Way {
+		private final Look look;
 		private final Grid grid;
 		private final PathFinder.Search search;
 		/** On how many helper blocks they stand there. */
@@ -251,6 +279,7 @@ final class Stands {
 
 		/** @param highest on how many helper blocks something can be done in a place, or -1 when it does not count */
 		Far(Look look, Grid grid, Reachable tasks, ToIntFunction<Pos> highest) {
+			this.look = look;
 			this.grid = grid;
 			Pos nearest = tasks.touching().map(Task::pos).min(Comparator.comparingDouble(look.place::distance)).orElseThrow();
 			search = new PathFinder.Search(grid, look.place, new Around(nearest, player.blockInteractionRange(), end -> {
@@ -268,7 +297,7 @@ final class Stands {
 
 		@Override
 		public Stand found() {
-			return way == null ? null : new Stand(grid, way, higher, null, false);
+			return way == null ? null : new Stand(grid, way.isEmpty() ? look.place : way.getLast(), way, higher, null, false);
 		}
 	}
 
@@ -282,17 +311,22 @@ final class Stands {
 
 	private int count(Grid grid, Reachable tasks, Stage stage, Pos place, int higher) {
 		Pos feet = place.up(higher);
-		return bare.contains(new Bare(feet, stage)) || wasted.getOrDefault(feet, 0) >= MAX_WASTED ? 0 : tasks.count(grid, place, higher);
+		return bare.contains(new Bare(feet, stage)) || higher > 0 && isNoPillar(place) ? 0 : tasks.count(grid, place, higher);
 	}
 
 	private boolean isUseful(Grid grid, Reachable tasks, May may, Pos place, int higher) {
 		if (higher > 0 && !helpers.fit(grid, place, higher)) return false;
-		Predicate<Task> mayDo = task -> !inVain.contains(new Vain(task.pos(), place.up(higher))) && may.place(task, place, higher);
+		Predicate<Task> mayDo = task -> !inVain.has(place.up(higher), task.pos()) && may.place(task, place, higher);
 		return tasks.from(grid, place, higher, task -> !asksFirst || mayDo.test(task)).anyMatch(task -> asksFirst || mayDo.test(task));
 	}
 
 	private int overEdge(Grid grid, Reachable tasks, May may, Pos place) {
-		return (int) tasks.overEdge(grid, place).filter(task -> mayOverEdge(task.pos(), place) && may.place(task, place, 0)).count();
+		return whatOverEdge(grid, tasks, may, place).size();
+	}
+
+	/** What the player would lean out over an edge there for. */
+	List<Pos> whatOverEdge(Grid grid, Reachable tasks, May may, Pos place) {
+		return tasks.overEdge(grid, place, task -> mayOverEdge(task.pos(), place) && may.place(task, place, 0)).map(Task::pos).toList();
 	}
 
 	/** How many more helper blocks the player needs under their feet where they stand, or 0 when that does not help. */

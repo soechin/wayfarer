@@ -209,8 +209,7 @@ abstract class DigWork implements Action {
 		Reachable reachable = reachable(tasks);
 		if (!over && (act(look, reachable) || doBesides(look))) return null;
 		if (helpers.hold(look.place)) {
-			boolean higher = !over && stands.higherHere(look, reachable, Stage.ANY, (task, place, blocks) -> may(look, task, place, blocks)) > 0;
-			moving.climb(look, higher, Stage.ANY);
+			if (over || !moving.higher(look, reachable, Stage.ANY, (task, place, blocks) -> may(look, task, place, blocks))) moving.lower(look, Stage.ANY);
 			return null;
 		}
 		Predicate<Pos> none = _ -> false;
@@ -278,8 +277,7 @@ abstract class DigWork implements Action {
 			return true;
 		}
 		if (higher > 0) return false;
-		for (Task task : reachable.overEdge(look.grid, look.place).toList()) {
-			if (!stands.mayOverEdge(task.pos(), look.place) || !may(look, task, look.place, 0)) continue;
+		for (Task task : reachable.overEdge(look.grid, look.place, it -> stands.mayOverEdge(it.pos(), look.place) && may(look, it, look.place, 0)).toList()) {
 			if (begin(look, task)) return true;
 			stands.failedOverEdge(task.pos(), look.place);
 		}
@@ -353,14 +351,15 @@ abstract class DigWork implements Action {
 			}
 			done.run();
 			gathering.expect();
-			worked();
+			worked(pos);
 		});
 		return true;
 	}
 
-	void worked() {
+	/** Takes note that the block there is dug or placed. */
+	void worked(Pos block) {
 		hanging = 0;
-		moving.worked();
+		moving.worked(block);
 		arrived = true;
 		hasChanged();
 	}
@@ -401,7 +400,7 @@ abstract class DigWork implements Action {
 		steps.clear();
 		behind.clear();
 		hidden = new Attempts();
-		moving.hasChanged();
+		moving.forget();
 	}
 
 	/** Takes note that nothing more can be done. */

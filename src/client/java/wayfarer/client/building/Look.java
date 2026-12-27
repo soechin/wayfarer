@@ -224,15 +224,23 @@ final class Look {
 		return Stream.concat(reached.ticks().keySet().stream(), WaysUp.onTop(around, reached, box).stream()).toList();
 	}
 
+	/**
+	 * Whether the player gets there without the pillar on which they stand. A way that is there only as long as they stand on it is none to leave open. Without
+	 * a pillar nobody would think of it, so whoever plans one would not do up there what they have planned.
+	 */
+	private boolean isReached(Pos at) {
+		return region().has(at) && !(helpers.hold(place) && up().containsKey(at));
+	}
+
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
 	boolean closes(Pos block) {
-		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), region()::has));
+		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), this::isReached));
 	}
 
 	/** The same, but not for a way over what is only half built, such as the steps of a wall whose layers are not finished, because that one goes anyway. */
 	boolean closesForGood(Pos block) {
 		return closes(block) && forGood.computeIfAbsent(block, _ -> plot.isDoor(block)
-			|| WaysOut.parts(ground, plot.cells(block), place -> region().has(place) && !plot.fills(place) && !plot.fills(place.up(1))));
+			|| WaysOut.parts(ground, plot.cells(block), place -> isReached(place) && !plot.fills(place) && !plot.fills(place.up(1))));
 	}
 
 	/** Whether the work puts a block there that is in the way of a player. */

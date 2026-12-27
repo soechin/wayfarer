@@ -273,8 +273,7 @@ final class BuildWork implements Action {
 			stands.inVain(look, reachable, (task, place, up) -> !site.isOccupied(task.pos()) && may(look, tasks, stage, task, place, up), foot, higher);
 		}
 		if (higher > 0) return false;
-		for (Task task : reachable.overEdge(look.grid, look.place).toList()) {
-			if (!stands.mayOverEdge(task.pos(), look.place) || !may(look, tasks, stage, task, look.place, 0)) continue;
+		for (Task task : reachable.overEdge(look.grid, look.place, it -> stands.mayOverEdge(it.pos(), look.place) && may(look, tasks, stage, it, look.place, 0)).toList()) {
 			if (!PlayerMotion.of(player).isInside(look.place)) {
 				// From aside, a block that turns with the player can come out another way, and they lean into what is beside the edge.
 				moving.walk(look.grid, look.place, List.of());
@@ -314,6 +313,7 @@ final class BuildWork implements Action {
 		if (task.digs() && !moving.isUpright()) return true;
 		if (Stream.concat(Stream.of(pos), task.builds() ? site.places(pos).stream() : Stream.of()).anyMatch(this::isIn)) return false;
 		if (site.isOccupied(pos)) {
+			moving.isHeldUp();
 			if (!progress.postpone(pos)) attempts.giveUp(pos, BuildRules.inTheWay(name(task)));
 			return false;
 		}
@@ -333,7 +333,7 @@ final class BuildWork implements Action {
 			}
 			if (site.isWet(pos)) settled = player.tickCount + TICKS_TO_FLOW;
 			if (task.builds()) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
-			worked();
+			worked(task.target() == null ? pos : null);
 		});
 		return true;
 	}
@@ -347,8 +347,9 @@ final class BuildWork implements Action {
 		return task.target() != null ? "the helper block at " + BlockSurroundings.text(BlockSurroundings.at(task.pos())) : site.wanted(task.pos());
 	}
 
-	private void worked() {
-		moving.worked();
+	/** @param block as for {@link Moving#worked} */
+	private void worked(Pos block) {
+		moving.worked(block);
 		lasting = null;
 		finished = null;
 		parts = null;
@@ -374,16 +375,15 @@ final class BuildWork implements Action {
 		}
 		for (Stage then : stages) {
 			Stands.May may = (task, place, blocks) -> may(look, tasks, then, task, place, blocks);
-			if (stands.higherHere(look, tasks.of(then), then, may) > 0) {
+			if (moving.higher(look, tasks.of(then), then, may)) {
 				stage = then;
-				moving.climb(look, true, then);
 				return;
 			}
 			Boolean elsewhere = moving.elsewhere(look, tasks.of(then), then, may);
 			if (elsewhere == null) return;
 			if (elsewhere) break;
 		}
-		moving.climb(look, false, stage);
+		moving.lower(look, stage);
 	}
 
 	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
@@ -422,6 +422,7 @@ final class BuildWork implements Action {
 		if (changed) {
 			// What could not be done before can be possible with all that has come since.
 			changed = false;
+			moving.forget();
 			part = Part.SHELL;
 			return true;
 		}

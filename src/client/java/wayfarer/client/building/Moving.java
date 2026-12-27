@@ -16,6 +16,7 @@ import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,8 +44,19 @@ final class Moving {
 	private final Helpers helpers;
 	private final Stands stands;
 	private final WorkProgress progress;
-	/** Whether something was done since the player has stepped up on their last helper block. */
-	private boolean useful;
+	/**
+	 * What the player wants to do in a place.
+	 *
+	 * @param foot     where they walk to for it
+	 * @param feet     the same, or the top of the pillar there
+	 * @param blocks   for which blocks
+	 * @param overEdge whether they lean out over an edge for them
+	 */
+	private record Aim(Pos foot, Pos feet, List<Pos> blocks, boolean overEdge) {
+	}
+
+	/** Those since something was done the last time. */
+	private final List<Aim> aims = new ArrayList<>();
 	/** Whether the player is on the way down over a pillar. Then they take away all of it, so that they do not go up and down in one place. */
 	private boolean goesDown;
 	/** Whether something was done since the player has stepped from a pillar onto the building. */
@@ -64,12 +76,48 @@ final class Moving {
 		this.progress = progress;
 	}
 
-	/** Takes note that something is done, so that it can look different from everywhere. */
-	void worked() {
+	/**
+	 * Takes note that something is done, so that it can look different from everywhere.
+	 *
+	 * @param block the one of the work that has come or gone, or null for a helper block
+	 */
+	void worked(Pos block) {
 		progress.worked();
 		hasChanged();
-		useful = true;
+		if (block != null) stands.changed(block);
+		aims.clear();
 		busyUp = true;
+	}
+
+	/** Takes note that something is in the way that may go away. So it is not for nothing that the player is where they are. */
+	void isHeldUp() {
+		aims.clear();
+	}
+
+	/** Forgets where the player was for nothing, to try all of it once more. */
+	void forget() {
+		stands.forget();
+		hasChanged();
+	}
+
+	/** Takes note of what the player goes there for. */
+	private void aim(Stands.Stand stand, Reachable tasks, Stands.May may) {
+		aim(stand.grid(), stand.place(), stand.higher(), tasks, may, stand.place());
+	}
+
+	private void aim(Grid grid, Pos place, int higher, Reachable tasks, Stands.May may, Pos foot) {
+		List<Pos> blocks = stands.what(grid, tasks, may, place, higher);
+		boolean overEdge = blocks.isEmpty() && higher == 0;
+		aims.add(new Aim(foot, place.up(higher), overEdge ? stands.whatOverEdge(grid, tasks, may, place) : blocks, overEdge));
+	}
+
+	/** Takes note that the player goes away again without having done any of that. */
+	private void leave(Predicate<Aim> which) {
+		aims.stream().filter(which).forEach(aim -> {
+			if (aim.overEdge()) aim.blocks().forEach(block -> stands.failedOverEdge(block, aim.feet()));
+			else stands.inVain(aim.feet(), aim.blocks());
+		});
+		aims.removeIf(which);
 	}
 
 	/** Takes note that the place looks different now, so that there can be something to do where there was nothing. */
@@ -90,6 +138,7 @@ final class Moving {
 		if (stand == null || stand.down()) return false;
 		searches.clear();
 		walk(stand.grid(), look.place, stand.way());
+		aim(stand, tasks, may);
 		return true;
 	}
 
@@ -116,13 +165,17 @@ final class Moving {
 		if (up != null && stand.way().isEmpty() && here) return ascend(look);
 		if (!stand.way().isEmpty() || !here) walk(stand.grid(), look.place, stand.way());
 		else if (stand.higher() > 0) raise(look.place);
+		aim(stand, tasks, may);
 		return true;
 	}
 
 	/** Begins to walk back to the pillar on which the player has come up; answers whether there is one. */
 	boolean back(Look look) {
 		if (helpers.left().isEmpty()) return false;
-		if (!busyUp) stands.upInVain();
+		if (!busyUp) {
+			stands.upInVain();
+			leave(_ -> true);
+		}
 		// They need not get up again from there, so that it does not matter when the building has grown higher than the pillar meanwhile.
 		PathFinder.Result way = PathFinder.find(look.blocks, look.place, Goal.at(helpers.left().getLast().getLast().up(1)));
 		if (!way.found()) return false;
@@ -167,10 +220,13 @@ final class Moving {
 			return true;
 		}
 		up = null;
-		if (!there || size < way.higher()) return false;
+		if (!there || size < way.higher()) {
+			if (helpers.foot(look.place).equals(way.foot())) stands.noWay(way);
+			return false;
+		}
 		PathFinder.Result step = PathFinder.find(look.grid, look.place, Goal.at(way.to()));
 		if (!step.found()) {
-			stands.wasted(look.place);
+			stands.noWay(way);
 			return false;
 		}
 		helpers.leave();
@@ -181,21 +237,28 @@ final class Moving {
 	}
 
 	/**
-	 * Goes one block up on the pillar on which the player stands, or down.
+	 * Goes one block up on the pillar on which the player stands when that helps for these tasks; answers whether it does.
 	 *
-	 * @param higher whether it helps to go up
-	 * @param stage  to which stage the tasks belong for which that was looked at
+	 * @param stage to which stage they belong
 	 */
-	void climb(Look look, boolean higher, Stage stage) {
-		if (higher) {
-			raise(look.place);
-			return;
-		}
+	boolean higher(Look look, Reachable tasks, Stage stage, Stands.May may) {
+		int higher = stands.higherHere(look, tasks, stage, may);
+		if (higher == 0) return false;
+		raise(look.place);
+		aim(look.grid, look.place, higher, tasks, may, helpers.foot(look.place));
+		return true;
+	}
+
+	/**
+	 * Goes one block down on it.
+	 *
+	 * @param stage in which there is nothing to do any more from up there
+	 */
+	void lower(Look look, Stage stage) {
 		goesDown = true;
 		if (!isUpright()) return;
-		if (!useful) stands.wasted(look.place);
+		leave(_ -> true);
 		stands.isBare(look.place, stage);
-		useful = true;
 		doing.begin(helpers.lower(), result -> {
 			if (result.ok()) {
 				helpers.lowered();
@@ -207,7 +270,6 @@ final class Moving {
 	}
 
 	private void raise(Pos place) {
-		useful = false;
 		goesDown = false;
 		doing.begin(helpers.place(place, null), result -> {
 			if (result.ok()) {
@@ -271,6 +333,7 @@ final class Moving {
 	/** Begins to walk along these places, or with none only to the middle of {@code place}, where the player is. */
 	void walk(Grid grid, Pos place, List<Pos> steps) {
 		Pos end = steps.isEmpty() ? place : steps.getLast();
+		leave(aim -> aim.foot().equals(place) && !end.equals(place));
 		doing.begin(Ready.to(Walking.along(player, grid, Goal.at(end), place, steps, true)), result -> {
 			if (!result.ok()) progress.failed(place);
 		});

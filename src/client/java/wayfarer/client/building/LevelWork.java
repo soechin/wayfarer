@@ -180,8 +180,8 @@ final class LevelWork extends DigWork {
 	}
 
 	@Override
-	void worked() {
-		super.worked();
+	void worked(Pos block) {
+		super.worked(block);
 		failedRoads = 0;
 	}
 

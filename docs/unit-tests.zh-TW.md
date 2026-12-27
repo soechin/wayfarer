@@ -1290,6 +1290,16 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
 | `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
 
+### InVainTest
+
+玩家為了哪些方塊白跑過哪些地方。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `holdsForThatBlockFromThatPlaceOnly` | 換一塊方塊、或站高一格都不算 |
+| `isForgottenWhenABlockInReachChanges` | 從那裡碰不到的方塊變了不算 |
+| `canBeForgottenAsAWhole` | 一次忘掉所有地方 |
+
 ### PartTest
 
 蓋東西時哪些方塊先放。

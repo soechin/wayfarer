@@ -69,7 +69,7 @@ final class WaysUp {
 							boolean here = size > 0 && from.equals(foot);
 							List<Pos> filled = IntStream.rangeClosed(0, higher + 2).mapToObj(from::up).filter(look::isFilled).toList();
 							if (!filled.stream().allMatch(stands::comesLater)) break;
-							if (here && higher < size || stands.isWasted(from.up(higher)) || look.grid.cell(from.up(higher + 2)).kind() != Cell.Kind.OPEN) break;
+							if (here && higher < size || stands.isNoPillar(from) || stands.isNoWay(from.up(higher), to) || look.grid.cell(from.up(higher + 2)).kind() != Cell.Kind.OPEN) break;
 							if (here ? higher == size || helpers.fit(look.grid, look.place, higher - size) : helpers.fit(look.ground, from, higher)) {
 								up.add(new WayUp(from, higher, to, here ? (higher - size) * each : way + higher * each, !filled.isEmpty()));
 							}
