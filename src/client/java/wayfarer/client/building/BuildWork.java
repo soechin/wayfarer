@@ -34,7 +34,6 @@ import wayfarer.core.road.Attempts;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -101,8 +100,17 @@ final class BuildWork implements Action {
 	private record Seen(Vec3 at, int tick, List<Pos> places, Look look, Tasks tasks, Set<Stage> acted) {
 	}
 
-	/** Those that were looked at in a stage. */
-	private record Looked(Stage stage, Help help) {
+	/**
+	 * How helper blocks are looked for.
+	 *
+	 * @param stage in which the block for which they are is placed
+	 * @param here  whether only for blocks that hold on to nothing else of the building, and only from where the player gets to without a pillar
+	 */
+	private record Search(Stage stage, boolean here) {
+	}
+
+	/** Those that were looked at in a search. */
+	private record Looked(Search search, Help help) {
 	}
 
 	/**
@@ -110,11 +118,11 @@ final class BuildWork implements Action {
 	 *
 	 * @param bare   the stages in which there is nothing to do
 	 * @param lonely those of them in which no helper block is of use either
-	 * @param helps  the helper blocks that could be of use in each of them
+	 * @param helps  the helper blocks that could be of use in each search
 	 */
-	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Stage, List<Help>> helps) {
+	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Search, List<Help>> helps) {
 		Idle(Pos place, List<Task> tasks) {
-			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new EnumMap<>(Stage.class));
+			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new HashMap<>());
 		}
 	}
 
@@ -455,7 +463,8 @@ final class BuildWork implements Action {
 			if (elsewhere == null) return;
 			if (elsewhere) break;
 		}
-		moving.lower(look, stage);
+		// From the ground they may get at none of those up there any more.
+		if (!moving.clearHere(look, isNeeded(tasks)) && !moving.clear(look, isNeeded(tasks))) moving.lower(look, stage);
 	}
 
 	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
@@ -481,6 +490,9 @@ final class BuildWork implements Action {
 				idle.here().add(then);
 			}
 		}
+		// That is so of what needs helper blocks whatever else comes, too, such as the upper rows of a roof, which touch one another only at their edges. A row
+		// that has begun goes on first, wherever that is.
+		if (arrived && row.isEmpty() && findHelp(look, tasks, new Search(Stage.ANY, true), start)) return true;
 		for (Stage then : Stage.values()) {
 			if (tasks.isSame(then)) continue;
 			if (then == Stage.LEAVING_A_WAY_OUT && moving.clear(look, isNeeded(tasks))) return true;
@@ -492,7 +504,7 @@ final class BuildWork implements Action {
 				return true;
 			}
 			idle.bare().add(then);
-			if (!idle.lonely().contains(then) && (then != Stage.LOWEST || tasks.isSame(Stage.ANY)) && findHelp(look, tasks, then, start)) return true;
+			if (!idle.lonely().contains(then) && (then != Stage.LOWEST || tasks.isSame(Stage.ANY)) && findHelp(look, tasks, new Search(then, false), start)) return true;
 			if (idle.lonely().add(then) && System.nanoTime() - start > LOOK_NANOS) return true;
 		}
 		idle = new Idle(null, List.of());
@@ -506,29 +518,34 @@ final class BuildWork implements Action {
 			// What could not be done before can be possible with all that has come since.
 			changed = false;
 			moving.forget();
-			part = Part.SHELL;
-			return true;
+			return again();
 		}
-		if (!tasks.all().isEmpty() && helpers.goHigher()) {
-			// The last resort, because it takes a high pillar for a few blocks: what one gets at neither from the building nor from a small pillar.
-			part = Part.SHELL;
-			return true;
-		}
+		// From the foot of the pillar they get farther down than they get up again, such as out of a gap in a wall, and to what is there.
+		if (!tasks.all().isEmpty() && !helpers.left().isEmpty() && (moving.clear(look, isNeeded(tasks)) || moving.back(look))) return again();
+		// The last resort, because it takes a high pillar for a few blocks: what one gets at neither from the building nor from a small pillar.
+		if (!tasks.all().isEmpty() && helpers.goHigher()) return again();
 		over = true;
 		return false;
 	}
 
+	/** Goes through all of it once more, because more is possible than the last time, also with helper blocks. */
+	private boolean again() {
+		helpless.clear();
+		part = Part.SHELL;
+		return true;
+	}
+
 	/**
-	 * Looks for helper blocks that connect a place with what is there, so that it can get its block in that stage right after them; answers whether there are
-	 * some, or more to look at in the next tick.
+	 * Looks for helper blocks that connect a place with what is there, so that it can get its block right after them; answers whether there are some, or more
+	 * to look at in the next tick.
 	 *
 	 * @param start when the looking began in this tick
 	 */
-	private boolean findHelp(Look look, Tasks tasks, Stage stage, long start) {
+	private boolean findHelp(Look look, Tasks tasks, Search search, long start) {
 		if (helpers.growth() == 0) return false;
-		for (Help help : idle.helps().computeIfAbsent(stage, _ -> helps(tasks.of(stage)))) {
-			if (!helpless.add(new Looked(stage, help))) continue;
-			if (canHelp(look, tasks, stage, help)) {
+		for (Help help : idle.helps().computeIfAbsent(search, _ -> helps(tasks, search))) {
+			if (!helpless.add(new Looked(search, help))) continue;
+			if (canHelp(look, tasks, search, help)) {
 				row = help.row().stream().map(block -> Task.helping(block, help.task().pos())).toList();
 				looksAgain = true;
 				return true;
@@ -539,24 +556,26 @@ final class BuildWork implements Action {
 	}
 
 	/** The shortest row of helper blocks to each side of each place that has nothing beside it to place its block against, the shortest of all first. */
-	private List<Help> helps(Reachable reachable) {
+	private List<Help> helps(Tasks tasks, Search search) {
+		Set<Pos> held = search.here() ? Hold.begins(seen.places(), site::isSolid).keySet() : Set.of();
 		int most = Math.min(BuildRules.MAX_ROW, helpers.spare());
 		Map<Pos, Boolean> free = new HashMap<>();
-		Map<Pos, Boolean> held = new HashMap<>();
+		Map<Pos, Boolean> holds = new HashMap<>();
 		Predicate<Pos> isFree = place -> free.computeIfAbsent(place, at -> helping.isOpen(at) && site.takesHelper(at));
-		Predicate<Pos> isHeld = place -> held.computeIfAbsent(place, at -> Hold.touches(at, site::isSolid));
+		Predicate<Pos> isHeld = place -> holds.computeIfAbsent(place, at -> Hold.touches(at, site::isSolid));
 		// What something else holds would come down with the helper block.
-		return reachable.touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held)
+		return tasks.of(search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
 			.flatMap(task -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
 				.map(beside -> new Help(task, Hold.row(task.pos(), beside, isFree, isHeld, most))))
 			.filter(help -> !help.row().isEmpty()).sorted(Comparator.comparingInt(help -> help.row().size())).toList();
 	}
 
 	/** Whether the player can place these from somewhere, one after the other, right after them the block that they are for, and then take them away. */
-	private boolean canHelp(Look look, Tasks tasks, Stage stage, Help help) {
+	private boolean canHelp(Look look, Tasks tasks, Search search, Help help) {
+		Stage stage = search.stage();
 		Pos place = help.task().pos();
 		List<Pos> row = help.row();
-		Views views = tasks.views();
+		Views views = tasks.alsoUp();
 		if (row.stream().anyMatch(look::closes) || !stage.allows(tasks.others().hiddenBy(place))
 				|| !views.isHelped(place, row, (feet, higher) -> may(look, tasks, stage, help.task(), feet, higher))) return false;
 		for (int i = 0; i < row.size(); i++) {
@@ -564,8 +583,12 @@ final class BuildWork implements Action {
 			// They go in the other order.
 			if (i > 0 && !views.takesHelper(row.get(i), before) || !views.isRid(row.get(i), Stream.concat(Stream.of(place), before.stream()).toList())) return false;
 		}
-		return stands.next(look, new Reachable(player, site, List.of(Task.helping(row.getFirst(), place))), Stage.ANY,
-			(it, feet, higher) -> helpers.haveMoreThan(higher + row.size() - 1) && may(look, tasks, stage, it, feet, higher), true) != null;
+		Reachable first = new Reachable(player, site, List.of(Task.helping(row.getFirst(), place)));
+		Stands.May may = (it, feet, higher) -> helpers.haveMoreThan(higher + row.size() - 1) && may(look, tasks, stage, it, feet, higher);
+		if (!search.here()) return stands.next(look, first, Stage.ANY, may, true) != null;
+		StandSearch here = stands.here(look, first, Stage.ANY, may);
+		here.goOn(() -> true);
+		return here.stand() != null;
 	}
 
 	/** Whether something is in the way that may go away. */

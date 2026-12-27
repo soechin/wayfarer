@@ -21,10 +21,12 @@ import java.util.stream.Stream;
 final class Tasks {
 	private final LocalPlayer player;
 	private final Site site;
+	private final Look look;
 	private final Set<Pos> left;
 	private final List<Task> all = new ArrayList<>();
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
 	private final Views views;
+	private Views alsoUp;
 	private final Others others;
 	/** Whether there are blocks for all that is still to come. */
 	private final boolean enough;
@@ -46,6 +48,7 @@ final class Tasks {
 			Predicate<Pos> ever, List<Pos> helpers, Task help) {
 		this.player = player;
 		this.site = site;
+		this.look = look;
 		this.left = new HashSet<>(left);
 		Function<Pos, String> carried = site.carried();
 		List<Pos> every = left.stream().filter(place -> ever.test(place) && (!site.isLoaded(place) || site.space(place) != Site.Space.TAKEN)).toList();
@@ -85,9 +88,10 @@ final class Tasks {
 		return left.stream().anyMatch(which);
 	}
 
-	/** From where the player can place which block. */
-	Views views() {
-		return views;
+	/** From where the player can place which block when they get up on the building over a pillar, too. */
+	Views alsoUp() {
+		if (alsoUp == null) alsoUp = views.from(look.alsoUp());
+		return alsoUp;
 	}
 
 	/** All that can be placed at some time, whether the player carries the blocks for it or not, and the helper blocks that are to be taken away. */

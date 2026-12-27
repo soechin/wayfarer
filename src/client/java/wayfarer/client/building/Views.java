@@ -154,6 +154,11 @@ final class Views {
 		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), eyes -> from.contains(eyes.down(1)));
 	}
 
+	/** The same for a player who gets to other places. */
+	Views from(Set<Pos> places) {
+		return new Views(player, site, helpers, grid, finished, places, lasting, turns, highest, new Found());
+	}
+
 	/** One of a place that needs a block, or that has a helper block, as things are now, or null: one without helper blocks where there is one. */
 	View of(Pos place) {
 		return of(place, When.NOW);

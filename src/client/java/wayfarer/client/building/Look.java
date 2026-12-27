@@ -291,6 +291,13 @@ final class Look {
 		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
 	}
 
+	/** Where the player gets to, also over a pillar that is not there yet. */
+	Set<Pos> alsoUp() {
+		Set<Pos> all = new LinkedHashSet<>(region().ticks().keySet());
+		tops().forEach(top -> all.addAll(top.places()));
+		return all;
+	}
+
 	private List<WaysUp.Top> tops() {
 		if (tops == null) tops = WaysUp.tops(ground.andBack(), region().ticks().keySet(), plot.box(), helpers.wayUp(), true);
 		return tops;

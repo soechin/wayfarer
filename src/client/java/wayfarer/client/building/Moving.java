@@ -232,9 +232,7 @@ final class Moving {
 			stands.noWay(way);
 			return false;
 		}
-		helpers.leave();
-		goesDown = false;
-		busyUp = false;
+		stepOff();
 		walk(look.grid, look.place, step.steps());
 		return true;
 	}
@@ -319,8 +317,12 @@ final class Moving {
 		if (!isUpright()) return true;
 		doing.begin(Breaking.ready(player, BlockSurroundings.at(block)), result -> {
 			searches.clear();
-			if (result.ok()) helpers.cleared(block);
-			else helpers.giveUp(block);
+			if (result.ok()) {
+				helpers.cleared(block);
+				busyUp = true;
+			} else {
+				helpers.giveUp(block);
+			}
 		});
 		return true;
 	}
@@ -329,8 +331,16 @@ final class Moving {
 	boolean clear(Look look, Predicate<Pos> isNeeded) {
 		List<Pos> way = helpers.wayToClear(look.grid, look.place, PlayerMotion.of(player).isInside(look.place), isNeeded);
 		if (way == null) return false;
+		if (helpers.hold(look.place) && !way.isEmpty()) stepOff();
 		walk(look.grid, look.place, way);
 		return true;
+	}
+
+	/** Takes note that the player steps from the pillar onto the building. */
+	private void stepOff() {
+		helpers.leave();
+		goesDown = false;
+		busyUp = false;
 	}
 
 	/** Begins to walk along these places, or with none only to the middle of {@code place}, where the player is. */

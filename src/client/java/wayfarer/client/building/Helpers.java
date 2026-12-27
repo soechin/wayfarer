@@ -288,7 +288,7 @@ final class Helpers {
 		for (Pos block : all) {
 			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from));
 			if (way.found()) return way.steps();
-			if (left.isEmpty()) stay.add(block);
+			if (left.isEmpty() && pillar.blocks().isEmpty()) stay.add(block);
 		}
 		return null;
 	}

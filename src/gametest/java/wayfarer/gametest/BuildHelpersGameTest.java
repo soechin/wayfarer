@@ -5,8 +5,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.carry;
@@ -49,6 +52,9 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			tellsWhatTouchesNothing(ctx, server, mcp);
 			standsBetweenTorches(ctx, server, mcp);
 			standsHigherForWhatIsLeft(ctx, server, mcp);
+			connectsWhatIsHighUp(ctx, server, mcp);
+			laysLogsOnPosts(ctx, server, mcp);
+			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
 			looksForThemWithoutHoldingTheGame(ctx, server, mcp);
 		}
@@ -148,6 +154,56 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		String column = "oak_planks at=0,251..270,0";
 		checkFinished(20, mcp.call(ctx, "build", blocks(column)), "a column of 20 blocks");
 		checkThere(server, "a column of 20 blocks", column);
+		digAsUsual(ctx, server);
+	}
+
+	/** The helper block goes on top of the post, which one sees only from 4 blocks above the floor. */
+	private static void connectsWhatIsHighUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		digAtOnce(ctx, server);
+		String post = "stone at=0,251..254,0";
+		fill(server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 3, 0), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 1", "dirt 8"));
+		checkFinished(1, mcp.call(ctx, "build", blocks("oak_planks at=0,256,0")), "a block above a gap");
+		checkThere(server, "a block above a gap", post, "oak_planks at=0,256,0");
+		digAsUsual(ctx, server);
+	}
+
+	/** Each takes a row of two helper blocks. The player gets up to the second one over a pillar that is not in its way, and begins no other row before. */
+	private static void laysLogsOnPosts(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		digAtOnce(ctx, server);
+		String posts = "stone at=-6,251..255,0;0,251..255,0;6,251..255,0";
+		for (int x = -6; x <= 6; x += 6) fill(server, new BlockPos(x, FEET, 0), new BlockPos(x, FEET + 4, 0), "stone");
+		carry(ctx, server, 0, List.of("oak_log 3", "dirt 9"));
+		var building = mcp.send("build", blocks("oak_log[axis=x] at=-6,256,0;0,256,0;6,256,0"));
+		Set<BlockPos> beside = new HashSet<>();
+		while (!building.isDone()) {
+			ctx.waitTick();
+			server.runOnServer(s -> BlockPos.betweenClosedStream(-8, FEET + 4, 0, 8, FEET + 5, 0).filter(pos -> s.overworld().getBlockState(pos).is(Blocks.DIRT))
+				.forEach(pos -> beside.add(pos.immutable())));
+		}
+		checkFinished(3, mcp.await(ctx, "build", building), "logs on posts");
+		checkThere(server, "logs on posts", posts, "oak_log[axis=x] at=-6,256,0;0,256,0;6,256,0");
+		if (beside.size() != 6) throw new AssertionError("logs on posts: expected 2 helper blocks beside each of the 3 posts, but there were some at " + beside);
+		digAsUsual(ctx, server);
+	}
+
+	/** On top of a house without a way up. Its rows touch only at their edges, so that the upper ones begin with helper blocks, which come out again before the roof is closed. */
+	private static void buildsAHipRoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -6);
+		digAtOnce(ctx, server);
+		String house = "stone at=-3..3,251..256,-3..3";
+		fill(server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET + 5, 3), "stone");
+		carry(ctx, server, 0, List.of("oak_stairs 40", "oak_planks 9", "dirt 15"));
+		String roof = """
+			oak_stairs[facing=south] at=-3..3,257,-3;-2..2,258,-2
+			oak_stairs[facing=north] at=-3..3,257,3;-2..2,258,2
+			oak_stairs[facing=east] at=-3,257,-2..2;-2,258,-1..1
+			oak_stairs[facing=west] at=3,257,-2..2;2,258,-1..1
+			oak_planks at=-1..1,259,-1..1""";
+		checkFinished(49, mcp.call(ctx, "build", blocks(roof)), "a hip roof");
+		checkThere(server, "a hip roof", house, roof);
 		digAsUsual(ctx, server);
 	}
 
