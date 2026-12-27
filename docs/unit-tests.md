@@ -1419,6 +1419,7 @@ Where to go next.
 | `moreThanEnoughCountsNoMore` | From 64 blocks on, more make no difference |
 | `helperBlocksTakeTheirTime` | Standing on helper blocks has to be worth the time to place them and to take them away |
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | A place from which nothing can be placed after all is not taken |
+| `theSearchTellsHowGoodTheBestOneIs` | How many ticks the best place takes for each block, and infinitely many as long as there is none |
 | `thereIsNoneWhereNothingCanBePlaced` | No place at all |
 | `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
 | `withoutTimeItLooksAtOnePlaceEachTime` | The search can be made in parts, and finds the same |

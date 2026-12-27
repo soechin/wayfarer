@@ -19,13 +19,6 @@ import java.util.stream.Stream;
 
 /** What there is to do at the site in one tick. Client thread only. */
 final class Tasks {
-	/**
-	 * Design choice: so many layers above the lowest one that is not finished are placed as well, which makes one storey, so that the player does not go
-	 * around the building once for each layer. Measured with three buildings of 212 to 288 blocks: 6,590 game ticks together, and 7,030 with 2. Cost: when
-	 * the call ends early, some blocks are up there while others are missing below them.
-	 */
-	private static final int AHEAD = 5;
-
 	private final LocalPlayer player;
 	private final Site site;
 	private final Set<Pos> left;
@@ -33,8 +26,10 @@ final class Tasks {
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
 	private final Views views;
 	private final Others others;
-	/** The highest layer that the first stage takes. */
-	private final int highest;
+	/** Whether there are blocks for all that is still to come. */
+	private final boolean enough;
+	/** The lowest layer that is not finished. */
+	private final int lowest;
 	private boolean lacksBlocks;
 
 	/**
@@ -64,11 +59,10 @@ final class Tasks {
 		}
 		Set<Pos> lacking = open.stream().filter(place -> carried.apply(place) == null).collect(Collectors.toSet());
 		lacksBlocks = !every.isEmpty() && every.stream().allMatch(place -> carried.apply(place) == null);
-		// With too few blocks, nothing is missing further down than it has to.
-		int ahead = needs.stream().allMatch(need -> need.missing() == 0) ? AHEAD : 0;
+		enough = needs.stream().allMatch(need -> need.missing() == 0);
 		// A doorway stays open to the end, and does not hold up what is above it.
-		highest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst()
-			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0) + ahead;
+		lowest = all.stream().map(Task::pos).filter(place -> Hold.touches(place, site::isSolid) && !look.closesForGood(place)).findFirst()
+			.or(() -> left.stream().findFirst()).map(Pos::y).orElse(0);
 		// Where a helper block is, that of the design is still to come.
 		Set<Pos> placed = Stream.concat(all.stream().filter(Task::builds).map(Task::pos), helpers.stream().filter(this.left::contains)).collect(Collectors.toSet());
 		this.views = views;
@@ -106,9 +100,15 @@ final class Tasks {
 		return all;
 	}
 
+	/** Whether there is nothing in that stage that is not in the one before it. */
+	boolean isSame(Stage stage) {
+		return stage == Stage.ANY && enough;
+	}
+
 	Reachable of(Stage stage) {
 		return switch (stage) {
-			case LOWEST -> of(stage, highest);
+			// With too few blocks, nothing is missing further down than it has to.
+			case LOWEST -> enough ? of(Stage.ANY) : of(stage, lowest);
 			case CLOSED_IN -> of(stage, all.stream().filter(task -> task.target() == null).mapToInt(task -> task.pos().y()).min().orElse(0));
 			case ANY, LEAVING_A_WAY_OUT, EARLY, CUTTING_OFF, CLOSED_IN_ANY -> reachable.computeIfAbsent(Stage.ANY, _ -> new Reachable(player, site, all));
 		};

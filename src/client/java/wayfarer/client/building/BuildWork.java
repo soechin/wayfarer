@@ -430,7 +430,7 @@ final class BuildWork implements Action {
 	/** Goes one block up on the pillar when that helps, or over to the building, otherwise down. */
 	private void climb(Look look, Tasks tasks) {
 		boolean stays = !over && !moving.goesDown(look);
-		List<Stage> stages = !stays ? List.of() : stage == Stage.LOWEST ? List.of(stage, Stage.ANY) : List.of(stage);
+		List<Stage> stages = !stays ? List.of() : stage == Stage.LOWEST && !tasks.isSame(Stage.ANY) ? List.of(stage, Stage.ANY) : List.of(stage);
 		for (Stage then : stages) {
 			Stands.May may = (task, place, blocks) -> may(look, tasks, then, task, place, blocks);
 			if (then != stage && act(look, tasks, then)) return;
@@ -454,29 +454,39 @@ final class BuildWork implements Action {
 
 	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
 	private boolean goOn(Look look, Tasks tasks) {
-		Stage before = stage;
 		long start = System.nanoTime();
 		if (!look.place.equals(idle.place()) || !tasks.all().equals(idle.tasks())) idle = new Idle(look.place, tasks.all());
-		for (Stage then : List.of(Stage.LOWEST, Stage.ANY, Stage.LEAVING_A_WAY_OUT)) {
-			if (!arrived || idle.here().contains(then) || then == Stage.LEAVING_A_WAY_OUT && !helpers.toGo().isEmpty()) continue;
-			Stands.May may = (task, place, higher) -> may(look, tasks, then, task, place, higher);
-			if (then != before && act(look, tasks, then) || moving.goHere(look, tasks.of(then), then, may)) {
+		// Whoever is somewhere does all that there is to do right there before they go on.
+		List<Stage> here = Stream.of(Stage.LOWEST, Stage.ANY, Stage.LEAVING_A_WAY_OUT).filter(then -> arrived && !tasks.isSame(then)
+			&& (then != Stage.LEAVING_A_WAY_OUT || helpers.toGo().isEmpty())).toList();
+		// With too few blocks they go for the lowest layer first.
+		for (List<Stage> together : tasks.isSame(Stage.ANY) ? List.of(here) : here.stream().map(List::of).toList()) {
+			for (Stage then : together) {
+				if (!act(look, tasks, then)) continue;
 				stage = then;
 				return true;
 			}
-			idle.here().add(then);
+			for (Stage then : together) {
+				if (idle.here().contains(then)) continue;
+				if (moving.goHere(look, tasks.of(then), then, (task, place, higher) -> may(look, tasks, then, task, place, higher))) {
+					stage = then;
+					return true;
+				}
+				idle.here().add(then);
+			}
 		}
 		for (Stage then : Stage.values()) {
+			if (tasks.isSame(then)) continue;
 			if (then == Stage.LEAVING_A_WAY_OUT && moving.clear(look, isNeeded(tasks))) return true;
 			if (then == Stage.CUTTING_OFF && waits(tasks)) return true;
 			Stands.May may = (task, place, higher) -> may(look, tasks, then, task, place, higher);
-			if (!idle.bare().contains(then) && (then != before && act(look, tasks, then)
+			if (!idle.bare().contains(then) && (act(look, tasks, then)
 					|| moving.go(look, tasks.of(then), then, may, arrived, helpers.growth(), isNeeded(tasks)))) {
 				stage = then;
 				return true;
 			}
 			idle.bare().add(then);
-			if (!idle.lonely().contains(then) && then != Stage.LOWEST && findHelp(look, tasks, then, start)) return true;
+			if (!idle.lonely().contains(then) && (then != Stage.LOWEST || tasks.isSame(Stage.ANY)) && findHelp(look, tasks, then, start)) return true;
 			if (idle.lonely().add(then) && System.nanoTime() - start > LOOK_NANOS) return true;
 		}
 		idle = new Idle(null, List.of());

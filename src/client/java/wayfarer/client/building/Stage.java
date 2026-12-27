@@ -2,9 +2,9 @@ package wayfarer.client.building;
 
 /** Which blocks may be placed. Only when none of one stage can be placed from anywhere, it is the turn of the next one. */
 enum Stage {
-	/** Those of the lowest layers. */
+	/** All of them, but only those of the lowest layer that is not finished when there are too few blocks for the rest. */
 	LOWEST,
-	/** Those of all layers, because some hang from what is above them. */
+	/** Those of all layers in that case, too, because some hang from what is above them. */
 	ANY,
 	/** Those that close a way as well, but only from where the player can still get away from the building, and to all of the others. */
 	LEAVING_A_WAY_OUT,

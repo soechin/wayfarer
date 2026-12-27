@@ -193,7 +193,7 @@ final class Stands {
 		Vicinity near = near(tasks);
 		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this);
 		Map<Pos, Double> places = up == null ? look.region().ticks() : up.ticks();
-		List<Supplier<StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
+		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
 		if (helpers.hold(look.place)) return new StandSearch(ways);
 		Predicate<Pos> elsewhere = end -> near.has(end) && !look.region().has(end) && !look.isTop(end);
 		ways.add(overEdge(look, tasks, may, look.region().ticks()));
@@ -205,12 +205,13 @@ final class Stands {
 		return new StandSearch(ways);
 	}
 
-	/** The same without any helper block, and without getting down from the building over a pillar. */
+	/**
+	 * The same without any helper block, and without getting down from the building over a pillar. Leaning out over an edge is as good as any other place here:
+	 * nobody walks down from a roof and around the house for what they get at from its edge.
+	 */
 	StandSearch here(Look look, Reachable tasks, Stage stage, May may) {
 		if (tasks.touching().findAny().isEmpty() || !look.grid.standable(look.place)) return new StandSearch(List.of());
-		List<Supplier<StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, look.level(), 0, null));
-		ways.add(overEdge(look, tasks, may, look.level()));
-		return new StandSearch(ways);
+		return new StandSearch(List.of(() -> new Better(choice(look, tasks, stage, may, look.level(), 0, null).get(), overEdge(look, tasks, may, look.level()).get())));
 	}
 
 	/** The same only for the places on the building to which a player gets over the pillar on which they stand. */
@@ -222,7 +223,7 @@ final class Stands {
 		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
 	}
 
-	private Supplier<StandSearch.Way> overEdge(Look look, Reachable tasks, May may, Map<Pos, Double> places) {
+	private Supplier<Choice> overEdge(Look look, Reachable tasks, May may, Map<Pos, Double> places) {
 		return () -> new Choice(look, helpers, null, new StandChoice.Search(places, 0, 0, (place, _) -> overEdge(look.grid, tasks, may, place), (_, _) -> true));
 	}
 
@@ -237,15 +238,21 @@ final class Stands {
 	 *
 	 * @param up over which pillars the player gets to some of them, or null
 	 */
-	private List<Supplier<StandSearch.Way>> choices(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, WaysUp up) {
+	private List<Supplier<Choice>> choices(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, WaysUp up) {
 		May comesBack = up == null ? may : (task, place, higher) -> may.place(task, place, higher) && !up.cuts(place, task.pos());
 		List<Reachable> layers = (box == null ? List.of(tasks) : tasks.layers()).stream().filter(layer -> layer.touching().findAny().isPresent()).toList();
-		return layers.stream().flatMap(layer -> (up == null || highest <= 0 ? Stream.of(highest) : Stream.of(0, highest)).<Supplier<StandSearch.Way>>map(most -> () -> {
-			Vicinity near = near(layer);
-			return new Choice(look, helpers, up, new StandChoice.Search(places, most, helpers.each(look.place),
-				(place, higher) -> near.has(place) && (higher == 0 || up == null || up.to(place) == null) ? count(look.grid, layer, stage, place, higher) : 0,
-				(place, higher) -> isUseful(look.grid, layer, comesBack, place, higher)));
-		})).toList();
+		return layers.stream().flatMap(layer -> (up == null || highest <= 0 ? Stream.of(highest) : Stream.of(0, highest))
+			.map(most -> choice(look, layer, stage, comesBack, places, most, up))).toList();
+	}
+
+	/** The best of these places for all of the tasks alike. */
+	private Supplier<Choice> choice(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, WaysUp up) {
+		return () -> {
+			Vicinity near = near(tasks);
+			return new Choice(look, helpers, up, new StandChoice.Search(places, highest, helpers.each(look.place),
+				(place, higher) -> near.has(place) && (higher == 0 || up == null || up.to(place) == null) ? count(look.grid, tasks, stage, place, higher) : 0,
+				(place, higher) -> isUseful(look.grid, tasks, may, place, higher)));
+		};
 	}
 
 	/** The best of the places around. */
@@ -265,6 +272,19 @@ final class Stands {
 			if (helpers.hold(look.place)) return new Stand(look.grid, best.place(), List.of(), 0, null, true);
 			PathFinder.Result way = PathFinder.find(look.grid, look.place, Goal.at(up == null ? best.place() : up.foot()));
 			return new Stand(look.grid, best.place(), way.steps(), up == null ? best.higher() : 0, up, !way.found());
+		}
+	}
+
+	/** The better one of two of these, or the first one when they are equally good. */
+	private record Better(Choice one, Choice other) implements StandSearch.Way {
+		@Override
+		public boolean goOn(BooleanSupplier hasTime) {
+			return one.goOn(hasTime) && other.goOn(hasTime);
+		}
+
+		@Override
+		public Stand found() {
+			return (other.search().least() < one.search().least() ? other : one).found();
 		}
 	}
 

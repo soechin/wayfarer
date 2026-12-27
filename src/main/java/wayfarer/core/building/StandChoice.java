@@ -70,6 +70,11 @@ public record StandChoice(Pos place, int higher) {
 			return best;
 		}
 
+		/** How many ticks it takes there for each block, or infinitely many when there is none. */
+		public double least() {
+			return least;
+		}
+
 		/** Looks at one place; answers whether one that is farther away can still be better. */
 		private boolean look(Map.Entry<Pos, Double> way) {
 			Pos place = way.getKey();

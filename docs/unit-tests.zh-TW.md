@@ -1419,6 +1419,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `moreThanEnoughCountsNoMore` | 超過 64 塊就不再加分 |
 | `helperBlocksTakeTheirTime` | 要墊高的地方，得值得花時間放墊腳方塊再收回 |
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | 其實一塊都放不了的地方不選 |
+| `theSearchTellsHowGoodTheBestOneIs` | 最好的地方平均每塊要多少 tick；還沒有找到時是無限大 |
 | `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
 | `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
 | `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |

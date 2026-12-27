@@ -69,6 +69,14 @@ class StandChoiceTest {
 	}
 
 	@Test
+	void theSearchTellsHowGoodTheBestOneIs() {
+		StandChoice.Search search = new StandChoice.Search(places(5, 40), 0, 0, (place, _) -> place.equals(FAR) ? 5 : 0, (_, _) -> true);
+		assertEquals(Double.POSITIVE_INFINITY, search.least());
+		assertTrue(search.goOn(() -> true));
+		assertEquals((40.0 + StandChoice.BEGIN) / 5, search.least());
+	}
+
+	@Test
 	void thereIsNoneWhereNothingCanBePlaced() {
 		assertNull(onTheGround(places(5, 40), Map.of()));
 	}

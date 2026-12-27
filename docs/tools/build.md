@@ -137,7 +137,7 @@ Before the first block:
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
 1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it. When it matters which way the block stands, it does so from where a click turns it that way.
-2. When there is none, it goes on where the player gets to on foot, also up on what is built, and leans out over an edge where that is needed.
+2. When there is none, it goes on where the player gets to on foot, also up on what is built, and leans out over an edge where that is needed. Of all these places it takes the one with the shortest way for each block that can be placed from there, whatever the layer.
 3. When nothing more can be done there, it goes to the lowest layer that is not finished: onto the building over a [pillar beside it](#helper-blocks) when that is of use, and only otherwise on a small pillar under it. Up there it does all that is to be done before it comes down.
 4. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
 5. Where it turns out that it cannot do what it has walked to a place or gone up a pillar for, it does not do so for the same blocks again until a block near there has changed.
@@ -150,7 +150,7 @@ It builds in the order in which a person does:
 
 Which blocks come first in each of these parts:
 
-- Those of the lowest layer that is not finished and the 5 above it. When the player carries too few blocks, only those of the lowest layer, so that as little as possible is missing at the bottom.
+- Any layer will do, as long as the rules below allow the block. When the player carries too few blocks, only those of the lowest layer that is not finished, so that as little as possible is missing at the bottom.
 - What holds another block comes before it, such as the wall behind a torch. The order of the lines does not matter.
 - What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. When the other place can still get its block in the finished building, such as a floor below a hole in the roof, it is waited for only as long as there is something else to do. A row of a wall is finished before the next one comes on top of it, and a ceiling or a roof waits for what comes right below it and for the floor. Nothing waits for what cannot come before it, such as a ceiling for the lantern that hangs from it. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
 - What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.

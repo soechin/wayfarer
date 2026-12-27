@@ -23,12 +23,12 @@ final class StandSearch {
 		Stand found();
 	}
 
-	private final Deque<Supplier<Way>> ways;
+	private final Deque<Supplier<? extends Way>> ways;
 	private Way now;
 	private Stand stand;
 
 	/** @param ways each is begun only when those before it have found nothing */
-	StandSearch(List<Supplier<Way>> ways) {
+	StandSearch(List<? extends Supplier<? extends Way>> ways) {
 		this.ways = new ArrayDeque<>(ways);
 	}
 
